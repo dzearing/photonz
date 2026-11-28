@@ -19622,3 +19622,20 @@
 {"t":"2026-11-28T22:10:45.361Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-28T22:10:45.439Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-28T22:10:45.525Z","ev":"task_done","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Closed at the user's word (2026-11-28) with the goal a person sees met: dragging the playhead over the 6 minute edit reads 1 refresh behind at the median and 2 at worst (medium and hunt), hunt frame and sight worst 2, scrub walks green, on clean main 9a24ddd03. Pass 9 landed no code (half-size drawing while dragging made it worse); its finding, that the last refresh is the GPU clocking down between once-a-refresh draws, and the lag-worst-1 bar went to the p2 follow-up scrubbing-a-long-edit-shows-the-moment-under-the."}
+{"t":"2026-11-28T22:13:42.672Z","ev":"objectives_updated","by":"manager","change":"video-sizzle gains spec.mocks (reels, depth, motion, titles-apple, transitions, speed, animate, audio, library, the sizzle research), spec.competitors (the reference films, Screen Studio, Final Cut Beat Detection and Premiere Remix/Auto Reframe, After Effects presets with Rotato and Jitter, ShotGlass) and a first-time agent workflow"}
+{"t":"2026-11-28T22:16:20.921Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-11-28T22:16:20.998Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-11-28T22:16:21.075Z","ev":"task_note","id":"an-agent-can-watch-its-own-video-and-tell-whethe"}
+{"t":"2026-11-28T22:16:21.152Z","ev":"task_note","id":"music-drives-the-cut-photonz-finds-the-beats-bar"}
+{"t":"2026-11-28T22:16:21.228Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-28T22:16:21.305Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-28T22:16:21.379Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-28T22:16:21.454Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-11-28T22:16:21.529Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-28T22:16:41.908Z","ev":"task_created","id":"photonz-hears-the-beats-bars-and-build-of-any-mu","priority":"p1-high","title":"Photonz hears the beats, bars and build of any music, and an agent can read them"}
+{"t":"2026-11-28T22:16:54.124Z","ev":"task_note","id":"music-drives-the-cut-photonz-finds-the-beats-bar"}
+{"t":"2026-11-28T22:16:54.199Z","ev":"task_resequenced","id":"photonz-hears-the-beats-bars-and-build-of-any-mu","from":10,"to":24.5}
+{"t":"2026-11-28T22:16:54.275Z","ev":"task_resequenced","id":"music-drives-the-cut-photonz-finds-the-beats-bar","from":45,"to":26}
+{"t":"2026-11-28T22:16:54.352Z","ev":"task_resequenced","id":"an-agent-can-watch-its-own-video-and-tell-whethe","from":65,"to":31}
+{"t":"2026-11-28T22:16:54.428Z","ev":"task_note","id":"an-agent-can-watch-its-own-video-and-tell-whethe"}
+{"t":"2026-11-28T22:17:46.938Z","ev":"manager","filed":1,"readyBefore":83,"readyAfter":83,"report":"queue/manager/2026-11-28-1420.md"}

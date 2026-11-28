@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-11-28T22:05:23.089Z",
+  "updated": "2026-11-28T22:16:21.304Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -27,6 +27,10 @@
     {
       "t": "2026-11-28T22:05:23.088Z",
       "note": "seq 12.5 -> 24"
+    },
+    {
+      "t": "2026-11-28T22:16:21.303Z",
+      "note": "manager 2026-11-28: this task owns sound placement for agents (add_clip with a sound file, set_fade on sound, level, ducking under speech). music-drives-the-cut and music-presets also ask for it and will build on what lands here."
     }
   ]
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.385Z",
-  "updated": "2026-11-28T22:05:23.513Z",
+  "updated": "2026-11-28T22:16:20.997Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #21 to #23. Existing: LayerEffects grain, glow, colorGrade, motionBlur (Sources/PhotonzCore/LayerEffects.swift) and the colour grade track; reuse them.",
@@ -17,6 +17,7 @@
     "A Finish over the whole edit (above every track): grade (lift, gamma, gain, saturation, one accent hue), grain (fine, animated, kills banding), bloom on highlights, vignette, optional chromatic aberration and light sweep that can be keyed to transitions or beats.",
     "Six or more looks in one step, each named for what it looks like (for example Cinematic Dark, Clean Bright, Warm Film, Neon Night, Editorial Paper, Mono Accent), tuned against references from the research and the board.",
     "Export banding: a 10-bit export of a dark gradient under the finish has no visible bands (measured), and grain does not turn to mush at 1080p H.264 High.",
+    "Builds on what exists rather than a new kind of layer: the colour grade track (ColorGradeLayer, a frame-sized lens over every track below it, with its own Effects list) and the Grain, Glow and Motion Blur effects (LayerEffects.swift). A finish look is a preset that puts a grade track at the top with those effects plus the new ones (bloom, vignette, light sweep), so a person edits it with the controls they already know and read_document shows it as that track.",
     "Playback cost measured on the reference edit; agent reachable. Reels before and after added with node queue/bin/reel-add.mjs (--task <this id>), beside the reference named, and the audit says which reference it was judged against and how close it got. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
   ],
   "log": [
@@ -27,6 +28,10 @@
     {
       "t": "2026-11-28T22:05:23.512Z",
       "note": "seq 12.5 -> 37"
+    },
+    {
+      "t": "2026-11-28T22:16:20.996Z",
+      "note": "manager 2026-11-28: acceptance line added. A finish look is a preset of the existing colour grade track (ColorGradeLayer) with Grain, Glow and Motion Blur from LayerEffects plus the new effects, not a second whole-edit layer kind."
     }
   ]
 }
