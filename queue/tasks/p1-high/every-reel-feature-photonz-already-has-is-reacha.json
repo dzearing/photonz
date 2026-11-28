@@ -1,0 +1,32 @@
+{
+  "id": "every-reel-feature-photonz-already-has-is-reacha",
+  "title": "Every reel feature Photonz already has is reachable by an agent",
+  "goal": "Photonz already has a spotlight, a colour grade track, grain, glow and motion blur effects, live backgrounds, keyframes with spring-like eases, ducking under speech and more, but an agent making a reel through the tools often cannot reach them, so its reels look poorer than the app can make. Make every one of them reachable and documented in the skill.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 24,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:05:22.963Z",
+  "updated": "2026-11-28T22:05:23.089Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
+  "acceptance": [
+    "An audit table: every video and look feature a person can use at Next defaults (grep the inspector, the Clip, Sequence and Layer menus, the Library shelves) against the MCP tools and run_command; mark reachable, reachable only by a workaround (say which), or not reachable. Known suspects: the spotlight lens, the colour grade track and looks, grain, glow and motion blur effects, live title backgrounds and their parameters, keyframes and set_easing on any property, speed ramps, freeze frames, click effects and cursor options, captions styling, ducking, sound fades and levels, title restyle (theme, font pair, energy).",
+    "Each not-reachable feature gets a tool or a run_command argument that a fresh agent finds from list_commands or the tool list alone; read_document reports each one's state so an agent can check its work.",
+    "The Photonz skill (plugin/skills/photonz/SKILL.md and the in-app copy) gains a short 'Making a reel' section listing what to reach for, written as techniques.",
+    "Proof: a fresh agent given only the skill makes a 20 s reel that uses at least eight of these features, checked with read_document and video_frame. Reels before and after added with node queue/bin/reel-add.mjs (--task <this id>), beside the reference named, and the audit says which reference it was judged against and how close it got. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:05:22.965Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-28T22:05:23.088Z",
+      "note": "seq 12.5 -> 24"
+    }
+  ]
+}

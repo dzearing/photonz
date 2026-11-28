@@ -1,0 +1,32 @@
+{
+  "id": "one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi",
+  "title": "One reel, every shape: 16:9, 1:1, 4:5 and 9:16 versions that keep the subject in frame",
+  "goal": "A launch reel ships in several shapes for different sites and feeds. Today a Photonz edit has one frame size. Add versions of an edit at other shapes that reframe each shot to keep its subject (the cursor, the click, the zoom target, the title) in view, adjustable by hand, for people and agents.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:05:24.430Z",
+  "updated": "2026-11-28T22:05:24.553Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #25; Premiere Auto Reframe.",
+  "acceptance": [
+    "From one edit, make 1:1, 4:5 and 9:16 versions that share the edit (cuts, music, titles) and keep their own framing; titles re-lay out for the shape rather than being cropped.",
+    "Subject aware: each recording shot is reframed around its recorded clicks, cursor and zooms; a person can nudge the frame per shot.",
+    "Export all shapes in one step; agent reachable.",
+    "Measured: in each version every title and the subject of every shot is fully inside the frame (checked by bounds). Reels before and after added with node queue/bin/reel-add.mjs (--task <this id>), beside the reference named, and the audit says which reference it was judged against and how close it got. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:05:24.432Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-28T22:05:24.552Z",
+      "note": "seq 12.5 -> 75"
+    }
+  ]
+}

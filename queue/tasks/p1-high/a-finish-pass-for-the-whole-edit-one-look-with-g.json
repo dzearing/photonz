@@ -1,0 +1,32 @@
+{
+  "id": "a-finish-pass-for-the-whole-edit-one-look-with-g",
+  "title": "A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light",
+  "goal": "Premium reels share one finish: a consistent grade with one accent, fine grain, bloom on highlights, a soft vignette, and sometimes light sweeps or a touch of chromatic aberration at transitions. Photonz has some of these as per-layer effects but no one-step look over the whole edit.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 37,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:05:23.385Z",
+  "updated": "2026-11-28T22:05:23.513Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #21 to #23. Existing: LayerEffects grain, glow, colorGrade, motionBlur (Sources/PhotonzCore/LayerEffects.swift) and the colour grade track; reuse them.",
+  "acceptance": [
+    "A Finish over the whole edit (above every track): grade (lift, gamma, gain, saturation, one accent hue), grain (fine, animated, kills banding), bloom on highlights, vignette, optional chromatic aberration and light sweep that can be keyed to transitions or beats.",
+    "Six or more looks in one step, each named for what it looks like (for example Cinematic Dark, Clean Bright, Warm Film, Neon Night, Editorial Paper, Mono Accent), tuned against references from the research and the board.",
+    "Export banding: a 10-bit export of a dark gradient under the finish has no visible bands (measured), and grain does not turn to mush at 1080p H.264 High.",
+    "Playback cost measured on the reference edit; agent reachable. Reels before and after added with node queue/bin/reel-add.mjs (--task <this id>), beside the reference named, and the audit says which reference it was judged against and how close it got. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:05:23.387Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-28T22:05:23.512Z",
+      "note": "seq 12.5 -> 37"
+    }
+  ]
+}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.214Z",
-  "updated": "2026-11-28T22:00:20.904Z",
+  "updated": "2026-11-28T22:05:24.791Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nOverlap: motion-that-feels-like-apple-springs-speed-ramps has 'a layer or a whole recording can move in 3D: tilt, perspective, depth and a soft shadow on the ground' for the floating app look; this task owns the backdrop, the inset framing, fit without bars, zoom inside the card and the presets, and uses that task's 3D keys when they exist (or adds keyed tip and swing itself if it lands first; say which in both logs). The 3D transition task (3d-transitions-ease-in-and-out) needs a backdrop to show through its moves: share it. Code: clip framing is ordinary layer frame/corner/shadow (set_layer worked), zooms are in the recording zoom code (grep RecordingZoom / punch_in).",
@@ -49,6 +49,10 @@
     {
       "t": "2026-11-28T22:00:20.903Z",
       "note": "seq 130 -> 30"
+    },
+    {
+      "t": "2026-11-28T22:05:24.790Z",
+      "note": "Research 2026-11-28 (queue/audits/2026-11-28-sizzle-research.md): table stakes from Screen Studio/FocuSee are backdrop + shadow + corner radius + motion blur; premium films add a big blurred glow orb behind the window that breathes slowly (Linear, Raycast), ideally with the music's energy."
     }
   ]
 }

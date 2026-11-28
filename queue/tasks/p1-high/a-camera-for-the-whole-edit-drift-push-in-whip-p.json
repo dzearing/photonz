@@ -1,0 +1,32 @@
+{
+  "id": "a-camera-for-the-whole-edit-drift-push-in-whip-p",
+  "title": "A camera for the whole edit: drift, push in, whip pan and orbit, with springs and motion blur",
+  "goal": "Premium reels never sit still: the whole picture drifts slowly on every hold, pushes in before a reveal, whips to the next shot with blur, or orbits a tilted window. Photonz moves layers but has no camera over the whole edit. Add one that people and agents can key like any other value.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 36,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:05:23.172Z",
+  "updated": "2026-11-28T22:05:23.305Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
+  "acceptance": [
+    "A camera track over the edit (or per clip): position, scale, rotation, 3D tip and swing, and depth of field, keyed with the existing curves plus springs (from motion-that-feels-like-apple-springs-speed-ramps when it lands). Presets in one step: Drift (1 to 3 percent creep per hold), Push In, Pull Out, Whip Left/Right/Up/Down (with directional blur), Orbit, Shake (subtle, for impacts).",
+    "Motion blur on camera moves matched to speed by shutter angle, in playback and export; no jitter (the jitter bar from text-that-zooms-or-scales-in-a-video-moves-as-on).",
+    "Agent reachable: a tool or run_command to add a camera move over a stretch, with read_document showing it.",
+    "Measured bar: a 4 s hold with Drift changes by at least a few pixels per second but never steps (hitch measure clean); a whip of 0.25 s reads as one smooth blur, no frame duplicated. Reels before and after added with node queue/bin/reel-add.mjs (--task <this id>), beside the reference named, and the audit says which reference it was judged against and how close it got. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:05:23.174Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-28T22:05:23.304Z",
+      "note": "seq 12.5 -> 36"
+    }
+  ]
+}

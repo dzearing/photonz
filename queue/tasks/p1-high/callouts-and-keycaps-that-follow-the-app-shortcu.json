@@ -1,0 +1,32 @@
+{
+  "id": "callouts-and-keycaps-that-follow-the-app-shortcu",
+  "title": "Callouts and keycaps that follow the app: shortcut keycaps from the recording, pills with leader lines that track",
+  "goal": "Raycast and Superhuman films show the keys being pressed as keycaps, and product films point at things with a small label whose line follows the control as the camera moves. Photonz records keystrokes and clicks but cannot show keycaps, and its labels do not follow moving footage.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 41,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:05:24.009Z",
+  "updated": "2026-11-28T22:05:24.137Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research: keycap overlays (Raycast, Superhuman), callout pills (Notion, Arc), text locked to UI (Linear). Recording keeps clicks today (recommended_zooms uses them).",
+  "acceptance": [
+    "Keycaps: shortcuts typed during a recording are kept (privacy: only modifier combinations and named keys, never typed text, and off unless chosen) and shown as animated keycap overlays in a style that matches the reel, placed out of the way of the action.",
+    "Callouts: a pill label with an optional leader line pinned to a point in the recording that keeps pointing at it through zooms, camera moves and the lift; entrance and exit animated; styles from the existing arrow chip styles.",
+    "Click ripples and cursor emphasis line up with them.",
+    "Agent reachable and in the skill. Reels before and after added with node queue/bin/reel-add.mjs (--task <this id>), beside the reference named, and the audit says which reference it was judged against and how close it got. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:05:24.011Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-28T22:05:24.136Z",
+      "note": "seq 12.5 -> 41"
+    }
+  ]
+}

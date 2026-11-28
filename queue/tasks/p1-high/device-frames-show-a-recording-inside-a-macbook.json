@@ -1,0 +1,32 @@
+{
+  "id": "device-frames-show-a-recording-inside-a-macbook",
+  "title": "Device frames: show a recording inside a MacBook, iPhone, iPad or display, turnable in 3D",
+  "goal": "Apple films and tools like Rotato put the app inside a real device at a three quarter angle and turn it slowly. Photonz cannot. Add device frames that a recording or picture sits inside, lit and shadowed believably, that can turn in 3D and be keyed, for people and agents.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 38,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:05:23.594Z",
+  "updated": "2026-11-28T22:05:23.718Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research: device frame and 3D tilt is top 25 #15; Rotato and Apple feature tours. Pair with the camera task for orbits.",
+  "acceptance": [
+    "At least MacBook Pro, iMac or Studio Display, iPhone and iPad, in light and dark finishes, drawn by Photonz (vector or rendered at export resolution; no stock art whose licence forbids it, licence written in the audit), screen content mapped with correct perspective and a subtle glass reflection.",
+    "Turn and tilt in 3D, keyed with springs, with a soft contact shadow; the screen content stays sharp and jitter free while it turns.",
+    "A recording whose shape does not match the screen is fitted sensibly (fill with the subject kept, or letterboxed inside the screen), never stretched.",
+    "Agent reachable and in the skill. Reels before and after added with node queue/bin/reel-add.mjs (--task <this id>), beside the reference named, and the audit says which reference it was judged against and how close it got. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:05:23.596Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-28T22:05:23.717Z",
+      "note": "seq 12.5 -> 38"
+    }
+  ]
+}

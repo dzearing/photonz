@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-28T22:00:20.820Z",
+  "updated": "2026-11-28T22:05:24.634Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nThe user had been asked on 2026-11-24 where reel music should come from (their own tracks, a bundled library, or a local model) and did not pick; 'a bunch of music presets' is the answer to what, not to where, so this task decides where with evidence. Today through the MCP tools: add_clip refuses a sound ('is not a recording'); run_command add_media_at_playhead takes a sound but puts each on a new audio track (six tracks for one bed in queue/audits/2026-11-26-sizzle-intake/); no loop or extend; set_fade needs 'a picture or title'. Principle check: presets are app features like title styles, not stored subjects for Ask; an agent still chooses and arranges. Overlaps: music-drives-the-cut-photonz-finds-the-beats-bar (beat detection and snapping on any music) stays; this task gives it presets whose beats are known. Code to read: DocumentAudioEngine, the Duck Under Speech feature, the Library shelves.",
@@ -42,6 +42,10 @@
     {
       "t": "2026-11-28T22:00:20.819Z",
       "note": "seq 120 -> 25"
+    },
+    {
+      "t": "2026-11-28T22:05:24.633Z",
+      "note": "Research 2026-11-28 (queue/audits/2026-11-28-sizzle-research.md), music section: launch cues run intro, build with riser, a 0.3 to 1 s gap, drop, button on the last frame; editors cut on bar lines. Sourcing facts: MusicGen weights are CC-BY-NC (cannot ship); ACE-Step 1.5 is MIT, local on Apple Silicon (XL 12 to 20 GB), self-reported near Suno quality, weaker vocals; Stable Audio Open is free for commercial use under 1M USD revenue, good instrumental textures and SFX, MLX port ~4 to 6 GB; Epidemic Sound has a Partner API for in-app catalogues; stock subscriptions do not allow redistribution in an app. Recommended design from the research: stems plus section markers assembled to the edit length (Premiere Remix idea on stems). Also add UI foley (click, key tap, pop) placed automatically on recorded clicks, and whooshes under camera moves."
     }
   ]
 }

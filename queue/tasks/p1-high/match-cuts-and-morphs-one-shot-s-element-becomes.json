@@ -1,0 +1,32 @@
+{
+  "id": "match-cuts-and-morphs-one-shot-s-element-becomes",
+  "title": "Match cuts and morphs: one shot's element becomes the next shot",
+  "goal": "The most Apple of transitions is a morph: a button grows into the panel it opens, a card flies into place in the next shot. Photonz has only whole-frame transitions. Add a match cut that carries a chosen element or region from one shot into its place in the next.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 42,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:05:24.223Z",
+  "updated": "2026-11-28T22:05:24.348Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #16; Apple Intelligence films and Stripe. transitions-that-feel-expensive-a-modern-set-wit covers whole-frame kinds; this is the element-level one.",
+  "acceptance": [
+    "A transition kind that takes a region (or layer) in the outgoing shot and one in the incoming shot and moves, scales and cross-fades between them while the rest of the frame transitions softly; Magic Move behaviour for layers with the same name across two title pages or picture clips.",
+    "Easing with springs, motion blur on the moving element, no jitter.",
+    "Agent reachable: set_transition takes the two regions or layer names.",
+    "Measured: the element's path is smooth (no step frame to frame), and at the midpoint the element is fully opaque while the rest is mid-dissolve. Reels before and after added with node queue/bin/reel-add.mjs (--task <this id>), beside the reference named, and the audit says which reference it was judged against and how close it got. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:05:24.225Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-28T22:05:24.347Z",
+      "note": "seq 12.5 -> 42"
+    }
+  ]
+}
