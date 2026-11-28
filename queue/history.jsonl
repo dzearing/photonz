@@ -19565,3 +19565,60 @@
 {"t":"2026-11-28T21:33:08.737Z","ev":"task_note","id":"where-the-loop-s-day-went-counts-a-resumed-walk"}
 {"t":"2026-11-28T21:33:08.766Z","ev":"triage","summary":"0 merged, 1 dropped (export timing question folded into the 60 fps export task as an acceptance item), 0 moved, 0 reset, 0 leftovers, 0 open decisions; loop day finding folded into where-the-loop-s-day-went; queue otherwise unchanged since 2026-11-27 because no runner worked (weekly usage limit, then the Mac asleep)"}
 {"t":"2026-11-28T21:33:46.645Z","ev":"digest","file":"2026-11-28.md"}
+{"t":"2026-11-28T21:34:02.523Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
+{"t":"2026-11-28T21:59:41.446Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
+{"t":"2026-11-28T22:00:19.674Z","ev":"task_reprioritized","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":"p1-high","to":"p2-normal"}
+{"t":"2026-11-28T22:00:19.750Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
+{"t":"2026-11-28T22:00:19.825Z","ev":"task_reprioritized","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":"p1-high","to":"p2-normal"}
+{"t":"2026-11-28T22:00:19.912Z","ev":"task_note","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an"}
+{"t":"2026-11-28T22:00:19.991Z","ev":"task_reprioritized","id":"a-60-frame-a-second-recording-edits-and-exports","from":"p1-high","to":"p2-normal"}
+{"t":"2026-11-28T22:00:20.066Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-11-28T22:00:20.143Z","ev":"task_reprioritized","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":"p1-high","to":"p2-normal"}
+{"t":"2026-11-28T22:00:20.219Z","ev":"task_note","id":"a-60-frame-a-second-edit-plays-every-one-of-its"}
+{"t":"2026-11-28T22:00:20.294Z","ev":"task_reprioritized","id":"every-frame-the-whole-reference-edit-plays-is-th","from":"p1-high","to":"p2-normal"}
+{"t":"2026-11-28T22:00:20.370Z","ev":"task_note","id":"every-frame-the-whole-reference-edit-plays-is-th"}
+{"t":"2026-11-28T22:00:20.449Z","ev":"task_reprioritized","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":"p1-high","to":"p2-normal"}
+{"t":"2026-11-28T22:00:20.562Z","ev":"task_note","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a"}
+{"t":"2026-11-28T22:00:20.734Z","ev":"task_resequenced","id":"the-app-crashed-in-passsampler-othersnow","from":100,"to":15}
+{"t":"2026-11-28T22:00:20.822Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":120,"to":25}
+{"t":"2026-11-28T22:00:20.905Z","ev":"task_resequenced","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":130,"to":30}
+{"t":"2026-11-28T22:00:20.987Z","ev":"task_resequenced","id":"transitions-that-feel-expensive-a-modern-set-wit","from":140,"to":35}
+{"t":"2026-11-28T22:00:21.071Z","ev":"task_resequenced","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","from":150,"to":40}
+{"t":"2026-11-28T22:00:21.155Z","ev":"task_resequenced","id":"music-drives-the-cut-photonz-finds-the-beats-bar","from":160,"to":45}
+{"t":"2026-11-28T22:00:21.238Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":190,"to":50}
+{"t":"2026-11-28T22:00:21.323Z","ev":"task_resequenced","id":"kinetic-type-that-hits-letters-words-and-lines-a","from":200,"to":55}
+{"t":"2026-11-28T22:00:21.407Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":170,"to":60}
+{"t":"2026-11-28T22:00:21.489Z","ev":"task_resequenced","id":"an-agent-can-watch-its-own-video-and-tell-whethe","from":180,"to":65}
+{"t":"2026-11-28T22:00:21.574Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":210,"to":70}
+{"t":"2026-11-28T22:00:28.875Z","ev":"task_reprioritized","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":"p1-high","to":"p2-normal"}
+{"t":"2026-11-28T22:00:28.953Z","ev":"task_note","id":"an-edit-with-100-tracks-scrolls-plays-and-edits"}
+{"t":"2026-11-28T22:00:29.031Z","ev":"task_resequenced","id":"toasts-are-smaller-sit-closer-to-the-screen-corn","from":90,"to":20}
+{"t":"2026-11-28T22:02:18.625Z","ev":"task_created","id":"reel-lab-batch-1-five-different-sample-reels-eac","priority":"p1-high","title":"Reel lab, batch 1: five different sample reels, each graded against real launch films, every gap filed"}
+{"t":"2026-11-28T22:02:22.143Z","ev":"task_resequenced","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","from":40,"to":22}
+{"t":"2026-11-28T22:02:22.216Z","ev":"task_resequenced","id":"reel-lab-batch-1-five-different-sample-reels-eac","from":12.5,"to":23}
+{"t":"2026-11-28T22:05:22.967Z","ev":"task_created","id":"every-reel-feature-photonz-already-has-is-reacha","priority":"p1-high","title":"Every reel feature Photonz already has is reachable by an agent"}
+{"t":"2026-11-28T22:05:23.090Z","ev":"task_resequenced","id":"every-reel-feature-photonz-already-has-is-reacha","from":12.5,"to":24}
+{"t":"2026-11-28T22:05:23.176Z","ev":"task_created","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","priority":"p1-high","title":"A camera for the whole edit: drift, push in, whip pan and orbit, with springs and motion blur"}
+{"t":"2026-11-28T22:05:23.306Z","ev":"task_resequenced","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","from":12.5,"to":36}
+{"t":"2026-11-28T22:05:23.389Z","ev":"task_created","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","priority":"p1-high","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light"}
+{"t":"2026-11-28T22:05:23.514Z","ev":"task_resequenced","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":12.5,"to":37}
+{"t":"2026-11-28T22:05:23.598Z","ev":"task_created","id":"device-frames-show-a-recording-inside-a-macbook","priority":"p1-high","title":"Device frames: show a recording inside a MacBook, iPhone, iPad or display, turnable in 3D"}
+{"t":"2026-11-28T22:05:23.719Z","ev":"task_resequenced","id":"device-frames-show-a-recording-inside-a-macbook","from":12.5,"to":38}
+{"t":"2026-11-28T22:05:23.807Z","ev":"task_created","id":"lift-a-part-of-the-app-out-of-the-recording-floa","priority":"p1-high","title":"Lift a part of the app out of the recording: float it forward, dim the rest, or explode the layers"}
+{"t":"2026-11-28T22:05:23.930Z","ev":"task_resequenced","id":"lift-a-part-of-the-app-out-of-the-recording-floa","from":12.5,"to":39}
+{"t":"2026-11-28T22:05:24.013Z","ev":"task_created","id":"callouts-and-keycaps-that-follow-the-app-shortcu","priority":"p1-high","title":"Callouts and keycaps that follow the app: shortcut keycaps from the recording, pills with leader lines that track"}
+{"t":"2026-11-28T22:05:24.138Z","ev":"task_resequenced","id":"callouts-and-keycaps-that-follow-the-app-shortcu","from":12.5,"to":41}
+{"t":"2026-11-28T22:05:24.227Z","ev":"task_created","id":"match-cuts-and-morphs-one-shot-s-element-becomes","priority":"p1-high","title":"Match cuts and morphs: one shot's element becomes the next shot"}
+{"t":"2026-11-28T22:05:24.349Z","ev":"task_resequenced","id":"match-cuts-and-morphs-one-shot-s-element-becomes","from":12.5,"to":42}
+{"t":"2026-11-28T22:05:24.434Z","ev":"task_created","id":"one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi","priority":"p1-high","title":"One reel, every shape: 16:9, 1:1, 4:5 and 9:16 versions that keep the subject in frame"}
+{"t":"2026-11-28T22:05:24.554Z","ev":"task_resequenced","id":"one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi","from":12.5,"to":75}
+{"t":"2026-11-28T22:05:24.635Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-28T22:05:24.713Z","ev":"task_note","id":"music-drives-the-cut-photonz-finds-the-beats-bar"}
+{"t":"2026-11-28T22:05:24.792Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-11-28T22:05:24.876Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-11-28T22:05:24.955Z","ev":"task_note","id":"an-agent-can-record-the-most-credible-moments-of"}
+{"t":"2026-11-28T22:05:25.032Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-28T22:10:34.214Z","ev":"task_created","id":"scrubbing-a-long-edit-shows-the-moment-under-the","priority":"p2-normal","title":"Scrubbing a long edit shows the moment under the pointer at the very next refresh, even at its worst moment"}
+{"t":"2026-11-28T22:10:45.361Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
+{"t":"2026-11-28T22:10:45.439Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
+{"t":"2026-11-28T22:10:45.525Z","ev":"task_done","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Closed at the user's word (2026-11-28) with the goal a person sees met: dragging the playhead over the 6 minute edit reads 1 refresh behind at the median and 2 at worst (medium and hunt), hunt frame and sight worst 2, scrub walks green, on clean main 9a24ddd03. Pass 9 landed no code (half-size drawing while dragging made it worse); its finding, that the last refresh is the GPU clocking down between once-a-refresh draws, and the lag-worst-1 bar went to the p2 follow-up scrubbing-a-long-edit-shows-the-moment-under-the."}
