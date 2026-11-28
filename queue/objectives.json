@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T21:45:00.000Z",
+  "updated": "2026-11-28T22:13:42.600Z",
   "focus": "video-sizzle",
   "principles": [
     "Feature work dominates. Foundational work earns its place by unblocking the feature in focus, and says which one in its goal.",
@@ -174,7 +174,25 @@
             "Motion and type feel like Apple's: springs, speed ramps, motion blur, 3D moves, kinetic type, all jitter free.",
             "The agent can watch its own reel and fix what is rough before it exports.",
             "The user sees new sample reels on the Reels page every day the loop runs, each with an honest assessment against the reference board, and every gap a reel hits is a filed task."
-          ]
+          ],
+          "spec": {
+            "mocks": [
+              "reels.html: the Reels page, where every sample reel lands with its grade; the user watches reels here",
+              "video-depth.html: flat layers turning and moving under one perspective camera, the floor for the camera, device frames and lifting a part forward",
+              "video-motion.html and video-titles-apple.html: preset and stagger motion graphics and the close studies of real launch type, the floor for kinetic type",
+              "video-transitions.html, video-speed.html and video-animate.html: transitions picked at the cut, speed ramps on the clip, keys and curves, the floor for springs and ramps",
+              "video-audio.html and video-library.html: the mixer and the Library's media shelves, the floor for music on one track, ducking, fades and a Music shelf",
+              "queue/audits/2026-11-28-sizzle-research.md: the 20 reference films and the ranked 25 things that separate a premium reel; the reference board from an-agent-makes-a-sizzle-reel-of-a-real-app-end-t replaces it once it exists"
+            ],
+            "competitors": [
+              "The reference films themselves (Apple feature films and WWDC openers, Linear, Raycast, Figma Config, Stripe Sessions): the bar a reel is graded against, blind",
+              "Screen Studio: a raw screen recording to a floating window on a backdrop with eased auto zoom, a smoothed cursor and motion blur, in minutes",
+              "Final Cut Pro with Beat Detection, and Premiere's Remix and Auto Reframe: a beat and bar grid that edits snap to, music retimed to the edit, one edit in every shape",
+              "After Effects with its preset packs (Motion Bro, Deep Glow), Rotato and Jitter: springs, a 3D camera, device frames, bloom and grain as one-step presets",
+              "ShotGlass: already gives agents an MCP server for staged screen recordings, the closest competitor for an agent-made reel"
+            ],
+            "workflow": "As an agent with only the Photonz skill and tools at Next defaults, make a 30 second reel of Ghoztty from three History recordings. Put each take on a backdrop as a floating window, put a music bed under the edit that builds to a drop, cut on its bars, open on a hook title in the first two seconds, push in before the reveal, land the reveal and an end card on the drop and the final hit, export 1080p60, then watch it back and fix one rough moment. Count the tool calls, and note every step no tool covers and every place the agent cannot tell whether what it did worked."
+          }
         },
         {
           "id": "video-beats-premiere",
