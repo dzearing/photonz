@@ -2297,7 +2297,11 @@ export function aggregateState({ tasks: includeTasks = true } = {}) {
       resolved: decisions.filter((d) => d.status === 'resolved').slice(0, 10)
         .map((d) => ({ id: d.id, taskId: d.taskId, question: d.question, status: d.status, created: d.created, answer: d.answer })),
     },
-    completed24h: tasks.filter((t) => t.status === 'done' && (t.completed || '') >= cutoff24),
+    // Newest first: the Summary card reads top down as "what just shipped".
+    // It was in task-file order until 2026-11-27, when the user saw a task
+    // finished at 14:38 fourth of eight.
+    completed24h: tasks.filter((t) => t.status === 'done' && (t.completed || '') >= cutoff24)
+      .sort((a, b) => (b.completed || '').localeCompare(a.completed || '')),
     next: tasks.filter((t) => t.status === 'pending').sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) || (a.seq ?? Infinity) - (b.seq ?? Infinity) || (a.created || '').localeCompare(b.created || '')).slice(0, 8),
     series,
     // headers only: some events (a decision opening, for one) carry their whole
