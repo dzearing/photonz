@@ -1,0 +1,34 @@
+{
+  "id": "reel-lab-batch-1-five-different-sample-reels-eac",
+  "title": "Reel lab, batch 1: five different sample reels, each graded against real launch films, every gap filed",
+  "goal": "The user wants to see a steady stream of sample sizzle reels, honest assessments of them and the gaps they reveal. Each reel lab batch makes five reels that differ in app, length, mood and style using only the agent tools and skill at Next defaults on today's build, grades each against the reference board, puts every reel on the Reels page with its grade, files a task for every gap that clears the bar, and queues the next batch.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 23,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:02:18.621Z",
+  "updated": "2026-11-28T22:02:22.215Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Earlier: \"i would love for the sizzle reels to be saved somewhere so i can see samples\" (the Reels page, queue/reels, ~/Movies/Photonz Reels). Batch 1 runs on what exists today (titles, 3D transitions as fixed on 2026-11-27, zooms, speed, sound loops through add_media_at_playhead, set_layer framing): its grades are the baseline the feature tasks are measured against. Sources of footage: History recordings, or record a take with Scripts/probe-app.sh only if the recording task has landed; never the user's dev app windows. The research catalogue of techniques and tools is queue/audits/2026-11-28-sizzle-research.md (written by the intake window). Overlaps: an-agent-makes-a-sizzle-reel-of-a-real-app-end-t builds the reference board and one deep reel; this task is the repeating breadth sampler.",
+  "acceptance": [
+    "Five reels, each from a written brief that differs from the others in at least three of: the app shown (Photonz, Ghoztty, a web app through the browser, a Mac app from /Applications), length (15, 30, 45, 60 s), mood (epic build, playful, calm premium, tense reveal, emotional), style (Apple feature film, Linear/Raycast dark product, bright playful, editorial, kinetic type led), and the music. Built through the MCP tools and the shipped Photonz skill only, driving today's build (Photonz Dev's helper with PHOTONZ_APP=dev, see the memory photonz-mcp-drives-release-app in queue/audits/2026-11-26-sizzle-intake/README.md's Correction): never the installed release app unless its version matches VERSION.",
+    "Each reel is exported at 1080p and added with node queue/bin/reel-add.mjs --kind sample --task <this id> --made-on '<version, app>' --notes '<grade and the top three gaps in one line>'.",
+    "Each is graded on a written rubric against two references from the reference board (an-agent-makes-a-sizzle-reel-of-a-real-app-end-t builds the board; until it exists, use queue/audits/2026-11-28-sizzle-research.md): hook in the first 2 s, footage presentation, motion quality (hitches, jitter measured), type, transitions, music fit and build, sound design, pacing against the music, colour and finish, ending. A 1 to 5 per line with one sentence of evidence and the frame or second it is seen at; contact sheets of the reel and of the two references in the audit.",
+    "Gaps: every place the brief wanted something the tools could not do, did badly, or did only by a workaround is listed with the reel and second it happened at. Each gap is checked against the open video-sizzle tasks: a gap an open task already covers is written onto that task's log with the evidence (raising its priority note if the lab found it in three reels or more); a new gap that clears the follow-up bar (queue/bin/follow-up-bar.md) is filed p1 under video-sizzle with the reel as its before picture. Bugs found (wrong frames, clipped text, sound gaps, crashes) are filed p1 the same day.",
+    "The batch's audit leads with a one screen summary the user can read in a minute: the five reels with their grades, the three biggest gaps across the batch, what changed since the last batch (grades up or down, gaps closed).",
+    "Before closing, file 'Reel lab, batch N+1' with this same checklist (new briefs, never repeating a brief), sequenced to run after the next two video-sizzle feature tasks land, so a new batch follows every couple of features. Stop filing new batches only when the user says so or a batch's average grade is 4.5 or more on every rubric line."
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:02:18.623Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-28T22:02:22.214Z",
+      "note": "seq 12.5 -> 23"
+    }
+  ]
+}

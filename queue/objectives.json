@@ -166,13 +166,14 @@
           "id": "video-sizzle",
           "title": "Sizzle reels: an agent makes a high energy launch video that builds to a reveal",
           "stage": "now",
-          "note": "The user, 2026-11-24: agents should make sizzle reels with Apple smoothness, high energy music that builds, the most credible moments of an app and crescendos that reveal something massive. Sequenced after the video-perf and fidelity tasks, which it depends on.",
+          "note": "The user, 2026-11-24: agents should make sizzle reels with Apple smoothness, high energy music that builds, the most credible moments of an app and crescendos that reveal something massive. The focus since 2026-11-28 (the user: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\"). Perf that is good enough waits at p2. Every reel goes on the Reels page (queue/bin/reel-add.mjs).",
           "success": [
             "An agent, with only the Photonz tools and skill, makes a 30 to 60 second reel of any app that scores close to the reference board's real launch films on a blind rubric.",
             "Music drives the cut: beats, bars, sections and energy are found and edits snap to them.",
             "Footage is credible: the agent records clean, smooth takes of the app and keeps the best.",
             "Motion and type feel like Apple's: springs, speed ramps, motion blur, 3D moves, kinetic type, all jitter free.",
-            "The agent can watch its own reel and fix what is rough before it exports."
+            "The agent can watch its own reel and fix what is rough before it exports.",
+            "The user sees new sample reels on the Reels page every day the loop runs, each with an honest assessment against the reference board, and every gap a reel hits is a filed task."
           ]
         },
         {
