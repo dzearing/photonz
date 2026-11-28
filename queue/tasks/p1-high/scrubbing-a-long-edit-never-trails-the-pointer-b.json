@@ -5,11 +5,11 @@
   "epic": "video-perf",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-23T14:48:45.395Z",
-  "updated": "2026-11-27T12:38:30.008Z",
+  "updated": "2026-11-28T21:59:41.445Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Carried from a-long-edit-with-transitions-plays-scrubs-and-ed (closed 2026-11-23). lag = refreshes since the hand was at the moment the picture carries (a stand-in frame counts as caught up); frame lag = the exact frame under the hand; sight lag = the frames the picture is really drawn from (SpeedWalk.ScrubTally). The medium drag's frame lag and sight lag worst are shown but not judged since 2026-11-23 (SpeedCompare.isJudged: 17 to 81 at the median on unchanged code); its lag worst is judged. Passes 20 to 22 made the hunt follow the hand (MovieSweep.window(follows:), restingPass, MovieFrameQueue.placesStillShown): hunt frame worst 43 -> 3. Lead from pass 22: the hunt's ~20 ms looks with an idle main thread (display link or render server; Metal System Trace needs developer mode). Lag worst 3-10 on medium in 45 runs: which moment is late is chance, so look at the per-look dump (temporary) before changing anything.",
@@ -267,6 +267,14 @@
     {
       "t": "2026-11-27T12:38:30.007Z",
       "note": "Pass 8 landed 13f45444c: moves asked for at the refresh they are made in (refreshes counted by the display's clock, not the link's late calls), the render asked without a main actor hop, and every recording frame drawn the plain way while the hand moves. Medium 2,5,2 -> 2,2,2, hunt 2,2,2 with half the late looks; lag worst 1 not reached, leads in the log."
+    },
+    {
+      "t": "2026-11-28T21:34:02.518Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-28T21:59:41.444Z",
+      "note": "User, 2026-11-28: 'the one right now - scrubbing a long edit never trails... wasn't that already good'. Intake read: medians met since 2026-11-23, worst 2 refreshes (about 17 ms at 120 Hz) since pass 8, after 10 claims. Finish the pass in hand, land it if it helps, and close this task done with the numbers; file the last refresh (lag worst 1) as one p2 follow-up with the command that measures it rather than another pass here. Rule of thumb from the user's reaction: a task whose user-visible goal is met does not keep its p1 claim chasing the last unit of a bar."
     }
   ],
   "walks": [
@@ -274,6 +282,6 @@
     "scrub-never-blacks-out-walk",
     "hear-the-scrub-walk"
   ],
-  "started": "2026-11-27T11:14:02.442Z",
+  "started": "2026-11-28T21:34:02.517Z",
   "failures": 0
 }
