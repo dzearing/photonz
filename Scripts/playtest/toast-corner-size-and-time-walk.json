@@ -1,0 +1,21 @@
+{
+  "out": "/tmp/photonz-playtest/toast-corner-size-and-time-walk",
+  "seed": "The user, 2026-11-23: 'can you make the toasts for photonz a bit smaller, a little closer to the corner of the screen, and maybe fade out in half the time? they're rather annoying and stay there too long'. At Next defaults with no flag touched: a capture toast goes up and is still there 3 seconds on but gone by 6 (it used to stay 10); then a capture toast and a note stack in the corner, and every expectToast says where each one's glass sits, how far from the right of the screen and from the bottom of the usable screen, and how far above the one under it.",
+  "setup": {
+    "forget": ["all"],
+    "captures": ["../../Tests/PhotonzRenderTests/Fixtures/settings-pane-2x.png"]
+  },
+  "steps": [
+    { "do": "action", "action": "showCaptureToast" },
+    { "do": "expectToast", "says": "Copied to clipboard" },
+    { "do": "snapshot", "name": "1-capture-toast", "window": "Toast" },
+    { "do": "wait", "seconds": 2.6, "onTheClock": true },
+    { "do": "expectToast", "says": "Copied to clipboard" },
+    { "do": "wait", "seconds": 2.8, "onTheClock": true },
+    { "do": "expectToast", "absent": true },
+    { "do": "action", "action": "showCaptureToast" },
+    { "do": "action", "action": "shortcutsHeldByMacOS" },
+    { "do": "expectToast", "says": "macOS holds" },
+    { "do": "snapshot", "name": "2-note-over-capture", "window": "Toast" }
+  ]
+}

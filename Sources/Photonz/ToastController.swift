@@ -9,8 +9,9 @@ import SwiftUI
 ///
 /// Newest toast sits in the corner; older ones stack upward. Adding pushes the
 /// stack up; dismissing lets the ones above slide back down. Each toast holds
-/// full opacity for 2s, fades over the next 5s, then removes itself — unless the
-/// pointer is over it, which pins it open and reveals Edit / Dismiss.
+/// full opacity for 3.5 s, fades over the next 1.5 s, then removes itself, so it
+/// is gone 5 s after it appears (`ToastCorner`) — unless the pointer is over
+/// it, which pins it open and reveals Edit / Dismiss.
 @MainActor
 final class ToastController {
     private final class Item {
@@ -42,8 +43,6 @@ final class ToastController {
     /// What every toast panel calls itself, so a walk can photograph one.
     static let panelTitle = "Toast"
 
-    private let margin: CGFloat = 16
-    private let spacing: CGFloat = 10
     /// Keep the stack from marching off the top of the screen on a capture burst.
     private let maxVisible = 5
 
@@ -103,10 +102,8 @@ final class ToastController {
         // content fades itself in (SwiftUI), and the already-present toasts
         // animate upward to make room. (We must position directly, not via the
         // window animator, which silently no-ops on these borderless panels.)
-        let vf = screen.visibleFrame
-        panel.setFrame(CGRect(x: vf.maxX - margin - size.width,
-                              y: vf.minY + margin,
-                              width: size.width, height: size.height), display: true)
+        let corner = ToastCorner.slots(for: [size], in: screen.visibleFrame)[0]
+        panel.setFrame(CGRect(origin: corner, size: size), display: true)
         panel.alphaValue = 1
         AppFront.showFloating(panel, takingKeys: false)
         layout(animated: true)
@@ -146,7 +143,8 @@ final class ToastController {
                 (action.label, { [weak self] in action.run(); self?.remove(id, animated: true) })
             },
             onDismiss: { [weak self] in self?.remove(id, animated: true) },
-            holdSeconds: Experiments.shared.captureToastHoldSeconds * (action == nil ? 1 : 4),
+            holdSeconds: ToastCorner.holdSeconds(offeringAButton: action != nil,
+                                                 hold: Experiments.shared.captureToastHoldSeconds),
             fadeSeconds: Experiments.shared.captureToastFadeSeconds)
         let hosting = NSHostingView(rootView: view)
         let size = hosting.fittingSize
@@ -156,10 +154,8 @@ final class ToastController {
 
         items.insert(item, at: 0)
 
-        let vf = screen.visibleFrame
-        panel.setFrame(CGRect(x: vf.maxX - margin - size.width,
-                              y: vf.minY + margin,
-                              width: size.width, height: size.height), display: true)
+        let corner = ToastCorner.slots(for: [size], in: screen.visibleFrame)[0]
+        panel.setFrame(CGRect(origin: corner, size: size), display: true)
         panel.alphaValue = 1
         AppFront.showFloating(panel, takingKeys: false)
         layout(animated: true)
@@ -193,10 +189,8 @@ final class ToastController {
 
         items.insert(item, at: 0)
 
-        let vf = screen.visibleFrame
-        panel.setFrame(CGRect(x: vf.maxX - margin - size.width,
-                              y: vf.minY + margin,
-                              width: size.width, height: size.height), display: true)
+        let corner = ToastCorner.slots(for: [size], in: screen.visibleFrame)[0]
+        panel.setFrame(CGRect(origin: corner, size: size), display: true)
         panel.alphaValue = 1
         AppFront.showFloating(panel, takingKeys: false)
         layout(animated: true)
@@ -223,6 +217,35 @@ final class ToastController {
             if let progress = item.progress { return progress.title }
             return item.message()
         }
+    }
+
+    /// Where each toast's glass sits, newest first, measured off the panels:
+    /// its size, how far its visible edge is from the right of the screen and
+    /// from the bottom of the usable screen, and the gap to the one below it.
+    /// Probe only, so a walk can say the corner's numbers rather than guess.
+    var playtestGeometry: String? {
+        guard let screen, !items.isEmpty else { return nil }
+        let vf = screen.visibleFrame
+        let full = screen.frame
+        let dock = vf.minY > full.minY ? "the Dock along the bottom, \(Int(vf.minY - full.minY)) pt"
+            : vf.width < full.width ? "the Dock on the side" : "no Dock in the way"
+        var below: CGRect?
+        let parts = items.enumerated().map { index, item -> String in
+            let glass = item.panel.frame.insetBy(dx: ToastCorner.shadowRoom, dy: ToastCorner.shadowRoom)
+            var said = "toast \(index + 1): glass \(Int(glass.width.rounded())) x \(Int(glass.height.rounded())) pt, "
+                + "\(Self.points(vf.maxX - glass.maxX)) from the right, "
+                + "\(Self.points(glass.minY - vf.minY)) from the bottom"
+            if let below { said += ", \(Self.points(glass.minY - below.maxY)) above the one under it" }
+            below = glass
+            return said
+        }
+        return "usable screen \(Int(vf.width)) x \(Int(vf.height)) pt with \(dock); "
+            + parts.joined(separator: "; ")
+    }
+
+    private static func points(_ value: CGFloat) -> String {
+        let rounded = (value * 10).rounded() / 10
+        return rounded == rounded.rounded() ? "\(Int(rounded)) pt" : "\(rounded) pt"
     }
     #endif
 
@@ -291,14 +314,9 @@ final class ToastController {
     /// from its current origin to its slot; the newest (just placed) doesn't move.
     private func layout(animated: Bool) {
         guard let screen else { return }
-        let vf = screen.visibleFrame
-        var moves: [(panel: NSPanel, from: CGPoint, to: CGPoint)] = []
-        var y = vf.minY + margin
-        for item in items {
-            let size = item.panel.frame.size
-            let target = CGPoint(x: vf.maxX - margin - size.width, y: y)
-            moves.append((item.panel, item.panel.frame.origin, target))
-            y += size.height + spacing
+        let slots = ToastCorner.slots(for: items.map { $0.panel.frame.size }, in: screen.visibleFrame)
+        let moves: [(panel: NSPanel, from: CGPoint, to: CGPoint)] = zip(items, slots).map { item, target in
+            (item.panel, item.panel.frame.origin, target)
         }
         if animated {
             animate(moves)
@@ -408,14 +426,14 @@ struct NoteToastView: View {
     @State private var faded = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: ToastCorner.noteSpacing) {
             ZStack {
                 Circle().fill(.quaternary)
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: ToastCorner.noteSymbol, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
-            .frame(width: 34, height: 34)
+            .frame(width: ToastCorner.noteIcon, height: ToastCorner.noteIcon)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -434,10 +452,10 @@ struct NoteToastView: View {
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .frame(width: 244, alignment: .leading)
-        .padding(12)
-        .regularGlass(in: .rect(cornerRadius: 16))
-        .padding(8) // room for the shadow so it isn't clipped, matching ToastView
+        .frame(width: ToastCorner.noteWidth, alignment: .leading)
+        .padding(ToastCorner.notePadding)
+        .regularGlass(in: .rect(cornerRadius: ToastCorner.noteCorner))
+        .padding(ToastCorner.shadowRoom) // room for the shadow so it isn't clipped, matching ToastView
         .opacity(faded && !hovered ? 0 : 1)
         .animation(.easeOut(duration: hovered ? 0.15 : fadeSeconds), value: faded || hovered)
         .playtestHover("toast note") { hovered = $0 }
@@ -457,14 +475,14 @@ struct ProgressToastView: View {
     var progress: ToastProgress
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: ToastCorner.noteSpacing) {
             ZStack {
                 Circle().fill(.quaternary)
                 Image(systemName: progress.symbol)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: ToastCorner.noteSymbol, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
-            .frame(width: 34, height: 34)
+            .frame(width: ToastCorner.noteIcon, height: ToastCorner.noteIcon)
 
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
@@ -481,10 +499,10 @@ struct ProgressToastView: View {
                     .tint(.accentColor)
             }
         }
-        .frame(width: 216)
-        .padding(12)
-        .regularGlass(in: .rect(cornerRadius: 16))
-        .padding(8) // room for the shadow so it isn't clipped, matching ToastView
+        .frame(width: ToastCorner.progressWidth)
+        .padding(ToastCorner.notePadding)
+        .regularGlass(in: .rect(cornerRadius: ToastCorner.noteCorner))
+        .padding(ToastCorner.shadowRoom) // room for the shadow so it isn't clipped, matching ToastView
     }
 }
 
@@ -597,20 +615,24 @@ private struct ToastView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
+                    // Measured at the width it is drawn at: at 96 points
+                    // "Copied to clipboard!" takes two lines, and a toast
+                    // sized for one cut its own Edit row and shadow off.
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: Self.thumbnailSize.width)
+            .frame(width: Self.thumbnailSize.width)
             if case .always(let shortcut) = editAction {
                 editRow(shortcut: shortcut)
             }
         }
-        .padding(8)
-        .regularGlass(in: .rect(cornerRadius: 12))
-        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .padding(ToastCorner.capturePadding)
+        .regularGlass(in: .rect(cornerRadius: ToastCorner.captureCorner))
+        .contentShape(RoundedRectangle(cornerRadius: ToastCorner.captureCorner))
         // Double-click anywhere on the toast = Edit (same as the hover button).
         .onTapGesture(count: 2, perform: onEdit)
         .overlay(alignment: .topTrailing) { hoverControls }
         .opacity(opacity)
-        .padding(8) // room for the shadow / hover controls so they aren't clipped
+        .padding(ToastCorner.shadowRoom) // room for the shadow / hover controls so they aren't clipped
         .fixedSize()
         .onAppear {
             withAnimation(.easeOut(duration: 0.25)) { opacity = 1 }
@@ -626,14 +648,24 @@ private struct ToastView: View {
             }
         }
         .animation(.easeOut(duration: 0.14), value: hovering)
+        // A recording's toast goes up saying Copying and only says Copied once
+        // macOS has closed the file, which can take seconds. Its clock starts
+        // again when the words become final, so the short hold is spent on the
+        // news rather than on the wait for it.
+        .onChange(of: said.state) { _, state in
+            guard state != .underWay, !hovering else { return }
+            withAnimation(.easeOut(duration: 0.18)) { opacity = 1 }
+            startLifecycle()
+        }
     }
 
     /// The box the toast gives a capture. The picture is centred in it at
     /// whatever size `ThumbnailFit` allows, so the box never changes shape.
     /// About half what it was (user 2026-10-28: "I want the thumbnail to be
     /// about half the size if possible, the card must be a lot less
-    /// obnoxiously large").
-    private static let thumbnailSize = CGSize(width: 128, height: 80)
+    /// obnoxiously large"), and a quarter smaller again on 2026-11-23
+    /// ("a bit smaller"): 96 by 60.
+    private static let thumbnailSize = ToastCorner.capturePicture
 
     /// The capture's thumbnail, read live from the store: screenshots show
     /// immediately; a recording's poster frame pops in when its async generation
@@ -646,17 +678,19 @@ private struct ToastView: View {
                 // cropped rather than squeezed into a sliver inside this box,
                 // and a small one is shown at its own size rather than blown up.
                 CaptureThumbnailImage(entry: entry, thumbnail: thumbnail,
-                                      available: Self.thumbnailSize, cornerRadius: 7, compactBadges: true,
+                                      available: Self.thumbnailSize,
+                                      cornerRadius: ToastCorner.capturePictureCorner, compactBadges: true,
                                       store: store)
             } else {
                 ZStack {
                     Rectangle().fill(.quaternary)
                     Image(systemName: entry?.kind == .image ? "photo" : "film")
-                        .font(.system(size: 18))
+                        .font(.system(size: 14))
                         .foregroundStyle(.secondary)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 7))
-                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.primary.opacity(0.12)))
+                .clipShape(RoundedRectangle(cornerRadius: ToastCorner.capturePictureCorner))
+                .overlay(RoundedRectangle(cornerRadius: ToastCorner.capturePictureCorner)
+                    .strokeBorder(.primary.opacity(0.12)))
             }
         }
         .frame(width: Self.thumbnailSize.width, height: Self.thumbnailSize.height)
@@ -670,12 +704,18 @@ private struct ToastView: View {
     /// above it can never push the toast wider.
     private func editRow(shortcut: String?) -> some View {
         Button(action: onEdit) {
-            HStack(spacing: 6) {
+            // Tight gaps and one line each: the row is only as wide as the
+            // 96 point picture, and wider gaps wrapped "Edit" and its key.
+            HStack(spacing: 4) {
                 Image(systemName: "square.and.pencil")
                 Text("Edit")
-                Spacer(minLength: 8)
+                    .lineLimit(1)
+                    .fixedSize()
+                Spacer(minLength: 4)
                 if let shortcut {
                     Text(shortcut)
+                        .lineLimit(1)
+                        .fixedSize()
                         .foregroundStyle(.tertiary)
                         .accessibilityLabel("Shortcut \(shortcut)")
                 }

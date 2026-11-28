@@ -65,6 +65,8 @@ final class AppCoordinator {
     #if PHOTONZ_PLAYTEST
     /// What the bottom-right corner is saying right now, for `expectToast`.
     var playtestToastLines: [String] { toasts.playtestLines }
+    /// Where the corner's toasts sit, for `expectToast`'s note.
+    var playtestToastGeometry: String? { toasts.playtestGeometry }
     var playtestNotesSaid: [String] { toasts.playtestNotesSaid }
     /// The panel of the newest toast, so a `snapshot` of "Toast" photographs
     /// the thing that just got said.

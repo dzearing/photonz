@@ -27,8 +27,8 @@ public enum FeatureCatalog {
 
     /// The built-in toast timing, used whenever the flag is off. Kept here so
     /// the flag's defaults and the app's own behavior can't drift apart.
-    public static let captureToastHoldSeconds: Double = 7
-    public static let captureToastFadeSeconds: Double = 3
+    public static let captureToastHoldSeconds: Double = ToastCorner.holdSeconds
+    public static let captureToastFadeSeconds: Double = ToastCorner.fadeSeconds
 
     public static let captureToastEditFlag = "next-capture-toast-edit"
 
@@ -441,10 +441,10 @@ public enum FeatureCatalog {
                     parameters: [
                         FeatureParameter(name: captureToastHold, label: "Hold (seconds)",
                                          value: .number(captureToastHoldSeconds),
-                                         bounds: NumberBounds(minimum: 1, maximum: 30, step: 1)),
+                                         bounds: NumberBounds(minimum: 1, maximum: 30, step: 0.5)),
                         FeatureParameter(name: captureToastFade, label: "Fade (seconds)",
                                          value: .number(captureToastFadeSeconds),
-                                         bounds: NumberBounds(minimum: 0, maximum: 15, step: 1)),
+                                         bounds: NumberBounds(minimum: 0, maximum: 15, step: 0.5)),
                     ]),
                 releases: [.current, .next],
                 enabledByDefaultIn: []),

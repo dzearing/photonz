@@ -569,8 +569,8 @@ struct FeatureCatalogTests {
     @Test func theToastTimingFlagShipsWithTheBuiltInSeconds() {
         let settings = FeatureCatalog.defaultSettings(for: .current)
         #expect(!settings.isEnabled(FeatureCatalog.captureToastTimingFlag))
-        #expect(settings.number(FeatureCatalog.captureToastTimingFlag, FeatureCatalog.captureToastHold) == 7)
-        #expect(settings.number(FeatureCatalog.captureToastTimingFlag, FeatureCatalog.captureToastFade) == 3)
+        #expect(settings.number(FeatureCatalog.captureToastTimingFlag, FeatureCatalog.captureToastHold) == 3.5)
+        #expect(settings.number(FeatureCatalog.captureToastTimingFlag, FeatureCatalog.captureToastFade) == 1.5)
     }
 }
 

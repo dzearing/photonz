@@ -12294,6 +12294,7 @@ private final class Run {
         let corner = lines.isEmpty
             ? "nothing in the corner"
             : "the corner says " + lines.map { "\"\($0)\"" }.joined(separator: ", ")
+            + (coordinator.playtestToastGeometry.map { " (\($0))" } ?? "")
         if absent == true, says == nil {
             guard lines.isEmpty else {
                 throw Failure(description: "a walk expected no toast at all, and \(corner)")
@@ -12315,7 +12316,7 @@ private final class Run {
                 + "that asked for it, so nothing saying this means the app did the work and "
                 + "never said so.")
         }
-        return "a toast says \"\(says)\", as claimed"
+        return "a toast says \"\(says)\", as claimed; \(corner)"
     }
 
     private func checkCue(says: String) throws -> String {

@@ -1,0 +1,30 @@
+{
+  "feature": "Smaller corner toasts, closer to the corner, gone in half the time",
+  "epic": "measure-redline",
+  "summary": "The notices in the bottom-right corner after a capture, a recording or a note are about a quarter smaller, sit 10 points from the corner instead of 24, and are gone 5 seconds after they appear instead of 10. Pointing at one still keeps it up.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on the probe with toast-corner-size-and-time-walk, which reads every toast's glass off its panel: Dock along the bottom, usable screen 1728 by 1028 points.",
+  "switched": {},
+  "try": [
+    { "do": "Press Shift Command 4 and drag over anything. Watch the corner: the toast is smaller and tucked in close.", "shot": "2026-11-28-toast-corner-capture-after-sc.png" },
+    { "do": "Count: it holds for about three and a half seconds, fades for one and a half, and is gone by five." },
+    { "do": "Take another screenshot and keep the pointer on its toast for ten seconds. It stays; move off and it fades again." },
+    { "do": "Look at the picture: when a note arrives while a capture toast is up, the two stack upward 20 points apart, right edges lined up (a new capture clears the corner instead, so two screenshots never stack).", "shot": "2026-11-28-toast-corner-side-by-side.png" },
+    { "do": "Record a few seconds of the screen and stop: the toast says Copying, then Copied, and its five seconds start when it says Copied.", "shot": "2026-11-28-toast-corner-recording-after-sc.png" },
+    { "do": "With a toast up, press Shift Command 4 again: the corner clears before the capture begins, as before." }
+  ],
+  "evaluate": [
+    "Is five seconds long enough to read Copied and reach for Edit, or does it now leave too soon?",
+    "Does the capture toast still read at a glance with its picture at 96 by 60 and its caption on two lines?",
+    "Does 10 points from the corner feel tucked in, or now too tight against the Dock?",
+    "Is the note toast, which is narrower but a line taller because its second line wraps, still easy to read?"
+  ],
+  "rough": [
+    "Measured, before and after (glass, not counting the 8 point clear area for the shadow): capture toast 144 x 142 pt to 108 x 131 pt; note toast 268 x 79 pt to 202 x 86 pt; gap to the right of the screen and to the top of the Dock 24 pt to 10 pt; stacked toasts 26 pt to 20 pt apart; a plain toast still on screen 6 s after it appeared before, gone by then after.",
+    "The capture toast is only 8 per cent shorter, not a quarter: at 96 points wide 'Copied to clipboard!' takes two lines where it took one. The note toast is 25 per cent narrower but 7 points taller for the same reason, its second line wrapping.",
+    "The two-stacked pictures are composed from the probe's own photographs of each toast panel, placed at the positions the walk measured, on a plain backdrop with a strip standing for the Dock: the walk photographs one panel at a time and never the person's screen.",
+    "Measured live only with the Dock along the bottom. The Dock hidden or on the side is covered by the unit tests (ToastCornerTests), not by a picture.",
+    "A recording's toast now starts its clock again when its words change from Copying to Copied, so the shorter hold is not spent waiting for macOS to close the file.",
+    "The Experiments window's Capture toast timing sliders now step by half a second and start at 3.5 and 1.5.",
+    "No mock page covers the corner toasts."
+  ]
+}

@@ -23636,3 +23636,9 @@ announced 0.25.0.
 - Closed at the user's word: the median has been 1 refresh since 11-23 and the worst 2 since pass 8. Clean main 9a24ddd03 measured medium 1/2 and hunt 1/2, hunt frame and sight worst 2; scrub walks green.
 - Found: the hunt's late pictures are 2-pass draws whose GPU wait runs 4 to 5.5 ms. Half-size pictures while dragging did not shorten it. A standalone Core Image benchmark showed the GPU clocking down between light once-a-refresh draws: 0.18 ms back to back, 1.4 to 1.7 ms at 8.3 ms spacing.
 - No code landed. The worst-of-1 bar and these leads are now the p2 task `scrubbing-a-long-edit-shows-the-moment-under-the`.
+
+## 2026-11-28 — corner toasts smaller, closer, quicker
+
+- Toasts are about a quarter smaller (capture picture 96 x 60), sit 10 pt from the corner (was 24) and are gone in 5 s (hold 3.5, fade 1.5; was 7 + 3). Numbers live in `PhotonzCore/ToastCorner.swift`, tested by `ToastCornerTests`; the Experiments timing sliders step by 0.5.
+- A recording's toast restarts its clock when it stops saying Copying, so the short hold is not spent on the wait.
+- New walk `toast-corner-size-and-time-walk`; `expectToast` now reports where each toast's glass sits.

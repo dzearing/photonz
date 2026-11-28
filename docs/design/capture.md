@@ -207,7 +207,9 @@ The `NSStatusItem` menu is the always-available entry point:
 4. **Post-capture feedback = bottom-right toasts** (re-revised 2026-06-27;
    `ToastController`). Each capture pops a small glass toast (thumbnail +
    "Copied to clipboard") on its own borderless non-activating panel — gaps
-   between stacked toasts stay click-through. Holds 7s, fades 3s; hover pins it
+   between stacked toasts stay click-through. Holds 3.5 s, fades 1.5 s, sits
+   10 pt from the corner with a 96 by 60 picture (2026-11-28, `ToastCorner`:
+   the user found them too big, too far in and too slow); hover pins it
    open and reveals **Edit / Dismiss**; **double-click anywhere on the toast =
    Edit** (2026-07-03). Toasts must never take key focus (`canBecomeKey =
    false`) — stealing key from whatever the user is typing in caused stray
