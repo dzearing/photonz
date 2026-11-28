@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 15,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T05:37:40.028Z",
-  "updated": "2026-11-28T22:00:20.733Z",
+  "updated": "2026-11-28T22:45:27.239Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-11-25-202519.ips\nException: EXC_BREAKPOINT SIGTRAP\nMessages: \nStack (app frames):\nPassSampler.othersNow() (PassSampler.swift:144)\nPassSampler.run() (PassSampler.swift:66)",
@@ -46,6 +46,29 @@
     {
       "t": "2026-11-28T22:00:20.732Z",
       "note": "seq 100 -> 15"
+    },
+    {
+      "t": "2026-11-28T22:18:06.325Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-28T22:33:43.879Z",
+      "note": "Reproduced 2026-11-28: a standalone churn of short threads (/tmp/pass-repro/main.swift, swiftc -O, 20 s) read every thread's bounds the way othersNow does: 'reads 4453873 would-overflow 4515 zero-high 0', every one 'high 0x3 size 0x80000'. 0x3 is ESRCH, which pthread_get_stackaddr_np hands back for a thread it no longer recognises; 0x80000 is exactly x0 in the 2026-11-26 21:09 report. So high - size overflowed. The inline guard in 01c80bf53 (22:37 on 11-26, after the last crash) already skips it; no probe crash report since. This run moves the check into PhotonzCore (ThreadStackBounds.make, also rejects a top that is not 16-byte aligned) with ThreadStackBoundsTests, the crash's own values among them, and uses it at both sites in PassSampler."
+    },
+    {
+      "t": "2026-11-28T22:45:27.079Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-11-28T22:45:27.152Z",
+      "note": "Verified: ThreadStackBoundsTests (4) pass, full Scripts/test.sh green; Scripts/perf/pass-profile.sh on a copy of speed-walk.json (compare step dropped, 20 s wait added) ran status ok with the sampler on, 53 passes written, no new Probe crash report. The week-of-walks item: no report with this signature since the inline guard landed 2026-11-26 22:37 (two days); crash watch logs onto this task if it returns. No walk owns this (probe-only sampler)."
+    },
+    {
+      "t": "2026-11-28T22:45:27.237Z",
+      "note": "Cause reproduced: an exiting thread reads its stack top as ESRCH (0x3) with size 0x80000, so high - size overflowed. Bounds check now ThreadStackBounds.make in PhotonzCore with tests carrying the crash's values, used at both reads in PassSampler (b70b70d71). Suite green; a pass profile ran clean; no crash report since 2026-11-26 21:09."
     }
-  ]
+  ],
+  "started": "2026-11-28T22:18:06.324Z",
+  "walks": [],
+  "completed": "2026-11-28T22:45:27.238Z"
 }

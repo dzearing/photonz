@@ -19639,3 +19639,9 @@
 {"t":"2026-11-28T22:16:54.352Z","ev":"task_resequenced","id":"an-agent-can-watch-its-own-video-and-tell-whethe","from":65,"to":31}
 {"t":"2026-11-28T22:16:54.428Z","ev":"task_note","id":"an-agent-can-watch-its-own-video-and-tell-whethe"}
 {"t":"2026-11-28T22:17:46.938Z","ev":"manager","filed":1,"readyBefore":83,"readyAfter":83,"report":"queue/manager/2026-11-28-1420.md"}
+{"t":"2026-11-28T22:18:06.248Z","ev":"manager_pass","exit":0,"ready":83}
+{"t":"2026-11-28T22:18:06.327Z","ev":"task_started","id":"the-app-crashed-in-passsampler-othersnow","title":"The app crashed in PassSampler.othersNow","priority":"p1-high"}
+{"t":"2026-11-28T22:33:43.881Z","ev":"task_note","id":"the-app-crashed-in-passsampler-othersnow"}
+{"t":"2026-11-28T22:45:27.081Z","ev":"task_walks","id":"the-app-crashed-in-passsampler-othersnow","walks":[]}
+{"t":"2026-11-28T22:45:27.154Z","ev":"task_note","id":"the-app-crashed-in-passsampler-othersnow"}
+{"t":"2026-11-28T22:45:27.240Z","ev":"task_done","id":"the-app-crashed-in-passsampler-othersnow","from":"in_progress","note":"Cause reproduced: an exiting thread reads its stack top as ESRCH (0x3) with size 0x80000, so high - size overflowed. Bounds check now ThreadStackBounds.make in PhotonzCore with tests carrying the crash's values, used at both reads in PassSampler (b70b70d71). Suite green; a pass profile ran clean; no crash report since 2026-11-26 21:09."}
