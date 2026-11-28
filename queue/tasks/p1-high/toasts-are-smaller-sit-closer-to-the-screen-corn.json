@@ -5,11 +5,11 @@
   "epic": "measure-redline",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-23T15:53:00.275Z",
-  "updated": "2026-11-28T22:00:29.030Z",
+  "updated": "2026-11-28T23:47:57.767Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-23: \"can you make the toasts for photonz a bit smaller, a little closer to the corner of the screen, and maybe fade out in half the time? they're rather annoying and stay there too long\". This applies to Current and Next (the toast is shared code and the timing flag is in both releases).\n\nWhere: Sources/Photonz/ToastController.swift: margin = 16 (line ~45), placed at vf.maxX - margin - width, vf.minY + margin (~106, ~159, ~196); NoteToastView .frame(width: 244) .padding(12) .padding(8) for the shadow (~437-440); ToastView thumbnailSize 128x80 (~636), .padding(8), glass corner radius 12, .padding(8) shadow room; a button toast holds captureToastHoldSeconds * 4 (~149). Timing defaults: Sources/PhotonzCore/FeatureCatalog.swift:30-31 captureToastHoldSeconds = 7, captureToastFadeSeconds = 3, also the Experiments parameters (~439-444) and Experiments.swift:136-141. The doc comment at ToastController.swift:12 ('full opacity for 2s, fades over the next 5s') is already stale; fix it to the new truth.\n\nTrap: the 8 point clear area around each toast exists so the shadow and hover controls are not clipped, so to get closer to the corner reduce the margin rather than that area, or the shadow gets cut off. Thumbnail rendering (CaptureThumbnailView, fixedHeight) may size its poster from the old 80 point height: check recordings' poster frames still fill the smaller picture sharply.",
@@ -65,6 +65,38 @@
     {
       "t": "2026-11-28T22:00:29.029Z",
       "note": "seq 90 -> 20"
+    },
+    {
+      "t": "2026-11-28T22:57:33.063Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-28T23:12:48.391Z",
+      "note": "Before, measured on the probe (toast-corner-size-and-time-walk on HEAD numbers): capture toast glass 144x142 pt, note 268x79 pt, both 24 pt from the right and from the bottom of the usable screen (Dock at the bottom, 56 pt), stacked glass 26 pt apart, and the capture toast still up 6 s after it appeared (10 s life)."
+    },
+    {
+      "t": "2026-11-28T23:12:48.470Z",
+      "note": "Adversarial pass: with a 3.5 s hold a recording whose file takes 3 s to close would be fading before its toast says Copied. Chose restarting the toast's clock when its words become final over holding Copying toasts longer, because the short hold should be spent on the news, not on the wait (a-recording-opens-at-stop-walk is exactly this case). Chose 4 pt between stacked panels (glass 20 pt apart, was 26) over overlapping the shadow rooms, because overlapping clear panel areas could swallow clicks meant for the toast below."
+    },
+    {
+      "t": "2026-11-28T23:12:48.551Z",
+      "note": "owns these walks: toast-corner-size-and-time-walk, a-recording-opens-at-stop-walk, capture-shortcuts-clear-the-corner-walk, screenshot-reaches-the-clipboard-walk"
+    },
+    {
+      "t": "2026-11-28T23:47:57.650Z",
+      "note": "After: capture glass 108x131 (picture 96x60), note 202x86, 10 pt from the right and from the Dock, stacked 20 pt apart, gone within 6 s (walk asserts present at ~3.2 s, absent at ~6 s). Fixed two things the smaller width broke, both seen in the walk's pictures: the Edit row wrapped ('Edi t'), and the caption's second line made the toast overflow its panel and lose its bottom edge and shadow. Pictures looked at: capture before/after, note after, side-by-side composite, recording 'Copied' card (poster sharp at 96x60). Walks green: toast-corner-size-and-time, a-recording-opens-at-stop, capture-shortcuts-clear-the-corner, screenshot-reaches-the-clipboard, capture-to-redline-steps. Focus drill on the new walk: clean. Not run: saving-a-long-edit-into-history-timing-walk (minutes of Retina writing; it only expects Saving 1 s in, unaffected). Hover keep-alive is unchanged code, not driven by a walk. Left rough, below the bar: the note toast is a line taller because its detail wraps at 184 pt."
+    },
+    {
+      "t": "2026-11-28T23:47:57.765Z",
+      "note": "Toasts a quarter smaller (capture picture 96x60, note 184 wide), 10 pt from the corner (was 24), gone in 5 s (3.5 hold + 1.5 fade, was 7 + 3); ToastCorner in PhotonzCore with tests, Experiments sliders default to the new timing. Verified by toast-corner-size-and-time-walk measurements and four existing toast walks; audit 2026-11-28-toast-corner.json. Commit 1d1c9a62d."
     }
-  ]
+  ],
+  "started": "2026-11-28T22:57:33.062Z",
+  "walks": [
+    "toast-corner-size-and-time-walk",
+    "a-recording-opens-at-stop-walk",
+    "capture-shortcuts-clear-the-corner-walk",
+    "screenshot-reaches-the-clipboard-walk"
+  ],
+  "completed": "2026-11-28T23:47:57.766Z"
 }
