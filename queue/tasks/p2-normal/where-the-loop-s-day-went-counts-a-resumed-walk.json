@@ -9,7 +9,7 @@
   "release": "next",
   "area": "loop",
   "created": "2026-10-23T14:08:35.106Z",
-  "updated": "2026-11-27T14:49:25.369Z",
+  "updated": "2026-11-28T21:33:08.736Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by the a-full-walk-check-that-gets-stopped-picks-up-whe runner on 2026-10-22 (left rough: count reads one high) and again by the 2026-10-23 digest, which had to read queue/loop.log to find that the three runs were the 2026-10-22T11:15Z run stopped at 989 of 1011, its 7 minute pick-up (queue/sweep/2026-10-22-095234.log, 25 walks), and the 2026-10-23T11:41Z run stopped at 453 of 1015 when the person came back. Code: queue/bin/loop-day.mjs.",
@@ -144,6 +144,10 @@
     {
       "t": "2026-11-27T14:49:25.368Z",
       "note": "seq 220 -> 230"
+    },
+    {
+      "t": "2026-11-28T21:33:08.735Z",
+      "note": "triage 2026-11-28: seen again. loop-day.mjs --hours 24 on 2026-11-28 reported 'tasks 13m, 1 task' for a day on which no task did any work: every runner from 07:56 on 27 November ended in seconds on the weekly usage limit, and the 13 minutes was one such runner (14:28 to 14:41) that straddled the Mac going to sleep on battery. A runner that ended on a usage limit, and time the Mac spent asleep, should count as neither building nor overhead."
     }
   ]
 }

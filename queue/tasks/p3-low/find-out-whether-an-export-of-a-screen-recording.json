@@ -5,11 +5,11 @@
   "epic": "video-cutting",
   "priority": "p3-low",
   "seq": 70,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-11-22T21:16:55.134Z",
-  "updated": "2026-11-23T15:11:26.452Z",
+  "updated": "2026-11-28T21:33:01.204Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Unreproduced; found while fixing the-frame-shown-at-a-whole-second-is-the-one-tha (2026-11-22). Readers: MovieFrameStream.frameAndSurface steps on while the next sample is at least as near the moment (nearest); MovieSweepGrid.arrived fills a grid frame with the latest sample starting no more than MovieSweepGrid.lateSampleMS (1ms) after it (on screen); MovieDecoder seeks with MovieRef.seekSlopMS (16ms) either way, which on the probe showed the on-screen frame. On CFR 30fps all three give frame N at N/30 s (Tests/PhotonzMediaTests/WholeSecondFrameTests.swift). For a VFR clip with samples at 0 and 1000ms, nearest at grid 600ms would be the 1000ms sample, on-screen the 0ms one. TestClip.write only writes evenly spaced frames, so a test needs a writer with chosen presentation times. MovieFrameStreamTests assert nearest-frame on purpose, so changing it is a decision about frame-rate conversion for 24/25/60fps sources too.",
@@ -33,6 +33,10 @@
     {
       "t": "2026-11-23T15:11:26.451Z",
       "note": "seq 4100 -> 70"
+    },
+    {
+      "t": "2026-11-28T21:33:01.203Z",
+      "note": "folded into a-60-frame-a-second-recording-edits-and-exports: re-timing exports to the recording's own rate is where export and canvas must agree on uneven frame times; never seen happen on its own"
     }
   ]
 }
