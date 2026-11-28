@@ -3,13 +3,13 @@
   "title": "A jump on a wide edit shows its picture whole, and Space with it starts sooner",
   "goal": "Clicking somewhere new on a paused 50 track edit draws the new place in pieces, some clips missing until each is read, and Space pressed in the same instant waits a quarter to half a second. A jump should show the new place once, whole, and playing from it should follow as fast as it can.",
   "epic": "video-perf",
-  "priority": "p1-high",
+  "priority": "p2-normal",
   "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-25T19:45:41.201Z",
-  "updated": "2026-11-27T22:41:06.323Z",
+  "updated": "2026-11-28T22:00:19.911Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-25: walk with setup {forget:[all],wideEdit:50}, steps speed pictures fromMS 10000 (and 62000) when [atOnce]: 5 nothing drawn at 0:10.0, 10 at 1:02.0, both in the one picture the jump itself submits (scrubDocument -> documentMomentChanged -> submit). speed starts when [atOnce] gives the waits. The wait is decoding: skipped/decoded counts per clip showed 30 to 110 samples from the key frame each, few of them skippable, about 600 a second on one decoder. Ideas not tried: hold the picture on a paused jump the way holdsPictureForStart does; small all-intra stand-ins kept per recording.",
@@ -130,6 +130,14 @@
     {
       "t": "2026-11-27T22:41:06.322Z",
       "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-28T22:00:19.823Z",
+      "note": "priority p1-high -> p2-normal"
+    },
+    {
+      "t": "2026-11-28T22:00:19.910Z",
+      "note": "User, 2026-11-28: 'please, deprioritize the perf work if it's good enough'. Intake judged this good enough for now (or not user-visible) and moved it to p2 behind the sizzle reel work; pick it up when p1 is clear."
     }
   ],
   "walks": [

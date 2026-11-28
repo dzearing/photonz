@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-24T14:19:29.000Z",
-  "focus": "video-perf",
+  "updated": "2026-11-28T21:45:00.000Z",
+  "focus": "video-sizzle",
   "principles": [
     "Feature work dominates. Foundational work earns its place by unblocking the feature in focus, and says which one in its goal.",
     "Every area of the window has one purpose, and everything in it serves that purpose. Putting a control in an area whose purpose it does not share (zoom in the tool bar, a meter in the timeline bar, a sentence in the chrome) confuses people, however useful the control is. Elegant, easy to understand and sensible to an end user beats complete. (The user, 2026-09-29.)",

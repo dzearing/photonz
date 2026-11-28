@@ -3,13 +3,13 @@
   "title": "A 60 frame a second edit plays every one of its 60 frames",
   "goal": "Once an edit made from 60 frame recordings is a 60 frame edit, playing it should show all 60 frames a second, through every cut and transition, without the sound, scrubbing or editing getting any slower. Today playback steps at 30 a second, so a recording that was smooth when it was made looks half as smooth in the editor.",
   "epic": "video-perf",
-  "priority": "p1-high",
+  "priority": "p2-normal",
   "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:24:09.055Z",
-  "updated": "2026-11-27T14:49:22.643Z",
+  "updated": "2026-11-28T22:00:20.218Z",
   "deps": [
     "a-60-frame-a-second-recording-edits-and-exports"
   ],
@@ -47,6 +47,14 @@
     {
       "t": "2026-11-27T14:49:22.642Z",
       "note": "seq 60 -> 50"
+    },
+    {
+      "t": "2026-11-28T22:00:20.141Z",
+      "note": "priority p1-high -> p2-normal"
+    },
+    {
+      "t": "2026-11-28T22:00:20.217Z",
+      "note": "User, 2026-11-28: 'please, deprioritize the perf work if it's good enough'. Intake judged this good enough for now (or not user-visible) and moved it to p2 behind the sizzle reel work; pick it up when p1 is clear."
     }
   ]
 }

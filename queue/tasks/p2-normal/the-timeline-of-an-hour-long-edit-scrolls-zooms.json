@@ -3,13 +3,13 @@
   "title": "The timeline of an hour-long edit scrolls, zooms and redraws at 120 Hz with hundreds of clips",
   "goal": "On a long edit the timeline is where a person spends their time, and it is the part most likely to slow down as clips pile up: every clip bar, thumbnail strip and waveform drawn again when anything moves. Make the timeline of the 60 minute reference edit, several hundred clips, scroll, zoom and follow a playing playhead at the display's 120 Hz, and keep an edit on it inside one frame.",
   "epic": "video-perf",
-  "priority": "p1-high",
+  "priority": "p2-normal",
   "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-13T04:57:39.758Z",
-  "updated": "2026-11-27T16:04:16.859Z",
+  "updated": "2026-11-28T22:00:19.749Z",
   "deps": [
     "a-speed-walk-measures-the-long-reference-edit-th"
   ],
@@ -107,17 +107,9 @@
       "note": "Pass 2 landed (f76901a22): busy lanes paint plain clips and cuts; zoom 567 -> 50 ms a frame, edits 150-245 ms. Bars of 8.3 ms and 16 ms not reached; next is painting clips that show pictures."
     },
     {
-      "t": "2026-11-27T16:04:16.858Z",
-      "note": "... 129 earlier entries elided",
-      "elided": 129
-    },
-    {
-      "t": "2026-11-22T16:27:31.012Z",
-      "note": "Pass 23 (2026-11-22). Main red at start: run 45032918386 slice 1 exited 4, parked (every test sat ~784 s, none failed), not this task; folded into a-test-slice-on-github-that-crashes-once-still-f. Baseline at 1f9984666 (60 min edit, timeline measure, load 2-5): zoom in 14 late of 240 (worst 44 ms), out 11 (25), near Fit 82 of 648 (42), scroll 13 of 360 (27). Per-frame split of the pass sampler (frame labels): the worst zoom in frame is frame 1, a 27.8 ms pass: TimelinePaintedPicture.lay 9.3 ms + lane getter 5.3. Traced why: at rest after Fit each lane's canvas is the drawn stretch (0..7.2M ms, 3112 pt); the first zoom step holds a window+sliver canvas at the SAME scale, so pass 21's late lay (scale changes only) did not apply and every lane rebuilt."
-    },
-    {
-      "t": "2026-11-22T16:27:31.084Z",
-      "note": "Pass 23 change: (1) TimelineLaneFrame.isZoom (holding/zooming true, scrolling false; tested): on a zoom's frame a picture moving to any new canvas lays late. (2) A hold begun from lanes painting the drawn stretch keeps it (TimelineHeldPainting.paintedMS, read in the timelineZoom setter before the write; TimelineLaneFrame.holding(painted:), tested), so frame 1 is the at-rest lane stretched and LanePaintingKept hits. (3) TimelinePaintedPicture.asked (a number per painting view build): a body run only because the lane frame changed keeps its picture. A/B one build, throwaway switches, alternating: late lay alone zoom in late 24/18/15 -> 13/14/14, worst unchanged; both: zoom in worst 42-44 -> 26/28, near Fit late 84-95 -> 74/77 (final build 90/90, so noise), first frame pass 28 -> ~20 ms under the profiler (lanes 2.6 ms, no lays). 13 walks green (task's 10 + an-editing-session, timeline-zooms-out-past-the-end, hour-long open); speed-walk ok; Scripts/test.sh exit 0. Looked at Fit and after-pinch captures of the 60 min edit: lanes filled, cuts, names, fade diamonds in place (the first zoom frame cannot be photographed: snapshots land after the 30 ms settle). Rule in docs/design/video.md 8f. Audit queue/audits/2026-11-22-timeline-hour-long-pass23-first-zoom-frame.json. Landed be620f3e0."
+      "t": "2026-11-28T22:00:19.748Z",
+      "note": "... 131 earlier entries elided",
+      "elided": 131
     },
     {
       "t": "2026-11-22T16:27:31.158Z",
@@ -506,6 +498,14 @@
     {
       "t": "2026-11-27T16:04:16.857Z",
       "note": "unparked: runners are failing regardless of which task runs, so the earlier failures were not this task"
+    },
+    {
+      "t": "2026-11-28T22:00:19.671Z",
+      "note": "priority p1-high -> p2-normal"
+    },
+    {
+      "t": "2026-11-28T22:00:19.747Z",
+      "note": "User, 2026-11-28: 'please, deprioritize the perf work if it's good enough'. Intake judged this good enough for now (or not user-visible) and moved it to p2 behind the sizzle reel work; pick it up when p1 is clear."
     }
   ],
   "started": "2026-11-27T15:59:05.736Z",

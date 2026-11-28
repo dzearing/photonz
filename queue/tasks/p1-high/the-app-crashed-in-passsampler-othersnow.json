@@ -4,12 +4,12 @@
   "goal": "Crash watch caught a crash in the loop's probe app at 2026-11-25 20:25:19.00 -0800: EXC_BREAKPOINT (SIGTRAP) in PassSampler.othersNow() < PassSampler.run(). Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 15,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T05:37:40.028Z",
-  "updated": "2026-11-27T14:49:23.061Z",
+  "updated": "2026-11-28T22:00:20.733Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-11-25-202519.ips\nException: EXC_BREAKPOINT SIGTRAP\nMessages: \nStack (app frames):\nPassSampler.othersNow() (PassSampler.swift:144)\nPassSampler.run() (PassSampler.swift:66)",
@@ -42,6 +42,10 @@
     {
       "t": "2026-11-27T14:49:23.060Z",
       "note": "seq 110 -> 100"
+    },
+    {
+      "t": "2026-11-28T22:00:20.732Z",
+      "note": "seq 100 -> 15"
     }
   ]
 }
