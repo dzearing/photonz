@@ -5,11 +5,11 @@
   "epic": "video-perf",
   "priority": "p1-high",
   "seq": 10,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-23T14:48:45.395Z",
-  "updated": "2026-11-28T21:59:41.445Z",
+  "updated": "2026-11-28T22:10:45.524Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Carried from a-long-edit-with-transitions-plays-scrubs-and-ed (closed 2026-11-23). lag = refreshes since the hand was at the moment the picture carries (a stand-in frame counts as caught up); frame lag = the exact frame under the hand; sight lag = the frames the picture is really drawn from (SpeedWalk.ScrubTally). The medium drag's frame lag and sight lag worst are shown but not judged since 2026-11-23 (SpeedCompare.isJudged: 17 to 81 at the median on unchanged code); its lag worst is judged. Passes 20 to 22 made the hunt follow the hand (MovieSweep.window(follows:), restingPass, MovieFrameQueue.placesStillShown): hunt frame worst 43 -> 3. Lead from pass 22: the hunt's ~20 ms looks with an idle main thread (display link or render server; Metal System Trace needs developer mode). Lag worst 3-10 on medium in 45 runs: which moment is late is chance, so look at the per-look dump (temporary) before changing anything.",
@@ -275,6 +275,18 @@
     {
       "t": "2026-11-28T21:59:41.444Z",
       "note": "User, 2026-11-28: 'the one right now - scrubbing a long edit never trails... wasn't that already good'. Intake read: medians met since 2026-11-23, worst 2 refreshes (about 17 ms at 120 Hz) since pass 8, after 10 claims. Finish the pass in hand, land it if it helps, and close this task done with the numbers; file the last refresh (lag worst 1) as one p2 follow-up with the command that measures it rather than another pass here. Rule of thumb from the user's reaction: a task whose user-visible goal is met does not keep its p1 claim chasing the last unit of a bar."
+    },
+    {
+      "t": "2026-11-28T22:10:45.359Z",
+      "note": "Pass 9 found (per-picture dump with Core Image timings, temporary, /tmp/scrubana/pass9-dump.patch): every late hunt look is a 2-pass draw whose GPU wait is 4-5.5 ms against the usual 2.4 (planning 1-1.7 ms, recipe 0.3 ms). Half-size pictures while the hand moves (864x559) did not shorten it (kernel 2.7 -> 3.0 ms), so it is not pixel bound. A standalone Core Image benchmark shows the same draw waits 0.18 ms back to back and 1.4-1.7 ms once every 8.3 ms: the GPU clocks down between light once-a-refresh loads, and a tiny keep-awake blit every 1-3 ms did not help. Nothing landed from this pass: the one experiment made it worse and was reverted."
+    },
+    {
+      "t": "2026-11-28T22:10:45.437Z",
+      "note": "Closing numbers on clean main 9a24ddd03 (Scripts/perf/speed-walk.sh, 2026-11-28 14:00, exit 0, 51 numbers within baseline): lag median 1 / worst 2 for medium and hunt; hunt frame and sight worst 2 and 2 (item 2 met); scrub-never-blacks-out-walk and hear-the-scrub-walk green. Item 1 (worst 1) not reached and the baseline not rewritten: carried, with the pass 9 finding and leads, to scrubbing-a-long-edit-shows-the-moment-under-the (p2), as the user asked on 2026-11-28."
+    },
+    {
+      "t": "2026-11-28T22:10:45.522Z",
+      "note": "Closed at the user's word (2026-11-28) with the goal a person sees met: dragging the playhead over the 6 minute edit reads 1 refresh behind at the median and 2 at worst (medium and hunt), hunt frame and sight worst 2, scrub walks green, on clean main 9a24ddd03. Pass 9 landed no code (half-size drawing while dragging made it worse); its finding, that the last refresh is the GPU clocking down between once-a-refresh draws, and the lag-worst-1 bar went to the p2 follow-up scrubbing-a-long-edit-shows-the-moment-under-the."
     }
   ],
   "walks": [
@@ -283,5 +295,6 @@
     "hear-the-scrub-walk"
   ],
   "started": "2026-11-28T21:34:02.517Z",
-  "failures": 0
+  "failures": 0,
+  "completed": "2026-11-28T22:10:45.523Z"
 }

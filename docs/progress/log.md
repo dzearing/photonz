@@ -23630,3 +23630,9 @@ announced 0.25.0.
 - Still open: none over 16 ms. The first frame after rest costs a median of about 14 to 16 ms, for a zoom from Fit and a scroll from rest alike, and passes 16 in about half the runs. It is mostly SwiftUI graph and commit work as the timeline's views leave rest. Near Fit p95 is 8.0 to 8.65 against 8.3.
 - Tried and reverted: a scroll keeping its lane pictures when only the lane's frame changed (6 lays to 0) measured slower in three A/B pairs.
 - No code changed. Next: why frame 1 rebuilds the lane containers.
+
+## 2026-11-28 — Scrub lag, pass 9, task closed (scrubbing-a-long-edit-never-trails-the-pointer-b)
+
+- Closed at the user's word: the median has been 1 refresh since 11-23 and the worst 2 since pass 8. Clean main 9a24ddd03 measured medium 1/2 and hunt 1/2, hunt frame and sight worst 2; scrub walks green.
+- Found: the hunt's late pictures are 2-pass draws whose GPU wait runs 4 to 5.5 ms. Half-size pictures while dragging did not shorten it. A standalone Core Image benchmark showed the GPU clocking down between light once-a-refresh draws: 0.18 ms back to back, 1.4 to 1.7 ms at 8.3 ms spacing.
+- No code landed. The worst-of-1 bar and these leads are now the p2 task `scrubbing-a-long-edit-shows-the-moment-under-the`.

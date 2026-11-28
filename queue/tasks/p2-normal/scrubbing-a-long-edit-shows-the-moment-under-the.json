@@ -1,0 +1,33 @@
+{
+  "id": "scrubbing-a-long-edit-shows-the-moment-under-the",
+  "title": "Scrubbing a long edit shows the moment under the pointer at the very next refresh, even at its worst moment",
+  "goal": "Dragging the playhead over the 6 minute reference edit is now one refresh behind the hand most of the time and two at its worst (about 17 ms at 120 Hz). This is the last step: make even the worst moment of a medium drag and of a back and forth hunt show up at the very next refresh.",
+  "epic": "video-perf",
+  "priority": "p2-normal",
+  "seq": 4100,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-28T22:10:34.210Z",
+  "updated": "2026-11-28T22:10:34.213Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Carried from scrubbing-a-long-edit-never-trails-the-pointer-b (closed 2026-11-28 at the user's word after 9 passes: medians met since 11-23, worst 2 since pass 8). Measure: Scripts/perf/speed-walk.sh (short form, ~2 min), read scrubs[].lagWorstFrames in the results file it prints. Budget: the walk's hand moves 1.5 ms after a refresh and the ask follows ~0.8 ms later, so any picture taking more than ~6 ms move to put-up reads 2. Pass 9 finding (2026-11-28, per-picture dump kept as /tmp/scrubana/pass9-dump.patch, temporary; analysis a9.py/b9.py): every late look in a hunt is a 2-pass draw whose GPU wait runs 4-5.5 ms against a usual 2.4 ms, with Core Image's own planning (startTask) 1-1.7 ms and the recipe build 0.3 ms. Drawing the picture at half size while the hand moves (864x559 instead of 1728x1117) did NOT shorten the GPU part (kernel 2.7 -> 3.0 ms, late looks unchanged or worse), so it is not pixel bound. A standalone Core Image benchmark (/tmp/scrubana/bench/gpu.swift, temporary) shows why: the same 1728x1117 three-filter draw waits 0.18 ms for the GPU back to back but 1.4-1.7 ms (p95 3.4) when drawn once every 8.3 ms: the GPU clocks down between our light once-a-refresh loads. A tiny Metal blit every 1-3 ms to keep it awake did not help. So the remaining 2s are mostly GPU power state, which no public API sets. Leads: (1) fewer GPU passes per picture (each pass pays the cold-GPU latency): look at whether the 2 passes of a hunt picture can become 1; medium transitions are 4-6 passes and 6-7.6 ms. (2) start the draw earlier in the refresh (e.g. draw on pointer event arrival rather than after the move's own work), widening the budget beyond 6 ms. (3) whether a heavier but bounded keep-warm load only while the hand holds the playhead is worth its power cost (not tried beyond tiny blits).",
+  "acceptance": [
+    "Scripts/perf/speed-walk.sh on the 6 minute edit reads scrub lag worst of 1 for the medium drag and the hunt, worst of three runs (2026-11-28: medium 2, hunt 2; medians 1)",
+    "The hunt's frame lag and sight lag worst stay at 1 or 2 (2026-11-28: 2 and 2)",
+    "scrub-never-blacks-out-walk and hear-the-scrub-walk stay green",
+    "The speed walk baseline is rewritten with Scripts/perf/speed-walk.sh --baseline once it is reached"
+  ],
+  "log": [
+    {
+      "t": "2026-11-28T22:10:34.212Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": [
+    "speed-walk",
+    "scrub-never-blacks-out-walk",
+    "hear-the-scrub-walk"
+  ]
+}
