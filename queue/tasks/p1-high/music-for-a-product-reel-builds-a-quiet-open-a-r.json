@@ -1,0 +1,36 @@
+{
+  "id": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+  "title": "Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift",
+  "goal": "Generated music sits at one energy from start to finish, so it cannot carry a reel that shows off new features. Music made for a reel should move the way launch film music does: start small, build tension, land a hit on the reveal, drop back to let a feature breathe, then lift bigger to the end card, with real loud and quiet moments and not one flat level.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 10.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T14:58:38.110Z",
+  "updated": "2026-11-29T14:58:45.141Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-29: \"so far the music i've heard does not sound dynamic, energetic, show dynamic range, no buildups, reveals, that would work with a sizzle reel demoing new features of a product\".\n\nReproduced by the intake window (ffmpeg ebur128 short term, sampled every 2 to 3 s): ~/Library/Application Support/Photonz/Music/music-20261129-050356-1.wav and -2.wav (30 s, made in the app) hold -13 to -15 LUFS from 4 s to the end. ~/Library/Caches/photonz-music-quality/sets/master-only: corporate-1 -17 -17 -16 -16 -15 -15 -13 -11 -11; epic-1 -14 -17 -18 -14 -17 -16 -13 -11 -12; emotional-1 -29 -18 -18 -15 -16 -14 -13 -11 -12; playful-1 -16 -18 -15 -17 -15 -15 -14 -13 -12. So: one slow ramp, no hit, no breakdown.\n\nWhy the quality task does not catch it: generated-music-sounds-commercial-mixed-and-mast (in progress, seq 10) calibrated its score on 16 Audio Network and similar library cues; its 'Biggest rise' reference range is 1.78 to 7.6 dB, and its master took loudness range down (tense-1 19.2 to 12.0 LU, calm-1 11.2 to 6.7, epic-2 15.3 to 9.2; queue/audits/2026-11-29-music-quality-master.md). That work is right about level and tone; this task adds shape on top and wins where they conflict (the master must preserve the plan's dynamics; ride a gain plan before the limiter rather than compressing it flat).\n\nWhere: Scripts/music-model/server.py (POST /compose; the drop marker already reaches it, music-peaks-at-the-drop-marker-walk), Scripts/music-score/ (the score, add the shape lines there so presets can hill climb on them), Sources/Photonz/Music/. Stable Audio 3 handles audio to audio and inpainting; check its licence notes in the comparison audit (queue/audits/2026-11-28-music-model-comparison.md) before relying on a feature.\n\nTraps: a gain envelope alone fakes the numbers (hence the density line); risers and impacts must be generated or synthesised at request time, never a stored sample library of hand picked hits (objectives principle on no stored content applies to Ask, and keeping it general is safer: synthesised risers/impacts are a technique, fine). Do not regress the -14 LUFS and -1 dBTP delivery numbers. The Listen page (queue/listening/pairs.json) has round 1 up and no votes yet.",
+  "acceptance": [
+    "Reproduce first: measure short term loudness (3 s) every 3 s and the arrangement density (onsets per bar, spectral flux, number of active bands) of today's takes, the 12 request set and the app's own recent takes, and put the curves in the audit. The intake window measured on 2026-11-29: two 30 s takes from the app held -13 to -15 LUFS short term for their whole length (about 2 dB of movement), and the mastered corporate, epic, emotional and playful test tracks moved only 5 to 6 dB, mostly one slow ramp with no hit and no breakdown.",
+    "New references that match the job: 10 or more instrumental cues of the kind used under product launch and feature sizzle films (hybrid trailer, modern corporate build, pop electronic launch beds, tech keynote style openers), music only, kept outside the repo like the other references. Measure their energy curves the same way and write down the shapes they share (where the first hit lands, how deep the breakdown is, how much louder the last lift is than the first). The production library references from the quality task are kept for mix and tone but are NOT the bar for shape: their 10th percentile biggest rise is 1.78 dB, which a flat take passes.",
+    "A shape a person or agent can ask for: an energy plan over the length (for example: open, build, hit at the reveal time, breakdown, lift, button ending), with its times taken from the edit where there is one (the drop marker, title pages, cuts), defaulting to a sensible reel shape when there is none. Generation follows the plan by whatever works best, judged by results: section by section generation with continuation, prompt words per section, a composed energy sketch given as starting audio, many takes ranked by how closely they follow the plan, arrangement changes (instruments drop out in the breakdown, drums and bass come in on the hit), risers, impacts and reverse swells at the hits, or a mix of these. Say in the audit what was tried and what each scored.",
+    "The master keeps the shape: loudness, compression and the limiter must not flatten the plan. Measured: the quietest section at least 10 dB under the loudest short term (3 s), the hit at least 6 dB over the 4 bars before it, the breakdown at least 6 dB under the hit, the last lift at least as loud as the first hit, and the whole track still at about -14 LUFS integrated, true peak at or under -1 dBTP.",
+    "Energy is more than level: arrangement density (onsets per bar, active bands) rises into each hit and falls in the breakdown, measured, so a track cannot pass by turning the volume up and down on the same texture.",
+    "Bar to close: on 8 reel requests (four lengths from 15 to 60 s, moods energetic, epic, playful, emotional), at least 6 of 8 meet every shape number above and sit inside the launch references' range for where the hit lands and how deep the breakdown goes. And the user, on the dashboard's Listen page, rates at least 6 of 8 a 4 or 5 for 'would work under a product feature reel', blind against the same requests made today.",
+    "Wired in: the app's Make Music, the music presets task (music-presets-that-build-a-library-of-scored-tra) and the reel skill use the energy plan, and a made track's hit lands within a beat of the edit's drop marker in a walk at Next defaults.",
+    "Audit under queue/audits/ with the energy curves (references, before, after), the method comparison, and a reel added with queue/bin/reel-add.mjs: each request before and after, played under a real reel cut (reel lab 1.4 or 1.5) so the user hears it against picture, with the energy curve drawn under it. Keep the reel small (a still or curve picture with the sound, or 720p at a low bitrate). Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T14:58:38.112Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-29T14:58:45.140Z",
+      "note": "seq 255 -> 10.5"
+    }
+  ]
+}

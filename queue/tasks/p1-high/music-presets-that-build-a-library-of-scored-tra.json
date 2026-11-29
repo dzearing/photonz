@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T14:48:57.636Z",
+  "updated": "2026-11-29T14:58:45.306Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -97,6 +97,10 @@
     {
       "t": "2026-11-29T14:48:57.635Z",
       "note": "seq 20.6 -> 20"
+    },
+    {
+      "t": "2026-11-29T14:58:45.305Z",
+      "note": "Presets hill climb on the shape lines from music-for-a-product-reel-builds-a-quiet-open-a-r as well as the quality score: the user said 2026-11-29 the music has no build or reveal."
     }
   ]
 }
