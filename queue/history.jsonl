@@ -19964,3 +19964,9 @@
 {"t":"2026-11-29T21:28:34.044Z","ev":"task_walks","id":"closing-a-window-stops-its-video-and-sound-at-on","walks":["closing-a-playing-window-stops-its-sound-walk"]}
 {"t":"2026-11-29T21:28:58.400Z","ev":"task_note","id":"closing-a-window-stops-its-video-and-sound-at-on"}
 {"t":"2026-11-29T21:28:58.491Z","ev":"task_done","id":"closing-a-window-stops-its-video-and-sound-at-on","from":"in_progress","note":"Closing a window now stops its clock, document sound, warm scrub engine, its Library music take and pointer watch before it goes (EditorState+ClosePlayback.swift, called first in letGoOnClose); a closed editor refuses to play again; Current's VideoEditorState pauses on willClose. Walk closing-a-playing-window-stops-its-sound-walk (Next defaults, no flags): before the fix 'the play clock is still running, the sound engine is still playing' 201 ms after Command W; after, nothing 0.2 s after Command W, the red button, 2x, backward and with a music take, and the other of two playing windows plays on; playhead kept. Focus drill clean, Scripts/test.sh green, commit f6956a730."}
+{"t":"2026-11-29T21:44:09.067Z","ev":"sweep_pass","walks":59,"seconds":884,"resumed":true,"answered":427,"parts":3,"passed":421,"failed":6,"complete":false,"total":1219,"interrupted":true,"stoppedBy":"person"}
+{"t":"2026-11-29T21:44:09.262Z","ev":"task_started","id":"a-transition-carries-every-layer-out-smoothly-no","title":"A transition carries every layer out smoothly: nothing blinks out, no hard edge where shots overlap","priority":"p1-high"}
+{"t":"2026-11-29T22:04:52.660Z","ev":"task_note","id":"a-transition-carries-every-layer-out-smoothly-no"}
+{"t":"2026-11-29T22:04:52.730Z","ev":"task_note","id":"a-transition-carries-every-layer-out-smoothly-no"}
+{"t":"2026-11-29T22:29:24.003Z","ev":"task_note","id":"reel-lab-batch-3-five-more-microsoft-product-ads"}
+{"t":"2026-11-29T22:29:31.864Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
