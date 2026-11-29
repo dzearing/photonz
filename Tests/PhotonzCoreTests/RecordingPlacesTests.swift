@@ -99,4 +99,32 @@ struct RecordingPlacesTests {
         let decoded = try JSONDecoder().decode(RecordingPlaces.self, from: data)
         #expect(decoded == original)
     }
+
+    // MARK: Opened to watch (Finder, the Dock)
+
+    /// A video opened from Finder plays, and it plays on from where it was
+    /// left rather than starting over.
+    @Test func aVideoOpenedToWatchPlaysOnFromItsPlace() {
+        #expect(RecordingPlaces.watchFrom(momentMS: 4_000, durationMS: 8_000) == 4_000)
+    }
+
+    @Test func aVideoOpenedToWatchWithNoPlacePlaysFromTheTop() {
+        #expect(RecordingPlaces.watchFrom(momentMS: 0, durationMS: 8_000) == 0)
+    }
+
+    /// Two seconds from the end is not worth playing on from: it would play a
+    /// moment and stop, so it starts over instead.
+    @Test func aPlaceWithinTwoSecondsOfTheEndPlaysFromTheTop() {
+        #expect(RecordingPlaces.watchFrom(momentMS: 6_100, durationMS: 8_000) == 0)
+        #expect(RecordingPlaces.watchFrom(momentMS: 8_000, durationMS: 8_000) == 0)
+        #expect(RecordingPlaces.watchFrom(momentMS: 5_999, durationMS: 8_000) == 5_999)
+    }
+
+    /// A place past the end of a file that got shorter, or a length nobody
+    /// could read, plays from the top rather than from nowhere.
+    @Test func aPlaceThatMakesNoSensePlaysFromTheTop() {
+        #expect(RecordingPlaces.watchFrom(momentMS: 9_000, durationMS: 8_000) == 0)
+        #expect(RecordingPlaces.watchFrom(momentMS: 4_000, durationMS: 0) == 0)
+        #expect(RecordingPlaces.watchFrom(momentMS: -50, durationMS: 8_000) == 0)
+    }
 }

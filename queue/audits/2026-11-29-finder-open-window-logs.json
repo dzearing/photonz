@@ -1,0 +1,158 @@
+{
+ "how": "CGWindowList poller every 10 ms on the probe (Photonz (Probe)), open -a <probe> <file> as Finder does; video: a 90 s 1080p mp4 with sound. cold = probe quit first; warm = probe running with no window; warmWithAWindow = another video already open. Clock-moving = when the play clock started, read by a probe-only log 0.3 s after play.",
+ "before": {
+  "cold": {
+   "opens": 10,
+   "windowsPerOpen": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "videoWindowFirstMS_median": 1189.0,
+   "videoWindowAtFinalSizeMS_median": 1543.5
+  },
+  "warm": {
+   "opens": 10,
+   "windowsPerOpen": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "videoWindowFirstMS_median": 493.5,
+   "videoWindowAtFinalSizeMS_median": 838.0
+  },
+  "warmwith": {
+   "opens": 5,
+   "windowsPerOpen": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "videoWindowFirstMS_median": 443,
+   "videoWindowAtFinalSizeMS_median": 798
+  }
+ },
+ "after": {
+  "cold": {
+   "opens": 20,
+   "oneWindowEvery": true,
+   "shownAtFinalSizeEvery": true,
+   "shownMS_median": 1247.5,
+   "shownMS_max": 1298,
+   "playMovingAfterShown_median": 25.0,
+   "playMovingAfterShown_max": 44,
+   "soundEvery": true
+  },
+  "warm": {
+   "opens": 20,
+   "oneWindowEvery": true,
+   "shownAtFinalSizeEvery": true,
+   "shownMS_median": 553.5,
+   "shownMS_max": 573,
+   "playMovingAfterShown_median": 31.5,
+   "playMovingAfterShown_max": 44,
+   "soundEvery": true
+  },
+  "warmwith": {
+   "opens": 12,
+   "oneWindowEvery": true,
+   "shownAtFinalSizeEvery": false,
+   "shownMS_median": 500.0,
+   "shownMS_max": 550,
+   "playMovingAfterShown_median": 6.5,
+   "playMovingAfterShown_max": 23,
+   "soundEvery": true
+  }
+ },
+ "afterSameMeasureAsBefore": {
+  "cold": {
+   "opens": 20,
+   "windowsPerOpen": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "videoWindowFirstMS_median": 1247.5,
+   "videoWindowAtFinalSizeMS_median": 1247.5
+  },
+  "warm": {
+   "opens": 20,
+   "windowsPerOpen": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "videoWindowFirstMS_median": 553.5,
+   "videoWindowAtFinalSizeMS_median": 553.5
+  },
+  "warmwith": {
+   "opens": 12,
+   "windowsPerOpen": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "videoWindowFirstMS_median": 500.0,
+   "videoWindowAtFinalSizeMS_median": 500.0
+  }
+ }
+}

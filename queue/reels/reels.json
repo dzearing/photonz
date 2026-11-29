@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-11-29-opening-a-video-from-finder-after-only-the-video-s-window-at.mp4",
+    "title": "Opening a video from Finder, after: only the video's window, at its full size",
+    "added": "2026-11-29T09:10:36.673Z",
+    "task": "opening-a-video-from-finder-goes-straight-into-t",
+    "madeOn": "0.25.0 plus this change, Photonz Probe",
+    "kind": "after",
+    "notes": "Drawn from the measured window log, not a screen capture: one window, shown at the size it keeps, with nothing before it"
+  },
+  {
+    "file": "2026-11-29-opening-a-video-from-finder-before-an-empty-window-first-the.mp4",
+    "title": "Opening a video from Finder, before: an empty window first, then the video grows over it",
+    "added": "2026-11-29T09:10:36.627Z",
+    "task": "opening-a-video-from-finder-goes-straight-into-t",
+    "madeOn": "0.25.0 (main 71fa3ee86), Photonz Probe",
+    "kind": "before",
+    "notes": "Drawn from the measured window log, not a screen capture: grey is the empty window that showed first, blue the video's window growing from half size"
+  },
+  {
     "file": "2026-11-29-reel-lab-1-4-re-scored-by-the-music-model-epic-calm-playful.mp4",
     "title": "Reel lab 1.4 re-scored by the music model: epic, calm, playful",
     "added": "2026-11-29T06:09:43.955Z",

@@ -1220,6 +1220,13 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     /// couple of seconds afterwards, which is what a big file being copied in
     /// looks like.
     case openRecordingFromDisk, openMissingRecording, openLandingRecording
+    /// A recording with sound in it, opened by the same Apple event a double
+    /// click in Finder or a drop on the Dock icon sends, sent to the probe
+    /// itself. Passes only if the one window that ever appears for it is the
+    /// recording's own, it shows at the size it stays at with the picture in
+    /// it, and it is playing, with sound, within 0.3s of showing
+    /// (`opening-a-video-from-finder-walk`).
+    case openRecordingFromFinder
     /// ⇧⌘6 / the menu's "Edit Last Capture": open the newest thing in history
     /// for editing, from wherever you are. A walk pairs it with a setup that
     /// lends `sample-recording` to the capture folder, which is the only way to

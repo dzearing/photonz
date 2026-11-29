@@ -108,6 +108,7 @@ extension EditorState {
         readChangedMedia()
         restoreTimelineView()
         openInItsMode(filed.document, forAGuide: false)
+        playIfOpenedToWatch(video)
         tellAboutMissingMedia()
         #if PHOTONZ_PLAYTEST
         PlaytestHarness.register(self)

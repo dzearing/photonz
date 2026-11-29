@@ -5,11 +5,11 @@
   "epic": "video-editing",
   "priority": "p1-high",
   "seq": 17,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T05:36:23.102Z",
-  "updated": "2026-11-29T05:36:23.232Z",
+  "updated": "2026-11-29T09:11:36.385Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"when i open a video from finder, it shows photonz' new window momentarily and then the video loads. i want it to jump IMMEDIATELY into the video without a flash of some other ui, and i want it to autoplay.\"\n\nReproduced by the intake window on Photonz Dev (main, 0.25.0) with a small CGWindowList poller every 15 ms (source /tmp/winwatch.swift: swiftc -O, then winwatch \"Photonz (Dev)\" <seconds>; window names need Screen Recording so only numbers, sizes and alpha are logged). Cold open -a of a reel mp4: window A full size zooms in at 1.59 s, the video's window B zooms 884x442 -> 1728x885 from 1.69 to 2.07 s, A fades 2.09 to 2.26 s. Warm: extra window 884x442 at 367 ms, the video's window from 446 ms (zoom to full by 803 ms), the extra fades out by 1027 ms.\n\nCause (from the code, not stepped through): Sources/Photonz/PhotonzApp.swift:73 is WindowGroup(for: EditorWindowID.self); with no handlesExternalEvents, SwiftUI answers an open-URL event by making a new editor window and delivering .onOpenURL to it (Sources/Photonz/EditorView.swift:497). openPicked (EditorView.swift:701) then sends a recording to its own window (coordinator.openRecording) and calls editorState.fileWentToItsOwnWindow() to close the empty one: that empty window is the flash. The fix belongs where the event arrives, before any window exists: route file opens in the app delegate (application(_:open:)) or with handlesExternalEvents so SwiftUI never makes the throwaway window, then open the right window directly. The 0.25.0 fix for the extra window left behind after opening an mp4 is this same path; keep it fixed. Window zoom: the video window opens at a default 884x442 and grows to its saved or fitted size; open it at its final frame.\n\nAutoplay: Sources/Photonz/VideoEditorState.swift ~289 autoplays a recording nobody left off in and deliberately opens one you left part way through paused at that moment (comment explains why: coming back to work on it). The user's ask wins for Finder and Dock opens; RecordingPlaces (the remembered place) stays, it just plays on from there. The reels the user opened had been watched before, which is likely why they opened paused.\n\nTraps: multiple files in one open event; a file already open; a .photonz video document versus a plain recording (both should play? decide and say: a .photonz edit opened from Finder plays in View too if it opens in View); state restoration on a cold launch must not also bring back old windows that flash; the probe and walks open files through their own path, so do not break Scripts/probe-app.sh <file>. Shared code, so both releases get it.",
@@ -29,6 +29,42 @@
     {
       "t": "2026-11-29T05:36:23.231Z",
       "note": "seq 4080 -> 17"
+    },
+    {
+      "t": "2026-11-29T06:22:30.742Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T09:11:35.975Z",
+      "note": "owns these walks: opening-a-video-from-finder-walk"
+    },
+    {
+      "t": "2026-11-29T09:11:36.043Z",
+      "note": "Reproduced first in the probe with the window log: warm, an empty full size window at 279 ms, the video's window at 360 ms at 886x442 growing to full by 716 ms, the empty one faded by 907 ms; cold, the same at 915/1031/1473 ms. 25 of 25 before-opens put up two windows."
+    },
+    {
+      "t": "2026-11-29T09:11:36.112Z",
+      "note": "Cause 1: SwiftUI answers the open-documents Apple event itself (makes a window, .onOpenURL) and never calls the delegate's application(_:open:); tried, the window still appeared. Fix: AppDelegate installs its own kAEOpenDocuments handler in applicationWillFinishLaunching and routes to AppCoordinator.openFromOutside (recording to openRecording, already open comes forward, empty front window is filled, else openFileWindow; held until the opener exists on a cold launch)."
+    },
+    {
+      "t": "2026-11-29T09:11:36.179Z",
+      "note": "Cause 2 (zoom): a .video window had no OpeningVeil, so it showed at SwiftUI's 884x442 while the movie loaded and animated to size. Veil now covers .video (1.5 s patience), decided from the window id at creation (reading awaitsAFile raced the window's task: 3 of 12 opens with another window up). Reveal also waits for the first picture (EditorState.revealOnceThePictureIsIn, polled 16 ms x 30, since a hidden canvas never reports landings)."
+    },
+    {
+      "t": "2026-11-29T09:11:36.249Z",
+      "note": "Autoplay: OpenedToWatch marks Finder/Dock opens; EditorState.playIfOpenedToWatch plays in View from RecordingPlaces.watchFrom (place, or top within 2 s of the end; core, tested). Play waits until the window shows with its first frame in hand: playing sooner stopped the resting read and the start sat out its 0.8 s wait (11 of 20 cold opens, measured)."
+    },
+    {
+      "t": "2026-11-29T09:11:36.316Z",
+      "note": "Chose: File > Open, Open Recent and history stay paused where left (coming back to work), Finder/Dock play (watching), because the paused rule was written for the work case on purpose. A .photonz with time that opens in View plays too; one that opens in Edit does not."
+    },
+    {
+      "t": "2026-11-29T09:11:36.384Z",
+      "note": "left rough: pressing Space within ~150 ms of any video opening still stalls up to 0.8 s for the same reason (play stops the read bringing the first frame); nobody hits that by hand, so not filed. A watch mark for a file that then fails to open lingers until that file next opens (it would play once); harmless, not filed. Reels are drawn from window logs because this terminal has no Screen Recording grant."
     }
+  ],
+  "started": "2026-11-29T06:22:30.741Z",
+  "walks": [
+    "opening-a-video-from-finder-walk"
   ]
 }

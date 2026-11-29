@@ -136,6 +136,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Finder's double click, a file dropped on the Dock icon and `open` all
+    /// arrive as one Apple event, "open documents". SwiftUI answers that event
+    /// itself by making a new editor window and handing it the file with
+    /// `.onOpenURL`, and it never asks this delegate's `application(_:open:)`
+    /// (tried 2026-11-28: the window was still made). A video then went on to
+    /// a window of its own, and the one SwiftUI made sat on screen empty for
+    /// about half a second before it closed (the user, 2026-11-28: "i want it
+    /// to jump IMMEDIATELY into the video without a flash of some other ui").
+    ///
+    /// So the event is taken here, before launch finishes, which is the moment
+    /// AppKit documents for installing Apple event handlers: the one that
+    /// launched the app is the first to come through it. Each file then goes
+    /// straight to the window it belongs in (`AppCoordinator.openFromOutside`),
+    /// and nothing is ever made for it first.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSAppleEventManager.shared().setEventHandler(
+            self, andSelector: #selector(openDocuments(_:withReply:)),
+            forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEOpenDocuments))
+    }
+
+    @objc private func openDocuments(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
+        let urls = Self.fileURLs(in: event)
+        guard !urls.isEmpty else { return }
+        MainActor.assumeIsolated {
+            AppDelegate.coordinator?.openFromOutside(urls)
+        }
+    }
+
+    /// The files an "open documents" event names: one, or a list of them.
+    private static func fileURLs(in event: NSAppleEventDescriptor) -> [URL] {
+        guard let direct = event.paramDescriptor(forKeyword: keyDirectObject) else { return [] }
+        let one = { (item: NSAppleEventDescriptor) -> URL? in
+            item.coerce(toDescriptorType: typeFileURL)?.fileURLValue
+        }
+        guard direct.numberOfItems > 0 else { return one(direct).map { [$0] } ?? [] }
+        return (1...direct.numberOfItems).compactMap { direct.atIndex($0).flatMap(one) }
+    }
+
+    /// Anything AppKit still routes to the delegate (a Services request, say)
+    /// goes the same way as the event above.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        MainActor.assumeIsolated {
+            AppDelegate.coordinator?.openFromOutside(urls)
+        }
+    }
+
     /// Resident agent: closing the last editor window must NOT quit. Only the
     /// menu's Quit (NSApplication.terminate) ends the app.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

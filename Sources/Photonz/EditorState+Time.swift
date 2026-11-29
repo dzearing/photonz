@@ -286,6 +286,49 @@ extension EditorState {
     /// silent rather than garbled.
     var playsSoundAtRate: Bool { PlaybackSpeed.playsSound(atRate: documentPlaybackRate) }
 
+    /// A video handed to the app from Finder or the Dock plays the moment it
+    /// lands, on from the place it was left (from the top when that place is
+    /// near the end), the way QuickTime opens one (`OpenedToWatch`). Only when
+    /// it opened to watch: a project that opens in Edit stays put, and every
+    /// other way in (File > Open, Open Recent, history) still opens paused.
+    func playIfOpenedToWatch(_ url: URL) {
+        guard OpenedToWatch.take(url), documentHasTime, viewEditMode == .view else { return }
+        documentTimeMS = RecordingPlaces.watchFrom(momentMS: documentTimeMS, durationMS: documentLengthMS)
+        documentMomentChanged()
+        playOnceShown(url, triesLeft: 90)
+    }
+
+    /// Play waits for the window to be on screen with the video's first
+    /// picture in it. Asked any sooner, play stops the read that is bringing
+    /// that picture (a resting read gives way to a play pass), and the start
+    /// then waits its whole 0.8s for frames that nothing is reading: 11 of 20
+    /// cold opens started 0.87s late that way, with a window showing no
+    /// picture all that time (2026-11-28). Left alone the first frame lands
+    /// about 150ms after the video does.
+    private func playOnceShown(_ url: URL, triesLeft: Int) {
+        let shown = hostWindow.map { $0.isVisible && $0.alphaValue >= 1 } ?? false
+        guard (shown && firstPictureInHand) || triesLeft <= 0 else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.016) { [weak self] in
+                self?.playOnceShown(url, triesLeft: triesLeft - 1)
+            }
+            return
+        }
+        // Somebody pressed something meanwhile, or the window went.
+        guard !isDocumentPlaying, hostWindow != nil, viewEditMode == .view else { return }
+        playDocument()
+        #if PHOTONZ_PLAYTEST
+        PlaytestWatchOpenLog.playStarted(self, url: url)
+        #endif
+    }
+
+    /// Every clip seen at the playhead has its frame there in hand: the
+    /// picture the window shows is the document's, not an empty canvas.
+    var firstPictureInHand: Bool {
+        guard documentHasTime, let document = shownDocument else { return true }
+        let start = document.startReady(atTimeMS: documentTimeMS, inHand: movieFrames.inHand, speed: 1)
+        return start.landed >= start.clips
+    }
+
     /// Play, at the window's chosen speed (the transport's speed menu) unless
     /// a shuttle asks for another (`EditorState+TimelineKeys`). Asked again
     /// while it plays, it changes speed where it is rather than starting over.

@@ -1,0 +1,22 @@
+{
+  "out": "/tmp/photonz-playtest/opening-a-video-from-finder-walk",
+  "setup": {
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openRecordingFromFinder" },
+    { "do": "describe", "stage": "1-straight-into-the-video", "note": "THE TEST: a recording with sound opened by the Apple event a double click in Finder sends. The one window that came up is the recording's own, it showed at the size it kept with the picture already in it, and it was playing with sound within 0.3s of showing. Before, an empty editor window showed first for about half a second, the video's window grew up from half size over it, and nothing played" },
+    { "do": "action", "action": "soundExpectPlaying" },
+    { "do": "snapshot", "name": "1-playing-as-it-opens" },
+
+    { "do": "action", "action": "videoSeekMiddle" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "action", "action": "closeDocument" },
+    { "do": "wait", "seconds": 1.0 },
+
+    { "do": "action", "action": "openRecordingFromFinder" },
+    { "do": "describe", "stage": "2-plays-on-from-where-you-left-it", "note": "THE TEST: the same recording, left part way through and opened from Finder again. It plays on from the place it was left instead of opening paused there" },
+    { "do": "snapshot", "name": "2-plays-on-from-where-it-was-left" }
+  ]
+}

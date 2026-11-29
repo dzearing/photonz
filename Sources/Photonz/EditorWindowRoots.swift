@@ -17,8 +17,24 @@ struct ImageEditorRootView: View {
     init(windowID: EditorWindowID?) {
         self.windowID = windowID
         let editor = EditorState()
-        if case .file = windowID { editor.awaitsAFile = true }
+        // A video is a file too: its window used to show at SwiftUI's default
+        // size while the movie was read, then grow to the video's size in
+        // front of you (884x442 to full over 0.4s, 2026-11-28).
+        switch windowID {
+        case .file, .video: editor.awaitsAFile = true
+        default: break
+        }
         _editorState = State(initialValue: editor)
+    }
+
+    /// How long a window opening a file stays out of sight at most. A movie
+    /// is read off the disk before its document exists (`MovieLibrary`), which
+    /// can take longer than a picture's turn, and showing the window before
+    /// then shows an empty editor at the wrong size. Normally the editor's own
+    /// hide-until-sized reveals it long before either runs out.
+    static func veilPatience(_ windowID: EditorWindowID?) -> Double {
+        if case .video = windowID { return 1.5 }
+        return 0.5
     }
 
     /// Whether this window is the New window File ▸ New opens: a fresh window, in a
@@ -49,7 +65,8 @@ struct ImageEditorRootView: View {
             // Standard document behavior: confirm before closing with unsaved
             // edits, and show the edited dot in the close button meanwhile.
             .background(WindowCloseGuard(editorState: editorState))
-            .background(OpeningVeil(editorState: editorState))
+            .background(OpeningVeil(editorState: editorState, veils: editorState.awaitsAFile,
+                                    patience: Self.veilPatience(windowID)))
             .onChange(of: editorState.hasUnsavedChanges) { _, dirty in
                 editorState.showEditedDot(dirty)
             }
@@ -174,10 +191,20 @@ struct VideoEditorRootView: View {
 /// still hidden after a moment is shown whatever has happened.
 struct OpeningVeil: NSViewRepresentable {
     let editorState: EditorState
+    /// Whether the window opens a file, fixed as the window is made. Read off
+    /// `awaitsAFile` at the moment the veil joined the window, it was a race:
+    /// the window's own task clears that flag once it has asked for the file,
+    /// and with another window open it sometimes ran first, so the window
+    /// showed empty at SwiftUI's size and grew (3 of 12 opens, 2026-11-28).
+    var veils: Bool
+    /// The longest the window stays hidden whatever happens.
+    var patience: Double = 0.5
 
     func makeNSView(context: Context) -> VeilView {
         let view = VeilView()
         view.editorState = editorState
+        view.veils = veils
+        view.patience = patience
         return view
     }
 
@@ -185,14 +212,17 @@ struct OpeningVeil: NSViewRepresentable {
 
     final class VeilView: NSView {
         weak var editorState: EditorState?
+        var veils = false
+        var patience: Double = 0.5
         private var veiled = false
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            guard !veiled, let window, editorState?.awaitsAFile == true else { return }
+            // Not over a window the editor has already shown with its file in.
+            guard veils, !veiled, let window, editorState?.openRevealed != true else { return }
             veiled = true
             window.alphaValue = 0
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak window] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + patience) { [weak window] in
                 guard let window, window.alphaValue < 1 else { return }
                 window.alphaValue = 1
             }

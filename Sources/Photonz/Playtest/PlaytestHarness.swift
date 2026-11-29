@@ -5660,6 +5660,11 @@ private final class Run {
                                              subject: "a recording from outside the capture folder",
                                              number: number)
 
+        // A recording with sound, opened by the Apple event Finder sends.
+        case .action(.openRecordingFromFinder):
+            let said = try await openRecordingFromFinder(step: step.name, number: number)
+            note(number, step.name, said, state: describe())
+
         // Shut the window holding the recording and ask for the same recording
         // again, through the door a person would use.
         case .action(.reopenSampleRecording):
@@ -8995,7 +9000,7 @@ private final class Run {
                  .videoExportStop,
                  .videoCropMiddle,
                  .openSampleRecording, .openSampleTalk, .openLongTalk, .openLongRetinaTalk,
-                 .openScrollingPage, .openRecordingFromDisk,
+                 .openScrollingPage, .openRecordingFromDisk, .openRecordingFromFinder,
                  .openMissingRecording,
                  .openLandingRecording, .reopenSampleRecording, .editLastCapture,
                  .openChangingRecording, .rewriteChangingRecording, .replaceChangingRecording,
@@ -18710,6 +18715,109 @@ private final class Run {
     /// the walk into it. A recording is a document in Next, so this is the
     /// one place every door into one (history, Finder, a file still landing)
     /// comes out.
+    /// Sends this app the "open documents" Apple event a double click in
+    /// Finder sends, for a copy of the talking sample, and watches every
+    /// window of the app while it opens: exactly one may appear, it shows at
+    /// the size it keeps with the recording's picture in hand, and the
+    /// recording plays, with sound, within 0.3s of showing.
+    private func openRecordingFromFinder(step: String, number: Int) async throws -> String {
+        let url = Self.walkRecordingsFolder().appendingPathComponent("opened-from-finder.mov")
+        // A fresh copy the first time in a walk, so it starts with no place
+        // remembered; the same file after that, so a second open can play on
+        // from where the first was left.
+        if !Self.finderCopyMade || !FileManager.default.fileExists(atPath: url.path) {
+            guard let talk = await TutorialSampleTalk.fresh() else {
+                throw Failure(description: "couldn't write the talking sample")
+            }
+            try? FileManager.default.removeItem(at: url)
+            try FileManager.default.copyItem(at: talk, to: url)
+            RecordingPlaceStore.shared.forget(url: url)
+            Self.finderCopyMade = true
+        }
+        let wanted = url.standardizedFileURL
+        let leftAt = await MovieLibrary.shared.movie(at: url).flatMap {
+            RecordingPlaceStore.shared.moment(for: url, durationMS: $0.durationMS)
+        }
+        let before = Set(NSApp.windows.filter(\.isVisible).map(\.windowNumber))
+
+        let event = NSAppleEventDescriptor(
+            eventClass: AEEventClass(kCoreEventClass), eventID: AEEventID(kAEOpenDocuments),
+            targetDescriptor: NSAppleEventDescriptor.currentProcess(),
+            returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
+        let files = NSAppleEventDescriptor.list()
+        files.insert(NSAppleEventDescriptor(fileURL: url), at: 0)
+        event.setParam(files, forKeyword: keyDirectObject)
+        let sent = CACurrentMediaTime()
+        _ = try? event.sendEvent(options: [.noReply], timeout: 5)
+
+        // Every window that comes up, visible to a person, while it opens.
+        var appeared: [Int: String] = [:]
+        var shownAt: Double?, shownSize: CGSize?, playingAt: Double?, editor: EditorState?
+        var shownOnMS = 0
+        let giveUp = sent + 10
+        while CACurrentMediaTime() < giveUp {
+            for window in NSApp.windows where window.isVisible && window.alphaValue > 0.5
+                && !before.contains(window.windowNumber) && !(window is NSPanel) {
+                if appeared[window.windowNumber] == nil {
+                    appeared[window.windowNumber] = String(format: "%.0fx%.0f", window.frame.width, window.frame.height)
+                }
+            }
+            if editor == nil {
+                editor = PlaytestHarness.readyEditors.last { $0.recordingURL?.standardizedFileURL == wanted }
+            }
+            if let editor, let window = editor.hostWindow, window.isVisible, window.alphaValue >= 1, shownAt == nil {
+                shownAt = CACurrentMediaTime()
+                shownSize = window.frame.size
+                shownOnMS = editor.documentTimeMS
+                guard editor.firstPictureInHand else {
+                    throw Failure(description: "the recording's window showed before its picture was in it")
+                }
+            }
+            if let editor, shownAt != nil, editor.isDocumentPlaying, editor.documentTimeMS > 0,
+               editor.audioPlayer.isPlaying {
+                playingAt = CACurrentMediaTime()
+                break
+            }
+            await sleep(0.01)
+        }
+        guard let editor, let window = editor.hostWindow, let shownAt, let shownSize else {
+            throw Failure(description: "opening \(url.lastPathComponent) from Finder showed no window of its own")
+        }
+        let others = appeared.filter { $0.key != window.windowNumber }
+        guard others.isEmpty else {
+            throw Failure(description: "opening a recording from Finder put up \(others.count) other window(s) "
+                + "first: " + others.values.sorted().joined(separator: ", "))
+        }
+        guard abs(window.frame.width - shownSize.width) <= 2, abs(window.frame.height - shownSize.height) <= 2 else {
+            throw Failure(description: String(format: "its window showed at %.0fx%.0f and then became %.0fx%.0f",
+                shownSize.width, shownSize.height, window.frame.width, window.frame.height))
+        }
+        guard let playingAt else {
+            throw Failure(description: "it opened in \(editor.viewEditMode) and was not playing with sound "
+                + "10s after the open was sent")
+        }
+        let late = (playingAt - shownAt) * 1000
+        guard late <= 300 else {
+            throw Failure(description: String(format: "it showed, and only started playing %.0fms later", late))
+        }
+        // Left part way through, it plays on from there rather than over.
+        let from = leftAt.map { RecordingPlaces.watchFrom(momentMS: $0, durationMS: editor.documentLengthMS) } ?? 0
+        guard abs(shownOnMS - from) <= 150 else {
+            throw Failure(description: "it was left at \(SpeedWalk.clock(leftAt ?? 0)) and played from "
+                + SpeedWalk.clock(shownOnMS))
+        }
+        try await adopt(editor, window: nil, step: step, subject: "a recording opened from Finder", number: number)
+        return String(format: "opened from Finder: one window, shown %.0fms after the open at %.0fx%.0f, "
+            + "the size it kept, with its picture in; playing with sound %.0fms after it showed, from %@, in %@",
+            (shownAt - sent) * 1000, shownSize.width, shownSize.height, late,
+            leftAt == nil ? "the top" : "where it was left, " + SpeedWalk.clock(shownOnMS),
+            String(describing: editor.viewEditMode))
+    }
+
+    /// Whether this run of the probe has made the Finder-opened recording.
+    private static var finderCopyMade = false
+
+
     private func adoptRecordingDocument(at url: URL, within seconds: Double, step: String,
                                         subject: String, number: Int) async throws {
         let wanted = url.standardizedFileURL

@@ -77,6 +77,19 @@ public struct RecordingPlaces: Codable, Sendable, Equatable {
         places.removeAll { $0.path == path }
     }
 
+    /// A place this near the end, in a video opened to watch, plays from the
+    /// top: playing on from it would run a moment and stop.
+    public static let watchRestartWithinMS = 2000
+
+    /// Where a video opened to WATCH (Finder, the Dock, the way QuickTime
+    /// opens one) starts playing: on from the place it was left, or from the
+    /// top when that place is within `watchRestartWithinMS` of the end or is
+    /// not a moment in the video at all.
+    public static func watchFrom(momentMS: Int, durationMS: Int) -> Int {
+        guard durationMS > 0, momentMS > 0, momentMS < durationMS - watchRestartWithinMS else { return 0 }
+        return momentMS
+    }
+
     static func isWorthRemembering(momentMS: Int, durationMS: Int) -> Bool {
         guard durationMS > 0 else { return false }
         guard momentMS > ignoreFirstMS else { return false }

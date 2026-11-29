@@ -42,7 +42,13 @@ final class AppCoordinator {
     @ObservationIgnored private var recordingsWaitingForTheOpener: [URL] = []
 
     private func openRecordingsHeldForTheOpener() {
-        guard openWindowAction != nil, !recordingsWaitingForTheOpener.isEmpty else { return }
+        guard openWindowAction != nil else { return }
+        if !filesWaitingForTheOpener.isEmpty {
+            let held = filesWaitingForTheOpener
+            filesWaitingForTheOpener = []
+            openFromOutside(held)
+        }
+        guard !recordingsWaitingForTheOpener.isEmpty else { return }
         let held = recordingsWaitingForTheOpener
         recordingsWaitingForTheOpener = []
         for url in held { openRecording(url) }
@@ -1093,6 +1099,59 @@ final class AppCoordinator {
             return
         }
         openWindow(.file(url))
+    }
+
+    /// Files handed to the app from outside it: a double click in Finder, a
+    /// drop on the Dock icon, `open` (`AppDelegate.application(_:open:)`).
+    /// Each goes straight to the window it belongs in, with no window made
+    /// for it first, and a video starts playing as it lands, the way
+    /// QuickTime opens one (`OpenedToWatch`). A file already open brings its
+    /// window forward; a picture or a project goes into an empty window in
+    /// front if there is one and a window of its own otherwise; several at
+    /// once get one window each. Asked before the app has its window opener
+    /// (a file that launched it), they wait for it.
+    func openFromOutside(_ urls: [URL]) {
+        guard openWindowAction != nil else {
+            for url in urls where !filesWaitingForTheOpener.contains(url) {
+                filesWaitingForTheOpener.append(url)
+            }
+            return
+        }
+        for url in urls.map(\.standardizedFileURL) {
+            if Experiments.shared.openingARecording, RecordingFiles.isRecording(url) {
+                // One already open is somebody's work: it comes forward as it
+                // is, and nothing starts it. Asked of the windows on screen:
+                // the record of a window just closed outlives it a moment.
+                if EditorState.windowHolding(url) == nil { OpenedToWatch.note(url) }
+                openRecording(url)
+                continue
+            }
+            if EditorState.windowHolding(url) == nil, url.pathExtension.lowercased() == "photonz" {
+                // A project with time in it plays too, if it opens to watch.
+                OpenedToWatch.note(url)
+            }
+            if urls.count == 1, EditorState.windowHolding(url) == nil,
+               let empty = emptyEditorInFront() {
+                AppFront.activate()
+                empty.openImage(at: url)
+                if empty.document != nil { RecentDocumentsStore.shared.note(url) }
+                continue
+            }
+            openFileWindow(url)
+        }
+    }
+
+    /// Files asked for from outside before the opener arrived.
+    @ObservationIgnored private var filesWaitingForTheOpener: [URL] = []
+
+    /// The editor in the frontmost window, when that window holds nothing yet
+    /// (the New window's front door): a picture opened from Finder fills it
+    /// rather than leaving it standing empty beside a second window.
+    private func emptyEditorInFront() -> EditorState? {
+        guard let front = NSApp.mainWindow ?? NSApp.keyWindow, front.isVisible else { return nil }
+        return EditorState.liveEditors.first {
+            $0.hostWindow === front && $0.document == nil && !$0.awaitsAFile && !$0.isWarmUp
+        }
     }
 
     /// Menu "Open…": runs an open panel from the agent (works with no window

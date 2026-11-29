@@ -3487,6 +3487,8 @@ final class EditorState {
             if let document {
                 openInItsMode(document, forAGuide: shape != nil)
             }
+            // Opened from Finder or the Dock: it plays as it appears.
+            if shape == nil { playIfOpenedToWatch(url) }
             #if PHOTONZ_PLAYTEST
             PlaytestHarness.register(self)
             #endif
@@ -4791,6 +4793,8 @@ final class EditorState {
         // Edit, so a clip dropped into one lands on a timeline already showing
         // it.
         openInItsMode(document)
+        // A project with time in it, opened from Finder to watch, plays.
+        if let url { playIfOpenedToWatch(url) }
         // ...and so is whether an icon's window starts in Icon. The window
         // reads it here; nothing about the mode is in the file.
         startInIconModeIfAnIcon()
@@ -4912,10 +4916,35 @@ final class EditorState {
     }
 
     /// Reveal the host window once the open-sizing zoom has been applied.
-    private func revealHostWindowIfHidden() {
+    func revealHostWindowIfHidden() {
         guard let window = hostWindow, window.alphaValue < 1 else { return }
+        // Sized, laid out and zoomed, but a video's first frame is still on
+        // its way (about 100ms more): shown now it would be an empty canvas,
+        // so it shows the moment the frame is in hand, and after half a
+        // second whatever has happened. Looked for rather than told: a hidden
+        // window's canvas never draws, so nothing says a frame has landed.
+        revealOnceThePictureIsIn(window, triesLeft: 30)
+    }
+
+    private func revealOnceThePictureIsIn(_ window: NSWindow, triesLeft: Int) {
+        guard window.alphaValue < 1 else { return }
+        guard firstPictureInHand || triesLeft <= 0 else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.016) { [weak self, weak window] in
+                guard let self, let window else { return }
+                self.revealOnceThePictureIsIn(window, triesLeft: triesLeft - 1)
+            }
+            return
+        }
+        #if PHOTONZ_PLAYTEST
+        PlaytestWatchOpenLog.mark("revealed, picture in \(firstPictureInHand), tries left \(triesLeft)")
+        #endif
+        openRevealed = true
         window.alphaValue = 1
     }
+
+    /// The window has been shown with what it opened in it
+    /// (`revealHostWindowIfHidden`), so nothing hides it again.
+    @ObservationIgnored var openRevealed = false
 
     // MARK: - Save / open packages
 

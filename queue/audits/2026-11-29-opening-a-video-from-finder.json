@@ -1,0 +1,32 @@
+{
+  "feature": "Opening a video from Finder goes straight into it, playing",
+  "epic": "video-editing",
+  "task": "opening-a-video-from-finder-goes-straight-into-t",
+  "summary": "Double clicking a video in Finder, or dropping it on the Dock icon, now shows that video's window and nothing else, already at its size with the picture in it, and it starts playing with sound at once. A video you left part way through plays on from where you left it.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured in Photonz Probe with a window log every 10 ms over 52 Finder-style opens after the change and 25 before it (queue/audits/2026-11-29-finder-open-window-logs.json), and by the walk opening-a-video-from-finder-walk, which sends the app the same open event Finder sends.",
+  "switched": {},
+  "try": [
+    { "do": "Quit Photonz Dev. In Finder, right-click any video with sound and choose Open With > Photonz (Dev).", "shot": "2026-11-29-finder-open-1-playing-as-it-opens-sc.png" },
+    { "do": "Watch the screen as it opens: one window, at its full size, playing with sound." },
+    { "do": "With Photonz Dev still running and no window open, open another video the same way." },
+    { "do": "Let it play to about the middle, close its window, then open the same video from Finder again.", "shot": "2026-11-29-finder-open-2-plays-on-sc.png" },
+    { "do": "Drop a video onto the Photonz Dev icon in the Dock." },
+    { "do": "Open a video with File > Open instead, and see it open paused where you left it, as before." },
+    { "do": "Double click a picture in Finder with Photonz Dev as its opener: one window, as before.", "shot": "2026-11-29-finder-open-window-log-sheet.png" }
+  ],
+  "evaluate": [
+    "Does a video from Finder feel as immediate as QuickTime now, with nothing else flashing first?",
+    "Is playing on from where you left it right for Finder opens, or would you rather always start from the top?",
+    "Should File > Open and Open Recent play straight away too, or stay paused where you left off as they do now?",
+    "Is the brief wait before the window shows (it waits for the first picture, about a tenth of a second) unnoticeable?"
+  ],
+  "rough": [
+    "No mock covers opening a file from Finder; this follows QuickTime's behaviour as the task asked.",
+    "The reels on the Reels page are drawn from the measured window logs, not screen captures: this terminal has no Screen Recording grant, so a capture of the whole screen during an open could not be taken. The two window pictures are real captures from the probe.",
+    "Numbers (open sent at 200 ms on the log's clock): before, the video's window first appeared at 1189 ms cold, 494 ms warm, but half size and empty, after an empty full size window, and reached full size at 1544 ms and 838 ms. After, it first appears at 1248 ms cold and 554 ms warm, at full size with its picture in, in 52 of 52 opens with no other window ever appearing. So a window now shows about 60 ms later, and the video at its full size about 300 ms sooner.",
+    "Playing: in all 52 opens the clock was moving with sound a median 25 ms cold, 32 ms warm and 7 ms with another window open after the window showed (worst 44 ms). Play now waits for the first frame: started any sooner it stopped the read bringing that frame and stalled 0.87 s, which happened in 11 of 20 opens on the first try.",
+    "File > Open, Open Recent and history still open a video paused where you left it: those are coming back to work on it, Finder and the Dock are watching it. Chose that over playing on every way in because the existing rule was written for the work case on purpose.",
+    "Current gets the no flash fix too (shared code); its own recording window keeps its own play rule (plays from the top, opens paused where you left off).",
+    "A picture opened from Finder into an empty New window in front fills that window; this was built but not measured, since getting an empty New window up in the probe needs keys the harness here could not press."
+  ]
+}
