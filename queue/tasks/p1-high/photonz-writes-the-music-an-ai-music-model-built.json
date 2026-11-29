@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-29T01:52:23.145Z",
-  "updated": "2026-11-29T01:52:23.522Z",
+  "updated": "2026-11-29T05:00:53.732Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28, on hearing reels get their music from Apple Loops stacked by hand and that research found an open AI music model that runs on a Mac: \"oh my gosh. I'd love to have the ai music generation baked in! That would be amazing, please push that up in the queue\".\n\nResearch (queue/audits/2026-11-28-sizzle-research.md, section 4, lines ~146 and 189-191): ACE-Step 1.5 is MIT-licensed, makes full songs and instrumentals, authors claim near Suno v4.5 to v5 quality (self-reported), a Mac package exists and an M1 made 100 s songs; XL needs 12 to 20 GB. Stable Audio Open / Stable Audio 3: open weights, Stability Community Licence (free under $1M revenue), good instrumentals and sound effects, an MLX port of the small model at about 4 to 6 GB. MusicGen: MLX port exists but CC-BY-NC weights, cannot ship. None of this was run by the intake window; the numbers are the research's, to be measured here.\n\nPrecedent to copy, not reinvent: the picture model. Sources/PhotonzCore/AskPictureModelPlan.swift (pinned Hugging Face files and revision, private uv environment with exact packages, loopback server started on first use and let go when idle), Sources/Photonz/Agent/AskPictureModel.swift, AskHelperProcess.swift, AskModelDownload.swift, AskSettingsSection.swift; uv is bundled in Vendor/uv. Keep the music model's plan pure in PhotonzCore and tested like AskPictureModelPlan.\n\nRelation to music-presets-that-build-a-library-of-scored-tra (seq 25): that task's open question was where music comes from, with a local model as option (c). The user has now chosen generation; this task builds it, and the presets task becomes mood presets that drive this generator (plus the hits, risers and whooshes, which Stable Audio Open also makes well). Sound plumbing the presets task lists (one clip on one track, fades on sound, ducking) is partly in every-reel-feature-photonz-already-has-is-reacha (in progress); reuse what lands there.\n\nTraps: generation is long and memory heavy, so run it off the main actor in the helper process, never in the app; do not hold both the picture and music models in memory at once if the Mac cannot. Do not bundle weights in the app or the repo. Output is the person's to publish: say so only if the chosen licence really allows it. Sequenced ahead of reel lab batch 2 (the Microsoft ads) so those ads can be scored with it.",
@@ -31,6 +31,44 @@
     {
       "t": "2026-11-29T01:52:23.521Z",
       "note": "seq 107.8125 -> 20.5"
+    },
+    {
+      "t": "2026-11-29T04:09:16.592Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T05:00:53.248Z",
+      "note": "Chose Stable Audio 3 medium (small-music for 16 GB Macs) over ACE-Step 1.5 because it fit its own mood in 11 of 12 takes against 7 (CLAP, laion/larger_clap_general), mean prompt fit 0.43 against 0.30, builds a median 11.1 dB against 6.8, makes a minute in about 3 s and peaks at 7.5 GB in the server against ACE-Step's 35 to 38 GB. Cost: Stability AI Community License (free under US$1M revenue, register for commercial use, show Powered by Stability AI; outputs owned by the person; Section III does not apply to people who get it inside an integrated product). Evidence: queue/audits/2026-11-28-music-model-comparison.md. Listening reels (both models, six moods) on the Reels page."
+    },
+    {
+      "t": "2026-11-29T05:00:53.317Z",
+      "note": "Acceptance 1 (model chosen with evidence): done in commit 4e9fe3f83, with one honest gap: I cannot hear, so 'listened to and scored' is CLAP prompt fit, mood accuracy and likeness to two board soundtracks (Raycast for Windows, Arc 1.0) plus the board's loudness shape; the user's ear is the reels. ACE-Step ran with and without its planner; Stable Audio Open 1.0/small not run (replaced by Stable Audio 3 under the same licence, and capped at 47 s / 11 s)."
+    },
+    {
+      "t": "2026-11-29T05:00:53.386Z",
+      "note": "Landed (4e9fe3f83): PhotonzCore MusicModelPlan + MusicRequest + MusicTake/MusicMade with 15 tests (pinned files of both sizes, 15 packages no torch, private uv env, ports 19700-20499, offered/holdsBesidePictures, length from In/Out, peak from asked moment or end card). Scripts/music-model/server.py (/compose, /cancel, /health, progress file) + compose.py (fit to the edit), bundled into Resources/MusicModel by build-app.sh with the licence texts. docs/design/music-model.md. Full Scripts/test.sh green (one earlier run exited 1 and did not reproduce on two reruns; my change is pure code + tests)."
+    },
+    {
+      "t": "2026-11-29T05:00:53.455Z",
+      "note": "Acceptance 4 (fits the edit), measured on 10 generations at three takes each: ending within one beat 9 of 10 (a 60 s playful rang out 1.0 s early), jump of 3 dB or more at the asked moment 10 of 10 (4 by the music alone, 6 with the build mixed 1.5 to 3.9 dB under the drop). Not yet 10 of 10 on the ending, so the item stays open. Next lever: a third told-again correction, or more takes for 60 s. Peak is made by in-painting the drop onto a fixed build in latent space, joined on the bar line (generate in sections, said here as the item asks)."
+    },
+    {
+      "t": "2026-11-29T05:00:53.524Z",
+      "note": "Adversarial review before building the app side: (1) a first-time person needs the command where they look for adding sound: Clip menu row 'Make Music...' plus a Music shelf in the Library (the audio mock puts the result as a Music track with its file in Library > Media; no mock draws the command itself, so the task's own placement stands). (2) Markers have no names in the document model (TimelineMarker is just atMS), so 'a marker named Drop' cannot be read yet; MusicRequest.peak takes the asked moment, else the end card start; a named Drop marker needs marker names first. (3) 3 takes of 60 s take 28 to 50 s on an M4 Max, so progress with time left and Cancel are required, not optional. (4) The picture model (12 GB) and this (10.5 GB budget) must not both stay loaded on a 32 GB Mac: holdsBesidePictures says when to let one go."
+    },
+    {
+      "t": "2026-11-29T05:00:53.591Z",
+      "note": "Left for the next claim, in order: AskModelDownload-style Settings section for the music model (sizes before download, Remove, Powered by Stability AI, licence link); MusicModel app runner modelled on AskPictureModel (start on first use, idle let-go, uses Helpers/PictureModel/uv); the Clip-menu command and Library Music shelf with prompt, length (In/Out default), tempo, progress/time left, cancel, takes, one audio clip on one track in one undo step; agent tools (make music, list takes, place take; return bpm + beats); skill montage recipe swap from Apple Loops; editor-stall measurement during generation; the walk at Next defaults; re-scored reel-lab-1 reels in three moods. Eval kit outside the repo: ~/Library/Caches/photonz-music-eval (lean env at lean/env runs the server: PHOTONZ_MUSIC_MODEL=.../sa3/medium lean/env/bin/python -I Scripts/music-model/server.py)."
+    },
+    {
+      "t": "2026-11-29T05:00:53.661Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-11-29T05:00:53.731Z",
+      "note": "Slice 1 of the build landed (4e9fe3f83): model chosen with evidence (Stable Audio 3), pure plan with tests, server that fits an edit (endings 9/10, peaks 10/10). App side, agent tools, walk and re-scored reels still to build; see log."
     }
-  ]
+  ],
+  "started": "2026-11-29T04:09:16.591Z",
+  "walks": []
 }

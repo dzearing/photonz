@@ -19735,3 +19735,17 @@
 {"t":"2026-11-29T03:57:33.102Z","ev":"task_note","id":"sound-keeps-playing-after-the-mac-s-audio-output"}
 {"t":"2026-11-29T03:57:33.171Z","ev":"task_note","id":"sound-keeps-playing-after-the-mac-s-audio-output"}
 {"t":"2026-11-29T03:57:41.221Z","ev":"task_done","id":"sound-keeps-playing-after-the-mac-s-audio-output","from":"in_progress","note":"Photonz now brings the sound back by itself when the Mac's output changes mid play (DocumentAudioEngine restarts from the picture's clock on AVAudioEngineConfigurationChange and when it finds itself stopped; scrub engine restarts mid-drag). Before: silent until pause and play. After, on the probe: about 430 ms silent per speaker rate change (300 ms of it the speakers'), in step to under 1 ms, no burst; unannounced stop back in 145 ms; paused change and scrub heard. New walk sound-carries-on-when-the-output-changes-walk (needs the Mac), 9 sound walks and Scripts/test.sh green. Audit queue/audits/2026-11-28-sound-keeps-playing-after-the-mac-s-audio-output.json. Sleep/wake and headphones not tried on this Mac."}
+{"t":"2026-11-29T04:06:58.091Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-11-29T04:06:58.130Z","ev":"task_note","id":"picking-a-caption-answers-at-once-again"}
+{"t":"2026-11-29T04:09:16.414Z","ev":"slice_pass","walks":31,"passed":29,"failed":2,"seconds":524,"of":1212,"couldNotRun":0,"timedOut":false,"rotating":true,"from":266,"to":290,"moved":24}
+{"t":"2026-11-29T04:09:16.594Z","ev":"task_started","id":"photonz-writes-the-music-an-ai-music-model-built","title":"Photonz writes the music: an AI music model built in that scores an edit to its length and mood","priority":"p1-high"}
+{"t":"2026-11-29T05:00:53.250Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T05:00:53.319Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T05:00:53.388Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T05:00:53.457Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T05:00:53.526Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T05:00:53.593Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T05:00:53.663Z","ev":"task_walks","id":"photonz-writes-the-music-an-ai-music-model-built","walks":[]}
+{"t":"2026-11-29T05:00:53.733Z","ev":"task_pending","id":"photonz-writes-the-music-an-ai-music-model-built","from":"in_progress","note":"Slice 1 of the build landed (4e9fe3f83): model chosen with evidence (Stable Audio 3), pure plan with tests, server that fits an edit (endings 9/10, peaks 10/10). App side, agent tools, walk and re-scored reels still to build; see log."}
+{"t":"2026-11-29T05:01:00.613Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T05:01:00.683Z","ev":"task_note","id":"photonz-hears-the-beats-bars-and-build-of-any-mu"}

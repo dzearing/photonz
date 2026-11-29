@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T01:52:58.661Z",
+  "updated": "2026-11-29T05:01:00.612Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built"
   ],
@@ -80,6 +80,10 @@
     {
       "t": "2026-11-29T01:52:58.660Z",
       "note": "Intake window: rewritten at the user's ask for pre generated presets hill climbed to commercial grade; depends on the generator; seq 25 -> 20.6."
+    },
+    {
+      "t": "2026-11-29T05:01:00.611Z",
+      "note": "The generator this task's presets drive now exists outside the app: Stable Audio 3 behind Scripts/music-model/server.py (POST /compose with prompt, seconds, bpm, peak, takes), chosen 2026-11-28 (queue/audits/2026-11-28-music-model-comparison.md). App wiring is still in photonz-writes-the-music-an-ai-music-model-built."
     }
   ]
 }
