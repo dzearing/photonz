@@ -52,6 +52,20 @@ final class DocumentAudioPlayer {
     /// How many pieces of sound are on the engine right now.
     var scheduledCount: Int { engine.read { $0.scheduledCount } }
 
+    /// How many times the Mac's output changed under the engine, and how many
+    /// of those found a playthrough under way and started it again on the new
+    /// output (`SoundOutputChange`). For a walk.
+    var outputChanges: (seen: Int, restarted: Int, heardAt: [Double], noticesAt: [Double]) {
+        engine.read { ($0.outputChangesSeen, $0.outputRestarts, $0.restartsHeardAt, $0.noticesAt) }
+    }
+
+    /// What the engine puts out over `seconds`, kept on through a change of
+    /// the output, with where in it each start again came. For a walk that
+    /// changes the output while it listens. Nil when nothing is playing.
+    func listenAcrossAChange(seconds: Double) async -> DocumentAudioEngine.Heard? {
+        await engine.listen(seconds: seconds)
+    }
+
     /// How loud the engine's output is: the transport's speaker and slider
     /// (`PlayerVolume.outputGain`). Muted, the pieces keep playing silently,
     /// so turning it back up is in step with the picture rather than
@@ -176,6 +190,12 @@ final class DocumentAudioPlayer {
         engine.run { $0.stop() }
     }
 
+    /// Stop the engine under the playthrough without a word, the way a Mac
+    /// waking from sleep can leave it. For a walk (`soundStopTheEngineUnderneath`).
+    func stopTheEngineUnderneath() {
+        engine.run { $0.stopTheEngineUnderneath() }
+    }
+
     /// Hold the next start's first audio cycle up for `seconds`, as an output
     /// device slow to wake does. For a walk (`soundHoldTheOutputUp`).
     func holdTheOutputUp(seconds: Double) {
@@ -264,8 +284,11 @@ final class DocumentAudioEngine: @unchecked Sendable {
     private var files: [URL: AVAudioFile] = [:]
     private var tick: DispatchSourceTimer?
     /// How often the stretch ahead is topped up: far inside its twenty
-    /// seconds, so a slow tick still lands every piece in time.
-    private static let tickSeconds = 0.5
+    /// seconds, so a slow tick still lands every piece in time. Each tick
+    /// also looks at whether the engine is still running, so one stopped
+    /// with no notice (a wake from sleep) is started again inside a quarter
+    /// of a second rather than half.
+    private static let tickSeconds = 0.25
 
     /// The playthrough's clock: a player node with nothing on it, started
     /// with everything scheduled at the press and silent. Its own time is
@@ -308,7 +331,101 @@ final class DocumentAudioEngine: @unchecked Sendable {
     init() {
         // Build the engine and its output now rather than at the first press:
         // a player is made when a document with sound opens its timeline.
-        run { $0.heartbeatNode = $0.heartbeat.attach(to: $0.engine) }
+        run { engine in
+            engine.heartbeatNode = engine.heartbeat.attach(to: engine.engine)
+            engine.observeOutputChanges()
+        }
+    }
+
+    deinit {
+        if let outputObserver { NotificationCenter.default.removeObserver(outputObserver) }
+    }
+
+    // MARK: - The output changing under it
+
+    /// The playthrough under way, as it was handed over: what a change of the
+    /// output starts again from. Nil once the editor stops the sound.
+    private var current: (pieces: [Piece], playhead: Playhead, speed: Float)?
+    /// The level each voice was last asked for, so a voice mixer made again
+    /// after a change opens at its level rather than full, before the next
+    /// tick of the document's clock sets it.
+    private var levels: [Voice: Float] = [:]
+    private var outputObserver: NSObjectProtocol?
+    /// Moves on with every change, so a retry still waiting for an earlier
+    /// one does nothing.
+    private var changeNumber = 0
+    private(set) var outputChangesSeen = 0
+    private(set) var outputRestarts = 0
+    /// When the last few changes were heard of, in seconds on the host
+    /// clock. For a walk.
+    private(set) var noticesAt: [Double] = []
+
+    /// A probe told to do what Photonz did before 2026-11-28, nothing at all,
+    /// so a walk can show the silence the change used to leave
+    /// (`defaults write com.dzearing.photonz.probe PlaytestSoundIgnoresOutputChanges -bool YES`).
+    /// Never on outside a probe.
+    #if PHOTONZ_PLAYTEST
+    private static let ignoresOutputChanges = UserDefaults.standard.bool(forKey: "PlaytestSoundIgnoresOutputChanges")
+    #else
+    private static let ignoresOutputChanges = false
+    #endif
+
+    /// The engine stops itself when its output changes shape (a device came
+    /// or went, the rate changed, the Mac woke) and stays stopped. Its
+    /// notice arrives on whatever thread Core Audio is on, and is handed to
+    /// the queue like everything else.
+    private func observeOutputChanges() {
+        outputObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
+            guard let self else { return }
+            self.queue.async { [weak self] in self?.outputChanged() }
+        }
+    }
+
+    private func outputChanged() {
+        outputChangesSeen += 1
+        noticesAt = Array((noticesAt + [Self.hostSecondsNow()]).suffix(8))
+        guard !Self.ignoresOutputChanges else { return }
+        changeNumber += 1
+        rewire()
+        switch SoundOutputChange.response(playing: current != nil, engineRunning: engine.isRunning) {
+        case .rewireForTheNextPress: break
+        case .restartFromThePicture: restart(change: changeNumber, attempt: 0)
+        }
+    }
+
+    /// The main mixer to the output and the heartbeat to the mixer again, at
+    /// the output's rate now: everything else is detached and wired afresh by
+    /// the next start.
+    private func rewire() {
+        halt()
+        engine.connect(engine.mainMixerNode, to: engine.outputNode, format: nil)
+        if let heartbeatNode { engine.detach(heartbeatNode) }
+        heartbeatNode = heartbeat.attach(to: engine)
+        installListener()
+    }
+
+    /// Start the playthrough again from where the picture's clock is now,
+    /// which is a press of play at the same playhead: the sound opens on the
+    /// moment the picture will be showing when it is heard. A start that
+    /// fails while the output settles is tried again a little later.
+    private func restart(change: Int, attempt: Int) {
+        guard change == changeNumber, let current else { return }
+        play(current.pieces, playhead: current.playhead, speed: current.speed)
+        restartPending = running
+        if running {
+            outputRestarts += 1
+            return
+        }
+        guard let delay = SoundOutputChange.delay(beforeRetry: attempt) else { return }
+        queue.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.restart(change: change, attempt: attempt + 1)
+        }
+    }
+
+    /// The engine stopped with nothing told, for a walk.
+    func stopTheEngineUnderneath() {
+        engine.stop()
     }
 
     /// The next start's first audio cycle held up for `seconds`, the way an
@@ -367,7 +484,8 @@ final class DocumentAudioEngine: @unchecked Sendable {
     }
 
     func play(_ pieces: [Piece], playhead: Playhead, speed: Float = 1) {
-        stop()
+        halt()
+        current = pieces.isEmpty ? nil : (pieces, playhead, speed)
         self.pieces = pieces
         worstLateSkewMS = 0
         guard !pieces.isEmpty else {
@@ -417,7 +535,7 @@ final class DocumentAudioEngine: @unchecked Sendable {
             ?? AVAudioFormat(standardFormatWithSampleRate: engine.mainMixerNode.outputFormat(forBus: 0).sampleRate,
                              channels: 2)
         guard let format else {
-            stop()
+            halt()
             return
         }
         let ticking = AVAudioPlayerNode()
@@ -435,7 +553,7 @@ final class DocumentAudioEngine: @unchecked Sendable {
         // finished on THIS run, whatever the engine did before it stopped.
         let beatsBefore = heartbeat.count
         guard (try? engine.start()) != nil else {
-            stop()
+            halt()
             return
         }
         running = true
@@ -505,6 +623,11 @@ final class DocumentAudioEngine: @unchecked Sendable {
             startsAtSeconds: startsAt, outputLatencySeconds: outputLatencySeconds, rate: playhead.rate,
             pictureLagMS: SoundStartMoment.pictureLagMS)
         leadSeconds = 0
+        if restartPending {
+            restartPending = false
+            restartsHeardAt = Array((restartsHeardAt + [startsAt + outputLatencySeconds]).suffix(8))
+            if let listener { restartMarks.append(listener.count) }
+        }
         let when = AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: startsAt))
         let rate = press.format.sampleRate
         for item in press.attached {
@@ -560,6 +683,11 @@ final class DocumentAudioEngine: @unchecked Sendable {
     /// The playhead has moved on: take off what has finished and put on what
     /// is coming up, each placed against the clock.
     private func topUp() {
+        if !Self.ignoresOutputChanges,
+           SoundOutputChange.stoppedUnderneath(playing: running && waiting == nil, engineRunning: engine.isRunning) {
+            outputChanged()
+            return
+        }
         checkLatePieces()
         guard running, let clock, let rendered = clock.lastRenderTime, rendered.isHostTimeValid,
               rendered.isSampleTimeValid, let own = clock.playerTime(forNodeTime: rendered) else { return }
@@ -664,13 +792,24 @@ final class DocumentAudioEngine: @unchecked Sendable {
     /// Every voice at the level asked for; a voice with nothing sounding at
     /// this moment is silent.
     func setLevels(_ wanted: [Voice: Float]) {
+        levels = wanted
         guard running else { return }
         for (voice, mixer) in mixers {
             mixer.volume = wanted[voice] ?? 0
         }
     }
 
+    /// The editor stopped the sound: nothing is to start again when the
+    /// output changes.
     func stop() {
+        current = nil
+        levels = [:]
+        halt()
+    }
+
+    /// Everything off the engine and the engine stopped, keeping what the
+    /// playthrough was, for a start of it again.
+    private func halt() {
         startNumber += 1
         waiting = nil
         tick?.cancel()
@@ -699,27 +838,70 @@ final class DocumentAudioEngine: @unchecked Sendable {
         running = false
     }
 
+    /// What a walk heard: the first channel of the output, the rate it was
+    /// taken at when listening began, and how many samples in each start
+    /// again after an output change came (`restartsAt`).
+    struct Heard: Sendable {
+        let samples: [Float]
+        let sampleRate: Double
+        let restartsAt: [Int]
+        /// Every buffer the tap was handed: where it starts in `samples`, the
+        /// host time its first sample was rendered at, and the rate it was
+        /// taken at. A stopped engine hands nothing over, so a silence while
+        /// it is stopped is in these times and not in the samples.
+        let buffers: [SoundSilenceInTime.Buffer]
+    }
+
+    /// What a walk is listening to, kept on the engine so a change of the
+    /// output, which wires the main mixer again, puts the tap back on.
+    private var listener: HeardSamples?
+    private var restartMarks: [Int] = []
+    /// Set by a start again after an output change until its sound is
+    /// placed, so the moment it is heard can be kept.
+    private var restartPending = false
+    /// When each start again after an output change is heard from the
+    /// speaker, in seconds on the host clock, the latest last. For a walk.
+    private(set) var restartsHeardAt: [Double] = []
+
+    private func installListener() {
+        guard let listener else { return }
+        let mixer = engine.mainMixerNode
+        mixer.removeTap(onBus: 0)
+        let format = mixer.outputFormat(forBus: 0)
+        guard format.sampleRate > 0 else { return }
+        let rate = format.sampleRate
+        mixer.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, when in
+            guard let channel = buffer.floatChannelData?[0] else { return }
+            let at = when.isHostTimeValid ? AVAudioTime.seconds(forHostTime: when.hostTime) : nil
+            listener.append(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)), at: at, rate: rate)
+        }
+    }
+
     /// What the output puts out for `seconds`, the first channel of it, from
     /// a tap on the main mixer. Waits off the queue, so playing carries on.
-    func listen(seconds: Double) async -> (samples: [Float], sampleRate: Double)? {
-        let heard = HeardSamples()
+    /// It keeps listening through a change of the output.
+    func listen(seconds: Double) async -> Heard? {
         // Installed and taken off on the queue, like everything else that
         // touches the engine.
         let sampleRate: Double = read { engine in
             guard engine.running else { return 0 }
-            let mixer = engine.engine.mainMixerNode
-            let format = mixer.outputFormat(forBus: 0)
-            mixer.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
-                guard let channel = buffer.floatChannelData?[0] else { return }
-                heard.append(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
-            }
-            return format.sampleRate
+            engine.listener = HeardSamples()
+            engine.restartMarks = []
+            engine.installListener()
+            return engine.engine.mainMixerNode.outputFormat(forBus: 0).sampleRate
         }
         guard sampleRate > 0 else { return nil }
         try? await Task.sleep(for: .seconds(seconds))
-        read { $0.engine.mainMixerNode.removeTap(onBus: 0) }
-        let samples = heard.samples
-        return samples.isEmpty ? nil : (samples, sampleRate)
+        let (heard, marks): (HeardSamples?, [Int]) = read { engine in
+            engine.engine.mainMixerNode.removeTap(onBus: 0)
+            defer {
+                engine.listener = nil
+                engine.restartMarks = []
+            }
+            return (engine.listener, engine.restartMarks)
+        }
+        guard let heard, case let samples = heard.samples, !samples.isEmpty else { return nil }
+        return Heard(samples: samples, sampleRate: sampleRate, restartsAt: marks, buffers: heard.buffers)
     }
 
     // MARK: - The pieces of it
@@ -729,6 +911,7 @@ final class DocumentAudioEngine: @unchecked Sendable {
         let mixer = AVAudioMixerNode()
         engine.attach(mixer)
         engine.connect(mixer, to: gather ?? engine.mainMixerNode, format: nil)
+        if let level = levels[voice] { mixer.volume = level }
         mixers[voice] = mixer
         return mixer
     }
@@ -773,16 +956,32 @@ final class DocumentAudioEngine: @unchecked Sendable {
 private final class HeardSamples: @unchecked Sendable {
     private let lock = NSLock()
     private var stored: [Float] = []
+    private var stamps: [SoundSilenceInTime.Buffer] = []
 
-    func append(_ more: UnsafeBufferPointer<Float>) {
+    func append(_ more: UnsafeBufferPointer<Float>, at hostSeconds: Double? = nil, rate: Double = 0) {
         lock.lock()
+        if let hostSeconds {
+            stamps.append(SoundSilenceInTime.Buffer(index: stored.count, count: more.count, hostSeconds: hostSeconds, rate: rate))
+        }
         stored.append(contentsOf: more)
         lock.unlock()
+    }
+
+    var buffers: [SoundSilenceInTime.Buffer] {
+        lock.lock()
+        defer { lock.unlock() }
+        return stamps
     }
 
     var samples: [Float] {
         lock.lock()
         defer { lock.unlock() }
         return stored
+    }
+
+    var count: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return stored.count
     }
 }

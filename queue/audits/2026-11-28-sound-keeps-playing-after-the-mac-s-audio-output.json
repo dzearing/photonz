@@ -1,0 +1,34 @@
+{
+  "feature": "Sound carries on when the Mac's sound output changes",
+  "epic": "video-editing",
+  "task": "sound-keeps-playing-after-the-mac-s-audio-output",
+  "summary": "When the Mac's sound output changes while a video plays (another rate, headphones, a display's speakers, a wake from sleep), Photonz now brings the sound back by itself, in step with the picture, instead of playing on in silence until you pause and play.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured on the probe with sound-carries-on-when-the-output-changes-walk, which changes this Mac's speakers between 48 kHz and 44.1 kHz and puts them back however it ends.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video with sound in Photonz Dev and press Space to play it." },
+    { "do": "While it plays, open Audio MIDI Setup (Applications > Utilities), pick the speakers and change Format from 48,000 Hz to 44,100 Hz." },
+    { "do": "Keep listening: the sound drops for under half a second and comes back by itself, in step with the picture.", "shot": "2026-11-28-sound-output-change-2-after-paused-change.png" },
+    { "do": "Change Format back to 48,000 Hz while it still plays." },
+    { "do": "Press Space to pause, change the rate once more, then press Space: the play is heard." },
+    { "do": "If you have headphones or AirPods, connect or remove them mid play, and leave a document playing through a sleep and wake." },
+    { "do": "Put Format back to what it was when you are done." }
+  ],
+  "evaluate": [
+    "Does the sound come back on its own every time the output changes, with nothing pressed?",
+    "Is the gap of a little under half a second on a rate change short enough not to bother you?",
+    "With headphones or AirPods connecting or going, does the sound follow to the new output?",
+    "After a sleep and wake with a document open, is the next play heard?"
+  ],
+  "rough": [
+    "Before, measured on the probe with the same walk and the old behaviour switched back on: a rate change while playing went silent and stayed silent (the engine heard of 1 change and did not start again). A change while paused was already fine (the next play was heard), and so was the next scrub.",
+    "After, playing: about 430 ms without sound per rate change (384 to 437 ms over eight changes in five runs). About 300 ms of that is the speakers themselves: they go quiet about 215 ms after the change is asked for and Photonz is told at about 310 and 515 ms. It is heard again about 130 ms after the last notice.",
+    "In step with the picture after every change: the sound sat 16 to 17 ms from the picture before and after, moving by 0.6 ms at most (bar: under one frame).",
+    "No burst: the first 100 ms after each return peaks at 0.32 against 0.68 for the tone around it.",
+    "Engine stopped with no notice (what a wake from sleep can do): heard again in about 145 ms; the engine now checks itself every quarter second while it plays.",
+    "Where sound plays, each named: the document's sound engine (playing, View mode, titles, transitions, voiceover all go through it): fixed and walked. Scrubbing: was already fine between drags, and now also starts again in the middle of a drag (the mid-drag case is not walked). The old video editor's player in Current follows the output on its own and was not measured. The Library and Ask play no sound.",
+    "Not tried: a real sleep and wake (a runner cannot put the Mac to sleep, and the loop holds it awake), and a truly different output such as headphones, since this Mac has only its speakers. Switching the Mac's default output to a second output built from the same speakers left the sound unbroken both before and after the fix, so it proves nothing either way.",
+    "The new walk changes the speakers' rate, which anyone listening to the Mac hears as a blip, so it waits for the Mac to itself and is skipped in rotating checks.",
+    "No mock covers this: it has no surface of its own."
+  ]
+}

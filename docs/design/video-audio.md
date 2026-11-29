@@ -358,6 +358,31 @@ restart it reads a stale time from the run before.
 (`soundHoldTheOutputUp`) and crashed the probe before this; it now finds the
 picture playing and no sound at one second, and the sound on at eight.
 
+### The output changing under it (2026-11-28)
+
+An `AVAudioEngine` stops itself whenever its output changes shape (another
+rate, a device coming or going, a wake from sleep) and stays stopped. Until
+2026-11-28 nothing started it again, so the picture played on in silence until
+the person paused and played. `DocumentAudioEngine` now watches
+`AVAudioEngineConfigurationChange`, wires the main mixer to the output again,
+and, if a playthrough is under way, starts it again exactly as a press of play
+would at the same playhead, so it opens where the picture is (retrying a start
+that fails while the output settles, `SoundOutputChange`). Every top up (a
+quarter of a second) also checks the engine is still running, which catches a
+stop nobody announced. Each voice's last level is kept, so a ducked or faded
+voice does not come back at full level. `ScrubAudioEngine` starts itself again
+mid-drag the same way.
+
+Measured on this Mac's speakers (`sound-carries-on-when-the-output-changes-walk`,
+`soundOutputRateFlip`): a rate change leaves about 430 ms without sound, of
+which the speakers themselves take about 300 ms (they go quiet about 215 ms
+after the change is asked for and the engine is told at about 310 and 515 ms);
+the sound is heard again about 130 ms after the last notice, in step with the
+picture to under a millisecond of where it was. An engine stopped with no notice
+is heard again in about 145 ms. A tap on a stopped engine is handed nothing,
+so a silence is measured on the buffers' own times (`SoundSilenceInTime`), not
+in the samples.
+
 ---
 
 ## 5c. How loud it adds up to

@@ -23656,3 +23656,11 @@ announced 0.25.0.
 - Skill gains "Making a reel". `Scripts/agent-reel-reach-drill.mjs` proves each live on the probe; `Scripts/mcp-call.mjs` calls any tool from the shell.
 - A fresh agent made a 20 s reel from the skill alone with 13 features (`queue/audits/2026-11-28-reel-reach.md`).
 - Next: title restyle, Library backgrounds, caption look, click style, camera values, gradient fill and grade read-back are still out of an agent's reach (task stays open).
+
+## 2026-11-28: sound carries on when the Mac's output changes
+
+- Reproduced on the probe: speakers' rate 48 to 44.1 kHz mid-play, and the engine stayed stopped ("heard nothing at all") until pause and play. A change while paused was already fine.
+- `DocumentAudioEngine` now restarts from the picture's clock on `AVAudioEngineConfigurationChange` and when a top up finds it stopped; `ScrubAudioEngine` restarts mid-drag (`PhotonzCore/SoundOutputChange.swift`, `SoundSilenceInTime.swift`).
+- New walk `sound-carries-on-when-the-output-changes-walk` (needs the Mac to itself: it changes the speakers' rate and puts it back however it ends). About 430 ms silent per rate change, most of it the speakers'; in step to under 1 ms.
+- Not tried: sleep and wake (a runner cannot sleep the Mac), a truly different output device (this Mac has one).
+

@@ -484,6 +484,9 @@ private final class Run {
             return
         }
         note(0, "start", "script \(scriptURL.path); \(script.steps.count) steps; release \(Experiments.shared.release.rawValue)")
+        // A walk that changed the speakers' rate and died before it could
+        // put it back left a note of the way back (`PlaytestSoundOutput`).
+        if let putBack = PlaytestSoundOutput.putBackLeftover() { note(0, "setup", putBack) }
         // The pointer starts nowhere. Whatever the last walk in this process
         // was resting on is gone with its window, so there is nothing to leave.
         PlaytestPointer.forget()
@@ -859,6 +862,8 @@ private final class Run {
             note(steps, "setup", returned)
         }
         if let cleared = setupRunner.clearScratch() { note(steps, "setup", cleared) }
+        // The speakers' rate, if a `soundOutputRateFlip` left it changed.
+        if let rate = PlaytestSoundOutput.putBack() { note(steps, "setup", rate) }
         // Then every remembered setting, so the walk after this one starts from
         // the machine this one did rather than from whatever this one left.
         note(steps, "setup", setupRunner.restoreSettings())
@@ -7213,6 +7218,31 @@ private final class Run {
                 note(number, step.name,
                      "sound: the next start's first audio cycle is held up for 6 s, as a slow output device does",
                      state: describe())
+            case .soundOutputRateFlip:
+                note(number, step.name, try await flipTheOutputRate(editor), state: describe())
+            case .soundStopTheEngineUnderneath:
+                let player = editor.audioPlayer
+                note(number, step.name, try await listenAcrossAChange(editor) {
+                    player.stopTheEngineUnderneath()
+                    return "stopped the engine with no notice, as a wake from sleep can"
+                }, state: describe())
+            case .soundNoteInStep:
+                let apart = try await soundApartFromPicture(editor)
+                soundApartNoted = apart
+                note(number, step.name, String(format: "sound: heard %+.1f ms from the picture", apart),
+                     state: describe())
+            case .soundExpectStillInStep:
+                guard let before = soundApartNoted else {
+                    throw Failure(description: "nothing to compare with: soundNoteInStep has to look first")
+                }
+                let apart = try await soundApartFromPicture(editor)
+                let moved = apart - before
+                let reading = String(format: "sound: heard %+.1f ms from the picture, %+.1f ms from the "
+                    + "%+.1f ms noted", apart, moved, before)
+                guard abs(moved) < Double(MovieRef.frameStepMS) else {
+                    throw Failure(description: reading + ", more than a frame (\(MovieRef.frameStepMS) ms) out")
+                }
+                note(number, step.name, reading, state: describe())
             case .soundExportMix:
                 guard !editor.audioPlan.isEmpty else {
                     throw Failure(description: "there is no sound in this document to write out")
@@ -8172,6 +8202,7 @@ private final class Run {
             // each one can refuse the walk rather than quietly doing nothing.
             case .soundDetach, .soundAddSample, .soundAddSampleWhole, .soundDuck, .soundLevelHalf,
                  .soundExpectDuckedUnderSpeech, .soundExpectPlaying, .panelExpectOnClipUnderPlayhead, .soundHoldTheOutputUp, .soundExportMix, .soundScrubAcrossIt,
+                 .soundOutputRateFlip, .soundStopTheEngineUnderneath, .soundNoteInStep, .soundExpectStillInStep,
                  .soundExpectMixOver, .soundExpectMeterReads, .soundExpectCutCarried,
                  .videoSeekStart: break
             // Captions, handled in full above for the same reason: each one
@@ -12517,6 +12548,140 @@ private final class Run {
             heard, PlaybackSpeed.label(editor.documentPlaybackRate), off, hz, editor.audioPlayer.speed)
         guard off <= withinPercent else {
             throw Failure(description: reading + String(format: ", more than %.1f%% off", withinPercent))
+        }
+        return reading
+    }
+
+    /// Where the sound coming out of the speaker is against the picture's
+    /// clock, in milliseconds (ahead positive): the median of a few readings
+    /// a thirtieth of a second apart, each the engine's moment at the speaker
+    /// set beside the picture's clock at the same instant.
+    private func soundApartFromPicture(_ editor: EditorState) async throws -> Double {
+        guard editor.isDocumentPlaying, let started = editor.documentPlaybackStartedAt else {
+            throw Failure(description: "the document is not playing, so there is no picture to set "
+                + "the sound beside")
+        }
+        var readings: [Double] = []
+        for _ in 0..<15 {
+            let host = CACurrentMediaTime()
+            let pictureMS = Double(editor.documentPlaybackStartedAtMS)
+                + Date().timeIntervalSince(started) * 1000 * editor.documentPlaybackRate
+            if let heard = editor.audioPlayer.heard(atHostSeconds: host) { readings.append(heard.ms - pictureMS) }
+            try? await Task.sleep(for: .milliseconds(30))
+        }
+        guard readings.count >= 5 else {
+            throw Failure(description: "the sound engine said where it is only \(readings.count) time(s) "
+                + "in half a second: nothing is coming out")
+        }
+        return readings.sorted()[readings.count / 2]
+    }
+
+    /// The last `soundNoteInStep` reading, for `soundExpectStillInStep`.
+    private var soundApartNoted: Double?
+
+    /// Change the speakers' rate (or put it back), listening across the
+    /// change when the document plays, and fail unless the sound came back
+    /// by itself inside half a second with nothing louder than the document
+    /// around it (`soundOutputRateFlip`).
+    private func flipTheOutputRate(_ editor: EditorState) async throws -> String {
+        try await listenAcrossAChange(editor) {
+            do { return try PlaytestSoundOutput.flip().words } catch let failed as PlaytestSoundOutput.FlipFailure {
+                throw Failure(description: failed.reason)
+            }
+        }
+    }
+
+    /// Make `change` while the document plays (or while it is paused, when it
+    /// is), listening across it, and fail unless the sound came back by
+    /// itself inside half a second with nothing louder than the document
+    /// around it. `change` returns what it did, in words.
+    private func listenAcrossAChange(_ editor: EditorState,
+                                     change: () throws -> String) async throws -> String {
+        guard editor.documentHasAudio else {
+            throw Failure(description: "this document has no sound, so there is nothing to keep playing")
+        }
+        let player = editor.audioPlayer
+        let before = player.outputChanges
+        guard editor.isDocumentPlaying, player.isPlaying else {
+            let done = (words: try change(), putBack: false)
+            // Long enough for the engine to hear of it, so the press after
+            // this step is a press after the change.
+            try? await Task.sleep(for: .seconds(0.6))
+            let seen = player.outputChanges.seen - before.seen
+            return "sound: \(done.words) with nothing playing; the engine heard of \(seen) change(s)"
+        }
+        let listenSeconds = 2.5, changeAfter = 0.8
+        let listening = Task { await player.listenAcrossAChange(seconds: listenSeconds) }
+        try? await Task.sleep(for: .seconds(changeAfter))
+        let changedAt = CACurrentMediaTime()
+        let done: (words: String, putBack: Bool)
+        do { done = (try change(), false) } catch {
+            _ = await listening.value
+            throw error
+        }
+        guard let heard = await listening.value else {
+            throw Failure(description: "sound: \(done.words), and nothing came out of the engine at all while "
+                + "it was listened to")
+        }
+        let after = player.outputChanges
+        let rate = heard.sampleRate
+        let samples = heard.samples
+        guard editor.isDocumentPlaying else {
+            throw Failure(description: "sound: \(done.words), and the document stopped playing")
+        }
+        let quiet: Float = 0.0056   // -45 dB, SoundDropouts' own floor
+        let changeIndex = min(samples.count, Int(changeAfter * rate))
+        let restartsHeard = after.heardAt.filter { $0 > changedAt }
+        guard after.restarted > before.restarted, !restartsHeard.isEmpty, !heard.restartsAt.isEmpty else {
+            let dropouts = SoundDropouts.find(in: samples, sampleRate: rate)
+            if after.seen == before.seen, dropouts.isEmpty, player.isPlaying {
+                return "sound: \(done.words); the engine rode it out without stopping, no dropouts"
+            }
+            throw Failure(description: "sound: \(done.words); the engine heard of \(after.seen - before.seen) "
+                + "change(s) and did not start again by itself, so the picture plays on in silence ("
+                + String(format: "%.2f s heard of the %.1f s listened to, ", Double(samples.count) / rate,
+                         listenSeconds)
+                + SoundDropouts.describe(dropouts) + " in what was heard)")
+        }
+        let ms = { (at: Double) in String(format: "%.0f", (at - changedAt) * 1000) }
+        let notices = after.noticesAt.filter { $0 > changedAt }.map(ms).joined(separator: ", ")
+        let starts = restartsHeard.map(ms).joined(separator: ", ")
+        // How long the sound was gone after the change, on the clock: a
+        // stopped engine hands the tap nothing, so the silence is in the
+        // buffers' times, not in the samples (`SoundSilenceInTime`).
+        guard heard.buffers.count > 1 else {
+            throw Failure(description: "sound: \(done.words); the tap gave no times for what it heard, so "
+                + "how long the sound was gone cannot be read")
+        }
+        let gaps = SoundSilenceInTime.silences(samples: samples, buffers: heard.buffers, from: changedAt)
+        let silentMS = gaps.reduce(0.0) { $0 + $1.lengthMS }
+        let longest = gaps.max { $0.lengthMS < $1.lengthMS }
+        let gapWords = gaps.map { "\(ms($0.fromSeconds)) to \(ms($0.toSeconds)) ms" }.joined(separator: ", ")
+        // The first sample of each start again and the 100 ms after it, set
+        // beside the loudest the document is around it: before the change,
+        // and the rest of the listening.
+        let window = Int(0.1 * rate)
+        let peak = { (part: ArraySlice<Float>) in part.reduce(Float(0)) { max($0, abs($1)) } }
+        var openingPeak: Float = 0
+        var openings: [Range<Int>] = []
+        for mark in heard.restartsAt where mark < samples.count {
+            let first = samples[mark...].firstIndex { abs($0) > quiet } ?? samples.count
+            let range = first..<min(samples.count, first + window)
+            openings.append(range)
+            openingPeak = max(openingPeak, peak(samples[range]))
+        }
+        var aroundPeak = peak(samples[0..<changeIndex])
+        let lastOpeningEnd = openings.map(\.upperBound).max() ?? changeIndex
+        aroundPeak = max(aroundPeak, peak(samples[min(samples.count, lastOpeningEnd)...]))
+        let reading = String(format: "sound: %@; silent for %.0f ms all told (%@ after the change was asked "
+            + "for; the engine was told of it at %@ ms and heard again at %@ ms), opening at a peak of %.3f "
+            + "against %.3f around it", done.words, silentMS, gapWords.isEmpty ? "no gap" : gapWords,
+            notices, starts, openingPeak, aroundPeak)
+        guard (longest?.lengthMS ?? 0) <= 500, silentMS <= 500 else {
+            throw Failure(description: reading + ", more than half a second without sound")
+        }
+        guard openingPeak <= aroundPeak * 1.05 + 0.001 else {
+            throw Failure(description: reading + ": a burst louder than the document itself")
         }
         return reading
     }

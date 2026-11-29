@@ -59,13 +59,30 @@ export function stepsThatRunTheModel(walk) {
   return found;
 }
 
+// Steps that change the Mac's own sound output: `soundOutputRateFlip` sets the
+// speakers' rate (48 kHz to 44.1 kHz and back), which anyone listening to
+// anything on the Mac hears as a blip, and which stops every other app's
+// sound engine for a moment. Not a focus matter either, so like the model
+// steps they wait for the person but the focus drill does not count them
+// (task sound-keeps-playing-after-the-mac-s-audio-output, 2026-11-28).
+export function stepsThatTouchTheSpeakers(walk) {
+  const found = [];
+  (walk.steps || []).forEach((step, i) => {
+    if (step.do === 'action' && step.action === 'soundOutputRateFlip') {
+      found.push(`step ${i + 1} (soundOutputRateFlip changes the speakers' rate, which anyone listening hears)`);
+    }
+  });
+  return found;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const focusOnly = process.argv.includes('--focus-only');
   const file = process.argv.slice(2).find((a) => !a.startsWith('--'));
   if (!file) { console.error('usage: walk-needs-the-mac.mjs [--focus-only] <walk.json>'); process.exit(2); }
   let walk;
   try { walk = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { process.exit(1); }
-  const steps = stepsThatNeedTheMac(walk).concat(focusOnly ? [] : stepsThatRunTheModel(walk));
+  const steps = stepsThatNeedTheMac(walk)
+    .concat(focusOnly ? [] : stepsThatRunTheModel(walk), focusOnly ? [] : stepsThatTouchTheSpeakers(walk));
   if (!steps.length) process.exit(1);
   console.log(`needs the Mac to itself at ${steps.join(', ')}`);
   process.exit(0);

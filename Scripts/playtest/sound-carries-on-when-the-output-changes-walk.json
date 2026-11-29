@@ -1,0 +1,242 @@
+{
+  "out": "/tmp/photonz-playtest/sound-carries-on-when-the-output-changes-walk",
+  "seed": "At Next defaults with no flag set: the sample recording with a 440 Hz test tone on its sound track. While it plays, the Mac's speakers are switched from 48 kHz to 44.1 kHz and back, the change an engine sees when headphones take over, a display's speakers come or go, or another app sets the rate. Until 2026-11-28 the sound went silent at the first change and stayed silent until pause and play (task sound-keeps-playing-after-the-mac-s-audio-output). Each change now has to bring the sound back by itself inside half a second, in step with the picture to within a frame, with no burst louder than the tone, and a change while paused has to leave the next play heard, and the next scrub. It changes the speakers' rate, which anyone listening to the Mac hears as a blip, so it waits for the Mac to itself; the rate is put back however the walk ends.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "dropOnTimeline",
+      "file": "fixtures/A 440 Hz tone 12s.m4a",
+      "track": "V1",
+      "seconds": 0.0
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 0.5
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "action",
+      "action": "soundExpectPlaying"
+    },
+    {
+      "do": "expectSoundUnbroken",
+      "seconds": 1.0
+    },
+    {
+      "do": "action",
+      "action": "soundNoteInStep"
+    },
+    {
+      "do": "describe",
+      "stage": "change-while-playing",
+      "note": "The speakers go from 48 kHz to 44.1 kHz in the middle of playing. Nothing is pressed: the sound has to come back by itself."
+    },
+    {
+      "do": "action",
+      "action": "soundOutputRateFlip"
+    },
+    {
+      "do": "expectSoundUnbroken",
+      "seconds": 1.0
+    },
+    {
+      "do": "action",
+      "action": "soundExpectStillInStep"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "change-back-while-playing",
+      "note": "Played again from the start, and the speakers go back to 48 kHz while it plays."
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 0.5
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "action",
+      "action": "soundExpectPlaying"
+    },
+    {
+      "do": "action",
+      "action": "soundOutputRateFlip"
+    },
+    {
+      "do": "expectSoundUnbroken",
+      "seconds": 1.0
+    },
+    {
+      "do": "action",
+      "action": "soundExpectStillInStep"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "stopped-with-no-notice",
+      "note": "Played again, and the engine is stopped underneath with no notice at all, the way a Mac waking from sleep can leave it. The engine looks at itself as it plays and starts again."
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 0.5
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "action",
+      "action": "soundStopTheEngineUnderneath"
+    },
+    {
+      "do": "expectSoundUnbroken",
+      "seconds": 1.0
+    },
+    {
+      "do": "action",
+      "action": "soundExpectStillInStep"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "change-while-paused",
+      "note": "Paused, the speakers change again: the next play is heard on the new rate, and so is the next scrub."
+    },
+    {
+      "do": "action",
+      "action": "soundScrubAcrossIt"
+    },
+    {
+      "do": "action",
+      "action": "soundOutputRateFlip"
+    },
+    {
+      "do": "action",
+      "action": "soundScrubAcrossIt"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 1.0
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "action",
+      "action": "soundExpectPlaying"
+    },
+    {
+      "do": "expectSoundUnbroken",
+      "seconds": 1.0
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "action",
+      "action": "soundOutputRateFlip"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 1.0
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expectSoundUnbroken",
+      "seconds": 1.0
+    },
+    {
+      "do": "snapshot",
+      "name": "2-heard-after-a-change-while-paused"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    }
+  ]
+}

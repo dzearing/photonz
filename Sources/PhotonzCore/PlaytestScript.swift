@@ -1774,6 +1774,24 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     /// cycle", 2026-11-20), so a walk that presses play after this step and
     /// is still running says the sound waited for the output instead.
     case soundHoldTheOutputUp
+    /// Change the rate the Mac's speakers run at (48 kHz to 44.1 kHz, or back),
+    /// the way another app or a newly chosen output changes it, and listen
+    /// across the change when the document is playing. Fails unless the sound
+    /// came back by itself within half a second, with no burst louder than
+    /// the document around it. A second flip puts the rate back, and so does
+    /// the end of the walk however it ends. Heard by anyone listening to the
+    /// Mac, so a walk with it needs the Mac to itself.
+    case soundOutputRateFlip
+    /// Stop the document's sound engine with no notice at all, the way a Mac
+    /// waking from sleep can leave it, and fail unless the sound came back by
+    /// itself: the engine looks at itself as it tops up what it plays.
+    case soundStopTheEngineUnderneath
+    /// Note how far the sound is from the picture right now, for
+    /// `soundExpectStillInStep` to set a later reading beside.
+    case soundNoteInStep
+    /// Fail unless the sound is as far from the picture as when
+    /// `soundNoteInStep` looked, give or take a frame.
+    case soundExpectStillInStep
     /// Write the mix out beside the walk's own pictures, and fail if nothing
     /// lands: the one step that proves an export really happened.
     case soundExportMix
@@ -1996,6 +2014,7 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
              .captionsNoteLines, .captionsJoinFirstLineWithNext, .captionsExpectLinesAsNoted,
              .captionsMoveSecondLineWordBack, .captionsExpectSRTMatchesLines,
              .soundExpectPlaying, .panelExpectOnClipUnderPlayhead, .soundHoldTheOutputUp, .soundExportMix, .soundScrubAcrossIt,
+             .soundOutputRateFlip, .soundStopTheEngineUnderneath, .soundNoteInStep, .soundExpectStillInStep,
              .soundExpectMixOver, .soundExpectMeterReads, .soundExpectCutCarried,
              .clipDragStartIn, .clipDragStartBackOut, .clipDragEndIn,
              .clipCarryLastToFront, .clipSlideLater,

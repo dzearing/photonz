@@ -238,7 +238,10 @@ actor ScrubAudioEngine {
         // output changed: headphones in, a display's speakers gone), and a
         // node played on a stopped engine is an exception nothing can catch.
         // So it is asked, not remembered.
-        if running, !engine.isRunning { running = false }
+        if running, !engine.isRunning {
+            startAgainOnTheNewOutput()
+            return
+        }
         guard !nodes.isEmpty, !running else { return }
         if heartbeatNode == nil { heartbeatNode = heartbeat.attach(to: engine) }
         engine.prepare()
@@ -250,8 +253,34 @@ actor ScrubAudioEngine {
         engine.mainMixerNode.outputVolume = gain
     }
 
+    /// The main mixer wired to the output as it is now, the heartbeat put on
+    /// again at its rate, and the engine started. Every node stays attached at
+    /// its own file's format: a mixer takes any rate in.
+    private func startAgainOnTheNewOutput() {
+        for (_, node) in nodes { node.stop() }
+        engine.connect(engine.mainMixerNode, to: engine.outputNode, format: nil)
+        if let heartbeatNode { engine.detach(heartbeatNode) }
+        heartbeatNode = heartbeat.attach(to: engine)
+        engine.prepare()
+        beatsAtStart = heartbeat.count
+        running = (try? engine.start()) != nil
+        if running { restartsAfterAChange += 1 }
+    }
+
+    /// How many times a drag found the engine stopped under it and started it
+    /// again. For a walk.
+    private(set) var restartsAfterAChange = 0
+
     /// Play one tick's worth: a grain per piece of sound under the playhead.
     func play(_ windows: [ScrubWindow], number: Int) {
+        // The output changed in the middle of a drag (headphones, a rate set
+        // by another app): the engine stopped itself, so it is started again
+        // here and the grains carry on once its output has turned over,
+        // rather than the rest of the drag being silent
+        // (`SoundOutputChange`, 2026-11-28).
+        if running, SoundOutputChange.stoppedUnderneath(playing: true, engineRunning: engine.isRunning) {
+            startAgainOnTheNewOutput()
+        }
         guard running, engine.isRunning, number > lastPlayed,
               heartbeat.hasTurnedOver(since: beatsAtStart) else { return }
         generation += 1
