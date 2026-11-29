@@ -764,6 +764,9 @@ final class EditorState {
     /// The layer Save as Preset… is naming, while its sheet is up
     /// (`EditorState+TitlePresets`).
     var titlePresetSaving: UUID?
+    /// Sequence > Make Music: the sheet, the model's progress and the takes
+    /// made for this edit (`EditorState+Music`).
+    let music = EditorMusic()
     /// The pictures on the Library's title tiles, keyed by the preset, the
     /// frame shape and the size drawn (`LibraryTitleTile`).
     var titlePresetPictures: [String: CGImage] = [:]

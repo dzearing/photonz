@@ -107,6 +107,7 @@ extension AppCommandID {
         case .addColorGrade: "slider.horizontal.3"
         case .saveTitlePreset: "rectangle.stack.badge.plus"
         case .exportSound: "square.and.arrow.up.on.square"
+        case .makeMusic: "music.note"
         // Clip: time
         case .freezeFrame: "snowflake"
         case .showPicture: "photo"

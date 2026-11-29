@@ -17,6 +17,7 @@ final class AskModelDownload {
 
     static let shared = AskModelDownload()
     static let pictures = AskModelDownload()
+    static let music = AskModelDownload()
 
     /// What one download fetches.
     struct Item: Equatable {

@@ -108,6 +108,8 @@ enum AgentWork {
             return try landKeys(AgentDocuments.editor(id).get()) { $0.agentChangeKeys(call) }
         case .setSound, .addLens, .setEffect:
             return try await AgentReelWork.answer(request)
+        case .makeMusic, .listMusicTakes, .placeMusic:
+            return try await AgentMusicWork.answer(request)
         }
     }
 

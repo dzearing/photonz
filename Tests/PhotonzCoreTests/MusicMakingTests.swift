@@ -1,0 +1,121 @@
+import Foundation
+@testable import PhotonzCore
+import Testing
+
+/// Making music for an edit (`docs/design/music-model.md`): what the Make
+/// Music sheet shows while it waits, and the three tools an agent reaches it
+/// through (make_music, list_music_takes, place_music).
+@Suite("Music: making it for an edit")
+struct MusicMakingTests {
+
+    static func request(_ tool: String, _ json: String) throws -> Result<AgentRequest, AgentToolError> {
+        AgentTools.request(tool: tool, arguments: try AgentJSON.parse(Data(json.utf8)))
+    }
+
+    static func refusal(_ tool: String, _ json: String) throws -> String? {
+        guard case .failure(let error) = try request(tool, json) else { return nil }
+        return error.message
+    }
+
+    // MARK: Progress
+
+    @Test("The server's progress line reads as which take of how many")
+    func progressReads() {
+        #expect(MusicProgress(said: "take 2/3") == MusicProgress(take: 2, of: 3))
+        #expect(MusicProgress(said: " take 1/1\n") == MusicProgress(take: 1, of: 1))
+        #expect(MusicProgress(said: "done") == nil)
+        #expect(MusicProgress(said: "") == nil)
+        #expect(MusicProgress(said: "take 4/3") == nil, "a take past the last is nonsense")
+        #expect(MusicProgress(said: "take 0/3") == nil)
+    }
+
+    @Test("Before a take is done, time left is the estimate less what has passed")
+    func timeLeftFromTheEstimate() {
+        // Measured on 2026-11-28: three takes of 30 s took 10 to 29 s, of 60 s 28 to 50 s.
+        let thirty = MusicProgress.estimatedSeconds(seconds: 30, takes: 3)
+        let sixty = MusicProgress.estimatedSeconds(seconds: 60, takes: 3)
+        #expect((10...30).contains(thirty))
+        #expect((28...50).contains(sixty))
+        #expect(MusicProgress.estimatedSeconds(seconds: 60, takes: 1) < sixty)
+        let first = MusicProgress(take: 1, of: 3)
+        #expect(first.secondsLeft(elapsed: 0, seconds: 30) == thirty)
+        #expect(first.secondsLeft(elapsed: 5, seconds: 30) == thirty - 5)
+        // Running past the estimate never says zero or less while it works.
+        #expect(first.secondsLeft(elapsed: 500, seconds: 30) >= 1)
+    }
+
+    @Test("Once takes are done, time left follows how long they really took")
+    func timeLeftFromTheTakes() {
+        // Two takes of three done in 20 s: the third will take about 10 more.
+        let third = MusicProgress(take: 3, of: 3)
+        #expect(abs(third.secondsLeft(elapsed: 20, seconds: 60, takeStartedAt: 20) - 10) < 0.01)
+        #expect(abs(third.secondsLeft(elapsed: 24, seconds: 60, takeStartedAt: 20) - 6) < 0.01)
+        #expect(third.fraction(elapsed: 20, seconds: 60, takeStartedAt: 20) > 0.6)
+        #expect(third.fraction(elapsed: 20, seconds: 60, takeStartedAt: 20) < 0.7)
+        #expect(MusicProgress(take: 1, of: 3).fraction(elapsed: 0, seconds: 60) == 0)
+    }
+
+    @Test("Time left reads as a short label")
+    func timeLeftWords() {
+        #expect(MusicProgress.leftWords(seconds: 42) == "About 42 s left")
+        #expect(MusicProgress.leftWords(seconds: 0.4) == "About 1 s left")
+        #expect(MusicProgress.leftWords(seconds: 75) == "About 1 min left")
+        #expect(MusicProgress.leftWords(seconds: 150) == "About 3 min left")
+        #expect(MusicProgress.leftWords(seconds: 42).count <= 30, "chrome copy budget")
+    }
+
+    @Test("Takes are kept where every build of Photonz finds them")
+    func takesFolder() {
+        let support = URL(fileURLWithPath: "/Users/someone/Library/Application Support")
+        #expect(MusicModelPlan.takesFolder(support: support).path
+                == "/Users/someone/Library/Application Support/Photonz/Music")
+    }
+
+    // MARK: The agent's tools
+
+    @Test("make_music takes words, a length, a tempo, a peak and how many takes")
+    func makeMusicIsAsked() throws {
+        guard case .makeMusic(let doc, let call) = try Self.request("make_music", #"""
+            {"document": "d2", "prompt": "an epic build that drops at the reveal", "seconds": 30,
+             "bpm": 120, "peakSeconds": 20, "takes": 2, "place": false}
+            """#).get() else { Issue.record("not make_music"); return }
+        #expect(doc == "d2")
+        #expect(call == AgentMusicCall(prompt: "an epic build that drops at the reveal", seconds: 30, bpm: 120,
+                                       peakSeconds: 20, takes: 2, place: false))
+        guard case .makeMusic(_, let bare) = try Self.request("make_music", #"{"prompt": "calm"}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(bare == AgentMusicCall(prompt: "calm"))
+        #expect(bare.place, "a take lands under the edit unless told not to")
+    }
+
+    @Test("make_music refuses what it cannot make, saying why")
+    func makeMusicRefuses() throws {
+        #expect(try Self.refusal("make_music", #"{}"#)?.contains("prompt") == true)
+        #expect(try Self.refusal("make_music", #"{"prompt": "  "}"#)?.contains("prompt") == true)
+        #expect(try Self.refusal("make_music", #"{"prompt": "calm", "seconds": 0.5}"#)?.contains("1") == true)
+        #expect(try Self.refusal("make_music", #"{"prompt": "calm", "seconds": 400}"#)?.contains("380") == true)
+        #expect(try Self.refusal("make_music", #"{"prompt": "calm", "bpm": 20}"#)?.contains("40") == true)
+        #expect(try Self.refusal("make_music", #"{"prompt": "calm", "takes": 9}"#)?.contains("6") == true)
+    }
+
+    @Test("list_music_takes and place_music name the video and the take")
+    func takesAreReached() throws {
+        guard case .listMusicTakes(let doc) = try Self.request("list_music_takes", #"{"document": "d1"}"#).get()
+        else { Issue.record("not list_music_takes"); return }
+        #expect(doc == "d1")
+        guard case .placeMusic(_, let take) = try Self.request("place_music", #"{"take": 2}"#).get()
+        else { Issue.record("not place_music"); return }
+        #expect(take == 2)
+        #expect(try Self.refusal("place_music", #"{}"#)?.contains("take") == true)
+        #expect(try Self.refusal("place_music", #"{"take": 0}"#)?.contains("take") == true)
+    }
+
+    @Test("A call is tidied into what the model is sent, length from the edit when not said")
+    func callBecomesARequest() throws {
+        let call = AgentMusicCall(prompt: "playful", bpm: 128, peakSeconds: 12, takes: 2)
+        let asked = try #require(call.request(editSeconds: 30, seed: 5))
+        #expect(asked == MusicRequest(prompt: "playful", seconds: 30, bpm: 128, peak: 12, takes: 2, seed: 5))
+        let long = AgentMusicCall(prompt: "calm", seconds: 45)
+        #expect(long.request(editSeconds: 30, seed: 1)?.seconds == 45)
+    }
+}

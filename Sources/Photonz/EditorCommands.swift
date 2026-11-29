@@ -1274,6 +1274,14 @@ struct EditorCommands: Commands {
             .disabled(editor?.titlePresetLayerInHand == nil)
     }
 
+    /// Make Music…: the music model writes a track to the edit's length
+    /// (`EditorState+Music`). On no key: neither Premiere nor Final Cut has
+    /// the command, so neither gives it one.
+    @ViewBuilder private var makeMusicRow: some View {
+        Button("Make Music\u{2026}") { editor?.run(.makeMusic) }
+            .disabled(!(editor?.canMakeMusic ?? false))
+    }
+
     @ViewBuilder private var exportSoundRow: some View {
         Button("Export Sound…") { editor?.run(.exportSound) }
             .disabled(!(editor?.documentHasAudio ?? false))
@@ -1865,6 +1873,7 @@ struct EditorCommands: Commands {
             Divider()
             if Experiments.shared.soundOnTheTimelineEnabled {
                 addMediaRow
+                if Experiments.shared.makeMusicEnabled { makeMusicRow }
                 exportSoundRow
                 Divider()
             }

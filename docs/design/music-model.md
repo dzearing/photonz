@@ -82,8 +82,37 @@ Measured on 10 generations (six moods at 30 s with a drop at 20 s, four at
 beat of the edit's end in 9 of 10, a jump of 3 dB or more at the asked moment
 in 10 of 10 (4 by the music alone, 6 with the build mixed under).
 
+## In the app
+
+* **Settings > Music** (`MusicSettingsSection`): one row, the size the Mac can
+  hold, what Mac it needs and its download size before anything starts,
+  Download (only the files not already on the Mac, then the tools built by
+  `uv`, with a bar and Stop), Delete once set up, and "Powered by Stability AI"
+  with the licence beside it. Takes already made stay when it is deleted.
+* **`MusicServer`** runs it like `AskPictureServer`: started on the first
+  request, let go after the idle minutes, stopped on quit, and under the
+  helper's watch so a crashed Photonz leaves nothing behind. On a Mac that
+  cannot hold both models it lets the other one go first. Takes are written to
+  `~/Library/Application Support/Photonz/Music`.
+* **Sequence > Make Music…** (`MakeMusicSheet`, `EditorState+Music`, switch
+  `next-make-music`, on in Next): words (or a mood from the menu), a length that
+  opens on the In to Out range or the whole edit, a tempo left on Auto. Make
+  shows which take and the time left, with Cancel; then the takes, best first,
+  each with a play button, the one under the edit marked In Use and Use on the
+  others. A take lands at the In mark (or the start) on the first sound track
+  free for its length, named "Music, take N", as one undo step; Use replaces it
+  in place, also one step.
+* **Agents**: `make_music`, `list_music_takes`, `place_music`
+  (`MusicMaking.swift`, `AgentMusicWork`), each take answered with its `bpm`
+  and `beats`. The shipped skill's reel recipe scores with `make_music`, falling
+  back to a loop only when the model is not set up.
+* Walks: `music-model-in-settings-walk`, `make-music-for-an-edit-walk`,
+  `make-music-from-the-sheet-walk`. All three need the model set up on the Mac.
+
 ## Not built yet
 
-The app side: Settings download and removal, the Clip menu command and the
-Library's Music shelf, the agent tools, the walk, and the re-scored reels. The
-task's log says where each stands.
+* A marker named Drop as the peak: markers have no names in the document yet.
+* The end card's start as the default peak: nothing marks which title is the
+  end card, so a peak is only where it is asked for.
+* A Music shelf in the Library: the command lives in the Sequence menu and the
+  agent tools; the shelf is still to come.

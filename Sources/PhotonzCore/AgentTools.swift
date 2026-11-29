@@ -100,6 +100,10 @@ public enum AgentRequest: Hashable, Sendable {
     case setSound(document: String?, change: AgentSoundChange)
     case addLens(document: String?, lens: AgentLensCall)
     case setEffect(document: String?, change: AgentEffectChange)
+    // Music the model writes for an edit (`MusicMaking.swift`)
+    case makeMusic(document: String?, call: AgentMusicCall)
+    case listMusicTakes(document: String?)
+    case placeMusic(document: String?, take: Int)
 }
 
 /// Why a call was refused, in one sentence a model can act on.
@@ -317,6 +321,7 @@ public enum AgentTools {
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
     ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools
+        + musicTools
 
     /// Slice 3: build a picture out of real layers and export it.
     static let drawingTools: [AgentTool] = [
@@ -661,6 +666,8 @@ public enum AgentTools {
             return keyRequest(name, args, document: document)
         case _ where reelToolNames.contains(name):
             return reelRequest(name, args, document: document)
+        case _ where musicToolNames.contains(name):
+            return musicRequest(name, args, document: document)
         default:
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
         }

@@ -296,6 +296,8 @@ public enum FeatureCatalog {
 
     public static let scrubAuditionFlag = "next-hear-the-scrub"
 
+    public static let makeMusicFlag = "next-make-music"
+
     public static let transitionsAtACutFlag = "next-transitions-at-a-cut"
 
     public static let punchInFlag = "next-punch-in-and-hold"
@@ -1270,6 +1272,16 @@ public enum FeatureCatalog {
                     name: soundOnTheTimelineFlag,
                     title: "Take a recording's sound off its picture, bring more in, see it and shape it",
                     description: "Detach Sound puts a clip's sound on its own layer, Add Sound brings in music, and each sound shows a waveform with a level line and fades. Off means a recording plays silently.",
+                    area: .motion,
+                    isEnabled: false,
+                    parameters: []),
+                releases: [.next],
+                enabledByDefaultIn: [.next]),
+            Definition(
+                flag: FeatureFlag(
+                    name: makeMusicFlag,
+                    title: "Make music for an edit with the music model on this Mac",
+                    description: "Sequence > Make Music writes an original track to the edit's length from a few words and puts it on a sound track. Off means music comes only from files.",
                     area: .motion,
                     isEnabled: false,
                     parameters: []),

@@ -76,6 +76,11 @@ struct SettingsDialog: View {
                     AskSettingsSection()
                         .id(SettingsSection.ask)
                 }
+                // The model Sequence > Make Music writes with (Next, `next-make-music`).
+                if Experiments.shared.makeMusicEnabled {
+                    MusicSettingsSection()
+                        .id(SettingsSection.music)
+                }
                 // Using Photonz from Claude Code and Copilot (Next,
                 // `next-agent-channel`): the server and skill ship in the app.
                 if Experiments.shared.agentChannelEnabled {

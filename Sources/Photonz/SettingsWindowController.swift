@@ -44,6 +44,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 /// A part of the Settings page that can be opened straight to.
 enum SettingsSection: String, Hashable {
     case ask
+    case music
 }
 
 /// Asks the Settings page to bring a section to the top, whether the window

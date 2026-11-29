@@ -47,6 +47,7 @@ checked.
 | Components | `add_component` (a new component with every state it has, in one call), `run_command make_component` (a group you built), `list_components`, `place_component` |
 | Video | `add_clip` (a recording, or a sound file on a sound track; `untilSeconds` lays a loop end to end), `cut`, `trim`, `move_clip`, `set_transition`, `add_title` / `list_titles`, `recommended_zooms` / `apply_zooms`, `set_playhead`. On a video `add_text`, `add_shape` and `add_lens` take `seconds`, `lengthSeconds` and `track` |
 | Sound | `set_sound` (a sound's or a recording's `volumeDB`, `gainDB`, `fadeInSeconds`, `fadeOutSeconds`, `fadeCurve`, and a `level` line of points on the video's clock) |
+| Music | `make_music` (an original instrumental from the music model on this Mac: `prompt` in words, `seconds` (the edit's length or its In to Out range when left out), `bpm`, `peakSeconds` where its biggest moment lands, `takes`; the best take lands on a sound track as one undo step, and each take's `bpm` and `beats` come back), `list_music_takes`, `place_music` (another `take` in place of the one there) |
 | Looks | `add_lens` (a box that changes what is under it: `spotlight` dims and softens everything outside it, or blur, pixelate, greyscale, brightness, colorGrade inside it; `layer` changes one already there), `set_effect` (an added effect's settings: grain `amount`, motion blur `shutter`, a glow's `color`, `size`, `radius`, `opacity`, a blur's `radius` and `behind`) |
 | Everything else | `list_commands` (every menu bar and right-click command, by name, with whether it can run now) and `run_command` |
 | Out | `export` (PNG, SVG, MP4), `preview_web_page`, `undo`, `redo` |
@@ -156,11 +157,17 @@ for these, each a technique that works on any footage:
    gradeSaturation, gradeTemperature on it) gives one look across every shot;
    `run_command add_effect` grain then `set_effect` `amount` 10 to 20 takes the digital
    edge off; glow on the end card's words; motion blur on anything that moves fast.
-7. **Sound.** `add_clip` a loop with `seconds` 0 and `untilSeconds` the reel's end: one
-   bed on one track. `set_sound` `fadeInSeconds` and `fadeOutSeconds`, and a `level`
-   that dips 10 to 14 dB under the end card. Silence a recording's own sound with
-   `set_sound` `volumeDB` -96. With captions, `run_command duck_under_speech` lowers
-   the music under the voice.
+7. **Sound.** `make_music` writes the score to the reel's length: describe the mood,
+   instruments and energy in words ("bright, confident synths and claps that build"),
+   and give `peakSeconds` where the reveal or the end card starts, so its biggest
+   moment lands there and it ends on the reel's last frame. Listen through the takes
+   with `list_music_takes` and `place_music` a better one if it fits the cut better;
+   cut on the `beats` it answers. Only when the music model is not set up (its
+   answer says so; Settings > Music downloads it once), `add_clip` a loop with
+   `seconds` 0 and `untilSeconds` the reel's end instead. Then `set_sound`
+   `fadeInSeconds`, and a `level` that dips 10 to 14 dB under a voice. Silence a
+   recording's own sound with `set_sound` `volumeDB` -96. With captions,
+   `run_command duck_under_speech` lowers the music under the voice.
 8. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
    hook, the peak and the end card, and `read_document` to confirm each clip's
    `sound`, `fade` and times. Fix what reads wrong, then `export` mp4.

@@ -1,0 +1,40 @@
+{
+  "out": "/tmp/photonz-playtest/make-music-from-the-sheet-walk",
+  "seed": "Sequence > Make Music driven the way a hand drives it, at Next defaults with no switch touched: the sheet opens on the talk's length, a few words typed, Return makes three takes while a bar shows which take and the time left, and when it is done the takes are listed best first with the one under the edit marked In Use and a Use on the others; the best take is one clip on one sound track. Needs the music model set up (Settings > Music). Task photonz-writes-the-music-an-ai-music-model-built.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleTalk" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"make_music\"}",
+      "comment": "What Sequence > Make Music runs" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "focus", "field": "Music prompt" },
+    { "do": "type", "text": "playful plucked synths and claps, bright and bouncy" },
+    { "do": "wait", "seconds": 0.3 },
+    { "do": "snapshot", "name": "1-words-typed" },
+    { "do": "press", "control": "Make", "comment": "Make, the sheet's default button" },
+    { "do": "wait", "seconds": 2.5, "onTheClock": true },
+    { "do": "describe", "stage": "2-making", "note": "While it works: a bar, which take of three, and about how long is left, with Cancel" },
+    { "do": "snapshot", "name": "2-making" },
+    { "do": "wait", "seconds": 25.0, "onTheClock": true },
+    { "do": "describe", "stage": "3-takes", "note": "THE TEST: three takes listed best first, take 1 In Use, a Use button on the others; take 1 is one clip on one sound track" },
+    { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "count": 1 },
+    { "do": "snapshot", "name": "3-takes" },
+    { "do": "press", "control": "Make", "comment": "Make More: three more takes, then Cancel part way" },
+    { "do": "wait", "seconds": 1.5, "onTheClock": true },
+    { "do": "press", "control": "Cancel" },
+    { "do": "wait", "seconds": 3.0, "onTheClock": true },
+    { "do": "describe", "stage": "4-cancelled", "note": "Cancel stopped the model: the sheet is back to its three takes with Make More, and the edit still has take 1 under it" },
+    { "do": "expect", "control": "Use take 4", "present": false },
+    { "do": "expect", "control": "Make", "present": true },
+    { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "count": 1 },
+    { "do": "snapshot", "name": "4-cancelled" },
+    { "do": "key", "key": "escape" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "snapshot", "name": "5-under-the-talk" }
+  ]
+}

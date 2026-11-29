@@ -1,0 +1,23 @@
+{
+  "out": "/tmp/photonz-playtest/music-model-in-settings-walk",
+  "seed": "Settings > Music sets up the model Sequence > Make Music writes with, the way the picture model is set up, at Next defaults with no switch touched: one row naming the model, what Mac it needs and its download size before anything starts, Download (which fetches only the files not already on the Mac, then builds its tools with the uv Photonz ships), and Delete once it is set up, with Powered by Stability AI and the licence beside it. Pressing Download on a Mac whose weights are already there builds only the tools. Task photonz-writes-the-music-an-ai-music-model-built.",
+  "setup": {
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "blankVideo" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "shortcut", "key": ",", "modifiers": ["command"], "menuItem": "Settings…" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "describe", "stage": "1-music-row", "note": "Settings lists Music: Stable Audio 3, what Mac it needs and its size, Download or Delete, Powered by Stability AI and the licence" },
+    { "do": "expect", "control": "Music Model", "present": true },
+    { "do": "expect", "control": "Music Licence", "present": true },
+    { "do": "snapshot", "name": "1-settings-music", "window": "Settings" },
+    { "do": "press", "control": "Music Download" },
+    { "do": "wait", "seconds": 30.0, "onTheClock": true, "comment": "the weights are already whole, so this is uv building the tools: Python and 15 packages, about 63 MB" },
+    { "do": "describe", "stage": "2-set-up", "note": "THE TEST: the model is set up, the row says In Use and offers Delete" },
+    { "do": "expect", "control": "Music Delete", "present": true },
+    { "do": "snapshot", "name": "2-settings-music-set-up", "window": "Settings" },
+    { "do": "action", "action": "closeSettings" }
+  ]
+}

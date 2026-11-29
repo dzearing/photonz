@@ -1,0 +1,51 @@
+{
+  "out": "/tmp/photonz-playtest/make-music-for-an-edit-walk",
+  "seed": "Photonz writes the music for an edit with the model on this Mac, at Next defaults with no switch touched. The five minute talk with its Out marked at 0:30; Sequence > Make Music opens on the In to Out length; a calm track made from a few words lands as ONE clip, 0:00 to 0:30, on one sound track, named for its take; one undo takes it away. Needs the music model set up (Settings > Music). Task photonz-writes-the-music-an-ai-music-model-built.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openLongTalk" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 30}" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "o", "comment": "Mark Out at 0:30, Premiere's O" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "home" },
+    { "do": "wait", "seconds": 0.4 },
+
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"make_music\"}",
+      "comment": "What Sequence > Make Music runs: the sheet, opened on the In to Out length" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "1-the-sheet", "note": "Make Music asks for words, a length that reads 30 (the In to Out range), and a tempo left on Auto; Make is dimmed until there are words" },
+    { "do": "snapshot", "name": "1-make-music-sheet" },
+    { "do": "key", "key": "escape" },
+    { "do": "wait", "seconds": 0.6 },
+
+    { "do": "agentTool", "tool": "make_music", "arguments": "{\"prompt\": \"calm and premium, soft piano and warm strings\", \"takes\": 2}",
+      "comment": "make_music with no length: the In to Out range, 30 s, the best of two takes placed under the edit as one undo step" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "2-music-under-the-edit", "note": "THE TEST: one sound clip called Music, take 1, from 0:00 to 0:30, on one sound track under the talk" },
+    { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "endsAt": 30.0, "count": 1 },
+    { "do": "snapshot", "name": "2-music-under-the-edit" },
+
+    { "do": "agentTool", "tool": "place_music", "arguments": "{\"take\": 2}",
+      "comment": "Use another take: it replaces the first in the same place" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expectClip", "clip": "Music, take 2", "startsAt": 0.0, "endsAt": 30.0, "count": 1 },
+    { "do": "expectClip", "clip": "Music, take 1", "count": 0 },
+    { "do": "agentTool", "tool": "list_music_takes" },
+
+    { "do": "agentTool", "tool": "undo" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "endsAt": 30.0, "count": 1 },
+    { "do": "agentTool", "tool": "undo" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "describe", "stage": "3-undone", "note": "one undo took the music away: no music clip is left on the timeline" },
+    { "do": "expectClip", "clip": "Music, take 1", "count": 0 },
+    { "do": "expectClip", "clip": "Music, take 2", "count": 0 },
+    { "do": "snapshot", "name": "3-undone" }
+  ]
+}

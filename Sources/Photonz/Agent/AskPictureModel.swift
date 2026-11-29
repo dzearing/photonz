@@ -247,7 +247,7 @@ final class AskPictureServer {
                                                  encoding: .utf8)
     }
 
-    private static func run(_ program: URL, _ arguments: [String], environment: [String: String], log: URL) async throws {
+    static func run(_ program: URL, _ arguments: [String], environment: [String: String], log: URL) async throws {
         let process = Process()
         process.executableURL = program
         process.arguments = arguments
@@ -303,6 +303,11 @@ final class AskPictureServer {
     private func start() async throws -> Int {
         stop()
         guard Self.isInstalled, let script = Self.script else { throw Failure.notSetUp }
+        // A Mac that cannot hold both lets an idle music model go first.
+        if let music = MusicServer.installed, MusicServer.shared.busy == 0,
+           !MusicModelPlan.holdsBesidePictures(music, memoryGigabytes: AskLocalModel.memoryGigabytes) {
+            MusicServer.shared.stop()
+        }
         loading = true
         defer { loading = false }
         let port = AskPictureModelPlan.pickPort()

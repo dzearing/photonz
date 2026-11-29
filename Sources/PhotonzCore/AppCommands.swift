@@ -110,6 +110,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case addColorGrade = "add_color_grade"
     case saveTitlePreset = "save_title_preset"
     case exportSound = "export_sound"
+    case makeMusic = "make_music"
     // Clip: time
     case freezeFrame = "freeze_frame"
     case showPicture = "show_picture"
@@ -665,6 +666,9 @@ public enum AppCommandTable {
                  picks: [.playhead, .layers], options: [nameArgument]),
             make(.exportSound, "Export Sound\u{2026}", "Sequence", .timeline, needs: "a video with sound",
                  options: [pathArgument]),
+            // The sheet that asks the music model for a track (`MusicMaking.swift`);
+            // an agent asks with the make_music tool instead.
+            make(.makeMusic, "Make Music\u{2026}", "Sequence", .timeline, needs: aVideo),
             make(.freezeFrame, "Freeze Frame\u{2026}", clip, .timeline, needs: "a picture clip under the playhead",
                  picks: .clipAtPlayhead,
                  options: [.init("milliseconds", .integer(minimum: 1, maximum: 3_600_000),

@@ -220,6 +220,7 @@ extension EditorState {
         case .addColorGrade: addColorGrade(onTrack: call.track.flatMap(UUID.init(uuidString:)))
         case .saveTitlePreset:
             if let name = call.word("name") { saveTitlePresetInHand(named: name) } else { beginSavingTitlePreset() }
+        case .makeMusic: openMakeMusic()
         case .exportSound:
             if let path = call.word("path") { Task { await writeMix(to: URL(fileURLWithPath: path)) } }
             else { exportSound() }
@@ -518,6 +519,7 @@ extension EditorState {
         case .addColorGrade: return canAddColorGrade
         case .saveTitlePreset: return titlePresetLayerInHand != nil && call.word("name").map { !$0.isEmpty } != false
         case .exportSound: return documentHasAudio
+        case .makeMusic: return canMakeMusic
         case .freezeFrame:
             return canHoldFrameAtPlayhead || (clipInHandID != nil && clipPieceInHandPiece?.isHeld == true)
         case .showPicture: return hiddenPictureInHand != nil

@@ -1,0 +1,172 @@
+import Foundation
+
+// Making music for an edit (`docs/design/music-model.md`): what the Make Music
+// sheet shows while the model works, and the tools an agent reaches it with.
+
+/// How far the music model is through a request, read from the line its
+/// server writes ("take 2/3"), with the time left worked out from it.
+public struct MusicProgress: Equatable, Sendable {
+    /// The take being made, counting from 1.
+    public let take: Int
+    public let of: Int
+
+    public init(take: Int, of: Int) {
+        self.take = take
+        self.of = of
+    }
+
+    /// The server's line (`server.py`, `say`), or nil for anything else.
+    public init?(said: String) {
+        let words = said.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard words.hasPrefix("take ") else { return nil }
+        let parts = words.dropFirst(5).split(separator: "/")
+        guard parts.count == 2, let take = Int(parts[0]), let of = Int(parts[1]),
+              of >= 1, take >= 1, take <= of else { return nil }
+        self.init(take: take, of: of)
+    }
+
+    /// About how long one take of `seconds` of music takes: the model makes
+    /// a minute in about 3 s, and a take is made up to three times to land
+    /// its ending, twice over when it has a peak (measured 2026-11-28 on an
+    /// M4 Max: three takes of 30 s in 10 to 29 s, of 60 s in 28 to 50 s).
+    public static func perTakeSeconds(_ seconds: Double) -> Double { 2 + 0.2 * seconds }
+
+    public static func estimatedSeconds(seconds: Double, takes: Int) -> Double {
+        Double(max(1, takes)) * perTakeSeconds(seconds)
+    }
+
+    /// Seconds still to go, `elapsed` seconds in. `takeStartedAt` is when the
+    /// current take began: once a take is done, the rest are judged by how
+    /// long the done ones really took.
+    public func secondsLeft(elapsed: Double, seconds: Double, takeStartedAt: Double? = nil) -> Double {
+        let done = take - 1
+        let left: Double
+        if done > 0, let started = takeStartedAt, started > 0 {
+            left = started / Double(done) * Double(of - done) - (elapsed - started)
+        } else {
+            left = Self.estimatedSeconds(seconds: seconds, takes: of) - elapsed
+        }
+        return max(1, left)
+    }
+
+    /// How much of the whole is done, 0 to 1, for a bar.
+    public func fraction(elapsed: Double, seconds: Double, takeStartedAt: Double? = nil) -> Double {
+        let left = secondsLeft(elapsed: elapsed, seconds: seconds, takeStartedAt: takeStartedAt)
+        guard elapsed > 0 else { return 0 }
+        return min(1, elapsed / (elapsed + left))
+    }
+
+    /// "About 42 s left", "About 2 min left": a value for the sheet, inside
+    /// the chrome's 30 characters.
+    public static func leftWords(seconds: Double) -> String {
+        if seconds < 59.5 { return "About \(max(1, Int(seconds.rounded()))) s left" }
+        return "About \(Int((seconds / 60).rounded())) min left"
+    }
+}
+
+extension MusicModelPlan {
+
+    /// Where the takes are kept, one folder for every build of Photonz on the
+    /// Mac, so an edit that uses one finds it again after a relaunch.
+    public static func takesFolder(support: URL) -> URL {
+        support.appending(path: "Photonz/Music")
+    }
+}
+
+// MARK: - The agent's tools
+
+/// A make_music call: what to make and whether to put the best take under
+/// the edit.
+public struct AgentMusicCall: Hashable, Sendable {
+    public var prompt: String
+    /// The length; the edit's (or its In to Out range) when nil.
+    public var seconds: Double?
+    public var bpm: Double?
+    /// Where the biggest moment lands, from where the music starts; the end
+    /// card's start when nil and the edit has one.
+    public var peakSeconds: Double?
+    public var takes: Int
+    /// Put the best take on a sound track under the edit, as one undo step.
+    public var place: Bool
+
+    public init(prompt: String, seconds: Double? = nil, bpm: Double? = nil, peakSeconds: Double? = nil,
+                takes: Int = MusicRequest.defaultTakes, place: Bool = true) {
+        self.prompt = prompt
+        self.seconds = seconds
+        self.bpm = bpm
+        self.peakSeconds = peakSeconds
+        self.takes = takes
+        self.place = place
+    }
+
+    /// What the model is sent, the edit's length standing in for a length not said.
+    public func request(editSeconds: Double, seed: Int) -> MusicRequest? {
+        MusicRequest(prompt: prompt, seconds: seconds ?? editSeconds, bpm: bpm, peak: peakSeconds, takes: takes,
+                     seed: seed)
+    }
+}
+
+extension AgentTools {
+
+    static let musicTools: [AgentTool] = [
+        AgentTool(
+            name: "make_music",
+            description: "Write an original instrumental track with the music model on this Mac (Sequence > Make Music): words for the mood, made to the edit's length or its In to Out range, ending on its last frame, its biggest moment at peakSeconds. Makes takes best first and puts the best on a sound track as one undo step unless place is false. Answers each take's tempo and beat times.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "prompt": ["type": "string", "description": "The music in words: \"an epic build that drops at the reveal\", \"calm, premium, soft piano and strings\"."],
+                "seconds": ["type": "number", "minimum": 1, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
+                "bpm": ["type": "number", "minimum": 40, "maximum": 220, "description": "Beats a minute. Left to the model when left out."],
+                "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts."],
+                "takes": ["type": "integer", "minimum": 1, "maximum": 6, "description": "How many takes to make, best first. 3 when left out."],
+                "place": ["type": "boolean", "description": "Put the best take under the edit. true when left out."],
+            ], required: ["prompt"])),
+        AgentTool(
+            name: "list_music_takes",
+            description: "The takes make_music (or Sequence > Make Music) made for this video, best first, each with its length, tempo, beat times, whether it ends on the edit's last frame, how far it jumps at its peak, and which one is under the edit now.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+            ])),
+        AgentTool(
+            name: "place_music",
+            description: "Put one of the takes under the edit in place of the one there now, as one undo step. take counts from 1, as list_music_takes lists them.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+                "take": ["type": "integer", "minimum": 1, "description": "Which take, counting from 1."],
+            ], required: ["take"])),
+    ]
+
+    static let musicToolNames: Set<String> = Set(musicTools.map(\.name))
+
+    static func musicRequest(_ name: String, _ args: [String: AgentJSON],
+                             document: String?) -> Result<AgentRequest, AgentToolError> {
+        func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
+        switch name {
+        case "make_music":
+            let prompt = args["prompt"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !prompt.isEmpty else { return fail("say what the music is in prompt.") }
+            let seconds = args["seconds"]?.doubleValue
+            if let seconds, seconds < MusicRequest.shortestSeconds {
+                return fail("seconds must be at least 1.")
+            }
+            if let seconds, seconds > MusicRequest.longestSeconds {
+                return fail("seconds is at most 380; the model makes up to 380 s in one go.")
+            }
+            let bpm = args["bpm"]?.doubleValue
+            if let bpm, !MusicRequest.tempos.contains(bpm) { return fail("bpm is 40 to 220.") }
+            let takes = args["takes"]?.intValue ?? MusicRequest.defaultTakes
+            guard (1...MusicRequest.mostTakes).contains(takes) else { return fail("takes is 1 to 6.") }
+            let call = AgentMusicCall(prompt: prompt, seconds: seconds, bpm: bpm,
+                                      peakSeconds: args["peakSeconds"]?.doubleValue, takes: takes,
+                                      place: args["place"]?.boolValue ?? true)
+            return .success(.makeMusic(document: document, call: call))
+        case "list_music_takes":
+            return .success(.listMusicTakes(document: document))
+        case "place_music":
+            guard let take = args["take"]?.intValue, take >= 1 else { return fail("say which take, counting from 1.") }
+            return .success(.placeMusic(document: document, take: take))
+        default:
+            return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
+        }
+    }
+}

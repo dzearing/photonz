@@ -152,6 +152,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AskModelServer.shared.stop()
             AskPictureServer.shared.stop()
             AskModelDownload.pictures.stop()
+            MusicServer.shared.stop()
+            AskModelDownload.music.stop()
             guard let path = AppDelegate.coordinator?.pendingRelaunchBundlePath else { return }
             let relauncher = Process()
             relauncher.executableURL = URL(fileURLWithPath: "/bin/sh")

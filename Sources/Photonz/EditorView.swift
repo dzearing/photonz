@@ -546,6 +546,11 @@ struct EditorView: View {
             set: { if !$0 { editorState.titlePresetSaving = nil } })) {
             SaveTitlePresetDialog()
         }
+        .sheet(isPresented: Binding(
+            get: { editorState.music.isAsking },
+            set: { editorState.music.isAsking = $0 })) {
+            MakeMusicSheet()
+        }
     }
 
     @ViewBuilder

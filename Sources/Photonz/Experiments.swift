@@ -586,6 +586,8 @@ extension Experiments {
     /// off its picture, added to, seen as a waveform and shaped
     /// (`docs/design/video-audio.md`).
     var soundOnTheTimelineEnabled: Bool { isEnabled(FeatureCatalog.soundOnTheTimelineFlag) }
+    /// Sequence > Make Music and Settings > Music (`docs/design/music-model.md`).
+    var makeMusicEnabled: Bool { soundOnTheTimelineEnabled && isEnabled(FeatureCatalog.makeMusicFlag) }
 
     /// `next-the-timeline-is-the-layer-list`: whether the panel leaves its
     /// Layers list out while a timeline is on screen, because the timeline is
