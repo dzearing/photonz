@@ -4,12 +4,12 @@
   "goal": "The user wants the sample reels to be real ads for well-known brands, starting with Microsoft's products, made as close to professional quality as Photonz can get, and judged against the brand's own ads rather than generic launch films. Batch 2 makes five Microsoft product ads, grades each against two of Microsoft's real ads for that product, puts them on the Reels page (on this Mac only, never in git) and files every gap.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 23.5,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T01:00:53.381Z",
-  "updated": "2026-11-29T01:52:23.896Z",
+  "updated": "2026-11-29T14:48:57.791Z",
   "deps": [
     "every-reel-feature-photonz-already-has-is-reacha"
   ],
@@ -48,6 +48,10 @@
     {
       "t": "2026-11-29T01:52:23.895Z",
       "note": "If photonz-writes-the-music-an-ai-music-model-built has landed, score these ads with generated music, not Apple Loops."
+    },
+    {
+      "t": "2026-11-29T14:48:57.790Z",
+      "note": "seq 23.5 -> 40"
     }
   ],
   "walks": []

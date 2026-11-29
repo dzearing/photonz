@@ -4,12 +4,12 @@
   "goal": "On a long edit the timeline is where a person spends their time, and it is the part most likely to slow down as clips pile up: every clip bar, thumbnail strip and waveform drawn again when anything moves. Make the timeline of the 60 minute reference edit, several hundred clips, scroll, zoom and follow a playing playhead at the display's 120 Hz, and keep an edit on it inside one frame.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 20,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-13T04:57:39.758Z",
-  "updated": "2026-11-28T22:00:19.749Z",
+  "updated": "2026-11-29T14:48:59.629Z",
   "deps": [
     "a-speed-walk-measures-the-long-reference-edit-th"
   ],
@@ -107,13 +107,9 @@
       "note": "Pass 2 landed (f76901a22): busy lanes paint plain clips and cuts; zoom 567 -> 50 ms a frame, edits 150-245 ms. Bars of 8.3 ms and 16 ms not reached; next is painting clips that show pictures."
     },
     {
-      "t": "2026-11-28T22:00:19.748Z",
-      "note": "... 131 earlier entries elided",
-      "elided": 131
-    },
-    {
-      "t": "2026-11-22T16:27:31.158Z",
-      "note": "Still open, bars not reached: worst zoom frame 26-33 ms vs 16 (frame 1's pass is now SwiftUI graph upkeep for the frame change, ~20 ms profiled), near Fit ~12% late vs 5%, zoom in ~6%, edits (a-long-edit-with-transitions-plays-scrubs-and-ed). Next: frame 1 still invalidates every lane (timelineLaneFrame nil -> holding); find what observes it beyond the lane body (TimelinePaintedHands/Names, ClickTicks, ClipPiecesBar read the env) and whether a standing frame at rest could equal the first hold. Left rough, not filed: none new."
+      "t": "2026-11-29T14:48:59.628Z",
+      "note": "... 132 earlier entries elided",
+      "elided": 132
     },
     {
       "t": "2026-11-22T16:27:40.137Z",
@@ -506,6 +502,10 @@
     {
       "t": "2026-11-28T22:00:19.747Z",
       "note": "User, 2026-11-28: 'please, deprioritize the perf work if it's good enough'. Intake judged this good enough for now (or not user-visible) and moved it to p2 behind the sizzle reel work; pick it up when p1 is clear."
+    },
+    {
+      "t": "2026-11-29T14:48:59.627Z",
+      "note": "seq 20 -> 30"
     }
   ],
   "started": "2026-11-27T15:59:05.736Z",

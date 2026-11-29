@@ -4,12 +4,12 @@
   "goal": "A Mac screen recording does not fit a 16:9 video, so every clip in a reel sits between black bars, and an agent has no way to present it the way launch films do: the app on a soft gradient or blurred backdrop, as a card with rounded corners and a deep shadow, a little smaller than the frame, tilting and drifting slowly. Make that a first class, one step treatment for people and agents, and make zooms work inside the card.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 24.7,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.214Z",
-  "updated": "2026-11-29T02:10:23.070Z",
+  "updated": "2026-11-29T14:48:58.005Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nOverlap: motion-that-feels-like-apple-springs-speed-ramps has 'a layer or a whole recording can move in 3D: tilt, perspective, depth and a soft shadow on the ground' for the floating app look; this task owns the backdrop, the inset framing, fit without bars, zoom inside the card and the presets, and uses that task's 3D keys when they exist (or adds keyed tip and swing itself if it lands first; say which in both logs). The 3D transition task (3d-transitions-ease-in-and-out) needs a backdrop to show through its moves: share it. Code: clip framing is ordinary layer frame/corner/shadow (set_layer worked), zooms are in the recording zoom code (grep RecordingZoom / punch_in).",
@@ -74,6 +74,10 @@
     {
       "t": "2026-11-29T02:10:23.069Z",
       "note": "Reproduced 2026-11-28 by the reel-reach proof reel (doc d5 on the probe, video_frame at 5.8 s, picture queue/audits/2026-11-28-reel-reach-transition-corners.png): mid blur-through, a recording with cornerRadius 24 and a soft shadow is drawn square-cornered with no shadow, then snaps back after the transition. A floating recording should keep its framing through every transition."
+    },
+    {
+      "t": "2026-11-29T14:48:58.004Z",
+      "note": "seq 24.7 -> 70"
     }
   ]
 }

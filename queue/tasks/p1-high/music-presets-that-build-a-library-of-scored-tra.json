@@ -4,12 +4,12 @@
   "goal": "Beside generating music on request, Photonz ships a library of ready made tracks that are already excellent: each one generated with the built in music model, then judged, refined and generated again, round after round, until it sounds like the music under a real product ad, with builds, drops, swells and endings that fit any edit length. People and agents pick one and it just works.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 20.6,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T13:08:03.414Z",
+  "updated": "2026-11-29T14:48:57.636Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -93,6 +93,10 @@
     {
       "t": "2026-11-29T13:08:03.413Z",
       "note": "The music quality score to climb on is built: Scripts/music-score/score.sh report <take or folder> --json (21 lines against reference.json from 16 production cues; summary.py, separation.py; aesthetics.sh for Audiobox). Every take is mastered by the generator already. Caveat from calibration: the harmony lines do not yet separate real music from ours, so do not climb on them alone; see generated-music-sounds-commercial-mixed-and-mast."
+    },
+    {
+      "t": "2026-11-29T14:48:57.635Z",
+      "note": "seq 20.6 -> 20"
     }
   ]
 }

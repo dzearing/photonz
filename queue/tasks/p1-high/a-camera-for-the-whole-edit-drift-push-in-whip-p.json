@@ -4,12 +4,12 @@
   "goal": "Premium reels never sit still: the whole picture drifts slowly on every hold, pushes in before a reveal, whips to the next shot with blur, or orbits a tilted window. Photonz has one camera over the frame today (perspective, push and position, keyed on the Camera row) but nothing that makes it drift, push in, whip or orbit in one step. Give that camera those moves, keyed like any other value, for people and agents.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 36,
+  "seq": 110,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.172Z",
-  "updated": "2026-11-29T01:00:28.872Z",
+  "updated": "2026-11-29T14:48:58.279Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
@@ -36,6 +36,10 @@
     {
       "t": "2026-11-29T01:00:28.871Z",
       "note": "Reel lab batch 1 (2026-11-28, queue/audits/2026-11-28-reel-lab-1): motion averaged 2.8 of 5. No shared camera in 3 of 5 reels: reel 2's pull-back has three cards settling on their own, reel 4's 3x2 grid of panes never drifts as one, reel 5 skipped its pull-back because it meant hand-placing clips on several tracks. The references (Linear Agent, New Raycast 2026, WWDC25) all use a slow 3D camera, macro and depth of field, and the judge named '3D camera and macro depth' a top gap for reel 4."
+    },
+    {
+      "t": "2026-11-29T14:48:58.278Z",
+      "note": "seq 36 -> 110"
     }
   ]
 }

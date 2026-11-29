@@ -4,12 +4,12 @@
   "goal": "Clicking a caption on a captioned recording freezes the app for about a tenth of a second, up to 150 ms, before it answers. It answered inside 80 ms until about 20 November and got slower since. It should be back under that, and heading for one frame like every other pick.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 40,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-25T15:11:24.999Z",
-  "updated": "2026-11-29T04:06:58.129Z",
+  "updated": "2026-11-29T14:48:59.970Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced by the triage pass 2026-11-25: Scripts/playtest.sh Scripts/playtest/caption-pick-answers-at-once-walk.json --no-build, three runs: \"the main thread froze for 95.9ms in one pass, and this walk allows under 80ms\", then 149.5, then 130.0, each with a second pass of 87 to 89 ms about 0.5 s later. Passed on 2026-11-20, 84.5 in the 2026-11-23 sweep. A runner compared 75f8a3456 and the commit after it, nine interleaved runs each: the same (91 to 98, with 144 to 149 in three of nine), so it is not the pick-while-playing work. Never bisected between 20 and 23 November; git log --since=2026-11-20 --until=2026-11-23 -- Sources, first suspect from reading only the full-height panel (the-panel-keeps-its-promise-on-a-video-document, landed 22 November). Earlier fix: picking-or-retyping-a-caption-answers-at-once (done). Moved here from walks-that-fail-in-the-full-sweep-28.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-11-29T04:06:58.128Z",
       "note": "rotating check 2026-11-29T04:06:57Z, 31 walks run from 266 onward in the rotation: caption-pick-answers-at-once-walk failing."
+    },
+    {
+      "t": "2026-11-29T14:48:59.969Z",
+      "note": "seq 40 -> 80"
     }
   ],
   "walks": [

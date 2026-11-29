@@ -1,15 +1,15 @@
 {
   "id": "a-finished-edit-goes-out-at-4k-changing-a-video",
   "title": "A finished edit goes out at 4K: changing a video's frame size scales everything on it",
-  "goal": "Someone (or an agent) who built a reel at 1080p can export it at 4K, or change the video's frame size, and get the same picture larger: shapes, titles, framed recordings and their keyed moves all scale with the frame and titles are drawn sharp at the new size. Today Resize Image on a video only changes the canvas, so the backdrop sits in one corner and every keyed position is wrong, and export can only shrink.",
+  "goal": "Someone (or an agent) who built a reel at 1080p can export it at 4K, or change the video's frame size, and get the same picture larger. Today a resize scales each layer's place and size but not its keyed moves, so anything that moves lands in the wrong place, and export can only make a video smaller.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 92.5,
+  "seq": 220,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:13:26.580Z",
-  "updated": "2026-11-29T00:13:26.583Z",
+  "updated": "2026-11-29T14:48:59.050Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 in the sizzle benchmark (probe, main 0cd452d1c): d1 built at 1920x1080 with a full-frame backdrop shape, a blurred glow ellipse and framed recordings keyed with crop/scale/position; run_command resize_image {width:3840,height:2160}; video_frame at 9 s shows the backdrop still 1920x1080 in the top-left quarter and the framed clip at its old keyed place (picture: queue/audits/2026-11-28-sizzle-benchmark/resize-image-on-a-video.png). Undo restored it. export size only offers full/1080p/720p/480p. Workaround used: the Ghoztty reel was built on a 3840x2160 canvas from the start. Note 3456-wide Retina recordings filling a 4K frame are upscaled about 3x and look soft; that is a footage limit, not this task. Found by an-agent-makes-a-sizzle-reel-of-a-real-app-end-t.",
@@ -23,6 +23,14 @@
     {
       "t": "2026-11-29T00:13:26.582Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-11-29T14:46:45.794Z",
+      "note": "Triage 2026-11-29 on today's probe (main cc3163283): the corner part did NOT reproduce. resize_image 1920x1080 to 3840x2160 scaled a full-frame shape to 3840x2160 and a fitted recording clip with keyed scale to fill the 4K frame. What DID reproduce: a shape with keyed position 100,100 -> 1600,800 got its frame doubled (200,200, 400x400) but its keys stayed 100,100 -> 1600,800, so every keyed move lands in the wrong place at 4K. Goal rewritten to that; export topping out at full size still stands. Stays p1: keyed moves are how every reel frames its recordings."
+    },
+    {
+      "t": "2026-11-29T14:48:59.049Z",
+      "note": "seq 92.5 -> 220"
     }
   ]
 }

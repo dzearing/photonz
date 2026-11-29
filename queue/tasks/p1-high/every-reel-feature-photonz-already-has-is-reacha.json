@@ -4,12 +4,12 @@
   "goal": "Photonz already has a spotlight, a colour grade track, grain, glow and motion blur effects, live backgrounds, keyframes with spring-like eases, ducking under speech and more, but an agent making a reel through the tools often cannot reach them, so its reels look poorer than the app can make. Make every one of them reachable and documented in the skill.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 24,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-11-29T02:11:09.774Z",
+  "updated": "2026-11-29T14:48:57.859Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -75,6 +75,10 @@
     {
       "t": "2026-11-29T02:11:09.773Z",
       "note": "Most reel features are now reachable and a fresh agent made a 20 s reel with 13 of them (1897696c7, 4eb9c3310; audit queue/audits/2026-11-28-reel-reach.json). Acceptance item 2 is not met yet: title restyle, Library backgrounds, caption look, click style, camera values, gradient fill, grade read-back, speed read-back and a few curves are still out of an agent's reach; listed in the log."
+    },
+    {
+      "t": "2026-11-29T14:48:57.858Z",
+      "note": "seq 24 -> 50"
     }
   ],
   "started": "2026-11-29T01:03:24.945Z",

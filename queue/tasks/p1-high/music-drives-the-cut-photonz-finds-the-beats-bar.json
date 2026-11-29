@@ -4,12 +4,12 @@
   "goal": "A sizzle reel lives on its music. Photonz should hear a music track and find its tempo, beats, bar starts, sections and where the energy builds and drops, show them on the timeline, and let cuts, keys, titles and zooms snap to them, for people and for agents.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 26,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:29.893Z",
-  "updated": "2026-11-28T22:16:54.274Z",
+  "updated": "2026-11-29T14:48:58.074Z",
   "deps": [
     "photonz-hears-the-beats-bars-and-build-of-any-mu"
   ],
@@ -65,6 +65,10 @@
     {
       "t": "2026-11-28T22:16:54.273Z",
       "note": "seq 45 -> 26"
+    },
+    {
+      "t": "2026-11-29T14:48:58.073Z",
+      "note": "seq 26 -> 80"
     }
   ]
 }
