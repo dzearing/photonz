@@ -66,6 +66,10 @@
     {
       "t": "2026-11-29T18:26:35.667Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T18:40:00.000Z",
+      "note": "Plan: footage is the products' own UI imagery captured signed out at 2x from their product pages (every web app redirects to sign in: copilot.com, m365.cloud.microsoft, onedrive.live.com, outlook.live.com all ask for an account on 2026-11-29; no sample account exists and making one is not this runner's call), held as still clips because an agent cannot put a still picture on a video (add_clip refuses a PNG; run_command add_media_at_playhead with a PNG answers changed:false). Music: single pass make_music takes with no peak, made before any title so the end card does not set one, ranked by /tmp/reellab2/tools/music_rank.py (key per 5 s window, relative keys merged, tempo from beat intervals per 10 s, hit = biggest 2 s rise); it passes the liked epic take (key share 0.83, 107.7 BPM steady) and fails the disliked trance take (0.33). make_music took 8 s for two 12 s takes."
     }
   ],
   "walks": [],

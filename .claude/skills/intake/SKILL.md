@@ -39,6 +39,14 @@ Hand it back when you stop, in one command: `status <id> done "<what shipped>"`
 (or `dropped`) when it is finished, or `release <id> "<where it stands>"` to give
 it to the loop as pending.
 
+## Stopping a running task because the user asked
+
+Move the task first (`seq` it behind what should run, or `status <id> pending`),
+then `queue/bin/stop-runner.sh "<why>"`. Never `kill` the runner by hand: the
+loop reads a bare SIGTERM as a failure and says "unhealthy" (2026-11-29). The
+runner's unsaved files are set aside as a git stash named after the task; say so
+in the task's log so its next claim restores them.
+
 ## Every task the user asks for is p1
 
 `"priority":"p1-high"`, `"source":"user"`, and a low `seq` so it claims ahead of
