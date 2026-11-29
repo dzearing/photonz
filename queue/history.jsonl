@@ -19762,3 +19762,12 @@
 {"t":"2026-11-29T06:22:01.615Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T06:22:01.701Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T06:22:01.773Z","ev":"task_pending","id":"photonz-writes-the-music-an-ai-music-model-built","from":"in_progress","note":"Slice 2 landed: Settings download, Sequence > Make Music, agent tools, heard tempo, audit and reels. Left: Library Music shelf, endings 10/10, Drop marker and end card as default peak."}
+{"t":"2026-11-29T06:22:30.744Z","ev":"task_started","id":"opening-a-video-from-finder-goes-straight-into-t","title":"Opening a video from Finder goes straight into the video, already playing, with no other window flashing first","priority":"p1-high"}
+{"t":"2026-11-29T09:11:35.977Z","ev":"task_walks","id":"opening-a-video-from-finder-goes-straight-into-t","walks":["opening-a-video-from-finder-walk"]}
+{"t":"2026-11-29T09:11:36.045Z","ev":"task_note","id":"opening-a-video-from-finder-goes-straight-into-t"}
+{"t":"2026-11-29T09:11:36.114Z","ev":"task_note","id":"opening-a-video-from-finder-goes-straight-into-t"}
+{"t":"2026-11-29T09:11:36.181Z","ev":"task_note","id":"opening-a-video-from-finder-goes-straight-into-t"}
+{"t":"2026-11-29T09:11:36.251Z","ev":"task_note","id":"opening-a-video-from-finder-goes-straight-into-t"}
+{"t":"2026-11-29T09:11:36.318Z","ev":"task_note","id":"opening-a-video-from-finder-goes-straight-into-t"}
+{"t":"2026-11-29T09:11:36.386Z","ev":"task_note","id":"opening-a-video-from-finder-goes-straight-into-t"}
+{"t":"2026-11-29T09:12:04.323Z","ev":"task_done","id":"opening-a-video-from-finder-goes-straight-into-t","from":"in_progress","note":"Finder and Dock opens of a video now show only the video's own window, at its final size with its picture in, and play with sound at once (on from the remembered place). Open event handled in AppDelegate (kAEOpenDocuments) and routed by AppCoordinator.openFromOutside; video windows veiled until sized and drawn; play waits for the first frame. Verified: 52 window-logged opens (cold, warm, warm with another window) one window each, playing a median 25-32 ms after showing; before 25 of 25 put up two. New walk opening-a-video-from-finder-walk green, focus drill clean, 31 recording walks + 6 related walks green, Scripts/test.sh green. Audit queue/audits/2026-11-29-opening-a-video-from-finder.json, two reels on the Reels page. Commit d367253e8."}

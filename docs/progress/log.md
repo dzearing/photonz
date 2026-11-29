@@ -23664,3 +23664,8 @@ announced 0.25.0.
 - New walk `sound-carries-on-when-the-output-changes-walk` (needs the Mac to itself: it changes the speakers' rate and puts it back however it ends). About 430 ms silent per rate change, most of it the speakers'; in step to under 1 ms.
 - Not tried: sleep and wake (a runner cannot sleep the Mac), a truly different output device (this Mac has one).
 
+
+## 2026-11-29: a video opened from Finder goes straight into its window, playing
+
+- Finder and Dock opens are handled at the open-documents Apple event (SwiftUI never sees it, so no throwaway window); video windows stay hidden until sized and drawn; Finder and Dock opens play at once from the remembered place (`opening-a-video-from-finder-goes-straight-into-t`, d367253e8).
+- Next: nothing pending from this. Open question in the audit: whether File > Open should play too.

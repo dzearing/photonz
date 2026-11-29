@@ -5,11 +5,11 @@
   "epic": "video-editing",
   "priority": "p1-high",
   "seq": 17,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T05:36:23.102Z",
-  "updated": "2026-11-29T09:11:36.385Z",
+  "updated": "2026-11-29T09:12:04.322Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"when i open a video from finder, it shows photonz' new window momentarily and then the video loads. i want it to jump IMMEDIATELY into the video without a flash of some other ui, and i want it to autoplay.\"\n\nReproduced by the intake window on Photonz Dev (main, 0.25.0) with a small CGWindowList poller every 15 ms (source /tmp/winwatch.swift: swiftc -O, then winwatch \"Photonz (Dev)\" <seconds>; window names need Screen Recording so only numbers, sizes and alpha are logged). Cold open -a of a reel mp4: window A full size zooms in at 1.59 s, the video's window B zooms 884x442 -> 1728x885 from 1.69 to 2.07 s, A fades 2.09 to 2.26 s. Warm: extra window 884x442 at 367 ms, the video's window from 446 ms (zoom to full by 803 ms), the extra fades out by 1027 ms.\n\nCause (from the code, not stepped through): Sources/Photonz/PhotonzApp.swift:73 is WindowGroup(for: EditorWindowID.self); with no handlesExternalEvents, SwiftUI answers an open-URL event by making a new editor window and delivering .onOpenURL to it (Sources/Photonz/EditorView.swift:497). openPicked (EditorView.swift:701) then sends a recording to its own window (coordinator.openRecording) and calls editorState.fileWentToItsOwnWindow() to close the empty one: that empty window is the flash. The fix belongs where the event arrives, before any window exists: route file opens in the app delegate (application(_:open:)) or with handlesExternalEvents so SwiftUI never makes the throwaway window, then open the right window directly. The 0.25.0 fix for the extra window left behind after opening an mp4 is this same path; keep it fixed. Window zoom: the video window opens at a default 884x442 and grows to its saved or fitted size; open it at its final frame.\n\nAutoplay: Sources/Photonz/VideoEditorState.swift ~289 autoplays a recording nobody left off in and deliberately opens one you left part way through paused at that moment (comment explains why: coming back to work on it). The user's ask wins for Finder and Dock opens; RecordingPlaces (the remembered place) stays, it just plays on from there. The reels the user opened had been watched before, which is likely why they opened paused.\n\nTraps: multiple files in one open event; a file already open; a .photonz video document versus a plain recording (both should play? decide and say: a .photonz edit opened from Finder plays in View too if it opens in View); state restoration on a cold launch must not also bring back old windows that flash; the probe and walks open files through their own path, so do not break Scripts/probe-app.sh <file>. Shared code, so both releases get it.",
@@ -61,10 +61,15 @@
     {
       "t": "2026-11-29T09:11:36.384Z",
       "note": "left rough: pressing Space within ~150 ms of any video opening still stalls up to 0.8 s for the same reason (play stops the read bringing the first frame); nobody hits that by hand, so not filed. A watch mark for a file that then fails to open lingers until that file next opens (it would play once); harmless, not filed. Reels are drawn from window logs because this terminal has no Screen Recording grant."
+    },
+    {
+      "t": "2026-11-29T09:12:04.320Z",
+      "note": "Finder and Dock opens of a video now show only the video's own window, at its final size with its picture in, and play with sound at once (on from the remembered place). Open event handled in AppDelegate (kAEOpenDocuments) and routed by AppCoordinator.openFromOutside; video windows veiled until sized and drawn; play waits for the first frame. Verified: 52 window-logged opens (cold, warm, warm with another window) one window each, playing a median 25-32 ms after showing; before 25 of 25 put up two. New walk opening-a-video-from-finder-walk green, focus drill clean, 31 recording walks + 6 related walks green, Scripts/test.sh green. Audit queue/audits/2026-11-29-opening-a-video-from-finder.json, two reels on the Reels page. Commit d367253e8."
     }
   ],
   "started": "2026-11-29T06:22:30.741Z",
   "walks": [
     "opening-a-video-from-finder-walk"
-  ]
+  ],
+  "completed": "2026-11-29T09:12:04.321Z"
 }
