@@ -118,10 +118,35 @@ in 10 of 10 (4 by the music alone, 6 with the build mixed under).
   builds the tools every run whether or not the Mac has set the model up (it
   failed in a rotating check on 2026-11-29 once the Mac had).
 
+## The peak, by default
+
+Asked outright (the sheet's Peak row, `make_music`'s `peakSeconds`) it lands
+there. Otherwise `PhotonzDocument.musicPeakSeconds` (`MusicPeak.swift`):
+
+* a marker named Drop inside the music: Sequence > Mark as Drop, or the
+  marker's right-click, names the marker at the playhead (one Drop at a time;
+  a second press unmarks it), and the ruler writes "Drop" beside its flag;
+* else the start of the end card: the title starting last among those that run
+  to the music's end (within half a second) and hold the screen for less than
+  half of it;
+* else none. A peak with less than a second either side is none.
+
+The sheet's Peak row opens on that choice by name ("Drop at 0:12", "End card
+at 0:26", or Auto when the edit has neither) and offers None and every marker
+inside the music. Walk: `music-peaks-at-the-drop-marker-walk`.
+
+## The Library's Music shelf
+
+In a video, Library > Catalog has a Music kind (`VideoCatalogCategory.music`)
+whenever Make Music is on: Make Music first (double click opens the sheet),
+then every take made for this edit, named for the words it was asked for with
+"Take N · 0:30" under it. A take plays from its play button, a double click or
+Use in Edit puts it under the edit (the same one undo step as the sheet's Use),
+and the take in use wears a check. Takes live with the editor window, not the
+document, so a reopened edit's shelf starts with Make Music alone. Walk:
+`music-shelf-in-the-library-walk`.
+
 ## Not built yet
 
-* A marker named Drop as the peak: markers have no names in the document yet.
-* The end card's start as the default peak: nothing marks which title is the
-  end card, so a peak is only where it is asked for.
-* A Music shelf in the Library: the command lives in the Sequence menu and the
-  agent tools; the shelf is still to come.
+* Any marker name but Drop from a person's hand: the model takes any name
+  (`nameMarker`), and only Mark as Drop sets one.

@@ -15,10 +15,35 @@ public struct TimelineMarker: Hashable, Codable, Sendable, Identifiable {
     public let id: UUID
     /// The moment of the document it marks.
     public var atMS: Int
+    /// What the person called it, "" for none. A marker named Drop is where
+    /// made music puts its biggest moment (`MusicPeak.swift`).
+    public var name: String
 
-    public init(id: UUID = UUID(), atMS: Int) {
+    public init(id: UUID = UUID(), atMS: Int, name: String = "") {
         self.id = id
         self.atMS = atMS
+        self.name = name
+    }
+
+    /// The longest name a marker keeps.
+    public static let longestName = 40
+
+    private enum CodingKeys: String, CodingKey { case id, atMS, name }
+
+    // Markers written before they had names read back with none, and an
+    // unnamed marker is written exactly as it always was.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        atMS = try c.decode(Int.self, forKey: .atMS)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(atMS, forKey: .atMS)
+        if !name.isEmpty { try c.encode(name, forKey: .name) }
     }
 }
 
@@ -42,6 +67,16 @@ extension PhotonzDocument {
         markers.append(marker)
         markers.sort { $0.atMS < $1.atMS }
         return marker.id
+    }
+
+    /// Names a marker ("" takes its name away). False where nothing changed.
+    @discardableResult
+    public mutating func nameMarker(_ id: UUID, _ name: String) -> Bool {
+        guard let index = markers.firstIndex(where: { $0.id == id }) else { return false }
+        let words = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(TimelineMarker.longestName))
+        guard markers[index].name != words else { return false }
+        markers[index].name = words
+        return true
     }
 
     @discardableResult

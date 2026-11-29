@@ -53,6 +53,12 @@ extension EditorState {
         document?.marker(nearMS: documentTimeMS, withinMS: Self.markerReachMS)
     }
 
+    /// The marker at the playhead is the Drop (Sequence > Mark as Drop's tick).
+    var isDropMarkerAtPlayhead: Bool {
+        guard let id = markerAtPlayhead else { return false }
+        return document?.markers.first { $0.id == id }?.isDrop == true
+    }
+
     // MARK: A caption word
 
     /// The word being said at the playhead.

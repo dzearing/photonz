@@ -24,6 +24,9 @@ public enum VideoCatalogCategory: String, CaseIterable, Hashable, Codable, Senda
     case callouts
     case backgrounds
     case transitions
+    /// Music made for this edit by the music model (`MusicModelPlan`), with
+    /// Make Music first: the Library's Music shelf.
+    case music
     /// The pictures this document holds: a logo, a product shot.
     case logos
     case endCards
@@ -39,6 +42,7 @@ public enum VideoCatalogCategory: String, CaseIterable, Hashable, Codable, Senda
         case .callouts: "Callouts"
         case .backgrounds: "Backgrounds"
         case .transitions: "Transitions"
+        case .music: "Music"
         case .logos: "Logos & Brand"
         case .endCards: "End Cards"
         case .components: "Components"
@@ -55,6 +59,7 @@ public enum VideoCatalogCategory: String, CaseIterable, Hashable, Codable, Senda
         case .callouts: "Callout"
         case .backgrounds: "Background"
         case .transitions: "Transition"
+        case .music: "Music"
         case .logos: "Picture"
         case .endCards: "End Card"
         case .components: "Component"
@@ -70,6 +75,20 @@ public enum VideoCatalogCategory: String, CaseIterable, Hashable, Codable, Senda
     /// Whether this kind was made and animated for video, which is what the
     /// Built for video filter keeps.
     public var isBuiltForVideo: Bool { self != .components }
+}
+
+/// A take of music made for the open edit, as the Music shelf shows it: the
+/// words it was asked for, how long it is, and its tempo when it was heard.
+public struct VideoCatalogMusicTake: Hashable, Sendable {
+    public let words: String
+    public let seconds: Double
+    public let bpm: Double?
+
+    public init(words: String, seconds: Double, bpm: Double?) {
+        self.words = words
+        self.seconds = seconds
+        self.bpm = bpm
+    }
 }
 
 /// One tile in the catalog: the entry the shelf captions and searches, and
@@ -122,6 +141,27 @@ public struct VideoCatalog: Hashable, Sendable {
 
     private static let backgroundPrefix = "catalog.background."
     private static let transitionPrefix = "catalog.transition."
+    private static let musicTakePrefix = "catalog.music.take."
+
+    /// The Music shelf's first tile, which opens Make Music.
+    public static let makeMusicID = "catalog.music.make"
+    /// What the Make Music tile says under its name.
+    public static let makeMusicDetail = "Words or a mood"
+
+    /// The tile of take `index` (from 0) made for this edit.
+    public static func musicTakeID(_ index: Int) -> String { musicTakePrefix + String(index) }
+
+    /// The take a tile id names, nil for any other tile.
+    public static func musicTake(id: String) -> Int? {
+        guard id.hasPrefix(musicTakePrefix) else { return nil }
+        return Int(id.dropFirst(musicTakePrefix.count))
+    }
+
+    /// A take's line under its words: "Take 2 · 0:30".
+    public static func musicTakeEntryDetail(index: Int, seconds: Double) -> String {
+        let whole = max(0, Int(seconds.rounded()))
+        return "Take \(index + 1) · \(whole / 60):" + String(format: "%02d", whole % 60)
+    }
 
     /// A background's tile id. Never a bare UUID, so it can never be read as
     /// a picture's or a component's.
@@ -147,7 +187,8 @@ public struct VideoCatalog: Hashable, Sendable {
     /// it holds, and the components it could take.
     public static func assemble(titles: [TitlePreset], backgrounds: [LiveLook],
                                 transitions: [ClipTransitionKind], pictures: [LibraryEntry],
-                                components: [LibraryEntry]) -> VideoCatalog {
+                                components: [LibraryEntry],
+                                music: [VideoCatalogMusicTake]? = nil) -> VideoCatalog {
         func item(_ id: String, _ name: String, _ detail: String, _ category: VideoCatalogCategory,
                   section: String? = nil) -> VideoCatalogItem {
             VideoCatalogItem(entry: LibraryEntry(id: id, scope: .catalog, name: name, detail: detail),
@@ -167,6 +208,12 @@ public struct VideoCatalog: Hashable, Sendable {
                                         .backgrounds) }
         items += transitions.map { item(transitionID($0), $0.title, VideoCatalogCategory.transitions.singular,
                                         .transitions) }
+        if let music {
+            items.append(item(makeMusicID, "Make Music", makeMusicDetail, .music))
+            items += music.enumerated().map { index, take in
+                item(musicTakeID(index), take.words, musicTakeEntryDetail(index: index, seconds: take.seconds), .music)
+            }
+        }
         items += pictures.map { item($0.id, $0.name, VideoCatalogCategory.logos.singular, .logos) }
         items += components.map { item($0.id, $0.name, VideoCatalogCategory.components.singular, .components) }
         return VideoCatalog(items: items)

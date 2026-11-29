@@ -35,6 +35,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case goToNextMarker = "go_to_next_marker"
     case goToPreviousMarker = "go_to_previous_marker"
     case removeMarker = "remove_marker"
+    case markAsDrop = "mark_as_drop"
     case clearAllMarkers = "clear_all_markers"
     // Sequence: what a range does
     case extract = "extract"
@@ -539,6 +540,8 @@ public enum AppCommandTable {
             make(.goToPreviousMarker, "Go to Previous Marker", seq, .timeline,
                  needs: "a marker before the playhead"),
             make(.removeMarker, "Remove Marker", seq, .timeline, needs: "a marker at the playhead",
+                 picks: .playhead),
+            make(.markAsDrop, "Mark as Drop", seq, .timeline, needs: "a marker at the playhead",
                  picks: .playhead),
             make(.clearAllMarkers, "Clear All Markers", seq, .timeline, needs: "a marker"),
             make(.extract, "Extract", seq, .timeline, needs: marked),

@@ -220,3 +220,59 @@ struct VideoCatalogTests {
         }
     }
 }
+
+@Suite("Video catalog: the Music shelf")
+struct VideoCatalogMusicTests {
+
+    private func catalog(_ music: [VideoCatalogMusicTake]?) -> VideoCatalog {
+        VideoCatalog.assemble(titles: [], backgrounds: [], transitions: [], pictures: [], components: [],
+                              music: music)
+    }
+
+    @Test("without Make Music in the release there is no Music kind at all")
+    func absentWithoutTheCommand() {
+        #expect(catalog(nil).items.isEmpty)
+        #expect(!catalog(nil).categories(builtForVideoOnly: true).contains { $0.category == .music })
+    }
+
+    @Test("Music holds Make Music first, then every take made for this edit in order")
+    func makeFirstThenTakes() throws {
+        let made = catalog([
+            VideoCatalogMusicTake(words: "Calm and premium", seconds: 30, bpm: 92),
+            VideoCatalogMusicTake(words: "Calm and premium", seconds: 30, bpm: nil),
+            VideoCatalogMusicTake(words: "Playful", seconds: 61.6, bpm: 120),
+        ])
+        let music = made.items.filter { $0.category == .music }
+        #expect(music.map(\.id) == [VideoCatalog.makeMusicID, VideoCatalog.musicTakeID(0),
+                                    VideoCatalog.musicTakeID(1), VideoCatalog.musicTakeID(2)])
+        #expect(music[0].entry.name == "Make Music")
+        #expect(music[1].entry.name == "Calm and premium")
+        #expect(music[1].entry.detail == "Take 1 · 0:30")
+        #expect(music[3].entry.detail == "Take 3 · 1:02")
+        #expect(VideoCatalog.musicTake(id: music[2].id) == 1)
+        #expect(VideoCatalog.musicTake(id: VideoCatalog.makeMusicID) == nil)
+        #expect(VideoCatalog.musicTake(id: VideoCatalog.backgroundID(.aurora)) == nil)
+        #expect(VideoCatalogCategory.music.isBuiltForVideo)
+        // With nothing made yet, the shelf still offers to make some.
+        #expect(catalog([]).items.map(\.id) == [VideoCatalog.makeMusicID])
+    }
+
+    @Test("a search finds a take by the words it was asked for, and the kind by its name")
+    func searchReadsTheWords() {
+        let made = catalog([VideoCatalogMusicTake(words: "Tense reveal", seconds: 30, bpm: nil),
+                            VideoCatalogMusicTake(words: "Playful", seconds: 30, bpm: nil)])
+        let tense = made.groups(category: nil, query: "tense", builtForVideoOnly: true)
+        #expect(tense.flatMap(\.items).map(\.id) == [VideoCatalog.musicTakeID(0)])
+        let all = made.groups(category: nil, query: "music", builtForVideoOnly: true)
+        #expect(all.flatMap(\.items).count == 3)
+    }
+
+    @Test("the chip and tile copy stay inside the chrome budget, with no em dash")
+    func copyIsShort() {
+        #expect(VideoCatalogCategory.music.title == "Music")
+        let long = VideoCatalog.musicTakeEntryDetail(index: 11, seconds: 3_599)
+        #expect(long.count <= 30)
+        #expect(!long.contains("\u{2014}"))
+        #expect(VideoCatalog.makeMusicDetail.count <= 30)
+    }
+}

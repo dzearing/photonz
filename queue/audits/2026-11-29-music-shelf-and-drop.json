@@ -1,0 +1,49 @@
+{
+  "feature": "Music shelf in the Library, and music that peaks at a Drop marker",
+  "epic": "video-sizzle",
+  "summary": "In a video, Library > Catalog now has a Music kind: Make Music first, then every take made for the edit, playable and usable with a double click. A marker marked as Drop (or, without one, the start of the end card) is where made music puts its biggest moment.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Needs the music model set up once in Settings > Music. Proven by music-shelf-in-the-library-walk and music-peaks-at-the-drop-marker-walk on the probe.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open a recording, open the Library (View > Library), pick Catalog, then the Music chip.",
+      "shot": "2026-11-29-music-shelf-1.png"
+    },
+    {
+      "do": "Double click Make Music, type a few words or choose a mood, and press Make."
+    },
+    {
+      "do": "Close the sheet: each take is a tile on the Music shelf, named for your words, with Take N and its length.",
+      "shot": "2026-11-29-music-shelf-2-takes.png"
+    },
+    {
+      "do": "Hover a take and press its play button to hear it; double click another take to use it instead.",
+      "shot": "2026-11-29-music-shelf-3-in-use.png"
+    },
+    {
+      "do": "Put the playhead on the reveal, press M, then choose Sequence > Mark as Drop. The ruler says Drop beside the marker.",
+      "shot": "2026-11-29-music-drop-1-marker.png"
+    },
+    {
+      "do": "Open Sequence > Make Music: Peak reads Drop at the marker's time. Make, and listen for the jump there.",
+      "shot": "2026-11-29-music-drop-2-sheet.png"
+    },
+    {
+      "do": "Press Cmd-Z once: the music clip goes, and the takes stay on the shelf."
+    }
+  ],
+  "evaluate": [
+    "Is the Music chip in the Catalog where you would look for music to add to an edit?",
+    "Does naming each take after the words you typed tell takes apart well enough, or would you rather see a waveform?",
+    "Is Mark as Drop (Sequence menu and the marker's right-click) the way you would want to say where the music hits?",
+    "Does the take you get land its hit where the Drop marker is?"
+  ],
+  "rough": [
+    "No mock covers a Music shelf; the app goes further than the audio mock (video-audio.html), whose Library shows the music file as a Media tile, which still happens.",
+    "The Make Music sheet picture is the offscreen render: the sheet's real capture comes out a sixth of the size in walks (logged on this task 2026-11-29).",
+    "A marker can only be named Drop by hand. Premiere's marker dialog with any name is not built; the document keeps any name, so it can come later.",
+    "On the walk's 20 s take the second after the Drop at 0:12 is 4.0 dB over the 4 s before it (the bar is 3 dB), but the loudest second came at 0:16: the music kept building after the drop. Folded into generated-music-sounds-commercial-mixed-and-mast, which rebuilds the mix stage.",
+    "Takes belong to the window, not the saved edit: reopen the edit and the shelf starts with Make Music alone, though the placed clip stays.",
+    "Endings within one beat are still 9 of 10 on the last measured batch, not 10 of 10; the task stays open for it."
+  ]
+}

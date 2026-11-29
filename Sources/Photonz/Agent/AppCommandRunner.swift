@@ -110,6 +110,7 @@ extension EditorState {
         case .goToNextMarker: goToMarker(forward: true)
         case .goToPreviousMarker: goToMarker(forward: false)
         case .removeMarker: if let marker = markerAtPlayhead { removeMarker(marker) }
+        case .markAsDrop: if let marker = markerAtPlayhead { toggleDropMarker(marker) }
         case .clearAllMarkers: removeAllMarkers()
         // Sequence: ranges
         case .extract: extractMarkedStretch()
@@ -459,7 +460,7 @@ extension EditorState {
         case .clearInAndOut: return canClearMarkInOut
         case .goToNextMarker: return canGoToMarker(forward: true)
         case .goToPreviousMarker: return canGoToMarker(forward: false)
-        case .removeMarker: return markerAtPlayhead != nil
+        case .removeMarker, .markAsDrop: return markerAtPlayhead != nil
         case .clearAllMarkers: return !(document?.markers.isEmpty ?? true)
         case .extract, .lift: return canTakeOutMarkedStretch
         case .splitAtRangeEdges: return trackRangeHeld != nil ? canSplitTrackRangeEdges : canSplitAtRangeEdges

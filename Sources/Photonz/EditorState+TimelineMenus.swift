@@ -870,6 +870,11 @@ extension EditorState {
         }
         if let markerHere {
             rows.append(.command("Remove Marker") { self.removeMarker(markerHere) })
+            if canMakeMusic {
+                rows.append(.toggle("Mark as Drop", isOn: document.markers.first { $0.id == markerHere }?.isDrop == true) {
+                    self.toggleDropMarker(markerHere)
+                })
+            }
         } else {
             rows.append(.command("Add Marker", TimelineMenuKeys.addMarker) { self.addMarker(atMS: ms) })
         }
@@ -940,6 +945,11 @@ extension EditorState {
 
     func removeMarker(_ id: UUID) {
         perform { $0.removeMarker(id) }
+    }
+
+    /// Mark as Drop: where made music puts its biggest moment.
+    func toggleDropMarker(_ id: UUID) {
+        perform { $0.toggleDropMarker(id) }
     }
 
     func removeAllMarkers() {

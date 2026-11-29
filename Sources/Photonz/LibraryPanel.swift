@@ -618,6 +618,13 @@ struct LibraryPanel: View {
                 LibraryComponentTile(entry: tile.entry, layer: tile.layer, starter: tile.starter,
                                      shared: tile.shared)
             }
+        case .music:
+            if item.id == VideoCatalog.makeMusicID {
+                LibraryMakeMusicTile()
+            } else if let index = VideoCatalog.musicTake(id: item.id),
+                      editorState.music.shelf.indices.contains(index) {
+                LibraryMusicTakeTile(index: index, take: editorState.music.shelf[index])
+            }
         case .callouts, .endCards:
             EmptyView()
         }

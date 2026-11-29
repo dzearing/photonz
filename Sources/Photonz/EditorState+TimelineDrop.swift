@@ -44,10 +44,12 @@ struct TimelineFileInAir {
     var kind: MediaDrop.Kind
     var movie: MovieRef?
     var sound: SoundRef?
+    /// What the clip is called, when not its file's name (a music take).
+    var named: String?
 
     var lengthMS: Int? { movie?.durationMS ?? sound?.durationMS }
     var trackKind: DocumentTrack.Kind { kind == .sound ? .audio : .video }
-    var name: String { url.deletingPathExtension().lastPathComponent }
+    var name: String { named ?? url.deletingPathExtension().lastPathComponent }
 
     /// How long it lands, put down at `ms`: a recording whole, a sound to the
     /// last picture where it would run past it, so the ghost is drawn the
@@ -215,9 +217,9 @@ extension EditorState {
     /// playhead: an agent's add_clip, which can put a clip at the very end of
     /// the video, where the playhead never stands (it stops on the last frame).
     @discardableResult
-    func placeTimelineFile(_ url: URL, atMS at: Int, onTrack picked: UUID?) async -> UUID? {
+    func placeTimelineFile(_ url: URL, atMS at: Int, onTrack picked: UUID?, named: String? = nil) async -> UUID? {
         guard Experiments.shared.droppingMedia, let kind = MediaFiles.kind(of: url) else { return nil }
-        return await landTimelineFile(TimelineFileInAir(url: url, kind: kind)) { [weak self] inAir in
+        return await landTimelineFile(TimelineFileInAir(url: url, kind: kind, named: named)) { [weak self] inAir in
             guard let document = self?.document, let length = inAir.lengthMS else { return nil }
             return document.clipLanding(kind: inAir.trackKind,
                                         lengthMS: inAir.landingLengthMS(length, atMS: at, in: document),

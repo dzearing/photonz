@@ -1071,7 +1071,7 @@ private struct TimelineRulerRow<Scrub: Gesture>: View {
                 // A marker in the hand is drawn where it would land.
                 let draft = editorState.rulerMarkerDraft
                 ForEach(editorState.document?.markers ?? []) { marker in
-                    TimelineMarkerFlag()
+                    TimelineMarkerFlag(name: marker.name)
                         .offset(x: x(draft?.id == marker.id ? draft?.atMS ?? marker.atMS : marker.atMS)
                                     - TimelineMarkerFlag.width / 2)
                 }
@@ -1177,6 +1177,8 @@ struct TimelineRulerMenu: View {
 /// A marker on the ruler: a small tab hanging from its top edge.
 private struct TimelineMarkerFlag: View {
     static let width: CGFloat = 8
+    /// What the marker is called, beside its flag; "" draws the flag alone.
+    var name = ""
 
     var body: some View {
         MarkerTab()
@@ -1184,6 +1186,16 @@ private struct TimelineMarkerFlag: View {
             .frame(width: Self.width, height: 9)
             .overlay(alignment: .top) {
                 Rectangle().fill(VideoKit.Palette.warn).frame(width: 1, height: 16)
+            }
+            .overlay(alignment: .topLeading) {
+                if !name.isEmpty {
+                    Text(name)
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(VideoKit.Palette.warn)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .offset(x: Self.width + 2, y: -1)
+                }
             }
     }
 

@@ -1653,6 +1653,14 @@ struct EditorCommands: Commands {
             .disabled(!(editor?.canRun(.goToPreviousMarker) ?? false))
         Button("Remove Marker") { editor?.run(.removeMarker) }
             .disabled(!(editor?.canRun(.removeMarker) ?? false))
+        // Where Make Music puts its biggest moment; a tick while the marker
+        // at the playhead is the Drop.
+        if Experiments.shared.makeMusicEnabled {
+            Toggle("Mark as Drop", isOn: Binding(
+                get: { editor?.isDropMarkerAtPlayhead ?? false },
+                set: { _ in editor?.run(.markAsDrop) }))
+                .disabled(!(editor?.canRun(.markAsDrop) ?? false))
+        }
         Button("Clear All Markers") { editor?.run(.clearAllMarkers) }
             .disabled(!(editor?.canRun(.clearAllMarkers) ?? false))
     }

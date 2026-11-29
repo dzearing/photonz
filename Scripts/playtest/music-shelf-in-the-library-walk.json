@@ -1,0 +1,59 @@
+{
+  "out": "/tmp/photonz-playtest/music-shelf-in-the-library-walk",
+  "seed": "The Library's Music shelf, at Next defaults with no switch touched: in a video, Library > Catalog has a Music kind whose first tile is Make Music; a double click on it opens the same Make Music sheet as Sequence > Make Music, on the In to Out length. Once takes are made for the edit each is a tile under it, named for the words it was asked for with its take number and length; a double click on take 2 puts it under the edit as one clip on one sound track, the tile wears a check, and one undo takes it away. Needs the music model set up (Settings > Music). Task photonz-writes-the-music-an-ai-music-model-built.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openLongTalk" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 12}" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "o", "comment": "Mark Out at 0:12, Premiere's O" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "home" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "action", "action": "showLibrary" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "press", "control": "Catalog" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "press", "control": "Music" },
+    { "do": "wait", "seconds": 0.8 },
+
+    { "do": "describe", "stage": "1-music-shelf", "note": "THE FIRST TEST: the Music kind holds Make Music, and nothing else yet" },
+    { "do": "expect", "control": "Make Music", "present": true },
+    { "do": "expect", "control": "Music take 1", "present": false },
+    { "do": "snapshot", "name": "1-music-shelf" },
+
+    { "do": "press", "control": "Make Music", "count": 2 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "2-the-sheet", "note": "the double click opened Make Music, its length on the In to Out range, 12 s" },
+    { "do": "expect", "control": "Make", "present": true },
+    { "do": "snapshot", "name": "2-make-music-sheet" },
+    { "do": "key", "key": "escape" },
+    { "do": "wait", "seconds": 0.6 },
+
+    { "do": "agentTool", "tool": "make_music", "arguments": "{\"prompt\": \"playful plucks and light drums\", \"takes\": 2, \"place\": false}",
+      "comment": "two takes made for the edit and not placed: they land on the shelf" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "3-takes-on-the-shelf", "note": "THE SECOND TEST: two take tiles after Make Music, each named for its words, Take 1 and Take 2 with their length" },
+    { "do": "expect", "control": "Music take 1", "present": true },
+    { "do": "expect", "control": "Music take 2", "present": true },
+    { "do": "snapshot", "name": "3-takes-on-the-shelf" },
+
+    { "do": "press", "control": "Music take 2", "count": 2 },
+    { "do": "wait", "seconds": 1.2 },
+    { "do": "describe", "stage": "4-take-2-in-use", "note": "THE THIRD TEST: take 2 is under the edit as one clip from 0:00 to 0:12, and its tile wears the check" },
+    { "do": "expectClip", "clip": "Music, take 2", "startsAt": 0.0, "endsAt": 12.0, "count": 1 },
+    { "do": "snapshot", "name": "4-take-2-in-use" },
+
+    { "do": "agentTool", "tool": "undo" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "describe", "stage": "5-undone", "note": "one undo took it away; the takes stay on the shelf" },
+    { "do": "expectClip", "clip": "Music, take 2", "count": 0 },
+    { "do": "expect", "control": "Music take 2", "present": true },
+    { "do": "snapshot", "name": "5-undone" }
+  ]
+}

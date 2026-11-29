@@ -82,9 +82,12 @@ public struct AgentMusicCall: Hashable, Sendable {
     /// The length; the edit's (or its In to Out range) when nil.
     public var seconds: Double?
     public var bpm: Double?
-    /// Where the biggest moment lands, from where the music starts; the end
-    /// card's start when nil and the edit has one.
+    /// Where the biggest moment lands, from where the music starts. Nil asks
+    /// the edit (`PhotonzDocument.musicPeakSeconds`): a Drop marker, else the
+    /// end card's start.
     public var peakSeconds: Double?
+    /// No peak at all, not even the Drop marker or the end card.
+    public var noPeak = false
     public var takes: Int
     /// Put the best take on a sound track under the edit, as one undo step.
     public var place: Bool
@@ -117,7 +120,7 @@ extension AgentTools {
                 "prompt": ["type": "string", "description": "The music in words: \"an epic build that drops at the reveal\", \"calm, premium, soft piano and strings\"."],
                 "seconds": ["type": "number", "minimum": 1, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
                 "bpm": ["type": "number", "minimum": 40, "maximum": 220, "description": "Beats a minute. Left to the model when left out."],
-                "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts."],
+                "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts. Left out: a marker named Drop (Sequence > Mark as Drop), else the start of the end card (the last title running to the end), else none."],
                 "takes": ["type": "integer", "minimum": 1, "maximum": 6, "description": "How many takes to make, best first. 3 when left out."],
                 "place": ["type": "boolean", "description": "Put the best take under the edit. true when left out."],
             ], required: ["prompt"])),

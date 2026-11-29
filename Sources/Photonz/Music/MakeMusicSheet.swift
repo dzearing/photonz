@@ -66,6 +66,19 @@ struct MakeMusicSheet: View {
                             Text("BPM").foregroundStyle(.secondary)
                         }
                     }
+                    LabeledContent("Peak") {
+                        let markers = editorState.musicPeakMarkers(seconds: music.seconds)
+                        Menu(peakWords(markers)) {
+                            Button(autoPeakWords) { music.peakChoice = "auto" }
+                            Button("None") { music.peakChoice = "none" }
+                            ForEach(markers) { marker in
+                                Button(Self.markerWords(marker)) { music.peakChoice = "ms:\(marker.atMS)" }
+                            }
+                        }
+                        .fixedSize()
+                        .disabled(music.making)
+                        .playtestControl("Music peak", detail: peakWords(markers))
+                    }
                 }
                 .formStyle(.columns)
                 if music.making {
@@ -84,6 +97,31 @@ struct MakeMusicSheet: View {
         .frame(width: 380)
         .onAppear { promptFocused = true }
         .onDisappear { player?.stop() }
+    }
+
+    /// The Peak row's first choice: what the edit says, by name.
+    private var autoPeakWords: String {
+        let start = editorState.musicStartMS
+        let end = start + Int((music.seconds * 1000).rounded())
+        guard let document = editorState.document,
+              let seconds = editorState.musicAutoPeakSeconds(seconds: music.seconds) else { return "Auto" }
+        let at = WindowTitleLine.clock(Int((seconds * 1000).rounded()))
+        return document.musicDropMarkerMS(startMS: start, endMS: end) != nil ? "Drop at \(at)" : "End card at \(at)"
+    }
+
+    /// What the Peak menu wears: the choice made.
+    private func peakWords(_ markers: [TimelineMarker]) -> String {
+        switch music.peakChoice {
+        case "none": return "None"
+        case let picked where picked.hasPrefix("ms:"):
+            return markers.first { "ms:\($0.atMS)" == picked }.map(Self.markerWords) ?? autoPeakWords
+        default: return autoPeakWords
+        }
+    }
+
+    static func markerWords(_ marker: TimelineMarker) -> String {
+        let at = WindowTitleLine.clock(marker.atMS)
+        return marker.name.isEmpty ? "Marker at \(at)" : "\(marker.name) at \(at)"
     }
 
     private var notInstalled: some View {

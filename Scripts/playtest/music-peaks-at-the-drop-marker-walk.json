@@ -1,0 +1,44 @@
+{
+  "out": "/tmp/photonz-playtest/music-peaks-at-the-drop-marker-walk",
+  "seed": "Made music puts its biggest moment where the edit asks, at Next defaults with no switch touched. The five minute talk with its Out at 0:20 and a marker dropped with M at 0:12; Sequence > Mark as Drop names it Drop and the ruler says so beside its flag. Make Music's Peak row then opens on Drop at 0:12, and a take made with no peak given (make_music) is built with its peak on the bar line nearest 0:12 (the walk's output shows the take's peak). Needs the music model set up (Settings > Music). Task photonz-writes-the-music-an-ai-music-model-built.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openLongTalk" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 20}" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "o", "comment": "Mark Out at 0:20, Premiere's O" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "tool", "tool": "select" },
+    { "do": "clickRuler", "seconds": 12.0 },
+    { "do": "wait", "seconds": 0.3 },
+    { "do": "key", "key": "m", "comment": "Premiere's M: a marker at 0:12" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"mark_as_drop\"}",
+      "comment": "Sequence > Mark as Drop, on the marker at the playhead" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "describe", "stage": "1-drop-marker", "note": "the marker at 0:12 wears the word Drop beside its flag on the ruler" },
+    { "do": "snapshot", "name": "1-drop-marker" },
+
+    { "do": "key", "key": "home" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"make_music\"}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "2-sheet-peak", "note": "THE FIRST TEST: Make Music's Peak row opens on Drop at 0:12" },
+    { "do": "expect", "control": "Music peak", "reads": "Drop at 0:12" },
+    { "do": "snapshot", "name": "2-make-music-peak" },
+    { "do": "key", "key": "escape" },
+    { "do": "wait", "seconds": 0.6 },
+
+    { "do": "agentTool", "tool": "make_music", "arguments": "{\"prompt\": \"an epic build that drops at the reveal\", \"takes\": 1}",
+      "comment": "no peakSeconds: the Drop marker decides it; the answer names the take's peak" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "3-placed", "note": "THE SECOND TEST: one music clip 0:00 to 0:20, made with its peak at the Drop" },
+    { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "endsAt": 20.0, "count": 1 },
+    { "do": "snapshot", "name": "3-music-with-its-drop" }
+  ]
+}

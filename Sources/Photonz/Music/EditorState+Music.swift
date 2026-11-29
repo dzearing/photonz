@@ -14,9 +14,10 @@ final class EditorMusic {
     var seconds: Double = 30
     /// Beats a minute, nil for the model's own (the field reads Auto).
     var bpm: Double?
-    /// Where its biggest moment lands, seconds from where it starts; nil for
-    /// the end card's start, or none.
-    var peakSeconds: Double?
+    /// Where its biggest moment lands, as the sheet's Peak row says: "auto"
+    /// (a marker named Drop, else the end card's start, `MusicPeak`), "none",
+    /// or "ms:<moment>" for a marker picked by hand.
+    var peakChoice = "auto"
 
     private(set) var making = false
     private(set) var progress: MusicProgress?
@@ -27,6 +28,12 @@ final class EditorMusic {
     private(set) var askedSeconds: Double = 30
     /// Every take made for this edit, each batch best first, newest batch last.
     private(set) var takes: [MusicTake] = []
+    /// The words each take was asked for, beside `takes`, and the length it
+    /// was made to: what its tile on the Library's Music shelf says.
+    private(set) var takeWords: [String] = []
+    private(set) var takeSeconds: [Double] = []
+    /// What the request being made asked for.
+    @ObservationIgnored private var askedWords = ""
     /// Which take is under the edit, and as which clip.
     private(set) var placedTake: Int?
     private(set) var placedClip: UUID?
@@ -42,6 +49,7 @@ final class EditorMusic {
         startedAt = Date()
         takeStartedAt = nil
         askedSeconds = request.seconds
+        askedWords = request.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     fileprivate func heard(_ said: MusicProgress) {
@@ -54,6 +62,17 @@ final class EditorMusic {
         progress = nil
         startedAt = nil
         takes += made
+        takeWords += made.map { _ in askedWords }
+        takeSeconds += made.map { _ in askedSeconds }
+    }
+
+    /// The takes as the Library's Music shelf shows them.
+    var shelf: [VideoCatalogMusicTake] {
+        takes.indices.map { index in
+            VideoCatalogMusicTake(words: takeWords.indices.contains(index) ? takeWords[index] : "Music",
+                                  seconds: takeSeconds.indices.contains(index) ? takeSeconds[index] : askedSeconds,
+                                  bpm: takes[index].bpm)
+        }
     }
 
     fileprivate func placed(_ take: Int?, as clip: UUID?) {
@@ -94,15 +113,24 @@ extension EditorState {
     func openMakeMusic() {
         guard canMakeMusic else { return }
         pauseDocument()
-        if !music.making { music.seconds = (musicDefaultSeconds * 10).rounded() / 10 }
+        if !music.making {
+            music.seconds = (musicDefaultSeconds * 10).rounded() / 10
+            music.peakChoice = "auto"
+        }
         music.isAsking = true
     }
 
     /// The sheet's Make: a request in the background, the best take placed.
     func makeMusicFromTheSheet() {
-        let call = AgentMusicCall(prompt: music.prompt, seconds: music.seconds,
-                                  bpm: music.bpm.flatMap { MusicRequest.tempos.contains($0) ? $0 : nil }, peakSeconds: music.peakSeconds,
+        var call = AgentMusicCall(prompt: music.prompt, seconds: music.seconds,
+                                  bpm: music.bpm.flatMap { MusicRequest.tempos.contains($0) ? $0 : nil },
                                   takes: MusicRequest.defaultTakes, place: true)
+        switch music.peakChoice {
+        case "none": call.noPeak = true
+        case let picked where picked.hasPrefix("ms:"):
+            call.peakSeconds = Int(picked.dropFirst(3)).map { Double($0 - musicStartMS) / 1000 }
+        default: break
+        }
         music.work = Task { [weak self] in
             guard let self else { return }
             do {
@@ -139,6 +167,11 @@ extension EditorState {
             throw AgentWork.Failure("make_music: the music model is not on this Mac yet. Settings > Music downloads it.")
         }
         guard !music.making else { throw AgentWork.Failure("make_music: music is already being made for this video.") }
+        var call = call
+        if call.peakSeconds == nil, !call.noPeak {
+            let seconds = call.seconds ?? max(MusicRequest.shortestSeconds, musicDefaultSeconds)
+            call.peakSeconds = musicAutoPeakSeconds(seconds: seconds)
+        }
         guard let request = call.request(editSeconds: max(MusicRequest.shortestSeconds, musicDefaultSeconds),
                                          seed: Int.random(in: 1...999_999)) else {
             throw AgentWork.Failure("make_music: say what the music is.")
@@ -179,13 +212,28 @@ extension EditorState {
             }
             let span = start..<max(start + 1, document.documentDurationMS)
             if track == nil { track = self.document?.agentSoundTrack(for: span) }
-            landed = await placeTimelineFile(file, atMS: start, onTrack: track)
-            if let landed { renameClip(landed, to: Self.musicClipName(index)) }
+            // Named for its take as it lands, so the line on the canvas says
+            // "Music, take 2" rather than the file's name.
+            landed = await placeTimelineFile(file, atMS: start, onTrack: track, named: Self.musicClipName(index))
         }
         guard let landed else { return nil }
         music.placed(index, as: landed)
         selectedTrackIDs = self.document?.trackID(ofClip: landed).map { [$0] } ?? []
         return landed
+    }
+
+    /// Where the music peaks when nobody says, for music `seconds` long from
+    /// the In mark: a marker named Drop, else the end card's start.
+    func musicAutoPeakSeconds(seconds: Double) -> Double? {
+        let start = musicStartMS
+        return document?.musicPeakSeconds(startMS: start, endMS: start + Int((seconds * 1000).rounded()))
+    }
+
+    /// The markers the sheet's Peak row offers, inside music `seconds` long.
+    func musicPeakMarkers(seconds: Double) -> [TimelineMarker] {
+        let start = musicStartMS
+        let end = start + Int((seconds * 1000).rounded())
+        return (document?.markers ?? []).filter { $0.atMS > start + 999 && $0.atMS < end - 999 }
     }
 
     /// What a take is called on the timeline: "Music, take 2".

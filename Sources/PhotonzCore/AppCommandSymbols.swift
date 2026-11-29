@@ -33,6 +33,7 @@ extension AppCommandID {
         case .goToPreviousMarker: "arrowshape.left"
         case .removeMarker: "bookmark.slash"
         case .clearAllMarkers: "bookmark.slash.fill"
+        case .markAsDrop: "bookmark.circle"
         // Sequence: what a range does
         case .extract: "rectangle.compress.vertical"
         case .lift: "rectangle.badge.minus"
