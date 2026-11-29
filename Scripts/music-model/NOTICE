@@ -1,0 +1,9 @@
+This Stability AI Model is licensed under the Stability AI Community License, Copyright ©  Stability AI Ltd. All Rights Reserved
+
+These files were converted to the mlx-audio layout from stabilityai/stable-audio-3-optimized at revision 30cb2644da54bfa63275d1bc7f1fa67fc718680f (MLX/dit_medium_f16.npz, MLX/same_l_decoder_f32.npz). The config and the text encoder files are from stabilityai/stable-audio-3-medium-base at revision c397d9a6912dc8b1f71a80e7b9673f4d307e7f8c.
+
+No weight values were changed. Checked: all 747 source tensors (float16 for the diffusion transformer, float32 for the conditioner and the decoder) are bit-identical in model.safetensors. Only the tensor names were changed to the mlx-audio names, and the decoder mapping convolution weight has its last two axes swapped to the MLX layout. model_config.json and config.json add model_type, set to stable_audio_3 (was diffusion_cond_inpaint). The text encoder files are copied unchanged.
+
+Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms
+
+The T5Gemma text encoder is subject to the use restrictions in Section 3.2 of those terms, including the Gemma Prohibited Use Policy at ai.google.dev/gemma/prohibited_use_policy.

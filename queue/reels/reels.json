@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-11-29-music-model-ace-step-1-5-in-the-same-six-moods-the-one-not-c.mp4",
+    "title": "Music model: ACE-Step 1.5 in the same six moods (the one not chosen)",
+    "added": "2026-11-29T04:46:04.951Z",
+    "task": "photonz-writes-the-music-an-ai-music-model-built",
+    "madeOn": "ACE-Step 1.5 turbo on this Mac, run outside the app",
+    "kind": "sample",
+    "notes": "The comparison: same six prompts at 30 s, no fitting. Say if this one sounds better, the measures picked the other"
+  },
+  {
+    "file": "2026-11-29-music-model-stable-audio-3-in-six-moods-fitted-to-30-s-with-.mp4",
+    "title": "Music model: Stable Audio 3 in six moods, fitted to 30 s with a drop at 20 s",
+    "added": "2026-11-29T04:45:54.681Z",
+    "task": "photonz-writes-the-music-an-ai-music-model-built",
+    "madeOn": "Stable Audio 3 medium on this Mac, run outside the app (0.25.0 tools)",
+    "kind": "sample",
+    "notes": "Listen for the drop at 20 s and whether each track rings out on 30 s rather than stopping early or being cut"
+  },
+  {
     "file": "2026-11-29-after-a-20-s-reel-a-fresh-agent-made-from-the-skill-alone-13.mp4",
     "title": "After: a 20 s reel a fresh agent made from the skill alone, 13 reel features",
     "added": "2026-11-29T02:09:02.536Z",

@@ -1,0 +1,89 @@
+# The music model
+
+Photonz writes the music for an edit on the Mac: a person (or an agent)
+describes it, and one instrumental track of the edit's exact length lands under
+the edit, its biggest moment where the edit needs it and a real ending on the
+edit's last frame. Asked for by the user on 2026-11-28; the task is
+`photonz-writes-the-music-an-ai-music-model-built`.
+
+## Which model, and why
+
+Stable Audio 3 (medium, with the small-music model for Macs that cannot hold
+the medium one), run by mlx-audio on MLX. Chosen against ACE-Step 1.5 on the
+same six moods at 30 and 60 s; the numbers are in
+`queue/audits/2026-11-28-music-model-comparison.md`. In short:
+
+| | Stable Audio 3 medium | Stable Audio 3 small | ACE-Step 1.5 turbo |
+| --- | --- | --- | --- |
+| Fits its own mood (CLAP, of 12) | 11 | 10 | 7 (5 with its planner) |
+| Prompt fit, mean CLAP | 0.43 | 0.42 | 0.30 |
+| A minute of music | about 3 s | under 1 s | 4 s (10 s with its planner) |
+| Peak memory | 7.5 GB in the server (10 GB uncapped) | 5.3 GB | 35 to 38 GB as shipped |
+| Download | 5.9 GB | 3.6 GB | about 10 GB plus torch |
+| Licence | Stability AI Community | same | MIT |
+
+MusicGen was never a candidate: its weights are CC-BY-NC.
+
+## The licence, plainly
+
+The weights are under the Stability AI Community License: free for research,
+personal use and for commercial use by anyone whose annual revenue is under
+US$1M; above that the licence ends and an enterprise licence is needed from
+Stability. Outputs belong to whoever makes them ("You own any outputs
+generated from the Models"), so a person may use what it writes in a video
+they publish. Anyone who receives the model as part of an integrated end-user
+product is not bound by the commercial section (Section III); the product's
+maker is, and must register with Stability for commercial use, ship the
+licence and its notice, and say "Powered by Stability AI" where people see it.
+Photonz does all three in Settings and ships both texts in
+`Contents/Resources/MusicModel/`. The text encoder (T5Gemma) is under the
+Gemma Terms of Use: Google claims no rights in outputs.
+
+## How it is set up and run
+
+The same way as the picture model (`AskPictureModelPlan`):
+`MusicModelPlan` in PhotonzCore pins the files and revision of each size, the
+exact packages (15, no torch, 300 MB unpacked), the private environment built
+by the `uv` Photonz ships, the server's environment and its port range
+(19700 to 20499, apart from the chat and picture models' and Ollama's). The
+server is `Scripts/music-model/server.py`, copied into the bundle by
+`Scripts/build-app.sh`.
+
+`POST /compose` takes a `MusicRequest` (prompt, seconds, bpm, peak, takes,
+seed) and answers a `MusicMade`: every take written as a WAV, best first, each
+with what was measured on it. `POST /cancel` stops the take being made at its
+next step. Progress is one line in the file named by
+`PHOTONZ_MUSIC_PROGRESS` ("take 2/3").
+
+When a Mac cannot hold both models at once (`holdsBesidePictures`), Photonz
+lets one go before starting the other.
+
+## Fitting the edit (`Scripts/music-model/compose.py`)
+
+Nothing in it knows about any kind of music; the request's words describe
+the music and these general steps fit it to the edit:
+
+* **The ending.** The model rings out a couple of seconds before the length it
+  is told, so it is told a little more (1.6 s), and a take whose ending missed
+  is made again told the difference, up to twice. An ending only counts when
+  the last quarter second has fallen 20 dB under the loud passages, so a note
+  cut off at the edit's end is never mistaken for one.
+* **The peak.** With a peak asked for, the build is made first and kept fixed in
+  the model's latent space while the model fills the rest from the same words
+  at full energy (in-painting), joined on the bar line nearest the moment. When
+  the music alone jumps under 3.5 dB there, the build is mixed under the drop by
+  the shortfall (at most 4 dB) with a short dip before it, as 7 of the sizzle
+  board's 16 launch films do.
+* **Takes.** Three by default; the best first: a real ending within a beat of
+  the edit's end, then the biggest jump.
+
+Measured on 10 generations (six moods at 30 s with a drop at 20 s, four at
+60 s with a drop at 40 s, three takes each, 2026-11-28): the ending within a
+beat of the edit's end in 9 of 10, a jump of 3 dB or more at the asked moment
+in 10 of 10 (4 by the music alone, 6 with the build mixed under).
+
+## Not built yet
+
+The app side: Settings download and removal, the Clip menu command and the
+Library's Music shelf, the agent tools, the walk, and the re-scored reels. The
+task's log says where each stands.

@@ -155,6 +155,13 @@ mkdir -p "$APP/Contents/Helpers/PictureModel" "$APP/Contents/Resources/PictureMo
 cp "$UV_SRC/uv" "$APP/Contents/Helpers/PictureModel/uv"
 cp Vendor/uv/LICENSE "$APP/Contents/Resources/PictureModel/uv-LICENSE.txt"
 cp Scripts/picture-model/server.py Scripts/picture-model/layers.py "$APP/Contents/Resources/PictureModel/"
+# The music model's server (docs/design/music-model.md), run by the same uv,
+# with the licences its weights come under: Stability AI's asks for its copy
+# and its notice to travel with any product that uses the model.
+mkdir -p "$APP/Contents/Resources/MusicModel"
+cp Scripts/music-model/server.py Scripts/music-model/compose.py \
+   Scripts/music-model/LICENSE-Stability-AI-Community.md Scripts/music-model/LICENSE-Gemma.md \
+   Scripts/music-model/NOTICE "$APP/Contents/Resources/MusicModel/"
 
 # The agent server and skill (docs/design/agent-mcp.md, "Install"): the small
 # bridge program an agent's MCP client runs, and the Photonz skill, which
