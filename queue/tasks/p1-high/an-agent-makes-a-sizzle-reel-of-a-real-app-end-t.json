@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 22,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:29.688Z",
-  "updated": "2026-11-28T22:16:21.378Z",
+  "updated": "2026-11-29T00:16:15.750Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nThis task is re-run as the bar after the other sizzle tasks land: the second reel should close most of the first report's gaps. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.",
@@ -64,6 +64,49 @@
     {
       "t": "2026-11-28T22:16:21.377Z",
       "note": "manager 2026-11-28: export is 30 frames a second today (MovieClip.framesPerSecond = 30 at Sources/PhotonzCore/MovieClip.swift:43, DocumentVideoExport.movieFPS follows it); the 60 fps work (a-60-frame-a-second-recording-edits-and-exports) was moved to p2 today. Export the reels at 1080p30 and 4K30, say so in the audit, and do not block on 60. Most reference launch films are 24 or 30 anyway."
+    },
+    {
+      "t": "2026-11-28T23:48:23.296Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-28T23:50:54.075Z",
+      "note": "Run 2026-11-28: reference board delegated to a measuring agent (downloads to ~/Library/Caches/photonz-sizzle-refs, scene-cut + beat measurement). Reels via MCP on the probe (GO_LOOP_PID routes the bridge to com.dzearing.photonz.probe)."
+    },
+    {
+      "t": "2026-11-29T00:16:04.862Z",
+      "note": "Reference board: 20 official launch films downloaded to ~/Library/Caches/photonz-sizzle-refs (not in git) and measured by script (scene cuts, librosa beats, half-second RMS, silences, contact sheets read by eye): queue/audits/2026-11-28-sizzle-board/README.md + board.json. Rules drawn from the 16 music-led films: docs/design/sizzle-reel-guidance.md. Measurement contradicts the memory-based research: peaks are not 2 to 4 cuts a second, the build is busiest, gaps are dips not silence, cuts are not beat-locked (27% on-beat vs 25% chance), the reveal sits at about 74%."
+    },
+    {
+      "t": "2026-11-29T00:16:04.936Z",
+      "note": "Reels: Photonz (1920x1080, d1, History recordings of Photonz) and Ghoztty (3840x2160, d2, History recordings of Ghoztty), both 46 s on a 128 BPM grid with Apple Loops in C, made only through MCP calls on the probe. Exports 1080p30 (both) and 4K30 (Ghoztty); 4K master and side by sides with Screen Studio 4.0 and Linear Agent in ~/Movies/Photonz Sizzle Masters. Both 1080p reels on the Reels page via reel-add. Blind judge (separate agent, anonymous frames + cut times + loudness): Photonz 5/10, Ghoztty 3/10, Screen Studio 8/10, Linear Agent 6/10."
+    },
+    {
+      "t": "2026-11-29T00:16:05.013Z",
+      "note": "Chose the Apple Loops Electro House set over any download because it ships on every Mac and is licence-clean; chose C-key loops only after reading their key metadata, so nothing clashes. Chose hard cuts over the 3D transitions because the board shows cuts dominate and the first pass found the 3D set harsh. Chose to build the Ghoztty reel at 4K from the start once Resize Image proved unable to scale a built edit."
+    },
+    {
+      "t": "2026-11-29T00:16:05.088Z",
+      "note": "Gaps filed new: trimming-a-slowed-or-sped-up-clip-keeps-its-spee (p1 video-cutting, reproduced on a clean doc), a-finished-edit-goes-out-at-4k-changing-a-video (p1 video-sizzle, reproduced). Folded with evidence: an-agent-can-record-the-most-credible-moments-of, music-presets-that-build-a-library-of-scored-tra, screen-recordings-sit-on-a-designed-backdrop-no, an-agent-can-watch-its-own-video-and-tell-whethe, every-reel-feature-photonz-already-has-is-reacha, motion-that-feels-like-apple-springs-speed-ramps, a-sizzle-reel-skill-how-an-agent-plans-paces-and, reel-lab-batch-1-five-different-sample-reels-eac, option-delete-ripple-deletes-on-the-timeline-as (Delete takes time out of every track). Ranked list in queue/audits/2026-11-28-sizzle-benchmark/README.md."
+    },
+    {
+      "t": "2026-11-29T00:16:05.163Z",
+      "note": "Left rough (below the follow-up bar, kept here): the Photonz end card fades 0.85 s before the backdrop and glow (an editing slip in this reel); export png on a video composites every layer regardless of time (logged on every-reel-feature...); a re-trim of an unsped 120 fps recording landed at 5.904 s for a requested 6.3 s (noted in the trim task to check against frame timestamps); freeze_frame with everyTrack false pushes later clips on its own track, which is as documented but easy to trip over. Not gaps after checking: title pages carry their exit when lengthened, keys move with a moved clip, export honours In and Out, loop seams no longer drop out (music-made-of-several-sound-clips-plays-without holds)."
+    },
+    {
+      "t": "2026-11-29T00:16:05.239Z",
+      "note": "Acceptance against the bar: board done (20 films, 16 measured music-led); two reels through MCP only with music, every wanted step logged; gap report ranked and filed; reels at 1080p30 and the Ghoztty reel at 4K30 with side by sides and a blind score; 60 fps replaced by 30 per the manager note. The Photonz reel has no 4K version because of the Resize Image gap, which is filed rather than worked around."
+    },
+    {
+      "t": "2026-11-29T00:16:05.314Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-11-29T00:16:15.748Z",
+      "note": "Benchmark run 2026-11-28: measured board of 20 launch films (queue/audits/2026-11-28-sizzle-board) and rules (docs/design/sizzle-reel-guidance.md); two 46 s reels made through MCP only (Photonz 1080p30, Ghoztty 4K30 + 1080p30) on the Reels page; side by sides vs Screen Studio 4.0 and Linear Agent; blind score 5 and 3 of 10 vs 8 and 6; ranked gap report queue/audits/2026-11-28-sizzle-benchmark/README.md, two new p1 tasks filed (trim+speed bug, 4K from a built edit), nine findings folded into existing tasks. Photonz reel has no 4K version, blocked by the filed Resize Image gap."
     }
-  ]
+  ],
+  "started": "2026-11-28T23:48:23.295Z",
+  "walks": [],
+  "completed": "2026-11-29T00:16:15.749Z"
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:02:18.621Z",
-  "updated": "2026-11-28T22:02:22.215Z",
+  "updated": "2026-11-29T00:14:34.447Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Earlier: \"i would love for the sizzle reels to be saved somewhere so i can see samples\" (the Reels page, queue/reels, ~/Movies/Photonz Reels). Batch 1 runs on what exists today (titles, 3D transitions as fixed on 2026-11-27, zooms, speed, sound loops through add_media_at_playhead, set_layer framing): its grades are the baseline the feature tasks are measured against. Sources of footage: History recordings, or record a take with Scripts/probe-app.sh only if the recording task has landed; never the user's dev app windows. The research catalogue of techniques and tools is queue/audits/2026-11-28-sizzle-research.md (written by the intake window). Overlaps: an-agent-makes-a-sizzle-reel-of-a-real-app-end-t builds the reference board and one deep reel; this task is the repeating breadth sampler.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-11-28T22:02:22.214Z",
       "note": "seq 12.5 -> 23"
+    },
+    {
+      "t": "2026-11-29T00:14:34.446Z",
+      "note": "Baseline from the 2026-11-28 benchmark (queue/audits/2026-11-28-sizzle-benchmark.json): blind judge overall 5/10 (Photonz reel) and 3/10 (Ghoztty reel) against 8/10 (Screen Studio 4.0) and 6/10 (Linear Agent), same rubric and materials (24-frame sheet, cut times, half-second loudness). Reuse that rubric so later batches are comparable."
     }
   ]
 }

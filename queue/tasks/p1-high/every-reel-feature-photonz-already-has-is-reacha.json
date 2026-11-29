@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-11-28T22:16:21.304Z",
+  "updated": "2026-11-29T00:14:34.029Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-11-28T22:16:21.303Z",
       "note": "manager 2026-11-28: this task owns sound placement for agents (add_clip with a sound file, set_fade on sound, level, ducking under speech). music-drives-the-cut and music-presets also ask for it and will build on what lands here."
+    },
+    {
+      "t": "2026-11-29T00:14:34.028Z",
+      "note": "Sizzle benchmark 2026-11-28 (queue/audits/2026-11-28-sizzle-benchmark.json), agent reach gaps seen: (1) cropLeft/Top/Right/Bottom are percent but set_keys does not say so; a value of 114 (meant as pixels) made the clip vanish. (2) No fade or level for a sound: set_fade needs a picture or title, so a music bed cannot fall under the end card (board median: 14 dB down over 4 to 5 s). (3) add_clip refuses a sound file ('not a recording'); add_media_at_playhead works but takes no track, so 20 loop placements made 22 audio tracks while the empty Audio track stayed empty (move_clip can consolidate, at one call per clip). (4) export answers seconds 50 (the document length) when the file is the In to Out length, 45.85 s. (5) list_commands readyOnly lists set_speed ready while run_command set_speed refuses (see trimming-a-slowed-or-sped-up-clip-keeps-its-spee). (6) export png on a video draws every layer at once, whatever its time; it should refuse or draw the playhead frame."
     }
   ]
 }

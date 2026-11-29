@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-28T22:16:21.528Z",
+  "updated": "2026-11-29T00:14:34.306Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nThe user had been asked on 2026-11-24 where reel music should come from (their own tracks, a bundled library, or a local model) and did not pick; 'a bunch of music presets' is the answer to what, not to where, so this task decides where with evidence. Today through the MCP tools: add_clip refuses a sound ('is not a recording'); run_command add_media_at_playhead takes a sound but puts each on a new audio track (six tracks for one bed in queue/audits/2026-11-26-sizzle-intake/); no loop or extend; set_fade needs 'a picture or title'. Principle check: presets are app features like title styles, not stored subjects for Ask; an agent still chooses and arranges. Overlaps: music-drives-the-cut-photonz-finds-the-beats-bar (beat detection and snapping on any music) stays; this task gives it presets whose beats are known. Code to read: DocumentAudioEngine, the Duck Under Speech feature, the Library shelves.",
@@ -54,6 +54,10 @@
     {
       "t": "2026-11-28T22:16:21.527Z",
       "note": "manager 2026-11-28: research item 19 (UI foley): a soft click sound on every recorded click, placed in one step from the click list the recorder already keeps, is part of the sound layer here, beside risers, hits and whooshes."
+    },
+    {
+      "t": "2026-11-29T00:14:34.305Z",
+      "note": "Sizzle benchmark 2026-11-28: each reel's music bed took about 20 Apple Loop placements (128 BPM, all in C) and 6 trims; the agent found the loops' keys by reading CAF metadata with strings, outside the tools. Measured against the board (queue/audits/2026-11-28-sizzle-board): the gap before the drop was true silence (0.94 s) where films dip about 13 dB, the drop came back only about 1.5 dB louder per the blind judge (films jump 3 dB or more into the reveal), and the end could not fall away because sounds have no fade. Loop seams did not drop out (silencedetect found only the intended gap), so music-made-of-several-sound-clips-plays-without holds."
     }
   ]
 }

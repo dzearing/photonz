@@ -19652,3 +19652,24 @@
 {"t":"2026-11-28T23:12:48.553Z","ev":"task_walks","id":"toasts-are-smaller-sit-closer-to-the-screen-corn","walks":["toast-corner-size-and-time-walk","a-recording-opens-at-stop-walk","capture-shortcuts-clear-the-corner-walk","screenshot-reaches-the-clipboard-walk"]}
 {"t":"2026-11-28T23:47:57.652Z","ev":"task_note","id":"toasts-are-smaller-sit-closer-to-the-screen-corn"}
 {"t":"2026-11-28T23:47:57.768Z","ev":"task_done","id":"toasts-are-smaller-sit-closer-to-the-screen-corn","from":"in_progress","note":"Toasts a quarter smaller (capture picture 96x60, note 184 wide), 10 pt from the corner (was 24), gone in 5 s (3.5 hold + 1.5 fade, was 7 + 3); ToastCorner in PhotonzCore with tests, Experiments sliders default to the new timing. Verified by toast-corner-size-and-time-walk measurements and four existing toast walks; audit 2026-11-28-toast-corner.json. Commit 1d1c9a62d."}
+{"t":"2026-11-28T23:48:23.298Z","ev":"task_started","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","title":"An agent makes a sizzle reel of a real app end to end, and every gap it hits becomes a task","priority":"p1-high"}
+{"t":"2026-11-28T23:50:54.077Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-29T00:13:17.310Z","ev":"task_created","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","priority":"p1-high","title":"Trimming a slowed or sped-up clip keeps its speed and the length you asked for"}
+{"t":"2026-11-29T00:13:26.584Z","ev":"task_created","id":"a-finished-edit-goes-out-at-4k-changing-a-video","priority":"p1-high","title":"A finished edit goes out at 4K: changing a video's frame size scales everything on it"}
+{"t":"2026-11-29T00:14:33.959Z","ev":"task_note","id":"option-delete-ripple-deletes-on-the-timeline-as"}
+{"t":"2026-11-29T00:14:34.030Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T00:14:34.099Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-11-29T00:14:34.168Z","ev":"task_note","id":"an-agent-can-watch-its-own-video-and-tell-whethe"}
+{"t":"2026-11-29T00:14:34.237Z","ev":"task_note","id":"an-agent-can-record-the-most-credible-moments-of"}
+{"t":"2026-11-29T00:14:34.307Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T00:14:34.379Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-11-29T00:14:34.448Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
+{"t":"2026-11-29T00:14:34.522Z","ev":"task_note","id":"motion-that-feels-like-apple-springs-speed-ramps"}
+{"t":"2026-11-29T00:16:04.864Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-29T00:16:04.938Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-29T00:16:05.015Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-29T00:16:05.090Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-29T00:16:05.165Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-29T00:16:05.241Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
+{"t":"2026-11-29T00:16:05.316Z","ev":"task_walks","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","walks":[]}
+{"t":"2026-11-29T00:16:15.751Z","ev":"task_done","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","from":"in_progress","note":"Benchmark run 2026-11-28: measured board of 20 launch films (queue/audits/2026-11-28-sizzle-board) and rules (docs/design/sizzle-reel-guidance.md); two 46 s reels made through MCP only (Photonz 1080p30, Ghoztty 4K30 + 1080p30) on the Reels page; side by sides vs Screen Studio 4.0 and Linear Agent; blind score 5 and 3 of 10 vs 8 and 6; ranked gap report queue/audits/2026-11-28-sizzle-benchmark/README.md, two new p1 tasks filed (trim+speed bug, 4K from a built edit), nine findings folded into existing tasks. Photonz reel has no 4K version, blocked by the filed Resize Image gap."}

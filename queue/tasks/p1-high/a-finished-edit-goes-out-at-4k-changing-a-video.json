@@ -1,0 +1,28 @@
+{
+  "id": "a-finished-edit-goes-out-at-4k-changing-a-video",
+  "title": "A finished edit goes out at 4K: changing a video's frame size scales everything on it",
+  "goal": "Someone (or an agent) who built a reel at 1080p can export it at 4K, or change the video's frame size, and get the same picture larger: shapes, titles, framed recordings and their keyed moves all scale with the frame and titles are drawn sharp at the new size. Today Resize Image on a video only changes the canvas, so the backdrop sits in one corner and every keyed position is wrong, and export can only shrink.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 92.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T00:13:26.580Z",
+  "updated": "2026-11-29T00:13:26.583Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-11-28 in the sizzle benchmark (probe, main 0cd452d1c): d1 built at 1920x1080 with a full-frame backdrop shape, a blurred glow ellipse and framed recordings keyed with crop/scale/position; run_command resize_image {width:3840,height:2160}; video_frame at 9 s shows the backdrop still 1920x1080 in the top-left quarter and the framed clip at its old keyed place (picture: queue/audits/2026-11-28-sizzle-benchmark/resize-image-on-a-video.png). Undo restored it. export size only offers full/1080p/720p/480p. Workaround used: the Ghoztty reel was built on a 3840x2160 canvas from the start. Note 3456-wide Retina recordings filling a 4K frame are upscaled about 3x and look soft; that is a footage limit, not this task. Found by an-agent-makes-a-sizzle-reel-of-a-real-app-end-t.",
+  "acceptance": [
+    "Resize Image (or a size choice on export) taking a 1920x1080 video to 3840x2160 gives a frame that matches the 1080p one scaled 2x at five sampled moments, within a small pixel tolerance",
+    "Keyed position, scale and crop values follow the new size, so a framed recording stays framed through its move",
+    "Text and shapes in the 4K export are drawn at 4K, not upscaled (a crop of a title edge at 4K is sharper than the 1080p frame scaled up)",
+    "An agent can reach it through the tools (resize or an export size of 4K) and its answer says the size written"
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T00:13:26.582Z",
+      "note": "created (manual)"
+    }
+  ]
+}
