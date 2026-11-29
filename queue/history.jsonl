@@ -19970,3 +19970,9 @@
 {"t":"2026-11-29T22:04:52.730Z","ev":"task_note","id":"a-transition-carries-every-layer-out-smoothly-no"}
 {"t":"2026-11-29T22:29:24.003Z","ev":"task_note","id":"reel-lab-batch-3-five-more-microsoft-product-ads"}
 {"t":"2026-11-29T22:29:31.864Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T22:31:33.269Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
+{"t":"2026-11-29T22:31:33.401Z","ev":"task_note","id":"reel-lab-batch-3-five-more-microsoft-product-ads"}
+{"t":"2026-11-29T22:54:07.927Z","ev":"task_walks","id":"a-transition-carries-every-layer-out-smoothly-no","walks":["a-transition-carries-every-layer-out-walk"]}
+{"t":"2026-11-29T22:54:34.742Z","ev":"task_note","id":"reel-lab-batch-3-five-more-microsoft-product-ads"}
+{"t":"2026-11-29T22:54:34.819Z","ev":"task_note","id":"a-transition-carries-every-layer-out-smoothly-no"}
+{"t":"2026-11-29T22:54:34.907Z","ev":"task_done","id":"a-transition-carries-every-layer-out-smoothly-no","from":"in_progress","note":"Transitions between framed shots in different places no longer blink or show a hard edge: dissolve and blur through cross fade both shots (plus-lighter card), wipe crosses both, dips cover the picture; layers on other tracks ending or starting on the cut go with the transition, with Stay Through Transitions (right-click, Clip menu, set_layer) to keep one. Commit 27d733042. Verified: TransitionLeavesNothingBehindTests (worst/median 33.6/1.0 -> 2.3/2.2 and similar for every flat kind), TransitionCarryTests, window-vs-export test, walk a-transition-carries-every-layer-out-walk at Next defaults with measured export, full Scripts/test.sh green. Audit queue/audits/2026-11-29-transition-carries-every-layer.json with before/after reel."}

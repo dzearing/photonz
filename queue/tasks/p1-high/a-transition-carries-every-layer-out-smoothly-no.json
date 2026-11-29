@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10.3,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T20:39:00.650Z",
-  "updated": "2026-11-29T20:39:00.778Z",
+  "updated": "2026-11-29T22:54:34.906Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-29 12:40, watching /tmp/reellab2/5/ad-takeC.mp4 (reel lab batch 2, Outlook) in the release app at 0:02: \"some of the transitions were buggy ... start transition, new image starts to come in, kind of weird hard edge in the middle, seems like it cross faded, but then in the next frame it completely disappears causing a jarring blink. This should have been gracefully smooth without sudden dissappearance of elements.\"\n\nReproduced in the exported file (it is baked into the MP4, so it is in export, probably playback too): frames at 1.6 s + n/30 kept in queue/reels/private/outlook-blink/ (f030, f035 to f038, and a 42 frame contact sheet ol-sheet.png). The outgoing phone is softened (blurred and fading) through the transition, then gone between 2.77 and 2.80 s. The builder made the edit with 11 add_clip, 10 add_text, 16 set_layer, 132 set_keys and set_transition calls through the probe's MCP (document id d6 in that probe session; the .photonz is not saved). Suspect, not confirmed: the phone is a layer on a track above the transition (a framed picture with keys) whose clip ends at the cut, so the transition never includes it and it drops out when its clip ends, while the blur and fade on it come from the builder's own keys; the hard edge suggests the incoming card is drawn under the outgoing layer's bounds. Related shipped work: 95d085b3e (3D transitions ease in and out), ccc85f045 (a transition's second shot is drawn as the frame of a recording). Shared code: both releases. Owned before transitions-that-feel-expensive-a-modern-set-wit, which builds new transitions; this one makes the existing ones correct.",
@@ -28,6 +28,35 @@
     {
       "t": "2026-11-29T20:39:00.777Z",
       "note": "seq 259.375 -> 10.3"
+    },
+    {
+      "t": "2026-11-29T21:44:09.260Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T22:04:52.658Z",
+      "note": "Reproduced (TransitionLeavesNothingBehindTests, two framed clips in different boxes on a backdrop, 30 fps): dissolve and blur through drew the OUTGOING shot at full opacity under the incoming one for the whole transition, then dropped it on the end frame: worst change 33.6 vs median 1.0. The hard edge is that opaque outgoing edge showing through the half faded incoming card. Wipe the same (33.9 vs 1.1). Dips jumped 53 (black) and 68 (white) at the cut because the colour panel leapt from one clip's box to the other's. Push and the 6 depth kinds land cleanly. Not a layer-above problem in the Outlook ad: the phone was the outgoing clip itself."
+    },
+    {
+      "t": "2026-11-29T22:04:52.728Z",
+      "note": "Fixed in model (both releases, shared Core): dissolve/blur through draw both shots at their shares, added (plus-lighter) inside one card, when the two boxes differ (same box keeps the old two-layer path, already exact). Wipe: one line across both shots' reach. Dip: panel takes the shot's turn and corners, and covers the whole picture when the two shots sit differently. After, at Next's sRGB mixing: dissolve 2.3 vs 2.2, blur 2.3 vs 2.2, wipe 2.7 vs 2.2, dip black 10.3 vs 8.7, dip white 9.7 vs 8.3, push 2.3 vs 2.2. Depth kinds: ends quiet, mid-turn peak 3.0-3.9x median from the ease curve by design, judged by no-spike + quiet landing instead. Layers on other tracks ending/starting on a cut with a transition now fade with it (TransitionCarry.swift), Layer.keepsThroughTransitions opts out."
+    },
+    {
+      "t": "2026-11-29T22:54:07.925Z",
+      "note": "owns these walks: a-transition-carries-every-layer-out-walk"
+    },
+    {
+      "t": "2026-11-29T22:54:34.817Z",
+      "note": "Walk a-transition-carries-every-layer-out-walk (Next defaults, no flags): green, 7 real window pictures; its MP4 export measured 1.3 worst vs 1.1 median per frame across the blur through, words fade 7.1-7.45s before the cut. Window vs export: TransitionLeavesNothingBehindTests.windowMatchesExport, under 1 grey level for 6 kinds. Transition walks (playtest-all 'transition'): 17 pass, 3 fail exactly as in the 2026-11-26 sweep (band-reads-as-the-mock, picker-at-a-cut, tile-comes-away), owned by walks-that-fail-in-the-full-sweep-28. Chose to fade layers that end on the cut over the part of the transition before it (half its length when placed after) over running them on past their end, because showing a layer past its own out point would change its timing. Chose a whole-picture dip when the two shots sit differently over a panel per box, because the per-box panel jumps on the cut. Left rough (not filed, no blink a person sees): joins inside one recording do not carry other tracks yet; Current mixes in linear light, where a dip's even ramp still looks uneven to the eye as it always did. Outlook ad itself not re-exported (never saved); noted on reel-lab-batch-3."
+    },
+    {
+      "t": "2026-11-29T22:54:34.904Z",
+      "note": "Transitions between framed shots in different places no longer blink or show a hard edge: dissolve and blur through cross fade both shots (plus-lighter card), wipe crosses both, dips cover the picture; layers on other tracks ending or starting on the cut go with the transition, with Stay Through Transitions (right-click, Clip menu, set_layer) to keep one. Commit 27d733042. Verified: TransitionLeavesNothingBehindTests (worst/median 33.6/1.0 -> 2.3/2.2 and similar for every flat kind), TransitionCarryTests, window-vs-export test, walk a-transition-carries-every-layer-out-walk at Next defaults with measured export, full Scripts/test.sh green. Audit queue/audits/2026-11-29-transition-carries-every-layer.json with before/after reel."
     }
-  ]
+  ],
+  "started": "2026-11-29T21:44:09.259Z",
+  "walks": [
+    "a-transition-carries-every-layer-out-walk"
+  ],
+  "completed": "2026-11-29T22:54:34.905Z"
 }
