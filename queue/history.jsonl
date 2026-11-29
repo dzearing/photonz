@@ -19919,3 +19919,36 @@
 {"t":"2026-11-29T18:24:30.997Z","ev":"task_resequenced","id":"generated-music-sounds-commercial-mixed-and-mast","from":10,"to":10.3}
 {"t":"2026-11-29T18:24:31.596Z","ev":"runner_failed","id":"generated-music-sounds-commercial-mixed-and-mast","kind":"task","exit":143,"consecutive":2,"outcome":"failed","environment":true,"signIn":false,"reason":null,"error":"▸ Bash grep -rln \"NSPopUpButton\" Sources/Photonz --include=*.swift | grep -v Playtest | head; grep -rn \"pickerStyle(…"}
 {"t":"2026-11-29T18:24:32.351Z","ev":"leftovers","id":"generated-music-sounds-commercial-mixed-and-mast","task":"generated-music-sounds-commercial-mixed-and-mast","state":"stashed","count":14,"stash":"ccb12be7a606308325c282213c695fb1689cba0a"}
+{"t":"2026-11-29T18:26:35.669Z","ev":"task_started","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag","title":"Reel lab, batch 2: five Microsoft product ads (Copilot, Teams, OneDrive, Office, Outlook) as good as Microsoft's own, judged against them","priority":"p1-high"}
+{"t":"2026-11-29T18:26:43.751Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T19:26:52.739Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T19:26:52.816Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T19:26:52.897Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-29T19:26:52.989Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T19:30:40.489Z","ev":"task_created","id":"closing-a-window-stops-its-video-and-sound-at-on","priority":"p1-high","title":"Closing a window stops its video and sound at once"}
+{"t":"2026-11-29T19:30:40.623Z","ev":"task_resequenced","id":"closing-a-window-stops-its-video-and-sound-at-on","from":4070,"to":5}
+{"t":"2026-11-29T19:55:03.463Z","ev":"task_created","id":"trying-another-music-take-keeps-the-volume-and-f","priority":"p1-high","title":"Trying another music take keeps the volume and fades you set on the music"}
+{"t":"2026-11-29T19:55:17.279Z","ev":"task_created","id":"a-clip-added-with-no-track-named-goes-on-v1-not","priority":"p1-high","title":"A clip added with no track named goes on V1, not onto the backdrop track below it"}
+{"t":"2026-11-29T19:55:17.450Z","ev":"task_created","id":"making-text-bigger-widens-its-box-instead-of-bre","priority":"p1-high","title":"Making text bigger widens its box instead of breaking words across lines"}
+{"t":"2026-11-29T19:55:59.309Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T19:55:59.379Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-29T19:55:59.453Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T19:55:59.527Z","ev":"task_note","id":"photonz-hears-the-beats-bars-and-build-of-any-mu"}
+{"t":"2026-11-29T19:55:59.599Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T19:55:59.669Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-11-29T19:55:59.741Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-11-29T19:55:59.813Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
+{"t":"2026-11-29T19:55:59.884Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-11-29T19:55:59.957Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-11-29T19:56:00.032Z","ev":"task_note","id":"an-agent-can-watch-its-own-video-and-tell-whethe"}
+{"t":"2026-11-29T19:56:00.106Z","ev":"task_note","id":"motion-that-feels-like-apple-springs-speed-ramps"}
+{"t":"2026-11-29T19:56:35.495Z","ev":"task_created","id":"reel-lab-batch-3-five-more-microsoft-product-ads","priority":"p1-high","title":"Reel lab, batch 3: five more Microsoft product ads (Edge, Loop, Clipchamp, Designer, Windows), judged against Microsoft's own"}
+{"t":"2026-11-29T19:58:27.227Z","ev":"task_walks","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag","walks":[]}
+{"t":"2026-11-29T19:58:27.303Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T19:58:27.393Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T19:58:27.480Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T19:58:27.555Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T19:58:27.637Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T19:58:27.713Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T19:58:27.786Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T20:09:31.143Z","ev":"task_done","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag","from":"in_progress","note":"Five Microsoft spec ads (Copilot 45 s, Teams 30 s, OneDrive 60 s, Office 15 s, Outlook 30 s) built by agents with the Photonz tools on the probe, each scored with one single-pass generated song (one key, one tempo, picture cut to its hit), graded 4.5, 3.5, 4.5, 3.5, 3 /10 against two Microsoft ads each (batch 3.8 vs batch 1's 3.4). Private on the Reels page and ~/Movies/Photonz Sizzle Masters/reel-lab-2; Listen page plays takes A and B under each ad (video pairs added to the page). Gaps on 12 tasks, three reproduced p1 bugs filed, mcp-call.mjs 64 KB cut fixed, batch 3 filed at 10.6. Summary: queue/audits/2026-11-29-reel-lab-2/README.md; Scripts/test.sh green."}
