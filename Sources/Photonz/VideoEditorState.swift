@@ -116,7 +116,34 @@ final class VideoEditorState {
     var previewViewport: Viewport?
     /// The window hosting this editor, captured by the preview view: used to
     /// size the window to the recording and for double-click-to-zoom.
-    @ObservationIgnored weak var hostWindow: NSWindow?
+    @ObservationIgnored weak var hostWindow: NSWindow? {
+        didSet { if hostWindow !== oldValue { watchHostWindowClose() } }
+    }
+    /// The window's close notice: closing the window stops the recording
+    /// playing at once. SwiftUI's menu commands keep the last focused editor
+    /// alive after its window has gone, and with it the player, so until
+    /// 2026-11-29 its sound went on with no window left to stop it.
+    @ObservationIgnored private var closeWatch: NSObjectProtocol?
+    @ObservationIgnored private var windowClosed = false
+
+    private func watchHostWindowClose() {
+        if let closeWatch { NotificationCenter.default.removeObserver(closeWatch) }
+        closeWatch = nil
+        guard let hostWindow else { return }
+        closeWatch = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification, object: hostWindow, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stopForClose() }
+        }
+    }
+
+    /// Its window closed: stop, keep the place for the next open, and play
+    /// nothing more.
+    func stopForClose() {
+        if let closeWatch { NotificationCenter.default.removeObserver(closeWatch) }
+        closeWatch = nil
+        pause()
+        windowClosed = true
+    }
 
     /// Live playback head in seconds, updated by the periodic observer so the
     /// scrubber's playhead tracks playback.
@@ -334,7 +361,7 @@ final class VideoEditorState {
     }
 
     func play() {
-        guard let player else { return }
+        guard let player, !windowClosed else { return }
         // Restart from the in-point if we're at/after the out-point.
         if currentTime >= trim.outPoint - 1e-3 || currentTime < trim.inPoint {
             seek(to: trim.inPoint)
@@ -835,7 +862,7 @@ final class VideoEditorState {
         installEndObserver(on: player)
         player.volume = Float(volume)
         seek(to: seconds)
-        if keepPlaying {
+        if keepPlaying, !windowClosed {
             player.play()
             isPlaying = true
         }

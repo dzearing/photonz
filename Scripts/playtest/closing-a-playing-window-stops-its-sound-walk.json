@@ -1,0 +1,72 @@
+{
+  "out": "/tmp/photonz-playtest/closing-a-playing-window-stops-its-sound-walk",
+  "seed": "At Next defaults with no flag set: a screen recording with sound plays, and its window is closed with Command W, then again with the red close button, then while it plays at double speed, then backward. Each time, 0.2 s after the close nothing the window started may still be going: no play clock, no sound engine, no warm scrub engine, no music take from its Library, no pointer watch. Two windows playing at once, closing one leaves the other playing. Until 2026-11-29 a closed window's video kept ticking and its sound kept coming out with no window left to stop it (task closing-a-window-stops-its-video-and-sound-at-on). No names, no drags, no menus: it runs while the person works and under a lock.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    { "do": "open", "file": "fixtures/Quiet system audio recording 1280x800.mp4", "width": 1280, "height": 840 },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "key", "key": "space" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "action", "action": "soundExpectPlaying" },
+    { "do": "snapshot", "name": "1-playing-before-command-w" },
+    { "do": "describe", "stage": "command-w", "note": "Playing with sound. The window is closed the way Command W closes it." },
+    { "do": "action", "action": "closeWhilePlaying" },
+
+    { "do": "open", "file": "fixtures/Quiet system audio recording 1280x800.mp4", "width": 1280, "height": 840 },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "key", "key": "space" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "space" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "space" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "action", "action": "soundExpectPlaying" },
+    { "do": "action", "action": "musicListenToATake" },
+    { "do": "describe", "stage": "red-button", "note": "Paused once, so the scrub's engine is warm, then playing again, with a music take from the Library playing over it. Closed with the red close button." },
+    { "do": "action", "action": "closeWhilePlayingWithCloseButton" },
+
+    { "do": "open", "file": "fixtures/Quiet system audio recording 1280x800.mp4", "width": 1280, "height": 840 },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "key", "key": "l" },
+    { "do": "wait", "seconds": 0.3 },
+    { "do": "key", "key": "l" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "double-speed", "note": "Playing forward at double speed (L L). Closed with Command W." },
+    { "do": "action", "action": "closeWhilePlaying" },
+
+    { "do": "open", "file": "fixtures/Quiet system audio recording 1280x800.mp4", "width": 1280, "height": 840 },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "action", "action": "videoSeekThreeQuarters" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "key", "key": "j" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "backward", "note": "Playing backward (J). Closed with the red close button." },
+    { "do": "action", "action": "closeWhilePlayingWithCloseButton" },
+
+    { "do": "open", "file": "fixtures/Noisy voice recording 1280x800.mp4", "width": 1280, "height": 840 },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "key", "key": "space" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "open", "file": "fixtures/Quiet system audio recording 1280x800.mp4", "width": 1280, "height": 840 },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "key", "key": "space" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "action", "action": "soundExpectPlaying" },
+    { "do": "describe", "stage": "two-windows", "note": "Two windows playing at once. Only the one in front is closed; the other must keep playing." },
+    { "do": "action", "action": "closeWhilePlaying" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "action", "action": "soundExpectPlaying" },
+    { "do": "snapshot", "name": "2-the-other-window-still-playing" },
+    { "do": "action", "action": "closeWhilePlaying" }
+  ]
+}

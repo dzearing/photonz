@@ -1,0 +1,26 @@
+{
+  "feature": "Closing a window stops its video and sound",
+  "epic": "video-editing",
+  "summary": "Closing a window that is playing now stops its picture, its sound, the scrub's sound and any music take from its Library at once, the way QuickTime does. Other windows that are playing keep playing.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured with the walk closing-a-playing-window-stops-its-sound-walk in the probe: before the fix, 201 ms after Command W the clock, the sound engine and its output were all still running; after it, 0.2 s after every close nothing is.",
+  "switched": {},
+  "try": [
+    { "do": "Open a screen recording with sound from Finder; it starts playing.", "shot": "2026-11-29-close-stops-playback-1-playing.png" },
+    { "do": "Press Command W while it plays. The sound stops with the window." },
+    { "do": "Open it again: it comes back at the moment you closed it." },
+    { "do": "Press Space, then click the red close button while it plays. Silence." },
+    { "do": "Open two recordings, play both, and close only the front one. The other keeps playing." },
+    { "do": "In an edit, click the play button on a take on the Library's Music shelf, then close the window. The take stops too." }
+  ],
+  "evaluate": [
+    "Does the sound stop the instant the window goes, with no tail you can hear?",
+    "Does the recording reopen where you closed it?",
+    "With two windows playing, does closing one leave the other playing untouched?"
+  ],
+  "rough": [
+    "Closing while scrubbing and while playing full screen go through the same close path but are not walked; a full-screen close takes a real drag or the front, which a walk cannot take while you work.",
+    "Quitting the app while it plays was not measured: the process ends, and its sound with it.",
+    "The Current release's small recording window now pauses its player on close as well, but the walk harness cannot switch a walk to Current, so that path is built and compiled, not walked.",
+    "The Make Music sheet's own Listen buttons already stopped when the sheet goes; a window with the sheet open cannot be closed from its title bar, so that case needs no change."
+  ]
+}

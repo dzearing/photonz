@@ -4952,6 +4952,32 @@ private final class Run {
                         + "and a copy may hold it for under 50ms", longest))
             }
 
+        case .action(.musicListenToATake):
+            let listening = try requireEditor()
+            let take = try fileURL("fixtures/A 440 Hz tone 12s.m4a")
+            MusicTakePreview.shared.toggle(take.path, from: listening)
+            try await poll("the music take to start", within: 2) {
+                MusicTakePreview.shared.isPlaying(startedBy: listening)
+            }
+            note(number, step.name, "a music take from this window's Library is playing", state: describe())
+
+        case .action(.closeWhilePlaying), .action(.closeWhilePlayingWithCloseButton):
+            let closing = try requireWindow()
+            let closingEditor = try requireEditor()
+            let said = try await closeWhilePlaying(closingEditor, window: closing,
+                                                   withButton: step == .action(.closeWhilePlayingWithCloseButton))
+            editor = nil
+            window = nil
+            canvas = nil
+            hovered = nil
+            // Another window still open is where the walk carries on, as a
+            // person lands in the window behind the one they closed.
+            if let left = PlaytestHarness.readyEditors.last(where: { $0 !== closingEditor }) {
+                try await adopt(left, window: nil, step: step.name,
+                                subject: "the window still open", number: number)
+            }
+            note(number, step.name, said, state: describe())
+
         case .action(let action) where action == .closeDocument:
             let closing = try requireWindow()
             closing.close()
@@ -8973,7 +8999,7 @@ private final class Run {
                 if let id = editor.selectedLayerID {
                     editor.setContentPlacement(id: id, horizontal: .stretch)
                 }
-            case .closeDocument, .askToClose, .answerCloseFirst, .exportVideoAsTheSheetDoes, .exportVideoOverItself,
+            case .closeDocument, .askToClose, .closeWhilePlaying, .closeWhilePlayingWithCloseButton, .musicListenToATake, .answerCloseFirst, .exportVideoAsTheSheetDoes, .exportVideoOverItself,
                  .exportVideoKept, .startExportAt1080p, .awaitExport, .copyVideo, .copyAsGIF, .awaitCopy,
                  .saveProjectAs, .answerCloseExport, .expectReopenedAsSaved, .expectMissingMedia,
                  .expectWordsFollowTheCurve:
@@ -24571,6 +24597,64 @@ extension Run {
     }
 }
 
+
+// Closing a window while it plays (`closeWhilePlaying`): everything the
+// window started has to stop within 0.2 s, and only in that window.
+extension Run {
+    fileprivate func closeWhilePlaying(_ editor: EditorState, window: NSWindow,
+                                       withButton: Bool) async throws -> String {
+        guard editor.isDocumentPlaying else {
+            throw Failure(description: "the document is not playing, so closing it proves nothing; press play first")
+        }
+        if editor.documentHasAudio, editor.playsSoundAtRate {
+            let asked = CACurrentMediaTime()
+            while !editor.audioPlayer.isPlaying, CACurrentMediaTime() - asked < 3 {
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            guard editor.audioPlayer.isPlaying else {
+                throw Failure(description: "the document plays but its sound never started, so a close "
+                    + "cannot show the sound stopping")
+            }
+        }
+        let others = PlaytestHarness.readyEditors.filter { $0 !== editor && $0.isDocumentPlaying }
+        let before = await editor.playbackStillGoing()
+        let at = editor.documentTimeMS
+        if withButton {
+            guard let button = window.standardWindowButton(.closeButton) else {
+                throw Failure(description: "the window has no red close button to click")
+            }
+            button.performClick(nil)
+        } else {
+            window.performClose(nil)
+        }
+        let closedAt = CACurrentMediaTime()
+        try? await Task.sleep(for: .milliseconds(200))
+        guard !window.isVisible else {
+            throw Failure(description: "the window is still open 0.2 s after the close"
+                + (window.attachedSheet != nil ? " (it stopped to ask something)" : ""))
+        }
+        let after = await editor.playbackStillGoing()
+        let waited = Int(((CACurrentMediaTime() - closedAt) * 1000).rounded())
+        guard after.isEmpty else {
+            throw Failure(description: "\(waited) ms after the window closed, "
+                + after.joined(separator: ", "))
+        }
+        let stopped = others.filter { other in
+            !other.isDocumentPlaying
+                || (other.documentHasAudio && other.playsSoundAtRate && !other.audioPlayer.isPlaying)
+        }
+        guard stopped.isEmpty else {
+            throw Failure(description: "closing one window stopped \(stopped.count) other window(s) "
+                + "that were playing too")
+        }
+        let how = withButton ? "the red close button" : "Command W (performClose)"
+        return "closed by \(how) while playing at \(SpeedWalk.clock(at)); before the close: "
+            + (before.isEmpty ? "nothing read as going" : before.joined(separator: ", "))
+            + "; \(waited) ms after: nothing playing, no sound engine running; playhead kept at "
+            + SpeedWalk.clock(editor.documentTimeMS)
+            + "; \(others.count) other window(s) playing, still playing"
+    }
+}
 #endif
 
 /// A reference that lets go when its object does, for registries that must

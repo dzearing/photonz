@@ -18,21 +18,39 @@ final class MusicTakePreview {
     static let shared = MusicTakePreview()
     private(set) var playing: String?
     @ObservationIgnored private var player: AVAudioPlayer?
+    /// The window whose shelf started the take playing, so closing that
+    /// window stops it and closing another leaves it be.
+    @ObservationIgnored private(set) weak var startedBy: EditorState?
 
-    func toggle(_ path: String) {
+    func toggle(_ path: String, from editor: EditorState) {
         player?.stop()
         if playing == path {
             playing = nil
+            startedBy = nil
             return
         }
         player = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: path))
         player?.play()
         playing = player == nil ? nil : path
+        startedBy = player == nil ? nil : editor
     }
 
     func stop() {
         player?.stop()
+        player = nil
         playing = nil
+        startedBy = nil
+    }
+
+    /// A window closed: the take stops if that window started it.
+    func stop(startedBy editor: EditorState) {
+        guard playing != nil, startedBy === editor else { return }
+        stop()
+    }
+
+    /// Whether a take is sounding that `editor`'s shelf started.
+    func isPlaying(startedBy editor: EditorState) -> Bool {
+        playing != nil && startedBy === editor && player?.isPlaying == true
     }
 }
 
@@ -137,7 +155,7 @@ struct LibraryMusicTakeTile: View {
 
     private func listen() {
         guard let path else { return }
-        MusicTakePreview.shared.toggle(path)
+        MusicTakePreview.shared.toggle(path, from: editorState)
     }
 
     private func use() {

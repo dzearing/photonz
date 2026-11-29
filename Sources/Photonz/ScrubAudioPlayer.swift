@@ -129,6 +129,18 @@ final class ScrubAudioPlayer {
         }
     }
 
+    /// Whether the scrub's engine is putting anything out right now, warm and
+    /// silent included: a warm engine still keeps the Mac's output running.
+    func isEngineRunning() async -> Bool { await engine.isEngineRunning }
+
+    /// Its window closed: everything stops now, the linger too, and nothing
+    /// asked of it after this starts the engine again.
+    func retire() {
+        lastGrainMS = nil
+        lastGrainAt = nil
+        Task { [engine] in await engine.retire() }
+    }
+
     /// Every file the mix plays and which file each layer plays from.
     private static func sounds(in mix: [AudioMixSegment]) -> (files: [UUID: URL], layers: [UUID: UUID]) {
         var urls: [UUID: URL] = [:]
@@ -198,6 +210,9 @@ actor ScrubAudioEngine {
     /// drag asks for the same file twenty times a second.
     private var files: [UUID: AVAudioFile] = [:]
     private var running = false
+    /// Its window closed (`retire`): never started again.
+    private var retired = false
+    var isEngineRunning: Bool { engine.isRunning }
     /// Counts every warm up and grain, so a give back that was waiting out
     /// the linger can tell a drag came since and leave the engine up.
     private var generation = 0
@@ -219,6 +234,7 @@ actor ScrubAudioEngine {
     /// press, so the first grain a sixteenth of a second later has somewhere
     /// to go.
     func warmUp(files opening: [UUID: URL], layerSounds: [UUID: UUID]) {
+        guard !retired else { return }
         generation += 1
         lastPlayed = 0
         loudestSample = 0
@@ -273,6 +289,7 @@ actor ScrubAudioEngine {
 
     /// Play one tick's worth: a grain per piece of sound under the playhead.
     func play(_ windows: [ScrubWindow], number: Int) {
+        guard !retired else { return }
         // The output changed in the middle of a drag (headphones, a rate set
         // by another app): the engine stopped itself, so it is started again
         // here and the grains carry on once its output has turned over,
@@ -304,6 +321,11 @@ actor ScrubAudioEngine {
             try? await Task.sleep(for: .seconds(seconds))
             await self?.stop(ifStill: mark)
         }
+    }
+
+    func retire() {
+        retired = true
+        stop()
     }
 
     private func stop(ifStill mark: Int) {

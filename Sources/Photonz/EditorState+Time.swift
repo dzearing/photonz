@@ -334,7 +334,9 @@ extension EditorState {
     /// while it plays, it changes speed where it is rather than starting over.
     func playDocument(rate asked: Double? = nil) {
         let rate = asked ?? chosenPlaybackSpeed
-        guard documentHasTime, rate != 0 else { return }
+        // A closed window plays nothing, even when the menu bar still points
+        // at it (`EditorState+ClosePlayback`).
+        guard documentHasTime, rate != 0, !windowClosed else { return }
         titlePartReplaying = nil
         // Play is another operation: the transform bar goes (scrubbing keeps
         // it, and its numbers follow the playhead).

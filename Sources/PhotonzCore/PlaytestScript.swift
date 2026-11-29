@@ -1092,6 +1092,19 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     /// Fails when nothing asks: the point is proving work is never dropped
     /// without a word. The sheet stays up for a snapshot and an answer.
     case askToClose
+    /// With the document playing (sound and all), close its window the way
+    /// Command W does (`performClose`, what File > Close sends), wait 0.2 s,
+    /// and fail unless everything the window started has stopped: the clock,
+    /// the sound engine, the scrub's engine, a music preview and the pointer
+    /// watch. Every OTHER window that was playing must still be. Leaves the
+    /// walk with no window, like `closeDocument`.
+    case closeWhilePlaying
+    /// The same, with a click on the window's red close button.
+    case closeWhilePlayingWithCloseButton
+    /// Start a music take playing from this window's Library shelf, as its
+    /// Listen button does, on the walk's fixture tone (`fixtures/A 440 Hz
+    /// tone 12s.m4a`), so a close can be shown to stop it.
+    case musicListenToATake
     /// Answer that question with its first button (Save, or Export where Save
     /// cannot write the changes) and say what happened to the window.
     case answerCloseFirst

@@ -670,7 +670,7 @@ extension EditorState {
     /// two are hung off the same press.
     func startAudio() {
         // A clock waiting for its first frames starts the sound itself.
-        guard documentHasAudio, !documentClockWaiting else { return }
+        guard documentHasAudio, !documentClockWaiting, !windowClosed else { return }
         loadSoundShapes()
         audioPlayer.setOutputGain(playerVolume.outputGain)
         cleanedSoundsHeard = SoundLibrary.shared.cleanedArrivals
@@ -755,7 +755,7 @@ extension EditorState {
     /// sound twice.
     func beginScrubAudition() {
         guard Experiments.shared.scrubAuditionEnabled, documentHasAudio,
-              !isDocumentPlaying, !playerVolume.isSilent else { return }
+              !isDocumentPlaying, !playerVolume.isSilent, !windowClosed else { return }
         scrubAudio.setOutputGain(playerVolume.outputGain)
         scrubAudio.begin(audioMix, atMS: documentTimeMS)
     }
@@ -768,7 +768,7 @@ extension EditorState {
     /// hover asks at every move of the pointer.
     func getScrubSoundReady() {
         guard Experiments.shared.scrubAuditionEnabled, documentHasAudio,
-              !isDocumentPlaying, !playerVolume.isSilent, !isAuditioningScrub else { return }
+              !isDocumentPlaying, !playerVolume.isSilent, !isAuditioningScrub, !windowClosed else { return }
         let now = CACurrentMediaTime()
         guard now - scrubSoundReadiedAt >= 1 else { return }
         scrubSoundReadiedAt = now

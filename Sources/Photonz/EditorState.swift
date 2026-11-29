@@ -3857,7 +3857,7 @@ final class EditorState {
     @ObservationIgnored private var closeWatch: NSObjectProtocol?
     /// Its window has closed and it has let go (`letGoOnClose`): a frame
     /// still on its way is dropped rather than kept.
-    @ObservationIgnored private var windowClosed = false
+    @ObservationIgnored private(set) var windowClosed = false
 
     private func watchHostWindowClose() {
         if let closeWatch { NotificationCenter.default.removeObserver(closeWatch) }
@@ -3880,6 +3880,9 @@ final class EditorState {
     func letGoOnClose() {
         if let closeWatch { NotificationCenter.default.removeObserver(closeWatch) }
         closeWatch = nil
+        // First, before the window is gone: nothing it was playing goes on
+        // without it (`EditorState+ClosePlayback`).
+        stopEverythingPlayingForClose()
         // AppKit keeps a closed window a while, and its first responder is
         // the canvas, whose closures hold this editor.
         hostWindow?.makeFirstResponder(nil)
