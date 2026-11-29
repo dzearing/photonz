@@ -5,11 +5,11 @@
   "epic": "video-editing",
   "priority": "p1-high",
   "seq": 16,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T02:11:15.573Z",
-  "updated": "2026-11-29T02:11:15.708Z",
+  "updated": "2026-11-29T03:57:41.220Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"wondering if this is a bug or not, but i see audio in the track but it's not playing when i edit/play despite not being muted\". They were in the release app 0.25.0 (pid running since 2026-11-27 09:25, about 1.5 days, through sleeps), watching the reel lab mp4s opened directly. Mac output: MacBook Pro Speakers, not muted.\n\nReproduced by the intake window on the probe (main, 2026-11-28): a walk opens queue/reels/2026-11-29-reel-lab-1-4-ghoztty-every-pane-60-s-epic-build.mp4, plays from 3 s, expectSoundUnbroken 3 s: no dropouts. Then the speakers' nominal sample rate is set 48000 -> 44100 and back to 48000 three seconds later (a small CoreAudio tool, kAudioDevicePropertyNominalSampleRate on the default output; source kept at /tmp/setrate.swift, walks /tmp/sound-walk2.json and /tmp/sound-walk3.json, copy them in before /tmp is cleared). The next expectSoundUnbroken: 'listened for 3.0s and heard nothing at all', even with the rate back at 48000. Pausing and playing again (Space twice) brings sound back: 'no dropouts'. The plain playback (no change) of the Spotify reel also passed: its dropouts all lined up with silences in the music itself (ffmpeg silencedetect), so the engine itself is fine.\n\nCause (suspect, strong): nothing in Sources observes AVAudioEngineConfigurationChange or the default output device (grep for AVAudioEngineConfigurationChange, configurationChange and kAudioHardwarePropertyDefaultOutputDevice finds nothing). AVAudioEngine stops itself on a configuration change and stays stopped until started again; Space restarts it, which is why pause and play recovers. The user's own case was not confirmed to be a configuration change (no second output device on this Mac; sleep and wake are the likely trigger over 1.5 days) - say in the audit whether sleep and wake reproduces it.\n\nTraps: after a configuration change the engine's output format may differ (sample rate), so reconnect nodes with the new format before restarting, rather than only calling start(); scheduled buffers are dropped, so reschedule from the current playhead; the notification arrives off the main thread. The probe is silenced at the process level (PlaytestSilentProbe) but the engine still runs on the real device, so the walk still measures it. Shared code, so Current and Next both get it.",
@@ -29,6 +29,47 @@
     {
       "t": "2026-11-29T02:11:15.697Z",
       "note": "seq 4080 -> 16"
+    },
+    {
+      "t": "2026-11-29T02:19:04.838Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T03:56:48.322Z",
+      "note": "owns these walks: sound-carries-on-when-the-output-changes-walk"
+    },
+    {
+      "t": "2026-11-29T03:57:32.788Z",
+      "note": "Reproduced on the probe (main, before the fix): speakers 48 -> 44.1 kHz mid play, expectSoundUnbroken 'heard nothing at all'; with the new walk and the old behaviour switched back on (probe default PlaytestSoundIgnoresOutputChanges) step 14 fails 'the engine heard of 1 change(s) and did not start again by itself'. Change while paused and the next scrub were already fine before."
+    },
+    {
+      "t": "2026-11-29T03:57:32.873Z",
+      "note": "Review before building: a person never sees this happen, they only hear silence, so the bar is 'nothing pressed'. Traps from the notes handled: new format (main mixer and heartbeat rewired at the output's rate, nodes wired afresh by the restart), buffers dropped (restart is a press at the same picture clock, so it reschedules from where the picture is), notice off the main thread (handed to the engine's queue). Also found: voice mixers made again opened at full level until the next clock tick, so a ducked voice would burst; levels are now kept."
+    },
+    {
+      "t": "2026-11-29T03:57:32.944Z",
+      "note": "Built: DocumentAudioEngine observes AVAudioEngineConfigurationChange and checks isRunning every top up (tick 0.5 -> 0.25 s), restarts from the picture's clock with retries (PhotonzCore SoundOutputChange); ScrubAudioEngine restarts mid-drag. Walk steps soundOutputRateFlip (puts the rate back on a second flip, at the walk's end, or at the next walk after a crash), soundStopTheEngineUnderneath, soundNoteInStep/soundExpectStillInStep. Silence measured on buffer host times (PhotonzCore SoundSilenceInTime): a stopped engine hands a tap nothing, so the samples alone read 46 ms for a 430 ms gap."
+    },
+    {
+      "t": "2026-11-29T03:57:33.019Z",
+      "note": "Measured after: rate change silent 384-437 ms over 8 changes (speakers go quiet ~215 ms after asking, Photonz told ~310 and ~515 ms, heard again ~130 ms after the last notice); sync moved <= 0.6 ms; opening peak 0.32 vs 0.68; unannounced stop back in ~145 ms. Aggregate output of the same speakers as a second default output: unbroken before and after, inconclusive. 9 related sound walks green; Scripts/test.sh green."
+    },
+    {
+      "t": "2026-11-29T03:57:33.100Z",
+      "note": "Chose to restart even when the engine says it is still running after a notice over trusting it, because an engine that rode a change out can still be wired at the old rate. Chose a probe-only defaults switch for the before measurement over a separate old build, so the same walk measures both."
+    },
+    {
+      "t": "2026-11-29T03:57:33.169Z",
+      "note": "left rough: the mid-drag scrub restart is built but not walked (timing a rate change inside a 1 s scripted drag is fragile); real sleep/wake and a truly different output device (headphones) not tried on this Mac, asked of the user in the audit's evaluate list. None clears the follow-up bar on its own: nothing seen broken."
+    },
+    {
+      "t": "2026-11-29T03:57:41.218Z",
+      "note": "Photonz now brings the sound back by itself when the Mac's output changes mid play (DocumentAudioEngine restarts from the picture's clock on AVAudioEngineConfigurationChange and when it finds itself stopped; scrub engine restarts mid-drag). Before: silent until pause and play. After, on the probe: about 430 ms silent per speaker rate change (300 ms of it the speakers'), in step to under 1 ms, no burst; unannounced stop back in 145 ms; paused change and scrub heard. New walk sound-carries-on-when-the-output-changes-walk (needs the Mac), 9 sound walks and Scripts/test.sh green. Audit queue/audits/2026-11-28-sound-keeps-playing-after-the-mac-s-audio-output.json. Sleep/wake and headphones not tried on this Mac."
     }
-  ]
+  ],
+  "started": "2026-11-29T02:19:04.837Z",
+  "walks": [
+    "sound-carries-on-when-the-output-changes-walk"
+  ],
+  "completed": "2026-11-29T03:57:41.219Z"
 }
