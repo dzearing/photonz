@@ -1,0 +1,27 @@
+{
+  "id": "a-clip-added-with-no-track-named-goes-on-v1-not",
+  "title": "A clip added with no track named goes on V1, not onto the backdrop track below it",
+  "goal": "An agent adding a recording without naming a track is told it goes on V1, but when a track has been added below V1 (where a backdrop usually sits) the clip lands on that lower track instead and cuts the backdrop in two. The clip should go on V1 as promised, leaving the backdrop whole.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 257.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T19:55:17.275Z",
+  "updated": "2026-11-29T19:55:17.278Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-11-29 on the probe (0.25.0, main 593757ad7) via Scripts/mcp-call.mjs on a clean 20 s video (d13): add_clip test-02.mp4 at 0 (lands V1, 0 to 6); add_shape rectangle 0,0,1920,1080 (new top track 'Rectangle'); run_command add_track_below {track: V1} (makes V2); move_clip the rectangle onto V2 at 0; trim it toSeconds 20 -> V2 holds Rectangle 0 to 20. Then add_clip test-02.mp4 seconds 7 with NO track -> answer {track:'V2', replaced:['Rectangle (now 0.0 to 7.0 s)']} and read_document shows V2: test-02 7 to 13, Rectangle 13 to 20, Rectangle 0 to 7, while V1 is empty at 7 s. add_clip's own description says 'Left out, a recording goes on V1'. Note the answer's 'replaced' also leaves out the backdrop's tail piece (13 to 20). Hit by reel lab 2 builders of ads 2.2 and 2.4. Found by reel-lab-batch-2-five-new-sample-reels-graded-ag.",
+  "acceptance": [
+    "With a track added below V1 holding a full-length backdrop, add_clip with no track puts the recording on V1 and the backdrop stays one piece",
+    "The answer names the track the clip went on, and add_clip's description matches what it does",
+    "A unit test covers the default track choice with a track below V1"
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T19:55:17.277Z",
+      "note": "created (manual)"
+    }
+  ]
+}

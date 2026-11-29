@@ -282,7 +282,12 @@ async function serveListening(req, res, url) {
     try { pairs = JSON.parse(await readFile(join(LISTEN, 'pairs.json'), 'utf8')); } catch {}
     try { votes = (await readFile(join(LISTEN, 'votes.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch {}
     const voted = new Set(votes.map((v) => v.pair));
-    return json(200, (pairs.pairs || []).map((p) => ({ id: p.id, round: p.round || pairs.round, label: p.label, a: p.a.audio, b: p.b.audio, voted: voted.has(p.id) })));
+    // `says` is what changed in the round and, for a pair, what to listen for; never which side is which.
+    // A side with `video` plays the take under the picture it was made for (reel lab rounds).
+    const says = pairs.rounds || {};
+    return json(200, (pairs.pairs || []).map((p) => ({ id: p.id, round: p.round || pairs.round, says: says[p.round || pairs.round] || null,
+      pairSays: p.says || null, label: p.label, a: p.a.video || p.a.audio, b: p.b.video || p.b.audio,
+      video: Boolean(p.a.video && p.b.video), voted: voted.has(p.id) })));
   }
   if (url === '/api/listen/vote' && req.method === 'POST') {
     let body = '';
@@ -299,11 +304,11 @@ async function serveListening(req, res, url) {
     return json(200, line);
   }
   const name = decodeURIComponent(url.slice('/listen/'.length));
-  if (!/^[a-z0-9._-]+\.(m4a|mp3|wav)$/i.test(name)) { res.writeHead(400); return res.end('no'); }
+  if (!/^[a-z0-9._-]+\.(m4a|mp3|wav|mp4)$/i.test(name)) { res.writeHead(400); return res.end('no'); }
   const file = join(LISTEN, 'audio', name);
   let size;
   try { size = statSync(file).size; } catch { res.writeHead(404); return res.end('not found'); }
-  const type = name.endsWith('.m4a') ? 'audio/mp4' : name.endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav';
+  const type = name.endsWith('.m4a') ? 'audio/mp4' : name.endsWith('.mp3') ? 'audio/mpeg' : name.endsWith('.mp4') ? 'video/mp4' : 'audio/wav';
   const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
   const { createReadStream } = await import('node:fs');
   if (range) {

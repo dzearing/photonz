@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.286Z",
-  "updated": "2026-11-29T14:48:58.144Z",
+  "updated": "2026-11-29T19:56:00.031Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.",
@@ -68,6 +68,10 @@
     {
       "t": "2026-11-29T14:48:58.143Z",
       "note": "seq 31 -> 90"
+    },
+    {
+      "t": "2026-11-29T19:56:00.030Z",
+      "note": "Reel lab 2 (2026-11-29, five Microsoft spec ads on 0.25.0, reel-lab-batch-2-five-new-sample-reels-graded-ag): builders of ads 2.2 and 2.3 each once saw contact_sheet show an older state of a shot (the community card over the end card at 24.9 s; the vault shot at its framing from before a re-key) while video_frame and the export showed the new one; neither could reproduce it. The scene detector at 0.3 sees 1 cut in ad 2.1 where the document has 18 (blur-through and slide-in transitions), so cut counts need the document's own cut list. Every builder measured key, tempo and hit with an outside script (music_rank.py)."
     }
   ]
 }

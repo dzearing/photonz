@@ -1,0 +1,32 @@
+{
+  "feature": "Reel lab, batch 2: five Microsoft spec ads with generated music, graded against Microsoft's own",
+  "epic": "video-sizzle",
+  "summary": "Five spec ads (Copilot, Teams, OneDrive, Office, Outlook) made by agents with the Photonz tools alone, each scored with one generated song cut to the picture, graded 4.5, 3.5, 4.5, 3.5 and 3 out of 10 against Microsoft's own ads (which score about 8). They play on this Mac only; nothing of them is in git.",
+  "setup": "Photonz Dev, release Next, nothing switched. The ads were made on the loop's probe app (0.25.0, the 2026-11-29 08:24 main build) and play on the dashboard's Reels page (tagged this Mac only) and in ~/Movies/Photonz Reels. Masters and contact sheets: ~/Movies/Photonz Sizzle Masters/reel-lab-2/. The one-screen summary, the music table and where every gap went: queue/audits/2026-11-29-reel-lab-2/README.md. Microsoft's reference films: ~/Movies/Photonz Sizzle Masters/brand-refs/.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Reels page and play \"Reel lab 2.1: Microsoft 365 Copilot, one prompt\" with sound on; listen to the last 5 s.", "shot": "2026-11-29-reel-lab-2-ad-1-energy.png" },
+    { "do": "Play \"Reel lab 2.3: OneDrive, every memory\" and watch the reveal at 45 s.", "shot": "2026-11-29-reel-lab-2-ad-3-energy.png" },
+    { "do": "Play \"Reel lab 2.2: Microsoft Teams\", \"2.4: Office, due at 9\" and \"2.5: Outlook, a calmer inbox\"." },
+    { "do": "Open Project > Status & progress > Listen and judge the round \"Reel lab 2, music under the picture\": each ad twice, a different take under the same cut." },
+    { "do": "Play the two Microsoft Copilot films in ~/Movies/Photonz Sizzle Masters/brand-refs/copilot beside ad 2.1." },
+    { "do": "Read the one-minute summary at the top of queue/audits/2026-11-29-reel-lab-2/README.md and compare its grades with yours." }
+  ],
+  "evaluate": [
+    "Does each ad's music sound like one song from start to end, or do you hear it turn into something else anywhere (2.1's last 5 s especially)?",
+    "Do the judge's grades (4.5, 3.5, 4.5, 3.5, 3 against Microsoft's 8 or 9) match what you saw?",
+    "Is 'still brand cards and early reveals' the right first thing to fix, ahead of sound effects and a camera?",
+    "Is footage from Microsoft's own product page art acceptable, or do you want a sample account so the ads show the live apps?",
+    "Should batch 3 stay on Microsoft (Edge, Loop, Clipchamp, Designer, Windows) or jump to Google, YouTube and Nike?"
+  ],
+  "rough": [
+    "No mock covers sizzle reels; the briefs and the rubric come from the measured board and batch 1.",
+    "Every web app asked for a sign-in and there is no sample account, so no ad shows a live Microsoft app being used: the footage is Microsoft's own product imagery from its signed-out pages, plus two demo videos from those pages (Excel in 2.4, Outlook in 2.5).",
+    "2.1's chosen take rises a half step (D to Eb) in its last 5 s under the end card; the only take that stays in D has no hit, so both are on the Listen page for your ear (logged on generated-music-sounds-commercial-mixed-and-mast).",
+    "2.3's hit at the reveal is a level dip and a generated riser, because 1 of its 108 takes held one key and that take swells at 18 s (logged on music-for-a-product-reel-builds-a-quiet-open-a-r).",
+    "Three reveals land early (2.2 at 54%, 2.4 at 61%, 2.5 at 64%) because no take's own hit came later and a single-pass take cannot be asked for one yet (music-for-a-product-reel-builds-a-quiet-open-a-r).",
+    "The judge would keep take B under 2.4 (it reads as drum and bass half time); the ad on the Reels page carries take A, and both are on the Listen page.",
+    "Every ad is set in SF Pro: Segoe is not on this Mac.",
+    "Each ad's sound runs to its last frame; 2.2's music ends 0.23 s before the picture (the take's own ending)."
+  ]
+}

@@ -1,0 +1,721 @@
+{
+ "pairs": [
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-calm-1",
+   "label": "Request 1: calm 1",
+   "file": "calm-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-calm-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-calm-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-calm-2",
+   "label": "Request 2: calm 2",
+   "file": "calm-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-calm-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-calm-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-corporate-1",
+   "label": "Request 3: corporate 1",
+   "file": "corporate-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-corporate-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-corporate-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-corporate-2",
+   "label": "Request 4: corporate 2",
+   "file": "corporate-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-corporate-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-corporate-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-emotional-1",
+   "label": "Request 5: emotional 1",
+   "file": "emotional-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-emotional-1-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-emotional-1-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-emotional-2",
+   "label": "Request 6: emotional 2",
+   "file": "emotional-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-emotional-2-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-emotional-2-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-epic-1",
+   "label": "Request 7: epic 1",
+   "file": "epic-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-epic-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-epic-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-epic-2",
+   "label": "Request 8: epic 2",
+   "file": "epic-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-epic-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-epic-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-playful-1",
+   "label": "Request 9: playful 1",
+   "file": "playful-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-playful-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-playful-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-playful-2",
+   "label": "Request 10: playful 2",
+   "file": "playful-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-playful-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-playful-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-tense-1",
+   "label": "Request 11: tense 1",
+   "file": "tense-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-tense-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-tense-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Master stage, round 1",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+   "id": "master-stage-round-1-tense-2",
+   "label": "Request 12: tense 2",
+   "file": "tense-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-tense-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-tense-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-calm-1",
+   "label": "Round 2, request 1: calm 1",
+   "file": "calm-1.wav",
+   "a": {
+    "audio": "progressions-round-2-calm-1-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "progressions-round-2-calm-1-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-calm-2",
+   "label": "Round 2, request 2: calm 2",
+   "file": "calm-2.wav",
+   "a": {
+    "audio": "progressions-round-2-calm-2-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "progressions-round-2-calm-2-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-corporate-1",
+   "label": "Round 2, request 3: corporate 1",
+   "file": "corporate-1.wav",
+   "a": {
+    "audio": "progressions-round-2-corporate-1-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "progressions-round-2-corporate-1-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-corporate-2",
+   "label": "Round 2, request 4: corporate 2",
+   "file": "corporate-2.wav",
+   "a": {
+    "audio": "progressions-round-2-corporate-2-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "progressions-round-2-corporate-2-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-emotional-1",
+   "label": "Round 2, request 5: emotional 1",
+   "file": "emotional-1.wav",
+   "a": {
+    "audio": "progressions-round-2-emotional-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "progressions-round-2-emotional-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-emotional-2",
+   "label": "Round 2, request 6: emotional 2",
+   "file": "emotional-2.wav",
+   "a": {
+    "audio": "progressions-round-2-emotional-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "progressions-round-2-emotional-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-epic-1",
+   "label": "Round 2, request 7: epic 1",
+   "file": "epic-1.wav",
+   "a": {
+    "audio": "progressions-round-2-epic-1-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "progressions-round-2-epic-1-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-epic-2",
+   "label": "Round 2, request 8: epic 2",
+   "file": "epic-2.wav",
+   "a": {
+    "audio": "progressions-round-2-epic-2-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "progressions-round-2-epic-2-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-playful-1",
+   "label": "Round 2, request 9: playful 1",
+   "file": "playful-1.wav",
+   "a": {
+    "audio": "progressions-round-2-playful-1-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "progressions-round-2-playful-1-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-playful-2",
+   "label": "Round 2, request 10: playful 2",
+   "file": "playful-2.wav",
+   "a": {
+    "audio": "progressions-round-2-playful-2-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "progressions-round-2-playful-2-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-tense-1",
+   "label": "Round 2, request 11: tense 1",
+   "file": "tense-1.wav",
+   "a": {
+    "audio": "progressions-round-2-tense-1-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "progressions-round-2-tense-1-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "round": "Progressions, round 2",
+   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
+   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
+   "id": "progressions-round-2-tense-2",
+   "label": "Round 2, request 12: tense 2",
+   "file": "tense-2.wav",
+   "a": {
+    "audio": "progressions-round-2-tense-2-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "progressions-round-2-tense-2-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-energetic",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 1: energetic",
+   "says": null,
+   "apart": {
+    "curveGap": 51.3,
+    "bandGap": 5.8
+   },
+   "file": "energetic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-energetic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/energetic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-energetic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/energetic.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-epic",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 2: epic",
+   "says": null,
+   "apart": {
+    "curveGap": 16.5,
+    "bandGap": 5.2
+   },
+   "file": "epic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-epic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/epic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-epic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/epic.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-dance",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 3: dance",
+   "says": null,
+   "apart": {
+    "curveGap": 48.7,
+    "bandGap": 0.9
+   },
+   "file": "dance.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-dance-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/dance.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-dance-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/dance.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-fun",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 4: fun",
+   "says": null,
+   "apart": {
+    "curveGap": 55.5,
+    "bandGap": 2.4
+   },
+   "file": "fun.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-fun-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/fun.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-fun-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/fun.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-tense-epic",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 5: tense epic",
+   "says": null,
+   "apart": {
+    "curveGap": 51.6,
+    "bandGap": 9.6
+   },
+   "file": "tense-epic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-tense-epic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/tense-epic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-tense-epic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/tense-epic.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-dark-epic",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 6: dark epic",
+   "says": null,
+   "apart": {
+    "curveGap": 20.5,
+    "bandGap": 2.4
+   },
+   "file": "dark-epic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-dark-epic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/dark-epic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-dark-epic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/dark-epic.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-heroic-epic-2",
+   "round": "Sizzle genres, round 3",
+   "kind": "anchor",
+   "label": "Request 7: heroic epic",
+   "says": null,
+   "apart": {
+    "curveGap": 15.6,
+    "bandGap": 2.4
+   },
+   "file": "heroic-epic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-heroic-epic-2-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/heroic-epic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-heroic-epic-2-b.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/anchor/heroic-epic.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-emotional-epic",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 8: emotional epic",
+   "says": null,
+   "apart": {
+    "curveGap": 16.2,
+    "bandGap": 2.8
+   },
+   "file": "emotional-epic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-emotional-epic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/emotional-epic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-emotional-epic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/emotional-epic.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-heroic-epic",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 9: heroic epic",
+   "says": null,
+   "apart": {
+    "curveGap": 17,
+    "bandGap": 4.8
+   },
+   "file": "heroic-epic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-heroic-epic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/heroic-epic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-heroic-epic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/heroic-epic.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-dubstep",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 10: dubstep",
+   "says": null,
+   "apart": {
+    "curveGap": 3.1,
+    "bandGap": 7.8
+   },
+   "file": "dubstep.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-dubstep-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/dubstep.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-dubstep-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/dubstep.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-trance",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 11: trance",
+   "says": null,
+   "apart": {
+    "curveGap": 8.8,
+    "bandGap": 34.8
+   },
+   "file": "trance.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-trance-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/trance.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-trance-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/trance.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-ambient",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 12: ambient",
+   "says": null,
+   "apart": {
+    "curveGap": 27.5,
+    "bandGap": 13.5
+   },
+   "file": "ambient.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-ambient-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/ambient.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-ambient-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/ambient.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-drum-and-bass",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 13: drum and bass",
+   "says": null,
+   "apart": {
+    "curveGap": 23.1,
+    "bandGap": 4.8
+   },
+   "file": "drum-and-bass.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-drum-and-bass-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/drum-and-bass.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-drum-and-bass-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/drum-and-bass.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-electronic",
+   "round": "Sizzle genres, round 3",
+   "kind": "compare",
+   "label": "Request 14: electronic",
+   "says": null,
+   "apart": {
+    "curveGap": 14.1,
+    "bandGap": 1.8
+   },
+   "file": "electronic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-electronic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-today/electronic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-electronic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/electronic.wav"
+   }
+  },
+  {
+   "id": "sizzle-genres-round-3-tense-or-dark",
+   "round": "Sizzle genres, round 3",
+   "kind": "apart",
+   "label": "Two genres: tense epic and dark epic",
+   "says": "Do these sound like two different kinds of music? Same means they sound alike.",
+   "apart": {
+    "curveGap": 7,
+    "bandGap": 2.4
+   },
+   "file": "tense-epic.wav",
+   "a": {
+    "audio": "sizzle-genres-round-3-tense-or-dark-a.m4a",
+    "version": "tense-epic",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/tense-epic.wav"
+   },
+   "b": {
+    "audio": "sizzle-genres-round-3-tense-or-dark-b.m4a",
+    "version": "dark-epic",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/dark-epic.wav"
+   }
+  }
+ ],
+ "rounds": {
+  "Sizzle genres, round 3": "Each pair is one genre made two ways: asked by its name alone, or with the new Genre menu's words and tempo. One real commercial cue is hidden among them."
+ }
+}

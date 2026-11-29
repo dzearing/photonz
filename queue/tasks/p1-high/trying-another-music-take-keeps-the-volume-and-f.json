@@ -1,0 +1,27 @@
+{
+  "id": "trying-another-music-take-keeps-the-volume-and-f",
+  "title": "Trying another music take keeps the volume and fades you set on the music",
+  "goal": "When you have set the music's volume, fades or level line and then try a different take of the generated music, the new take comes in at full volume with no fades: everything you shaped is thrown away. The new take should keep the volume, fades and level line of the one it replaces.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 255,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T19:55:03.459Z",
+  "updated": "2026-11-29T19:55:03.462Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-11-29 on the probe (0.25.0, main 593757ad7) through Scripts/mcp-call.mjs: new_video 20 s (d12); make_music {prompt:'calm electronic pulse', seconds:20, takes:2}; set_sound {layer:<music clip>, volumeDB:-6, fadeInSeconds:2, fadeOutSeconds:3} -> read_document shows sound:{fadeInSeconds:2, fadeOutSeconds:3, level:[...], volumeDB:-6}; place_music {take:1} -> read_document shows the new clip 'Music, take 1' with NO sound key at all (layer id changes too). Reported independently by four of the five reel lab 2 builders (ads 2.1, 2.2, 2.4, 2.5), each of whom re-applied the level line after every swap. Found by reel-lab-batch-2-five-new-sample-reels-graded-ag.",
+  "acceptance": [
+    "After setting volume, fade in, fade out and a level point on the placed music, picking another take (Make Music's take list or place_music) keeps all four on the new take",
+    "One Undo after the swap puts the old take back with its settings",
+    "A unit test covers the swap keeping the sound settings, and a walk at Next defaults sets a fade, swaps the take and reads the fade back"
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T19:55:03.461Z",
+      "note": "created (manual)"
+    }
+  ]
+}

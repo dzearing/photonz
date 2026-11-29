@@ -8,6 +8,7 @@
 <style>
   /* Page-local, prefixed `ls-`. Blind pairs from queue/listening/pairs.json
      (queue/bin/listen.mjs make): two takes of one request, sides shuffled,
+     or, for a reel lab round, one ad played with each of two takes under it,
      which one is which never sent to the page. Votes go to
      queue/listening/votes.jsonl, where the loop reads them. */
   #listen .ls-wrap{max-width:760px;display:flex;flex-direction:column;gap:var(--gap)}
@@ -29,6 +30,10 @@
   #listen .ls-send{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:var(--r2);padding:6px 16px;cursor:pointer}
   #listen .ls-send:disabled{opacity:.45;cursor:default}
   #listen .ls-empty{color:var(--dim);font-size:13px}
+  #listen .ls-says{font-size:13px;color:var(--ink);margin:0}
+  #listen .ls-says.ls-pair{color:var(--dim)}
+  #listen video{width:100%;border-radius:var(--r2);background:#000}
+  #listen .ls-wrap.ls-wide{max-width:1100px}
 </style>
 </head>
 <body class="page">
@@ -60,15 +65,20 @@
     head.appendChild(el('h3', 'ls-title', p.label));
     head.appendChild(el('span', 'ls-count', (pairs.length - left.length + 1) + ' of ' + pairs.length));
     card.appendChild(head);
+    // What changed in this round, so the ear knows what to listen for.
+    if (p.says) card.appendChild(el('p', 'ls-says', p.says));
+    if (p.pairSays) card.appendChild(el('p', 'ls-says ls-pair', p.pairSays));
+    wrap.classList.toggle('ls-wide', Boolean(p.video));
     var send = el('button', 'ls-send', 'Next');
     send.disabled = true;
     function ready() { send.disabled = !(vote.prefer && vote.gradeA && vote.gradeB); }
     [['A', p.a, 'gradeA'], ['B', p.b, 'gradeB']].forEach(function (s) {
       var row = el('div', 'ls-side');
       row.appendChild(el('div', 'ls-letter', s[0]));
-      var a = document.createElement('audio');
-      a.controls = true; a.preload = 'metadata'; a.src = '/listen/' + encodeURIComponent(s[1]);
-      a.addEventListener('play', function () { document.querySelectorAll('audio').forEach(function (o) { if (o !== a) o.pause(); }); });
+      // A reel lab pair plays each take under the picture it was cut for.
+      var a = document.createElement(p.video ? 'video' : 'audio');
+      a.controls = true; a.preload = 'metadata'; a.playsInline = true; a.src = '/listen/' + encodeURIComponent(s[1]);
+      a.addEventListener('play', function () { document.querySelectorAll('audio, video').forEach(function (o) { if (o !== a) o.pause(); }); });
       row.appendChild(a);
       var g = el('div', 'ls-grade');
       g.appendChild(el('span', null, 'Commercial grade'));
@@ -114,7 +124,7 @@
   }
   load();
   // Audio playing holds the page's live reload.
-  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('audio'), function (v) { return !v.paused; }); };
+  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('audio, video'), function (v) { return !v.paused; }); };
 })();
 </script>
 </body>

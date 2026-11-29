@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:16:41.904Z",
-  "updated": "2026-11-29T14:48:57.933Z",
+  "updated": "2026-11-29T19:55:59.526Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of music-drives-the-cut-photonz-finds-the-beats-bar (user ask, 2026-11-24) by the manager pass of 2026-11-28 so each half fits one sitting: this is analysis plus agent reach; that task keeps the timeline ticks, bar marks, section bands, snapping and 'cut on every beat or bar', and now waits on this one. Checked 2026-11-28: nothing in Sources analyses tempo or beats (grep for beat, tempo, onset finds only Waveform.swift and unrelated files); the agent tool list (Sources/PhotonzCore/Agent*.swift) has no sound tool. Sound placement for agents (add_clip with a sound file, set_fade on sound) belongs to every-reel-feature-photonz-already-has-is-reacha, which runs first; build on it. Research: queue/audits/2026-11-28-sizzle-research.md section 4 (editors cut on bar lines; Final Cut Pro's Beat Detection gives song parts, bars and beats). Success line 2 of video-sizzle. Music presets (music-presets-that-build-a-library-of-scored-tra) know their own beats and should report them in the same read_document shape.",
@@ -45,6 +45,10 @@
     {
       "t": "2026-11-29T14:48:57.932Z",
       "note": "seq 24.5 -> 60"
+    },
+    {
+      "t": "2026-11-29T19:55:59.525Z",
+      "note": "Reel lab 2 (2026-11-29, five Microsoft spec ads on 0.25.0, reel-lab-batch-2-five-new-sample-reels-graded-ag): builder of ad 2.4 reports list_music_takes gives each take a straight beat grid from the tempo asked, not beats heard (five takes of one batch had identical grids), and its 170 BPM drum and bass takes read 112, 126.5 and 86 BPM when measured. Not reproduced by this runner; worth checking when beats are read from the audio."
     }
   ]
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T19:26:52.988Z",
+  "updated": "2026-11-29T19:55:59.452Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -114,6 +114,10 @@
     {
       "t": "2026-11-29T19:26:52.987Z",
       "note": "User, 2026-11-29: the OneDrive ad's emotional epic takes came out SAD (minor key). Emotional epic and every genre except tense epic and dark epic must read uplifting and positive: major key, hopeful, proud; the genre words say so and a minor main key fails the take."
+    },
+    {
+      "t": "2026-11-29T19:55:59.451Z",
+      "note": "Reel lab 2 (2026-11-29, five Microsoft spec ads on 0.25.0, reel-lab-batch-2-five-new-sample-reels-graded-ag): sound design averaged 2.4 of 5 (batch 1 2.6): no risers, impacts or whooshes exist. Builders of ads 2.1, 2.3, 2.4 and 2.5 generated a 2 to 4 s riser or impact with make_music in a scratch video and laid it over; with no key setting the first impacts clashed (Copilot's came out in C and Eb against D until the prompt said 'on a low D'; Office's in Eb minor against F minor, worked round with 'no pitch'). The judge: Microsoft's references click, ping or whoosh on every UI move (e.g. c5dsS21bt04, Ndj9Jk-tGKo), our ads have at most one effect, on the reveal."
     }
   ]
 }

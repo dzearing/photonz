@@ -1,392 +1,104 @@
 {
- "round": "Master stage, round 1",
- "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
- "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
- "task": "generated-music-sounds-commercial-mixed-and-mast",
- "made": "2026-11-29T15:23:14.115Z",
+ "round": "Reel lab 2, music under the picture",
+ "rounds": {
+  "Reel lab 2, music under the picture": "Each Microsoft spec ad plays twice: the same cut with two different generated takes under it. Pick the one you would ship with the picture."
+ },
+ "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+ "made": "2026-11-29T19:52:28.089110Z",
  "pairs": [
   {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-calm-1",
-   "label": "Request 1: calm 1",
-   "file": "calm-1.wav",
+   "id": "reel-lab-2-ad-1",
+   "round": "Reel lab 2, music under the picture",
+   "kind": "takes",
+   "label": "Ad 2.1: Microsoft 365 Copilot",
+   "says": "Copilot, 45 s. One take breathes to near silence and hits on the reveal at 34 s, but its last 5 s rise a half step under the end card; the other stays in D to the end and barely lifts.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
    "a": {
-    "audio": "master-stage-round-1-calm-1-a.m4a",
-    "version": "old"
+    "video": "reel-lab-2-ad-1-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/1/ad-takeA.mp4"
    },
    "b": {
-    "audio": "master-stage-round-1-calm-1-b.m4a",
-    "version": "new"
+    "video": "reel-lab-2-ad-1-b.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/1/ad-takeB.mp4"
    }
   },
   {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-calm-2",
-   "label": "Request 2: calm 2",
-   "file": "calm-2.wav",
+   "id": "reel-lab-2-ad-2",
+   "round": "Reel lab 2, music under the picture",
+   "kind": "takes",
+   "label": "Ad 2.2: Microsoft Teams",
+   "says": "Teams, 30 s. Both stop and come back on the reveal at 16.3 s; one is a little louder after it, the other holds one key more strictly.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
    "a": {
-    "audio": "master-stage-round-1-calm-2-a.m4a",
-    "version": "new"
+    "video": "reel-lab-2-ad-2-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/2/ad-takeA.mp4"
    },
    "b": {
-    "audio": "master-stage-round-1-calm-2-b.m4a",
-    "version": "old"
+    "video": "reel-lab-2-ad-2-b.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/2/ad-takeB.mp4"
    }
   },
   {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-corporate-1",
-   "label": "Request 3: corporate 1",
-   "file": "corporate-1.wav",
+   "id": "reel-lab-2-ad-3",
+   "round": "Reel lab 2, music under the picture",
+   "kind": "takes",
+   "label": "Ad 2.3: OneDrive",
+   "says": "OneDrive, 60 s. One take passes the one-key check with the hit made by a dip and a riser at 45 s; the other drifts between A minor and C major and swells on its own at 42 to 45 s.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
    "a": {
-    "audio": "master-stage-round-1-corporate-1-a.m4a",
-    "version": "old"
+    "video": "reel-lab-2-ad-3-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/3/ad-takeA.mp4"
    },
    "b": {
-    "audio": "master-stage-round-1-corporate-1-b.m4a",
-    "version": "new"
+    "video": "reel-lab-2-ad-3-b.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/3/ad-takeB.mp4"
    }
   },
   {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-corporate-2",
-   "label": "Request 4: corporate 2",
-   "file": "corporate-2.wav",
+   "id": "reel-lab-2-ad-4",
+   "round": "Reel lab 2, music under the picture",
+   "kind": "takes",
+   "label": "Ad 2.4: Office",
+   "says": "Office, 15 s. Two takes of one batch, same key; the tempo reads differently (one closer to drum and bass half time). Listen to the build into 9.1 s.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
    "a": {
-    "audio": "master-stage-round-1-corporate-2-a.m4a",
-    "version": "new"
+    "video": "reel-lab-2-ad-4-a.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/4/ad-takeB.mp4"
    },
    "b": {
-    "audio": "master-stage-round-1-corporate-2-b.m4a",
-    "version": "old"
+    "video": "reel-lab-2-ad-4-b.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/4/ad-takeA.mp4"
    }
   },
   {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-emotional-1",
-   "label": "Request 5: emotional 1",
-   "file": "emotional-1.wav",
+   "id": "reel-lab-2-ad-5",
+   "round": "Reel lab 2, music under the picture",
+   "kind": "takes",
+   "label": "Ad 2.5: Outlook",
+   "says": "Outlook, 30 s. Same tempo and key; one lifts about 4 dB at the reveal at 19.2 s, the other about 1.5 dB.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
    "a": {
-    "audio": "master-stage-round-1-emotional-1-a.m4a",
-    "version": "new"
+    "video": "reel-lab-2-ad-5-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/5/ad-takeA.mp4"
    },
    "b": {
-    "audio": "master-stage-round-1-emotional-1-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-emotional-2",
-   "label": "Request 6: emotional 2",
-   "file": "emotional-2.wav",
-   "a": {
-    "audio": "master-stage-round-1-emotional-2-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "master-stage-round-1-emotional-2-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-epic-1",
-   "label": "Request 7: epic 1",
-   "file": "epic-1.wav",
-   "a": {
-    "audio": "master-stage-round-1-epic-1-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "master-stage-round-1-epic-1-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-epic-2",
-   "label": "Request 8: epic 2",
-   "file": "epic-2.wav",
-   "a": {
-    "audio": "master-stage-round-1-epic-2-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "master-stage-round-1-epic-2-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-playful-1",
-   "label": "Request 9: playful 1",
-   "file": "playful-1.wav",
-   "a": {
-    "audio": "master-stage-round-1-playful-1-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "master-stage-round-1-playful-1-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-playful-2",
-   "label": "Request 10: playful 2",
-   "file": "playful-2.wav",
-   "a": {
-    "audio": "master-stage-round-1-playful-2-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "master-stage-round-1-playful-2-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-tense-1",
-   "label": "Request 11: tense 1",
-   "file": "tense-1.wav",
-   "a": {
-    "audio": "master-stage-round-1-tense-1-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "master-stage-round-1-tense-1-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "round": "Master stage, round 1",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
-   "id": "master-stage-round-1-tense-2",
-   "label": "Request 12: tense 2",
-   "file": "tense-2.wav",
-   "a": {
-    "audio": "master-stage-round-1-tense-2-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "master-stage-round-1-tense-2-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "id": "progressions-round-2-calm-1",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 1: calm 1",
-   "file": "calm-1.wav",
-   "a": {
-    "audio": "progressions-round-2-calm-1-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "progressions-round-2-calm-1-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "id": "progressions-round-2-calm-2",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 2: calm 2",
-   "file": "calm-2.wav",
-   "a": {
-    "audio": "progressions-round-2-calm-2-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "progressions-round-2-calm-2-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "id": "progressions-round-2-corporate-1",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 3: corporate 1",
-   "file": "corporate-1.wav",
-   "a": {
-    "audio": "progressions-round-2-corporate-1-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "progressions-round-2-corporate-1-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "id": "progressions-round-2-corporate-2",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 4: corporate 2",
-   "file": "corporate-2.wav",
-   "a": {
-    "audio": "progressions-round-2-corporate-2-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "progressions-round-2-corporate-2-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "id": "progressions-round-2-emotional-1",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 5: emotional 1",
-   "file": "emotional-1.wav",
-   "a": {
-    "audio": "progressions-round-2-emotional-1-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "progressions-round-2-emotional-1-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "id": "progressions-round-2-emotional-2",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 6: emotional 2",
-   "file": "emotional-2.wav",
-   "a": {
-    "audio": "progressions-round-2-emotional-2-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "progressions-round-2-emotional-2-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "id": "progressions-round-2-epic-1",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 7: epic 1",
-   "file": "epic-1.wav",
-   "a": {
-    "audio": "progressions-round-2-epic-1-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "progressions-round-2-epic-1-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "id": "progressions-round-2-epic-2",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 8: epic 2",
-   "file": "epic-2.wav",
-   "a": {
-    "audio": "progressions-round-2-epic-2-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "progressions-round-2-epic-2-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "id": "progressions-round-2-playful-1",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 9: playful 1",
-   "file": "playful-1.wav",
-   "a": {
-    "audio": "progressions-round-2-playful-1-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "progressions-round-2-playful-1-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "id": "progressions-round-2-playful-2",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 10: playful 2",
-   "file": "playful-2.wav",
-   "a": {
-    "audio": "progressions-round-2-playful-2-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "progressions-round-2-playful-2-b.m4a",
-    "version": "new"
-   }
-  },
-  {
-   "id": "progressions-round-2-tense-1",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 11: tense 1",
-   "file": "tense-1.wav",
-   "a": {
-    "audio": "progressions-round-2-tense-1-a.m4a",
-    "version": "new"
-   },
-   "b": {
-    "audio": "progressions-round-2-tense-1-b.m4a",
-    "version": "old"
-   }
-  },
-  {
-   "id": "progressions-round-2-tense-2",
-   "round": "Progressions, round 2",
-   "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/control",
-   "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/form4",
-   "label": "Round 2, request 12: tense 2",
-   "file": "tense-2.wav",
-   "a": {
-    "audio": "progressions-round-2-tense-2-a.m4a",
-    "version": "old"
-   },
-   "b": {
-    "audio": "progressions-round-2-tense-2-b.m4a",
-    "version": "new"
+    "video": "reel-lab-2-ad-5-b.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/5/ad-takeB.mp4"
    }
   }
  ]

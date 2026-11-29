@@ -78,4 +78,6 @@ try {
   code = 1;
 }
 bridge.kill();
-process.exit(code);
+// Exit only once stdout has drained: process.exit straight away cut a piped
+// answer off at 65,536 bytes (list_music_takes on a video with 108 takes, 2026-11-29).
+process.stdout.write('', () => process.exit(code));
