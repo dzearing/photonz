@@ -31,3 +31,4 @@ sweep/.sittings
 
 # Reels that must never be published (spec ads for real brands): reel-add.mjs --private.
 reels/private/
+listening/audio/

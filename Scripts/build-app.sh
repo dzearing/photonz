@@ -159,7 +159,7 @@ cp Scripts/picture-model/server.py Scripts/picture-model/layers.py "$APP/Content
 # with the licences its weights come under: Stability AI's asks for its copy
 # and its notice to travel with any product that uses the model.
 mkdir -p "$APP/Contents/Resources/MusicModel"
-cp Scripts/music-model/server.py Scripts/music-model/compose.py \
+cp Scripts/music-model/server.py Scripts/music-model/compose.py Scripts/music-model/master.py \
    Scripts/music-model/LICENSE-Stability-AI-Community.md Scripts/music-model/LICENSE-Gemma.md \
    Scripts/music-model/NOTICE "$APP/Contents/Resources/MusicModel/"
 

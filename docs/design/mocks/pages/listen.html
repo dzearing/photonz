@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photonz · listen</title>
+<link rel="stylesheet" href="/shared/photonz-ds.css">
+<style>
+  /* Page-local, prefixed `ls-`. Blind pairs from queue/listening/pairs.json
+     (queue/bin/listen.mjs make): two takes of one request, sides shuffled,
+     which one is which never sent to the page. Votes go to
+     queue/listening/votes.jsonl, where the loop reads them. */
+  #listen .ls-wrap{max-width:760px;display:flex;flex-direction:column;gap:var(--gap)}
+  #listen .ls-card{border:1px solid var(--line-soft);border-radius:var(--r4);background:var(--panel-2);padding:var(--pad);display:flex;flex-direction:column;gap:var(--gap)}
+  #listen .ls-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--gap-sm)}
+  #listen .ls-title{font-size:15px;font-weight:640;margin:0;color:var(--ink)}
+  #listen .ls-count{font-size:12px;color:var(--dim)}
+  #listen .ls-side{display:grid;grid-template-columns:32px 1fr;gap:var(--gap-sm);align-items:center}
+  #listen .ls-letter{font-size:18px;font-weight:700;color:var(--ink);text-align:center}
+  #listen audio{width:100%}
+  #listen .ls-grade{grid-column:2;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--dim)}
+  #listen .ls-grade button,#listen .ls-pick button{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line-soft);
+    border-radius:var(--r2);padding:4px 10px;cursor:pointer}
+  #listen .ls-grade button{min-width:30px;padding:4px 0}
+  #listen .ls-grade button.on,#listen .ls-pick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  #listen .ls-pick{display:flex;gap:var(--gap-sm);align-items:center;flex-wrap:wrap}
+  #listen .ls-pick .ls-label{font-size:12px;color:var(--dim);margin-right:4px}
+  #listen .ls-send{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:var(--r2);padding:6px 16px;cursor:pointer}
+  #listen .ls-send:disabled{opacity:.45;cursor:default}
+  #listen .ls-empty{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body class="page">
+<main class="stage">
+<section class="screen on" id="listen">
+  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Listen</h2><span class="k">· two takes of one request, blind; pick the one you would put under an ad</span></div>
+  <div class="ls-wrap" id="ls-wrap"><p class="ls-empty">Loading…</p></div>
+</section>
+</main>
+<script>
+(function () {
+  var wrap = document.getElementById('ls-wrap');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var pairs = [];
+  function load() {
+    fetch('/api/listen', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
+      pairs = list; show();
+    }).catch(function () { wrap.textContent = ''; wrap.appendChild(el('p', 'ls-empty', 'Could not read the listening pairs.')); });
+  }
+  function show() {
+    wrap.textContent = '';
+    var left = pairs.filter(function (p) { return !p.voted; });
+    if (!pairs.length) { wrap.appendChild(el('p', 'ls-empty', 'Nothing to listen to yet.')); return; }
+    if (!left.length) { wrap.appendChild(el('p', 'ls-empty', 'All ' + pairs.length + ' pairs heard. Thank you.')); return; }
+    var p = left[0];
+    var vote = { pair: p.id, prefer: null, gradeA: null, gradeB: null };
+    var card = el('div', 'ls-card');
+    var head = el('div', 'ls-head');
+    head.appendChild(el('h3', 'ls-title', p.label));
+    head.appendChild(el('span', 'ls-count', (pairs.length - left.length + 1) + ' of ' + pairs.length));
+    card.appendChild(head);
+    var send = el('button', 'ls-send', 'Next');
+    send.disabled = true;
+    function ready() { send.disabled = !(vote.prefer && vote.gradeA && vote.gradeB); }
+    [['A', p.a, 'gradeA'], ['B', p.b, 'gradeB']].forEach(function (s) {
+      var row = el('div', 'ls-side');
+      row.appendChild(el('div', 'ls-letter', s[0]));
+      var a = document.createElement('audio');
+      a.controls = true; a.preload = 'metadata'; a.src = '/listen/' + encodeURIComponent(s[1]);
+      a.addEventListener('play', function () { document.querySelectorAll('audio').forEach(function (o) { if (o !== a) o.pause(); }); });
+      row.appendChild(a);
+      var g = el('div', 'ls-grade');
+      g.appendChild(el('span', null, 'Commercial grade'));
+      for (var i = 1; i <= 5; i++) (function (n) {
+        var b = el('button', null, String(n));
+        b.title = n === 1 ? 'Not usable' : n === 5 ? 'Ready for an ad' : '';
+        b.addEventListener('click', function () { vote[s[2]] = n; g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); ready(); });
+        g.appendChild(b);
+      })(i);
+      row.appendChild(g);
+      card.appendChild(row);
+    });
+    var pick = el('div', 'ls-pick');
+    pick.appendChild(el('span', 'ls-label', 'Better'));
+    [['a', 'A'], ['b', 'B'], ['same', 'Same']].forEach(function (o) {
+      var b = el('button', null, o[1]);
+      b.addEventListener('click', function () { vote.prefer = o[0]; pick.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); ready(); });
+      pick.appendChild(b);
+    });
+    card.appendChild(pick);
+    send.addEventListener('click', function () {
+      send.disabled = true;
+      fetch('/api/listen/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(vote) })
+        .then(function (r) { if (!r.ok) throw new Error(); p.voted = true; show(); })
+        .catch(function () { send.disabled = false; send.textContent = 'Try again'; });
+    });
+    card.appendChild(send);
+    wrap.appendChild(card);
+  }
+  load();
+  // Audio playing holds the page's live reload.
+  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('audio'), function (v) { return !v.paused; }); };
+})();
+</script>
+</body>
+</html>

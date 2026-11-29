@@ -299,9 +299,13 @@ manager_pass() { # $1 = ready task count (for the log)
 }
 
 # Keep the user's app on what the loop just landed. After a task pushes changes
-# under Sources/ or the package manifest, the dev bundle is rebuilt and put back
-# the way it was found (running or not). Asked for on 2026-09-02: they were
-# reviewing a build that was hours behind the fixes they had asked for.
+# under Sources/, the package manifest, Resources/, or the scripts and skill
+# build-app.sh copies into the bundle (the picture and music model servers, the
+# agent skill), the dev bundle is rebuilt and put back the way it was found
+# (running or not). Asked for on 2026-09-02: they were reviewing a build that
+# was hours behind the fixes they had asked for. The bundled scripts were added
+# on 2026-11-29, when the music master (Scripts/music-model/master.py) would
+# otherwise never have reached the Dev app.
 AUTO_REFRESH="${PHOTONZ_AUTO_REFRESH:-1}"
 refresh_dev_app() { # $1 = git rev before the task ran
   (( SANDBOX == 0 )) || return 0
@@ -309,7 +313,8 @@ refresh_dev_app() { # $1 = git rev before the task ran
   local before=$1 after
   after=$(git rev-parse HEAD 2>/dev/null) || return 0
   [[ "$before" == "$after" ]] && return 0
-  git diff --name-only "$before" "$after" -- Sources Package.swift Package.resolved 2>/dev/null | grep -q . || return 0
+  git diff --name-only "$before" "$after" -- Sources Package.swift Package.resolved Resources \
+    Scripts/music-model Scripts/picture-model plugin/skills/photonz 2>/dev/null | grep -q . || return 0
   echo "[go-loop] $(date +%T) app code landed, refreshing the dev app" | tee -a "$LOG"
   Q note "rebuilding your dev app on the change that just landed"
   banner "**Go loop** rebuilding your dev app on the change that just landed"

@@ -1881,7 +1881,10 @@ export function devAppCommitsSince(builtAt, repo = REPO) {
 function readCommitsSince(builtAt, repo) {
   try {
     const out = execFileSync('git', ['log', `--since=${builtAt}`, '--format=%H%x00%ct%x00%s',
-      '--', 'Sources', 'Package.swift', 'Package.resolved'], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      // The same paths go-loop.sh refreshes the dev app on: the code, and the
+      // scripts and skill build-app.sh copies into the bundle.
+      '--', 'Sources', 'Package.swift', 'Package.resolved', 'Resources',
+      'Scripts/music-model', 'Scripts/picture-model', 'plugin/skills/photonz'], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     return out.split('\n').filter(Boolean).map((l) => {
       const [sha, ct, subject] = l.split('\0');
       return { sha, at: new Date(Number(ct) * 1000).toISOString(), subject: subject || '' };

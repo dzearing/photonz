@@ -214,6 +214,49 @@ async function handleApi(req, res, url) {
 }
 
 const REELS = join(process.env.PHOTONZ_QUEUE_DIR || join(ROOT, '..', '..', '..', 'queue'), 'reels');
+// Blind listening (queue/listening/, made by queue/bin/listen.mjs): the pairs,
+// without which side is which, the votes so far, and the audio. A vote is
+// appended to votes.jsonl, where the loop reads it.
+const LISTEN = join(process.env.PHOTONZ_QUEUE_DIR || join(ROOT, '..', '..', '..', 'queue'), 'listening');
+async function serveListening(req, res, url) {
+  const { appendFile } = await import('node:fs/promises');
+  const json = (code, body) => { res.writeHead(code, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
+  if (url === '/api/listen' && req.method === 'GET') {
+    let pairs = [], votes = [];
+    try { pairs = JSON.parse(await readFile(join(LISTEN, 'pairs.json'), 'utf8')); } catch {}
+    try { votes = (await readFile(join(LISTEN, 'votes.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch {}
+    const voted = new Set(votes.map((v) => v.pair));
+    return json(200, (pairs.pairs || []).map((p) => ({ id: p.id, round: pairs.round, label: p.label, a: p.a.audio, b: p.b.audio, voted: voted.has(p.id) })));
+  }
+  if (url === '/api/listen/vote' && req.method === 'POST') {
+    let body = '';
+    for await (const c of req) body += c;
+    let v;
+    try { v = JSON.parse(body || '{}'); } catch { return json(400, { error: 'bad json' }); }
+    if (!v.pair || !['a', 'b', 'same'].includes(v.prefer)) return json(400, { error: 'pair and prefer (a, b or same) required' });
+    const grade = (g) => (Number.isInteger(g) && g >= 1 && g <= 5 ? g : null);
+    const line = { t: new Date().toISOString(), pair: String(v.pair), prefer: v.prefer, gradeA: grade(v.gradeA), gradeB: grade(v.gradeB) };
+    await appendFile(join(LISTEN, 'votes.jsonl'), JSON.stringify(line) + '\n');
+    return json(200, line);
+  }
+  const name = decodeURIComponent(url.slice('/listen/'.length));
+  if (!/^[a-z0-9._-]+\.(m4a|mp3|wav)$/i.test(name)) { res.writeHead(400); return res.end('no'); }
+  const file = join(LISTEN, 'audio', name);
+  let size;
+  try { size = statSync(file).size; } catch { res.writeHead(404); return res.end('not found'); }
+  const type = name.endsWith('.m4a') ? 'audio/mp4' : name.endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav';
+  const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+  const { createReadStream } = await import('node:fs');
+  if (range) {
+    const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    res.writeHead(206, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': end - start + 1,
+      'content-range': `bytes ${start}-${end}/${size}` });
+    return createReadStream(file, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': size });
+  return createReadStream(file).pipe(res);
+}
 async function serveReels(req, res, url) {
   if (url === '/api/reels') {
     // queue/reels/private/ (never in git: spec ads for real brands) is listed
@@ -253,6 +296,7 @@ const server = http.createServer(async (req, res) => {
   // Reels (queue/reels/): the list and the videos, with byte ranges so a
   // <video> can seek and Safari will play at all.
   if (url === '/api/reels' || url.startsWith('/reels/')) return serveReels(req, res, url);
+  if (url === '/api/listen' || url === '/api/listen/vote' || url.startsWith('/listen/')) return serveListening(req, res, url);
   if (url.startsWith('/api/')) return handleApi(req, res, url);
   const bundle = url === '/shared/photonz-ds.css' ? 'css'
     : url === '/shared/photonz-ds.js' ? 'js' : null;

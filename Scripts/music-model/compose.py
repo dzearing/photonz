@@ -18,6 +18,10 @@ words describe it; what this adds is general to any request:
   most; one that still rings out early by no more than 2 per cent of its
   length is played that much slower (a third of a semitone at most), so it
   lands on the edit's end.
+* The master. Every take goes through the mix and master stage (master.py):
+  EQ toward the balance of real production music, a mono and steady low
+  end, glue compression, the drop kept the loudest moment, -14 LUFS with
+  true peaks at or under -1 dBTP.
 * Takes. A few seeds are tried and each is measured the way the sizzle board
   measures launch films (level every 0.25 s); the take whose peak jumps most
   and whose ending lands nearest the edit's end is kept, and the rest are
@@ -29,6 +33,8 @@ import math
 import wave
 
 import numpy as np
+
+import master as mastering
 
 SAMPLE_RATE = 44_100
 SAMPLES_PER_LATENT = 4096
@@ -326,7 +332,8 @@ def score(t: dict, seconds: float) -> float:
 
 
 def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: float | None = None,
-            seed: int = 1, takes: int = 4, steps: int = 8, stop=None, progress=None) -> list[dict]:
+            seed: int = 1, takes: int = 4, steps: int = 8, stop=None, progress=None,
+            master: bool = True) -> list[dict]:
     """`takes` tries, best first."""
     found = []
     beat = 60.0 / bpm if bpm else 0.5
@@ -356,4 +363,20 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
                 if score(slower, seconds) > score(t, seconds):
                     t = slower
         found.append(t)
+    if master:
+        found = [mastered(t, seconds, bpm) for t in found]
     return sorted(found, key=lambda t: -score(t, seconds))
+
+
+def mastered(t: dict, seconds: float, bpm: float | None) -> dict:
+    """A take through the mix and master stage (master.py), measured again:
+    its ending and peak as the person will hear them."""
+    y, done = mastering.master(t["audio"], t["peak"])
+    m = measure(y, seconds, bpm, t["peak"], t["mixedDb"], t["seed"], t["told"], t.get("stretch", 1.0))
+    m["master"] = done
+    # The jump of a mastered take is read as a listener hears it (K-weighted
+    # loudness, the measure the master holds the drop to), not raw level:
+    # after EQ and the limiter the two differ by a few tenths of a dB.
+    if done.get("rise") is not None:
+        m["jump"] = done["rise"]
+    return m

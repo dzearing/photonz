@@ -1,0 +1,460 @@
+"""The mix and master stage every generated track passes through before it
+reaches the person: what a mastering engineer does to a cue before it goes
+under a product film, done the same way on any music.
+
+1. Corrective EQ toward the tonal balance of real production music (the
+   median of the reference cues `Scripts/music-score/score.sh calibrate`
+   measured), part of the way and within a few dB, so a muddy take is
+   cleared and a dull one opened up without erasing what it is.
+2. Low end: below 120 Hz made mono (it carries no width a listener hears and
+   costs a mono sum) and held steady by a slow compressor of its own.
+3. Glue: a gentle 2:1 compressor over the whole mix, slow attack so drums keep
+   their snap.
+4. Range: passages far under the loud level brought up slowly (2:1 beyond
+   6 LU under it), so a build lifts with purpose instead of wandering.
+5. Width: side narrowed when a mono sum would lose too much.
+6. The asked moment stays the biggest: the build stays at least DROP_RISE
+   under the drop and nothing after the drop is louder than it (a fader ride,
+   applied before the limiter so the limiter never flattens the build).
+7. Loudness: to TARGET_LUFS integrated (BS.1770, gated), then a true peak
+   limiter (4x oversampled, look-ahead) to CEILING_DBTP, iterated so the
+   level lands within a tenth of a LU whatever the take's crest.
+
+Pure numpy (BSD): it ships with the music tools the app already installs, is
+deterministic, and takes about a second for a minute of music.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+SR = 44_100
+TARGET_LUFS = -14.0
+CEILING_DBTP = -1.0
+# The limiter aims a little under the ceiling so the measured true peak
+# (which interpolates between its own oversampled points) never reads over it.
+LIMIT_AT = CEILING_DBTP - 0.3
+DROP_RISE = 3.5
+
+# The tonal balance of real production music: each band's share of the
+# whole (dB), the median of 16 library cues in six moods measured on
+# 2026-11-29 (Scripts/music-score/reference.json "curve").
+BANDS = [("sub", 20, 60), ("bass", 60, 250), ("lowMid", 250, 1000), ("mid", 1000, 4000),
+         ("presence", 4000, 8000), ("air", 8000, 16000)]
+CURVE = {"sub": -10.1, "bass": -3.5, "lowMid": -6.5, "mid": -12.2, "presence": -23.6, "air": -27.3}
+EQ_STRENGTH = 0.6
+EQ_MOST = {"sub": (-8.0, 3.0), "bass": (-6.0, 4.0), "lowMid": (-6.0, 4.0), "mid": (-6.0, 5.0),
+           "presence": (-6.0, 6.0), "air": (-6.0, 6.0)}
+
+
+# ---------------------------------------------------------------- filters in frequency
+
+def _nfft(n: int) -> int:
+    # Room either side for the filters' ringing, so nothing wraps round.
+    return 1 << int(math.ceil(math.log2(n + 2 * SR)))
+
+
+def _freqs(nfft: int) -> np.ndarray:
+    return np.fft.rfftfreq(nfft, 1.0 / SR)
+
+
+def _filter(y: np.ndarray, mag: np.ndarray, nfft: int) -> np.ndarray:
+    """Zero-phase filter with magnitude `mag` (one value per rfft bin)."""
+    pad = SR
+    x = np.pad(y, ((0, 0), (pad, nfft - y.shape[1] - pad)))
+    out = np.fft.irfft(np.fft.rfft(x, axis=1) * mag[None, :], n=nfft, axis=1)
+    return out[:, pad:pad + y.shape[1]]
+
+
+def _biquad_mag(b, a, f: np.ndarray) -> np.ndarray:
+    w = 2 * np.pi * f / SR
+    z = np.exp(-1j * w)
+    return np.abs((b[0] + b[1] * z + b[2] * z * z) / (a[0] + a[1] * z + a[2] * z * z))
+
+
+def _k_weight(f: np.ndarray) -> np.ndarray:
+    """BS.1770 K-weighting's magnitude (the shelf and high pass pyloudnorm uses)."""
+    G, Q, fc = 4.0, 1 / math.sqrt(2), 1500.0
+    A = 10 ** (G / 40)
+    w0 = 2 * math.pi * fc / SR
+    al = math.sin(w0) / (2 * Q)
+    c = math.cos(w0)
+    shelf = _biquad_mag(
+        [A * ((A + 1) + (A - 1) * c + 2 * math.sqrt(A) * al), -2 * A * ((A - 1) + (A + 1) * c),
+         A * ((A + 1) + (A - 1) * c - 2 * math.sqrt(A) * al)],
+        [(A + 1) - (A - 1) * c + 2 * math.sqrt(A) * al, 2 * ((A - 1) - (A + 1) * c),
+         (A + 1) - (A - 1) * c - 2 * math.sqrt(A) * al], f)
+    Q, fc = 0.5, 38.0
+    w0 = 2 * math.pi * fc / SR
+    al = math.sin(w0) / (2 * Q)
+    c = math.cos(w0)
+    hp = _biquad_mag([(1 + c) / 2, -(1 + c), (1 + c) / 2], [1 + al, -2 * c, 1 - al], f)
+    return shelf * hp
+
+
+# ---------------------------------------------------------------- loudness
+
+def _k(y: np.ndarray) -> np.ndarray:
+    nfft = _nfft(y.shape[1])
+    return _filter(y, _k_weight(_freqs(nfft)), nfft)
+
+
+def _steps(y: np.ndarray, weighted: bool = False) -> np.ndarray:
+    """K-weighted mean square of every 100 ms, summed over channels."""
+    k = y if weighted else _k(y)
+    step = SR // 10
+    n = k.shape[1] // step
+    if n == 0:
+        return np.zeros(0)
+    return (k[:, : n * step].reshape(k.shape[0], n, step) ** 2).mean(axis=2).sum(axis=0)
+
+
+def _windows(steps: np.ndarray, width: int) -> np.ndarray:
+    if len(steps) < width:
+        return np.zeros(0)
+    c = np.cumsum(np.r_[0.0, steps])
+    return (c[width:] - c[:-width]) / width
+
+
+def integrated(y: np.ndarray, steps: np.ndarray | None = None) -> float:
+    """Integrated loudness, BS.1770-4: 400 ms blocks, 75 per cent overlap,
+    gated at -70 LUFS and 10 LU under the ungated mean."""
+    s = _steps(y) if steps is None else steps
+    z = _windows(s, 4)
+    if len(z) == 0:
+        return -70.0
+    lk = -0.691 + 10 * np.log10(np.maximum(z, 1e-12))
+    z = z[lk > -70]
+    if len(z) == 0:
+        return -70.0
+    rel = -0.691 + 10 * math.log10(z.mean()) - 10
+    z = z[-0.691 + 10 * np.log10(z) > rel]
+    return float(-0.691 + 10 * math.log10(z.mean())) if len(z) else -70.0
+
+
+def short_term(y: np.ndarray, seconds: float = 1.0, steps: np.ndarray | None = None) -> np.ndarray:
+    """Loudness of every `seconds` window, one value per 100 ms (window start)."""
+    s = _steps(y) if steps is None else steps
+    return -0.691 + 10 * np.log10(np.maximum(_windows(s, int(round(seconds * 10))), 1e-12))
+
+
+def _mean_db(v: np.ndarray) -> float:
+    return float(10 * np.log10(np.mean(10 ** (v / 10)))) if len(v) else -70.0
+
+
+def rise(y: np.ndarray, at: float, steps: np.ndarray | None = None) -> tuple[float, float]:
+    """How far the 2 s from `at` climb over the 4 s before it (1 s
+    short-term loudness), and how much louder the loudest 2 s of the track
+    are than those 2 s (0 when the drop is the loudest moment)."""
+    s = _steps(y) if steps is None else steps
+    st1 = short_term(y, 1.0, s)
+    st2 = short_term(y, 2.0, s)
+    i = int(round(at * 10))
+    if i < 10 or i >= len(st2):
+        return 0.0, 0.0
+    after = _mean_db(st1[i:i + 11])
+    before = _mean_db(st1[max(0, i - 40):max(1, i - 9)])
+    # The drop's own level: its loudest 2 s starting within a second of it.
+    return after - before, float(max(0.0, st2.max() - st2[i:i + 11].max()))
+
+
+def true_peak(y: np.ndarray) -> float:
+    return 20 * math.log10(max(float(_oversampled_block_peaks(y, 64).max()), 1e-9))
+
+
+def _oversampled_block_peaks(y: np.ndarray, block: int) -> np.ndarray:
+    """The 4x oversampled peak of every `block` samples, over both channels."""
+    n = y.shape[1]
+    nb = int(math.ceil(n / block))
+    x = np.pad(y, ((0, 0), (0, nb * block - n)))
+    up = np.fft.irfft(np.fft.rfft(x, axis=1), n=4 * x.shape[1], axis=1) * 4
+    return np.abs(up).reshape(y.shape[0], nb, 4 * block).max(axis=2).max(axis=0)
+
+
+# ---------------------------------------------------------------- the stages
+
+def band_levels(y: np.ndarray) -> dict:
+    mono = y.mean(axis=0)
+    p = np.abs(np.fft.rfft(mono)) ** 2
+    f = np.fft.rfftfreq(len(mono), 1.0 / SR)
+    total = p[(f >= 20) & (f <= 16000)].sum()
+    return {name: 10 * math.log10(max(p[(f >= lo) & (f < hi)].sum(), 1e-20) / max(total, 1e-20))
+            for name, lo, hi in BANDS}
+
+
+def eq_curve(y: np.ndarray, f: np.ndarray) -> tuple[np.ndarray, dict]:
+    """The corrective EQ for `y` as a smooth gain over frequency, and its
+    per-band gains in dB. Band shares move together (raising one lowers the
+    others' share), so the gains are found over a few rounds."""
+    have = band_levels(y)
+    full = {b: 0.0 for b in CURVE}
+    for _ in range(8):
+        lin = {b: 10 ** ((have[b] + full[b]) / 10) for b in CURVE}
+        total = sum(lin.values())
+        for b in CURVE:
+            full[b] += CURVE[b] - 10 * math.log10(lin[b] / total)
+    # Part of the way, within limits: corrective, not a new sound.
+    gains = {}
+    for b in CURVE:
+        lo, hi = EQ_MOST[b]
+        gains[b] = float(min(hi, max(lo, EQ_STRENGTH * full[b])))
+    # Gains placed at each band's centre on a log axis, joined smoothly.
+    centres = np.array([math.sqrt(lo * hi) for _, lo, hi in BANDS])
+    g = np.array([gains[b] for b, _, _ in BANDS])
+    lf = np.log10(np.maximum(f, 1.0))
+    db = np.interp(lf, np.log10(centres), g)
+    # A gentle high pass at 25 Hz takes rumble nobody hears.
+    hp = 1.0 / np.sqrt(1.0 + (25.0 / np.maximum(f, 1e-3)) ** 8)
+    return 10 ** (db / 20) * hp, gains
+
+
+def _envelope_db(x: np.ndarray, block: int) -> np.ndarray:
+    nb = len(x) // block
+    if nb == 0:
+        return np.zeros(0)
+    return 10 * np.log10(np.maximum((x[: nb * block].reshape(nb, block) ** 2).mean(axis=1), 1e-12))
+
+
+def _compress_gain(env_db: np.ndarray, threshold: float, ratio: float, knee: float,
+                   attack: float, release: float, block_s: float) -> np.ndarray:
+    """Gain in dB for each block: a soft-knee compressor's static curve,
+    smoothed with attack and release time constants."""
+    over = env_db - threshold
+    gr = np.where(over <= -knee / 2, 0.0,
+                  np.where(over >= knee / 2, over * (1 - 1 / ratio),
+                           (1 - 1 / ratio) * (over + knee / 2) ** 2 / (2 * knee)))
+    a = math.exp(-block_s / attack)
+    r = math.exp(-block_s / release)
+    out = np.zeros_like(gr)
+    g = 0.0
+    for i, v in enumerate(gr):
+        g = a * g + (1 - a) * v if v > g else r * g + (1 - r) * v
+        out[i] = g
+    return -out
+
+
+def _apply_block_gain(y: np.ndarray, gain_db: np.ndarray, block: int) -> np.ndarray:
+    n = y.shape[1]
+    centres = (np.arange(len(gain_db)) + 0.5) * block
+    g = np.interp(np.arange(n), centres, 10 ** (gain_db / 20)) if len(gain_db) else np.ones(n)
+    return y * g[None, :]
+
+
+def low_end(y: np.ndarray, f: np.ndarray, nfft: int) -> np.ndarray:
+    """Below 120 Hz: mono, and held steady by a slow 3:1 compressor."""
+    lowmag = 1.0 / np.sqrt(1.0 + (f / 120.0) ** 8)
+    low = _filter(y, lowmag, nfft)
+    high = y - low
+    mono = low.mean(axis=0)
+    block = 441
+    env = _envelope_db(mono, block)
+    if len(env) == 0:
+        return y
+    thr = float(np.percentile(env, 70))
+    gain = _compress_gain(env, thr, 3.0, 6.0, 0.03, 0.25, block / SR)
+    low = _apply_block_gain(np.stack([mono, mono]), gain, block)
+    return high + low
+
+
+def glue(y: np.ndarray) -> np.ndarray:
+    """2:1 over the whole mix, about 2 dB on the loudest passages."""
+    block = 441
+    env = _envelope_db(y.mean(axis=0), block)
+    if len(env) == 0:
+        return y
+    thr = float(np.percentile(env, 90)) - 3.0
+    gain = _compress_gain(env, thr, 2.0, 6.0, 0.03, 0.3, block / SR)
+    return _apply_block_gain(y, gain, block)
+
+
+RANGE_FREE = 6.0
+RANGE_RATIO = 2.0
+RANGE_MOST = 8.0
+
+
+def level_range(y: np.ndarray) -> tuple[np.ndarray, float]:
+    """A slow ride on passages far under the track's loud level: more than
+    RANGE_FREE LU under it, the 3 s loudness is brought up at RANGE_RATIO:1
+    (at most RANGE_MOST dB), so a build lifts with purpose instead of
+    wandering from near silence. Silence, the first second and the ring-out
+    at the end are left alone. Answers the audio and the most it raised."""
+    n = y.shape[1]
+    st3 = short_term(y, 3.0)
+    if len(st3) < 10:
+        return y, 0.0
+    loud = float(np.percentile(st3[st3 > -70], 95)) if (st3 > -70).any() else -70.0
+    deficit = loud - st3
+    lift = np.clip((deficit - RANGE_FREE) * (1 - 1 / RANGE_RATIO), 0.0, RANGE_MOST)
+    lift[deficit > 30] = 0.0  # silence and breaths stay as they are
+    if lift.max() < 0.1:
+        return y, 0.0
+    lift = np.convolve(np.pad(lift, 10, mode="edge"), np.ones(21) / 21, mode="valid")
+    t = (np.arange(len(lift)) / 10 + 1.5) * SR
+    gain = np.interp(np.arange(n), t, lift, left=float(lift[0]), right=0.0)
+    # Not into the ring-out: eased off over the last 3 s.
+    gain *= np.interp(np.arange(n), [n - 3 * SR, n - 1.5 * SR], [1.0, 0.0])
+    gain *= np.interp(np.arange(n), [0, SR], [0.0, 1.0])
+    return y * (10 ** (gain / 20))[None, :], float(lift.max())
+
+
+def narrow(y: np.ndarray) -> tuple[np.ndarray, float]:
+    """Side lowered until it sits at least 4 dB under mid (a mono sum then
+    loses about a dB at most). Answers the side gain used."""
+    mid, side = (y[0] + y[1]) / 2, (y[0] - y[1]) / 2
+    em, es = float((mid ** 2).mean()), float((side ** 2).mean())
+    if em <= 0 or es <= 0:
+        return y, 1.0
+    ratio = 10 * math.log10(es / em)
+    if ratio <= -4.0:
+        return y, 1.0
+    k = 10 ** ((-4.0 - ratio) / 20)
+    side = side * k
+    return np.stack([mid + side, mid - side]), k
+
+
+def ride(y: np.ndarray, at: float) -> tuple[np.ndarray, float, float]:
+    """The fader ride that keeps the asked moment the biggest: the build is
+    lowered until the drop rises DROP_RISE over it (at most 6 dB, with a short
+    breath before the drop), and every 2 s after the drop louder than the
+    drop is brought down to it. Answers the audio, the build cut and the most
+    taken off after the drop."""
+    n = y.shape[1]
+    i = int(at * SR)
+    k = int(round(at * 10))
+    total_cut = total_took = 0.0
+    for _ in range(3):
+        steps = _steps(y)
+        st2 = short_term(y, 2.0, steps)
+        if k + 11 >= len(st2):
+            break
+        gain_db = np.zeros(n)
+        drop = float(st2[k:k + 11].max())
+        excess = np.maximum(0.0, st2[k + 11:] - drop)
+        took = 0.0
+        if len(excess) > 10 and excess.max() > 0.1:
+            # Smoothed over a second so it reads as a ride, not a pump; the
+            # max comes first so every loud window stays covered.
+            wide = np.lib.stride_tricks.sliding_window_view(np.pad(excess, 10, mode="edge"), 21).max(axis=1)
+            excess = np.convolve(np.pad(wide, 5, mode="edge"), np.ones(11) / 11, mode="valid")
+            took = float(excess.max())
+            # Window j covers j/10 to j/10 + 2 s; its cut sits at its centre.
+            t = ((np.arange(len(excess)) + k + 11) / 10 + 1.0) * SR
+            ramp_in = np.interp(np.arange(n), [i + 1.5 * SR, i + 2.5 * SR], [0.0, 1.0])
+            gain_db -= np.interp(np.arange(n), t, excess, left=0.0, right=float(excess[-1])) * ramp_in
+        y2 = y * (10 ** (gain_db / 20))[None, :]
+        r, _ = rise(y2, at)
+        cut = float(min(6.0 - total_cut, max(0.0, DROP_RISE - r)))
+        if cut > 0.05:
+            build = np.zeros(n)
+            build[:i] = -cut
+            breath = int(0.5 * SR)
+            if total_cut == 0:
+                build[max(0, i - breath):i] = np.linspace(-cut, -cut - 6.0, i - max(0, i - breath))
+            y2 = y2 * (10 ** (build / 20))[None, :]
+        y = y2
+        total_cut += max(cut, 0.0)
+        total_took = max(total_took, took)
+        if cut <= 0.05 and took <= 0.1:
+            break
+    return y, total_cut, total_took
+
+
+def _limiter_gain(peaks: np.ndarray, level: float, ceiling: float, block: int, n: int) -> np.ndarray:
+    """The per-sample gain of a true peak limiter for a signal whose 4x
+    oversampled block peaks are `peaks`, played at `level` (linear): 6 ms
+    look-ahead, 80 ms release; at any block it is never more than that
+    block needs."""
+    need = np.minimum(1.0, ceiling / np.maximum(peaks * level, 1e-12))
+    if need.min() >= 1.0:
+        return np.ones(n)
+    L = 4
+    gmin = np.lib.stride_tricks.sliding_window_view(np.pad(need, L, mode="edge"), 2 * L + 1).min(axis=1)
+    smooth = np.lib.stride_tricks.sliding_window_view(np.pad(gmin, L, mode="edge"), 2 * L + 1).mean(axis=1)
+    rel = 1 - math.exp(-block / SR / 0.08)
+    g = np.empty_like(smooth)
+    cur = 1.0
+    for j, v in enumerate(smooth.tolist()):
+        cur = v if v < cur else min(v, cur + (1.0 - cur) * rel)
+        g[j] = cur
+    centres = (np.arange(len(g)) + 0.5) * block
+    return np.interp(np.arange(n), centres, g)
+
+
+def limit(y: np.ndarray, ceiling_db: float = LIMIT_AT) -> np.ndarray:
+    """True peak limiter on its own (see `_limiter_gain`)."""
+    block = 64
+    peaks = _oversampled_block_peaks(y, block)
+    return y * _limiter_gain(peaks, 1.0, 10 ** (ceiling_db / 20), block, y.shape[1])[None, :]
+
+
+def _to_loudness(pre: np.ndarray, n: int) -> np.ndarray:
+    """Gain to the target, the limiter, and the gain corrected by what the
+    limiter took, until the level lands. The limiter's gain moves slowly next
+    to the K-weighting's response, so each try's loudness is read from the
+    weighted signal times that gain rather than weighted again."""
+    kpre = _k(pre)
+    block = 64
+    peaks = _oversampled_block_peaks(pre, block)
+    ceiling = 10 ** (LIMIT_AT / 20)
+    g = TARGET_LUFS - integrated(pre, _steps(kpre, weighted=True))
+    for _ in range(6):
+        gain = _limiter_gain(peaks, 10 ** (g / 20), ceiling, block, n) * 10 ** (g / 20)
+        miss = TARGET_LUFS - integrated(None, _steps(kpre * gain[None, :], weighted=True))
+        if abs(miss) < 0.05:
+            break
+        g += miss
+    return pre * gain[None, :]
+
+
+def master(y: np.ndarray, peak: float | None = None) -> tuple[np.ndarray, dict]:
+    """The whole stage. `y` is (samples, channels) or (samples,) float audio
+    at 44.1 kHz, as the generator writes it; answers the same shape and what
+    was done."""
+    mono_in = y.ndim == 1
+    x = np.stack([y, y]) if mono_in else y.T.astype(np.float64)
+    n = x.shape[1]
+    if n < SR:
+        return y, {}
+    nfft = _nfft(n)
+    f = _freqs(nfft)
+    mag, gains = eq_curve(x, f)
+    x = _filter(x, mag, nfft)
+    x = low_end(x, f, nfft)
+    x = glue(x)
+    x, lifted = level_range(x)
+    x, side_gain = narrow(x)
+    cut = took = 0.0
+    if peak is not None and 1.0 < peak < n / SR - 2.0:
+        x, cut, took = ride(x, peak)
+    pre = x
+    for _ in range(3):
+        out = _to_loudness(pre, n)
+        if peak is None or not 1.0 < peak < n / SR - 2.0:
+            break
+        # The limiter takes most from the loudest passage, the drop: if
+        # that took the rise under 3 dB, the build goes down by the rest.
+        r, _ = rise(out, peak)
+        if r >= DROP_RISE - 0.3 or cut >= 6.0:
+            break
+        more = min(6.0 - cut, DROP_RISE + 0.3 - r)
+        pre = pre * np.where(np.arange(n) < int(peak * SR), 10 ** (-more / 20), 1.0)[None, :]
+        cut += more
+    # A last guard: the measured true peak at or under the ceiling (the
+    # gain is joined between blocks, so a sample can sit a hair over).
+    tp = true_peak(out)
+    if tp > CEILING_DBTP - 0.05:
+        out = out * 10 ** ((CEILING_DBTP - 0.1 - tp) / 20)
+        tp = CEILING_DBTP - 0.1
+    # Keep the file's last samples ending on silence, as the generator left them.
+    fade = min(n, int(0.02 * SR))
+    out[:, -fade:] *= np.linspace(1, 0, fade)[None, :]
+    steps = _steps(out)
+    done = {"eq": {b: round(v, 1) for b, v in gains.items()}, "sideGain": round(side_gain, 2),
+            "buildCut": round(cut, 1), "afterDropCut": round(took, 1),
+            "rangeLift": round(lifted, 1), "lufs": round(integrated(out, steps), 1), "truePeak": round(tp, 1)}
+    if peak is not None:
+        r, gap = rise(out, peak, steps)
+        done.update(rise=round(r, 1), loudestGap=round(gap, 1))
+    out = out.astype(np.float32)
+    return (out[0] if mono_in else out.T), done

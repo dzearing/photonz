@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-11-29-generated-music-after-the-mix-and-master-the-same-four-takes.mp4",
+    "title": "Generated music after the mix and master: the same four takes",
+    "added": "2026-11-29T13:03:27.375Z",
+    "task": "generated-music-sounds-commercial-mixed-and-mast",
+    "madeOn": "main at 51eeca836 plus this task's master stage, Stable Audio 3 medium, offline (not the Dev app)",
+    "kind": "after",
+    "notes": "The same takes through the new master: all at -14 LUFS with peaks under -1 dBTP, the drop the loudest moment. Listen for level and punch; the harmony is unchanged. Blind pairs of all twelve are on the Listen page."
+  },
+  {
+    "file": "2026-11-29-generated-music-before-the-mix-and-master-four-of-the-twelve.mp4",
+    "title": "Generated music before the mix and master: four of the twelve test requests",
+    "added": "2026-11-29T13:03:21.262Z",
+    "task": "generated-music-sounds-commercial-mixed-and-mast",
+    "madeOn": "main at 51eeca836 plus this task's master stage, Stable Audio 3 medium, offline (not the Dev app)",
+    "kind": "before",
+    "notes": "20 s around each drop (calm 1, epic 2, tense 1, corporate 2) as the model made them: levels from -17.8 to -16.3 LUFS, three of four peaking over 0 dBTP, the epic one with a 15 LU loudness range."
+  },
+  {
     "file": "2026-11-29-opening-a-video-from-finder-after-only-the-video-s-window-at.mp4",
     "title": "Opening a video from Finder, after: only the video's window, at its full size",
     "added": "2026-11-29T09:10:36.673Z",

@@ -1,0 +1,31 @@
+{
+  "feature": "Generated music, mixed and mastered, with a quality score and blind listening",
+  "epic": "video-sizzle",
+  "summary": "Every track Make Music writes now goes through a mix and master before you hear it: EQ toward real production music, a mono low end, glue, the drop kept the loudest moment, -14 LUFS with peaks under -1 dBTP. A new Listen page on the dashboard plays the twelve test requests blind, before against after, so your ears can judge it.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default, with the music model set up in Settings > Music. The master ships inside the app's music tools, so the Dev app needs the rebuild the loop now does after this commit (it used to skip changes outside the app's Swift code). Measured offline with Scripts/music-score (score.sh, separation.py, aesthetics.sh) and in the probe with make-music-for-an-edit-walk and music-peaks-at-the-drop-marker-walk. Numbers in 2026-11-29-music-quality-master.md.",
+  "switched": {},
+  "try": [
+    { "do": "On the dashboard, open Project > Status & progress > Listen.", "shot": "2026-11-29-music-listen-page.png" },
+    { "do": "For each of the twelve requests play A and B, give each a commercial grade from 1 to 5, pick the better one and press Next." },
+    { "do": "In Photonz Dev open any video, mark a Drop with Sequence > Mark as Drop, then Sequence > Make Music… and press Make.", "shot": "2026-11-29-music-master-drop-walk-sc.png" },
+    { "do": "Play the edit across the Drop: the music should hit hardest right there and never get louder after it." },
+    { "do": "Make music twice more in different moods and play them back to back: they should sit at the same level." },
+    { "do": "On the dashboard's Reels page, play the before and after reels of the same four takes." }
+  ],
+  "evaluate": [
+    "Across the twelve blind pairs, do you prefer the mastered version in at least 3 of every 4?",
+    "Does any mastered track sound duller, harsher or more squashed than its before?",
+    "Does the drop now land as the biggest moment, with a build that lifts rather than wanders?",
+    "Do the chord progressions still sound random to you in some tracks? Which ones?"
+  ],
+  "rough": [
+    "Not closed: the bar is 9 of 12 tracks inside the reference range on every line plus your blind votes. After the master 8 of 12 are (0 of 12 before); tense 1, tense 2, calm 2 and epic 1 still miss on loudness range, level wander, key strength or key steadiness.",
+    "That bar is stricter than real music meets: judged the same way, only 9 of 48 reference measurements are inside on every line. Your votes decide whether the bar or the music moves next.",
+    "The harmony lines do not yet tell real production music from ours: the baseline passes them as often as the references do, and two ways of reading key steadiness disagree on 30 to 60 s tracks. So nothing here changes the progressions yet.",
+    "Prompting the key and the progression in words was tried: the asked key came back in 9 of 12, but keys held less steadily (0.48 against 0.58), so it was not kept. Ranking takes by key steadiness was not kept either, since that measure is mostly noise at this length.",
+    "Building the track section by section and giving the model a composed sketch to follow (the task's options b and c) are not tried yet; they are the next step for the progressions.",
+    "Meta's Audiobox Aesthetics (CC-BY 4.0) rates references and ours about the same on production quality (median 7.85 against 7.92 of 10) and a tenth lower after the master; its enjoyment score does flag both tense tracks and one epic as the weakest.",
+    "A 20 s take with the drop at 0:12 still has a 19.7 LU loudness range: its build starts near silence and the range ride lifts at most 8 dB.",
+    "No mock covers the master or the Listen page (dashboard infrastructure, not app UI)."
+  ]
+}

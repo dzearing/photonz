@@ -1,0 +1,165 @@
+{
+ "round": "Master stage, round 1",
+ "task": "generated-music-sounds-commercial-mixed-and-mast",
+ "made": "2026-11-29T13:01:33.327Z",
+ "old": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/before",
+ "new": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/master-only",
+ "pairs": [
+  {
+   "id": "master-stage-round-1-calm-1",
+   "label": "Request 1: calm 1",
+   "file": "calm-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-calm-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-calm-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "id": "master-stage-round-1-calm-2",
+   "label": "Request 2: calm 2",
+   "file": "calm-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-calm-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-calm-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "id": "master-stage-round-1-corporate-1",
+   "label": "Request 3: corporate 1",
+   "file": "corporate-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-corporate-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-corporate-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "id": "master-stage-round-1-corporate-2",
+   "label": "Request 4: corporate 2",
+   "file": "corporate-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-corporate-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-corporate-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "id": "master-stage-round-1-emotional-1",
+   "label": "Request 5: emotional 1",
+   "file": "emotional-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-emotional-1-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-emotional-1-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "id": "master-stage-round-1-emotional-2",
+   "label": "Request 6: emotional 2",
+   "file": "emotional-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-emotional-2-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-emotional-2-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "id": "master-stage-round-1-epic-1",
+   "label": "Request 7: epic 1",
+   "file": "epic-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-epic-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-epic-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "id": "master-stage-round-1-epic-2",
+   "label": "Request 8: epic 2",
+   "file": "epic-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-epic-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-epic-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "id": "master-stage-round-1-playful-1",
+   "label": "Request 9: playful 1",
+   "file": "playful-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-playful-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-playful-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "id": "master-stage-round-1-playful-2",
+   "label": "Request 10: playful 2",
+   "file": "playful-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-playful-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-playful-2-b.m4a",
+    "version": "old"
+   }
+  },
+  {
+   "id": "master-stage-round-1-tense-1",
+   "label": "Request 11: tense 1",
+   "file": "tense-1.wav",
+   "a": {
+    "audio": "master-stage-round-1-tense-1-a.m4a",
+    "version": "old"
+   },
+   "b": {
+    "audio": "master-stage-round-1-tense-1-b.m4a",
+    "version": "new"
+   }
+  },
+  {
+   "id": "master-stage-round-1-tense-2",
+   "label": "Request 12: tense 2",
+   "file": "tense-2.wav",
+   "a": {
+    "audio": "master-stage-round-1-tense-2-a.m4a",
+    "version": "new"
+   },
+   "b": {
+    "audio": "master-stage-round-1-tense-2-b.m4a",
+    "version": "old"
+   }
+  }
+ ]
+}

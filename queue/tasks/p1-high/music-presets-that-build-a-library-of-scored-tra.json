@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T05:34:35.665Z",
+  "updated": "2026-11-29T13:08:03.414Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -89,6 +89,10 @@
     {
       "t": "2026-11-29T05:34:35.664Z",
       "note": "Hill climb with the score from generated-music-sounds-commercial-mixed-and-mast, and every preset goes through its master stage."
+    },
+    {
+      "t": "2026-11-29T13:08:03.413Z",
+      "note": "The music quality score to climb on is built: Scripts/music-score/score.sh report <take or folder> --json (21 lines against reference.json from 16 production cues; summary.py, separation.py; aesthetics.sh for Audiobox). Every take is mastered by the generator already. Caveat from calibration: the harmony lines do not yet separate real music from ours, so do not climb on them alone; see generated-music-sounds-commercial-mixed-and-mast."
     }
   ]
 }

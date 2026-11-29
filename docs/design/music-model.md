@@ -157,6 +157,70 @@ and the take in use wears a check. Takes live with the editor window, not the
 document, so a reopened edit's shelf starts with Make Music alone. Walk:
 `music-shelf-in-the-library-walk`.
 
+## The mix and master (`Scripts/music-model/master.py`)
+
+Every take passes through it before it reaches the person
+(`compose.mastered`, after the takes are made and before they are ranked),
+asked for on 2026-11-28 because the model's own output was not commercial
+grade: levels from -18.7 to -11.5 LUFS, true peaks over 0 dBTP with clipped
+samples, a loudness range up to 19 LU, and a drop that was sometimes not the
+loudest moment. Pure numpy, so it ships in the music tools Settings already
+installs, deterministic, about 1 s for 30 s of music and 2 to 3 s for 60 s:
+
+1. EQ toward the median tonal balance of 16 production library cues (six
+   bands, 60 per cent of the way, within -8 to +6 dB per band), linear phase.
+2. Below 120 Hz made mono and held by a slow 3:1 compressor.
+3. Glue: 2:1 over the whole mix, about 2 dB on the loudest passages.
+4. Range: passages more than 6 LU under the loud level brought up at 2:1 (at
+   most 8 dB), never into silence, the first second or the ring-out.
+5. Width: side held at least 4 dB under mid, so a mono sum loses little.
+6. The drop: the build lowered until the drop rises 3.5 dB over the 4 s before
+   it (at most 6 dB), and every 2 s after the drop louder than the drop
+   brought down to it, so the asked moment is the loudest.
+7. Loudness: -14 LUFS integrated (BS.1770, gated), a 4x oversampled
+   look-ahead true peak limiter, iterated until the level lands within 0.1
+   LU; true peak at or under -1 dBTP. If the limiter took the drop under
+   3.2 dB, the build goes down by the rest and it runs again.
+
+A mastered take's `jump` is its K-weighted rise (the measure the master holds),
+and it carries `master`: the EQ per band, the build cut, what was taken off
+after the drop, the range lift, LUFS, true peak, rise and how far the loudest
+2 s sit over the drop. Checks: `Scripts/music-model/test_master.py`, run with
+the music tools' Python (plain asserts, numpy only).
+
+## The music quality score (`Scripts/music-score/`)
+
+`score.sh report <file or folder> [--prompts prompts.json]` judges any audio
+file line by line against the range of real production music: loudness
+(integrated, range, true peak), punch (crest, the drop's rise, the loudest
+moment over the drop), tonal balance (distance in dB from the reference
+curve), width (side against mid, mono loss, side under 150 Hz), harmony (key
+strength and steadiness, chord changes on the bar line, how much repeats 4
+or 8 bars on), structure (sections from self-similarity, their level wander),
+tempo steadiness and artefacts (clipping, noise floor, transient sharpness,
+warble on held notes). It runs in its own environment built by uv (librosa
+ISC, pyloudnorm MIT, scipy and numpy BSD, soundfile BSD), never in the app.
+`aesthetics.sh` adds Meta's Audiobox Aesthetics (CC-BY 4.0) as a learned
+second opinion. `make-set.py` makes the fixed 12 requests in `prompts.json`
+the way the app does; `separation.py` says how well the score tells the
+references from a set.
+
+`reference.json` holds numbers only: 16 cues from production music libraries
+(Audio Network, Made My Day Music, Audiomachine) in the six moods, each
+measured whole and as 30 s and 60 s cuts; a line's range is the 10th to 90th
+percentile, one-sided where more (or less) is only better; true peak and
+clipping are held to the delivery standard (-1 dBTP, none) since the
+references are YouTube encodes. The music itself stays in
+`~/Library/Caches/photonz-music-quality/refs`, never in the repo.
+
+What calibration showed (2026-11-29): the loudness, peak, punch and range
+lines separate the model's output from the references; the harmony lines do
+not yet (the model passes them as often as the references, and two
+implementations of key steadiness disagree on 30 to 60 s tracks), so they
+are not yet a measure of the "random progression" a listener hears. The
+user's blind votes on the dashboard's Listen page (`queue/bin/listen.mjs`)
+are the judge there.
+
 ## Not built yet
 
 * Any marker name but Drop from a person's hand: the model takes any name

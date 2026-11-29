@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-29T05:34:35.358Z",
-  "updated": "2026-11-29T10:54:16.986Z",
+  "updated": "2026-11-29T13:09:31.153Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28, after listening to the music model comparison reels (Reels page: 'Music model: Stable Audio 3 in six moods, fitted to 30 s with a drop at 20 s' and 'Music model: ACE-Step 1.5 in the same six moods'): \"the music is bad but it's not commercial grade from what i've heard. It isn't equalized, doesn't have dynamic range, sometimes the progression is random rather than understandable. See what you can do to eval and improve quality of the generations\".\n\nMeasured by the intake window (ffmpeg ebur128 and volumedetect on band filtered copies, each 30 s mood of the reels; script copied to /tmp/music-measure.sh), Stable Audio 3, the chosen model: integrated -12.2, -17.9, -17.2, -18.2, -11.7, -15.3 LUFS; LRA 11.1, 10.8, 19.9, 6.8, 7.9, 10.1 LU; true peak 0.1, -1.0, -0.2, -0.3, -0.3, -0.8 dBTP; crest 13.5 to 21.4 dB; band level against the full signal above 4 kHz -17.2, -26.7, -17.9, -15.3, -19.6, -18.3 dB, below 120 Hz as high as -0.7 dB (bass heavy). ACE-Step was similar, with one track at -37 dB above 4 kHz (dull). Six board films over 30 s from 10 s in: LRA 1.7 to 11.4 (most 2 to 6), crest 13.5 to 15.6 dB; those mix voice and music, so they are a loose check only, hence the calibration item. Read 'no dynamic range' as the user hears it: no deliberate contrast and punch (builds that lift, a drop that hits); the numbers show the level wanders a lot, which is not the same thing as good dynamics.\n\nWhere things are: the generator is Stable Audio 3 behind Scripts/music-model/server.py (POST /compose with prompt, seconds, bpm, peak, takes), chosen in queue/audits/2026-11-28-music-model-comparison.md; its app wiring is photonz-writes-the-music-an-ai-music-model-built (in progress at seq 20.5). The presets hill climbing task (music-presets-that-build-a-library-of-scored-tra, seq 20.6) needs this score to climb on, so this task runs between them. Do not hold up the generator's app wiring for this: the master stage slots in after generation.\n\nTraps: never tune the score only against our own generations; never let a limiter hit the loudness target by flattening the build; mono check the width; do not ship any reference music or put it in git; analysis libraries can be AGPL or non commercial, which is fine for a measuring script but not for anything shipped in the app, so keep them apart. The blind listening page and its votes are dashboard and queue infrastructure (docs/design/mocks, queue/), not app code.",
@@ -36,6 +36,40 @@
     {
       "t": "2026-11-29T10:54:16.985Z",
       "note": "also: on a 20 s take made with a Drop marker at 0:12 (music-peaks-at-the-drop-marker-walk, 2026-11-29) the second after the drop was 4.0 dB over the 4 s before it, yet the loudest second came at 0:16: the music kept building past the drop. The mix stage should make the asked moment the loudest one, not only louder than before it."
+    },
+    {
+      "t": "2026-11-29T12:36:11.491Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T13:08:02.111Z",
+      "note": "Built (claim 1): the music quality score (Scripts/music-score: score.sh report/calibrate/rejudge, 21 lines; librosa ISC, pyloudnorm MIT, scipy/numpy/soundfile BSD; aesthetics.sh adds Audiobox Aesthetics, CC-BY 4.0, measuring only), calibrated on 16 production library cues (Audio Network, Made My Day Music, Audiomachine; 6 moods; whole + 30 s + 60 s cuts = 48 measurements; refs in ~/Library/Caches/photonz-music-quality/refs, numbers only in reference.json). The fixed 12 requests: Scripts/music-score/prompts.json, made by make-set.py."
+    },
+    {
+      "t": "2026-11-29T13:08:02.269Z",
+      "note": "Built: the mix and master stage, Scripts/music-model/master.py (numpy only, ships in the music tools; bundled by build-app.sh; every take passes through it in compose.mastered). EQ toward the reference curve (60%, -8..+6 dB), mono low end + slow 3:1, 2:1 glue, a range ride (2:1 beyond 6 LU under, max 8 dB), side >= 4 dB under mid, the drop ride (build cut to a 3.5 dB rise, nothing after the drop louder than it), -14 LUFS + 4x oversampled true peak limiter at -1 dBTP. test_master.py 11 checks pass (60 s in 1.6-1.9 s, deterministic, levels within 1 LU). On the 12 baseline takes: all -14.0/-14.1 LUFS, TP -1.1..-1.3, rise 3.2..6.6 dB, loudest 2 s within 0.7 dB of the drop. Probe: make-music-for-an-edit-walk ok (take -14.0 LUFS, -1.3 dBTP); music-peaks-at-the-drop-marker-walk ok, take's drop now the loudest moment (gap 0.0, rise 3.5), which fixes the 10:54 note above."
+    },
+    {
+      "t": "2026-11-29T13:08:02.430Z",
+      "note": "Measured: before 0 of 12 inside the reference range on every line, after the master 8 of 12 (same takes). The bar is 9 of 12 plus votes: NOT reached. Out after the master: calm-2 (side narrow, keySteady 0), epic-1 (wander 2.7), tense-1 (range 12.0, repeats, wander 3.3, warble 0.9), tense-2 (keyStrength 0.28). Calibration caveat: the references themselves are inside on every line only 9 of 48 (leave one out), and the harmony lines do not separate refs from the baseline; two implementations of key steadiness (librosa CQT vs numpy FFT chroma) correlate 0.33 / -0.09 on 30-60 s tracks, so key steadiness is mostly noise at that length."
+    },
+    {
+      "t": "2026-11-29T13:08:02.720Z",
+      "note": "Steering tried: (a) key + progression + section words in the prompt (12 prompts): the asked tonic came back 9 of 12, but keySteady fell 0.58 -> 0.48 and changes on the bar 0.85 -> 0.72; not kept. (d) ranking takes by key steadiness: not kept, the measure is noise at this length. Chose shipping neither over shipping a prompt suffix because neither moved the score and the user's ears have not yet said the progressions improved. Next: (b) section by section continuation, (c) a composed chord/bass/drum sketch as init audio at partial strength, and a harmony measure that agrees with a listener (a chord recogniser such as madmom or Essentia, measuring only)."
+    },
+    {
+      "t": "2026-11-29T13:08:02.896Z",
+      "note": "Listening: dashboard Project > Listen (docs/design/mocks/pages/listen.html; dev-server /api/listen, /api/listen/vote, /listen/<audio>); queue/bin/listen.mjs make|report; votes in queue/listening/votes.jsonl, pairs (with the answer key) in queue/listening/pairs.json, audio in queue/listening/audio (gitignored). Round 1 is up: the 12 baseline takes against the same takes mastered. Reels: before and after of four takes. Also fixed: go-loop refresh_dev_app (and the dashboard's Dev-app-behind count) now also fire on Resources, Scripts/music-model, Scripts/picture-model and plugin/skills/photonz, which build-app.sh bundles; before, a master change would never have reached the Dev app."
+    },
+    {
+      "t": "2026-11-29T13:08:03.045Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-11-29T13:09:31.152Z",
+      "note": "Claim 1 shipped the music quality score (calibrated on 16 production cues), the mix and master every take now passes through (-14 LUFS, <= -1 dBTP, drop the loudest moment; verified in the probe), the blind Listen page with round 1 up, and before/after reels. Left open on purpose: the bar is 9 of 12 inside every line plus the user's votes; after the master it is 8 of 12, the harmony lines do not separate real music yet, and steering options (b) and (c) are untried. Next claim: read the votes (node queue/bin/listen.mjs report --scores <before> <after>), then try (b) and (c) for the progressions. Audit: queue/audits/2026-11-29-music-quality-master.json."
     }
-  ]
+  ],
+  "started": "2026-11-29T12:36:11.490Z",
+  "walks": []
 }

@@ -1,0 +1,6669 @@
+{
+ "made": "Scripts/music-score/score.sh calibrate",
+ "sources": [
+  {
+   "mood": "corporate",
+   "youtube": "wrSbpHtc5Fo",
+   "title": "Can't Get Better, Matthew Bento (Audio Network)"
+  },
+  {
+   "mood": "corporate",
+   "youtube": "TVqP9m2zr2U",
+   "title": "Get Myself Together, Matt Goodman (Audio Network)"
+  },
+  {
+   "mood": "corporate",
+   "youtube": "nOKx14S88aM",
+   "title": "Hard Action, Tristan Ivemy (Audio Network)"
+  },
+  {
+   "mood": "emotional",
+   "youtube": "rgZzn1BD8zg",
+   "title": "Fearless Emotion, Johnson and Bussey (Made My Day Music)"
+  },
+  {
+   "mood": "emotional",
+   "youtube": "L1l_rre6ZWs",
+   "title": "Lifted, Andrew Swarbrick (Audio Network)"
+  },
+  {
+   "mood": "emotional",
+   "youtube": "2Qw1arTI6KM",
+   "title": "Cold Mountains, Sunna Wehrmeijer (Audio Network)"
+  },
+  {
+   "mood": "playful",
+   "youtube": "LOs3uL4M0GA",
+   "title": "In A Rush, Bradley, Clarvis and Harland (Audio Network)"
+  },
+  {
+   "mood": "playful",
+   "youtube": "5FUq09gH0Jw",
+   "title": "Curiosity Shop, David O'Brien (Audio Network)"
+  },
+  {
+   "mood": "playful",
+   "youtube": "gsJxZuDhVK4",
+   "title": "Mischievous Pixies, Egan (Made My Day Music)"
+  },
+  {
+   "mood": "tense",
+   "youtube": "M6cLCF-YITU",
+   "title": "Undetermined Risk, Adao and Lee (Audio Network)"
+  },
+  {
+   "mood": "tense",
+   "youtube": "nIpBrqzSaZs",
+   "title": "Jobs On, Philip Guyler (Audio Network)"
+  },
+  {
+   "mood": "tense",
+   "youtube": "shI7svDO0gc",
+   "title": "An Unsettling Pattern, Christopher Baron (Audio Network)"
+  },
+  {
+   "mood": "calm",
+   "youtube": "qylUlcDVVTo",
+   "title": "Lake Constance, Henson and Smith (Audio Network)"
+  },
+  {
+   "mood": "calm",
+   "youtube": "4kxXMhqZjBE",
+   "title": "Ice Rain, Allaway and Lardner (Audio Network)"
+  },
+  {
+   "mood": "epic",
+   "youtube": "07OAywIfqFU",
+   "title": "Manifest (Audiomachine)"
+  },
+  {
+   "mood": "epic",
+   "youtube": "sQpgOzb35PU",
+   "title": "Hard and Fast (Audiomachine)"
+  }
+ ],
+ "tracks": [
+  "07OAywIfqFU.wav",
+  "07OAywIfqFU-30s.wav",
+  "07OAywIfqFU-60s.wav",
+  "2Qw1arTI6KM.wav",
+  "2Qw1arTI6KM-30s.wav",
+  "2Qw1arTI6KM-60s.wav",
+  "4kxXMhqZjBE.wav",
+  "4kxXMhqZjBE-30s.wav",
+  "4kxXMhqZjBE-60s.wav",
+  "5FUq09gH0Jw.wav",
+  "5FUq09gH0Jw-30s.wav",
+  "5FUq09gH0Jw-60s.wav",
+  "L1l_rre6ZWs.wav",
+  "L1l_rre6ZWs-30s.wav",
+  "L1l_rre6ZWs-60s.wav",
+  "LOs3uL4M0GA.wav",
+  "LOs3uL4M0GA-30s.wav",
+  "LOs3uL4M0GA-60s.wav",
+  "M6cLCF-YITU.wav",
+  "M6cLCF-YITU-30s.wav",
+  "M6cLCF-YITU-60s.wav",
+  "TVqP9m2zr2U.wav",
+  "TVqP9m2zr2U-30s.wav",
+  "TVqP9m2zr2U-60s.wav",
+  "gsJxZuDhVK4.wav",
+  "gsJxZuDhVK4-30s.wav",
+  "gsJxZuDhVK4-60s.wav",
+  "nIpBrqzSaZs.wav",
+  "nIpBrqzSaZs-30s.wav",
+  "nIpBrqzSaZs-60s.wav",
+  "nOKx14S88aM.wav",
+  "nOKx14S88aM-30s.wav",
+  "nOKx14S88aM-60s.wav",
+  "qylUlcDVVTo.wav",
+  "qylUlcDVVTo-30s.wav",
+  "qylUlcDVVTo-60s.wav",
+  "rgZzn1BD8zg.wav",
+  "rgZzn1BD8zg-30s.wav",
+  "rgZzn1BD8zg-60s.wav",
+  "sQpgOzb35PU.wav",
+  "sQpgOzb35PU-30s.wav",
+  "sQpgOzb35PU-60s.wav",
+  "shI7svDO0gc.wav",
+  "shI7svDO0gc-30s.wav",
+  "shI7svDO0gc-60s.wav",
+  "wrSbpHtc5Fo.wav",
+  "wrSbpHtc5Fo-30s.wav",
+  "wrSbpHtc5Fo-60s.wav"
+ ],
+ "curve": {
+  "sub": -10.3,
+  "bass": -3.3,
+  "lowMid": -6.6,
+  "mid": -12.9,
+  "presence": -23.8,
+  "air": -27.3
+ },
+ "ranges": {
+  "loudness.integrated": {
+   "label": "Integrated loudness",
+   "unit": "LUFS",
+   "side": "both",
+   "min": -16.92,
+   "max": -10.24,
+   "median": -12.35
+  },
+  "loudness.range": {
+   "label": "Loudness range",
+   "unit": "LU",
+   "side": "both",
+   "min": 1.61,
+   "max": 9.71,
+   "median": 3.4
+  },
+  "loudness.truePeak": {
+   "label": "True peak",
+   "unit": "dBTP",
+   "side": "low",
+   "min": -99.0,
+   "max": -1.0,
+   "median": 0.0
+  },
+  "punch.crest": {
+   "label": "Crest factor",
+   "unit": "dB",
+   "side": "both",
+   "min": 12.77,
+   "max": 18.83,
+   "median": 14.45
+  },
+  "punch.rise": {
+   "label": "Biggest rise",
+   "unit": "dB",
+   "side": "high",
+   "min": 1.78,
+   "max": 7.6,
+   "median": 3.3
+  },
+  "punch.loudestGap": {
+   "label": "Loudest moment over the rise",
+   "unit": "dB",
+   "side": "low",
+   "min": 0.0,
+   "max": 5.66,
+   "median": 0.8
+  },
+  "tonal.distance": {
+   "label": "Tonal balance off the reference curve",
+   "unit": "dB",
+   "side": "low",
+   "min": 3.17,
+   "max": 13.12,
+   "median": 5.6
+  },
+  "width.sideToMid": {
+   "label": "Side against mid",
+   "unit": "dB",
+   "side": "both",
+   "min": -13.29,
+   "max": -2.84,
+   "median": -8.6
+  },
+  "width.monoLoss": {
+   "label": "Mono sum loses",
+   "unit": "dB",
+   "side": "high",
+   "min": -1.83,
+   "max": -0.3,
+   "median": -0.75
+  },
+  "width.lowSideToMid": {
+   "label": "Side under 150 Hz",
+   "unit": "dB",
+   "side": "low",
+   "min": -22.92,
+   "max": -4.42,
+   "median": -12.15
+  },
+  "harmony.keyStrength": {
+   "label": "Key strength",
+   "unit": "",
+   "side": "high",
+   "min": 0.475,
+   "max": 0.883,
+   "median": 0.77
+  },
+  "harmony.keySteady": {
+   "label": "Key holds (share of 4 bar spans)",
+   "unit": "",
+   "side": "high",
+   "min": 0.328,
+   "max": 1.0,
+   "median": 0.63
+  },
+  "harmony.changesOnBar": {
+   "label": "Chord changes on the bar line",
+   "unit": "",
+   "side": "high",
+   "min": 0.33,
+   "max": 0.658,
+   "median": 0.46
+  },
+  "harmony.repeats": {
+   "label": "Progression repeats (over chance)",
+   "unit": "",
+   "side": "high",
+   "min": -0.019,
+   "max": 0.112,
+   "median": 0.021
+  },
+  "structure.onBar": {
+   "label": "Section changes on the bar line",
+   "unit": "",
+   "side": "high",
+   "min": 0.0,
+   "max": 0.67,
+   "median": 0.11
+  },
+  "structure.wander": {
+   "label": "Level wander inside a section",
+   "unit": "LU",
+   "side": "low",
+   "min": 0.4,
+   "max": 2.23,
+   "median": 0.9
+  },
+  "tempo.beatSpread": {
+   "label": "Beat spread",
+   "unit": "",
+   "side": "low",
+   "min": 0.018,
+   "max": 0.053,
+   "median": 0.031
+  },
+  "artefacts.clipped": {
+   "label": "Clipped samples",
+   "unit": "",
+   "side": "low",
+   "min": 0,
+   "max": 0,
+   "median": 0.5
+  },
+  "artefacts.noiseFloor": {
+   "label": "Noise floor under the loudness",
+   "unit": "dB",
+   "side": "low",
+   "min": -24.26,
+   "max": -7.29,
+   "median": -13.95
+  },
+  "artefacts.attack": {
+   "label": "Transient sharpness",
+   "unit": "dB",
+   "side": "high",
+   "min": 7.5,
+   "max": 16.75,
+   "median": 13.95
+  },
+  "artefacts.warble": {
+   "label": "Warble on held notes",
+   "unit": "cents",
+   "side": "low",
+   "min": 0.2,
+   "max": 0.73,
+   "median": 0.4
+  }
+ },
+ "measured": [
+  {
+   "file": "07OAywIfqFU.wav",
+   "seconds": 176.68,
+   "loudness": {
+    "integrated": -9.2,
+    "range": 11.8,
+    "truePeak": 0.2,
+    "plr": 9.4
+   },
+   "punch": {
+    "crest": 12.5,
+    "at": 40.0,
+    "rise": 14.1,
+    "loudestGap": 3.8
+   },
+   "bands": {
+    "sub": -5.0,
+    "bass": -4.7,
+    "lowMid": -5.5,
+    "mid": -12.2,
+    "presence": -26.1,
+    "air": -34.2
+   },
+   "width": {
+    "sideToMid": -4.6,
+    "correlation": 0.49,
+    "monoLoss": -1.5,
+    "lowSideToMid": -8.0
+   },
+   "harmony": {
+    "key": "C minor",
+    "keyStrength": 0.89,
+    "keySteady": 0.39,
+    "changesOnBar": 0.57,
+    "chordsPerBar": 0.47,
+    "repeats": 0.078,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 15.63,
+      "loudness": -13.6,
+      "wander": 5.8,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 15.63,
+      "end": 27.12,
+      "loudness": -14.3,
+      "wander": 3.5,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 27.12,
+      "end": 35.02,
+      "loudness": -14.1,
+      "wander": 1.3,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 35.02,
+      "end": 45.09,
+      "loudness": -12.7,
+      "wander": 6.1,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 45.09,
+      "end": 55.08,
+      "loudness": -11.6,
+      "wander": 1.8,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 55.08,
+      "end": 66.48,
+      "loudness": -10.5,
+      "wander": 0.8,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 66.48,
+      "end": 74.12,
+      "loudness": -12.0,
+      "wander": 1.5,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 74.12,
+      "end": 85.61,
+      "loudness": -8.9,
+      "wander": 2.2,
+      "label": "E",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 85.61,
+      "end": 93.62,
+      "loudness": -7.7,
+      "wander": 0.4,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 93.62,
+      "end": 105.12,
+      "loudness": -7.9,
+      "wander": 0.4,
+      "label": "G",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 105.12,
+      "end": 113.13,
+      "loudness": -7.5,
+      "wander": 0.5,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 113.13,
+      "end": 123.11,
+      "loudness": -7.1,
+      "wander": 0.2,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 123.11,
+      "end": 133.12,
+      "loudness": -6.6,
+      "wander": 0.3,
+      "label": "G",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 133.12,
+      "end": 144.61,
+      "loudness": -6.6,
+      "wander": 0.1,
+      "label": "G",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 144.61,
+      "end": 152.62,
+      "loudness": -7.7,
+      "wander": 5.8,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 152.62,
+      "end": 176.68,
+      "loudness": -16.7,
+      "wander": 5.9,
+      "label": "B",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     }
+    ],
+    "onBar": 0.4,
+    "repeat": 8,
+    "contrast": 10.1,
+    "wander": 2.3
+   },
+   "tempo": {
+    "bpm": 123.0,
+    "beatSpread": 0.028
+   },
+   "artefacts": {
+    "clipped": 891,
+    "noiseFloor": -21.9,
+    "attack": 9.7,
+    "warble": 0.6
+   }
+  },
+  {
+   "file": "07OAywIfqFU-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -11.2,
+    "range": 4.6,
+    "truePeak": 0.0,
+    "plr": 11.2
+   },
+   "punch": {
+    "crest": 13.0,
+    "at": 12.0,
+    "rise": 5.8,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -3.6,
+    "bass": -4.7,
+    "lowMid": -6.7,
+    "mid": -18.9,
+    "presence": -43.4,
+    "air": -52.1
+   },
+   "width": {
+    "sideToMid": -5.5,
+    "correlation": 0.56,
+    "monoLoss": -1.4,
+    "lowSideToMid": -8.3
+   },
+   "harmony": {
+    "key": "Ab major",
+    "keyStrength": 0.77,
+    "keySteady": 0.5,
+    "changesOnBar": 0.4,
+    "chordsPerBar": 0.32,
+    "repeats": -0.088,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 2.72,
+      "loudness": -11.7,
+      "wander": 0.4,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 2.72,
+      "end": 10.8,
+      "loudness": -11.5,
+      "wander": 2.0,
+      "label": "B",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 10.8,
+      "end": 16.09,
+      "loudness": -10.4,
+      "wander": 1.1,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 16.09,
+      "end": 30.0,
+      "loudness": -11.3,
+      "wander": 1.4,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.67,
+    "repeat": 0,
+    "contrast": 1.3,
+    "wander": 1.2
+   },
+   "tempo": {
+    "bpm": 184.6,
+    "beatSpread": 0.038
+   },
+   "artefacts": {
+    "clipped": 35,
+    "noiseFloor": -9.5,
+    "attack": 15.2,
+    "warble": 0.4
+   }
+  },
+  {
+   "file": "07OAywIfqFU-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -10.0,
+    "range": 6.7,
+    "truePeak": 0.2,
+    "plr": 10.2
+   },
+   "punch": {
+    "crest": 12.3,
+    "at": 5.0,
+    "rise": 14.1,
+    "loudestGap": 2.6
+   },
+   "bands": {
+    "sub": -4.0,
+    "bass": -4.6,
+    "lowMid": -6.5,
+    "mid": -15.3,
+    "presence": -30.0,
+    "air": -38.2
+   },
+   "width": {
+    "sideToMid": -5.4,
+    "correlation": 0.55,
+    "monoLoss": -1.4,
+    "lowSideToMid": -8.6
+   },
+   "harmony": {
+    "key": "C minor",
+    "keyStrength": 0.77,
+    "keySteady": 0.5,
+    "changesOnBar": 0.36,
+    "chordsPerBar": 0.59,
+    "repeats": 0.0,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 16.7,
+      "loudness": -11.6,
+      "wander": 5.3,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 16.7,
+      "end": 32.81,
+      "loudness": -11.1,
+      "wander": 1.7,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 32.81,
+      "end": 44.58,
+      "loudness": -11.7,
+      "wander": 1.7,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 44.58,
+      "end": 60.0,
+      "loudness": -7.7,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.67,
+    "repeat": 0,
+    "contrast": 4.0,
+    "wander": 2.2
+   },
+   "tempo": {
+    "bpm": 80.7,
+    "beatSpread": 0.049
+   },
+   "artefacts": {
+    "clipped": 217,
+    "noiseFloor": -19.0,
+    "attack": 10.4,
+    "warble": 0.5
+   }
+  },
+  {
+   "file": "2Qw1arTI6KM.wav",
+   "seconds": 156.71,
+   "loudness": {
+    "integrated": -15.5,
+    "range": 11.0,
+    "truePeak": -0.1,
+    "plr": 15.4
+   },
+   "punch": {
+    "crest": 19.9,
+    "at": 92.25,
+    "rise": 11.1,
+    "loudestGap": 5.9
+   },
+   "bands": {
+    "sub": -10.7,
+    "bass": -4.5,
+    "lowMid": -3.6,
+    "mid": -9.3,
+    "presence": -29.0,
+    "air": -37.0
+   },
+   "width": {
+    "sideToMid": -2.9,
+    "correlation": 0.33,
+    "monoLoss": -1.9,
+    "lowSideToMid": -4.6
+   },
+   "harmony": {
+    "key": "D major",
+    "keyStrength": 0.79,
+    "keySteady": 0.41,
+    "changesOnBar": 0.32,
+    "chordsPerBar": 0.65,
+    "repeats": 0.037,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 12.31,
+      "loudness": -20.4,
+      "wander": 4.6,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 12.31,
+      "end": 22.83,
+      "loudness": -21.2,
+      "wander": 2.4,
+      "label": "B",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 22.83,
+      "end": 30.3,
+      "loudness": -16.0,
+      "wander": 1.0,
+      "label": "C",
+      "chordChanges": 4,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 30.3,
+      "end": 39.82,
+      "loudness": -16.8,
+      "wander": 2.8,
+      "label": "D",
+      "chordChanges": 4,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 39.82,
+      "end": 48.37,
+      "loudness": -17.0,
+      "wander": 1.8,
+      "label": "E",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 48.37,
+      "end": 58.7,
+      "loudness": -14.6,
+      "wander": 1.5,
+      "label": "F",
+      "chordChanges": 4,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 58.7,
+      "end": 66.06,
+      "loudness": -13.2,
+      "wander": 2.2,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 66.06,
+      "end": 76.46,
+      "loudness": -17.4,
+      "wander": 1.3,
+      "label": "H",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 76.46,
+      "end": 84.08,
+      "loudness": -12.3,
+      "wander": 1.8,
+      "label": "G",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 84.08,
+      "end": 94.67,
+      "loudness": -19.3,
+      "wander": 4.5,
+      "label": "I",
+      "chordChanges": 4,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 94.67,
+      "end": 102.05,
+      "loudness": -16.4,
+      "wander": 1.7,
+      "label": "J",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 102.05,
+      "end": 110.74,
+      "loudness": -12.1,
+      "wander": 0.9,
+      "label": "K",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 110.74,
+      "end": 119.33,
+      "loudness": -14.5,
+      "wander": 4.7,
+      "label": "L",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 119.33,
+      "end": 129.47,
+      "loudness": -17.5,
+      "wander": 1.7,
+      "label": "M",
+      "chordChanges": 6,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 129.47,
+      "end": 136.86,
+      "loudness": -18.6,
+      "wander": 3.0,
+      "label": "N",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 136.86,
+      "end": 156.71,
+      "loudness": -17.4,
+      "wander": 12.3,
+      "label": "O",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     }
+    ],
+    "onBar": 0.33,
+    "repeat": 1,
+    "contrast": 9.1,
+    "wander": 3.0
+   },
+   "tempo": {
+    "bpm": 129.2,
+    "beatSpread": 0.059
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -19.2,
+    "attack": 3.4,
+    "warble": 0.6
+   }
+  },
+  {
+   "file": "2Qw1arTI6KM-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -15.0,
+    "range": 7.3,
+    "truePeak": -0.2,
+    "plr": 14.7
+   },
+   "punch": {
+    "crest": 18.6,
+    "at": 22.5,
+    "rise": 6.3,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -11.4,
+    "bass": -3.3,
+    "lowMid": -4.4,
+    "mid": -9.9,
+    "presence": -32.6,
+    "air": -36.6
+   },
+   "width": {
+    "sideToMid": -2.6,
+    "correlation": 0.29,
+    "monoLoss": -1.8,
+    "lowSideToMid": -4.0
+   },
+   "harmony": {
+    "key": "D major",
+    "keyStrength": 0.94,
+    "keySteady": 0.5,
+    "changesOnBar": 0.33,
+    "chordsPerBar": 0.59,
+    "repeats": 0.011,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 3.67,
+      "loudness": -18.8,
+      "wander": 0.9,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 3.67,
+      "end": 14.54,
+      "loudness": -15.1,
+      "wander": 2.2,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 14.54,
+      "end": 21.55,
+      "loudness": -15.7,
+      "wander": 0.9,
+      "label": "C",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 21.55,
+      "end": 30.0,
+      "loudness": -13.1,
+      "wander": 2.4,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 5.7,
+    "wander": 1.6
+   },
+   "tempo": {
+    "bpm": 129.2,
+    "beatSpread": 0.05
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -14.0,
+    "attack": 2.6,
+    "warble": 0.5
+   }
+  },
+  {
+   "file": "2Qw1arTI6KM-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -15.1,
+    "range": 8.9,
+    "truePeak": -0.1,
+    "plr": 14.9
+   },
+   "punch": {
+    "crest": 18.9,
+    "at": 6.75,
+    "rise": 6.6,
+    "loudestGap": 3.1
+   },
+   "bands": {
+    "sub": -11.2,
+    "bass": -3.1,
+    "lowMid": -4.9,
+    "mid": -9.5,
+    "presence": -28.9,
+    "air": -37.5
+   },
+   "width": {
+    "sideToMid": -2.7,
+    "correlation": 0.31,
+    "monoLoss": -1.8,
+    "lowSideToMid": -3.9
+   },
+   "harmony": {
+    "key": "D major",
+    "keyStrength": 0.89,
+    "keySteady": 0.43,
+    "changesOnBar": 0.26,
+    "chordsPerBar": 0.75,
+    "repeats": -0.017,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 5.64,
+      "loudness": -19.6,
+      "wander": 1.8,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 5.64,
+      "end": 13.37,
+      "loudness": -16.1,
+      "wander": 2.0,
+      "label": "B",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     },
+     {
+      "start": 13.37,
+      "end": 28.19,
+      "loudness": -15.1,
+      "wander": 2.0,
+      "label": "C",
+      "chordChanges": 5,
+      "changesOnBar": 0.2
+     },
+     {
+      "start": 28.19,
+      "end": 35.85,
+      "loudness": -13.2,
+      "wander": 2.3,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 35.85,
+      "end": 43.75,
+      "loudness": -17.6,
+      "wander": 1.4,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 43.75,
+      "end": 56.59,
+      "loudness": -13.6,
+      "wander": 2.8,
+      "label": "F",
+      "chordChanges": 5,
+      "changesOnBar": 0.2
+     },
+     {
+      "start": 56.59,
+      "end": 60.0,
+      "loudness": -19.6,
+      "wander": 0.3,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 6.4,
+    "wander": 1.8
+   },
+   "tempo": {
+    "bpm": 123.0,
+    "beatSpread": 0.058
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -13.9,
+    "attack": 3.2,
+    "warble": 0.4
+   }
+  },
+  {
+   "file": "4kxXMhqZjBE.wav",
+   "seconds": 119.05,
+   "loudness": {
+    "integrated": -16.6,
+    "range": 7.4,
+    "truePeak": -0.0,
+    "plr": 16.5
+   },
+   "punch": {
+    "crest": 19.9,
+    "at": 49.75,
+    "rise": 5.9,
+    "loudestGap": 5.6
+   },
+   "bands": {
+    "sub": -18.9,
+    "bass": -5.0,
+    "lowMid": -3.3,
+    "mid": -7.1,
+    "presence": -29.8,
+    "air": -28.3
+   },
+   "width": {
+    "sideToMid": -9.0,
+    "correlation": 0.78,
+    "monoLoss": -0.6,
+    "lowSideToMid": -14.3
+   },
+   "harmony": {
+    "key": "B minor",
+    "keyStrength": 0.83,
+    "keySteady": 0.82,
+    "changesOnBar": 0.61,
+    "chordsPerBar": 1.1,
+    "repeats": 0.111,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 5.39,
+      "loudness": -22.7,
+      "wander": 0.2,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 5.39,
+      "end": 15.39,
+      "loudness": -20.7,
+      "wander": 0.7,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 15.39,
+      "end": 25.7,
+      "loudness": -19.4,
+      "wander": 0.9,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 25.7,
+      "end": 45.12,
+      "loudness": -17.1,
+      "wander": 0.5,
+      "label": "D",
+      "chordChanges": 11,
+      "changesOnBar": 0.64
+     },
+     {
+      "start": 45.12,
+      "end": 59.77,
+      "loudness": -18.6,
+      "wander": 2.6,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 59.77,
+      "end": 73.84,
+      "loudness": -16.2,
+      "wander": 0.8,
+      "label": "F",
+      "chordChanges": 8,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 73.84,
+      "end": 83.85,
+      "loudness": -16.3,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 6,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 83.85,
+      "end": 103.21,
+      "loudness": -15.1,
+      "wander": 0.7,
+      "label": "G",
+      "chordChanges": 11,
+      "changesOnBar": 0.64
+     },
+     {
+      "start": 103.21,
+      "end": 119.05,
+      "loudness": -14.5,
+      "wander": 3.8,
+      "label": "H",
+      "chordChanges": 6,
+      "changesOnBar": 0.33
+     }
+    ],
+    "onBar": 0.5,
+    "repeat": 1,
+    "contrast": 8.2,
+    "wander": 1.2
+   },
+   "tempo": {
+    "bpm": 95.7,
+    "beatSpread": 0.046
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -23.9,
+    "attack": 17.6,
+    "warble": 0.5
+   }
+  },
+  {
+   "file": "4kxXMhqZjBE-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -17.5,
+    "range": 5.7,
+    "truePeak": -2.5,
+    "plr": 14.9
+   },
+   "punch": {
+    "crest": 18.4,
+    "at": 23.0,
+    "rise": 5.8,
+    "loudestGap": 3.3
+   },
+   "bands": {
+    "sub": -19.7,
+    "bass": -5.2,
+    "lowMid": -3.1,
+    "mid": -7.1,
+    "presence": -34.1,
+    "air": -33.3
+   },
+   "width": {
+    "sideToMid": -8.9,
+    "correlation": 0.77,
+    "monoLoss": -0.5,
+    "lowSideToMid": -14.1
+   },
+   "harmony": {
+    "key": "B minor",
+    "keyStrength": 0.89,
+    "keySteady": 1.0,
+    "changesOnBar": 0.58,
+    "chordsPerBar": 1.0,
+    "repeats": 0.076,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 5.85,
+      "loudness": -17.3,
+      "wander": 0.3,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 5.85,
+      "end": 17.14,
+      "loudness": -17.0,
+      "wander": 0.5,
+      "label": "B",
+      "chordChanges": 7,
+      "changesOnBar": 0.71
+     },
+     {
+      "start": 17.14,
+      "end": 30.0,
+      "loudness": -19.3,
+      "wander": 2.6,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 2.3,
+    "wander": 1.1
+   },
+   "tempo": {
+    "bpm": 95.7,
+    "beatSpread": 0.054
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -27.0,
+    "attack": 17.8,
+    "warble": 0.4
+   }
+  },
+  {
+   "file": "4kxXMhqZjBE-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -17.2,
+    "range": 4.0,
+    "truePeak": -2.5,
+    "plr": 14.6
+   },
+   "punch": {
+    "crest": 17.8,
+    "at": 32.0,
+    "rise": 5.8,
+    "loudestGap": 3.3
+   },
+   "bands": {
+    "sub": -20.1,
+    "bass": -5.1,
+    "lowMid": -3.0,
+    "mid": -7.5,
+    "presence": -34.2,
+    "air": -32.3
+   },
+   "width": {
+    "sideToMid": -9.7,
+    "correlation": 0.81,
+    "monoLoss": -0.5,
+    "lowSideToMid": -15.2
+   },
+   "harmony": {
+    "key": "B minor",
+    "keyStrength": 0.89,
+    "keySteady": 0.8,
+    "changesOnBar": 0.56,
+    "chordsPerBar": 1.09,
+    "repeats": 0.056,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 13.63,
+      "loudness": -18.0,
+      "wander": 1.2,
+      "label": "A",
+      "chordChanges": 5,
+      "changesOnBar": 0.8
+     },
+     {
+      "start": 13.63,
+      "end": 33.32,
+      "loudness": -17.8,
+      "wander": 2.3,
+      "label": "B",
+      "chordChanges": 8,
+      "changesOnBar": 0.62
+     },
+     {
+      "start": 33.32,
+      "end": 43.31,
+      "loudness": -17.5,
+      "wander": 2.0,
+      "label": "C",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 43.31,
+      "end": 54.24,
+      "loudness": -16.3,
+      "wander": 0.9,
+      "label": "D",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     },
+     {
+      "start": 54.24,
+      "end": 60.0,
+      "loudness": -16.1,
+      "wander": 0.2,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.5,
+    "repeat": 0,
+    "contrast": 1.9,
+    "wander": 1.3
+   },
+   "tempo": {
+    "bpm": 95.7,
+    "beatSpread": 0.058
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -23.3,
+    "attack": 16.6,
+    "warble": 0.5
+   }
+  },
+  {
+   "file": "5FUq09gH0Jw.wav",
+   "seconds": 226.98,
+   "loudness": {
+    "integrated": -12.2,
+    "range": 2.9,
+    "truePeak": 0.2,
+    "plr": 12.4
+   },
+   "punch": {
+    "crest": 15.6,
+    "at": 176.5,
+    "rise": 3.4,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -35.0,
+    "bass": -4.9,
+    "lowMid": -1.7,
+    "mid": -22.1,
+    "presence": -30.0,
+    "air": -27.0
+   },
+   "width": {
+    "sideToMid": -7.7,
+    "correlation": 0.73,
+    "monoLoss": -0.6,
+    "lowSideToMid": -11.0
+   },
+   "harmony": {
+    "key": "G major",
+    "keyStrength": 0.75,
+    "keySteady": 0.61,
+    "changesOnBar": 0.47,
+    "chordsPerBar": 0.63,
+    "repeats": 0.105,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 5.43,
+      "loudness": -13.9,
+      "wander": 0.7,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 5.43,
+      "end": 12.49,
+      "loudness": -14.0,
+      "wander": 0.9,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 12.49,
+      "end": 26.17,
+      "loudness": -12.6,
+      "wander": 0.9,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 26.17,
+      "end": 33.23,
+      "loudness": -13.0,
+      "wander": 1.2,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 33.23,
+      "end": 40.29,
+      "loudness": -12.3,
+      "wander": 1.0,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 40.29,
+      "end": 47.35,
+      "loudness": -12.7,
+      "wander": 1.0,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 47.35,
+      "end": 54.4,
+      "loudness": -12.2,
+      "wander": 0.9,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 54.4,
+      "end": 61.46,
+      "loudness": -12.4,
+      "wander": 1.1,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 61.46,
+      "end": 68.52,
+      "loudness": -11.9,
+      "wander": 0.9,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 68.52,
+      "end": 75.58,
+      "loudness": -12.2,
+      "wander": 1.0,
+      "label": "E",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 75.58,
+      "end": 82.64,
+      "loudness": -11.9,
+      "wander": 0.9,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 82.64,
+      "end": 89.7,
+      "loudness": -12.4,
+      "wander": 0.8,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 89.7,
+      "end": 96.76,
+      "loudness": -11.8,
+      "wander": 0.8,
+      "label": "H",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 96.76,
+      "end": 103.82,
+      "loudness": -12.0,
+      "wander": 0.6,
+      "label": "G",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 103.82,
+      "end": 110.88,
+      "loudness": -11.8,
+      "wander": 0.8,
+      "label": "H",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 110.88,
+      "end": 117.93,
+      "loudness": -12.6,
+      "wander": 0.9,
+      "label": "I",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 117.93,
+      "end": 124.99,
+      "loudness": -12.3,
+      "wander": 0.9,
+      "label": "J",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 124.99,
+      "end": 138.67,
+      "loudness": -12.2,
+      "wander": 0.8,
+      "label": "D",
+      "chordChanges": 6,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 138.67,
+      "end": 145.73,
+      "loudness": -12.5,
+      "wander": 1.2,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 145.73,
+      "end": 152.79,
+      "loudness": -12.0,
+      "wander": 0.9,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 152.79,
+      "end": 159.85,
+      "loudness": -12.1,
+      "wander": 1.0,
+      "label": "E",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 159.85,
+      "end": 166.91,
+      "loudness": -12.0,
+      "wander": 0.8,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 166.91,
+      "end": 173.96,
+      "loudness": -12.1,
+      "wander": 0.9,
+      "label": "H",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 173.96,
+      "end": 181.02,
+      "loudness": -11.6,
+      "wander": 0.7,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 181.02,
+      "end": 188.08,
+      "loudness": -11.9,
+      "wander": 0.7,
+      "label": "H",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 188.08,
+      "end": 195.14,
+      "loudness": -11.4,
+      "wander": 0.8,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 195.14,
+      "end": 202.2,
+      "loudness": -12.8,
+      "wander": 0.8,
+      "label": "I",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 202.2,
+      "end": 209.26,
+      "loudness": -12.5,
+      "wander": 0.8,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 209.26,
+      "end": 221.17,
+      "loudness": -12.6,
+      "wander": 0.8,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 221.17,
+      "end": 226.98,
+      "loudness": -12.1,
+      "wander": 0.6,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.07,
+    "repeat": 20,
+    "contrast": 2.6,
+    "wander": 0.9
+   },
+   "tempo": {
+    "bpm": 136.0,
+    "beatSpread": 0.007
+   },
+   "artefacts": {
+    "clipped": 517,
+    "noiseFloor": -27.1,
+    "attack": 18.5,
+    "warble": 0.5
+   }
+  },
+  {
+   "file": "5FUq09gH0Jw-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -12.0,
+    "range": 2.8,
+    "truePeak": 0.1,
+    "plr": 12.1
+   },
+   "punch": {
+    "crest": 15.4,
+    "at": 7.25,
+    "rise": 3.0,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -35.5,
+    "bass": -5.7,
+    "lowMid": -1.5,
+    "mid": -19.8,
+    "presence": -30.5,
+    "air": -26.5
+   },
+   "width": {
+    "sideToMid": -7.2,
+    "correlation": 0.7,
+    "monoLoss": -0.8,
+    "lowSideToMid": -10.9
+   },
+   "harmony": {
+    "key": "G major",
+    "keyStrength": 0.78,
+    "keySteady": 0.71,
+    "changesOnBar": 0.5,
+    "chordsPerBar": 0.7,
+    "repeats": 0.088,
+    "barPhase": 3
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 3.69,
+      "loudness": -11.6,
+      "wander": 0.9,
+      "label": "A",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 3.69,
+      "end": 16.04,
+      "loudness": -12.0,
+      "wander": 1.0,
+      "label": "B",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     },
+     {
+      "start": 16.04,
+      "end": 23.1,
+      "loudness": -12.0,
+      "wander": 0.9,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 23.1,
+      "end": 30.0,
+      "loudness": -12.2,
+      "wander": 1.0,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 0.6,
+    "wander": 0.9
+   },
+   "tempo": {
+    "bpm": 136.0,
+    "beatSpread": 0.016
+   },
+   "artefacts": {
+    "clipped": 77,
+    "noiseFloor": -25.2,
+    "attack": 16.0,
+    "warble": 0.5
+   }
+  },
+  {
+   "file": "5FUq09gH0Jw-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -12.0,
+    "range": 2.7,
+    "truePeak": 0.1,
+    "plr": 12.1
+   },
+   "punch": {
+    "crest": 15.4,
+    "at": 41.75,
+    "rise": 3.3,
+    "loudestGap": 0.1
+   },
+   "bands": {
+    "sub": -35.0,
+    "bass": -4.6,
+    "lowMid": -1.9,
+    "mid": -21.6,
+    "presence": -30.4,
+    "air": -26.5
+   },
+   "width": {
+    "sideToMid": -7.2,
+    "correlation": 0.7,
+    "monoLoss": -0.7,
+    "lowSideToMid": -11.2
+   },
+   "harmony": {
+    "key": "C major",
+    "keyStrength": 0.75,
+    "keySteady": 0.0,
+    "changesOnBar": 0.5,
+    "chordsPerBar": 0.59,
+    "repeats": 0.113,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 6.97,
+      "loudness": -12.3,
+      "wander": 1.2,
+      "label": "A",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 6.97,
+      "end": 14.02,
+      "loudness": -12.2,
+      "wander": 0.8,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 14.02,
+      "end": 23.27,
+      "loudness": -12.1,
+      "wander": 1.0,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 23.27,
+      "end": 30.35,
+      "loudness": -12.0,
+      "wander": 0.8,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 30.35,
+      "end": 37.41,
+      "loudness": -11.8,
+      "wander": 1.0,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 37.41,
+      "end": 44.44,
+      "loudness": -12.0,
+      "wander": 0.9,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 44.44,
+      "end": 57.26,
+      "loudness": -11.9,
+      "wander": 0.7,
+      "label": "F",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 57.26,
+      "end": 60.0,
+      "loudness": -11.5,
+      "wander": 0.3,
+      "label": "G",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.29,
+    "repeat": 1,
+    "contrast": 0.8,
+    "wander": 0.8
+   },
+   "tempo": {
+    "bpm": 136.0,
+    "beatSpread": 0.025
+   },
+   "artefacts": {
+    "clipped": 128,
+    "noiseFloor": -25.1,
+    "attack": 16.1,
+    "warble": 0.8
+   }
+  },
+  {
+   "file": "L1l_rre6ZWs.wav",
+   "seconds": 169.04,
+   "loudness": {
+    "integrated": -12.8,
+    "range": 10.9,
+    "truePeak": -0.2,
+    "plr": 12.6
+   },
+   "punch": {
+    "crest": 17.3,
+    "at": 9.25,
+    "rise": 5.3,
+    "loudestGap": 9.8
+   },
+   "bands": {
+    "sub": -23.3,
+    "bass": -3.1,
+    "lowMid": -3.4,
+    "mid": -13.4,
+    "presence": -27.1,
+    "air": -41.1
+   },
+   "width": {
+    "sideToMid": -2.0,
+    "correlation": 0.23,
+    "monoLoss": -2.1,
+    "lowSideToMid": -1.0
+   },
+   "harmony": {
+    "key": "C minor",
+    "keyStrength": 0.82,
+    "keySteady": 0.34,
+    "changesOnBar": 0.34,
+    "chordsPerBar": 0.65,
+    "repeats": -0.051,
+    "barPhase": 3
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 8.94,
+      "loudness": -23.0,
+      "wander": 1.5,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 8.94,
+      "end": 16.23,
+      "loudness": -21.0,
+      "wander": 1.0,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 16.23,
+      "end": 22.38,
+      "loudness": -18.3,
+      "wander": 1.7,
+      "label": "C",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 22.38,
+      "end": 28.54,
+      "loudness": -16.0,
+      "wander": 0.9,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 28.54,
+      "end": 38.55,
+      "loudness": -15.1,
+      "wander": 0.9,
+      "label": "E",
+      "chordChanges": 5,
+      "changesOnBar": 0.6
+     },
+     {
+      "start": 38.55,
+      "end": 48.55,
+      "loudness": -14.7,
+      "wander": 0.9,
+      "label": "F",
+      "chordChanges": 4,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 48.55,
+      "end": 55.82,
+      "loudness": -14.1,
+      "wander": 0.4,
+      "label": "G",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 55.82,
+      "end": 62.0,
+      "loudness": -12.5,
+      "wander": 0.4,
+      "label": "H",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 62.0,
+      "end": 68.17,
+      "loudness": -13.0,
+      "wander": 0.2,
+      "label": "I",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 68.17,
+      "end": 75.46,
+      "loudness": -13.0,
+      "wander": 0.6,
+      "label": "H",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 75.46,
+      "end": 81.62,
+      "loudness": -11.7,
+      "wander": 0.3,
+      "label": "J",
+      "chordChanges": 4,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 81.62,
+      "end": 87.77,
+      "loudness": -12.0,
+      "wander": 0.4,
+      "label": "K",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 87.77,
+      "end": 95.06,
+      "loudness": -11.5,
+      "wander": 1.3,
+      "label": "L",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 95.06,
+      "end": 101.22,
+      "loudness": -15.7,
+      "wander": 0.9,
+      "label": "M",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 101.22,
+      "end": 107.39,
+      "loudness": -14.1,
+      "wander": 0.3,
+      "label": "N",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 107.39,
+      "end": 117.38,
+      "loudness": -12.5,
+      "wander": 1.8,
+      "label": "M",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 117.38,
+      "end": 127.41,
+      "loudness": -10.8,
+      "wander": 0.4,
+      "label": "K",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 127.41,
+      "end": 134.7,
+      "loudness": -10.4,
+      "wander": 0.1,
+      "label": "L",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 134.7,
+      "end": 140.85,
+      "loudness": -10.3,
+      "wander": 0.1,
+      "label": "K",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 140.85,
+      "end": 147.01,
+      "loudness": -10.2,
+      "wander": 0.2,
+      "label": "L",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 147.01,
+      "end": 155.11,
+      "loudness": -10.8,
+      "wander": 4.5,
+      "label": "O",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 155.11,
+      "end": 169.04,
+      "loudness": -21.8,
+      "wander": 15.1,
+      "label": "P",
+      "chordChanges": 0,
+      "changesOnBar": null
+     }
+    ],
+    "onBar": 0.19,
+    "repeat": 6,
+    "contrast": 12.8,
+    "wander": 1.5
+   },
+   "tempo": {
+    "bpm": 152.0,
+    "beatSpread": 0.032
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -18.6,
+    "attack": 9.2,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "L1l_rre6ZWs-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -13.3,
+    "range": 2.3,
+    "truePeak": -1.6,
+    "plr": 11.7
+   },
+   "punch": {
+    "crest": 15.8,
+    "at": 15.75,
+    "rise": 1.5,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -25.8,
+    "bass": -3.4,
+    "lowMid": -3.0,
+    "mid": -15.4,
+    "presence": -33.4,
+    "air": -51.6
+   },
+   "width": {
+    "sideToMid": -2.6,
+    "correlation": 0.29,
+    "monoLoss": -1.9,
+    "lowSideToMid": -3.0
+   },
+   "harmony": {
+    "key": "C minor",
+    "keyStrength": 0.77,
+    "keySteady": 0.25,
+    "changesOnBar": 0.91,
+    "chordsPerBar": 1.05,
+    "repeats": 0.189,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 14.12,
+      "loudness": -14.2,
+      "wander": 0.4,
+      "label": "A",
+      "chordChanges": 6,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 14.12,
+      "end": 30.0,
+      "loudness": -12.7,
+      "wander": 0.3,
+      "label": "B",
+      "chordChanges": 4,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 1.5,
+    "wander": 0.3
+   },
+   "tempo": {
+    "bpm": 103.4,
+    "beatSpread": 0.016
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -6.8,
+    "attack": 7.5,
+    "warble": 0.2
+   }
+  },
+  {
+   "file": "L1l_rre6ZWs-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -13.0,
+    "range": 3.5,
+    "truePeak": -0.7,
+    "plr": 12.3
+   },
+   "punch": {
+    "crest": 16.4,
+    "at": 8.5,
+    "rise": 3.2,
+    "loudestGap": 3.1
+   },
+   "bands": {
+    "sub": -24.3,
+    "bass": -3.1,
+    "lowMid": -3.3,
+    "mid": -14.2,
+    "presence": -30.4,
+    "air": -44.5
+   },
+   "width": {
+    "sideToMid": -2.4,
+    "correlation": 0.27,
+    "monoLoss": -2.0,
+    "lowSideToMid": -2.0
+   },
+   "harmony": {
+    "key": "C minor",
+    "keyStrength": 0.78,
+    "keySteady": 0.43,
+    "changesOnBar": 1.0,
+    "chordsPerBar": 1.03,
+    "repeats": 0.155,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 10.43,
+      "loudness": -15.4,
+      "wander": 1.1,
+      "label": "A",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 10.43,
+      "end": 26.01,
+      "loudness": -13.8,
+      "wander": 0.8,
+      "label": "B",
+      "chordChanges": 6,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 26.01,
+      "end": 35.27,
+      "loudness": -12.8,
+      "wander": 0.3,
+      "label": "C",
+      "chordChanges": 4,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 35.27,
+      "end": 60.0,
+      "loudness": -12.1,
+      "wander": 0.7,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 3.3,
+    "wander": 0.7
+   },
+   "tempo": {
+    "bpm": 103.4,
+    "beatSpread": 0.016
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -8.7,
+    "attack": 7.9,
+    "warble": 0.2
+   }
+  },
+  {
+   "file": "LOs3uL4M0GA.wav",
+   "seconds": 113.89,
+   "loudness": {
+    "integrated": -12.1,
+    "range": 4.4,
+    "truePeak": 0.2,
+    "plr": 12.3
+   },
+   "punch": {
+    "crest": 13.9,
+    "at": 50.5,
+    "rise": 3.8,
+    "loudestGap": 1.7
+   },
+   "bands": {
+    "sub": -9.7,
+    "bass": -1.4,
+    "lowMid": -10.1,
+    "mid": -12.9,
+    "presence": -21.2,
+    "air": -25.1
+   },
+   "width": {
+    "sideToMid": -14.5,
+    "correlation": 0.93,
+    "monoLoss": -0.2,
+    "lowSideToMid": -17.9
+   },
+   "harmony": {
+    "key": "A major",
+    "keyStrength": 0.67,
+    "keySteady": 0.42,
+    "changesOnBar": 0.33,
+    "chordsPerBar": 0.51,
+    "repeats": 0.009,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 15.35,
+      "loudness": -14.4,
+      "wander": 1.0,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 15.35,
+      "end": 25.43,
+      "loudness": -12.5,
+      "wander": 0.3,
+      "label": "B",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 25.43,
+      "end": 41.49,
+      "loudness": -12.9,
+      "wander": 1.0,
+      "label": "C",
+      "chordChanges": 6,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 41.49,
+      "end": 54.78,
+      "loudness": -12.3,
+      "wander": 1.3,
+      "label": "D",
+      "chordChanges": 7,
+      "changesOnBar": 0.29
+     },
+     {
+      "start": 54.78,
+      "end": 68.29,
+      "loudness": -12.5,
+      "wander": 0.7,
+      "label": "E",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 68.29,
+      "end": 78.34,
+      "loudness": -12.0,
+      "wander": 0.6,
+      "label": "F",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 78.34,
+      "end": 94.44,
+      "loudness": -12.0,
+      "wander": 0.5,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 94.44,
+      "end": 113.89,
+      "loudness": -10.1,
+      "wander": 6.3,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.29,
+    "repeat": 1,
+    "contrast": 4.3,
+    "wander": 1.5
+   },
+   "tempo": {
+    "bpm": 92.3,
+    "beatSpread": 0.05
+   },
+   "artefacts": {
+    "clipped": 6,
+    "noiseFloor": -12.4,
+    "attack": 13.7,
+    "warble": 0.4
+   }
+  },
+  {
+   "file": "LOs3uL4M0GA-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -12.6,
+    "range": 3.4,
+    "truePeak": 0.2,
+    "plr": 12.9
+   },
+   "punch": {
+    "crest": 14.2,
+    "at": 25.25,
+    "rise": 3.9,
+    "loudestGap": 0.5
+   },
+   "bands": {
+    "sub": -10.7,
+    "bass": -1.4,
+    "lowMid": -8.9,
+    "mid": -13.4,
+    "presence": -20.6,
+    "air": -24.9
+   },
+   "width": {
+    "sideToMid": -15.0,
+    "correlation": 0.94,
+    "monoLoss": -0.2,
+    "lowSideToMid": -18.6
+   },
+   "harmony": {
+    "key": "A major",
+    "keyStrength": 0.59,
+    "keySteady": 0.25,
+    "changesOnBar": 0.42,
+    "chordsPerBar": 1.02,
+    "repeats": -0.026,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 6.04,
+      "loudness": -13.8,
+      "wander": 0.3,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 6.04,
+      "end": 16.97,
+      "loudness": -12.4,
+      "wander": 1.1,
+      "label": "B",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     },
+     {
+      "start": 16.97,
+      "end": 30.0,
+      "loudness": -12.4,
+      "wander": 1.3,
+      "label": "C",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 1.4,
+    "wander": 0.9
+   },
+   "tempo": {
+    "bpm": 92.3,
+    "beatSpread": 0.052
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -11.4,
+    "attack": 14.0,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "LOs3uL4M0GA-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -12.5,
+    "range": 3.0,
+    "truePeak": 0.2,
+    "plr": 12.8
+   },
+   "punch": {
+    "crest": 14.0,
+    "at": 34.25,
+    "rise": 3.9,
+    "loudestGap": 0.5
+   },
+   "bands": {
+    "sub": -9.3,
+    "bass": -1.3,
+    "lowMid": -10.2,
+    "mid": -14.3,
+    "presence": -21.2,
+    "air": -25.3
+   },
+   "width": {
+    "sideToMid": -15.8,
+    "correlation": 0.95,
+    "monoLoss": -0.2,
+    "lowSideToMid": -19.0
+   },
+   "harmony": {
+    "key": "A major",
+    "keyStrength": 0.67,
+    "keySteady": 0.4,
+    "changesOnBar": 0.36,
+    "chordsPerBar": 0.61,
+    "repeats": -0.023,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 12.47,
+      "loudness": -12.9,
+      "wander": 0.6,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 12.47,
+      "end": 32.18,
+      "loudness": -12.8,
+      "wander": 1.0,
+      "label": "B",
+      "chordChanges": 9,
+      "changesOnBar": 0.44
+     },
+     {
+      "start": 32.18,
+      "end": 42.47,
+      "loudness": -12.0,
+      "wander": 1.3,
+      "label": "C",
+      "chordChanges": 4,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 42.47,
+      "end": 54.03,
+      "loudness": -12.3,
+      "wander": 0.6,
+      "label": "D",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 54.03,
+      "end": 60.0,
+      "loudness": -12.2,
+      "wander": 0.6,
+      "label": "E",
+      "chordChanges": 0,
+      "changesOnBar": null
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 0.9,
+    "wander": 0.8
+   },
+   "tempo": {
+    "bpm": 92.3,
+    "beatSpread": 0.033
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -11.5,
+    "attack": 15.3,
+    "warble": 0.4
+   }
+  },
+  {
+   "file": "M6cLCF-YITU.wav",
+   "seconds": 126.21,
+   "loudness": {
+    "integrated": -13.2,
+    "range": 3.3,
+    "truePeak": 0.0,
+    "plr": 13.2
+   },
+   "punch": {
+    "crest": 14.5,
+    "at": 34.0,
+    "rise": 2.2,
+    "loudestGap": 3.4
+   },
+   "bands": {
+    "sub": -2.7,
+    "bass": -3.9,
+    "lowMid": -14.1,
+    "mid": -19.0,
+    "presence": -28.5,
+    "air": -33.2
+   },
+   "width": {
+    "sideToMid": -6.6,
+    "correlation": 0.64,
+    "monoLoss": -1.2,
+    "lowSideToMid": -9.0
+   },
+   "harmony": {
+    "key": "F# minor",
+    "keyStrength": 0.63,
+    "keySteady": 0.64,
+    "changesOnBar": 0.84,
+    "chordsPerBar": 0.32,
+    "repeats": 0.098,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 4.81,
+      "loudness": -15.0,
+      "wander": 1.1,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 4.81,
+      "end": 16.49,
+      "loudness": -14.1,
+      "wander": 0.4,
+      "label": "B",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 16.49,
+      "end": 24.89,
+      "loudness": -14.2,
+      "wander": 0.5,
+      "label": "C",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 24.89,
+      "end": 33.13,
+      "loudness": -14.1,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 33.13,
+      "end": 47.51,
+      "loudness": -14.1,
+      "wander": 0.7,
+      "label": "E",
+      "chordChanges": 4,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 47.51,
+      "end": 62.76,
+      "loudness": -13.9,
+      "wander": 0.6,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 62.76,
+      "end": 78.02,
+      "loudness": -13.2,
+      "wander": 0.6,
+      "label": "G",
+      "chordChanges": 4,
+      "changesOnBar": 0.75
+     },
+     {
+      "start": 78.02,
+      "end": 86.17,
+      "loudness": -13.1,
+      "wander": 0.3,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 86.17,
+      "end": 94.3,
+      "loudness": -12.7,
+      "wander": 0.2,
+      "label": "I",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 94.3,
+      "end": 108.53,
+      "loudness": -11.8,
+      "wander": 0.4,
+      "label": "J",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 108.53,
+      "end": 116.66,
+      "loudness": -11.3,
+      "wander": 0.6,
+      "label": "K",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 116.66,
+      "end": 126.21,
+      "loudness": -16.0,
+      "wander": 16.0,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 1,
+    "contrast": 4.7,
+    "wander": 1.8
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.03
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -21.5,
+    "attack": 17.1,
+    "warble": 0.4
+   }
+  },
+  {
+   "file": "M6cLCF-YITU-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -14.0,
+    "range": 1.8,
+    "truePeak": -0.2,
+    "plr": 13.8
+   },
+   "punch": {
+    "crest": 14.1,
+    "at": 5.25,
+    "rise": 2.0,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -2.4,
+    "bass": -4.0,
+    "lowMid": -16.9,
+    "mid": -24.9,
+    "presence": -30.6,
+    "air": -37.8
+   },
+   "width": {
+    "sideToMid": -8.3,
+    "correlation": 0.74,
+    "monoLoss": -0.7,
+    "lowSideToMid": -9.3
+   },
+   "harmony": {
+    "key": "F# minor",
+    "keyStrength": 0.49,
+    "keySteady": 0.67,
+    "changesOnBar": 0.86,
+    "chordsPerBar": 0.47,
+    "repeats": 0.195,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 4.81,
+      "loudness": -13.9,
+      "wander": 0.3,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 4.81,
+      "end": 16.6,
+      "loudness": -14.1,
+      "wander": 0.6,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 16.6,
+      "end": 24.75,
+      "loudness": -14.4,
+      "wander": 0.7,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 24.75,
+      "end": 30.0,
+      "loudness": -13.5,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 0.9,
+    "wander": 0.4
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.029
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -14.4,
+    "attack": 14.6,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "M6cLCF-YITU-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -13.8,
+    "range": 2.0,
+    "truePeak": -0.1,
+    "plr": 13.7
+   },
+   "punch": {
+    "crest": 14.1,
+    "at": 14.25,
+    "rise": 2.0,
+    "loudestGap": 0.4
+   },
+   "bands": {
+    "sub": -2.6,
+    "bass": -3.8,
+    "lowMid": -16.1,
+    "mid": -23.4,
+    "presence": -32.1,
+    "air": -38.8
+   },
+   "width": {
+    "sideToMid": -7.6,
+    "correlation": 0.7,
+    "monoLoss": -0.9,
+    "lowSideToMid": -9.1
+   },
+   "harmony": {
+    "key": "F# minor",
+    "keyStrength": 0.5,
+    "keySteady": 0.62,
+    "changesOnBar": 0.77,
+    "chordsPerBar": 0.44,
+    "repeats": 0.139,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 5.53,
+      "loudness": -14.2,
+      "wander": 0.4,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 5.53,
+      "end": 13.79,
+      "loudness": -14.1,
+      "wander": 0.4,
+      "label": "B",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 13.79,
+      "end": 27.65,
+      "loudness": -14.2,
+      "wander": 0.6,
+      "label": "C",
+      "chordChanges": 4,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 27.65,
+      "end": 35.78,
+      "loudness": -14.0,
+      "wander": 0.7,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 35.78,
+      "end": 43.93,
+      "loudness": -13.8,
+      "wander": 0.3,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 43.93,
+      "end": 56.89,
+      "loudness": -13.2,
+      "wander": 0.5,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 56.89,
+      "end": 60.0,
+      "loudness": -13.1,
+      "wander": 0.2,
+      "label": "G",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 1.1,
+    "wander": 0.4
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.034
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -9.2,
+    "attack": 15.5,
+    "warble": 0.4
+   }
+  },
+  {
+   "file": "TVqP9m2zr2U.wav",
+   "seconds": 177.71,
+   "loudness": {
+    "integrated": -11.3,
+    "range": 3.7,
+    "truePeak": 0.5,
+    "plr": 11.8
+   },
+   "punch": {
+    "crest": 13.7,
+    "at": 106.75,
+    "rise": 3.1,
+    "loudestGap": 0.9
+   },
+   "bands": {
+    "sub": -7.8,
+    "bass": -2.2,
+    "lowMid": -7.9,
+    "mid": -14.0,
+    "presence": -18.8,
+    "air": -19.6
+   },
+   "width": {
+    "sideToMid": -9.4,
+    "correlation": 0.8,
+    "monoLoss": -0.6,
+    "lowSideToMid": -21.9
+   },
+   "harmony": {
+    "key": "C# major",
+    "keyStrength": 0.77,
+    "keySteady": 0.59,
+    "changesOnBar": 0.54,
+    "chordsPerBar": 0.49,
+    "repeats": 0.039,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 37.64,
+      "loudness": -12.8,
+      "wander": 1.4,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 37.64,
+      "end": 46.56,
+      "loudness": -11.3,
+      "wander": 0.3,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 46.56,
+      "end": 54.66,
+      "loudness": -10.9,
+      "wander": 0.2,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 54.66,
+      "end": 63.23,
+      "loudness": -11.1,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 63.23,
+      "end": 71.82,
+      "loudness": -10.4,
+      "wander": 0.2,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 71.82,
+      "end": 80.85,
+      "loudness": -10.4,
+      "wander": 0.2,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 80.85,
+      "end": 88.96,
+      "loudness": -10.5,
+      "wander": 0.2,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 88.96,
+      "end": 98.01,
+      "loudness": -11.1,
+      "wander": 0.5,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 98.01,
+      "end": 106.09,
+      "loudness": -13.2,
+      "wander": 1.1,
+      "label": "I",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 106.09,
+      "end": 115.12,
+      "loudness": -11.2,
+      "wander": 0.2,
+      "label": "J",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 115.12,
+      "end": 123.23,
+      "loudness": -11.1,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 123.23,
+      "end": 131.8,
+      "loudness": -10.9,
+      "wander": 0.2,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 131.8,
+      "end": 140.39,
+      "loudness": -10.6,
+      "wander": 0.4,
+      "label": "K",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 140.39,
+      "end": 149.42,
+      "loudness": -10.4,
+      "wander": 0.2,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 149.42,
+      "end": 157.5,
+      "loudness": -10.4,
+      "wander": 0.2,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 157.5,
+      "end": 177.71,
+      "loudness": -13.0,
+      "wander": 8.6,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     }
+    ],
+    "onBar": 0.13,
+    "repeat": 5,
+    "contrast": 2.8,
+    "wander": 0.9
+   },
+   "tempo": {
+    "bpm": 123.0,
+    "beatSpread": 0.029
+   },
+   "artefacts": {
+    "clipped": 70,
+    "noiseFloor": -16.5,
+    "attack": 14.7,
+    "warble": 0.2
+   }
+  },
+  {
+   "file": "TVqP9m2zr2U-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -10.7,
+    "range": 1.0,
+    "truePeak": 0.4,
+    "plr": 11.1
+   },
+   "punch": {
+    "crest": 12.7,
+    "at": 18.0,
+    "rise": 1.1,
+    "loudestGap": 0.1
+   },
+   "bands": {
+    "sub": -7.3,
+    "bass": -2.0,
+    "lowMid": -9.1,
+    "mid": -14.6,
+    "presence": -18.5,
+    "air": -19.0
+   },
+   "width": {
+    "sideToMid": -11.1,
+    "correlation": 0.86,
+    "monoLoss": -0.5,
+    "lowSideToMid": -26.3
+   },
+   "harmony": {
+    "key": "C# major",
+    "keyStrength": 0.8,
+    "keySteady": 1.0,
+    "changesOnBar": 0.4,
+    "chordsPerBar": 0.56,
+    "repeats": 0.029,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 9.87,
+      "loudness": -10.9,
+      "wander": 0.2,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 9.87,
+      "end": 30.0,
+      "loudness": -10.7,
+      "wander": 0.4,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 0.2,
+    "wander": 0.3
+   },
+   "tempo": {
+    "bpm": 123.0,
+    "beatSpread": 0.024
+   },
+   "artefacts": {
+    "clipped": 27,
+    "noiseFloor": -13.5,
+    "attack": 15.3,
+    "warble": 0.2
+   }
+  },
+  {
+   "file": "TVqP9m2zr2U-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -10.8,
+    "range": 1.2,
+    "truePeak": 0.4,
+    "plr": 11.2
+   },
+   "punch": {
+    "crest": 12.8,
+    "at": 27.0,
+    "rise": 1.1,
+    "loudestGap": 0.1
+   },
+   "bands": {
+    "sub": -7.3,
+    "bass": -2.0,
+    "lowMid": -9.0,
+    "mid": -14.6,
+    "presence": -19.1,
+    "air": -19.7
+   },
+   "width": {
+    "sideToMid": -10.7,
+    "correlation": 0.84,
+    "monoLoss": -0.5,
+    "lowSideToMid": -25.3
+   },
+   "harmony": {
+    "key": "C# major",
+    "keyStrength": 0.77,
+    "keySteady": 0.62,
+    "changesOnBar": 0.47,
+    "chordsPerBar": 0.51,
+    "repeats": 0.038,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 4.69,
+      "loudness": -11.4,
+      "wander": 0.2,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 4.69,
+      "end": 12.19,
+      "loudness": -11.2,
+      "wander": 0.4,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 12.19,
+      "end": 25.05,
+      "loudness": -11.0,
+      "wander": 0.1,
+      "label": "C",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 25.05,
+      "end": 32.69,
+      "loudness": -10.7,
+      "wander": 0.4,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 32.69,
+      "end": 40.31,
+      "loudness": -10.4,
+      "wander": 0.2,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 40.31,
+      "end": 52.2,
+      "loudness": -10.4,
+      "wander": 0.2,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 52.2,
+      "end": 60.0,
+      "loudness": -10.8,
+      "wander": 0.2,
+      "label": "G",
+      "chordChanges": 0,
+      "changesOnBar": null
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 1.0,
+    "wander": 0.2
+   },
+   "tempo": {
+    "bpm": 123.0,
+    "beatSpread": 0.029
+   },
+   "artefacts": {
+    "clipped": 34,
+    "noiseFloor": -13.3,
+    "attack": 14.1,
+    "warble": 0.1
+   }
+  },
+  {
+   "file": "gsJxZuDhVK4.wav",
+   "seconds": 159.0,
+   "loudness": {
+    "integrated": -13.7,
+    "range": 13.3,
+    "truePeak": 0.3,
+    "plr": 14.0
+   },
+   "punch": {
+    "crest": 18.8,
+    "at": 143.5,
+    "rise": 15.9,
+    "loudestGap": 2.6
+   },
+   "bands": {
+    "sub": -15.4,
+    "bass": -5.0,
+    "lowMid": -3.6,
+    "mid": -7.1,
+    "presence": -18.5,
+    "air": -24.4
+   },
+   "width": {
+    "sideToMid": -3.5,
+    "correlation": 0.38,
+    "monoLoss": -1.7,
+    "lowSideToMid": -5.8
+   },
+   "harmony": {
+    "key": "A minor",
+    "keyStrength": 0.67,
+    "keySteady": 0.49,
+    "changesOnBar": 0.34,
+    "chordsPerBar": 0.83,
+    "repeats": 0.021,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 7.92,
+      "loudness": -19.3,
+      "wander": 0.6,
+      "label": "A",
+      "chordChanges": 9,
+      "changesOnBar": 0.22
+     },
+     {
+      "start": 7.92,
+      "end": 20.25,
+      "loudness": -17.9,
+      "wander": 0.8,
+      "label": "B",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 20.25,
+      "end": 27.45,
+      "loudness": -17.6,
+      "wander": 0.7,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 27.45,
+      "end": 37.04,
+      "loudness": -15.2,
+      "wander": 1.1,
+      "label": "C",
+      "chordChanges": 5,
+      "changesOnBar": 0.6
+     },
+     {
+      "start": 37.04,
+      "end": 46.56,
+      "loudness": -13.8,
+      "wander": 0.8,
+      "label": "D",
+      "chordChanges": 5,
+      "changesOnBar": 0.6
+     },
+     {
+      "start": 46.56,
+      "end": 58.86,
+      "loudness": -11.6,
+      "wander": 1.1,
+      "label": "E",
+      "chordChanges": 5,
+      "changesOnBar": 0.6
+     },
+     {
+      "start": 58.86,
+      "end": 66.13,
+      "loudness": -17.9,
+      "wander": 3.7,
+      "label": "F",
+      "chordChanges": 5,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 66.13,
+      "end": 78.18,
+      "loudness": -14.5,
+      "wander": 3.6,
+      "label": "G",
+      "chordChanges": 5,
+      "changesOnBar": 0.2
+     },
+     {
+      "start": 78.18,
+      "end": 85.45,
+      "loudness": -22.5,
+      "wander": 1.5,
+      "label": "H",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 85.45,
+      "end": 97.73,
+      "loudness": -17.8,
+      "wander": 3.2,
+      "label": "I",
+      "chordChanges": 4,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 97.73,
+      "end": 105.21,
+      "loudness": -14.4,
+      "wander": 5.9,
+      "label": "J",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 105.21,
+      "end": 114.78,
+      "loudness": -12.8,
+      "wander": 0.4,
+      "label": "K",
+      "chordChanges": 5,
+      "changesOnBar": 0.2
+     },
+     {
+      "start": 114.78,
+      "end": 124.32,
+      "loudness": -10.7,
+      "wander": 0.9,
+      "label": "L",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 124.32,
+      "end": 136.56,
+      "loudness": -10.4,
+      "wander": 1.2,
+      "label": "K",
+      "chordChanges": 7,
+      "changesOnBar": 0.43
+     },
+     {
+      "start": 136.56,
+      "end": 143.82,
+      "loudness": -15.7,
+      "wander": 7.7,
+      "label": "J",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 143.82,
+      "end": 151.12,
+      "loudness": -14.8,
+      "wander": 8.5,
+      "label": "J",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 151.12,
+      "end": 159.0,
+      "loudness": -13.4,
+      "wander": 11.1,
+      "label": "J",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.25,
+    "repeat": 5,
+    "contrast": 12.1,
+    "wander": 3.1
+   },
+   "tempo": {
+    "bpm": 129.2,
+    "beatSpread": 0.039
+   },
+   "artefacts": {
+    "clipped": 18,
+    "noiseFloor": -25.3,
+    "attack": 11.3,
+    "warble": 0.5
+   }
+  },
+  {
+   "file": "gsJxZuDhVK4-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -13.2,
+    "range": 9.2,
+    "truePeak": 0.0,
+    "plr": 13.2
+   },
+   "punch": {
+    "crest": 18.1,
+    "at": 23.75,
+    "rise": 7.6,
+    "loudestGap": 6.6
+   },
+   "bands": {
+    "sub": -18.5,
+    "bass": -6.2,
+    "lowMid": -2.4,
+    "mid": -8.1,
+    "presence": -20.2,
+    "air": -26.8
+   },
+   "width": {
+    "sideToMid": -2.9,
+    "correlation": 0.32,
+    "monoLoss": -1.8,
+    "lowSideToMid": -6.0
+   },
+   "harmony": {
+    "key": "A minor",
+    "keyStrength": 0.62,
+    "keySteady": 0.67,
+    "changesOnBar": 0.39,
+    "chordsPerBar": 1.2,
+    "repeats": 0.005,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 6.92,
+      "loudness": -14.0,
+      "wander": 0.6,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 6.92,
+      "end": 17.9,
+      "loudness": -11.8,
+      "wander": 1.0,
+      "label": "B",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     },
+     {
+      "start": 17.9,
+      "end": 25.17,
+      "loudness": -14.9,
+      "wander": 5.4,
+      "label": "C",
+      "chordChanges": 6,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 25.17,
+      "end": 30.0,
+      "loudness": -15.8,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 4.0,
+    "wander": 1.8
+   },
+   "tempo": {
+    "bpm": 136.0,
+    "beatSpread": 0.053
+   },
+   "artefacts": {
+    "clipped": 1,
+    "noiseFloor": -20.7,
+    "attack": 7.5,
+    "warble": 0.7
+   }
+  },
+  {
+   "file": "gsJxZuDhVK4-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -14.3,
+    "range": 11.4,
+    "truePeak": 0.2,
+    "plr": 14.5
+   },
+   "punch": {
+    "crest": 18.9,
+    "at": 32.75,
+    "rise": 7.6,
+    "loudestGap": 6.6
+   },
+   "bands": {
+    "sub": -16.5,
+    "bass": -4.9,
+    "lowMid": -3.1,
+    "mid": -8.2,
+    "presence": -21.5,
+    "air": -28.2
+   },
+   "width": {
+    "sideToMid": -3.4,
+    "correlation": 0.37,
+    "monoLoss": -1.7,
+    "lowSideToMid": -6.6
+   },
+   "harmony": {
+    "key": "A minor",
+    "keyStrength": 0.66,
+    "keySteady": 0.5,
+    "changesOnBar": 0.4,
+    "chordsPerBar": 0.81,
+    "repeats": 0.002,
+    "barPhase": 3
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 9.13,
+      "loudness": -15.2,
+      "wander": 1.1,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 9.13,
+      "end": 16.37,
+      "loudness": -14.0,
+      "wander": 0.6,
+      "label": "B",
+      "chordChanges": 4,
+      "changesOnBar": 0.75
+     },
+     {
+      "start": 16.37,
+      "end": 30.49,
+      "loudness": -11.9,
+      "wander": 3.4,
+      "label": "C",
+      "chordChanges": 8,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 30.49,
+      "end": 37.78,
+      "loudness": -17.2,
+      "wander": 3.3,
+      "label": "D",
+      "chordChanges": 4,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 37.78,
+      "end": 45.05,
+      "loudness": -14.5,
+      "wander": 1.0,
+      "label": "E",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 45.05,
+      "end": 57.12,
+      "loudness": -18.2,
+      "wander": 4.4,
+      "label": "F",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 57.12,
+      "end": 60.0,
+      "loudness": -18.7,
+      "wander": 0.2,
+      "label": "G",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.33,
+    "repeat": 0,
+    "contrast": 6.8,
+    "wander": 2.0
+   },
+   "tempo": {
+    "bpm": 129.2,
+    "beatSpread": 0.045
+   },
+   "artefacts": {
+    "clipped": 1,
+    "noiseFloor": -21.7,
+    "attack": 8.1,
+    "warble": 0.8
+   }
+  },
+  {
+   "file": "nIpBrqzSaZs.wav",
+   "seconds": 127.37,
+   "loudness": {
+    "integrated": -17.2,
+    "range": 4.3,
+    "truePeak": -0.6,
+    "plr": 16.6
+   },
+   "punch": {
+    "crest": 19.5,
+    "at": 52.5,
+    "rise": 4.4,
+    "loudestGap": 2.5
+   },
+   "bands": {
+    "sub": -12.5,
+    "bass": -1.9,
+    "lowMid": -5.7,
+    "mid": -15.1,
+    "presence": -30.6,
+    "air": -39.5
+   },
+   "width": {
+    "sideToMid": -6.2,
+    "correlation": 0.61,
+    "monoLoss": -1.0,
+    "lowSideToMid": -7.8
+   },
+   "harmony": {
+    "key": "E major",
+    "keyStrength": 0.8,
+    "keySteady": 0.93,
+    "changesOnBar": 0.48,
+    "chordsPerBar": 0.84,
+    "repeats": 0.036,
+    "barPhase": 3
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 5.15,
+      "loudness": -19.7,
+      "wander": 0.7,
+      "label": "A",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 5.15,
+      "end": 17.14,
+      "loudness": -19.4,
+      "wander": 0.7,
+      "label": "B",
+      "chordChanges": 6,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 17.14,
+      "end": 25.5,
+      "loudness": -17.9,
+      "wander": 0.7,
+      "label": "C",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 25.5,
+      "end": 33.83,
+      "loudness": -17.8,
+      "wander": 1.1,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 33.83,
+      "end": 47.6,
+      "loudness": -17.4,
+      "wander": 0.8,
+      "label": "C",
+      "chordChanges": 6,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 47.6,
+      "end": 63.27,
+      "loudness": -18.2,
+      "wander": 2.2,
+      "label": "E",
+      "chordChanges": 5,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 63.27,
+      "end": 78.92,
+      "loudness": -17.7,
+      "wander": 0.5,
+      "label": "C",
+      "chordChanges": 7,
+      "changesOnBar": 0.29
+     },
+     {
+      "start": 78.92,
+      "end": 87.24,
+      "loudness": -16.9,
+      "wander": 0.6,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 87.24,
+      "end": 95.6,
+      "loudness": -16.1,
+      "wander": 0.6,
+      "label": "G",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 95.6,
+      "end": 109.67,
+      "loudness": -15.9,
+      "wander": 0.7,
+      "label": "H",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 109.67,
+      "end": 118.03,
+      "loudness": -15.5,
+      "wander": 0.3,
+      "label": "G",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 118.03,
+      "end": 127.37,
+      "loudness": -16.7,
+      "wander": 14.3,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     }
+    ],
+    "onBar": 0.27,
+    "repeat": 4,
+    "contrast": 4.2,
+    "wander": 1.9
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.033
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -18.5,
+    "attack": 12.8,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "nIpBrqzSaZs-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -17.9,
+    "range": 3.9,
+    "truePeak": -3.0,
+    "plr": 14.9
+   },
+   "punch": {
+    "crest": 17.7,
+    "at": 23.25,
+    "rise": 4.4,
+    "loudestGap": 1.0
+   },
+   "bands": {
+    "sub": -20.8,
+    "bass": -1.9,
+    "lowMid": -4.8,
+    "mid": -19.3,
+    "presence": -44.5,
+    "air": -49.5
+   },
+   "width": {
+    "sideToMid": -6.1,
+    "correlation": 0.61,
+    "monoLoss": -1.0,
+    "lowSideToMid": -6.8
+   },
+   "harmony": {
+    "key": "E major",
+    "keyStrength": 0.79,
+    "keySteady": 1.0,
+    "changesOnBar": 0.45,
+    "chordsPerBar": 0.85,
+    "repeats": -0.002,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 8.27,
+      "loudness": -17.8,
+      "wander": 1.1,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 8.27,
+      "end": 18.37,
+      "loudness": -17.5,
+      "wander": 0.6,
+      "label": "B",
+      "chordChanges": 5,
+      "changesOnBar": 0.2
+     },
+     {
+      "start": 18.37,
+      "end": 26.75,
+      "loudness": -19.1,
+      "wander": 2.5,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 26.75,
+      "end": 30.0,
+      "loudness": -17.1,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 2.0,
+    "wander": 1.1
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.039
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -21.9,
+    "attack": 12.8,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "nIpBrqzSaZs-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -17.8,
+    "range": 2.5,
+    "truePeak": -1.7,
+    "plr": 16.1
+   },
+   "punch": {
+    "crest": 18.7,
+    "at": 32.25,
+    "rise": 4.4,
+    "loudestGap": 1.4
+   },
+   "bands": {
+    "sub": -19.6,
+    "bass": -1.7,
+    "lowMid": -5.1,
+    "mid": -19.0,
+    "presence": -43.9,
+    "air": -49.1
+   },
+   "width": {
+    "sideToMid": -6.4,
+    "correlation": 0.63,
+    "monoLoss": -0.9,
+    "lowSideToMid": -6.9
+   },
+   "harmony": {
+    "key": "E major",
+    "keyStrength": 0.8,
+    "keySteady": 1.0,
+    "changesOnBar": 0.47,
+    "chordsPerBar": 1.05,
+    "repeats": 0.037,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 6.34,
+      "loudness": -18.4,
+      "wander": 0.3,
+      "label": "A",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 6.34,
+      "end": 14.68,
+      "loudness": -17.7,
+      "wander": 1.1,
+      "label": "B",
+      "chordChanges": 4,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 14.68,
+      "end": 27.38,
+      "loudness": -17.3,
+      "wander": 0.7,
+      "label": "C",
+      "chordChanges": 10,
+      "changesOnBar": 0.2
+     },
+     {
+      "start": 27.38,
+      "end": 35.74,
+      "loudness": -19.1,
+      "wander": 2.5,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 35.74,
+      "end": 44.07,
+      "loudness": -17.4,
+      "wander": 0.4,
+      "label": "E",
+      "chordChanges": 4,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 44.07,
+      "end": 56.61,
+      "loudness": -17.7,
+      "wander": 0.5,
+      "label": "F",
+      "chordChanges": 6,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 56.61,
+      "end": 60.0,
+      "loudness": -18.1,
+      "wander": 0.4,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 1.8,
+    "wander": 0.8
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.038
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -14.9,
+    "attack": 13.1,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "nOKx14S88aM.wav",
+   "seconds": 129.78,
+   "loudness": {
+    "integrated": -11.2,
+    "range": 2.8,
+    "truePeak": 0.1,
+    "plr": 11.3
+   },
+   "punch": {
+    "crest": 14.6,
+    "at": 7.25,
+    "rise": 2.7,
+    "loudestGap": 1.1
+   },
+   "bands": {
+    "sub": -10.5,
+    "bass": -2.6,
+    "lowMid": -8.2,
+    "mid": -7.9,
+    "presence": -13.6,
+    "air": -19.7
+   },
+   "width": {
+    "sideToMid": -9.9,
+    "correlation": 0.82,
+    "monoLoss": -0.6,
+    "lowSideToMid": -19.9
+   },
+   "harmony": {
+    "key": "C# minor",
+    "keyStrength": 0.81,
+    "keySteady": 0.88,
+    "changesOnBar": 0.37,
+    "chordsPerBar": 0.38,
+    "repeats": 0.013,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 6.41,
+      "loudness": -13.8,
+      "wander": 0.2,
+      "label": "A",
+      "chordChanges": 4,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 6.41,
+      "end": 14.86,
+      "loudness": -11.2,
+      "wander": 0.6,
+      "label": "B",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 14.86,
+      "end": 22.41,
+      "loudness": -11.1,
+      "wander": 0.2,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 22.41,
+      "end": 30.42,
+      "loudness": -11.1,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 30.42,
+      "end": 38.41,
+      "loudness": -10.7,
+      "wander": 0.2,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 38.41,
+      "end": 46.86,
+      "loudness": -10.8,
+      "wander": 0.1,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 46.86,
+      "end": 54.4,
+      "loudness": -11.5,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 54.4,
+      "end": 63.3,
+      "loudness": -11.1,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 63.3,
+      "end": 70.4,
+      "loudness": -12.3,
+      "wander": 0.7,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 70.4,
+      "end": 80.64,
+      "loudness": -10.7,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 80.64,
+      "end": 87.75,
+      "loudness": -10.5,
+      "wander": 0.1,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 87.75,
+      "end": 94.85,
+      "loudness": -11.3,
+      "wander": 1.0,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 94.85,
+      "end": 101.96,
+      "loudness": -12.8,
+      "wander": 0.6,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 101.96,
+      "end": 110.41,
+      "loudness": -10.5,
+      "wander": 0.6,
+      "label": "G",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 110.41,
+      "end": 117.98,
+      "loudness": -10.2,
+      "wander": 0.1,
+      "label": "D",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 117.98,
+      "end": 129.78,
+      "loudness": -11.4,
+      "wander": 1.1,
+      "label": "H",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.47,
+    "repeat": 8,
+    "contrast": 3.6,
+    "wander": 0.4
+   },
+   "tempo": {
+    "bpm": 136.0,
+    "beatSpread": 0.02
+   },
+   "artefacts": {
+    "clipped": 1,
+    "noiseFloor": -8.4,
+    "attack": 16.3,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "nOKx14S88aM-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -11.0,
+    "range": 1.2,
+    "truePeak": -0.1,
+    "plr": 10.9
+   },
+   "punch": {
+    "crest": 13.9,
+    "at": 26.25,
+    "rise": 0.9,
+    "loudestGap": 0.4
+   },
+   "bands": {
+    "sub": -10.1,
+    "bass": -2.4,
+    "lowMid": -8.8,
+    "mid": -8.5,
+    "presence": -13.6,
+    "air": -19.4
+   },
+   "width": {
+    "sideToMid": -10.6,
+    "correlation": 0.84,
+    "monoLoss": -0.6,
+    "lowSideToMid": -20.3
+   },
+   "harmony": {
+    "key": "C# minor",
+    "keyStrength": 0.78,
+    "keySteady": 0.86,
+    "changesOnBar": 0.43,
+    "chordsPerBar": 0.42,
+    "repeats": -0.003,
+    "barPhase": 3
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 4.48,
+      "loudness": -10.8,
+      "wander": 0.0,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 4.48,
+      "end": 16.49,
+      "loudness": -10.7,
+      "wander": 0.2,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 16.49,
+      "end": 23.59,
+      "loudness": -11.5,
+      "wander": 0.4,
+      "label": "C",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 23.59,
+      "end": 30.0,
+      "loudness": -11.1,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 0,
+      "changesOnBar": null
+     }
+    ],
+    "onBar": 0.67,
+    "repeat": 0,
+    "contrast": 0.8,
+    "wander": 0.2
+   },
+   "tempo": {
+    "bpm": 136.0,
+    "beatSpread": 0.018
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -5.6,
+    "attack": 12.4,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "nOKx14S88aM-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -11.1,
+    "range": 1.4,
+    "truePeak": 0.0,
+    "plr": 11.1
+   },
+   "punch": {
+    "crest": 14.4,
+    "at": 50.0,
+    "rise": 2.3,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -10.5,
+    "bass": -2.6,
+    "lowMid": -8.3,
+    "mid": -8.1,
+    "presence": -13.3,
+    "air": -19.1
+   },
+   "width": {
+    "sideToMid": -10.2,
+    "correlation": 0.82,
+    "monoLoss": -0.6,
+    "lowSideToMid": -20.4
+   },
+   "harmony": {
+    "key": "C# minor",
+    "keyStrength": 0.8,
+    "keySteady": 0.87,
+    "changesOnBar": 0.38,
+    "chordsPerBar": 0.39,
+    "repeats": -0.007,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 7.71,
+      "loudness": -11.2,
+      "wander": 0.1,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 7.71,
+      "end": 14.81,
+      "loudness": -10.8,
+      "wander": 0.1,
+      "label": "B",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 14.81,
+      "end": 22.8,
+      "loudness": -10.7,
+      "wander": 0.2,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 22.8,
+      "end": 30.37,
+      "loudness": -11.2,
+      "wander": 0.5,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 30.37,
+      "end": 37.48,
+      "loudness": -11.3,
+      "wander": 0.4,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 37.48,
+      "end": 44.61,
+      "loudness": -11.5,
+      "wander": 0.8,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 44.61,
+      "end": 57.03,
+      "loudness": -11.2,
+      "wander": 0.9,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 57.03,
+      "end": 60.0,
+      "loudness": -10.7,
+      "wander": 0.1,
+      "label": "G",
+      "chordChanges": 0,
+      "changesOnBar": null
+     }
+    ],
+    "onBar": 0.29,
+    "repeat": 1,
+    "contrast": 0.8,
+    "wander": 0.4
+   },
+   "tempo": {
+    "bpm": 136.0,
+    "beatSpread": 0.022
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -8.3,
+    "attack": 16.3,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "qylUlcDVVTo.wav",
+   "seconds": 182.97,
+   "loudness": {
+    "integrated": -12.9,
+    "range": 8.0,
+    "truePeak": 0.0,
+    "plr": 12.9
+   },
+   "punch": {
+    "crest": 15.1,
+    "at": 99.0,
+    "rise": 5.7,
+    "loudestGap": 5.8
+   },
+   "bands": {
+    "sub": -5.1,
+    "bass": -5.3,
+    "lowMid": -4.9,
+    "mid": -12.1,
+    "presence": -19.8,
+    "air": -27.6
+   },
+   "width": {
+    "sideToMid": -11.2,
+    "correlation": 0.86,
+    "monoLoss": -0.4,
+    "lowSideToMid": -20.3
+   },
+   "harmony": {
+    "key": "D major",
+    "keyStrength": 0.73,
+    "keySteady": 0.43,
+    "changesOnBar": 0.53,
+    "chordsPerBar": 0.5,
+    "repeats": 0.04,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 8.54,
+      "loudness": -19.1,
+      "wander": 0.9,
+      "label": "A",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 8.54,
+      "end": 21.15,
+      "loudness": -17.2,
+      "wander": 1.3,
+      "label": "B",
+      "chordChanges": 5,
+      "changesOnBar": 0.6
+     },
+     {
+      "start": 21.15,
+      "end": 30.77,
+      "loudness": -15.1,
+      "wander": 0.5,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 30.77,
+      "end": 41.56,
+      "loudness": -13.5,
+      "wander": 1.3,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 41.56,
+      "end": 52.36,
+      "loudness": -11.8,
+      "wander": 0.4,
+      "label": "E",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 52.36,
+      "end": 64.97,
+      "loudness": -12.3,
+      "wander": 0.9,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 64.97,
+      "end": 74.56,
+      "loudness": -11.8,
+      "wander": 0.3,
+      "label": "E",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 74.56,
+      "end": 86.56,
+      "loudness": -12.0,
+      "wander": 0.3,
+      "label": "E",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 86.56,
+      "end": 96.15,
+      "loudness": -12.7,
+      "wander": 2.2,
+      "label": "E",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 96.15,
+      "end": 107.55,
+      "loudness": -16.5,
+      "wander": 3.1,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 107.55,
+      "end": 117.75,
+      "loudness": -13.4,
+      "wander": 0.8,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 117.75,
+      "end": 128.57,
+      "loudness": -11.2,
+      "wander": 0.3,
+      "label": "E",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 128.57,
+      "end": 139.37,
+      "loudness": -10.7,
+      "wander": 0.1,
+      "label": "E",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 139.37,
+      "end": 151.95,
+      "loudness": -10.8,
+      "wander": 0.2,
+      "label": "E",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 151.95,
+      "end": 161.56,
+      "loudness": -13.0,
+      "wander": 2.9,
+      "label": "I",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 161.56,
+      "end": 182.97,
+      "loudness": -20.6,
+      "wander": 14.6,
+      "label": "B",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     }
+    ],
+    "onBar": 0.2,
+    "repeat": 7,
+    "contrast": 9.9,
+    "wander": 1.9
+   },
+   "tempo": {
+    "bpm": 99.4,
+    "beatSpread": 0.026
+   },
+   "artefacts": {
+    "clipped": 6,
+    "noiseFloor": -14.8,
+    "attack": 13.9,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "qylUlcDVVTo-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -12.0,
+    "range": 2.0,
+    "truePeak": -0.0,
+    "plr": 12.0
+   },
+   "punch": {
+    "crest": 13.6,
+    "at": 16.75,
+    "rise": 1.9,
+    "loudestGap": 0.8
+   },
+   "bands": {
+    "sub": -4.6,
+    "bass": -5.6,
+    "lowMid": -5.2,
+    "mid": -12.1,
+    "presence": -19.3,
+    "air": -27.0
+   },
+   "width": {
+    "sideToMid": -12.1,
+    "correlation": 0.88,
+    "monoLoss": -0.4,
+    "lowSideToMid": -21.3
+   },
+   "harmony": {
+    "key": "A major",
+    "keyStrength": 0.69,
+    "keySteady": 0.6,
+    "changesOnBar": 0.5,
+    "chordsPerBar": 0.32,
+    "repeats": 0.039,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 5.27,
+      "loudness": -11.6,
+      "wander": 0.3,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 5.27,
+      "end": 16.65,
+      "loudness": -12.3,
+      "wander": 1.0,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 16.65,
+      "end": 30.0,
+      "loudness": -11.8,
+      "wander": 0.3,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.5,
+    "repeat": 0,
+    "contrast": 0.7,
+    "wander": 0.5
+   },
+   "tempo": {
+    "bpm": 99.4,
+    "beatSpread": 0.023
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -7.5,
+    "attack": 13.3,
+    "warble": 0.2
+   }
+  },
+  {
+   "file": "qylUlcDVVTo-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -12.1,
+    "range": 1.7,
+    "truePeak": 0.0,
+    "plr": 12.1
+   },
+   "punch": {
+    "crest": 13.7,
+    "at": 25.75,
+    "rise": 1.9,
+    "loudestGap": 0.8
+   },
+   "bands": {
+    "sub": -4.3,
+    "bass": -4.9,
+    "lowMid": -6.1,
+    "mid": -12.8,
+    "presence": -19.9,
+    "air": -28.8
+   },
+   "width": {
+    "sideToMid": -12.3,
+    "correlation": 0.89,
+    "monoLoss": -0.4,
+    "lowSideToMid": -21.3
+   },
+   "harmony": {
+    "key": "A major",
+    "keyStrength": 0.72,
+    "keySteady": 0.73,
+    "changesOnBar": 0.33,
+    "chordsPerBar": 0.25,
+    "repeats": 0.004,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 13.68,
+      "loudness": -12.0,
+      "wander": 0.4,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 13.68,
+      "end": 23.8,
+      "loudness": -12.1,
+      "wander": 1.0,
+      "label": "B",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 23.8,
+      "end": 33.46,
+      "loudness": -12.0,
+      "wander": 0.6,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 33.46,
+      "end": 43.07,
+      "loudness": -11.8,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 43.07,
+      "end": 55.08,
+      "loudness": -12.0,
+      "wander": 0.2,
+      "label": "E",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 55.08,
+      "end": 60.0,
+      "loudness": -13.6,
+      "wander": 1.8,
+      "label": "F",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.8,
+    "repeat": 0,
+    "contrast": 1.8,
+    "wander": 0.7
+   },
+   "tempo": {
+    "bpm": 99.4,
+    "beatSpread": 0.023
+   },
+   "artefacts": {
+    "clipped": 4,
+    "noiseFloor": -9.6,
+    "attack": 12.7,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "rgZzn1BD8zg.wav",
+   "seconds": 175.21,
+   "loudness": {
+    "integrated": -10.9,
+    "range": 3.4,
+    "truePeak": 0.0,
+    "plr": 11.0
+   },
+   "punch": {
+    "crest": 14.3,
+    "at": 171.25,
+    "rise": 2.3,
+    "loudestGap": 4.3
+   },
+   "bands": {
+    "sub": -6.2,
+    "bass": -2.6,
+    "lowMid": -10.8,
+    "mid": -9.9,
+    "presence": -17.5,
+    "air": -22.1
+   },
+   "width": {
+    "sideToMid": -4.7,
+    "correlation": 0.49,
+    "monoLoss": -1.7,
+    "lowSideToMid": -10.5
+   },
+   "harmony": {
+    "key": "D major",
+    "keyStrength": 0.85,
+    "keySteady": 0.71,
+    "changesOnBar": 0.54,
+    "chordsPerBar": 0.58,
+    "repeats": 0.064,
+    "barPhase": 3
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 8.96,
+      "loudness": -13.6,
+      "wander": 0.7,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 8.96,
+      "end": 17.09,
+      "loudness": -12.7,
+      "wander": 0.5,
+      "label": "B",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 17.09,
+      "end": 23.96,
+      "loudness": -12.5,
+      "wander": 0.1,
+      "label": "C",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 23.96,
+      "end": 30.81,
+      "loudness": -12.4,
+      "wander": 0.1,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 30.81,
+      "end": 41.52,
+      "loudness": -11.8,
+      "wander": 0.7,
+      "label": "E",
+      "chordChanges": 4,
+      "changesOnBar": 0.75
+     },
+     {
+      "start": 41.52,
+      "end": 52.24,
+      "loudness": -9.9,
+      "wander": 0.2,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 52.24,
+      "end": 60.37,
+      "loudness": -9.7,
+      "wander": 0.2,
+      "label": "G",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 60.37,
+      "end": 67.22,
+      "loudness": -10.0,
+      "wander": 0.2,
+      "label": "H",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 67.22,
+      "end": 74.09,
+      "loudness": -11.3,
+      "wander": 1.0,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 74.09,
+      "end": 82.25,
+      "loudness": -12.1,
+      "wander": 0.2,
+      "label": "B",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 82.25,
+      "end": 89.09,
+      "loudness": -11.5,
+      "wander": 0.1,
+      "label": "I",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 89.09,
+      "end": 95.94,
+      "loudness": -11.2,
+      "wander": 0.2,
+      "label": "J",
+      "chordChanges": 2,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 95.94,
+      "end": 104.1,
+      "loudness": -9.8,
+      "wander": 0.2,
+      "label": "F",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     },
+     {
+      "start": 104.1,
+      "end": 110.97,
+      "loudness": -9.9,
+      "wander": 0.3,
+      "label": "G",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 110.97,
+      "end": 117.82,
+      "loudness": -9.9,
+      "wander": 0.2,
+      "label": "H",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 117.82,
+      "end": 128.52,
+      "loudness": -10.7,
+      "wander": 0.7,
+      "label": "K",
+      "chordChanges": 5,
+      "changesOnBar": 0.6
+     },
+     {
+      "start": 128.52,
+      "end": 139.25,
+      "loudness": -10.9,
+      "wander": 0.7,
+      "label": "J",
+      "chordChanges": 4,
+      "changesOnBar": 0.75
+     },
+     {
+      "start": 139.25,
+      "end": 147.38,
+      "loudness": -9.9,
+      "wander": 0.1,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 147.38,
+      "end": 154.23,
+      "loudness": -9.8,
+      "wander": 0.3,
+      "label": "H",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 154.23,
+      "end": 161.1,
+      "loudness": -9.9,
+      "wander": 0.3,
+      "label": "H",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 161.1,
+      "end": 169.69,
+      "loudness": -11.7,
+      "wander": 2.4,
+      "label": "L",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 169.69,
+      "end": 175.21,
+      "loudness": -14.4,
+      "wander": 1.3,
+      "label": "M",
+      "chordChanges": 0,
+      "changesOnBar": null
+     }
+    ],
+    "onBar": 0.14,
+    "repeat": 9,
+    "contrast": 4.7,
+    "wander": 0.5
+   },
+   "tempo": {
+    "bpm": 143.6,
+    "beatSpread": 0.029
+   },
+   "artefacts": {
+    "clipped": 4,
+    "noiseFloor": -6.8,
+    "attack": 13.2,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "rgZzn1BD8zg-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -10.1,
+    "range": 1.2,
+    "truePeak": 0.0,
+    "plr": 10.2
+   },
+   "punch": {
+    "crest": 14.1,
+    "at": 11.0,
+    "rise": 0.7,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -6.7,
+    "bass": -2.8,
+    "lowMid": -10.2,
+    "mid": -8.6,
+    "presence": -16.3,
+    "air": -20.6
+   },
+   "width": {
+    "sideToMid": -3.7,
+    "correlation": 0.41,
+    "monoLoss": -2.0,
+    "lowSideToMid": -11.4
+   },
+   "harmony": {
+    "key": "D major",
+    "keyStrength": 0.88,
+    "keySteady": 1.0,
+    "changesOnBar": 0.45,
+    "chordsPerBar": 0.65,
+    "repeats": 0.078,
+    "barPhase": 2
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 4.83,
+      "loudness": -9.8,
+      "wander": 0.2,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 4.83,
+      "end": 16.81,
+      "loudness": -9.8,
+      "wander": 0.2,
+      "label": "B",
+      "chordChanges": 6,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 16.81,
+      "end": 23.66,
+      "loudness": -10.0,
+      "wander": 0.2,
+      "label": "C",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 23.66,
+      "end": 30.0,
+      "loudness": -11.0,
+      "wander": 0.9,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 1.2,
+    "wander": 0.4
+   },
+   "tempo": {
+    "bpm": 143.6,
+    "beatSpread": 0.03
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -6.3,
+    "attack": 11.4,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "rgZzn1BD8zg-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -10.8,
+    "range": 2.6,
+    "truePeak": 0.0,
+    "plr": 10.8
+   },
+   "punch": {
+    "crest": 14.0,
+    "at": 6.0,
+    "rise": 2.0,
+    "loudestGap": 0.3
+   },
+   "bands": {
+    "sub": -6.2,
+    "bass": -2.6,
+    "lowMid": -10.8,
+    "mid": -10.0,
+    "presence": -17.6,
+    "air": -21.9
+   },
+   "width": {
+    "sideToMid": -4.8,
+    "correlation": 0.5,
+    "monoLoss": -1.7,
+    "lowSideToMid": -9.9
+   },
+   "harmony": {
+    "key": "D major",
+    "keyStrength": 0.85,
+    "keySteady": 0.8,
+    "changesOnBar": 0.56,
+    "chordsPerBar": 0.55,
+    "repeats": 0.06,
+    "barPhase": 3
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 8.68,
+      "loudness": -11.0,
+      "wander": 1.0,
+      "label": "A",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 8.68,
+      "end": 15.53,
+      "loudness": -9.9,
+      "wander": 0.1,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 15.53,
+      "end": 23.24,
+      "loudness": -9.8,
+      "wander": 0.3,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 23.24,
+      "end": 30.12,
+      "loudness": -9.9,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     },
+     {
+      "start": 30.12,
+      "end": 36.97,
+      "loudness": -10.5,
+      "wander": 0.7,
+      "label": "E",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 36.97,
+      "end": 43.82,
+      "loudness": -12.2,
+      "wander": 0.2,
+      "label": "F",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 43.82,
+      "end": 55.82,
+      "loudness": -11.7,
+      "wander": 0.4,
+      "label": "G",
+      "chordChanges": 3,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 55.82,
+      "end": 60.0,
+      "loudness": -11.3,
+      "wander": 0.1,
+      "label": "H",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.71,
+    "repeat": 0,
+    "contrast": 2.4,
+    "wander": 0.4
+   },
+   "tempo": {
+    "bpm": 143.6,
+    "beatSpread": 0.027
+   },
+   "artefacts": {
+    "clipped": 4,
+    "noiseFloor": -5.7,
+    "attack": 12.6,
+    "warble": 0.3
+   }
+  },
+  {
+   "file": "sQpgOzb35PU.wav",
+   "seconds": 93.66,
+   "loudness": {
+    "integrated": -9.6,
+    "range": 7.4,
+    "truePeak": 2.0,
+    "plr": 11.6
+   },
+   "punch": {
+    "crest": 12.5,
+    "at": 29.25,
+    "rise": 3.4,
+    "loudestGap": 3.1
+   },
+   "bands": {
+    "sub": -4.0,
+    "bass": -4.0,
+    "lowMid": -10.0,
+    "mid": -12.2,
+    "presence": -16.5,
+    "air": -15.9
+   },
+   "width": {
+    "sideToMid": -9.1,
+    "correlation": 0.78,
+    "monoLoss": -0.9,
+    "lowSideToMid": -17.1
+   },
+   "harmony": {
+    "key": "Bb minor",
+    "keyStrength": 0.44,
+    "keySteady": 0.3,
+    "changesOnBar": 0.36,
+    "chordsPerBar": 0.26,
+    "repeats": 0.002,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 10.38,
+      "loudness": -11.9,
+      "wander": 1.8,
+      "label": "A",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 10.38,
+      "end": 18.07,
+      "loudness": -14.4,
+      "wander": 1.1,
+      "label": "B",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 18.07,
+      "end": 31.25,
+      "loudness": -12.0,
+      "wander": 1.9,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 31.25,
+      "end": 41.35,
+      "loudness": -8.9,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 41.35,
+      "end": 51.66,
+      "loudness": -9.1,
+      "wander": 0.8,
+      "label": "E",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 51.66,
+      "end": 59.35,
+      "loudness": -10.3,
+      "wander": 0.7,
+      "label": "F",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 59.35,
+      "end": 71.84,
+      "loudness": -9.9,
+      "wander": 0.5,
+      "label": "G",
+      "chordChanges": 4,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 71.84,
+      "end": 93.66,
+      "loudness": -8.1,
+      "wander": 15.2,
+      "label": "H",
+      "chordChanges": 0,
+      "changesOnBar": null
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 6.3,
+    "wander": 2.8
+   },
+   "tempo": {
+    "bpm": 123.0,
+    "beatSpread": 0.047
+   },
+   "artefacts": {
+    "clipped": 2374,
+    "noiseFloor": -23.6,
+    "attack": 16.6,
+    "warble": 0.8
+   }
+  },
+  {
+   "file": "sQpgOzb35PU-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -9.8,
+    "range": 5.0,
+    "truePeak": 2.0,
+    "plr": 11.8
+   },
+   "punch": {
+    "crest": 12.7,
+    "at": 10.0,
+    "rise": 3.3,
+    "loudestGap": 0.7
+   },
+   "bands": {
+    "sub": -4.0,
+    "bass": -4.3,
+    "lowMid": -9.5,
+    "mid": -13.0,
+    "presence": -16.5,
+    "air": -13.5
+   },
+   "width": {
+    "sideToMid": -9.1,
+    "correlation": 0.78,
+    "monoLoss": -1.1,
+    "lowSideToMid": -18.9
+   },
+   "harmony": {
+    "key": "Bb major",
+    "keyStrength": 0.53,
+    "keySteady": 0.67,
+    "changesOnBar": 0.5,
+    "chordsPerBar": 0.13,
+    "repeats": -0.0,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 4.25,
+      "loudness": -13.8,
+      "wander": 0.8,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 4.25,
+      "end": 16.49,
+      "loudness": -10.3,
+      "wander": 1.7,
+      "label": "B",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 16.49,
+      "end": 24.17,
+      "loudness": -8.8,
+      "wander": 0.2,
+      "label": "C",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 24.17,
+      "end": 30.0,
+      "loudness": -8.4,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 0,
+      "changesOnBar": null
+     }
+    ],
+    "onBar": 0.67,
+    "repeat": 0,
+    "contrast": 5.4,
+    "wander": 0.7
+   },
+   "tempo": {
+    "bpm": 123.0,
+    "beatSpread": 0.047
+   },
+   "artefacts": {
+    "clipped": 576,
+    "noiseFloor": -21.0,
+    "attack": 15.6,
+    "warble": 0.5
+   }
+  },
+  {
+   "file": "sQpgOzb35PU-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -10.3,
+    "range": 5.7,
+    "truePeak": 2.0,
+    "plr": 12.3
+   },
+   "punch": {
+    "crest": 12.8,
+    "at": 19.0,
+    "rise": 3.3,
+    "loudestGap": 0.7
+   },
+   "bands": {
+    "sub": -4.1,
+    "bass": -3.8,
+    "lowMid": -9.9,
+    "mid": -13.1,
+    "presence": -18.0,
+    "air": -16.2
+   },
+   "width": {
+    "sideToMid": -9.1,
+    "correlation": 0.78,
+    "monoLoss": -0.9,
+    "lowSideToMid": -16.2
+   },
+   "harmony": {
+    "key": "Bb major",
+    "keyStrength": 0.42,
+    "keySteady": 0.5,
+    "changesOnBar": 0.38,
+    "chordsPerBar": 0.26,
+    "repeats": 0.004,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 6.06,
+      "loudness": -14.7,
+      "wander": 1.0,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 6.06,
+      "end": 13.75,
+      "loudness": -13.8,
+      "wander": 0.9,
+      "label": "B",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 13.75,
+      "end": 28.86,
+      "loudness": -9.8,
+      "wander": 1.6,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 28.86,
+      "end": 36.73,
+      "loudness": -8.6,
+      "wander": 0.3,
+      "label": "D",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 36.73,
+      "end": 44.44,
+      "loudness": -9.7,
+      "wander": 0.5,
+      "label": "E",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 44.44,
+      "end": 56.94,
+      "loudness": -10.5,
+      "wander": 0.4,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     },
+     {
+      "start": 56.94,
+      "end": 60.0,
+      "loudness": -9.3,
+      "wander": 0.1,
+      "label": "G",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 6.1,
+    "wander": 0.7
+   },
+   "tempo": {
+    "bpm": 123.0,
+    "beatSpread": 0.047
+   },
+   "artefacts": {
+    "clipped": 1734,
+    "noiseFloor": -23.1,
+    "attack": 16.4,
+    "warble": 0.6
+   }
+  },
+  {
+   "file": "shI7svDO0gc.wav",
+   "seconds": 135.34,
+   "loudness": {
+    "integrated": -16.1,
+    "range": 4.2,
+    "truePeak": -0.1,
+    "plr": 16.0
+   },
+   "punch": {
+    "crest": 18.1,
+    "at": 128.75,
+    "rise": 4.2,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -15.0,
+    "bass": -0.6,
+    "lowMid": -11.7,
+    "mid": -16.8,
+    "presence": -39.6,
+    "air": -59.1
+   },
+   "width": {
+    "sideToMid": -9.0,
+    "correlation": 0.78,
+    "monoLoss": -0.6,
+    "lowSideToMid": -13.3
+   },
+   "harmony": {
+    "key": "Bb major",
+    "keyStrength": 0.53,
+    "keySteady": 0.84,
+    "changesOnBar": 0.26,
+    "chordsPerBar": 2.16,
+    "repeats": -0.004,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 9.8,
+      "loudness": -17.1,
+      "wander": 0.3,
+      "label": "A",
+      "chordChanges": 4,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 9.8,
+      "end": 21.78,
+      "loudness": -16.6,
+      "wander": 1.7,
+      "label": "B",
+      "chordChanges": 8,
+      "changesOnBar": 0.12
+     },
+     {
+      "start": 21.78,
+      "end": 31.39,
+      "loudness": -17.0,
+      "wander": 0.4,
+      "label": "C",
+      "chordChanges": 9,
+      "changesOnBar": 0.22
+     },
+     {
+      "start": 31.39,
+      "end": 40.98,
+      "loudness": -16.6,
+      "wander": 0.4,
+      "label": "D",
+      "chordChanges": 9,
+      "changesOnBar": 0.44
+     },
+     {
+      "start": 40.98,
+      "end": 53.61,
+      "loudness": -16.8,
+      "wander": 1.0,
+      "label": "E",
+      "chordChanges": 8,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 53.61,
+      "end": 69.17,
+      "loudness": -16.6,
+      "wander": 0.9,
+      "label": "F",
+      "chordChanges": 14,
+      "changesOnBar": 0.21
+     },
+     {
+      "start": 69.17,
+      "end": 85.38,
+      "loudness": -16.6,
+      "wander": 0.6,
+      "label": "A",
+      "chordChanges": 15,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 85.38,
+      "end": 94.99,
+      "loudness": -17.5,
+      "wander": 0.6,
+      "label": "A",
+      "chordChanges": 8,
+      "changesOnBar": 0.12
+     },
+     {
+      "start": 94.99,
+      "end": 104.58,
+      "loudness": -14.8,
+      "wander": 1.0,
+      "label": "G",
+      "chordChanges": 8,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 104.58,
+      "end": 117.19,
+      "loudness": -14.8,
+      "wander": 0.9,
+      "label": "H",
+      "chordChanges": 12,
+      "changesOnBar": 0.42
+     },
+     {
+      "start": 117.19,
+      "end": 126.8,
+      "loudness": -14.6,
+      "wander": 1.3,
+      "label": "I",
+      "chordChanges": 9,
+      "changesOnBar": 0.22
+     },
+     {
+      "start": 126.8,
+      "end": 135.34,
+      "loudness": -14.9,
+      "wander": 10.9,
+      "label": "J",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     }
+    ],
+    "onBar": 0.09,
+    "repeat": 2,
+    "contrast": 2.9,
+    "wander": 1.7
+   },
+   "tempo": {
+    "bpm": 99.4,
+    "beatSpread": 0.018
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -8.7,
+    "attack": 14.1,
+    "warble": 0.1
+   }
+  },
+  {
+   "file": "shI7svDO0gc-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -16.8,
+    "range": 2.3,
+    "truePeak": -0.6,
+    "plr": 16.2
+   },
+   "punch": {
+    "crest": 18.2,
+    "at": 16.75,
+    "rise": 2.6,
+    "loudestGap": 0.2
+   },
+   "bands": {
+    "sub": -14.2,
+    "bass": -0.8,
+    "lowMid": -10.5,
+    "mid": -14.2,
+    "presence": -42.6,
+    "air": -63.7
+   },
+   "width": {
+    "sideToMid": -9.4,
+    "correlation": 0.79,
+    "monoLoss": -0.5,
+    "lowSideToMid": -13.0
+   },
+   "harmony": {
+    "key": "Bb major",
+    "keyStrength": 0.55,
+    "keySteady": 1.0,
+    "changesOnBar": 0.35,
+    "chordsPerBar": 2.86,
+    "repeats": -0.024,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 19.6,
+      "loudness": -16.7,
+      "wander": 0.8,
+      "label": "A",
+      "chordChanges": 16,
+      "changesOnBar": 0.31
+     },
+     {
+      "start": 19.6,
+      "end": 30.0,
+      "loudness": -17.4,
+      "wander": 0.6,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 0.7,
+    "wander": 0.7
+   },
+   "tempo": {
+    "bpm": 66.3,
+    "beatSpread": 0.087
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -7.8,
+    "attack": 5.1,
+    "warble": 0.1
+   }
+  },
+  {
+   "file": "shI7svDO0gc-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -16.7,
+    "range": 2.2,
+    "truePeak": -0.6,
+    "plr": 16.0
+   },
+   "punch": {
+    "crest": 18.0,
+    "at": 37.5,
+    "rise": 2.8,
+    "loudestGap": 0.0
+   },
+   "bands": {
+    "sub": -14.4,
+    "bass": -0.6,
+    "lowMid": -11.9,
+    "mid": -16.0,
+    "presence": -41.6,
+    "air": -60.9
+   },
+   "width": {
+    "sideToMid": -9.9,
+    "correlation": 0.82,
+    "monoLoss": -0.5,
+    "lowSideToMid": -12.9
+   },
+   "harmony": {
+    "key": "Bb major",
+    "keyStrength": 0.54,
+    "keySteady": 0.82,
+    "changesOnBar": 0.28,
+    "chordsPerBar": 2.14,
+    "repeats": -0.003,
+    "barPhase": 0
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 13.58,
+      "loudness": -16.8,
+      "wander": 0.4,
+      "label": "A",
+      "chordChanges": 11,
+      "changesOnBar": 0.27
+     },
+     {
+      "start": 13.58,
+      "end": 24.38,
+      "loudness": -16.8,
+      "wander": 0.9,
+      "label": "B",
+      "chordChanges": 10,
+      "changesOnBar": 0.3
+     },
+     {
+      "start": 24.38,
+      "end": 33.99,
+      "loudness": -17.0,
+      "wander": 0.8,
+      "label": "C",
+      "chordChanges": 5,
+      "changesOnBar": 0.4
+     },
+     {
+      "start": 33.99,
+      "end": 43.58,
+      "loudness": -16.6,
+      "wander": 0.9,
+      "label": "D",
+      "chordChanges": 8,
+      "changesOnBar": 0.25
+     },
+     {
+      "start": 43.58,
+      "end": 55.59,
+      "loudness": -16.2,
+      "wander": 0.5,
+      "label": "E",
+      "chordChanges": 11,
+      "changesOnBar": 0.36
+     },
+     {
+      "start": 55.59,
+      "end": 60.0,
+      "loudness": -17.0,
+      "wander": 0.2,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.0,
+    "repeat": 0,
+    "contrast": 0.8,
+    "wander": 0.6
+   },
+   "tempo": {
+    "bpm": 99.4,
+    "beatSpread": 0.05
+   },
+   "artefacts": {
+    "clipped": 0,
+    "noiseFloor": -8.2,
+    "attack": 14.0,
+    "warble": 0.1
+   }
+  },
+  {
+   "file": "wrSbpHtc5Fo.wav",
+   "seconds": 116.17,
+   "loudness": {
+    "integrated": -11.7,
+    "range": 3.0,
+    "truePeak": 0.8,
+    "plr": 12.5
+   },
+   "punch": {
+    "crest": 14.1,
+    "at": 34.5,
+    "rise": 2.4,
+    "loudestGap": 0.2
+   },
+   "bands": {
+    "sub": -7.5,
+    "bass": -3.0,
+    "lowMid": -7.3,
+    "mid": -9.6,
+    "presence": -18.3,
+    "air": -20.8
+   },
+   "width": {
+    "sideToMid": -13.5,
+    "correlation": 0.91,
+    "monoLoss": -0.3,
+    "lowSideToMid": -33.2
+   },
+   "harmony": {
+    "key": "Ab minor",
+    "keyStrength": 0.29,
+    "keySteady": 0.68,
+    "changesOnBar": 0.54,
+    "chordsPerBar": 0.73,
+    "repeats": 0.011,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 4.85,
+      "loudness": -13.6,
+      "wander": 0.1,
+      "label": "A",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 4.85,
+      "end": 15.3,
+      "loudness": -12.9,
+      "wander": 0.9,
+      "label": "B",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 15.3,
+      "end": 23.66,
+      "loudness": -12.1,
+      "wander": 0.2,
+      "label": "C",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 23.66,
+      "end": 32.0,
+      "loudness": -11.6,
+      "wander": 0.4,
+      "label": "D",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 32.0,
+      "end": 43.49,
+      "loudness": -11.4,
+      "wander": 0.7,
+      "label": "E",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 43.49,
+      "end": 57.56,
+      "loudness": -11.7,
+      "wander": 1.6,
+      "label": "F",
+      "chordChanges": 6,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 57.56,
+      "end": 71.66,
+      "loudness": -12.0,
+      "wander": 0.3,
+      "label": "G",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 71.66,
+      "end": 80.02,
+      "loudness": -11.4,
+      "wander": 0.7,
+      "label": "F",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 80.02,
+      "end": 88.35,
+      "loudness": -10.6,
+      "wander": 0.2,
+      "label": "H",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 88.35,
+      "end": 99.82,
+      "loudness": -11.2,
+      "wander": 0.5,
+      "label": "I",
+      "chordChanges": 6,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 99.82,
+      "end": 108.18,
+      "loudness": -11.5,
+      "wander": 0.3,
+      "label": "J",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 108.18,
+      "end": 116.17,
+      "loudness": -15.2,
+      "wander": 21.5,
+      "label": "K",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     }
+    ],
+    "onBar": 0.09,
+    "repeat": 1,
+    "contrast": 4.6,
+    "wander": 2.3
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.024
+   },
+   "artefacts": {
+    "clipped": 21,
+    "noiseFloor": -12.2,
+    "attack": 19.2,
+    "warble": 0.7
+   }
+  },
+  {
+   "file": "wrSbpHtc5Fo-30s.wav",
+   "seconds": 30.0,
+   "loudness": {
+    "integrated": -11.5,
+    "range": 2.3,
+    "truePeak": 0.8,
+    "plr": 12.3
+   },
+   "punch": {
+    "crest": 14.0,
+    "at": 8.5,
+    "rise": 2.3,
+    "loudestGap": 0.2
+   },
+   "bands": {
+    "sub": -8.1,
+    "bass": -3.5,
+    "lowMid": -6.3,
+    "mid": -8.7,
+    "presence": -17.7,
+    "air": -19.9
+   },
+   "width": {
+    "sideToMid": -13.2,
+    "correlation": 0.91,
+    "monoLoss": -0.3,
+    "lowSideToMid": -33.6
+   },
+   "harmony": {
+    "key": "F# minor",
+    "keyStrength": 0.32,
+    "keySteady": 0.2,
+    "changesOnBar": 0.5,
+    "chordsPerBar": 0.58,
+    "repeats": 0.02,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 6.15,
+      "loudness": -11.9,
+      "wander": 0.3,
+      "label": "A",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 6.15,
+      "end": 17.11,
+      "loudness": -11.3,
+      "wander": 0.7,
+      "label": "B",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 17.11,
+      "end": 25.45,
+      "loudness": -10.7,
+      "wander": 0.2,
+      "label": "C",
+      "chordChanges": 1,
+      "changesOnBar": 1.0
+     },
+     {
+      "start": 25.45,
+      "end": 30.0,
+      "loudness": -13.4,
+      "wander": 1.1,
+      "label": "D",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     }
+    ],
+    "onBar": 0.67,
+    "repeat": 0,
+    "contrast": 2.7,
+    "wander": 0.6
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.027
+   },
+   "artefacts": {
+    "clipped": 6,
+    "noiseFloor": -11.1,
+    "attack": 14.9,
+    "warble": 0.9
+   }
+  },
+  {
+   "file": "wrSbpHtc5Fo-60s.wav",
+   "seconds": 60.0,
+   "loudness": {
+    "integrated": -11.7,
+    "range": 2.1,
+    "truePeak": 0.8,
+    "plr": 12.5
+   },
+   "punch": {
+    "crest": 14.0,
+    "at": 39.75,
+    "rise": 2.3,
+    "loudestGap": 1.8
+   },
+   "bands": {
+    "sub": -7.7,
+    "bass": -3.1,
+    "lowMid": -6.7,
+    "mid": -9.5,
+    "presence": -18.6,
+    "air": -20.6
+   },
+   "width": {
+    "sideToMid": -13.7,
+    "correlation": 0.92,
+    "monoLoss": -0.3,
+    "lowSideToMid": -33.4
+   },
+   "harmony": {
+    "key": "Ab minor",
+    "keyStrength": 0.34,
+    "keySteady": 0.69,
+    "changesOnBar": 0.5,
+    "chordsPerBar": 0.64,
+    "repeats": 0.008,
+    "barPhase": 1
+   },
+   "structure": {
+    "sections": [
+     {
+      "start": 0.0,
+      "end": 4.71,
+      "loudness": -12.1,
+      "wander": 0.1,
+      "label": "A",
+      "chordChanges": 0,
+      "changesOnBar": null
+     },
+     {
+      "start": 4.71,
+      "end": 13.07,
+      "loudness": -11.6,
+      "wander": 0.4,
+      "label": "B",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 13.07,
+      "end": 26.1,
+      "loudness": -11.4,
+      "wander": 0.7,
+      "label": "C",
+      "chordChanges": 4,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 26.1,
+      "end": 34.46,
+      "loudness": -10.7,
+      "wander": 0.2,
+      "label": "D",
+      "chordChanges": 3,
+      "changesOnBar": 0.67
+     },
+     {
+      "start": 34.46,
+      "end": 42.82,
+      "loudness": -13.1,
+      "wander": 1.0,
+      "label": "E",
+      "chordChanges": 3,
+      "changesOnBar": 0.33
+     },
+     {
+      "start": 42.82,
+      "end": 54.8,
+      "loudness": -12.0,
+      "wander": 0.3,
+      "label": "F",
+      "chordChanges": 2,
+      "changesOnBar": 0.5
+     },
+     {
+      "start": 54.8,
+      "end": 60.0,
+      "loudness": -12.1,
+      "wander": 0.3,
+      "label": "G",
+      "chordChanges": 1,
+      "changesOnBar": 0.0
+     }
+    ],
+    "onBar": 0.5,
+    "repeat": 0,
+    "contrast": 2.4,
+    "wander": 0.4
+   },
+   "tempo": {
+    "bpm": 117.5,
+    "beatSpread": 0.024
+   },
+   "artefacts": {
+    "clipped": 7,
+    "noiseFloor": -10.6,
+    "attack": 13.7,
+    "warble": 0.8
+   }
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+[
+ {"id": "epic-1", "mood": "epic", "seconds": 30, "peak": 20, "prompt": "epic cinematic trailer build, pulsing synth ostinato and taiko drums that stack layer by layer, rising tension, a short silence then a massive drop with full orchestra and heavy drums, instrumental"},
+ {"id": "calm-1", "mood": "calm", "seconds": 30, "peak": 20, "prompt": "calm premium minimal ambient, soft felt piano, warm pads, gentle pulse, elegant and spacious like a luxury product launch, instrumental"},
+ {"id": "tense-1", "mood": "tense", "seconds": 30, "peak": 20, "prompt": "tense suspenseful reveal, low string drones, ticking clock percussion, heartbeat bass, building suspense to a dramatic reveal hit, instrumental"},
+ {"id": "playful-1", "mood": "playful", "seconds": 30, "peak": 20, "prompt": "playful upbeat quirky pop, plucky pizzicato, marimba, handclaps and whistle, bouncy and fun, instrumental"},
+ {"id": "emotional-1", "mood": "emotional", "seconds": 30, "peak": 20, "prompt": "emotional inspiring cinematic piano and strings, slow build to a soaring heartfelt climax, instrumental"},
+ {"id": "corporate-1", "mood": "corporate", "seconds": 30, "peak": 20, "prompt": "corporate uplifting motivational, bright acoustic guitar, claps, steady kick, optimistic piano, modern tech launch, instrumental"},
+ {"id": "epic-2", "mood": "epic", "seconds": 60, "peak": 40, "prompt": "heroic orchestral anthem, brass fanfare over driving strings and big drums, triumphant, instrumental"},
+ {"id": "calm-2", "mood": "calm", "seconds": 60, "peak": 40, "prompt": "warm lo-fi chill, mellow electric piano, soft brushed drums, relaxed and cosy, instrumental"},
+ {"id": "tense-2", "mood": "tense", "seconds": 60, "peak": 40, "prompt": "dark electronic thriller, pulsing bass synth, metallic hits, urgent and edgy, instrumental"},
+ {"id": "playful-2", "mood": "playful", "seconds": 60, "peak": 40, "prompt": "cheerful ukulele and glockenspiel, whistling melody, light percussion, sunny and carefree, instrumental"},
+ {"id": "emotional-2", "mood": "emotional", "seconds": 60, "peak": 40, "prompt": "tender acoustic guitar and cello, hopeful and moving, gentle build, instrumental"},
+ {"id": "corporate-2", "mood": "corporate", "seconds": 60, "peak": 40, "prompt": "modern upbeat electronic pop for a product video, bright synths, punchy beat, confident and clean, instrumental"}
+]
