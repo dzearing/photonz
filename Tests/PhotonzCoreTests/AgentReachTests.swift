@@ -229,20 +229,20 @@ struct AgentReachTests {
         CompositingInspector.swift › Key It Again | notYet: masks and chroma keys
         CompositingInspector.swift › Masked by | notYet: masks and chroma keys
         CompositingInspector.swift › slider: LayerStyleSlider(layerIDs: selection.layerIDs) | notYet: masks and chroma keys
-        EffectsListInspector.swift › Amount | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
+        EffectsListInspector.swift › Amount | set_effect.amount
         EffectsListInspector.swift › Follows | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
         EffectsListInspector.swift › Kind | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
         EffectsListInspector.swift › Offset | set_layer.shadow
         EffectsListInspector.swift › Opacity | set_layer.shadow
-        EffectsListInspector.swift › Shutter | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
-        EffectsListInspector.swift › Size | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
+        EffectsListInspector.swift › Shutter | set_effect.shutter
+        EffectsListInspector.swift › Size | set_effect.size
         EffectsListInspector.swift › Softness | set_layer.shadow
         EffectsListInspector.swift › Width | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
-        EffectsListInspector.swift › Zoom | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
+        EffectsListInspector.swift › Zoom | set_effect.zoom
         EffectsListRow.swift › Move Down | notYet: the order of a layer's effects
         EffectsListRow.swift › Move Up | notYet: the order of a layer's effects
         EffectsListRow.swift › Remove | command: remove_effect
-        EffectsListRow.swift › Switch | notYet: turning one effect off and on
+        EffectsListRow.swift › Switch | set_effect.on
         EffectsListRow.swift › Twist | leftOut: look
         EffectStylePanel.swift › body: Button() | leftOut: shelf
         EffectStylePanel.swift › colorRow: Button() | notYet: changing a saved style itself (its colour, what it is for, its name, removing it)
@@ -283,10 +283,10 @@ struct AgentReachTests {
         LayersPanelHeaderControls.swift › body: Button() | command: make_component
         LayersPanelHeaderControls.swift › body: Menu() | leftOut: look
         LayersPanelHeaderControls.swift › item: Button() | command: stack_selection, group, mirror_across_center, center_on_artboard, union, outline_stroke, make_component
-        LensInspector.swift › body: Slider(value: Binding( get: { Double(amount) }, set: { ) | notYet: a lens's kind and amount
+        LensInspector.swift › body: Slider(value: Binding( get: { Double(amount) }, set: { ) | add_lens.amount
         LensInspector.swift › body: Slider(value: Binding(get: { Double(editorState.lensToo) | leftOut: toolInHand
-        LensInspector.swift › slider: Slider(value: Binding(get: { Double(value) }, set: { se) | notYet: a spotlight's dim, blur and feather, with a lens's kind and amount
-        LensInspector.swift › Shape | notYet: a spotlight's shape, with a lens's kind and amount
+        LensInspector.swift › slider: Slider(value: Binding(get: { Double(value) }, set: { se) | add_lens.dim
+        LensInspector.swift › Shape | add_lens.shape
         LibraryCatalogTiles.swift › \\(count) | command: apply_transition_to_every_cut
         LibraryCatalogTiles.swift › Insert at Playhead | notYet: putting a Library background on the timeline
         LibraryColorDrop.swift › Save | add_style.name
@@ -402,14 +402,14 @@ struct AgentReachTests {
         SoundEffectsInspector.swift › Ratio | notYet: a sound's EQ and compressor
         SoundEffectsInspector.swift › Strength | notYet: how strongly noise is cleaned
         SoundEffectsInspector.swift › Threshold | notYet: a sound's EQ and compressor
-        SoundInspector.swift › body: TextField(label) | notYet: a sound's volume, gain and fade curve
+        SoundInspector.swift › body: TextField(label) | set_sound.fadeInSeconds
         SoundInspector.swift › Clean noise | command: normalize_cleans_noise
-        SoundInspector.swift › curve: CurveRow(current: editorState.soundLevelInHand.fadeCurve) | notYet: a sound's volume, gain and fade curve
-        SoundInspector.swift › Gain | notYet: a sound's volume, gain and fade curve
+        SoundInspector.swift › curve: CurveRow(current: editorState.soundLevelInHand.fadeCurve) | set_sound.fadeCurve
+        SoundInspector.swift › Gain | set_sound.gainDB
         SoundInspector.swift › Mute | command: mute_sound
-        SoundInspector.swift › Segment | notYet: a sound's volume, gain and fade curve
+        SoundInspector.swift › Segment | notYet: the curve of one stretch of a sound's level line
         SoundInspector.swift › Solo | command: solo_sound
-        SoundInspector.swift › Volume | notYet: a sound's volume, gain and fade curve
+        SoundInspector.swift › Volume | set_sound.volumeDB
         Space3DInspector.swift › \\(title) Value | notYet: the camera's values and keys
         Space3DInspector.swift › body: Button() | notYet: the camera's values and keys
         Space3DInspector.swift › body: CurveRow(current: editorState.cameraStretchCurve) | notYet: the camera's values and keys
@@ -505,7 +505,7 @@ struct AgentReachTests {
     /// of any kind yet, so a field to retune one would only spend Ask's first
     /// request, which had 14 tokens left (`AskDocumentFitTests`). They come in
     /// with a lens's kind and amount.
-    static let panelNotYetPin = 215
+    static let panelNotYetPin = 203
 
     // MARK: Right-click menus
 

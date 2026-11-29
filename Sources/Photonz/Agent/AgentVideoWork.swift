@@ -21,12 +21,17 @@ enum AgentVideoWork {
         switch request {
         case .newVideo(let spec):
             return try await newVideo(spec)
-        case .addClip(let id, let source, let atMS, let track):
+        case .addClip(let id, let source, let atMS, let track, let untilMS):
             let editor = try video(id)
-            let url = try file(of: source)
+            let url = try file(of: source, allowingSound: true)
             var landed: Placed?
             try await editor.agentStep {
-                landed = try await addClip(url, to: editor, atMS: atMS, track: track)
+                if MediaFiles.kind(of: url) == .sound {
+                    landed = try await addSound(url, to: editor, atMS: atMS, track: track, untilMS: untilMS)
+                } else {
+                    if untilMS != nil { throw Failure("add_clip: untilSeconds repeats a sound; a recording plays once.") }
+                    landed = try await addClip(url, to: editor, atMS: atMS, track: track)
+                }
             }
             return .json(landed)
         case .cut(let id, let atMS, let clip):
@@ -93,7 +98,7 @@ enum AgentVideoWork {
     }
 
     /// The recording a source names, checked to be one.
-    private static func file(of source: AgentClipSource) throws -> URL {
+    private static func file(of source: AgentClipSource, allowingSound: Bool = false) throws -> URL {
         let url: URL
         switch source {
         case .path(let path):
@@ -110,8 +115,13 @@ enum AgentVideoWork {
             }
             url = entries[index].url.standardizedFileURL
         }
+        if allowingSound, MediaFiles.kind(of: url) == .sound { return url }
         guard MediaFiles.kind(of: url) == .recording else {
-            throw Failure("\(url.lastPathComponent) is not a recording. A clip comes from a video file.")
+            if MediaFiles.isPicture(url) {
+                throw Failure("\(url.lastPathComponent) is a picture. A clip comes from a video or a sound file; a still goes on a video as a picture layer.")
+            }
+            throw Failure(allowingSound ? "\(url.lastPathComponent) is not a recording or a sound."
+                          : "\(url.lastPathComponent) is not a recording. A clip comes from a video file; add a sound with add_clip.")
         }
         return url
     }
@@ -125,14 +135,22 @@ enum AgentVideoWork {
         let inSeconds: Double
         let outSeconds: Double
         let durationSeconds: Double
+        /// The track's id, to hand straight back as track.
+        var trackID: String?
+        /// What landing over the track did to the clips there.
+        var replaced: [String]?
+        /// A sound laid end to end: how many copies, the last one ending here.
+        var copies: Int?
+        var lastOutSeconds: Double?
     }
 
     private static func placed(_ id: UUID, in editor: EditorState) -> Placed? {
         guard let document = editor.document, let layer = document.layer(id: id), let time = layer.time else { return nil }
+        let track = document.trackID(ofClip: id)
         return Placed(clip: id.uuidString, name: layer.name,
-                      track: document.trackID(ofClip: id).flatMap { document.track(id: $0)?.name } ?? "",
+                      track: track.flatMap { document.track(id: $0)?.name } ?? "",
                       inSeconds: seconds(time.inMS), outSeconds: seconds(time.outMS),
-                      durationSeconds: seconds(document.documentDurationMS))
+                      durationSeconds: seconds(document.documentDurationMS), trackID: track?.uuidString)
     }
 
     /// Exact, as read_document gives times, so a time handed back finds what
@@ -150,7 +168,7 @@ enum AgentVideoWork {
         guard let coordinator = AgentWork.coordinator else {
             throw Failure("Photonz is still starting up. Try again in a moment.")
         }
-        let urls = try spec.clips.map(file(of:))
+        let urls = try spec.clips.map { try file(of: $0) }
         // New Sequence from Clip: the frame is the first clip's.
         var size = spec.size ?? BlankVideo.defaultPreset.size
         if spec.size == nil, let first = urls.first {
@@ -203,11 +221,73 @@ enum AgentVideoWork {
             throw Failure("The video is \(AgentContactSheet.label(ms: document.documentDurationMS)) long; a clip starts inside it or at its end.")
         }
         editor.selectedTrackIDs = [trackID]
+        let before = document.agentClipsBefore(onTrack: trackID)
         guard let landed = await editor.placeTimelineFile(url, atMS: at, onTrack: trackID) else {
             throw Failure("\(url.lastPathComponent) could not go on the timeline there.")
         }
         editor.moveDocumentPlayhead(toMS: at)
-        return placed(landed, in: editor)
+        var answer = placed(landed, in: editor)
+        let replaced = editor.document?.agentOverwritten(before: before, except: landed) ?? []
+        answer?.replaced = replaced.isEmpty ? nil : replaced
+        return answer
+    }
+
+    /// A sound file on a sound track: the one named, or the first free where
+    /// it lands, so loops share a row. With `untilMS` it is laid again end to
+    /// end until then, the last copy cut short, all as one step to undo.
+    private static func addSound(_ url: URL, to editor: EditorState, atMS: Int?, track: String?,
+                                 untilMS: Int?) async throws -> Placed? {
+        guard let document = editor.document else { throw Failure("That window has no document in it yet.") }
+        let named = try self.track(track, in: editor)
+        if let named, document.track(id: named)?.kind != .audio {
+            throw Failure("That is a picture track; a sound goes on a sound track (kind audio in read_document), or leave track out.")
+        }
+        guard let sound = await SoundLibrary.shared.sound(at: url) else {
+            throw Failure("\(url.lastPathComponent) would not open as a sound.")
+        }
+        let length = max(LayerTime.shortestMS, sound.durationMS)
+        let end = document.documentDurationMS
+        let start = atMS ?? (named ?? document.agentFirstSoundTrack).map(document.endOfTrackMS) ?? 0
+        guard start < end else {
+            throw Failure("The video is \(AgentContactSheet.label(ms: end)) long; a sound starts inside it.")
+        }
+        if let untilMS, untilMS > end {
+            throw Failure("The video is \(AgentContactSheet.label(ms: end)) long; untilSeconds must be inside it.")
+        }
+        var target = named ?? document.agentSoundTrack(for: start..<min(end, start + length))
+        var before = target.map(document.agentClipsBefore(onTrack:)) ?? [:]
+        var first: UUID?
+        var last: UUID?
+        var copies = 0
+        var at = start
+        let stop = untilMS ?? start + 1
+        while at < stop, copies < 200 {
+            editor.selectedTrackIDs = target.map { [$0] } ?? []
+            guard let landed = await editor.placeTimelineFile(url, atMS: at, onTrack: target) else {
+                throw Failure("\(url.lastPathComponent) could not go on the timeline at \(AgentContactSheet.label(ms: at)).")
+            }
+            if target == nil, let home = editor.document?.trackID(ofClip: landed) { target = home; before = [:] }
+            if first == nil { first = landed }
+            last = landed
+            copies += 1
+            guard let time = editor.document?.layer(id: landed)?.time else { break }
+            if let untilMS, time.outMS > untilMS {
+                let keep = untilMS - time.inMS + time.sourceInMS
+                editor.perform { _ = $0.agentTrim(landed, keepFromMS: nil, keepToMS: keep, ripple: false) }
+            }
+            guard time.outMS > at else { break }
+            at = time.outMS
+        }
+        guard let first else { return nil }
+        editor.moveDocumentPlayhead(toMS: start)
+        var answer = placed(first, in: editor)
+        let replaced = editor.document?.agentOverwritten(before: before, except: first) ?? []
+        answer?.replaced = replaced.isEmpty ? nil : replaced
+        if copies > 1, let last, let time = editor.document?.layer(id: last)?.time {
+            answer?.copies = copies
+            answer?.lastOutSeconds = seconds(time.outMS)
+        }
+        return answer
     }
 
     private static func cut(_ editor: EditorState, atMS: Int, clip: String?) throws -> Answer {

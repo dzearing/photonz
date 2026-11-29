@@ -78,6 +78,8 @@ public struct AgentShape: Hashable, Sendable {
     /// An arrow's label, how the arrow is painted, the chip its label sits on
     /// and the marker at the chip's front.
     public var arrowLabel: AgentArrowLabel
+    /// On a video: when it shows, for how long, on which track.
+    public var placement = AgentTimePlacement()
 
     public init(kind: AnnotationShape, frame: CGRect? = nil, from: CGPoint? = nil, to: CGPoint? = nil,
                 look: AgentLook = AgentLook(), name: String? = nil,
@@ -144,11 +146,15 @@ public struct AgentText: Hashable, Sendable {
     /// any picture (`TextBuilder.autoContrastShadow`). An icon turns it off:
     /// an SVG can only carry shadowed words as a picture of them.
     public var shadow: Bool
+    /// On a video: when the words come on, for how long, on which track.
+    public var placement: AgentTimePlacement
 
     public init(string: String, origin: CGPoint, fontSize: CGFloat = 24, fontName: String? = nil,
                 weight: TextWeight? = nil, colorHex: String? = nil, alignment: TextAlign? = nil,
-                width: CGFloat? = nil, name: String? = nil, shadow: Bool = true) {
+                width: CGFloat? = nil, name: String? = nil, shadow: Bool = true,
+                placement: AgentTimePlacement = AgentTimePlacement()) {
         self.shadow = shadow
+        self.placement = placement
         self.string = string
         self.origin = origin
         self.fontSize = fontSize

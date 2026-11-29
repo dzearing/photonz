@@ -106,6 +106,8 @@ enum AgentWork {
             return try landKeys(AgentDocuments.editor(id).get()) { $0.agentSetTiming(timing) }
         case .changeKeys(let id, let call):
             return try landKeys(AgentDocuments.editor(id).get()) { $0.agentChangeKeys(call) }
+        case .setSound, .addLens, .setEffect:
+            return try await AgentReelWork.answer(request)
         }
     }
 

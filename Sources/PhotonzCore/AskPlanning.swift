@@ -96,6 +96,24 @@ public enum AskTools {
     public static func modelTools(painting: Bool, video: Bool) -> [AgentJSON] {
         let all = modelTools(painting: painting)
         return video ? all : all.filter { !videoOnly.contains($0["function"]?["name"]?.stringValue ?? "") }
+            .map(withoutVideoTiming)
+    }
+
+    /// A tool without the fields that only mean something on a video (when
+    /// words or a shape come on, for how long, on which track): a picture's
+    /// request is not shown them, which keeps a big drawing's first request
+    /// inside half the model's window.
+    static func withoutVideoTiming(_ tool: AgentJSON) -> AgentJSON {
+        guard case .object(var outer) = tool, case .object(var function)? = outer["function"],
+              case .object(var parameters)? = function["parameters"],
+              case .object(var properties)? = parameters["properties"] else { return tool }
+        let timing = AgentTools.timePlacementProperties.keys
+        guard timing.contains(where: { properties[$0] != nil }) else { return tool }
+        for key in timing { properties[key] = nil }
+        parameters["properties"] = .object(properties)
+        function["parameters"] = .object(parameters)
+        outer["function"] = .object(function)
+        return .object(outer)
     }
 
     public static func looking(painting: Bool, video: Bool) -> [String] {

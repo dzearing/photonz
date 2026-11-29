@@ -111,11 +111,13 @@ extension AgentTools {
             ])),
         AgentTool(
             name: "add_clip",
-            description: "Put a recording on the timeline, as Add Media at Playhead does: at the end of what is on the track unless seconds says where, over anything already there. Answers with the clip's id and times. One undo step.",
+            description: "Put a recording or a sound file on the timeline, as Add Media at Playhead does: at the end of what is on the track unless seconds says where, over anything already there (the answer names what it replaced). A sound goes on the first sound track free there. Answers with the clip's id and times. One undo step.",
             inputSchema: videoSchema(clipSourceProperties.merging([
+                "path": ["type": "string", "description": "An absolute path to a recording, or to a sound (m4a, mp3, wav, aiff, caf)."],
                 "document": videoDocument,
                 "seconds": secondsProperty("Where the clip starts. Straight after the last clip on the track when left out."),
-                "track": trackProperty,
+                "track": ["type": "string", "description": "A track id from read_document. Left out, a recording goes on V1 and a sound on the first sound track free there."],
+                "untilSeconds": secondsProperty("A sound only: lay it again end to end until this moment, the last copy cut short there: a loop as a music bed."),
             ]) { $1 })),
         AgentTool(
             name: "cut",
@@ -241,8 +243,12 @@ extension AgentTools {
             case .failure(let error): return .failure(error)
             case .success(nil): return fail("give the recording's path or its historyIndex.")
             case .success(let source?):
+                let until = milliseconds(args["untilSeconds"])
+                if let until, let from = milliseconds(args["seconds"]), until <= from {
+                    return fail("untilSeconds must come after seconds.")
+                }
                 return .success(.addClip(document: document, clip: source, atMS: milliseconds(args["seconds"]),
-                                         track: args["track"]?.stringValue))
+                                         track: args["track"]?.stringValue, untilMS: until))
             }
         case "cut":
             return .success(.cut(document: document, atMS: milliseconds(args["seconds"]) ?? 0,

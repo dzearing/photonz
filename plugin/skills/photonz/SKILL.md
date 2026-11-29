@@ -45,7 +45,9 @@ checked.
 | Checking a screenshot's consistency | `find_misalignments` (edges that miss by 1 to 8 points, uneven gaps, padding or borders that differ, every number measured), `mark_misalignments` (redlines for the ids you pick) |
 | Design system | `add_style` / `list_styles` / `apply_style` (named colours and text styles on the Library's Styles shelf), `set_layout` (a group as a stack or grid with gap and padding) |
 | Components | `add_component` (a new component with every state it has, in one call), `run_command make_component` (a group you built), `list_components`, `place_component` |
-| Video | `add_clip`, `cut`, `trim`, `move_clip`, `set_transition`, `add_title` / `list_titles`, `recommended_zooms` / `apply_zooms`, `set_playhead` |
+| Video | `add_clip` (a recording, or a sound file on a sound track; `untilSeconds` lays a loop end to end), `cut`, `trim`, `move_clip`, `set_transition`, `add_title` / `list_titles`, `recommended_zooms` / `apply_zooms`, `set_playhead`. On a video `add_text`, `add_shape` and `add_lens` take `seconds`, `lengthSeconds` and `track` |
+| Sound | `set_sound` (a sound's or a recording's `volumeDB`, `gainDB`, `fadeInSeconds`, `fadeOutSeconds`, `fadeCurve`, and a `level` line of points on the video's clock) |
+| Looks | `add_lens` (a box that changes what is under it: `spotlight` dims and softens everything outside it, or blur, pixelate, greyscale, brightness, colorGrade inside it; `layer` changes one already there), `set_effect` (an added effect's settings: grain `amount`, motion blur `shutter`, a glow's `color`, `size`, `radius`, `opacity`, a blur's `radius` and `behind`) |
 | Everything else | `list_commands` (every menu bar and right-click command, by name, with whether it can run now) and `run_command` |
 | Out | `export` (PNG, SVG, MP4), `preview_web_page`, `undo`, `redo` |
 
@@ -119,6 +121,49 @@ Photonz work should look designed, not assembled.
    join into its clip.
 6. `contact_sheet` across the whole video and `video_frame` on each page: same layout,
    right words, nothing flashing, zooms where the clicks are. Fix, then `export` mp4.
+
+### Making a reel
+
+A launch reel is short, fast and finished. Plan it by the second before the first
+call: a hook in the first two seconds, a build, a peak, a breath before the reveal,
+and an end card of four or five seconds with the music falling under it. Then reach
+for these, each a technique that works on any footage:
+
+1. **One frame, filled.** `new_video` 1920 by 1080 with the length you planned. A
+   backdrop first: `add_shape` rectangle over the whole frame with a gradient or a
+   dark fill, `lengthSeconds` the whole reel, then `run_command add_track_below` V1
+   and `move_clip` it there. Put each recording on with `add_clip` `seconds` and
+   `trim` it to its best few seconds; `set_layer` `cornerRadius` and `shadow` float
+   it above the backdrop. Check each answer's `replaced`: an `add_clip` over a clip
+   cuts it.
+2. **Point the eye.** `add_lens` `does: spotlight` round the one control that matters
+   (`shape: ellipse`, `dim` 60 to 75, `feather` 30 or more), for just the seconds it
+   matters. `run_command punch_in` or `add_zoom` push in on it; `apply_zooms` follows
+   the recorded clicks; `run_command show_click_effects` marks each click.
+3. **Moves that land.** `set_keys` scale, position, opacity, blur or `rotationY` with
+   curves that settle: `Ease out expo` for a quick arrival, `Ease out back` for a
+   small overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:
+   a slow push of 100 to 104 percent across a held shot keeps it alive.
+4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
+   four words at most, large; cards one after another share one track by themselves.
+   Bring each in with `set_keys` (opacity 0 to 100 and a short rise, or blur 20 to 0)
+   or `run_command animate_in`; `add_title` with a style from `list_titles` for title
+   pages and the end card.
+5. **Time.** `run_command set_speed` and `add_speed_stop` ramp a dull stretch;
+   `freeze_frame` holds the reveal. `set_transition` on each cut, one kind for the
+   whole reel unless a moment calls for a change.
+6. **Finish.** `run_command add_color_grade` (then `set_keys` gradeContrast,
+   gradeSaturation, gradeTemperature on it) gives one look across every shot;
+   `run_command add_effect` grain then `set_effect` `amount` 10 to 20 takes the digital
+   edge off; glow on the end card's words; motion blur on anything that moves fast.
+7. **Sound.** `add_clip` a loop with `seconds` 0 and `untilSeconds` the reel's end: one
+   bed on one track. `set_sound` `fadeInSeconds` and `fadeOutSeconds`, and a `level`
+   that dips 10 to 14 dB under the end card. Silence a recording's own sound with
+   `set_sound` `volumeDB` -96. With captions, `run_command duck_under_speech` lowers
+   the music under the voice.
+8. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
+   hook, the peak and the end card, and `read_document` to confirm each clip's
+   `sound`, `fade` and times. Fix what reads wrong, then `export` mp4.
 
 ### Base components, a UI kit, controls in their states
 

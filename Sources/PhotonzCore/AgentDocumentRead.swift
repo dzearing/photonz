@@ -160,6 +160,11 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var keyed: [Keyed]?
         /// Moments Add Key left with nothing keyed in them yet, in seconds.
         public var emptyKeys: [Double]?
+        /// The settings of its grain, motion blur, glow and blur, in the
+        /// words set_effect takes.
+        public var effectSettings: [EffectSettings]?
+        /// A lens's settings, in the words add_lens takes.
+        public var lens: LensRead?
     }
 
     /// A key's value: a number, a place or a colour.
@@ -316,6 +321,10 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var pieces: Int?
         /// How many zooms it carries.
         public var zooms: Int?
+        /// How loud it plays, when that has been changed (set_sound).
+        public var sound: Sound?
+        /// Its picture's fades (run_command set_fade).
+        public var fade: Fade?
     }
 
     /// One word of a caption, and when it starts being said.
@@ -426,12 +435,21 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         }
         guard hasTime else { return read }
         let byID = Dictionary(document.layers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        read.tracks = document.timelineLanes.map { track in
+        let lanes = document.timelineLanes.map { track in
             Track(id: track.id.uuidString, name: track.name, kind: track.kind.rawValue,
                   hidden: track.isHidden ? true : nil, muted: track.isMuted ? true : nil,
                   locked: track.isLocked ? true : nil,
                   clips: document.clipIDs(onTrack: track.id).compactMap { byID[$0] }.compactMap(clip))
         }
+        // One layer asked for: only the track it sits on. Every track of a
+        // long reel came back with it until 2026-11-28 (about 20k tokens).
+        if let only {
+            let home = document.trackID(ofClip: only)?.uuidString
+            let kept = lanes.filter { $0.id == home }
+            read.tracks = kept.isEmpty ? nil : kept
+            return read
+        }
+        read.tracks = lanes
         let cuts = document.transitionCuts().map { cut in
             Cut(atSeconds: seconds(cut.atMS), from: cut.outgoingName, to: cut.incomingName,
                 transition: cut.cut.transition.map {
@@ -460,7 +478,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
                     inSeconds: seconds(time.inMS), outSeconds: seconds(time.outMS),
                     sourceInSeconds: time.sourceInMS > 0 ? seconds(time.sourceInMS) : nil,
                     pieces: pieces > 1 ? pieces : nil,
-                    zooms: (layer.zooms?.isEmpty ?? true) ? nil : layer.zooms?.count)
+                    zooms: (layer.zooms?.isEmpty ?? true) ? nil : layer.zooms?.count,
+                    sound: sound(of: layer), fade: fade(of: layer))
     }
 
     /// The layers top first, spending `budget` as they are listed.
@@ -542,6 +561,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         let flips = FlipAxis.allCases.filter { layer.transform.isFlipped($0) }.map(\.rawValue)
         if !flips.isEmpty { node.flipped = flips }
         node.keyed = keyed(layer, in: document)
+        node.effectSettings = effectSettings(of: layer)
+        node.lens = lens(of: layer)
         if document.hasKeyClock {
             let empty = document.clipKeyMarks(layerID: layer.id).filter(\.isHollow).map { seconds($0.documentMS) }
             node.emptyKeys = empty.isEmpty ? nil : empty

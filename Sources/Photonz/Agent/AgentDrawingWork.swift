@@ -21,7 +21,7 @@ enum AgentDrawingWork {
             return try await newPicture(CGSize(width: width, height: height))
         case .addShape(let id, let shape):
             let editor = try AgentDocuments.editor(id).get()
-            return try add(AgentDrawing.layer(for: shape), to: editor)
+            return try add(AgentDrawing.layer(for: shape), to: editor, placement: shape.placement)
         case .addPath(let id, let path):
             let editor = try AgentDocuments.editor(id).get()
             return try add(AgentDrawing.layer(for: path), to: editor)
@@ -102,22 +102,60 @@ enum AgentDrawingWork {
         let name: String
         let frame: Box
         let canUndo: Bool
+        /// On a video: when it runs and the track it is on.
+        var inSeconds: Double?
+        var outSeconds: Double?
+        var track: String?
+        var trackName: String?
     }
 
     static func drawn(_ id: UUID, in editor: EditorState) -> Answer {
         let layer = editor.document?.layer(id: id)
         // A group's stored size is unused; its box is what it holds.
         let box = layer.map(AgentDrawing.box(of:))
-        return .json(Drawn(layer: id.uuidString, name: layer?.name ?? "",
-                           frame: Box(box ?? .zero), canUndo: editor.canUndo))
+        var answer = Drawn(layer: id.uuidString, name: layer?.name ?? "",
+                           frame: Box(box ?? .zero), canUndo: editor.canUndo)
+        if let document = editor.document, document.hasTime, let time = layer?.time {
+            answer.inSeconds = Double(time.inMS) / 1000
+            answer.outSeconds = Double(time.outMS) / 1000
+            let track = document.trackID(ofClip: id)
+            answer.track = track?.uuidString
+            answer.trackName = track.flatMap { document.track(id: $0)?.name }
+        }
+        return .json(answer)
     }
 
-    /// Lands `layer` the way a drawing tool does, at the playhead on a video,
-    /// and picks it, as one undo step.
-    private static func add(_ layer: Layer, to editor: EditorState) throws -> Answer {
-        _ = try AgentWork.document(of: editor)
+    /// Lands `layer` the way a drawing tool does, and picks it, as one undo
+    /// step. On a video it runs where `placement` says (at the playhead, as
+    /// the tool does, when it says nothing) and goes on the track it names, or
+    /// shares the top track of words and shapes when that is free then.
+    static func add(_ layer: Layer, to editor: EditorState,
+                    placement: AgentTimePlacement = AgentTimePlacement()) throws -> Answer {
+        let document = try AgentWork.document(of: editor)
+        var layer = layer
+        var track: UUID?
+        if document.hasTime {
+            let span: LayerTime
+            switch document.agentDrawnSpan(placement, playheadMS: editor.documentTimeMS) {
+            case .failure(let error): throw Failure(error.message)
+            case .success(let found): span = found
+            }
+            layer.time = span
+            let range = span.inMS..<span.outMS
+            if let named = placement.track {
+                switch document.agentDrawnTrack(named: named, for: range) {
+                case .failure(let error): throw Failure(error.message)
+                case .success(let id): track = id
+                }
+            } else {
+                track = document.agentOverlayTrack(for: range)
+            }
+        } else if !placement.isEmpty {
+            throw Failure("seconds, lengthSeconds and track are for a video; \(AgentWork.title(of: editor)) is a picture.")
+        }
         editor.asOneUndoStep {
             editor.addDrawnLayer(layer)
+            if let track { editor.perform { _ = $0.moveClip(layer.id, toTrack: track) } }
             editor.selectLayer(layer.id)
         }
         guard editor.document?.layer(id: layer.id) != nil else {
@@ -285,7 +323,7 @@ enum AgentDrawingWork {
         var layer = TextBuilder.layer(content: content, at: text.origin, naturalSize: size)
         if let name = text.name { layer.name = name }
         if !text.shadow { layer.style.shadows = [] }
-        return try add(layer, to: editor)
+        return try add(layer, to: editor, placement: text.placement)
     }
 
     private static func setLayer(_ editor: EditorState, layer: String, change: AgentLayerChange) throws -> Answer {

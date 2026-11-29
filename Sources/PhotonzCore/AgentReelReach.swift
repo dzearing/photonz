@@ -1,0 +1,638 @@
+import CoreGraphics
+import Foundation
+
+// What an agent making a reel reaches that a person already has
+// (task `every-reel-feature-photonz-already-has-is-reacha`, `docs/design/agent-mcp.md`).
+//
+// Reel lab batch 1 (2026-11-28) found the same walls in five reels out of five:
+// words and shapes landed at the playhead, as long as whatever was under it,
+// each on a track of its own; a sound had no level and no fade an agent could
+// set; a sound file could not go on the timeline by add_clip; and the
+// spotlight, the panel's lens settings and an added effect's settings had no
+// way in at all. Each piece here is a typed way into an edit a person already
+// makes in the panel or on the timeline, never a second model.
+
+// MARK: - When and where a drawn layer runs on a video
+
+/// When words or a shape come on in a video, how long they stay, and the
+/// track they sit on. Every field left out keeps what the Text and Shape tools
+/// do at the playhead.
+public struct AgentTimePlacement: Hashable, Sendable {
+    public var startMS: Int?
+    public var lengthMS: Int?
+    public var track: String?
+
+    public init(startMS: Int? = nil, lengthMS: Int? = nil, track: String? = nil) {
+        self.startMS = startMS
+        self.lengthMS = lengthMS
+        self.track = track
+    }
+
+    public var isEmpty: Bool { startMS == nil && lengthMS == nil && track == nil }
+}
+
+extension AgentTools {
+
+    /// The three fields add_text, add_shape and add_lens take on a video.
+    static let timePlacementProperties: [String: AgentJSON] = [
+        "seconds": ["type": "number", "minimum": 0,
+                    "description": "On a video: when it comes on, on the video's clock. The playhead when left out."],
+        "lengthSeconds": ["type": "number", "minimum": .number(0.05),
+                          "description": "On a video: how long it stays. To the end of the clip under it (or 5 s) when left out."],
+        "track": ["type": "string",
+                  "description": "On a video: a picture track id to put it on. Left out, it shares the top track of words and shapes when that is free then, else a new track over everything."],
+    ]
+
+    static func timePlacement(_ args: [String: AgentJSON]) -> AgentTimePlacement {
+        func ms(_ json: AgentJSON?) -> Int? { json?.doubleValue.map { Int(($0 * 1000).rounded()) } }
+        return AgentTimePlacement(startMS: ms(args["seconds"]), lengthMS: ms(args["lengthSeconds"]),
+                                  track: args["track"]?.stringValue)
+    }
+}
+
+extension PhotonzDocument {
+
+    /// The stretch an agent's words, shape or lens runs on this video: from
+    /// `startMS` (the playhead when nil) for `lengthMS`, or as the Text tool
+    /// would give it there. A reason in words when it cannot run there.
+    public func agentDrawnSpan(_ placement: AgentTimePlacement, playheadMS: Int) -> Result<LayerTime, AgentToolError> {
+        let end = documentDurationMS
+        let say = { (ms: Int) in AgentContactSheet.label(ms: ms) }
+        guard let start = placement.startMS else {
+            guard let span = drawnSpan(atTimeMS: playheadMS) else {
+                return .failure(AgentToolError("This document has no time."))
+            }
+            guard let length = placement.lengthMS else { return .success(span) }
+            return agentDrawnSpan(AgentTimePlacement(startMS: span.inMS, lengthMS: length), playheadMS: playheadMS)
+        }
+        guard start + LayerTime.shortestMS <= end else {
+            return .failure(AgentToolError("The video is \(say(end)) long; seconds must be inside it."))
+        }
+        if let length = placement.lengthMS {
+            guard length >= LayerTime.shortestMS else { return .failure(AgentToolError("lengthSeconds is too short to see.")) }
+            guard start + length <= end else {
+                return .failure(AgentToolError("It would run past the end of the video at \(say(end)); give a shorter lengthSeconds or start earlier."))
+            }
+            return .success(LayerTime(inMS: start, outMS: start + length))
+        }
+        if let held = heldFrame(atTimeMS: start), held.span.inMS == start { return .success(held.span) }
+        let until = pictureClipOut(atTimeMS: start) ?? min(end, start + DrawnTime.atTheEndMS)
+        return .success(LayerTime(inMS: start, outMS: max(until, start + LayerTime.shortestMS)))
+    }
+
+    /// The track an agent's words or shape goes on when it names none: the
+    /// top picture track, when it carries only drawn layers (no recording, no
+    /// title page) and nothing on it runs in `span`. Nil means a new track
+    /// over everything, which is what the Text tool does.
+    ///
+    /// Only the TOP track is ever offered, so what an agent draws is always in
+    /// front of the footage, and a run of cards one after another shares one
+    /// row instead of each opening its own (16 title tracks in reel lab 1.5).
+    public func agentOverlayTrack(for span: Range<Int>) -> UUID? {
+        guard let top = timelineLanes.first, top.kind == .video, !top.isLocked else { return nil }
+        let clips = clipIDs(onTrack: top.id).compactMap { layer(id: $0) }
+        guard !clips.isEmpty else { return nil }
+        for clip in clips {
+            if clip.hasMediaBehindIt || clip.isGroup || clip.style.effects.contains(where: { $0.kind == .colorGrade }) { return nil }
+            guard let time = clip.time else { return nil }
+            if time.inMS < span.upperBound && span.lowerBound < time.outMS { return nil }
+        }
+        return top.id
+    }
+
+    /// A track an agent named for a drawn layer, checked: a picture track,
+    /// not locked, with nothing on it in `span`.
+    public func agentDrawnTrack(named id: String, for span: Range<Int>) -> Result<UUID, AgentToolError> {
+        guard let uuid = UUID(uuidString: id), let track = track(id: uuid) else {
+            return .failure(AgentToolError("There is no track \(id). read_document lists the track ids."))
+        }
+        guard track.kind == .video else { return .failure(AgentToolError("That is a sound track; words and shapes go on a picture track.")) }
+        guard !track.isLocked else { return .failure(AgentToolError("\(track.name) is locked.")) }
+        if let inTheWay = clipIDs(onTrack: uuid).compactMap({ layer(id: $0) }).first(where: { clip in
+            guard let time = clip.time else { return true }
+            return time.inMS < span.upperBound && span.lowerBound < time.outMS
+        }) {
+            return .failure(AgentToolError("It would land over \(inTheWay.name) on \(track.name). Pick another time or track, or leave track out."))
+        }
+        return .success(uuid)
+    }
+
+    /// The sound track a sound goes on when the agent names none: the first
+    /// one from the top that is not locked, carries no clip's own sound there
+    /// and has nothing on it in `span`. Nil means a new one at the bottom.
+    /// Until 2026-11-28 every sound opened a track of its own (47 in reel
+    /// lab 1.4) while the empty Audio track stayed empty.
+    public func agentSoundTrack(for span: Range<Int>) -> UUID? {
+        timelineLanes.first { track in
+            guard track.kind == .audio, !track.isLocked, !linkedSound(onTrack: track.id, overlapsMS: span) else { return false }
+            return !clipIDs(onTrack: track.id).contains { id in
+                guard let time = layer(id: id)?.time else { return true }
+                return time.inMS < span.upperBound && span.lowerBound < time.outMS
+            }
+        }?.id
+    }
+
+    /// The first sound track, for a sound with no moment given: it goes after
+    /// the last thing there, so the same loop added again lays a bed end to end.
+    public var agentFirstSoundTrack: UUID? {
+        timelineLanes.first { $0.kind == .audio && !$0.isLocked }?.id
+    }
+
+    /// What landing over a track did to the clips that were there: each one
+    /// taken away, or cut back, in words an agent can check.
+    public func agentOverwritten(before: [UUID: (name: String, time: LayerTime)], except landed: UUID?) -> [String] {
+        before.sorted { $0.value.time.inMS < $1.value.time.inMS }.compactMap { id, was in
+            guard id != landed else { return nil }
+            guard let now = layer(id: id)?.time else { return "\(was.name) (removed)" }
+            guard now != was.time else { return nil }
+            return "\(was.name) (now \(AgentDocumentRead.seconds(now.inMS)) to \(AgentDocumentRead.seconds(now.outMS)) s)"
+        }
+    }
+
+    /// The clips on a track as they are, to compare after something lands.
+    public func agentClipsBefore(onTrack id: UUID) -> [UUID: (name: String, time: LayerTime)] {
+        var map: [UUID: (name: String, time: LayerTime)] = [:]
+        for clip in clipIDs(onTrack: id) {
+            if let layer = layer(id: clip), let time = layer.time { map[clip] = (layer.name, time) }
+        }
+        return map
+    }
+}
+
+// MARK: - How loud a sound plays
+
+/// A set_sound call: the Channel section's Volume, the Gain row, the Fades
+/// section's In, Out and Curve, and the level line drawn on the timeline.
+public struct AgentSoundChange: Hashable, Sendable {
+    /// One point on the level line, on the video's clock.
+    public struct Point: Hashable, Sendable {
+        public var atMS: Int
+        public var dB: Double
+        public init(atMS: Int, dB: Double) {
+            self.atMS = atMS
+            self.dB = dB
+        }
+    }
+
+    public var layer: String
+    public var volumeDB: Double?
+    public var gainDB: Double?
+    public var fadeInMS: Int?
+    public var fadeOutMS: Int?
+    public var fadeCurve: EasingCurve?
+    /// Replaces the level line; the fades are laid over it afterwards.
+    public var level: [Point]?
+
+    public init(layer: String, volumeDB: Double? = nil, gainDB: Double? = nil, fadeInMS: Int? = nil,
+                fadeOutMS: Int? = nil, fadeCurve: EasingCurve? = nil, level: [Point]? = nil) {
+        self.layer = layer
+        self.volumeDB = volumeDB
+        self.gainDB = gainDB
+        self.fadeInMS = fadeInMS
+        self.fadeOutMS = fadeOutMS
+        self.fadeCurve = fadeCurve
+        self.level = level
+    }
+
+    /// At or below this a level is silence, which has no number of decibels.
+    public static let silentDB: Double = -90
+    /// What silence reads back as.
+    public static let silenceReadsDB: Double = -96
+
+    static func gain(_ dB: Double) -> Double { dB <= silentDB ? 0 : AudioLevel.gain(forDecibels: dB) }
+
+    static func dB(_ gain: Double) -> Double {
+        AudioLevel.decibels(forGain: gain).map { (($0 * 10).rounded()) / 10 } ?? silenceReadsDB
+    }
+}
+
+extension PhotonzDocument {
+
+    /// The level a set_sound call leaves a layer with, or why it cannot.
+    public func agentSoundLevel(_ change: AgentSoundChange) -> Result<(UUID, AudioLevel), AgentToolError> {
+        func fail(_ words: String) -> Result<(UUID, AudioLevel), AgentToolError> { .failure(AgentToolError("set_sound: \(words)")) }
+        guard let id = UUID(uuidString: change.layer), let layer = layer(id: id) else {
+            return fail("there is no layer \(change.layer). read_document lists each track's clips with their ids.")
+        }
+        guard layer.sound != nil, let time = layer.time else {
+            return fail("\(layer.name) makes no sound. A sound file, or a recording with its sound still on, does.")
+        }
+        let length = layer.clipPieces?.totalLengthMS ?? time.lengthMS
+        var level = layer.soundLevel ?? AudioLevel()
+        if let dB = change.volumeDB {
+            if dB > 6 { return fail("volumeDB goes up to +6; louder than that is gainDB.") }
+            level.gain = AgentSoundChange.gain(dB)
+        }
+        if let dB = change.gainDB {
+            guard AudioLevel.clipGainRangeDB.contains(dB) else { return fail("gainDB goes from -48 to +48.") }
+            level.clipGainDB = dB
+        }
+        let fadeIn = change.fadeInMS ?? level.fadeInMS
+        let fadeOut = change.fadeOutMS ?? level.fadeOutMS(lengthMS: length)
+        guard fadeIn + fadeOut <= length else {
+            return fail("the fades add up to more than the \(AgentContactSheet.label(ms: length)) it plays.")
+        }
+        if let points = change.level {
+            level.clearPoints()
+            for point in points {
+                let atMS = point.atMS - time.inMS
+                guard (0...length).contains(atMS) else {
+                    return fail("\(AgentDocumentRead.seconds(point.atMS)) s is outside \(layer.name), which plays from \(AgentDocumentRead.seconds(time.inMS)) to \(AgentDocumentRead.seconds(time.inMS + length)) s.")
+                }
+                level.setPoint(atMS: atMS, gain: AgentSoundChange.gain(point.dB))
+            }
+            // The fades it had go back on over the new line, unless the call
+            // set them itself.
+            if fadeIn > 0 { level.setFadeIn(fadeIn, lengthMS: length) }
+            if fadeOut > 0 { level.setFadeOut(fadeOut, lengthMS: length) }
+        } else {
+            if let ms = change.fadeInMS { level.setFadeIn(ms, lengthMS: length) }
+            if let ms = change.fadeOutMS { level.setFadeOut(ms, lengthMS: length) }
+        }
+        if let curve = change.fadeCurve { level.fadeCurve = curve }
+        return .success((id, level))
+    }
+}
+
+extension AgentTools {
+
+    static let reelTools: [AgentTool] = [
+        AgentTool(
+            name: "set_sound",
+            description: "Set how loud a sound or a recording's own sound plays, as the panel's Volume, Gain and Fades do and the level line on the timeline: its volume, a fade in and out, and points the level passes through (a dip under a voice, a fall under the end card). read_document gives it back on each clip. One undo step.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "layer": ["type": "string", "description": "The sound's or clip's layer id from read_document's tracks."],
+                "volumeDB": ["type": "number", "maximum": 6, "description": "The fader, in decibels: 0 as recorded, -12 well under a voice, -90 or lower silent."],
+                "gainDB": ["type": "number", "minimum": -48, "maximum": 48, "description": "Gain before the fader, in decibels, for a recording far too quiet or too loud."],
+                "fadeInSeconds": ["type": "number", "minimum": 0, "description": "How long it rises out of silence at its start; 0 takes the fade away."],
+                "fadeOutSeconds": ["type": "number", "minimum": 0, "description": "How long it falls into silence at its end; 0 takes the fade away."],
+                "fadeCurve": ["type": "string", "description": .string("How both fades rise and fall: \(AgentKeyCurve.words).")],
+                "level": ["type": "array", "description": "Replaces the level line: points it runs straight between, on the video's clock. The fades go back on over it.",
+                          "items": ["type": "object", "properties": [
+                              "seconds": ["type": "number", "minimum": 0, "description": "The moment, on the video's clock."],
+                              "dB": ["type": "number", "maximum": 6, "description": "The level there: 0 as recorded, -90 or lower silent."],
+                          ], "required": ["seconds", "dB"], "additionalProperties": false]],
+            ], required: ["layer"])),
+        AgentTool(
+            name: "add_lens",
+            description: "Draw a lens with the Lens tool: a box that changes what is under it. spotlight dims and softens everything outside the box (a rectangle or an ellipse); blur, pixelate, greyscale, invert, brightness and colorGrade change what is inside. With layer, change a lens already there. On a video it takes seconds, lengthSeconds and track like add_text. One undo step.",
+            inputSchema: schema(timePlacementProperties.merging([
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                "layer": ["type": "string", "description": "A lens's id from read_document, to change it rather than draw a new one."],
+                "frame": boxProperty("The box, in canvas points from the top left. Needed for a new lens."),
+                "does": ["type": "string", "enum": .array(LensAdjustment.allCases.map { .string($0.rawValue) }),
+                         "description": "What it does. blur when left out on a new lens."],
+                "amount": ["type": "number", "description": "How hard: blur 1 to 60 points, pixelate 2 to 80, greyscale 0 to 1, brightness -1 to 1."],
+                "dim": ["type": "number", "minimum": 0, "maximum": 100, "description": "A spotlight: how much darker the rest is, in percent. 50 when left out."],
+                "softness": ["type": "number", "minimum": 0, "maximum": 60, "description": "A spotlight: how much the rest is blurred, in points. 4 when left out."],
+                "feather": ["type": "number", "minimum": 0, "maximum": 120, "description": "A spotlight: how soft its edge is, in points. 0 is hard."],
+                "shape": ["type": "string", "enum": .array(SpotlightShape.allCases.map { .string($0.rawValue) }),
+                          "description": "A spotlight's outline. rectangle when left out."],
+                "name": ["type": "string", "description": "The layer's name in the Layers list."],
+            ]) { $1 })),
+        AgentTool(
+            name: "set_effect",
+            description: "Change an effect added with run_command add_effect, as its row in the panel does: grain's amount, motion blur's shutter, a glow's colour, size, softness and strength, a blur's radius and whether it blurs the layer or what is behind it. effect counts from 0 in read_document's effects. One undo step.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                "layer": ["type": "string", "description": "The layer's id from read_document."],
+                "effect": ["type": "integer", "minimum": 0, "maximum": 99, "description": "Which effect, counting from 0 in the order read_document lists them."],
+                "on": ["type": "boolean", "description": "Switch it on or off; off keeps its settings."],
+                "amount": ["type": "number", "minimum": 0, "maximum": 100, "description": "Grain: how much, 0 to 100."],
+                "shutter": ["type": "number", "minimum": 0, "maximum": 360, "description": "Motion blur: the shutter angle in degrees, 180 a film camera's, 360 the most smear."],
+                "radius": ["type": "number", "minimum": 0, "maximum": 100, "description": "Blur: how soft, in points. Glow: its softness, 0 to 40."],
+                "size": ["type": "number", "minimum": 0, "maximum": 40, "description": "Glow: how far it spreads, in points."],
+                "color": ["type": "string", "description": "Glow: its colour, #RRGGBB."],
+                "opacity": ["type": "number", "minimum": 0, "maximum": 100, "description": "Glow: how strong, in percent."],
+                "behind": ["type": "boolean", "description": "Blur: true blurs what is behind the layer (frosted glass), false the layer itself."],
+                "zoom": ["type": "number", "minimum": 100, "maximum": 150, "description": "Blur behind: how much bigger what is behind is drawn, in percent."],
+            ], required: ["layer", "effect"])),
+    ]
+
+    static let reelToolNames: Set<String> = Set(reelTools.map(\.name))
+
+    static func reelRequest(_ name: String, _ args: [String: AgentJSON],
+                            document: String?) -> Result<AgentRequest, AgentToolError> {
+        func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
+        func ms(_ json: AgentJSON?) -> Int? { json?.doubleValue.map { Int(($0 * 1000).rounded()) } }
+        let layer = args["layer"]?.stringValue
+        switch name {
+        case "set_sound":
+            var curve: EasingCurve?
+            if let word = args["fadeCurve"]?.stringValue {
+                guard let named = AgentKeyCurve.curve(named: word) else {
+                    return fail("there is no curve called \(word). The curves are \(AgentKeyCurve.words).")
+                }
+                curve = named
+            }
+            var points: [AgentSoundChange.Point]?
+            if let list = args["level"]?.arrayValue {
+                points = list.compactMap { json in
+                    guard let at = ms(json["seconds"]), let dB = json["dB"]?.doubleValue else { return nil }
+                    return AgentSoundChange.Point(atMS: at, dB: dB)
+                }.sorted { $0.atMS < $1.atMS }
+            }
+            let change = AgentSoundChange(layer: layer ?? "", volumeDB: args["volumeDB"]?.doubleValue,
+                                          gainDB: args["gainDB"]?.doubleValue, fadeInMS: ms(args["fadeInSeconds"]),
+                                          fadeOutMS: ms(args["fadeOutSeconds"]), fadeCurve: curve, level: points)
+            guard change != AgentSoundChange(layer: change.layer) else {
+                return fail("say volumeDB, gainDB, fadeInSeconds, fadeOutSeconds, fadeCurve or level.")
+            }
+            return .success(.setSound(document: document, change: change))
+        case "add_lens":
+            var call = AgentLensCall(layer: layer, frame: region(args["frame"]),
+                                     adjustment: args["does"]?.stringValue.flatMap(LensAdjustment.init(rawValue:)),
+                                     amount: args["amount"]?.doubleValue.map { CGFloat($0) },
+                                     dim: args["dim"]?.doubleValue.map { CGFloat($0 / 100) },
+                                     softness: args["softness"]?.doubleValue.map { CGFloat($0) },
+                                     feather: args["feather"]?.doubleValue.map { CGFloat($0) },
+                                     shape: args["shape"]?.stringValue.flatMap(SpotlightShape.init(rawValue:)),
+                                     name: args["name"]?.stringValue)
+            call.placement = timePlacement(args)
+            if layer == nil {
+                guard let frame = call.frame else { return fail("a new lens needs a frame.") }
+                guard frame.width >= LensBuilder.minimumSide, frame.height >= LensBuilder.minimumSide else {
+                    return fail("the frame needs a width and height of at least \(Int(LensBuilder.minimumSide)).")
+                }
+            }
+            return .success(.addLens(document: document, lens: call))
+        case "set_effect":
+            var color: String?
+            if let said = args["color"]?.stringValue {
+                guard case .hex(let hex)? = AgentInk(said) else { return fail("color is \(said); give a colour as #RRGGBB.") }
+                color = hex
+            }
+            let change = AgentEffectChange(
+                layer: layer ?? "", index: args["effect"]?.intValue ?? 0, on: args["on"]?.boolValue,
+                amount: args["amount"]?.doubleValue, shutter: args["shutter"]?.doubleValue,
+                radius: args["radius"]?.doubleValue, size: args["size"]?.doubleValue, colorHex: color,
+                opacity: args["opacity"]?.doubleValue.map { $0 / 100 }, behind: args["behind"]?.boolValue,
+                zoom: args["zoom"]?.doubleValue)
+            guard !change.changesNothing else { return fail("say what changes: on, amount, shutter, radius, size, color, opacity, behind or zoom.") }
+            return .success(.setEffect(document: document, change: change))
+        default:
+            return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
+        }
+    }
+}
+
+// MARK: - A lens
+
+/// An add_lens call: a new lens in a box, or a change to one already there.
+public struct AgentLensCall: Hashable, Sendable {
+    public var layer: String?
+    public var frame: CGRect?
+    public var adjustment: LensAdjustment?
+    public var amount: CGFloat?
+    public var dim: CGFloat?
+    public var softness: CGFloat?
+    public var feather: CGFloat?
+    public var shape: SpotlightShape?
+    public var name: String?
+    public var placement = AgentTimePlacement()
+
+    public init(layer: String? = nil, frame: CGRect? = nil, adjustment: LensAdjustment? = nil, amount: CGFloat? = nil,
+                dim: CGFloat? = nil, softness: CGFloat? = nil, feather: CGFloat? = nil,
+                shape: SpotlightShape? = nil, name: String? = nil) {
+        self.layer = layer
+        self.frame = frame
+        self.adjustment = adjustment
+        self.amount = amount
+        self.dim = dim
+        self.softness = softness
+        self.feather = feather
+        self.shape = shape
+        self.name = name
+    }
+
+    /// `content` with this call's settings laid on it.
+    public func applied(to content: LensContent) -> LensContent {
+        var lens = content
+        if let adjustment { lens.adjustment = adjustment }
+        if let amount { lens.setAmount(amount, for: lens.adjustment) }
+        if let dim { lens.setSpotlightDim(dim) }
+        if let softness { lens.setSpotlightBlur(softness) }
+        if let feather { lens.setSpotlightFeather(feather) }
+        if let shape { lens.spotlightShape = shape }
+        return lens
+    }
+
+    /// The new lens layer this call draws on a canvas, nil where its box
+    /// falls off the canvas or is a stray click.
+    public func newLayer(canvas: CGSize) -> Layer? {
+        guard let frame else { return nil }
+        let content = applied(to: LensContent(adjustment: adjustment ?? .blur))
+        guard var layer = LensBuilder.layer(from: frame.origin, to: CGPoint(x: frame.maxX, y: frame.maxY), canvas: canvas,
+                                            adjustment: content.adjustment, content: content) else { return nil }
+        if let name { layer.name = name }
+        return layer
+    }
+}
+
+// MARK: - An added effect's settings
+
+/// A set_effect call: one effect's row in the panel.
+public struct AgentEffectChange: Hashable, Sendable {
+    public var layer: String
+    public var index: Int
+    public var on: Bool?
+    public var amount: Double?
+    public var shutter: Double?
+    public var radius: Double?
+    public var size: Double?
+    public var colorHex: String?
+    public var opacity: Double?
+    public var behind: Bool?
+    public var zoom: Double?
+
+    public init(layer: String, index: Int, on: Bool? = nil, amount: Double? = nil, shutter: Double? = nil,
+                radius: Double? = nil, size: Double? = nil, colorHex: String? = nil, opacity: Double? = nil,
+                behind: Bool? = nil, zoom: Double? = nil) {
+        self.layer = layer
+        self.index = index
+        self.on = on
+        self.amount = amount
+        self.shutter = shutter
+        self.radius = radius
+        self.size = size
+        self.colorHex = colorHex
+        self.opacity = opacity
+        self.behind = behind
+        self.zoom = zoom
+    }
+
+    var changesNothing: Bool {
+        on == nil && amount == nil && shutter == nil && radius == nil && size == nil && colorHex == nil
+            && opacity == nil && behind == nil && zoom == nil
+    }
+}
+
+extension LayerStyle {
+
+    /// This style with one effect changed as a set_effect call says, or why it
+    /// cannot be: a setting the effect does not have is refused by name.
+    public func agentChangingEffect(_ change: AgentEffectChange) -> Result<LayerStyle, AgentToolError> {
+        func fail(_ words: String) -> Result<LayerStyle, AgentToolError> { .failure(AgentToolError("set_effect: \(words)")) }
+        guard effects.indices.contains(change.index) else {
+            return fail(effects.isEmpty ? "it has no effects; run_command add_effect adds one."
+                        : "it has \(effects.count) effects; effect goes from 0 to \(effects.count - 1).")
+        }
+        var style = self
+        let effect = effects[change.index]
+        let title = effect.kind.title
+        func refuse(_ fields: [(String, Bool)]) -> String? {
+            fields.first { $0.1 }.map { "\(title) has no \($0.0)." }
+        }
+        switch effect {
+        case .grain(var grain):
+            if let words = refuse([("shutter", change.shutter != nil), ("radius", change.radius != nil), ("size", change.size != nil),
+                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                                   ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
+            if let amount = change.amount { grain.amount = min(max(amount, 0), 100) }
+            if let on = change.on { grain.isOn = on }
+            style.effects[change.index] = .grain(grain)
+        case .motionBlur(var blur):
+            if let words = refuse([("amount", change.amount != nil), ("radius", change.radius != nil), ("size", change.size != nil),
+                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                                   ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
+            if let shutter = change.shutter { blur = MotionBlurEffect(shutterAngle: shutter, isOn: blur.isOn) }
+            if let on = change.on { blur.isOn = on }
+            style.effects[change.index] = .motionBlur(blur)
+        case .glow(var glow):
+            if let words = refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil),
+                                   ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
+            if let radius = change.radius {
+                glow.radius = min(max(CGFloat(radius), GlowEffect.softnessRange.lowerBound), GlowEffect.softnessRange.upperBound)
+            }
+            if let size = change.size {
+                glow.size = min(max(CGFloat(size), GlowEffect.sizeRange.lowerBound), GlowEffect.sizeRange.upperBound)
+            }
+            if let color = change.colorHex { glow.colorHex = color }
+            if let opacity = change.opacity { glow.opacity = min(max(opacity, 0), 1) }
+            if let on = change.on { glow.isOn = on }
+            style.effects[change.index] = .glow(glow)
+        case .blur(var blur):
+            if let words = refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("size", change.size != nil),
+                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil)]) { return fail(words) }
+            if let radius = change.radius { blur.radius = CGFloat(max(0, radius)) }
+            if let behind = change.behind { blur.kind = behind ? .background : .layer }
+            if let zoom = change.zoom { blur = BlurEffect(radius: blur.radius, isOn: blur.isOn, kind: blur.kind, zoom: zoom) }
+            if let on = change.on { blur.isOn = on }
+            style.effects[change.index] = .blur(blur)
+        case .shadow, .border, .colorGrade:
+            guard change.on != nil,
+                  refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("radius", change.radius != nil),
+                          ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                          ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) == nil else {
+                let how = effect.kind == .colorGrade ? "set_keys with gradeTemperature, gradeTint, gradeExposure, gradeContrast or gradeSaturation"
+                    : "set_layer's shadow and border fields"
+                return fail("\(title)'s settings are set with \(how); set_effect only switches it on or off.")
+            }
+            return fail("switching a \(title.lowercased()) on and off is not offered yet; remove it with run_command remove_effect.")
+        }
+        return .success(style)
+    }
+}
+
+// MARK: - Read back
+
+extension AgentDocumentRead {
+
+    /// How loud a clip plays, when anybody has touched it.
+    public struct Sound: Codable, Hashable, Sendable {
+        public var volumeDB: Double?
+        public var gainDB: Double?
+        public var fadeInSeconds: Double?
+        public var fadeOutSeconds: Double?
+        public var fadeCurve: String?
+        /// The level line on the video's clock, fades included.
+        public var level: [LevelPoint]?
+    }
+
+    public struct LevelPoint: Codable, Hashable, Sendable {
+        public var seconds: Double
+        public var dB: Double
+    }
+
+    /// A clip's picture fades.
+    public struct Fade: Codable, Hashable, Sendable {
+        public var inSeconds: Double?
+        public var outSeconds: Double?
+    }
+
+    /// An effect's settings, for the effects set_effect changes.
+    public struct EffectSettings: Codable, Hashable, Sendable {
+        public var effect: Int
+        public var kind: String
+        public var on: Bool?
+        public var amount: Double?
+        public var shutter: Double?
+        public var radius: Double?
+        public var size: Double?
+        public var color: String?
+        public var opacity: Double?
+        public var behind: Bool?
+        public var zoom: Double?
+    }
+
+    public static func sound(of layer: PhotonzCore.Layer) -> Sound? {
+        guard layer.sound != nil, let level = layer.soundLevel, !level.isUntouched, let time = layer.time else { return nil }
+        let length = layer.clipPieces?.totalLengthMS ?? time.lengthMS
+        let fadeIn = level.fadeInMS, fadeOut = level.fadeOutMS(lengthMS: length)
+        return Sound(volumeDB: level.gain == AudioLevel.unityGain ? nil : AgentSoundChange.dB(level.gain),
+                     gainDB: level.clipGainDB == 0 ? nil : tidy(level.clipGainDB),
+                     fadeInSeconds: fadeIn > 0 ? seconds(fadeIn) : nil,
+                     fadeOutSeconds: fadeOut > 0 ? seconds(fadeOut) : nil,
+                     fadeCurve: level.fadeCurve == .linear ? nil : AgentKeyCurve.word(level.fadeCurve),
+                     level: level.points.isEmpty ? nil : level.points.map {
+                         LevelPoint(seconds: seconds(time.inMS + $0.atMS), dB: AgentSoundChange.dB($0.gain))
+                     })
+    }
+
+    static func fade(of layer: PhotonzCore.Layer) -> Fade? {
+        guard let fade = layer.shownPictureFade, fade.inMS > 0 || fade.outMS > 0 else { return nil }
+        return Fade(inSeconds: fade.inMS > 0 ? seconds(fade.inMS) : nil, outSeconds: fade.outMS > 0 ? seconds(fade.outMS) : nil)
+    }
+
+    public static func effectSettings(of layer: PhotonzCore.Layer) -> [EffectSettings]? {
+        let list: [EffectSettings] = layer.style.effects.enumerated().compactMap { index, effect in
+            switch effect {
+            case .grain(let grain):
+                return EffectSettings(effect: index, kind: "grain", on: grain.isOn ? nil : false, amount: tidy(grain.amount))
+            case .motionBlur(let blur):
+                return EffectSettings(effect: index, kind: "motionBlur", on: blur.isOn ? nil : false, shutter: tidy(blur.shutterAngle))
+            case .glow(let glow):
+                return EffectSettings(effect: index, kind: "glow", on: glow.isOn ? nil : false, radius: tidy(glow.radius),
+                                      size: tidy(glow.size), color: glow.colorHex, opacity: tidy(glow.opacity * 100))
+            case .blur(let blur):
+                return EffectSettings(effect: index, kind: "blur", on: blur.isOn ? nil : false, radius: tidy(blur.radius),
+                                      behind: blur.kind == .background ? true : nil, zoom: blur.zoom == 100 ? nil : tidy(blur.zoom))
+            case .shadow, .border, .colorGrade:
+                return nil
+            }
+        }
+        return list.isEmpty ? nil : list
+    }
+
+    /// A lens's settings, in the words add_lens takes.
+    public struct LensRead: Codable, Hashable, Sendable {
+        public var does: String
+        public var amount: Double?
+        public var dim: Double?
+        public var softness: Double?
+        public var feather: Double?
+        public var shape: String?
+    }
+
+    static func lens(of layer: PhotonzCore.Layer) -> LensRead? {
+        guard let lens = layer.lens else { return nil }
+        guard lens.adjustment == .spotlight else {
+            return LensRead(does: lens.adjustment.rawValue,
+                            amount: lens.adjustment.settingTitle == nil ? nil : tidy(Double(lens.amount)))
+        }
+        return LensRead(does: lens.adjustment.rawValue, dim: tidy(Double(lens.spotlightDim) * 100),
+                        softness: tidy(Double(lens.spotlightBlur)), feather: tidy(Double(lens.spotlightFeather)),
+                        shape: lens.spotlightShape.rawValue)
+    }
+}

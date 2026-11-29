@@ -64,7 +64,8 @@ public enum AgentRequest: Hashable, Sendable {
                         path: String? = nil)
     // Slice 4: video (`AgentVideo.swift`).
     case newVideo(AgentNewVideo)
-    case addClip(document: String?, clip: AgentClipSource, atMS: Int?, track: String?)
+    /// `untilMS`: a sound laid again end to end until then, a loop under a reel.
+    case addClip(document: String?, clip: AgentClipSource, atMS: Int?, track: String?, untilMS: Int? = nil)
     case cut(document: String?, atMS: Int, clip: String?)
     case trim(document: String?, clip: String, keepFromMS: Int?, keepToMS: Int?, ripple: Bool)
     case moveClip(document: String?, clip: String, toMS: Int?, track: String?)
@@ -95,6 +96,10 @@ public enum AgentRequest: Hashable, Sendable {
     case removeKeys(document: String?, call: AgentRemoveKeys)
     case setTiming(document: String?, timing: AgentTiming)
     case changeKeys(document: String?, call: AgentChangeKeys)
+    // A reel's sound, lens and effects (`AgentReelReach.swift`)
+    case setSound(document: String?, change: AgentSoundChange)
+    case addLens(document: String?, lens: AgentLensCall)
+    case setEffect(document: String?, change: AgentEffectChange)
 }
 
 /// Why a call was refused, in one sentence a model can act on.
@@ -166,7 +171,7 @@ public enum AgentTools {
          "required": ["x", "y"], "additionalProperties": false]
     }
 
-    private static func boxProperty(_ words: String) -> AgentJSON {
+    static func boxProperty(_ words: String) -> AgentJSON {
         var box = regionProperty.objectValue ?? [:]
         box["description"] = .string(words)
         return .object(box)
@@ -311,7 +316,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools
 
     /// Slice 3: build a picture out of real layers and export it.
     static let drawingTools: [AgentTool] = [
@@ -333,7 +338,7 @@ public enum AgentTools {
                 "from": pointProperty("Where a line or arrow starts (an arrow's tail)."),
                 "to": pointProperty("Where a line or arrow ends (an arrow's head)."),
                 "name": ["type": "string", "description": "The layer's name in the Layers list."],
-            ]) { $1 }.merging(arrowLabelProperties) { $1 }, required: ["shape"])),
+            ]) { $1 }.merging(arrowLabelProperties) { $1 }.merging(timePlacementProperties) { $1 }, required: ["shape"])),
         AgentTool(
             name: "add_path",
             description: "Draw a path with the Pen: points in order in canvas points, each a corner or smooth, open or closed. A closed path with nothing said is filled.",
@@ -384,7 +389,7 @@ public enum AgentTools {
         AgentTool(
             name: "add_text",
             description: "Set words with the Text tool, their top left at x and y. The box is measured to fit them.",
-            inputSchema: schema([
+            inputSchema: schema(timePlacementProperties.merging([
                 "document": documentProperty,
                 "text": ["type": "string", "description": "The words. A new line is a line break."],
                 "x": ["type": "number", "description": "Left edge, in canvas points."],
@@ -398,7 +403,7 @@ public enum AgentTools {
                 "width": ["type": "number", "minimum": 8, "description": "Wrap the words at this width, in points."],
                 "name": ["type": "string", "description": "The layer's name in the Layers list."],
                 "shadow": ["type": "boolean", "description": "The soft legibility shadow the Text tool puts under words. On when left out; turn it off for an icon, since an SVG can only carry shadowed words as a picture."],
-            ], required: ["text", "x", "y"])),
+            ]) { $1 }, required: ["text", "x", "y"])),
         AgentTool(
             name: "set_layer",
             description: "Change a layer as the inspector would: its frame, name, visibility, paint, line, corners, opacity, shadow, and a text layer's words and size. Leave out what stays.",
@@ -654,6 +659,8 @@ public enum AgentTools {
             return iconRequest(name, args, document: document)
         case _ where keyToolNames.contains(name):
             return keyRequest(name, args, document: document)
+        case _ where reelToolNames.contains(name):
+            return reelRequest(name, args, document: document)
         default:
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
         }
@@ -766,6 +773,7 @@ public enum AgentTools {
             guard let kind = args["shape"]?.stringValue.flatMap(AnnotationShape.init(rawValue:)) else { return fail("shape is required.") }
             return look(args, name).flatMap { look in
                 var shape = AgentShape(kind: kind, look: look, name: args["name"]?.stringValue)
+                shape.placement = timePlacement(args)
                 switch arrowLabel(args, name) {
                 case .failure(let error): return .failure(error)
                 case .success(let label):
@@ -844,7 +852,7 @@ public enum AgentTools {
                 weight: args["weight"]?.stringValue.flatMap(TextWeight.init(rawValue:)), colorHex: color,
                 alignment: args["alignment"]?.stringValue.flatMap(TextAlign.init(rawValue:)),
                 width: cg(args["width"]), name: args["name"]?.stringValue,
-                shadow: args["shadow"]?.boolValue ?? true)))
+                shadow: args["shadow"]?.boolValue ?? true, placement: timePlacement(args))))
         case "set_layer":
             let layer = args["layer"]?.stringValue ?? ""
             let flip: Set<FlipAxis>
@@ -959,7 +967,7 @@ public enum AgentTools {
         }
     }
 
-    private static func region(_ json: AgentJSON?) -> CGRect? {
+    static func region(_ json: AgentJSON?) -> CGRect? {
         guard let json, let x = json["x"]?.doubleValue, let y = json["y"]?.doubleValue,
               let width = json["width"]?.doubleValue, let height = json["height"]?.doubleValue else { return nil }
         return CGRect(x: x, y: y, width: width, height: height)
