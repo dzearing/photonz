@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:59:37.171Z",
-  "updated": "2026-11-29T00:59:37.174Z",
+  "updated": "2026-11-29T02:10:23.210Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 on the probe (0.25.0, main d43a14c9c) via MCP: new_video seconds 8 (d7); add_clip Recording 2026-09-05 at 09.57.46.mp4 at 0 on V1; trim toSeconds 2; run_command freeze_frame {layers:[clip], seconds:1.9, milliseconds:4000, everyTrack:false} -> clip 0 to 6 s, cuts at 1.9 and 5.9, pieces 3. set_keys scale [{seconds:2.0,value:50,curve:Linear},{seconds:5.8,value:100}] answered {\"keys\":1}; read_document keyed: [{seconds:1.899,value:100}]. Keys appear to be stored on the recording clock, so the whole frozen stretch maps to one instant. Seen in reel lab reel 2 (21 to 25.8 s, opacity keys at 21.4 and 25.2 became one at 21.299; push on the reveal impossible) and reel 4 (47 to 54.3 s, gave up on the release-notes hero). Related but separate: trimming-a-slowed-or-sped-up-clip-keeps-its-spee (video-cutting) is about trim dropping speed.",
@@ -23,6 +23,10 @@
     {
       "t": "2026-11-29T00:59:37.173Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-11-29T02:10:23.209Z",
+      "note": "Also seen 2026-11-28 (reel-reach proof): apply_zooms on a clip with a 1.4 s freeze stopped zooming at the freeze's start (recommended zoom 9.95 to 13.75 s, unzoomed from about 12.0), so the held frames showed unzoomed. Not reproduced on a clean document yet."
     }
   ]
 }

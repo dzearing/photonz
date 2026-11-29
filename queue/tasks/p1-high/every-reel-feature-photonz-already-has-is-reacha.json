@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-11-29T01:00:38.729Z",
+  "updated": "2026-11-29T02:11:09.774Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -43,6 +43,40 @@
     {
       "t": "2026-11-29T01:00:38.728Z",
       "note": "Priority note from reel lab batch 1: sound level and fade (5 of 5 reels) and where add_text and add_shape land (5 of 5) are the two reach gaps every reel hit; batch 2 is sequenced after this task so it can measure the change."
+    },
+    {
+      "t": "2026-11-29T01:03:24.946Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T01:36:19.834Z",
+      "note": "Reproduced on probe (main): add_clip refuses .caf; add_media_at_playhead puts a loop on a new Audio 2 beside an empty Audio; add_text lands on its own new track with the clip's length; read_document shows no fade and no sound level; animate_in refuses a recording (the menu does too, so not a reach gap). set_fade on a recording at 500 ms WORKED, so reel lab's 'set_fade refuses video clips' did not reproduce as stated."
+    },
+    {
+      "t": "2026-11-29T02:10:38.444Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-11-29T02:10:38.515Z",
+      "note": "Shipped in 1897696c7: set_sound (volume, gain, fades, fade curve, level line; read back as each clip's sound), add_text/add_shape/add_lens seconds+lengthSeconds+track (cards in a row share the top track), add_clip takes sound files (first free sound track, empty Audio first; untilSeconds lays a loop end to end; answer names what it replaced), add_lens (spotlight dim/softness/feather/shape and the other lenses; layer changes one), set_effect (grain, motion blur, glow, blur), read_document gives clip fade, effectSettings, lens, and with layer only that layer's track. Skill: Making a reel section. Panel not-yet pin 215 -> 203. Scripts/agent-reel-reach-drill.mjs 13/13 on the probe. Scripts/test.sh green."
+    },
+    {
+      "t": "2026-11-29T02:10:38.586Z",
+      "note": "Proof: a fresh agent given only the skill made a 20 s reel with 13 features, each read back (queue/audits/2026-11-28-reel-reach.md, reels before/after on the Reels page). Acceptance items 1 (table), 3 (skill) and 4 (proof) met; item 2 (every not-reachable feature gets a tool) is NOT met. Left: title restyle (theme, font pair, energy, live backgrounds), Library backgrounds Insert at Playhead, caption look, click style/size/colour, the 3D camera panel values, gradient fill, grade units and read back of its current values, a clip's speed and a freeze's length in read_document, a ramp's blend, a picture fade's curve, a level segment's curve, EQ/compressor. Title/caption/font reach overlaps an-agent-can-change-what-it-made-fonts-captions (p2)."
+    },
+    {
+      "t": "2026-11-29T02:10:38.657Z",
+      "note": "Left rough (below the follow-up bar, from the proof agent): run_command delete_empty_tracks on a fresh video removes the empty V1 and Audio tracks, after which add_clip with no track lands on the lowest picture track, which was the backdrop's (the answer's replaced list said so); add_clip/trim/move_clip answers call the video's length durationSeconds, which reads like the clip's; no tool closes a document an agent opened to preview footage; position is the unscaled box's top left with scale about the centre, not said in set_keys; the grade track sits over the words, so a warm grade tints white cards cream."
+    },
+    {
+      "t": "2026-11-29T02:10:38.728Z",
+      "note": "Chose to leave the reel lab's 'animate_in refuses video clips' alone: the menu refuses a recording for a person too, so it is not an agent reach gap; the skill points at set_keys for a recording's entrance. 'set_fade refuses video clips' did not reproduce (500 ms on a recording worked)."
+    },
+    {
+      "t": "2026-11-29T02:11:09.773Z",
+      "note": "Most reel features are now reachable and a fresh agent made a 20 s reel with 13 of them (1897696c7, 4eb9c3310; audit queue/audits/2026-11-28-reel-reach.json). Acceptance item 2 is not met yet: title restyle, Library backgrounds, caption look, click style, camera values, gradient fill, grade read-back, speed read-back and a few curves are still out of an agent's reach; listed in the log."
     }
-  ]
+  ],
+  "started": "2026-11-29T01:03:24.945Z",
+  "walks": []
 }

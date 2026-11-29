@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-10T06:09:36.930Z",
-  "updated": "2026-11-27T14:49:26.419Z",
+  "updated": "2026-11-29T02:10:23.280Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Source: the-agent-coverage-check-counts-panel-controls-a (2026-11-10). Run Scripts/test.sh --filter AgentReachTests and read the count test's printout; every not-yet line in Tests/PhotonzCoreTests/AgentReachTests.swift panelTable/rowTable names what is missing. Biggest groups (panel + menus): component copies 27, saved styles/lines 27, captions 24, measurement look 15, titles once made 15, effect settings 13, sound 12, text font/reveal 12, charts 10, motion rows 9, placement 8. Likely shape: extend set_layer (font, weight, tracking, leading, alignment, blendMode, effects[]), a set_captions_look tool, a set_sound tool (volume, gainDB, fadeCurve, eq), a restyle_title tool. Lower panelNotYetPin / rowNotYetPin as lines move.",
@@ -83,6 +83,10 @@
     {
       "t": "2026-11-27T14:49:26.418Z",
       "note": "seq 350 -> 360"
+    },
+    {
+      "t": "2026-11-29T02:10:23.279Z",
+      "note": "2026-11-28: every-reel-feature-photonz-already-has-is-reacha added set_effect (grain, motion blur, glow, blur settings), set_sound (volume, gain, fades, level line) and add_lens with layer (change a lens). Title restyle, caption look and fonts are still unreached; see queue/audits/2026-11-28-reel-reach.md."
     }
   ]
 }

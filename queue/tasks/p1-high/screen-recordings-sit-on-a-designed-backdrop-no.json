@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.214Z",
-  "updated": "2026-11-29T01:00:38.660Z",
+  "updated": "2026-11-29T02:10:23.070Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nOverlap: motion-that-feels-like-apple-springs-speed-ramps has 'a layer or a whole recording can move in 3D: tilt, perspective, depth and a soft shadow on the ground' for the floating app look; this task owns the backdrop, the inset framing, fit without bars, zoom inside the card and the presets, and uses that task's 3D keys when they exist (or adds keyed tip and swing itself if it lands first; say which in both logs). The 3D transition task (3d-transitions-ease-in-and-out) needs a backdrop to show through its moves: share it. Code: clip framing is ordinary layer frame/corner/shadow (set_layer worked), zooms are in the recording zoom code (grep RecordingZoom / punch_in).",
@@ -19,7 +19,8 @@
     "Zoom, Punch In and Follow Cursor inside a framed recording zoom the picture inside the card, with the card staying put; a choice to have the card grow to full frame for a zoom instead, eased.",
     "Presets: 4 to 6 looks (for example Clean Light, Deep Dark, Aurora gradient, Blurred, Floating 3D) applied to one clip or every recording in one step, at Next defaults, in the inspector and as an agent tool (set_layer or a new set_framing, plus read_document showing it).",
     "Fidelity: card edges and the shadow move without jitter (the jitter bar from text-that-zooms-or-scales-in-a-video-moves-as-on), backdrop gradients without banding in export (10-bit path), playback cost measured before and after on the reference edit.",
-    "A reel of the same recording in each preset plus the agent reel re-made with framing, named in the audit, beside two references (a Screen Studio or Apple feature film shot). Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+    "A reel of the same recording in each preset plus the agent reel re-made with framing, named in the audit, beside two references (a Screen Studio or Apple feature film shot). Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
+    "A floating recording keeps its rounded corners and shadow through every transition (blur-through at 5.8 s in the 2026-11-28 reel-reach proof drew it square with no shadow)."
   ],
   "log": [
     {
@@ -69,6 +70,10 @@
     {
       "t": "2026-11-29T01:00:38.659Z",
       "note": "Priority note from reel lab batch 1: seq 30 -> 24.7 (ahead of music presets) because footage presentation (2.2 of 5) and the hook (2.0 of 5) were the batch's two weakest lines, both in 5 of 5 reels."
+    },
+    {
+      "t": "2026-11-29T02:10:23.069Z",
+      "note": "Reproduced 2026-11-28 by the reel-reach proof reel (doc d5 on the probe, video_frame at 5.8 s, picture queue/audits/2026-11-28-reel-reach-transition-corners.png): mid blur-through, a recording with cornerRadius 24 and a soft shadow is drawn square-cornered with no shadow, then snaps back after the transition. A floating recording should keep its framing through every transition."
     }
   ]
 }

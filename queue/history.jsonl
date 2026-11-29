@@ -19702,3 +19702,27 @@
 {"t":"2026-11-29T01:02:09.655Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
 {"t":"2026-11-29T01:02:09.726Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
 {"t":"2026-11-29T01:02:23.507Z","ev":"task_done","id":"reel-lab-batch-1-five-different-sample-reels-eac","from":"in_progress","note":"Five reels (Spotify 15 s, Photonz inspector 30 s, Google/YouTube 45 s, Ghoztty 60 s, Photonz video 45 s) made through the agent tools on the probe, each on the Reels page with its grade; one judge on a 10-line rubric: 4, 3, 3, 3, 4 of 10 (audit queue/audits/2026-11-28-reel-lab-1.json, README with summary, rubric table and where each gap went). Two reproduced p1 bugs filed, eleven gaps folded with evidence, framing task raised to 24.7, batch 2 filed after the next two sizzle features."}
+{"t":"2026-11-29T01:03:24.948Z","ev":"task_started","id":"every-reel-feature-photonz-already-has-is-reacha","title":"Every reel feature Photonz already has is reachable by an agent","priority":"p1-high"}
+{"t":"2026-11-29T01:36:19.836Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T01:46:04.901Z","ev":"task_created","id":"gradient-word-s-colours-keep-flowing-for-as-long","priority":"p1-high","title":"Gradient Word's colours keep flowing for as long as the title is up, with speed and direction you can set"}
+{"t":"2026-11-29T01:46:05.085Z","ev":"task_resequenced","id":"gradient-word-s-colours-keep-flowing-for-as-long","from":107.8125,"to":21}
+{"t":"2026-11-29T01:49:02.427Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T01:49:02.506Z","ev":"task_resequenced","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag","from":24.8,"to":23.5}
+{"t":"2026-11-29T01:52:23.152Z","ev":"task_created","id":"photonz-writes-the-music-an-ai-music-model-built","priority":"p1-high","title":"Photonz writes the music: an AI music model built in that scores an edit to its length and mood"}
+{"t":"2026-11-29T01:52:23.523Z","ev":"task_resequenced","id":"photonz-writes-the-music-an-ai-music-model-built","from":107.8125,"to":20.5}
+{"t":"2026-11-29T01:52:23.702Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T01:52:23.897Z","ev":"task_note","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag"}
+{"t":"2026-11-29T01:52:58.524Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":25,"to":20.6}
+{"t":"2026-11-29T01:52:58.662Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T02:10:23.071Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-11-29T02:10:23.142Z","ev":"task_note","id":"recolouring-a-part-of-a-title-page-changes-it-in"}
+{"t":"2026-11-29T02:10:23.211Z","ev":"task_note","id":"a-held-frame-can-still-move-keys-inside-a-freeze"}
+{"t":"2026-11-29T02:10:23.281Z","ev":"task_note","id":"an-agent-can-change-what-it-made-fonts-captions"}
+{"t":"2026-11-29T02:10:38.446Z","ev":"task_walks","id":"every-reel-feature-photonz-already-has-is-reacha","walks":[]}
+{"t":"2026-11-29T02:10:38.517Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T02:10:38.588Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T02:10:38.659Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T02:10:38.730Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T02:11:09.775Z","ev":"task_pending","id":"every-reel-feature-photonz-already-has-is-reacha","from":"in_progress","note":"Most reel features are now reachable and a fresh agent made a 20 s reel with 13 of them (1897696c7, 4eb9c3310; audit queue/audits/2026-11-28-reel-reach.json). Acceptance item 2 is not met yet: title restyle, Library backgrounds, caption look, click style, camera values, gradient fill, grade read-back, speed read-back and a few curves are still out of an agent's reach; listed in the log."}
+{"t":"2026-11-29T02:11:15.577Z","ev":"task_created","id":"sound-keeps-playing-after-the-mac-s-audio-output","priority":"p1-high","title":"Sound keeps playing after the Mac's audio output changes (sleep, headphones, a display, another app)"}
+{"t":"2026-11-29T02:11:15.709Z","ev":"task_resequenced","id":"sound-keeps-playing-after-the-mac-s-audio-output","from":4080,"to":16}
