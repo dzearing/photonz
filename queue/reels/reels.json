@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-11-29-framed-cut-with-words-above-exported-by-the-probe.mp4",
+    "title": "Framed cut with words above, exported by the probe",
+    "added": "2026-11-29T22:33:03.669Z",
+    "task": "a-transition-carries-every-layer-out-smoothly-no",
+    "madeOn": "this task's build, Photonz Probe",
+    "kind": "after",
+    "notes": "Words ending on the cut fade out before it; the blur through after the cut leaves nothing behind."
+  },
+  {
+    "file": "2026-11-29-blur-through-between-two-framed-shots-after.mp4",
+    "title": "Blur through between two framed shots, after",
+    "added": "2026-11-29T22:33:03.619Z",
+    "task": "a-transition-carries-every-layer-out-smoothly-no",
+    "madeOn": "this task's build, renderer as the app exports",
+    "kind": "after",
+    "notes": "The card on the right fades out as the left one comes in; nothing vanishes at the end."
+  },
+  {
+    "file": "2026-11-29-blur-through-between-two-framed-shots-before.mp4",
+    "title": "Blur through between two framed shots, before",
+    "added": "2026-11-29T22:33:03.569Z",
+    "task": "a-transition-carries-every-layer-out-smoothly-no",
+    "madeOn": "main at 2db9ca3d8, renderer as the app exports",
+    "kind": "before",
+    "notes": "The card on the right stays whole through the blur and vanishes on the last frame."
+  },
+  {
     "file": "2026-11-29-made-music-after-the-drop-brings-the-build-s-progression-bac.mp4",
     "title": "Made music after: the drop brings the build's progression back bigger",
     "added": "2026-11-29T15:23:46.132Z",

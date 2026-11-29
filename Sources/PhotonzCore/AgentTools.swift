@@ -428,6 +428,7 @@ public enum AgentTools {
                 "tip": ["type": "number", "description": "3D tip, degrees; + top away."],
                 "swing": ["type": "number", "description": "3D swing, degrees; + right away."],
                 "depth": ["type": "number", "description": "3D depth, points; - is back."],
+                "keepThroughTransitions": ["type": "boolean", "description": "Video: a layer that ends or starts on a cut with a transition fades out or in with it. True keeps it at full strength instead."],
                 "flip": ["type": "string", "enum": ["horizontal", "vertical", "both"],
                          "description": "Mirror it about its own middle, as Edit > Transform > Flip does: horizontal left to right, vertical top to bottom. Each call flips again, so twice puts it back. Mirror Across Center makes a mirrored copy instead."],
             ]) { $1 }.merging(arrowLabelProperties) { $1 }, required: ["layer"])),
@@ -882,6 +883,7 @@ public enum AgentTools {
                 change.tip = args["tip"]?.doubleValue
                 change.swing = args["swing"]?.doubleValue
                 change.depth = args["depth"]?.doubleValue
+                change.keepThroughTransitions = args["keepThroughTransitions"]?.boolValue
                 switch arrowLabel(args, name) {
                 case .failure(let error): return .failure(error)
                 case .success(let label): change.arrowLabel = label

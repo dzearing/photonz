@@ -52,6 +52,9 @@ public enum TimelineMenuRow: String, CaseIterable, Sendable {
     case more, track
     case showPicture, rippleTrimStart, rippleTrimEnd, fadeInAndOut, fadeIn, fadeOut, punchIn, addZoom, suggestZooms, addClick
     case animate, addKey, pasteKeys, breakApart, replayTitle, saveAsPreset, addCaptions
+    /// Keeps a layer at full strength through a transition on a cut it ends
+    /// or starts on (`TransitionCarry.swift`). Offered only on such a layer.
+    case stayThroughTransitions
     case selectForward, duplicate, rename, revealInFinder
     // A caption
     case editWords, joinWithNextLine, startHere, captionsTrack
@@ -137,7 +140,7 @@ public enum TimelineMenuTable {
         // that cut, the dips among them; an end that meets nothing fades by
         // its handle on the bar.
         case .videoClip:
-            [[.showPicture, .rippleTrimStart, .rippleTrimEnd],
+            [[.showPicture, .stayThroughTransitions, .rippleTrimStart, .rippleTrimEnd],
              [.punchIn, .addZoom, .suggestZooms, .addClick],
              [.animate, .addKey, .pasteKeys],
              [.breakApart, .selectForward, .duplicate, .rename, .revealInFinder]]
@@ -150,7 +153,7 @@ public enum TimelineMenuTable {
              [.resetGain, .addCaptions],
              [.breakApart, .selectForward, .duplicate, .rename, .revealInFinder]]
         case .title, .picture:
-            [[.fadeIn, .fadeOut, .transition, .animate, .addKey, .pasteKeys],
+            [[.fadeIn, .fadeOut, .transition, .stayThroughTransitions, .animate, .addKey, .pasteKeys],
              [.replayTitle, .saveAsPreset],
              [.selectForward, .duplicate, .rename]]
         case .caption:

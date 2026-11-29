@@ -323,6 +323,18 @@ extension PhotonzDocument {
         }
     }
 
+    /// Where a dip between two clips puts its colour: in the shot's own shape
+    /// (nil) when the two sit alike, and over the whole picture when they do
+    /// not. A panel in each one's shape jumped from the outgoing shot's box to
+    /// the incoming one's on the cut, a blink as hard as a cut (2026-11-29,
+    /// `a-transition-carries-every-layer-out-smoothly-no`).
+    private func dipBox(_ shown: PhotonzDocument, _ moment: EditPointMoment) -> CGRect? {
+        guard let here = shown.layers.first(where: { $0.id == moment.onScreen }),
+              let there = shown.layers.first(where: { $0.id == moment.borrowed }),
+              !here.sitsLike(there) else { return nil }
+        return CGRect(origin: .zero, size: canvasSize)
+    }
+
     /// `shown` with every transition between two clips running at `ms` drawn
     /// into it: the clip on screen replaced where it stands by the pictures
     /// the transition is made of. `shown` is this document already drawn at
@@ -340,13 +352,15 @@ extension PhotonzDocument {
             if moment.isHolding, let hex = moment.transition.kind.dipColorHex {
                 guard layer(id: moment.onScreen)?.isVisible == true,
                       !layersOffScreenByTrack().contains(moment.onScreen) else { continue }
-                shown.layers.insert(shown.layers[index].dipPanel(hex: hex, amount: 1), at: index + 1)
+                shown.layers.insert(shown.layers[index].dipPanel(hex: hex, amount: 1,
+                                                                 over: dipBox(shown, moment)), at: index + 1)
                 continue
             }
             guard shown.layers[index].isVisible else { continue }
             let onScreen = shown.layers[index]
             if let hex = moment.transition.kind.dipColorHex {
-                shown.layers.insert(onScreen.dipPanel(hex: hex, amount: moment.dipAmount), at: index + 1)
+                shown.layers.insert(onScreen.dipPanel(hex: hex, amount: moment.dipAmount,
+                                                      over: dipBox(shown, moment)), at: index + 1)
                 continue
             }
             // Switched off by hand, the borrowed clip is not borrowed.

@@ -223,7 +223,10 @@ struct EditPointTransitionTests {
         #expect(right.children.first?.frame == CGRect(x: 0, y: 0, width: 100, height: 60))
     }
 
-    @Test("A wipe draws the incoming shot over the left of the outgoing one")
+    /// One line crosses both shots: the outgoing one is cut off behind it
+    /// too, so nothing of it is left to vanish on the frame the wipe ends
+    /// (`a-transition-carries-every-layer-out-smoothly-no`).
+    @Test("A wipe shows the incoming shot behind its line and the outgoing one ahead of it")
     func wipeSlices() throws {
         var (doc, take, broll) = try Self.edit()
         _ = doc.setTransition(ClipTransition(kind: .wipe, lengthMS: 1000),
@@ -231,7 +234,7 @@ struct EditPointTransitionTests {
         let shown = doc.drawn(atTimeMS: 7750)
         let visible = shown.layers.filter(\.isVisible)
         #expect(visible.count == 2)
-        #expect(visible[0].frame == CGRect(x: 0, y: 0, width: 100, height: 60))
+        #expect(visible[0].frame == CGRect(x: 25, y: 0, width: 75, height: 60))
         #expect(visible[1].frame == CGRect(x: 0, y: 0, width: 25, height: 60))
     }
 

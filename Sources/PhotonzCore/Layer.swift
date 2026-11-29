@@ -2090,6 +2090,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// document written before this existed.
     public internal(set) var pictureFade: PictureFade?
 
+    /// Whether this layer stays at full strength through a transition on a
+    /// cut it ends or starts on, rather than going down or coming up with it
+    /// (`TransitionCarry.swift`). Nil, and so false, for every layer in every
+    /// document written before this existed: they leave with the transition.
+    public var keepsThroughTransitions: Bool?
+
     /// The timeline track this clip sits on (`DocumentTracks.swift`). Nil is a
     /// clip on a track of its own, worked out when the timeline is read, which
     /// is every layer in every document written before tracks existed.
@@ -2215,6 +2221,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.soundDetached = soundDetached
         copy.soundLevel = soundLevel
         copy.pictureFade = pictureFade
+        copy.keepsThroughTransitions = keepsThroughTransitions
         // ...and sits on the same track.
         copy.trackID = trackID
         copy.soundTrackID = soundTrackID

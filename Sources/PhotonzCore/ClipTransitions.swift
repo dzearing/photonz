@@ -770,17 +770,37 @@ extension Layer {
     /// all is drawn. That is not a theory — it shipped that way for one walk,
     /// and the frame on the cut came out as the incoming shot rather than as
     /// black.
-    func dipPanel(hex: String, amount: Double) -> Layer {
+    ///
+    /// It takes the layer's own turn and corners, so a framed, rounded shot
+    /// goes through the colour in its own shape rather than under a square
+    /// panel. Given `over`, it covers that box instead: the whole picture,
+    /// where the two shots of a cut sit in different places and a panel in
+    /// each one's shape would jump from one to the other on the cut
+    /// (`withEditPointTransitionsDrawn`).
+    func dipPanel(hex: String, amount: Double, over box: CGRect? = nil) -> Layer {
+        let area = box ?? frame
         var dip = Layer(id: Layer.transitionPartnerID(of: id),
                         name: "\(name) dip",
                         content: .annotation(AnnotationContent(
                             shape: .rectangle, strokeWidth: 0,
                             start: .zero,
-                            end: CGPoint(x: frame.width, y: frame.height),
+                            end: CGPoint(x: area.width, y: area.height),
                             fillColorHex: hex)),
-                        frame: frame)
+                        frame: area)
+        if box == nil {
+            dip.transform = transform
+            dip.style.cornerRadii = style.cornerRadii
+        }
         dip.style.opacity = amount
         return dip
+    }
+
+    /// Whether this shot and `other` are drawn in the same place, the same
+    /// size and the same way up: two pieces of one recording on a full frame,
+    /// or two clips set the same. A dip between two that are not goes through
+    /// the colour across the whole picture.
+    func sitsLike(_ other: Layer) -> Bool {
+        frame == other.frame && transform == other.transform
     }
 
     /// **The two pictures of a transition that needs an overlap, drawn**: the
@@ -805,17 +825,14 @@ extension Layer {
             return depthTransitionDrawn(kind, direction: direction, progress: p,
                                         outgoing: outgoing, incoming: incoming, canvas: canvas)
         case .dissolve, .dipToBlack, .dipToWhite:
-            var into = incoming
-            into.style.opacity = incoming.style.opacity * p
-            return [outgoing, into]
+            return crossFaded(outgoing, into: incoming, progress: p)
         case .blurThrough:
             // Softest on the cut, sharp at both ends.
             let peak = 1 - abs(2 * p - 1)
             var out = outgoing, into = incoming
             out.style.blurRadius = max(out.style.blurRadius, Self.blurThroughRadius(out.frame) * peak)
             into.style.blurRadius = max(into.style.blurRadius, Self.blurThroughRadius(into.frame) * peak)
-            into.style.opacity = incoming.style.opacity * p
-            return [out, into]
+            return crossFaded(out, into: into, progress: p)
         case .push:
             // The outgoing shot slides off to the left and the incoming one
             // follows it in from the right, each cut off where it leaves the
@@ -824,8 +841,94 @@ extension Layer {
                     incoming.slice(from: 0, to: p, shiftedBy: (1 - p) * incoming.frame.width)]
                 .compactMap { $0 }
         case .wipe:
-            return [outgoing] + [incoming.slice(from: 0, to: p, shiftedBy: 0)].compactMap { $0 }
+            return wiped(outgoing, into: incoming, progress: p)
         }
+    }
+
+    /// **A dissolve, drawn so that nothing is left behind**: the outgoing shot
+    /// going down as the incoming one comes up, `p` of the way, as one picture.
+    ///
+    /// Until 2026-11-29 the outgoing shot stayed at full strength under the
+    /// incoming one and was simply taken away on the frame the transition
+    /// ended. Right for two shots that fill the same frame, since the incoming
+    /// one covers it; wrong for anything else. Two framed shots in different
+    /// places (a phone on the right going to a card on the left, on a soft
+    /// backdrop) showed the outgoing one whole for the length of the
+    /// transition, its edge a hard line through the half faded incoming one,
+    /// and then a blink as it vanished (the user, 2026-11-29).
+    ///
+    /// So both are weighed: each is drawn at its share, the outgoing one at
+    /// `1 - p` and the incoming one at `p`, ADDED together inside a card of
+    /// their own (Core Animation's plus-lighter cross fade), and that card is
+    /// laid over what is under them. Where both are solid the shares add up
+    /// to the whole picture, so a dissolve between two full frame shots looks
+    /// exactly as it always has and nothing under them shows through; where
+    /// only one of them is, it fades on its own, shadow and all.
+    ///
+    /// A shot turned in space, or cut to the shape of the layer under it,
+    /// cannot be put in a card without changing how it is drawn, so there
+    /// both simply fade, each at its share: nothing is left behind, at the
+    /// cost of the background showing faintly through on the cut.
+    static func crossFaded(_ outgoing: Layer, into incoming: Layer, progress p: Double) -> [Layer] {
+        var out = outgoing, into = incoming
+        // Two shots in the same box, neither keyed: the incoming one covers
+        // the outgoing one as it comes up, so laying it over at its share is
+        // already exact, and costs the renderer no card. Every cut inside one
+        // recording, and every cut between two full frame clips, is this.
+        if outgoing.sitsLike(incoming), outgoing.style.key == nil, incoming.style.key == nil {
+            into.style.opacity = incoming.style.opacity * p
+            return [outgoing, into]
+        }
+        guard p > 0 else { return [outgoing] }
+        guard p < 1 else { return [incoming] }
+        out.style.opacity = outgoing.style.opacity * (1 - p)
+        into.style.opacity = incoming.style.opacity * p
+        let canShareACard = [outgoing, incoming].allSatisfy { $0.spaceTurn == nil && $0.style.matte == nil }
+        guard canShareACard else { return [out, into] }
+        let box = outgoing.frame.union(incoming.frame)
+        out.frame = out.frame.offsetBy(dx: -box.minX, dy: -box.minY)
+        into.frame = into.frame.offsetBy(dx: -box.minX, dy: -box.minY)
+        out.style.blendMode = .normal
+        into.style.blendMode = .add
+        var card = Layer(id: Layer.transitionCardID(of: outgoing.id), name: outgoing.name,
+                         content: .group(GroupContent(children: [out, into], isFrame: true,
+                                                      clipsContents: false)),
+                         frame: box, isVisible: true, isLocked: true)
+        // The two together blend into what is under them the way the shots
+        // did, where they agree on how.
+        if outgoing.style.blendMode == incoming.style.blendMode {
+            card.style.blendMode = outgoing.style.blendMode
+        }
+        return [card]
+    }
+
+    /// **A wipe, drawn so that nothing is left behind**: one line crosses
+    /// both shots together, the incoming one shown behind it and the outgoing
+    /// one ahead of it.
+    ///
+    /// It used to uncover the incoming shot across its OWN box and leave the
+    /// outgoing one whole until the end, so two shots in different places
+    /// had the outgoing one vanish in a single frame. The line now crosses
+    /// everything either shot draws, shadows included, so the first frame is
+    /// the outgoing shot whole and the last the incoming one whole.
+    static func wiped(_ outgoing: Layer, into incoming: Layer, progress p: Double) -> [Layer] {
+        let reach = outgoing.turnedReach.union(incoming.turnedReach)
+        let line = reach.minX + CGFloat(p) * reach.width
+        return [outgoing.windowed(CGRect(x: line, y: reach.minY, width: reach.maxX - line, height: reach.height)),
+                incoming.windowed(CGRect(x: reach.minX, y: reach.minY, width: line - reach.minX,
+                                         height: reach.height))]
+            .compactMap { $0 }
+    }
+
+    /// This layer where it stands, inside a window that cuts off what is
+    /// outside `window`. Nil for a window too thin to draw.
+    func windowed(_ window: CGRect) -> Layer? {
+        guard window.width >= 0.5, window.height >= 0.5 else { return nil }
+        var inside = self
+        inside.frame = frame.offsetBy(dx: -window.minX, dy: -window.minY)
+        return Layer(id: Layer.transitionWindowID(of: id), name: name,
+                     content: .group(GroupContent(children: [inside], isFrame: true)),
+                     frame: window, isVisible: true, isLocked: true)
     }
 
     /// How soft blur through gets on the cut: a few percent of the picture,
@@ -860,6 +963,18 @@ extension Layer {
         var bytes = withUnsafeBytes(of: id.uuid) { Array($0) }
         bytes[1] ^= 0x5A
         bytes[14] ^= 0x5A
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3],
+                           bytes[4], bytes[5], bytes[6], bytes[7],
+                           bytes[8], bytes[9], bytes[10], bytes[11],
+                           bytes[12], bytes[13], bytes[14], bytes[15]))
+    }
+
+    /// The id the card a dissolve draws its two shots in is drawn under
+    /// (`crossFaded`).
+    static func transitionCardID(of id: UUID) -> UUID {
+        var bytes = withUnsafeBytes(of: id.uuid) { Array($0) }
+        bytes[2] ^= 0x3C
+        bytes[13] ^= 0x3C
         return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3],
                            bytes[4], bytes[5], bytes[6], bytes[7],
                            bytes[8], bytes[9], bytes[10], bytes[11],

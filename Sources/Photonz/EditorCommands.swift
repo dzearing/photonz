@@ -1556,6 +1556,12 @@ struct EditorCommands: Commands {
         both.keyboardShortcut(EditorState.fadeInAndOutKey.keyEquivalent,
                               modifiers: EditorState.fadeInAndOutKey.modifiers)
             .disabled(!(editor?.canRun(.fadeInAndOut) ?? false))
+        // A layer that ends or starts on a cut with a transition goes with
+        // it; this keeps the picked one at full strength instead.
+        Toggle("Stay Through Transitions", isOn: Binding(
+            get: { editor?.transitionCarriedLayerInHand?.keepsThroughTransitions == true },
+            set: { _ in editor?.toggleStayThroughTransitions() }))
+            .disabled(editor?.transitionCarriedLayerInHand == nil)
         ForEach(FadeEnd.allCases, id: \.self) { end in
             let now = layer?.pictureFadeMS(end) ?? 0
             let stops = layer.map { editor?.pictureFadeStops(end, layer: $0) ?? [] } ?? PictureFade.stopsMS

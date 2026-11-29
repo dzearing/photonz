@@ -330,6 +330,12 @@ extension EditorState {
             }]
 
         // One level down
+        case .stayThroughTransitions:
+            // Only on a layer a transition carries out or in, which is the
+            // only place the switch does anything (`TransitionCarry.swift`).
+            guard targets.count <= 1, document?.transitionCarries(layerID: layerID) == true else { return [] }
+            let stays = layer.keepsThroughTransitions == true
+            return [.toggle("Stay Through Transitions", isOn: stays) { self.toggleStayThroughTransitions(layerID) }]
         case .showPicture:
             // A stretch whose picture a range took off (Hide Picture for
             // Section) gets it back where the hand is.

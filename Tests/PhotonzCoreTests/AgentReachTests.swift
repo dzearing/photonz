@@ -644,6 +644,7 @@ struct AgentReachTests {
         EditorState+TimelineGap.swift › timelineSpaceMenuRows :: "Add Text" | leftOut: draw
         EditorState+TimelineGap.swift › timelineSpaceMenuRows :: "Add Rectangle" | leftOut: draw
         EditorState+TimelineMenus.swift › captionTrackMenuRows :: format.title + "…" | command: export_captions
+        EditorState+TimelineMenus.swift › clipMenuRows :: "Stay Through Transitions" | set_layer.keepThroughTransitions
         EditorState+TimelineMenus.swift › clipMenuRows :: titled(.split) | command: split_at_playhead
         EditorState+TimelineMenus.swift › clipMenuRows :: titled(.freezeFrame) | command: freeze_frame
         EditorState+TimelineMenus.swift › clipMenuRows :: ClipSpeed.title(percent) | command: set_speed

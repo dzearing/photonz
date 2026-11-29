@@ -232,6 +232,10 @@ public struct AgentLayerChange: Hashable, Sendable {
     public var tip: Double?
     public var swing: Double?
     public var depth: Double?
+    /// Whether the layer stays at full strength through a transition on a cut
+    /// it ends or starts on, rather than leaving or arriving with it
+    /// (`TransitionCarry.swift`).
+    public var keepThroughTransitions: Bool?
 
     public init(x: CGFloat? = nil, y: CGFloat? = nil, width: CGFloat? = nil, height: CGFloat? = nil,
                 name: String? = nil, visible: Bool? = nil, look: AgentLook = AgentLook(),
@@ -385,6 +389,9 @@ public enum AgentDrawing {
     public static func applying(_ change: AgentLayerChange, to layer: Layer,
                                 canvas: CGSize?) -> Result<Layer, AgentToolError> {
         var layer = layer
+        if let keep = change.keepThroughTransitions {
+            layer.keepsThroughTransitions = keep ? true : nil
+        }
         if change.movesOrSizes {
             let box = box(of: layer)
             let frame = CGRect(x: change.x ?? box.minX, y: change.y ?? box.minY,

@@ -312,15 +312,25 @@ extension PhotonzDocument {
             }
             shown.layers = drawnSoFar
         }
-        // ...and so does a cut between two clips (`EditPointTransitions.swift`).
+        // ...and so does a cut between two clips (`EditPointTransitions.swift`),
+        // which carries out with it whatever else ends on that cut, and in
+        // whatever starts on it (`TransitionCarry.swift`).
         if hasEditPointTransitions {
+            shown = withTransitionCarryShown(shown, atMS: moment)
             shown = withEditPointTransitionsDrawn(shown, atMS: moment, framesInHand: framesInHand)
         }
         // ...and clips merged into one show the clips they hold, drawn at the
         // moment of their own clock this one lands on (`MergedClip.swift`).
         // Last, so nothing above samples what they hold on the wrong clock.
         guard hasMergedClips else { return shown }
-        shown.layers = shown.layers.map { layer in
+        func mergedShown(_ layer: Layer) -> Layer {
+            // A dissolve draws its two shots in a card of their own
+            // (`Layer.crossFaded`), and a merged clip in it is still one.
+            if layer.isGroup, layer.isLocked, layer.children.contains(where: { $0.merged != nil }) {
+                var card = layer
+                card.children = layer.children.map(mergedShown)
+                return card
+            }
             guard layer.merged != nil, layer.isVisible,
                   let inner = layer.clipMoment(atTimeMS: moment)?.sourceMS else { return layer }
             var drawn = layer
@@ -328,6 +338,7 @@ extension PhotonzDocument {
                                                 pixelScale: pixelScale, framesInHand: framesInHand)
             return drawn
         }
+        shown.layers = shown.layers.map(mergedShown)
         return shown
     }
 }

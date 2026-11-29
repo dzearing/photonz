@@ -139,8 +139,9 @@ public enum AskTools {
     /// Fields an agent outside the app gets and Ask is not shown: set_layer's
     /// flat turn and 3D turn (the reworked selection, 2026-11-01). Ask's
     /// window is tight (`AskDocumentFitTests`), and turning a layer in 3D is
-    /// not what a person asks Ask for; the schema still takes them.
-    static let outsideOnly: [String: Set<String>] = ["set_layer": ["rotation", "tip", "swing", "depth"], "add_drawing": ["forMotion"]]
+    /// not what a person asks Ask for; the schema still takes them. Nor is
+    /// keeping a layer at full strength through a video's transitions.
+    static let outsideOnly: [String: Set<String>] = ["set_layer": ["rotation", "tip", "swing", "depth", "keepThroughTransitions"], "add_drawing": ["forMotion"]]
 
     /// The sentence an agent outside the app reads in read_document's
     /// description. Ask is not sent it: a tool's words go with every request

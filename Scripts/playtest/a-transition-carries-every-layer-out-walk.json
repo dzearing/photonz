@@ -1,0 +1,242 @@
+{
+  "out": "/tmp/photonz-playtest/a-transition-carries-every-layer-out-walk",
+  "seed": "At Next defaults with no switch touched: the sample recording framed small on the right and a second recording framed on the left, meeting on V1 at 7.5s with a blur through, a line of words on a track above ending on the cut. Across the transition the outgoing shot and its words go down as the incoming shot comes up, with no hard line where the boxes overlap and nothing vanishing on the frame after; told to stay through transitions, the outgoing words stay. Task a-transition-carries-every-layer-out-smoothly-no.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ],
+    "scratch": [
+      "sample:recording as b-roll.mp4"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "dropOnTimeline",
+      "file": "scratch/b-roll.mp4",
+      "track": "V1",
+      "seconds": 7.5
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"x\": 120, \"y\": 250, \"width\": 560, \"height\": 350}",
+      "comment": "The incoming shot, framed small on the left"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 3}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "click",
+      "at": [
+        640,
+        400
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"x\": 660, \"y\": 200, \"width\": 512, \"height\": 320}",
+      "comment": "The outgoing shot, framed on the right and overlapping the incoming one's box by 20 points, the way the Outlook ad sat its phone beside its card"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_transition",
+      "arguments": "{\"seconds\": 7.5, \"kind\": \"blurThrough\", \"lengthSeconds\": 0.8}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_text",
+      "arguments": "{\"text\": \"A calmer cut.\", \"x\": 660, \"y\": 560, \"fontSize\": 56, \"name\": \"Words out\", \"seconds\": 4.5, \"lengthSeconds\": 3.0, \"color\": \"#FFFFFF\"}",
+      "comment": "Words on a track above, ending exactly on the cut"
+    },
+    {
+      "do": "key",
+      "key": "escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 6.9}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "describe",
+      "stage": "1-before-the-transition",
+      "note": "before the transition: the outgoing shot framed on the right with its words under it, at full strength"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-before-the-transition"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 7.3}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "describe",
+      "stage": "2-the-words-going",
+      "note": "the transition sits after the cut (the incoming clip has no spare before it), and the words, which end on the cut, are half way down over the 0.4s before it"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-the-words-going"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 7.5}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "describe",
+      "stage": "3-on-the-cut",
+      "note": "on the cut: the words are gone; the shots have not started"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-on-the-cut"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 7.7}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "describe",
+      "stage": "4-a-quarter-in",
+      "note": "a quarter in: the incoming shot is coming up in its own box on the left, both soft; the outgoing one is going down rather than standing whole"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-a-quarter-in"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 8.1}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "describe",
+      "stage": "5-three-quarters",
+      "note": "three quarters: the outgoing shot nearly gone, no hard line where the boxes overlap"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-three-quarters"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 8.34}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "describe",
+      "stage": "6-the-frame-after",
+      "note": "just after the transition: only the incoming shot, and the outgoing one was already gone the frame before, so nothing blinks out"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-the-frame-after"
+    },
+    {
+      "do": "agentTool",
+      "tool": "export",
+      "arguments": "{\"format\": \"mp4\", \"path\": \"/tmp/photonz-playtest/a-transition-carries-every-layer-out-walk/edit.mp4\", \"size\": \"720p\", \"quality\": \"standard\"}",
+      "comment": "The export, measured frame by frame outside the walk"
+    },
+    {
+      "do": "selectRow",
+      "row": "Words out"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"keepThroughTransitions\": true}",
+      "comment": "Stay Through Transitions on the outgoing words: they stay at full strength to the cut"
+    },
+    {
+      "do": "key",
+      "key": "escape"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 7.3}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "describe",
+      "stage": "7-kept-through",
+      "note": "told to stay through transitions, the outgoing words are at full strength 0.2s before the cut"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-kept-through"
+    }
+  ]
+}

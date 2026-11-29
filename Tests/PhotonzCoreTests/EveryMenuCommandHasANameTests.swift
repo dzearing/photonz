@@ -314,6 +314,8 @@ struct EveryMenuCommandHasANameTests {
             "how a lane is drawn for a person; it changes nothing in the document",
         "rangeRows: \"Export Range…\"":
             "opens the Export sheet for a person; an agent's export writes the whole video to a path as an MP4 (slice 4)",
+        "pictureFadeRows: \"Stay Through Transitions\"":
+            "a switch on the picked layer; set_layer keepThroughTransitions sets it on any layer an agent names",
         "layerMenu: \"Insert Component\"":
             "places the component picked in the Library panel; place_component places any component by name",
     ]
@@ -373,6 +375,7 @@ struct EveryMenuCommandHasANameTests {
         case .duplicate: .command(.duplicateLayer)
         case .rename, .editWords: .command(.renameClip)
         case .revealInFinder: .leftOut("shows the file in Finder, outside the app")
+        case .stayThroughTransitions: .leftOut("a switch on the layer; set_layer keepThroughTransitions sets it")
         case .joinWithNextLine: .command(.joinWithNextLine)
         case .startHere: .command(.goToCaptionStart)
         case .followCursor: .command(.followCursor)

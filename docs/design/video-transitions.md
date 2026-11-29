@@ -267,3 +267,44 @@ T alone is the Text tool). The key works wherever the keyboard is, like ⌘K.
   wears a ⌘T keycap.
 - Apply Default Transition ⌘T is at the top of the right-click menu on a join
   and on an edit point, and in the Video menu.
+
+## 11. Nothing is left behind: framed shots and what is above the cut (2026-11-29)
+
+The user, watching an ad made of framed screen shots on a soft backdrop: the
+incoming shot came in with "a kind of weird hard edge in the middle", then the
+half faded outgoing one "completely disappears causing a jarring blink".
+
+- **The cause.** A dissolve and a blur through drew the outgoing shot at full
+  strength under the incoming one and took it away on the frame the transition
+  ended. Right for two shots in the same box, since the incoming one covers it;
+  wrong for two framed shots in different places, where the outgoing one stood
+  whole (its edge a hard line through the half faded incoming one) and then
+  vanished. A wipe did the same, and a dip's colour panel jumped from one shot's
+  box to the other's on the cut.
+- **Dissolve and blur through** (`Layer.crossFaded`): when the two shots sit
+  differently, each is drawn at its share (`1 - p` and `p`) and the two are
+  ADDED inside one card of their own (a frame group that does not clip), then
+  laid over what is under them: Core Animation's plus-lighter cross fade. Where
+  both are solid the shares add up to the whole picture, so nothing under them
+  shows through; where only one is, it fades on its own. Two shots in the same
+  box (every join, every full frame cut) keep the old two-layer drawing, which
+  is already exact there and costs no card. A shot turned in space or used as a
+  matte falls back to both fading, since a card would change how it is drawn.
+- **Wipe** (`Layer.wiped`): one line crosses both shots' reach, shadows
+  included; the outgoing one is cut off ahead of it too.
+- **Dips**: the panel takes the shot's turn and corners, and covers the whole
+  picture when the two shots sit differently (`PhotonzDocument.dipBox`).
+- **Other tracks** (`TransitionCarry.swift`): a layer that ends on a cut with a
+  transition goes down over the part of the transition before the cut (half its
+  length when it has none before), and one that starts on it comes up over the
+  part after. A layer cut straight to the next one on its own track is left
+  alone, and so is one told to stay: `Layer.keepsThroughTransitions`, Stay
+  Through Transitions on its right-click menu (More) and in Clip beside the
+  fades, `keepThroughTransitions` on set_layer. Premiere and Final Cut leave
+  other tracks alone and an editor fades each title by hand; doing it for them
+  is the easier answer.
+- **Measured** (`TransitionLeavesNothingBehindTests`): no frame of a flat
+  transition between two framed shots changes more than three times its median
+  change; the six in depth never jump a frame and land quietly; the window's
+  drawing and the export's agree within a grey level. Walk:
+  `a-transition-carries-every-layer-out-walk.json`.

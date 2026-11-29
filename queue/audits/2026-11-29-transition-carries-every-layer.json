@@ -1,0 +1,31 @@
+{
+  "feature": "A transition carries every layer out smoothly",
+  "epic": "video-sizzle",
+  "summary": "A dissolve, blur through or wipe between two framed shots in different places now fades the outgoing shot away instead of leaving it whole and dropping it on the last frame, so there is no blink and no hard line where the boxes overlap. Words or pictures on other tracks that end or start on that cut go out or come in with the transition.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured by TransitionLeavesNothingBehindTests (two framed shots on a backdrop, every flat kind at 30 fps) and by the walk a-transition-carries-every-layer-out-walk.json in the probe, whose MP4 export was measured frame by frame. The Outlook ad itself could not be exported again: its document was never saved, so the same kind of cut was built again instead.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video and drop a second recording on V1 right where the first one ends.", "shot": "2026-11-29-transition-carries-every-layer-4-a-quarter-in-sc.png" },
+    { "do": "Make both clips smaller and put them in different places on the canvas, overlapping a little, by dragging their corners.", "shot": "2026-11-29-transition-carries-every-layer-5-three-quarters-sc.png" },
+    { "do": "Click the cut between them and pick Blur through (then Cross dissolve, then Wipe) from the Transitions tiles." },
+    { "do": "Press Space to play across the cut. Watch the shot going out: it should fade away, never vanish in one frame.", "shot": "2026-11-29-transition-carries-every-layer-6-the-frame-after-sc.png" },
+    { "do": "Add a line of words on a track above that ends exactly on the cut, and play across it again.", "shot": "2026-11-29-transition-carries-every-layer-2-the-words-going-sc.png" },
+    { "do": "Right-click the words' bar, choose More > Stay Through Transitions, and play again: the words now stay to the cut.", "shot": "2026-11-29-transition-carries-every-layer-7-kept-through-sc.png" },
+    { "do": "Watch the reel: 2026-11-29-transition-carries-every-layer-blur-through-before-after.mp4 (before on the left), and the frame strip 2026-11-29-transition-carries-every-layer-sheet.png (before on the top two rows).", "shot": "2026-11-29-transition-carries-every-layer-sheet.png" }
+  ],
+  "evaluate": [
+    "Does a blur through or dissolve between two framed shots now feel like one smooth move, with nothing popping out at the end?",
+    "Is the place where the two boxes overlap free of a hard line all the way through?",
+    "Is fading words that end on the cut the right default, or would you rather they stayed unless told to fade?",
+    "When the two shots sit in different places, a dip to black now takes the whole picture to black, the backdrop included. Is that what you expect from a dip?",
+    "With the transition placed after the cut, words ending on the cut fade out in the 0.4s before it, while the shots only start moving at the cut. Does that read as one move, or should the words run on with the outgoing shot?"
+  ],
+  "rough": [
+    "Numbers, worst frame change against the median, before then after, on the reel edit: blur through 9.9 vs 0.6 then 1.0 vs 0.9; cross dissolve 9.7 vs 0.4 then 1.0 vs 0.9; wipe 9.8 vs 0.4 then 1.2 vs 0.9; dip to black 100 vs 6.2 then 21.4 vs 20.3. In the test edit at Next's mixing every flat kind is now within 1.2 times its median (bar: 3). The Outlook ad measured 52.1 against about 2.5 at its blink.",
+    "The six kinds that turn in depth already landed quietly; their largest change is mid-turn, 3.0 to 3.9 times the median, because the ease is fastest in the middle on purpose. They are held to never jumping a frame and to quiet last frames instead of the flat 3x bar.",
+    "The agent's set_transition placed the walk's blur through after the cut, because the incoming clip has no spare frames before it. Words ending on the cut then fade in the 0.4s before the cut, while the shots only start moving at the cut. A layer cannot be shown past its own end without moving its end, so it is not carried past the cut.",
+    "A layer cut straight to the next one on its own track (two lines of words back to back on one track) is left alone: fading both would dip that track through what is under it. Such a pair has a cut of its own to put a transition on.",
+    "Only cuts between two clips carry other tracks; a join inside one recording does not yet, since nothing was seen blinking there.",
+    "No mock covers this: it changes how existing transitions draw, not any control. Stay Through Transitions is a right-click row under More (on clips, titles and pictures) and a Clip menu row beside Fade In and Out, shown only on a layer that ends or starts on a cut with a transition."
+  ]
+}
