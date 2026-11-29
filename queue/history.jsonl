@@ -19673,3 +19673,32 @@
 {"t":"2026-11-29T00:16:05.241Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
 {"t":"2026-11-29T00:16:05.316Z","ev":"task_walks","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","walks":[]}
 {"t":"2026-11-29T00:16:15.751Z","ev":"task_done","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","from":"in_progress","note":"Benchmark run 2026-11-28: measured board of 20 launch films (queue/audits/2026-11-28-sizzle-board) and rules (docs/design/sizzle-reel-guidance.md); two 46 s reels made through MCP only (Photonz 1080p30, Ghoztty 4K30 + 1080p30) on the Reels page; side by sides vs Screen Studio 4.0 and Linear Agent; blind score 5 and 3 of 10 vs 8 and 6; ranked gap report queue/audits/2026-11-28-sizzle-benchmark/README.md, two new p1 tasks filed (trim+speed bug, 4K from a built edit), nine findings folded into existing tasks. Photonz reel has no 4K version, blocked by the filed Resize Image gap."}
+{"t":"2026-11-29T00:16:57.870Z","ev":"task_started","id":"reel-lab-batch-1-five-different-sample-reels-eac","title":"Reel lab, batch 1: five different sample reels, each graded against real launch films, every gap filed","priority":"p1-high"}
+{"t":"2026-11-29T00:21:17.308Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
+{"t":"2026-11-29T00:59:26.042Z","ev":"task_created","id":"recolouring-a-part-of-a-title-page-changes-it-in","priority":"p1-high","title":"Recolouring a part of a title page changes it, instead of answering done and leaving it"}
+{"t":"2026-11-29T00:59:37.175Z","ev":"task_created","id":"a-held-frame-can-still-move-keys-inside-a-freeze","priority":"p1-high","title":"A held frame can still move: keys inside a freeze frame stay where they were put"}
+{"t":"2026-11-29T01:00:28.591Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-11-29T01:00:28.661Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T01:00:28.732Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T01:00:28.802Z","ev":"task_note","id":"photonz-hears-the-beats-bars-and-build-of-any-mu"}
+{"t":"2026-11-29T01:00:28.873Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-11-29T01:00:28.945Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
+{"t":"2026-11-29T01:00:29.016Z","ev":"task_note","id":"an-agent-can-record-the-most-credible-moments-of"}
+{"t":"2026-11-29T01:00:29.084Z","ev":"task_note","id":"lift-a-part-of-the-app-out-of-the-recording-floa"}
+{"t":"2026-11-29T01:00:29.161Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-11-29T01:00:29.263Z","ev":"task_note","id":"an-agent-can-watch-its-own-video-and-tell-whethe"}
+{"t":"2026-11-29T01:00:29.353Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-11-29T01:00:38.590Z","ev":"task_resequenced","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":30,"to":24.7}
+{"t":"2026-11-29T01:00:38.661Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-11-29T01:00:38.730Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
+{"t":"2026-11-29T01:00:53.385Z","ev":"task_created","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag","priority":"p1-high","title":"Reel lab, batch 2: five new sample reels graded against real launch films, every gap filed"}
+{"t":"2026-11-29T01:00:57.545Z","ev":"task_resequenced","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag","from":107.8125,"to":24.8}
+{"t":"2026-11-29T01:00:57.617Z","ev":"task_walks","id":"reel-lab-batch-2-five-new-sample-reels-graded-ag","walks":[]}
+{"t":"2026-11-29T01:00:57.687Z","ev":"task_walks","id":"reel-lab-batch-1-five-different-sample-reels-eac","walks":[]}
+{"t":"2026-11-29T01:02:09.332Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
+{"t":"2026-11-29T01:02:09.423Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
+{"t":"2026-11-29T01:02:09.499Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
+{"t":"2026-11-29T01:02:09.581Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
+{"t":"2026-11-29T01:02:09.655Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
+{"t":"2026-11-29T01:02:09.726Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
+{"t":"2026-11-29T01:02:23.507Z","ev":"task_done","id":"reel-lab-batch-1-five-different-sample-reels-eac","from":"in_progress","note":"Five reels (Spotify 15 s, Photonz inspector 30 s, Google/YouTube 45 s, Ghoztty 60 s, Photonz video 45 s) made through the agent tools on the probe, each on the Reels page with its grade; one judge on a 10-line rubric: 4, 3, 3, 3, 4 of 10 (audit queue/audits/2026-11-28-reel-lab-1.json, README with summary, rubric table and where each gap went). Two reproduced p1 bugs filed, eleven gaps folded with evidence, framing task raised to 24.7, batch 2 filed after the next two sizzle features."}
