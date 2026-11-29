@@ -19047,13 +19047,13 @@
 {"t":"2026-11-25T03:51:24.509Z","ev":"task_note","id":"picking-letting-go-of-and-cutting-a-clip-while-a"}
 {"t":"2026-11-25T03:51:24.549Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-11-25T03:53:29.726Z","ev":"slice_pass","walks":12,"passed":10,"failed":2,"seconds":596,"of":1205,"couldNotRun":0,"timedOut":false,"rotating":true,"from":182,"to":189,"moved":7}
-{"t":"2026-11-25T03:53:29.933Z","ev":"task_started","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla","title":"An edit with 50 tracks and 100 clips scrolls, plays and edits without lag or flashes","priority":"p1-high"}
+{"t":"2026-11-25T03:53:29.933Z","ev":"task_started","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla","title":"An edit with 50 tracks and 100 clips scrolls, plays and edits without lag or flashes","priority":"p1-high","repeats":4,"until":"2026-11-25T15:13:09.193Z","rolledUp":true}
 {"t":"2026-11-25T04:35:10.157Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T05:09:35.418Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T05:44:07.078Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T05:44:07.156Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T05:44:07.235Z","ev":"task_pending","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla","from":"in_progress","note":"Pass 3 landed: edits while playing 9 to 15 ms (add clip and add track 17), no dropped frames at 50 tracks, fewer late zoom frames. Zoom p95, one slow frame scrolling along, add track and the 100 track edit are still over their bars; see the log."}
-{"t":"2026-11-25T05:44:41.740Z","ev":"task_started","id":"picking-letting-go-of-and-cutting-a-clip-while-a","title":"Picking, letting go of and cutting a clip while a long edit plays each finish within one frame","priority":"p1-high"}
+{"t":"2026-11-25T05:44:41.740Z","ev":"task_started","id":"picking-letting-go-of-and-cutting-a-clip-while-a","title":"Picking, letting go of and cutting a clip while a long edit plays each finish within one frame","priority":"p1-high","repeats":1,"until":"2026-11-25T05:44:41.740Z","rolledUp":true}
 {"t":"2026-11-25T05:58:54.861Z","ev":"task_note","id":"picking-letting-go-of-and-cutting-a-clip-while-a"}
 {"t":"2026-11-25T06:44:47.426Z","ev":"task_note","id":"picking-letting-go-of-and-cutting-a-clip-while-a"}
 {"t":"2026-11-25T07:06:12.693Z","ev":"task_note","id":"picking-letting-go-of-and-cutting-a-clip-while-a"}
@@ -19064,13 +19064,11 @@
 {"t":"2026-11-25T09:11:56.771Z","ev":"task_note","id":"picking-letting-go-of-and-cutting-a-clip-while-a"}
 {"t":"2026-11-25T09:11:56.895Z","ev":"task_done","id":"picking-letting-go-of-and-cutting-a-clip-while-a","from":"in_progress","note":"Closed windows free their editors (13 -> 1). Picks, unpicks, cuts, trims and undo while the 6 minute edit plays: 7.7 to 15.5 ms, worst of 3 speed walks (bar 16); move 14.0, transition 11.6, title 10.2. The clip's name shows in the click's own frame. Walks green at defaults, tests green, baseline rewritten, audit 2026-11-25-a-pick-while-playing. Commits 75f8a3456, 34dbc9a13, 6aa3a183e."}
 {"t":"2026-11-25T09:23:49.979Z","ev":"slice_pass","walks":10,"passed":10,"failed":0,"seconds":560,"of":1206,"couldNotRun":0,"timedOut":false,"rotating":true,"from":189,"to":192,"moved":3}
-{"t":"2026-11-25T09:23:50.203Z","ev":"task_started","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla","title":"An edit with 50 tracks and 100 clips scrolls, plays and edits without lag or flashes","priority":"p1-high"}
 {"t":"2026-11-25T09:35:47.732Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T10:08:24.413Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T11:54:32.804Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T11:54:32.880Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T11:54:33.243Z","ev":"task_pending","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla","from":"in_progress","note":"Pass 4 landed: zoom and scroll meet their p95 bars, export unchanged. Adding a track while it plays (19 to 25 ms, bar 16) and the odd single frame over 16 are left; see the log."}
-{"t":"2026-11-25T11:55:09.366Z","ev":"task_started","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla","title":"An edit with 50 tracks and 100 clips scrolls, plays and edits without lag or flashes","priority":"p1-high"}
 {"t":"2026-11-25T11:56:04.556Z","ev":"task_created","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","priority":"p1-high","title":"A GIF or HEIC export on a busy Mac never loses a frame or comes out empty"}
 {"t":"2026-11-25T13:19:12.001Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T14:48:11.758Z","ev":"task_created","id":"find-out-why-the-title-rows-walk-starts-a-part-h","priority":"p2-normal","title":"Find out why the title rows walk starts a part half a second early on some runs"}
@@ -19157,13 +19155,12 @@
 {"t":"2026-11-25T15:12:47.680Z","ev":"task_note","id":"a-picked-transition-shows-its-own-settings-in-th"}
 {"t":"2026-11-25T15:12:59.649Z","ev":"triage","summary":"0 merged, 0 dropped, 0 moved, 0 reset, 3 filed (play start on 50 tracks p1, 100 tracks p1, caption pick p2), p1 and p2 renumbered, 1 acceptance item added, 1 walk moved off the standing task; open 69 to 72"}
 {"t":"2026-11-25T15:12:59.679Z","ev":"digest","file":"2026-11-25.md"}
-{"t":"2026-11-25T15:13:09.193Z","ev":"task_started","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla","title":"An edit with 50 tracks and 100 clips scrolls, plays and edits without lag or flashes","priority":"p1-high"}
 {"t":"2026-11-25T15:34:13.250Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T15:49:44.397Z","ev":"task_created","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","priority":"p1-high","title":"No frame of a 50 track zoom is held up by the system's drawing cleanup"}
 {"t":"2026-11-25T15:49:44.516Z","ev":"task_note","id":"play-starts-at-once-on-a-50-track-edit-however-m"}
 {"t":"2026-11-25T15:50:00.083Z","ev":"task_note","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla"}
 {"t":"2026-11-25T15:50:00.171Z","ev":"task_done","id":"an-edit-with-50-tracks-and-100-clips-scrolls-pla","from":"in_progress","note":"50 tracks and 100 clips: scroll and zoom p95 3.8 to 7.4 ms, every edit while playing 9 to 14 ms, no wrong frame ten up, export same. Short of the bar and filed: one zoom frame in about 3,000 over 16 ms (the system's drawing cleanup, no app code), 1 dropped frame of 25,459, late play start. Audit 2026-11-25-fifty-tracks-hundred-clips-pass6.json. Tests green (Scripts/test.sh), tall edit and editing session walks green."}
-{"t":"2026-11-25T15:50:38.427Z","ev":"task_started","id":"play-starts-at-once-on-a-50-track-edit-however-m","title":"Play starts at once on a 50 track edit, however many clips are up","priority":"p1-high"}
+{"t":"2026-11-25T15:50:38.427Z","ev":"task_started","id":"play-starts-at-once-on-a-50-track-edit-however-m","title":"Play starts at once on a 50 track edit, however many clips are up","priority":"p1-high","repeats":1,"until":"2026-11-25T15:50:38.427Z","rolledUp":true}
 {"t":"2026-11-25T16:00:56.726Z","ev":"task_note","id":"play-starts-at-once-on-a-50-track-edit-however-m"}
 {"t":"2026-11-25T16:39:45.180Z","ev":"task_note","id":"play-starts-at-once-on-a-50-track-edit-however-m"}
 {"t":"2026-11-25T17:12:50.381Z","ev":"task_note","id":"play-starts-at-once-on-a-50-track-edit-however-m"}
@@ -19172,7 +19169,7 @@
 {"t":"2026-11-25T19:45:51.496Z","ev":"task_note","id":"play-starts-at-once-on-a-50-track-edit-however-m"}
 {"t":"2026-11-25T19:50:11.237Z","ev":"task_done","id":"play-starts-at-once-on-a-50-track-edit-however-m","from":"in_progress","note":"Space on the 50 track edit moves the picture within 67 ms at rest and after a jump at 0:10, 0:30 and 0:58 (was 258 to 877), 83 ms with ten recordings up half a second after a jump (was 775), 0 dropped at 0:10 and 0:58; the 6 minute edit starts no later. Only Space in the same instant as a jump still waits 230 to 545 ms (was 545 to 870), filed. Held by play-starts-at-once-on-a-wide-edit-walk and the wide baselines. Suite, jump and play walks green. Audit 2026-11-25-play-starts-at-once."}
 {"t":"2026-11-25T20:02:22.950Z","ev":"slice_pass","walks":7,"passed":7,"failed":0,"seconds":570,"of":1207,"couldNotRun":0,"timedOut":false,"rotating":true,"from":195,"to":197,"moved":2}
-{"t":"2026-11-25T20:02:23.154Z","ev":"task_started","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","title":"The timeline of an hour-long edit scrolls, zooms and redraws at 120 Hz with hundreds of clips","priority":"p1-high"}
+{"t":"2026-11-25T20:02:23.154Z","ev":"task_started","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","title":"The timeline of an hour-long edit scrolls, zooms and redraws at 120 Hz with hundreds of clips","priority":"p1-high","repeats":1,"until":"2026-11-25T20:02:23.154Z","rolledUp":true}
 {"t":"2026-11-25T20:06:29.103Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-25T21:26:30.289Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-25T23:04:19.297Z","ev":"task_created","id":"while-a-video-plays-in-view-the-controls-fade-aw","priority":"p1-high","title":"While a video plays in View, the controls fade away and come back when you move the mouse or pause"}
@@ -19182,7 +19179,7 @@
 {"t":"2026-11-25T23:43:28.811Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-25T23:43:28.885Z","ev":"task_walks","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","walks":["open-out-the-timeline-walk","timeline-pinch-both-ways-walk","first-long-jump-when-zoomed-in-walk","clip-pictures-when-zoomed-in-walk","cut-on-the-timeline-walk","key-lanes-walk","transitions-where-clips-meet-walk","speed-walk","painted-clips-take-a-hand-walk","a-cut-slid-under-a-still-pointer-walk","a-painted-gap-takes-a-right-click-walk"]}
 {"t":"2026-11-25T23:43:45.649Z","ev":"task_pending","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":"in_progress","note":"Pass 24 landed (352eae966, e988c5272): edits on the 60 min edit 25-56 -> 11-17 ms, zoom p95 inside 8.3; bars still open: fast scroll p95 8.5-8.7 and near Fit 9.4-10 vs 8.3, a few edits 17-20 at worst, rare 20-40 ms system frames. Audit 2026-11-25-timeline-hour-long-pass24-edits.json."}
-{"t":"2026-11-25T23:44:20.384Z","ev":"task_started","id":"while-a-video-plays-in-view-the-controls-fade-aw","title":"While a video plays in View, the controls fade away and come back when you move the mouse or pause","priority":"p1-high"}
+{"t":"2026-11-25T23:44:20.384Z","ev":"task_started","id":"while-a-video-plays-in-view-the-controls-fade-aw","title":"While a video plays in View, the controls fade away and come back when you move the mouse or pause","priority":"p1-high","repeats":1,"until":"2026-11-25T23:44:20.384Z","rolledUp":true}
 {"t":"2026-11-25T23:46:11.835Z","ev":"task_note","id":"while-a-video-plays-in-view-the-controls-fade-aw"}
 {"t":"2026-11-25T23:47:40.969Z","ev":"task_walks","id":"while-a-video-plays-in-view-the-controls-fade-aw","walks":["view-controls-fade-walk","f-puts-a-video-full-screen-walk"]}
 {"t":"2026-11-26T00:50:39.099Z","ev":"task_note","id":"while-a-video-plays-in-view-the-controls-fade-aw"}
@@ -19192,18 +19189,17 @@
 {"t":"2026-11-26T00:50:39.436Z","ev":"task_note","id":"while-a-video-plays-in-view-the-controls-fade-aw"}
 {"t":"2026-11-26T00:51:11.088Z","ev":"task_done","id":"while-a-video-plays-in-view-the-controls-fade-aw","from":"in_progress","note":"In View the transport, title line, Ask, View | Edit and window buttons fade 2 s after play (5 s paused) and the pointer hides; a move, key, picture click or Space brings them back; resting on the controls, a menu, popover, guide or play-bar drag holds them; Edit never fades; same rule full screen. Commit 79dde72f3. Verified by view-controls-fade-walk (Next defaults), the full-screen and view/edit walks, focus drill clean, speed walk within baseline, Scripts/test.sh green. Audit queue/audits/2026-11-25-while-a-video-plays-in-view-the-controls-fade-aw.json with reel and contact sheet."}
 {"t":"2026-11-26T01:05:05.254Z","ev":"slice_pass","walks":8,"passed":8,"failed":0,"seconds":677,"of":1208,"couldNotRun":0,"timedOut":false,"rotating":true,"from":197,"to":199,"moved":2}
-{"t":"2026-11-26T01:05:05.448Z","ev":"task_started","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","title":"The timeline of an hour-long edit scrolls, zooms and redraws at 120 Hz with hundreds of clips","priority":"p1-high"}
+{"t":"2026-11-26T01:05:05.448Z","ev":"task_started","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","title":"The timeline of an hour-long edit scrolls, zooms and redraws at 120 Hz with hundreds of clips","priority":"p1-high","repeats":2,"until":"2026-11-26T02:29:50.663Z","rolledUp":true}
 {"t":"2026-11-26T02:19:17.587Z","ev":"task_created","id":"find-out-why-the-ruler-right-click-in-the-transi","priority":"p2-normal","title":"Find out why the ruler right-click in the transitions walk sometimes misses the cut"}
 {"t":"2026-11-26T02:29:04.291Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-26T02:29:04.366Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-26T02:29:04.440Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-26T02:29:09.394Z","ev":"task_pending","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":"in_progress","note":"Pass 25 landed 6642090b5: a lane's late picture waits for a frame with room; main thread p95 near the whole hour 9.4-9.6 -> 7.3-8.1 ms, fast scroll 8.5-8.7 -> 7.6-7.8, both zooms under 8.3 too (95% bar now met in all four). Bars still open: none over 16 ms, edits 14-18 vs 16. Audit 2026-11-25-timeline-hour-long-pass25-spare-time.json."}
-{"t":"2026-11-26T02:29:50.663Z","ev":"task_started","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","title":"The timeline of an hour-long edit scrolls, zooms and redraws at 120 Hz with hundreds of clips","priority":"p1-high"}
 {"t":"2026-11-26T03:33:36.426Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-26T03:33:36.516Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-26T03:33:36.600Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
 {"t":"2026-11-26T03:33:36.674Z","ev":"task_pending","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":"in_progress","note":"Pass 26 landed 976087bbb: edits on the 60 min edit while playing now 9-15 ms (were 14-18), bar met; timeline p95 under 8.3. Still open: a rare 30 ms main thread frame (about 1 in 1,500) against none over 16."}
-{"t":"2026-11-26T03:34:18.617Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
+{"t":"2026-11-26T03:34:18.617Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high","repeats":6,"until":"2026-11-26T21:39:36.931Z","rolledUp":true}
 {"t":"2026-11-26T05:09:44.631Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T05:09:44.713Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T05:23:19.448Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
@@ -19213,14 +19209,12 @@
 {"t":"2026-11-26T05:37:09.588Z","ev":"task_pending","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Pass 1 (2f7341a40): one commit a refresh while scrubbing, the walk's window look held during a timed drag. Medium lag worst 5 -> 3, hunt 3 -> 2, hunt frame/sight 3 -> 2 (item 2 met). Lag worst 1 not reached; composite p95 7-8 ms is the next lead."}
 {"t":"2026-11-26T05:37:40.032Z","ev":"task_created","id":"the-app-crashed-in-passsampler-othersnow","priority":"p1-high","title":"The app crashed in PassSampler.othersNow"}
 {"t":"2026-11-26T05:54:35.850Z","ev":"slice_pass","walks":9,"passed":9,"failed":0,"seconds":482,"of":1208,"couldNotRun":0,"timedOut":false,"rotating":true,"from":199,"to":204,"moved":5}
-{"t":"2026-11-26T05:54:36.043Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
 {"t":"2026-11-26T07:31:45.769Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T07:31:45.843Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T07:31:45.922Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T07:31:45.996Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T07:31:46.073Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T07:31:46.149Z","ev":"task_pending","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Pass 2 landed 0f62e5d96: landed frames ride with the hand's next move, frames read in passing are enlarged in one pass (draw p95 7.3 -> 5.1 ms). Lag worst 1 not reached (medium 3, hunt 2, the first looks of a drag); leads in the log."}
-{"t":"2026-11-26T07:32:32.742Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
 {"t":"2026-11-26T09:16:49.286Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T09:16:49.363Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T09:16:49.440Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
@@ -19303,7 +19297,6 @@
 {"t":"2026-11-26T16:35:35.438Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":480,"to":480}
 {"t":"2026-11-26T16:35:41.769Z","ev":"triage","summary":"0 merged, 0 dropped, 2 moved to p1 (jump on a wide edit, standing walk task), 0 reset, 0 leftovers; crash evidence checked (kept p1); 4 cross-reference notes on the perf tasks sharing a system hold; p1 and p2 renumbered; open 74 to 74"}
 {"t":"2026-11-26T16:36:31.715Z","ev":"digest","file":"2026-11-26.md"}
-{"t":"2026-11-26T16:36:49.134Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
 {"t":"2026-11-26T17:51:53.614Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T18:25:29.643Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T18:25:29.717Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
@@ -19314,7 +19307,6 @@
 {"t":"2026-11-26T18:25:30.085Z","ev":"task_note","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy"}
 {"t":"2026-11-26T18:25:30.159Z","ev":"task_pending","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Pass 4 landed 7c6025ec9: the scrub sound is started before a drag, so its speakers no longer hold the window server up a few refreshes in (medium 3,3,3 -> 2,3,3; hunt 2,2,2 -> 1,2,2). Lag worst 1 not reached: the first crossing of a title (medium) and the hunt's first sharp-frame draws; leads in the log."}
 {"t":"2026-11-26T18:27:43.748Z","ev":"slice_pass","walks":4,"passed":4,"failed":0,"seconds":84,"of":1208,"couldNotRun":0,"timedOut":false,"rotating":true,"from":204,"to":205,"moved":1}
-{"t":"2026-11-26T18:27:43.937Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
 {"t":"2026-11-26T18:37:13.407Z","ev":"task_created","id":"3d-transitions-ease-in-and-out-of-the-picture-in","priority":"p1-high","title":"3D transitions ease in and out of the picture instead of slamming over it or spinning through black"}
 {"t":"2026-11-26T18:37:13.526Z","ev":"task_resequenced","id":"3d-transitions-ease-in-and-out-of-the-picture-in","from":4070,"to":11}
 {"t":"2026-11-26T18:37:13.608Z","ev":"task_created","id":"speeding-up-a-clip-in-an-edit-leaves-no-black-ho","priority":"p1-high","title":"Speeding up a clip in an edit leaves no black hole and keeps the transition after it"}
@@ -19356,7 +19348,7 @@
 {"t":"2026-11-26T19:38:24.776Z","ev":"task_resequenced","id":"the-loop-s-test-app-never-plays-sound-out-of-the","from":4070,"to":1}
 {"t":"2026-11-26T20:01:15.962Z","ev":"loop_started","pid":8405}
 {"t":"2026-11-26T20:01:16.012Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
-{"t":"2026-11-26T20:01:16.594Z","ev":"task_started","id":"the-loop-s-test-app-never-plays-sound-out-of-the","title":"The loop's test app never plays sound out of the Mac's speakers","priority":"p1-high"}
+{"t":"2026-11-26T20:01:16.594Z","ev":"task_started","id":"the-loop-s-test-app-never-plays-sound-out-of-the","title":"The loop's test app never plays sound out of the Mac's speakers","priority":"p1-high","repeats":1,"until":"2026-11-26T20:01:16.594Z","rolledUp":true}
 {"t":"2026-11-26T20:01:39.662Z","ev":"task_created","id":"the-loop-s-test-app-never-asks-the-person-for-a","priority":"p1-high","title":"The loop's test app never asks the person for a screen or audio permission over and over"}
 {"t":"2026-11-26T20:01:39.779Z","ev":"task_resequenced","id":"the-loop-s-test-app-never-asks-the-person-for-a","from":4070,"to":2}
 {"t":"2026-11-26T20:36:13.515Z","ev":"task_walks","id":"the-loop-s-test-app-never-plays-sound-out-of-the","walks":["hear-the-scrub-walk","an-editing-session-walk"]}
@@ -19364,13 +19356,12 @@
 {"t":"2026-11-26T20:36:13.673Z","ev":"task_note","id":"the-loop-s-test-app-never-plays-sound-out-of-the"}
 {"t":"2026-11-26T20:36:13.749Z","ev":"task_note","id":"the-loop-s-test-app-never-plays-sound-out-of-the"}
 {"t":"2026-11-26T20:36:40.106Z","ev":"task_done","id":"the-loop-s-test-app-never-plays-sound-out-of-the","from":"in_progress","note":"The probe is inaudible to the room and holds no audio-out assertion while it plays (PlaytestSilentProbe: Core Audio ProcessIsAudible 0 + SleepingIsAllowed 1 at launch; engines unchanged, every walk measurement upstream). Before: probe held audio-out 8 s in hear-the-scrub-walk; after: 0 over four sound walks, all ok, 440 Hz tone heard within 0.07%. PHOTONZ_PROBE_SOUND=1 to hear (docs/design/playtest-harness.md). soundExpectPlaying/soundScrubAcrossIt fail if audible; hear-the-scrub-walk in every rotating check. Commit 7bdabd7e4; test.sh green."}
-{"t":"2026-11-26T20:37:06.118Z","ev":"task_reset","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","attempt":1}
-{"t":"2026-11-26T20:41:56.648Z","ev":"task_started","id":"the-loop-s-test-app-never-asks-the-person-for-a","title":"The loop's test app never asks the person for a screen or audio permission over and over","priority":"p1-high"}
+{"t":"2026-11-26T20:37:06.118Z","ev":"task_reset","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","attempt":1,"repeats":1,"until":"2026-11-26T20:37:06.118Z","rolledUp":true}
+{"t":"2026-11-26T20:41:56.648Z","ev":"task_started","id":"the-loop-s-test-app-never-asks-the-person-for-a","title":"The loop's test app never asks the person for a screen or audio permission over and over","priority":"p1-high","repeats":1,"until":"2026-11-26T20:41:56.648Z","rolledUp":true}
 {"t":"2026-11-26T20:59:36.043Z","ev":"task_note","id":"the-loop-s-test-app-never-asks-the-person-for-a"}
 {"t":"2026-11-26T21:34:40.645Z","ev":"task_walks","id":"the-loop-s-test-app-never-asks-the-person-for-a","walks":["never-granting-walk","setup-steps-brand-new-mac-walk","setup-steps-everything-done-walk"]}
 {"t":"2026-11-26T21:34:40.715Z","ev":"task_note","id":"the-loop-s-test-app-never-asks-the-person-for-a"}
 {"t":"2026-11-26T21:34:53.155Z","ev":"task_done","id":"the-loop-s-test-app-never-asks-the-person-for-a","from":"in_progress","note":"Found: the dialog was macOS's Screen Recording request for Photonz Probe, a backlog stacked one per ungranted request (macOS 26 queues a dialog per CGRequest or SCK call, even after Deny; the probe asked per launch, twice). Shipped 0fb59679f: PermissionAskPolicy (core, tested) + PermissionGate: never when granted, person once per launch, probe once ever (dist/probe-permission-asks.json); one request per ask; every capture checks the grant first; probe never opens Settings. queue/bin/permission-drill.sh: 10 launches -> 1 ask (runs in focus-drill). Walks + Scripts/test.sh green. Audit queue/audits/2026-11-26-probe-asks-once.json."}
-{"t":"2026-11-26T21:39:36.931Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
 {"t":"2026-11-26T22:14:05.200Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T22:14:05.279Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T22:39:29.797Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
@@ -19378,7 +19369,7 @@
 {"t":"2026-11-26T22:39:29.950Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-26T22:39:30.027Z","ev":"task_pending","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Pass 5 landed 57e79e49c: titles' words drawn ahead once the edit is open, so the first crossing of the 2:44 title no longer sets out letters inside a refresh (9.1 -> 0.4 ms; medium worst 2,3,2,2 against pass 4's 2,3,3). Lag worst 1 not reached; leads in the log."}
 {"t":"2026-11-26T22:47:43.844Z","ev":"slice_pass","walks":7,"passed":7,"failed":0,"seconds":311,"of":1208,"couldNotRun":0,"timedOut":false,"rotating":true,"from":205,"to":207,"moved":2}
-{"t":"2026-11-26T22:47:44.046Z","ev":"task_started","id":"no-title-has-the-wavy-line-background-wind-strea","title":"No title has the wavy line background: Wind Streams is taken out","priority":"p1-high"}
+{"t":"2026-11-26T22:47:44.046Z","ev":"task_started","id":"no-title-has-the-wavy-line-background-wind-strea","title":"No title has the wavy line background: Wind Streams is taken out","priority":"p1-high","repeats":1,"until":"2026-11-26T22:47:44.046Z","rolledUp":true}
 {"t":"2026-11-26T23:20:14.597Z","ev":"task_created","id":"the-library-and-title-restyle-stop-offering-back","priority":"p2-normal","title":"The Library and title restyle stop offering backgrounds that read as stock clip art"}
 {"t":"2026-11-26T23:28:48.012Z","ev":"task_walks","id":"no-title-has-the-wavy-line-background-wind-strea","walks":["title-set-kinetic-bold-walk","live-title-backgrounds-walk","video-library-catalog-walk"]}
 {"t":"2026-11-26T23:28:48.089Z","ev":"task_note","id":"no-title-has-the-wavy-line-background-wind-strea"}
@@ -19386,7 +19377,7 @@
 {"t":"2026-11-26T23:28:48.248Z","ev":"task_note","id":"no-title-has-the-wavy-line-background-wind-strea"}
 {"t":"2026-11-26T23:28:48.325Z","ev":"task_note","id":"no-title-has-the-wavy-line-background-wind-strea"}
 {"t":"2026-11-26T23:29:21.933Z","ev":"task_done","id":"no-title-has-the-wavy-line-background-wind-strea","from":"in_progress","note":"Wind Streams removed from the model, renderer, title Background picker and Library (nine looks now); Condensed Poster stands on a still warm black radial ground. Saved documents with Wind Streams open on Solid in their ground (WindStreamsRetiredTests). Verified: Scripts/test.sh green, title-set-kinetic-bold-walk, live-title-backgrounds-walk and video-library-catalog-walk green at Next defaults with real captures; before and after reels on the Reels page; audit queue/audits/2026-11-26-no-title-has-the-wavy-line-background-wind-strea.json. Other looks judged on a sheet; Energy Streams, Grid Horizon and Color Bubbles filed as the-library-and-title-restyle-stop-offering-back. Commit 91a68095c."}
-{"t":"2026-11-26T23:29:47.943Z","ev":"task_started","id":"3d-transitions-ease-in-and-out-of-the-picture-in","title":"3D transitions ease in and out of the picture instead of slamming over it or spinning through black","priority":"p1-high"}
+{"t":"2026-11-26T23:29:47.943Z","ev":"task_started","id":"3d-transitions-ease-in-and-out-of-the-picture-in","title":"3D transitions ease in and out of the picture instead of slamming over it or spinning through black","priority":"p1-high","repeats":1,"until":"2026-11-26T23:29:47.943Z","rolledUp":true}
 {"t":"2026-11-27T01:10:17.313Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
 {"t":"2026-11-27T01:10:17.384Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-11-27T01:10:17.454Z","ev":"task_walks","id":"3d-transitions-ease-in-and-out-of-the-picture-in","walks":["transitions-in-depth-at-a-cut-walk","insert-a-title-before-a-clip-walk","cube-between-two-recordings-with-no-spare-walk"]}
@@ -19394,7 +19385,7 @@
 {"t":"2026-11-27T01:14:40.456Z","ev":"task_note","id":"3d-transitions-ease-in-and-out-of-the-picture-in"}
 {"t":"2026-11-27T01:14:40.536Z","ev":"task_note","id":"3d-transitions-ease-in-and-out-of-the-picture-in"}
 {"t":"2026-11-27T01:15:48.112Z","ev":"task_done","id":"3d-transitions-ease-in-and-out-of-the-picture-in","from":"in_progress","note":"Shipped in 95d085b3e (PhotonzCore DepthTransitions/ClipTransitions/EditPointTransitions/DocumentTime): incoming shots fade in over at least a quarter of every 3D move, planes darken as they turn and cast a soft shadow, the space a move opens is the shots blurred and dimmed (a swelling glow behind a framed card) unless the edit has its own picture under them, and a framed, tilted clip keeps its frame, corners, shadow and tilt through every transition. Reproduced first in the probe and export (Scripts/depth-transition-drill.mjs). Measured: middle-half black 0.26-0.93 to 0 on every kind, biggest one-frame gain at most 0.137, no hitches; framed-card tests fail on the old code. Full suite and six transition walks green at Next defaults. Audit queue/audits/2026-11-26-3d-transitions-ease.json, four reels on the Reels page."}
-{"t":"2026-11-27T01:16:20.160Z","ev":"task_started","id":"speeding-up-a-clip-in-an-edit-leaves-no-black-ho","title":"Speeding up a clip in an edit leaves no black hole and keeps the transition after it","priority":"p1-high"}
+{"t":"2026-11-27T01:16:20.160Z","ev":"task_started","id":"speeding-up-a-clip-in-an-edit-leaves-no-black-ho","title":"Speeding up a clip in an edit leaves no black hole and keeps the transition after it","priority":"p1-high","repeats":1,"until":"2026-11-27T01:16:20.160Z","rolledUp":true}
 {"t":"2026-11-27T01:48:57.173Z","ev":"task_walks","id":"speeding-up-a-clip-in-an-edit-leaves-no-black-ho","walks":["speeding-up-a-clip-keeps-the-edit-joined-walk"]}
 {"t":"2026-11-27T01:49:13.555Z","ev":"task_note","id":"speeding-up-a-clip-in-an-edit-leaves-no-black-ho"}
 {"t":"2026-11-27T01:49:13.633Z","ev":"task_note","id":"speeding-up-a-clip-in-an-edit-leaves-no-black-ho"}
@@ -19402,7 +19393,7 @@
 {"t":"2026-11-27T01:49:13.790Z","ev":"task_note","id":"speeding-up-a-clip-in-an-edit-leaves-no-black-ho"}
 {"t":"2026-11-27T01:49:13.868Z","ev":"task_note","id":"motion-that-feels-like-apple-springs-speed-ramps"}
 {"t":"2026-11-27T01:49:17.823Z","ev":"task_done","id":"speeding-up-a-clip-in-an-edit-leaves-no-black-ho","from":"in_progress","note":"Clip > Speed and set_speed now move the clips after the retimed clip on its own track by however much it grew or shrank (PhotonzDocument.setClipSpeed -> rippleOwnTrack), so 200% leaves no black and the next cut keeps its transition, 50/25% push along, one undo. Verified by SpeedRippleTests (failed before), full test.sh green, new walk speeding-up-a-clip-keeps-the-edit-joined-walk green at Next defaults with real captures; audit queue/audits/2026-11-26-speed-ripple.json."}
-{"t":"2026-11-27T01:57:58.999Z","ev":"task_started","id":"music-made-of-several-sound-clips-plays-without","title":"Music made of several sound clips plays without dropping out where they meet","priority":"p1-high"}
+{"t":"2026-11-27T01:57:58.999Z","ev":"task_started","id":"music-made-of-several-sound-clips-plays-without","title":"Music made of several sound clips plays without dropping out where they meet","priority":"p1-high","repeats":1,"until":"2026-11-27T01:57:58.999Z","rolledUp":true}
 {"t":"2026-11-27T02:16:29.799Z","ev":"task_note","id":"music-made-of-several-sound-clips-plays-without"}
 {"t":"2026-11-27T02:16:29.880Z","ev":"task_walks","id":"music-made-of-several-sound-clips-plays-without","walks":["sound-clips-that-meet-play-straight-through-walk"]}
 {"t":"2026-11-27T02:48:53.228Z","ev":"task_note","id":"music-made-of-several-sound-clips-plays-without"}
@@ -19411,11 +19402,11 @@
 {"t":"2026-11-27T02:49:04.239Z","ev":"task_done","id":"music-made-of-several-sound-clips-plays-without","from":"in_progress","note":"Two causes fixed. Export: a clip's speed scaled the whole mix instead of its own track (AudioMixdown), so music beside the reel's 2x clip ran out 0.6 s early. Playback: a clip starting mid-play was muted until the next 30 Hz fader tick, an 18 to 26 ms gap where clips meet (AudioVoiceLevels). Verified: the reel's loops through the export, 14.38 to 15.00 s silent before and none after; SoundClipsMeetExportTests failed before and pass after; the new walk failed 3 of 3 before and passes 3 of 3 after; 11 nearby sound walks ok; test.sh green. Commit 71d15e54b. Audit: queue/audits/2026-11-26-sound-clips-meet.json"}
 {"t":"2026-11-27T03:01:25.684Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
 {"t":"2026-11-27T03:03:59.128Z","ev":"slice_pass","walks":10,"passed":9,"failed":1,"seconds":702,"of":1210,"couldNotRun":0,"timedOut":false,"rotating":true,"from":207,"to":208,"moved":1}
-{"t":"2026-11-27T03:03:59.321Z","ev":"task_started","id":"a-main-title-headline-keeps-its-second-line-afte","title":"A Main Title headline keeps its second line after a font pair and energy change","priority":"p1-high"}
+{"t":"2026-11-27T03:03:59.321Z","ev":"task_started","id":"a-main-title-headline-keeps-its-second-line-afte","title":"A Main Title headline keeps its second line after a font pair and energy change","priority":"p1-high","repeats":1,"until":"2026-11-27T03:03:59.321Z","rolledUp":true}
 {"t":"2026-11-27T03:59:04.590Z","ev":"task_walks","id":"a-main-title-headline-keeps-its-second-line-afte","walks":["hand-work-survives-new-numbers-and-a-restyle-walk"]}
 {"t":"2026-11-27T03:59:04.669Z","ev":"task_note","id":"a-main-title-headline-keeps-its-second-line-afte"}
 {"t":"2026-11-27T03:59:28.435Z","ev":"task_done","id":"a-main-title-headline-keeps-its-second-line-afte","from":"in_progress","note":"Every line of a title headline shows after Sunset/Editorial/Punchy and after longer words: lines wrap in their room inside the safe edges, boxes hold every line, pieces under move down, headline shrinks only when the title would leave the frame; mask reveal no longer slices tight-leading letters. Commit b95817512. Verified: TitleEveryLineShowsTests (22 styles x 1/5/10 words x 2 frames, failed in 15 before), MaskRevealTightLeadingTests, full Scripts/test.sh green, walk hand-work-survives-new-numbers-and-a-restyle-walk at Next defaults now photographs The Long Way / Home (audit 2026-11-26-title-headline-every-line.json), 6 more title walks ok."}
-{"t":"2026-11-27T03:59:55.025Z","ev":"task_started","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","title":"No frame of a 50 track zoom is held up by the system's drawing cleanup","priority":"p1-high"}
+{"t":"2026-11-27T03:59:55.025Z","ev":"task_started","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","title":"No frame of a 50 track zoom is held up by the system's drawing cleanup","priority":"p1-high","repeats":3,"until":"2026-11-27T12:52:08.266Z","rolledUp":true}
 {"t":"2026-11-27T06:36:36.538Z","ev":"task_created","id":"a-title-s-name-is-drawn-once-never-twice-or-not","priority":"p2-normal","title":"A title's name is drawn once, never twice or not at all, while the timeline zooms"}
 {"t":"2026-11-27T06:37:13.730Z","ev":"task_walks","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","walks":[]}
 {"t":"2026-11-27T06:37:13.800Z","ev":"task_note","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy"}
@@ -19426,24 +19417,21 @@
 {"t":"2026-11-27T06:37:22.118Z","ev":"task_pending","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","from":"in_progress","note":"Pass 1 landed: edge names are pictures, window-server asks while scrolling 953->20 and near Fit 3149->1277; still 2-3 holds of 28-32 ms near Fit in ten runs and a 15-22 ms first zoom frame from rest, so 'no frame over 16 ms' is not reached. Audit 2026-11-26-wide-zoom-window-server-asks.json."}
 {"t":"2026-11-27T06:37:53.448Z","ev":"task_note","id":"the-app-crashed-in-passsampler-othersnow"}
 {"t":"2026-11-27T06:37:53.520Z","ev":"task_note","id":"the-app-crashed-in-passsampler-othersnow"}
-{"t":"2026-11-27T06:38:06.981Z","ev":"task_started","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","title":"No frame of a 50 track zoom is held up by the system's drawing cleanup","priority":"p1-high"}
 {"t":"2026-11-27T08:19:25.868Z","ev":"task_note","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy"}
 {"t":"2026-11-27T08:19:25.939Z","ev":"task_note","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy"}
 {"t":"2026-11-27T08:19:26.009Z","ev":"task_pending","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","from":"in_progress","note":"Pass 2: title marks fixed, window-server holds gone in ten runs; first zoom frame from Fit still 16-21 ms"}
 {"t":"2026-11-27T08:30:22.551Z","ev":"slice_pass","walks":18,"passed":18,"failed":0,"seconds":467,"of":1210,"couldNotRun":0,"timedOut":false,"rotating":true,"from":208,"to":221,"moved":13}
-{"t":"2026-11-27T08:30:22.764Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
+{"t":"2026-11-27T08:30:22.764Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high","repeats":3,"until":"2026-11-27T11:14:02.448Z","rolledUp":true}
 {"t":"2026-11-27T09:42:50.702Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T09:56:01.852Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T09:56:01.934Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T09:56:02.016Z","ev":"task_pending","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Pass 6 landed cad1896ab (titles drawn once ahead). Lag worst 1 not reached: medium 3,3,2, hunt 3,2,3, set mostly by the display's own 48 Hz frames; leads and a suggested measure change in the log."}
-{"t":"2026-11-27T09:56:44.465Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
 {"t":"2026-11-27T11:00:12.898Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T11:13:28.804Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T11:13:28.891Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T11:13:28.969Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T11:13:29.046Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T11:13:29.124Z","ev":"task_pending","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Pass 7 landed f4a0dd703 (measure now read at each display refresh, hand on its own clock). Lag worst 1 not reached: medium 2,5,2, hunt 2,2,2; leads in the log."}
-{"t":"2026-11-27T11:14:02.448Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
 {"t":"2026-11-27T11:41:05.843Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T12:14:52.865Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T12:14:52.947Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
@@ -19451,7 +19439,6 @@
 {"t":"2026-11-27T12:38:29.934Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-27T12:38:30.009Z","ev":"task_pending","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","from":"in_progress","note":"Pass 8 landed 13f45444c: moves asked for at the refresh they are made in (refreshes counted by the display's clock, not the link's late calls), the render asked without a main actor hop, and every recording frame drawn the plain way while the hand moves. Medium 2,5,2 -> 2,2,2, hunt 2,2,2 with half the late looks; lag worst 1 not reached, leads in the log."}
 {"t":"2026-11-27T12:52:08.051Z","ev":"slice_pass","walks":14,"passed":14,"failed":0,"seconds":633,"of":1210,"couldNotRun":0,"timedOut":false,"rotating":true,"from":221,"to":230,"moved":9}
-{"t":"2026-11-27T12:52:08.266Z","ev":"task_started","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","title":"No frame of a 50 track zoom is held up by the system's drawing cleanup","priority":"p1-high"}
 {"t":"2026-11-27T14:38:46.808Z","ev":"task_note","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy"}
 {"t":"2026-11-27T14:38:46.886Z","ev":"task_note","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy"}
 {"t":"2026-11-27T14:38:46.963Z","ev":"task_walks","id":"no-frame-of-a-50-track-zoom-is-held-up-by-the-sy","walks":[]}
@@ -19784,3 +19771,15 @@
 {"t":"2026-11-29T11:05:32.693Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T11:05:32.765Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T11:05:37.819Z","ev":"task_done","id":"photonz-writes-the-music-an-ai-music-model-built","from":"in_progress","note":"Photonz writes the music, all eight items met. This claim: the Library's Music shelf (Catalog > Music: Make Music, then each take, play, double click to use, one undo step); peak where asked (Sequence > Mark as Drop names a marker Drop, else the end card's start, else a second given; the sheet's Peak row says which); endings within a beat 10/10 and jumps of 3 dB or more 10/10 on the kit's 10 generations (a take early by 2 per cent or less is played that much slower); the Settings walk fixed to mean the same whether or not the Mac has set the model up. Verified by Scripts/test.sh green and eight music walks green at Next defaults (music-shelf-in-the-library-walk, music-peaks-at-the-drop-marker-walk, music-model-in-settings-walk, make-music-for-an-edit-walk and others). Audit queue/audits/2026-11-29-music-shelf-and-drop.json beside 2026-11-29-make-music.json. Commits aef301817, f45319d55, db36e5fb9."}
+{"t":"2026-11-29T12:36:11.264Z","ev":"sweep_pass","walks":186,"seconds":5405,"passed":181,"failed":5,"complete":false,"total":1218,"interrupted":true,"stoppedBy":"sitting"}
+{"t":"2026-11-29T12:36:11.493Z","ev":"task_started","id":"generated-music-sounds-commercial-mixed-and-mast","title":"Generated music sounds commercial: mixed and mastered, a level punch, and chord progressions a listener can follow, measured by a music quality score","priority":"p1-high"}
+{"t":"2026-11-29T13:08:02.113Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T13:08:02.271Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T13:08:02.432Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T13:08:02.727Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T13:08:02.898Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-29T13:08:03.048Z","ev":"task_walks","id":"generated-music-sounds-commercial-mixed-and-mast","walks":[]}
+{"t":"2026-11-29T13:08:03.206Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T13:08:03.415Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T13:09:31.154Z","ev":"task_pending","id":"generated-music-sounds-commercial-mixed-and-mast","from":"in_progress","note":"Claim 1 shipped the music quality score (calibrated on 16 production cues), the mix and master every take now passes through (-14 LUFS, <= -1 dBTP, drop the loudest moment; verified in the probe), the blind Listen page with round 1 up, and before/after reels. Left open on purpose: the bar is 9 of 12 inside every line plus the user's votes; after the master it is 8 of 12, the harmony lines do not separate real music yet, and steering options (b) and (c) are untried. Next claim: read the votes (node queue/bin/listen.mjs report --scores <before> <after>), then try (b) and (c) for the progressions. Audit: queue/audits/2026-11-29-music-quality-master.json."}
+{"t":"2026-11-29T13:10:20.589Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
