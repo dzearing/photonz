@@ -1,0 +1,33 @@
+{
+  "id": "a-transition-carries-every-layer-out-smoothly-no",
+  "title": "A transition carries every layer out smoothly: nothing blinks out, no hard edge where shots overlap",
+  "goal": "In the Outlook ad, a transition between two shots looks broken: the incoming shot shows a hard vertical edge where it meets the outgoing one, and the outgoing phone, half faded, then vanishes in a single frame, a jarring blink. A transition must carry everything on screen from one shot to the next gracefully, with no element disappearing suddenly and no seams.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 10.3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T20:39:00.650Z",
+  "updated": "2026-11-29T20:39:00.778Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-29 12:40, watching /tmp/reellab2/5/ad-takeC.mp4 (reel lab batch 2, Outlook) in the release app at 0:02: \"some of the transitions were buggy ... start transition, new image starts to come in, kind of weird hard edge in the middle, seems like it cross faded, but then in the next frame it completely disappears causing a jarring blink. This should have been gracefully smooth without sudden dissappearance of elements.\"\n\nReproduced in the exported file (it is baked into the MP4, so it is in export, probably playback too): frames at 1.6 s + n/30 kept in queue/reels/private/outlook-blink/ (f030, f035 to f038, and a 42 frame contact sheet ol-sheet.png). The outgoing phone is softened (blurred and fading) through the transition, then gone between 2.77 and 2.80 s. The builder made the edit with 11 add_clip, 10 add_text, 16 set_layer, 132 set_keys and set_transition calls through the probe's MCP (document id d6 in that probe session; the .photonz is not saved). Suspect, not confirmed: the phone is a layer on a track above the transition (a framed picture with keys) whose clip ends at the cut, so the transition never includes it and it drops out when its clip ends, while the blur and fade on it come from the builder's own keys; the hard edge suggests the incoming card is drawn under the outgoing layer's bounds. Related shipped work: 95d085b3e (3D transitions ease in and out), ccc85f045 (a transition's second shot is drawn as the frame of a recording). Shared code: both releases. Owned before transitions-that-feel-expensive-a-modern-set-wit, which builds new transitions; this one makes the existing ones correct.",
+  "acceptance": [
+    "Reproduce first, in the probe at Next defaults, from the same kind of edit: a screen shot on a backdrop with a framed recording or picture on a track above it, a line of text keyed in and out, and a transition (the kind the reel lab used, and each other kind) at the cut. Find which layer blinks and why: a layer above the transition that is not part of it and simply ends at the cut, a transition whose length ends before the outgoing opacity reaches 0, an export that differs from playback, or something else. Say which, with frames.",
+    "Today's evidence, measured by the intake window on the exported Outlook ad (queue/reels/private/outlook-blink/ad-takeC.mp4, gitignored, a copy of /tmp/reellab2/5/ad-takeC.mp4 from reel lab batch 2): at 30 fps, the phone region changes 2 to 4 (mean absolute grey level, 60x60 sample) per frame from 2.43 to 2.77 s as the transition runs, then 52.1 between the frames at 2.77 and 2.80 s (f036 to f037 in that folder) as the half faded phone disappears, then under 1 per frame after. Bar: no frame to frame change during or at the end of any transition more than 3 times the median change of that transition (today 52.1 against about 2.5), measured on every cut of a test edit and of the re-exported Outlook ad.",
+    "No hard edges: during a transition neither shot is clipped by the other's bounds (today the incoming email card is cut along a straight vertical line where the outgoing phone starts, screenshots 2026-11-29 12:36:56 in the user's report); layers composite with their own soft shadows and alpha all the way through.",
+    "Layers on tracks above the cut (framed recordings, pictures, words) that end at the cut leave with the transition, or are faded over its length, by default; an agent and a person can choose to keep a layer through. Playback in the window and the export match frame for frame across a transition (pixel difference measured).",
+    "Reel: the Outlook cut before and after, with a frame strip across the transition, in the audit. Walk at Next defaults covering a transition with a layer above the cut. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T20:39:00.652Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-29T20:39:00.777Z",
+      "note": "seq 259.375 -> 10.3"
+    }
+  ]
+}
