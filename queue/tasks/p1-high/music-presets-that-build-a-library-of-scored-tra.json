@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T01:00:28.731Z",
+  "updated": "2026-11-29T01:52:23.701Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nThe user had been asked on 2026-11-24 where reel music should come from (their own tracks, a bundled library, or a local model) and did not pick; 'a bunch of music presets' is the answer to what, not to where, so this task decides where with evidence. Today through the MCP tools: add_clip refuses a sound ('is not a recording'); run_command add_media_at_playhead takes a sound but puts each on a new audio track (six tracks for one bed in queue/audits/2026-11-26-sizzle-intake/); no loop or extend; set_fade needs 'a picture or title'. Principle check: presets are app features like title styles, not stored subjects for Ask; an agent still chooses and arranges. Overlaps: music-drives-the-cut-photonz-finds-the-beats-bar (beat detection and snapping on any music) stays; this task gives it presets whose beats are known. Code to read: DocumentAudioEngine, the Duck Under Speech feature, the Library shelves.",
@@ -62,6 +62,10 @@
     {
       "t": "2026-11-29T01:00:28.730Z",
       "note": "Reel lab batch 1 (2026-11-28, queue/audits/2026-11-28-reel-lab-1): sound design averaged 2.6 of 5 over 5 reels, every builder scored itself 2. No hits, whooshes or risers among the tools (only reel 3 found a siren loop and reel 4 one riser loop); the judge's top gaps name 'hits and wipes on the cuts' (reel 1) and 'a punchy, loud bed for an epic brief' (reel 4, -20.7 LUFS, peak -15 dB RMS). Loops are placed one at a time (40 in reel 4), tempo and key are not readable through the tools (reels 1, 3, 5 parsed CAF chunks or counted beats), nothing stretches a loop to a common tempo, so reel 5 had one tonal loop and no lift on the reveal."
+    },
+    {
+      "t": "2026-11-29T01:52:23.700Z",
+      "note": "User chose AI generation on 2026-11-28; photonz-writes-the-music-an-ai-music-model-built builds the generator (seq 20.5). This task's 'where from' question is answered: presets become moods that drive it, plus hits, risers and whooshes."
     }
   ]
 }

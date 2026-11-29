@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-29T01:00:53.381Z",
-  "updated": "2026-11-29T01:49:02.505Z",
+  "updated": "2026-11-29T01:52:23.896Z",
   "deps": [
     "every-reel-feature-photonz-already-has-is-reacha"
   ],
@@ -44,6 +44,10 @@
     {
       "t": "2026-11-29T01:49:02.504Z",
       "note": "seq 24.8 -> 23.5"
+    },
+    {
+      "t": "2026-11-29T01:52:23.895Z",
+      "note": "If photonz-writes-the-music-an-ai-music-model-built has landed, score these ads with generated music, not Apple Loops."
     }
   ],
   "walks": []

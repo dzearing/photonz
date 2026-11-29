@@ -1,0 +1,36 @@
+{
+  "id": "photonz-writes-the-music-an-ai-music-model-built",
+  "title": "Photonz writes the music: an AI music model built in that scores an edit to its length and mood",
+  "goal": "The person (or an agent) describes the music they want, such as an epic build that drops at the reveal, calm and premium, or playful, and Photonz generates an original instrumental track on the Mac that fits the edit's exact length, with its build, peak and ending where the edit needs them. It lands as one sound clip under the edit, free to use in anything they publish. Nobody installs anything beyond a one time download from Settings, the same way the picture model works.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 20.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T01:52:23.145Z",
+  "updated": "2026-11-29T01:52:23.522Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28, on hearing reels get their music from Apple Loops stacked by hand and that research found an open AI music model that runs on a Mac: \"oh my gosh. I'd love to have the ai music generation baked in! That would be amazing, please push that up in the queue\".\n\nResearch (queue/audits/2026-11-28-sizzle-research.md, section 4, lines ~146 and 189-191): ACE-Step 1.5 is MIT-licensed, makes full songs and instrumentals, authors claim near Suno v4.5 to v5 quality (self-reported), a Mac package exists and an M1 made 100 s songs; XL needs 12 to 20 GB. Stable Audio Open / Stable Audio 3: open weights, Stability Community Licence (free under $1M revenue), good instrumentals and sound effects, an MLX port of the small model at about 4 to 6 GB. MusicGen: MLX port exists but CC-BY-NC weights, cannot ship. None of this was run by the intake window; the numbers are the research's, to be measured here.\n\nPrecedent to copy, not reinvent: the picture model. Sources/PhotonzCore/AskPictureModelPlan.swift (pinned Hugging Face files and revision, private uv environment with exact packages, loopback server started on first use and let go when idle), Sources/Photonz/Agent/AskPictureModel.swift, AskHelperProcess.swift, AskModelDownload.swift, AskSettingsSection.swift; uv is bundled in Vendor/uv. Keep the music model's plan pure in PhotonzCore and tested like AskPictureModelPlan.\n\nRelation to music-presets-that-build-a-library-of-scored-tra (seq 25): that task's open question was where music comes from, with a local model as option (c). The user has now chosen generation; this task builds it, and the presets task becomes mood presets that drive this generator (plus the hits, risers and whooshes, which Stable Audio Open also makes well). Sound plumbing the presets task lists (one clip on one track, fades on sound, ducking) is partly in every-reel-feature-photonz-already-has-is-reacha (in progress); reuse what lands there.\n\nTraps: generation is long and memory heavy, so run it off the main actor in the helper process, never in the app; do not hold both the picture and music models in memory at once if the Mac cannot. Do not bundle weights in the app or the repo. Output is the person's to publish: say so only if the chosen licence really allows it. Sequenced ahead of reel lab batch 2 (the Microsoft ads) so those ads can be scored with it.",
+  "acceptance": [
+    "The model is chosen with evidence in the audit: at least ACE-Step 1.5 (MIT) and Stable Audio Open (Stability Community Licence: free under $1M revenue a year; quote the terms, and say what a user over that line would need) run on this Mac on the same 6 prompts (epic build with a drop, calm premium, tense reveal, playful, emotional, corporate uplifting) at 30 and 60 s, with load time, generation time, peak memory and file size measured, and each result listened to and scored against two reference film soundtracks from the sizzle board. MusicGen is out (its weights are CC-BY-NC, they cannot ship). The licence must allow the person to use what it makes in commercial videos; quote it. Pick on quality heard first, then speed.",
+    "Set up like the picture model: Settings downloads pinned weights and builds a private environment with the uv Photonz already ships; Photonz starts the server the first time music is asked for and lets it go after a few idle minutes or on quit. No Python, terminal or extra app for the person. The download size and disk use are shown before it starts; it can be removed from Settings.",
+    "Make music in the editor: one command (Clip or Sequence menu, and a Music shelf in the Library) asks for a mood or a sentence, a length that defaults to the edit's length or the In to Out range, and optional tempo; shows progress with time left and can be cancelled; and puts the result on ONE audio track under the edit as one clip, one undo step. The person can make another take and keep the one they like.",
+    "Fits the edit: the track starts with the edit and ends on a real ending at the edit's end (no cut off note, no fade over a beat), and its biggest moment lands where asked (a marker named Drop, the start of the end card, or a second given). Measured on 10 generations: the ending lands within one beat of the edit's end, and the loudness at the asked moment is at least 3 dB above the 4 s before it (the board's films jump 3 dB or more into the reveal). If the model cannot place a peak itself, generate in sections and join them on bar lines; say which was done.",
+    "Agents reach it through the tools: make music with a prompt, mood, length, tempo and peak time; list the takes; place the chosen one. The shipped Photonz skill's montage recipe uses it instead of stacking Apple Loops. Tempo and beat times of a generated track are returned so cuts can land on the beat (hand them to photonz-hears-the-beats-bars-and-build-of-any-mu when it lands).",
+    "Runs on this Mac without spoiling the session: generating does not stall the editor or playback (frame times of a playing 1080p edit measured before and during), and memory stays under a stated ceiling. A Mac without the download gets a clear one line offer to download, never an error.",
+    "A walk at Next defaults: open a 30 s edit, make music with a mood, check one audio clip of the edit's length lands on one track, undo removes it.",
+    "Audit under queue/audits/ with the model comparison (numbers and scores), and a reel: the batch 1 Photonz reel and one other re-scored with generated music in three moods, added with queue/bin/reel-add.mjs so the user can listen. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T01:52:23.150Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-29T01:52:23.521Z",
+      "note": "seq 107.8125 -> 20.5"
+    }
+  ]
+}
