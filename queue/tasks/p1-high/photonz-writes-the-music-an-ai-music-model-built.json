@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20.5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T01:52:23.145Z",
-  "updated": "2026-11-29T05:00:53.732Z",
+  "updated": "2026-11-29T05:34:35.587Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28, on hearing reels get their music from Apple Loops stacked by hand and that research found an open AI music model that runs on a Mac: \"oh my gosh. I'd love to have the ai music generation baked in! That would be amazing, please push that up in the queue\".\n\nResearch (queue/audits/2026-11-28-sizzle-research.md, section 4, lines ~146 and 189-191): ACE-Step 1.5 is MIT-licensed, makes full songs and instrumentals, authors claim near Suno v4.5 to v5 quality (self-reported), a Mac package exists and an M1 made 100 s songs; XL needs 12 to 20 GB. Stable Audio Open / Stable Audio 3: open weights, Stability Community Licence (free under $1M revenue), good instrumentals and sound effects, an MLX port of the small model at about 4 to 6 GB. MusicGen: MLX port exists but CC-BY-NC weights, cannot ship. None of this was run by the intake window; the numbers are the research's, to be measured here.\n\nPrecedent to copy, not reinvent: the picture model. Sources/PhotonzCore/AskPictureModelPlan.swift (pinned Hugging Face files and revision, private uv environment with exact packages, loopback server started on first use and let go when idle), Sources/Photonz/Agent/AskPictureModel.swift, AskHelperProcess.swift, AskModelDownload.swift, AskSettingsSection.swift; uv is bundled in Vendor/uv. Keep the music model's plan pure in PhotonzCore and tested like AskPictureModelPlan.\n\nRelation to music-presets-that-build-a-library-of-scored-tra (seq 25): that task's open question was where music comes from, with a local model as option (c). The user has now chosen generation; this task builds it, and the presets task becomes mood presets that drive this generator (plus the hits, risers and whooshes, which Stable Audio Open also makes well). Sound plumbing the presets task lists (one clip on one track, fades on sound, ducking) is partly in every-reel-feature-photonz-already-has-is-reacha (in progress); reuse what lands there.\n\nTraps: generation is long and memory heavy, so run it off the main actor in the helper process, never in the app; do not hold both the picture and music models in memory at once if the Mac cannot. Do not bundle weights in the app or the repo. Output is the person's to publish: say so only if the chosen licence really allows it. Sequenced ahead of reel lab batch 2 (the Microsoft ads) so those ads can be scored with it.",
@@ -67,8 +67,16 @@
     {
       "t": "2026-11-29T05:00:53.731Z",
       "note": "Slice 1 of the build landed (4e9fe3f83): model chosen with evidence (Stable Audio 3), pure plan with tests, server that fits an edit (endings 9/10, peaks 10/10). App side, agent tools, walk and re-scored reels still to build; see log."
+    },
+    {
+      "t": "2026-11-29T05:08:43.662Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T05:34:35.586Z",
+      "note": "User 2026-11-28 heard the comparison reels: not commercial grade (not equalised, no punch, random progressions). generated-music-sounds-commercial-mixed-and-mast builds a quality score and a mix and master stage every generation will pass through; leave a clear place for it after generation."
     }
   ],
-  "started": "2026-11-29T04:09:16.591Z",
+  "started": "2026-11-29T05:08:43.661Z",
   "walks": []
 }

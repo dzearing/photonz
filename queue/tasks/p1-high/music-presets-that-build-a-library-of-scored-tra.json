@@ -9,9 +9,10 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T05:01:00.612Z",
+  "updated": "2026-11-29T05:34:35.665Z",
   "deps": [
-    "photonz-writes-the-music-an-ai-music-model-built"
+    "photonz-writes-the-music-an-ai-music-model-built",
+    "generated-music-sounds-commercial-mixed-and-mast"
   ],
   "blockedBy": [],
   "notes": "User, 2026-11-28, on the built in AI music task: \"especially pre-generated options that you've hillclimbed to refine and refine until they pop and are commercial grade for these reels we are generating\". So this task's presets are pre generated with the built in model and refined by repeated generate, judge and refine rounds; the generator task is its dependency.\n\nScale: weights and generation are slow; run the climb in the background in bounded rounds (never leave the Mac loaded: bounded lifetimes, cleanup verified), and spread it over several claims if needed, keeping the round log in the audit so a later claim resumes. The finished presets are audio files in the app's resources (size stated; if large, a Settings download like the model, say which). Keep sections or stems so the fit to edit length (below) still works; generating each section separately and joining on bar lines is fine.\n\nUser, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nThe user had been asked on 2026-11-24 where reel music should come from (their own tracks, a bundled library, or a local model) and did not pick; 'a bunch of music presets' is the answer to what, not to where, so this task decides where with evidence. Today through the MCP tools: add_clip refuses a sound ('is not a recording'); run_command add_media_at_playhead takes a sound but puts each on a new audio track (six tracks for one bed in queue/audits/2026-11-26-sizzle-intake/); no loop or extend; set_fade needs 'a picture or title'. Principle check: presets are app features like title styles, not stored subjects for Ask; an agent still chooses and arranges. Overlaps: music-drives-the-cut-photonz-finds-the-beats-bar (beat detection and snapping on any music) stays; this task gives it presets whose beats are known. Code to read: DocumentAudioEngine, the Duck Under Speech feature, the Library shelves.",
@@ -84,6 +85,10 @@
     {
       "t": "2026-11-29T05:01:00.611Z",
       "note": "The generator this task's presets drive now exists outside the app: Stable Audio 3 behind Scripts/music-model/server.py (POST /compose with prompt, seconds, bpm, peak, takes), chosen 2026-11-28 (queue/audits/2026-11-28-music-model-comparison.md). App wiring is still in photonz-writes-the-music-an-ai-music-model-built."
+    },
+    {
+      "t": "2026-11-29T05:34:35.664Z",
+      "note": "Hill climb with the score from generated-music-sounds-commercial-mixed-and-mast, and every preset goes through its master stage."
     }
   ]
 }
