@@ -1,0 +1,3149 @@
+[
+ {
+  "id": "n5Vwrj1gEWs",
+  "title": "Arc 1.0 | Everything or nothing",
+  "company": "The Browser Company",
+  "channel": "The Browser Company",
+  "url": "https://www.youtube.com/watch?v=n5Vwrj1gEWs",
+  "year": 2023,
+  "format": "music-led, archival + UI",
+  "musicLed": true,
+  "lengthSec": 34.319,
+  "measuredSpan": null,
+  "resolution": "1672x1080",
+  "fps": 29.97,
+  "tempoBpm": 136.0,
+  "beatSalience": 4.83,
+  "beatCount": 78,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 5.1,
+    "durationSec": 5.1,
+    "share": 0.149,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "build",
+    "start": 5.1,
+    "end": 21.2,
+    "durationSec": 16.1,
+    "share": 0.469,
+    "cuts": 14,
+    "cutsPerMin": 52.2
+   },
+   {
+    "name": "peak",
+    "start": 21.2,
+    "end": 24.4,
+    "durationSec": 3.2,
+    "share": 0.093,
+    "cuts": 1,
+    "cutsPerMin": 18.8
+   },
+   {
+    "name": "reveal",
+    "start": 24.4,
+    "end": 29.6,
+    "durationSec": 5.2,
+    "share": 0.152,
+    "cuts": 1,
+    "cutsPerMin": 11.5
+   },
+   {
+    "name": "endCard",
+    "start": 29.6,
+    "end": 34.3,
+    "durationSec": 4.7,
+    "share": 0.137,
+    "cuts": 1,
+    "cutsPerMin": 12.8
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 20,
+    "0.3": 19,
+    "0.4": 14
+   }
+  },
+  "cutTimes": [
+   5.138,
+   5.806,
+   6.573,
+   7.441,
+   8.175,
+   9.61,
+   10.544,
+   12.412,
+   13.614,
+   14.815,
+   15.749,
+   16.45,
+   17.885,
+   18.719,
+   21.188,
+   24.391,
+   25.926,
+   29.63,
+   31.064
+  ],
+  "cutCount": 19,
+  "cutsPerMinOverall": 33.2,
+  "onBeatShare": 0.211,
+  "chanceOnBeatShare": 0.28,
+  "cutsInBeatSpan": 19,
+  "onOnsetShare": 0.526,
+  "chanceOnOnsetShare": 0.468,
+  "beatPhaseR": 0.235,
+  "intervalOnGridShare": 0.222,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 18,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   26.25,
+   30.25,
+   -7.7
+  ],
+  "silences": [],
+  "lastBigHitSec": 21.48,
+  "endCardHoldSec": 4.7,
+  "camera": "Locked-off archival footage; the UI shots hold still with a slight push. No 3D moves.",
+  "presentation": "Archive clips of failed 'version 1.0' inventions in a rounded film-frame border with a tiny caption; the app appears only in the last 8 s as raw full-screen captures of real Arc pages.",
+  "type": "Serif, white on black or over footage, 1 to 2 words per card ('can mean', 'everything', 'nothing', 'Arc', 'v1.0', 'Today'), cut in hard, about 15 per cent of frame height.",
+  "transitions": "Hard cuts only; the word cards are their own shots between clips.",
+  "music": "Bed starts on frame 1 and stays level (about -9 dB RMS); loudest 26 to 30 s under the UI reveal. No dropout.",
+  "idea": "Frames the launch with a joke about every other version 1.0 that flopped, so the product shows up as the punchline.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/n5Vwrj1gEWs.mp4",
+  "wordsPerCard": [
+   1,
+   2
+  ],
+  "typeCapHeightPctOfFrame": 12,
+  "endCardLevelVsLoudestDb": -1.1,
+  "firstCutSec": 5.138,
+  "loudest4sInside": "reveal",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 24.391,
+    "jumpDb": 5.3,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 29.63,
+    "jumpDb": -0.2,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "QTcUR5BjN2M",
+  "title": "A New Start | Raycast for Windows",
+  "company": "Raycast",
+  "channel": "Raycast",
+  "url": "https://www.youtube.com/watch?v=QTcUR5BjN2M",
+  "year": 2025,
+  "format": "music-led, archival + UI",
+  "musicLed": true,
+  "lengthSec": 52.872,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 24.0,
+  "tempoBpm": 136.0,
+  "beatSalience": 2.58,
+  "beatCount": 111,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 4.5,
+    "durationSec": 4.5,
+    "share": 0.085,
+    "cuts": 2,
+    "cutsPerMin": 26.7
+   },
+   {
+    "name": "build",
+    "start": 4.5,
+    "end": 24.0,
+    "durationSec": 19.5,
+    "share": 0.369,
+    "cuts": 16,
+    "cutsPerMin": 49.2
+   },
+   {
+    "name": "peak",
+    "start": 24.0,
+    "end": 33.9,
+    "durationSec": 9.9,
+    "share": 0.187,
+    "cuts": 5,
+    "cutsPerMin": 30.3
+   },
+   {
+    "name": "reveal",
+    "start": 33.9,
+    "end": 48.0,
+    "durationSec": 14.1,
+    "share": 0.267,
+    "cuts": 4,
+    "cutsPerMin": 17.0
+   },
+   {
+    "name": "endCard",
+    "start": 48.0,
+    "end": 52.9,
+    "durationSec": 4.9,
+    "share": 0.093,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 30,
+    "0.3": 29,
+    "0.4": 24
+   }
+  },
+  "cutTimes": [
+   1.833,
+   3.833,
+   4.5,
+   5.792,
+   7.083,
+   8.625,
+   10.25,
+   11.0,
+   12.125,
+   12.833,
+   13.958,
+   14.625,
+   15.292,
+   17.167,
+   18.875,
+   19.958,
+   21.042,
+   21.792,
+   23.75,
+   25.042,
+   26.625,
+   27.292,
+   27.417,
+   29.75,
+   33.917,
+   34.917,
+   36.042,
+   37.75,
+   40.667
+  ],
+  "cutCount": 29,
+  "cutsPerMinOverall": 32.9,
+  "onBeatShare": 0.393,
+  "chanceOnBeatShare": 0.274,
+  "cutsInBeatSpan": 28,
+  "onOnsetShare": 0.393,
+  "chanceOnOnsetShare": 0.373,
+  "beatPhaseR": 0.223,
+  "intervalOnGridShare": 0.111,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 27,
+  "gapBeforeReveal": {
+   "start": 32.75,
+   "end": 33.5,
+   "lengthSec": 0.75,
+   "depthDb": 10.2,
+   "baselineDb": -16.6
+  },
+  "loudest4s": [
+   36.0,
+   40.0,
+   -16.1
+  ],
+  "silences": [
+   [
+    0.0,
+    1.907
+   ],
+   [
+    51.53,
+    52.872
+   ]
+  ],
+  "lastBigHitSec": 48.3,
+  "endCardHoldSec": 4.9,
+  "camera": "Archive footage as found; the reveal is one long push through clouds and fog until the dark launcher resolves.",
+  "presentation": "Thirty years of Windows nostalgia (Start button, Solitaire, BSOD, 'Please wait', error cascades, the shut down menu), then the Raycast window resolves dim and small out of fog. Raw captures, no device frame.",
+  "type": "Monospace type-on 'DEAR START BUTTON' as a letter; end card in small condensed serif, 2 to 3 words ('Discover Raycast', 'Now on Windows').",
+  "transitions": "Hard cuts through the montage, a glitch/datamosh on the BSOD, then slow dissolves through cloud into the product.",
+  "music": "1.9 s of silence opens it, then a bed with frequent dips (voice or letter reading likely, not verified by ear). Loudest 36 to 40 s, inside the reveal; level falls to -42 dB under the end card.",
+  "idea": "A love letter to the Start button: the product is pitched as the next thing to sit where the Start button sat.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/QTcUR5BjN2M.mp4",
+  "wordsPerCard": [
+   2,
+   3
+  ],
+  "typeCapHeightPctOfFrame": 3,
+  "endCardLevelVsLoudestDb": -29.9,
+  "firstCutSec": 1.833,
+  "loudest4sInside": "reveal",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 33.917,
+    "jumpDb": 11.6,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 48.0,
+    "jumpDb": -10.2,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "mRql2VJ99gM",
+  "title": "Introducing Linear Agent",
+  "company": "Linear",
+  "channel": "Linear",
+  "url": "https://www.youtube.com/watch?v=mRql2VJ99gM",
+  "year": 2026,
+  "format": "music-led, motion design (rebuilt UI)",
+  "musicLed": true,
+  "lengthSec": 54.915,
+  "measuredSpan": null,
+  "resolution": "1920x960",
+  "fps": 60.0,
+  "tempoBpm": 117.5,
+  "beatSalience": 1.74,
+  "beatCount": 95,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 3.0,
+    "durationSec": 3.0,
+    "share": 0.055,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "build",
+    "start": 3.0,
+    "end": 40.6,
+    "durationSec": 37.6,
+    "share": 0.685,
+    "cuts": 4,
+    "cutsPerMin": 6.4
+   },
+   {
+    "name": "peak",
+    "start": 40.6,
+    "end": 45.1,
+    "durationSec": 4.5,
+    "share": 0.082,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "reveal",
+    "start": 45.1,
+    "end": 50.0,
+    "durationSec": 4.9,
+    "share": 0.089,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 50.0,
+    "end": 54.9,
+    "durationSec": 4.9,
+    "share": 0.089,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 0,
+    "0.3": 0,
+    "0.4": 0
+   }
+  },
+  "cutTimes": [
+   3.05,
+   17.1,
+   21.95,
+   29.733,
+   35.067,
+   40.617,
+   45.1
+  ],
+  "cutCount": 7,
+  "cutsPerMinOverall": 7.6,
+  "onBeatShare": 0.429,
+  "chanceOnBeatShare": 0.238,
+  "cutsInBeatSpan": 7,
+  "onOnsetShare": 0.0,
+  "chanceOnOnsetShare": 0.098,
+  "beatPhaseR": 0.087,
+  "intervalOnGridShare": 0.0,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 6,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   3.0,
+   7.0,
+   -20.2
+  ],
+  "silences": [
+   [
+    52.918,
+    54.915
+   ]
+  ],
+  "lastBigHitSec": 41.59,
+  "endCardHoldSec": 4.9,
+  "camera": "Continuous slow 3D tilt and drift over a dark UI that never sits flat; push-ins to the prompt field; one pull-back to the full app at 40 s.",
+  "presentation": "Rebuilt, near-black Linear UI floating with no window chrome or backdrop: the panel itself is the frame; tight crops on a single field or list.",
+  "type": "Almost none until the end: one line, small (about 5 per cent of height), soft-focus blur-in 'Linear. At your command'.",
+  "transitions": "No hard cuts at all (scene score never passes 0.20); camera moves and blur-dissolves between UI states.",
+  "music": "Quiet ambient bed at about -31 dB with one accent at 4 s and one at 41 s (the pull-back). No drop.",
+  "idea": "One continuous camera move through a single conversation with the agent: the whole film is one task from prompt to plan.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/mRql2VJ99gM.mp4",
+  "wordsPerCard": [
+   3,
+   4
+  ],
+  "typeCapHeightPctOfFrame": 4,
+  "endCardLevelVsLoudestDb": -27.1,
+  "firstCutSec": 3.05,
+  "loudest4sInside": "build",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 45.1,
+    "jumpDb": 3.7,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 50.0,
+    "jumpDb": -0.0,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "By9wCB9IZp0",
+  "title": "Introducing v0: Generative UI",
+  "company": "Vercel",
+  "channel": "Vercel",
+  "url": "https://www.youtube.com/watch?v=By9wCB9IZp0",
+  "year": 2023,
+  "format": "music-led, motion design (rebuilt UI)",
+  "musicLed": true,
+  "lengthSec": 47.508,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 60.0,
+  "tempoBpm": 99.4,
+  "beatSalience": 3.13,
+  "beatCount": 69,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 4.0,
+    "durationSec": 4.0,
+    "share": 0.084,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "build",
+    "start": 4.0,
+    "end": 35.0,
+    "durationSec": 31.0,
+    "share": 0.653,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "peak",
+    "start": 35.0,
+    "end": 38.0,
+    "durationSec": 3.0,
+    "share": 0.063,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "reveal",
+    "start": 38.0,
+    "end": 40.0,
+    "durationSec": 2.0,
+    "share": 0.042,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 40.0,
+    "end": 47.5,
+    "durationSec": 7.5,
+    "share": 0.158,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 0,
+    "0.3": 0,
+    "0.4": 0
+   }
+  },
+  "cutTimes": [],
+  "cutCount": 0,
+  "cutsPerMinOverall": 0.0,
+  "onBeatShare": null,
+  "chanceOnBeatShare": null,
+  "cutsInBeatSpan": 0,
+  "onOnsetShare": null,
+  "chanceOnOnsetShare": null,
+  "beatPhaseR": null,
+  "intervalOnGridShare": null,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 0,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   29.75,
+   33.75,
+   -17.2
+  ],
+  "silences": [
+   [
+    46.37,
+    47.508
+   ]
+  ],
+  "lastBigHitSec": 30.6,
+  "endCardHoldSec": 7.5,
+  "camera": "One unbroken virtual camera: pans and eased zooms between the prompt bar and the generated page; a final pull-back reveals a wall of generations.",
+  "presentation": "Rebuilt white UI on white, no window frame, with a cursor; the generated dashboard assembles in place.",
+  "type": "Prompt text typed into a pill ('What will you ship?', 'A SaaS dashboard layout'); end card wordmarks v0, v0.dev, Vercel, one word each.",
+  "transitions": "None detected (no scene score above 0.08; two faint changes at 0.06); every change is a camera move or an in-place UI morph.",
+  "music": "Steady bed that climbs slowly from -24 to -17 dB, loudest 30 to 34 s, fades out over the last 3 s.",
+  "idea": "Type a sentence, watch the page build itself: the prompt bar is the hero and the result appears without a cut.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/By9wCB9IZp0.mp4",
+  "wordsPerCard": [
+   1,
+   4
+  ],
+  "typeCapHeightPctOfFrame": 4,
+  "endCardLevelVsLoudestDb": -13.1,
+  "firstCutSec": null,
+  "loudest4sInside": "build",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 38.0,
+    "jumpDb": -0.1,
+    "onDetectedCut": false
+   },
+   "endCard": {
+    "at": 40.0,
+    "jumpDb": 0.2,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "An8IM-kPyms",
+  "title": "Introducing Cursor 2.0",
+  "company": "Cursor",
+  "channel": "Cursor",
+  "url": "https://www.youtube.com/watch?v=An8IM-kPyms",
+  "year": 2025,
+  "format": "music-led, motion design (real UI)",
+  "musicLed": true,
+  "lengthSec": 64.482,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 60.0,
+  "tempoBpm": 112.3,
+  "beatSalience": 5.27,
+  "beatCount": 120,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 4.5,
+    "durationSec": 4.5,
+    "share": 0.07,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "build",
+    "start": 4.5,
+    "end": 42.6,
+    "durationSec": 38.1,
+    "share": 0.591,
+    "cuts": 2,
+    "cutsPerMin": 3.1
+   },
+   {
+    "name": "peak",
+    "start": 42.6,
+    "end": 62.3,
+    "durationSec": 19.7,
+    "share": 0.306,
+    "cuts": 6,
+    "cutsPerMin": 18.3
+   },
+   {
+    "name": "endCard",
+    "start": 62.3,
+    "end": 64.5,
+    "durationSec": 2.2,
+    "share": 0.034,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 1,
+    "0.3": 1,
+    "0.4": 1
+   }
+  },
+  "cutTimes": [
+   11.367,
+   33.317,
+   42.617,
+   44.567,
+   45.25,
+   46.45,
+   51.317,
+   56.6,
+   62.283
+  ],
+  "cutCount": 9,
+  "cutsPerMinOverall": 8.4,
+  "onBeatShare": 0.444,
+  "chanceOnBeatShare": 0.226,
+  "cutsInBeatSpan": 9,
+  "onOnsetShare": 1.0,
+  "chanceOnOnsetShare": 0.784,
+  "beatPhaseR": 0.299,
+  "intervalOnGridShare": 0.375,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 8,
+  "gapBeforeReveal": {
+   "start": 60.75,
+   "end": 61.0,
+   "lengthSec": 0.25,
+   "depthDb": 10.0,
+   "baselineDb": -26.0
+  },
+  "loudest4s": [
+   43.0,
+   47.0,
+   -28.8
+  ],
+  "silences": [
+   [
+    0.205,
+    0.638
+   ],
+   [
+    0.754,
+    1.162
+   ],
+   [
+    1.278,
+    1.703
+   ],
+   [
+    1.813,
+    2.232
+   ],
+   [
+    4.071,
+    4.356
+   ],
+   [
+    63.427,
+    64.482
+   ]
+  ],
+  "lastBigHitSec": 46.6,
+  "endCardHoldSec": 2.2,
+  "camera": "Mostly locked frame on a large app window; eased zooms into the composer, the diff and the browser pane.",
+  "presentation": "Real app captures (light theme) as a floating window on a soft painterly wallpaper; full-frame title cards on white between demos.",
+  "type": "Small, regular-weight sentence cards centred on white, 4 to 7 words ('Run a task across multiple models.'), typed or faded on.",
+  "transitions": "Soft fades between title cards and UI; one hard cut to the logo on black at 62.3 s.",
+  "music": "Low ambient bed (about -31 dB) with no build; no drop; the logo comes in on the only hard cut.",
+  "idea": "A calm feature list told as alternating sentence card and real demo, ending on a black logo slam.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/An8IM-kPyms.mp4",
+  "wordsPerCard": [
+   4,
+   7
+  ],
+  "typeCapHeightPctOfFrame": 4,
+  "endCardLevelVsLoudestDb": -14.1,
+  "firstCutSec": 11.367,
+  "loudest4sInside": "peak",
+  "keyCutLevelJumpDb": {
+   "endCard": {
+    "at": 62.283,
+    "jumpDb": 5.8,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "6aioEoCdBJw",
+  "title": "Framer 3.0 with Agents, Branching, and a new Community",
+  "company": "Framer",
+  "channel": "Framer",
+  "url": "https://www.youtube.com/watch?v=6aioEoCdBJw",
+  "year": 2026,
+  "format": "music-led, motion design (rebuilt UI)",
+  "musicLed": true,
+  "lengthSec": 75.163,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 29.97,
+  "tempoBpm": 123.0,
+  "beatSalience": 1.82,
+  "beatCount": 122,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 10.1,
+    "durationSec": 10.1,
+    "share": 0.134,
+    "cuts": 1,
+    "cutsPerMin": 5.9
+   },
+   {
+    "name": "build",
+    "start": 10.1,
+    "end": 46.0,
+    "durationSec": 35.9,
+    "share": 0.478,
+    "cuts": 13,
+    "cutsPerMin": 21.7
+   },
+   {
+    "name": "peak",
+    "start": 46.0,
+    "end": 54.2,
+    "durationSec": 8.2,
+    "share": 0.109,
+    "cuts": 2,
+    "cutsPerMin": 14.6
+   },
+   {
+    "name": "reveal",
+    "start": 54.2,
+    "end": 62.4,
+    "durationSec": 8.2,
+    "share": 0.109,
+    "cuts": 2,
+    "cutsPerMin": 14.6
+   },
+   {
+    "name": "endCard",
+    "start": 62.4,
+    "end": 71.9,
+    "durationSec": 9.5,
+    "share": 0.126,
+    "cuts": 1,
+    "cutsPerMin": 6.3
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 9,
+    "0.3": 5,
+    "0.4": 3
+   }
+  },
+  "cutTimes": [
+   2.336,
+   10.11,
+   14.081,
+   15.282,
+   15.816,
+   17.451,
+   23.523,
+   26.093,
+   27.594,
+   33.066,
+   34.268,
+   36.169,
+   37.137,
+   38.138,
+   40.24,
+   50.317,
+   54.154,
+   58.258,
+   60.36,
+   62.429,
+   66.3
+  ],
+  "cutCount": 21,
+  "cutsPerMinOverall": 16.8,
+  "onBeatShare": 0.222,
+  "chanceOnBeatShare": 0.243,
+  "cutsInBeatSpan": 18,
+  "onOnsetShare": 0.5,
+  "chanceOnOnsetShare": 0.449,
+  "beatPhaseR": 0.102,
+  "intervalOnGridShare": 0.35,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 20,
+  "gapBeforeReveal": {
+   "start": 53.75,
+   "end": 54.0,
+   "lengthSec": 0.25,
+   "depthDb": 9.1,
+   "baselineDb": -10.2
+  },
+  "loudest4s": [
+   34.25,
+   38.25,
+   -9.3
+  ],
+  "silences": [
+   [
+    0.0,
+    0.661
+   ],
+   [
+    71.894,
+    75.163
+   ]
+  ],
+  "lastBigHitSec": 58.35,
+  "endCardHoldSec": 9.5,
+  "camera": "Constant drift and slow rotation in 3D; macro on a glowing Publish button; the peak pulls back from one site to a grid of dozens.",
+  "presentation": "Rebuilt UI fragments in Framer blue on black, lit by a neon edge line that draws them on; multiplayer cursors with names; then real sites tiled.",
+  "type": "Small white sentence over glass light streaks, built word by word ('Welcome to a whole new Framer', 'Design with agents'), 3 to 6 words.",
+  "transitions": "Light-line wipes, glow blooms and dissolves; few hard cuts (5 at 0.30).",
+  "music": "Opens silent then a steady bed from 2 s; loudest 34 to 38 s; drops about 10 dB at 50 to 53 s right before the type reveal; fades to silence over the logo.",
+  "idea": "A line of light draws the product into being, then the type reveal rides glass light streaks.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/6aioEoCdBJw.mp4",
+  "wordsPerCard": [
+   3,
+   6
+  ],
+  "typeCapHeightPctOfFrame": 3,
+  "endCardLevelVsLoudestDb": -12.3,
+  "firstCutSec": 2.336,
+  "loudest4sInside": "build",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 54.154,
+    "jumpDb": 1.9,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 62.429,
+    "jumpDb": 3.9,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "R1cF4T4lgI4",
+  "title": "Introducing Notion 3.0: Agents",
+  "company": "Notion",
+  "channel": "Notion",
+  "url": "https://www.youtube.com/watch?v=R1cF4T4lgI4",
+  "year": 2025,
+  "format": "music-led, motion design (rebuilt UI)",
+  "musicLed": true,
+  "lengthSec": 90.047,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 24.0,
+  "tempoBpm": 123.0,
+  "beatSalience": 4.53,
+  "beatCount": 172,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 4.0,
+    "durationSec": 4.0,
+    "share": 0.044,
+    "cuts": 2,
+    "cutsPerMin": 30.0
+   },
+   {
+    "name": "build",
+    "start": 4.0,
+    "end": 72.0,
+    "durationSec": 68.0,
+    "share": 0.755,
+    "cuts": 20,
+    "cutsPerMin": 17.6
+   },
+   {
+    "name": "peak",
+    "start": 72.0,
+    "end": 82.0,
+    "durationSec": 10.0,
+    "share": 0.111,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "reveal",
+    "start": 82.0,
+    "end": 85.0,
+    "durationSec": 3.0,
+    "share": 0.033,
+    "cuts": 1,
+    "cutsPerMin": 20.0
+   },
+   {
+    "name": "endCard",
+    "start": 85.0,
+    "end": 90.0,
+    "durationSec": 5.0,
+    "share": 0.056,
+    "cuts": 1,
+    "cutsPerMin": 12.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 9,
+    "0.3": 6,
+    "0.4": 1
+   }
+  },
+  "cutTimes": [
+   1.167,
+   2.0,
+   4.042,
+   5.084,
+   10.042,
+   21.208,
+   22.958,
+   23.708,
+   24.291,
+   24.833,
+   32.0,
+   34.458,
+   45.167,
+   48.5,
+   49.834,
+   51.833,
+   55.458,
+   57.333,
+   60.166,
+   61.5,
+   62.833,
+   66.0,
+   70.75,
+   83.125,
+   85.125,
+   86.5
+  ],
+  "cutCount": 26,
+  "cutsPerMinOverall": 17.3,
+  "onBeatShare": 0.25,
+  "chanceOnBeatShare": 0.242,
+  "cutsInBeatSpan": 24,
+  "onOnsetShare": 0.583,
+  "chanceOnOnsetShare": 0.524,
+  "beatPhaseR": 0.181,
+  "intervalOnGridShare": 0.24,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 25,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   64.0,
+   68.0,
+   -12.8
+  ],
+  "silences": [
+   [
+    89.382,
+    90.047
+   ]
+  ],
+  "lastBigHitSec": 61.18,
+  "endCardHoldSec": 5.0,
+  "camera": "Flat 2D; eased zoom and pan inside the UI; crops tight on the prompt box; pull-back to a grid of agents at the peak.",
+  "presentation": "Rebuilt Notion UI, black on white with a blue frame edge; hand-drawn mascot faces as characters; cursor visible.",
+  "type": "Big bold sans, black on white, 4 to 5 words per line ('You assign the tasks.'), and one giant type-on word ('Create') filling the frame.",
+  "transitions": "Cuts and slides between UI crops; mascot pops; a few full-frame type cards.",
+  "music": "First 10 s quiet (about -30 dB) under the opening line, then an even bed near -14 dB to the end with no dropout.",
+  "idea": "Your agents are characters: illustrated faces wearing hats stand in for the AI and make a dry workflow feel like a team.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/R1cF4T4lgI4.mp4",
+  "wordsPerCard": [
+   4,
+   5
+  ],
+  "typeCapHeightPctOfFrame": 7,
+  "endCardLevelVsLoudestDb": -13.7,
+  "firstCutSec": 1.167,
+  "loudest4sInside": "build",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 82.0,
+    "jumpDb": -1.0,
+    "onDetectedCut": false
+   },
+   "endCard": {
+    "at": 85.125,
+    "jumpDb": 4.1,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "DdDDuCEZHKw",
+  "title": "AI that moves with you | Try Superhuman",
+  "company": "Superhuman",
+  "channel": "Superhuman HQ",
+  "url": "https://www.youtube.com/watch?v=DdDDuCEZHKw",
+  "year": 2026,
+  "format": "talking head (creator ad)",
+  "musicLed": false,
+  "lengthSec": 58.329,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 30.0,
+  "tempoBpm": 117.5,
+  "beatSalience": 3.07,
+  "beatCount": 113,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 14.8,
+    "durationSec": 14.8,
+    "share": 0.254,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "build",
+    "start": 14.8,
+    "end": 45.2,
+    "durationSec": 30.4,
+    "share": 0.521,
+    "cuts": 3,
+    "cutsPerMin": 5.9
+   },
+   {
+    "name": "reveal",
+    "start": 45.2,
+    "end": 54.0,
+    "durationSec": 8.8,
+    "share": 0.151,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 54.0,
+    "end": 58.3,
+    "durationSec": 4.3,
+    "share": 0.074,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 5,
+    "0.3": 5,
+    "0.4": 4
+   }
+  },
+  "cutTimes": [
+   14.833,
+   25.567,
+   32.167,
+   44.867,
+   45.2
+  ],
+  "cutCount": 5,
+  "cutsPerMinOverall": 5.1,
+  "onBeatShare": 0.0,
+  "chanceOnBeatShare": 0.238,
+  "cutsInBeatSpan": 5,
+  "onOnsetShare": 0.2,
+  "chanceOnOnsetShare": 0.609,
+  "beatPhaseR": 0.379,
+  "intervalOnGridShare": 0.667,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 3,
+  "gapBeforeReveal": {
+   "start": 44.25,
+   "end": 45.0,
+   "lengthSec": 0.75,
+   "depthDb": 18.3,
+   "baselineDb": -13.7
+  },
+  "loudest4s": [
+   5.5,
+   9.5,
+   -14.0
+  ],
+  "silences": [
+   [
+    29.828,
+    30.418
+   ],
+   [
+    30.562,
+    31.259
+   ],
+   [
+    45.132,
+    45.393
+   ],
+   [
+    54.64,
+    55.078
+   ],
+   [
+    56.659,
+    58.329
+   ]
+  ],
+  "lastBigHitSec": 55.1,
+  "endCardHoldSec": 4.3,
+  "camera": "Locked medium shot of a creator on a sofa; screen inserts slide in as picture-in-picture.",
+  "presentation": "Real app captures as large rounded cards over a blurred shot of the speaker.",
+  "type": "None beyond small logo bug and end-card URL.",
+  "transitions": "Hard cuts and slide-ins.",
+  "music": "Speech throughout; short silences between sentences. Not a sizzle structure.",
+  "idea": "A person explains it in her own words: trust from a face rather than from craft.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/DdDDuCEZHKw.mp4",
+  "wordsPerCard": null,
+  "typeCapHeightPctOfFrame": null,
+  "endCardLevelVsLoudestDb": -12.0,
+  "firstCutSec": 14.833,
+  "loudest4sInside": "hook",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 45.2,
+    "jumpDb": 14.0,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 54.0,
+    "jumpDb": 4.2,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "Skd4U-srK80",
+  "title": "WWDC25: Say hello to Liquid Glass",
+  "company": "Apple",
+  "channel": "Apple Developer",
+  "url": "https://www.youtube.com/watch?v=Skd4U-srK80",
+  "year": 2025,
+  "format": "presenter-led (WWDC developer intro)",
+  "musicLed": false,
+  "lengthSec": 86.378,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 29.97,
+  "tempoBpm": 117.5,
+  "beatSalience": 3.05,
+  "beatCount": 163,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 7.1,
+    "durationSec": 7.1,
+    "share": 0.082,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "build",
+    "start": 7.1,
+    "end": 58.0,
+    "durationSec": 50.9,
+    "share": 0.589,
+    "cuts": 5,
+    "cutsPerMin": 5.9
+   },
+   {
+    "name": "peak",
+    "start": 58.0,
+    "end": 70.0,
+    "durationSec": 12.0,
+    "share": 0.139,
+    "cuts": 2,
+    "cutsPerMin": 10.0
+   },
+   {
+    "name": "reveal",
+    "start": 70.0,
+    "end": 82.0,
+    "durationSec": 12.0,
+    "share": 0.139,
+    "cuts": 3,
+    "cutsPerMin": 15.0
+   },
+   {
+    "name": "endCard",
+    "start": 82.0,
+    "end": 86.4,
+    "durationSec": 4.4,
+    "share": 0.051,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 12,
+    "0.3": 11,
+    "0.4": 9
+   }
+  },
+  "cutTimes": [
+   7.14,
+   25.759,
+   30.831,
+   40.841,
+   48.181,
+   57.758,
+   65.232,
+   69.469,
+   72.139,
+   75.042,
+   77.711
+  ],
+  "cutCount": 11,
+  "cutsPerMinOverall": 7.6,
+  "onBeatShare": 0.0,
+  "chanceOnBeatShare": 0.237,
+  "cutsInBeatSpan": 11,
+  "onOnsetShare": 0.182,
+  "chanceOnOnsetShare": 0.517,
+  "beatPhaseR": 0.486,
+  "intervalOnGridShare": 0.1,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 10,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   76.5,
+   80.5,
+   -21.3
+  ],
+  "silences": [
+   [
+    0.0,
+    0.32
+   ],
+   [
+    3.767,
+    4.108
+   ],
+   [
+    6.863,
+    8.018
+   ],
+   [
+    14.933,
+    15.719
+   ],
+   [
+    18.414,
+    18.763
+   ],
+   [
+    22.369,
+    22.773
+   ],
+   [
+    24.923,
+    25.976
+   ],
+   [
+    28.813,
+    29.076
+   ],
+   [
+    30.504,
+    31.288
+   ],
+   [
+    35.362,
+    36.111
+   ],
+   [
+    39.601,
+    39.875
+   ],
+   [
+    43.348,
+    43.738
+   ],
+   [
+    47.587,
+    48.364
+   ],
+   [
+    54.131,
+    54.483
+   ],
+   [
+    57.621,
+    58.368
+   ],
+   [
+    60.694,
+    61.363
+   ],
+   [
+    67.185,
+    68.192
+   ],
+   [
+    70.949,
+    71.37
+   ],
+   [
+    75.202,
+    76.052
+   ],
+   [
+    80.851,
+    81.26
+   ],
+   [
+    83.236,
+    86.378
+   ]
+  ],
+  "lastBigHitSec": 80.04,
+  "endCardHoldSec": 4.4,
+  "camera": "Slow macro pushes and gentle orbits over glass objects; locked frame on the presenter.",
+  "presentation": "Single UI elements (a toolbar, one button) rebuilt as physical glass objects in a studio, then placed over photographic wallpapers; real water and glass as metaphor.",
+  "type": "None on screen except the WWDC25 end mark.",
+  "transitions": "Hard cuts and dissolves; morphs of the glass capsule.",
+  "music": "Voice-led, many 0.3 to 1 s pauses between sentences; quiet bed under the glass shots.",
+  "idea": "Explain a material by filming real water and glass next to the UI made of it.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/Skd4U-srK80.mp4",
+  "wordsPerCard": null,
+  "typeCapHeightPctOfFrame": null,
+  "endCardLevelVsLoudestDb": -20.7,
+  "firstCutSec": 7.14,
+  "loudest4sInside": "reveal",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 70.0,
+    "jumpDb": 0.5,
+    "onDetectedCut": false
+   },
+   "endCard": {
+    "at": 82.0,
+    "jumpDb": -3.9,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "k9BRhSbVSpI",
+  "title": "Introducing Warp 2.0: The Agentic Development Environment",
+  "company": "Warp",
+  "channel": "Warp",
+  "url": "https://www.youtube.com/watch?v=k9BRhSbVSpI",
+  "year": 2025,
+  "format": "presenter-led (founder VO)",
+  "musicLed": false,
+  "lengthSec": 146.588,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 23.976,
+  "tempoBpm": 117.5,
+  "beatSalience": 2.85,
+  "beatCount": 285,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 10.0,
+    "durationSec": 10.0,
+    "share": 0.068,
+    "cuts": 4,
+    "cutsPerMin": 24.0
+   },
+   {
+    "name": "build",
+    "start": 10.0,
+    "end": 125.6,
+    "durationSec": 115.6,
+    "share": 0.789,
+    "cuts": 2,
+    "cutsPerMin": 1.0
+   },
+   {
+    "name": "peak",
+    "start": 125.6,
+    "end": 140.7,
+    "durationSec": 15.1,
+    "share": 0.103,
+    "cuts": 4,
+    "cutsPerMin": 15.9
+   },
+   {
+    "name": "endCard",
+    "start": 140.7,
+    "end": 146.6,
+    "durationSec": 5.9,
+    "share": 0.04,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 19,
+    "0.3": 11,
+    "0.4": 3
+   }
+  },
+  "cutTimes": [
+   0.584,
+   0.918,
+   1.084,
+   3.837,
+   95.971,
+   107.774,
+   125.626,
+   126.418,
+   127.919,
+   129.421,
+   140.682
+  ],
+  "cutCount": 11,
+  "cutsPerMinOverall": 4.5,
+  "onBeatShare": 0.364,
+  "chanceOnBeatShare": 0.234,
+  "cutsInBeatSpan": 11,
+  "onOnsetShare": 0.455,
+  "chanceOnOnsetShare": 0.542,
+  "beatPhaseR": 0.284,
+  "intervalOnGridShare": 0.625,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 8,
+  "gapBeforeReveal": {
+   "start": 140.5,
+   "end": 140.75,
+   "lengthSec": 0.25,
+   "depthDb": 18.0,
+   "baselineDb": -16.8
+  },
+  "loudest4s": [
+   93.0,
+   97.0,
+   -16.0
+  ],
+  "silences": [],
+  "lastBigHitSec": 144.01,
+  "endCardHoldSec": 5.9,
+  "camera": "Slow push-ins on the founder; window inserts slide in from the right.",
+  "presentation": "Real app captures in a floating window with a warm gradient frame, composited beside the speaker.",
+  "type": "Huge split title cards over the speaker ('Warp 2.0', 'Warp Drive'), plus big benchmark numbers (71%, #1).",
+  "transitions": "Hard cuts between angles; windows slide on and off.",
+  "music": "Speech-led throughout; no musical peak.",
+  "idea": "The founder makes the case on camera and the product sits beside him as proof.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/k9BRhSbVSpI.mp4",
+  "wordsPerCard": [
+   1,
+   4
+  ],
+  "typeCapHeightPctOfFrame": 12,
+  "endCardLevelVsLoudestDb": -8.8,
+  "firstCutSec": 0.584,
+  "loudest4sInside": "build",
+  "keyCutLevelJumpDb": {
+   "endCard": {
+    "at": 140.682,
+    "jumpDb": -6.3,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "KH0_HM6e66w",
+  "title": "Stripe Sessions 2024",
+  "company": "Stripe",
+  "channel": "Stripe",
+  "url": "https://www.youtube.com/watch?v=KH0_HM6e66w",
+  "year": 2024,
+  "format": "music-led event recap with sound bites",
+  "musicLed": true,
+  "lengthSec": 108.902,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 23.976,
+  "tempoBpm": 117.5,
+  "beatSalience": 2.27,
+  "beatCount": 209,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 7.4,
+    "durationSec": 7.4,
+    "share": 0.068,
+    "cuts": 2,
+    "cutsPerMin": 16.2
+   },
+   {
+    "name": "build",
+    "start": 7.4,
+    "end": 60.0,
+    "durationSec": 52.6,
+    "share": 0.483,
+    "cuts": 39,
+    "cutsPerMin": 44.5
+   },
+   {
+    "name": "peak",
+    "start": 60.0,
+    "end": 88.0,
+    "durationSec": 28.0,
+    "share": 0.257,
+    "cuts": 29,
+    "cutsPerMin": 62.1
+   },
+   {
+    "name": "reveal",
+    "start": 88.0,
+    "end": 105.6,
+    "durationSec": 17.6,
+    "share": 0.162,
+    "cuts": 14,
+    "cutsPerMin": 47.7
+   },
+   {
+    "name": "endCard",
+    "start": 105.6,
+    "end": 108.9,
+    "durationSec": 3.3,
+    "share": 0.03,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 85,
+    "0.3": 84,
+    "0.4": 75
+   }
+  },
+  "cutTimes": [
+   5.172,
+   7.007,
+   9.218,
+   9.718,
+   10.219,
+   10.469,
+   10.886,
+   13.347,
+   13.722,
+   14.223,
+   14.598,
+   15.307,
+   16.725,
+   17.726,
+   18.852,
+   19.686,
+   20.145,
+   20.854,
+   21.605,
+   24.358,
+   26.401,
+   27.319,
+   27.903,
+   28.82,
+   29.446,
+   30.072,
+   30.906,
+   32.115,
+   35.494,
+   38.413,
+   42.209,
+   45.212,
+   47.005,
+   49.258,
+   50.467,
+   51.426,
+   52.094,
+   53.053,
+   54.763,
+   57.14,
+   58.475,
+   60.394,
+   62.271,
+   62.813,
+   63.23,
+   63.772,
+   64.064,
+   64.356,
+   64.564,
+   64.731,
+   64.898,
+   65.107,
+   65.315,
+   65.607,
+   67.317,
+   68.402,
+   70.362,
+   71.697,
+   72.906,
+   74.575,
+   76.91,
+   78.912,
+   79.83,
+   81.582,
+   83.125,
+   84.459,
+   85.46,
+   87.045,
+   87.379,
+   87.671,
+   88.338,
+   91.174,
+   92.968,
+   94.845,
+   98.223,
+   99.057,
+   99.766,
+   100.309,
+   101.184,
+   101.893,
+   102.603,
+   103.145,
+   104.771,
+   105.564
+  ],
+  "cutCount": 84,
+  "cutsPerMinOverall": 46.3,
+  "onBeatShare": 0.232,
+  "chanceOnBeatShare": 0.239,
+  "cutsInBeatSpan": 82,
+  "onOnsetShare": 0.573,
+  "chanceOnOnsetShare": 0.554,
+  "beatPhaseR": 0.035,
+  "intervalOnGridShare": 0.243,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 70,
+  "gapBeforeReveal": {
+   "start": 87.25,
+   "end": 88.25,
+   "lengthSec": 1.0,
+   "depthDb": 14.9,
+   "baselineDb": -13.1
+  },
+  "loudest4s": [
+   4.5,
+   8.5,
+   -11.6
+  ],
+  "silences": [],
+  "lastBigHitSec": 77.11,
+  "endCardHoldSec": 3.3,
+  "camera": "Handheld and gimbal live action: crowd sweeps, stage wides, macro on payment terminals.",
+  "presentation": "Live event footage; product appears on stage screens and devices, never as a clean capture.",
+  "type": "Lower thirds for speakers; logo lockup 'stripe SESSIONS' as a white-label box on a gradient mesh at start and end.",
+  "transitions": "Hard cuts on a fast rhythm (84 cuts in 109 s), a few flash bursts (8 cuts in 64 to 66 s).",
+  "music": "Driving bed under speaker sound bites; loudest at 5 to 9 s (the logo); a speech-led lull at 36 to 41 s.",
+  "idea": "Energy of a room full of people: the brand is the event, the product is what people are holding.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/KH0_HM6e66w.mp4",
+  "wordsPerCard": [
+   1,
+   2
+  ],
+  "typeCapHeightPctOfFrame": 6,
+  "endCardLevelVsLoudestDb": -4.4,
+  "firstCutSec": 5.172,
+  "loudest4sInside": "hook",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 87.671,
+    "jumpDb": -7.8,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 105.564,
+    "jumpDb": 7.4,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "hnZI5uUSdEo",
+  "title": "New MacBook Pro with PROLED XDR Display: The first-ever Mac with Touch",
+  "company": "Apple",
+  "channel": "Apple",
+  "url": "https://www.youtube.com/watch?v=hnZI5uUSdEo",
+  "year": 2026,
+  "format": "music-led, live action + device",
+  "musicLed": true,
+  "lengthSec": 116.727,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 23.976,
+  "tempoBpm": 143.6,
+  "beatSalience": 2.99,
+  "beatCount": 254,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 7.0,
+    "durationSec": 7.0,
+    "share": 0.06,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "build",
+    "start": 7.0,
+    "end": 91.0,
+    "durationSec": 84.0,
+    "share": 0.72,
+    "cuts": 36,
+    "cutsPerMin": 25.7
+   },
+   {
+    "name": "peak",
+    "start": 91.0,
+    "end": 104.0,
+    "durationSec": 13.0,
+    "share": 0.111,
+    "cuts": 2,
+    "cutsPerMin": 9.2
+   },
+   {
+    "name": "reveal",
+    "start": 104.0,
+    "end": 110.0,
+    "durationSec": 6.0,
+    "share": 0.051,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 110.0,
+    "end": 111.7,
+    "durationSec": 1.7,
+    "share": 0.015,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 45,
+    "0.3": 39,
+    "0.4": 28
+   }
+  },
+  "cutTimes": [
+   22.814,
+   27.527,
+   29.905,
+   31.031,
+   32.491,
+   32.866,
+   33.951,
+   35.369,
+   36.87,
+   38.372,
+   41.708,
+   44.127,
+   44.795,
+   45.671,
+   46.296,
+   46.713,
+   46.88,
+   48.257,
+   49.967,
+   51.593,
+   51.927,
+   52.094,
+   52.928,
+   53.679,
+   53.845,
+   55.389,
+   59.017,
+   65.232,
+   69.444,
+   71.28,
+   74.074,
+   76.66,
+   77.494,
+   78.62,
+   88.588,
+   90.716,
+   95.345,
+   96.43,
+   110.152
+  ],
+  "cutCount": 39,
+  "cutsPerMinOverall": 20.0,
+  "onBeatShare": 0.237,
+  "chanceOnBeatShare": 0.282,
+  "cutsInBeatSpan": 38,
+  "onOnsetShare": 0.395,
+  "chanceOnOnsetShare": 0.439,
+  "beatPhaseR": 0.082,
+  "intervalOnGridShare": 0.314,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 35,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   86.0,
+   90.0,
+   -12.2
+  ],
+  "silences": [
+   [
+    0.0,
+    0.33
+   ],
+   [
+    111.666,
+    116.727
+   ]
+  ],
+  "lastBigHitSec": 91.79,
+  "endCardHoldSec": 1.7,
+  "camera": "Wide-angle FPV moves: fast push-ins, whip pans with motion blur, orbiting drone over rocks; almost nothing is static.",
+  "presentation": "The real device in real places, screen composited at full brightness; spec lines float in 3D in the scene next to the laptop.",
+  "type": "Short spec lines, 2 to 5 words ('Up to 2000 nits peak brightness', '3 pounds light', 'MagSafe'), small, tracked into the scene, faded on.",
+  "transitions": "Hard cuts and whip-pan match moves; two near-silent breaths at 28 s and 39 s.",
+  "music": "Driving track from 1 s; two dropouts (28 s at -37 dB, 39 to 40 s at -31 dB); a softer stretch 91 to 96 s then the build to the last hit at 110 s; logo then 5 s of black silence.",
+  "idea": "Take the laptop everywhere in one breathless camera move; the lid closing on the Apple logo is the full stop.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/hnZI5uUSdEo.mp4",
+  "wordsPerCard": [
+   1,
+   5
+  ],
+  "typeCapHeightPctOfFrame": 3,
+  "endCardLevelVsLoudestDb": 0.2,
+  "firstCutSec": 22.814,
+  "loudest4sInside": "build",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 104.0,
+    "jumpDb": -0.1,
+    "onDetectedCut": false
+   },
+   "endCard": {
+    "at": 110.152,
+    "jumpDb": 7.1,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "MxAa8g8qFz4",
+  "title": "Introducing Screen Studio 4.0",
+  "company": "Screen Studio",
+  "channel": "Screen Studio",
+  "url": "https://www.youtube.com/watch?v=MxAa8g8qFz4",
+  "year": 2026,
+  "format": "music-led, live action + UI",
+  "musicLed": true,
+  "lengthSec": 82.64,
+  "measuredSpan": null,
+  "resolution": "1440x1080",
+  "fps": 23.976,
+  "tempoBpm": 123.0,
+  "beatSalience": 3.37,
+  "beatCount": 162,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 7.5,
+    "durationSec": 7.5,
+    "share": 0.091,
+    "cuts": 2,
+    "cutsPerMin": 16.0
+   },
+   {
+    "name": "build",
+    "start": 7.5,
+    "end": 28.0,
+    "durationSec": 20.5,
+    "share": 0.248,
+    "cuts": 16,
+    "cutsPerMin": 46.8
+   },
+   {
+    "name": "peak",
+    "start": 28.0,
+    "end": 37.2,
+    "durationSec": 9.2,
+    "share": 0.111,
+    "cuts": 9,
+    "cutsPerMin": 58.7
+   },
+   {
+    "name": "gap",
+    "start": 37.2,
+    "end": 49.0,
+    "durationSec": 11.8,
+    "share": 0.143,
+    "cuts": 4,
+    "cutsPerMin": 20.3
+   },
+   {
+    "name": "reveal",
+    "start": 49.0,
+    "end": 76.0,
+    "durationSec": 27.0,
+    "share": 0.327,
+    "cuts": 17,
+    "cutsPerMin": 37.8
+   },
+   {
+    "name": "endCard",
+    "start": 76.0,
+    "end": 81.7,
+    "durationSec": 5.7,
+    "share": 0.069,
+    "cuts": 2,
+    "cutsPerMin": 21.1
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 54,
+    "0.3": 50,
+    "0.4": 38
+   }
+  },
+  "cutTimes": [
+   5.839,
+   7.424,
+   8.717,
+   11.178,
+   13.43,
+   14.473,
+   15.098,
+   15.849,
+   17.017,
+   17.684,
+   18.393,
+   19.436,
+   20.187,
+   23.607,
+   25.025,
+   25.943,
+   26.61,
+   27.486,
+   28.278,
+   29.029,
+   29.78,
+   30.572,
+   31.74,
+   32.157,
+   33.033,
+   34.076,
+   35.16,
+   40.457,
+   42.709,
+   45.42,
+   47.047,
+   50.259,
+   51.551,
+   54.221,
+   55.472,
+   58.183,
+   59.768,
+   62.271,
+   63.188,
+   64.773,
+   65.107,
+   65.941,
+   67.567,
+   69.027,
+   70.737,
+   73.282,
+   74.116,
+   75.158,
+   76.326,
+   78.912
+  ],
+  "cutCount": 50,
+  "cutsPerMinOverall": 36.3,
+  "onBeatShare": 0.34,
+  "chanceOnBeatShare": 0.247,
+  "cutsInBeatSpan": 50,
+  "onOnsetShare": 0.46,
+  "chanceOnOnsetShare": 0.335,
+  "beatPhaseR": 0.11,
+  "intervalOnGridShare": 0.125,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 48,
+  "gapBeforeReveal": {
+   "start": 43.5,
+   "end": 48.75,
+   "lengthSec": 5.25,
+   "depthDb": 27.5,
+   "baselineDb": -10.8
+  },
+  "loudest4s": [
+   33.25,
+   37.25,
+   -9.4
+  ],
+  "silences": [
+   [
+    81.693,
+    82.64
+   ]
+  ],
+  "lastBigHitSec": 79.37,
+  "endCardHoldSec": 5.7,
+  "camera": "Shallow-focus close-ups of hands, eyes and screen; macro over the Dock; slow push-ins.",
+  "presentation": "Real app filmed on a real MacBook in a dim room, mixed with clean full-screen captures; the camera bubble and zoom features shown in-frame.",
+  "type": "Small white sans over footage, 3 to 6 words, two-part lines ('Focus on your ideas' / 'We'll take care of the rest', 'Your camera' / 'Your layout').",
+  "transitions": "Hard cuts accelerating to about one per second at the peak; then an 11 s quiet stretch; feature beats cut on the music after.",
+  "music": "Builds to the loudest point at 33 to 37 s (about -7 dB), then drops by up to 27 dB to a quiet pad from 37.5 to 48.5 s while the old recording goes in the Trash; the beat returns at 49 s with the reveal.",
+  "idea": "Live the pain first (a failed screen recording), go quiet, then show the fix: the gap is the turn of the story.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/MxAa8g8qFz4.mp4",
+  "wordsPerCard": [
+   2,
+   4
+  ],
+  "typeCapHeightPctOfFrame": 3,
+  "endCardLevelVsLoudestDb": -7.3,
+  "firstCutSec": 5.839,
+  "loudest4sInside": "peak",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 49.0,
+    "jumpDb": 15.2,
+    "onDetectedCut": false
+   },
+   "endCard": {
+    "at": 76.326,
+    "jumpDb": -1.2,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "6dIwFoQ0eVg",
+  "title": "Introducing Linear Releases",
+  "company": "Linear",
+  "channel": "Linear",
+  "url": "https://www.youtube.com/watch?v=6dIwFoQ0eVg",
+  "year": 2026,
+  "format": "music-led, motion design (rebuilt UI)",
+  "musicLed": true,
+  "lengthSec": 30.07,
+  "measuredSpan": null,
+  "resolution": "1920x960",
+  "fps": 60.0,
+  "tempoBpm": 112.3,
+  "beatSalience": 2.11,
+  "beatCount": 50,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 4.7,
+    "durationSec": 4.7,
+    "share": 0.156,
+    "cuts": 1,
+    "cutsPerMin": 12.8
+   },
+   {
+    "name": "build",
+    "start": 4.7,
+    "end": 15.6,
+    "durationSec": 10.9,
+    "share": 0.362,
+    "cuts": 2,
+    "cutsPerMin": 11.0
+   },
+   {
+    "name": "peak",
+    "start": 15.6,
+    "end": 21.7,
+    "durationSec": 6.1,
+    "share": 0.203,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "reveal",
+    "start": 21.7,
+    "end": 26.0,
+    "durationSec": 4.3,
+    "share": 0.143,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 26.0,
+    "end": 30.1,
+    "durationSec": 4.1,
+    "share": 0.136,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 0,
+    "0.3": 0,
+    "0.4": 0
+   }
+  },
+  "cutTimes": [
+   4.683,
+   9.067,
+   15.567,
+   21.733
+  ],
+  "cutCount": 4,
+  "cutsPerMinOverall": 8.0,
+  "onBeatShare": 0.5,
+  "chanceOnBeatShare": 0.222,
+  "cutsInBeatSpan": 4,
+  "onOnsetShare": 0.5,
+  "chanceOnOnsetShare": 0.139,
+  "beatPhaseR": null,
+  "intervalOnGridShare": 0.0,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 3,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   17.75,
+   21.75,
+   -21.2
+  ],
+  "silences": [
+   [
+    28.971,
+    29.368
+   ],
+   [
+    29.368,
+    30.07
+   ]
+  ],
+  "lastBigHitSec": 24.96,
+  "endCardHoldSec": 4.1,
+  "camera": "Slow lateral drift and tilt across branching issue lines; boards fanned in 3D depth.",
+  "presentation": "Abstract rebuilt data (issue ids on branching curves) and tilted release boards, grey on black.",
+  "type": "Monospace capitals with a block cursor typed on, 1 to 4 words ('PLAN AND TRACK RELEASES', 'RELEASES', 'AVAILABLE NOW'), small.",
+  "transitions": "Soft dissolves through black; no hard cuts.",
+  "music": "Quiet ambient bed (-22 to -30 dB); loudest 17.8 to 21.8 s, then it thins under the type-on and fades on the logo.",
+  "idea": "Releases drawn as a river of issues branching and merging: the data itself is the visual.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/6dIwFoQ0eVg.mp4",
+  "wordsPerCard": [
+   1,
+   4
+  ],
+  "typeCapHeightPctOfFrame": 2,
+  "endCardLevelVsLoudestDb": -21.2,
+  "firstCutSec": 4.683,
+  "loudest4sInside": "peak",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 21.733,
+    "jumpDb": -0.2,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 26.0,
+    "jumpDb": 4.9,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "Mi173xGb0ZA",
+  "title": "New Raycast. Coming 2026",
+  "company": "Raycast",
+  "channel": "Raycast",
+  "url": "https://www.youtube.com/watch?v=Mi173xGb0ZA",
+  "year": 2025,
+  "format": "music-led, motion design (rebuilt UI)",
+  "musicLed": true,
+  "lengthSec": 38.592,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 30.0,
+  "tempoBpm": 129.2,
+  "beatSalience": 2.84,
+  "beatCount": 56,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 4.0,
+    "durationSec": 4.0,
+    "share": 0.104,
+    "cuts": 1,
+    "cutsPerMin": 15.0
+   },
+   {
+    "name": "build",
+    "start": 4.0,
+    "end": 26.2,
+    "durationSec": 22.2,
+    "share": 0.575,
+    "cuts": 7,
+    "cutsPerMin": 18.9
+   },
+   {
+    "name": "gap",
+    "start": 26.2,
+    "end": 28.3,
+    "durationSec": 2.1,
+    "share": 0.054,
+    "cuts": 1,
+    "cutsPerMin": 28.6
+   },
+   {
+    "name": "reveal",
+    "start": 28.3,
+    "end": 36.0,
+    "durationSec": 7.7,
+    "share": 0.2,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 36.0,
+    "end": 38.6,
+    "durationSec": 2.6,
+    "share": 0.067,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 7,
+    "0.3": 5,
+    "0.4": 1
+   }
+  },
+  "cutTimes": [
+   3.667,
+   5.667,
+   8.9,
+   14.0,
+   20.233,
+   22.467,
+   24.2,
+   26.167,
+   28.267
+  ],
+  "cutCount": 9,
+  "cutsPerMinOverall": 14.0,
+  "onBeatShare": 0.286,
+  "chanceOnBeatShare": 0.268,
+  "cutsInBeatSpan": 7,
+  "onOnsetShare": 0.286,
+  "chanceOnOnsetShare": 0.312,
+  "beatPhaseR": 0.311,
+  "intervalOnGridShare": 0.25,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 8,
+  "gapBeforeReveal": {
+   "start": 26.75,
+   "end": 28.0,
+   "lengthSec": 1.25,
+   "depthDb": 13.6,
+   "baselineDb": -8.3
+  },
+  "loudest4s": [
+   21.5,
+   25.5,
+   -8.5
+  ],
+  "silences": [
+   [
+    38.282,
+    38.592
+   ]
+  ],
+  "lastBigHitSec": 24.73,
+  "endCardHoldSec": 2.6,
+  "camera": "Extreme macro on the launcher with shallow depth of field; slow slides over a black chrome surface.",
+  "presentation": "Rebuilt launcher UI isolated on liquid black chrome; one element at a time (search field, emoji grid, voice wave).",
+  "type": "Tiny monospace caps with wide spacing, 2 to 4 words per card ('NEW LAUNCHER DESIGN', 'NEW RAYCAST COMING 2026'), one card per second at the end.",
+  "transitions": "Slides and focus pulls; hard cut to black for the type cards.",
+  "music": "Loud, punchy bed (-8 dB) with clear dips; a 2 s dip at 26 to 28 s under 'Checking for updates...' then the loudest hit at 28.3 s on the cut to the type cards.",
+  "idea": "Treat the launcher like jewellery: macro lens, black chrome, one control at a time.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/Mi173xGb0ZA.mp4",
+  "wordsPerCard": [
+   2,
+   4
+  ],
+  "typeCapHeightPctOfFrame": 1.5,
+  "endCardLevelVsLoudestDb": -25.8,
+  "firstCutSec": 3.667,
+  "loudest4sInside": "build",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 28.267,
+    "jumpDb": 9.1,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 36.0,
+    "jumpDb": 2.4,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "ISYIEmQxs2M",
+  "title": "Introducing Apple Creator Studio",
+  "company": "Apple",
+  "channel": "Apple",
+  "url": "https://www.youtube.com/watch?v=ISYIEmQxs2M",
+  "year": 2026,
+  "format": "music-led, kinetic type + UI",
+  "musicLed": true,
+  "lengthSec": 35.085,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 23.976,
+  "tempoBpm": 117.5,
+  "beatSalience": 6.12,
+  "beatCount": 57,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 3.0,
+    "durationSec": 3.0,
+    "share": 0.086,
+    "cuts": 1,
+    "cutsPerMin": 20.0
+   },
+   {
+    "name": "build",
+    "start": 3.0,
+    "end": 16.0,
+    "durationSec": 13.0,
+    "share": 0.371,
+    "cuts": 8,
+    "cutsPerMin": 36.9
+   },
+   {
+    "name": "peak",
+    "start": 16.0,
+    "end": 26.0,
+    "durationSec": 10.0,
+    "share": 0.285,
+    "cuts": 4,
+    "cutsPerMin": 24.0
+   },
+   {
+    "name": "reveal",
+    "start": 26.0,
+    "end": 29.0,
+    "durationSec": 3.0,
+    "share": 0.086,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 29.0,
+    "end": 30.0,
+    "durationSec": 1.0,
+    "share": 0.029,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 1,
+    "0.3": 1,
+    "0.4": 1
+   }
+  },
+  "cutTimes": [
+   1.627,
+   3.253,
+   7.007,
+   7.841,
+   8.342,
+   9.718,
+   11.845,
+   12.387,
+   15.891,
+   17.809,
+   18.727,
+   23.357,
+   25.692
+  ],
+  "cutCount": 13,
+  "cutsPerMinOverall": 22.2,
+  "onBeatShare": 0.077,
+  "chanceOnBeatShare": 0.24,
+  "cutsInBeatSpan": 13,
+  "onOnsetShare": 0.154,
+  "chanceOnOnsetShare": 0.468,
+  "beatPhaseR": 0.415,
+  "intervalOnGridShare": 0.25,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 12,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   18.0,
+   22.0,
+   -13.8
+  ],
+  "silences": [
+   [
+    0.0,
+    0.264
+   ],
+   [
+    29.491,
+    35.085
+   ]
+  ],
+  "lastBigHitSec": 27.54,
+  "endCardHoldSec": 1.0,
+  "camera": "Mostly flat; device and UI crops scale in; a hand enters frame once.",
+  "presentation": "Black stage; app timelines and canvases as isolated objects; app icons as a Dock row.",
+  "type": "The star: one word or two per card ('One', 'Endless', 'Prompt it.', 'Perform it.', 'Scrap it.'), large, each word animated in its own style (blur, glitch, colour, distortion).",
+  "transitions": "Type morphs and in-place style changes; almost no hard cuts (1 at 0.30).",
+  "music": "Steady bed from 1 s; a dip at 22 s; last hits at 25 to 28.5 s; then 5.6 s of silent black.",
+  "idea": "Verbs as the montage: each word is styled the way the app would make it.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/ISYIEmQxs2M.mp4",
+  "wordsPerCard": [
+   1,
+   2
+  ],
+  "typeCapHeightPctOfFrame": 8,
+  "endCardLevelVsLoudestDb": -22.2,
+  "firstCutSec": 1.627,
+  "loudest4sInside": "peak",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 25.692,
+    "jumpDb": 3.1,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 29.0,
+    "jumpDb": -20.6,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "PHvw0IP7dEU",
+  "title": "Vercel Ship 2024",
+  "company": "Vercel",
+  "channel": "Vercel",
+  "url": "https://www.youtube.com/watch?v=PHvw0IP7dEU",
+  "year": 2024,
+  "format": "music-led, motion design (macro of web page)",
+  "musicLed": true,
+  "lengthSec": 35.921,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 60.0,
+  "tempoBpm": 117.5,
+  "beatSalience": 3.7,
+  "beatCount": 54,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 3.0,
+    "durationSec": 3.0,
+    "share": 0.084,
+    "cuts": 1,
+    "cutsPerMin": 20.0
+   },
+   {
+    "name": "build",
+    "start": 3.0,
+    "end": 16.3,
+    "durationSec": 13.3,
+    "share": 0.37,
+    "cuts": 7,
+    "cutsPerMin": 31.6
+   },
+   {
+    "name": "peak",
+    "start": 16.3,
+    "end": 20.0,
+    "durationSec": 3.7,
+    "share": 0.103,
+    "cuts": 1,
+    "cutsPerMin": 16.2
+   },
+   {
+    "name": "reveal",
+    "start": 20.0,
+    "end": 24.0,
+    "durationSec": 4.0,
+    "share": 0.111,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 24.0,
+    "end": 33.1,
+    "durationSec": 9.1,
+    "share": 0.253,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.08,
+   "debounceSec": 0.5,
+   "note": "soft-cut film: low threshold to catch cuts between similar dark/light UI frames",
+   "countsAtThreshold": {
+    "0.25": 6,
+    "0.3": 6,
+    "0.4": 5
+   }
+  },
+  "cutTimes": [
+   1.117,
+   6.1,
+   8.267,
+   11.0,
+   12.333,
+   14.567,
+   15.367,
+   16.267,
+   19.917
+  ],
+  "cutCount": 9,
+  "cutsPerMinOverall": 15.0,
+  "onBeatShare": 0.333,
+  "chanceOnBeatShare": 0.23,
+  "cutsInBeatSpan": 9,
+  "onOnsetShare": 0.556,
+  "chanceOnOnsetShare": 0.517,
+  "beatPhaseR": 0.141,
+  "intervalOnGridShare": 0.0,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 8,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   21.75,
+   25.75,
+   -8.7
+  ],
+  "silences": [
+   [
+    33.147,
+    35.921
+   ]
+  ],
+  "lastBigHitSec": 25.7,
+  "endCardHoldSec": 9.1,
+  "camera": "Macro, shallow-focus tilts across a printed-looking page; letters drift past the lens.",
+  "presentation": "The event website itself, shot as a physical object with depth of field; particles dissolve type and logo.",
+  "type": "Huge cut-up 'SHIP' letters, then small monospace date and URL cards ('23 MAY 2024 NEW YORK CITY').",
+  "transitions": "Particle dissolves and focus pulls; a few hard cuts.",
+  "music": "Sparse first 10 s, then the bed kicks in at 11 s and holds -9 dB from 20 to 28 s; fades out over the wordmark.",
+  "idea": "Make a web page feel physical: macro lens, depth of field, ink-like particles.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/PHvw0IP7dEU.mp4",
+  "wordsPerCard": [
+   1,
+   4
+  ],
+  "typeCapHeightPctOfFrame": 2,
+  "endCardLevelVsLoudestDb": -13.0,
+  "firstCutSec": 1.117,
+  "loudest4sInside": "reveal",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 19.917,
+    "jumpDb": 6.0,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 24.0,
+    "jumpDb": 1.0,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "NHodnYFUT_I",
+  "title": "All the launches at Config 2025 | Figma",
+  "company": "Figma",
+  "channel": "Figma",
+  "url": "https://www.youtube.com/watch?v=NHodnYFUT_I",
+  "year": 2025,
+  "format": "music-led, motion design (real UI + graphics)",
+  "musicLed": true,
+  "lengthSec": 81.177,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 24.0,
+  "tempoBpm": 129.2,
+  "beatSalience": 6.56,
+  "beatCount": 145,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 4.5,
+    "durationSec": 4.5,
+    "share": 0.055,
+    "cuts": 3,
+    "cutsPerMin": 40.0
+   },
+   {
+    "name": "build",
+    "start": 4.5,
+    "end": 70.5,
+    "durationSec": 66.0,
+    "share": 0.813,
+    "cuts": 54,
+    "cutsPerMin": 49.1
+   },
+   {
+    "name": "peak",
+    "start": 70.5,
+    "end": 72.6,
+    "durationSec": 2.1,
+    "share": 0.026,
+    "cuts": 9,
+    "cutsPerMin": 257.1
+   },
+   {
+    "name": "reveal",
+    "start": 72.6,
+    "end": 77.0,
+    "durationSec": 4.4,
+    "share": 0.054,
+    "cuts": 1,
+    "cutsPerMin": 13.6
+   },
+   {
+    "name": "endCard",
+    "start": 77.0,
+    "end": 81.2,
+    "durationSec": 4.2,
+    "share": 0.052,
+    "cuts": 1,
+    "cutsPerMin": 14.3
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 80,
+    "0.3": 69,
+    "0.4": 52
+   }
+  },
+  "cutTimes": [
+   1.667,
+   2.583,
+   3.083,
+   4.5,
+   6.5,
+   6.667,
+   7.583,
+   8.833,
+   10.0,
+   11.25,
+   11.833,
+   12.0,
+   13.333,
+   13.5,
+   14.833,
+   17.0,
+   17.667,
+   18.25,
+   19.167,
+   19.75,
+   20.333,
+   21.5,
+   22.167,
+   23.417,
+   24.083,
+   25.333,
+   26.75,
+   28.0,
+   29.5,
+   31.25,
+   32.5,
+   32.667,
+   32.917,
+   35.417,
+   37.5,
+   38.917,
+   40.333,
+   41.167,
+   41.333,
+   42.333,
+   42.5,
+   43.833,
+   47.083,
+   47.25,
+   49.417,
+   51.083,
+   53.0,
+   53.167,
+   53.667,
+   54.5,
+   56.083,
+   57.583,
+   59.583,
+   60.5,
+   64.417,
+   65.833,
+   67.167,
+   70.167,
+   71.0,
+   71.167,
+   71.333,
+   71.5,
+   71.667,
+   71.833,
+   72.0,
+   72.167,
+   72.333,
+   74.25,
+   77.25
+  ],
+  "cutCount": 69,
+  "cutsPerMinOverall": 51.0,
+  "onBeatShare": 0.268,
+  "chanceOnBeatShare": 0.26,
+  "cutsInBeatSpan": 56,
+  "onOnsetShare": 0.571,
+  "chanceOnOnsetShare": 0.638,
+  "beatPhaseR": 0.059,
+  "intervalOnGridShare": 0.255,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 51,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   71.75,
+   75.75,
+   -12.6
+  ],
+  "silences": [
+   [
+    0.0,
+    0.408
+   ],
+   [
+    79.36,
+    81.177
+   ]
+  ],
+  "lastBigHitSec": 63.2,
+  "endCardHoldSec": 4.2,
+  "camera": "Flat 2D; scale snaps, slides and quick zooms to the cursor.",
+  "presentation": "Real Figma UI cropped tight with named multiplayer cursors; product names on full-frame colour cards; heavy illustrated artwork as content.",
+  "type": "Product name cards, 2 words, medium size, often split into a grid ('Fig/ma Sit/es'); end line 'All in Figma'.",
+  "transitions": "Hard cuts on a fast grid (69 in 81 s), shape wipes, a 2 s flash montage (9 cuts in 71 to 73 s).",
+  "music": "Bed in from 1 s, steady around -15 dB, loudest 72 to 76 s on the closing line, out by 79 s.",
+  "idea": "A chaptered product roll call (Sites, Make, Draw, Buzz), each chapter a name card then two or three cuts of the product.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/NHodnYFUT_I.mp4",
+  "wordsPerCard": [
+   1,
+   3
+  ],
+  "typeCapHeightPctOfFrame": 7,
+  "endCardLevelVsLoudestDb": -34.0,
+  "firstCutSec": 1.667,
+  "loudest4sInside": "reveal",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 72.333,
+    "jumpDb": -0.9,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 77.25,
+    "jumpDb": -1.3,
+    "onDetectedCut": true
+   }
+  }
+ },
+ {
+  "id": "0wCIP2Ox-EQ",
+  "title": "All the Launches at Config 2024 | Figma",
+  "company": "Figma",
+  "channel": "Figma",
+  "url": "https://www.youtube.com/watch?v=0wCIP2Ox-EQ",
+  "year": 2024,
+  "format": "music-led, motion design (real UI + graphics)",
+  "musicLed": true,
+  "lengthSec": 80.062,
+  "measuredSpan": null,
+  "resolution": "1920x1080",
+  "fps": 24.0,
+  "tempoBpm": 107.7,
+  "beatSalience": 4.92,
+  "beatCount": 140,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 8.0,
+    "durationSec": 8.0,
+    "share": 0.1,
+    "cuts": 10,
+    "cutsPerMin": 75.0
+   },
+   {
+    "name": "build",
+    "start": 8.0,
+    "end": 74.0,
+    "durationSec": 66.0,
+    "share": 0.824,
+    "cuts": 27,
+    "cutsPerMin": 24.5
+   },
+   {
+    "name": "reveal",
+    "start": 74.0,
+    "end": 76.0,
+    "durationSec": 2.0,
+    "share": 0.025,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   },
+   {
+    "name": "endCard",
+    "start": 76.0,
+    "end": 80.1,
+    "durationSec": 4.1,
+    "share": 0.051,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 45,
+    "0.3": 38,
+    "0.4": 27
+   }
+  },
+  "cutTimes": [
+   0.125,
+   2.375,
+   3.625,
+   3.792,
+   5.042,
+   5.208,
+   5.375,
+   5.542,
+   6.292,
+   6.625,
+   6.792,
+   8.708,
+   10.125,
+   12.208,
+   14.333,
+   17.083,
+   17.708,
+   19.167,
+   19.833,
+   22.375,
+   25.417,
+   25.625,
+   25.792,
+   26.0,
+   26.292,
+   26.542,
+   26.75,
+   26.875,
+   32.125,
+   44.042,
+   50.458,
+   52.167,
+   55.875,
+   58.083,
+   60.708,
+   64.625,
+   67.375,
+   73.958
+  ],
+  "cutCount": 38,
+  "cutsPerMinOverall": 28.5,
+  "onBeatShare": 0.237,
+  "chanceOnBeatShare": 0.216,
+  "cutsInBeatSpan": 38,
+  "onOnsetShare": 0.553,
+  "chanceOnOnsetShare": 0.614,
+  "beatPhaseR": 0.054,
+  "intervalOnGridShare": 0.292,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 24,
+  "gapBeforeReveal": {
+   "start": 72.5,
+   "end": 72.75,
+   "lengthSec": 0.25,
+   "depthDb": 13.1,
+   "baselineDb": -9.8
+  },
+  "loudest4s": [
+   40.0,
+   44.0,
+   -10.8
+  ],
+  "silences": [],
+  "lastBigHitSec": 75.6,
+  "endCardHoldSec": 4.1,
+  "camera": "Flat 2D; snap zooms to the cursor; giant cursor as a character.",
+  "presentation": "Real UI cropped tight and scaled up, with an oversized black cursor; product names on colour cards.",
+  "type": "Product names on colour cards, 2 words ('Figma Slides', 'Dev Mode', 'Figma AI'), white, medium.",
+  "transitions": "Hard cuts, stop-motion shape animation in the hook, scale wipes.",
+  "music": "Even bed from frame 1 at about -12 dB with no dynamic arc; fades in the last 2 s.",
+  "idea": "Roll call again: one colour card per launch, then the cursor does the talking.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/0wCIP2Ox-EQ.mp4",
+  "wordsPerCard": [
+   2,
+   2
+  ],
+  "typeCapHeightPctOfFrame": 7,
+  "endCardLevelVsLoudestDb": -13.5,
+  "firstCutSec": 0.125,
+  "loudest4sInside": "build",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 73.958,
+    "jumpDb": 0.9,
+    "onDetectedCut": true
+   },
+   "endCard": {
+    "at": 76.0,
+    "jumpDb": 1.1,
+    "onDetectedCut": false
+   }
+  }
+ },
+ {
+  "id": "jGztGfRujSE",
+  "title": "iOS 26: Introducing Liquid Glass",
+  "company": "Apple",
+  "channel": "Apple",
+  "url": "https://www.youtube.com/watch?v=jGztGfRujSE",
+  "year": 2025,
+  "format": "presenter-led (WWDC keynote segment)",
+  "musicLed": false,
+  "lengthSec": 273.833,
+  "measuredSpan": [
+   0,
+   120.0
+  ],
+  "resolution": "1920x1080",
+  "fps": 29.97,
+  "tempoBpm": 117.5,
+  "beatSalience": 2.8,
+  "beatCount": 233,
+  "sections": [
+   {
+    "name": "hook",
+    "start": 0,
+    "end": 12.3,
+    "durationSec": 12.3,
+    "share": 0.103,
+    "cuts": 4,
+    "cutsPerMin": 19.5
+   },
+   {
+    "name": "build",
+    "start": 12.3,
+    "end": 104.3,
+    "durationSec": 92.0,
+    "share": 0.767,
+    "cuts": 22,
+    "cutsPerMin": 14.3
+   },
+   {
+    "name": "reveal",
+    "start": 104.3,
+    "end": 113.0,
+    "durationSec": 8.7,
+    "share": 0.073,
+    "cuts": 0,
+    "cutsPerMin": 0.0
+   }
+  ],
+  "cutDetection": {
+   "threshold": 0.3,
+   "debounceSec": 0.1,
+   "note": "hard cuts; dissolves and morphs are missed",
+   "countsAtThreshold": {
+    "0.25": 29,
+    "0.3": 29,
+    "0.4": 25
+   }
+  },
+  "cutTimes": [
+   3.37,
+   5.606,
+   7.407,
+   9.743,
+   12.312,
+   20.654,
+   25.325,
+   27.661,
+   29.329,
+   31.298,
+   52.019,
+   57.09,
+   59.826,
+   61.895,
+   63.764,
+   67.2,
+   70.737,
+   76.443,
+   78.545,
+   80.614,
+   84.785,
+   86.787,
+   88.021,
+   90.824,
+   92.526,
+   97.064,
+   99.8,
+   104.304,
+   119.586
+  ],
+  "cutCount": 29,
+  "cutsPerMinOverall": 14.5,
+  "onBeatShare": 0.179,
+  "chanceOnBeatShare": 0.234,
+  "cutsInBeatSpan": 28,
+  "onOnsetShare": 0.643,
+  "chanceOnOnsetShare": 0.724,
+  "beatPhaseR": 0.113,
+  "intervalOnGridShare": 0.321,
+  "intervalOnGridChance": 0.25,
+  "intervalsTested": 28,
+  "gapBeforeReveal": null,
+  "loudest4s": [
+   5.75,
+   9.75,
+   -14.1
+  ],
+  "silences": [],
+  "lastBigHitSec": 99.92,
+  "endCardHoldSec": null,
+  "camera": "Slow architectural glides in the hook; presenter on a slow dolly; product macros with slow orbit; the reveal is a slow push over a dark glass rim.",
+  "presentation": "Devices in hand and on desks; UI elements rebuilt as glass in extreme macro; presenter between.",
+  "type": "Title 'Liquid Glass' in glass material, large, centred, only once.",
+  "transitions": "Hard cuts and dissolves; the reveal fades from dark.",
+  "music": "Voice-led; a music bed under the hook; the reveal at 104 s rides a swell (loudest of the back half at 107 s).",
+  "idea": "Build the material as an object before naming it; the name appears made of the material.",
+  "localFile": "~/Library/Caches/photonz-sizzle-refs/films/jGztGfRujSE.mp4",
+  "wordsPerCard": [
+   2,
+   2
+  ],
+  "typeCapHeightPctOfFrame": 10,
+  "endCardLevelVsLoudestDb": null,
+  "firstCutSec": 3.37,
+  "loudest4sInside": "hook",
+  "keyCutLevelJumpDb": {
+   "reveal": {
+    "at": 104.304,
+    "jumpDb": 2.3,
+    "onDetectedCut": true
+   }
+  }
+ }
+]

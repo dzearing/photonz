@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-11-29-agent-sizzle-reel-benchmark-ghoztty-1080p-of-a-4k-edit.mp4",
+    "title": "Agent sizzle reel benchmark: Ghoztty (1080p of a 4K edit)",
+    "added": "2026-11-29T00:10:56.395Z",
+    "task": "an-agent-makes-a-sizzle-reel-of-a-real-app-end-t",
+    "madeOn": "main 0cd452d1c (0.25.0), Photonz Probe, MCP tools only",
+    "kind": "sample",
+    "notes": "Built on a 3840x2160 canvas; 4K master kept outside the repo. Same structure as the Photonz reel, different loops. Drop shots are thin because the recordings are mostly empty panes."
+  },
+  {
+    "file": "2026-11-29-agent-sizzle-reel-benchmark-photonz.mp4",
+    "title": "Agent sizzle reel benchmark: Photonz",
+    "added": "2026-11-29T00:10:56.326Z",
+    "task": "an-agent-makes-a-sizzle-reel-of-a-real-app-end-t",
+    "madeOn": "main 0cd452d1c (0.25.0), Photonz Probe, MCP tools only",
+    "kind": "sample",
+    "notes": "46 s on a 128 BPM grid: pad hook, build with push-ins, 0.94 s silence at 29.1 s, half-bar montage drop, end card. Footage is History bug-report recordings, which is the biggest weakness."
+  },
+  {
     "file": "2026-11-27-50-track-timeline-zoom-after-edge-names-shown-as-pictures.mp4",
     "title": "50 track timeline zoom, after: edge names shown as pictures",
     "added": "2026-11-27T06:36:05.066Z",
