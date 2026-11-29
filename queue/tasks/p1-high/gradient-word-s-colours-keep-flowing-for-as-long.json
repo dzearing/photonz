@@ -1,0 +1,36 @@
+{
+  "id": "gradient-word-s-colours-keep-flowing-for-as-long",
+  "title": "Gradient Word's colours keep flowing for as long as the title is up, with speed and direction you can set",
+  "goal": "On the Gradient Word title the colours sweep through the words once as they land and then freeze for the rest of the title, which reads as the animation dying. By default the colours should keep flowing smoothly until the title leaves, and the person (and an agent) should be able to set how fast, which way, and whether it flows forever, settles, or speeds up and slows down.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 21,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T01:46:04.897Z",
+  "updated": "2026-11-29T01:46:05.084Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28, on a screenshot of the benchmark reel at 0:16 (\"Now it moves.\" in the Gradient Word title): \"in this transition I keep seeing the colors animate and then stop. They don't stay animated, or speed up or slow down, just stop. probably need to make this default to continuously animate, with some knobs\". They call it a transition; it is the Gradient Word title page.\n\nReproduced by the intake window on queue/reels/2026-11-29-agent-sizzle-reel-benchmark-photonz.mp4, crop over the words, mean abs difference between frames 0.1 s apart: the title cuts in at 15.0 s, the words change until about 16.6 s, then 0.00 to 0.05 from 16.6 to 18.2 s (dead still) until the next shot. The held frame shows the full spectrum, blue through orange, not white.\n\nCause, as designed: Sources/PhotonzCore/TitleSetCalm.swift ~256-271 (case .gradientWord) keys gradientShift from 100 to 0 over 1600 ms with easeOut, one wash, commented \"washes through the words once as they land, then holds still on white\". Note the comment says it holds on white but the export holds on the full spectrum: check which one the stops (length 2.2, shift 1) actually give, and fix the comment either way. The entrance is in the same file ~137 (blurIn 900 ms).\n\nPrior art to reuse rather than reinvent: MotionRepeat in Sources/PhotonzCore/LayerMotion.swift ~843-890 (Once, a count, Forever, and there and back, built for animated icons); gradientShift is a MotionProperty (LayerMotion.swift:53, key lane in KeyLanes.swift:108; Layer.swift:126 documents it). A seamless forever flow needs the gradient to wrap (the stops repeat across the shift range) or to go there and back; a one-way repeat on today's stops snaps, which is the jump cut MotionRepeat's own comment warns about.\n\nTraps: the title's hold length varies with how long the person makes it, so the flow must run off the title's own clock, not a fixed number of cycles. Do not change any other title page's motion. The Apple Intelligence reference (the mock page docs/design/mocks/pages/video-titles-apple.html, page 08) is the look target for the default speed. Agent reach: the reel tasks (every-reel-feature-photonz-already-has-is-reacha) want title settings reachable through the tools; expose the knobs there too.\n\nOverlaps: kinetic-type-that-hits-letters-words-and-lines-a (seq 55) covers continuous motion on type broadly; this one is narrower and ahead of it. title-pages-that-look-like-apple-designed-them (done) designed the wash-once; the user's ask now wins over that design.",
+  "acceptance": [
+    "Reproduced first at Next defaults: a Gradient Word title held 4 s or more, export it and measure the mean frame-to-frame difference over the words at 10 fps. Today it falls to 0.00 about 1.6 s after the title starts and stays there (measured by the intake window on the benchmark reel, below). Put the before numbers and a contact sheet in the audit.",
+    "Default: the colours flow continuously and seamlessly for the whole time the title is up, with no visible jump where the cycle repeats (a gradient that wraps, or one that goes there and back, never a snap back to the start). Measured bar: over every 0.5 s window from the end of the entrance to the start of the exit, the mean difference between frames 0.1 s apart is above a floor the audit states and never 0.00, and the largest single-frame difference in the hold is no more than 3 times the median (no seam jump). Today's export fails both.",
+    "Knobs on the title, in the inspector where the title's other settings live and reachable by an agent through the tools: speed (a slider, with the default reading like Apple Intelligence's slow shimmer, not a strobe), direction (left to right, right to left, and back and forth), and behaviour (flow forever, the default; settle, which is today's wash-once-then-hold; and pulse, which speeds up and slows down on a slow cycle). Each knob is one undo step and changes the canvas live while playing.",
+    "The entrance and exit still play as today: the blur-in lands with the colours already moving, and the exit carries the flow until the words are gone (no freeze before the exit).",
+    "Same knobs work on any text whose words are filled with a gradient, not just this title page, if that falls out of the same change; say in the audit whether it did.",
+    "Speed: the flow costs nothing measurable on playback; note the frame time on a 1080p edit holding the title before and after.",
+    "A walk at Next defaults: insert Gradient Word, play past 2 s, check the words are still changing; set behaviour to Settle, check they stop; set speed and direction, check they change.",
+    "Audit under queue/audits/ with a reel (each behaviour and two speeds, 4 s each) added to the Reels page with queue/bin/reel-add.mjs, a contact sheet, and the measured numbers before and after. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T01:46:04.899Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-29T01:46:05.083Z",
+      "note": "seq 107.8125 -> 21"
+    }
+  ]
+}
