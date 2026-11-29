@@ -274,6 +274,12 @@ public struct PlaytestSetup: Sendable, Equatable {
     /// (its tools' commands run with that HOME too), so a walk that presses
     /// Install never touches the person's Claude Code or Copilot.
     public var agentHome: Bool
+    /// The music model's weights are on the Mac and its tools are not: the
+    /// probe looks for the music model in a folder of the walk's own holding
+    /// clones of the Mac's weights and nothing else, so a walk that presses
+    /// Settings > Music's Download builds the tools every time, whether or
+    /// not this Mac has set the model up already.
+    public var musicToolsMissing: Bool
     /// Ask plans for a Mac of this memory size (one `AskMacSizes.sold`, in
     /// GB) instead of this one's, so a walk about what an 8 GB Mac is offered
     /// means the same on a 64 GB Mac. Nil means this Mac.
@@ -305,7 +311,7 @@ public struct PlaytestSetup: Sendable, Equatable {
                 screenWideWindow: Bool = false,
                 front: Bool = false, behindLook: Bool = false, shown: Bool = false,
                 history: Int? = nil, timedWithoutMarkers: Bool = false, askModelMissing: Bool = false,
-                askModelsOnly: [String]? = nil, offline: Bool = false, agentHome: Bool = false, askMac: Int? = nil,
+                askModelsOnly: [String]? = nil, offline: Bool = false, agentHome: Bool = false, musicToolsMissing: Bool = false, askMac: Int? = nil,
                 askSearch: Int? = nil, askReplies: [String] = [], askSeconds: Int? = nil,
                 referenceEdit: Int? = nil, wideEdit: Int? = nil) {
         self.referenceEdit = referenceEdit
@@ -316,6 +322,7 @@ public struct PlaytestSetup: Sendable, Equatable {
         self.askSearch = askSearch
         self.offline = offline
         self.agentHome = agentHome
+        self.musicToolsMissing = musicToolsMissing
         self.askModelsOnly = askModelsOnly
         self.timedWithoutMarkers = timedWithoutMarkers
         self.askModelMissing = askModelMissing
@@ -336,7 +343,7 @@ public struct PlaytestSetup: Sendable, Equatable {
     public var isEmpty: Bool {
         forget.isEmpty && captures.isEmpty && scratch.isEmpty && expectNoControl.isEmpty
             && flags.isEmpty && timelineOpen == nil && !timelineRoom && !screenWideWindow && !front && !behindLook && !shown && history == nil && !timedWithoutMarkers
-            && !askModelMissing && askModelsOnly == nil && !offline && !agentHome && askMac == nil && askSearch == nil && askReplies.isEmpty
+            && !askModelMissing && askModelsOnly == nil && !offline && !agentHome && !musicToolsMissing && askMac == nil && askSearch == nil && askReplies.isEmpty
             && askSeconds == nil && referenceEdit == nil && wideEdit == nil
     }
 
@@ -347,7 +354,7 @@ public struct PlaytestSetup: Sendable, Equatable {
     }
 
     /// The known keys, named in the error when a walk uses another one.
-    static let knownKeys = ["agentHome", "askMac", "askModelMissing", "askModelsOnly", "askReplies", "askSearch", "askSeconds", "behindLook", "captures", "expectNoControl", "flags", "forget", "front", "history", "offline", "referenceEdit", "scratch", "screenWideWindow", "shown",
+    static let knownKeys = ["agentHome", "askMac", "askModelMissing", "askModelsOnly", "askReplies", "askSearch", "askSeconds", "behindLook", "captures", "expectNoControl", "flags", "forget", "front", "history", "musicToolsMissing", "offline", "referenceEdit", "scratch", "screenWideWindow", "shown",
                             "timedWithoutMarkers", "timelineOpen", "timelineRoom", "wideEdit"]
 
     /// The word a walk writes in `forget` to start from a machine that has
@@ -475,6 +482,7 @@ public struct PlaytestSetup: Sendable, Equatable {
                   askModelsOnly: only,
                   offline: try Self.yesOrNo(fields["offline"], field: "offline") ?? false,
                   agentHome: try Self.yesOrNo(fields["agentHome"], field: "agentHome") ?? false,
+                  musicToolsMissing: try Self.yesOrNo(fields["musicToolsMissing"], field: "musicToolsMissing") ?? false,
                   askMac: mac,
                   askSearch: search,
                   askReplies: replies,

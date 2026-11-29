@@ -248,6 +248,11 @@ struct PlaytestSetupRunner {
         if let mac = setup.askMac { said.append("Ask plans for a \(mac) GB Mac") }
         if let seconds = setup.askSeconds { said.append("a request to Ask has \(seconds) s") }
         if setup.offline { said.append(PlaytestSetupRunner.goOffline()) }
+        // Every walk says afresh: the music model as the Mac has it, or its
+        // weights alone in a folder of the walk's own.
+        if setup.musicToolsMissing || MusicServer.walkFolder != nil { MusicServer.shared.stop() }
+        MusicServer.walkFolder = setup.musicToolsMissing ? PlaytestSetupRunner.musicWeightsOnly() : nil
+        if setup.musicToolsMissing { said.append("the music model's weights are on the Mac and its tools are not") }
         // Every walk says afresh: Settings > Agents installs into the real
         // home unless the walk gives it an empty one of its own.
         AgentInstaller.walkHome = setup.agentHome ? PlaytestSetupRunner.emptyAgentHome() : nil
@@ -384,6 +389,23 @@ struct PlaytestSetupRunner {
         AskModelServer.walkFolder = nil
         defer { AskModelServer.walkFolder = walk }
         return AskModelServer.folder
+    }
+
+    /// A folder holding clones of the Mac's music model weights (every size
+    /// it has) and no tools, so Download builds the tools afresh.
+    static func musicWeightsOnly() -> URL {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "photonz-walk-music-model")
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let mac = AskModelServer.folder
+        for choice in MusicModelPlan.choices {
+            for file in choice.files {
+                let to = folder.appending(path: file.name)
+                try? FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? FileManager.default.copyItem(at: mac.appending(path: file.name), to: to)
+            }
+        }
+        return folder
     }
 
     static func askModels(_ ids: [String]) -> URL {

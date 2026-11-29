@@ -572,3 +572,24 @@ struct PlaytestAgentHomeSetupTests {
         }
     }
 }
+
+struct PlaytestMusicToolsMissingSetupTests {
+
+    @Test("it reads yes, and saying nothing uses the Mac's own music model as it is")
+    func reads() throws {
+        let own = try PlaytestScript.decode(Data("""
+        { "setup": { "musicToolsMissing": true }, "steps": [ { "do": "wait", "seconds": 0 } ] }
+        """.utf8))
+        #expect(own.setup.musicToolsMissing)
+        #expect(own.setup.isEmpty == false)
+        let unsaid = try PlaytestScript.decode(Data("""
+        { "setup": { "forget": ["all"] }, "steps": [ { "do": "wait", "seconds": 0 } ] }
+        """.utf8))
+        #expect(unsaid.setup.musicToolsMissing == false)
+        #expect(throws: PlaytestScriptError.self) {
+            try PlaytestScript.decode(Data("""
+            { "setup": { "musicToolsMissing": "yes" }, "steps": [ { "do": "wait", "seconds": 0 } ] }
+            """.utf8))
+        }
+    }
+}

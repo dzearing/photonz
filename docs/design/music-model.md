@@ -112,7 +112,11 @@ in 10 of 10 (4 by the music alone, 6 with the build mixed under).
   and `beats`. The shipped skill's reel recipe scores with `make_music`, falling
   back to a loop only when the model is not set up.
 * Walks: `music-model-in-settings-walk`, `make-music-for-an-edit-walk`,
-  `make-music-from-the-sheet-walk`. All three need the model set up on the Mac.
+  `make-music-from-the-sheet-walk`. All three need the model's weights on the
+  Mac. The Settings walk's setup says `musicToolsMissing`: it gets a folder of
+  its own holding clones of the Mac's weights and no tools, so its Download
+  builds the tools every run whether or not the Mac has set the model up (it
+  failed in a rotating check on 2026-11-29 once the Mac had).
 
 ## Not built yet
 

@@ -23,7 +23,7 @@ final class MusicServer {
     @ObservationIgnored private var starting: Task<Int, Error>?
     @ObservationIgnored private var watch: Task<Void, Never>?
     @ObservationIgnored private let server = AskHelperProcess(name: "music-model") {
-        $0.hasPrefix(MusicModelPlan.toolsFolder(in: AskModelServer.folder).resolvingSymlinksInPath().path)
+        $0.hasPrefix(MusicModelPlan.toolsFolder(in: MusicServer.folder).resolvingSymlinksInPath().path)
     }
 
     enum Failure: Error {
@@ -34,8 +34,13 @@ final class MusicServer {
     }
 
     /// Where its weights and tools live: beside Ask's models, one folder for
-    /// every build of Photonz on the Mac, so it is downloaded once.
-    static var folder: URL { AskModelServer.folder }
+    /// every build of Photonz on the Mac, so it is downloaded once. A walk
+    /// that wants the weights without the tools (`musicToolsMissing`)
+    /// points it at a folder of its own.
+    static var folder: URL { walkFolder ?? AskModelServer.folder }
+
+    /// Set by a walk's setup only (`PlaytestSetup.musicToolsMissing`).
+    static var walkFolder: URL?
 
     /// Where the takes are kept (`MusicModelPlan.takesFolder`).
     static var takesFolder: URL {

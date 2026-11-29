@@ -1,8 +1,9 @@
 {
   "out": "/tmp/photonz-playtest/music-model-in-settings-walk",
-  "seed": "Settings > Music sets up the model Sequence > Make Music writes with, the way the picture model is set up, at Next defaults with no switch touched: one row naming the model, what Mac it needs and its download size before anything starts, Download (which fetches only the files not already on the Mac, then builds its tools with the uv Photonz ships), and Delete once it is set up, with Powered by Stability AI and the licence beside it. Pressing Download on a Mac whose weights are already there builds only the tools. Task photonz-writes-the-music-an-ai-music-model-built.",
+  "seed": "Settings > Music sets up the model Sequence > Make Music writes with, the way the picture model is set up, at Next defaults with no switch touched: one row naming the model, what Mac it needs and its download size before anything starts, Download (which fetches only the files not already on the Mac, then builds its tools with the uv Photonz ships), and Delete once it is set up, with Powered by Stability AI and the licence beside it. Pressing Download on a Mac whose weights are already there builds only the tools; the setup's musicToolsMissing gives the walk a folder of its own with clones of the Mac's weights and no tools, so it means the same whether or not this Mac has set the model up. Task photonz-writes-the-music-an-ai-music-model-built.",
   "setup": {
-    "forget": ["all"]
+    "forget": ["all"],
+    "musicToolsMissing": true
   },
   "steps": [
     { "do": "blankVideo" },
