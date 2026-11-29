@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.088Z",
-  "updated": "2026-11-29T00:14:34.236Z",
+  "updated": "2026-11-29T01:00:29.015Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nThe probe-only playtest harness drives Photonz itself and must stay compiled out of release; whatever the agent uses to drive other apps must be a real, shipped, permission-respecting route. Bound OS permission prompts to once per launch (no prompt loops).",
@@ -56,6 +56,10 @@
     {
       "t": "2026-11-29T00:14:34.235Z",
       "note": "Sizzle benchmark 2026-11-28: the biggest single cost to both reels. Every Photonz and Ghoztty recording in History is a bug-report clip of a full busy desktop (terminals, dashboards, a debug banner, other apps). Zooming in far enough to read a panel upscales a 3456 px recording about 3x (soft at 1080p, very soft at 4K); the drop montage of the Ghoztty reel is mostly empty panes and terminal text. The blind judge's top fix for both: staged, legible close-ups of one feature instead of raw desktop captures."
+    },
+    {
+      "t": "2026-11-29T01:00:29.014Z",
+      "note": "Reel lab batch 1 (2026-11-28): footage was the judge's first or second gap in all 5 reels ('frame-filling tight UI crops', 'rebuilt, isolated UI instead of raw captures', 'legible, varied footage'). History had one Spotify recording, three usable browser recordings, a 'lake photo' recording that was a desktop with 0.75 s of wallpaper, Ghoztty HTML panes showing mojibake, and a recording that turns into Mission Control. Reel 5 reused the same window five times for want of shots."
     }
   ]
 }

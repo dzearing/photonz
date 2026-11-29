@@ -1,5 +1,50 @@
 [
   {
+    "file": "2026-11-29-reel-lab-1-5-cut-it-together-photonz-video-45-s-emotional.mp4",
+    "title": "Reel lab 1.5: Cut it together, Photonz video (45 s, emotional)",
+    "added": "2026-11-29T00:59:11.195Z",
+    "task": "reel-lab-batch-1-five-different-sample-reels-eac",
+    "madeOn": "0.25.0 main d43a14c9c, Photonz Probe via the agent tools",
+    "kind": "sample",
+    "notes": "Judge 4/10. Gaps: the same small window five times, reveal shows nothing new, no hits on the word cards"
+  },
+  {
+    "file": "2026-11-29-reel-lab-1-4-ghoztty-every-pane-60-s-epic-build.mp4",
+    "title": "Reel lab 1.4: Ghoztty, every pane (60 s, epic build)",
+    "added": "2026-11-29T00:59:07.436Z",
+    "task": "reel-lab-batch-1-five-different-sample-reels-eac",
+    "madeOn": "0.25.0 main d43a14c9c, Photonz Probe via the agent tools",
+    "kind": "sample",
+    "notes": "Judge 3/10. Gaps: raw captures of unrelated pages, no 3D camera or macro, a quiet bed for an epic brief"
+  },
+  {
+    "file": "2026-11-29-reel-lab-1-3-search-then-watch-a-web-app-45-s-tense-reveal.mp4",
+    "title": "Reel lab 1.3: Search, then watch, a web app (45 s, tense reveal)",
+    "added": "2026-11-29T00:59:02.370Z",
+    "task": "reel-lab-batch-1-five-different-sample-reels-eac",
+    "madeOn": "0.25.0 main d43a14c9c, Photonz Probe via the agent tools",
+    "kind": "sample",
+    "notes": "Judge 3/10. Gaps: raw page crops bleeding off the frame, metronomic cuts, the hit lands 1.3 s before the reveal cut"
+  },
+  {
+    "file": "2026-11-29-reel-lab-1-2-photonz-every-pixel-measured-30-s-calm-premium.mp4",
+    "title": "Reel lab 1.2: Photonz, every pixel measured (30 s, calm premium)",
+    "added": "2026-11-29T00:58:59.045Z",
+    "task": "reel-lab-batch-1-five-different-sample-reels-eac",
+    "madeOn": "0.25.0 main d43a14c9c, Photonz Probe via the agent tools",
+    "kind": "sample",
+    "notes": "Judge 3/10. Gaps: 2 s of blank grey to open, panels and captions too small, washed backdrop and a reveal with nothing new"
+  },
+  {
+    "file": "2026-11-29-reel-lab-1-1-spotify-play-the-room-15-s-playful.mp4",
+    "title": "Reel lab 1.1: Spotify, play the room (15 s, playful)",
+    "added": "2026-11-29T00:58:58.990Z",
+    "task": "reel-lab-batch-1-five-different-sample-reels-eac",
+    "madeOn": "0.25.0 main d43a14c9c, Photonz Probe via the agent tools",
+    "kind": "sample",
+    "notes": "Judge 4/10. Gaps: UI strips too small to read, hook is a thin strip not a grab, no hits or wipes on the cuts"
+  },
+  {
     "file": "2026-11-29-agent-sizzle-reel-benchmark-ghoztty-1080p-of-a-4k-edit.mp4",
     "title": "Agent sizzle reel benchmark: Ghoztty (1080p of a 4K edit)",
     "added": "2026-11-29T00:10:56.395Z",

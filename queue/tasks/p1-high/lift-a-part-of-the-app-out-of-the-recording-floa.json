@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.803Z",
-  "updated": "2026-11-28T22:05:23.929Z",
+  "updated": "2026-11-29T01:00:29.083Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #17 and #18; Stripe, Linear, Perplexity, Liquid Glass. Spotlight exists (Lens.swift, LensFilter.swift).",
@@ -27,6 +27,10 @@
     {
       "t": "2026-11-28T22:05:23.928Z",
       "note": "seq 12.5 -> 39"
+    },
+    {
+      "t": "2026-11-29T01:00:29.082Z",
+      "note": "Reel lab batch 1 (2026-11-28): the judge's one change for reels 3 and 4 was to rebuild the page or panes as clean isolated elements (one field, one result, one pane) instead of raw crops; reel 2's 'Every edge' panel filled a quarter of the frame. This is the treatment the references use most (Linear Agent, WWDC25, Creator Studio)."
     }
   ]
 }

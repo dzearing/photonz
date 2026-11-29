@@ -1,0 +1,42 @@
+{
+  "id": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+  "title": "Reel lab, batch 2: five new sample reels graded against real launch films, every gap filed",
+  "goal": "The user wants a steady stream of sample sizzle reels, honest grades and the gaps they reveal. Batch 2 makes five new reels on the build that has the next two sizzle features (sound levels and placement for agents, and beats and bars), grades them on the same rubric as batch 1 and says what moved.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 24.8,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T01:00:53.381Z",
+  "updated": "2026-11-29T01:00:57.616Z",
+  "deps": [
+    "every-reel-feature-photonz-already-has-is-reacha",
+    "photonz-hears-the-beats-bars-and-build-of-any-mu"
+  ],
+  "blockedBy": [],
+  "notes": "Batch 1 (2026-11-28) is the baseline: queue/audits/2026-11-28-reel-lab-1.json and the folder beside it (README, RUBRIC.md, BRIEF.md with the shared builder recipe, grades.json, builder-reports.md, sheets). Batch 1 averages: hook 2.0, footage 2.2, motion 2.8, type 2.8, transitions 3.0, music 3.2, sound 2.6, pacing 3.4, colour 3.2, ending 3.8; overall 4, 3, 3, 3, 4 of 10. Reuse RUBRIC.md and one judge for all five so batches compare. Briefs already used, never repeat: Spotify 15 s playful bright-playful Disco Funk; Photonz inspector 30 s calm premium Apple-film Chillwave; Google and YouTube 45 s tense reveal editorial Hip Hop; Ghoztty 60 s epic build Linear/Raycast dark Dubstep; Photonz video editor 45 s emotional kinetic-type Modern RnB; the benchmark reels (Photonz and Ghoztty 46 s epic Electro House). Untried: Indie Disco, Vintage Breaks, Blues Garage, Chillwave at 60 s, a 15 s Ghoztty, a Mac app such as Notes or Finder, editorial calm, playful kinetic type. Method that worked: five builder agents in parallel on the probe, each in its own document, then one judge agent; about 200 MCP calls and 15 to 25 minutes a reel. Run after every-reel-feature-photonz-already-has-is-reacha and photonz-hears-the-beats-bars-and-build-of-any-mu land (deps), and say which of their changes the grades show.",
+  "acceptance": [
+    "Five reels, each from a written brief that differs from the others in at least three of: the app shown (Photonz, Ghoztty, a web app through the browser, a Mac app from /Applications), length (15, 30, 45, 60 s), mood (epic build, playful, calm premium, tense reveal, emotional), style (Apple feature film, Linear/Raycast dark product, bright playful, editorial, kinetic type led), and the music. Built through the MCP tools and the shipped Photonz skill only, driving today's build (Photonz Dev's helper with PHOTONZ_APP=dev, see the memory photonz-mcp-drives-release-app in queue/audits/2026-11-26-sizzle-intake/README.md's Correction): never the installed release app unless its version matches VERSION.",
+    "Each reel is exported at 1080p and added with node queue/bin/reel-add.mjs --kind sample --task <this id> --made-on '<version, app>' --notes '<grade and the top three gaps in one line>'.",
+    "Each is graded on a written rubric against two references from the reference board (an-agent-makes-a-sizzle-reel-of-a-real-app-end-t builds the board; until it exists, use queue/audits/2026-11-28-sizzle-research.md): hook in the first 2 s, footage presentation, motion quality (hitches, jitter measured), type, transitions, music fit and build, sound design, pacing against the music, colour and finish, ending. A 1 to 5 per line with one sentence of evidence and the frame or second it is seen at; contact sheets of the reel and of the two references in the audit.",
+    "Gaps: every place the brief wanted something the tools could not do, did badly, or did only by a workaround is listed with the reel and second it happened at. Each gap is checked against the open video-sizzle tasks: a gap an open task already covers is written onto that task's log with the evidence (raising its priority note if the lab found it in three reels or more); a new gap that clears the follow-up bar (queue/bin/follow-up-bar.md) is filed p1 under video-sizzle with the reel as its before picture. Bugs found (wrong frames, clipped text, sound gaps, crashes) are filed p1 the same day.",
+    "The batch's audit leads with a one screen summary the user can read in a minute: the five reels with their grades, the three biggest gaps across the batch, what changed since the last batch (grades up or down, gaps closed).",
+    "Before closing, file 'Reel lab, batch N+1' with this same checklist (new briefs, never repeating a brief), sequenced to run after the next two video-sizzle feature tasks land, so a new batch follows every couple of features. Stop filing new batches only when the user says so or a batch's average grade is 4.5 or more on every rubric line."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T01:00:53.383Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-11-29T01:00:57.543Z",
+      "note": "seq 107.8125 -> 24.8"
+    },
+    {
+      "t": "2026-11-29T01:00:57.615Z",
+      "note": "owns no walks; the ones it names are examples"
+    }
+  ],
+  "walks": []
+}

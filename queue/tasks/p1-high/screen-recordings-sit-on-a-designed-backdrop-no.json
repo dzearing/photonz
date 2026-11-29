@@ -4,12 +4,12 @@
   "goal": "A Mac screen recording does not fit a 16:9 video, so every clip in a reel sits between black bars, and an agent has no way to present it the way launch films do: the app on a soft gradient or blurred backdrop, as a card with rounded corners and a deep shadow, a little smaller than the frame, tilting and drifting slowly. Make that a first class, one step treatment for people and agents, and make zooms work inside the card.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 30,
+  "seq": 24.7,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.214Z",
-  "updated": "2026-11-29T00:14:34.098Z",
+  "updated": "2026-11-29T01:00:38.660Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nOverlap: motion-that-feels-like-apple-springs-speed-ramps has 'a layer or a whole recording can move in 3D: tilt, perspective, depth and a soft shadow on the ground' for the floating app look; this task owns the backdrop, the inset framing, fit without bars, zoom inside the card and the presets, and uses that task's 3D keys when they exist (or adds keyed tip and swing itself if it lands first; say which in both logs). The 3D transition task (3d-transitions-ease-in-and-out) needs a backdrop to show through its moves: share it. Code: clip framing is ordinary layer frame/corner/shadow (set_layer worked), zooms are in the recording zoom code (grep RecordingZoom / punch_in).",
@@ -57,6 +57,18 @@
     {
       "t": "2026-11-29T00:14:34.097Z",
       "note": "Sizzle benchmark 2026-11-28: framing one panel out of a 3456x2234 desktop recording took about 8 calls per shot (add, trim, four crop keys, scale, position, corners and shadow) plus geometry the agent had to compute by hand (queue/audits/2026-11-28-sizzle-benchmark/framing-calculator.py). Scale pivots about the uncropped clip's centre, so a push-in on a cropped window drifts sideways off it (Ghoztty reel 22.5 to 29 s). The only backdrop reachable was a flat rectangle plus a blurred ellipse on two extra tracks under V1; no gradient fill through add_shape. A 'frame this region of the recording, on the backdrop, with corners and shadow' operation would have saved about 60 calls per reel."
+    },
+    {
+      "t": "2026-11-29T01:00:28.589Z",
+      "note": "Reel lab batch 1 (2026-11-28, queue/audits/2026-11-28-reel-lab-1): found in 5 of 5 reels, so raise it. Judge's footage line averaged 2.2 of 5, the lowest after the hook: UI strips under half the frame wide (reel 1 at 6 s), panels small and off-centre on a washed grey page (reel 2, 9 to 10 s), raw page crops bleeding off the edge (reel 3), tiny dim pane grid (reel 4, 36 s), a small window repeated five times (reel 5). Tools: every framed shot cost 4 crop set_keys plus a hand-computed frame (about 60 calls for 11 shots in reel 5); scale pivots about the uncropped recording and set_keys pivot is refused for scale ('only rotation turns about a pivot'), so every push needed compensating position keys (reels 1, 3, 4, 5). Wanted: one call 'show this rectangle of the recording at this place and size', and push-ins that pivot on what is shown."
+    },
+    {
+      "t": "2026-11-29T01:00:38.588Z",
+      "note": "seq 30 -> 24.7"
+    },
+    {
+      "t": "2026-11-29T01:00:38.659Z",
+      "note": "Priority note from reel lab batch 1: seq 30 -> 24.7 (ahead of music presets) because footage presentation (2.2 of 5) and the hook (2.0 of 5) were the batch's two weakest lines, both in 5 of 5 reels."
     }
   ]
 }

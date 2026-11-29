@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.286Z",
-  "updated": "2026-11-29T00:14:34.167Z",
+  "updated": "2026-11-29T01:00:29.262Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.",
@@ -60,6 +60,10 @@
     {
       "t": "2026-11-29T00:14:34.166Z",
       "note": "Sizzle benchmark 2026-11-28: to judge its reel the agent had to leave the tools for ffmpeg (silencedetect for the gap, RMS for the build, scene detection for cuts, a contact sheet of the exported file). It also could not see what happens inside a source recording over time: it held a frame at 2.95 s of a Ghoztty recording that had already turned into macOS Mission Control, and only an ffmpeg strip of the source showed it (queue/audits/2026-11-28-sizzle-benchmark/ghoztty-source-turns-into-mission-control.png). A blind judge scored the two reels 5 and 3 out of 10; numbers in the audit."
+    },
+    {
+      "t": "2026-11-29T01:00:29.261Z",
+      "note": "Reel lab batch 1 (2026-11-28): all 5 builders measured their export with ffmpeg (cuts, half-second loudness, silences, contact sheets); none could with the tools. Also every export's sound stream ends when the last sound ends (14.48 of 15 s, 29.0 of 30, 43.75 of 45, 58.29 of 60, 44.0 of 45), so silencedetect cannot see the silent tail the guidance asks for."
     }
   ]
 }

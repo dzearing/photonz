@@ -1,0 +1,74 @@
+{
+ "document": "d3",
+ "path": "/tmp/reellab/1/reel.mp4",
+ "durationSeconds": 15.0,
+ "fps": 30,
+ "size": "1920x1080",
+ "audioStreamSeconds": 14.482,
+ "hardCuts_scene0.3": [
+  1.566667,
+  2.1,
+  3.133333,
+  5.2,
+  6.233333,
+  7.266667,
+  8.3,
+  9.066667,
+  9.333333,
+  9.366667,
+  10.366667,
+  11.5
+ ],
+ "rms_halfSecond_dB": {
+  "method": "ffmpeg astats Overall.RMS_level, 24000-sample (0.5 s at 48 kHz) windows, window i starts at i*0.5 s; audio stream ends 14.48 s",
+  "values": [
+   -28.3,
+   -26.2,
+   -28.3,
+   -26.8,
+   -26.0,
+   -24.4,
+   -25.7,
+   -25.4,
+   -25.1,
+   -23.9,
+   -24.8,
+   -25.6,
+   -25.8,
+   -24.9,
+   -24.7,
+   -26.9,
+   -25.5,
+   -22.7,
+   -22.8,
+   -23.2,
+   -22.9,
+   -21.0,
+   -21.9,
+   -22.7,
+   -24.4,
+   -26.6,
+   -32.8,
+   -47.3,
+   -64.4
+  ]
+ },
+ "integratedLoudness_LUFS": -22.1,
+ "silences_-40dB_0.2s": [
+  {
+   "start": 13.84,
+   "end": 14.485,
+   "note": "then no audio samples to 15.0, so ~1.16 s of silence at the end"
+  }
+ ],
+ "loudest_window": {
+  "start": 10.5,
+  "end": 11.0,
+  "dB": -21.0
+ },
+ "endCard_vs_loudest_dB": {
+  "12.5-13.0": -3.4,
+  "13.0-13.5": -11.8,
+  "13.5-14.0": -26.3
+ }
+}

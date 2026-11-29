@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 23,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:02:18.621Z",
-  "updated": "2026-11-29T00:14:34.447Z",
+  "updated": "2026-11-29T01:02:23.506Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Earlier: \"i would love for the sizzle reels to be saved somewhere so i can see samples\" (the Reels page, queue/reels, ~/Movies/Photonz Reels). Batch 1 runs on what exists today (titles, 3D transitions as fixed on 2026-11-27, zooms, speed, sound loops through add_media_at_playhead, set_layer framing): its grades are the baseline the feature tasks are measured against. Sources of footage: History recordings, or record a take with Scripts/probe-app.sh only if the recording task has landed; never the user's dev app windows. The research catalogue of techniques and tools is queue/audits/2026-11-28-sizzle-research.md (written by the intake window). Overlaps: an-agent-makes-a-sizzle-reel-of-a-real-app-end-t builds the reference board and one deep reel; this task is the repeating breadth sampler.",
@@ -33,6 +33,49 @@
     {
       "t": "2026-11-29T00:14:34.446Z",
       "note": "Baseline from the 2026-11-28 benchmark (queue/audits/2026-11-28-sizzle-benchmark.json): blind judge overall 5/10 (Photonz reel) and 3/10 (Ghoztty reel) against 8/10 (Screen Studio 4.0) and 6/10 (Linear Agent), same rubric and materials (24-frame sheet, cut times, half-second loudness). Reuse that rubric so later batches are comparable."
+    },
+    {
+      "t": "2026-11-29T00:16:57.868Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T00:21:17.306Z",
+      "note": "Briefs (all 1920x1080, Apple Loops, MCP only on the probe): R1 Spotify (Mac app) 15 s playful, bright playful, Disco Funk, refs Figma Config 2025 + Arc 1.0. R2 Photonz inspector and redline 30 s calm premium, Apple feature film, Chillwave, refs WWDC25 Liquid Glass + Apple Creator Studio. R3 Google and YouTube in a browser (web app) 45 s tense reveal, editorial, Hip Hop, refs Stripe Sessions 2024 + Vercel Ship 2024. R4 Ghoztty 60 s epic build, Linear/Raycast dark product, Dubstep, refs Linear Agent + New Raycast 2026. R5 Photonz video editor 45 s emotional, kinetic type led, Modern RnB, refs Linear Releases + Screen Studio 4.0. Built by five parallel builder agents, each in its own document; graded by one blind judge."
+    },
+    {
+      "t": "2026-11-29T01:00:57.685Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-11-29T01:02:09.330Z",
+      "note": "Built: five reels via five parallel builder agents on the probe (docs d2 to d6), shared recipe queue/audits/2026-11-28-reel-lab-1/BRIEF.md; exports 1080p30 at /tmp/reellab/N/reel.mp4, all on the Reels page through reel-add with --kind sample, --made-on '0.25.0 main d43a14c9c, Photonz Probe via the agent tools' and the grade plus top gaps in --notes. Judge (separate agent, no builder notes) graded on RUBRIC.md: overall 4, 3, 3, 3, 4 of 10; line averages hook 2.0, footage 2.2, motion 2.8, type 2.8, transitions 3.0, music 3.2, sound 2.6, pacing 3.4, colour 3.2, ending 3.8."
+    },
+    {
+      "t": "2026-11-29T01:02:09.421Z",
+      "note": "Chose five parallel builders over one agent building five in sequence because each reel takes 13 to 24 minutes and about 200 tool calls; each worked only in its own document, and the probe stayed up throughout. Chose a non-blind single judge for all five (it knew the references) over a blind panel, so grades across reels are consistent; it never read the builders' self-grades."
+    },
+    {
+      "t": "2026-11-29T01:02:09.497Z",
+      "note": "Pictures looked at before closing: all five 24-frame sheets (queue/audits/2026-11-28-reel-lab-1-reel-N-sheet.png). They match the judge: 1.1 bright colour fields with UI strips under half the frame wide; 1.2 small dark panels on a washed light page, blank first 2 s, a blurred pixel zoom; 1.3 black editorial panel beside raw grey page crops, red only at the reveal; 1.4 raw Ghoztty captures, a dim 3x2 pane grid at the peak, clean wordmark end; 1.5 warm glow, word cards, the same small window repeated."
+    },
+    {
+      "t": "2026-11-29T01:02:09.579Z",
+      "note": "Gaps: two new p1 bugs reproduced on a clean document and filed (recolouring-a-part-of-a-title-page-changes-it-in, a-held-frame-can-still-move-keys-inside-a-freeze). Eleven folds with evidence: screen-recordings-sit-on-a-designed-backdrop-no (5 of 5 reels, seq 30 -> 24.7), every-reel-feature-photonz-already-has-is-reacha (5 of 5, priority note), music-presets-that-build-a-library-of-scored-tra, photonz-hears-the-beats-bars-and-build-of-any-mu, a-camera-for-the-whole-edit-drift-push-in-whip-p, kinetic-type-that-hits-letters-words-and-lines-a, an-agent-can-record-the-most-credible-moments-of, lift-a-part-of-the-app-out-of-the-recording-floa, transitions-that-feel-expensive-a-modern-set-wit, an-agent-can-watch-its-own-video-and-tell-whethe, a-sizzle-reel-skill-how-an-agent-plans-paces-and. Not a bug after checking: add_clip at a time overwrites what is there, as its description says (the missing part is that the reply does not say what it removed, logged as reach)."
+    },
+    {
+      "t": "2026-11-29T01:02:09.653Z",
+      "note": "Left rough (below the bar): set_keys refuses keys under one frame apart, and a 1.25 s grid lands on half frames at 30 fps (reel 3); lengthening a text clip carries its last key to the new end, as titles do by design (reel 2); a scaled measurement relabels its distance from 427 to 441 px, which reads as live (reel 2); clip ends round to the millisecond after trims leaving a 1 ms gap not seen in export (reel 1); add_text default length varies between 1 s and 5 s (reel 5, folded into the placement finding)."
+    },
+    {
+      "t": "2026-11-29T01:02:09.724Z",
+      "note": "Next batch filed: reel-lab-batch-2-five-new-sample-reels-graded-ag (p1, seq 24.8, deps every-reel-feature-photonz-already-has-is-reacha and photonz-hears-the-beats-bars-and-build-of-any-mu), same checklist, used briefs listed so none repeats."
+    },
+    {
+      "t": "2026-11-29T01:02:23.504Z",
+      "note": "Five reels (Spotify 15 s, Photonz inspector 30 s, Google/YouTube 45 s, Ghoztty 60 s, Photonz video 45 s) made through the agent tools on the probe, each on the Reels page with its grade; one judge on a 10-line rubric: 4, 3, 3, 3, 4 of 10 (audit queue/audits/2026-11-28-reel-lab-1.json, README with summary, rubric table and where each gap went). Two reproduced p1 bugs filed, eleven gaps folded with evidence, framing task raised to 24.7, batch 2 filed after the next two sizzle features."
     }
-  ]
+  ],
+  "started": "2026-11-29T00:16:57.867Z",
+  "walks": [],
+  "completed": "2026-11-29T01:02:23.505Z"
 }

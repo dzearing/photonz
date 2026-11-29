@@ -23642,3 +23642,10 @@ announced 0.25.0.
 - Toasts are about a quarter smaller (capture picture 96 x 60), sit 10 pt from the corner (was 24) and are gone in 5 s (hold 3.5, fade 1.5; was 7 + 3). Numbers live in `PhotonzCore/ToastCorner.swift`, tested by `ToastCornerTests`; the Experiments timing sliders step by 0.5.
 - A recording's toast restarts its clock when it stops saying Copying, so the short hold is not spent on the wait.
 - New walk `toast-corner-size-and-time-walk`; `expectToast` now reports where each toast's glass sits.
+
+## 2026-11-28 — Reel lab, batch 1
+
+- Five sample sizzle reels made through the agent tools alone on the probe (0.25.0): Spotify 15 s, Photonz inspector 30 s, Google and YouTube 45 s, Ghoztty 60 s, Photonz video editor 45 s. All on the Reels page. One judge graded them 4, 3, 3, 3, 4 of 10 on a ten-line rubric (queue/audits/2026-11-28-reel-lab-1/).
+- Weakest lines in every reel: the app never fills the frame (footage 2.2, hook 2.0) and sound that cannot be shaped (2.6). The framing task moved up to seq 24.7.
+- Two reproduced p1 bugs filed: recolouring a part of a title page does nothing; keys inside a freeze frame collapse. Eleven other gaps folded into their tasks.
+- Next: reel-lab-batch-2-five-new-sample-reels-graded-ag runs after the agent-reach and beats tasks land.

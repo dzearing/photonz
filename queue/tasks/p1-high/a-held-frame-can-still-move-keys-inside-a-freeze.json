@@ -1,0 +1,28 @@
+{
+  "id": "a-held-frame-can-still-move-keys-inside-a-freeze",
+  "title": "A held frame can still move: keys inside a freeze frame stay where they were put",
+  "goal": "A slow push-in or a fade on a held (frozen) frame is one of the most common moves in a launch film. Today keys set inside a freeze frame are squeezed onto its edge, so the held picture cannot move, scale or fade, and two reel lab builders lost a planned shot to it.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 105.625,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T00:59:37.171Z",
+  "updated": "2026-11-29T00:59:37.174Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-11-28 on the probe (0.25.0, main d43a14c9c) via MCP: new_video seconds 8 (d7); add_clip Recording 2026-09-05 at 09.57.46.mp4 at 0 on V1; trim toSeconds 2; run_command freeze_frame {layers:[clip], seconds:1.9, milliseconds:4000, everyTrack:false} -> clip 0 to 6 s, cuts at 1.9 and 5.9, pieces 3. set_keys scale [{seconds:2.0,value:50,curve:Linear},{seconds:5.8,value:100}] answered {\"keys\":1}; read_document keyed: [{seconds:1.899,value:100}]. Keys appear to be stored on the recording clock, so the whole frozen stretch maps to one instant. Seen in reel lab reel 2 (21 to 25.8 s, opacity keys at 21.4 and 25.2 became one at 21.299; push on the reveal impossible) and reel 4 (47 to 54.3 s, gave up on the release-notes hero). Related but separate: trimming-a-slowed-or-sped-up-clip-keeps-its-spee (video-cutting) is about trim dropping speed.",
+  "acceptance": [
+    "On a 2 s clip frozen for 4 s (freeze_frame at 1.9 s, 4000 ms), set_keys scale 50 at 2.0 s and 100 at 5.8 s leaves two keys at 2.0 and 5.8 in read_document, not one key at 1.899",
+    "video_frame at 2.0, 3.9 and 5.8 s shows the held frame at about 50%, 75% and 100%",
+    "The same holds for position and opacity keys, and for a clip slowed with Speed 25%",
+    "A unit test covers keys on the video clock across a freeze and across a speed change"
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T00:59:37.173Z",
+      "note": "created (manual)"
+    }
+  ]
+}

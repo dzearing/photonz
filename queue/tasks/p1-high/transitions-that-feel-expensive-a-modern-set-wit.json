@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.407Z",
-  "updated": "2026-11-28T22:05:24.875Z",
+  "updated": "2026-11-29T01:00:29.160Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nToday's kinds: dissolve, dipToBlack, dipToWhite, push, wipe, blurThrough, flip, cube, swing, doorway, revolve, pushInDepth. set_transition takes a curve through run_command set_transition_curve (Linear to Ease out expo). The 3D kinds' bugs (covering at once, black void, framing lost) are 3d-transitions-ease-in-and-out, filed beside this: fix there, not twice. Motion blur on moving layers is part of motion-that-feels-like-apple-springs-speed-ramps; share the implementation.",
@@ -57,6 +57,10 @@
     {
       "t": "2026-11-28T22:05:24.874Z",
       "note": "Research 2026-11-28 (queue/audits/2026-11-28-sizzle-research.md): transitions seen in premium films: blur dissolve (Linear), masked shape wipe (Figma Config), light sweep or refraction pass (Liquid Glass), glitch or scan (Vercel, Warp), whip pan with directional blur (Raycast, Framer), hard cut on the beat. Element morphs are a separate task (match-cuts-and-morphs)."
+    },
+    {
+      "t": "2026-11-29T01:00:29.159Z",
+      "note": "Reel lab batch 1 (2026-11-28): transitions scored 3 of 5 in all five reels; each film used one transition throughout (reel 4 the same 0.6 s blurThrough at every join, reel 5 the same blur dissolve, reel 1 hard colour cuts with no shape wipes). set_transition needs spare frames both sides, so reel 2 faded through its backdrop instead and left 0.5 s of empty frame at 10.6 s."
     }
   ]
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-11-29T00:14:34.378Z",
+  "updated": "2026-11-29T01:00:29.352Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nLands last: it depends on the beats, capture, review, motion and type tasks; until they land it writes the parts that do not depend on them and logs the rest. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.",
@@ -55,6 +55,10 @@
     {
       "t": "2026-11-29T00:14:34.377Z",
       "note": "docs/design/sizzle-reel-guidance.md now holds the measured rules (16 music-led launch films, board in queue/audits/2026-11-28-sizzle-board). The skill should cite it: reveal at about 74% of the length, end card held 4 to 5 s with the music falling, a dip (not silence) before the reveal, build busier than the peak, at most about 4 words per card. The 2026-11-28 benchmark reels broke several of these (reveal at 65%, silent gap, end card 3.75 s)."
+    },
+    {
+      "t": "2026-11-29T01:00:29.351Z",
+      "note": "Reel lab batch 1 (2026-11-28): hook averaged 2.0 of 5, the lowest line in all five reels: each opened on a small strip, a blank page or a wall of text with tiny words. Lessons for the skill: open on one full-frame moving subject in frame 1, fill the frame with the UI, type at about 4% of the height (reels 2 and 4 used 1.5 to 2% and were unreadable), never repeat a shot for the reveal (reel 5), put the hit on the reveal cut itself (reel 3 was 1.3 s early), and mute a recording's own sound (3 builders found it by ear). The recipe the builders shared is queue/audits/2026-11-28-reel-lab-1/BRIEF.md."
     }
   ]
 }
