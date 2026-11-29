@@ -1,19 +1,25 @@
 {
   "id": "music-presets-that-build-a-library-of-scored-tra",
-  "title": "Music presets that build: a library of scored tracks with build ups, drops and swells that fit any edit length",
-  "goal": "A reel lives on its music, and today Photonz has none: an agent can only stack loose loop files, one track each, with no fades and no way to make a piece fit the edit. Photonz should offer a set of music presets, each a scored piece with an intro, build ups, drops, swells and an ending, in different moods (epic, uplifting, tense, playful, emotional), that fits itself to the length of the edit and hits its big moments where the edit wants them, for people and for agents.",
+  "title": "Music presets that pop: a ready made library of commercial grade scored tracks, generated and refined over and over until they hold up against real ads",
+  "goal": "Beside generating music on request, Photonz ships a library of ready made tracks that are already excellent: each one generated with the built in music model, then judged, refined and generated again, round after round, until it sounds like the music under a real product ad, with builds, drops, swells and endings that fit any edit length. People and agents pick one and it just works.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 25,
+  "seq": 20.6,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T01:52:23.701Z",
-  "deps": [],
+  "updated": "2026-11-29T01:52:58.661Z",
+  "deps": [
+    "photonz-writes-the-music-an-ai-music-model-built"
+  ],
   "blockedBy": [],
-  "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nThe user had been asked on 2026-11-24 where reel music should come from (their own tracks, a bundled library, or a local model) and did not pick; 'a bunch of music presets' is the answer to what, not to where, so this task decides where with evidence. Today through the MCP tools: add_clip refuses a sound ('is not a recording'); run_command add_media_at_playhead takes a sound but puts each on a new audio track (six tracks for one bed in queue/audits/2026-11-26-sizzle-intake/); no loop or extend; set_fade needs 'a picture or title'. Principle check: presets are app features like title styles, not stored subjects for Ask; an agent still chooses and arranges. Overlaps: music-drives-the-cut-photonz-finds-the-beats-bar (beat detection and snapping on any music) stays; this task gives it presets whose beats are known. Code to read: DocumentAudioEngine, the Duck Under Speech feature, the Library shelves.",
+  "notes": "User, 2026-11-28, on the built in AI music task: \"especially pre-generated options that you've hillclimbed to refine and refine until they pop and are commercial grade for these reels we are generating\". So this task's presets are pre generated with the built in model and refined by repeated generate, judge and refine rounds; the generator task is its dependency.\n\nScale: weights and generation are slow; run the climb in the background in bounded rounds (never leave the Mac loaded: bounded lifetimes, cleanup verified), and spread it over several claims if needed, keeping the round log in the audit so a later claim resumes. The finished presets are audio files in the app's resources (size stated; if large, a Settings download like the model, say which). Keep sections or stems so the fit to edit length (below) still works; generating each section separately and joining on bar lines is fine.\n\nUser, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nThe user had been asked on 2026-11-24 where reel music should come from (their own tracks, a bundled library, or a local model) and did not pick; 'a bunch of music presets' is the answer to what, not to where, so this task decides where with evidence. Today through the MCP tools: add_clip refuses a sound ('is not a recording'); run_command add_media_at_playhead takes a sound but puts each on a new audio track (six tracks for one bed in queue/audits/2026-11-26-sizzle-intake/); no loop or extend; set_fade needs 'a picture or title'. Principle check: presets are app features like title styles, not stored subjects for Ask; an agent still chooses and arranges. Overlaps: music-drives-the-cut-photonz-finds-the-beats-bar (beat detection and snapping on any music) stays; this task gives it presets whose beats are known. Code to read: DocumentAudioEngine, the Duck Under Speech feature, the Library shelves.",
   "acceptance": [
+    "Where the music comes from is decided: the user chose AI generation on 2026-11-28 (photonz-writes-the-music-an-ai-music-model-built builds the generator). The presets are made with it, offline, by this task, and shipped as finished audio, so using a preset needs no model download and no wait.",
+    "Hill climbing, written down for every preset: generate several takes, score each, keep the best, change what lost (prompt, tempo, structure, section lengths, seed, mix and mastering), and generate again, for as many rounds as it takes until the preset clears the bar or its score stops rising for three rounds (then say so and why). The score per take: a judge listening against two reference ad soundtracks from the sizzle board and the brand references (Microsoft's ads in reel lab batch 2) on fixed lines (hook in the first bars, build, drop impact, mix clarity, ending, emotion fit for the mood, nothing that sounds generated: no warbles, mush, smeared transients or drifting tempo), plus measured numbers: integrated loudness near -14 LUFS with true peak at or under -1 dBTP, at least 3 dB jump into the drop, tempo steady within 1 BPM, a real ending (no fade over a beat). The audit keeps every round's scores so the climb is visible.",
+    "Commercial grade bar: a preset ships only at an average of 4 of 5 or more on every judged line, against the references. Fewer, better presets beat many weak ones; if fewer than 12 clear the bar after the climb, ship those and file the rest with their best scores.",
+    "Licence: the model's terms are quoted and must allow shipping the generated tracks in the app and the person using them in commercial videos; the audit says so in one line.",
     "Where the music comes from is decided with evidence first, in the audit: (a) arrangements built from the Apple Loops already installed on this Mac (/Library/Audio/Apple Loops, licensed for use in your own music; check and quote the licence for video use, and what happens on a Mac without them), (b) a bundled royalty-free library (licence quoted), (c) a local music model downloaded from Settings (MusicGen or Stable Audio Open class, quality and speed measured on this Mac). Pick by quality heard and measured, not by ease. Photonz never makes the person install another program.",
     "At least 12 presets across at least 5 moods, each made of sections (intro, build, drop or peak, breakdown, swell, outro) with stems or layers so intensity can rise and fall, and with risers, impacts, whooshes and hits that can land on a moment.",
     "Fit to the edit: a preset placed under an edit of 15, 30, 45 or 60 s rearranges its sections (repeating, shortening, skipping on bar lines) so it starts with the edit, ends on a real ending at the edit's end (no cut off note, no fade over a beat), and puts its biggest moment where the edit asks (a marker named Drop, or the start of the end card). Measured: the ending lands within one beat of the edit's end, every section change falls on a bar line.",
@@ -66,6 +72,14 @@
     {
       "t": "2026-11-29T01:52:23.700Z",
       "note": "User chose AI generation on 2026-11-28; photonz-writes-the-music-an-ai-music-model-built builds the generator (seq 20.5). This task's 'where from' question is answered: presets become moods that drive it, plus hits, risers and whooshes."
+    },
+    {
+      "t": "2026-11-29T01:52:58.522Z",
+      "note": "seq 25 -> 20.6"
+    },
+    {
+      "t": "2026-11-29T01:52:58.660Z",
+      "note": "Intake window: rewritten at the user's ask for pre generated presets hill climbed to commercial grade; depends on the generator; seq 25 -> 20.6."
     }
   ]
 }
