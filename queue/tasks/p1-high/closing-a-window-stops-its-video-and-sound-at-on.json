@@ -1,0 +1,33 @@
+{
+  "id": "closing-a-window-stops-its-video-and-sound-at-on",
+  "title": "Closing a window stops its video and sound at once",
+  "goal": "When a video is playing and you close its window, the picture goes away but the sound keeps playing with no window to stop it. Closing a window must stop everything it was playing, immediately, the way QuickTime does.",
+  "epic": "video-editing",
+  "priority": "p1-high",
+  "seq": 5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T19:30:40.485Z",
+  "updated": "2026-11-29T19:30:40.622Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-29 11:40: \"uh oh. When I am playing a video and close the window, it doees not stop playing the video!!!\" The user was in the installed release app, /Applications/Photonz.app 0.25.0 (the only Photonz running besides the probe), probably playing the reel lab's /tmp/reellab2/3/ad-take*.mp4 files opened from Finder.\n\nIntake window: reproduced half. Through the MCP tools on the release app, opened /tmp/reellab2/3/ad-takeB.mp4 and ran play_pause: `sample` then shows 4 HALC_ProxyIOContext audio output frames (0 before playing), so that is a usable 'sound is playing' signal. Could not close the window from the terminal (Apple events to Photonz and System Events are not authorised), so the close itself is NOT reproduced; the runner reproduces it with a walk.\n\nSuspect, not confirmed: EditorState.letGoOnClose (Sources/Photonz/EditorState.swift ~3878-3900), run on NSWindow.willCloseNotification for the host window, gives back pictures, frames and caches and stops movieFramesStorage, but nothing in it pauses the transport, the sound engine or the player. Look for the playback owner (the transport / play_pause path, sound clip mixer, scrub sound, Make Music audition player in LibraryMusicTile.swift and MakeMusicSheet.swift AVAudioPlayer) and stop each from the close. The Finder open change (d367253e8, a video from Finder opens already playing) makes this much more likely to be hit. Shared code: both releases.\n\nRelease: v0.26.0 was being cut when this came in; the user decides whether it waits for this fix.",
+  "acceptance": [
+    "Reproduce first in the probe at Next defaults and in Current: open a recording with sound (and an edit with a separate sound track and a Make Music take), press Space, close the window with Command W and with the red close button, and record whether sound keeps coming out (the app's audio output thread still running, for example `sample` showing HALC_ProxyIOContext::IOWorkLoop, or the walk's sound check). Also: close while scrubbing, while playing in full screen, while playing backward or at 2x, and quitting the app while it plays.",
+    "Closing a window stops every player, sound clip, scrub sound, music preview (Make Music takes, the Library Music shelf) and timer the window started, before the window is gone: no sound, no audio output thread and no playback CPU 0.2 s after the close, measured in the walk. The playhead position is still remembered for the next open, as today.",
+    "Closing one of two windows that are both playing stops only the closed one.",
+    "A walk at Next defaults covers play then close (Command W and the close button) and checks the sound stops within 0.2 s; focus drill reads clean.",
+    "Audit under queue/audits/ with the before and after measurements. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T19:30:40.487Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-29T19:30:40.621Z",
+      "note": "seq 4070 -> 5"
+    }
+  ]
+}
