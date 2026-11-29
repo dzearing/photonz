@@ -118,6 +118,17 @@ in 10 of 10 (4 by the music alone, 6 with the build mixed under).
   builds the tools every run whether or not the Mac has set the model up (it
   failed in a rotating check on 2026-11-29 once the Mac had).
 
+## Endings land on the edit's end
+
+A take is told again by how far its ending missed, twice at most. One that
+still rings out early by no more than 2 per cent of its length is played that
+much slower (`compose.stretched`, a third of a semitone at most), landing its
+ending a quarter beat before the edit's end; its tempo, beats and peak are
+answered at the new speed. Measured 2026-11-29 on the kit's 10 generations
+(six moods at 30 s, four at 60 s, three takes each, 120 BPM, peak asked):
+endings within one beat 10 of 10 (9 of 10 before, the 60 s playful saved by a
+1.48 per cent slow-down), a jump of 3 dB or more at the peak 10 of 10.
+
 ## The peak, by default
 
 Asked outright (the sheet's Peak row, `make_music`'s `peakSeconds`) it lands

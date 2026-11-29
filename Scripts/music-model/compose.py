@@ -14,6 +14,10 @@ words describe it; what this adds is general to any request:
   then kept fixed while the model fills in the rest from a description of
   the same music at full energy (in-painting in the model's own latent
   space, so the join has no seam to hear).
+* The ending. A take told again by how far its ending missed, twice at
+  most; one that still rings out early by no more than 2 per cent of its
+  length is played that much slower (a third of a semitone at most), so it
+  lands on the edit's end.
 * Takes. A few seeds are tried and each is measured the way the sizzle board
   measures launch films (level every 0.25 s); the take whose peak jumps most
   and whose ending lands nearest the edit's end is kept, and the rest are
@@ -259,10 +263,16 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
     mixed = 0.0
     if at is not None:
         y, mixed = stage_the_drop(y, at, bpm)
+    return measure(y, seconds, bpm, at, mixed, seed, told)
+
+
+def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, mixed: float, seed: int,
+            told: float, stretch: float = 1.0) -> dict:
+    """What a take is answered with: where it ends and peaks, and its beats."""
     ends = sound_ends(y)
     # The tempo asked for, else the one heard in the take, so every take can
     # be cut on its beats.
-    heard = bpm or estimate_tempo(y)
+    heard = (bpm / stretch if bpm else None) or estimate_tempo(y)
     beat = 60.0 / heard if heard else 0.5
     return {
         "audio": y,
@@ -276,7 +286,35 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
         "endsWithinBeat": real_ending(y) and seconds - ends <= beat,
         "bpm": round(heard, 1) if heard else None,
         "beats": beat_grid(y, heard, seconds) if heard else [],
+        "stretch": round(stretch, 4),
     }
+
+
+# The most a take is slowed to land its ending on the edit's end: 2 per
+# cent, a third of a semitone lower, under what a listener hears as a change
+# of key (a DJ's varispeed rides further than this unnoticed).
+MOST_STRETCH = 0.02
+
+
+def stretched(y: np.ndarray, seconds: float, beat: float) -> tuple[np.ndarray, float]:
+    """A take that rang out early, by no more than MOST_STRETCH of its
+    length, played that much slower so its ending lands a quarter beat
+    before the edit's end. Answers the audio and how much slower (1.0 for
+    a take left as it was)."""
+    ends = sound_ends(y)
+    if not real_ending(y) or ends <= 0 or seconds - ends <= beat:
+        return y, 1.0
+    rate = (seconds - beat / 4) / ends
+    if rate - 1.0 > MOST_STRETCH:
+        return y, 1.0
+    want = int(round(seconds * SAMPLE_RATE))
+    at = np.arange(want, dtype=np.float64) / rate
+    have = np.arange(len(y), dtype=np.float64)
+    if y.ndim == 2:
+        out = np.stack([np.interp(at, have, y[:, c], right=0.0) for c in range(y.shape[1])], axis=1)
+    else:
+        out = np.interp(at, have, y, right=0.0)
+    return out.astype(np.float32), float(rate)
 
 
 def score(t: dict, seconds: float) -> float:
@@ -307,5 +345,15 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
                          told=t["told"] + (miss + beat / 4) if t["realEnding"] else t["told"] - 1.0)
             if score(again, seconds) > score(t, seconds):
                 t = again
+        # Still ringing out a little early: played a touch slower, never
+        # by more than MOST_STRETCH, so the ending lands on the edit's end.
+        if not t["endsWithinBeat"] and t["realEnding"]:
+            heard = 60.0 / t["bpm"] if t["bpm"] else beat
+            y, rate = stretched(t["audio"], seconds, heard)
+            if rate != 1.0:
+                at = t["peak"] * rate if t["peak"] is not None else None
+                slower = measure(y, seconds, bpm, at, t["mixedDb"], t["seed"], t["told"], rate)
+                if score(slower, seconds) > score(t, seconds):
+                    t = slower
         found.append(t)
     return sorted(found, key=lambda t: -score(t, seconds))
