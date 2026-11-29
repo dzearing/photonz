@@ -46,6 +46,12 @@ The machine you run on is the user's. Anything you start, you finish.
   before you close a task. Anything of yours still in there is yours to kill.
 - The loop reaps orphans between tasks (`queue/bin/reap-runaways.sh`), but that
   is a backstop and it only fires after your task ends. Do not rely on it.
+- **Memory is the person's too.** On 2026-11-29 a throwaway measuring snippet
+  (audio passed samples-as-channels) grew until macOS put up its "out of
+  application memory" dialog in front of the user. Before running anything that
+  makes a big array or loads a model, check its shapes and sizes on a slice
+  first, and run it with a bound. `queue/bin/memory-guard.sh` kills any process
+  under the loop past 24 GB; that is a backstop, not a budget.
 
 ## Hard rules
 

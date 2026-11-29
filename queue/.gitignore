@@ -32,3 +32,6 @@ sweep/.sittings
 # Reels that must never be published (spec ads for real brands): reel-add.mjs --private.
 reels/private/
 listening/audio/
+
+# Processes queue/bin/memory-guard.sh killed for memory.
+memory-guard.log

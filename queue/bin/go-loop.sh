@@ -660,6 +660,14 @@ title "photonz: go-loop"
 # at startup, not at the first sweep.
 hold_awake
 
+# Watch every process under this loop for memory and kill one past the ceiling
+# (2026-11-29: a runner's python ran the Mac out of memory). It watches this pid,
+# which a reload's exec keeps, so a reload adopts the running guard instead of
+# starting a second. See queue/bin/memory-guard.sh.
+if [[ -x queue/bin/memory-guard.sh ]] && ! pgrep -f "memory-guard.sh $$\$" >/dev/null 2>&1; then
+  queue/bin/memory-guard.sh $$ 2>/dev/null | sed -u 's/^/[go-loop] /' >> "$LOG" &
+fi
+
 echo "[go-loop] started pid=$$ repo=$REPO queue=$QDIR model=$RUNNER_MODEL effort=$RUNNER_EFFORT" | tee -a "$LOG"
 Q event loop_started "{\"pid\":$$}"
 say_about_the_hold
