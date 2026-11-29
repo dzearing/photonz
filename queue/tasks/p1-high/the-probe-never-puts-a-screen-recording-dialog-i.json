@@ -1,0 +1,33 @@
+{
+  "id": "the-probe-never-puts-a-screen-recording-dialog-i",
+  "title": "The probe never puts a Screen Recording dialog in front of the person while walks run",
+  "goal": "While the loop tests the app, macOS keeps showing a 'Photonz Probe would like to record this computer's screen and audio' dialog on the person's screen, even though the probe is switched on in Privacy settings. Find what raises it and stop it, so walks run without ever interrupting the person.",
+  "epic": "agent-drivable",
+  "priority": "p1-high",
+  "seq": 9,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T16:26:13.451Z",
+  "updated": "2026-11-29T16:26:17.558Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-29 08:23 with a screenshot: \"i do keep seeing probe asking for this perm, despite i see it's on in the permissions\". The dialog: 'Screen Recording. \"Photonz Probe\" would like to record this computer's screen and audio. Grant access to this application in Privacy & Security settings, located in System Settings. [Open System Settings] [Deny]'.\n\nWhat the intake window checked (did NOT reproduce the dialog itself; it was gone by the time I looked):\n- dist/Photonz Probe.app is signed by the stable 'Photonz Dev' cert (designated requirement: identifier com.dzearing.photonz.probe and certificate leaf H\"5258caec...\"), same as the dev app; rebuilt 08:22:26.\n- replayd logged 'hasScreenCaptureAccess ... TCC Allow' 3404 times in the 6 hours before, and never a deny. Probe pids 7435 (08:22:50) and 8658 (08:23:06) were both allowed. So the grant is there and is being honoured: this is not a missing permission.\n- replayd also logged SCAlertStatsManager approveOnStreamStart / requireAlertWithCanonicalBundleID / updateClientWithIdentifier:lastUsedDate:lastAlertedDate / requirePrivacyHint for the probe at 08:22:54, 08:23:02 and 08:23:05: the system's own alert bookkeeping for screen capture clients, the strongest suspect.\n- tccd at 08:23:18 logged 'failed to find an Application URL for bundle ID: com.dzearing.photonz.micrepro.ent' (a runner's microphone repro app, queue/loop.log 'tccutil reset Microphone com.dzearing.photonz.micrepro.ent').\n\nCode: Sources/PhotonzCore/PermissionAskPolicy.swift (the ask rules: the probe asks at most once ever), Sources/Photonz/Capture/ScreenCapturer.swift (requireGrant, primePermissionRegistration), and the walk snapshot paths that capture through ScreenCaptureKit (Sources/Photonz/Playtest/PlaytestHarness.swift ~847, ~13634, ~13777; LayerCensus.swift:34; WindowPeekDiag.swift:35). Memory rule: no permission prompt loops, at most once per launch for a person, never repeated for the probe.\n\nTrap: do not 'fix' by tccutil reset or by changing the signing; the grant is fine. Do not stop walks photographing windows: switch how, and prove the pictures are the same.",
+  "acceptance": [
+    "Reproduce first, catching the dialog in the act: a watcher (CGWindowList every 50 ms for a new window whose owner is a system alert process, plus `log stream` on replayd, tccd and UserNotificationCenter) runs beside walks until the dialog appears, and records the time, the owning process, the probe pid and build time, and the walk step running at that moment. Note in the audit how many times it appeared over how many probe launches.",
+    "Name the cause with evidence, not a theory. Suspects the intake window could not rule in or out (notes): (a) macOS's periodic re-confirmation for ScreenCaptureKit users (replayd logged SCAlertStatsManager requireAlertWithCanonicalBundleID and requirePrivacyHint for the probe at 08:22:54 and 08:23:02, about 15 s before the dialog was photographed), (b) a dialog queued earlier by a probe build without the grant that only surfaced now, (c) a legacy capture path (CGWindowListCreateImage, CGDisplayStream, AVCaptureScreenInput) whose check differs from ScreenCaptureKit's, (d) a second app or helper presenting as Photonz Probe (another worktree's dist/Photonz Probe.app, a repro app such as com.dzearing.photonz.micrepro.ent).",
+    "Fix so no walk raises it. Preferred where it works: a walk that photographs the probe's OWN windows does so without screen capture at all (rendering the window's own layers in process), so the probe needs no Screen Recording for snapshots; only walks that really test capture use ScreenCaptureKit, and those are counted. If the cause is the system's periodic re-confirmation, say how often macOS will ask and design around it (fewer capture calls, answer recorded, the loop pauses capture walks while one is up) rather than hoping it stays away.",
+    "Measured after: the watcher runs beside a rotating walk check and a run of 30 or more probe launches including the capture walks, and sees no dialog. Walk pictures are unchanged (pixel diff of a sample of before and after snapshots, numbers in the audit). Focus drill reads clean.",
+    "Audit under queue/audits/ with the watcher's log, the cause, and the before and after counts. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T16:26:13.453Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-29T16:26:17.557Z",
+      "note": "seq 4070 -> 9"
+    }
+  ]
+}
