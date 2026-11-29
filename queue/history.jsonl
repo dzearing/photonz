@@ -19749,3 +19749,16 @@
 {"t":"2026-11-29T05:00:53.733Z","ev":"task_pending","id":"photonz-writes-the-music-an-ai-music-model-built","from":"in_progress","note":"Slice 1 of the build landed (4e9fe3f83): model chosen with evidence (Stable Audio 3), pure plan with tests, server that fits an edit (endings 9/10, peaks 10/10). App side, agent tools, walk and re-scored reels still to build; see log."}
 {"t":"2026-11-29T05:01:00.613Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-11-29T05:01:00.683Z","ev":"task_note","id":"photonz-hears-the-beats-bars-and-build-of-any-mu"}
+{"t":"2026-11-29T05:08:43.664Z","ev":"task_started","id":"photonz-writes-the-music-an-ai-music-model-built","title":"Photonz writes the music: an AI music model built in that scores an edit to its length and mood","priority":"p1-high"}
+{"t":"2026-11-29T05:34:35.362Z","ev":"task_created","id":"generated-music-sounds-commercial-mixed-and-mast","priority":"p1-high","title":"Generated music sounds commercial: mixed and mastered, a level punch, and chord progressions a listener can follow, measured by a music quality score"}
+{"t":"2026-11-29T05:34:35.503Z","ev":"task_resequenced","id":"generated-music-sounds-commercial-mixed-and-mast","from":107.8125,"to":20.55}
+{"t":"2026-11-29T05:34:35.588Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T05:34:35.666Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-11-29T05:36:23.106Z","ev":"task_created","id":"opening-a-video-from-finder-goes-straight-into-t","priority":"p1-high","title":"Opening a video from Finder goes straight into the video, already playing, with no other window flashing first"}
+{"t":"2026-11-29T05:36:23.233Z","ev":"task_resequenced","id":"opening-a-video-from-finder-goes-straight-into-t","from":4080,"to":17}
+{"t":"2026-11-29T06:16:55.849Z","ev":"task_walks","id":"photonz-writes-the-music-an-ai-music-model-built","walks":["make-music-for-an-edit-walk","make-music-from-the-sheet-walk","music-model-in-settings-walk"]}
+{"t":"2026-11-29T06:22:01.431Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T06:22:01.522Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T06:22:01.615Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T06:22:01.701Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
+{"t":"2026-11-29T06:22:01.773Z","ev":"task_pending","id":"photonz-writes-the-music-an-ai-music-model-built","from":"in_progress","note":"Slice 2 landed: Settings download, Sequence > Make Music, agent tools, heard tempo, audit and reels. Left: Library Music shelf, endings 10/10, Drop marker and end card as default peak."}

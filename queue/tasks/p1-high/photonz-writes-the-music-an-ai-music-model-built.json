@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20.5,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T01:52:23.145Z",
-  "updated": "2026-11-29T05:34:35.587Z",
+  "updated": "2026-11-29T06:22:01.772Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28, on hearing reels get their music from Apple Loops stacked by hand and that research found an open AI music model that runs on a Mac: \"oh my gosh. I'd love to have the ai music generation baked in! That would be amazing, please push that up in the queue\".\n\nResearch (queue/audits/2026-11-28-sizzle-research.md, section 4, lines ~146 and 189-191): ACE-Step 1.5 is MIT-licensed, makes full songs and instrumentals, authors claim near Suno v4.5 to v5 quality (self-reported), a Mac package exists and an M1 made 100 s songs; XL needs 12 to 20 GB. Stable Audio Open / Stable Audio 3: open weights, Stability Community Licence (free under $1M revenue), good instrumentals and sound effects, an MLX port of the small model at about 4 to 6 GB. MusicGen: MLX port exists but CC-BY-NC weights, cannot ship. None of this was run by the intake window; the numbers are the research's, to be measured here.\n\nPrecedent to copy, not reinvent: the picture model. Sources/PhotonzCore/AskPictureModelPlan.swift (pinned Hugging Face files and revision, private uv environment with exact packages, loopback server started on first use and let go when idle), Sources/Photonz/Agent/AskPictureModel.swift, AskHelperProcess.swift, AskModelDownload.swift, AskSettingsSection.swift; uv is bundled in Vendor/uv. Keep the music model's plan pure in PhotonzCore and tested like AskPictureModelPlan.\n\nRelation to music-presets-that-build-a-library-of-scored-tra (seq 25): that task's open question was where music comes from, with a local model as option (c). The user has now chosen generation; this task builds it, and the presets task becomes mood presets that drive this generator (plus the hits, risers and whooshes, which Stable Audio Open also makes well). Sound plumbing the presets task lists (one clip on one track, fades on sound, ducking) is partly in every-reel-feature-photonz-already-has-is-reacha (in progress); reuse what lands there.\n\nTraps: generation is long and memory heavy, so run it off the main actor in the helper process, never in the app; do not hold both the picture and music models in memory at once if the Mac cannot. Do not bundle weights in the app or the repo. Output is the person's to publish: say so only if the chosen licence really allows it. Sequenced ahead of reel lab batch 2 (the Microsoft ads) so those ads can be scored with it.",
@@ -75,8 +75,36 @@
     {
       "t": "2026-11-29T05:34:35.586Z",
       "note": "User 2026-11-28 heard the comparison reels: not commercial grade (not equalised, no punch, random progressions). generated-music-sounds-commercial-mixed-and-mast builds a quality score and a mix and master stage every generation will pass through; leave a clear place for it after generation."
+    },
+    {
+      "t": "2026-11-29T06:16:55.847Z",
+      "note": "walks none -> make-music-for-an-edit-walk, make-music-from-the-sheet-walk, music-model-in-settings-walk"
+    },
+    {
+      "t": "2026-11-29T06:22:01.429Z",
+      "note": "Claim 2 landed (73ee7e5a2, 7f55f79cf): Settings > Music (size before download, Download builds the tools with the shipped uv, Stop, Delete, Powered by Stability AI, licence); MusicServer started on first use, idle let-go, stopped on quit, lets the picture model go on a Mac that cannot hold both; Sequence > Make Music sheet (words or a mood, length from In/Out or the edit, tempo Auto, take N of 3 with time left, Cancel, takes with play / In Use / Use; one clip on the first free sound track as one undo step, Use swaps in place); agent tools make_music, list_music_takes, place_music; skill reel recipe scores with make_music; every take now answers a heard tempo and beats. Switch next-make-music on in Next."
+    },
+    {
+      "t": "2026-11-29T06:22:01.520Z",
+      "note": "Verified: three walks green at Next defaults (music-model-in-settings-walk, make-music-for-an-edit-walk: 30 s In/Out range, one clip 0:00 to 0:30 on Audio, swap to take 2, undo removes it; make-music-from-the-sheet-walk: typed words, Make, progress, takes, Cancel leaves no error). Playback on the 1080p 6 min reference edit: 908/908 frames idle and while generating back to back, longest main pass 8.2 ms idle vs 6.6 ms generating. Server peak 5.3 GB resident. Full Scripts/test.sh green twice. Audit queue/audits/2026-11-29-make-music.json; reels 1.2 and 1.4 re-scored in three moods on the Reels page (6 of 6 ended within a beat, 3.5 to 5.4 dB at the end card). I looked at every audit picture: Settings row, sheet with words, progress bar with time left, takes with BPM, the clip on the Audio track, and the undone timeline."
+    },
+    {
+      "t": "2026-11-29T06:22:01.613Z",
+      "note": "Still open, so the task stays pending: (1) the Library's Music shelf (acceptance 3); (2) endings within a beat 9 of 10, needs 10 of 10 (acceptance 4); (3) peak at a marker named Drop needs marker names in the document, and the end card's start as default peak needs a way to know which title is the end card (acceptance 4); (4) beats handed to photonz-hears-the-beats-bars-and-build-of-any-mu once it lands. The licence needs the product maker to register with Stability AI for commercial use: a step for the user, said in the audit's rough."
+    },
+    {
+      "t": "2026-11-29T06:22:01.699Z",
+      "note": "Chose Sequence menu for Make Music over the Clip menu because it acts on the edit's time as a whole, beside Add Media at Playhead. Chose to keep take files in ~/Library/Application Support/Photonz/Music over a temp folder because a placed take must survive a relaunch. left rough: unused takes are never cleared (about 5 MB per 30 s); not filed, it does not stop anyone yet. left rough: the sheet's real capture comes out a sixth of the size in walks, so the audit uses the offscreen renders; not filed, harness-only."
+    },
+    {
+      "t": "2026-11-29T06:22:01.771Z",
+      "note": "Slice 2 landed: Settings download, Sequence > Make Music, agent tools, heard tempo, audit and reels. Left: Library Music shelf, endings 10/10, Drop marker and end card as default peak."
     }
   ],
   "started": "2026-11-29T05:08:43.661Z",
-  "walks": []
+  "walks": [
+    "make-music-for-an-edit-walk",
+    "make-music-from-the-sheet-walk",
+    "music-model-in-settings-walk"
+  ]
 }
