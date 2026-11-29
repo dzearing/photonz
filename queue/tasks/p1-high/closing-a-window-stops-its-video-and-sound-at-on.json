@@ -5,11 +5,11 @@
   "epic": "video-editing",
   "priority": "p1-high",
   "seq": 5,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T19:30:40.485Z",
-  "updated": "2026-11-29T20:35:01.097Z",
+  "updated": "2026-11-29T21:28:58.490Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-29 11:40: \"uh oh. When I am playing a video and close the window, it doees not stop playing the video!!!\" The user was in the installed release app, /Applications/Photonz.app 0.25.0 (the only Photonz running besides the probe), probably playing the reel lab's /tmp/reellab2/3/ad-take*.mp4 files opened from Finder.\n\nIntake window: reproduced half. Through the MCP tools on the release app, opened /tmp/reellab2/3/ad-takeB.mp4 and ran play_pause: `sample` then shows 4 HALC_ProxyIOContext audio output frames (0 before playing), so that is a usable 'sound is playing' signal. Could not close the window from the terminal (Apple events to Photonz and System Events are not authorised), so the close itself is NOT reproduced; the runner reproduces it with a walk.\n\nSuspect, not confirmed: EditorState.letGoOnClose (Sources/Photonz/EditorState.swift ~3878-3900), run on NSWindow.willCloseNotification for the host window, gives back pictures, frames and caches and stops movieFramesStorage, but nothing in it pauses the transport, the sound engine or the player. Look for the playback owner (the transport / play_pause path, sound clip mixer, scrub sound, Make Music audition player in LibraryMusicTile.swift and MakeMusicSheet.swift AVAudioPlayer) and stop each from the close. The Finder open change (d367253e8, a video from Finder opens already playing) makes this much more likely to be hit. Shared code: both releases.\n\nRelease: v0.26.0 was being cut when this came in; the user decides whether it waits for this fix.",
@@ -36,7 +36,23 @@
     {
       "t": "2026-11-29T20:35:01.096Z",
       "note": "Reproduced at Next defaults in the probe with the new walk closing-a-playing-window-stops-its-sound-walk (performClose while playing): 'step 9 (action): 201 ms after the window closed, the document still counts itself playing, the play clock is still running, the sound engine is still playing, the sound engine's output is still running, the player's pointer watch is still ticking'. Cause: letGoOnClose gave back memory but never paused; SwiftUI/AppKit keep the closed editor alive so its clock and DocumentAudioPlayer run on. Current uses VideoEditorState (AVPlayer) with no close handling either; the walk harness has no release switch, so Current is fixed by the same willClose pause but not walked."
+    },
+    {
+      "t": "2026-11-29T21:28:34.042Z",
+      "note": "owns these walks: closing-a-playing-window-stops-its-sound-walk"
+    },
+    {
+      "t": "2026-11-29T21:28:58.398Z",
+      "note": "Left rough (no task: covered by same close path or not reachable by a walk): close while scrubbing and in full screen not walked; quitting while playing not measured (process ends); Current's VideoEditorState close-pause built but not walked (harness has no release switch). Negative check: with the music stop removed the walk failed 'a music take from the Library is still playing'."
+    },
+    {
+      "t": "2026-11-29T21:28:58.488Z",
+      "note": "Closing a window now stops its clock, document sound, warm scrub engine, its Library music take and pointer watch before it goes (EditorState+ClosePlayback.swift, called first in letGoOnClose); a closed editor refuses to play again; Current's VideoEditorState pauses on willClose. Walk closing-a-playing-window-stops-its-sound-walk (Next defaults, no flags): before the fix 'the play clock is still running, the sound engine is still playing' 201 ms after Command W; after, nothing 0.2 s after Command W, the red button, 2x, backward and with a music take, and the other of two playing windows plays on; playhead kept. Focus drill clean, Scripts/test.sh green, commit f6956a730."
     }
   ],
-  "started": "2026-11-29T20:18:01.937Z"
+  "started": "2026-11-29T20:18:01.937Z",
+  "walks": [
+    "closing-a-playing-window-stops-its-sound-walk"
+  ],
+  "completed": "2026-11-29T21:28:58.489Z"
 }
