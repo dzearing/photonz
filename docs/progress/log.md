@@ -23669,3 +23669,9 @@ announced 0.25.0.
 
 - Finder and Dock opens are handled at the open-documents Apple event (SwiftUI never sees it, so no throwaway window); video windows stay hidden until sized and drawn; Finder and Dock opens play at once from the remembered place (`opening-a-video-from-finder-goes-straight-into-t`, d367253e8).
 - Next: nothing pending from this. Open question in the audit: whether File > Open should play too.
+
+## 2026-11-29: generated music, claim 2: the ear read back, a phrase steer left off
+
+- The user's 24 blind votes: the master is preferred 3 to 1 (8 the same), grade 2.42 to 2.58 of 5; the drop drawn from the build's last phrase tied 3 to 3 and stays off (compose form=, make-set.py --form 0.891). The music quality score does not predict the grades (rho -0.17), nor does Audiobox Aesthetics.
+- The takes folder keeps under 1 GB, never removing a take an edit uses (MusicTakesFolder, kept.txt). The Listen page takes optional Wrong tags and appends rounds.
+- Next: a score line that hears what the user marks down (start from the tags); melody-led requests (brass, whistle, ukulele, lo-fi) get a 1 in every version. Options b and c need the model's audio encoder, which the downloaded weights lack.
