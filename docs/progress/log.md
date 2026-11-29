@@ -23675,3 +23675,10 @@ announced 0.25.0.
 - The user's 24 blind votes: the master is preferred 3 to 1 (8 the same), grade 2.42 to 2.58 of 5; the drop drawn from the build's last phrase tied 3 to 3 and stays off (compose form=, make-set.py --form 0.891). The music quality score does not predict the grades (rho -0.17), nor does Audiobox Aesthetics.
 - The takes folder keeps under 1 GB, never removing a take an edit uses (MusicTakesFolder, kept.txt). The Listen page takes optional Wrong tags and appends rounds.
 - Next: a score line that hears what the user marks down (start from the tags); melody-led requests (brass, whistle, ukulele, lo-fi) get a 1 in every version. Options b and c need the model's audio encoder, which the downloaded weights lack.
+
+## 2026-11-29: reel lab batch 2, five Microsoft spec ads
+
+- Five spec ads (Copilot 45 s, Teams 30 s, OneDrive 60 s, Office 15 s, Outlook 30 s) built by agents on the probe, each on one single-pass generated song with the picture cut to its hit; judged 4.5, 3.5, 4.5, 3.5, 3 of 10 against Microsoft's own (batch 3.8, batch 1 3.4). Kept private: Reels page (this Mac only) and ~/Movies/Photonz Sizzle Masters/reel-lab-2. Summary: queue/audits/2026-11-29-reel-lab-2/README.md.
+- The Listen page can play a take under the picture (video pairs). Scripts/mcp-call.mjs no longer cuts piped answers at 64 KB.
+- Music on real reels: few takes hold one key (OneDrive 1 of 108), a take's own hit lands early whatever the prompt says, so three reveals moved early. Logged on the music tasks.
+- Next: reel-lab-batch-3-five-more-microsoft-product-ads after the two music tasks. Open question for the user: is 2.1's half-step ending audible (Listen page)?
