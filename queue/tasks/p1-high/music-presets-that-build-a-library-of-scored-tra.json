@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-29T16:25:00.219Z",
+  "updated": "2026-11-29T19:26:52.988Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -110,6 +110,10 @@
     {
       "t": "2026-11-29T16:25:00.218Z",
       "note": "Music quality task, claim 2: the user's blind grades (24 pairs) do not agree with the music quality score (rho -0.17) nor with Audiobox Aesthetics; hill climbing on the score alone would not climb what the user hears. Climb on the Listen page's grades and Wrong tags (queue/listening/votes.jsonl) until the score has a line that tracks them."
+    },
+    {
+      "t": "2026-11-29T19:26:52.987Z",
+      "note": "User, 2026-11-29: the OneDrive ad's emotional epic takes came out SAD (minor key). Emotional epic and every genre except tense epic and dark epic must read uplifting and positive: major key, hopeful, proud; the genre words say so and a minor main key fails the take."
     }
   ]
 }
