@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20.5,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T01:52:23.145Z",
-  "updated": "2026-11-29T06:22:01.772Z",
+  "updated": "2026-11-29T11:05:37.818Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28, on hearing reels get their music from Apple Loops stacked by hand and that research found an open AI music model that runs on a Mac: \"oh my gosh. I'd love to have the ai music generation baked in! That would be amazing, please push that up in the queue\".\n\nResearch (queue/audits/2026-11-28-sizzle-research.md, section 4, lines ~146 and 189-191): ACE-Step 1.5 is MIT-licensed, makes full songs and instrumentals, authors claim near Suno v4.5 to v5 quality (self-reported), a Mac package exists and an M1 made 100 s songs; XL needs 12 to 20 GB. Stable Audio Open / Stable Audio 3: open weights, Stability Community Licence (free under $1M revenue), good instrumentals and sound effects, an MLX port of the small model at about 4 to 6 GB. MusicGen: MLX port exists but CC-BY-NC weights, cannot ship. None of this was run by the intake window; the numbers are the research's, to be measured here.\n\nPrecedent to copy, not reinvent: the picture model. Sources/PhotonzCore/AskPictureModelPlan.swift (pinned Hugging Face files and revision, private uv environment with exact packages, loopback server started on first use and let go when idle), Sources/Photonz/Agent/AskPictureModel.swift, AskHelperProcess.swift, AskModelDownload.swift, AskSettingsSection.swift; uv is bundled in Vendor/uv. Keep the music model's plan pure in PhotonzCore and tested like AskPictureModelPlan.\n\nRelation to music-presets-that-build-a-library-of-scored-tra (seq 25): that task's open question was where music comes from, with a local model as option (c). The user has now chosen generation; this task builds it, and the presets task becomes mood presets that drive this generator (plus the hits, risers and whooshes, which Stable Audio Open also makes well). Sound plumbing the presets task lists (one clip on one track, fades on sound, ducking) is partly in every-reel-feature-photonz-already-has-is-reacha (in progress); reuse what lands there.\n\nTraps: generation is long and memory heavy, so run it off the main actor in the helper process, never in the app; do not hold both the picture and music models in memory at once if the Mac cannot. Do not bundle weights in the app or the repo. Output is the person's to publish: say so only if the chosen licence really allows it. Sequenced ahead of reel lab batch 2 (the Microsoft ads) so those ads can be scored with it.",
@@ -99,12 +99,51 @@
     {
       "t": "2026-11-29T06:22:01.771Z",
       "note": "Slice 2 landed: Settings download, Sequence > Make Music, agent tools, heard tempo, audit and reels. Left: Library Music shelf, endings 10/10, Drop marker and end card as default peak."
+    },
+    {
+      "t": "2026-11-29T09:20:21.580Z",
+      "note": "rotating check 2026-11-29T09:20:21Z, 25 walks run from 290 onward in the rotation: music-model-in-settings-walk (its script changed since the last check) failing."
+    },
+    {
+      "t": "2026-11-29T09:22:38.059Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-29T10:54:17.055Z",
+      "note": "walks make-music-for-an-edit-walk, make-music-from-the-sheet-walk, music-model-in-settings-walk -> make-music-for-an-edit-walk, make-music-from-the-sheet-walk, music-model-in-settings-walk, music-shelf-in-the-library-walk, music-peaks-at-the-drop-marker-walk"
+    },
+    {
+      "t": "2026-11-29T11:05:32.477Z",
+      "note": "Claim 3: fixed music-model-in-settings-walk (failed in the 09:20 rotating check because this Mac had the tools built, so Settings offered Delete, not Download): new walk setup musicToolsMissing gives the walk a folder of clones of the Mac's weights and no tools (aef301817). Walk green, the real install untouched."
+    },
+    {
+      "t": "2026-11-29T11:05:32.548Z",
+      "note": "Library Music shelf (f45319d55): Catalog has a Music kind, Make Music first (double click opens the sheet), then each take named for its words with Take N and length, play button, check on the take in use, double click or Use in Edit swaps it in as one undo step. Chose a Music kind in the Catalog over a third Library pivot because a video's Library is Media plus Catalog by the user's 2026-10-17 rule, and the Catalog is where things made for video are filed. A placed take's canvas notice now names the take, not its file. Walk music-shelf-in-the-library-walk green at Next defaults."
+    },
+    {
+      "t": "2026-11-29T11:05:32.620Z",
+      "note": "Peak where asked (f45319d55): markers carry a name; Sequence > Mark as Drop (and the marker's right-click, and run_command mark_as_drop) names the marker at the playhead Drop and the ruler says Drop beside it. With no peak asked, made music peaks at the Drop marker, else the end card's start (the last title running to the music's end, holding under half of it). The sheet's Peak row opens on it by name. Chose a Mark as Drop toggle over Premiere's full marker dialog because Drop is the only name anything reads today; the model keeps any name for later. Walk music-peaks-at-the-drop-marker-walk: sheet reads Drop at 0:12, the take made jumps 4.0 dB in the second after 0:12 against the 4 s before."
+    },
+    {
+      "t": "2026-11-29T11:05:32.691Z",
+      "note": "Endings (db36e5fb9): a take still early after two corrections, by at most 2 per cent, is played that much slower (a third of a semitone at most). Kit run on the same 10 seeds as the 9 of 10 batch: endings within a beat 10/10, jump >= 3 dB 10/10; the 60 s playful slowed 1.48 per cent. Command: cd ~/Library/Caches/photonz-music-eval && TAKES=3 lean/env/bin/python -I scripts/fit_eval.py"
+    },
+    {
+      "t": "2026-11-29T11:05:32.763Z",
+      "note": "left rough: on the Drop walk's take the loudest second came at 0:16, after the 0:12 drop: folded into generated-music-sounds-commercial-mixed-and-mast. left rough: takes live with the window, not the saved edit, so a reopened edit's shelf shows Make Music alone; not filed, the placed clip stays and nobody loses work. left rough: only Drop can be given as a marker name by hand; not filed, nothing reads other names yet. Beats hand-off logged on photonz-hears-the-beats-bars-and-build-of-any-mu, which has not landed."
+    },
+    {
+      "t": "2026-11-29T11:05:37.816Z",
+      "note": "Photonz writes the music, all eight items met. This claim: the Library's Music shelf (Catalog > Music: Make Music, then each take, play, double click to use, one undo step); peak where asked (Sequence > Mark as Drop names a marker Drop, else the end card's start, else a second given; the sheet's Peak row says which); endings within a beat 10/10 and jumps of 3 dB or more 10/10 on the kit's 10 generations (a take early by 2 per cent or less is played that much slower); the Settings walk fixed to mean the same whether or not the Mac has set the model up. Verified by Scripts/test.sh green and eight music walks green at Next defaults (music-shelf-in-the-library-walk, music-peaks-at-the-drop-marker-walk, music-model-in-settings-walk, make-music-for-an-edit-walk and others). Audit queue/audits/2026-11-29-music-shelf-and-drop.json beside 2026-11-29-make-music.json. Commits aef301817, f45319d55, db36e5fb9."
     }
   ],
-  "started": "2026-11-29T05:08:43.661Z",
+  "started": "2026-11-29T09:22:38.058Z",
   "walks": [
     "make-music-for-an-edit-walk",
     "make-music-from-the-sheet-walk",
-    "music-model-in-settings-walk"
-  ]
+    "music-model-in-settings-walk",
+    "music-shelf-in-the-library-walk",
+    "music-peaks-at-the-drop-marker-walk"
+  ],
+  "completed": "2026-11-29T11:05:37.817Z"
 }
