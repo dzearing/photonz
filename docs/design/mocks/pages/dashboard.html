@@ -33,7 +33,7 @@
 
   /* ---- loop hero ---- */
   #dashboard .db-hero{display:flex;align-items:center;gap:var(--gap);padding:var(--pad)}
-  #dashboard .db-hero .db-state{display:flex;align-items:center;gap:var(--gap-sm);flex:none;
+  #dashboard .db-hero .db-state,#dashboard .db-run .db-state{display:flex;align-items:center;gap:var(--gap-sm);flex:none;
     padding:var(--s2) var(--s3);border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:640}
   #dashboard .db-state.run{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
   #dashboard .db-state.idle{color:var(--dim);background:var(--panel-2)}
@@ -76,6 +76,47 @@
   #dashboard .db-state.run .db-pulse::after{content:"";position:absolute;inset:-4px;border-radius:50%;
     border:1px solid currentColor;opacity:.5;animation:db-ping 1.6s ease-out infinite}
   @keyframes db-ping{0%{transform:scale(.5);opacity:.6}100%{transform:scale(1.4);opacity:0}}
+
+
+  /* ---- running card (the user, 2026-11-29: title cut off, a wall of text, no
+     time running, no "where are we now", nothing to drill into, and the loop's
+     health mixed in; health is its own card of tiles below) ---- */
+  #dashboard .db-run{padding:var(--pad);display:flex;flex-direction:column;gap:var(--gap)}
+  #dashboard .db-run-top{display:flex;align-items:center;gap:var(--gap-sm);flex-wrap:wrap}
+  #dashboard .db-run-time{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  #dashboard .db-run-top .grow{flex:1}
+  #dashboard .db-run-title{margin:0;font-size:17px;font-weight:650;letter-spacing:-.015em;line-height:1.3;color:var(--ink)}
+  #dashboard .db-run-now{border-left:3px solid var(--accent);padding:var(--s2) var(--s3);background:var(--accent-soft);border-radius:0 var(--r2) var(--r2) 0}
+  #dashboard .db-run-now .k,#dashboard .db-run-steps .k{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--faint);margin-bottom:var(--s1)}
+  #dashboard .db-run-now p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
+  #dashboard .db-run-now .when{font-size:11px;color:var(--dim);margin-top:var(--s1)}
+  #dashboard .db-run-steps{margin-top:var(--s1)}
+  #dashboard .db-run-steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  #dashboard .db-step summary{display:flex;gap:var(--gap-sm);align-items:baseline;cursor:pointer;padding:5px var(--s2);border-radius:var(--r2);font-size:12.5px;color:var(--fg);list-style:none}
+  #dashboard .db-step summary::-webkit-details-marker{display:none}
+  #dashboard .db-step summary:hover{background:var(--panel-2)}
+  #dashboard .db-step summary .n{flex:none;width:1.6em;text-align:right;color:var(--faint);font-variant-numeric:tabular-nums}
+  #dashboard .db-step summary .tx{flex:1;min-width:0;line-height:1.4}
+  #dashboard .db-step summary .meta{flex:none;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+  #dashboard .db-step.warn summary .tx{color:var(--warn)}
+  #dashboard .db-step[open] summary{background:var(--panel-2)}
+  #dashboard .db-step ul{margin:2px 0 6px 2.4em;padding:0;list-style:none;font-family:var(--mono);font-size:10.5px;color:var(--dim);max-height:240px;overflow:auto}
+  #dashboard .db-step li{padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dashboard .db-step li b{color:var(--fg);font-weight:600;margin-right:6px}
+  #dashboard .db-run-more{margin-top:var(--s1)}
+  /* ---- loop health: tiles ---- */
+  #dashboard .db-health{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--gap-sm);padding:var(--pad)}
+  #dashboard .db-htile{font-family:inherit;border:1px solid var(--line-soft);border-radius:var(--r3);padding:var(--s2) var(--s3);background:var(--panel-2);display:flex;flex-direction:column;gap:3px;min-width:0}
+  #dashboard .db-htile .lab{font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--faint)}
+  #dashboard .db-htile .hv{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:620;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dashboard .db-htile .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--faint)}
+  #dashboard .db-htile.t-good .dot{background:var(--good)}
+  #dashboard .db-htile.t-warn .dot{background:var(--warn)}
+  #dashboard .db-htile.t-bad .dot{background:var(--crit)}
+  #dashboard .db-htile .hbar{height:4px;border-radius:2px;background:var(--line-soft);overflow:hidden}
+  #dashboard .db-htile .hbar i{display:block;height:100%;background:var(--accent)}
+  #dashboard .db-htile.t-warn .hbar i{background:var(--warn)}
+  #dashboard .db-htile .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* ---- summary grid ---- */
   #dashboard .db-sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:var(--gap)}
@@ -1119,19 +1160,112 @@
     return h;
   }
 
+
+  // ---- the running card ----
+  // What the task in flight has done, from /api/runner (dev-server.mjs reads
+  // queue/runner-feed.jsonl, or loop.log for a runner started before it).
+  var RUN = null, runAll = false, runOpen = {};
+  function loadRunner() {
+    fetch('/api/runner', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      RUN = d;
+      var el = document.getElementById('db-run-live');
+      if (el) el.innerHTML = runLive();
+      var tm = document.getElementById('db-run-time');
+      if (tm) tm.textContent = runTime();
+    }).catch(function () {});
+  }
+  function runTime() {
+    return RUN && RUN.claimedAt ? 'running ' + span(RUN.claimedAt) : '';
+  }
+  function clock(iso) { return iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''; }
+  function runLive() {
+    if (!RUN || !RUN.steps || !RUN.steps.length) return '<div class="db-run-now"><span class="k">Right now</span><p>' + esc((S && S.loop.note) || 'Starting up') + '</p></div>';
+    var steps = RUN.steps, last = steps[steps.length - 1];
+    var h = '<div class="db-run-now"><span class="k">Right now</span><p>' + esc(last.text) + '</p>';
+    var bits = [];
+    if (last.t) bits.push('since ' + clock(last.t) + ' (' + span(last.t) + ')');
+    if (last.tools.length) bits.push(last.tools.length + ' action' + (last.tools.length === 1 ? '' : 's') + ' so far');
+    if (bits.length) h += '<div class="when">' + esc(bits.join(' · ')) + '</div>';
+    h += '</div>';
+    var done = steps.slice(0, -1);
+    if (!done.length) return h;
+    h += '<div class="db-run-steps"><span class="k">What it has done (' + done.length + ' step' + (done.length === 1 ? '' : 's') + ', newest first)</span><ol>';
+    var shown = runAll ? done.length : Math.min(6, done.length);
+    for (var k = 0; k < shown; k++) {
+      var i = done.length - 1 - k, s = done[i], next = steps[i + 1];
+      var meta = s.t ? clock(s.t) + (next && next.t ? ' · ' + dur(s.t, next.t) : '') : (s.tools.length ? s.tools.length + ' action' + (s.tools.length === 1 ? '' : 's') : '');
+      var key = (s.t || '') + '|' + s.text.slice(0, 60);
+      h += '<li><details class="db-step' + (s.warn ? ' warn' : '') + '" data-step="' + esc(key) + '"' + (runOpen[key] ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span><span class="tx">' + esc(s.text) + '</span><span class="meta">' + esc(meta) + '</span></summary>';
+      if (s.tools.length) {
+        h += '<ul>';
+        var from = Math.max(0, s.tools.length - 80);
+        if (from) h += '<li>… ' + from + ' earlier actions</li>';
+        for (var j = from; j < s.tools.length; j++) h += '<li title="' + esc(s.tools[j].detail) + '"><b>' + esc(s.tools[j].name) + '</b>' + esc(s.tools[j].detail) + '</li>';
+        h += '</ul>';
+      } else h += '<ul><li>No tool actions in this step.</li></ul>';
+      h += '</details></li>';
+    }
+    h += '</ol>';
+    if (done.length > 6) h += '<button class="btn sm ghost db-run-more" data-act="run-all">' + (runAll ? 'Show the latest 6' : 'Show all ' + done.length + ' steps') + '</button>';
+    h += '</div>';
+    return h;
+  }
+  function dur(a, b) {
+    var s = Math.max(0, (new Date(b) - new Date(a)) / 1000);
+    if (s < 60) return Math.round(s) + 's';
+    if (s < 3600) return Math.round(s / 60) + ' min';
+    return (s / 3600).toFixed(1) + ' h';
+  }
+  function runCard(st, L) {
+    var h = '<div class="db-run"><div class="db-run-top">';
+    h += '<span class="db-state ' + st.cls + '">' + (st.cls === 'run' ? '<span class="db-pulse"></span>' : '<i class="ic ' + st.ic + '"></i>') + esc(st.cls === 'bad' ? 'Running' : st.label) + '</span>';
+    if (L.task) {
+      h += '<span class="db-run-time" id="db-run-time">' + esc(runTime()) + '</span>';
+      h += '<span class="badge sm soft">' + esc(PRIO_LABEL[L.task.priority] || '') + '</span><span class="grow"></span>';
+      h += '<button class="btn sm ghost" data-act="detail" data-id="' + esc(L.task.id) + '">Open task</button>';
+      h += '</div><h2 class="db-run-title">' + esc(L.task.title) + '</h2>';
+      h += '<div id="db-run-live">' + runLive() + '</div>';
+    } else {
+      h += '</div><h2 class="db-run-title">' + (st.cls === 'run' ? 'Between tasks' : 'Nothing running') + '</h2>';
+      if (st.note) h += '<div class="db-run-now"><p>' + esc(st.note) + '</p></div>';
+    }
+    return h + '</div>';
+  }
+  // ---- the loop's health, as tiles ----
+  function plain(html) { var d = document.createElement('div'); d.innerHTML = html.replace(/<br>/g, ' '); return d.textContent.trim(); }
+  function hTile(cls, lab, val, sub, title, bar) {
+    return '<div class="db-htile' + (cls ? ' t-' + cls : '') + '" title="' + esc(title || '') + '"><span class="lab">' + esc(lab) + '</span><span class="hv"><span class="dot"></span>' + esc(val) + '</span>'
+      + (bar != null ? '<span class="hbar"><i style="width:' + Math.max(0, Math.min(100, bar)) + '%"></i></span>' : '')
+      + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div>';
+  }
+  function healthTiles(st, L) {
+    var h = '<div class="db-health">';
+    var loopCls = st.cls === 'bad' || st.cls === 'off' ? 'bad' : st.cls === 'warn' ? 'warn' : st.cls === 'idle' ? '' : 'good';
+    var loopVal = st.cls === 'run' ? 'Healthy' : st.label;
+    h += hTile(loopCls, 'Loop', loopVal, L.consecutiveFailures ? L.consecutiveFailures + ' failure' + (L.consecutiveFailures === 1 ? '' : 's') + ' in a row' : 'no failures', st.note);
+    var beatAge = L.updatedAt ? (Date.now() - new Date(L.updatedAt)) / 60000 : 1e9;
+    h += hTile(beatAge < 10 ? 'good' : beatAge < 60 ? 'warn' : 'bad', 'Heartbeat', rel(L.updatedAt), '', 'When the loop last wrote its status.');
+    h += hTile(S.counts.byStatus.blocked ? 'warn' : 'good', 'Queue', S.counts.byStatus.pending + ' waiting', S.counts.byStatus.blocked + ' blocked', '');
+    var W = S.sweep || {}, A = W.answers;
+    if (A && A.of) {
+      var answered = A.of - (A.unanswered || 0);
+      h += hTile(A.inWindow ? 'good' : 'warn', 'Walk checks', answered + ' of ' + A.of, A.inWindow ? 'all answered in time' : (A.unanswered || 0) + ' waiting for an answer', plain(sweepLine()), 100 * answered / A.of);
+    } else h += hTile('', 'Walk checks', W.last ? W.last.passed + ' of ' + W.last.walks : 'none yet', '', plain(sweepLine()));
+    var F = S.leftovers;
+    h += hTile(F && F.stuck ? 'bad' : F && F.open ? 'warn' : 'good', 'Set-aside work', F && F.open ? F.open + ' waiting' : 'none', F && F.open && F.latest ? (F.latest.label || F.latest.task || '') : '', F && F.open ? plain(leftoversLine()) : 'No runner left changed files behind.');
+    var D = S.devApp;
+    h += hTile(D && D.stale ? 'warn' : 'good', 'Dev app', D && D.stale ? D.behind + ' commit' + (D.behind === 1 ? '' : 's') + ' behind' : 'up to date', '', D && D.stale ? plain(devAppLine()) : 'Photonz Dev has every commit.');
+    var C = S.ci;
+    h += hTile(C && C.red ? 'bad' : C ? 'good' : '', 'Checks on main', C && C.red ? 'failing' : C ? 'passing' : 'unknown', '', C && C.line ? C.line : '');
+    return h + '</div>';
+  }
+
   function renderSummary() {
     var st = loopState();
     var L = S.loop;
     var pend = S.decisions.pending;
-    var h = '<div class="db-card"><div class="db-hero">';
-    h += '<span class="db-state ' + st.cls + '">' + (st.cls === 'run' ? '<span class="db-pulse"></span>' : '<i class="ic ' + st.ic + '"></i>') + esc(st.label) + '</span>';
-    h += '<div class="db-what">';
-    if (L.task) h += '<b>' + esc(L.task.title) + '</b><span>' + esc(L.note || 'working') + ' · <span class="badge sm soft">' + esc(PRIO_LABEL[L.task.priority] || '') + '</span></span>';
-    else h += '<b>' + (st.cls === 'run' ? 'Between tasks' : 'Nothing running') + '</b><span>' + esc(st.note) + '</span>';
-    h += '</div>';
-    h += '<div class="db-beat">heartbeat ' + rel(L.updatedAt) + '<br>' + S.counts.byStatus.pending + ' pending · ' + S.counts.byStatus.blocked + ' blocked';
-    h += '<br>' + sweepLine() + leftoversLine() + devAppLine() + ciBeatLine() + '</div>';
-    h += '</div>';
+    var h = '<div class="db-card">' + runCard(st, L) + '</div>';
+    h += '<div class="db-card"><div class="db-card-h"><i class="ic ic-refresh"></i><h3>Development loop</h3><span class="k">heartbeat ' + rel(L.updatedAt) + '</span></div>' + healthTiles(st, L);
     // When the person was last told about the stall, and whether that was on
     // coming back to the Mac (advancePresence in queue-lib.mjs) or at its start.
     var told = '';
@@ -2284,6 +2418,7 @@
       return;
     }
     if (b.dataset.act === 'detail') { openDetail(b.dataset.id); return; }
+    if (b.dataset.act === 'run-all') { runAll = !runAll; var el = document.getElementById('db-run-live'); if (el) el.innerHTML = runLive(); return; }
     if (b.dataset.act === 'audit-open') { toggleAudit(b.dataset.name); return; }
     if (b.dataset.act === 'audit-showall') { aShowAll = true; refreshAuditList(); return; }
     if (b.dataset.act === 'audit-clear') {
@@ -2386,6 +2521,11 @@
   if (q && ['summary', 'objectives', 'tasks', 'audits', 'data', 'digest'].indexOf(q) >= 0) setTab(q, false);
   load();
   setInterval(function () { if (!document.hidden) load(); }, 4000);
+  loadRunner();
+  setInterval(function () { if (!document.hidden && tab === 'summary') loadRunner(); }, 8000);
+  document.getElementById('dashboard').addEventListener('toggle', function (e) {
+    var d = e.target; if (d && d.dataset && d.dataset.step != null) runOpen[d.dataset.step] = d.open;
+  }, true);
 })();
 </script>
 <script>

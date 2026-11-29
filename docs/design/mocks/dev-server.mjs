@@ -2,7 +2,7 @@
 // Start (detached):  cd docs/design/mocks && nohup node dev-server.mjs >/tmp/photonz-mock-server.log 2>&1 & disown
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { watch, statSync } from 'node:fs';
+import { watch, statSync, readFileSync, openSync, readSync, closeSync } from 'node:fs';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
@@ -98,6 +98,61 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
+
+// The running card: what the task in flight has said and done, grouped into
+// steps (one prose line from the runner and the tool calls that followed it),
+// with when the task was claimed. Times come from queue/runner-feed.jsonl
+// (written by queue/bin/stream-format.mjs); a runner started before that feed
+// existed is read from the tail of loop.log instead, in order but untimed.
+const QUEUE = process.env.PHOTONZ_QUEUE_DIR || join(ROOT, '..', '..', '..', 'queue');
+const ANSI = /\x1b\[[0-9;]*m/g;
+function tailText(file, bytes) {
+  try {
+    const size = statSync(file).size, start = Math.max(0, size - bytes);
+    const fd = openSync(file, 'r'); const buf = Buffer.alloc(size - start);
+    readSync(fd, buf, 0, buf.length, start); closeSync(fd);
+    return buf.toString('utf8');
+  } catch { return ''; }
+}
+function runnerSteps() {
+  let status = {};
+  try { status = JSON.parse(readFileSync(join(QUEUE, 'status.json'), 'utf8')); } catch {}
+  const task = status.task;
+  if (!task || !task.id) return { task: null, steps: [] };
+  let claimedAt = null;
+  try {
+    const t = JSON.parse(readFileSync(task.file, 'utf8'));
+    for (const e of t.log || []) if (e.note === 'claimed by go loop') claimedAt = e.t;
+  } catch {}
+  const steps = [];
+  const push = (text, t, warn) => steps.push({ text, t: t || null, tools: [], warn: !!warn });
+  const tool = (name, detail, t) => { if (!steps.length) push('Getting started', t); steps[steps.length - 1].tools.push({ name, detail, t: t || null }); };
+  let timed = false;
+  if (claimedAt) {
+    for (const line of tailText(join(QUEUE, 'runner-feed.jsonl'), 3e6).split('\n')) {
+      let e; try { e = JSON.parse(line); } catch { continue; }
+      if (!e.t || e.t < claimedAt) continue;
+      timed = true;
+      if (e.kind === 'say') push(e.text, e.t);
+      else if (e.kind === 'tool') tool(e.name, e.detail, e.t);
+    }
+  }
+  if (!timed) {
+    const text = tailText(join(QUEUE, 'loop.log'), 4e6);
+    const at = text.lastIndexOf('running task ' + task.id);
+    if (at >= 0) {
+      for (let line of text.slice(at).split('\n').slice(1)) {
+        line = line.replace(ANSI, '').trimEnd();
+        if (!line.trim() || /^session \S+ started/.test(line.trim())) continue;
+        const m = line.match(/^\s*▸ (\S+)\s+(.*)$/);
+        if (m) tool(m[1], m[2]);
+        else if (/^\[go-loop\]/.test(line)) push(line.replace(/^\[go-loop\]\s*/, ''), null, true);
+        else if (!/^■ runner finished/.test(line)) push(line.trim());
+      }
+    }
+  }
+  return { task: { id: task.id, title: task.title, priority: task.priority }, claimedAt, timed, note: status.note || '', steps };
+}
 async function handleApi(req, res, url) {
   const lib = await queueLib();
   const send = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
@@ -106,6 +161,7 @@ async function handleApi(req, res, url) {
   try {
     // The four-second poll. `tasks=1` adds the task list, which only the Tasks
     // tab draws; without it the payload is a fifth of the size.
+    if (req.method === 'GET' && url === '/api/runner') return send(200, runnerSteps());
     if (req.method === 'GET' && url === '/api/state') return send(200, lib.aggregateState({ tasks: query.get('tasks') === '1' }));
     if (req.method === 'GET' && url === '/api/counts') {
       const tasks = lib.readAllTasks();

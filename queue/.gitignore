@@ -35,3 +35,7 @@ listening/audio/
 
 # Processes queue/bin/memory-guard.sh killed for memory.
 memory-guard.log
+
+# What each runner said and did, with times, for the dashboard (stream-format.mjs).
+runner-feed.jsonl
+runner-feed.jsonl.1
