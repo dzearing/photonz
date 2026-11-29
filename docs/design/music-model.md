@@ -74,6 +74,17 @@ the music and these general steps fit it to the edit:
   the music alone jumps under 3.5 dB there, the build is mixed under the drop by
   the shortfall (at most 4 dB) with a short dip before it, as 7 of the sizzle
   board's 16 launch films do.
+* **The form (2026-11-29, off by default).** `compose(form=0.891)` starts the
+  music after the drop from the build's last phrase (4 bars of the asked
+  tempo, else the one heard in the build, repeated on the same bar grid up to
+  the last 2 bars) noised to that level instead of from pure noise, so the
+  drop brings the build's progression back instead of wandering into new
+  chords. On the 12 test requests the bars after the drop match the build's
+  phrase 0.15 better than mismatched bars (0.02 without). The cost: the drop
+  is then mostly the build again, and 11 of 12 drawn this way jumped under
+  3 dB on their own and were drawn again from noise (the take's `formed`).
+  So it is off until blind round 2 on the dashboard's Listen page says
+  whether the progression is worth more work on the drop's contrast.
 * **Tempo.** The tempo asked for, else the one heard in the take (onset
   strength autocorrelated over 60 to 180 BPM, one to four beats on, leaning
   towards 120), so every take answers a tempo and beat times. On test clicks

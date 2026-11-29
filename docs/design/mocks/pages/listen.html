@@ -19,6 +19,7 @@
   #listen .ls-letter{font-size:18px;font-weight:700;color:var(--ink);text-align:center}
   #listen audio{width:100%}
   #listen .ls-grade{grid-column:2;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--dim)}
+  #listen .ls-tags{flex-wrap:wrap}
   #listen .ls-grade button,#listen .ls-pick button{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line-soft);
     border-radius:var(--r2);padding:4px 10px;cursor:pointer}
   #listen .ls-grade button{min-width:30px;padding:4px 0}
@@ -53,7 +54,7 @@
     if (!pairs.length) { wrap.appendChild(el('p', 'ls-empty', 'Nothing to listen to yet.')); return; }
     if (!left.length) { wrap.appendChild(el('p', 'ls-empty', 'All ' + pairs.length + ' pairs heard. Thank you.')); return; }
     var p = left[0];
-    var vote = { pair: p.id, prefer: null, gradeA: null, gradeB: null };
+    var vote = { pair: p.id, prefer: null, gradeA: null, gradeB: null, tagsA: [], tagsB: [] };
     var card = el('div', 'ls-card');
     var head = el('div', 'ls-head');
     head.appendChild(el('h3', 'ls-title', p.label));
@@ -78,6 +79,20 @@
         g.appendChild(b);
       })(i);
       row.appendChild(g);
+      // What is wrong with it, optional: what the score cannot hear yet.
+      var t = el('div', 'ls-grade ls-tags');
+      t.appendChild(el('span', null, 'Wrong'));
+      var tags = s[2] === 'gradeA' ? 'tagsA' : 'tagsB';
+      ['Muddy', 'Harsh', 'Squashed', 'Chords', 'Melody', 'Cheesy', 'Glitchy', 'Boring'].forEach(function (name) {
+        var b = el('button', null, name);
+        b.addEventListener('click', function () {
+          var on = vote[tags].indexOf(name) < 0;
+          vote[tags] = on ? vote[tags].concat([name]) : vote[tags].filter(function (x) { return x !== name; });
+          b.classList.toggle('on', on);
+        });
+        t.appendChild(b);
+      });
+      row.appendChild(t);
       card.appendChild(row);
     });
     var pick = el('div', 'ls-pick');

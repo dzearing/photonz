@@ -173,3 +173,66 @@ extension AgentTools {
         }
     }
 }
+
+// MARK: - The takes folder's limit
+
+/// Every take the music model makes is kept in one folder, so an edit that
+/// uses one finds it again after a relaunch. The folder keeps a budget: once
+/// it outgrows it, the oldest takes go first, never one that was ever put
+/// under an edit (those are named in its kept list) and never one made in
+/// the last few days (an open editor's Music shelf may still list it).
+public enum MusicTakesFolder {
+    public struct File: Sendable, Equatable {
+        public let name: String
+        public let bytes: Int
+        public let modified: Date
+
+        public init(name: String, bytes: Int, modified: Date) {
+            self.name = name
+            self.bytes = bytes
+            self.modified = modified
+        }
+    }
+
+    /// About 200 takes of 30 s.
+    public static let budgetBytes = 1_000_000_000
+    /// A take younger than this is never removed.
+    public static let youngest: TimeInterval = 7 * 86_400
+    /// The kept list's name inside the folder.
+    public static let keptFile = "kept.txt"
+
+    /// A take's file: what the music model writes (`music-<stamp>-<n>.wav`).
+    static func isTake(_ name: String) -> Bool {
+        name.hasPrefix("music-") && name.hasSuffix(".wav")
+    }
+
+    /// The names to remove, oldest first, until the folder fits `budgetBytes`.
+    public static func toRemove(_ files: [File], kept: Set<String>, budgetBytes: Int = budgetBytes,
+                                now: Date, youngest: TimeInterval = youngest) -> [String] {
+        var total = files.reduce(0) { $0 + $1.bytes }
+        guard total > budgetBytes else { return [] }
+        var gone: [String] = []
+        for file in files.sorted(by: { $0.modified < $1.modified }) {
+            guard total > budgetBytes else { break }
+            guard isTake(file.name), !kept.contains(file.name),
+                  now.timeIntervalSince(file.modified) >= youngest else { continue }
+            gone.append(file.name)
+            total -= file.bytes
+        }
+        return gone
+    }
+
+    /// The names in a kept list, one per line.
+    public static func keptNames(_ list: String) -> Set<String> {
+        Set(list.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+    }
+
+    /// The kept list with the take at `path` added (its file name), unchanged
+    /// when it is already there.
+    public static func keptList(adding path: String, to list: String) -> String {
+        let name = (path as NSString).lastPathComponent
+        guard !keptNames(list).contains(name) else { return list }
+        let base = list.isEmpty || list.hasSuffix("\n") ? list : list + "\n"
+        return base + name + "\n"
+    }
+}

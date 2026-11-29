@@ -226,7 +226,7 @@ async function serveListening(req, res, url) {
     try { pairs = JSON.parse(await readFile(join(LISTEN, 'pairs.json'), 'utf8')); } catch {}
     try { votes = (await readFile(join(LISTEN, 'votes.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch {}
     const voted = new Set(votes.map((v) => v.pair));
-    return json(200, (pairs.pairs || []).map((p) => ({ id: p.id, round: pairs.round, label: p.label, a: p.a.audio, b: p.b.audio, voted: voted.has(p.id) })));
+    return json(200, (pairs.pairs || []).map((p) => ({ id: p.id, round: p.round || pairs.round, label: p.label, a: p.a.audio, b: p.b.audio, voted: voted.has(p.id) })));
   }
   if (url === '/api/listen/vote' && req.method === 'POST') {
     let body = '';
@@ -235,7 +235,10 @@ async function serveListening(req, res, url) {
     try { v = JSON.parse(body || '{}'); } catch { return json(400, { error: 'bad json' }); }
     if (!v.pair || !['a', 'b', 'same'].includes(v.prefer)) return json(400, { error: 'pair and prefer (a, b or same) required' });
     const grade = (g) => (Number.isInteger(g) && g >= 1 && g <= 5 ? g : null);
-    const line = { t: new Date().toISOString(), pair: String(v.pair), prefer: v.prefer, gradeA: grade(v.gradeA), gradeB: grade(v.gradeB) };
+    const TAGS = ['Muddy', 'Harsh', 'Squashed', 'Chords', 'Melody', 'Cheesy', 'Glitchy', 'Boring'];
+    const tags = (t) => (Array.isArray(t) ? t.filter((x) => TAGS.includes(x)) : []);
+    const line = { t: new Date().toISOString(), pair: String(v.pair), prefer: v.prefer, gradeA: grade(v.gradeA), gradeB: grade(v.gradeB),
+      tagsA: tags(v.tagsA), tagsB: tags(v.tagsB) };
     await appendFile(join(LISTEN, 'votes.jsonl'), JSON.stringify(line) + '\n');
     return json(200, line);
   }

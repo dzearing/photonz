@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-11-29-made-music-after-the-drop-brings-the-build-s-progression-bac.mp4",
+    "title": "Made music after: the drop brings the build's progression back bigger",
+    "added": "2026-11-29T15:23:46.132Z",
+    "task": "generated-music-sounds-commercial-mixed-and-mast",
+    "madeOn": "experiment, not the default: make-set.py --form 0.891 on main 1db07389e, music tools",
+    "kind": "after",
+    "notes": "Same two requests and seeds with the drop drawn from the build's last phrase (off in the app): the four bars before the drop come back after it on the same bar grid; listen too for whether the drop still hits"
+  },
+  {
+    "file": "2026-11-29-made-music-before-calm-piano-then-emotional-strings-the-drop.mp4",
+    "title": "Made music before: calm piano then emotional strings, the drop wanders off",
+    "added": "2026-11-29T15:23:46.060Z",
+    "task": "generated-music-sounds-commercial-mixed-and-mast",
+    "madeOn": "main 1db07389e, music tools (offline make-set.py)",
+    "kind": "before",
+    "notes": "Calm piano (0:00) and emotional strings (0:30), drop at 0:20 and 0:50: listen for whether the chords after the drop are the ones before it"
+  },
+  {
     "file": "2026-11-29-generated-music-after-the-mix-and-master-the-same-four-takes.mp4",
     "title": "Generated music after the mix and master: the same four takes",
     "added": "2026-11-29T13:03:27.375Z",

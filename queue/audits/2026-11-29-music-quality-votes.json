@@ -1,0 +1,25 @@
+{
+  "feature": "Generated music: your blind votes read back, a phrase steer tried, and the takes folder kept to a size",
+  "epic": "video-sizzle",
+  "summary": "Your 24 blind votes say the master helps a little (preferred 3 to 1, grade 2.42 to 2.58) and that the weak tracks are weak in the music itself, which neither the score nor the aesthetics model hears. Drawing the drop from the build's last phrase made the chords come back but cost the drop its punch; your round 2 tied 3 to 3, so it stays off. The Listen page now lets you tag what is wrong.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Numbers from Scripts/music-score (score.sh, make-set.py --form) and node queue/bin/listen.mjs report; sets in ~/Library/Caches/photonz-music-quality/sets (control, form3, form4, shipped).",
+  "switched": {},
+  "try": [
+    { "do": "On the dashboard, open Project > Status & progress > Listen: every pair now has a Wrong row under each grade (Muddy, Harsh, Squashed, Chords, Melody, Cheesy, Glitchy, Boring)." },
+    { "do": "On the Reels page, play 'Made music before: calm piano then emotional strings'.", "shot": "2026-11-29-music-progressions-before.png" },
+    { "do": "Then play 'Made music after: the drop brings the build's progression back bigger' (the experiment, off in the app).", "shot": "2026-11-29-music-progressions-after.png" },
+    { "do": "In Photonz Dev, Sequence > Make Music… on a video twice, then press Use on a take: the takes folder now keeps itself under 1 GB and never removes a take an edit uses." }
+  ],
+  "evaluate": [
+    "Calm piano, epic brass fanfare and both playful requests got a 1 in every version: is it the melody, the instruments or the arrangement that makes them unusable?",
+    "In the after reel, is the drop coming back on the build's chords worth the drop hitting less hard?",
+    "Would you tag what is wrong on the next round, so the loop has something to climb on?"
+  ],
+  "rough": [
+    "Not closed: the bar is 9 of 12 tracks inside the reference range on every line plus 3 of 4 pairs preferred. Your round 1 preferred the master 3 to 1 with 8 the same; a fresh set of takes today scores 5 of 12 inside every line (the 8 of 12 in claim 1 was a lucky set of takes).",
+    "The score does not predict your ear: across 36 graded tracks the count of lines inside correlates -0.17 with your grade, and it agreed with your choice on 1 of 6 round 2 pairs. Audiobox Aesthetics does no better (-0.16 to 0.0). The ear wins, so the score needs a line that hears what you mark down; the Wrong tags are how to find it.",
+    "The phrase steer: at 0.89 noise the bars after the drop match the build's phrase 0.15 better than mismatched bars (0.02 without), but 11 of 12 such drops jumped under 3 dB on their own. Off by default (compose form=None), kept for experiments (make-set.py --form 0.891).",
+    "Building section by section from audio, and a composed sketch as the starting audio (options b and c): the model's audio encoder is not in the weights the app downloads (only the decoder is converted), so neither can start from audio yet.",
+    "No mock covers the Listen page or the takes folder (dashboard infrastructure and storage)."
+  ]
+}

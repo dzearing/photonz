@@ -49,6 +49,33 @@ final class MusicServer {
         return MusicModelPlan.takesFolder(support: support)
     }
 
+    /// Names take `path` in the takes folder's kept list: it is under an
+    /// edit now, so the folder's limit never removes it.
+    static func keep(_ path: String) {
+        let list = takesFolder.appending(path: MusicTakesFolder.keptFile)
+        let was = (try? String(contentsOf: list, encoding: .utf8)) ?? ""
+        let now = MusicTakesFolder.keptList(adding: path, to: was)
+        if now != was { try? now.write(to: list, atomically: true, encoding: .utf8) }
+    }
+
+    /// Holds the takes folder to its budget (`MusicTakesFolder`): the oldest
+    /// takes no edit was given go once it outgrows it.
+    static func trimTakes() {
+        let folder = takesFolder
+        let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey]
+        guard let urls = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys) else { return }
+        let files = urls.compactMap { url -> MusicTakesFolder.File? in
+            guard let values = try? url.resourceValues(forKeys: Set(keys)) else { return nil }
+            return MusicTakesFolder.File(name: url.lastPathComponent, bytes: values.fileSize ?? 0,
+                                         modified: values.contentModificationDate ?? Date())
+        }
+        let kept = MusicTakesFolder.keptNames((try? String(contentsOf: folder.appending(path: MusicTakesFolder.keptFile),
+                                                            encoding: .utf8)) ?? "")
+        for name in MusicTakesFolder.toRemove(files, kept: kept, now: Date()) {
+            try? FileManager.default.removeItem(at: folder.appending(path: name))
+        }
+    }
+
     /// The file the server writes its progress to (`server.py`, `say`).
     nonisolated static let progressFile = FileManager.default.temporaryDirectory
         .appending(path: "photonz-music-progress-\(ProcessInfo.processInfo.processIdentifier).txt")
@@ -158,6 +185,7 @@ final class MusicServer {
         defer { loading = false }
         let port = MusicModelPlan.pickPort()
         try? FileManager.default.createDirectory(at: Self.takesFolder, withIntermediateDirectories: true)
+        Self.trimTakes()
         var environment = MusicModelPlan.serverEnvironment(choice, in: Self.folder, port: port)
         environment["HOME"] = NSHomeDirectory()
         environment["PATH"] = "/usr/bin:/bin"

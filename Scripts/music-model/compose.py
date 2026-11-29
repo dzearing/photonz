@@ -14,6 +14,13 @@ words describe it; what this adds is general to any request:
   then kept fixed while the model fills in the rest from a description of
   the same music at full energy (in-painting in the model's own latent
   space, so the join has no seam to hear).
+* The form (off unless asked, `form`). The music after the drop drawn
+  from the build's last phrase (4 bars, played again on the same bar grid)
+  at partial strength, so the drop brings the build's progression back
+  instead of wandering off into new chords. It does that (the bars after
+  the drop match the build's 0.15 better than mismatched bars, 0.02
+  without), but the drop then jumps less than 3 dB on its own in 11 of 12
+  requests, so it waits for the user's ears (FORM_START).
 * The ending. A take told again by how far its ending missed, twice at
   most; one that still rings out early by no more than 2 per cent of its
   length is played that much slower (a third of a semitone at most), so it
@@ -202,9 +209,12 @@ def _cross(model, text: str, seconds: float):
     return mx.concatenate([model._encode_text(text), embed[:, None]], axis=1), embed
 
 
-def _sample(model, text: str, told: float, steps: int, seed: int, known=None, known_frames: int = 0, stop=None):
+def _sample(model, text: str, told: float, steps: int, seed: int, known=None, known_frames: int = 0, stop=None,
+            init=None, start: float = 0.0):
     """The model's own ping-pong sampler, with the first `known_frames` of the
-    latent kept to `known` at every step when given (in-painting)."""
+    latent kept to `known` at every step when given (in-painting). With
+    `init`, sampling starts from `init` noised to level `start` (0 to 1):
+    the model keeps its coarse shape and redraws the detail."""
     import mlx.core as mx
     from mlx_audio.music.models.stable_audio_3.stable_audio_3 import IO_CHANNELS, sampling_schedule
 
@@ -218,7 +228,16 @@ def _sample(model, text: str, told: float, steps: int, seed: int, known=None, kn
         mask = (mx.arange(length) < known_frames)[None, :, None]
         known = known[:, :length]
     last = sigmas.shape[0] - 2
-    for step in range(last + 1):
+    if init is not None and start:
+        # Starts from `init` at noise level `start` (0 to 1), then follows
+        # the schedule's own steps below that level.
+        below = [float(v) for v in np.asarray(sigmas) if float(v) < start]
+        sigmas = mx.array([float(start)] + below, dtype=mx.float32)
+        last = sigmas.shape[0] - 2
+        key, k = mx.random.split(key)
+        x = ((1 - start) * init[:, :length] + start * mx.random.normal(x.shape, key=k)).astype(model.dtype)
+    start = 0
+    for step in range(start, last + 1):
         if stop and stop():
             raise InterruptedError
         sigma, next_sigma = sigmas[step], sigmas[step + 1]
@@ -250,8 +269,43 @@ def _decode(model, latents, seconds: float) -> np.ndarray:
     return y
 
 
+def phrase_init(build, at_frames: int, bpm: float, end_frames: int):
+    """A starting point for the music after the drop: the build's last
+    phrase (4 bars) played again and again up to the drop's end, then the
+    build's own last 2 bars, in latent frames. Sampled from this at partial
+    strength, the drop keeps the build's chords and beat on the same bar
+    grid and redraws the arrangement at full energy, the way a real cue
+    brings its progression back bigger after the drop. General to any
+    music: it repeats whatever the build played."""
+    import mlx.core as mx
+    per_bar = bar_seconds(bpm) * SAMPLE_RATE / SAMPLES_PER_LATENT
+    phrase = int(round(4 * per_bar))
+    tail = int(round(2 * per_bar))
+    length = build.shape[1]
+    if at_frames < phrase or at_frames + tail >= length:
+        return None
+    src = build[:, at_frames - phrase:at_frames]
+    reps = -(-(length - at_frames) // phrase)
+    tiled = mx.concatenate([src] * reps, axis=1)[:, : max(0, end_frames - tail - at_frames)]
+    return mx.concatenate([build[:, :at_frames], tiled, build[:, at_frames + tiled.shape[1]:]], axis=1)
+
+
+# The noise level sampling the drop starts from when it is drawn from the
+# build's phrase: lower keeps more of the phrase, higher leaves the drop
+# prompt more room to make it bigger. Measured 2026-11-29 on the 12 test
+# requests: at 0.89 the bars after the drop match the build's phrase 0.15
+# better than mismatched bars (0.06 at 0.96, 0.02 without); 0.93 was worse
+# on the drop than either. A drop drawn this way jumps less on its own, so
+# one that jumps under FORM_KEEPS_JUMP is drawn again the old way. OFF by
+# default (compose's `form`): with that net, 11 of the 12 drops were drawn
+# again, so the form cost twice the time for one take in twelve. Blind round
+# 2 on the dashboard's Listen page asks whether it is worth more contrast work.
+FORM_START = 0.891
+FORM_KEEPS_JUMP = 3.0
+
+
 def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | None, seed: int,
-         steps: int = 8, stop=None, told: float | None = None) -> dict:
+         steps: int = 8, stop=None, told: float | None = None, form: float | None = None) -> dict:
     words = prompt.strip()
     if bpm:
         words += f", {round(bpm)} BPM"
@@ -260,16 +314,31 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
         at = snap_to_bar(peak, bpm) if bpm else peak
         at = min(max(at, 1.0), seconds - 1.0)
         build = _sample(model, f"{words}, {BUILD}", told, steps, seed, stop=stop)
+        at_frames = int(at * SAMPLE_RATE / SAMPLES_PER_LATENT)
+        init = None
+        if form:
+            # The phrase is 4 bars of the asked tempo, else of the one heard
+            # in the build (a decode of the build, about a second).
+            tempo = bpm or estimate_tempo(_decode(model, build, seconds))
+            if tempo:
+                init = phrase_init(build, at_frames, tempo, frames(seconds))
         latents = _sample(model, f"{words}, {DROP}", told, steps, seed + 1, known=build,
-                          known_frames=int(at * SAMPLE_RATE / SAMPLES_PER_LATENT), stop=stop)
+                          known_frames=at_frames, stop=stop, init=init, start=form or 0)
+        y = _decode(model, latents, seconds)
+        formed = init is not None
+        if formed and jump_at(y, at) < FORM_KEEPS_JUMP:
+            formed = False
+            latents = _sample(model, f"{words}, {DROP}", told, steps, seed + 1, known=build,
+                              known_frames=at_frames, stop=stop)
+            y = _decode(model, latents, seconds)
     else:
-        at = None
+        at, formed = None, False
         latents = _sample(model, words, told, steps, seed, stop=stop)
-    y = _decode(model, latents, seconds)
+        y = _decode(model, latents, seconds)
     mixed = 0.0
     if at is not None:
         y, mixed = stage_the_drop(y, at, bpm)
-    return measure(y, seconds, bpm, at, mixed, seed, told)
+    return {**measure(y, seconds, bpm, at, mixed, seed, told), "formed": formed}
 
 
 def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, mixed: float, seed: int,
@@ -333,14 +402,14 @@ def score(t: dict, seconds: float) -> float:
 
 def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: float | None = None,
             seed: int = 1, takes: int = 4, steps: int = 8, stop=None, progress=None,
-            master: bool = True) -> list[dict]:
+            master: bool = True, form: float | None = None) -> list[dict]:
     """`takes` tries, best first."""
     found = []
     beat = 60.0 / bpm if bpm else 0.5
     for i in range(takes):
         if progress:
             progress(i, takes)
-        t = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop)
+        t = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, form=form)
         # Up to two corrections: told again by how far its ending missed, the
         # way an editor nudges a cue; the model's ending moves with the length
         # it is told.
@@ -348,7 +417,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             if t["endsWithinBeat"]:
                 break
             miss = (seconds - t["ends"]) if t["realEnding"] else -1.0
-            again = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop,
+            again = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, form=form,
                          told=t["told"] + (miss + beat / 4) if t["realEnding"] else t["told"] - 1.0)
             if score(again, seconds) > score(t, seconds):
                 t = again
@@ -359,7 +428,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             y, rate = stretched(t["audio"], seconds, heard)
             if rate != 1.0:
                 at = t["peak"] * rate if t["peak"] is not None else None
-                slower = measure(y, seconds, bpm, at, t["mixedDb"], t["seed"], t["told"], rate)
+                slower = {**measure(y, seconds, bpm, at, t["mixedDb"], t["seed"], t["told"], rate), "formed": t.get("formed", False)}
                 if score(slower, seconds) > score(t, seconds):
                     t = slower
         found.append(t)
@@ -374,6 +443,7 @@ def mastered(t: dict, seconds: float, bpm: float | None) -> dict:
     y, done = mastering.master(t["audio"], t["peak"])
     m = measure(y, seconds, bpm, t["peak"], t["mixedDb"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
+    m["formed"] = t.get("formed", False)
     # The jump of a mastered take is read as a listener hears it (K-weighted
     # loudness, the measure the master holds the drop to), not raw level:
     # after EQ and the limiter the two differ by a few tenths of a dB.

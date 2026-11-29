@@ -24,6 +24,7 @@ ap.add_argument("--raw", action="store_true")
 ap.add_argument("--only")
 ap.add_argument("--takes", type=int, default=3)
 ap.add_argument("--bpm", type=float, default=120)
+ap.add_argument("--form", type=float, help="draw the drop from the build's last phrase from this noise level (off by default; compose.FORM_START is 0.891)")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 from mlx_audio.music import load  # noqa: E402
@@ -39,6 +40,8 @@ for i, p in enumerate(prompts):
         continue
     t0 = time.time()
     kw = {} if not a.raw else {"master": False}
+    if a.form is not None:
+        kw["form"] = a.form or None
     takes = compose.compose(model, p["prompt"], p["seconds"], a.bpm, p["peak"], seed=100 + 31 * i, takes=a.takes, **kw)
     t = takes[0]
     compose.write_wav(os.path.join(a.out, f"{p['id']}.wav"), t.pop("audio"))

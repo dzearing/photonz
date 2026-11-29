@@ -217,6 +217,7 @@ extension EditorState {
             landed = await placeTimelineFile(file, atMS: start, onTrack: track, named: Self.musicClipName(index))
         }
         guard let landed else { return nil }
+        MusicServer.keep(file.path)
         music.placed(index, as: landed)
         selectedTrackIDs = self.document?.trackID(ofClip: landed).map { [$0] } ?? []
         return landed
