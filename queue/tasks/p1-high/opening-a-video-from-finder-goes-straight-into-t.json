@@ -1,0 +1,34 @@
+{
+  "id": "opening-a-video-from-finder-goes-straight-into-t",
+  "title": "Opening a video from Finder goes straight into the video, already playing, with no other window flashing first",
+  "goal": "Double clicking a video in Finder (or dragging it onto the Dock icon) should show that video's window and nothing else, at once, and start it playing, like QuickTime. Today another Photonz window shows for about half a second first, then the video's window zooms up from half size over it, and a video you have watched before opens paused.",
+  "epic": "video-editing",
+  "priority": "p1-high",
+  "seq": 17,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T05:36:23.102Z",
+  "updated": "2026-11-29T05:36:23.232Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"when i open a video from finder, it shows photonz' new window momentarily and then the video loads. i want it to jump IMMEDIATELY into the video without a flash of some other ui, and i want it to autoplay.\"\n\nReproduced by the intake window on Photonz Dev (main, 0.25.0) with a small CGWindowList poller every 15 ms (source /tmp/winwatch.swift: swiftc -O, then winwatch \"Photonz (Dev)\" <seconds>; window names need Screen Recording so only numbers, sizes and alpha are logged). Cold open -a of a reel mp4: window A full size zooms in at 1.59 s, the video's window B zooms 884x442 -> 1728x885 from 1.69 to 2.07 s, A fades 2.09 to 2.26 s. Warm: extra window 884x442 at 367 ms, the video's window from 446 ms (zoom to full by 803 ms), the extra fades out by 1027 ms.\n\nCause (from the code, not stepped through): Sources/Photonz/PhotonzApp.swift:73 is WindowGroup(for: EditorWindowID.self); with no handlesExternalEvents, SwiftUI answers an open-URL event by making a new editor window and delivering .onOpenURL to it (Sources/Photonz/EditorView.swift:497). openPicked (EditorView.swift:701) then sends a recording to its own window (coordinator.openRecording) and calls editorState.fileWentToItsOwnWindow() to close the empty one: that empty window is the flash. The fix belongs where the event arrives, before any window exists: route file opens in the app delegate (application(_:open:)) or with handlesExternalEvents so SwiftUI never makes the throwaway window, then open the right window directly. The 0.25.0 fix for the extra window left behind after opening an mp4 is this same path; keep it fixed. Window zoom: the video window opens at a default 884x442 and grows to its saved or fitted size; open it at its final frame.\n\nAutoplay: Sources/Photonz/VideoEditorState.swift ~289 autoplays a recording nobody left off in and deliberately opens one you left part way through paused at that moment (comment explains why: coming back to work on it). The user's ask wins for Finder and Dock opens; RecordingPlaces (the remembered place) stays, it just plays on from there. The reels the user opened had been watched before, which is likely why they opened paused.\n\nTraps: multiple files in one open event; a file already open; a .photonz video document versus a plain recording (both should play? decide and say: a .photonz edit opened from Finder plays in View too if it opens in View); state restoration on a cold launch must not also bring back old windows that flash; the probe and walks open files through their own path, so do not break Scripts/probe-app.sh <file>. Shared code, so both releases get it.",
+  "acceptance": [
+    "Reproduced first with the window log (notes), cold (Photonz not running) and warm (already running, with and without other windows open): record every Photonz window that appears, its size and how long it is on screen. Today: warm, a 884x442 window appears about 80 ms before the video's window and is on screen about 0.6 s before it fades out; cold, a full size window zooms in and fades out about 0.6 s later; the video's window zooms from 884x442 to full over about 0.4 s.",
+    "After: the only Photonz window that ever appears for a Finder open is the video's own, in both cold and warm opens, measured with the same log over 20 opens (no other window number appears for even one sample). It appears at its final size and place (no zoom up from half size; a standard quick fade or none), and its first frame is the video's picture, not an empty editor or a spinner. Time from the open request to the first frame on screen is measured cold and warm and put in the audit, and is no slower than today.",
+    "It plays at once: a video opened from Finder or the Dock starts playing within 0.3 s of its window appearing, with sound (measured with the window log and the sound engine), in View. A video you left part way through plays on from the place you left (from the top if that place was within 2 s of the end). This replaces the rule that a recording you left part way through opens paused, for opens from Finder and the Dock; say in the audit whether File > Open and Open Recent follow the same rule and why.",
+    "Nothing else changes: opening a picture or a .photonz from Finder still works (into an empty window it fills it, over a document it gets its own), several files opened at once each get one window, the Welcome window still shows on a plain launch with no file, and opening a file that is already open brings its window forward rather than opening a second.",
+    "A walk where it can be scripted (probe, a Finder style open event), checking one window and playing; the focus drill reads clean.",
+    "Audit under queue/audits/ with before and after window logs and a short screen capture of a cold and a warm open, added with queue/bin/reel-add.mjs. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T05:36:23.104Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-29T05:36:23.231Z",
+      "note": "seq 4080 -> 17"
+    }
+  ]
+}
