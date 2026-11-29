@@ -1,0 +1,34 @@
+{
+  "id": "sound-keeps-playing-after-the-mac-s-audio-output",
+  "title": "Sound keeps playing after the Mac's audio output changes (sleep, headphones, a display, another app)",
+  "goal": "If the Mac's sound output changes while Photonz is open (the Mac wakes from sleep, headphones or AirPods connect or disconnect, a display with speakers is plugged in, or another app changes the speakers' settings), Photonz goes silent: the track shows its sound and the video plays, but nothing is heard until the person happens to pause and play again. Photonz should carry on playing sound through whatever the output is now, without the person doing anything.",
+  "epic": "video-editing",
+  "priority": "p1-high",
+  "seq": 16,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-29T02:11:15.573Z",
+  "updated": "2026-11-29T02:11:15.708Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-28: \"wondering if this is a bug or not, but i see audio in the track but it's not playing when i edit/play despite not being muted\". They were in the release app 0.25.0 (pid running since 2026-11-27 09:25, about 1.5 days, through sleeps), watching the reel lab mp4s opened directly. Mac output: MacBook Pro Speakers, not muted.\n\nReproduced by the intake window on the probe (main, 2026-11-28): a walk opens queue/reels/2026-11-29-reel-lab-1-4-ghoztty-every-pane-60-s-epic-build.mp4, plays from 3 s, expectSoundUnbroken 3 s: no dropouts. Then the speakers' nominal sample rate is set 48000 -> 44100 and back to 48000 three seconds later (a small CoreAudio tool, kAudioDevicePropertyNominalSampleRate on the default output; source kept at /tmp/setrate.swift, walks /tmp/sound-walk2.json and /tmp/sound-walk3.json, copy them in before /tmp is cleared). The next expectSoundUnbroken: 'listened for 3.0s and heard nothing at all', even with the rate back at 48000. Pausing and playing again (Space twice) brings sound back: 'no dropouts'. The plain playback (no change) of the Spotify reel also passed: its dropouts all lined up with silences in the music itself (ffmpeg silencedetect), so the engine itself is fine.\n\nCause (suspect, strong): nothing in Sources observes AVAudioEngineConfigurationChange or the default output device (grep for AVAudioEngineConfigurationChange, configurationChange and kAudioHardwarePropertyDefaultOutputDevice finds nothing). AVAudioEngine stops itself on a configuration change and stays stopped until started again; Space restarts it, which is why pause and play recovers. The user's own case was not confirmed to be a configuration change (no second output device on this Mac; sleep and wake are the likely trigger over 1.5 days) - say in the audit whether sleep and wake reproduces it.\n\nTraps: after a configuration change the engine's output format may differ (sample rate), so reconnect nodes with the new format before restarting, rather than only calling start(); scheduled buffers are dropped, so reschedule from the current playhead; the notification arrives off the main thread. The probe is silenced at the process level (PlaytestSilentProbe) but the engine still runs on the real device, so the walk still measures it. Shared code, so Current and Next both get it.",
+  "acceptance": [
+    "Reproduced first in the probe at Next defaults the way the intake window did (notes): play a video with sound, change the output's sample rate mid play, and expectSoundUnbroken reports 'heard nothing at all' until pause and play. Also try the cases a person hits: sleep and wake with a document open, and if a second output can be made (an aggregate or multi-output device made in code), switching the default output mid play and while paused. Record which go silent today.",
+    "After any of those changes, sound comes back by itself: while playing, within half a second of the change, at the right place in the document and in sync with the picture (measured offset under 1 frame); while paused, the next play is heard. Nothing the person does is needed, and the playhead does not jump.",
+    "Every place Photonz plays sound recovers: the document's sound engine, scrubbing sound, the plain video player (View), title and transition sounds, and previews in the Library and Ask if they play sound. Name each in the audit with its result.",
+    "No new sound while the output is changing: no loud pop or burst (peak of the first 100 ms after recovery under the document's own level).",
+    "A walk at Next defaults that plays, changes the output's sample rate in the middle, waits, and expects the sound unbroken after a short grace, without pausing. It puts the rate back however it ends. It needs the Mac's output to itself for a few seconds, so it is marked as needing the Mac (queue/bin/walk-needs-the-mac.mjs) if changing the rate is heard or disturbs the person.",
+    "Audit under queue/audits/ with the before and after results for each case. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-29T02:11:15.575Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-29T02:11:15.697Z",
+      "note": "seq 4080 -> 16"
+    }
+  ]
+}
