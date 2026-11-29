@@ -87,17 +87,59 @@ def real_ending(y: np.ndarray) -> bool:
     return len(db) > 4 and float(db[-1]) <= float(np.percentile(db, 90)) - 20
 
 
-def beat_grid(y: np.ndarray, bpm: float, seconds: float) -> list[float]:
-    """Beat times at `bpm`, phased to where the track's onsets fall."""
+def onset_flux(y: np.ndarray, hop: int = 512) -> np.ndarray:
+    """How much new sound starts in each `hop` of samples (spectral flux)."""
     mono = y.mean(axis=1) if y.ndim == 2 else y
-    hop = 512
     n = len(mono) // hop
     if n < 4:
-        return []
+        return np.zeros(0)
     window = np.hanning(2048)
     padded = np.pad(mono, (0, 2048))
     spectra = np.abs(np.stack([np.fft.rfft(padded[i * hop:i * hop + 2048] * window) for i in range(n)]))
-    flux = np.maximum(np.diff(np.log1p(spectra), axis=0), 0).sum(axis=1)
+    return np.maximum(np.diff(np.log1p(spectra), axis=0), 0).sum(axis=1)
+
+
+def estimate_tempo(y: np.ndarray, hop: int = 512) -> float | None:
+    """The track's tempo in beats a minute (60 to 180), from how its onsets
+    repeat, or None when nothing repeats. Leans gently towards 120, where
+    most music sits, so a half or double tempo does not win on a near tie.
+    On clicks at 90 to 160 it reads within half a beat a minute; at the
+    ends of the range it can read half or double, whose grid still falls
+    on the beats."""
+    flux = onset_flux(y, hop)
+    if len(flux) < 64:
+        return None
+    flux = flux - flux.mean()
+    ac = np.correlate(flux, flux, mode="full")[len(flux) - 1:]
+    if ac[0] <= 0:
+        return None
+    rate = SAMPLE_RATE / hop
+    def at(lag: float) -> float:
+        lo = int(math.floor(lag))
+        if lo + 1 >= len(ac):
+            return 0.0
+        frac = lag - lo
+        return float((1 - frac) * ac[lo] + frac * ac[lo + 1])
+
+    best, tempo = 0.0, None
+    for bpm in np.arange(60.0, 180.5, 0.5):
+        lag = 60.0 / bpm * rate
+        # A real beat repeats: one, two, three and four beats on, alike.
+        strength = sum(at(k * lag) for k in (1, 2, 3, 4))
+        strength *= math.exp(-0.5 * (math.log2(bpm / 120.0) / 1.0) ** 2)
+        if strength > best:
+            best, tempo = strength, float(bpm)
+    if tempo is None or best / (4 * ac[0]) < 0.05:
+        return None
+    return tempo
+
+
+def beat_grid(y: np.ndarray, bpm: float, seconds: float) -> list[float]:
+    """Beat times at `bpm`, phased to where the track's onsets fall."""
+    hop = 512
+    flux = onset_flux(y, hop)
+    if len(flux) == 0:
+        return []
     beat = 60.0 / bpm
     best, phase = -1.0, 0.0
     for p in np.arange(0, beat, 0.01):
@@ -218,7 +260,10 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
     if at is not None:
         y, mixed = stage_the_drop(y, at, bpm)
     ends = sound_ends(y)
-    beat = 60.0 / bpm if bpm else 0.5
+    # The tempo asked for, else the one heard in the take, so every take can
+    # be cut on its beats.
+    heard = bpm or estimate_tempo(y)
+    beat = 60.0 / heard if heard else 0.5
     return {
         "audio": y,
         "seed": seed,
@@ -229,7 +274,8 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
         "ends": round(ends, 2),
         "realEnding": real_ending(y),
         "endsWithinBeat": real_ending(y) and seconds - ends <= beat,
-        "beats": beat_grid(y, bpm, seconds) if bpm else [],
+        "bpm": round(heard, 1) if heard else None,
+        "beats": beat_grid(y, heard, seconds) if heard else [],
     }
 
 

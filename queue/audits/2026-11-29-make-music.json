@@ -1,0 +1,38 @@
+{
+  "feature": "Make Music: the music model writes a track for an edit",
+  "epic": "video-sizzle",
+  "summary": "Photonz now writes original music for a video on this Mac: describe it in a few words and it makes three takes to the edit's exact length (or its In to Out range), puts the best on a sound track as one undo step, and lets you hear and swap the others. Settings > Music downloads the model once; agents reach it with make_music.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Settings > Music needs the model downloaded once (5.9 GB; on this Mac the weights were already here from the model comparison, so Download built only the tools). Walks: music-model-in-settings-walk, make-music-for-an-edit-walk, make-music-from-the-sheet-walk, all green on 2026-11-29. Playback measured with the speed walk's play measure on the 6 minute 1080p reference edit, idle and while the model generated 60 s tracks back to back.",
+  "switched": {},
+  "try": [
+    { "do": "Open Settings (Command comma) and find Music: Stable Audio 3, the Mac it needs and 5.9 GB, with Download, Powered by Stability AI and Licence.", "shot": "2026-11-29-make-music-0-settings-sc.png" },
+    { "do": "Open a video, choose Sequence > Make Music..., and type a few words or pick one from Moods.", "shot": "2026-11-29-make-music-1-words.png" },
+    { "do": "Press Make and watch the bar: which take of three, and about how long is left. Cancel stops it.", "shot": "2026-11-29-make-music-2-making.png" },
+    { "do": "When the takes appear, press the play button beside each to hear it; press Use on the one you like.", "shot": "2026-11-29-make-music-3-takes.png" },
+    { "do": "Close the sheet: the music sits on the Audio track as Music, take N, from the In mark (or 0:00) to the end.", "shot": "2026-11-29-make-music-4-under-the-edit-sc.png" },
+    { "do": "Press Command Z once: the music is gone.", "shot": "2026-11-29-make-music-5-undone-sc.png" },
+    { "do": "On the Reels page, play the two re-scored reel lab reels (1.2 Photonz, 1.4 Ghoztty), each scored three ways." }
+  ],
+  "evaluate": [
+    "Do the re-scored reels sound good enough to publish, and better than the hand-stacked loops they replace?",
+    "Is Sequence > Make Music where you would look for it, or would you rather it lived on a Music shelf in the Library too?",
+    "Does the end card land on the music's lift, and does each track really end rather than stop?",
+    "Is three takes the right number to choose from?"
+  ],
+  "rough": [
+    "The licence asks the maker of a product that ships the model to register with Stability AI for commercial use: that is a step for you, not code, before Photonz ships this to people. People using it stay free under US$1M revenue a year and own what they make.",
+    "No mock draws the Make Music sheet or its command; it sits in the Sequence menu beside Add Media at Playhead, as the task asked.",
+    "Not built yet, so this task stays open: the Library's Music shelf, a peak at a marker named Drop (markers have no names yet), and the end card's start as the default peak (nothing marks which title is the end card). Today the peak lands only at a second asked for.",
+    "Endings land within a beat of the edit's end in 9 of 10 measured generations, short of the 10 of 10 the task asks; all six reel scores made here did.",
+    "Tempo is now heard in every take (it used to come back only when one was asked for); on test clicks it reads within half a beat a minute from 90 to 160 BPM, but can read half or double at the ends of the range.",
+    "The three sheet pictures are the walk's offscreen renders: the real captures of the sheet came out a sixth of the size. The Settings and timeline pictures are real captures.",
+    "The reels were scored by the model's own server and fitting code with the reels' sound swapped in afterwards, not placed through the app's timeline.",
+    "Takes are kept in ~/Library/Application Support/Photonz/Music (about 5 MB per 30 s) and nothing clears the unused ones yet."
+  ],
+  "measured": {
+    "playbackIdle": "908 of 908 frames shown, 0 dropped, worst gap 58 ms, longest main thread pass 8.2 ms",
+    "playbackWhileGenerating": "908 of 908 frames shown, 0 dropped, worst gap 50 ms, longest main thread pass 6.6 ms, sound sync median 7.8 ms against 9.7 ms idle",
+    "serverMemory": "5.3 GB resident at its peak while generating 60 s takes, under the 10.5 GB the plan budgets",
+    "reelScores": "6 of 6 ended within a beat of the reel's end, jumps of 3.5 to 5.4 dB at the end card, 15 to 41 s for three takes"
+  }
+}

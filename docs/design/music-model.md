@@ -74,6 +74,11 @@ the music and these general steps fit it to the edit:
   the music alone jumps under 3.5 dB there, the build is mixed under the drop by
   the shortfall (at most 4 dB) with a short dip before it, as 7 of the sizzle
   board's 16 launch films do.
+* **Tempo.** The tempo asked for, else the one heard in the take (onset
+  strength autocorrelated over 60 to 180 BPM, one to four beats on, leaning
+  towards 120), so every take answers a tempo and beat times. On test clicks
+  it reads within half a beat a minute from 90 to 160; at the ends of the range
+  it can read half or double, whose grid still falls on the beats.
 * **Takes.** Three by default; the best first: a real ending within a beat of
   the edit's end, then the biggest jump.
 

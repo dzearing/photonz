@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-11-29-reel-lab-1-4-re-scored-by-the-music-model-epic-calm-playful.mp4",
+    "title": "Reel lab 1.4 re-scored by the music model: epic, calm, playful",
+    "added": "2026-11-29T06:09:43.955Z",
+    "task": "photonz-writes-the-music-an-ai-music-model-built",
+    "madeOn": "main 73ee7e5a2, music model server (Stable Audio 3 medium)",
+    "kind": "after",
+    "notes": "The same 60 s Ghoztty reel three times: epic build, then calm premium, then playful, in place of the Apple Loops stacked by hand. Peak at the end card (55 s); listen for whether the build carries a minute."
+  },
+  {
+    "file": "2026-11-29-reel-lab-1-2-re-scored-by-the-music-model-calm-epic-playful.mp4",
+    "title": "Reel lab 1.2 re-scored by the music model: calm, epic, playful",
+    "added": "2026-11-29T06:09:28.856Z",
+    "task": "photonz-writes-the-music-an-ai-music-model-built",
+    "madeOn": "main 73ee7e5a2, music model server (Stable Audio 3 medium)",
+    "kind": "after",
+    "notes": "The same 30 s Photonz reel three times: calm premium, then epic build, then playful. Each score made to 30 s with its peak at the end card (25 s); listen for the lift at the end card and a real ending on the last frame."
+  },
+  {
     "file": "2026-11-29-music-model-ace-step-1-5-in-the-same-six-moods-the-one-not-c.mp4",
     "title": "Music model: ACE-Step 1.5 in the same six moods (the one not chosen)",
     "added": "2026-11-29T04:46:04.951Z",
