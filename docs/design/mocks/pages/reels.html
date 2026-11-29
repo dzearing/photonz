@@ -46,6 +46,7 @@
       body.appendChild(el('h3', 'rl-title', r.title));
       var meta = el('div', 'rl-meta');
       meta.appendChild(el('span', 'rl-kind', r.kind || 'sample'));
+      if (r.private) meta.appendChild(el('span', 'rl-kind', 'this Mac only'));
       meta.appendChild(el('span', null, new Date(r.added).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })));
       if (r.madeOn) meta.appendChild(el('span', null, 'made on ' + r.madeOn));
       body.appendChild(meta);

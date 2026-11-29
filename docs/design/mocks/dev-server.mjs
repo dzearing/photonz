@@ -216,13 +216,21 @@ async function handleApi(req, res, url) {
 const REELS = join(process.env.PHOTONZ_QUEUE_DIR || join(ROOT, '..', '..', '..', 'queue'), 'reels');
 async function serveReels(req, res, url) {
   if (url === '/api/reels') {
+    // queue/reels/private/ (never in git: spec ads for real brands) is listed
+    // beside the public reels, newest first across both.
     let list = [];
-    try { list = JSON.parse(await readFile(join(REELS, 'reels.json'), 'utf8')); } catch {}
+    for (const sub of ['', 'private']) {
+      try {
+        for (const r of JSON.parse(await readFile(join(REELS, sub, 'reels.json'), 'utf8')))
+          list.push(sub ? { ...r, file: `private/${r.file}`, private: true } : r);
+      } catch {}
+    }
+    list.sort((a, b) => (b.added || '').localeCompare(a.added || ''));
     res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
     return res.end(JSON.stringify(list.filter((r) => { try { statSync(join(REELS, r.file)); return true; } catch { return false; } })));
   }
   const name = decodeURIComponent(url.slice('/reels/'.length));
-  if (!/^[a-z0-9._-]+\.(mp4|mov|gif)$/i.test(name)) { res.writeHead(400); return res.end('no'); }
+  if (!/^(private\/)?[a-z0-9._-]+\.(mp4|mov|gif)$/i.test(name)) { res.writeHead(400); return res.end('no'); }
   const file = join(REELS, name);
   let size;
   try { size = statSync(file).size; } catch { res.writeHead(404); return res.end('not found'); }

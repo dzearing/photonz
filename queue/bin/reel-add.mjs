@@ -4,12 +4,18 @@
 //
 //   node queue/bin/reel-add.mjs <video.mp4> --title "..." [--task <id>]
 //        [--made-on "0.25.0 Dev"] [--kind sample|before|after|reference] [--notes "..."]
+//        [--private]
 //
 // Every sizzle reel, transition reel, title reel or before/after an agent makes
 // for the user goes through here (asked for on 2026-11-26: "i would love for
 // the sizzle reels to be saved somewhere so i can see samples"). A copy over
 // 1080p or 25 MB is re-encoded to 1080p H.264 so the folder stays watchable and
 // small enough to commit; the original is left where it was.
+//
+// --private keeps the reel off git: it goes in queue/reels/private/ with its own
+// list there, both ignored, and the Reels page shows it beside the rest. Spec ads
+// for real brands (Microsoft, Google, Nike) go this way, since the repo is public
+// and a made-up ad wearing a real brand must never be published as theirs.
 import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync, mkdirSync, symlinkSync, lstatSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -17,11 +23,14 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DIR = join(process.env.PHOTONZ_QUEUE_DIR || join(REPO, 'queue'), 'reels');
+const args = process.argv.slice(2);
+const PRIVATE = args.includes('--private');
+const ROOT_DIR = join(process.env.PHOTONZ_QUEUE_DIR || join(REPO, 'queue'), 'reels');
+const DIR = PRIVATE ? join(ROOT_DIR, 'private') : ROOT_DIR;
 const LIST = join(DIR, 'reels.json');
 
-const args = process.argv.slice(2);
-const src = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
+const FLAGS = new Set(['--private']);
+const src = args.find((a, i) => !a.startsWith('--') && (i === 0 || !args[i - 1].startsWith('--') || FLAGS.has(args[i - 1])));
 const opt = (k) => { const i = args.indexOf('--' + k); return i > -1 ? args[i + 1] : undefined; };
 if (!src || !existsSync(src) || !opt('title')) {
   console.error('usage: reel-add.mjs <video.mp4> --title "..." [--task id] [--made-on ver] [--kind sample] [--notes ...]');
@@ -54,6 +63,7 @@ const entry = {
   ...(opt('task') ? { task: opt('task') } : {}),
   ...(opt('made-on') ? { madeOn: opt('made-on') } : {}),
   kind: opt('kind') || 'sample',
+  ...(PRIVATE ? { private: true } : {}),
   ...(opt('notes') ? { notes: opt('notes') } : {}),
 };
 list.unshift(entry);
@@ -62,6 +72,6 @@ writeFileSync(LIST, JSON.stringify(list, null, 2) + '\n');
 // The Finder way in: ~/Movies/Photonz Reels points at this folder.
 if (!process.env.PHOTONZ_QUEUE_DIR) {
   const link = join(os.homedir(), 'Movies', 'Photonz Reels');
-  try { lstatSync(link); } catch { try { symlinkSync(DIR, link); } catch {} }
+  try { lstatSync(link); } catch { try { symlinkSync(ROOT_DIR, link); } catch {} }
 }
-console.log(`queue/reels/${name}${big ? ' (re-encoded to 1080p)' : ''}`);
+console.log(`queue/reels/${PRIVATE ? 'private/' : ''}${name}${big ? ' (re-encoded to 1080p)' : ''}`);

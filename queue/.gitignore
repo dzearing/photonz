@@ -28,3 +28,6 @@ ci-main.json
 ci-main.json.tmp
 # Which sitting of a whole-set run this is (sweep.sh run): the fourth runs to the end.
 sweep/.sittings
+
+# Reels that must never be published (spec ads for real brands): reel-add.mjs --private.
+reels/private/
