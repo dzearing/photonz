@@ -1,0 +1,29 @@
+{
+  "feature": "Reel features an agent can reach",
+  "epic": "video-sizzle",
+  "summary": "An agent making a reel can now set a sound's volume, fades and dips, lay a music loop end to end on one track, place words and shapes at a time for a length, draw a spotlight, and tune grain, glow and motion blur, and it reads each back to check its work.",
+  "setup": "Any agent session with the Photonz skill and the Photonz tools, on Photonz Dev once it has been refreshed with today's main (1897696c7). No switch changed from Next's defaults. Proved on the probe by Scripts/agent-reel-reach-drill.mjs (13 of 13) and by a fresh agent's 20 s reel. The table of every feature and how an agent reaches it is queue/audits/2026-11-28-reel-reach.md.",
+  "switched": {},
+  "try": [
+    { "do": "Ask your agent: make me a 20 second launch reel of Photonz from my latest recordings, with music.", "shot": "2026-11-28-reel-reach-proof-sheet.png" },
+    { "do": "Open the finished reel in Photonz Dev and play it with sound on; listen to the music fall under the end card." },
+    { "do": "Click the music bar on the timeline and look at its Fades and Volume in the panel: the agent set them." },
+    { "do": "Look at the timeline's tracks: the word cards share one track and the music bed sits on the Audio track." },
+    { "do": "Find the spotlight the agent drew (Lens in the Layers list) and drag its Dim slider." },
+    { "do": "Watch the Reels page's before and after: reel lab 1.5 against the new 20 s reel." }
+  ],
+  "evaluate": [
+    "Does the music in the new reel fall smoothly under the end card, with no audible steps?",
+    "Does the timeline an agent leaves behind look like one a person would build, with cards on one track and one music bed?",
+    "Is the spotlight the kind of pointing you want in a launch film, or should an agent reach for something else?",
+    "Is the new reel closer to Screen Studio's launch film than reel lab 1.5 was?"
+  ],
+  "rough": [
+    "Still not reachable by an agent: restyling a title (theme, font pair, energy, live backgrounds), Library backgrounds, caption looks, click style, the 3D camera's panel values, a gradient fill, a ramp's blend and a picture fade's curve. This task stays open for them.",
+    "The colour grade is reached only by keying its five values, with no units in the tool and no read back of its current look; the proof agent spent about 12 calls finding sensible numbers. Left on this task.",
+    "read_document does not say a clip's speed or a freeze's length. Left on this task.",
+    "Mid blur-through, a floating recording loses its rounded corners and its shadow (picture: 2026-11-28-reel-reach-transition-corners.png). A person sees this in an export too. Folded into screen-recordings-sit-on-a-designed-backdrop-no.",
+    "The proof reel opens on a tenth of a second of bare backdrop and its end card is the Launch style's dark grey, since a title page's colours cannot be changed (recolouring-a-part-of-a-title-page-changes-it-in).",
+    "Pictures here are the tools' own renders and the export's frames, not screenshots of the window: this work has no window of its own to photograph."
+  ]
+}

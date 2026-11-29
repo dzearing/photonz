@@ -23649,3 +23649,10 @@ announced 0.25.0.
 - Weakest lines in every reel: the app never fills the frame (footage 2.2, hook 2.0) and sound that cannot be shaped (2.6). The framing task moved up to seq 24.7.
 - Two reproduced p1 bugs filed: recolouring a part of a title page does nothing; keys inside a freeze frame collapse. Eleven other gaps folded into their tasks.
 - Next: reel-lab-batch-2-five-new-sample-reels-graded-ag runs after the agent-reach and beats tasks land.
+
+## 2026-11-28: agents reach a reel's sound, timing, spotlight and effects
+
+- New agent tools `set_sound`, `add_lens`, `set_effect`; `add_text`/`add_shape` take `seconds`, `lengthSeconds`, `track` on a video; `add_clip` takes sound files and `untilSeconds`; `read_document` reads back sound, fades, effect and lens settings (`Sources/PhotonzCore/AgentReelReach.swift`, `Sources/Photonz/Agent/AgentReelWork.swift`).
+- Skill gains "Making a reel". `Scripts/agent-reel-reach-drill.mjs` proves each live on the probe; `Scripts/mcp-call.mjs` calls any tool from the shell.
+- A fresh agent made a 20 s reel from the skill alone with 13 features (`queue/audits/2026-11-28-reel-reach.md`).
+- Next: title restyle, Library backgrounds, caption look, click style, camera values, gradient fill and grade read-back are still out of an agent's reach (task stays open).
