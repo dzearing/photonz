@@ -9,11 +9,19 @@ Per take, the one song gate (`gate`) a take must pass before it is shipped
 or played on the Listen page, then its genre's own bars (`moodFails`;
 `ship` is both):
 
-* key: the key of every 5 s window (Krumhansl profiles on CQT chroma), a
-  relative major and minor counted as one key (same notes), a window that
-  fits no key well left out; the main key's share of the windows must be at
-  least 0.8, and the last two windows may not both leave it (endings are
-  where takes drift: a half step up under an end card).
+* key (and a change of key, see MOVE_RUN): the take's main key is the key (Krumhansl profiles on CQT chroma, a
+  relative major and minor counted as one: same notes) its whole chroma fits
+  best, and every 5 s window is scored by how well it fits THAT key. At
+  least KEY_FIT_SHARE of the windows must fit it at KEY_FIT or better, and
+  the last two windows may not both fit it under END_FIT (endings are where
+  takes drift: a half step up under an end card).
+  Until 2026-11-30 this asked that 80% of windows READ as the main key, and
+  that measured chord movement, not wander: a window on the IV chord reads
+  as the IV's key. 40 of 52 cuts of real production cues failed it, about
+  as many as our takes; the fit measure fails 5 of 52 real cuts (the bar is
+  their 10th percentile), passes the take the user liked (0.67) and fails
+  the trance they heard wander (0.11). The window keys are still reported
+  (`keys`, `keyShare`).
 * tempo: a line fitted through the beats of each 10 s window; no window off
   the take's tempo by more than 3 per cent, half and double time aside.
 * seam: the biggest jump of timbre and harmony between neighbouring 5 s
@@ -54,7 +62,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import score  # noqa: E402
 import coherence as shipped  # noqa: E402  (Scripts/music-model, numpy only)
 
-KEY_SHARE = 0.8
+# A window fits the main key at KEY_FIT or better; at least KEY_FIT_SHARE of
+# them must (the 10th percentile of 52 cuts of 26 real cues, 2026-11-30).
+KEY_FIT = 0.5
+KEY_FIT_SHARE = 0.25
+END_FIT = 0.3
+# A change of key: MOVE_RUN windows in a row that one other key fits better
+# than the main key by MOVE_MARGIN (none of the 52 real cuts does; a lone
+# window on another chord never can).
+MOVE_MARGIN = 0.3
+MOVE_RUN = 3
 TEMPO_OFF = 0.03
 SEAM_RATIO = 2.5
 # A window whose chroma fits no key well (a riser, a drum fill, a held
@@ -73,6 +90,16 @@ MAY_BE_MINOR = {"tense-epic", "dark-epic"}
 def family(k: int, mode: str) -> int:
     """The relative major's tonic: one number for a key and its relative."""
     return k if mode == "major" else (k + 3) % 12
+
+
+def family_fit(c: np.ndarray, fam: int) -> float:
+    """How well a chroma fits a key family: the better of its major (tonic
+    `fam`) and its relative minor."""
+    cc = c - c.mean()
+    if cc.std() == 0:
+        return 0.0
+    pm, pn = score.MAJOR - score.MAJOR.mean(), score.MINOR - score.MINOR.mean()
+    return max(float(np.corrcoef(cc, np.roll(pm, fam))[0, 1]), float(np.corrcoef(cc, np.roll(pn, (fam + 9) % 12))[0, 1]))
 
 
 def same_tempo(a: float, b: float) -> bool:
@@ -125,33 +152,47 @@ def analyse(path: str, may_be_minor: bool = True, even: bool = False) -> dict:
         mm = mfcc[1:, a:b].mean(axis=1)
         feats.append(np.concatenate([cm / (np.linalg.norm(cm) + 1e-9) * 3, mm / 20.0]))
     clear = [f for f in fams if f is not None]
-    main = max(set(clear), key=clear.count) if clear else 0
+    # The main key: the one the whole take fits best.
+    total = chroma.sum(axis=1)
+    main = max(range(12), key=lambda f: family_fit(total, f))
     share = clear.count(main) / len(clear) if clear else 1.0
+    wins = [chroma[:, int(k["t"] * fps):int(min(k["t"] + 5, dur) * fps)].sum(axis=1) for k in keys]
+    fits = [family_fit(w, main) for w in wins]
+    for k, f in zip(keys, fits):
+        k["mainFit"] = round(f, 2)
+    key_fit = sum(f >= KEY_FIT for f in fits) / len(fits) if fits else 1.0
     # The last window may close away from home (a cadence on the dominant);
-    # both of the last two out of key is a drift (a half step up at the end).
-    tail = [f for f in fams[-2:] if f is not None]
-    end_in_key = len(tail) < 2 or main in tail
-    # The main key's mode: the major or the relative minor, whichever fits
-    # the windows in the main key better.
-    inside = [i for i, f in enumerate(fams) if f == main]
-    if inside:
-        c = sum(chroma[:, int(keys[i]["t"] * fps):int(min(keys[i]["t"] + 5, dur) * fps)].sum(axis=1) for i in inside)
-        pm, pn = score.MAJOR - score.MAJOR.mean(), score.MINOR - score.MINOR.mean()
-        cc = c - c.mean()
-        r_major = float(np.corrcoef(cc, np.roll(pm, main))[0, 1])
-        r_minor = float(np.corrcoef(cc, np.roll(pn, (main + 9) % 12))[0, 1])
-        mode = "major" if r_major >= r_minor else "minor"
-        main_name = f"{score.NOTES[main]} major" if mode == "major" else f"{score.NOTES[(main + 9) % 12]} minor"
-    else:
-        mode, main_name = "major", "none"
+    # both of the last two far from the main key is a drift (a half step up
+    # at the end).
+    end_in_key = len(fits) < 2 or max(fits[-2:]) >= END_FIT
+    moved_at, run, prev = None, 0, None
+    for k, w, fm in zip(keys, wins, fits):
+        best = max((f for f in range(12) if f != main), key=lambda f: family_fit(w, f))
+        other = best if family_fit(w, best) - fm >= MOVE_MARGIN else None
+        run = run + 1 if other is not None and other == prev else (1 if other is not None else 0)
+        if run == 1:
+            start = k["t"]
+        prev = other
+        if run >= MOVE_RUN and moved_at is None:
+            moved_at = start
+    # The main key's mode: the major or the relative minor, whichever the
+    # windows that fit the main key (else the whole take) fit better.
+    inside = [w for w, f in zip(wins, fits) if f >= KEY_FIT]
+    c = sum(inside) if inside else total
+    pm, pn = score.MAJOR - score.MAJOR.mean(), score.MINOR - score.MINOR.mean()
+    cc = c - c.mean()
+    r_major = float(np.corrcoef(cc, np.roll(pm, main))[0, 1])
+    r_minor = float(np.corrcoef(cc, np.roll(pn, (main + 9) % 12))[0, 1])
+    mode = "major" if r_major >= r_minor else "minor"
+    main_name = f"{score.NOTES[main]} major" if mode == "major" else f"{score.NOTES[(main + 9) % 12]} minor"
     jumps = [float(np.linalg.norm(feats[i + 1] - feats[i])) for i in range(len(feats) - 1)]
     seam_ratio, seam_at, seam_keeps_key = 0.0, None, True
     if len(jumps) >= 3:
         j = int(np.argmax(jumps))
         seam_ratio = jumps[j] / (float(np.median(jumps)) + 1e-6)
         seam_at = keys[j + 1]["t"]
-        after = [f for f in fams[j + 1:j + 3] if f is not None]
-        seam_keeps_key = not after or sum(f == main for f in after) * 2 >= len(after)
+        after = fits[j + 1:j + 3]
+        seam_keeps_key = not after or sum(f >= KEY_FIT for f in after) * 2 >= len(after)
     seam_breaks = seam_ratio > SEAM_RATIO and not seam_keeps_key
     # Opening silence and dropouts, from 1 s short-term loudness every 0.25 s.
     meter = pyln.Meter(score.SR)
@@ -166,13 +207,16 @@ def analyse(path: str, may_be_minor: bool = True, even: bool = False) -> dict:
     out = {
         "file": os.path.basename(path), "seconds": round(dur, 2), "bpm": round(tempo, 1),
         "bpmWindows": windows_bpm, "tempoOff": off, "mainKey": main_name, "mode": mode,
-        "keyShare": round(share, 2), "windows": len(clear), "endInKey": bool(end_in_key), "keys": keys,
+        "keyFit": round(key_fit, 2), "movedAt": moved_at, "keyShare": round(share, 2), "windows": len(clear),
+        "endInKey": bool(end_in_key), "keys": keys,
         "seamRatio": round(seam_ratio, 2), "seamAt": seam_at, "seamKeepsKey": bool(seam_keeps_key),
         "openingSilence": round(opening, 2), "dropout": round(dropout, 2),
     }
     fails = []
-    if share < KEY_SHARE:
-        fails.append(f"key holds {clear.count(main)} of {len(clear)} windows")
+    if key_fit < KEY_FIT_SHARE:
+        fails.append(f"{sum(f >= KEY_FIT for f in fits)} of {len(fits)} windows fit the main key")
+    if moved_at is not None:
+        fails.append(f"changes key at {moved_at} s")
     if not end_in_key:
         fails.append("ends out of key")
     if off:
@@ -239,7 +283,7 @@ def main() -> None:
         rows.append(r)
         mark = "ok  " if r["gate"] else "FAIL"
         mood = "" if not r["moodFails"] else f"  | genre: {'; '.join(r['moodFails'])}"
-        print(f"{mark} {r['file']:<34} {r['mainKey']:<9} {int(round(r['keyShare'] * r['windows']))}/{r['windows']} "
+        print(f"{mark} {r['file']:<34} {r['mainKey']:<9} fit {r['keyFit']:<4} "
               f"{r['bpm']:>6} BPM  seam {r['seamRatio']:>4}" + (f"  {'; '.join(r['fails'])}" if r["fails"] else "") + mood, flush=True)
     passed = sum(1 for r in rows if r["gate"])
     print(f"\n{passed} of {len(rows)} hold together as one song; {sum(1 for r in rows if r['ship'])} also meet their genre's bar")

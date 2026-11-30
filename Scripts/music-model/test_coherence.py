@@ -20,6 +20,7 @@ SR = C.SR
 C_MAJOR_SONG = [(0, 4, 7), (5, 9, 0), (7, 11, 2), (0, 4, 7)]          # C F G C
 FS_MAJOR_SONG = [(6, 10, 1), (11, 3, 6), (1, 5, 8), (6, 10, 1)]       # F# B C# F#
 A_MINOR_SONG = [(9, 0, 4), (2, 5, 9), (4, 8, 11), (9, 0, 4)]          # Am Dm E Am
+C_LIFTED_SONG = [tuple((p + 1) % 12 for p in c) for c in C_MAJOR_SONG]  # the same a half step up
 
 
 def song(progressions, bar=1.25, bars=16, quiet_open=0.0, gap_at=None, stereo=True, pad=False):
@@ -57,14 +58,25 @@ def main():
     good = True
 
     one = C.measure(song([C_MAJOR_SONG, C_MAJOR_SONG]))
-    good &= check("a song that holds C major holds its key", one["keyShare"] >= 0.8 and one["oneSong"], one)
+    good &= check("a song that holds C major holds its key", one["keyFit"] >= 0.9 and one["oneSong"], one)
     good &= check("and reads major", one["mode"] == "major", one["mainKey"])
 
     two = C.measure(song([C_MAJOR_SONG, FS_MAJOR_SONG]))
-    good &= check("a song that turns into another key half way fails", not two["oneSong"], two)
+    good &= check("a song that turns into another key half way fails", not two["oneSong"] and two["moved"], two)
+    lift = C.measure(song([C_MAJOR_SONG, C_LIFTED_SONG]))
+    good &= check("a song lifted a half step half way fails", not lift["oneSong"] and lift["moved"], lift)
+
+    # One chord every five seconds: each window reads as its chord's own key
+    # (the G window as G major), which the old window key share counted as
+    # wandering; real cues do this all the time (2026-11-30: 40 of 52 cuts
+    # of real production cues failed that measure).
+    slow = C.measure(song([C_MAJOR_SONG], bar=5.0, bars=8, pad=True))
+    good &= check("slow chords of one key hold the key", slow["oneSong"] and not slow["moved"] and slow["keyFit"] >= 0.5, slow)
+    good &= check("and rank no lower than one chord held still", C.rank_bonus(slow) >= C.rank_bonus(one) - 0.01,
+                  f"{C.rank_bonus(slow):.1f} vs {C.rank_bonus(one):.1f}")
 
     rel = C.measure(song([C_MAJOR_SONG, A_MINOR_SONG]))
-    good &= check("its relative minor counts as the same key", rel["keyShare"] >= 0.8, rel)
+    good &= check("its relative minor counts as the same key", rel["keyFit"] >= 0.8 and not rel["moved"], rel)
 
     minor = C.measure(song([A_MINOR_SONG, A_MINOR_SONG]))
     good &= check("a song in A minor reads minor", minor["mode"] == "minor", minor["mainKey"])
@@ -97,7 +109,7 @@ def main():
     good &= check("a take with a hole ranks under one without", C.rank_bonus(j) < C.rank_bonus(C.measure(pads)) - 10)
 
     good &= check("a held key ranks over a wandering one", C.rank_bonus(one) > C.rank_bonus(two) + 3)
-    good &= check("a silent opening ranks under everything that sounds", C.rank_bonus(late) < C.rank_bonus(two) - 10)
+    good &= check("a silent opening ranks under everything that sounds", C.rank_bonus(late) < C.rank_bonus(two) - 5)
 
     print("all passed" if good else "SOME FAILED")
     sys.exit(0 if good else 1)

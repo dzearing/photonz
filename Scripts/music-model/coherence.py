@@ -9,9 +9,16 @@ coherent and doesn't have weird key changes". The measuring score
 window, a relative major and minor counted as one, ranks takes the way the
 user hears them. This is the same check from a plain FFT chroma:
 
-* key: the main key's share of the 5 s windows that fit a key at all
-  (Krumhansl profiles), at least KEY_SHARE, and the last two windows not
-  both out of it (a half step up under an end card).
+* key: the main key is the key (Krumhansl profiles, a relative major and
+  minor as one) the whole take fits best; at least KEY_FIT_SHARE of the 5 s
+  windows fit it at KEY_FIT or better, no MOVE_RUN windows in a row fit one
+  other key better by MOVE_MARGIN (a modulation, a half step lift), and the
+  last two windows do not both fit it under END_FIT (a drift under an end
+  card). Until 2026-11-30 it asked that 80% of windows READ as the main
+  key, which counts a window on the IV chord as another key: 40 of 52 cuts
+  of real production cues failed that, and ranking by it rewarded takes
+  whose chords barely move. The bars are set on the same 52 cuts (see
+  KEY_FIT): none of them moves key.
 * opening: no more than a second under -40 dB (RMS, 0.5 s) at the start, and
   no second under it between there and the last 2 s (a dropout).
 * holes: no lone tenth of a second 12 dB under the music round it, the mark
@@ -33,7 +40,20 @@ import numpy as np
 
 SR = 44_100
 WINDOW = 5.0
-KEY_SHARE = 0.8
+# This plain chroma fits keys more readily than the measuring check's CQT
+# chroma, so its bars are its own, set on the same 52 real cuts: a window
+# fits at KEY_FIT (there the real cuts' fit share has its 10th percentile at
+# 0.67 and median 0.88; the take the user liked 0.92, the one they heard
+# wander 0.44), and a take needs KEY_FIT_SHARE.
+KEY_FIT = 0.6
+KEY_FIT_SHARE = 0.5
+END_FIT = 0.3
+MOVE_MARGIN = 0.3
+MOVE_RUN = 3
+# The fit share at which a take earns the whole ranking bonus: anything over
+# it is a key held (a progression of four chords a bar each, C F G C, fits
+# 0.75), so a take never ranks higher for chords that move less.
+FULL_FIT = 0.75
 UNCLEAR_FIT = 0.35
 SILENT_DB = -40.0
 OPENING_SILENCE = 1.0
@@ -128,6 +148,16 @@ def _family(k: int, mode: str) -> int:
     return k if mode == "major" else (k + 3) % 12
 
 
+def family_fit(c: np.ndarray, fam: int) -> float:
+    """How well a chroma fits a key family: the better of its major (tonic
+    `fam`) and its relative minor."""
+    cc = c - c.mean()
+    if cc.std() == 0:
+        return 0.0
+    return max(float(np.corrcoef(cc, np.roll(MAJOR - MAJOR.mean(), fam))[0, 1]),
+               float(np.corrcoef(cc, np.roll(MINOR - MINOR.mean(), (fam + 9) % 12))[0, 1]))
+
+
 def measure(y: np.ndarray) -> dict:
     mono = _mono(y)
     dur = len(mono) / SR
@@ -144,12 +174,14 @@ def measure(y: np.ndarray) -> dict:
         fams.append(_family(k, mode) if r >= UNCLEAR_FIT else None)
         sums.append(c)
     clear = [f for f in fams if f is not None]
-    main = max(set(clear), key=clear.count) if clear else 0
+    main = max(range(12), key=lambda f: family_fit(ch.sum(axis=1), f)) if ch.shape[1] else 0
     share = clear.count(main) / len(clear) if clear else 1.0
-    tail = [f for f in fams[-2:] if f is not None]
-    end_in_key = len(tail) < 2 or main in tail
-    # Major or the relative minor, from every window in the main key.
-    inside = [sums[i] for i, f in enumerate(fams) if f == main]
+    fits = [family_fit(c, main) for c in sums]
+    key_fit = sum(f >= KEY_FIT for f in fits) / len(fits) if fits else 1.0
+    end_in_key = len(fits) < 2 or max(fits[-2:]) >= END_FIT
+    moved = _moved(sums, main, fits)
+    # Major or the relative minor, from the windows that fit the main key.
+    inside = [c for c, f in zip(sums, fits) if f >= KEY_FIT] or sums
     mode = "major"
     if inside:
         c = np.sum(inside, axis=0)
@@ -174,10 +206,27 @@ def measure(y: np.ndarray) -> dict:
     body = (times > opening + 0.5) & (times < dur - 2.0)
     dropout = float((quiet & body).sum() * 0.25)
     gaps = holes(mono)
-    one = share >= KEY_SHARE and end_in_key and opening <= OPENING_SILENCE and dropout <= 0.5 and not gaps
-    return {"mainKey": name, "mode": mode, "keyShare": round(share, 2), "windows": len(clear),
+    one = (key_fit >= KEY_FIT_SHARE and not moved and end_in_key and opening <= OPENING_SILENCE
+           and dropout <= 0.5 and not gaps)
+    return {"mainKey": name, "mode": mode, "keyFit": round(key_fit, 2), "moved": bool(moved),
+            "keyShare": round(share, 2), "windows": len(clear),
             "endInKey": bool(end_in_key), "openingSilence": round(opening, 2), "dropout": round(dropout, 2),
             "holes": gaps, "oneSong": bool(one)}
+
+
+def _moved(sums: list[np.ndarray], main: int, fits: list[float]) -> bool:
+    """MOVE_RUN windows in a row that one other key fits better than the
+    main key by MOVE_MARGIN: the music changed key. A lone window on another
+    chord never does it."""
+    run, prev = 0, None
+    for c, fm in zip(sums, fits):
+        best = max((f for f in range(12) if f != main), key=lambda f: family_fit(c, f))
+        other = best if family_fit(c, best) - fm >= MOVE_MARGIN else None
+        run = run + 1 if other is not None and other == prev else (1 if other is not None else 0)
+        prev = other
+        if run >= MOVE_RUN:
+            return True
+    return False
 
 
 def holes(mono: np.ndarray) -> list[float]:
@@ -205,11 +254,14 @@ def holes(mono: np.ndarray) -> list[float]:
 
 def rank_bonus(c: dict) -> float:
     """What a take's coherence adds to compose's ranking: up to 12 for a
-    key held throughout (6 between a take holding its key in every window
-    and one holding it in half), less 20 for a silent opening or a dropout,
-    which a person hears at once, and the same for a hole where a passage
-    was joined on: a take with one never ranks over a take without."""
-    b = 12.0 * c["keyShare"]
+    key held (its windows fitting the main key, full marks from FULL_FIT up,
+    so chords that move cost nothing), less 6 for a change of key, less 20
+    for a silent opening or a dropout, which a person hears at once, and
+    the same for a hole where a passage was joined on: a take with one never
+    ranks over a take without."""
+    b = 12.0 * min(1.0, c.get("keyFit", c.get("keyShare", 0.0)) / FULL_FIT)
+    if c.get("moved"):
+        b -= 6.0
     if c["openingSilence"] > OPENING_SILENCE or c["dropout"] > 0.5 or c.get("holes"):
         b -= 20.0
     if not c["endInKey"]:

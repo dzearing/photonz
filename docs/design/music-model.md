@@ -226,19 +226,29 @@ the music tools' Python (plain asserts, numpy only).
 
 ## One song (`Scripts/music-model/coherence.py`)
 
-Every take also carries `coherence`: its main key (a relative major and minor
-counted as one), the share of 5 s windows in it, whether the ending stays in
-it, and any silent opening or dropout. Compose ranks takes by it
-(`rank_bonus`: up to 12 for a key held throughout, less 20 for a silent opening
-or a dropout), so of a request's takes the one that holds together is offered
-first. It is a plain FFT chroma from spectral peaks (numpy only, it ships):
-against the measuring check below on 30 real takes it agrees on pass or fail
-for 22 and correlates 0.75, enough to rank, not to gate alone. Checks:
-`Scripts/music-model/test_coherence.py`.
+Every take also carries `coherence`: its main key (the key, a relative major
+and minor counted as one, its whole chroma fits best), `keyFit` (the share of
+its 5 s windows that fit that key well), `moved` (three windows in a row that
+another key fits clearly better: a modulation), whether the ending stays near
+it, and any silent opening, dropout or join hole. Compose ranks takes by it
+(`rank_bonus`: up to 12 for a key held, full marks from a fit share of 0.75 so
+moving chords cost nothing, less 6 for a change of key, less 20 for a silent
+opening, a dropout or a hole), so of a request's takes the one that holds
+together is offered first. It is a plain FFT chroma from spectral peaks (numpy
+only, it ships), with its own bars set on 52 cuts of 26 real production cues.
+Checks: `Scripts/music-model/test_coherence.py`.
+
+Until 2026-11-30 both checks asked that 80% of the windows READ as the main
+key. A window on the IV or V chord reads as that chord's own key, so that
+counted chord movement as wander: 40 of 52 real cue cuts failed it, about as
+many as our takes, and ranking by it favoured takes whose chords barely move.
 
 The gate itself is `Scripts/music-score/score.sh coherence <files> [--prompts
-prompts.json]` (librosa CQT chroma, measuring only): key held in 80% of 5 s
-windows, the last two not both out of it, no 10 s window off the tempo by 3%,
+prompts.json]` (librosa CQT chroma, measuring only): at least a quarter of the
+5 s windows fit the main key at 0.5 or better (the real cues' 10th
+percentile; their median is 0.67), no change of key (three windows in a row
+that one other key fits better by 0.3; none of the 52 real cuts does), the
+last two windows not both far from it, no 10 s window off the tempo by 3%,
 no seam into another key, no opening of more than 1 s under -40 LUFS, no
 dropout; with `--prompts`, a minor main key fails every genre but tense epic
 and dark epic, and ambient must hold within 3 dB with no swell. The take the
