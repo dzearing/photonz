@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 4.5,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T15:20:54.949Z",
-  "updated": "2026-11-30T15:20:55.076Z",
+  "updated": "2026-11-30T19:17:24.453Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-11-30, on clear-4/dance.wav: \"dance is bad. it transitions on the build up too soon, it adds layers at weird spots, and it doesn't wrap up at all, just stops mid beeat\". Then: \"both energetic and epic are improved for sure, energetic is better, epic probably needs a little more clarity\". Filed while reel-music-is-never-muffled-and-never-jumps-it-b was generating the clear-4 set: build on its arrangement (shape.arrange steps kick and bass bar by bar) and its shape.clarity measurement, do not undo it. The plan's sections come from shape.plan on the take's own bar lines; check whether its bar lines are counted from the first downbeat or from 0 s, a likely cause of the half bar offset. The ending: compose.py's ending logic and whatever sets realEnding/endsWithinBeat.",
@@ -28,6 +28,39 @@
     {
       "t": "2026-11-30T15:20:55.075Z",
       "note": "seq 305 -> 4.5"
+    },
+    {
+      "t": "2026-11-30T17:56:49.434Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-30T19:16:38.529Z",
+      "note": "owns these walks: music-peaks-at-the-drop-marker-walk"
+    },
+    {
+      "t": "2026-11-30T19:16:38.599Z",
+      "note": "Reproduced on clear-4/dance.wav: top +4.5 dB at 6.77 s (bar 3.17 from the found downbeat, half a bar before the 4 bar line), kick +5.7 dB at 14.52 s (a bar before the 8), full beat to 29.7 s then -52 dB in 100 ms (cut from -6.3). Cause 1: shape.downbeats phases bars by the kick's strongest beat, beat 3 on four on the floor (raw dance-162: model's parts change at exactly 4 and 8 bars from 0 s, downbeats said 0.96). Cause 2: the take ran out of decoded audio and aligned() padded silence; real_ending only asked the last 0.25 s be 20 dB down, so it passed. 11 of 13 clear-6 takes ended cut or still sounding."
+    },
+    {
+      "t": "2026-11-30T19:16:38.676Z",
+      "note": "Built: shape.phrase_origin (beat phased by kick, bar and phrase phase by where bands change a bar either side, the line at the music's start winning a near tie), compose.lead_for + aligned(most=) put a model phrase line on the cue, shape.plan rewritten on 4 bar lines from the cue with whole phrase builds and an end section, shape.ring_out (first beat as written, then a spectral freeze of its chord decaying to -50 dB at the edit's end, impact under it), shape.ending (>= 1 s decay to -40, no 15 dB/100 ms fall above -30) as compose.real_ending, TAIL 3 s so the model's own ending is past the edit, compose.finished for takes with no moment, breakdown easing moved into the bar before, onPhrase check + ranking + more takes. Tests: test_shape 28 pass (8 new)."
+    },
+    {
+      "t": "2026-11-30T19:16:38.749Z",
+      "note": "Chose phrase lines counted from the hit (both ways) over from the track's first downbeat because the edit fixes the hit and the tempo: 20 s at 124 BPM is 10.33 bars, so no grid from the first downbeat can put the hit on a phrase line; the take now starts late so the model's own phrase line is on the hit and the start of the track is the pickup. Chose to keep Epic's words over 'airy/sparkling top end' (5 vs 7 of 20 windows under 1% above 4 kHz) because it failed full band on both seeds. Chose no impact under the ending of music asked for no moment after the first build put a sub boom under Ambient's last chord."
+    },
+    {
+      "t": "2026-11-30T19:16:38.820Z",
+      "note": "Left rough, not filed: dark epic was asked 100 BPM and read 133.5 (4/3); its grid may be wrong and it has 6 off-phrase changes. Measuring other grids on the already arranged take was biased, so unconfirmed; one genre, ranking already prefers on-phrase takes. Tense/emotional/heroic epic, dubstep and drum and bass write 2 to 6 changes of their own part way through a phrase (the model's writing, not the arrangement). Trance's final hit lands on bar 7 after its hit (no 2 or 4 bar line in the 1.8 to 4.5 s window). Epic's quiet windows remain under real ads' 1 to 3% above 4 kHz: already in generated-music-goes-through-a-real-production-c. Watched clickRuler survive a lock (forced music-peaks-at-the-drop-marker-walk, 30/30 steps) and added it to PlaytestLockSafety with a test."
+    },
+    {
+      "t": "2026-11-30T19:17:24.451Z",
+      "note": "Reel music changes on the music's own 4 bar lines counted from the hit, and every take ends on a final hit that rings out (Scripts/music-model shape.py, compose.py; commit 3e162850c). Reproduced on clear-4 dance first: kick-phased bar lines half a bar off, audio padded with silence. 13 request set: endings 2 > 13 of 13, plan changes on 4 bar lines in all 12 planned genres, model's own off-phrase changes none in 7 genres. Five ads 5/5, app walk takes 4/4. Listen round 'Reel lab 2, on the phrase', reel on the Reels page, audit queue/audits/2026-11-30-reel-music-on-the-phrase.json. test_shape 28 pass, Scripts/test.sh green, music-peaks-at-the-drop-marker-walk green (forced under the lock)."
     }
-  ]
+  ],
+  "started": "2026-11-30T17:56:49.433Z",
+  "walks": [
+    "music-peaks-at-the-drop-marker-walk"
+  ],
+  "completed": "2026-11-30T19:17:24.452Z"
 }
