@@ -93,6 +93,15 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
     case flyInFromDepth
     /// Arrives tipped back `amount` degrees and a little turned, and settles.
     case tiltSettle
+    /// Grows from `amount` percent smaller, past its size and back: a pop on
+    /// a hit (`KineticType.swift`).
+    case popIn
+    /// Comes down onto the line from `amount` percent bigger, fast, landing
+    /// at full speed: the word that slams in on the downbeat.
+    case slamIn
+    /// Turns into place flat on the screen from `amount` degrees round as it
+    /// grows, clockwise unless it comes from the left or from below.
+    case spinIn
 
     public var title: String {
         switch self {
@@ -106,6 +115,9 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
         case .flipUp: "Flip Up"
         case .flyInFromDepth: "Fly In From Depth"
         case .tiltSettle: "Tilt Settle"
+        case .popIn: "Pop In"
+        case .slamIn: "Slam In"
+        case .spinIn: "Spin In"
         }
     }
 
@@ -121,6 +133,19 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
         case .flipUp: 90
         case .flyInFromDepth: 900
         case .tiltSettle: 60
+        case .popIn: 70
+        case .slamIn: 150
+        case .spinIn: 120
+        }
+    }
+
+    /// How long each piece takes to arrive when nobody says, for `unit`. A
+    /// slam is quick, the way a thing thrown down is.
+    public func defaultLengthMS(unit: TextRevealUnit) -> Int {
+        switch self {
+        case .slamIn: unit == .letter ? 260 : 320
+        case .popIn: unit == .letter ? 420 : 520
+        default: unit == .letter ? 400 : 600
         }
     }
 
@@ -131,6 +156,8 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
     public var defaultCurve: EasingCurve {
         switch self {
         case .swingIn, .flipUp, .flyInFromDepth, .tiltSettle: .easeInOutSine
+        case .popIn, .spinIn: .easeOutBack
+        case .slamIn: .easeIn
         default: .easeOutExpo
         }
     }
@@ -194,11 +221,25 @@ public struct TextRevealPose: Hashable, Sendable {
     public var hinge = CGPoint(x: 0.5, y: 0.5)
     /// Whether it shows nothing once it faces away.
     public var hidesBack = false
+    /// How many times its own size it is drawn, about the middle of its own
+    /// line box: a pop, a slam.
+    public var scale: Double = 1
+    /// How far it is turned flat on the screen, in degrees clockwise, about
+    /// the middle of its own line box: a spin.
+    public var rotation: Double = 0
+
+    public init(direction: TitleDirection = .up) {
+        self.direction = direction
+    }
 
     public var isTurned: Bool { turnX != 0 || turnY != 0 || depthEm != 0 }
 
+    /// Whether it is grown, shrunk or turned flat on the screen.
+    public var isTransformed: Bool { scale != 1 || rotation != 0 }
+
     public var isAtRest: Bool {
         opacity >= 1 && offsetEm == .zero && blurEm <= 0 && slide <= 0 && shown >= 1 && !isTurned
+            && !isTransformed
     }
 
     /// The turn as a layer's, for a piece whose type is `em` long: what the
@@ -237,7 +278,7 @@ public struct TextReveal: Hashable, Codable, Sendable {
         self.style = style
         self.unit = unit
         self.staggerMS = max(0, staggerMS ?? (style == .typewriter ? 50 : unit.defaultStaggerMS))
-        self.lengthMS = max(1, lengthMS ?? (unit == .letter ? 400 : 600))
+        self.lengthMS = max(1, lengthMS ?? style.defaultLengthMS(unit: unit))
         self.order = order
         self.seed = seed
         self.startMS = startMS
@@ -389,6 +430,22 @@ public struct TextReveal: Hashable, Codable, Sendable {
             pose.turnX = amount * left
             pose.turnY = -0.5 * amount * left
             pose.depthEm = -0.02 * amount * left * left
+        case .popIn:
+            // Up from small, through its size on the overshoot and back. In
+            // a quarter of its length it is all there, so a hit is seen on
+            // its first frames rather than a speck.
+            pose.opacity = min(max(t / 0.2, 0), 1)
+            pose.scale = max(0.01, 1 - size * left)
+        case .slamIn:
+            // Down from big; on an ease in nearly all of the fall is at the
+            // end, so it lands rather than drifts.
+            pose.opacity = min(max(t / 0.3, 0), 1)
+            pose.scale = max(0.01, 1 + size * max(left, 0))
+        case .spinIn:
+            pose.opacity = min(max(t / 0.25, 0), 1)
+            let sign: Double = direction == .left || direction == .down ? -1 : 1
+            pose.rotation = sign * amount * left
+            pose.scale = max(0.01, 1 - 0.5 * min(max(left, 0), 1))
         }
         return pose
     }

@@ -450,7 +450,7 @@ public enum AgentDrawing {
         }
         if !change.type.isEmpty {
             guard var text = layer.text else {
-                return .failure(AgentToolError("set_layer: weight, tracking, lineHeight, gradient, emphasis and reveal only apply to a text layer, and \(layer.name) is not one."))
+                return .failure(AgentToolError("set_layer: weight, tracking, lineHeight, hollow, gradient, emphasis and reveal only apply to a text layer, and \(layer.name) is not one."))
             }
             if let problem = change.type.apply(to: &text) { return .failure(AgentToolError("set_layer: \(problem)")) }
             layer.content = .text(text)

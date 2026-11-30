@@ -65,6 +65,9 @@ extension AgentTools {
                        "description": "Each line's height as a multiple of the type size: 0.95 for a stacked headline."],
         "gradient": ["type": "array", "items": ["type": "string"],
                      "description": "Two or more #RRGGBB colours run through the letters, first to last. Instead of color."],
+        "hollow": ["description": "Letters drawn as outlines only, in the colour or gradient: true, or how thick as a share of the type size (0.03 when true; 0.015 fine, 0.06 bold). false fills them again. A loud word hollow beside a filled one.",
+                   "anyOf": [["type": "boolean"],
+                             ["type": "number", "minimum": 0, "maximum": .number(Double(TextContent.hollowRange.upperBound))]]],
         "gradientAngle": ["type": "number", "minimum": 0, "maximum": 360,
                           "description": "Which way the gradient runs, in CSS degrees: 90 left to right (when left out), 180 top to bottom."],
         "emphasis": ["type": "array",
@@ -110,6 +113,14 @@ extension AgentTools {
         }
         setting.tracking = args["tracking"]?.doubleValue.map { CGFloat($0) }
         setting.lineHeight = args["lineHeight"]?.doubleValue.map { CGFloat($0) }
+        switch args["hollow"] {
+        case .bool(true)?: setting.hollow = TextContent.defaultHollow
+        case .bool(false)?: setting.hollow = 0
+        case let said?:
+            guard let number = said.doubleValue else { return fail("hollow is true, false or a share of the type size.") }
+            setting.hollow = CGFloat(number)
+        case nil: break
+        }
         if let ramp = args["gradient"]?.arrayValue {
             guard ramp.count >= 2 else { return fail("a gradient needs two colours or more, first to last.") }
             var colours: [String] = []

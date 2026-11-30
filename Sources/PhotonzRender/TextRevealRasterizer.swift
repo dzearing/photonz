@@ -194,7 +194,15 @@ extension TextRasterizer {
                                   into: outlines)
                     let box = text.fillBox(forLine: rampLineBox(lines[part.line], origin: origins[part.line],
                                                                 base: base))
-                    GradientPainter.fill(path: outlines, with: ramp, across: box, in: context)
+                    GradientPainter.fill(path: hollowed(outlines, text), with: ramp, across: box, in: context)
+                }
+            } else if text.hollowPoints > 0, text.highlight == nil {
+                for part in parts where part.line < lines.count {
+                    guard let runs = CTLineGetGlyphRuns(lines[part.line]) as? [CTRun], part.run < runs.count
+                    else { continue }
+                    drawHollow(runs[part.run], from: part.from, count: part.count,
+                               at: CGPoint(x: base.x + origins[part.line].x, y: base.y + origins[part.line].y),
+                               text: text, in: context)
                 }
             } else {
                 draw(lines)
@@ -342,6 +350,11 @@ public enum TextRevealCompositor {
                 image = image.transformed(by: CGAffineTransform(translationX: pose.offsetEm.x * em,
                                                                 y: -pose.offsetEm.y * em))
             }
+            if pose.isTransformed {
+                // Grown and turned about the middle of its own line box,
+                // wherever its offset has carried it: a pop, a slam, a spin.
+                image = image.transformed(by: grown(piece, pose: pose, em: em), highQualityDownsample: true)
+            }
             if pose.opacity < 0.999 {
                 image = image.applyingFilter("CIColorMatrix", parameters: [
                     "inputAVector": CIVector(x: 0, y: 0, z: 0, w: CGFloat(pose.opacity)),
@@ -433,6 +446,7 @@ public enum TextRevealCompositor {
                         rect = rect.insetBy(dx: -radius * 2, dy: -radius * 2)
                     }
                     drawn = rect.offsetBy(dx: pose.offsetEm.x * em, dy: -pose.offsetEm.y * em)
+                        .applying(pose.isTransformed ? grown(piece, pose: pose, em: em) : .identity)
                 }
                 guard drawn.width.isFinite, drawn.height.isFinite else { continue }
                 farthest = max(farthest, whole.minX - drawn.minX, drawn.maxX - whole.maxX,
@@ -442,6 +456,19 @@ public enum TextRevealCompositor {
         guard farthest > 0.5 else { return 0 }
         // A couple of pixels for the moments between the ones followed.
         return min((farthest + 2).rounded(.up), max(pieces.pixelSize.width, pieces.pixelSize.height))
+    }
+
+    /// How a piece is grown and turned flat on the screen (`TextRevealPose.scale`,
+    /// `rotation`), about the middle of its own line box as its offset has
+    /// carried it, in the picture's pixels with y up: clockwise on screen is
+    /// a negative angle here.
+    static func grown(_ piece: TextRevealPieces.Piece, pose: TextRevealPose, em: CGFloat) -> CGAffineTransform {
+        let centre = CGPoint(x: piece.box.midX + pose.offsetEm.x * em, y: piece.box.midY - pose.offsetEm.y * em)
+        let scale = CGFloat(max(pose.scale, 0.001))
+        return CGAffineTransform(translationX: -centre.x, y: -centre.y)
+            .concatenating(CGAffineTransform(scaleX: scale, y: scale))
+            .concatenating(CGAffineTransform(rotationAngle: -CGFloat(pose.rotation) * .pi / 180))
+            .concatenating(CGAffineTransform(translationX: centre.x, y: centre.y))
     }
 
     /// Where the corners of a piece's picture land, clockwise from its

@@ -164,6 +164,14 @@ public enum TextRasterizer {
             drawRamped(frame, text: text, ramp: ramp, base: path.boundingBox.origin, in: context)
             return context.makeImage()
         }
+        // Hollow letters (`KineticType.swift`): a line round each letter's
+        // merged silhouette, in its own colour.
+        if text.hollowPoints > 0, text.highlight == nil {
+            let frame = CTFramesetterCreateFrame(CTFramesetterCreateWithAttributedString(attributedString(text)),
+                                                 CFRange(location: 0, length: 0), path, nil)
+            drawHollow(frame, text: text, base: path.boundingBox.origin, in: context)
+            return context.makeImage()
+        }
         draw(lit(attributedString(text), text))
 
         return context.makeImage()
@@ -1022,16 +1030,23 @@ public enum TextRasterizer {
         if text.trackingPoints != 0 {
             attrs[NSAttributedString.Key(kCTKernAttributeName as String)] = text.trackingPoints
         }
+        let hollow = text.hollowPoints > 0 && text.fontSize > 0
         if borderWidth > 0, text.fontSize > 0 {
             let brgba = RGBA(hex: borderColorHex) ?? RGBA(r: 0, g: 0, b: 0)
             let strokeColor = CGColor(srgbRed: brgba.r, green: brgba.g, blue: brgba.b, alpha: brgba.a)
             // CoreText stroke width is a percentage of the font size; NEGATIVE
             // means fill AND stroke (a positive value would hollow the glyphs).
             // Expressing the point width as a percentage makes the outline scale
-            // with the text.
-            let percent = -(borderWidth / text.fontSize * 100)
+            // with the text. Round hollow letters (`KineticType.swift`) the
+            // border is itself hollow, a fatter line under the letters' own.
+            let percent = hollow ? (borderWidth + text.hollowPoints) / text.fontSize * 100
+                : -(borderWidth / text.fontSize * 100)
             attrs[NSAttributedString.Key(kCTStrokeColorAttributeName as String)] = strokeColor
             attrs[NSAttributedString.Key(kCTStrokeWidthAttributeName as String)] = percent
+        } else if hollow {
+            // A positive stroke width draws the outline and nothing inside it.
+            attrs[NSAttributedString.Key(kCTStrokeColorAttributeName as String)] = color
+            attrs[NSAttributedString.Key(kCTStrokeWidthAttributeName as String)] = text.hollowPoints / text.fontSize * 100
         }
         let runs = text.runsFittingTheWords
         guard !runs.isEmpty else { return NSAttributedString(string: text.string, attributes: attrs) }
@@ -1049,10 +1064,13 @@ public enum TextRasterizer {
                 NSAttributedString.Key(kCTFontAttributeName as String): self.font(for: face),
             ]
             if borderWidth > 0, face.fontSize > 0 {
-                runAttrs[NSAttributedString.Key(kCTStrokeWidthAttributeName as String)] = -(borderWidth / face.fontSize * 100)
+                runAttrs[NSAttributedString.Key(kCTStrokeWidthAttributeName as String)] = hollow
+                    ? (borderWidth + text.hollowPoints) / face.fontSize * 100
+                    : -(borderWidth / face.fontSize * 100)
             } else if let hex = run.colorHex, let rgba = RGBA(hex: hex) {
-                runAttrs[NSAttributedString.Key(kCTForegroundColorAttributeName as String)] =
-                    CGColor(srgbRed: rgba.r, green: rgba.g, blue: rgba.b, alpha: rgba.a)
+                let runColor = CGColor(srgbRed: rgba.r, green: rgba.g, blue: rgba.b, alpha: rgba.a)
+                runAttrs[NSAttributedString.Key(kCTForegroundColorAttributeName as String)] = runColor
+                if hollow { runAttrs[NSAttributedString.Key(kCTStrokeColorAttributeName as String)] = runColor }
             }
             if text.tracking != nil, face.fontSize != text.fontSize {
                 runAttrs[NSAttributedString.Key(kCTKernAttributeName as String)] = (text.tracking ?? 0) * face.fontSize

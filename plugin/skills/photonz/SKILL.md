@@ -188,6 +188,9 @@ techniques for any words and any brand, not designs to copy:
 - **The key word leads.** `emphasis: [{"text": "<the word>", "color": "<accent>",
   "weight": "black", "scale": 1.3}]` sets one word apart in the same line: colour,
   weight, size or `fontName` (`New York` is the system serif). One per line.
+- **Hollow for the loud word.** `hollow: true` (or a thickness, 0.02 to 0.06 of the
+  size) draws letters as outlines only: a big hollow word behind or beside a filled
+  one, never a whole paragraph.
 - **A ramp, sparingly.** `gradient: ["#...", "#..."]` runs colour through the
   letters, for a hero line or the end card's name. Plain white or black otherwise.
 - **The message before the UI.** On a benefit beat, the line stands alone on the
@@ -202,6 +205,10 @@ techniques for any words and any brand, not designs to copy:
   - `{"style": "trackIn", "unit": "letter"}` closes up from wide spacing, calm.
   - `{"style": "blurIn", "unit": "letter", "order": "random"}` sharpens out of a haze.
   - `{"style": "typewriter", "unit": "letter", "staggerSeconds": 0.04}` types a prompt.
+  - `{"style": "slamIn", "unit": "word", "landSeconds": <downbeat>}` comes down
+    onto the line from big, fast: the word that hits the drop.
+  - `{"style": "popIn", "unit": "letter"}` grows each letter past its size and
+    back; `{"style": "spinIn", "unit": "letter"}` turns each into place.
   - `swingIn`, `flipUp`, `flyInFromDepth`, `tiltSettle` turn in depth; one per reel.
   `staggerSeconds` spaces the pieces (0.03 a letter, 0.07 a word), `order` is
   `forward`, `reverse`, `centerOut` or `random` (with `seed`).
@@ -210,7 +217,9 @@ techniques for any words and any brand, not designs to copy:
   instead. Use a different
   style for the hero line than for the lines before it, so the peak feels different.
 - **Alive after it lands.** `set_keys` scale 100 to 104 (or a small position drift)
-  over the hold, so no line sits dead still.
+  over the hold, so no line sits dead still. `set_keys` `tracking` (thousandths of
+  the type size, as Photoshop counts) from 0 to 150 over the hold spreads a line as
+  it breathes; 0 to 400 with opacity going out is a line that tracks out as it fades.
 
 Check each beat with `video_frame` on it and a quarter second before: the words
 are in place on the beat and still arriving before it.

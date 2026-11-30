@@ -1,0 +1,55 @@
+{
+  "feature": "Kinetic type 2: words that slam, pop and spin in, hollow letters, and a line that tracks out",
+  "epic": "video-sizzle",
+  "summary": "Each word or letter of a line can now slam down onto the beat from big, pop in past its size and settle, or spin into place, not only rise, fade, blur or turn in depth. Letters can be drawn hollow (outline only), and letter spacing can be keyed, so a line tracks out as it fades. A 30 second reel made only with these tools, on generated music, is on the Reels page.",
+  "setup": "Photonz Dev once the loop has refreshed it after this commit, release Next, no flag changed from its default. The reel was made on the probe by Scripts/kinetic-type-reel.mjs through the agent tools (make_music first, then add_text and set_keys for every line) and measured by Scripts/kinetic-type-bar.py; the measures are in 2026-11-29-kinetic-type-2-bar.json. The panel step was walked at Next defaults with a pointer click on each dropdown (title-words-slam-in-walk, status ok; window capture under an unlocked screen).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open the dashboard's Reels page and play \"Kinetic type 2: slam, pop, spin, hollow and tracking out, on the music\".",
+      "shot": "2026-11-29-kinetic-type-2-sheet.png"
+    },
+    {
+      "do": "Pause at 0:10.2: \"beat.\" is still coming down from twice its size and lands on the next beat.",
+      "shot": "2026-11-29-kinetic-type-2-slam-words.png"
+    },
+    {
+      "do": "Pause at 0:04.2: MEASURED is hollow, outline only, and the key word of the line under it is set apart.",
+      "shot": "2026-11-29-kinetic-type-2-measured-hollow.png"
+    },
+    {
+      "do": "Pause at 0:05.2: the letters of \"Mark it up.\" are spinning into place one after another.",
+      "shot": "2026-11-29-kinetic-type-2-spin-letters.png"
+    },
+    {
+      "do": "Pause at 0:13.8: \"hits.\" spreads its letters apart as it fades out.",
+      "shot": "2026-11-29-kinetic-type-2-track-out.png"
+    },
+    {
+      "do": "In Photonz Dev, click a text layer on a video, open the panel's Reveal section and pick Slam In, Pop In or Spin In from its style menu, then press Space.",
+      "shot": "2026-11-29-kinetic-type-2-panel-slam-in-sc.png"
+    },
+    {
+      "do": "Ask your agent, working in Photonz Dev: \"put LOUD in 300 pt black, hollow, slamming in on the beat at 2 s, then track it out to 400 as it fades by 4 s\"."
+    }
+  ],
+  "evaluate": [
+    "Does the slam on \"On the beat.\" feel like it hits the music, or is it too much?",
+    "Is the hollow MEASURED and BIG readable at a glance, and would you use hollow beside a filled word?",
+    "Do the spinning letters of \"Mark it up.\" look polished or gimmicky?",
+    "Does \"hits.\" tracking out as it fades read as a deliberate exit?",
+    "Does this reel read as a commercial's type rather than captions, enough to judge the OneDrive re-cut by it?"
+  ],
+  "rough": [
+    "Measured on the reel (2026-11-29-kinetic-type-2-bar.json): all 15 lines have capitals at 7.1% of the frame height or more, 8 of them at 12% or more (up to 34%), never more than two lines running in one place, 12 different entrances, no line on a plate, 11 with a key word set apart, and every line still arriving a quarter second before its beat (a slam is BIGGER before its beat, so its ink reads over 1 there).",
+    "The OneDrive re-cut judged side by side with the old one is not in this pass: reel-lab-batch-3-five-more-microsoft-product-ads re-cuts it held to this bar, and this task stays open until you have compared them.",
+    "A slam with words half a second apart lets the falling word cover the one before it for a few frames (0:10.2, \"beat.\" over \"the\"). A smaller amount or a longer stagger avoids it; the skill says to use one slam per line.",
+    "Words slam, pop and spin by scaling a picture of each piece drawn at its landed size, so at the start of a slam (twice its size) the letters are slightly soft for the first few frames, while they move fastest.",
+    "Weight and the width axis still cannot be keyed, pieces cannot change weight as they arrive, a person's panel has no field for hollow, tracking keys or a word set apart, and the Reveal section has no amount control for how big a slam starts. Still open on this task.",
+    "A border on hollow letters is drawn the older way, round each overlapping shape of the letter, so a bordered hollow word in SF Pro can still show a seam inside; hollow letters without a border do not (test hollowLettersHaveNoSeams: 4106 inked points deep inside the letters before, 0 after).",
+    "The reel pictures are frames of the exported video, drawn the way export draws them: this work is in how the words look and move. The panel picture is a real window capture.",
+    "No mock covers kinetic type, so there is no mock frame to set these beside.",
+    "Ask, the in-app assistant, is not shown hollow (its first request sits at the edge of its model's window, AskDocumentFitTests). Agents outside the app get it.",
+    "The walk's frame pictures after picking Slam In show a black canvas at 0:00, and so do the older Mask Reveal walk's: filed as find-out-why-the-title-reveal-walk-photographs-a to find out whether the app or the walk is at fault. The reel's frames (export) show every entrance drawn."
+  ]
+}

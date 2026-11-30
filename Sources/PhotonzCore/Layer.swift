@@ -137,6 +137,11 @@ public struct TextContent: Hashable, Codable, Sendable {
     /// weight, size or face (`TextStyledRun`). Nil for words all alike, which
     /// is every text written before this existed.
     public var runs: [TextStyledRun]?
+    /// Letters drawn as their outline only, this thick as a share of the
+    /// type size, in the words' own colour or ramp: the hollow display type
+    /// a commercial sets its loud word in (`KineticType.swift`). Nil for
+    /// filled letters, which is every text written before this existed.
+    public var hollow: CGFloat?
 
     public init(string: String, fontName: String = "SF Pro", fontSize: CGFloat = 24,
                 colorHex: String = "#FFFFFF", weight: TextWeight = .regular,
@@ -193,6 +198,8 @@ public struct TextContent: Hashable, Codable, Sendable {
         // text is set at its named weight, every word alike.
         weightValue = try container.decodeIfPresent(Double.self, forKey: .weightValue)
         runs = try container.decodeIfPresent([TextStyledRun].self, forKey: .runs)
+        // Hollow letters postdate everything: older text is filled.
+        hollow = try container.decodeIfPresent(CGFloat.self, forKey: .hollow)
     }
 }
 

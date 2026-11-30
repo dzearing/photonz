@@ -157,6 +157,41 @@ extension TextContent {
         runs = kept.isEmpty ? nil : kept
     }
 
+    /// How thick a hollow letter's outline may be, as a share of the type
+    /// size: thinner than half a percent is a hairline nobody reads, thicker
+    /// than 15 percent fills the letter back in.
+    public static let hollowRange: ClosedRange<CGFloat> = 0.005...0.15
+
+    /// The outline a hollow letter gets when nobody says how thick: what a
+    /// display face reads as at a headline's size.
+    public static let defaultHollow: CGFloat = 0.03
+
+    /// A hollow letter's outline in points, nought for filled letters.
+    public var hollowPoints: CGFloat { (hollow ?? 0) * fontSize }
+
+    /// A letter spacing a person may set, in em.
+    public static func clampedTracking(_ value: Double) -> CGFloat {
+        guard value.isFinite else { return 0 }
+        return min(max(CGFloat(value), trackingRange.lowerBound), trackingRange.upperBound)
+    }
+
+    /// The box these words need once their tracking goes from `was` to `now`
+    /// em: every letter of the longest line moves that much further from the
+    /// next, so the box widens by it, away from the edge the words are
+    /// aligned to (about the middle for centred words). Never narrower than
+    /// one point.
+    public func frame(_ box: CGRect, trackedFrom was: CGFloat, to now: CGFloat) -> CGRect {
+        let letters = string.components(separatedBy: .newlines).map(\.count).max() ?? 0
+        let grow = (now - was) * fontSize * CGFloat(letters)
+        let width = max(1, box.width + grow)
+        let x: CGFloat = switch usedAlignment {
+        case .left: box.minX
+        case .right: box.maxX - width
+        case .center: box.midX - width / 2
+        }
+        return CGRect(x: x, y: box.minY, width: width, height: box.height)
+    }
+
     /// The runs cut back to the words as they are now: a run past the end is
     /// dropped and one reaching past it is shortened. What the renderer draws.
     public var runsFittingTheWords: [TextStyledRun] {
@@ -261,6 +296,7 @@ public struct AgentTextReveal: Hashable, Sendable {
             let fresh = TextReveal(style: style, unit: reveal.unit)
             if base.style == .typewriter || style == .typewriter { reveal.staggerMS = fresh.staggerMS }
             if base.curve == base.style.defaultCurve { reveal.curve = fresh.curve }
+            if base.lengthMS == base.style.defaultLengthMS(unit: base.unit) { reveal.lengthMS = fresh.lengthMS }
             reveal.style = style
             reveal.amount = fresh.amount
             reveal.direction = fresh.direction
@@ -297,6 +333,9 @@ public struct AgentTypeSetting: Hashable, Sendable {
     /// A ramp through the letters, first colour to last.
     public var gradient: [String]?
     public var gradientAngle: Double?
+    /// Letters as outlines this thick, a share of the type size; nought fills
+    /// them again.
+    public var hollow: CGFloat?
     /// Words set apart; given, they replace the ones set apart before.
     public var emphasis: [AgentEmphasis] = []
     public var reveal: AgentTextReveal?
@@ -321,6 +360,11 @@ public struct AgentTypeSetting: Hashable, Sendable {
         }
         if let tracking { text.tracking = tracking == 0 ? nil : tracking }
         if let lineHeight { text.lineHeight = lineHeight }
+        if let hollow {
+            text.hollow = hollow > 0
+                ? min(max(hollow, TextContent.hollowRange.lowerBound), TextContent.hollowRange.upperBound)
+                : nil
+        }
         if let gradient, let first = gradient.first {
             let last = max(1, gradient.count - 1)
             let stops = gradient.enumerated().map { GradientStop(hex: $1, position: Double($0) / Double(last)) }

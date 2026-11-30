@@ -61,6 +61,7 @@
     {
       "do": "panelMenu",
       "menu": "Music genre",
+      "at": "centre",
       "choose": "Drum and bass"
     },
     {

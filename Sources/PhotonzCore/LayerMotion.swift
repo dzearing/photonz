@@ -46,6 +46,12 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     case shadow
     /// How big its type is, in document points. Words only.
     case textSize
+    /// How far apart its letters are pulled, in thousandths of the type size,
+    /// the way Photoshop and After Effects count tracking: a line that tracks
+    /// out as it fades is this going from nought to 300. Words only. The box
+    /// widens with the words, away from the edge they are aligned to, so they
+    /// never wrap on the way (`KineticType.swift`).
+    case tracking
     /// Where the ramp through its words sits, as a percent: nought puts the
     /// ramp's start on the first letter, 100 its end on the last
     /// (`TextContent.fillShift`). A title sweeping colour through its words
@@ -145,6 +151,7 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .cornerRadius: "Corner radius"
         case .shadow: "Shadow size"
         case .textSize: "Text size"
+        case .tracking: "Tracking"
         case .gradientShift: "Gradient position"
         case .pathStart: "Path start"
         case .glow: "Glow size"
@@ -278,7 +285,7 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
          .position, .rotation, .scale, .color,
          .strokeWidth, .trimStart, .trimEnd,
          .cornerRadius, .shadowDistance, .shadowDirection, .shadowColor, .shadowOpacity, .shadow,
-         .glowColor, .glowOpacity, .glow, .borderColor, .borderWidth, .textSize, .gradientShift, .pathStart,
+         .glowColor, .glowOpacity, .glow, .borderColor, .borderWidth, .textSize, .tracking, .gradientShift, .pathStart,
          .cropLeft, .cropTop, .cropRight, .cropBottom,
          .cameraPerspective, .cameraDepth, .cameraX, .cameraY]
         // A grade changes the picture's colours, which nothing else here
@@ -371,6 +378,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
             return shadow.map { .number(Double($0.radius)) }
         case .textSize:
             return layer.text.map { .number(Double($0.fontSize)) }
+        case .tracking:
+            return layer.text.map { .number(Double($0.tracking ?? 0) * 1000) }
         case .gradientShift:
             guard let text = layer.text, text.fillPaint != nil else { return nil }
             return .number((text.fillShift ?? 0) * 100)
@@ -1468,6 +1477,13 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             return LayerMotion(property: property, from: .number(now), to: .number(to),
                                timing: MotionTiming(startMS: 0, durationMS: 600),
                                curve: .easeInOut, repeats: plays)
+        case .tracking:
+            // The line tracks out: its letters drift apart from where they
+            // are set, the slow spread a held headline lives on.
+            let now = if case let .number(number) = current ?? .number(0) { number } else { 0.0 }
+            return LayerMotion(property: .tracking, from: .number(now), to: .number(now + 150),
+                               timing: MotionTiming(startMS: 0, durationMS: 2400),
+                               curve: .easeOut, repeats: plays)
         case .pathStart:
             // The words travel the length of their curve, arriving from off
             // its start: the move the mock's "Follow the curve" card shows.
@@ -1784,6 +1800,19 @@ extension MotionProperty {
             text.fillShift = min(max(percent / 100, 0), 1)
             if (text.fillLength ?? 1) <= 1 { text.fillLength = 2 }
             moved.content = .text(text)
+        case let (.tracking, .number(thousandths)):
+            guard var text = moved.text, text.onPath == nil else {
+                if var text = moved.text {
+                    text.tracking = TextContent.clampedTracking(thousandths / 1000)
+                    moved.content = .text(text)
+                }
+                break
+            }
+            let was = text.tracking ?? 0
+            let now = TextContent.clampedTracking(thousandths / 1000)
+            text.tracking = now == 0 ? nil : now
+            moved.content = .text(text)
+            moved.frame = text.frame(moved.frame.standardized, trackedFrom: was, to: now)
         case let (.textSize, .number(points)):
             // The type grows and so does the box it is set in, about the box's
             // middle, so the words neither wrap nor get cut off on the way up.
