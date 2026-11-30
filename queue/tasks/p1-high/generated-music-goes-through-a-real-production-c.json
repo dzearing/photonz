@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-30T16:51:41.053Z",
-  "updated": "2026-11-30T16:51:41.185Z",
+  "updated": "2026-11-30T17:37:09.503Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-11-30: \"another potential option for the music is to have a processing chain - maybe eq, compression, etc would help refine the audio output so that it sounds professionally tailored rather than just pure ai output\". A chain already exists: master.py does corrective EQ toward one average production music curve (EQ_STRENGTH 0.6, within -6 to +6 dB per band), low end mono plus a slow 3:1 compressor, a 2:1 glue compressor (skipped when the track is shaped), a range lift, side narrowing, a drop ride, and a true peak limiter to -14 LUFS. What it lacks is per part processing, per genre settings, saturation, multiband, transient shaping and artefact cleanup. The clear-4 take logs show the EQ cutting presence and air by its full 6 dB on dance and energetic. Keep it pure numpy where possible (it ships with the music tools); a heavier dependency needs its licence and size checked. Related: generated-music-sounds-commercial-mixed-and-mast owns the quality score and blind listening; this task owns the chain and wins on how a track is processed.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-11-30T16:51:41.184Z",
       "note": "seq 305 -> 4.7"
+    },
+    {
+      "t": "2026-11-30T17:37:09.502Z",
+      "note": "From reel-music-is-never-muffled (2026-11-30): the epic family's quiet opens are dark as generated, strings and pads with almost nothing above 4 kHz (Emotional epic 18 to 53% of seconds under half its hits' top, runs up to 20 s; the app's own 'an epic build' take dark for its first 8 s). Wording no longer moves it (five wordings tried). A per part chain that brightens the pads and strings in quiet sections, never a master filter, is the place for it. Measure with Scripts/music-model/shape.py <set folder> --prompts Scripts/music-score/prompts.json --made <made.json> (shape.clarity, 1 s windows)."
     }
   ]
 }

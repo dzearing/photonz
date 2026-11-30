@@ -1,0 +1,22 @@
+{
+  "id": "reel-music-is-never-muffled-and-never-jumps-it-b-2026-11-30T16-25-43-707Z",
+  "task": "reel-music-is-never-muffled-and-never-jumps-it-b",
+  "kind": "task",
+  "label": "Reel music is never muffled and never jumps: it builds by what plays, not by a filter and a volume ride",
+  "title": "Reel music is never muffled and never jumps: it builds by what plays, not by a filter and a volume ride",
+  "outcome": "failed",
+  "at": "2026-11-30T16:25:43.707Z",
+  "files": [
+    "Scripts/music-model/compose.py",
+    "Scripts/music-model/shape.py",
+    "Scripts/music-model/test_shape.py",
+    "Scripts/music-score/prompts.json",
+    "Sources/PhotonzCore/MusicGenre.swift"
+  ],
+  "count": 5,
+  "state": "stashed",
+  "stash": "f576daceff1ecefdfc4688729d85dcae77149765",
+  "restore": "git stash apply f576daceff1ecefdfc4688729d85dcae77149765",
+  "why": "",
+  "handed": "2026-11-30T16:26:18.655Z"
+}
