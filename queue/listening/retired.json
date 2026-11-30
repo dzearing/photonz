@@ -713,6 +713,101 @@
     "version": "dark-epic",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-new/dark-epic.wav"
    }
+  },
+  {
+   "round": "Reel lab 2, music under the picture",
+   "id": "reel-lab-2-ad-1",
+   "kind": "takes",
+   "label": "Ad 2.1: Microsoft 365 Copilot",
+   "says": "Copilot, 45 s. One take breathes to near silence and hits on the reveal at 34 s, but its last 5 s rise a half step under the end card; the other stays in D to the end and barely lifts.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
+   "a": {
+    "video": "reel-lab-2-ad-1-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-ad-1-b.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/1/ad-takeB.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 2, music under the picture",
+   "id": "reel-lab-2-ad-2",
+   "kind": "takes",
+   "label": "Ad 2.2: Microsoft Teams",
+   "says": "Teams, 30 s. Both stop and come back on the reveal at 16.3 s; one is a little louder after it, the other holds one key more strictly.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
+   "a": {
+    "video": "reel-lab-2-ad-2-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/2/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-ad-2-b.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/2/ad-takeB.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 2, music under the picture",
+   "id": "reel-lab-2-ad-3",
+   "kind": "takes",
+   "label": "Ad 2.3: OneDrive",
+   "says": "OneDrive, 60 s. One take passes the one-key check with the hit made by a dip and a riser at 45 s; the other drifts between A minor and C major and swells on its own at 42 to 45 s.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
+   "a": {
+    "video": "reel-lab-2-ad-3-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/3/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-ad-3-b.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/3/ad-takeB.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 2, music under the picture",
+   "id": "reel-lab-2-ad-4",
+   "kind": "takes",
+   "label": "Ad 2.4: Office",
+   "says": "Office, 15 s. Two takes of one batch, same key; the tempo reads differently (one closer to drum and bass half time). Listen to the build into 9.1 s.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
+   "a": {
+    "video": "reel-lab-2-ad-4-a.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/4/ad-takeB.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-ad-4-b.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/4/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 2, music under the picture",
+   "id": "reel-lab-2-ad-5",
+   "kind": "takes",
+   "label": "Ad 2.5: Outlook",
+   "says": "Outlook, 30 s. Same tempo and key; one lifts about 4 dB at the reveal at 19.2 s, the other about 1.5 dB.",
+   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "private": true,
+   "a": {
+    "video": "reel-lab-2-ad-5-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab2/5/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-ad-5-b.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab2/5/ad-takeB.mp4"
+   }
   }
  ],
  "rounds": {

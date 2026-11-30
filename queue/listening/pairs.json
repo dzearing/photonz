@@ -1,104 +1,159 @@
 {
- "round": "Reel lab 2, music under the picture",
+ "round": "Reel lab 2, today's music under the picture",
  "rounds": {
-  "Reel lab 2, music under the picture": "Each Microsoft spec ad plays twice: the same cut with two different generated takes under it. Pick the one you would ship with the picture."
+  "Reel lab 2, today's music under the picture": "Each Microsoft spec ad plays twice: with the song you heard on 29 November, and with one from today's generator (one song with a quiet open, a build and a hit on the reveal). Both at the same loudness. One pair hides a real production cue."
  },
- "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
- "made": "2026-11-29T19:52:28.089110Z",
+ "task": "generated-music-sounds-commercial-mixed-and-mast",
+ "made": "2026-11-30T09:39:50.166Z",
  "pairs": [
   {
-   "id": "reel-lab-2-ad-1",
-   "round": "Reel lab 2, music under the picture",
-   "kind": "takes",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-1",
+   "round": "Reel lab 2, today's music under the picture",
+   "kind": "compare",
    "label": "Ad 2.1: Microsoft 365 Copilot",
-   "says": "Copilot, 45 s. One take breathes to near silence and hits on the reveal at 34 s, but its last 5 s rise a half step under the end card; the other stays in D to the end and barely lifts.",
-   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "says": "Copilot, 45 s, epic. Listen into the reveal at 34 s and under the end card.",
    "private": true,
+   "apart": {
+    "curveGap": 11.6,
+    "bandGap": 4
+   },
+   "file": "ad1-takeA.wav",
    "a": {
-    "video": "reel-lab-2-ad-1-a.mp4",
-    "version": "takeA",
-    "from": "/tmp/reellab2/1/ad-takeA.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-1-a.mp4",
+    "version": "new",
+    "from": "/tmp/c6/pick/ad1-new.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
    },
    "b": {
-    "video": "reel-lab-2-ad-1-b.mp4",
-    "version": "takeB",
-    "from": "/tmp/reellab2/1/ad-takeB.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-1-b.mp4",
+    "version": "old",
+    "from": "/tmp/c6/matched/ad1-takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
    }
   },
   {
-   "id": "reel-lab-2-ad-2",
-   "round": "Reel lab 2, music under the picture",
-   "kind": "takes",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-2",
+   "round": "Reel lab 2, today's music under the picture",
+   "kind": "compare",
    "label": "Ad 2.2: Microsoft Teams",
-   "says": "Teams, 30 s. Both stop and come back on the reveal at 16.3 s; one is a little louder after it, the other holds one key more strictly.",
-   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "says": "Teams, 30 s, fun. Listen into the reveal at 16.3 s.",
    "private": true,
+   "apart": {
+    "curveGap": 18.8,
+    "bandGap": 5
+   },
+   "file": "ad2-takeB.wav",
    "a": {
-    "video": "reel-lab-2-ad-2-a.mp4",
-    "version": "takeA",
-    "from": "/tmp/reellab2/2/ad-takeA.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-2-a.mp4",
+    "version": "old",
+    "from": "/tmp/c6/matched/ad2-takeB.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeA.mp4"
    },
    "b": {
-    "video": "reel-lab-2-ad-2-b.mp4",
-    "version": "takeB",
-    "from": "/tmp/reellab2/2/ad-takeB.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-2-b.mp4",
+    "version": "new",
+    "from": "/tmp/c6/pick/ad2-new.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeA.mp4"
    }
   },
   {
-   "id": "reel-lab-2-ad-3",
-   "round": "Reel lab 2, music under the picture",
-   "kind": "takes",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-3",
+   "round": "Reel lab 2, today's music under the picture",
+   "kind": "compare",
    "label": "Ad 2.3: OneDrive",
-   "says": "OneDrive, 60 s. One take passes the one-key check with the hit made by a dip and a riser at 45 s; the other drifts between A minor and C major and swells on its own at 42 to 45 s.",
-   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "says": "OneDrive, 60 s. One song reads minor, the other major. Reveal at 45 s.",
    "private": true,
+   "apart": {
+    "curveGap": 7.8,
+    "bandGap": 19.4
+   },
+   "file": "ad3-takeA.wav",
    "a": {
-    "video": "reel-lab-2-ad-3-a.mp4",
-    "version": "takeA",
-    "from": "/tmp/reellab2/3/ad-takeA.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-3-a.mp4",
+    "version": "new",
+    "from": "/tmp/c6/pick/ad3-new.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
    },
    "b": {
-    "video": "reel-lab-2-ad-3-b.mp4",
-    "version": "takeB",
-    "from": "/tmp/reellab2/3/ad-takeB.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-3-b.mp4",
+    "version": "old",
+    "from": "/tmp/c6/matched/ad3-takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
    }
   },
   {
-   "id": "reel-lab-2-ad-4",
-   "round": "Reel lab 2, music under the picture",
-   "kind": "takes",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-4",
+   "round": "Reel lab 2, today's music under the picture",
+   "kind": "compare",
    "label": "Ad 2.4: Office",
-   "says": "Office, 15 s. Two takes of one batch, same key; the tempo reads differently (one closer to drum and bass half time). Listen to the build into 9.1 s.",
-   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "says": "Office, 15 s, drum and bass. Listen into the reveal at 9.1 s.",
    "private": true,
+   "apart": {
+    "curveGap": 10.3,
+    "bandGap": 3.1
+   },
+   "file": "ad4-takeA.wav",
    "a": {
-    "video": "reel-lab-2-ad-4-a.mp4",
-    "version": "takeB",
-    "from": "/tmp/reellab2/4/ad-takeB.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-4-a.mp4",
+    "version": "old",
+    "from": "/tmp/c6/matched/ad4-takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
    },
    "b": {
-    "video": "reel-lab-2-ad-4-b.mp4",
-    "version": "takeA",
-    "from": "/tmp/reellab2/4/ad-takeA.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-4-b.mp4",
+    "version": "new",
+    "from": "/tmp/c6/pick/ad4-new.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
    }
   },
   {
-   "id": "reel-lab-2-ad-5",
-   "round": "Reel lab 2, music under the picture",
-   "kind": "takes",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-5",
+   "round": "Reel lab 2, today's music under the picture",
+   "kind": "compare",
    "label": "Ad 2.5: Outlook",
-   "says": "Outlook, 30 s. Same tempo and key; one lifts about 4 dB at the reveal at 19.2 s, the other about 1.5 dB.",
-   "task": "reel-lab-batch-2-five-new-sample-reels-graded-ag",
+   "says": "Outlook, 30 s, electronic. Listen into the reveal at 19.2 s.",
    "private": true,
+   "apart": {
+    "curveGap": 13.6,
+    "bandGap": 9.9
+   },
+   "file": "ad5-takeA.wav",
    "a": {
-    "video": "reel-lab-2-ad-5-a.mp4",
-    "version": "takeA",
-    "from": "/tmp/reellab2/5/ad-takeA.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-5-a.mp4",
+    "version": "new",
+    "from": "/tmp/c6/pick/ad5-new.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
    },
    "b": {
-    "video": "reel-lab-2-ad-5-b.mp4",
-    "version": "takeB",
-    "from": "/tmp/reellab2/5/ad-takeB.mp4"
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-5-b.mp4",
+    "version": "old",
+    "from": "/tmp/c6/matched/ad5-takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-5-anchor",
+   "round": "Reel lab 2, today's music under the picture",
+   "kind": "anchor",
+   "label": "Ad 2.5: Outlook, again",
+   "says": "Outlook once more. Grade each against what you would hear under a real ad.",
+   "private": true,
+   "apart": {
+    "curveGap": 8.6,
+    "bandGap": 3.3
+   },
+   "file": "ad5-real.wav",
+   "a": {
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-5-anchor-a.mp4",
+    "version": "new",
+    "from": "/tmp/c6/pick/ad5-new.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-today-s-music-under-the-pictu-ad-5-anchor-b.mp4",
+    "version": "real",
+    "from": "/tmp/c6/matched/ad5-real.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
    }
   }
  ]

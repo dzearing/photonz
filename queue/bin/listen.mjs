@@ -22,6 +22,11 @@
 //       apart) and a pair whose sides are too close to hear is refused
 //       unless it says "made": "two ways". The rounds already up are moved
 //       to retired.json (their votes stay readable) unless --append.
+//       A pair with "picture": "<video.mp4>" plays each side UNDER that
+//       picture (the music judged under an ad, never on its own: the user,
+//       2026-11-29): each side's WAV replaces the picture's sound, and the
+//       video ends where the shorter of the two ends. "private": true keeps
+//       a brand's picture marked as this Mac only.
 //   node queue/bin/listen.mjs report [--scores <old.score.json> <new.score.json>]
 //       Reads queue/listening/votes.jsonl: how many pairs preferred the new
 //       version, mean commercial grade for each, and, with the score files,
@@ -112,11 +117,18 @@ function round() {
     const flip = sideFor(`${spec.round}:${p.id}`);
     const [va, vb] = flip ? [versions[1], versions[0]] : versions;
     const enc = (v, tag) => {
+      if (p.picture) {
+        const out = `${id}-${tag}.mp4`;
+        execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', p.picture, '-i', p.sides[v], '-map', '0:v:0', '-map', '1:a:0',
+          '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', join(DIR, 'audio', out)]);
+        return { video: out, version: v, from: resolve(p.sides[v]), picture: resolve(p.picture) };
+      }
       const out = `${id}-${tag}.m4a`;
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', p.sides[v], '-c:a', 'aac', '-b:a', '256k', join(DIR, 'audio', out)]);
       return { audio: out, version: v, from: resolve(p.sides[v]) };
     };
     pairs.push({ id, round: spec.round, kind: p.kind || 'compare', label: p.label, says: p.says || null,
+      ...(p.private ? { private: true } : {}),
       apart: { curveGap: m.curveGap, bandGap: m.bandGap }, file: basename(p.sides[versions[0]]), a: enc(va, 'a'), b: enc(vb, 'b') });
     console.log(`  ${p.id.padEnd(18)} ${(p.kind || 'compare').padEnd(8)} apart by ${m.curveGap} dB (curves), ${m.bandGap} dB (bands)`);
   });

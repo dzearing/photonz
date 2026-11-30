@@ -374,15 +374,17 @@ def stretched(y: np.ndarray, seconds: float, beat: float) -> tuple[np.ndarray, f
     return out.astype(np.float32), float(rate)
 
 
-def score(t: dict, seconds: float) -> float:
+def score(t: dict, seconds: float, asked: str | None = None) -> float:
     """Higher is better: a real ending on the edit's end, a take that holds
     together as one song (its key held, no silent opening: the user,
-    2026-11-29, "totally different song" at a take's drop), then the peak."""
+    2026-11-29, "totally different song" at a take's drop) in the mode its
+    words ask for (`asked`, coherence.asked_mode: an uplifting request that
+    comes out minor reads as sad), then the peak."""
     s = -abs(seconds - t["ends"]) - (0.0 if t["realEnding"] else 6.0) + (10.0 if t["endsWithinBeat"] else 0.0)
     if t["jump"] is not None:
         s += min(t["jump"], 8.0) * 0.5 - (4.0 if t["jump"] < 3.0 else 0.0)
     if t.get("coherence"):
-        s += coherence.rank_bonus(t["coherence"])
+        s += coherence.rank_bonus(t["coherence"], asked)
     # A planned take that keeps its shape through the master (shape.report):
     # 2 for each of its checks it meets.
     if t.get("shape") and t["shape"].get("checks"):
@@ -396,6 +398,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
     """`takes` tries, best first."""
     found = []
     beat = 60.0 / bpm if bpm else 0.5
+    asked = coherence.asked_mode(prompt)
     for i in range(takes):
         if progress:
             progress(i, takes)
@@ -409,7 +412,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             miss = (seconds - t["ends"]) if t["realEnding"] else -1.0
             again = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange,
                          told=t["told"] + (miss + beat / 4) if t["realEnding"] else t["told"] - 1.0)
-            if score(again, seconds) > score(t, seconds):
+            if score(again, seconds, asked) > score(t, seconds, asked):
                 t = again
         # Still ringing out a little early: played a touch slower, never
         # by more than MOST_STRETCH, so the ending lands on the edit's end.
@@ -420,12 +423,12 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
                 at = t["peak"] * rate if t["peak"] is not None else None
                 plan = [{**p, "start": round(p["start"] * rate, 3), "end": round(min(seconds, p["end"] * rate), 3)} for p in t["plan"]]
                 slower = {**measure(y, seconds, bpm, at, t["seed"], t["told"], rate), "plan": plan, "arranged": t["arranged"]}
-                if score(slower, seconds) > score(t, seconds):
+                if score(slower, seconds, asked) > score(t, seconds, asked):
                     t = slower
         found.append(t)
     if master:
         found = [mastered(t, seconds, bpm) for t in found]
-    return sorted(found, key=lambda t: -score(t, seconds))
+    return sorted(found, key=lambda t: -score(t, seconds, asked))
 
 
 def mastered(t: dict, seconds: float, bpm: float | None) -> dict:

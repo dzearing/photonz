@@ -35,6 +35,7 @@ for eval sets, the Listen page and the reel lab.
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 
@@ -252,14 +253,39 @@ def holes(mono: np.ndarray) -> list[float]:
             if not any(0.35 < abs(t - u) <= HOLE_ALONE for u in merged)]
 
 
-def rank_bonus(c: dict) -> float:
+# What a take in the other mode from the one its words ask for loses: as much
+# as a key held earns, so it ranks as if it held no key at all, but still over
+# a take with a hole or a silent opening. The user graded every take of the
+# five reel lab 2 ads that reads minor 1 of 5 ("every single onedrive take
+# you have made has SAD music!"), and every one that reads major 2 to 5,
+# while the full score put both kinds inside the real cues' range alike
+# (2026-11-30, queue/audits/2026-11-30-music-under-the-ads.json).
+WRONG_MODE = 12.0
+_MAJOR_WORDS = re.compile(r"\bmajor (key|mode|scale)\b|\bin (a )?major\b")
+_MINOR_WORDS = re.compile(r"\bminor (key|mode|scale)\b|\bin (a )?minor\b")
+
+
+def asked_mode(words: str) -> str | None:
+    """The mode the words ask for ("major key", "in a minor key"), or None
+    when they ask for neither or both."""
+    w = (words or "").lower()
+    major, minor = bool(_MAJOR_WORDS.search(w)), bool(_MINOR_WORDS.search(w))
+    if major == minor:
+        return None
+    return "major" if major else "minor"
+
+
+def rank_bonus(c: dict, asked: str | None = None) -> float:
     """What a take's coherence adds to compose's ranking: up to 12 for a
     key held (its windows fitting the main key, full marks from FULL_FIT up,
     so chords that move cost nothing), less 6 for a change of key, less 20
     for a silent opening or a dropout, which a person hears at once, and
     the same for a hole where a passage was joined on: a take with one never
-    ranks over a take without."""
+    ranks over a take without. With `asked` (asked_mode of the words), a take
+    whose main key reads in the other mode loses WRONG_MODE."""
     b = 12.0 * min(1.0, c.get("keyFit", c.get("keyShare", 0.0)) / FULL_FIT)
+    if asked and c.get("mode") and c["mode"] != asked:
+        b -= WRONG_MODE
     if c.get("moved"):
         b -= 6.0
     if c["openingSilence"] > OPENING_SILENCE or c["dropout"] > 0.5 or c.get("holes"):

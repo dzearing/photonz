@@ -1,0 +1,28 @@
+{
+  "feature": "Today's music under the reel lab 2 ads, and takes ranked by the key their words ask for",
+  "epic": "video-sizzle",
+  "summary": "The five Microsoft spec ads from reel lab 2 now have music from today's generator under their picture, set against the songs you graded on 29 November in a blind Listen round. Your grades showed what you hear as bad: every take that reads minor got a 1 and every one that reads major got 2 to 5. So Make Music now offers a take in the asked key first when the words ask for a major or minor key.",
+  "setup": "Dashboard Listen page (Project > Status & progress > Listen) and the Reels page, this Mac only (Microsoft brand). In the app: Photonz Dev, release Next, no flag changed. The ranking lives in the music tools the app runs (Scripts/music-model), so Photonz Dev offers it from its next rebuild. Measured with Scripts/music-score/score.sh report and coherence; the ads are in ~/Movies/Photonz Sizzle Masters/reel-lab-2.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Listen page and play round \"Reel lab 2, today's music under the picture\": each ad twice, the same picture with two songs at the same loudness." },
+    { "do": "For each ad pick the song you would ship, give each a 1 to 5 and tag what is wrong." },
+    { "do": "The last pair is Outlook again with a real production cue hidden on one side: grade both." },
+    { "do": "On the Reels page, watch \"OneDrive ad: the 29 November music, then today's generator\" and listen for whether it still sounds sad." },
+    { "do": "In Photonz Dev, open a video, choose Sequence > Make Music, pick Genre Fun and click Make: the first take offered is one that sounds major whenever one of the takes does.", "shot": "2026-11-29-music-one-song-genre-tense-epic-sc.png", "shotNote": "The Make Music sheet as of 2026-11-29; this task changed nothing on it." }
+  ],
+  "evaluate": [
+    "Under the picture, does today's song beat the 29 November song on the ads you graded 1 (OneDrive and Outlook)?",
+    "On Copilot, does today's D minor epic lose to the D major take you graded 5, or is minor fine for epic?",
+    "Today's songs open quiet and build to the reveal (about 10 dB below the hit for the first third). Under an ad, does that read as a build or as a weak start?",
+    "Is today's Outlook song as close to a real ad as the hidden real cue?"
+  ],
+  "rough": [
+    "The full score does not predict your grades: on the ten takes you graded, its count of lines inside the real cues' range correlates -0.04 with your grade, while major against minor correlates 0.89. The takes you graded 1 sat inside the range on 16 to 20 of 21 lines. So the key the words ask for now ranks takes (Scripts/music-model/coherence.py WRONG_MODE), and the full score stays a check on mix and level, not on taste.",
+    "Ranking only helps when one take comes out in the asked key: all six epic takes made today read D minor although the words say major key, so Copilot's song is minor. Asking the model again until a take matches is not built (it would make you wait about 15 s a take); noted in the task log.",
+    "Today's songs fail the loudness range line on all five ads (11.0 to 12.5 LU against the real cues' 10.5 at most): the quiet open of the energy plan. Owned by music-for-a-product-reel-builds-a-quiet-open-a-r, which owns the plan.",
+    "Today's Outlook (electronic) songs read a weak key: the measuring check fails all three takes (one of six 5 s windows fits the main key), while the app's own check passes two of them. Left to the votes on this round.",
+    "The 29 November songs were turned up to -14 LUFS to match today's, so loudness does not pick the winner; two of them needed a limiter for it (Copilot and OneDrive, about 1 dB).",
+    "No picture of the ads is in git: the round, the reel and the ads stay on this Mac (queue/listening/audio and queue/reels/private, both ignored)."
+  ]
+}

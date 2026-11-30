@@ -108,6 +108,30 @@ def main():
     good &= check("a lone dip where a passage was joined on is a hole", j["holes"] and abs(j["holes"][0] - 19.7) < 0.3 and not j["oneSong"], j)
     good &= check("a take with a hole ranks under one without", C.rank_bonus(j) < C.rank_bonus(C.measure(pads)) - 10)
 
+    # The key the words ask for: the user graded every reel lab 2 take that
+    # reads minor 1 of 5 ("every single onedrive take you have made has SAD
+    # music!"), every one that reads major 2 to 5 (2026-11-30).
+    good &= check("words that ask for a major key are read as major",
+                  C.asked_mode("uplifting, major key, instrumental") == "major")
+    good &= check("words that ask for a minor key are read as minor", C.asked_mode("dark, in a minor key") == "minor")
+    good &= check("words that ask for neither ask for nothing", C.asked_mode("driving electronic, 120 BPM") is None)
+    good &= check("words that ask for both ask for nothing", C.asked_mode("major key into a minor key bridge") is None)
+    good &= check("a minor take ranks under a major one when major is asked",
+                  C.rank_bonus(minor, "major") < C.rank_bonus(one, "major") - 10,
+                  f"{C.rank_bonus(minor, 'major'):.1f} vs {C.rank_bonus(one, 'major'):.1f}")
+    good &= check("and loses nothing when minor is asked", C.rank_bonus(minor, "minor") == C.rank_bonus(minor))
+    good &= check("nor when nothing is asked", C.rank_bonus(minor, None) == C.rank_bonus(minor))
+    good &= check("a major take loses nothing when major is asked", C.rank_bonus(one, "major") == C.rank_bonus(one))
+    good &= check("a held key in the wrong mode still ranks over a broken take in the asked one",
+                  C.rank_bonus(minor, "major") > C.rank_bonus(j, "minor"))
+
+    import compose  # noqa: E402  (numpy only at import)
+    take = {"ends": 30.0, "realEnding": True, "endsWithinBeat": True, "jump": 6.0}
+    sad, bright = {**take, "coherence": minor}, {**take, "coherence": one}
+    asked = C.asked_mode("modern electronic, sleek and exciting, major key, instrumental")
+    good &= check("compose ranks the major take first when the words ask for a major key",
+                  compose.score(bright, 30.0, asked) > compose.score(sad, 30.0, asked) + 10)
+
     good &= check("a held key ranks over a wandering one", C.rank_bonus(one) > C.rank_bonus(two) + 3)
     good &= check("a silent opening ranks under everything that sounds", C.rank_bonus(late) < C.rank_bonus(two) - 5)
 
