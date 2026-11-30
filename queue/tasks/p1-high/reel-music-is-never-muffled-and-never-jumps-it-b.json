@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 4,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T14:09:38.984Z",
-  "updated": "2026-11-30T14:09:39.127Z",
+  "updated": "2026-11-30T14:10:38.844Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-11-30, on the new reel music: \"grossly horrible reel music changes. the intro is excessively muffled. Then suddenly its all loud and clear. i do not every want muffled. it sounds low fidelity. i really really don't think this was a good improvement on the music. and the 365 copilot with the epic syphonic orchestra? wrong music. and holy shit the volume and quality just jumps and jumps...... horrible\". Landed by 7069827f2 (Reel music builds: one generation arranged to an energy plan) and 2fce8f087 (Reel music pass 2). shape.py's OPEN/PULL/BREAKDOWN/BUILT dicts (lines about 50 to 60) set lp and a level ride of -5 to -12.5 dB against the hit; arrange() applies them. One generation fixed the change of song; the arrangement on top made it muffled and lurching. Reel lab batch 3 was running on this generator when this was filed and chose to use the cue arrangement: its ads need re-scoring once this lands.",
@@ -30,6 +30,11 @@
     {
       "t": "2026-11-30T14:09:39.126Z",
       "note": "seq 305 -> 4"
+    },
+    {
+      "t": "2026-11-30T14:10:38.839Z",
+      "note": "claimed by go loop"
     }
-  ]
+  ],
+  "started": "2026-11-30T14:10:38.838Z"
 }

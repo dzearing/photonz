@@ -17,13 +17,15 @@
 set -u
 WHY=${1:?usage: stop-runner.sh "<why>"}
 cd "${0:A:h}/../.." || exit 1
-LOOP=$(pgrep -f "queue/bin/go-loop.sh" | head -1)
-[[ -n "$LOOP" ]] || { print "no go loop is running"; exit 1; }
-RUNNER=$(ps -axo pid=,ppid=,command= | awk -v loop="$LOOP" '$2==loop && /claude -p/ {print $1; exit}')
+# pgrep also matches the terminal shell that launched the loop
+# (`zsh -lic queue/bin/go-loop.sh; exec zsh`), so look under every match.
+LOOPS=$(pgrep -f "queue/bin/go-loop.sh" | tr '\n' ' ')
+[[ -n "$LOOPS" ]] || { print "no go loop is running"; exit 1; }
+RUNNER=$(ps -axo pid=,ppid=,command= | awk -v loops=" $LOOPS" 'index(loops, " " $2 " ") && /claude -p/ {print $1; exit}')
 [[ -n "$RUNNER" ]] || { print "the loop has no runner right now"; exit 0; }
 
 TASK=$(node -e 'try{const s=require("./queue/status.json");process.stdout.write((s.task&&s.task.id)||"")}catch{}')
-MARK=$(wc -l < queue/loop.log)
+MARK=$(( $(wc -l < queue/loop.log) + 0 ))
 kill "$RUNNER"
 for i in {1..60}; do
   tail -n +"$MARK" queue/loop.log | grep -aq "runner exited" && break
