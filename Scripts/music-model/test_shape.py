@@ -96,6 +96,32 @@ def test_aligned_puts_a_bar_line_on_the_cue():
     assert abs(skip - 0.7) < 1e-6
 
 
+def test_aligned_can_start_after_the_models_intro():
+    # Told 6 s more, the take starts on the first bar line at least 6 s in
+    # (less half a bar) that falls on the cue, so the open is the music's
+    # own body with its parts held back, not the model's intro.
+    y = made_up(40.0, 120.0, offset=0.7)
+    bars = bars_of(40.0, 120.0, 0.7)
+    out, skip = compose.aligned(y, 30.0, bars, 10.0, lead=6.0)
+    assert out.shape == (30 * SR, 2)
+    assert abs(skip - 6.7) < 1e-6, skip
+    # Cut into the music, it comes in over a few milliseconds, no click.
+    assert abs(float(out[0, 0])) < 1e-3
+    # Never past the audio there is: too short, it starts as early as it can.
+    out, skip = compose.aligned(y[: int(37.5 * SR)], 30.0, bars, 10.0, lead=8.0)
+    assert out.shape == (30 * SR, 2) and skip <= 7.5 + 1e-6, skip
+
+
+def test_only_a_longer_planned_take_leaves_out_the_models_intro():
+    # A 15 s request keeps the model's own intro (its hit fell under its
+    # build when told 6 s more); 20 s and longer leave it out; a take with
+    # no moment never does.
+    assert compose.intro_skip(15.0, True) == 0.0
+    assert compose.intro_skip(20.0, True) == compose.INTRO_SKIP
+    assert compose.intro_skip(60.0, True) == compose.INTRO_SKIP
+    assert compose.intro_skip(60.0, False) == 0.0
+
+
 def test_one_steady_take_arranged_and_mastered_has_the_shape():
     bpm = 120.0
     y = made_up(40.0, bpm)

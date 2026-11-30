@@ -51,7 +51,8 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
         MusicGenre(id: "epic", name: "Epic",
                    words: "epic modern hybrid trailer for a tech launch, pulsing synth ostinato, big punchy hybrid drums, "
                        + "deep sub bass, wide modern synths, a few cinematic strings, risers and impacts, "
-                       + "builds layer by layer to a powerful climax, proud and uplifting, major key, instrumental",
+                       + "builds layer by layer to a powerful climax, proud and uplifting, major key, "
+                       + "crisp ticking hi-hats and a bright shimmering synth arpeggio from the first bar, instrumental",
                    bpm: 110),
         MusicGenre(id: "dance", name: "Dance",
                    words: "uplifting modern dance pop with a house groove, happy and euphoric, bright major key synth and "
@@ -74,7 +75,8 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
         MusicGenre(id: "emotional-epic", name: "Emotional epic",
                    words: "emotional modern cinematic electronic, warm piano and wide synth pads, pulsing synth arpeggio, "
                        + "a few cinematic strings, big punchy drums enter, deep sub bass, hopeful and proud, major key, "
-                       + "builds to an uplifting powerful climax, instrumental",
+                       + "builds to an uplifting powerful climax, "
+                       + "crisp ticking hi-hats and a bright shimmering synth arpeggio from the first bar, instrumental",
                    bpm: 90),
         MusicGenre(id: "heroic-epic", name: "Heroic epic",
                    words: "heroic modern hybrid epic, driving pulsing synth bass, bold bright synth stabs, "
@@ -89,8 +91,9 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                        + "restrained and polished, builds with risers as the drums arrive, confident, instrumental",
                    bpm: 138),
         MusicGenre(id: "ambient", name: "Ambient",
-                   words: "calm spa-like ambient background, sustained warm pads, gentle soft bell and piano tones, "
-                       + "slow and minimal, steady and even, warm and hopeful, major key, no drums, instrumental",
+                   words: "calm bright spa-like ambient background, soft shimmering synth pads with sparkling high bell tones "
+                       + "and gentle piano, clean modern production, slow and minimal, steady and even, hopeful, major key, "
+                       + "no drums, instrumental",
                    bpm: nil, builds: false),
         MusicGenre(id: "drum-and-bass", name: "Drum and bass",
                    words: "subtle liquid drum and bass, smooth steady rolling groove, warm sub bass, atmospheric pads, "

@@ -106,7 +106,19 @@ the music and these general steps fit it to the edit:
     nothing after the first hit sits 6 dB under it but one breakdown; the
     loudness range (EBU LRA) is at most 8 LU, 4 for ambient. Compose ranks
     takes by it and makes up to three more while none is full band and free
-    of lurches.
+    of lurches. Read the full band bar as a ranking, not a gate: on
+    2026-11-30 none of the 26 real sizzle cues in `refs-sizzle` met it (a
+    median 26% of their seconds under it, the longest such run a median of
+    11 s), because a quiet open with fewer parts carries less top. Today's
+    13 requests sit at 0 to 30%, the longest run at most 9 s.
+  * **The model's own intro is left out** of a planned take of 20 s or more
+    (`compose.intro_skip`): it is told 6 s more and starts on the first bar
+    line at least 6 s in that falls on the moment, so the open is the
+    music's body with its parts held back. The model's first seconds were
+    where 9 of 13 genres played dull and quiet. A 15 s request keeps its
+    intro: told 6 s more its hit fell under its build in 2 of 3 seeds.
+  * Into a breakdown the parts go half way on its downbeat and the rest a
+    bar later, so the level eases down rather than falling 4 to 5 dB at once.
   A take answers its `plan` and `shape` (the numbers below), and its `peak`
   is the moment as asked. `make-set.py --no-arrange` makes the same takes
   without the arrangement, for comparison.

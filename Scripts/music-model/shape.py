@@ -298,6 +298,17 @@ def _tracks(sections: list[dict], times: np.ndarray, bar: float) -> dict:
         u = k / bars_in if s["kind"] in ("build", "rebuild") else np.ones(int(m.sum()))
         for part in PARTS:
             out[part][m] = state0[part] + (state1[part] - state0[part]) * u
+    # Into a breakdown over its first bar: the parts go half way on its
+    # downbeat and the rest of the way a bar later, so the level eases down
+    # rather than falling at once (a breakdown that dropped everything on
+    # its downbeat fell 4.7 dB in 2 s, 2026-11-30).
+    prev = None
+    for s, (state0, _) in zip(sections, _states(sections)):
+        if s["kind"] == "breakdown" and prev is not None:
+            m = (times >= s["start"]) & (times < min(s["end"], s["start"] + bar))
+            for part in PARTS:
+                out[part][m] = (prev[part] + state0[part]) / 2
+        prev = _states([s])[0][1] if s["kind"] not in ("build", "rebuild") else BUILT
     # The last two beats of a build into a hit or lift drop the kick and the
     # bass (the riser and the rest play on), so the hit lands out of a
     # gap the way a producer cuts into a drop.

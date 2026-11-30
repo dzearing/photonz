@@ -46,6 +46,21 @@ import shape
 
 SAMPLE_RATE = 44_100
 SAMPLES_PER_LATENT = 4096
+# How much more a take with a moment is told, so its first seconds (the
+# model's own intro, which is where it most often plays dull and quiet:
+# 2026-11-30, 9 of 13 genres had their dull seconds there) can be left out
+# and the open made from the music's body with its kick and bass held back.
+INTRO_SKIP = 6.0
+# Only for an edit at least this long: a 15 s request told 6 s more is told
+# 40 per cent longer and lays its own build out over that, so its hit fell
+# under its build in 2 of 3 seeds with the skip and in none of 3 without
+# (2026-11-30); a 20 s request and longer came out clearer with it.
+INTRO_SKIP_FROM = 20.0
+
+
+def intro_skip(seconds: float, planned: bool) -> float:
+    """How much of the model's own intro a take of `seconds` leaves out."""
+    return INTRO_SKIP if planned and seconds >= INTRO_SKIP_FROM else 0.0
 # How much longer than the edit the model is told, so it rings out on the
 # edit's end rather than before it (it rings out about 2.4 s before the
 # length it is told; a little less than that, so takes land just inside).
@@ -249,28 +264,43 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
     words = prompt.strip()
     if bpm:
         words += f", {round(bpm)} BPM"
-    told = told if told is not None else seconds + RING_OUT
+    planned = peak is not None and 0 < peak < seconds
+    lead = intro_skip(seconds, planned)
+    told = told if told is not None else seconds + RING_OUT + lead
     latents = _sample(model, words, told, steps, seed, stop=stop)
     sections: list[dict] = []
     at = None
-    if peak is not None and 0 < peak < seconds:
-        # Decoded whole, so the take can start up to a bar in and still fill
-        # the edit (it rings out before `told`).
+    if planned:
+        # Decoded whole, so the take can start after the model's intro and
+        # still fill the edit (it rings out before `told`).
         y = _decode(model, latents, told)
-        y, sections, at = shaped(y, seconds, bpm, peak, seed, arrange)
+        y, sections, at = shaped(y, seconds, bpm, peak, seed, arrange, lead=lead)
     else:
         y = _decode(model, latents, seconds)
     return {**measure(y, seconds, bpm, at, seed, told), "plan": sections, "arranged": arrange}
 
 
-def aligned(y: np.ndarray, seconds: float, bars: list[float], cue: float) -> tuple[np.ndarray, float]:
-    """`y` started up to a bar late so that one of its own bar lines falls
-    exactly on `cue`: the take's first fraction of a bar is left out (it is
-    the quiet open). Answers `seconds` of audio and how much was left out."""
+def aligned(y: np.ndarray, seconds: float, bars: list[float], cue: float,
+            lead: float = 0.0) -> tuple[np.ndarray, float]:
+    """`y` started late so that one of its own bar lines falls exactly on
+    `cue`: by up to a bar, or with a `lead`, on the first such bar line at
+    least `lead` s in (less half a bar), so the model's own intro is left
+    out and the open is the music's body (shape.arrange holds its parts
+    back). Never later than leaves `seconds` of audio. Answers `seconds`
+    of audio and how much was left out."""
+    bar = (bars[1] - bars[0]) if len(bars) > 1 else 0.0
+    room = len(y) / SAMPLE_RATE - seconds
     later = [b for b in bars if b >= cue - 1e-3]
-    skip = (later[0] - cue) if later else 0.0
-    if len(bars) > 1 and skip > bars[1] - bars[0]:
-        skip = 0.0
+    if lead > 0 and later:
+        fits = [b - cue for b in later if b - cue <= room + 1e-3]
+        far = [k for k in fits if k >= lead - bar / 2]
+        skip = far[0] if far else (fits[-1] if fits else 0.0)
+    elif lead > 0:
+        skip = max(0.0, min(lead, room))
+    else:
+        skip = (later[0] - cue) if later else 0.0
+        if bar and skip > bar:
+            skip = 0.0
     a = int(round(skip * SAMPLE_RATE))
     want = int(round(seconds * SAMPLE_RATE))
     out = y[a:a + want]
@@ -279,6 +309,10 @@ def aligned(y: np.ndarray, seconds: float, bars: list[float], cue: float) -> tup
     out = out.copy()
     n = min(len(out), int(0.02 * SAMPLE_RATE))
     out[-n:] *= np.linspace(1, 0, n)[:, None] if out.ndim == 2 else np.linspace(1, 0, n)
+    if a > 0:
+        # Cut into the music: in over 10 ms, so it starts without a click.
+        k = min(len(out), int(0.01 * SAMPLE_RATE))
+        out[:k] *= np.linspace(0, 1, k)[:, None] if out.ndim == 2 else np.linspace(0, 1, k)
     return out, skip
 
 
@@ -297,7 +331,8 @@ def played_tempo(y: np.ndarray, bpm: float | None) -> float | None:
     return heard
 
 
-def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: int, arrange: bool = True):
+def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: int, arrange: bool = True,
+           lead: float = 0.0):
     """`y` (the whole decoded take, at least `seconds` long) lined up so a
     bar line falls on `peak` and arranged to the reel plan there, on the
     take's own bar lines (its beats at the asked tempo, else the heard
@@ -308,7 +343,7 @@ def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: 
     if not tempo:
         return aligned(y, seconds, [], peak)[0], [], None
     bars = shape.downbeats(y, beat_grid(y, tempo, full), full)
-    y, skip = aligned(y, seconds, bars, peak)
+    y, skip = aligned(y, seconds, bars, peak, lead)
     bars = [round(b - skip, 3) for b in bars if b - skip >= -1e-3 and b - skip < seconds]
     sections = shape.plan(seconds, peak, bars)
     if not sections:

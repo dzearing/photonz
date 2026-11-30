@@ -1,0 +1,47 @@
+{
+  "feature": "Reel music is never muffled and never jumps",
+  "epic": "video-sizzle",
+  "task": "reel-music-is-never-muffled-and-never-jumps-it-b",
+  "summary": "Made music builds by letting its kick, bass and drums in bar by bar instead of muffling the whole track and riding its volume. The open is now the music's own body rather than the model's dull first seconds, and no genre jumps more than 4 dB in 2 s except dark epic.",
+  "setup": "Photonz Dev, release Next, no switch changed, music model set up in Settings > Music. Numbers from Scripts/music-model/shape.py (shape.clarity, 1 s windows) on the 13 request set made today (cache sets/clear-6) against pass 2, the muffled one (sets/shaped-c2b), and on 26 real sizzle cues (refs-sizzle). The app's own take came from music-peaks-at-the-drop-marker-walk, which passed on a probe built with this change.",
+  "switched": {},
+  "try": [
+    {
+      "do": "On the dashboard's Listen page, play the round 'Reel lab 2, never muffled': each ad under its picture, today's song against the one from 29 November."
+    },
+    {
+      "do": "In Ad 2.1 Copilot, listen to the first 15 s of each side: is either one muffled, or does the level jump?"
+    },
+    {
+      "do": "On the Reels page, play 'Reel music never muffled: energetic, dance, trance, tense epic, epic and ambient'. Blue is today and plays; grey is the muffled pass 2.",
+      "shot": "2026-11-30-never-muffled-energetic.png"
+    },
+    {
+      "do": "Watch Epic in the same reel: the grey line dives 8 dB into its breakdown at 30 s; the blue one stays within 3 dB.",
+      "shot": "2026-11-30-never-muffled-epic.png"
+    },
+    {
+      "do": "In Photonz Dev open a video of 30 s or more, mark the reveal with M, choose Sequence > Mark as Drop, then Sequence > Make Music with Genre set to Energetic.",
+      "shot": "2026-11-30-never-muffled-app-take-sc.png"
+    },
+    {
+      "do": "Play it from the start: the open should sound full and clear, and the build should come from parts arriving, not a filter opening."
+    }
+  ],
+  "evaluate": [
+    "Does any take in the Listen round still sound muffled at any point?",
+    "Does the level of any take lurch up or down rather than build?",
+    "Is Copilot's epic take modern and synth-led rather than a film orchestra?",
+    "Does Epic's quiet string open (3 to 18 s) read as a quiet open to you, or as dull?"
+  ],
+  "rough": [
+    "Before and after per genre (pass 2 > today): share of 1 s windows under half the hits' top: energetic 63 > 0%, dance 60 > 0, fun 60 > 0, dubstep 70 > 0, electronic 53 > 0, drum and bass 48 > 2, heroic epic 47 > 7, tense epic 51 > 20, epic 53 > 23, trance 44 > 29, emotional epic 57 > 30, dark epic 23 > 13. Seconds with no top at all: epic 25 > 3, emotional epic 30 > 11, trance 17 > 0. Ambient had no top at all in 20 of its 20 s; today 10, with brighter words in the genre list.",
+    "Epic and Emotional epic were re-made once more after their new phrase moved in front of 'instrumental' (every genre ends on it): Epic 7% dull, longest run 2 s, LRA 7.5, no jumps; Emotional epic 53% dull with a 20 s dark run, LRA 9.4. Across five takes today Emotional epic swung from 18% to 53%: the seed decides it more than the words. The reels were made before the move, on the first wording.",
+    "Lurches (3 s loudness over 4 dB in 2 s off a planned hit): 20 across the set > 2, both in dark epic. LRA: every build genre was 9.9 to 13.6 LU; today 3.8 to 9.8, over 8 only in epic 9.8, trance 9.3, dark epic 8.1. Hit over its build: 5.7 to 7.7 dB > 1.0 to 4.6 everywhere but dark epic 6.5 and tense epic 0.4 (too small).",
+    "The ads: Copilot was 58% dull with 6 jumps up to 6.5 dB and LRA 11.3 this morning; today 9% dull, no jumps, LRA 7.7. Teams 0% dull, Office 0%, Outlook 3%. OneDrive (emotional epic, 60 s) is still 42% dull with a 17 s dark stretch and LRA 12.9: the weakest of the five.",
+    "The per second top bar is stricter than real music: 0 of 26 real sizzle cues meet it (a median 26% of their seconds fall under it, the longest such run a median of 11 s), so it now ranks takes rather than gating them. Every request today sits at or under 30% with no run longer than 9 s.",
+    "The epic family's quiet opens are still dark: strings and pads with almost nothing above 4 kHz. Brighter words helped Epic and Emotional epic and are in the genre list; three more wordings and a 'bright piano' variant did no better. Folded into generated-music-goes-through-a-real-production-c, where a per part chain can brighten them.",
+    "The app's own take in the walk (free words 'an epic build that drops at the reveal', 20 s) builds smoothly from -21 to -10 LUFS with no jumps, but its first 8 s are dark by the same bar.",
+    "Dance stops dead and builds a bar early: that is reel-music-moves-on-the-phrase-and-ends-like-a-s, from your note on this task."
+  ]
+}
