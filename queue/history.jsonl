@@ -20021,3 +20021,22 @@
 {"t":"2026-11-30T06:48:16.005Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
 {"t":"2026-11-30T06:48:16.084Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
 {"t":"2026-11-30T06:48:16.164Z","ev":"task_pending","id":"kinetic-type-that-hits-letters-words-and-lines-a","from":"in_progress","note":"Pass 3 shipped: weight, width and line height keyed, condensed/expanded type; open: user's side by side, a person's panel"}
+{"t":"2026-11-30T06:48:56.948Z","ev":"loop_reloaded","from":"f1fa4aabd286","to":"006c47e1505e"}
+{"t":"2026-11-30T06:48:57.070Z","ev":"loop_started","pid":8405}
+{"t":"2026-11-30T06:48:57.113Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
+{"t":"2026-11-30T07:15:42.574Z","ev":"sweep_pass","walks":113,"seconds":1605,"resumed":true,"answered":1222,"parts":7,"passed":1204,"failed":18,"complete":true,"total":1222}
+{"t":"2026-11-30T07:15:42.777Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high"}
+{"t":"2026-11-30T08:30:49.622Z","ev":"task_walks","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","walks":["music-peaks-at-the-drop-marker-walk"]}
+{"t":"2026-11-30T08:31:10.803Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:10.882Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:10.960Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:11.039Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:11.117Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:11.197Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:11.274Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:11.351Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:11.429Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:11.508Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:11.586Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T08:31:18.693Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-30T08:31:55.962Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 1 shipped (7069827f2): reel music with a cue is one generation arranged to an energy plan (shape.py), the two generation join removed, the master keeps the shape. 10 of 12 build genres meet every shape number (was 0), ambient steady, app walk at Next defaults lands the lift on the Drop at 12.0 s (+6.6 dB). Open: one song key hold (2 of 13; the model's own drift and minor keys), Listen round with an anchor and the user's 9 of 12 ratings, reel lab 2 ads re-scored, presets and reel skill on the plan, launch film references, audio to audio method not tried."}
