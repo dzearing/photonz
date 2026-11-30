@@ -23689,3 +23689,7 @@ announced 0.25.0.
 - Fixed before shipping: the blend greyed letters (colour matrix scaled colour too).
 - Sample reel and measured bar: `Scripts/kinetic-type-weight-in.mjs`; walk `title-words-weight-in-walk`.
 - Next: the person's panel for weights past bold, width, hollow and emphasis (a-person-sets-black-weight-width-hollow-letters, p2).
+
+## 2026-11-30: release v0.26.0
+
+Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Next), kinetic type (Next), transitions with no blink or hard edge, the photonz skill's reel and type guidance, smoother scrubbing, and closing a window stops its playback. Scripts/test.sh green and a local DMG built before tagging; the Release workflow's three test slices, build, notarize and publish all green; the latest DMG link answers 200 and the site's version.json reads 0.26.0. Known rough on release: dance style music changes half a bar early and stops dead (reel-music-moves-on-the-phrase-and-ends-like-a-s), epic needs more clarity, and the per genre production chain is queued (generated-music-goes-through-a-real-production-c).
