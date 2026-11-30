@@ -306,6 +306,58 @@ after the drop, the range lift, LUFS, true peak, rise and how far the loudest
 2 s sit over the drop. Checks: `Scripts/music-model/test_master.py`, run with
 the music tools' Python (plain asserts, numpy only).
 
+## The production chain (`Scripts/music-model/produce.py`)
+
+Asked for on 2026-11-30 ("a processing chain ... so that it sounds
+professionally tailored rather than just pure ai output"). Before the master's
+loudness stages, every take is finished the way a mix and mastering engineer
+would finish it, with settings for the kind of music its words ask for
+(`produce.style_of`: the Genre menu's thirteen genres, anything else as music
+in general). `master.master(..., words=prompt)` runs it; `chain=False` is the
+master as it was.
+
+What measuring 13 raw takes against 26 production cues found
+(`Scripts/music-score/production.py`): generated music is not dull, it is
+bright with hiss. Above 8 kHz it is as flat as noise (spectral flatness 0.38
+to 0.51, over every reference), and the hiss sits half in the drums and half
+in the rest by the median split. The old one-curve EQ turned it down with the
+music (cutting presence and air by its full 6 dB on dance and energetic) and
+still left every genre but fun more than 2 dB off its own references.
+
+Per part (the harmonic and percussive split shape.py arranges by, the bins
+above 2 kHz pooled in fours to make it quicker):
+
+* the hiss floor above 5 kHz lowered (up to 9 dB) under the partials, the
+  frames where a hit lands keeping most of their top;
+* the rest's top lifted (at most 6 dB) in a passage that has lost it, toward
+  six tenths of the top it has in its loud passages (the epic family's dark
+  opens);
+* drums: a transient shaper (up to 4 dB on a hit's first milliseconds) and
+  parallel compression (6:1, mixed under the dry drums, level kept);
+* bass: soft saturation high passed at 150 Hz, overtones about 16 dB under it,
+  so a bass line reads on a laptop;
+* the rest: an exciter (2 to 6 kHz driven, only the overtones above 6.5 kHz
+  kept) and, for epic, emotional epic, trance and ambient, a short room.
+
+Then, per genre: EQ toward that genre's own reference balance (90 per cent of
+the way, solved against the spectrum it makes, so a lopsided take lands where
+it is asked; a band the music does not play, 25 dB or more under its share,
+is not chased), the low end as before, a three band compressor over each
+band's loudest few per cent, gentle saturation, the side above 4 kHz widened,
+a second small EQ the rest of the way to the curve, a guard that eases any
+3 s loudness step over 3.7 dB (at most 1.5 dB, never a rise into a hit or the
+ending), and side lowered until a mono sum loses at most 1.4 LU. The range
+lift, drop ride, loudness and limiter follow unchanged.
+
+Measured on 2026-11-30 (13 sizzle takes and the 5 reel lab ads): every band
+the take plays within 2 dB of its genre's references on 13 of 13 and 5 of 5
+(today's master: 1 of 13 and 0 of 5; the ambient take plays nothing under
+60 Hz, which the chain does not invent); the top's flatness, the mono sum, crest and short term
+punch inside the references' range on all; never lurching on 11 of 13 against
+today's 10, full band on 6 against 5, one song and endings unchanged. It takes
+about 3 s for a minute of music (today's master alone: about 1 s). Checks:
+`Scripts/music-model/test_produce.py`.
+
 ## One song (`Scripts/music-model/coherence.py`)
 
 Every take also carries `coherence`: its main key (the key, a relative major

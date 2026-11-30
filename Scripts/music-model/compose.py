@@ -24,10 +24,12 @@ words describe it; what this adds is general to any request:
   most; one that still rings out early by no more than 2 per cent of its
   length is played that much slower (a third of a semitone at most), so it
   lands on the edit's end.
-* The master. Every take goes through the mix and master stage (master.py):
-  EQ toward the balance of real production music, a mono and steady low
-  end, glue compression, the drop kept the loudest moment, -14 LUFS with
-  true peaks at or under -1 dBTP.
+* The master. Every take goes through the production chain for the kind of
+  music its words ask for (produce.py: drums, bass and the rest finished
+  apart, the hiss taken out of the top) and the mix and master stage
+  (master.py): EQ toward the balance of that kind of production music, a
+  mono and steady low end, multiband compression, the drop kept the loudest
+  moment, -14 LUFS with true peaks at or under -1 dBTP.
 * Takes. A few seeds are tried and each is measured the way the sizzle board
   measures launch films (level every 0.25 s); the take whose peak jumps most
   and whose ending lands nearest the edit's end is kept, and the rest are
@@ -624,12 +626,13 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear):
             total += 1
     if master:
-        found = [mastered(t, seconds, bpm, steady=peak is None) for t in found]
+        found = [mastered(t, seconds, bpm, steady=peak is None, words=prompt) for t in found]
     return sorted(found, key=lambda t: -score(t, seconds, asked))
 
 
-def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False) -> dict:
-    """A take through the mix and master stage (master.py), measured again:
+def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, words: str = "") -> dict:
+    """A take through the production chain for the kind of music its `words`
+    ask for (produce.py) and the mix and master stage (master.py), measured again:
     its ending, peak and shape as the person will hear them. A planned take
     is mastered without the stages that would flatten its plan; a `steady`
     one (asked for no peak: Ambient, Peak None) is held even, and measured
@@ -637,7 +640,7 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False) -
     plan = t.get("plan") or []
     arranged = bool(plan) and t.get("arranged", True)
     y, done = mastering.master(t["audio"], None if arranged else t["peak"], plan=plan if arranged else None,
-                               steady=steady and not plan)
+                               steady=steady and not plan, words=words)
     m = measure(y, seconds, bpm, t["peak"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
     m["plan"] = plan

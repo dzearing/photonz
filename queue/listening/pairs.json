@@ -1,11 +1,12 @@
 {
- "round": "Reel lab 2, on the phrase",
+ "round": "Reel lab 2, production chain",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
-  "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness."
+  "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
+  "Reel lab 2, production chain": "Each pair is one take of music twice: finished as today, or through the new production chain (drums, bass and the rest finished apart, the hiss taken out of the top, a master set for the genre). Two pairs put the chain against the raw take. Same take, same loudness."
  },
- "task": "reel-music-moves-on-the-phrase-and-ends-like-a-s",
- "made": "2026-11-30T18:58:27.682Z",
+ "task": "generated-music-goes-through-a-real-production-c",
+ "made": "2026-11-30T20:06:21.520Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -158,8 +159,8 @@
    }
   },
   {
-   "id": "reel-lab-2-on-the-phrase-ad-1",
    "round": "Reel lab 2, on the phrase",
+   "id": "reel-lab-2-on-the-phrase-ad-1",
    "kind": "compare",
    "label": "Ad 2.1: Microsoft 365 Copilot",
    "says": "Copilot, 45 s, epic. Listen into the reveal at 34 s and to the last 5 s: does it finish?",
@@ -183,8 +184,8 @@
    }
   },
   {
-   "id": "reel-lab-2-on-the-phrase-ad-2",
    "round": "Reel lab 2, on the phrase",
+   "id": "reel-lab-2-on-the-phrase-ad-2",
    "kind": "compare",
    "label": "Ad 2.2: Microsoft Teams",
    "says": "Teams, 30 s, fun. Listen into the reveal at 16.3 s and to the last 3 s.",
@@ -208,8 +209,8 @@
    }
   },
   {
-   "id": "reel-lab-2-on-the-phrase-ad-3",
    "round": "Reel lab 2, on the phrase",
+   "id": "reel-lab-2-on-the-phrase-ad-3",
    "kind": "compare",
    "label": "Ad 2.3: OneDrive",
    "says": "OneDrive, 60 s, emotional epic. Listen into the reveal at 45 s and to how it ends.",
@@ -233,8 +234,8 @@
    }
   },
   {
-   "id": "reel-lab-2-on-the-phrase-ad-4",
    "round": "Reel lab 2, on the phrase",
+   "id": "reel-lab-2-on-the-phrase-ad-4",
    "kind": "compare",
    "label": "Ad 2.4: Office",
    "says": "Office, 15 s, drum and bass. Listen into the reveal at 9.1 s and to the last 3 s.",
@@ -258,8 +259,8 @@
    }
   },
   {
-   "id": "reel-lab-2-on-the-phrase-ad-5",
    "round": "Reel lab 2, on the phrase",
+   "id": "reel-lab-2-on-the-phrase-ad-5",
    "kind": "compare",
    "label": "Ad 2.5: Outlook",
    "says": "Outlook, 30 s, electronic. Listen into the reveal at 19.2 s and to how it ends.",
@@ -283,8 +284,8 @@
    }
   },
   {
-   "id": "reel-lab-2-on-the-phrase-dance",
    "round": "Reel lab 2, on the phrase",
+   "id": "reel-lab-2-on-the-phrase-dance",
    "kind": "compare",
    "label": "Dance, the take you heard",
    "says": "Dance, 30 s, hit at 20 s. Listen to where the build starts and to the end.",
@@ -302,6 +303,175 @@
     "audio": "reel-lab-2-on-the-phrase-dance-b.m4a",
     "version": "before",
     "from": "/private/tmp/phrase/round/dance-before.wav"
+   }
+  },
+  {
+   "id": "reel-lab-2-production-chain-ad-1",
+   "round": "Reel lab 2, production chain",
+   "kind": "compare",
+   "label": "Ad 2.1: Microsoft 365 Copilot",
+   "says": "Copilot, 45 s, epic. Listen for clarity in the open and the size of the reveal at 34 s.",
+   "private": true,
+   "apart": {
+    "curveGap": 1.8,
+    "bandGap": 10.8
+   },
+   "file": "ad1-today.wav",
+   "a": {
+    "video": "reel-lab-2-production-chain-ad-1-a.mp4",
+    "version": "today",
+    "from": "/private/tmp/chainround/round/ad1-today.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-production-chain-ad-1-b.mp4",
+    "version": "chain",
+    "from": "/private/tmp/chainround/round/ad1-chain.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-production-chain-ad-3",
+   "round": "Reel lab 2, production chain",
+   "kind": "compare",
+   "label": "Ad 2.3: OneDrive",
+   "says": "OneDrive, 60 s, emotional epic. Listen to the quiet open: clear or dull? Then the reveal at 45 s.",
+   "private": true,
+   "apart": {
+    "curveGap": 1.2,
+    "bandGap": 4.5
+   },
+   "file": "ad3-today.wav",
+   "a": {
+    "video": "reel-lab-2-production-chain-ad-3-a.mp4",
+    "version": "today",
+    "from": "/private/tmp/chainround/round/ad3-today.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-production-chain-ad-3-b.mp4",
+    "version": "chain",
+    "from": "/private/tmp/chainround/round/ad3-chain.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-production-chain-ad-5",
+   "round": "Reel lab 2, production chain",
+   "kind": "compare",
+   "label": "Ad 2.5: Outlook",
+   "says": "Outlook, 30 s, electronic. Listen to the top: does one side hiss?",
+   "private": true,
+   "apart": {
+    "curveGap": 0.2,
+    "bandGap": 5
+   },
+   "file": "ad5-today.wav",
+   "a": {
+    "video": "reel-lab-2-production-chain-ad-5-a.mp4",
+    "version": "today",
+    "from": "/private/tmp/chainround/round/ad5-today.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-production-chain-ad-5-b.mp4",
+    "version": "chain",
+    "from": "/private/tmp/chainround/round/ad5-chain.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-production-chain-ad-1-raw",
+   "round": "Reel lab 2, production chain",
+   "kind": "compare",
+   "label": "Ad 2.1 again: Copilot",
+   "says": "Copilot once more: one side is the take as the model made it, only brought to the same loudness.",
+   "private": true,
+   "apart": {
+    "curveGap": 2.4,
+    "bandGap": 13
+   },
+   "file": "ad1-raw.wav",
+   "a": {
+    "video": "reel-lab-2-production-chain-ad-1-raw-a.mp4",
+    "version": "chain",
+    "from": "/private/tmp/chainround/round/ad1-chain.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-production-chain-ad-1-raw-b.mp4",
+    "version": "raw",
+    "from": "/private/tmp/chainround/round/ad1-raw.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-production-chain-ad-3-raw",
+   "round": "Reel lab 2, production chain",
+   "kind": "compare",
+   "label": "Ad 2.3 again: OneDrive",
+   "says": "OneDrive once more: one side is the take as the model made it, only brought to the same loudness.",
+   "private": true,
+   "apart": {
+    "curveGap": 1.4,
+    "bandGap": 4.8
+   },
+   "file": "ad3-raw.wav",
+   "a": {
+    "video": "reel-lab-2-production-chain-ad-3-raw-a.mp4",
+    "version": "chain",
+    "from": "/private/tmp/chainround/round/ad3-chain.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-production-chain-ad-3-raw-b.mp4",
+    "version": "raw",
+    "from": "/private/tmp/chainround/round/ad3-raw.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-production-chain-dubstep",
+   "round": "Reel lab 2, production chain",
+   "kind": "compare",
+   "label": "Dubstep, 30 s",
+   "says": "Dubstep on its own, hit at 20 s. Listen to the sub and the drop.",
+   "apart": {
+    "curveGap": 3.1,
+    "bandGap": 5.1
+   },
+   "file": "set-dubstep-today.wav",
+   "a": {
+    "audio": "reel-lab-2-production-chain-dubstep-a.m4a",
+    "version": "today",
+    "from": "/private/tmp/chainround/round/set-dubstep-today.wav"
+   },
+   "b": {
+    "audio": "reel-lab-2-production-chain-dubstep-b.m4a",
+    "version": "chain",
+    "from": "/private/tmp/chainround/round/set-dubstep-chain.wav"
+   }
+  },
+  {
+   "id": "reel-lab-2-production-chain-ambient",
+   "round": "Reel lab 2, production chain",
+   "kind": "compare",
+   "label": "Ambient, 20 s",
+   "says": "Ambient on its own. Listen for space and for hiss in the bells.",
+   "apart": {
+    "curveGap": 3.2,
+    "bandGap": 5.1
+   },
+   "file": "set-ambient-today.wav",
+   "a": {
+    "audio": "reel-lab-2-production-chain-ambient-a.m4a",
+    "version": "chain",
+    "from": "/private/tmp/chainround/round/set-ambient-chain.wav"
+   },
+   "b": {
+    "audio": "reel-lab-2-production-chain-ambient-b.m4a",
+    "version": "today",
+    "from": "/private/tmp/chainround/round/set-ambient-today.wav"
    }
   }
  ]

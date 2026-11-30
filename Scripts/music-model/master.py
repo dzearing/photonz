@@ -29,6 +29,8 @@ import math
 
 import numpy as np
 
+import produce
+
 SR = 44_100
 TARGET_LUFS = -14.0
 CEILING_DBTP = -1.0
@@ -47,15 +49,36 @@ BANDS = [("sub", 20, 60), ("bass", 60, 250), ("lowMid", 250, 1000), ("mid", 1000
          ("presence", 4000, 8000), ("air", 8000, 16000)]
 CURVE = {"sub": -5.5, "bass": -4.3, "lowMid": -7.3, "mid": -12.3, "presence": -20.1, "air": -24.8}
 EQ_STRENGTH = 0.6
+# A band this far under its share of the curve is one the music does not play.
+ABSENT_DB = 25.0
 EQ_MOST = {"sub": (-8.0, 3.0), "bass": (-6.0, 4.0), "lowMid": (-6.0, 4.0), "mid": (-6.0, 5.0),
            "presence": (-6.0, 6.0), "air": (-6.0, 6.0)}
 
 
 # ---------------------------------------------------------------- filters in frequency
 
+def fast_len(n: int) -> int:
+    """The smallest even length at or over `n` with no factor over 5, which
+    the FFT does about as quickly as a power of two (up to 60 per cent
+    shorter than the next one)."""
+    best = 1 << int(math.ceil(math.log2(max(n, 2))))
+    p5 = 1
+    while p5 < best:
+        p35 = p5
+        while p35 < best:
+            q = p35
+            while q < n:
+                q *= 2
+            if q < best and q % 2 == 0:
+                best = q
+            p35 *= 3
+        p5 *= 5
+    return best
+
+
 def _nfft(n: int) -> int:
     # Room either side for the filters' ringing, so nothing wraps round.
-    return 1 << int(math.ceil(math.log2(n + 2 * SR)))
+    return fast_len(n + 2 * SR)
 
 
 def _freqs(nfft: int) -> np.ndarray:
@@ -98,9 +121,17 @@ def _k_weight(f: np.ndarray) -> np.ndarray:
 
 # ---------------------------------------------------------------- loudness
 
+_K_CACHE: dict[int, np.ndarray] = {}
+
+
 def _k(y: np.ndarray) -> np.ndarray:
     nfft = _nfft(y.shape[1])
-    return _filter(y, _k_weight(_freqs(nfft)), nfft)
+    if nfft not in _K_CACHE:
+        # The weighting's magnitude for this length, kept: it is asked for
+        # a dozen times a track.
+        _K_CACHE.clear()
+        _K_CACHE[nfft] = _k_weight(_freqs(nfft))
+    return _filter(y, _K_CACHE[nfft], nfft)
 
 
 def _steps(y: np.ndarray, weighted: bool = False) -> np.ndarray:
@@ -186,30 +217,68 @@ def band_levels(y: np.ndarray) -> dict:
             for name, lo, hi in BANDS}
 
 
-def eq_curve(y: np.ndarray, f: np.ndarray) -> tuple[np.ndarray, dict]:
+def eq_curve(y: np.ndarray, f: np.ndarray, curve: dict | None = None, strength: float = EQ_STRENGTH,
+             most: float | None = None) -> tuple[np.ndarray, dict]:
     """The corrective EQ for `y` as a smooth gain over frequency, and its
-    per-band gains in dB. Band shares move together (raising one lowers the
-    others' share), so the gains are found over a few rounds."""
+    per-band gains in dB, toward `curve` (one kind of music's tonal balance;
+    every kind's by default). Band shares move together (raising one lowers
+    the others' share), so the gains are found over a few rounds. `most`
+    widens the limits: cuts to -most, boosts to three quarters of it (the
+    sub to half: a boost there finds rumble, not music)."""
+    CURVE_ = curve or CURVE
+    limits = EQ_MOST if most is None else {
+        b: (-most, most * (0.5 if b == "sub" else 0.75)) for b in CURVE}
     have = band_levels(y)
+    # A band the music hardly plays (ambient pads with nothing under 60 Hz)
+    # is not chased: an EQ can only lift what is there, so the curve's share
+    # for it goes to the bands it does play.
+    if curve is not None:
+        played = {b: CURVE_[b] for b in CURVE if have[b] >= CURVE_[b] - ABSENT_DB}
+        missing = {b: have[b] for b in CURVE if b not in played}
+        if missing and played:
+            room = 1.0 - sum(10 ** (v / 10) for v in missing.values())
+            scale = room / sum(10 ** (v / 10) for v in played.values())
+            CURVE_ = {**{b: v + 10 * math.log10(scale) for b, v in played.items()}, **missing}
     full = {b: 0.0 for b in CURVE}
     for _ in range(8):
         lin = {b: 10 ** ((have[b] + full[b]) / 10) for b in CURVE}
         total = sum(lin.values())
         for b in CURVE:
-            full[b] += CURVE[b] - 10 * math.log10(lin[b] / total)
+            full[b] += CURVE_[b] - 10 * math.log10(lin[b] / total)
     # Part of the way, within limits: corrective, not a new sound.
     gains = {}
     for b in CURVE:
-        lo, hi = EQ_MOST[b]
-        gains[b] = float(min(hi, max(lo, EQ_STRENGTH * full[b])))
+        lo, hi = limits[b]
+        gains[b] = float(min(hi, max(lo, strength * full[b])))
     # Gains placed at each band's centre on a log axis, joined smoothly.
     centres = np.array([math.sqrt(lo * hi) for _, lo, hi in BANDS])
-    g = np.array([gains[b] for b, _, _ in BANDS])
     lf = np.log10(np.maximum(f, 1.0))
-    db = np.interp(lf, np.log10(centres), g)
     # A gentle high pass at 25 Hz takes rumble nobody hears.
     hp = 1.0 / np.sqrt(1.0 + (25.0 / np.maximum(f, 1e-3)) ** 8)
-    return 10 ** (db / 20) * hp, gains
+
+    def shape_of(gs: dict) -> np.ndarray:
+        return 10 ** (np.interp(lf, np.log10(centres), np.array([gs[b] for b, _, _ in BANDS])) / 20) * hp
+
+    if curve is not None:
+        # Joined smoothly, a band's gain leaks into its neighbours, so on a
+        # lopsided spectrum the bands land off where they were asked. The
+        # gains are found against the spectrum they make: the shares asked
+        # for (part of the way to the curve) and a few rounds of nudging.
+        mono = y.mean(axis=0)
+        P = np.abs(np.fft.rfft(mono, n=2 * (len(f) - 1))) ** 2
+        inband = {b: (f >= lo) & (f < hi) for b, lo, hi in BANDS}
+        audible = (f >= 20) & (f <= 16000)
+        want = {b: have[b] + strength * (CURVE_[b] - have[b]) for b in CURVE}
+        tot = sum(10 ** (v / 10) for v in want.values())
+        want = {b: v - 10 * math.log10(tot) for b, v in want.items()}
+        for _ in range(10):
+            Q = P * shape_of(gains) ** 2
+            total = max(float(Q[audible].sum()), 1e-20)
+            got = {b: 10 * math.log10(max(float(Q[inband[b]].sum()), 1e-20) / total) for b in CURVE}
+            for b in CURVE:
+                lo, hi = limits[b]
+                gains[b] = float(min(hi, max(lo, gains[b] + 0.8 * (want[b] - got[b]))))
+    return shape_of(gains), gains
 
 
 def _envelope_db(x: np.ndarray, block: int) -> np.ndarray:
@@ -356,6 +425,94 @@ def narrow(y: np.ndarray) -> tuple[np.ndarray, float]:
     return np.stack([mid + side, mid - side]), k
 
 
+MONO_MOST = -1.4
+
+
+def mono_guard(y: np.ndarray) -> tuple[np.ndarray, float]:
+    """Side lowered until the mono sum loses no more than MONO_MOST LU (a
+    phone or a hall's mono speaker plays the mix as the mono sum). Answers the
+    side gain used."""
+    mid, side = (y[0] + y[1]) / 2, (y[0] - y[1]) / 2
+    # The weighting is linear: weighted once, mixed at any side gain.
+    km, ks = _k(np.stack([mid, side]))
+    mono = integrated(None, _steps(np.stack([km, km]), weighted=True))
+    k = 1.0
+    for _ in range(6):
+        loss = mono - integrated(None, _steps(np.stack([km + k * ks, km - k * ks]), weighted=True))
+        if loss >= MONO_MOST:
+            break
+        k *= 10 ** ((loss - MONO_MOST - 0.2) / 20)
+    return np.stack([mid + k * side, mid - k * side]), k
+
+
+# The step the chain keeps under: shape.clarity calls a 3 s loudness move of
+# more than 4 dB within 2 s a lurch; the chain's EQ can nudge a step the
+# music already makes (a breakdown's 3.4 dB) over it.
+STEP_GUARD = 3.7
+STEP_GUARD_MOST = 1.5
+
+
+def even_steps(y: np.ndarray, sections: list[dict] | None = None,
+               peak: float | None = None) -> tuple[np.ndarray, float]:
+    """Where the 3 s loudness moves more than STEP_GUARD within 2 s (not a
+    rise into a planned hit or lift, not the ending's fall, not out of
+    silence), the window after the move is eased toward the one before by
+    the excess, smoothed over a second and never more than STEP_GUARD_MOST
+    dB: a few tenths of a dB nobody hears as a ride, so a step the music
+    makes stays a step and never a lurch. Answers the audio and the most it
+    moved."""
+    n = y.shape[1]
+    seconds = n / SR
+    full = [s for s in sections or [] if s["kind"] in ("hit", "lift")]
+    # The moments it is asked to rise into: the plan's hits and lifts, or
+    # the asked drop of a take with no plan.
+    hits = [s["start"] for s in full if s["start"] > 0] + ([peak] if peak else [])
+    ends = [s for s in sections or [] if s["kind"] == "end"]
+    tail = min(seconds - 3.0, ends[0]["start"]) if ends else seconds - 3.0
+    k = 20
+    gain = np.zeros(int(math.ceil(n / (SR // 10))) + 1)
+    # The gain moves over a second, slowly next to the weighting's response,
+    # so the weighted signal is made once and scaled (as in _to_loudness).
+    ky = _k(y)
+    for _ in range(4):
+        steps = _steps(ky * _step_gain(gain, n)[None, :], weighted=True)
+        c = np.cumsum(np.r_[0.0, steps])
+        if len(steps) < 30 + k:
+            break
+        st3 = np.full(len(steps), -70.0)
+        st3[29:] = -0.691 + 10 * np.log10(np.maximum((c[30:] - c[:-30]) / 30, 1e-12))
+        st1 = -0.691 + 10 * np.log10(np.maximum((c[10:] - c[:-10]) / 10, 1e-12))
+        loud = float(np.percentile(st1[st1 > -70], 90)) if (st1 > -70).any() else -70.0
+        bump = np.zeros_like(gain)
+        for i in range(29 + k, len(st3)):
+            a, b = st3[i - k], st3[i]
+            d = b - a
+            t = (i + 1) / 10
+            if abs(d) <= STEP_GUARD or min(a, b) < loud - 30.0:
+                continue
+            if d > 0 and any(t - 5.0 < h < t for h in hits):
+                continue
+            if d < 0 and t > tail:
+                continue
+            ex = (abs(d) - STEP_GUARD + 0.1) * (1.0 if d < 0 else -1.0)
+            lo, hi = i - 29, i + 1
+            seg = bump[lo:hi]
+            bump[lo:hi] = np.where(np.abs(ex) > np.abs(seg), ex, seg)
+        if not np.any(bump):
+            break
+        bump = np.convolve(np.pad(bump, 5, mode="edge"), np.ones(11) / 11, mode="valid")[:len(gain)]
+        gain = np.clip(gain + bump, -STEP_GUARD_MOST, STEP_GUARD_MOST)
+    if not np.any(gain):
+        return y, 0.0
+    return y * _step_gain(gain, n)[None, :], float(np.abs(gain).max())
+
+
+def _step_gain(gain_db: np.ndarray, n: int) -> np.ndarray:
+    step = SR // 10
+    centres = (np.arange(len(gain_db)) + 0.5) * step
+    return 10 ** (np.interp(np.arange(n), centres, gain_db) / 20)
+
+
 def ride(y: np.ndarray, at: float) -> tuple[np.ndarray, float, float]:
     """The fader ride that keeps the asked moment the biggest: the build is
     lowered until the drop rises DROP_RISE over it (at most 6 dB, with a short
@@ -451,7 +608,8 @@ def _to_loudness(pre: np.ndarray, n: int) -> np.ndarray:
 
 
 def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
-           plan: list[dict] | None = None, steady: bool = False) -> tuple[np.ndarray, dict]:
+           plan: list[dict] | None = None, steady: bool = False, words: str = "",
+           chain: bool = True) -> tuple[np.ndarray, dict]:
     """The whole stage. `y` is (samples, channels) or (samples,) float audio
     at 44.1 kHz, as the generator writes it; answers the same shape and what
     was done. `shaped` (or a `plan`, shape.py) is a take already arranged to
@@ -471,18 +629,43 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
         return y, {}
     nfft = _nfft(n)
     f = _freqs(nfft)
-    mag, gains = eq_curve(x, f)
+    style, produced = None, {}
+    if chain:
+        # The part chain and this kind of music's settings (produce.py).
+        style = produce.style_of(words)
+        st = produce.settings(style)
+        x, produced = produce.parts(x, style)
+        mag, gains = eq_curve(x, f, st["curve"], st["eq"], st["most"])
+    else:
+        mag, gains = eq_curve(x, f)
     x = _filter(x, mag, nfft)
     x = low_end(x, f, nfft, *((95.0, 1.5) if shaped else ()))
-    x = glue(x) if not shaped else x
+    if chain:
+        # In place of the glue: a multiband compressor over its loudest few
+        # per cent (so a plan's builds stay under its hits), saturation for
+        # density, and a wider top.
+        x = produce.multiband(x, st["squeeze"])
+        x = produce.warmth(x, st["warmth"])
+        x = produce.widths(x, st["air"])
+        # What the stages after the EQ moved (the low end's compressor, the
+        # bass's overtones, the saturation) set right: a second, small EQ the
+        # rest of the way to the curve.
+        mag2, again = eq_curve(x, f, st["curve"], st["settle"], st["most"] / 2)
+        x = _filter(x, mag2, nfft)
+        gains = {b: gains[b] + again[b] for b in gains}
+    else:
+        x = glue(x) if not shaped else x
     x, lifted = level_range(x) if not (shaped or steady) else (x, 0.0)
     evened = 0.0
     if steady:
         x, evened = hold_steady(x)
-    x, side_gain = narrow(x)
+    x, side_gain = mono_guard(x) if chain else narrow(x)
     cut = took = 0.0
     if peak is not None and 1.0 < peak < n / SR - 2.0:
         x, cut, took = ride(x, peak)
+    stepped = 0.0
+    if chain:
+        x, stepped = even_steps(x, plan, peak if peak is not None and 1.0 < peak < n / SR - 2.0 else None)
     pre = x
     held = 0.0
     if plan:
@@ -515,6 +698,7 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     out[:, -fade:] *= np.linspace(1, 0, fade)[None, :]
     steps = _steps(out)
     done = {"eq": {b: round(v, 1) for b, v in gains.items()}, "sideGain": round(side_gain, 2),
+            **({"style": style, "produced": produced, "steps": round(stepped, 1)} if chain else {}),
             "buildCut": round(cut, 1), "afterDropCut": round(took, 1),
             "rangeLift": round(lifted, 1), "evened": round(evened, 1), "heldBack": round(held, 1), "lufs": round(integrated(out, steps), 1), "truePeak": round(tp, 1)}
     if peak is not None:

@@ -1,0 +1,30 @@
+{
+  "feature": "Generated music goes through a real production chain",
+  "epic": "video-sizzle",
+  "summary": "Every take Make Music writes is now finished per part and per genre before its master: the hiss is taken out of the top, drums get snap and density, the bass gets overtones a laptop can play, and the tone is matched to that genre's own production references. On 13 sizzle takes every band it plays now sits within 2 dB of its genre's references (today's master: 1 of 13).",
+  "setup": "Photonz Dev, release Next, no switch changed from its default; the chain is on for every take. Listen round made from the five reel lab ads re-scored raw with today's generator (same words, lengths, reveals and seeds as the phrase round), then mastered both ways. Measured with Scripts/music-score/production.py (refs, master, compare, bars) against the 26 sizzle reference cues.",
+  "switched": {},
+  "try": [
+    { "do": "On the dashboard's Listen page, play the round \"Reel lab 2, production chain\": five spec ads with the music finished two ways, two with the raw take, plus Dubstep and Ambient on their own." },
+    { "do": "On the Reels page, play \"Copilot ad, music finished as today\" then \"Copilot ad, music through the production chain\" (same take, this Mac only)." },
+    { "do": "Look at the three spectrograms of that Copilot take, top to bottom raw, today's master, the chain: the red wash above 5 kHz is the hiss.", "shot": "2026-11-30-production-chain-spectra-copilot.png" },
+    { "do": "In Photonz Dev, Sequence > Make Music, Genre Epic, 45 s, Make, and listen to the open and the hit." },
+    { "do": "Make Music again with Genre Drum and bass, then Ambient, and listen to the low end and the top." }
+  ],
+  "evaluate": [
+    "Under the Copilot and OneDrive ads, is the chain's side clearer than today's, or does it now sound too dark above the cymbals?",
+    "Do the drums hit harder without the music getting louder or squashed?",
+    "Can you hear the hiss on the raw and today's sides once you have heard the chain's?",
+    "Does Ambient still sound light and spacious, with its bells clear?"
+  ],
+  "rough": [
+    "Reproduced first, with numbers (13 raw takes, today's generator): today's EQ did cut presence and air by its full 6 dB on dance and energetic (dance -5.3 and -6.0, energetic -5.5 and -6.0, epic -2.5 and -4.2), but the cut was in the right direction. Raw takes are 3 to 14 dB brighter above 8 kHz than their genre's references, and that top is hiss: spectral flatness 0.38 to 0.51 against every reference's 0.43 or under. Today's EQ turned the hiss down with the music, which is what reads as muffled.",
+    "The glue compressor really was skipped for every arranged take (12 of 13). The chain gives them a three band compressor over each band's loudest few per cent instead; the arranged shape checks met went from 129 to 131.",
+    "Epic genres now carry much less above 8 kHz than today's master (Copilot take: air -32.6 dB against today's -21.8), because the two epic references (Audiomachine) are that dark. If the epic side sounds duller under the ad, the epic curve is what to change, not the hiss cleanup.",
+    "Two Listen pairs were refused as too close to hear (Teams on fun, Office on drum and bass: no band apart by 3 dB). On those genres the chain mostly cleans the top and the ear may not tell.",
+    "Ambient plays nothing under 60 Hz (39 dB under its references); the chain does not invent a sub, so ambient misses the whole-spectrum bar on that one band and meets it on the five it plays. Its references are darker than its words ask (\"bright\", \"sparkling\"); the chain left ambient brighter than today's master (air -40 against -45).",
+    "Trance's build lost its steady rise by 0.4 dB (bars -15.5, -16.1, -15.7 against today's -15.9, -16.1, -15.3) while dark epic's gained one; heroic and emotional epic still lurch as they did under today's master.",
+    "The chain takes about 2.9 s for a minute of music against today's 0.9 s, so a 60 s request of three takes waits about 6 s longer. Most of it is the drum and rest split and the FFT filters.",
+    "Each genre's settings come from two reference cues per genre; a third or fourth reference per genre would make the curves sturdier."
+  ]
+}
