@@ -256,20 +256,26 @@ extension BuiltInTitle {
         case .gradientWord:
             var title = pen.set("Title", "Smart Redline", size: 172, weight: .semibold, tracking: -0.03,
                                 lineHeight: 1.05, color: "#C959DD", top: 450)
+            // The mock's four colours, blue to orange across the words: what
+            // the words rest on is the spectrum the mock lands on.
             title.fillWords(Paint(hex: "#C959DD", kind: .linear,
                                   stops: [GradientStop(hex: "#0894FF", position: 0),
-                                          GradientStop(hex: "#C959DD", position: 0.14),
-                                          GradientStop(hex: "#FF2E54", position: 0.29),
-                                          GradientStop(hex: "#FF9004", position: 0.44),
-                                          GradientStop(hex: "#F5F5F7", position: 0.58),
-                                          GradientStop(hex: "#F5F5F7", position: 1)],
+                                          GradientStop(hex: "#C959DD", position: 0.32),
+                                          GradientStop(hex: "#FF2E54", position: 0.66),
+                                          GradientStop(hex: "#FF9004", position: 1)],
                                   angle: 90),
-                            length: 2.2, shift: 1)
-            // The spectrum washes through the words once as they land, then
-            // holds still on white: CSS background-position 100% to 0%.
-            title.motions = [LayerMotion.keyed(.gradientShift, atMS: 0, value: .number(100))
-                .rebuilt(from: [MotionStop(atMS: 0, value: .number(100), curve: .easeOut),
-                                MotionStop(atMS: 1600, value: .number(0))])]
+                            length: 1, shift: 0)
+            // The mock washes the spectrum through once and holds still; the
+            // user asked on 2026-11-28 for it to keep moving, so it flows for
+            // as long as the title is up, the ramp wrapped round so a turn
+            // has no seam (`TextColorFlow.swift`). Settle in the panel is the
+            // old wash once.
+            let flow = TextColorFlow.standard
+            if case .text(var text) = title.content {
+                text.colorFlow = flow
+                title.content = .text(text)
+            }
+            title.motions = [flow.motion(startingAtMS: 0)]
             page = [pen.fullFrame(Paint(hex: "#000000")), title]
         case .bigNumber:
             page = [pen.fullFrame(Paint(hex: "#000000")),

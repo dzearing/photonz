@@ -23713,3 +23713,10 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 - Filed: a-push-between-enlarged-or-cropped-clips-slides (p1, reproduced), find-out-why-open-videos-vanished-from-the-probe (p2), reel-lab-batch-4-microsoft-edge-loop-clipchamp-d. Every pitfall found is in the audit's BUILDER-NOTES.md for batch 4.
 - Music: arranged takes (peakSeconds) land on the cue in every genre and won all seven new scores; the lab's 5 s key read splits I-V, so tools/keyfit.py reads key fit beside it. Sound design is the weakest line (2.1): effects laid too quietly, nothing clicks.
 - Next: the music and transition tasks; then batch 4. Open question for the user: the six Listen rounds under the picture.
+
+## 2026-11-30 — Gradient Word's colours keep flowing
+
+- Words filled with a ramp across them can now flow (`Sources/PhotonzCore/TextColorFlow.swift`): Flow, Settle or Pulse, a speed and a direction, written as one forever motion on Gradient position, with the ramp laid wrapped round so a turn has no seam (`TextContent.rampSpan`, used by `TextRamp.swift` and `TextRevealRasterizer.swift`).
+- Gradient Word flows by default; the Title section has Colors, Speed and Direction rows; agents set `colorFlow` on set_layer and add_text, and read_document reports it (hidden from Ask's own tool list).
+- Bar: lowest 0.5 s window in the hold 0.002 before, 0.60 after (`Scripts/gradient-flow-reel.mjs` + `Scripts/gradient-flow-bar.py`); 0.81 ms a frame to redraw the words at 1080p (`GradientFlowPerfTests`). Walk: `gradient-word-colours-keep-flowing-walk`; the walk step `expectPictureMoves` takes `"still": true` now.
+- Next: nothing open on this; plain text with a gradient has no panel row for the flow yet (agents only).

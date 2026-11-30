@@ -781,6 +781,9 @@ final class EditorState {
     /// Where the Title section's Intensity slider is while it is being
     /// dragged, before it lets go (`EditorState+TitleRestyle`).
     var titleIntensityPreview: Double?
+    /// Where the Title section's Speed slider for flowing colours is while it
+    /// is being dragged, before it lets go (`TextColorFlow.swift`).
+    var titleColorFlowSpeedPreview: Double?
     /// The moving look behind the title in hand while one of its knobs is
     /// being dragged, before it lets go.
     var titleLiveKnobPreview: LiveBackdrop?

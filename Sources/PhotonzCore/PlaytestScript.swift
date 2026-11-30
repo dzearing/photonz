@@ -3559,8 +3559,10 @@ public enum PlaytestStep: Sendable, Equatable {
     /// Fails unless the canvas's own PICTURE differs across `seconds`, read
     /// from what it draws rather than from the chrome: a Pause button and
     /// moving numbers say nothing about whether the picture moved, and on
-    /// 2026-11-06 a keyed picture played frozen under a green walk.
-    case expectPictureMoves(seconds: Double)
+    /// 2026-11-06 a keyed picture played frozen under a green walk. With
+    /// `still` it is the other way round: fails unless the picture stands
+    /// still across `seconds` (a title's colours that settle and stop).
+    case expectPictureMoves(seconds: Double, still: Bool = false)
     /// Fails unless every keyed turn on a repeating picture draws the same
     /// angle, within `within` degrees, a millisecond either side of where the
     /// lap starts over, and keeps moving through that seam where it passes
@@ -5932,7 +5934,8 @@ public enum PlaytestStep: Sendable, Equatable {
             self = .render(name: try f.string("name"),
                            scale: CGFloat(try f.optionalNumber("scale") ?? 1))
         case "expectPictureMoves":
-            self = .expectPictureMoves(seconds: try f.optionalNumber("seconds") ?? 0.25)
+            self = .expectPictureMoves(seconds: try f.optionalNumber("seconds") ?? 0.25,
+                                       still: try f.optionalFlag("still") ?? false)
         case "expectLapSeam":
             self = .expectLapSeam(within: try f.optionalNumber("within") ?? 1,
                                   steady: try f.optionalFlag("steady") ?? false)

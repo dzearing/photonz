@@ -83,6 +83,21 @@ extension AgentTools {
                                ]) { $1 }),
                                "required": ["text"], "additionalProperties": false]],
         "reveal": revealProperty,
+        "colorFlow": colorFlowProperty,
+    ]
+
+    static let colorFlowProperty: AgentJSON = [
+        "description": "How a gradient's colours move while the words are up, or none for still.",
+        "anyOf": [
+            ["type": "string", "enum": ["none"]],
+            ["type": "object", "properties": [
+                "behaviour": ["type": "string", "enum": .array(TextColorFlow.Behaviour.allCases.map { .string($0.rawValue) }),
+                              "description": "flow: on and on; settle: once, then still; pulse: speeds up and slows."],
+                "direction": ["type": "string", "enum": .array(TextColorFlow.Direction.allCases.map { .string($0.rawValue) })],
+                "speed": ["type": "number", "minimum": .number(TextColorFlow.speedRange.lowerBound),
+                          "maximum": .number(TextColorFlow.speedRange.upperBound), "description": "40 is a slow drift."],
+            ], "additionalProperties": false],
+        ],
     ]
 
     /// The CSS weight `json` says, a word or a number.
@@ -162,6 +177,30 @@ extension AgentTools {
                 return fail("the words \"\(text)\" are not in \"\(words)\"; emphasis names words of the line.")
             }
             setting.emphasis.append(AgentEmphasis(text: text, style: style))
+        }
+        switch args["colorFlow"] {
+        case nil: break
+        case .string("none")?: setting.colorFlow = AgentColorFlow(removes: true)
+        case let said?:
+            guard said.objectValue != nil else { return fail("colorFlow is an object of behaviour, direction and speed, or none.") }
+            var flow = AgentColorFlow()
+            if let word = said["behaviour"]?.stringValue {
+                guard let behaviour = TextColorFlow.Behaviour(rawValue: word) else {
+                    return fail("colorFlow behaviour is \(TextColorFlow.Behaviour.allCases.map(\.rawValue).joined(separator: ", ")).")
+                }
+                flow.behaviour = behaviour
+            }
+            if let word = said["direction"]?.stringValue {
+                guard let direction = TextColorFlow.Direction(rawValue: word) else {
+                    return fail("colorFlow direction is \(TextColorFlow.Direction.allCases.map(\.rawValue).joined(separator: ", ")).")
+                }
+                flow.direction = direction
+            }
+            if let speed = said["speed"] {
+                guard let number = speed.doubleValue, number.isFinite else { return fail("colorFlow speed is 1 to 100.") }
+                flow.speed = number
+            }
+            setting.colorFlow = flow
         }
         switch args["reveal"] {
         case nil: break

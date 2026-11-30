@@ -247,6 +247,31 @@ struct TitleTypeRenderTests {
         #expect(end.meanInk(columns: leftColumns).b > end.meanInk(columns: leftColumns).r)
     }
 
+    /// Colours that flow (`TextColorFlow.swift`): the ramp is drawn wrapped
+    /// round, so the end of a turn is the picture its start is, and halfway
+    /// round the colours are elsewhere.
+    @Test func aFlowingRampHasNoSeamWhereItsTurnComesRound() throws {
+        func flowing(_ shift: Double) -> Pixels {
+            var text = Self.ramped(length: 1, shift: shift)
+            text.colorFlow = .standard
+            return Self.draw(text)
+        }
+        let start = flowing(0), almost = flowing(0.9999), half = flowing(0.5)
+        #expect(start.width == almost.width && start.height == almost.height)
+        var largest = 0
+        for i in stride(from: 0, to: start.data.count, by: 4) {
+            for c in 0..<3 { largest = max(largest, abs(Int(start.data[i + c]) - Int(almost.data[i + c]))) }
+        }
+        #expect(largest <= 2, "the last moment of a turn differs from its first by \(largest)")
+        let ink = try #require(start.ink)
+        let band = Int(ink.width * 0.12)
+        let left = Int(ink.minX)..<Int(ink.minX) + band
+        // At nought the first letters are the ramp's start, red; half way
+        // round, the ramp laid backward has brought its end, blue, there.
+        #expect(start.meanInk(columns: left).r > 180)
+        #expect(half.meanInk(columns: left).b > half.meanInk(columns: left).r)
+    }
+
     @Test func eachLineCarriesItsOwnRamp() throws {
         var text = Self.ramped()
         text.string = "MMMMMM\nMM"

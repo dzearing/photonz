@@ -148,7 +148,8 @@ public enum AskTools {
         "add_text": kineticTypeFields,
         "add_drawing": ["forMotion"],
     ]
-    static let kineticTypeFields: Set<String> = ["reveal", "emphasis", "tracking", "lineHeight", "hollow", "stretch", "gradient", "gradientAngle"]
+    static let kineticTypeFields: Set<String> = ["reveal", "emphasis", "tracking", "lineHeight", "hollow", "stretch", "gradient", "gradientAngle",
+                                                    "colorFlow"]
 
     /// The sentence an agent outside the app reads in read_document's
     /// description. Ask is not sent it: a tool's words go with every request

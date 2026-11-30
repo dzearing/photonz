@@ -5,8 +5,8 @@ import SwiftUI
 /// needs to touch its parts one by one (`TitleRestyle.swift`,
 /// `docs/design/video-titles-polish.md`, "What the person sees", step 4).
 ///
-/// In the design's order: Theme, Font Pair, Energy, Intensity, Background,
-/// then Sounds (a switch, off until turned on). Then Part, which picks one part of the title for the Part section below.
+/// In the design's order: Theme, Font Pair, Energy, Intensity, then for words
+/// filled with a ramp Colors, Speed and Direction, Background, then Sounds (a switch, off until turned on). Then Part, which picks one part of the title for the Part section below.
 /// No mock draws this section; its rows are the panel's own controls
 /// (UX-PATTERNS §4): swatches for colours, a dropdown for a list of more than
 /// three, segments for three, a slider for a strength.
@@ -23,6 +23,7 @@ struct TitleRestyleInspector: View {
                 fonts(recipe)
                 energy(recipe)
                 intensity(recipe)
+                if let flowing = editorState.titleFlowingWordsInHand { colorFlow(flowing.flow) }
                 if recipe.background != nil {
                     background(recipe)
                     if let live = editorState.titleLiveBackdropInHand { liveKnobs(live) }
@@ -144,6 +145,70 @@ struct TitleRestyleInspector: View {
         }
         .playtestField("Intensity")
         .panelHelp("Blur, distance, grain and glow together.")
+    }
+
+    // MARK: Colors
+
+    /// How the colours of words filled with a ramp keep moving while the
+    /// title is up (`TextColorFlow.swift`): Colors, Speed and Direction. Only
+    /// for a title whose words have a ramp across them.
+    private func colorFlow(_ flow: TextColorFlow?) -> some View {
+        let state = editorState
+        let range = TextColorFlow.speedRange
+        let speed = state.titleColorFlowSpeedPreview ?? flow?.speed ?? TextColorFlow.defaultSpeed
+        return VStack(alignment: .leading, spacing: 6) {
+            PanelFieldRow("Colors") {
+                SegmentedControl("Colors", selection: flow?.behaviour,
+                                 options: TextColorFlow.Behaviour.allCases.map { .init($0, $0.title) },
+                                 size: .small) { picked in state.setTitleColorFlow { $0.behaviour = picked } }
+            }
+            .panelReadout(flow?.behaviour.title ?? "Still")
+            .playtestField("Title Colors")
+            .panelHelp("How the colors in the words move while the title is up.")
+            PanelFieldRow("Speed") {
+                HStack(spacing: 6) {
+                    Slider(value: Binding(get: { speed / 100 },
+                                          set: { state.previewTitleColorFlowSpeed(($0 * 100).rounded()) }),
+                           in: (range.lowerBound / 100)...(range.upperBound / 100)) { editing in
+                        if !editing, let held = state.titleColorFlowSpeedPreview {
+                            state.setTitleColorFlow { $0.speed = held }
+                        }
+                    }
+                    .controlSize(.small)
+                    .frame(minWidth: PanelSliderRow.trackMinimum)
+                    .playtestControl("Slider", detail: "Color Speed")
+                    SliderReadout(typing: .percent, label: "Speed", value: CGFloat(speed / 100), isMixed: false,
+                                  range: CGFloat(range.lowerBound / 100)...CGFloat(range.upperBound / 100),
+                                  identity: state.titleInHandID) { value in
+                        state.setTitleColorFlow { $0.speed = (Double(value) * 100).rounded() }
+                    }
+                }
+            }
+            .playtestField("Color Speed")
+            .panelHelp("How fast the colors travel through the words.")
+            PanelFieldRow("Direction") {
+                SegmentedControl("Direction", selection: flow?.direction,
+                                 options: TextColorFlow.Direction.allCases.map { direction in
+                                     .init(direction, direction.title,
+                                           image: SegmentedControl<TextColorFlow.Direction>.symbol(
+                                               Self.symbol(direction), named: direction.title))
+                                 },
+                                 size: .small, showsTitles: false) { picked in
+                    state.setTitleColorFlow { $0.direction = picked }
+                }
+            }
+            .panelReadout(flow?.direction.title ?? TextColorFlow.standard.direction.title)
+            .playtestField("Color Direction")
+            .panelHelp("Which way the colors travel.")
+        }
+    }
+
+    static func symbol(_ direction: TextColorFlow.Direction) -> String {
+        switch direction {
+        case .leftToRight: "arrow.right"
+        case .rightToLeft: "arrow.left"
+        case .backAndForth: "arrow.left.and.right"
+        }
     }
 
     // MARK: Background

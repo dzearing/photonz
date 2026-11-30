@@ -125,6 +125,11 @@ public struct TextContent: Hashable, Codable, Sendable {
     /// start on the first letter, one puts its end on the last. A title sweeps
     /// colour through its words by keying this (`MotionProperty.gradientShift`).
     public var fillShift: Double?
+    /// How the ramp's colours keep moving while the words are up, or nil for
+    /// a ramp that moves only where it is keyed (`TextColorFlow.swift`). A
+    /// ramp that flows is laid down wrapped round, so `fillShift` is then how
+    /// far round one turn it has gone.
+    public var colorFlow: TextColorFlow?
     /// The curve these words are set along, letter by letter, or nil for
     /// words set in their box (`TextOnPath.swift`).
     public var onPath: TextOnPath?
@@ -197,6 +202,8 @@ public struct TextContent: Hashable, Codable, Sendable {
         fill = try container.decodeIfPresent(Paint.self, forKey: .fill)
         fillLength = try container.decodeIfPresent(Double.self, forKey: .fillLength)
         fillShift = try container.decodeIfPresent(Double.self, forKey: .fillShift)
+        // A flow postdates the ramp: older words move only where keyed.
+        colorFlow = try container.decodeIfPresent(TextColorFlow.self, forKey: .colorFlow)
         // Words on a curve postdate everything: older text sits in its box.
         onPath = try container.decodeIfPresent(TextOnPath.self, forKey: .onPath)
         // A weight past bold and words set apart postdate everything: older
@@ -260,6 +267,7 @@ extension TextContent {
         stretch = existing.stretch
         fillLength = existing.fillLength
         fillShift = existing.fillShift
+        colorFlow = existing.colorFlow
         onPath = existing.onPath
         if let ramp = existing.fillPaint, ramp.hex.caseInsensitiveCompare(colorHex) == .orderedSame {
             fill = ramp

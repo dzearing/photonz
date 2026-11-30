@@ -453,6 +453,9 @@ public enum AgentDrawing {
                 return .failure(AgentToolError("set_layer: weight, tracking, lineHeight, hollow, gradient, emphasis and reveal only apply to a text layer, and \(layer.name) is not one."))
             }
             if let problem = change.type.apply(to: &text) { return .failure(AgentToolError("set_layer: \(problem)")) }
+            if let flow = change.type.colorFlow, !flow.removes, !text.rampCanFlow {
+                return .failure(AgentToolError("set_layer: \(AgentColorFlow.needsARamp)"))
+            }
             layer.content = .text(text)
         }
         var look = change.look

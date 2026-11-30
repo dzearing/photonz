@@ -115,8 +115,9 @@ extension TextRasterizer {
                 glyphOutlines(run, at: place, into: outlines)
             }
             guard !outlines.isEmpty else { continue }
-            let box = text.fillBox(forLine: rampLineBox(line, origin: origin, base: base))
-            GradientPainter.fill(path: hollowed(outlines, text), with: ramp, across: box, in: context)
+            // A ramp that flows is laid wrapped round (`TextColorFlow.swift`).
+            let span = text.rampSpan(forLine: rampLineBox(line, origin: origin, base: base), ramp: ramp)
+            GradientPainter.fill(path: hollowed(outlines, text), with: span.paint, across: span.box, in: context)
         }
     }
 }

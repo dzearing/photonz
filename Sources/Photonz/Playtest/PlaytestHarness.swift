@@ -3016,7 +3016,7 @@ private final class Run {
             try writePNG(image, name: name)
             note(number, step.name, "\(name).png \(image.width)x\(image.height) px at \(scale)x")
 
-        case .expectPictureMoves(let seconds):
+        case .expectPictureMoves(let seconds, let still):
             let canvas = try requireCanvas()
             guard let before = canvas.playtestPicture() else {
                 throw Failure(description: "expectPictureMoves: the canvas drew no picture")
@@ -3027,8 +3027,14 @@ private final class Run {
             }
             let difference = CanvasNSView.playtestPictureDifference(before, after)
             print("    the canvas's picture differs by \(difference) across \(seconds)s")
-            guard difference > 0 else {
-                throw Failure(description: "the canvas's picture stood still for \(seconds)s")
+            if still {
+                guard difference == 0 else {
+                    throw Failure(description: "the canvas's picture moved by \(difference) across \(seconds)s")
+                }
+            } else {
+                guard difference > 0 else {
+                    throw Failure(description: "the canvas's picture stood still for \(seconds)s")
+                }
             }
         case .expectLapSeam(let within, let steady):
             let editor = try requireEditor()

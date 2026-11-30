@@ -436,6 +436,9 @@ public struct AgentTypeSetting: Hashable, Sendable {
     /// Words set apart; given, they replace the ones set apart before.
     public var emphasis: [AgentEmphasis] = []
     public var reveal: AgentTextReveal?
+    /// How a ramp's colours keep moving (`TextColorFlow.swift`). Like the
+    /// reveal, left to the caller, which knows the words' clock.
+    public var colorFlow: AgentColorFlow?
 
     public init() {}
 

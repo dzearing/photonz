@@ -1,0 +1,29 @@
+{
+  "feature": "Gradient Word's colours keep flowing",
+  "epic": "video-sizzle",
+  "summary": "The Gradient Word title's colours now keep drifting through the words for as long as the title is up, instead of washing through once and freezing. The Title section has Colors (Flow, Settle, Pulse), Speed and Direction rows, and an agent can set the same three through set_layer or add_text.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured with Scripts/gradient-flow-reel.mjs (exports through the agent tools on the probe) and Scripts/gradient-flow-bar.py (frames 0.1 s apart over the words). Walk: gradient-word-colours-keep-flowing-walk.",
+  "switched": {},
+  "try": [
+    { "do": "Open any recording, show the Library (Catalog), search Gradient Word and press Insert Before Clip, then type a line and press Command-Return.", "shot": "2026-11-30-gradient-flow-1-knobs-sc.png" },
+    { "do": "Press Space from the title's start and watch past two seconds: the colours keep drifting left to right until the words leave.", "shot": "2026-11-30-gradient-flow-2-flowing-past-2s-sc.png" },
+    { "do": "In the Title section, click the left arrow under Direction while it plays: playback carries on and the colours turn round." },
+    { "do": "Click Settle under Colors and play again: the colours wash through once as the words land, then hold still.", "shot": "2026-11-30-gradient-flow-4-settled-sc.png" },
+    { "do": "Click Pulse, then drag Speed: the drift speeds up and slows down on a slow beat, faster the further right Speed goes.", "shot": "2026-11-30-gradient-flow-5-fast-sc.png" },
+    { "do": "Compare the before and after on the Reels page: 'Gradient Word, before' and 'Gradient Word, after', then 'every setting, 4 s each'.", "shot": "2026-11-30-gradient-flow-settings-sheet.png" }
+  ],
+  "evaluate": [
+    "Does the default drift (Speed 40, about nine seconds a turn) read like the Apple Intelligence shimmer, or should it be slower or faster?",
+    "Is Colors, Speed and Direction under Intensity the right place, or should they sit with the headline's Part rows?",
+    "Does Pulse speed up and slow down enough to read as a pulse rather than an uneven drift?",
+    "Is losing the 'lands white' start of the old wash OK, now that the words rest on the spectrum from the first frame?"
+  ],
+  "rough": [
+    "Measured bar, default 6 s title, frames 0.1 s apart over the words, floor 0.5: before, the lowest 0.5 s window in the hold was 0.002 with steps of 0.00 from 1.6 s to the exit and a largest-to-median ratio of 404. After: lowest window 0.60, smallest step 0.56, median 0.67, largest 1.30, ratio 1.94, so it passes on both counts. Sheets: 2026-11-30-gradient-flow-before-sheet.png and 2026-11-30-gradient-flow-after-sheet.png.",
+    "Each setting, 4 s titles: Flow 40 lowest window 1.06; Flow 80 1.97; Settle 0.00 after its wash (on purpose); Pulse 0.20 at its slowest, never 0; Back and Forth 0.48 as it turns; Right to Left 0.50.",
+    "The mock (video-titles-apple.html, 08 Gradient Word) washes the spectrum in from white once and holds still. The user's own ask on 2026-11-28 overrides that, so the default now flows, and the ramp is the mock's four colours across the words wrapped round (mirrored) so a turn has no seam. The white start of the wash is gone, Settle included: Settle washes one turn of colour and lands on the same blue to orange the mock holds on.",
+    "Cost: redrawing the flowing words at 1080p takes 0.81 ms a frame (GradientFlowPerfTests), a twentieth of a 60 fps frame. Before, the same draw ran for the 1.6 s wash and then came from the cache.",
+    "The same flow works on any words with a gradient running left to right or right to left, through the agent tools. The panel rows only appear in the Title section, though: plain text with a gradient has no Colors row in its Text section yet. A gradient running top to bottom cannot flow, and the rows stay hidden.",
+    "Gradient Word titles saved before this keep their old wash-once keys until Colors is clicked."
+  ]
+}

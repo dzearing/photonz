@@ -451,6 +451,8 @@ struct AgentReachTests {
         TextStylePanel.swift › Style name | add_style.name
         TitleBackgroundPicker.swift › tile: Button() | notYet: restyling a title once it is made
         TitleRestyleInspector.swift › Background | notYet: restyling a title once it is made
+        TitleRestyleInspector.swift › Colors | set_layer.colorFlow
+        TitleRestyleInspector.swift › Direction | set_layer.colorFlow
         TitleRestyleInspector.swift › build: CurveRow(current: build.curve) | notYet: restyling a title once it is made
         TitleRestyleInspector.swift › Energy | notYet: restyling a title once it is made
         TitleRestyleInspector.swift › Intensity | notYet: restyling a title once it is made

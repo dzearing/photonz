@@ -291,9 +291,10 @@ extension TextRasterizer {
                     glyphOutlines(runs[part.run], from: part.from, count: part.count,
                                   at: CGPoint(x: base.x + origins[part.line].x, y: base.y + origins[part.line].y),
                                   into: outlines)
-                    let box = text.fillBox(forLine: rampLineBox(lines[part.line], origin: origins[part.line],
-                                                                base: base))
-                    GradientPainter.fill(path: hollowed(outlines, text), with: ramp, across: box, in: context)
+                    let span = text.rampSpan(forLine: rampLineBox(lines[part.line], origin: origins[part.line],
+                                                                  base: base), ramp: ramp)
+                    GradientPainter.fill(path: hollowed(outlines, text), with: span.paint, across: span.box,
+                                         in: context)
                 }
             } else if text.hollowPoints > 0, text.highlight == nil {
                 for part in parts where part.line < lines.count {

@@ -1844,7 +1844,9 @@ extension MotionProperty {
             // have somewhere to come in from.
             guard var text = moved.text else { break }
             text.fillShift = min(max(percent / 100, 0), 1)
-            if (text.fillLength ?? 1) <= 1 { text.fillLength = 2 }
+            // A ramp that flows is wrapped round and has somewhere to slide
+            // at any length (`TextColorFlow.swift`).
+            if (text.fillLength ?? 1) <= 1, !text.rampFlows { text.fillLength = 2 }
             moved.content = .text(text)
         case let (.tracking, .number(thousandths)):
             guard var text = moved.text, text.onPath == nil else {

@@ -188,6 +188,40 @@ extension EditorState {
         }
     }
 
+    // MARK: Colours that flow
+
+    /// The words of the title in hand whose ramp runs across them, so its
+    /// colours can flow (`TextColorFlow.swift`): the picked part when it is
+    /// such words, otherwise the first such words in the title. Nil for a
+    /// title with none, which shows no flow rows at all.
+    var titleFlowingWordsInHand: (id: UUID, flow: TextColorFlow?)? {
+        guard let id = titleInHandID, let title = document?.layer(id: id) else { return nil }
+        if let part = titlePartInHand, let text = part.piece.text, text.rampCanFlow {
+            return (part.piece.id, text.colorFlow)
+        }
+        guard let words = title.selfAndDescendants.first(where: { $0.text?.rampCanFlow == true }) else { return nil }
+        return (words.id, words.text?.colorFlow)
+    }
+
+    /// Turn one knob of how the title's colours flow: one undo step. It does
+    /// not stop playback, so a person can tune the flow while it plays.
+    func setTitleColorFlow(_ change: @escaping (inout TextColorFlow) -> Void) {
+        titleColorFlowSpeedPreview = nil
+        guard let words = titleFlowingWordsInHand?.id, var probe = document,
+              probe.editTextColorFlow(layerID: words, change) else { rerender(); return }
+        discardDragPreview()
+        perform { $0.editTextColorFlow(layerID: words, change) }
+        if !isDocumentPlaying { documentMomentChanged() }
+    }
+
+    /// The Speed slider moving: drawn, not recorded, until it lets go.
+    func previewTitleColorFlowSpeed(_ speed: Double) {
+        titleColorFlowSpeedPreview = TextColorFlow.clampedSpeed(speed)
+        guard !isDocumentPlaying, let words = titleFlowingWordsInHand?.id, var doc = document,
+              doc.editTextColorFlow(layerID: words, { $0.speed = speed }) else { return }
+        submit(doc.drawn(atTimeMS: documentTimeMS))
+    }
+
     // MARK: A part
 
     /// Change the picked part: its in, its hold or its out.

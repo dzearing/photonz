@@ -1,0 +1,288 @@
+{
+ "out": "/tmp/photonz-playtest/gradient-word-colours-keep-flowing-walk",
+ "seed": "The Gradient Word title's colours keep flowing for as long as it is up, at Next defaults with no switch touched: inserted from the Library's Catalog in front of the recording and typed, its Title section shows Colors (Flow), Speed and Direction; played past two seconds the words are still changing; Direction set to Right to Left while it plays keeps it playing and moving; Colors set to Settle holds still two seconds in; Flow with Speed near full moves again.",
+ "setup": {
+  "timelineOpen": true,
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "action",
+   "action": "openSampleRecording"
+  },
+  {
+   "do": "wait",
+   "seconds": 2.0
+  },
+  {
+   "do": "action",
+   "action": "videoPause"
+  },
+  {
+   "do": "tool",
+   "tool": "select"
+  },
+  {
+   "do": "key",
+   "key": "home"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "action",
+   "action": "showLibrary"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "press",
+   "control": "Catalog"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "press",
+   "control": "Search library"
+  },
+  {
+   "do": "type",
+   "text": "Gradient Word"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2,
+   "onTheClock": true
+  },
+  {
+   "do": "press",
+   "control": "Gradient Word"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "press",
+   "control": "Insert Before Clip"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "type",
+   "text": "Now it moves."
+  },
+  {
+   "do": "key",
+   "key": "return",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1.4,
+   "onTheClock": true
+  },
+  {
+   "do": "expectClip",
+   "clip": "Title Page",
+   "track": "V1",
+   "startsAt": 0.0,
+   "endsAt": 4.0,
+   "count": 1
+  },
+  {
+   "do": "click",
+   "at": [
+    960,
+    540
+   ],
+   "space": "document"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "field": "Title Colors",
+   "reads": "Flow"
+  },
+  {
+   "do": "expect",
+   "field": "Color Direction",
+   "reads": "Left to Right"
+  },
+  {
+   "do": "expect",
+   "control": "Slider",
+   "in": "Color Speed",
+   "present": true
+  },
+  {
+   "do": "describe",
+   "stage": "1-knobs",
+   "note": "Gradient Word inserted from its Library tile at Next defaults with no switch touched and its words typed: the Title section shows Colors (Flow picked), Speed and Direction (left to right) under Intensity"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-knobs"
+  },
+  {
+   "do": "key",
+   "key": "home"
+  },
+  {
+   "do": "action",
+   "action": "videoPlay"
+  },
+  {
+   "do": "wait",
+   "seconds": 2.2
+  },
+  {
+   "do": "expectPictureMoves",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "2-flowing",
+   "note": "THE TEST: playing, more than two seconds into the title, well after the words have landed, the colours are still moving through them (before this they froze 1.6 s in)"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-flowing-past-2s"
+  },
+  {
+   "do": "press",
+   "control": "Right to Left"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "expectPictureMoves",
+   "seconds": 0.3
+  },
+  {
+   "do": "action",
+   "action": "videoPause"
+  },
+  {
+   "do": "expect",
+   "field": "Color Direction",
+   "reads": "Right to Left"
+  },
+  {
+   "do": "describe",
+   "stage": "3-direction-while-playing",
+   "note": "Direction set to Right to Left while the title played: it kept playing and the colours kept moving, now the other way"
+  },
+  {
+   "do": "press",
+   "control": "Settle"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "field": "Title Colors",
+   "reads": "Settle"
+  },
+  {
+   "do": "key",
+   "key": "home"
+  },
+  {
+   "do": "action",
+   "action": "videoPlay"
+  },
+  {
+   "do": "wait",
+   "seconds": 2.2
+  },
+  {
+   "do": "expectPictureMoves",
+   "seconds": 0.4,
+   "still": true
+  },
+  {
+   "do": "action",
+   "action": "videoPause"
+  },
+  {
+   "do": "describe",
+   "stage": "4-settled",
+   "note": "Colors set to Settle: the colours wash through once as the words land and then hold still; two seconds in, the picture does not change"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-settled"
+  },
+  {
+   "do": "press",
+   "control": "Flow"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "press",
+   "control": "Slider",
+   "in": "Color Speed",
+   "across": 0.9
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "field": "Title Colors",
+   "reads": "Flow"
+  },
+  {
+   "do": "key",
+   "key": "home"
+  },
+  {
+   "do": "action",
+   "action": "videoPlay"
+  },
+  {
+   "do": "wait",
+   "seconds": 2.2
+  },
+  {
+   "do": "expectPictureMoves",
+   "seconds": 0.3
+  },
+  {
+   "do": "action",
+   "action": "videoPause"
+  },
+  {
+   "do": "describe",
+   "stage": "5-fast",
+   "note": "Back to Flow with Speed pulled near the right end: the colours race through the words, still right to left"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-fast"
+  }
+ ]
+}

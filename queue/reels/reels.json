@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-11-30-gradient-word-colour-flow-every-setting-4-s-each.mp4",
+    "title": "Gradient Word colour flow: every setting, 4 s each",
+    "added": "2026-11-30T23:38:09.081Z",
+    "task": "gradient-word-s-colours-keep-flowing-for-as-long",
+    "madeOn": "0.26.0 with this change, Probe",
+    "kind": "after",
+    "notes": "In order: Flow at speed 40, Flow at 80, Settle, Pulse, Back and Forth, Right to Left."
+  },
+  {
+    "file": "2026-11-30-gradient-word-after-colours-keep-flowing.mp4",
+    "title": "Gradient Word, after: colours keep flowing",
+    "added": "2026-11-30T23:38:09.027Z",
+    "task": "gradient-word-s-colours-keep-flowing-for-as-long",
+    "madeOn": "0.26.0 with this change, Probe",
+    "kind": "after",
+    "notes": "Same 6 s title at defaults: the colours keep drifting left to right until the words leave."
+  },
+  {
+    "file": "2026-11-30-gradient-word-before-colours-wash-once-and-freeze.mp4",
+    "title": "Gradient Word, before: colours wash once and freeze",
+    "added": "2026-11-30T23:38:08.973Z",
+    "task": "gradient-word-s-colours-keep-flowing-for-as-long",
+    "madeOn": "0.26.0 main before this task, Probe",
+    "kind": "before",
+    "notes": "Watch 1.6 s to 5.5 s: the colours stop dead until the exit."
+  },
+  {
     "file": "2026-11-30-reel-music-on-the-phrase-dance-energetic-epic-trance-dubstep.mp4",
     "title": "Reel music on the phrase: dance, energetic, epic, trance, dubstep and ambient",
     "added": "2026-11-30T19:01:40.431Z",

@@ -92,6 +92,14 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var emphasis: [Emphasis]?
         /// How the words come in, in add_text's words.
         public var reveal: Reveal?
+        /// How the ramp's colours keep moving, in add_text's words.
+        public var colorFlow: ColorFlow?
+
+        public struct ColorFlow: Codable, Hashable, Sendable {
+            public var behaviour: String
+            public var direction: String
+            public var speed: Double
+        }
 
         public init(string: String, font: String, size: Double, color: String, weight: String) {
             self.string = string
@@ -622,6 +630,10 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
             said.hollow = text.hollow.map { Double($0) }
             said.stretch = text.stretch
             said.gradient = text.fillPaint?.orderedStops.map(\.hex)
+            if let flow = text.colorFlow, text.rampFlows {
+                said.colorFlow = Text.ColorFlow(behaviour: flow.behaviour.rawValue, direction: flow.direction.rawValue,
+                                                speed: flow.speed)
+            }
             let words = text.string as NSString
             let runs = text.runsFittingTheWords.map { run in
                 Emphasis(text: words.substring(with: NSRange(location: run.location, length: run.length)),

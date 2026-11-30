@@ -144,7 +144,9 @@ struct TitleCalmSetTests {
         let launch = try words(.launch, "Title")
         #expect(launch.fill?.isGradient == true && launch.tracking == -0.034)
         let gradient = try words(.gradientWord, "Title")
-        #expect(gradient.fill?.orderedStops.count == 6 && gradient.fillLength == 2.2)
+        // The mock's four colours, laid across the words once, flowing.
+        #expect(gradient.fill?.orderedStops.map(\.hex) == ["#0894FF", "#C959DD", "#FF2E54", "#FF9004"])
+        #expect(gradient.fillLength == 1 && gradient.colorFlow == .standard)
         // At most one colour beyond black, white and grey on every page but
         // Gradient Word, whose one accent is the spectrum itself.
         for preset in BuiltInTitle.calmSet where preset != .gradientWord {
@@ -154,18 +156,19 @@ struct TitleCalmSetTests {
         }
     }
 
-    @Test("Gradient Word's colours wash through its words once and then hold still")
+    @Test("Gradient Word's colours keep flowing through its words for as long as it is up")
     func gradientSweep() throws {
+        // The user asked on 2026-11-28 for the colours to keep moving rather
+        // than wash through once and freeze (`TextColorFlowTests`).
         let (doc, id) = try Self.placed(.gradientWord)
         let title = try #require(doc.layer(id: id))
         let words = try #require(TitleDesign.find("Title", in: title))
-        let sweep = try #require(words.motions?.first { $0.property == .gradientShift })
-        let keys = sweep.keyframes.map { ($0.atMS, $0.value) }
-        #expect(keys.first?.0 == 0 && keys.first?.1 == .number(100))
-        #expect(keys.last?.0 == 1600 && keys.last?.1 == .number(0))
-        let later = try #require(doc.drawn(atTimeMS: 3000).layer(id: id))
-        let held = try #require(TitleDesign.find("Title", in: later))
-        #expect(held.text?.fillShift == 0)
+        let flow = try #require(words.motions?.first { $0.property == .gradientShift })
+        #expect(flow.repeats == .forever)
+        let shifts = [3000, 3500, 4000].compactMap {
+            doc.drawn(atTimeMS: $0).layer(id: words.id)?.text?.fillShift
+        }
+        #expect(Set(shifts).count == 3, "\(shifts)")
     }
 
     @Test("Each lands, plays on its tile and is all there once arrived")

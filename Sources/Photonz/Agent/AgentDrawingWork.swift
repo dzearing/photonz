@@ -343,6 +343,10 @@ enum AgentDrawingWork {
                                         clockAtDocumentMS: { timed.motionClockMS(atDocumentTimeMS: $0) })
             layer.content = .text(words)
         }
+        // A ramp whose colours flow, from the moment the words come on.
+        if let ask = text.type.colorFlow, !layer.flowColors(ask.resolved(existing: nil)) {
+            throw Failure("add_text: \(AgentColorFlow.needsARamp)")
+        }
         return try add(layer, to: editor, placement: text.placement)
     }
 
@@ -408,6 +412,8 @@ enum AgentDrawingWork {
                 editor.perform { $0.updateLayer(id: id) { $0 = changed } }
             }
             if let ask = change.type.reveal { editor.perform { _ = $0.applyAgentReveal(ask, layerID: id) } }
+            // A ramp's colours flowing run on the words' own clock (`TextColorFlow.swift`).
+            if let ask = change.type.colorFlow { editor.perform { _ = $0.applyAgentColorFlow(ask, layerID: id) } }
             // A line of a title moves the rest of it, as typing into it does.
             if let title { editor.perform { _ = $0.relayOutTitle(layerID: title) } }
         }
