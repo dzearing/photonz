@@ -1,0 +1,33 @@
+{
+  "id": "reel-music-moves-on-the-phrase-and-ends-like-a-s",
+  "title": "Reel music moves on the phrase and ends like a song: layers and builds land on 4 and 8 bar lines, every track finishes with a real ending",
+  "goal": "Generated reel music must change where a musician would change it: new parts arrive and builds start on the phrase lines a listener feels (every 4 or 8 bars), not half a bar early, and every track ends with a proper finish (a last hit and a ring out, or a resolved final bar), never stopping dead mid beat.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 4.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-30T15:20:54.949Z",
+  "updated": "2026-11-30T15:20:55.076Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-11-30, on clear-4/dance.wav: \"dance is bad. it transitions on the build up too soon, it adds layers at weird spots, and it doesn't wrap up at all, just stops mid beeat\". Then: \"both energetic and epic are improved for sure, energetic is better, epic probably needs a little more clarity\". Filed while reel-music-is-never-muffled-and-never-jumps-it-b was generating the clear-4 set: build on its arrangement (shape.arrange steps kick and bass bar by bar) and its shape.clarity measurement, do not undo it. The plan's sections come from shape.plan on the take's own bar lines; check whether its bar lines are counted from the first downbeat or from 0 s, a likely cause of the half bar offset. The ending: compose.py's ending logic and whatever sets realEnding/endsWithinBeat.",
+  "acceptance": [
+    "Reproduce first on ~/Library/Caches/photonz-music-quality/sets/clear-4/dance.wav (seed 162, 123 BPM, 30 s, hit asked at 20 s) and put the numbers in the audit. Measured 2026-11-30 in half bar windows (kick below 150 Hz, top above 4 kHz): the top enters at 6.8 s (+7 dB), three and a half bars in, half a bar before the 4 bar line at 7.8 s; the kick steps up 3.5 dB at 13.7 s, a bar before the 8 bar line at 15.6 s, and keeps climbing into 20.5 s; the last 1.2 s is still full beat (-10 to -18 dB per 100 ms) and falls to -64 dB inside 100 ms, 0.14 beat after a downbeat. The generator's own check reported realEnding true and endsWithinBeat true for it, so that check is wrong and is fixed too.",
+    "Phrase lines: every arrangement change (a part let in or held back, a build starting, a breakdown, a drop) lands on a 4 or 8 bar line counted from the track's first downbeat, within a sixteenth; a build lasts a whole number of bars (2, 4 or 8) ending on the hit's downbeat; nothing changes part way through a phrase. Measured per genre in the audit: each change's time, its bar number, and its offset from the nearest phrase line.",
+    "Endings: every track ends musically: the last phrase resolves (on the home chord where it can be read), then a final hit or held chord that rings out at least a beat (at least 1 s of decay to below -40 dB, no cut above -30 dB), or a deliberate stop on a downbeat with the reverb tail left on. The ending check measures that decay and fails a hard stop. A track shorter than the asked length is fine if it ends well; one that runs to the asked length and stops dead is not.",
+    "Listening notes to carry, the user 2026-11-30: energetic and epic 'are improved for sure, energetic is better, epic probably needs a little more clarity'. Measured on clear-4/epic.wav: stretches with almost nothing above 4 kHz (0.0 to 0.4% of energy at 0 to 3, 9 to 12, 21 to 36 s against 1 to 3% for real ad music) and a 14 dB spread from quiet to loud. Bring epic's clarity up (brighter description, less muddy low mids, the top kept present) without changing what the user liked. Energetic is the model the others are judged against.",
+    "Every genre in the set re-made and measured against both bars; the Listen round and a reel under picture with the numbers under each. An audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-30T15:20:54.951Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-30T15:20:55.075Z",
+      "note": "seq 305 -> 4.5"
+    }
+  ]
+}
