@@ -547,6 +547,10 @@ extension PhotonzDocument {
         group = TitleRestyler(recipe: recipe, unit: titleUnit, canvas: canvasSize,
                               origin: parentOrigin(of: layerID) ?? .zero, laid: laid).restyled(group)
         group = chartRedrawn(group, recipe: recipe, from: old)
+        // A line set to a weight by hand (the inspector, or an agent's
+        // set_layer: weight 900 for a reel's headline) keeps it through a lay
+        // out; choosing another font pair is choosing its weights.
+        if recipe.fonts == old.fonts { group = TitlePieces.keepingHandWeights(hand, in: group) }
         recipe.drawnEffects = TitlePieces.effects(group)
         let chartDrawn = chartDrawing(old)
         group = TitlePieces.keepingHandEdits(hand, in: group, remembered: old.drawnEffects) { piece in

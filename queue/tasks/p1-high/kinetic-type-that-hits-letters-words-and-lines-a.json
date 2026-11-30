@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.682Z",
-  "updated": "2026-11-30T06:48:16.163Z",
+  "updated": "2026-11-30T10:56:02.105Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nOverlaps: keynote-clean-soft-gradient-glass-kinetic-bold-t (done) redesigned title looks from a reference board; reuse its colour and type rules. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.\n\nUser, 2026-11-29 11:50 on the OneDrive ad of reel lab batch 2: \"the onedrive one is not fun at all, the text feels like close captioning and not typography in a professional commercial\". Moved up from seq 180 to 10.4 (after the reel lab, before the music build task) so the next reels have real type.\n\n2026-11-29, the user on the batch 2 Copilot ad: \"one other thing - on the copilot take, again, the typography is small, bland, can't be read, doesn't convey a message.\" Measured: benefit lines about 4.6% of frame height, bottom centre, under a screenshot, identical treatment on all five beats. 'again' means the OneDrive note applies to every ad, not one.",
@@ -157,9 +157,41 @@
     {
       "t": "2026-11-30T06:48:16.162Z",
       "note": "Pass 3 shipped: weight, width and line height keyed, condensed/expanded type; open: user's side by side, a person's panel"
+    },
+    {
+      "t": "2026-11-30T10:11:15.256Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-30T10:55:47.268Z",
+      "note": "Pass 4 adversarial look: the user's bar is a re-cut of the OneDrive ad they called close captioning, and batch 3 (seq 10.6, after this task) is the one that would make it, so this task could never close on its own. Batch 2's clips, shot plan and music were still in /tmp/reellab2/3, so the re-cut is done here, for type only: same footage, same cuts on the same bars, same music."
+    },
+    {
+      "t": "2026-11-30T10:55:47.349Z",
+      "note": "Chose to lead each beat with the line alone on a light backdrop (V1), landing on the first beat, with the product as a framed card about half the frame sliding in from the far side on the next beat (V2), over keeping the product full frame with type laid over it, because the bar asks the line to be the biggest thing on screen for a beat and never under a busy screenshot, and Microsoft's own OneDrive film sets type beside the product. Chose a different entrance and side every beat (12 entrances, max 2 in one place) over two or three repeating, because the bar names variety; the audit asks the user which they prefer."
+    },
+    {
+      "t": "2026-11-30T10:55:47.430Z",
+      "note": "Found and fixed while re-cutting (reproduced first): (1) a word set apart bigger on the last of lines set tight was dropped whole: 'On your / PC.' at 0.9 line height with 'PC.' x1.3 drew 'On your' alone, with or without a reveal, because CoreText's suggested height ran 9 pt short (the bigger word's line sits further down than the line height) and the room under the last line came from the base size. TextRasterizer.lineOverhang now takes the tallest face in the runs, and laidOutLinesHeight lays such lines out for real (only texts with a bigger or other-face run on set line heights; every other text measures as before). Test biggerWordOnATightLastLine. (2) set_layer weight 900 or black on a title's words answered fine and the words stayed semibold: relayOutTitle re-ran the restyle, which set the font pair's weight back and cleared weightValue. refitTitle now keeps each line's hand-set weight when the font pair has not changed (TitlePieces.keepingHandWeights). Test handWeightSurvivesRelayout. Both verified through the agent tools on the rebuilt probe."
+    },
+    {
+      "t": "2026-11-30T10:55:47.511Z",
+      "note": "OneDrive re-cut measured (cap from type size, ink from exported frames): 15 lines, cap 7.1% (end card name) to 16.9%, 5 at 12%+, longest run in one place 2, 12 entrances, 0 plates, key word apart in 14 of 15, 14 of 15 still arriving 0.25 s before their beat (the 15th is a slam, bigger while it falls). Batch 2: all 4.7% on a pill, bottom centre, one entrance. Reels (private): 'OneDrive ad re-cut for type' (after) and 'OneDrive ad: batch 2 beside the type re-cut' (sample); before/after sheet queue/reels/private/2026-11-30-onedrive-recut-before-after-sheet.png. Pictures looked at: the before/after sheet and eight full frames (2, 7, 12, 16.5, 27, 40, 41.9, 52 s): every beat shows the line large and leading, product beside it, no pill. My call: the re-cut is the better ad; the user's preference is still the bar. Audit 2026-11-30-kinetic-type-4-onedrive-recut.json."
+    },
+    {
+      "t": "2026-11-30T10:55:47.593Z",
+      "note": "Title walks run on the rebuilt probe: title-words-slam-in, title-words-mask-reveal, title-words-turn-in-depth, title-knobs-restyle, title-set-kinetic-bold all ok. Scripts/test.sh green. Left rough, under the bar: the slam-in walk's screen captures during its stagger steps show the canvas black at 0:00 (its offscreen renders and checks pass; the audit uses its reveal-panel capture instead)."
+    },
+    {
+      "t": "2026-11-30T10:55:47.676Z",
+      "note": "Still open (task stays pending, not carried to a new task): a word moving its weight as it arrives, a piece at a time (pieces are drawn once and moved, so this needs each piece drawn at more than one weight); a person's panel for weights past bold, width, hollow and a word set apart (the Weight menu is the four named weights); the user's judgement on the side by side."
+    },
+    {
+      "t": "2026-11-30T10:56:02.104Z",
+      "note": "Pass 4 shipped: the OneDrive ad re-cut for type (same footage, cuts and music; caps 7.1 to 16.9%, 12 entrances, no plates, the line leads every beat), private reels and a side by side for the user; fixed a bigger key word on a tight last line being dropped, and a title's words losing weight 900. Open: per-piece weight as a reveal, a person's panel for weights past bold, width, hollow and emphasis, and the user's verdict on the side by side."
     }
   ],
-  "started": "2026-11-30T06:09:48.846Z",
+  "started": "2026-11-30T10:11:15.255Z",
   "walks": [
     "title-words-slam-in-walk"
   ]

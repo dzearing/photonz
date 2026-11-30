@@ -646,10 +646,24 @@ public enum TextRasterizer {
     /// words in their face's spacing. CoreText shares the squeeze out above
     /// and below the baseline, as CSS does, so each side gets half, and a
     /// point more for the rounding.
+    ///
+    /// The tallest face in the words decides it: a word set apart bigger
+    /// (`KineticType.swift`) reaches further past its line than the rest, and
+    /// a box that kept room only for the base size made CoreText drop that
+    /// word's whole line ("On your\nPC." with "PC." 1.3 times the size drew
+    /// "On your" alone).
     public static func lineOverhang(_ text: TextContent, font: CTFont? = nil) -> CGFloat {
         guard let multiple = text.lineHeight, text.fontSize > 0 else { return 0 }
         let font = font ?? self.font(for: text)
-        let natural = CTFontGetAscent(font) + CTFontGetDescent(font)
+        var natural = CTFontGetAscent(font) + CTFontGetDescent(font)
+        for run in text.runsFittingTheWords where run.sizeScale != nil || run.fontName != nil {
+            var face = text
+            if let name = run.fontName { face.fontName = name }
+            if let weight = run.weightValue { face.weightValue = weight }
+            if let scale = run.sizeScale { face.fontSize = text.fontSize * CGFloat(scale) }
+            let runFont = self.font(for: face)
+            natural = max(natural, CTFontGetAscent(runFont) + CTFontGetDescent(runFont))
+        }
         let squeeze = natural - multiple * text.fontSize
         return squeeze > 0 ? ceil(squeeze / 2) + 1 : 0
     }
@@ -761,8 +775,39 @@ public enum TextRasterizer {
         let suggested = CTFramesetterSuggestFrameSizeWithConstraints(
             framesetter, CFRange(location: 0, length: 0), nil,
             CGSize(width: constraint, height: .greatestFiniteMagnitude), nil)
+        let wordsHeight = laidOutLinesHeight(text, framesetter: framesetter, suggested: suggested,
+                                             width: maxWidth.isFinite ? constraint : ceil(suggested.width) + 1)
         return CGSize(width: max(ceil(suggested.width) + frameInset * 2, floor),
-                      height: max(ceil(suggested.height), ceil(lineHeight)) + over + frameInset * 2)
+                      height: max(wordsHeight, ceil(lineHeight)) + over + frameInset * 2)
+    }
+
+    /// How tall the lines of `text` are, laid out `width` wide: CoreText's own
+    /// suggestion, except where a word set apart in a bigger size or another
+    /// face sits on lines set to a height by hand. There the suggestion comes
+    /// up short (a 1.3 times "PC." under "On your" at 0.9 needed 239 points
+    /// where it said 230: the bigger word's line sits further down than the
+    /// line height says) and a frame that size drops the whole line. So those
+    /// lines are laid out for real in a tall frame and measured from the top
+    /// to the last line's foot. Everything else keeps the suggestion, to the
+    /// point.
+    static func laidOutLinesHeight(_ text: TextContent, framesetter: CTFramesetter,
+                                   suggested: CGSize, width: CGFloat) -> CGFloat {
+        let said = ceil(suggested.height)
+        guard text.lineHeight != nil,
+              text.runsFittingTheWords.contains(where: { $0.sizeScale != nil || $0.fontName != nil })
+        else { return said }
+        let tall: CGFloat = 100_000
+        let frame = CTFramesetterCreateFrame(framesetter, CFRange(location: 0, length: 0),
+                                             CGPath(rect: CGRect(x: 0, y: 0, width: max(width, 1), height: tall),
+                                                    transform: nil), nil)
+        guard let lines = CTFrameGetLines(frame) as? [CTLine], let last = lines.last else { return said }
+        var origins = [CGPoint](repeating: .zero, count: lines.count)
+        CTFrameGetLineOrigins(frame, CFRange(location: 0, length: 0), &origins)
+        guard let foot = origins.last else { return said }
+        var ascent: CGFloat = 0, descent: CGFloat = 0, leading: CGFloat = 0
+        _ = CTLineGetTypographicBounds(last, &ascent, &descent, &leading)
+        // One point over, as a frame rounds differently from a measurement.
+        return max(said, ceil(tall - foot.y + max(descent, 0)) + 1)
     }
 
     /// How far the ink of a single line sits from the middle of the box

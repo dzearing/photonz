@@ -230,6 +230,15 @@ techniques for any words and any brand, not designs to copy:
   words, so nothing wraps on the way. One dial per line: a headline that thickens,
   stretches and tracks at once reads as noise.
 
+- **A title page takes all of it.** After `add_title`, `read_document` names its
+  words' layers; `set_layer` on one gives it a weight, a key word, tracking or a
+  reveal, and the title keeps them when it lays itself out again.
+- **The message before the product, then beside it.** On a light backdrop (a
+  backdrop clip on V1, `run_command add_video_track` for the product on V2), set
+  the line big on one side, land it on a beat, then `set_keys` the product's
+  `position` in from the far side on the next beat at about half `scale`, so it
+  sits beside the words, never under them. Move the side each beat.
+
 Check each beat with `video_frame` on it and a quarter second before: the words
 are in place on the beat and still arriving before it.
 

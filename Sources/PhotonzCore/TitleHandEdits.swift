@@ -183,6 +183,33 @@ enum TitlePieces {
     }
 
     /// How tall every line of words in `group` is, by path.
+    /// `group` with each line's weight as it was in `hand`, line by line
+    /// along their paths, where a lay out set it back to its font pair's.
+    static func keepingHandWeights(_ hand: Layer, in group: Layer) -> Layer {
+        let handPaths = paths(hand)
+        var weights: [String: (TextWeight, Double?)] = [:]
+        for piece in hand.selfAndDescendants {
+            if let text = piece.text, let path = handPaths[piece.id] { weights[path] = (text.weight, text.weightValue) }
+        }
+        guard !weights.isEmpty else { return group }
+        let groupPaths = paths(group)
+        func kept(_ layer: Layer) -> Layer {
+            var layer = layer
+            if case .text(var text) = layer.content, let path = groupPaths[layer.id], let (weight, value) = weights[path],
+               text.weight != weight || text.weightValue != value {
+                text.weight = weight
+                text.weightValue = value
+                layer.content = .text(text)
+            }
+            if case .group(var content) = layer.content {
+                content.children = content.children.map(kept)
+                layer.content = .group(content)
+            }
+            return layer
+        }
+        return kept(group)
+    }
+
     static func textHeights(_ group: Layer) -> [String: CGFloat] {
         let paths = paths(group)
         var heights: [String: CGFloat] = [:]

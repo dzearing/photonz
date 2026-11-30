@@ -117,7 +117,8 @@ public enum TextBlockMetrics {
             CGSize(width: width, height: CGFloat.greatestFiniteMagnitude), nil)
         // With the room kept for letters reaching past lines set tighter than
         // their face (`TextRasterizer.lineOverhang`).
-        return ceil(suggested.height) + TextRasterizer.lineOverhang(text) * 2
+        return TextRasterizer.laidOutLinesHeight(text, framesetter: framesetter, suggested: suggested, width: width)
+            + TextRasterizer.lineOverhang(text) * 2
     }
 
     /// The height a FRAME handed those lines has to be: the words, plus one

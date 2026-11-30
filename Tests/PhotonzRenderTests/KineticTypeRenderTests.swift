@@ -113,6 +113,30 @@ struct KineticTypeRenderTests {
         #expect(red > 100)
     }
 
+    @Test("A word set bigger on the last of lines set tight is drawn, still and in a reveal's pieces")
+    func biggerWordOnATightLastLine() throws {
+        // Reel lab, OneDrive re-cut: "On your\nPC." at 180 with lines at 0.9
+        // and "PC." 1.3 times the size came out as "On your" alone. The room
+        // kept under the last line was worked out from the base size, so the
+        // bigger word reached past the box and CoreText dropped its line.
+        var text = TextContent(string: "On your\nPC.", fontSize: 130, colorHex: "#FFFFFF", weight: .bold)
+        text.weightValue = 900
+        text.lineHeight = 0.9
+        text.runs = [TextStyledRun(location: 8, length: 3, style: .init(colorHex: "#FF0000", sizeScale: 1.3))]
+        let size = TextRasterizer.naturalSize(text)
+        let image = try #require(TextRasterizer.rasterize(text, size: size))
+        let data = pixels(image)
+        var red = 0
+        for i in stride(from: 0, to: data.count, by: 4) where data[i + 3] > 200 && data[i] > 200 && data[i + 1] < 60 {
+            red += 1
+        }
+        #expect(red > 2000, "the bigger word on the last line drew \(red) red points")
+        let pieces = try #require(TextRasterizer.revealPieces(text, size: size, unit: .word))
+        #expect(pieces.pieces.count == 3, "\(pieces.pieces.count) pieces, wanted On, your and PC.")
+        let unit = try #require(TextRasterizer.revealPieces(text, size: size, unit: .line))
+        #expect(unit.pieces.count == 2, "\(unit.pieces.count) lines, wanted 2")
+    }
+
     // MARK: Second pass: hollow letters, pieces that grow and turn
 
     @Test("Hollow letters are a line round the letter: far less ink than filled, and none in the middle of a stem")

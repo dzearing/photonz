@@ -342,6 +342,37 @@ struct TitleRestyleTests {
 
     // MARK: - Typing
 
+    @Test("A line set heavier by hand keeps its weight when the title lays itself out again; a new font pair still sets it")
+    func handWeightSurvivesRelayout() throws {
+        // An agent's set_layer weight 900 on a title's words answered fine
+        // and the words stayed semibold: laying the title out after the edit
+        // put the font pair's weight back (kinetic type, 2026-11-30).
+        var (doc, id) = try Self.placed(.midnight)
+        let title = try #require(Self.piece(doc, id, "Title"))
+        doc.updateLayer(id: title.id) { layer in
+            guard case .text(var text) = layer.content else { return }
+            text.setWeight(value: 900)
+            layer.content = .text(text)
+        }
+        #expect(Self.relayOut(&doc, id))
+        let kept = try #require(Self.piece(doc, id, "Title")?.text)
+        #expect(kept.weightValue == 900, "weight after a lay out: \(kept.weight) \(String(describing: kept.weightValue))")
+        // A named weight set by hand stays too.
+        doc.updateLayer(id: title.id) { layer in
+            guard case .text(var text) = layer.content else { return }
+            text.weight = .regular
+            text.weightValue = nil
+            layer.content = .text(text)
+        }
+        #expect(Self.relayOut(&doc, id))
+        #expect(try #require(Self.piece(doc, id, "Title")?.text).weight == .regular)
+        // Choosing another font pair is choosing its weights.
+        let technical = try #require(TitleFontPair.curated.first { $0.id == "technical" })
+        #expect(Self.restyle(&doc, id) { $0.fonts = technical })
+        let restyled = try #require(Self.piece(doc, id, "Title")?.text)
+        #expect(restyled.weight == technical.displayWeight && restyled.weightValue == nil)
+    }
+
     @Test("Words typed longer lay the title out again: a page's lines move down, a card's box grows")
     func typingLaysOut() throws {
         var (doc, id) = try Self.placed(.midnight)

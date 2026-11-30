@@ -1,0 +1,28 @@
+{
+  "feature": "Kinetic type, pass 4: the OneDrive ad re-cut for type",
+  "epic": "video-sizzle",
+  "summary": "Batch 2's OneDrive ad is re-cut with the same footage, cuts and music, its caption pills replaced by big display type that leads each beat with the product set beside it. Two bugs it found are fixed: a bigger key word on a second line vanished, and a title's words lost a weight set past bold.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The re-cut was made by an agent through the agent tools alone on the probe (0.25.0 from main with this pass), from batch 2's own clips and plan; the two reels are private (queue/reels/private, not in git) because they wear a real brand.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Reels page and play \"OneDrive ad: batch 2 beside the type re-cut\": batch 2 on the left, the re-cut on the right, same music." },
+    { "do": "Play \"OneDrive ad re-cut for type\" full screen with sound, and watch whether each line lands on the beat before the product slides in." },
+    { "do": "Open queue/reels/private/2026-11-30-onedrive-recut-before-after-sheet.png: eight beats, batch 2 left, re-cut right, at the same moments." },
+    { "do": "In a video in Photonz Dev, right-click an empty picture track, choose Add Title Page and a style, pick its headline, and in the Reveal section choose Slam In, By Word.", "shot": "2026-11-30-kinetic-type-4-reveal-panel-sc.png" },
+    { "do": "Ask the agent for a reel headline with one word bigger on its second line (\"On your\\nPC.\" with PC. set 1.3 times bigger), and check the bigger word is there." }
+  ],
+  "evaluate": [
+    "Watching the two side by side, do you prefer the re-cut?",
+    "Does the type now read as a commercial's typography rather than captions?",
+    "Is the product, now about half the frame beside the words, still big enough to sell the feature?",
+    "Does a new entrance on every beat feel lively, or would you rather have two or three that repeat?"
+  ],
+  "rough": [
+    "The product footage is smaller than in batch 2 (about half the frame, sliding in a beat after the words) so the words can lead. Microsoft's own OneDrive film sets type beside the product the same way; no mock covers reels.",
+    "Measured on the re-cut (cap height from the type size, ink from the exported frames): smallest cap 7.1% (the end card name), 5 lines at 12% or more, the rest 9.7 to 11.7%, never more than two lines running in one place, 12 different entrances, no plate behind any line, a key word set apart in 14 of 15 lines, and 14 of 15 lines still arriving a quarter second before their beat (the 15th is a slam, whose falling word is bigger than it lands). Batch 2: every line 4.7% on a white pill, bottom centre, one entrance.",
+    "My call, not yours yet: the re-cut is the better ad, because the message now leads each beat and the product follows it. Your preference in the side by side is still the bar.",
+    "A word moving its weight as it arrives, a piece at a time, is not built: weight is a dial on the whole line (set_keys weight). It stays open on this task.",
+    "A person's panel for weights past bold, width, hollow letters and a word set apart is not built: agents reach all of it, the panel's Weight menu still shows four named weights.",
+    "Fixed this pass: a word set bigger on the last of lines set tight was dropped whole (\"On your\\nPC.\" drew \"On your\"), because the box kept room for the base size only; and set_layer weight 900 on a title's words answered fine but the title put its font pair's weight back when it laid itself out."
+  ]
+}
