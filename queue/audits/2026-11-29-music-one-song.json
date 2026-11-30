@@ -1,0 +1,28 @@
+{
+  "feature": "Make Music: a Genre menu, and takes ranked by whether they hold together as one song",
+  "epic": "video-sizzle",
+  "summary": "Make Music now offers the 13 sizzle genres you named in a Genre dropdown, and of the takes it makes, the one that keeps one key with no hole where a section was joined on is offered first. A new check reads the takes the way you heard them: your liked epic passes, both trance takes you disliked fail.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Needs the music model set up (Settings > Music). Walk: Scripts/playtest/make-music-genre-menu-walk.json (passed, 3 real window pictures). The one song check: Scripts/music-score/score.sh coherence <takes> --prompts Scripts/music-score/prompts.json.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video and choose Sequence > Make Music.", "shot": "2026-11-29-music-one-song-genre-tense-epic-sc.png" },
+    { "do": "Click the Genre dropdown and pick Tense epic: the request fills with its words and Tempo reads 120." },
+    { "do": "Pick Ambient: Tempo goes to Auto and Peak to None.", "shot": "2026-11-29-music-one-song-genre-ambient-sc.png" },
+    { "do": "Pick Emotional epic, click Make, and listen to the first take it offers." },
+    { "do": "Pick Trance, click Make, and listen for a jump into a different song at the drop." }
+  ],
+  "evaluate": [
+    "Does Emotional epic now sound hopeful rather than sad?",
+    "Does the Trance take still sound like happy compilation trance, or closer to a product launch?",
+    "Does the first take offered keep one key from start to finish more often than before?",
+    "Is a Genre dropdown in the Make Music sheet the right place for these, or would you rather type?"
+  ],
+  "rough": [
+    "Takes with a drop still turn into a different song at the drop: the generator makes the build and the drop as two separate generations and joins them, and the check now finds the join as a hole (trance 29.7 s, heroic epic 29.9, emotional epic 39.9, drum and bass 40.2). Ranking cannot fix it when every take has it; the one generation fix is task music-for-a-product-reel-builds-a-quiet-open-a-r.",
+    "Of the 13 requests made today, 4 hold together as one song (3 before this change) and 4 sit inside the real music's range on every line of the score (4 before); only one does both. The bar of 10 of 13 is not reached.",
+    "Asking for a major key in the words barely moves the model: 6 of 11 uplifting genres still read minor. Harmony words were found ignored before too (reel lab 2).",
+    "The ranking check in the app is a simpler, numpy-only version of the measuring check: it agrees on pass or fail for 22 of 30 real takes, so it ranks takes but is not trusted as a gate alone.",
+    "The two trance reels from this claim were taken off the Reels page as you asked: still waveforms, and the after take had the join at 29.7 s.",
+    "Not yet built from today's notes: the beat grid check (one grid first bar to last), the evolve every 8 bars measure, the sizzle character judged beside the brand references, and music heard under picture."
+  ]
+}
