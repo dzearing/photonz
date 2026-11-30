@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.682Z",
-  "updated": "2026-11-30T05:03:34.466Z",
+  "updated": "2026-11-30T06:48:16.163Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nOverlaps: keynote-clean-soft-gradient-glass-kinetic-bold-t (done) redesigned title looks from a reference board; reuse its colour and type rules. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.\n\nUser, 2026-11-29 11:50 on the OneDrive ad of reel lab batch 2: \"the onedrive one is not fun at all, the text feels like close captioning and not typography in a professional commercial\". Moved up from seq 180 to 10.4 (after the reel lab, before the music build task) so the next reels have real type.\n\n2026-11-29, the user on the batch 2 Copilot ad: \"one other thing - on the copilot take, again, the typography is small, bland, can't be read, doesn't convey a message.\" Measured: benefit lines about 4.6% of frame height, bottom centre, under a screenshot, identical treatment on all five beats. 'again' means the OneDrive note applies to every ad, not one.",
@@ -133,9 +133,33 @@
     {
       "t": "2026-11-30T05:03:34.465Z",
       "note": "Pass 2 shipped (f5d9deebd): Slam In, Pop In, Spin In per piece, hollow letters, keyed tracking, jitter bar met on moving letters (0.003 / 0.05 px), 30 s reel on music measured against the bar. Still open: the user's side by side of the OneDrive re-cut (batch 3 makes it), keyable weight/width, a person's panel for hollow and emphasis, add_title part reach."
+    },
+    {
+      "t": "2026-11-30T06:09:48.847Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-30T06:48:15.838Z",
+      "note": "Pass 3 adversarial look: an After Effects editor animates a variable font's weight and width axes and the leading; here weight stopped at the named faces, the system face's width axis (wdth 30 to 150, measured with CoreText) was out of reach, and line height could not be keyed. Built those; a person's panel for them is still not built."
+    },
+    {
+      "t": "2026-11-30T06:48:15.920Z",
+      "note": "Chose stretch (CSS font-stretch percent) as the agent's word for the width dial over 'width', because add_text's width is already the box. Chose to re-fit the box from the app's own text measure (TextMeasurement, ratio of the words' size now to at rest) over a fixed allowance per weight, because static families jump faces (Gill Sans measured up to 0.72 wider per 100 CSS) and no allowance is right for all."
+    },
+    {
+      "t": "2026-11-30T06:48:16.003Z",
+      "note": "Pass 3 shipped (c28c7a462): stretch on add_text/set_layer and read_document; set_keys weight, stretch and lineHeight with the box following the words; renderer applies wdth where a face has it, face cache bounded at 512. Sample reel on the Reels page; measured from its export: ink x6.05 thickening (bar x2), x1.86 wider (bar x1.5), x1.50 taller (bar x1.35), no frame stepping. Pictures looked at: sheet, heavy, wide, lines, compressed: each shows the dial's start and end as the goal says. Audit 2026-11-29-kinetic-type-3-weight-width-line-height-dials.json."
+    },
+    {
+      "t": "2026-11-30T06:48:16.082Z",
+      "note": "Still open (task stays pending): the user's side by side of the OneDrive re-cut (reel-lab batch 3 makes it); a person's panel for weights past bold, width, hollow and a word set apart (the Weight menu is the four named weights in text and captions, StyleReading<TextWeight>); per-piece weight as a reveal; add_title part reach. Left rough, under the bar: New York has a wght axis but is drawn from its nearest static face, so a keyed New York weight steps."
+    },
+    {
+      "t": "2026-11-30T06:48:16.162Z",
+      "note": "Pass 3 shipped: weight, width and line height keyed, condensed/expanded type; open: user's side by side, a person's panel"
     }
   ],
-  "started": "2026-11-30T04:09:17.867Z",
+  "started": "2026-11-30T06:09:48.846Z",
   "walks": [
     "title-words-slam-in-walk"
   ]

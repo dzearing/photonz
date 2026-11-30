@@ -1,0 +1,53 @@
+{
+ "document": "d2",
+ "cards": [
+  {
+   "text": "HEAVY",
+   "dial": "weight",
+   "reading": "ink",
+   "before": 5375,
+   "after": 32503,
+   "ratio": 6.047,
+   "bar": 2,
+   "frames": 29,
+   "backwards": 0,
+   "biggestStepOverNeighbours": 2.9
+  },
+  {
+   "text": "WIDE OPEN",
+   "dial": "stretch",
+   "reading": "width",
+   "before": 453,
+   "after": 841,
+   "ratio": 1.857,
+   "bar": 1.5,
+   "frames": 59,
+   "backwards": 0,
+   "biggestStepOverNeighbours": 1.45
+  },
+  {
+   "text": "Every line opens.",
+   "dial": "lineHeight",
+   "reading": "height",
+   "before": 181,
+   "after": 272,
+   "ratio": 1.503,
+   "bar": 1.35,
+   "frames": 59,
+   "backwards": 0,
+   "biggestStepOverNeighbours": 2
+  },
+  {
+   "text": "COMPRESSED",
+   "dial": "weight",
+   "reading": "ink",
+   "before": 42093,
+   "after": 71117,
+   "ratio": 1.69,
+   "bar": 1.25,
+   "frames": 59,
+   "backwards": 0,
+   "biggestStepOverNeighbours": 1.67
+  }
+ ]
+}

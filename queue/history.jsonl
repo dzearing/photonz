@@ -20014,3 +20014,10 @@
 {"t":"2026-11-30T05:03:19.669Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
 {"t":"2026-11-30T05:03:19.751Z","ev":"task_note","id":"reel-lab-batch-3-five-more-microsoft-product-ads"}
 {"t":"2026-11-30T05:03:34.467Z","ev":"task_pending","id":"kinetic-type-that-hits-letters-words-and-lines-a","from":"in_progress","note":"Pass 2 shipped (f5d9deebd): Slam In, Pop In, Spin In per piece, hollow letters, keyed tracking, jitter bar met on moving letters (0.003 / 0.05 px), 30 s reel on music measured against the bar. Still open: the user's side by side of the OneDrive re-cut (batch 3 makes it), keyable weight/width, a person's panel for hollow and emphasis, add_title part reach."}
+{"t":"2026-11-30T06:09:48.634Z","ev":"sweep_pass","walks":197,"seconds":3493,"resumed":true,"answered":1129,"parts":6,"passed":1113,"failed":16,"complete":false,"total":1222,"interrupted":true,"stoppedBy":"person"}
+{"t":"2026-11-30T06:09:48.849Z","ev":"task_started","id":"kinetic-type-that-hits-letters-words-and-lines-a","title":"Kinetic type that hits: letters, words and lines animate with real typographic control","priority":"p1-high"}
+{"t":"2026-11-30T06:48:15.840Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
+{"t":"2026-11-30T06:48:15.922Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
+{"t":"2026-11-30T06:48:16.005Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
+{"t":"2026-11-30T06:48:16.084Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
+{"t":"2026-11-30T06:48:16.164Z","ev":"task_pending","id":"kinetic-type-that-hits-letters-words-and-lines-a","from":"in_progress","note":"Pass 3 shipped: weight, width and line height keyed, condensed/expanded type; open: user's side by side, a person's panel"}

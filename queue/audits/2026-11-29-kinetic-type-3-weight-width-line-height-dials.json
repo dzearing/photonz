@@ -1,0 +1,47 @@
+{
+  "feature": "Kinetic type 3: weight, width and line height as dials an agent keys",
+  "epic": "video-sizzle",
+  "summary": "A title's weight, its width and its line height can now change over time: a word thickens from a hairline to black as it lands, stretches out wide on the drop, or a stack of lines opens up as it holds. Any title can also be set condensed or expanded (the system face's width dial), and the box follows the words so nothing wraps on the way.",
+  "setup": "Photonz Dev once the loop has refreshed it after this commit, release Next, no flag changed from its default. The sample reel was made on the probe by Scripts/kinetic-type-dials.mjs through the agent tools (add_text with stretch, then set_keys weight, stretch and lineHeight) and measured from the exported video; the numbers are in 2026-11-29-kinetic-type-3-bar.json.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open the dashboard's Reels page and play \"Kinetic type 3: weight, width and line height as dials\".",
+      "shot": "2026-11-29-kinetic-type-3-sheet.png"
+    },
+    {
+      "do": "Watch 0:00 to 0:02: HEAVY goes from a hairline to black and lands at 1.5 s.",
+      "shot": "2026-11-29-kinetic-type-3-heavy-thickens.png"
+    },
+    {
+      "do": "Watch 0:03 to 0:06: WIDE OPEN stretches from condensed to half as wide again about its middle.",
+      "shot": "2026-11-29-kinetic-type-3-wide-open.png"
+    },
+    {
+      "do": "Watch 0:06 to 0:09: the three lines of \"Every line opens.\" spread apart about their middle.",
+      "shot": "2026-11-29-kinetic-type-3-lines-open.png"
+    },
+    {
+      "do": "Watch 0:09 to 0:12: COMPRESSED pops in condensed and black, then lightens while staying condensed.",
+      "shot": "2026-11-29-kinetic-type-3-compressed.png"
+    },
+    {
+      "do": "Ask your agent, working in Photonz Dev: \"put DROP in 280 pt, condensed to 70 percent, then key its weight from 200 to 900 landing at 2 s and its width out to 140 by 4 s\"."
+    }
+  ],
+  "evaluate": [
+    "Does HEAVY thickening on its beat feel like a hit you would put in a reel?",
+    "Is WIDE OPEN stretching out a move you would use, or does it read as a gimmick?",
+    "Does the stack opening up about its middle feel deliberate and calm?",
+    "Would you want condensed and expanded type as a choice when you set a title by hand?"
+  ],
+  "rough": [
+    "Measured on the exported reel (2026-11-29-kinetic-type-3-bar.json), against the same lines with no dial keyed, which read x1.0 on every bar: HEAVY's ink grows x6.05 (bar x2), WIDE OPEN's ink runs x1.86 as wide (bar x1.5), the stack's ink x1.50 as tall (bar x1.35), COMPRESSED's ink x1.69 heavier at its start than its end (bar x1.25). Through every keyed stretch no frame goes backwards and no frame changes more than 2.9 times the frames either side of it, so the dials turn, they do not step between a few faces.",
+    "A person cannot yet set width, a weight past bold, hollow letters or a word set apart from the panel: the panel's Weight menu still lists the four named weights. Weight, Width and Line height join Tracking in the list of values a person can key on a text (the list the unit tests read; not walked in the app this pass). Still open on this task.",
+    "The width dial works on faces that have one: SF Pro (the system face) and any installed variable face with a width axis. Other faces, New York among them, are drawn at their own width.",
+    "The OneDrive re-cut judged side by side with the old one is still yours to judge: reel-lab-batch-3-five-more-microsoft-product-ads re-cuts it with these tools, and this task stays open until you have compared them.",
+    "Ask, the in-app assistant, is not shown stretch (its first request is at the edge of its model's window, AskDocumentFitTests); agents outside the app get it.",
+    "The reel pictures are frames of the exported video. The probe has no Screen Recording grant on this Mac, so this pass has no window capture; nothing in the panel changed.",
+    "No mock covers kinetic type, so there is no mock frame to set these beside."
+  ]
+}
