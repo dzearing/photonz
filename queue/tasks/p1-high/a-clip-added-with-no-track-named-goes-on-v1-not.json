@@ -4,12 +4,12 @@
   "goal": "An agent adding a recording without naming a track is told it goes on V1, but when a track has been added below V1 (where a backdrop usually sits) the clip lands on that lower track instead and cuts the backdrop in two. The clip should go on V1 as promised, leaving the backdrop whole.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 257.5,
+  "seq": 280,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T19:55:17.275Z",
-  "updated": "2026-11-29T19:55:17.278Z",
+  "updated": "2026-11-30T13:15:22.907Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-29 on the probe (0.25.0, main 593757ad7) via Scripts/mcp-call.mjs on a clean 20 s video (d13): add_clip test-02.mp4 at 0 (lands V1, 0 to 6); add_shape rectangle 0,0,1920,1080 (new top track 'Rectangle'); run_command add_track_below {track: V1} (makes V2); move_clip the rectangle onto V2 at 0; trim it toSeconds 20 -> V2 holds Rectangle 0 to 20. Then add_clip test-02.mp4 seconds 7 with NO track -> answer {track:'V2', replaced:['Rectangle (now 0.0 to 7.0 s)']} and read_document shows V2: test-02 7 to 13, Rectangle 13 to 20, Rectangle 0 to 7, while V1 is empty at 7 s. add_clip's own description says 'Left out, a recording goes on V1'. Note the answer's 'replaced' also leaves out the backdrop's tail piece (13 to 20). Hit by reel lab 2 builders of ads 2.2 and 2.4. Found by reel-lab-batch-2-five-new-sample-reels-graded-ag.",
@@ -22,6 +22,14 @@
     {
       "t": "2026-11-29T19:55:17.277Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-11-30T13:15:12.012Z",
+      "note": "Digest 2026-11-30 evidence check: reproduced on today's probe (main 938c21abc): backdrop rectangle moved to V2 (added below V1) and trimmed to 0-20 s, then add_clip with no track at 7 s answered track V2, replaced 'Rectangle (now 0.0 to 7.0 s)'; read_document: V2 holds the clip 7-9 and Rectangle 0-7 and 9-20, V1 untouched. Stays p1."
+    },
+    {
+      "t": "2026-11-30T13:15:22.906Z",
+      "note": "seq 257.5 -> 280"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "A Mac screen recording does not fit a 16:9 video, so every clip in a reel sits between black bars, and an agent has no way to present it the way launch films do: the app on a soft gradient or blurred backdrop, as a card with rounded corners and a deep shadow, a little smaller than the frame, tilting and drifting slowly. Make that a first class, one step treatment for people and agents, and make zooms work inside the card.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 70,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.214Z",
-  "updated": "2026-11-29T19:55:59.668Z",
+  "updated": "2026-11-30T13:15:21.387Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nOverlap: motion-that-feels-like-apple-springs-speed-ramps has 'a layer or a whole recording can move in 3D: tilt, perspective, depth and a soft shadow on the ground' for the floating app look; this task owns the backdrop, the inset framing, fit without bars, zoom inside the card and the presets, and uses that task's 3D keys when they exist (or adds keyed tip and swing itself if it lands first; say which in both logs). The 3D transition task (3d-transitions-ease-in-and-out) needs a backdrop to show through its moves: share it. Code: clip framing is ordinary layer frame/corner/shadow (set_layer worked), zooms are in the recording zoom code (grep RecordingZoom / punch_in).",
@@ -82,6 +82,10 @@
     {
       "t": "2026-11-29T19:55:59.667Z",
       "note": "Reel lab 2 (2026-11-29, five Microsoft spec ads on 0.25.0, reel-lab-batch-2-five-new-sample-reels-graded-ag): footage presentation rose to 3.0 (batch 1 2.2) because Microsoft's own product art is clean, but framing one region still cost about 9 calls a card in all five ads (four crop keys, scale and position, worked out by hand since scale turns about the uncropped clip); three builders wrote scripts for it. No gradient fill or blend mode for a backdrop (ad 2.5: flat rectangle plus two blurred ellipses). Clips with transparency: builder of 2.1 says a ProRes 4444 .mov kept its transparency over the glows, builder of 2.2 says ProRes 4444 and HEVC with alpha drew white where transparent; not settled, worth checking here. The judge's fix for ad 2.3: a device or glass presenter with depth for web screenshots, and a crop guard that refuses a crop cutting text at the frame edge."
+    },
+    {
+      "t": "2026-11-30T13:15:21.386Z",
+      "note": "seq 70 -> 90"
     }
   ]
 }

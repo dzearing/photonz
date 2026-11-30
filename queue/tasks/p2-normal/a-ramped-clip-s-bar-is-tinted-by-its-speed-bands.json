@@ -4,12 +4,12 @@
   "goal": "On the timeline, a clip whose speed changes across it shows where it is slow, normal, fast or frozen on the clip bar itself, coloured the way the speed mock colours it, with the mock's small legend under the clip, so an editor reads the retime at a glance without opening the speed curve.",
   "epic": "video-transitions-motion",
   "priority": "p2-normal",
-  "seq": 220,
+  "seq": 230,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-10-18T04:37:35.648Z",
-  "updated": "2026-11-29T14:49:00.946Z",
+  "updated": "2026-11-30T13:16:15.032Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Mock: docs/design/mocks/pages/video-speed.html .vs-cells/.vs-cell (48 sampled cells, gradients per band) and .seglegend. The bands per clip are SpeedCurve(clipPieces).bands (Sources/PhotonzCore/SpeedCurve.swift), already tested; the clip bar is ClipPiecesBar.swift. Filed from the-speed-curve-shows-under-a-clip-and-its-stops, whose audit lists both as mock differences.",
@@ -169,6 +169,14 @@
     {
       "t": "2026-11-29T14:49:00.945Z",
       "note": "seq 150 -> 220"
+    },
+    {
+      "t": "2026-11-30T13:15:25.166Z",
+      "note": "seq 220 -> 240"
+    },
+    {
+      "t": "2026-11-30T13:16:15.031Z",
+      "note": "seq 240 -> 230"
     }
   ],
   "walks": [

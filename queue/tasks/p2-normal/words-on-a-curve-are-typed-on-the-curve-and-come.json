@@ -4,12 +4,12 @@
   "goal": "A headline set along a curve can be put there, reshaped and keyed, but re-wording it opens the words straight in a box until you finish, and a Reveal or a colour ramp does nothing to it. Let a person type the words in place on the curve and give curved words the same letter-by-letter reveals and ramps straight words have.",
   "epic": "video-titles-graphics",
   "priority": "p2-normal",
-  "seq": 240,
+  "seq": 250,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-10-18T11:56:45.518Z",
-  "updated": "2026-11-29T14:49:01.082Z",
+  "updated": "2026-11-30T13:16:15.193Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left from a-title-s-words-can-follow-a-curved-path (2026-10-18). Today: CanvasTextEditing opens the inline editor in the curve box with the words straight; DocumentRenderer skips reveal pieces when text.onPath != nil and InspectorPanel hides the Reveal section for curved words; TextRasterizer.rasterizeOnPath draws text.fillPaint flat (colorHex). Placement maths is TextOnPathLayout/PathWalk in PhotonzCore; TextRasterizer.pathLetters gives each glyph its place.",
@@ -162,6 +162,14 @@
     {
       "t": "2026-11-29T14:49:01.081Z",
       "note": "seq 170 -> 240"
+    },
+    {
+      "t": "2026-11-30T13:15:25.324Z",
+      "note": "seq 240 -> 260"
+    },
+    {
+      "t": "2026-11-30T13:16:15.192Z",
+      "note": "seq 260 -> 250"
     }
   ],
   "walks": [

@@ -4,12 +4,12 @@
   "goal": "The scripted walks are the app driving itself, and some of them no longer reach what they were written to check. Find out what each failing walk is looking for, then either fix the app if the walk is right or update the walk if the app moved on. This serves the focus because the sweep is the only thing that tells a focus runner whether the change it just made broke anything: a sweep with failures nobody has named cannot say that, so every focus feature ships on a weaker claim than it should.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 260,
+  "seq": 310,
   "status": "pending",
   "release": "next",
   "area": "queue",
   "created": "2026-11-23T14:33:29.634Z",
-  "updated": "2026-11-30T07:15:42.484Z",
+  "updated": "2026-11-30T13:16:22.836Z",
   "deps": [],
   "blockedBy": [],
   "notes": ">>> SWEEP RESULT (rewritten by every sweep; anything you write in here is lost)\n\nLast sweep 2026-11-30T07:15:42Z: 1204 of 1222 walks passed in 419 minutes.\n\nFailing walks (18): a-clip-s-sound-is-linked-under-it-walk, a-video-edit-saves-as-a-project-walk, caption-pick-answers-at-once-walk, clicking-a-timeline-item-moves-the-playhead-walk, dock-headers-walk, panel-shows-what-is-picked-video-walk, premiere-keys-on-the-timeline-walk, properties-pane-walk, section-fold-motion-walk, shorten-the-cut-for-a-dissolve-walk, the-timeline-is-the-layer-list-walk, timeline-right-click-menus-walk, title-size-box-walk, transition-band-reads-as-the-mock-walk, transition-picker-at-a-cut-walk, video-add-key-walk, video-panel-order-walk, zoom-bar-scrolls-at-the-edge-walk\n\nAlready named by another open task, so read that one before re-diagnosing (6):\n  a-video-edit-saves-as-a-project-walk -> a-picked-transition-shows-its-own-settings-in-th (that task says it owns this walk)\n  caption-pick-answers-at-once-walk -> picking-a-caption-answers-at-once-again (that task says it owns this walk)\n  section-fold-motion-walk -> folding-a-section-that-lets-the-panel-fit-again (that task says it owns this walk)\n  shorten-the-cut-for-a-dissolve-walk -> clicking-shorten-the-cut-trims-the-clips-and-pla (that task says it owns this walk)\n  transition-band-reads-as-the-mock-walk -> a-picked-transition-shows-its-own-settings-in-th (that task says it owns this walk)\n  transition-picker-at-a-cut-walk -> a-picked-transition-shows-its-own-settings-in-th (that task says it owns this walk)\n\nThis task owns the other 12: a-clip-s-sound-is-linked-under-it-walk, clicking-a-timeline-item-moves-the-playhead-walk, dock-headers-walk, panel-shows-what-is-picked-video-walk, premiere-keys-on-the-timeline-walk, properties-pane-walk, the-timeline-is-the-layer-list-walk, timeline-right-click-menus-walk, title-size-box-walk, video-add-key-walk, video-panel-order-walk, zoom-bar-scrolls-at-the-edge-walk\n\nStopped failing since the last sweep (1): title-presets-library-shelf-walk\n\nFull output: queue/sweep/2026-11-29-224857.log. Re-run one of them on its own with\nScripts/playtest.sh Scripts/playtest/<name>.json --no-build, which takes about ten seconds.\nDo NOT run Scripts/playtest-all.sh yourself; ask for a sweep with\nqueue/bin/sweep.sh request \"<why>\" and finish your task.\n\nSweep asked for by: a scheduled sweep\n\n<<< END SWEEP RESULT. Write below this line and a sweep will keep it.",
@@ -142,6 +142,18 @@
     {
       "t": "2026-11-30T07:15:42.483Z",
       "note": "sweep 2026-11-30T07:15:42Z: 18 failing (a-clip-s-sound-is-linked-under-it-walk, a-video-edit-saves-as-a-project-walk, caption-pick-answers-at-once-walk, clicking-a-timeline-item-moves-the-playhead-walk, dock-headers-walk, panel-shows-what-is-picked-video-walk, premiere-keys-on-the-timeline-walk, properties-pane-walk, section-fold-motion-walk, shorten-the-cut-for-a-dissolve-walk, the-timeline-is-the-layer-list-walk, timeline-right-click-menus-walk, title-size-box-walk, transition-band-reads-as-the-mock-walk, transition-picker-at-a-cut-walk, video-add-key-walk, video-panel-order-walk, zoom-bar-scrolls-at-the-edge-walk); stopped failing: title-presets-library-shelf-walk"
+    },
+    {
+      "t": "2026-11-30T13:15:11.772Z",
+      "note": "Digest 2026-11-30: the whole set finished at 07:15Z, 1204 of 1222 passing. The 18 fall into a few causes, worth fixing by cause: (1) five walks (dock-headers, panel-shows-what-is-picked-video, properties-pane, the-timeline-is-the-layer-list, video-panel-order) read the video panel as Properties, Color, Effects, Time where they expect Properties, Time, Color, Effects. First failing after the kinetic type passes of 29 Nov (f5d9deebd, c28c7a462 touched the inspector): video-panel-order-walk exists to hold that order, so this is probably a regression a person sees, not a stale walk; decide which before changing a walk. (2) counts that new features grew: video-add-key reads 1 of 28 properties (kinetic type keyed weight, width, line height, tracking), timeline-right-click-menus now has Duck Under Speech, title-size-box reads 80 px not 30 px. (3) transition panel walks (transition-band-reads-as-the-mock, transition-picker-at-a-cut, shorten-the-cut-for-a-dissolve, a-video-edit-saves-as-a-project) find no Type menu or Out field: likely the same cause as a-picked-transition-shows-its-own-settings-in-th (p2). (4) caption-pick-answers-at-once freezes about 90 ms, owned by picking-a-caption-answers-at-once-again (p2). (5) small drift: clicking-a-timeline-item playhead 5868 vs 4874 ms, premiere-keys In 2234 vs 2231 ms, zoom-bar zoom start 3.22 vs 4.5 s, a-clip-s-sound fade 0.8 vs 0.7 s, section-fold-motion rebuilds the panel twice."
+    },
+    {
+      "t": "2026-11-30T13:15:23.065Z",
+      "note": "seq 260 -> 300"
+    },
+    {
+      "t": "2026-11-30T13:16:22.835Z",
+      "note": "seq 300 -> 310"
     }
   ],
   "standing": "walk-sweep"

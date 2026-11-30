@@ -4,12 +4,12 @@
   "goal": "Remake the four batch 2 ads the user found weakest, fixing above all the music the user named for each, so every one scores higher than it did in batch 2 on the same rubric against the same Microsoft references. Add two or three new ads for Copilot Cowork, each its own story with its own music. Keep them private on this Mac and file every gap, so the reels show what the music, type and transition work since batch 2 changed.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 10.6,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T19:56:35.491Z",
-  "updated": "2026-11-30T10:55:47.758Z",
+  "updated": "2026-11-30T13:15:20.909Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by reel-lab-batch-2-five-new-sample-reels-graded-ag on 2026-11-29. Batch 2 is the baseline: queue/audits/2026-11-29-reel-lab-2/README.md (one-screen summary, grades, where every gap went), BRIEF.md (the shared builder brief: reuse it, point it at the tools below), RUBRIC.md, REFS.md (how the references were found and measured), grades.json. Batch 2 averaged 3.8/10 (batch 1 3.4): hook 2.6, footage 3.0, motion 2.6, type 4.0, transitions 2.6, music 3.2, sound 2.4, pacing 3.0, colour 3.8, ending 3.4. Tools that worked, kept in queue/audits/2026-11-29-reel-lab-2/tools/: capture.mjs (a product page's own UI imagery at 2x, signed out, via playwright-core and Chrome), still2clip.sh (a still held as a clip, since an agent cannot put a still on a video yet), music_rank.py (key per 5 s window with relative keys merged, tempo per 10 s window from a line through the beat times, the ending in key, the take's own hit; run with ~/Library/Caches/photonz-sizzle-refs/venv/bin/python -I), energy_chart.py (loudness of three takes under the cut against cuts and reveal; run with uv and matplotlib). Lessons: (1) make the music FIRST in the ad's document, before any title, or make_music takes the end card as a peak and joins two generations; (2) a first version of music_rank read tempo in 4% steps and failed every 120 BPM take, so builders bent their prompts to 117.45 BPM; it now fits a line through the beats; (3) expect few takes to hold one key (OneDrive 1 of 108) and the take's own hit to land early, so plan the reveal from the takes, or use the build-to-a-cue fix if music-for-a-product-reel-builds-a-quiet-open-a-r has landed; (4) the five builders and one reference agent ran in parallel in about 25 to 65 minutes, then one judge in 8 minutes; (5) the judge cannot listen: put the two best takes per ad on the Listen page as video pairs (queue/listening/pairs.json, sides with a 'video' file; the page plays the take under the picture). Brands already used: batch 1 Spotify, Photonz, Google and YouTube search, Ghoztty; batch 2 Microsoft 365 Copilot, Teams, OneDrive, Office, Outlook.\n\n2026-11-29, the user on batch 2: \"batch 2 is improved from 1, but the music just doesn't hit right. onedrive is depressing, m365 is energetic but kind of in a spazzy way, outlook feels boring and corporate, teams whistle is cute but it isn't a consistent jingle, feels weird and all over the place. the copilot one is quite awesome. In the next batch, try redoing these to improve the scores, and include maybe one or 2 for copilot cowork specifically\". 'm365' is read as 2.4 Office (Word, Excel, PowerPoint; subtle drum and bass, 15 s), since the user named 'the copilot one' (2.1 Microsoft 365 Copilot) separately; confirm against the reels if in doubt. Batch 2 genres to move away from or fix: 2.3 emotional epic (came out minor, sad), 2.4 subtle drum and bass (busy, jittery), 2.5 electronic (flat, generic), 2.2 fun (whistle motif with no repeat). What 2.1 had that worked: one coherent take, one key, a clear build. The batch 2 cuts, takes and notes are in ~/Movies/Photonz Sizzle Masters/reel-lab-2/ and queue/audits/2026-11-29-reel-lab-2/.",
@@ -62,6 +62,14 @@
     {
       "t": "2026-11-30T10:55:47.757Z",
       "note": "From kinetic-type pass 4, 2026-11-30: the OneDrive ad is already re-cut for type with batch 2's footage, cuts and music (private reels 'OneDrive ad re-cut for type' and the side by side). Technique: the line alone and big on a light backdrop clip on V1, landing on a beat, the product on V2 at about half scale sliding in from the far side on the next beat, the side and entrance changing every beat (skill, Type that hits). A bigger key word on a tight second line is fixed, and a title's words now keep weight 900. Re-cut OneDrive's music here; its type can start from this cut."
+    },
+    {
+      "t": "2026-11-30T13:15:11.693Z",
+      "note": "Digest 2026-11-30, from the OneDrive re-cut sheet (queue/reels/private/2026-11-30-onedrive-recut-before-after-sheet.png): the type is far stronger than batch 2's pills, but the product now never fills the frame. In 6 of 8 beats it sits as a small card about a third of the frame wide on a plain light blue backdrop, and 4 of 8 beats use the same headline-left, card-right layout. Footage was already batch 2's second lowest line (3.0) and Microsoft's references fill the frame with the product. Each re-cut should have at least some beats where the product fills the frame, not only type with a thumbnail, and its layouts should vary more than left/right."
+    },
+    {
+      "t": "2026-11-30T13:15:20.908Z",
+      "note": "seq 10.6 -> 30"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "The walk that proves title words come in piece by piece passes, but every one of its eight frame pictures shows an all-black canvas with the playhead still at 0:00, so it shows no words arriving at all. Find out whether the app draws nothing there or the walk never moves the playhead, and fix whichever it is so the walk shows the reveal.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 15,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T05:02:42.325Z",
-  "updated": "2026-11-30T05:02:42.328Z",
+  "updated": "2026-11-30T13:16:13.250Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-11-29 by kinetic-type-that-hits-letters-words-and-lines-a. Ran: Scripts/playtest.sh Scripts/playtest/title-words-mask-reveal-walk.json --no-build -> status ok, Window captures: 10 real pictures. /tmp/photonz-playtest/title-words-mask-reveal-walk/3-stagger-f00-sc.png to f21-sc.png: canvas all black inside the Title Page box, transport reads 0:00 in each, panel shows the Title Page clip (Part: Whole Title) rather than the headline. Same on the new title-words-slam-in-walk (a copy picking Slam In). Not reproduced by hand in Photonz Dev; the reveal itself renders in export (Scripts/kinetic-type-reel.mjs frames), so this may be the walk only.",
@@ -22,6 +22,14 @@
     {
       "t": "2026-11-30T05:02:42.327Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-11-30T13:15:23.345Z",
+      "note": "seq 15 -> 20"
+    },
+    {
+      "t": "2026-11-30T13:16:13.249Z",
+      "note": "seq 20 -> 20"
     }
   ],
   "walks": [

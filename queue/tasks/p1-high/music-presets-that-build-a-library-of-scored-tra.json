@@ -4,12 +4,12 @@
   "goal": "Beside generating music on request, Photonz ships a library of ready made tracks that are already excellent: each one generated with the built in music model, then judged, refined and generated again, round after round, until it sounds like the music under a real product ad, with builds, drops, swells and endings that fit any edit length. People and agents pick one and it just works.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 20,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-11-30T12:56:00.414Z",
+  "updated": "2026-11-30T13:15:20.989Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -126,6 +126,10 @@
     {
       "t": "2026-11-30T12:56:00.413Z",
       "note": "From music-for-a-product-reel-builds-a-quiet-open-a-r (2026-11-30): a preset made with a peak through compose is arranged to the energy plan (open, build, hit on the bar, breakdown, lift; shape.py); one with no peak is held even (Ambient). Use make-set.py / compose with the peak, and judge with shape.py report beside the score."
+    },
+    {
+      "t": "2026-11-30T13:15:20.988Z",
+      "note": "seq 20 -> 40"
     }
   ]
 }

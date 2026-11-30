@@ -4,12 +4,12 @@
   "goal": "On a long edit the timeline is where a person spends their time, and it is the part most likely to slow down as clips pile up: every clip bar, thumbnail strip and waveform drawn again when anything moves. Make the timeline of the 60 minute reference edit, several hundred clips, scroll, zoom and follow a playing playhead at the display's 120 Hz, and keep an edit on it inside one frame.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 30,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-13T04:57:39.758Z",
-  "updated": "2026-11-29T14:48:59.629Z",
+  "updated": "2026-11-30T13:16:13.410Z",
   "deps": [
     "a-speed-walk-measures-the-long-reference-edit-th"
   ],
@@ -107,17 +107,9 @@
       "note": "Pass 2 landed (f76901a22): busy lanes paint plain clips and cuts; zoom 567 -> 50 ms a frame, edits 150-245 ms. Bars of 8.3 ms and 16 ms not reached; next is painting clips that show pictures."
     },
     {
-      "t": "2026-11-29T14:48:59.628Z",
-      "note": "... 132 earlier entries elided",
-      "elided": 132
-    },
-    {
-      "t": "2026-11-22T16:27:40.137Z",
-      "note": "Pass 23 landed be620f3e0: a pinch from rest no longer rebuilds every lane and lays every picture on its first frame; zoom in worst frame 42-44 -> 26-28 ms (same build, switches), first pass 28 -> ~20 ms. Bars of 8.3 ms zoom/scroll (95%, none over 16) and 16 ms edits not reached; stays open (next: the frame change still invalidates every lane)."
-    },
-    {
-      "t": "2026-11-23T18:22:46.579Z",
-      "note": "claimed by go loop"
+      "t": "2026-11-30T13:16:13.409Z",
+      "note": "... 134 earlier entries elided",
+      "elided": 134
     },
     {
       "t": "2026-11-23T18:22:51.621Z",
@@ -506,6 +498,14 @@
     {
       "t": "2026-11-29T14:48:59.627Z",
       "note": "seq 20 -> 30"
+    },
+    {
+      "t": "2026-11-30T13:15:23.599Z",
+      "note": "seq 30 -> 50"
+    },
+    {
+      "t": "2026-11-30T13:16:13.408Z",
+      "note": "seq 50 -> 40"
     }
   ],
   "started": "2026-11-27T15:59:05.736Z",

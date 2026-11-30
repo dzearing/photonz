@@ -4,12 +4,12 @@
   "goal": "Photonz already has a spotlight, a colour grade track, grain, glow and motion blur effects, live backgrounds, keyframes with spring-like eases, ducking under speech and more, but an agent making a reel through the tools often cannot reach them, so its reels look poorer than the app can make. Make every one of them reachable and documented in the skill.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 50,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-11-29T19:55:59.598Z",
+  "updated": "2026-11-30T13:15:21.148Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -83,6 +83,10 @@
     {
       "t": "2026-11-29T19:55:59.597Z",
       "note": "Reel lab 2 (2026-11-29, five Microsoft spec ads on 0.25.0, reel-lab-batch-2-five-new-sample-reels-graded-ag): (1) a still picture cannot go on a video: add_clip with a PNG answers 'a still goes on a video as a picture layer' but no tool makes one, and run_command add_media_at_playhead with a PNG path answers changed:false (reproduced on d1). Every builder held stills as silent mp4s made with ffmpeg. (2) add_track_below/above return no track id (a read_document after each), and three add_track_below calls stacked V8, V7, V6 top to bottom. (3) add_shape has no time or track argument: shapes land at the playhead on a new top track (ad 2.5's four logo squares took four tracks and four move_clips). (4) place_music answers a new clip id each time (and drops sound settings: filed as trying-another-music-take-keeps-the-volume-and-f). (5) add_clip's 'replaced' leaves out a covered clip's tail piece. (6) There is no tool to close a document; scratch videos d7 to d13 stayed open in the probe. (7) set_keys refuses a key after the layer ends."
+    },
+    {
+      "t": "2026-11-30T13:15:21.147Z",
+      "note": "seq 50 -> 60"
     }
   ],
   "started": "2026-11-29T01:03:24.945Z",
