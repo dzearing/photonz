@@ -68,30 +68,55 @@ the music and these general steps fit it to the edit:
   is made again told the difference, up to twice. An ending only counts when
   the last quarter second has fallen 20 dB under the loud passages, so a note
   cut off at the edit's end is never mistaken for one.
-* **The peak.** With a peak asked for, the build is made first and kept fixed in
-  the model's latent space while the model fills the rest from the same words
-  at full energy (in-painting), joined on the bar line nearest the moment. When
-  the music alone jumps under 3.5 dB there, the build is mixed under the drop by
-  the shortfall (at most 4 dB) with a short dip before it, as 7 of the sizzle
-  board's 16 launch films do.
-* **The form (2026-11-29, off by default).** `compose(form=0.891)` starts the
-  music after the drop from the build's last phrase (4 bars of the asked
-  tempo, else the one heard in the build, repeated on the same bar grid up to
-  the last 2 bars) noised to that level instead of from pure noise, so the
-  drop brings the build's progression back instead of wandering into new
-  chords. On the 12 test requests the bars after the drop match the build's
-  phrase 0.15 better than mismatched bars (0.02 without). The cost: the drop
-  is then mostly the build again, and 11 of 12 drawn this way jumped under
-  3 dB on their own and were drawn again from noise (the take's `formed`).
-  So it is off until blind round 2 on the dashboard's Listen page says
-  whether the progression is worth more work on the drop's contrast.
+* **The peak (2026-11-30: one generation, arranged).** A track with a peak
+  is ONE generation from one description and one seed over its whole length,
+  so its key, tempo, chords and instruments are the same either side of the
+  moment. Until 2026-11-30 it was two: a sparse build, then everything after
+  the moment in-painted from different words and the next seed, which the user
+  heard as "doing music format A until time X came along and then it did B";
+  that path (and the `form` option that tried to carry the build's phrase
+  across) is gone. Now (`Scripts/music-model/shape.py`):
+  * the take is started up to a bar late so one of its own bar lines (the
+    beat grid at the tempo it really plays, phased by its kick) falls exactly
+    on the moment;
+  * an energy plan is laid on its bar lines (`shape.plan`): open, a build of at
+    least 9.5 s, a hit on the moment, a breakdown and rebuild of at least
+    9.5 s together, and a bigger lift to the end. A late moment becomes the
+    lift with a first hit before it; a long open gets a groove in the middle;
+    with no room after the moment it is open, build, lift;
+  * the take is arranged to the plan (`shape.arrange`): per section the drums
+    (the percussive part, median filtered), the bass (under 120 Hz) and the
+    top (a low pass that opens through a build) are held back or let in, each
+    section is ridden to its level against the hit (open -11, build to -5,
+    breakdown -9.5, lift +1 dB) over 2 bar stretches so the music's own
+    dynamics inside a bar are kept, and a noise riser swells into every hit
+    and lift with a synthesised impact on it (made per request, nothing
+    stored);
+  * the master is told the plan: no range lift, no drop ride, no glue
+    compressor, the low end compressor on the loudest few per cent only, and
+    what the limiter takes off the hits is taken off the held back sections
+    too, so the contrast survives -14 LUFS (`heldBack`).
+  A take answers its `plan` and `shape` (the numbers below), and its `peak`
+  is the moment as asked. `make-set.py --no-arrange` makes the same takes
+  without the arrangement, for comparison.
+* **Shape numbers** (`shape.py <file or folder> [--prompts prompts.json]
+  [--made made.json]`, numpy only, the music tools' Python): 3 s loudness
+  every 3 s; the quiet to loud range (at least 10 dB); the hit over the 4
+  bars before it (6 dB), the breakdown under the hit (6 dB), the last lift no
+  quieter than the hit; every rise of 6 dB in 2 s on 3 s loudness and of 7 dB
+  in half a second on 400 ms loudness, each prepared (the 6 s before it rose
+  2 dB) or a stop then hit, and landing within a sixteenth of a bar line (its
+  strongest drum hit); onsets per bar (percussive band flux) and active
+  octaves per bar either side of the hit; and the key, tempo and chroma either
+  side of the moment. Ambient (no peak) is judged steady instead. Checks:
+  `Scripts/music-model/test_shape.py`.
 * **Tempo.** The tempo asked for, else the one heard in the take (onset
   strength autocorrelated over 60 to 180 BPM, one to four beats on, leaning
   towards 120), so every take answers a tempo and beat times. On test clicks
   it reads within half a beat a minute from 90 to 160; at the ends of the range
   it can read half or double, whose grid still falls on the beats.
 * **Takes.** Three by default; the best first: a real ending within a beat of
-  the edit's end, then the biggest jump.
+  the edit's end, one song (coherence below), then 2 for each shape check met.
 
 Measured on 10 generations (six moods at 30 s with a drop at 20 s, four at
 60 s with a drop at 40 s, three takes each, 2026-11-28): the ending within a

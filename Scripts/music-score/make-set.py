@@ -29,7 +29,7 @@ ap.add_argument("--only")
 ap.add_argument("--takes", type=int, default=3)
 ap.add_argument("--bpm", type=float)
 ap.add_argument("--name-only", action="store_true")
-ap.add_argument("--form", type=float, help="draw the drop from the build's last phrase from this noise level (off by default; compose.FORM_START is 0.891)")
+ap.add_argument("--no-arrange", action="store_true", help="one generation with no arrangement to the plan (the plan is still measured)")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 from mlx_audio.music import load  # noqa: E402
@@ -45,8 +45,8 @@ for i, p in enumerate(prompts):
         continue
     t0 = time.time()
     kw = {} if not a.raw else {"master": False}
-    if a.form is not None:
-        kw["form"] = a.form or None
+    if a.no_arrange:
+        kw["arrange"] = False
     words = p["name"] if a.name_only else p["prompt"]
     bpm = a.bpm if a.name_only else (p.get("bpm") or a.bpm)
     takes = compose.compose(model, words, p["seconds"], bpm, p["peak"], seed=100 + 31 * i, takes=a.takes, **kw)

@@ -9,18 +9,15 @@ words describe it; what this adds is general to any request:
   rings out a couple of seconds before the length it is told (measured
   2026-11-28: a median of 2.4 s early over 12 takes), so its ending lands on
   the edit's end instead of before it.
-* The peak. When the edit asks for one, the track is made in two sections
-  joined on the bar line nearest the asked moment: the build is made first,
-  then kept fixed while the model fills in the rest from a description of
-  the same music at full energy (in-painting in the model's own latent
-  space, so the join has no seam to hear).
-* The form (off unless asked, `form`). The music after the drop drawn
-  from the build's last phrase (4 bars, played again on the same bar grid)
-  at partial strength, so the drop brings the build's progression back
-  instead of wandering off into new chords. It does that (the bars after
-  the drop match the build's 0.15 better than mismatched bars, 0.02
-  without), but the drop then jumps less than 3 dB on its own in 11 of 12
-  requests, so it waits for the user's ears (FORM_START).
+* The peak. When the edit asks for one, the track is still ONE generation
+  from one description and one seed over its whole length, so its key,
+  tempo, chords and instruments are the same either side of the moment
+  (the user, 2026-11-29: two generations joined at the drop sounded "as if
+  it was doing music format A until time X came along and then it did B").
+  The moment is made by arranging that same music to an energy plan on its
+  own bar lines (shape.py): a held back open, a build that lets the drums,
+  bass and top in with a riser, a hit on the moment with an impact, a
+  breakdown, and a bigger lift to the end.
 * The ending. A take told again by how far its ending missed, twice at
   most; one that still rings out early by no more than 2 per cent of its
   length is played that much slower (a third of a semitone at most), so it
@@ -43,6 +40,7 @@ import numpy as np
 
 import coherence
 import master as mastering
+import shape
 
 SAMPLE_RATE = 44_100
 SAMPLES_PER_LATENT = 4096
@@ -50,8 +48,6 @@ SAMPLES_PER_LATENT = 4096
 # edit's end rather than before it (it rings out about 2.4 s before the
 # length it is told; a little less than that, so takes land just inside).
 RING_OUT = 1.6
-BUILD = "sparse, quiet, holding back, building tension towards a drop"
-DROP = "the same music at full energy, the drop, powerful, loud, full arrangement, big drums"
 
 
 def bar_seconds(bpm: float, beats_per_bar: int = 4) -> float:
@@ -169,32 +165,6 @@ def beat_grid(y: np.ndarray, bpm: float, seconds: float) -> list[float]:
     return [round(float(t), 3) for t in np.arange(phase, seconds, beat)]
 
 
-# The drop should land at least this much louder than the 4 s before it:
-# 13 of the board's 16 launch films jump 3 dB or more into the reveal.
-DROP_JUMP = 3.5
-MAX_MIX = 4.0
-
-
-def stage_the_drop(y: np.ndarray, at: float, bpm: float | None) -> tuple[np.ndarray, float]:
-    """Mixes the build under the drop when the music alone did not jump
-    enough: the build is lowered by the shortfall (at most 4 dB), easing back
-    to full level over its last bar, with a short dip just before the drop
-    (7 of the board's 16 films dip about 13 dB for under a second there)."""
-    short = DROP_JUMP - jump_at(y, at)
-    if short <= 0:
-        return y, 0.0
-    cut = min(short, MAX_MIX)
-    i = int(at * SAMPLE_RATE)
-    gain = np.ones(len(y), dtype=np.float32)
-    gain[:i] = 10 ** (-cut / 20)
-    beat = 60.0 / bpm if bpm else 0.5
-    gap = int(min(0.75, beat * 1.5) * SAMPLE_RATE)
-    ramp = np.linspace(10 ** (-cut / 20), 10 ** (-(cut + 10) / 20), gap, dtype=np.float32)
-    gain[max(0, i - gap):i] = ramp[-(i - max(0, i - gap)):]
-    out = y * (gain[:, None] if y.ndim == 2 else gain)
-    return out, cut
-
-
 def write_wav(path: str, y: np.ndarray) -> None:
     pcm = (np.clip(y, -1, 1) * 32767).astype("<i2")
     with wave.open(path, "wb") as out:
@@ -270,79 +240,87 @@ def _decode(model, latents, seconds: float) -> np.ndarray:
     return y
 
 
-def phrase_init(build, at_frames: int, bpm: float, end_frames: int):
-    """A starting point for the music after the drop: the build's last
-    phrase (4 bars) played again and again up to the drop's end, then the
-    build's own last 2 bars, in latent frames. Sampled from this at partial
-    strength, the drop keeps the build's chords and beat on the same bar
-    grid and redraws the arrangement at full energy, the way a real cue
-    brings its progression back bigger after the drop. General to any
-    music: it repeats whatever the build played."""
-    import mlx.core as mx
-    per_bar = bar_seconds(bpm) * SAMPLE_RATE / SAMPLES_PER_LATENT
-    phrase = int(round(4 * per_bar))
-    tail = int(round(2 * per_bar))
-    length = build.shape[1]
-    if at_frames < phrase or at_frames + tail >= length:
-        return None
-    src = build[:, at_frames - phrase:at_frames]
-    reps = -(-(length - at_frames) // phrase)
-    tiled = mx.concatenate([src] * reps, axis=1)[:, : max(0, end_frames - tail - at_frames)]
-    return mx.concatenate([build[:, :at_frames], tiled, build[:, at_frames + tiled.shape[1]:]], axis=1)
-
-
-# The noise level sampling the drop starts from when it is drawn from the
-# build's phrase: lower keeps more of the phrase, higher leaves the drop
-# prompt more room to make it bigger. Measured 2026-11-29 on the 12 test
-# requests: at 0.89 the bars after the drop match the build's phrase 0.15
-# better than mismatched bars (0.06 at 0.96, 0.02 without); 0.93 was worse
-# on the drop than either. A drop drawn this way jumps less on its own, so
-# one that jumps under FORM_KEEPS_JUMP is drawn again the old way. OFF by
-# default (compose's `form`): with that net, 11 of the 12 drops were drawn
-# again, so the form cost twice the time for one take in twelve. Blind round
-# 2 on the dashboard's Listen page asks whether it is worth more contrast work.
-FORM_START = 0.891
-FORM_KEEPS_JUMP = 3.0
-
-
 def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | None, seed: int,
-         steps: int = 8, stop=None, told: float | None = None, form: float | None = None) -> dict:
+         steps: int = 8, stop=None, told: float | None = None, arrange: bool = True) -> dict:
+    """One generation of `prompt`; with a `peak`, arranged to the reel plan
+    whose big moment lands on the bar line nearest it."""
     words = prompt.strip()
     if bpm:
         words += f", {round(bpm)} BPM"
     told = told if told is not None else seconds + RING_OUT
+    latents = _sample(model, words, told, steps, seed, stop=stop)
+    sections: list[dict] = []
+    at = None
     if peak is not None and 0 < peak < seconds:
-        at = snap_to_bar(peak, bpm) if bpm else peak
-        at = min(max(at, 1.0), seconds - 1.0)
-        build = _sample(model, f"{words}, {BUILD}", told, steps, seed, stop=stop)
-        at_frames = int(at * SAMPLE_RATE / SAMPLES_PER_LATENT)
-        init = None
-        if form:
-            # The phrase is 4 bars of the asked tempo, else of the one heard
-            # in the build (a decode of the build, about a second).
-            tempo = bpm or estimate_tempo(_decode(model, build, seconds))
-            if tempo:
-                init = phrase_init(build, at_frames, tempo, frames(seconds))
-        latents = _sample(model, f"{words}, {DROP}", told, steps, seed + 1, known=build,
-                          known_frames=at_frames, stop=stop, init=init, start=form or 0)
-        y = _decode(model, latents, seconds)
-        formed = init is not None
-        if formed and jump_at(y, at) < FORM_KEEPS_JUMP:
-            formed = False
-            latents = _sample(model, f"{words}, {DROP}", told, steps, seed + 1, known=build,
-                              known_frames=at_frames, stop=stop)
-            y = _decode(model, latents, seconds)
+        # Decoded whole, so the take can start up to a bar in and still fill
+        # the edit (it rings out before `told`).
+        y = _decode(model, latents, told)
+        y, sections, at = shaped(y, seconds, bpm, peak, seed, arrange)
     else:
-        at, formed = None, False
-        latents = _sample(model, words, told, steps, seed, stop=stop)
         y = _decode(model, latents, seconds)
-    mixed = 0.0
-    if at is not None:
-        y, mixed = stage_the_drop(y, at, bpm)
-    return {**measure(y, seconds, bpm, at, mixed, seed, told), "formed": formed}
+    return {**measure(y, seconds, bpm, at, seed, told), "plan": sections, "arranged": arrange}
 
 
-def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, mixed: float, seed: int,
+def aligned(y: np.ndarray, seconds: float, bars: list[float], cue: float) -> tuple[np.ndarray, float]:
+    """`y` started up to a bar late so that one of its own bar lines falls
+    exactly on `cue`: the take's first fraction of a bar is left out (it is
+    the quiet open). Answers `seconds` of audio and how much was left out."""
+    later = [b for b in bars if b >= cue - 1e-3]
+    skip = (later[0] - cue) if later else 0.0
+    if len(bars) > 1 and skip > bars[1] - bars[0]:
+        skip = 0.0
+    a = int(round(skip * SAMPLE_RATE))
+    want = int(round(seconds * SAMPLE_RATE))
+    out = y[a:a + want]
+    if len(out) < want:
+        out = np.concatenate([out, np.zeros((want - len(out),) + out.shape[1:], dtype=out.dtype)])
+    out = out.copy()
+    n = min(len(out), int(0.02 * SAMPLE_RATE))
+    out[-n:] *= np.linspace(1, 0, n)[:, None] if out.ndim == 2 else np.linspace(1, 0, n)
+    return out, skip
+
+
+def played_tempo(y: np.ndarray, bpm: float | None) -> float | None:
+    """The tempo the take really plays: the asked one when the heard one
+    agrees within 3 per cent (or at half or double), else the heard one,
+    since the model does not always keep to the tempo in its words."""
+    heard = estimate_tempo(y)
+    if not bpm:
+        return heard
+    if heard is None:
+        return bpm
+    for k in (1.0, 2.0, 0.5):
+        if abs(heard * k / bpm - 1.0) <= 0.03:
+            return bpm
+    return heard
+
+
+def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: int, arrange: bool = True):
+    """`y` (the whole decoded take, at least `seconds` long) lined up so a
+    bar line falls on `peak` and arranged to the reel plan there, on the
+    take's own bar lines (its beats at the asked tempo, else the heard
+    one). Answers `seconds` of audio, the plan, and where the asked moment
+    landed (None and the audio as it was when there is no room for a plan)."""
+    full = len(y) / SAMPLE_RATE
+    tempo = played_tempo(y, bpm)
+    if not tempo:
+        return aligned(y, seconds, [], peak)[0], [], None
+    bars = shape.downbeats(y, beat_grid(y, tempo, full), full)
+    y, skip = aligned(y, seconds, bars, peak)
+    bars = [round(b - skip, 3) for b in bars if b - skip >= -1e-3 and b - skip < seconds]
+    sections = shape.plan(seconds, peak, bars)
+    if not sections:
+        return y, [], None
+    cue = next((s for s in sections if s.get("cue")), sections[-1])
+    # The plan carries the bar lines it was laid on and the tempo they
+    # are at, so the shape is judged on the take's own grid.
+    sections[0]["bars"] = bars
+    sections[0]["tempo"] = tempo
+    # Not arranged (measuring only): the plan is answered for the score.
+    return (shape.arrange(y, sections, tempo, seed) if arrange else y), sections, cue["start"]
+
+
+def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, seed: int,
             told: float, stretch: float = 1.0) -> dict:
     """What a take is answered with: where it ends and peaks, and its beats."""
     ends = sound_ends(y)
@@ -354,7 +332,8 @@ def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, 
         "audio": y,
         "seed": seed,
         "told": round(told, 2),
-        "mixedDb": round(mixed, 1),
+        # Kept for the app's reply shape: nothing is mixed under a drop now.
+        "mixedDb": 0.0,
         "peak": at,
         "jump": round(jump_at(y, at), 1) if at is not None else None,
         "ends": round(ends, 2),
@@ -404,19 +383,23 @@ def score(t: dict, seconds: float) -> float:
         s += min(t["jump"], 8.0) * 0.5 - (4.0 if t["jump"] < 3.0 else 0.0)
     if t.get("coherence"):
         s += coherence.rank_bonus(t["coherence"])
+    # A planned take that keeps its shape through the master (shape.report):
+    # 2 for each of its checks it meets.
+    if t.get("shape") and t["shape"].get("checks"):
+        s += 2.0 * sum(1 for v in t["shape"]["checks"].values() if v)
     return s
 
 
 def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: float | None = None,
             seed: int = 1, takes: int = 4, steps: int = 8, stop=None, progress=None,
-            master: bool = True, form: float | None = None) -> list[dict]:
+            master: bool = True, arrange: bool = True) -> list[dict]:
     """`takes` tries, best first."""
     found = []
     beat = 60.0 / bpm if bpm else 0.5
     for i in range(takes):
         if progress:
             progress(i, takes)
-        t = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, form=form)
+        t = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange)
         # Up to two corrections: told again by how far its ending missed, the
         # way an editor nudges a cue; the model's ending moves with the length
         # it is told.
@@ -424,7 +407,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             if t["endsWithinBeat"]:
                 break
             miss = (seconds - t["ends"]) if t["realEnding"] else -1.0
-            again = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, form=form,
+            again = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange,
                          told=t["told"] + (miss + beat / 4) if t["realEnding"] else t["told"] - 1.0)
             if score(again, seconds) > score(t, seconds):
                 t = again
@@ -435,7 +418,8 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             y, rate = stretched(t["audio"], seconds, heard)
             if rate != 1.0:
                 at = t["peak"] * rate if t["peak"] is not None else None
-                slower = {**measure(y, seconds, bpm, at, t["mixedDb"], t["seed"], t["told"], rate), "formed": t.get("formed", False)}
+                plan = [{**p, "start": round(p["start"] * rate, 3), "end": round(min(seconds, p["end"] * rate), 3)} for p in t["plan"]]
+                slower = {**measure(y, seconds, bpm, at, t["seed"], t["told"], rate), "plan": plan, "arranged": t["arranged"]}
                 if score(slower, seconds) > score(t, seconds):
                     t = slower
         found.append(t)
@@ -446,14 +430,22 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
 
 def mastered(t: dict, seconds: float, bpm: float | None) -> dict:
     """A take through the mix and master stage (master.py), measured again:
-    its ending and peak as the person will hear them."""
-    y, done = mastering.master(t["audio"], t["peak"])
-    m = measure(y, seconds, bpm, t["peak"], t["mixedDb"], t["seed"], t["told"], t.get("stretch", 1.0))
+    its ending, peak and shape as the person will hear them. A planned take
+    is mastered without the stages that would flatten its plan."""
+    plan = t.get("plan") or []
+    arranged = bool(plan) and t.get("arranged", True)
+    y, done = mastering.master(t["audio"], None if arranged else t["peak"], plan=plan if arranged else None)
+    m = measure(y, seconds, bpm, t["peak"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
-    m["formed"] = t.get("formed", False)
+    m["plan"] = plan
     # The jump of a mastered take is read as a listener hears it (K-weighted
     # loudness, the measure the master holds the drop to), not raw level:
     # after EQ and the limiter the two differ by a few tenths of a dB.
     if done.get("rise") is not None:
         m["jump"] = done["rise"]
+    if plan:
+        r = shape.report(y, plan[0].get("tempo") or m["bpm"], sections=plan, bars=plan[0].get("bars"))
+        m["shape"] = {k: r[k] for k in ("rangeDb", "hit", "breakdown", "lift", "checks", "pass", "densityAtHit") if k in r}
+        m["shape"]["unprepared"] = r["unprepared"]
+        m["jump"] = r["hit"]["overBefore"]
     return m

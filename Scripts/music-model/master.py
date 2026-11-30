@@ -244,8 +244,10 @@ def _apply_block_gain(y: np.ndarray, gain_db: np.ndarray, block: int) -> np.ndar
     return y * g[None, :]
 
 
-def low_end(y: np.ndarray, f: np.ndarray, nfft: int) -> np.ndarray:
-    """Below 120 Hz: mono, and held steady by a slow 3:1 compressor."""
+def low_end(y: np.ndarray, f: np.ndarray, nfft: int, top: float = 70.0, ratio: float = 3.0) -> np.ndarray:
+    """Below 120 Hz: mono, and held steady by a slow 3:1 compressor (over
+    the 70th percentile of its level; an arranged take passes its loudest
+    few per cent and 2:1, so the plan's quiet sections stay quiet)."""
     lowmag = 1.0 / np.sqrt(1.0 + (f / 120.0) ** 8)
     low = _filter(y, lowmag, nfft)
     high = y - low
@@ -254,19 +256,20 @@ def low_end(y: np.ndarray, f: np.ndarray, nfft: int) -> np.ndarray:
     env = _envelope_db(mono, block)
     if len(env) == 0:
         return y
-    thr = float(np.percentile(env, 70))
-    gain = _compress_gain(env, thr, 3.0, 6.0, 0.03, 0.25, block / SR)
+    thr = float(np.percentile(env, top))
+    gain = _compress_gain(env, thr, ratio, 6.0, 0.03, 0.25, block / SR)
     low = _apply_block_gain(np.stack([mono, mono]), gain, block)
     return high + low
 
 
-def glue(y: np.ndarray) -> np.ndarray:
-    """2:1 over the whole mix, about 2 dB on the loudest passages."""
+def glue(y: np.ndarray, top: float = 90.0, under: float = 3.0) -> np.ndarray:
+    """2:1 over the whole mix, about 2 dB on the loudest passages (an
+    arranged take: only over its loudest few per cent)."""
     block = 441
     env = _envelope_db(y.mean(axis=0), block)
     if len(env) == 0:
         return y
-    thr = float(np.percentile(env, 90)) - 3.0
+    thr = float(np.percentile(env, top)) - under
     gain = _compress_gain(env, thr, 2.0, 6.0, 0.03, 0.3, block / SR)
     return _apply_block_gain(y, gain, block)
 
@@ -410,10 +413,48 @@ def _to_loudness(pre: np.ndarray, n: int) -> np.ndarray:
     return pre * gain[None, :]
 
 
-def master(y: np.ndarray, peak: float | None = None) -> tuple[np.ndarray, dict]:
+FULL = ("hit", "lift")
+
+
+def _full_gap(x: np.ndarray, plan: list[dict]) -> float:
+    """How far the plan's held back sections sit under its hits and lifts
+    (K-weighted mean power, dB)."""
+    p = _steps(x)
+    full = np.zeros(len(p), dtype=bool)
+    for s in plan:
+        if s["kind"] in FULL:
+            full[int(s["start"] * 10):int(s["end"] * 10)] = True
+    if full.all() or not full.any():
+        return 0.0
+    return _mean_db(_lufs_of(p[full])) - _mean_db(_lufs_of(p[~full]))
+
+
+def _lufs_of(p: np.ndarray) -> np.ndarray:
+    return -0.691 + 10 * np.log10(np.maximum(p, 1e-12))
+
+
+def _held_back(n: int, plan: list[dict], db: float) -> np.ndarray:
+    """A gain of `db` on every section but the hits and lifts, joined over 30 ms."""
+    g = np.full(n, db)
+    for s in plan:
+        if s["kind"] in FULL:
+            g[int(s["start"] * SR):int(s["end"] * SR)] = 0.0
+    k = int(0.03 * SR)
+    g = np.convolve(np.pad(g, k, mode="edge"), np.ones(k) / k, mode="same")[k:-k]
+    return 10 ** (g / 20)
+
+
+def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
+           plan: list[dict] | None = None) -> tuple[np.ndarray, dict]:
     """The whole stage. `y` is (samples, channels) or (samples,) float audio
     at 44.1 kHz, as the generator writes it; answers the same shape and what
-    was done."""
+    was done. `shaped` (or a `plan`, shape.py) is a take already arranged to
+    an energy plan: its quiet passages are the plan's, so the range lift that
+    brings quiet passages up is left out, so are the drop ride and the glue
+    compressor, the low end's compressor works only on its loudest few per
+    cent, and what the limiter takes off its hits is taken off the held back
+    sections too, so the plan keeps the contrast it came in with."""
+    shaped = shaped or bool(plan)
     mono_in = y.ndim == 1
     x = np.stack([y, y]) if mono_in else y.T.astype(np.float64)
     n = x.shape[1]
@@ -423,15 +464,26 @@ def master(y: np.ndarray, peak: float | None = None) -> tuple[np.ndarray, dict]:
     f = _freqs(nfft)
     mag, gains = eq_curve(x, f)
     x = _filter(x, mag, nfft)
-    x = low_end(x, f, nfft)
-    x = glue(x)
-    x, lifted = level_range(x)
+    want = _full_gap(x, plan) if plan else 0.0
+    x = low_end(x, f, nfft, *((95.0, 1.5) if shaped else ()))
+    x = glue(x) if not shaped else x
+    x, lifted = level_range(x) if not shaped else (x, 0.0)
     x, side_gain = narrow(x)
     cut = took = 0.0
     if peak is not None and 1.0 < peak < n / SR - 2.0:
         x, cut, took = ride(x, peak)
     pre = x
-    for _ in range(3):
+    held = 0.0
+    if plan:
+        for _ in range(4):
+            out = _to_loudness(pre, n)
+            short = want - _full_gap(out, plan)
+            if short < 0.3 or held <= -8.0:
+                break
+            more = max(-8.0 - held, -short)
+            pre = pre * _held_back(n, plan, more)[None, :]
+            held += more
+    for _ in range(0 if plan else 3):
         out = _to_loudness(pre, n)
         if peak is None or not 1.0 < peak < n / SR - 2.0:
             break
@@ -455,7 +507,7 @@ def master(y: np.ndarray, peak: float | None = None) -> tuple[np.ndarray, dict]:
     steps = _steps(out)
     done = {"eq": {b: round(v, 1) for b, v in gains.items()}, "sideGain": round(side_gain, 2),
             "buildCut": round(cut, 1), "afterDropCut": round(took, 1),
-            "rangeLift": round(lifted, 1), "lufs": round(integrated(out, steps), 1), "truePeak": round(tp, 1)}
+            "rangeLift": round(lifted, 1), "heldBack": round(held, 1), "lufs": round(integrated(out, steps), 1), "truePeak": round(tp, 1)}
     if peak is not None:
         r, gap = rise(out, peak, steps)
         done.update(rise=round(r, 1), loudestGap=round(gap, 1))
