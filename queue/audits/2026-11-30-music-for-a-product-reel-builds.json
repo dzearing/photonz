@@ -5,12 +5,26 @@
   "setup": "Photonz Dev at Next defaults, no switch changed, with the music model set up in Settings > Music. Measured with Scripts/music-model/shape.py and the one song check on the 13 request set made today (cache folder sets/shaped-c2b) against the same requests made on 29 November (sets/sizzle-major); the app's own take came from the walk music-peaks-at-the-drop-marker-walk.",
   "switched": {},
   "try": [
-    { "do": "On the dashboard's Listen page, play the round 'Reel music that builds' and grade each pair: would this work under a product feature reel? One pair hides a real production cue." },
-    { "do": "Open a video of 30 s or more, put the playhead on the reveal, press M, then choose Sequence > Mark as Drop." },
-    { "do": "Choose Sequence > Make Music, pick Energetic in Genre and make it. The Peak row already says Drop.", "shot": "2026-11-30-music-shape-c2-make-music.png" },
-    { "do": "Play from the start: listen for the held back open, the build rising into the Drop and the hit landing on it." },
-    { "do": "Make Music again with Genre set to Ambient: it should stay calm and even all the way through." },
-    { "do": "On the Reels page play 'Reel music pass 2: energetic, dance and ambient' with its loudness curves on screen.", "shot": "2026-11-30-music-shape-c2-curves.png" }
+    {
+      "do": "On the dashboard's Listen page, play the round 'Reel music that builds' and grade each pair: would this work under a product feature reel? One pair hides a real production cue."
+    },
+    {
+      "do": "Open a video of 30 s or more, put the playhead on the reveal, press M, then choose Sequence > Mark as Drop."
+    },
+    {
+      "do": "Choose Sequence > Make Music, pick Energetic in Genre and make it. The Peak row already says Drop.",
+      "shot": "2026-11-30-music-shape-c2-make-music.png"
+    },
+    {
+      "do": "Play from the start: listen for the held back open, the build rising into the Drop and the hit landing on it."
+    },
+    {
+      "do": "Make Music again with Genre set to Ambient: it should stay calm and even all the way through."
+    },
+    {
+      "do": "On the Reels page play 'Reel music pass 2: energetic, dance and ambient' with its loudness curves on screen.",
+      "shot": "2026-11-30-music-shape-c2-curves.png"
+    }
   ],
   "evaluate": [
     "Would you put 9 or more of the 13 'today' sides under a product feature reel as they are?",
@@ -25,6 +39,9 @@
     "One song: 13 of 13 pass the one song check; every genre that asks for a major key reads major (Energetic and Dance read minor until their words changed, see the next line). Read either side of the hit over 8 bars, the key matches in 8 of 12; real cues match on that read in only 6 of 13, because it reads the chord, so it is reported, not used as a bar.",
     "Energetic and Dance have new words in the Genre menu: 'electronic rock, distorted synth bass' came out major 4 times in 12, 'upbeat electronic pop, bright major key chords, bouncy synth bass' 12 in 12; 'house dance pop, deep bass' once in 12, 'uplifting dance pop with a house groove, bright major key synth and piano chords' 12 in 12.",
     "The open and breakdown sit deeper than the real library cues do (their loudness range tops out at 10.5 LU, these run 11 to 17), so the music quality score's loudness range line fails every shaped take. Decided for this task's numbers, which are your words on 29 November; the quality task is told (generated-music-sounds-commercial-mixed-and-mast). Your grades on the Listen page settle it.",
-    "Still open on this task: your grades (9 of 12 at 4 or 5), launch film cues as the shape references (26 library cues in the same genres stand in), and the audio to audio way of thinning the build (not tried). On 30 s requests with the reveal at 20 s there is no room for a breakdown before the end, so those are open, build, hit to the end."
+    "Audio to audio over the build only (method c), tried on 30 November on six genres at strengths 0.3, 0.5 and 0.7 from the same take: it does not thin the build. The build stays within 0.3 dB of the take's level with the same onsets, so on its own it meets the shape on 0 of 18 tries (hit 0 to 3.8 dB). Arranged afterwards it scores the same as arranging the take directly (4 of 6 each), so it adds nothing. Redrawing the build whole does thin it (4 to 7 dB quieter) but turns the music toward its relative minor and leaves holes (epic: two). So the arrangement method stays.",
+    "References: the 26 cues are trailer and sizzle production library tracks, two per genre (Audiomachine, Two Steps From Hell, Audio Network, Epidemic Sound, Made My Day Music), the kind launch and feature films are cut to. Over their first minute the first big moment lands 5% to 85% of the way in (median 26%), and the deepest breakdown runs 0.5 to 22.4 dB (median 1.9).",
+    "Today's 12 build takes sit inside that range: first big moment 28% to 73% of the way in, breakdown 7.7 to 8.8 dB under the hit. Seven land their first hit late (65% to 73%) because the request set puts the Drop two thirds in, and a 30 s piece has no room for an earlier hit before it. Read as their 10th to 90th percentile (7% to 60%, 0.6 to 7.5 dB) they would sit outside, but then the task's own 6 dB breakdown floor would be near the references' 90th percentile, so the full range is the reading used.",
+    "Still open on this task: your grades on the Listen round 'Reel music that builds' (9 of 12 at 4 or 5). Everything measured is in."
   ]
 }
