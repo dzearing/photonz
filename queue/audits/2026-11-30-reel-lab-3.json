@@ -1,0 +1,33 @@
+{
+  "feature": "Reel lab, batch 3: three Copilot Cowork ads and five re-cuts of batch 2, with generated music, graded against Microsoft's own",
+  "epic": "video-sizzle",
+  "summary": "Three new Copilot Cowork ads (4, 3.5, 4.5) and re-cuts of Copilot, Teams, OneDrive, Office and Outlook (5, 5, 4.5, 5, 4.5 against batch 2's 4.5, 3.5, 4.5, 3.5, 3) average 4.5 of 10, up from 3.8. Each re-cut's music answers your note on it. OneDrive only ties batch 2. They play on this Mac only; nothing of them is in git.",
+  "setup": "Photonz Dev, release Next, nothing switched. The ads were made through the agent tools on the loop's probe app (0.26.0, main at 33617a2ad; 3.1 on 0.25.0 this morning) and play on the dashboard's Reels page (tagged this Mac only) and in ~/Movies/Photonz Reels. Masters, sheets, scripts and measures: ~/Movies/Photonz Sizzle Masters/reel-lab-3/<n>/. The one-screen summary, the music table and where every gap went: queue/audits/2026-11-30-reel-lab-3/README.md. Microsoft's films: ~/Movies/Photonz Sizzle Masters/brand-refs/.",
+  "switched": {},
+  "try": [
+    { "do": "On the dashboard's Reels page, play \"Copilot Cowork ad C, revised: While you're away\" with sound on.", "shot": "2026-11-30-reel-lab-3-ad-8-energy.png" },
+    { "do": "Play \"Copilot Cowork ad A, revised: Coming up fast\" and \"ad B, revised: Launch\"; watch the reveal at 22 s and 34 s.", "shot": "2026-11-30-reel-lab-3-ad-6-energy.png" },
+    { "do": "Play \"Microsoft Teams ad re-cut: a real jingle\" and hum the hook after it ends.", "shot": "2026-11-30-reel-lab-3-ad-2-energy.png" },
+    { "do": "Play \"Outlook ad re-cut: calm, with a lift\" and \"Office ad re-cut: done before Saturday\".", "shot": "2026-11-30-reel-lab-3-ad-5-energy.png" },
+    { "do": "Play \"OneDrive ad re-cut: every memory, kept safe\" beside batch 2's OneDrive reel.", "shot": "2026-11-30-reel-lab-3-ad-3-energy.png" },
+    { "do": "Play \"Microsoft 365 Copilot ad re-typed\" and read every line of type.", "shot": "2026-11-30-reel-lab-3-ad-1-energy.png" },
+    { "do": "Open Project > Status & progress > Listen and judge the six \"Reel lab 3\" rounds: each ad twice, a different take under the same cut." }
+  ],
+  "evaluate": [
+    "Is there now a Copilot Cowork reel you would show someone, and which of the three?",
+    "Does the Teams music sound like one jingle you could hum, and does Outlook's still sound boring and corporate?",
+    "Is OneDrive's music warm and fun now, even though the judge only tied it with batch 2?",
+    "Do the judge's grades (4.5 average, Microsoft's films 7 to 9) match what you saw?",
+    "Is sound design (a click or whoosh on every move) the right first thing to fix for batch 4?"
+  ],
+  "rough": [
+    "OneDrive ties batch 2 at 4.5 rather than beating it: a flat bed from 16 to 33 s, a 7 s still end, and 'On the web.' cut at the frame edge (26.6 s).",
+    "Every cut in all eight ads is a hard cut: a push between enlarged or cropped clips blinks (59x at Cowork A 8.0 s), filed as a-push-between-enlarged-or-cropped-clips-slides.",
+    "The only sound design is one riser and one boom per ad, made with Make Music and laid too quietly to hear (10 to 18 dB under the music); nothing clicks on a tap or a send.",
+    "Two scores meet the one-key bar only on a second key reading (Cowork B 7 of 9 windows, Outlook 3 of 6 on the written read; both split I and V), and Cowork A is in C minor (tense epic).",
+    "Wordmarks: there is no Segoe on this Mac, so every lockup is cut from the product's own Microsoft film; 3.1 still has its old SF Pro wordmark, frozen for 11 s.",
+    "Outlook's reveal, the envelope-to-icon morph, is Microsoft's own shot from one of its two reference films; the judge says the ad would sit about half a point lower without it.",
+    "Office's takes measure too close to hear apart, so it has no Listen round; 3.1 keeps batch 2's graded music.",
+    "Four open videos vanished from the probe while three agents worked in it; filed as find-out-why-open-videos-vanished-from-the-probe (not reproduced)."
+  ]
+}

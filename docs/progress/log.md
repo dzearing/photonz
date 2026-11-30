@@ -23706,3 +23706,10 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 - Measured first: generated takes are bright with hiss above 8 kHz, not dull; today's single-curve EQ turned the music down with the hiss and left 12 of 13 genres off their references.
 - New `Scripts/music-model/produce.py` (per part cleanup, drum snap and density, bass overtones, sheen, room; per genre reference EQ, multiband, saturation, width, step and mono guards), on for every take through `master.master(words=...)`. Measured with `Scripts/music-score/production.py`: tone within 2 dB on 13/13 takes (today 1/13), earlier bars held or better, about 2.9 s per minute of music.
 - Next: the Listen round "Reel lab 2, production chain" decides whether the epic genres are now too dark above 8 kHz.
+
+## 2026-11-30: reel lab batch 3, three Copilot Cowork ads and five re-cuts
+
+- Three Copilot Cowork ads built first, one at a time, each posted as it passed its bars, then revised once on a first judge's notes: "Coming up fast" (30 s, tense epic), "Launch" (45 s, heroic epic), "While you're away" (25 s, liquid drum and bass). Re-cuts of batch 2: Copilot re-typed (batch 2's music kept), Teams (a real jingle), OneDrive (bright dance), Office (steady groove), Outlook (warm trance with a lift). One judge: 4, 3.5, 4.5 and 5, 5, 4.5, 5, 4.5; batch 4.5 of 10 (batch 2 3.8). OneDrive ties batch 2. Private: Reels page (this Mac only) and ~/Movies/Photonz Sizzle Masters/reel-lab-3. Summary: queue/audits/2026-11-30-reel-lab-3/README.md.
+- Filed: a-push-between-enlarged-or-cropped-clips-slides (p1, reproduced), find-out-why-open-videos-vanished-from-the-probe (p2), reel-lab-batch-4-microsoft-edge-loop-clipchamp-d. Every pitfall found is in the audit's BUILDER-NOTES.md for batch 4.
+- Music: arranged takes (peakSeconds) land on the cue in every genre and won all seven new scores; the lab's 5 s key read splits I-V, so tools/keyfit.py reads key fit beside it. Sound design is the weakest line (2.1): effects laid too quietly, nothing clicks.
+- Next: the music and transition tasks; then batch 4. Open question for the user: the six Listen rounds under the picture.

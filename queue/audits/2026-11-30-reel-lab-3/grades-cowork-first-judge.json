@@ -1,0 +1,299 @@
+{
+ "batch": "reel-lab-3 (Cowork, ads 3.6 to 3.8)",
+ "judged": "2026-11-30",
+ "scale": "lines 1 to 5; overall /10 on the 2026-11-28 benchmark scale (Screen Studio 4.0 = 8, Linear Agent = 6, agent Photonz reel = 5, agent Ghoztty reel = 3). Reference overalls (7 and 8) are this judge's own read of Microsoft's two Cowork films on the same scale.",
+ "method": "Judged ad-takeA.mp4 only for picture: frames at 0, 0.25, 0.5, 1, 1.5, 2 s, on both sides of every cut, through the reveal and end card, and frame by frame (luma) where a cut looked wrong; hard and soft cuts (ffmpeg scene over 0.12, hard over 0.3); motion as mean luma frame difference per half second at 96x54; music from measures.json (loudness per second A/B/C, key per 5 s, tempo, hit) plus 100 ms RMS around the reveal; sound effects as audio shared by takes A, B and C (correlation per 100 ms window over 0.5 in both pairs). Claims checked against REFS-cowork.md FACTS. Nobody listened. Frames and scripts in /tmp/reellab3/judge/.",
+ "films": [
+  {
+   "film": 6,
+   "title": "3.6 Coming up fast (30 s, tense epic)",
+   "product": "Microsoft Copilot Cowork",
+   "lines": {
+    "hook": {
+     "score": 3,
+     "evidence": "0.0 s is an empty navy frame, 'Big' fades in by 0.25 s, the words collide as 'Bigcustomer' at 1.0 s, 'Big customer meeting.' is whole at 1.5 s, and at 2.0 s it cuts to the Chat | Cowork toggle under 'Coming up fast.': the stakes are clear, but it is two seconds of type and no product.",
+     "reference": "0zu9gw-USdk also opens on words, but light and typed ('Sometimes you' / 'ask for help...', 1 s each on pale grey), and j8rHJsM3fxQ opens on the real Copilot home with the cursor already moving to Cowork by 5 s under a voice that sets the clock."
+    },
+    "footage": {
+     "score": 3,
+     "evidence": "Lifted UI panels on navy read well (Progress panel 8.2 s, email 14.2 s), but the toggle clip stops at 81% of the frame and leaves a pale band and seam line under it at 2 to 4 s, 17.6 s shows Excel '#####' cells and 'thletic Wear' cut at the frame edge, and 19.9 to 20.2 s crops sentences mid word on both sides.",
+     "reference": "0zu9gw-USdk lifts one UI piece at a time, crisp and whole, on a pale grey gradient (browser bar, toggle, model picker, question card), and never shows a cropped sentence or an error cell."
+    },
+    "motion": {
+     "score": 3,
+     "evidence": "Type entrances move (motion 5 to 17 per half second on entries), but the typed prompt holds near still from 5.0 to 8.0 s (0.13 to 0.14), 14.5 to 16 s sits at 0.22, the reveal deck is held still 22.5 to 23.9 s (0.07 to 0.15) and the end card idles at 0.05 to 0.24 from 25 s.",
+     "reference": "0zu9gw-USdk changes the picture every 1 to 3 s by morphs, pushes and wipes (vertical bars at 47 s, loader into check at 82 s); j8rHJsM3fxQ is one continuous recording that keeps scrolling and pushing in."
+    },
+    "type": {
+     "score": 3,
+     "evidence": "Ten lines of at most four words in a heavy grotesque, legible on navy and white, but the two-word cards collide mid entrance ('Bigcustomer' 1.0 s, 'You' beside a ghosted 'steer.' 10.2 s, 'The numbe' running off the right edge over the sheet at 17.2 s) and three accent colours (red 'fast.', blue 'meeting.', purple 'done.') shout where Microsoft whispers.",
+     "reference": "0zu9gw-USdk sets one short line at a time in a light sans with a serif italic word, black on pale grey, typed letter by letter; j8rHJsM3fxQ adds no type at all."
+    },
+    "transitions": {
+     "score": 2,
+     "evidence": "Every change is a hard cut, and the reveal is broken: 21.5 to 22.0 s is an empty navy frame, 22.0 s one black frame, 22.03 to 22.13 s four frames of a white 'Loading document...' spinner, and only at 22.17 s the deck title, so the hit lands on a loading screen.",
+     "reference": "0zu9gw-USdk carries each change with a designed move (a spinning loader that becomes a check, a title that morphs out of the plan, vertical bar wipes at 47 s); j8rHJsM3fxQ has two hard cuts in 109 s."
+    },
+    "music": {
+     "score": 4,
+     "evidence": "Take A is C minor in 5 of 6 windows and climbs from -25 dB (0 to 5 s) to -18 dB (17 to 21 s), hits +9.4 dB on the reveal at 22.0 s (hitMinusReveal 0.0) and falls from -11 (26 s) to -36 (29 s), though the rank tool reads 90 bpm against the 120 bpm grid the cuts were laid on and the last window reads Eb minor.",
+     "reference": null
+    },
+    "sound": {
+     "score": 2,
+     "evidence": "No sound is shared by takes A, B and C anywhere (no 100 ms window correlates over 0.5 in both pairs), so there is no laid whoosh, riser, click or impact, and the only dip before the 22.0 s hit is one 100 ms window at -23 dB at 21.5 s against -16 to -20 around it.",
+     "reference": "j8rHJsM3fxQ cuts to true silence at its phrase breaks (25 pauses of 0.3 to 2.5 s), and 0zu9gw-USdk steps its groove down to -14 to -16 dB under the first results (41 to 51 s) and back up at 52 s as the next file lands: sound is part of the edit in both."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 2 s (6.7%), cuts every 2 s tightening to every 1 s from 16 to 21.5 s, reveal at 22.0 s (73.3% against the board's 74%) on the hit, end card 5.5 s; it loses it after the reveal by cutting back to a repeat of 'Account at a Glance' at 23.93 s.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "Hard swings between navy type cards (luma 13) and white UI (luma 245) every 2 s, three accent colours, a pale green band at 2 to 4 s, and navy that turns to black for the lockup at 27 s: one look only in the loosest sense.",
+     "reference": "Both Microsoft films stay pale and near monochrome (white to light grey), and colour comes only from the finished files (navy deck, green and blue Excel)."
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "'From to-do to done.' flies in at 24.5 s, 'with Copilot Cowork' blurs in by 26.25 s, the Microsoft 365 Copilot lockup lands at 27.0 s and the Microsoft logo at about 29 s while the music falls to -36 dB, but three beats in 5.5 s leaves the lockup about 1.5 s.",
+     "reference": null
+    }
+   },
+   "overall": 4.5,
+   "references": [
+    {
+     "id": "j8rHJsM3fxQ",
+     "title": "Meet Copilot Cowork: A New Way of Getting Work Done (launch film, voiceover, 109 s)",
+     "overall": 7
+    },
+    {
+     "id": "0zu9gw-USdk",
+     "title": "Meet Microsoft 365 Copilot Cowork (GA film, 85 bpm groove, no voice, 91.6 s)",
+     "overall": 8
+    }
+   ],
+   "gapLines": [
+    "transitions",
+    "sound",
+    "hook",
+    "footage"
+   ],
+   "claimsCheck": "Clean. 'It plans. You steer.' (steer mid run is in Microsoft's own demo), 'Drafted for your OK.' over the status email (14 to 16 s), no day named, no time-saved number. The $1.88M, 92% and +22% tiles (18 to 19 s, 24 s) are the fictional Zava deck from Microsoft's demo, not product claims.",
+   "music": {
+    "verdict": "The best shape of the three: about 7 dB of climb, a +9.4 dB hit on the reveal frame and a fall under the second half of the end card. Minor key suits 'tense'. Weak points: the first 13 s sit flat at -24 to -25 dB, the tempo the tool hears (90 bpm, steady) is not the 120 bpm grid the cuts were laid on, so 'every cut on the beat' is unproven, and there is no breath before the hit.",
+    "keep": "A",
+    "why": "B is brighter (C major, wrong for tense) and drops away earlier; C wanders through Ab, Bb, C and C# (key share 0.5)."
+   },
+   "fixes": [
+    "Trim the reveal clip past its 'Loading document...' frames and drop the black frame at 22.0 s, so the hit lands on the deck title, and push into the title instead of holding it still.",
+    "Fill the frame on every lifted clip (the 2 to 4 s toggle leaves a seam and a pale band) and re-crop 17.6 and 19.9 s so no sentence or '#####' cell is cut at the edge.",
+    "Lay sound design that is not the music: ticks under the cuts from 16 to 21.5 s, a short breath at 21.5 s and an impact on 22.0 s."
+   ],
+   "vsReferences": {
+    "j8rHJsM3fxQ": "About 2.5 points short: the launch film tells the same meeting story as one continuous, readable recording with a voice that makes the clock and the outputs land; ours is faster but loses it on transitions (the loading-screen reveal), sound and footage crops.",
+    "0zu9gw-USdk": "About 3.5 points short: the GA film's pale, light, one-line-at-a-time design, designed morph transitions and steady in-key groove make ours look loud and amateur on type, colour, transitions and sound, though our music shape and pacing to the board are competitive."
+   }
+  },
+  {
+   "film": 7,
+   "title": "3.7 Launch (45 s, heroic epic)",
+   "product": "Microsoft Copilot Cowork",
+   "lines": {
+    "hook": {
+     "score": 2,
+     "evidence": "0 to 0.2 s is blank pale grey, 'One' then 'Oneask.' (collided at 1.0 s) settles as 'One ask.' at 1.5 s, and 2.0 to 4.0 s is Microsoft's product-page art held dead still (motion 0.03 to 0.07): four seconds where nothing happens.",
+     "reference": "0zu9gw-USdk opens on 'Sometimes you' / 'ask for help...' typed on, then the real browser bar and toggle by 6 s; j8rHJsM3fxQ has the cursor choosing Cowork by 5 s."
+    },
+    "footage": {
+     "score": 3,
+     "evidence": "The enlarged toggle (4 s) and model picker (12 s) are crisp, but 20 to 24 s is a full-frame Excel sheet whose 8 px text cannot be read, 14 to 16 s shows another job's readable task names ('Research recent campaigns', 'Find Q3 campaign results in SharePoint'), and 28 to 33 s shows stray app letters in the left gutter of the deck.",
+     "reference": "0zu9gw-USdk enlarges single UI pieces so every word is readable and shows only the job it is about (the Zava launch, ask to Teams post)."
+    },
+    "motion": {
+     "score": 2,
+     "evidence": "Long stretches are near still: 2.5 to 6 s (0.03 to 0.08), 16.5 to 20 s (0.15), 20.5 to 24 s (0.23) and the reveal 34.5 to 38 s easing to 0.01, while 28 to 33.5 s jitters through six jump cuts on the same slide.",
+     "reference": "0zu9gw-USdk never holds a frame for more than about 3 s without a morph, push or wipe; j8rHJsM3fxQ keeps scrolling within its single take."
+    },
+    "type": {
+     "score": 3,
+     "evidence": "Seven short heavy lines legible on pale grey ('A whole launch.' 5 s, 'Plans it.' 10.2 s, 'Splits it.' 15.9 s, 'Head to head.' 17 s), but 'One ask.' collides at 1.0 s, 'Splits' arrives as 'S p' at 14.2 s, and 'Head to head' sits in a thin weight over a blank white frame at 16.2 s before the sheet appears.",
+     "reference": "0zu9gw-USdk's lines are light sans with one serif italic word, one at a time, typed on."
+    },
+    "transitions": {
+     "score": 2,
+     "evidence": "All hard cuts; the 'build' from 28 to 33.5 s is six cuts between near-identical framings of one slide (scene score 0.21 to 0.22), 33.5 to 34.0 s is an empty grey frame, and at 42.63 s the white lockup flips hard to black.",
+     "reference": "0zu9gw-USdk builds its rise with designed moves (bars wipe at 47 s, a check circle, a title morphing out of the plan) and only 4 hard cuts in 91.6 s."
+    },
+    "music": {
+     "score": 3,
+     "evidence": "Take A is a steady 120 bpm (119.8 to 120.2) in G and C major, right for heroic, but after a +6.7 dB rise at 10 s (the rank tool's biggest hit) it sits flat at -17 to -22 dB from 11 to 33 s, hits +10.6 dB at 34.0 s, and stays at -13 to -15 dB through the end card until 42 s.",
+     "reference": null
+    },
+    "sound": {
+     "score": 2,
+     "evidence": "Nothing is shared by takes A, B and C anywhere, so no effect is laid on any cut, click or the reveal; the only breath is a 4 dB dip at 33.7 to 33.9 s before the 34.0 s hit.",
+     "reference": "0zu9gw-USdk steps the bed down under the first results (41 to 51 s) and back up at 52 s; j8rHJsM3fxQ uses true silence at its phrase breaks."
+    },
+    "pacing": {
+     "score": 3,
+     "evidence": "Hook 0 to 2 s (4.4%) and reveal at 34.0 s (75.6%) on the hit are on the board, but the end card runs 7.0 s (38 to 45 s) against 4 to 5, four shots hold 4 s each (6, 16, 20, 34 s), and the climb from 28 to 33.5 s is one slide re-cut, not new material.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "Pale grey type cards close to the GA film's ground, but the middle 24 to 38 s is full-frame navy slides, the 2 to 4 s art is saturated, and the end goes pale grey to white to black at 42.63 s.",
+     "reference": "Both films hold one pale near-monochrome canvas from start to lockup."
+    },
+    "ending": {
+     "score": 3,
+     "evidence": "'From to-dos to done.' at 38 s, 'with Copilot Cowork' by 40.9 s and a grey-on-white Microsoft 365 Copilot lockup at 41 s are clean, but the lockup cuts hard to a white-on-black copy at 42.63 s before the Microsoft logo, the card runs 7 s, and the music stays at peak until 42 s.",
+     "reference": "0zu9gw-USdk holds 'From to-do' / 'to done' / 'with Copilot Cowork' for about 6 s on one white ground, fades the music under the line, and ends on one lockup with no colour flip."
+    }
+   },
+   "overall": 3.5,
+   "references": [
+    {
+     "id": "j8rHJsM3fxQ",
+     "title": "Meet Copilot Cowork: A New Way of Getting Work Done (launch film, voiceover, 109 s)",
+     "overall": 7
+    },
+    {
+     "id": "0zu9gw-USdk",
+     "title": "Meet Microsoft 365 Copilot Cowork (GA film, 85 bpm groove, no voice, 91.6 s)",
+     "overall": 8
+    }
+   ],
+   "gapLines": [
+    "motion",
+    "transitions",
+    "hook",
+    "sound"
+   ],
+   "claimsCheck": "'Splits it.' (15.9 s) claims subagents running side by side, which is Frontier preview only (Ignite 2026 blog) and is shown with no qualifier; the shot under it is a different job (marketing campaign research) with readable task names, so it implies the launch was split into tasks it was not. The deck stats at 26 s (68% of enterprises run ungoverned AI, 3.4x data sources, 92% on 3+ clouds) are Microsoft's fictional Zavacore deck, not product claims, but read as statistics. Nothing else overclaims.",
+   "music": {
+    "verdict": "Right genre and steady tempo, but no build: the 22 s between the 10 s rise and the reveal is flat, and the peak runs on through most of the end card, so the logo lands on full level rather than a fall.",
+    "keep": "A",
+    "why": "B has a similar shape with more minor windows; C's biggest hit is at 10 s (3.7 dB), not the reveal."
+   },
+   "fixes": [
+    "Replace the 28 to 33.5 s jump cuts on one slide with new deck slides or the deck building, one per beat, and push the camera through them.",
+    "Cut the dead art card (2 to 4 s) and open on the toggle and the typed prompt; trim the end card to 4 to 5 s with one background colour throughout.",
+    "Shape the music: lift it in two steps across 11 to 33 s and pull it down at 38 s so the lockup lands as the music falls."
+   ],
+   "vsReferences": {
+    "j8rHJsM3fxQ": "About 3.5 points short: the launch film shows one readable job from ask to finished files with a voice; ours spends 8 of 45 s on still frames and one re-cut slide, and its 20 to 24 s sheet cannot be read.",
+    "0zu9gw-USdk": "About 4.5 points short, and this is the same job (a product launch): the GA film carries it with designed transitions, steady motion and a single pale look, where ours is still, jump cut and switches looks three times."
+   }
+  },
+  {
+   "film": 8,
+   "title": "3.8 While you're away (25 s, liquid drum and bass)",
+   "product": "Microsoft Copilot Cowork",
+   "lines": {
+    "hook": {
+     "score": 2,
+     "evidence": "0 to 0.55 s is an empty dark teal frame (motion 0.00), 'Ask once.' fades in at 0.6 to 1.0 s, and at 1.24 s it cuts to an already typed prompt that holds near still (0.02 to 0.17) while the cursor drifts to Send by 4.0 s.",
+     "reference": "0zu9gw-USdk types its prompt 'Help me launch a new Zava product' on screen; j8rHJsM3fxQ has the cursor moving and a voice setting the problem from 0 s."
+    },
+    "footage": {
+     "score": 3,
+     "evidence": "UI is shown whole and readable on dark teal (ranked table 4 s, email 6.8 s, task board 15.2 s), but the prompt at 1.2 to 4 s sits small mid frame, the 12.4 to 15.2 s dialog is a held still, and the reveal deck at 18 to 20.7 s is a soft still with a stray mouse pointer at its lower right and a dark strip across the top edge.",
+     "reference": "0zu9gw-USdk shows each element crisp and enlarged with no pointer; j8rHJsM3fxQ shows only the deliberate translucent blue click halo."
+    },
+    "motion": {
+     "score": 2,
+     "evidence": "Most shots hold: 1.5 to 4.0 s (0.02 to 0.17), 7.0 to 9.5 s (0.15 to 0.19), the dialog held still 12.4 to 15.2 s (the builder's own 'stillsHeld'), and the reveal 18.5 to 20.5 s (0.02 to 0.12), which leaves a 172 bpm track over a slideshow.",
+     "reference": "0zu9gw-USdk changes every 1 to 3 s by moves on the grey ground even at 85 bpm."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Six short lines, two to four words, legible on their teal panels ('Top accounts, ranked.' 4 s, 'Every Monday.' 9.75 s, 'Close your laptop.' 12.5 s) with a serif 'you are.' at 21.5 s that echoes Microsoft's serif italic, though 'Top accounts, ranked.' wraps to three lines in a narrow column.",
+     "reference": null
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "Clean hard cuts every two bars (2.79 s at 172 bpm), tightening to 1.4, 1.05 and 0.35 s before a 0.35 s dark dip at 17.63 s into the reveal at 17.98 s; correct, but nothing more designed than a cut.",
+     "reference": "0zu9gw-USdk's loader-to-check and morph transitions do the storytelling the cuts here cannot."
+    },
+    "music": {
+     "score": 4,
+     "evidence": "Take A holds 172 bpm (172.0 and 171.9) in C# major / Bb minor (key share 1.0), rises gently from -20 to -16 dB over 17 s, hits +6 dB at 18 s (hitMinusReveal 0.02) and falls from -11.6 (20 s) to -42 (24 s) under the lockup; the build is only 4 dB.",
+     "reference": null
+    },
+    "sound": {
+     "score": 2,
+     "evidence": "No sound is shared across takes A, B and C, so no click under the Send at 1.24 to 4 s or the Activate at 12.4 s and no effect on any cut; there is a 6 to 7 dB dip at 17.5 to 17.6 s before the 18 s hit, matched to the dark frame.",
+     "reference": "j8rHJsM3fxQ has silence at phrase breaks; 0zu9gw-USdk steps the groove down and up as deliverables land."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 1.24 s (5%), cuts locked to two-bar lines, reveal at 17.98 s (71.9%) on the hit, end card 4.2 s; the 2.8 s holds on stills (12.4 to 15.2, 18 to 20.8 s) are long for 172 bpm.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "Dark teal with cream and orange type matches the yellow-on-navy Contoso deck well, but the end card jumps to a pale blue gradient at 22.3 s, and all the white UI cards flash against the teal.",
+     "reference": "Both Microsoft films are pale and near monochrome from start to lockup."
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "'Ready when you are.' at 20.8 s, 'Copilot Cowork' by 22.2 s, then the Copilot mark alone at 22.4 s and the Microsoft Copilot lockup on pale blue to 25 s while the music falls to -42 dB; clean, but only 2.7 s of lockup on a new look.",
+     "reference": null
+    }
+   },
+   "overall": 4.5,
+   "references": [
+    {
+     "id": "j8rHJsM3fxQ",
+     "title": "Meet Copilot Cowork: A New Way of Getting Work Done (launch film, voiceover, 109 s)",
+     "overall": 7
+    },
+    {
+     "id": "0zu9gw-USdk",
+     "title": "Meet Microsoft 365 Copilot Cowork (GA film, 85 bpm groove, no voice, 91.6 s)",
+     "overall": 8
+    }
+   ],
+   "gapLines": [
+    "motion",
+    "hook",
+    "sound",
+    "footage"
+   ],
+   "claimsCheck": "Within the facts ('Every Monday.' and 'Close your laptop.' are product page and GA blog lines, and the weekly job shown is a cloud task). One risk: the planned 'Drafted for your OK.' super was dropped, so the sponsor email with the pointer on Send (6.8 to 9.6 s) cut straight into 'Every Monday.' and 'Close your laptop.' can read as Cowork emailing sponsors every week with no review. The UI says 'ready-to-send pitch', so put the super back.",
+   "music": {
+    "verdict": "The right genre, a dead steady tempo and the cleanest key of the batch, with a dip and a hit on the reveal and a proper fall under the lockup. It is quiet on build (4 dB over 17 s), which suits 'calm' but gives the stills nothing to move against.",
+    "keep": "A",
+    "why": "B is flat (-15 to -17 dB throughout, biggest rise 1.0 dB at 5 s); C builds a little more (6 dB, hit +5.3 dB at 18 s) but failed the gate and switches to C minor for the last 10 s."
+   },
+   "fixes": [
+    "Put motion on every still: push in on the dialog (12.4 to 15.2 s) and the deck (18 to 20.8 s), scroll the ranked table, and type the prompt on screen in the first 2 s instead of 0.55 s of empty teal.",
+    "Remove the stray pointer and the top-edge strip from the reveal deck, and put 'Drafted for your OK.' back over the email.",
+    "Keep the end card in the film's teal look (or carry the pale blue earlier), and lay a soft click under Send and Activate."
+   ],
+   "vsReferences": {
+    "j8rHJsM3fxQ": "About 2.5 points short: the clearest story and claims of the three, but held stills and no sound design where the launch film moves continuously and is carried by a voice.",
+    "0zu9gw-USdk": "About 3.5 points short: the type (serif 'you are.') and steady groove are closest to the GA film, but its motion, its designed transitions and its single pale look are not there."
+   }
+  }
+ ],
+ "batchAverages": {
+  "hook": 2.3,
+  "footage": 3.0,
+  "motion": 2.3,
+  "type": 3.3,
+  "transitions": 2.3,
+  "music": 3.7,
+  "sound": 2.0,
+  "pacing": 3.7,
+  "colour": 3.0,
+  "ending": 3.7,
+  "overall": 4.2
+ },
+ "biggestGaps": [
+  "No sound design at all: in all three ads no 100 ms window is shared by takes A, B and C, so there is no click, whoosh, riser or impact anywhere; every hit is the music's own. Microsoft's films make sound part of the edit (silences at phrase breaks, a groove that steps down and up as files land).",
+  "Still frames and broken reveals: the reveal in 3.6 lands on a black frame and four frames of 'Loading document...' (22.0 s); 3.7 climbs by jump-cutting one slide six times (28 to 33.5 s) and flips white to black at 42.63 s; 3.8 holds stills for 2.8 s and shows a stray pointer on its reveal (18 to 20.7 s).",
+  "Hooks open on empty frames: 0.0 s in 3.6 (navy), 0 to 0.2 s in 3.7 (grey, then a 2 s still art card), 0 to 0.55 s in 3.8 (teal). Microsoft's films have the product or typed words moving from the first second."
+ ]
+}
