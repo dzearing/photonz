@@ -88,6 +88,21 @@ struct MusicMakingTests {
         #expect(bare.place, "a take lands under the edit unless told not to")
     }
 
+    @Test("make_music can ask for music that stays even, with no big moment at all")
+    func makeMusicCanStayEven() throws {
+        // Ambient under a set of screens: no build even when the edit has a
+        // Drop marker or an end card (the user, 2026-11-29).
+        guard case .makeMusic(_, let calm) = try Self.request("make_music", #"{"prompt": "calm pads", "steady": true}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(calm.noPeak)
+        #expect(calm.peakSeconds == nil)
+        #expect(try Self.refusal("make_music", #"{"prompt": "calm", "steady": true, "peakSeconds": 10}"#)?
+            .contains("steady") == true)
+        guard case .makeMusic(_, let built) = try Self.request("make_music", #"{"prompt": "epic"}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(!built.noPeak)
+    }
+
     @Test("make_music refuses what it cannot make, saying why")
     func makeMusicRefuses() throws {
         #expect(try Self.refusal("make_music", #"{}"#)?.contains("prompt") == true)

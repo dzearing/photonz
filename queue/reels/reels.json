@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-11-30-reel-music-pass-2-energetic-dance-and-ambient.mp4",
+    "title": "Reel music pass 2: energetic, dance and ambient",
+    "added": "2026-11-30T12:34:31.669Z",
+    "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+    "madeOn": "main plus this task's pass 2, music tools only (make-set.py), not the app",
+    "kind": "after",
+    "notes": "Energetic then dance (new words, now in a major key) then ambient (held even). Listen for the quiet open, the build and the hit at 20 s; ambient should never swell."
+  },
+  {
     "file": "2026-11-30-kinetic-type-5-weight-that-moves-a-letter-at-a-time.mp4",
     "title": "Kinetic type 5: weight that moves a letter at a time",
     "added": "2026-11-30T11:46:02.585Z",

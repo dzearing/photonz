@@ -88,6 +88,25 @@ def main():
     # No peak asked: still mastered, nothing ridden.
     o, d = M.master(made_up(30.0, 20.0, later_louder=False), peak=None)
     results.append(check("no peak asked: mastered, no ride", d["buildCut"] == 0 and abs(d["lufs"] - M.TARGET_LUFS) <= 0.2, str(d)))
+    # A steady request (no build, the Ambient genre) with a quiet patch of
+    # the model's own: held within 3 dB of its median, and never pushed up
+    # at its end (the user, 2026-11-29: "simple background tones").
+    calm = made_up(20.0, 30.0, later_louder=False, seed=4).astype(np.float64)
+    tt = np.arange(calm.shape[0]) / SR
+    calm *= np.where((tt > 7.0) & (tt < 10.0), 10 ** (-6 / 20), 1.0)[:, None]
+    calm = calm.astype(np.float32)
+
+    def spread(audio):
+        st = M.short_term(audio.T.astype(np.float64), 3.0)
+        body = st[50:len(st) - 20]
+        return float(np.abs(body - np.median(body)).max())
+
+    plain, _ = M.master(calm, peak=None)
+    held, hd = M.master(calm, peak=None, steady=True)
+    results.append(check("a steady request is held within 3 dB of its median",
+                         spread(held) <= 3.0 < spread(plain),
+                         f"{spread(plain):.1f} -> {spread(held):.1f} dB, {hd}"))
+    results.append(check("a steady request still lands on -14 LUFS", abs(hd["lufs"] - M.TARGET_LUFS) <= 0.2, str(hd["lufs"])))
     if not all(results):
         sys.exit(1)
     print("all", len(results), "checks pass")

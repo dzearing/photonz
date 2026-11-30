@@ -39,9 +39,9 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
 
     public static let sizzle: [MusicGenre] = [
         MusicGenre(id: "energetic", name: "Energetic",
-                   words: "energetic modern electronic rock for a product launch, driving kick, punchy big drums, "
-                       + "distorted synth bass, bright synth lead, risers into a big hit, confident and fast, uplifting, major key, "
-                       + "instrumental",
+                   words: "energetic upbeat electronic pop for a product launch, happy and uplifting, bright major key chords, "
+                       + "driving four on the floor kick, punchy big drums, bouncy synth bass, bright catchy synth lead, "
+                       + "risers into a big hit, confident and fast, instrumental",
                    bpm: 128),
         MusicGenre(id: "epic", name: "Epic",
                    words: "epic cinematic hybrid trailer, pulsing synth ostinato, huge low brass and strings, "
@@ -49,8 +49,9 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                        + "major key, instrumental",
                    bpm: 110),
         MusicGenre(id: "dance", name: "Dance",
-                   words: "modern house dance pop, four on the floor kick, sidechained synth chords, deep bass, "
-                       + "claps, bright and euphoric, major key, polished club production, instrumental",
+                   words: "uplifting modern dance pop with a house groove, happy and euphoric, bright major key synth and "
+                       + "piano chords, four on the floor kick, sidechained, bouncy bass, claps, catchy bright lead, "
+                       + "polished production, instrumental",
                    bpm: 124),
         MusicGenre(id: "fun", name: "Fun",
                    words: "fun modern upbeat electronic pop, one catchy synth hook repeated throughout, punchy beat, "

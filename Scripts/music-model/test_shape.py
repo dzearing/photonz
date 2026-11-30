@@ -168,6 +168,70 @@ def test_jumps_are_judged_prepared_and_on_the_bar():
     assert r["unprepared"]
 
 
+def test_a_slowed_take_keeps_its_plan_on_its_own_bar_lines():
+    # A take played a touch slower so its ending lands on the edit's end:
+    # its sections, its bar lines and its tempo all move together, so the
+    # shape is judged on the bars the music now plays (on 2026-11-30 the
+    # sections moved and the bars did not, and a lift on its bar line read
+    # as 0.65 s off it).
+    bars = [round(0.76 + 2.18 * i, 3) for i in range(28)]
+    plan = [{"kind": "open", "start": 0.0, "end": 9.48, "bars": bars, "tempo": 110.0},
+            {"kind": "lift", "start": 40.0, "end": 60.0, "cue": True}]
+    rate = 1.0164
+    out = compose.stretched_plan(plan, rate, 60.0)
+    assert out[1]["start"] == round(40.0 * rate, 3), out
+    assert out[1]["end"] == 60.0, out
+    assert any(abs(b - out[1]["start"]) < 1e-3 for b in out[0]["bars"]), out[0]["bars"]
+    assert abs(out[0]["tempo"] - 110.0 / rate) < 1e-3, out[0]
+    assert all(b < 60.0 for b in out[0]["bars"])
+    assert plan[0]["bars"][18] == 40.0  # the take's own plan is left as it was
+
+
+def test_more_takes_only_while_none_is_in_the_asked_mode():
+    # Words that ask for a major key and three takes that read minor: up to
+    # MORE_FOR_MODE more, stopping at the first major one; words that ask
+    # for no mode get exactly the takes asked for.
+    real = compose.take
+    modes = iter(["minor", "minor", "minor", "minor", "major", "minor", "minor"])
+    made = []
+
+    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None):
+        mode = next(modes)
+        made.append(mode)
+        return {"seed": seed, "told": seconds, "ends": seconds, "realEnding": True, "endsWithinBeat": True,
+                "jump": None, "peak": None, "plan": [], "audio": None,
+                "coherence": {"mode": mode, "keyFit": 0.9, "openingSilence": 0.0, "dropout": 0.0,
+                              "holes": [], "endInKey": True, "oneSong": True}}
+    try:
+        compose.take = fake
+        out = compose.compose(None, "uplifting pop, major key, instrumental", 20.0, takes=3, master=False)
+        assert made == ["minor", "minor", "minor", "minor", "major"], made
+        assert out[0]["coherence"]["mode"] == "major", out[0]
+        made.clear()
+        modes = iter(["minor"] * 3)
+        compose.compose(None, "driving pop, instrumental", 20.0, takes=3, master=False)
+        assert len(made) == 3, made
+    finally:
+        compose.take = real
+
+
+def test_a_short_reel_with_no_room_for_an_open_still_has_the_range():
+    # 15 s with its hit at 10 s: the build starts the track, and the
+    # quietest 3 s still sit 10 dB under the loudest (the electronic request
+    # of 2026-11-30 read 9.7: its build started at the open's level).
+    bpm = 122.0
+    y = made_up(15.0, bpm)
+    bars = bars_of(15.0, bpm, 0.0)
+    p = shape.plan(15.0, 10.0, bars)
+    assert p[0]["kind"] == "build", p
+    m, _ = master.master(shape.arrange(y, p, bpm, seed=3), None, plan=p)
+    r = shape.report(m, bpm, sections=p)
+    # Steady made-up music rides exactly; a real take loses a dB or two of
+    # this to its own swells, so the made-up one keeps 2 dB to spare.
+    assert r["rangeDb"] >= shape.RANGE_DB + 2.0, r["rangeDb"]
+    assert r["checks"]["hit"], r["hit"]
+
+
 if __name__ == "__main__":
     import time
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

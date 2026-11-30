@@ -1,14 +1,15 @@
 {
- "round": "Reel lab 2, today's music under the picture",
+ "round": "Reel music that builds",
  "rounds": {
-  "Reel lab 2, today's music under the picture": "Each Microsoft spec ad plays twice: with the song you heard on 29 November, and with one from today's generator (one song with a quiet open, a build and a hit on the reveal). Both at the same loudness. One pair hides a real production cue."
+  "Reel lab 2, today's music under the picture": "Each Microsoft spec ad plays twice: with the song you heard on 29 November, and with one from today's generator (one song with a quiet open, a build and a hit on the reveal). Both at the same loudness. One pair hides a real production cue.",
+  "Reel music that builds": "Each genre twice: the song made on 29 November, and one made today as one piece of music with a quiet open, a build, a hit on the asked moment, a breather and a bigger lift. Same loudness. One pair hides a real production cue. Grade each for: would this work under a product feature reel?"
  },
- "task": "generated-music-sounds-commercial-mixed-and-mast",
- "made": "2026-11-30T09:39:50.166Z",
+ "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+ "made": "2026-11-30T12:33:46.685Z",
  "pairs": [
   {
-   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-1",
    "round": "Reel lab 2, today's music under the picture",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-1",
    "kind": "compare",
    "label": "Ad 2.1: Microsoft 365 Copilot",
    "says": "Copilot, 45 s, epic. Listen into the reveal at 34 s and under the end card.",
@@ -32,8 +33,8 @@
    }
   },
   {
-   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-2",
    "round": "Reel lab 2, today's music under the picture",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-2",
    "kind": "compare",
    "label": "Ad 2.2: Microsoft Teams",
    "says": "Teams, 30 s, fun. Listen into the reveal at 16.3 s.",
@@ -57,8 +58,8 @@
    }
   },
   {
-   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-3",
    "round": "Reel lab 2, today's music under the picture",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-3",
    "kind": "compare",
    "label": "Ad 2.3: OneDrive",
    "says": "OneDrive, 60 s. One song reads minor, the other major. Reveal at 45 s.",
@@ -82,8 +83,8 @@
    }
   },
   {
-   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-4",
    "round": "Reel lab 2, today's music under the picture",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-4",
    "kind": "compare",
    "label": "Ad 2.4: Office",
    "says": "Office, 15 s, drum and bass. Listen into the reveal at 9.1 s.",
@@ -107,8 +108,8 @@
    }
   },
   {
-   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-5",
    "round": "Reel lab 2, today's music under the picture",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-5",
    "kind": "compare",
    "label": "Ad 2.5: Outlook",
    "says": "Outlook, 30 s, electronic. Listen into the reveal at 19.2 s.",
@@ -132,8 +133,8 @@
    }
   },
   {
-   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-5-anchor",
    "round": "Reel lab 2, today's music under the picture",
+   "id": "reel-lab-2-today-s-music-under-the-pictu-ad-5-anchor",
    "kind": "anchor",
    "label": "Ad 2.5: Outlook, again",
    "says": "Outlook once more. Grade each against what you would hear under a real ad.",
@@ -154,6 +155,314 @@
     "version": "real",
     "from": "/tmp/c6/matched/ad5-real.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-energetic",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 1: Energetic",
+   "says": "Energetic, 30 s. Listen into 20 s.",
+   "apart": {
+    "curveGap": 8.1,
+    "bandGap": 2
+   },
+   "file": "energetic.wav",
+   "a": {
+    "audio": "reel-music-that-builds-energetic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/energetic.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-energetic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/energetic.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-epic",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 2: Epic",
+   "says": "Epic, 60 s. Listen into 40 s.",
+   "apart": {
+    "curveGap": 9.7,
+    "bandGap": 0.8
+   },
+   "file": "epic.wav",
+   "a": {
+    "audio": "reel-music-that-builds-epic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/epic.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-epic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/epic.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-dance",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 3: Dance",
+   "says": "Dance, 30 s. Listen into 20 s.",
+   "apart": {
+    "curveGap": 6.7,
+    "bandGap": 2.5
+   },
+   "file": "dance.wav",
+   "a": {
+    "audio": "reel-music-that-builds-dance-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/dance.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-dance-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/dance.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-fun",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 4: Fun",
+   "says": "Fun, 20 s. Listen into 13 s.",
+   "apart": {
+    "curveGap": 5.6,
+    "bandGap": 2.3
+   },
+   "file": "fun.wav",
+   "a": {
+    "audio": "reel-music-that-builds-fun-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/fun.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-fun-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/fun.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-tense-epic",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 5: Tense epic",
+   "says": "Tense epic, 45 s. Listen into 30 s.",
+   "apart": {
+    "curveGap": 9.2,
+    "bandGap": 4.7
+   },
+   "file": "tense-epic.wav",
+   "a": {
+    "audio": "reel-music-that-builds-tense-epic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/tense-epic.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-tense-epic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/tense-epic.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-dark-epic",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 6: Dark epic",
+   "says": "Dark epic, 30 s. Listen into 20 s.",
+   "apart": {
+    "curveGap": 6.2,
+    "bandGap": 3.9
+   },
+   "file": "dark-epic.wav",
+   "a": {
+    "audio": "reel-music-that-builds-dark-epic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/dark-epic.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-dark-epic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/dark-epic.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-emotional-epic",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 7: Emotional epic",
+   "says": "Emotional epic, 60 s. Listen into 40 s.",
+   "apart": {
+    "curveGap": 8.9,
+    "bandGap": 1.2
+   },
+   "file": "emotional-epic.wav",
+   "a": {
+    "audio": "reel-music-that-builds-emotional-epic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/emotional-epic.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-emotional-epic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/emotional-epic.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-heroic-epic",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 8: Heroic epic",
+   "says": "Heroic epic, 45 s. Listen into 30 s.",
+   "apart": {
+    "curveGap": 9,
+    "bandGap": 2.2
+   },
+   "file": "heroic-epic.wav",
+   "a": {
+    "audio": "reel-music-that-builds-heroic-epic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/heroic-epic.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-heroic-epic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/heroic-epic.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-dubstep",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 9: Dubstep",
+   "says": "Dubstep, 30 s. Listen into 20 s.",
+   "apart": {
+    "curveGap": 6.4,
+    "bandGap": 2.2
+   },
+   "file": "dubstep.wav",
+   "a": {
+    "audio": "reel-music-that-builds-dubstep-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/dubstep.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-dubstep-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/dubstep.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-trance",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 10: Trance",
+   "says": "Trance, 45 s. Listen into 30 s.",
+   "apart": {
+    "curveGap": 5.8,
+    "bandGap": 3.2
+   },
+   "file": "trance.wav",
+   "a": {
+    "audio": "reel-music-that-builds-trance-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/trance.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-trance-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/trance.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-ambient",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 11: Ambient",
+   "says": "Ambient, 20 s. Should stay calm and even throughout.",
+   "apart": {
+    "curveGap": 2,
+    "bandGap": 8.1
+   },
+   "file": "ambient.wav",
+   "a": {
+    "audio": "reel-music-that-builds-ambient-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/ambient.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-ambient-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/ambient.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-drum-and-bass",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 12: Drum and bass",
+   "says": "Drum and bass, 60 s. Listen into 40 s.",
+   "apart": {
+    "curveGap": 6.7,
+    "bandGap": 4.3
+   },
+   "file": "drum-and-bass.wav",
+   "a": {
+    "audio": "reel-music-that-builds-drum-and-bass-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/drum-and-bass.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-drum-and-bass-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/drum-and-bass.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-electronic",
+   "round": "Reel music that builds",
+   "kind": "compare",
+   "label": "Request 13: Electronic",
+   "says": "Electronic, 15 s. Listen into 10 s.",
+   "apart": {
+    "curveGap": 6.6,
+    "bandGap": 1.2
+   },
+   "file": "electronic.wav",
+   "a": {
+    "audio": "reel-music-that-builds-electronic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/electronic.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-electronic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/sizzle-major/electronic.wav"
+   }
+  },
+  {
+   "id": "reel-music-that-builds-epic-anchor",
+   "round": "Reel music that builds",
+   "kind": "anchor",
+   "label": "Request 14: Epic, again",
+   "says": "Epic once more. Grade each against what you would hear under a real product film.",
+   "apart": {
+    "curveGap": 12.7,
+    "bandGap": 30.2
+   },
+   "file": "epic.wav",
+   "a": {
+    "audio": "reel-music-that-builds-epic-anchor-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/shaped-c2b/epic.wav"
+   },
+   "b": {
+    "audio": "reel-music-that-builds-epic-anchor-b.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/anchors/epic-real.wav"
    }
   }
  ]

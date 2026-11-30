@@ -108,8 +108,27 @@ the music and these general steps fit it to the edit:
   2 dB) or a stop then hit, and landing within a sixteenth of a bar line (its
   strongest drum hit); onsets per bar (percussive band flux) and active
   octaves per bar either side of the hit; and the key, tempo and chroma either
-  side of the moment. Ambient (no peak) is judged steady instead. Checks:
+  side of the moment, the chroma at least 0.77 (`sameMusic`: the 10th
+  percentile of 26 real sizzle cues across their biggest rise). The 8 bar key
+  and tempo reads either side are reported, not checked: real cues pass the
+  key read in 6 of 13 and the tempo read in 3 of 10 (they read the chord and
+  the drums, 2026-11-30), so "the same key" is the one song check's job.
+  Ambient (no peak) is judged steady instead. Checks:
   `Scripts/music-model/test_shape.py`.
+* **Steady music** (no peak: Ambient, Peak None, make_music `steady`): the
+  master leaves out the range lift and rides the 1.5 s loudness back toward
+  the take's median (6:1 past 1 LU, at most 6 dB, the fade in and ring out
+  left alone), and takes rank 2 for each steady check met (within 3 dB of the
+  median, no 1 s rise over 2 dB, the last third no louder than the first).
+* **Mode.** Words that ask for a major key get up to three more takes while
+  none so far holds together in a major key. The words matter more: 12 seeds
+  each, "electronic rock ... distorted synth bass" read major 4 times, "upbeat
+  electronic pop ... bright major key chords, bouncy synth bass" 12; "house
+  dance pop ... deep bass" once, "uplifting dance pop with a house groove ...
+  bright major key synth and piano chords" 12 (2026-11-30).
+* **Slowed takes** keep their plan on their own bars: a take played a touch
+  slower so its ending lands moves its sections, its bar lines and its tempo
+  together (`stretched_plan`).
 * **Tempo.** The tempo asked for, else the one heard in the take (onset
   strength autocorrelated over 60 to 180 BPM, one to four beats on, leaning
   towards 120), so every take answers a tempo and beat times. On test clicks

@@ -320,6 +320,18 @@ def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: 
     return (shape.arrange(y, sections, tempo, seed) if arrange else y), sections, cue["start"]
 
 
+def stretched_plan(plan: list[dict], rate: float, seconds: float) -> list[dict]:
+    """`plan` for its take played `rate` times slower: the sections, the bar
+    lines they were laid on and the tempo move together, so the shape is
+    judged on the bars the music now plays."""
+    out = [{**p, "start": round(p["start"] * rate, 3), "end": round(min(seconds, p["end"] * rate), 3)} for p in plan]
+    if out and out[0].get("bars"):
+        out[0]["bars"] = [round(b * rate, 3) for b in out[0]["bars"] if b * rate < seconds]
+    if out and out[0].get("tempo"):
+        out[0]["tempo"] = round(out[0]["tempo"] / rate, 3)
+    return out
+
+
 def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, seed: int,
             told: float, stretch: float = 1.0) -> dict:
     """What a take is answered with: where it ends and peaks, and its beats."""
@@ -374,6 +386,11 @@ def stretched(y: np.ndarray, seconds: float, beat: float) -> tuple[np.ndarray, f
     return out.astype(np.float32), float(rate)
 
 
+# At most this many takes past the asked number when none so far is in the
+# mode the words ask for.
+MORE_FOR_MODE = 3
+
+
 def score(t: dict, seconds: float, asked: str | None = None) -> float:
     """Higher is better: a real ending on the edit's end, a take that holds
     together as one song (its key held, no silent opening: the user,
@@ -389,6 +406,11 @@ def score(t: dict, seconds: float, asked: str | None = None) -> float:
     # 2 for each of its checks it meets.
     if t.get("shape") and t["shape"].get("checks"):
         s += 2.0 * sum(1 for v in t["shape"]["checks"].values() if v)
+    # A take asked to stay even: 2 for each of the steady checks it meets
+    # (within 3 dB of its median, no 1 s rise over 2 dB, the end no louder).
+    if t.get("steady"):
+        st = t["steady"]
+        s += 2.0 * ((st["fromMedian"] <= 3.0) + (st["most1sRise"] <= 2.0) + (st["lastThirdOverFirst"] <= 0.0))
     return s
 
 
@@ -399,9 +421,12 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
     found = []
     beat = 60.0 / bpm if bpm else 0.5
     asked = coherence.asked_mode(prompt)
-    for i in range(takes):
+    total = takes
+    i = -1
+    while i + 1 < total:
+        i += 1
         if progress:
-            progress(i, takes)
+            progress(i, total)
         t = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange)
         # Up to two corrections: told again by how far its ending missed, the
         # way an editor nudges a cue; the model's ending moves with the length
@@ -421,23 +446,33 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             y, rate = stretched(t["audio"], seconds, heard)
             if rate != 1.0:
                 at = t["peak"] * rate if t["peak"] is not None else None
-                plan = [{**p, "start": round(p["start"] * rate, 3), "end": round(min(seconds, p["end"] * rate), 3)} for p in t["plan"]]
+                plan = stretched_plan(t["plan"], rate, seconds)
                 slower = {**measure(y, seconds, bpm, at, t["seed"], t["told"], rate), "plan": plan, "arranged": t["arranged"]}
                 if score(slower, seconds, asked) > score(t, seconds, asked):
                     t = slower
         found.append(t)
+        # None yet that holds together in the mode the words ask for (an
+        # uplifting request that reads minor got 1 of 5 from the user every
+        # time, 2026-11-30): a few more tries, stopping at the first that does.
+        if (i + 1 == total and asked and total < takes + MORE_FOR_MODE
+                and not any((f.get("coherence") or {}).get("mode") == asked and f["coherence"].get("oneSong")
+                            for f in found)):
+            total += 1
     if master:
-        found = [mastered(t, seconds, bpm) for t in found]
+        found = [mastered(t, seconds, bpm, steady=peak is None) for t in found]
     return sorted(found, key=lambda t: -score(t, seconds, asked))
 
 
-def mastered(t: dict, seconds: float, bpm: float | None) -> dict:
+def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False) -> dict:
     """A take through the mix and master stage (master.py), measured again:
     its ending, peak and shape as the person will hear them. A planned take
-    is mastered without the stages that would flatten its plan."""
+    is mastered without the stages that would flatten its plan; a `steady`
+    one (asked for no peak: Ambient, Peak None) is held even, and measured
+    for it."""
     plan = t.get("plan") or []
     arranged = bool(plan) and t.get("arranged", True)
-    y, done = mastering.master(t["audio"], None if arranged else t["peak"], plan=plan if arranged else None)
+    y, done = mastering.master(t["audio"], None if arranged else t["peak"], plan=plan if arranged else None,
+                               steady=steady and not plan)
     m = measure(y, seconds, bpm, t["peak"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
     m["plan"] = plan
@@ -448,7 +483,9 @@ def mastered(t: dict, seconds: float, bpm: float | None) -> dict:
         m["jump"] = done["rise"]
     if plan:
         r = shape.report(y, plan[0].get("tempo") or m["bpm"], sections=plan, bars=plan[0].get("bars"))
-        m["shape"] = {k: r[k] for k in ("rangeDb", "hit", "breakdown", "lift", "checks", "pass", "densityAtHit") if k in r}
+        m["shape"] = {k: r[k] for k in ("rangeDb", "hit", "breakdown", "lift", "checks", "pass", "densityAtHit", "acrossCue") if k in r}
         m["shape"]["unprepared"] = r["unprepared"]
         m["jump"] = r["hit"]["overBefore"]
+    elif steady:
+        m["steady"] = shape.report(y, steady=True)["steady"]
     return m

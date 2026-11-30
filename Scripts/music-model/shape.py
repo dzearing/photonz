@@ -73,6 +73,10 @@ IMPACT_DB = -5.0
 # breakdown BREAK_DB under the hit, the last lift no quieter than the first hit.
 RANGE_DB = 10.0
 HIT_DB = 6.0
+# The same music either side of the cue: the chroma of the 8 bars before
+# against the 8 after at least the 10th percentile of 26 real sizzle cues
+# across their biggest rise (measured 2026-11-30: median 0.89, p10 0.77).
+SAME_CHROMA = 0.77
 BREAK_DB = 6.0
 # How long a breakdown and its rebuild last together, at least (s).
 BREATH = 9.5
@@ -255,7 +259,10 @@ def _states(sections: list[dict]) -> list[tuple[dict, dict]]:
     for i, s in enumerate(sections):
         if s["kind"] in ("build", "rebuild"):
             nxt = sections[i + 1]["kind"] if i + 1 < len(sections) else "lift"
-            start = prev if prev in (OPEN, BREAKDOWN, PULL) else PULL
+            # A build that starts the track (a short reel, no room for an
+            # open) starts as far back as a build after a hit does, so its
+            # first 3 s are as quiet as an open's.
+            start = PULL if i == 0 else prev if prev in (OPEN, BREAKDOWN, PULL) else PULL
             out.append((start, GROOVE if nxt == "groove" else BUILT))
         else:
             st = STATES[s["kind"]]
@@ -752,6 +759,8 @@ def report(y: np.ndarray, bpm: float | None = None, cue: float | None = None,
         checks["prepared"] = not out["unprepared"]
         cue = next((s for s in sections if s.get("cue")), first)
         out["acrossCue"] = across(y, cue["start"], 8 * bar)
+        if out["acrossCue"].get("chroma") is not None:
+            checks["sameMusic"] = out["acrossCue"]["chroma"] >= SAME_CHROMA
         out["checks"] = checks
         out["pass"] = all(checks.values())
     return out

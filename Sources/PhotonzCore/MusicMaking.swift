@@ -120,7 +120,8 @@ extension AgentTools {
                 "prompt": ["type": "string", "description": "The music in words: \"an epic build that drops at the reveal\", \"calm, premium, soft piano and strings\"."],
                 "seconds": ["type": "number", "minimum": 1, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
                 "bpm": ["type": "number", "minimum": 40, "maximum": 220, "description": "Beats a minute. Left to the model when left out."],
-                "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts. Left out: a marker named Drop (Sequence > Mark as Drop), else the start of the end card (the last title running to the end), else none."],
+                "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts: it opens held back, builds into it, hits on that bar line, and with room drops back and lifts bigger to the end. Left out: a marker named Drop (Sequence > Mark as Drop), else the start of the end card (the last title running to the end), else none."],
+                "steady": ["type": "boolean", "description": "true for music that stays even with no big moment at all (ambient under a set of screens), whatever markers or end card the edit has."],
                 "takes": ["type": "integer", "minimum": 1, "maximum": 6, "description": "How many takes to make, best first. 3 when left out."],
                 "place": ["type": "boolean", "description": "Put the best take under the edit. true when left out."],
             ], required: ["prompt"])),
@@ -159,9 +160,14 @@ extension AgentTools {
             if let bpm, !MusicRequest.tempos.contains(bpm) { return fail("bpm is 40 to 220.") }
             let takes = args["takes"]?.intValue ?? MusicRequest.defaultTakes
             guard (1...MusicRequest.mostTakes).contains(takes) else { return fail("takes is 1 to 6.") }
-            let call = AgentMusicCall(prompt: prompt, seconds: seconds, bpm: bpm,
+            let steady = args["steady"]?.boolValue ?? false
+            if steady, args["peakSeconds"] != nil {
+                return fail("steady music has no peak: leave out peakSeconds or steady.")
+            }
+            var call = AgentMusicCall(prompt: prompt, seconds: seconds, bpm: bpm,
                                       peakSeconds: args["peakSeconds"]?.doubleValue, takes: takes,
                                       place: args["place"]?.boolValue ?? true)
+            call.noPeak = steady
             return .success(.makeMusic(document: document, call: call))
         case "list_music_takes":
             return .success(.listMusicTakes(document: document))

@@ -304,6 +304,43 @@ def level_range(y: np.ndarray) -> tuple[np.ndarray, float]:
     return y * (10 ** (gain / 20))[None, :], float(lift.max())
 
 
+STEADY_FREE = 1.0
+STEADY_RATIO = 6.0
+STEADY_MOST = 6.0
+
+
+def hold_steady(y: np.ndarray) -> tuple[np.ndarray, float]:
+    """A slow two way ride for music that is asked to stay even (no build:
+    the Ambient genre, Peak None): wherever the 3 s loudness strays more
+    than STEADY_FREE LU from the track's median it is brought back toward it
+    at STEADY_RATIO:1 (at most STEADY_MOST dB), so a quiet patch of the
+    model's own does not read as a dip and nothing swells. It reads the
+    level over 1.5 s, so a 3 s dip is caught whole. The fade in, the ring
+    out and silence are left alone. Answers the audio and the most it
+    moved."""
+    n = y.shape[1]
+    st3 = short_term(y, 1.5)
+    if len(st3) < 40:
+        return y, 0.0
+    body = st3[20:len(st3) - 15]
+    body = body[body > -70]
+    if not len(body):
+        return y, 0.0
+    med = float(np.median(body))
+    dev = st3 - med
+    move = -np.sign(dev) * np.clip(np.abs(dev) - STEADY_FREE, 0.0, None) * (1 - 1 / STEADY_RATIO)
+    move = np.clip(move, -STEADY_MOST, STEADY_MOST)
+    move[st3 < med - 30] = 0.0
+    if np.abs(move).max() < 0.1:
+        return y, 0.0
+    move = np.convolve(np.pad(move, 5, mode="edge"), np.ones(11) / 11, mode="valid")
+    t = (np.arange(len(move)) / 10 + 0.75) * SR
+    gain = np.interp(np.arange(n), t, move, left=float(move[0]), right=0.0)
+    gain *= np.interp(np.arange(n), [n - 3 * SR, n - 1.5 * SR], [1.0, 0.0])
+    gain *= np.interp(np.arange(n), [0, 2 * SR], [0.0, 1.0])
+    return y * (10 ** (gain / 20))[None, :], float(np.abs(move).max())
+
+
 def narrow(y: np.ndarray) -> tuple[np.ndarray, float]:
     """Side lowered until it sits at least 4 dB under mid (a mono sum then
     loses about a dB at most). Answers the side gain used."""
@@ -445,7 +482,7 @@ def _held_back(n: int, plan: list[dict], db: float) -> np.ndarray:
 
 
 def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
-           plan: list[dict] | None = None) -> tuple[np.ndarray, dict]:
+           plan: list[dict] | None = None, steady: bool = False) -> tuple[np.ndarray, dict]:
     """The whole stage. `y` is (samples, channels) or (samples,) float audio
     at 44.1 kHz, as the generator writes it; answers the same shape and what
     was done. `shaped` (or a `plan`, shape.py) is a take already arranged to
@@ -453,8 +490,11 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     brings quiet passages up is left out, so are the drop ride and the glue
     compressor, the low end's compressor works only on its loudest few per
     cent, and what the limiter takes off its hits is taken off the held back
-    sections too, so the plan keeps the contrast it came in with."""
+    sections too, so the plan keeps the contrast it came in with. `steady`
+    is music asked to stay even (no peak, no plan): held to its median
+    level by a slow two way ride instead of the range lift."""
     shaped = shaped or bool(plan)
+    steady = steady and not shaped and peak is None
     mono_in = y.ndim == 1
     x = np.stack([y, y]) if mono_in else y.T.astype(np.float64)
     n = x.shape[1]
@@ -467,7 +507,10 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     want = _full_gap(x, plan) if plan else 0.0
     x = low_end(x, f, nfft, *((95.0, 1.5) if shaped else ()))
     x = glue(x) if not shaped else x
-    x, lifted = level_range(x) if not shaped else (x, 0.0)
+    x, lifted = level_range(x) if not (shaped or steady) else (x, 0.0)
+    evened = 0.0
+    if steady:
+        x, evened = hold_steady(x)
     x, side_gain = narrow(x)
     cut = took = 0.0
     if peak is not None and 1.0 < peak < n / SR - 2.0:
@@ -507,7 +550,7 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     steps = _steps(out)
     done = {"eq": {b: round(v, 1) for b, v in gains.items()}, "sideGain": round(side_gain, 2),
             "buildCut": round(cut, 1), "afterDropCut": round(took, 1),
-            "rangeLift": round(lifted, 1), "heldBack": round(held, 1), "lufs": round(integrated(out, steps), 1), "truePeak": round(tp, 1)}
+            "rangeLift": round(lifted, 1), "evened": round(evened, 1), "heldBack": round(held, 1), "lufs": round(integrated(out, steps), 1), "truePeak": round(tp, 1)}
     if peak is not None:
         r, gap = rise(out, peak, steps)
         done.update(rise=round(r, 1), loudestGap=round(gap, 1))

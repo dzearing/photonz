@@ -20081,3 +20081,14 @@
 {"t":"2026-11-30T11:46:44.225Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
 {"t":"2026-11-30T11:46:44.303Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
 {"t":"2026-11-30T11:47:13.278Z","ev":"task_done","id":"kinetic-type-that-hits-letters-words-and-lines-a","from":"in_progress","note":"Pass 5 (b19eb9e04): Weight In and fromWeight on any reveal, so each letter, word or line comes in thin and thickens to its own weight (a slam that gets heavier); agents via add_text/set_layer reveal, read_document reports it, the panel's Reveal Preset lists it. Measured on the export of Scripts/kinetic-type-weight-in.mjs: x4.52 thickening (bar x2), smooth (max step 1.3x neighbours), in place; walk title-words-weight-in-walk ok at Next defaults; full suite green. Every acceptance item now met across passes 1 to 5; the user's preference on the OneDrive side by side is asked in the audit. Person's panel for black/width/hollow/emphasis filed p2 (a-person-sets-black-weight-width-hollow-letters). Audit 2026-11-30-kinetic-type-5-weight-in.json."}
+{"t":"2026-11-30T11:47:40.905Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high"}
+{"t":"2026-11-30T12:28:54.167Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T12:55:59.786Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T12:55:59.868Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T12:55:59.946Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T12:56:00.025Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T12:56:00.103Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T12:56:00.181Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T12:56:00.259Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-11-30T12:56:00.337Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-11-30T12:56:00.416Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}

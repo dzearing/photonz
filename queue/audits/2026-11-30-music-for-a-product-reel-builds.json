@@ -1,29 +1,30 @@
 {
   "feature": "Reel music that builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift",
   "epic": "video-sizzle",
-  "summary": "Music made with a timed reveal is now one piece of music from start to finish, shaped around the reveal: it opens held back, builds with a riser, hits on the reveal on its own bar line, breathes in a breakdown and lifts bigger to the end. Before, the reveal was where one generated song stopped and a different one began.",
-  "setup": "Photonz Dev at Next defaults, no switch changed, with the music model set up in Settings > Music. Measured with Scripts/music-model/shape.py on the 13 request set (Scripts/music-score/make-set.py, cache folder sets/shaped-final), against the same requests as made yesterday (sets/sizzle-major) and the 26 sizzle reference cues (refs-sizzle, first minute).",
+  "summary": "Music made for a reel with a reveal is one piece of music shaped round it: held back at the open, building with a riser, hitting on the reveal's bar line, breathing in a breakdown and lifting bigger to the end. Ambient stays even, and the genres that should sound uplifting now come out in a major key.",
+  "setup": "Photonz Dev at Next defaults, no switch changed, with the music model set up in Settings > Music. Measured with Scripts/music-model/shape.py and the one song check on the 13 request set made today (cache folder sets/shaped-c2b) against the same requests made on 29 November (sets/sizzle-major); the app's own take came from the walk music-peaks-at-the-drop-marker-walk.",
   "switched": {},
   "try": [
-    { "do": "Open a video of 30 s or more, put the playhead where the reveal is, press M, then choose Sequence > Mark as Drop." },
-    { "do": "Choose Make Music, pick Epic or Trance in Genre, and make it. The Peak row already says Drop.", "shot": "2026-11-30-music-shape-walk-take.png" },
-    { "do": "Play from the start: listen for the drums, bass and top held back, the build rising into the Drop, and the hit landing on it." },
-    { "do": "Keep listening past the hit: the music drops back for a few bars, builds again and lifts bigger to the end, without becoming a different song." },
-    { "do": "On the dashboard's Reels page play 'Reel music before' then 'Reel music after': the same four requests, with their energy curves drawn on screen.", "shot": "2026-11-30-music-shape-epic.png" },
-    { "do": "Play 'Reel lab 1.4 under the new epic take' to hear the new music under a real cut.", "shot": "2026-11-30-music-shape-trance.png" }
+    { "do": "On the dashboard's Listen page, play the round 'Reel music that builds' and grade each pair: would this work under a product feature reel? One pair hides a real production cue." },
+    { "do": "Open a video of 30 s or more, put the playhead on the reveal, press M, then choose Sequence > Mark as Drop." },
+    { "do": "Choose Sequence > Make Music, pick Energetic in Genre and make it. The Peak row already says Drop.", "shot": "2026-11-30-music-shape-c2-make-music.png" },
+    { "do": "Play from the start: listen for the held back open, the build rising into the Drop and the hit landing on it." },
+    { "do": "Make Music again with Genre set to Ambient: it should stay calm and even all the way through." },
+    { "do": "On the Reels page play 'Reel music pass 2: energetic, dance and ambient' with its loudness curves on screen.", "shot": "2026-11-30-music-shape-c2-curves.png" }
   ],
   "evaluate": [
-    "Does the music stay the same song through the reveal, with the same key, tempo and instruments either side of it?",
-    "Does the build feel like it is heading somewhere, and does the hit land where your eye expects it?",
-    "Is the breakdown after the hit deep enough to let a feature breathe, without sounding like the music broke?",
-    "Do the riser and impact sound like part of the track, or pasted on?",
-    "Is the open too quiet or too filtered for the first seconds of a reel?"
+    "Would you put 9 or more of the 13 'today' sides under a product feature reel as they are?",
+    "Do Energetic and Dance now sound bright and uplifting rather than sad?",
+    "Is the open too quiet or too filtered for the first seconds of a reel, now that the hit is 6 to 9 dB over it?",
+    "Does Ambient stay even enough to sit under a run of screens without pulling attention?",
+    "Do the riser and impact sound like part of the track, or pasted on?"
   ],
   "rough": [
-    "Shape numbers on the 12 build genres: 10 of 12 meet every one (hit 6.2 to 8.1 dB over the 4 bars before it, breakdown 7.7 to 9.1 dB under the hit, last lift 0.6 to 1.6 dB over the hit, quiet to loud 11.4 to 16.7 dB, every rise prepared and on a bar line, density up into the hit and down in the breakdown). Heroic epic has one rise inside its lift that the model made on its own, off the bar; electronic (15 s) reaches 9.9 dB of range against 10. Yesterday's takes met none of them (hits 0.8 to 3.9 dB, no breakdown); single takes picked by ranking alone, without the arrangement, met none of 7 either.",
-    "One song: the join is gone. No take now has a seam into another key or a gap where two generations met (yesterday: 9 holes and 3 seams in 13 takes). But only 2 of 13 hold one key in 80 per cent of their 5 s windows, and many read minor where the genre asks for major. The unarranged single takes do the same (1 of 7), so the drift is in the model's generation, not in the arrangement. This task keeps that item open (task log).",
-    "On 30 s requests with the reveal at 20 s there is no room for a breakdown that is heard coming before the end, so those are open, build, hit to the end. The references reach their first big moment a median 26 per cent of the way in; these requests ask for 67 per cent.",
-    "The level of each section is ridden over 2 bar stretches as well as arranged (drums, bass and top held back), so the shape does not depend on the model's own dynamics. The density lines prove more than the fader moves, but the ride is still a large part of the contrast.",
-    "Not yet done on this task: the launch film references (the 26 sizzle library cues stand in), a Listen page round of before and after with a real cue hidden as the anchor, the reel lab 2 ads scored again, the presets task and reel skill using the plan, and your 4 or 5 ratings on 9 of 12."
+    "Shape numbers, 12 build genres made today: 11 meet every one (hit 6.1 to 8.6 dB over the 4 bars before it, breakdown 7.7 to 8.8 dB under the hit, last lift 0.5 to 1.6 dB over it, quiet to loud 11.1 to 16.7 dB, every big rise prepared and on a bar line, more going on at the hit than before it). Dark epic misses one: its harmony either side of the hit is less alike (0.71) than the real cues' tenth percentile (0.77). On 29 November none met them.",
+    "Ambient: within 2.1 dB of its median the whole way, no 1 s rise over 1.8 dB, the last third 0.8 dB quieter than the first. A slow ride now holds music asked for no peak even; before it, the take picked today dipped 4.6 dB on a quiet patch of the model's own.",
+    "One song: 13 of 13 pass the one song check; every genre that asks for a major key reads major (Energetic and Dance read minor until their words changed, see the next line). Read either side of the hit over 8 bars, the key matches in 8 of 12; real cues match on that read in only 6 of 13, because it reads the chord, so it is reported, not used as a bar.",
+    "Energetic and Dance have new words in the Genre menu: 'electronic rock, distorted synth bass' came out major 4 times in 12, 'upbeat electronic pop, bright major key chords, bouncy synth bass' 12 in 12; 'house dance pop, deep bass' once in 12, 'uplifting dance pop with a house groove, bright major key synth and piano chords' 12 in 12.",
+    "The open and breakdown sit deeper than the real library cues do (their loudness range tops out at 10.5 LU, these run 11 to 17), so the music quality score's loudness range line fails every shaped take. Decided for this task's numbers, which are your words on 29 November; the quality task is told (generated-music-sounds-commercial-mixed-and-mast). Your grades on the Listen page settle it.",
+    "Still open on this task: your grades (9 of 12 at 4 or 5), launch film cues as the shape references (26 library cues in the same genres stand in), and the audio to audio way of thinning the build (not tried). On 30 s requests with the reveal at 20 s there is no room for a breakdown before the end, so those are open, build, hit to the end."
   ]
 }
