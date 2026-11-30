@@ -128,6 +128,15 @@ public struct TextContent: Hashable, Codable, Sendable {
     /// The curve these words are set along, letter by letter, or nil for
     /// words set in their box (`TextOnPath.swift`).
     public var onPath: TextOnPath?
+    /// How heavy the words are set on the CSS `font-weight` scale, 100 to
+    /// 900, where that is somewhere the four named weights do not reach: a
+    /// commercial's headline at 900, a hairline at 200. Nil is `weight`, which
+    /// is kept the nearest named weight (`KineticType.swift`).
+    public var weightValue: Double?
+    /// Stretches of the words set apart from the rest: their own colour,
+    /// weight, size or face (`TextStyledRun`). Nil for words all alike, which
+    /// is every text written before this existed.
+    public var runs: [TextStyledRun]?
 
     public init(string: String, fontName: String = "SF Pro", fontSize: CGFloat = 24,
                 colorHex: String = "#FFFFFF", weight: TextWeight = .regular,
@@ -180,6 +189,10 @@ public struct TextContent: Hashable, Codable, Sendable {
         fillShift = try container.decodeIfPresent(Double.self, forKey: .fillShift)
         // Words on a curve postdate everything: older text sits in its box.
         onPath = try container.decodeIfPresent(TextOnPath.self, forKey: .onPath)
+        // A weight past bold and words set apart postdate everything: older
+        // text is set at its named weight, every word alike.
+        weightValue = try container.decodeIfPresent(Double.self, forKey: .weightValue)
+        runs = try container.decodeIfPresent([TextStyledRun].self, forKey: .runs)
     }
 }
 

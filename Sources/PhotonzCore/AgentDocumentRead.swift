@@ -78,6 +78,43 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var size: Double
         public var color: String
         public var weight: String
+        /// The CSS weight, where it is not one of the named ones.
+        public var weightValue: Double?
+        public var tracking: Double?
+        public var lineHeight: Double?
+        /// The ramp through the letters, first colour to last.
+        public var gradient: [String]?
+        /// Words set apart, as said to add_text.
+        public var emphasis: [Emphasis]?
+        /// How the words come in, in add_text's words.
+        public var reveal: Reveal?
+
+        public init(string: String, font: String, size: Double, color: String, weight: String) {
+            self.string = string
+            self.font = font
+            self.size = size
+            self.color = color
+            self.weight = weight
+        }
+    }
+
+    public struct Emphasis: Codable, Hashable, Sendable {
+        public var text: String
+        public var color: String?
+        public var weight: Double?
+        public var scale: Double?
+        public var fontName: String?
+    }
+
+    public struct Reveal: Codable, Hashable, Sendable {
+        public var style: String
+        public var unit: String
+        public var staggerSeconds: Double
+        public var lengthSeconds: Double
+        public var order: String
+        public var curve: String
+        /// How long from the first piece starting to the last one home.
+        public var totalSeconds: Double
     }
 
     public struct Shape: Codable, Hashable, Sendable {
@@ -571,8 +608,27 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         case .image(let ref):
             node.pixels = Size(width: tidy(ref.pixelSize.width), height: tidy(ref.pixelSize.height))
         case .text(let text):
-            node.text = Text(string: cut(text.string), font: text.fontName, size: tidy(text.fontSize),
-                             color: text.colorHex, weight: text.weight.rawValue)
+            var said = Text(string: cut(text.string), font: text.fontName, size: tidy(text.fontSize),
+                            color: text.colorHex, weight: text.weight.rawValue)
+            said.weightValue = text.weightValue
+            said.tracking = text.tracking.map { Double($0) }
+            said.lineHeight = text.lineHeight.map { Double($0) }
+            said.gradient = text.fillPaint?.orderedStops.map(\.hex)
+            let words = text.string as NSString
+            let runs = text.runsFittingTheWords.map { run in
+                Emphasis(text: words.substring(with: NSRange(location: run.location, length: run.length)),
+                         color: run.colorHex, weight: run.weightValue, scale: run.sizeScale, fontName: run.fontName)
+            }
+            said.emphasis = runs.isEmpty ? nil : runs
+            if let reveal = text.reveal {
+                let count = AgentTextReveal.pieceCount(of: text.string, unit: reveal.unit)
+                said.reveal = Reveal(style: reveal.style.rawValue, unit: reveal.unit.rawValue,
+                                     staggerSeconds: Double(reveal.staggerMS) / 1000,
+                                     lengthSeconds: Double(reveal.lengthMS) / 1000, order: reveal.order.rawValue,
+                                     curve: AgentKeyCurve.word(reveal.curve),
+                                     totalSeconds: Double(reveal.lengthMS(count: count)) / 1000)
+            }
+            node.text = said
         case .annotation(let shape):
             node.shape = Shape(shape: shape.shape.rawValue, stroke: shape.colorHex,
                                strokeWidth: tidy(shape.strokeWidth), fill: shape.fillColorHex,

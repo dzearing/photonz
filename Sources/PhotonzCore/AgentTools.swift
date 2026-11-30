@@ -408,7 +408,7 @@ public enum AgentTools {
                 "width": ["type": "number", "minimum": 8, "description": "Wrap the words at this width, in points."],
                 "name": ["type": "string", "description": "The layer's name in the Layers list."],
                 "shadow": ["type": "boolean", "description": "The soft legibility shadow the Text tool puts under words. On when left out; turn it off for an icon, since an SVG can only carry shadowed words as a picture."],
-            ]) { $1 }, required: ["text", "x", "y"])),
+            ]) { $1 }.merging(typeSettingProperties) { $1 }, required: ["text", "x", "y"])),
         AgentTool(
             name: "set_layer",
             description: "Change a layer as the inspector would: its frame, name, visibility, paint, line, corners, opacity, shadow, and a text layer's words and size. Leave out what stays.",
@@ -431,7 +431,7 @@ public enum AgentTools {
                 "keepThroughTransitions": ["type": "boolean", "description": "Video: a layer that ends or starts on a cut with a transition fades out or in with it. True keeps it at full strength instead."],
                 "flip": ["type": "string", "enum": ["horizontal", "vertical", "both"],
                          "description": "Mirror it about its own middle, as Edit > Transform > Flip does: horizontal left to right, vertical top to bottom. Each call flips again, so twice puts it back. Mirror Across Center makes a mirrored copy instead."],
-            ]) { $1 }.merging(arrowLabelProperties) { $1 }, required: ["layer"])),
+            ]) { $1 }.merging(arrowLabelProperties) { $1 }.merging(typeSettingProperties) { $1 }, required: ["layer"])),
         AgentTool(
             name: "find_elements",
             description: "The boxes the Measure tool sees in the picture (buttons, fields, cards, rows, icons, lines of text) and every drawn layer, largest first, in canvas points. Use them to place measurements.",
@@ -854,13 +854,23 @@ public enum AgentTools {
                 guard case .hex(let hex)? = AgentInk(said) else { return fail("color is \(said); give a colour as #RRGGBB.") }
                 color = hex
             }
-            return .success(.addText(document: document, text: AgentText(
+            let type: AgentTypeSetting
+            switch typeSetting(args, tool: name, words: words) {
+            case .failure(let error): return .failure(error)
+            case .success(let found): type = found
+            }
+            // A ramp's first colour is the words' own, so nothing picks
+            // another for them.
+            if let first = type.gradient?.first { color = first }
+            var text = AgentText(
                 string: words, origin: CGPoint(x: args["x"]?.doubleValue ?? 0, y: args["y"]?.doubleValue ?? 0),
                 fontSize: cg(args["fontSize"]) ?? 24, fontName: AgentTools.fontFamily(args["fontName"]?.stringValue),
                 weight: args["weight"]?.stringValue.flatMap(TextWeight.init(rawValue:)), colorHex: color,
                 alignment: args["alignment"]?.stringValue.flatMap(TextAlign.init(rawValue:)),
                 width: cg(args["width"]), name: args["name"]?.stringValue,
-                shadow: args["shadow"]?.boolValue ?? true, placement: timePlacement(args))))
+                shadow: args["shadow"]?.boolValue ?? true, placement: timePlacement(args))
+            text.type = type
+            return .success(.addText(document: document, text: text))
         case "set_layer":
             let layer = args["layer"]?.stringValue ?? ""
             let flip: Set<FlipAxis>
@@ -884,6 +894,10 @@ public enum AgentTools {
                 change.swing = args["swing"]?.doubleValue
                 change.depth = args["depth"]?.doubleValue
                 change.keepThroughTransitions = args["keepThroughTransitions"]?.boolValue
+                switch typeSetting(args, tool: name, words: args["text"]?.stringValue) {
+                case .failure(let error): return .failure(error)
+                case .success(let type): change.type = type
+                }
                 switch arrowLabel(args, name) {
                 case .failure(let error): return .failure(error)
                 case .success(let label): change.arrowLabel = label

@@ -148,6 +148,12 @@ public struct AgentText: Hashable, Sendable {
     public var shadow: Bool
     /// On a video: when the words come on, for how long, on which track.
     public var placement: AgentTimePlacement
+    /// How the words are set beyond size and colour, and how they come in
+    /// (`KineticType.swift`).
+    public var type = AgentTypeSetting()
+
+    /// How the words come in, a piece at a time, or nil for simply there.
+    public var reveal: AgentTextReveal? { type.reveal }
 
     public init(string: String, origin: CGPoint, fontSize: CGFloat = 24, fontName: String? = nil,
                 weight: TextWeight? = nil, colorHex: String? = nil, alignment: TextAlign? = nil,
@@ -172,6 +178,9 @@ public struct AgentText: Hashable, Sendable {
                                   colorHex: colorHex ?? "#1C1C1E", weight: weight ?? .regular,
                                   alignment: alignment)
         content.string = string
+        // Checked when the call was read: emphasis on words not in the line
+        // never gets this far.
+        _ = type.apply(to: &content)
         return content
     }
 }
@@ -236,6 +245,9 @@ public struct AgentLayerChange: Hashable, Sendable {
     /// it ends or starts on, rather than leaving or arriving with it
     /// (`TransitionCarry.swift`).
     public var keepThroughTransitions: Bool?
+    /// A text's weight, spacing, ramp, words set apart and reveal
+    /// (`KineticType.swift`).
+    public var type = AgentTypeSetting()
 
     public init(x: CGFloat? = nil, y: CGFloat? = nil, width: CGFloat? = nil, height: CGFloat? = nil,
                 name: String? = nil, visible: Bool? = nil, look: AgentLook = AgentLook(),
@@ -428,8 +440,19 @@ public enum AgentDrawing {
             guard var text = layer.text else {
                 return .failure(AgentToolError("set_layer: text and fontSize only apply to a text layer, and \(layer.name) is not one."))
             }
-            if let words = change.text { text.string = words }
+            if let words = change.text, words != text.string {
+                text.string = words
+                // Words set apart are places in the old words.
+                text.runs = nil
+            }
             if let size = change.fontSize { text.fontSize = size }
+            layer.content = .text(text)
+        }
+        if !change.type.isEmpty {
+            guard var text = layer.text else {
+                return .failure(AgentToolError("set_layer: weight, tracking, lineHeight, gradient, emphasis and reveal only apply to a text layer, and \(layer.name) is not one."))
+            }
+            if let problem = change.type.apply(to: &text) { return .failure(AgentToolError("set_layer: \(problem)")) }
             layer.content = .text(text)
         }
         var look = change.look

@@ -146,10 +146,10 @@ for these, each a technique that works on any footage:
    small overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:
    a slow push of 100 to 104 percent across a held shot keeps it alive.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
-   four words at most, large; cards one after another share one track by themselves.
-   Bring each in with `set_keys` (opacity 0 to 100 and a short rise, or blur 20 to 0)
-   or `run_command animate_in`; `add_title` with a style from `list_titles` for title
-   pages and the end card.
+   four words at most; cards one after another share one track by themselves. Set
+   them as a commercial does, never as captions (see "Type that hits" below): big,
+   heavy, the key word set apart, a different place and entrance each beat. `add_title`
+   with a style from `list_titles` for title pages and the end card.
 5. **Time.** `run_command set_speed` and `add_speed_stop` ramp a dull stretch;
    `freeze_frame` holds the reveal. `set_transition` on each cut, one kind for the
    whole reel unless a moment calls for a change.
@@ -171,6 +171,49 @@ for these, each a technique that works on any footage:
 8. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
    hook, the peak and the end card, and `read_document` to confirm each clip's
    `sound`, `fade` and times. Fix what reads wrong, then `export` mp4.
+
+### Type that hits
+
+A reel's message is its type. Type that reads as captions (one small line, bottom
+centre, the same size, place and entrance every time) loses the viewer. These are
+techniques for any words and any brand, not designs to copy:
+
+- **Size is the message.** On a 1080 frame the headline's capitals are at least 75 px
+  (`fontSize` about 110 for SF Pro) and the hero line's at least 130 px (`fontSize`
+  about 190). Measure with `video_frame`: cap height is roughly 0.7 of `fontSize`.
+- **Weight.** `weight: "black"` or `"heavy"` (or a number, 100 to 900) for the
+  headline; `"light"` for a quiet second line beside it. Two weights a frame.
+- **Tight and stacked.** Big type is set tighter: `tracking` -0.02 to -0.04;
+  stacked lines `lineHeight` 0.9 to 1.0. Small labels go the other way: 0.1 to 0.2.
+- **The key word leads.** `emphasis: [{"text": "<the word>", "color": "<accent>",
+  "weight": "black", "scale": 1.3}]` sets one word apart in the same line: colour,
+  weight, size or `fontName` (`New York` is the system serif). One per line.
+- **A ramp, sparingly.** `gradient: ["#...", "#..."]` runs colour through the
+  letters, for a hero line or the end card's name. Plain white or black otherwise.
+- **The message before the UI.** On a benefit beat, the line stands alone on the
+  backdrop for half a second or more before (or after) the screenshot, never small
+  under it. Move the type round the frame between beats: top left, centre, beside
+  the product, never the same place three lines running.
+- **Every line comes in by its pieces.** `reveal` on `add_text` or `set_layer`:
+  - `{"style": "maskReveal", "unit": "line"}` rises out of its own baseline, the
+    premium headline entrance; `"unit": "word"` for a punchier one.
+  - `{"style": "riseAndFade", "unit": "word", "curve": "Ease out back"}` words that
+    pop and settle on a hit.
+  - `{"style": "trackIn", "unit": "letter"}` closes up from wide spacing, calm.
+  - `{"style": "blurIn", "unit": "letter", "order": "random"}` sharpens out of a haze.
+  - `{"style": "typewriter", "unit": "letter", "staggerSeconds": 0.04}` types a prompt.
+  - `swingIn`, `flipUp`, `flyInFromDepth`, `tiltSettle` turn in depth; one per reel.
+  `staggerSeconds` spaces the pieces (0.03 a letter, 0.07 a word), `order` is
+  `forward`, `reverse`, `centerOut` or `random` (with `seed`).
+- **On the beat.** `"landSeconds": <a beat from make_music's beats>` makes the last
+  piece arrive on that beat (its settle runs on past it); `"seconds"` starts it there
+  instead. Use a different
+  style for the hero line than for the lines before it, so the peak feels different.
+- **Alive after it lands.** `set_keys` scale 100 to 104 (or a small position drift)
+  over the hold, so no line sits dead still.
+
+Check each beat with `video_frame` on it and a quarter second before: the words
+are in place on the beat and still arriving before it.
 
 ### Base components, a UI kit, controls in their states
 

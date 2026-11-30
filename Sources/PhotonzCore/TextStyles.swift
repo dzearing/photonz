@@ -247,11 +247,19 @@ public enum TextBuilder {
         guard case .text(var content) = layer.content else { return layer }
         if let fontName { content.fontName = fontName }
         if let fontSize { content.fontSize = fontSize }
-        if let weight { content.weight = weight }
+        // A named weight picked is that weight, past any number set before.
+        if let weight {
+            content.weight = weight
+            content.weightValue = nil
+        }
         var updated = layer
         // Painting the words a colour is painting them ONE colour, even the
-        // colour a ramp through them stands in as.
-        if colorHex != nil { content.fill = nil }
+        // colour a ramp through them stands in as, and a word set apart in
+        // its own (`KineticType.swift`) keeps only its weight and size.
+        if colorHex != nil {
+            content.fill = nil
+            content.clearRunColours()
+        }
         if let colorHex, colorHex != content.colorHex {
             let oldHalo = autoContrastShadow(forColorHex: content.colorHex)
             let newHalo = autoContrastShadow(forColorHex: colorHex)

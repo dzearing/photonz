@@ -887,6 +887,7 @@ struct TitleRestyler {
         text.colorHex = color
         text.fontName = font
         text.weight = weight
+        text.weightValue = nil
         piece.content = .text(text)
         // Words that throw their own shadow to stand over the footage throw
         // one that opposes their new colour. A shade a moving look gave them

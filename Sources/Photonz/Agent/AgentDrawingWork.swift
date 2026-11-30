@@ -306,10 +306,18 @@ enum AgentDrawingWork {
         return stride(from: 0, to: pixels.count, by: 4).allSatisfy { Array(pixels[$0..<($0 + 4)]) == first }
     }
 
+    /// Whether `family` is a face the words can be set in: one installed, or
+    /// the system's own (SF Pro, SF Mono, New York), which the font list
+    /// leaves out.
+    static func isFontOnThisMac(_ family: String) -> Bool {
+        ["SF Pro", "SF Mono", "New York"].contains(family)
+            || NSFontManager.shared.availableFontFamilies.contains(family)
+    }
+
     private static func addText(_ text: AgentText, to editor: EditorState) throws -> Answer {
-        if let family = text.fontName, family != "SF Pro",
-           !NSFontManager.shared.availableFontFamilies.contains(family) {
-            throw Failure("add_text: there is no font called \(family) on this Mac. Leave fontName out for SF Pro.")
+        let families = [text.fontName].compactMap { $0 } + text.type.emphasis.compactMap(\.style.fontName)
+        if let family = families.first(where: { !isFontOnThisMac($0) }) {
+            throw Failure("add_text: there is no font called \(family) on this Mac. Leave fontName out for SF Pro, or say New York for the system serif.")
         }
         var content = text.content
         let natural = TextRasterizer.naturalSize(content, maxWidth: text.width ?? .greatestFiniteMagnitude)
@@ -323,6 +331,18 @@ enum AgentDrawingWork {
         var layer = TextBuilder.layer(content: content, at: text.origin, naturalSize: size)
         if let name = text.name { layer.name = name }
         if !text.shadow { layer.style.shadows = [] }
+        // A reveal reads its moments on the words' own clock, which starts
+        // where they come on: the same stretch `add` is about to give them.
+        if let ask = text.reveal, var words = layer.text {
+            var timed = layer
+            if let document = editor.document, document.hasTime,
+               case .success(let span) = document.agentDrawnSpan(text.placement, playheadMS: editor.documentTimeMS) {
+                timed.time = span
+            }
+            words.reveal = ask.resolved(for: words.string, existing: nil, clockStartMS: 0,
+                                        clockAtDocumentMS: { timed.motionClockMS(atDocumentTimeMS: $0) })
+            layer.content = .text(words)
+        }
         return try add(layer, to: editor, placement: text.placement)
     }
 
@@ -354,10 +374,14 @@ enum AgentDrawingWork {
                 return drawn(id, in: editor)
             }
         }
+        if let family = change.type.emphasis.compactMap(\.style.fontName).first(where: { !isFontOnThisMac($0) }) {
+            throw Failure("set_layer: there is no font called \(family) on this Mac.")
+        }
         let changed = try AgentDrawing.applying(change, to: was, canvas: document.canvasSize).get()
         let title = document.titleLayerID(containing: id)
         editor.asOneUndoStep {
-            if change.changesTheWords, change.width == nil, change.height == nil, let words = changed.text?.string {
+            if change.changesTheWords || change.type.changesTheMeasure, change.width == nil, change.height == nil,
+               let words = changed.text?.string {
                 // The words go in the way typing them does: a box made roomier
                 // than its words keeps its room (a centred title line stays
                 // centred), one hugging its words re-hugs them.
@@ -365,14 +389,25 @@ enum AgentDrawingWork {
                 rest.content = was.content
                 rest.frame = CGRect(origin: changed.frame.origin, size: was.frame.size)
                 editor.perform { $0.updateLayer(id: id) { $0 = rest } }
-                if var content = rest.text, let size = changed.text?.fontSize {
-                    content.fontSize = size
+                if var content = changed.text {
+                    // Everything about the setting but the words, which go in
+                    // the way typing does, below.
+                    content.string = was.text?.string ?? content.string
+                    if content.string != words { content.runs = nil }
                     editor.perform { $0.updateLayer(id: id) { $0.content = .text(content) } }
                 }
                 AgentVideoWork.reword(id, to: words, in: editor)
+                // Words set apart in this call name places in the new words.
+                if let runs = changed.text?.runs, var now = editor.document?.layer(id: id)?.text, now.string == words {
+                    now.runs = runs
+                    editor.perform { $0.updateLayer(id: id) { $0.content = .text(now) } }
+                    // Measured again with them: a key word set bigger needs the room.
+                    AgentVideoWork.reword(id, to: words, in: editor)
+                }
             } else {
                 editor.perform { $0.updateLayer(id: id) { $0 = changed } }
             }
+            if let ask = change.type.reveal { editor.perform { _ = $0.applyAgentReveal(ask, layerID: id) } }
             // A line of a title moves the rest of it, as typing into it does.
             if let title { editor.perform { _ = $0.relayOutTitle(layerID: title) } }
         }

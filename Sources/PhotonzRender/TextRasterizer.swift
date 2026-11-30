@@ -866,12 +866,15 @@ public enum TextRasterizer {
     /// descriptor per `FontFaceKey` and apply the size fresh on every call. That
     /// collapses repeated/concurrent lookups to a single XPC hit per family+weight.
     public static func font(for text: TextContent) -> CTFont {
-        let key = FontFaceKey(fontName: text.fontName, weight: text.weight)
+        // A weight past the four named ones (`KineticType.swift`) is its own
+        // face: black, light, or a number between.
+        let trait = text.weightValue.map(TextWeight.fontWeightTrait(css:)) ?? text.weight.fontWeightTrait
+        let key = FontFaceKey(fontName: text.fontName, trait: trait)
         let descriptor: CTFontDescriptor?
         if let cached = faceCache.resolved(key) {
             descriptor = cached
         } else {
-            descriptor = resolveDescriptor(fontName: text.fontName, weight: text.weight)
+            descriptor = resolveDescriptor(fontName: text.fontName, trait: trait)
             faceCache.store(key, descriptor)
         }
         if let descriptor {
@@ -879,7 +882,7 @@ public enum TextRasterizer {
         }
         // Unknown family: name lookup, with the symbolic bold flag as the only
         // weight lever left.
-        let target = text.weight.fontWeightTrait
+        let target = trait
         let font = CTFontCreateWithName(text.fontName as CFString, text.fontSize, nil)
         if target >= TextWeight.semibold.fontWeightTrait,
            let bold = CTFontCreateCopyWithSymbolicTraits(font, text.fontSize, nil, .traitBold, .traitBold) {
@@ -892,16 +895,16 @@ public enum TextRasterizer {
     /// ("SF Pro"/"SF Mono") aren't matchable by family name — `CTFontCreateWithName`
     /// silently returns Helvetica for them — so build them from the UI font and
     /// stamp the requested weight. Everything else goes through family matching.
-    private static func resolveDescriptor(fontName: String, weight: TextWeight) -> CTFontDescriptor? {
-        if fontName == newYork { return newYorkFace(target: weight.fontWeightTrait) }
+    private static func resolveDescriptor(fontName: String, trait: CGFloat) -> CTFontDescriptor? {
+        if fontName == newYork { return newYorkFace(target: trait) }
         if let uiType = systemUIFontType(for: fontName) {
             guard let base = CTFontCreateUIFontForLanguage(uiType, 0, nil) else { return nil }
             let descriptor = CTFontCopyFontDescriptor(base)
             return CTFontDescriptorCreateCopyWithAttributes(
                 descriptor,
-                [kCTFontTraitsAttribute: [kCTFontWeightTrait: weight.fontWeightTrait]] as CFDictionary)
+                [kCTFontTraitsAttribute: [kCTFontWeightTrait: trait]] as CFDictionary)
         }
-        return bestFaceDescriptor(fontName: fontName, target: weight.fontWeightTrait)
+        return bestFaceDescriptor(fontName: fontName, target: trait)
     }
 
     /// The CoreText UI-font type backing a system display name, or nil for a
@@ -968,7 +971,7 @@ public enum TextRasterizer {
 
     private struct FontFaceKey: Hashable {
         let fontName: String
-        let weight: TextWeight
+        let trait: CGFloat
     }
 
     /// A resolved (family, weight) → face descriptor cache. CTFontDescriptor is
@@ -1030,7 +1033,33 @@ public enum TextRasterizer {
             attrs[NSAttributedString.Key(kCTStrokeColorAttributeName as String)] = strokeColor
             attrs[NSAttributedString.Key(kCTStrokeWidthAttributeName as String)] = percent
         }
-        return NSAttributedString(string: text.string, attributes: attrs)
+        let runs = text.runsFittingTheWords
+        guard !runs.isEmpty else { return NSAttributedString(string: text.string, attributes: attrs) }
+        // Words set apart (`KineticType.swift`): each run its own face, size
+        // and colour over the rest. An outline's underlay keeps the outline's
+        // colour, its width held to the run's own size.
+        let attributed = NSMutableAttributedString(string: text.string, attributes: attrs)
+        for run in runs {
+            var face = text
+            if let name = run.fontName { face.fontName = name }
+            if let weight = run.weightValue { face.weightValue = weight }
+            if let scale = run.sizeScale { face.fontSize = text.fontSize * CGFloat(scale) }
+            let range = NSRange(location: run.location, length: run.length)
+            var runAttrs: [NSAttributedString.Key: Any] = [
+                NSAttributedString.Key(kCTFontAttributeName as String): self.font(for: face),
+            ]
+            if borderWidth > 0, face.fontSize > 0 {
+                runAttrs[NSAttributedString.Key(kCTStrokeWidthAttributeName as String)] = -(borderWidth / face.fontSize * 100)
+            } else if let hex = run.colorHex, let rgba = RGBA(hex: hex) {
+                runAttrs[NSAttributedString.Key(kCTForegroundColorAttributeName as String)] =
+                    CGColor(srgbRed: rgba.r, green: rgba.g, blue: rgba.b, alpha: rgba.a)
+            }
+            if text.tracking != nil, face.fontSize != text.fontSize {
+                runAttrs[NSAttributedString.Key(kCTKernAttributeName as String)] = (text.tracking ?? 0) * face.fontSize
+            }
+            attributed.addAttributes(runAttrs, range: range)
+        }
+        return attributed
     }
 
     /// A paragraph style that says which edge the lines line up on, where
@@ -1073,6 +1102,24 @@ extension TextWeight {
         case .semibold: 0.3
         case .bold: 0.4
         }
+    }
+
+    /// The CSS weight scale against the NSFont.Weight one: ultra light to
+    /// black, the values `NSFont.Weight` itself gives each name.
+    private static let cssTraits: [(css: Double, trait: CGFloat)] = [
+        (100, -0.8), (200, -0.6), (300, -0.4), (400, 0), (500, 0.23),
+        (600, 0.3), (700, 0.4), (800, 0.56), (900, 0.62),
+    ]
+
+    /// The `kCTFontWeightTrait` for a CSS weight, straight between the
+    /// named ones.
+    static func fontWeightTrait(css value: Double) -> CGFloat {
+        let value = TextContent.clampedWeight(value)
+        for (low, high) in zip(cssTraits, cssTraits.dropFirst()) where value <= high.css {
+            let t = CGFloat((value - low.css) / (high.css - low.css))
+            return low.trait + (high.trait - low.trait) * t
+        }
+        return cssTraits.last?.trait ?? 0
     }
 }
 

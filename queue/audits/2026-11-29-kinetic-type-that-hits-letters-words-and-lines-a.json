@@ -1,0 +1,29 @@
+{
+  "feature": "Kinetic type: words set like a commercial, arriving on the beat",
+  "epic": "video-sizzle",
+  "summary": "An agent can now set a reel's words the way a commercial does: black, heavy or light weights, one key word in its own colour, weight or size, tight tracking and stacked line height, a gradient through the letters, and New York. Every line can come in by line, word or letter in any of ten styles, and land on a given beat.",
+  "setup": "Photonz Dev once the loop has refreshed it after this commit, release Next, no flag changed from its default. The type is set by an agent through add_text and set_layer (its reveal, emphasis, weight, tracking, lineHeight and gradient arguments); the sample reel was made that way on the probe with Scripts/kinetic-type-drill.mjs, 32 of 32 checks passing.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Reels page and play \"Kinetic type: twelve treatments on the beat\".", "shot": "2026-11-29-kinetic-type-sheet.png" },
+    { "do": "Pause at 0:08.8 and look at \"One word leads.\": the key word is set apart in its own colour, weight and size.", "shot": "2026-11-29-kinetic-type-leads.png" },
+    { "do": "Step to 0:13.5, just before a beat: \"depths\" is still turning into place, and is home on the beat at 0:13.6.", "shot": "2026-11-29-kinetic-type-depth-arriving.png" },
+    { "do": "Pause at 0:18.5 for the end line in New York with its last word in the accent.", "shot": "2026-11-29-kinetic-type-new-york.png" },
+    { "do": "Ask your agent, working in Photonz Dev: \"put 'Numbers to knowledge.' over the video at 3 s, black, 150 pt, knowledge in orange and a third bigger, coming in word by word and landing at 4 s\"." },
+    { "do": "Click that line in Photonz Dev and open the panel's Reveal section: the agent's style, unit and stagger are the ones shown." }
+  ],
+  "evaluate": [
+    "Does any line in the sample read as captioning, or do they all read as a commercial's type?",
+    "Do the lines feel like they hit on the beat, rather than a moment before it?",
+    "Is one key word set apart enough to carry a message, or should the next reels use two weights and a size jump every time?",
+    "Which three of the twelve entrances would you want a reel to use most?"
+  ],
+  "rough": [
+    "This is a sample of the tools, not the re-cut of the OneDrive ad or a 30 second reel judged side by side with the old one; that bar is still open on this task.",
+    "A person cannot yet set a word apart, or pick a weight past Bold, in the panel: an agent-made black headline shows Bold in the Weight menu (picking a weight there wins over the number, and painting the words one colour clears a word's own colour). Kept on this task.",
+    "Typing into a line with a word set apart does not move the set-apart range with the words; the range is cut back to the words and never crashes, but can land on the wrong letters. Kept on this task's log.",
+    "Weight, tracking and line height cannot be keyed yet, there is no outline text, and pieces cannot yet move by scale, rotation or weight on their own; the ten reveal styles cover position, opacity, blur, tracking in and turns in depth. Still open on this task.",
+    "The pictures are frames of the exported video, drawn the way export draws them, not window captures: this work is in what the words look like and how they move, not in the window.",
+    "Ask, the in-app assistant, is not shown the new type arguments: its first request already sat at the limit of its model's window (AskDocumentFitTests). Agents outside the app get all of them."
+  ]
+}
