@@ -450,37 +450,6 @@ def _to_loudness(pre: np.ndarray, n: int) -> np.ndarray:
     return pre * gain[None, :]
 
 
-FULL = ("hit", "lift")
-
-
-def _full_gap(x: np.ndarray, plan: list[dict]) -> float:
-    """How far the plan's held back sections sit under its hits and lifts
-    (K-weighted mean power, dB)."""
-    p = _steps(x)
-    full = np.zeros(len(p), dtype=bool)
-    for s in plan:
-        if s["kind"] in FULL:
-            full[int(s["start"] * 10):int(s["end"] * 10)] = True
-    if full.all() or not full.any():
-        return 0.0
-    return _mean_db(_lufs_of(p[full])) - _mean_db(_lufs_of(p[~full]))
-
-
-def _lufs_of(p: np.ndarray) -> np.ndarray:
-    return -0.691 + 10 * np.log10(np.maximum(p, 1e-12))
-
-
-def _held_back(n: int, plan: list[dict], db: float) -> np.ndarray:
-    """A gain of `db` on every section but the hits and lifts, joined over 30 ms."""
-    g = np.full(n, db)
-    for s in plan:
-        if s["kind"] in FULL:
-            g[int(s["start"] * SR):int(s["end"] * SR)] = 0.0
-    k = int(0.03 * SR)
-    g = np.convolve(np.pad(g, k, mode="edge"), np.ones(k) / k, mode="same")[k:-k]
-    return 10 ** (g / 20)
-
-
 def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
            plan: list[dict] | None = None, steady: bool = False) -> tuple[np.ndarray, dict]:
     """The whole stage. `y` is (samples, channels) or (samples,) float audio
@@ -488,9 +457,9 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     was done. `shaped` (or a `plan`, shape.py) is a take already arranged to
     an energy plan: its quiet passages are the plan's, so the range lift that
     brings quiet passages up is left out, so are the drop ride and the glue
-    compressor, the low end's compressor works only on its loudest few per
-    cent, and what the limiter takes off its hits is taken off the held back
-    sections too, so the plan keeps the contrast it came in with. `steady`
+    compressor, and the low end's compressor works only on its loudest few
+    per cent. Nothing rides its level: a held back section is quieter only by
+    the parts it leaves out (shape.arrange). `steady`
     is music asked to stay even (no peak, no plan): held to its median
     level by a slow two way ride instead of the range lift."""
     shaped = shaped or bool(plan)
@@ -504,7 +473,6 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     f = _freqs(nfft)
     mag, gains = eq_curve(x, f)
     x = _filter(x, mag, nfft)
-    want = _full_gap(x, plan) if plan else 0.0
     x = low_end(x, f, nfft, *((95.0, 1.5) if shaped else ()))
     x = glue(x) if not shaped else x
     x, lifted = level_range(x) if not (shaped or steady) else (x, 0.0)
@@ -518,14 +486,12 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     pre = x
     held = 0.0
     if plan:
-        for _ in range(4):
-            out = _to_loudness(pre, n)
-            short = want - _full_gap(out, plan)
-            if short < 0.3 or held <= -8.0:
-                break
-            more = max(-8.0 - held, -short)
-            pre = pre * _held_back(n, plan, more)[None, :]
-            held += more
+        # A planned take is mastered as it was arranged: nothing pushes its
+        # held back sections down to win back what the limiter took off its
+        # hits (until 2026-11-30 up to 8 dB did, a level ride the user heard
+        # as the volume jumping), so its hits only come out a little nearer
+        # its builds.
+        out = _to_loudness(pre, n)
     for _ in range(0 if plan else 3):
         out = _to_loudness(pre, n)
         if peak is None or not 1.0 < peak < n / SR - 2.0:

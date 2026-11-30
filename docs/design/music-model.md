@@ -84,30 +84,42 @@ the music and these general steps fit it to the edit:
     9.5 s together, and a bigger lift to the end. A late moment becomes the
     lift with a first hit before it; a long open gets a groove in the middle;
     with no room after the moment it is open, build, lift;
-  * the take is arranged to the plan (`shape.arrange`): per section the drums
-    (the percussive part, median filtered), the bass (under 120 Hz) and the
-    top (a low pass that opens through a build) are held back or let in, each
-    section is ridden to its level against the hit (open -11, build to -5,
-    breakdown -9.5, lift +1 dB) over 2 bar stretches so the music's own
-    dynamics inside a bar are kept, and a noise riser swells into every hit
-    and lift with a synthesised impact on it (made per request, nothing
-    stored);
+  * the take is arranged to the plan (`shape.arrange`): per section the kick
+    (the percussive part below about 250 Hz, median filtered), the bass (the
+    sustained part below about 150 Hz) and, in a breakdown only, the drums'
+    top are held back or let in, stepped bar by bar through a build, with the
+    kick and bass out for the last two beats before each hit; the rest of the
+    music plays as generated in every section. Nothing is filtered and
+    nothing rides the level: until 2026-11-30 a low pass on the whole mix
+    (1100 to 5000 Hz) and a level ride of -5 to -12.5 dB made the build, and
+    the user heard it as "excessively muffled" and "the volume ... jumps and
+    jumps". A noise riser swells into every hit and lift with a synthesised,
+    full band impact on it (made per request, nothing stored);
   * the master is told the plan: no range lift, no drop ride, no glue
     compressor, the low end compressor on the loudest few per cent only, and
-    what the limiter takes off the hits is taken off the held back sections
-    too, so the contrast survives -14 LUFS (`heldBack`).
+    nothing pushes the held back sections down after the limiter.
+  * **Clarity** (`shape.clarity`, folded into the shape checks): every 1 s
+    window carries at least half the hits' median share of energy above
+    4 kHz (the fade in and the last 3 s aside); 3 s loudness never moves
+    more than 4 dB in 2 s except rising into a planned hit; a hit lands 1 to
+    6 dB over the end of its build, which rose over its last two bars;
+    nothing after the first hit sits 6 dB under it but one breakdown; the
+    loudness range (EBU LRA) is at most 8 LU, 4 for ambient. Compose ranks
+    takes by it and makes up to three more while none is full band and free
+    of lurches.
   A take answers its `plan` and `shape` (the numbers below), and its `peak`
   is the moment as asked. `make-set.py --no-arrange` makes the same takes
   without the arrangement, for comparison.
 * **Shape numbers** (`shape.py <file or folder> [--prompts prompts.json]
   [--made made.json]`, numpy only, the music tools' Python): 3 s loudness
-  every 3 s; the quiet to loud range (at least 10 dB); the hit over the 4
-  bars before it (6 dB), the breakdown under the hit (6 dB), the last lift no
+  every 3 s; the quiet to loud range (reported; its floor of 10 dB went
+  with the low pass, 2026-11-30); the hit over the 4 bars before it (1.5
+  dB), the breakdown under the hit (2 dB), the last lift no
   quieter than the hit; every rise of 6 dB in 2 s on 3 s loudness and of 7 dB
   in half a second on 400 ms loudness, each prepared (the 6 s before it rose
   2 dB) or a stop then hit, and landing within a sixteenth of a bar line (its
   strongest drum hit); onsets per bar (percussive band flux) and active
-  octaves per bar either side of the hit; and the key, tempo and chroma either
+  octaves per bar (within 6 dB of their loudest) either side of the hit; and the key, tempo and chroma either
   side of the moment, the chroma at least 0.77 (`sameMusic`: the 10th
   percentile of 26 real sizzle cues across their biggest rise). The 8 bar key
   and tempo reads either side are reported, not checked: real cues pass the

@@ -53,6 +53,24 @@ struct MusicGenreTests {
         }
     }
 
+    /// The user, 2026-11-30, on the Copilot ad scored with Epic: "the epic
+    /// syphonic orchestra? wrong music". Epic for a tech product launch is
+    /// modern hybrid epic (pulsing synths, big drums, low end, a few
+    /// cinematic strings at most), the sound under the brand references,
+    /// never a film score orchestra.
+    @Test func theEpicGenresAreModernHybridNotAFilmOrchestra() {
+        let orchestra = ["orchestra", "symphon", "french horn", "horns", "brass", "choir", "timpani", "taiko",
+                         "soaring strings", "film score"]
+        for id in ["epic", "heroic-epic", "emotional-epic", "tense-epic", "dark-epic"] {
+            let words = MusicGenre.sizzle.first { $0.id == id }?.words.lowercased() ?? ""
+            for w in orchestra { #expect(!words.contains(w), "\(id) says \(w)") }
+            #expect(words.contains("synth"), "\(id) names no synth")
+            #expect(words.contains("drums"), "\(id) names no drums")
+        }
+        // Nor muffled: no genre asks the model for a filtered sound.
+        for g in MusicGenre.sizzle { #expect(!g.words.lowercased().contains("filter"), "\(g.id)") }
+    }
+
     @Test func ambientIsTheOneGenreWithNoBuild() {
         #expect(MusicGenre.sizzle.filter { !$0.builds }.map(\.id) == ["ambient"])
         let ambient = MusicGenre.sizzle.first { $0.id == "ambient" }?.words.lowercased() ?? ""

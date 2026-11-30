@@ -12,11 +12,12 @@ the cue changes how that same music is ARRANGED, never what it is:
   on the take's own bar lines. A cue late in the track becomes the lift and a
   first hit lands earlier, so there is always a reveal, a breath and a bigger
   last lift when there is room for them.
-* The arrangement (`arrange`): per section the drums (the percussive part of
-  the sound, split from the sustained part by median filtering, the standard
-  harmonic and percussive split), the bass (below 120 Hz) and the top (a low
-  pass that opens through a build) are held back or let in, with a level
-  ride on top. Every note, chord and tempo is the generation's own.
+* The arrangement (`arrange`): per section the kick, the bass and the drums'
+  top (the percussive part of the sound, split from the sustained part by
+  median filtering, the standard harmonic and percussive split) are held
+  back or let in, bar by bar through a build, at full bandwidth. Nothing is
+  filtered and nothing rides the level (`clarity` holds every take to
+  that). Every note, chord and tempo is the generation's own.
 * Risers into each hit and an impact on it (`riser`, `impact`), synthesised
   per request from noise and a falling sine: a technique, no stored sounds.
 
@@ -45,39 +46,50 @@ HOP = 512
 
 # ---------------------------------------------------------------- the plan's numbers
 
-# What each kind of section holds back: the low pass's corner (Hz, None for
-# open), the drums (dB on the percussive part) and the bass (dB below 120 Hz),
-# and the loudness it is ridden to against the hit (`level`, dB). Builds ride
-# from the section before them to the state under the section they lead
-# into (BUILT before a hit or lift, GROOVE before a groove); hits and lifts
-# land full on their downbeat.
-OPEN = {"level": -11.0, "lp": 1800.0, "drums": -14.0, "bass": -8.0}
+# What each kind of section holds back, in dB, by part: the kick (the
+# percussive part of the sound below about 250 Hz), the bass (the sustained
+# part below about 150 Hz) and the drums' top (the percussive part above:
+# hats, snares, claps; held back only in a breakdown, since it carries most
+# of a dance track's high band). The rest of the music, the sustained part above the
+# bass, plays as it was generated in every section. Nothing is filtered
+# and nothing rides the level: a section is quieter only by what it leaves
+# out, at full bandwidth, the way a producer mutes parts (the user,
+# 2026-11-30, on an open held back by a low pass on the whole mix and a
+# level ride: "the intro is excessively muffled ... the volume and quality
+# just jumps and jumps"). Builds let the parts in bar by bar from the
+# section before them to the state under the section they lead into (BUILT
+# before a hit or lift, GROOVE before a groove); hits and lifts land full
+# on their downbeat.
+OPEN = {"kick": -24.0, "bass": -16.0, "top": 0.0}
 # A build that follows a full section starts pulled back to this.
-PULL = {"level": -12.5, "lp": 1500.0, "drums": -14.0, "bass": -8.0}
-GROOVE = {"level": -6.0, "lp": 9000.0, "drums": -3.0, "bass": -2.0}
-BREAKDOWN = {"level": -9.5, "lp": 1100.0, "drums": -18.0, "bass": -7.0}
-BUILT = {"level": -5.0, "lp": 5000.0, "drums": -8.0, "bass": -5.0}
-HIT = {"level": 0.0, "lp": None, "drums": 0.0, "bass": 0.0}
-LIFT = {"level": 1.0, "lp": None, "drums": 0.0, "bass": 0.0}
+PULL = {"kick": -24.0, "bass": -16.0, "top": 0.0}
+GROOVE = {"kick": -3.0, "bass": -1.5, "top": 0.0}
+BREAKDOWN = {"kick": -24.0, "bass": -12.0, "top": -3.0}
+BUILT = {"kick": -12.0, "bass": -6.0, "top": 0.0}
+HIT = {"kick": 0.0, "bass": 0.0, "top": 0.0}
+LIFT = {"kick": 0.0, "bass": 0.0, "top": 0.0}
 STATES = {"open": OPEN, "groove": GROOVE, "breakdown": BREAKDOWN, "hit": HIT, "lift": LIFT}
-# The most the level ride raises or lowers the music, and how long a stretch
-# it reads the music's own level over (it never evens out a bar's dynamics).
-RIDE_MOST = (-18.0, 9.0)
-RIDE_BARS = 2.0
+PARTS = ("kick", "bass", "top")
+# The gap before a hit: this many beats with the kick out and the bass at
+# PRE_DROP_BASS.
+PRE_DROP_BEATS = 2
+PRE_DROP_BASS = -18.0
 # A riser's loudness at its end against the music at full, and an impact's.
 RISER_DB = -10.0
 IMPACT_DB = -5.0
 
-# The shape a reel cue is held to (the task's bar): the quietest 3 s at least
-# RANGE_DB under the loudest, the hit HIT_DB over the 4 bars before it, the
-# breakdown BREAK_DB under the hit, the last lift no quieter than the first hit.
-RANGE_DB = 10.0
-HIT_DB = 6.0
+# The shape a reel cue is held to: the hit at least HIT_DB over the 4 bars
+# before it (heard as a hit), the breakdown at least BREAK_DB under the hit,
+# the last lift no quieter than the first hit. How far apart they may sit
+# at most is clarity's (a hit at most HIT_MOST over its build, the whole
+# track's LRA at most LRA_MOST). Until 2026-11-30 the floor was 10 dB of
+# range and a 6 dB hit, reached with a low pass and a level ride.
+HIT_DB = 1.5
 # The same music either side of the cue: the chroma of the 8 bars before
 # against the 8 after at least the 10th percentile of 26 real sizzle cues
 # across their biggest rise (measured 2026-11-30: median 0.89, p10 0.77).
 SAME_CHROMA = 0.77
-BREAK_DB = 6.0
+BREAK_DB = 2.0
 # How long a breakdown and its rebuild last together, at least (s).
 BREATH = 9.5
 
@@ -271,100 +283,68 @@ def _states(sections: list[dict]) -> list[tuple[dict, dict]]:
     return out
 
 
-def _tracks(sections: list[dict], times: np.ndarray, beat: float) -> dict:
-    """Each control (level, low pass, drums, bass) at each frame time."""
-    level = np.zeros(len(times))
-    lp = np.full(len(times), 18000.0)
-    drums = np.zeros(len(times))
-    bass = np.zeros(len(times))
+def _tracks(sections: list[dict], times: np.ndarray, bar: float) -> dict:
+    """Each part's gain (dB) at each frame time. In a build each part steps
+    from its state at the build's start to its state at the end on the bar
+    lines, a part arriving with every bar, never a fade."""
+    out = {k: np.zeros(len(times)) for k in PARTS}
     for s, (state0, state1) in zip(sections, _states(sections)):
         m = (times >= s["start"]) & (times < s["end"])
-        u = np.clip((times[m] - s["start"]) / max(s["end"] - s["start"], 1e-3), 0, 1)
-        # Builds rise slowly then fast, the way a filter sweep is ridden.
-        u = u ** 1.8
-        level[m] = state0["level"] + (state1["level"] - state0["level"]) * u
-        drums[m] = state0["drums"] + (state1["drums"] - state0["drums"]) * u
-        bass[m] = state0["bass"] + (state1["bass"] - state0["bass"]) * u
-        lo = state0["lp"] or 18000.0
-        hi = state1["lp"] or 18000.0
-        lp[m] = np.exp(np.log(lo) + (np.log(hi) - np.log(lo)) * u)
-    # Down into a quieter section over half a beat rather than in one frame.
-    k = max(1, int(round(0.5 * beat * SR / HOP)))
-    for s in sections[1:]:
-        i = int(np.searchsorted(times, s["start"]))
-        if i <= 0 or i >= len(times) or level[i] >= level[i - 1]:
-            continue
-        j = min(len(times) - 1, i + k)
-        for arr in (level, drums, bass):
-            arr[i:j] = np.linspace(arr[i - 1], arr[j], j - i)
-        lp[i:j] = np.exp(np.linspace(np.log(lp[i - 1]), np.log(lp[j]), j - i))
-    return {"level": level, "lp": lp, "drums": drums, "bass": bass}
-
-
-def _ride(power: np.ndarray, sections: list[dict], target: np.ndarray, bar: float, ring_out: float) -> np.ndarray:
-    """The level ride, per 100 ms step: what brings the music's own level
-    (read over RIDE_BARS bars) to `target`, section by section, so a
-    downbeat that should step up does. Held from where the take starts to
-    ring out, so its ending is never pushed up."""
-    n = len(power)
-    w = max(1, int(round(RIDE_BARS * bar * 10)))
-    gain = np.zeros(n)
-    for s in sections:
-        a, b = int(round(s["start"] * 10)), min(n, int(round(s["end"] * 10)))
-        if b <= a:
-            continue
-        seg = power[a:b]
-        c = np.cumsum(np.r_[0.0, seg])
-        half = w // 2
-        lo = np.clip(np.arange(len(seg)) - half, 0, len(seg))
-        hi = np.clip(np.arange(len(seg)) + half + 1, 0, len(seg))
-        own = -0.691 + 10 * np.log10(np.maximum((c[hi] - c[lo]) / np.maximum(hi - lo, 1), 1e-12))
-        gain[a:b] = np.clip(target[a:b] - own, *RIDE_MOST)
-    hold = int(ring_out * 10)
-    if 0 < hold < n:
-        gain[hold:] = gain[hold - 1]
-    return gain
+        span = max(s["end"] - s["start"], 1e-3)
+        bars_in = max(1, int(round(span / bar)))
+        # Which bar of the section each frame is in, 1 to bars_in: the
+        # build reaches its end state in its last bar.
+        k = np.minimum(np.floor((times[m] - s["start"]) / bar) + 1, bars_in)
+        u = k / bars_in if s["kind"] in ("build", "rebuild") else np.ones(int(m.sum()))
+        for part in PARTS:
+            out[part][m] = state0[part] + (state1[part] - state0[part]) * u
+    # The last two beats of a build into a hit or lift drop the kick and the
+    # bass (the riser and the rest play on), so the hit lands out of a
+    # gap the way a producer cuts into a drop.
+    beat = bar / 4
+    for i, s in enumerate(sections[:-1]):
+        if s["kind"] in ("build", "rebuild") and sections[i + 1]["kind"] in ("hit", "lift") \
+                and s["end"] - s["start"] >= 2 * bar:
+            m = (times >= s["end"] - PRE_DROP_BEATS * beat) & (times < s["end"])
+            out["kick"][m] = OPEN["kick"]
+            out["bass"][m] = PRE_DROP_BASS
+    # Joined over 40 ms, so a part comes in on its downbeat without a click.
+    w = max(1, int(round(0.04 * SR / HOP)))
+    for part in PARTS:
+        v = np.pad(out[part], w, mode="edge")
+        out[part] = np.convolve(v, np.ones(2 * w + 1) / (2 * w + 1), mode="same")[w:-w]
+    return out
 
 
 def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1) -> np.ndarray:
-    """`y` (samples, channels) played to the plan `sections`: drums, bass and
-    top held back and let in per section, each section ridden to its level
-    against the hit, a riser into every hit and lift and an impact on it.
-    Same shape out."""
+    """`y` (samples, channels) played to the plan `sections`: the kick, the
+    bass and the drums' top held back and let in per section at full
+    bandwidth, the rest of the music as generated, a riser into every hit
+    and lift and an impact on it. Same shape out."""
     if not sections:
         return y
     stereo = y.ndim == 2
     x = y.T.astype(np.float64) if stereo else y[None, :].astype(np.float64)
     n = x.shape[1]
-    seconds = n / SR
     beat = 60.0 / bpm
     bar = 4 * beat
     specs = [_stft(c) for c in x]
     mid = np.abs(sum(specs) / len(specs))
     pm = percussive_mask(mid)
     times = np.arange(len(mid)) * HOP / SR
-    tr = _tracks(sections, times, beat)
+    tr = _tracks(sections, times, bar)
     f = np.fft.rfftfreq(N_FFT, 1.0 / SR).astype(np.float32)
-    lp = 1.0 / np.sqrt(1.0 + (f[None, :] / tr["lp"][:, None].astype(np.float32)) ** 4)
-    lowshare = np.clip((np.log(250.0) - np.log(np.maximum(f, 1.0))) / (np.log(250.0) - np.log(120.0)), 0, 1)
-    bass = 10 ** ((tr["bass"][:, None] * lowshare[None, :]) / 20)
-    drums = 10 ** (tr["drums"] / 20)
-    G = (lp * bass * ((1 - pm) + drums[:, None] * pm)).astype(np.float32)
-    held = np.stack([_istft(S * G, n) for S in specs])
-    # The ride: each section to its level against the hits as they play.
-    power = _kpower(held.T)
+
+    def below(lo: float, hi: float) -> np.ndarray:
+        return np.clip((np.log(hi) - np.log(np.maximum(f, 1.0))) / (np.log(hi) - np.log(lo)), 0, 1)[None, :]
+
+    kick_band, bass_band = below(150.0, 300.0), below(110.0, 180.0)
+    g = lambda part: (10 ** (tr[part] / 20))[:, None].astype(np.float32)
+    perc = kick_band * g("kick") + (1 - kick_band) * g("top")
+    harm = bass_band * g("bass") + (1 - bass_band)
+    G = (pm * perc + (1 - pm) * harm).astype(np.float32)
+    out = np.stack([_istft(S * G, n) for S in specs])
     full = [s for s in sections if s["kind"] in ("hit", "lift")]
-    ref = float(np.mean(np.concatenate([power[int(s["start"] * 10):int(s["end"] * 10)] for s in full]) if full else power))
-    ref_db = -0.691 + 10 * np.log10(max(ref, 1e-12))
-    steps_t = np.arange(len(power)) / 10 + 0.05
-    target = ref_db + np.interp(steps_t, times, tr["level"])
-    ends = _sound_ends(power)
-    # Held from where the take rings out, but never before the last
-    # section has played a bar at its level.
-    hold = max(min(ends - bar / 2, seconds - 1.0), sections[-1]["start"] + bar)
-    gain = _ride(power, sections, target, bar, hold)
-    g = np.interp(np.arange(n) / SR, steps_t, gain)
-    out = held * (10 ** (g / 20))[None, :]
     # Risers and impacts against the music at full, as the hits play it.
     hits = np.concatenate([out[:, int(s["start"] * SR):int(s["end"] * SR)] for s in full], axis=1) if full else out
     level = float(np.sqrt(np.mean(hits ** 2))) or 1e-4
@@ -418,8 +398,10 @@ def riser(seconds: float, rng: np.random.Generator) -> np.ndarray:
 
 def impact(rng: np.random.Generator, beat: float) -> np.ndarray:
     """An impact, stereo, RMS 1 over its first 300 ms: a sub drop (a sine
-    falling from 75 to 38 Hz), a short burst of noise for the crack, and a
-    long noise tail that rings like a hall."""
+    falling from 75 to 38 Hz), a short burst of bright noise for the crack,
+    and a long noise tail that rings like a hall, full band like the music
+    it lands on (a crack low passed at 3.5 kHz under a loud sub made the
+    second of every hit read as muffled, 2026-11-30)."""
     n = int(3.0 * SR)
     t = np.arange(n) / SR
     freq = 38.0 + 37.0 * np.exp(-t / 0.12)
@@ -427,14 +409,14 @@ def impact(rng: np.random.Generator, beat: float) -> np.ndarray:
     burst = rng.standard_normal((2, n)) * np.exp(-t / 0.05)
     X = np.fft.rfft(burst, axis=1)
     fr = np.fft.rfftfreq(n, 1.0 / SR)
-    burst = np.fft.irfft(X / np.sqrt(1 + (fr / 3500.0) ** 2), n=n, axis=1)
+    burst = np.fft.irfft(X / np.sqrt(1 + (fr / 12000.0) ** 2), n=n, axis=1)
     tail = rng.standard_normal((2, n))
     X = np.fft.rfft(tail, axis=1)
-    tail = np.fft.irfft(X * np.exp(-0.5 * (np.log2(np.maximum(fr, 1) / 900.0) / 1.6) ** 2), n=n, axis=1)
+    tail = np.fft.irfft(X * np.exp(-0.5 * (np.log2(np.maximum(fr, 1) / 1500.0) / 2.2) ** 2), n=n, axis=1)
     tail *= np.exp(-t / 0.9) * np.minimum(1, t / 0.03)
     def unit(v):
         return v / max(float(np.sqrt(np.mean(v[..., : int(0.3 * SR)] ** 2))), 1e-9)
-    out = 0.8 * unit(np.stack([sub, sub])) + 0.45 * unit(burst) + 0.25 * unit(tail)
+    out = 0.6 * unit(np.stack([sub, sub])) + 0.45 * unit(burst) + 0.3 * unit(tail)
     # A 4 ms attack: hard enough to hit, soft enough for the limiter to catch.
     out *= np.minimum(1.0, t / 0.004)[None, :]
     return out / max(float(np.sqrt(np.mean(out[:, : int(0.3 * SR)] ** 2))), 1e-9)
@@ -567,11 +549,16 @@ def onset_strength(y: np.ndarray) -> np.ndarray:
 
 
 OCTAVES = [31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000]
+# An octave is playing in a bar when it is within this of its loudest. 6 dB
+# since 2026-11-30: a build now holds the kick and bass back by 6 to 24 dB
+# at full bandwidth rather than filtering the top away, and at 12 dB a bass
+# held 9 dB back still read as playing.
+BAND_ON = 6.0
 
 
 def density(y: np.ndarray, bars: list[float], seconds: float) -> list[dict]:
     """Per bar: onsets (spectral flux peaks, against the track's own flux)
-    and active bands (octaves within 12 dB of that octave's loud level)."""
+    and active bands (octaves within BAND_ON dB of that octave's loud level)."""
     flux = onset_strength(y)
     S = np.abs(_stft(_mono(y)))
     f = np.fft.rfftfreq(N_FFT, 1.0 / SR)
@@ -605,7 +592,7 @@ def density(y: np.ndarray, bars: list[float], seconds: float) -> list[dict]:
     L = np.stack(levels)
     loud = np.percentile(L, 90, axis=0)
     for p, lv in zip(per, L):
-        p["bands"] = int((lv >= loud - 12.0).sum())
+        p["bands"] = int((lv >= loud - BAND_ON).sum())
     return per
 
 
@@ -746,7 +733,7 @@ def report(y: np.ndarray, bpm: float | None = None, cue: float | None = None,
             if downs:
                 dc["breakdown"] = _density_of(dens, downs[0]["start"], downs[0]["end"])
             out["densityAtHit"] = dc
-        checks = {"range": out["rangeDb"] >= RANGE_DB, "hit": out["hit"]["overBefore"] >= HIT_DB}
+        checks = {"hit": out["hit"]["overBefore"] >= HIT_DB}
         if downs:
             checks["breakdown"] = out["breakdown"]["underHit"] >= BREAK_DB
         if "lift" in out:
@@ -761,8 +748,174 @@ def report(y: np.ndarray, bpm: float | None = None, cue: float | None = None,
         out["acrossCue"] = across(y, cue["start"], 8 * bar)
         if out["acrossCue"].get("chroma") is not None:
             checks["sameMusic"] = out["acrossCue"]["chroma"] >= SAME_CHROMA
+        # Full band, no lurch, a hit that is not a slam (clarity's bars).
+        c = clarity(y, sections, bars=bars)
+        out["clarity"] = {k: v for k, v in c.items() if k != "perSecond"}
+        for k in ("fullBand", "noLurch", "lra", "hitSize", "buildRises", "neverUnderHit"):
+            if k in c["checks"]:
+                checks[k] = c["checks"][k]
         out["checks"] = checks
         out["pass"] = all(checks.values())
+    return out
+
+
+# ---------------------------------------------------------------- clarity
+
+# What the user asked of every reel track on 2026-11-30, after an
+# arrangement that held sections back with a low pass on the whole mix and
+# rode their level ("the intro is excessively muffled ... the volume and
+# quality just jumps and jumps"): full band in every second, and a level
+# that builds and hits but never lurches.
+# Each 1 s window's share of energy above HF_HZ is at least HF_FLOOR of the
+# median share in the track's full sections (its hits and lifts; with no
+# plan, its loud seconds).
+HF_HZ = 4000.0
+HF_FLOOR = 0.5
+# 3 s loudness never moves more than STEP_DB within STEP_S, except rising
+# into a planned hit or lift.
+STEP_DB = 4.0
+STEP_S = 2.0
+# A hit rises at most HIT_MOST over the end of its build, and at least
+# HIT_LEAST so it is heard as a hit.
+HIT_MOST = 6.0
+HIT_LEAST = 1.0
+# A build has risen steadily over its last bars: up BUILD_RISE in two bars,
+# no bar more than BUILD_SLACK under the one before.
+BUILD_RISE = 0.5
+BUILD_SLACK = 0.3
+# After the first hit, nothing falls more than UNDER_HIT under it but one
+# breakdown.
+UNDER_HIT = 6.0
+# The quiet to loud range (EBU Tech 3342 LRA) of a whole track.
+LRA_MOST = 8.0
+# The fade in at the very start: seconds this far under the median level.
+FADE_IN_DB = 6.0
+LRA_STEADY = 4.0
+
+
+def hf_shares(y: np.ndarray, window: float = 1.0) -> np.ndarray:
+    """Each `window` s's share of its energy above HF_HZ (0 to 1), and NaN
+    where it is silent."""
+    mono = _mono(y)
+    w = int(window * SR)
+    n = len(mono) // w
+    if n == 0:
+        return np.zeros(0)
+    blocks = mono[: n * w].reshape(n, w) * np.hanning(w)[None, :]
+    p = np.abs(np.fft.rfft(blocks, axis=1)) ** 2
+    f = np.fft.rfftfreq(w, 1.0 / SR)
+    total = p[:, f >= 20].sum(axis=1)
+    return np.where(total > 1e-9, p[:, f >= HF_HZ].sum(axis=1) / np.maximum(total, 1e-12), np.nan)
+
+
+def lra(steps: np.ndarray) -> float:
+    """Loudness range, EBU Tech 3342: the 10th to the 95th percentile of the
+    3 s loudness, every 100 ms, gated at -70 LUFS and 20 LU under the mean."""
+    st = loudness_track(steps, 3.0)[29:]
+    st = st[st > -70]
+    if len(st) < 2:
+        return 0.0
+    rel = float(_lufs(np.array([np.mean(10 ** ((st + 0.691) / 10))]))[0]) - 20.0
+    st = st[st > rel]
+    if len(st) < 2:
+        return 0.0
+    return float(np.percentile(st, 95) - np.percentile(st, 10))
+
+
+def clarity(y: np.ndarray, sections: list[dict] | None = None, steady: bool = False,
+            bars: list[float] | None = None) -> dict:
+    """Whether `y` is full band in every second and moves without lurching
+    (the bars above), with every number they are read from: per second its
+    3 s loudness and high band share, every step, the hit's rise over its
+    build, what falls under the hit, and the LRA."""
+    seconds = (y.shape[0] if y.ndim == 2 else len(y)) / SR
+    steps = _kpower(y)
+    st3 = loudness_track(steps, 3.0)
+    st1 = loudness_track(steps, 1.0)
+    hf = hf_shares(y)
+    n1 = len(hf)
+    # Loudness of each 1 s window (the one ending at its end).
+    l1 = np.array([st1[min(len(st1) - 1, (i + 1) * 10 - 1)] for i in range(n1)]) if len(st1) else np.zeros(n1)
+    loud = float(np.percentile(l1[l1 > -70], 90)) if (l1 > -70).any() else -70.0
+    silent = (l1 < loud - 30.0) | ~np.isfinite(hf)
+    full = [s for s in (sections or []) if s["kind"] in ("hit", "lift")]
+    if full:
+        ref = [i for i in range(n1) if any(s["start"] <= i and i + 1 <= s["end"] for s in full) and not silent[i]]
+    else:
+        ref = [i for i in range(n1) if not silent[i] and l1[i] >= loud - 6.0]
+    ref_share = float(np.median(hf[ref])) if ref else float(np.nanmedian(hf)) if n1 else 0.0
+    floor = HF_FLOOR * ref_share
+    # The ending rings out (its top goes first, as a real one does): the
+    # last 3 s are read for loudness only. The start fades in: the seconds
+    # before the music first comes within FADE_IN_DB of its median level
+    # (2 s at most) are the first notes arriving, not a muffled passage.
+    tail = seconds - 3.0
+    heard = l1[~silent] if (~silent).any() else l1
+    med = float(np.median(heard)) if len(heard) else -70.0
+    start = 0
+    while start < min(2, n1) and l1[start] < med - FADE_IN_DB:
+        start += 1
+    dull = [i for i in range(start, n1) if not silent[i] and hf[i] < floor and i + 1 <= tail]
+    hits = [s["start"] for s in full if s["start"] > 0]
+    k = int(round(STEP_S * 10))
+    lurches = []
+    # The first 3 s window that starts after the fade in.
+    i = max(29 + k, int(start * 10) + 29 + k)
+    while i < len(st3):
+        a, b = st3[i - k], st3[i]
+        t = (i + 1) / 10
+        d = b - a
+        quiet = min(a, b) < loud - 30.0
+        planned = d > 0 and any(t - 5.0 < h < t for h in hits)
+        ending = d < 0 and t > tail
+        if abs(d) > STEP_DB and not (quiet or planned or ending):
+            lurches.append({"t": round(t - STEP_S, 1), "db": round(float(d), 1),
+                            "from": round(float(a), 1), "to": round(float(b), 1)})
+            i += k
+        else:
+            i += 1
+    out = {"seconds": round(seconds, 2), "lra": round(lra(steps), 1),
+           "hfFull": round(ref_share * 100, 1), "hfFloor": round(floor * 100, 1),
+           "perSecond": [{"t": i, "lufs1": round(float(l1[i]), 1),
+                          "lufs3": round(float(st3[min(len(st3) - 1, (i + 1) * 10 - 1)]), 1),
+                          "hf": None if not np.isfinite(hf[i]) else round(float(hf[i]) * 100, 1)}
+                         for i in range(n1)],
+           "dull": dull, "lurches": lurches}
+    checks = {"fullBand": not dull, "noLurch": not lurches,
+              "lra": out["lra"] <= (LRA_STEADY if steady or not full else LRA_MOST)}
+    if not full and not steady:
+        checks["lra"] = out["lra"] <= LRA_MOST
+    if full:
+        bar = (bars[1] - bars[0]) if bars and len(bars) > 1 else 2.0
+        first = full[0]
+        hit_db = _mean_db(steps, first["start"], min(first["end"], first["start"] + 2 * bar))
+        # The build's last three bars before its gap (the kick and bass out
+        # for PRE_DROP_BEATS), each its mean loudness: the end of the build
+        # is the loudest it gets, so the hit is read against that.
+        gap = first["start"] - PRE_DROP_BEATS * bar / 4
+        b3 = [_mean_db(steps, gap - (j + 1) * bar, gap - j * bar) for j in (2, 1, 0)]
+        out["hit"] = {"t": first["start"], "overBuild": round(hit_db - b3[-1], 1),
+                      "buildBars": [round(v, 1) for v in b3]}
+        # Risen steadily: each bar at least as loud as the one before (within
+        # BUILD_SLACK) and the last two bars up by BUILD_RISE in all.
+        steady_rise = (b3[2] - b3[0] >= BUILD_RISE and b3[1] >= b3[0] - BUILD_SLACK
+                       and b3[2] >= b3[1] - BUILD_SLACK)
+        checks["hitSize"] = HIT_LEAST <= hit_db - b3[-1] <= HIT_MOST
+        checks["buildRises"] = bool(first["start"] >= 3 * bar and steady_rise)
+        downs = [s for s in sections or [] if s["kind"] == "breakdown"][:1]
+        under = []
+        for j in range(int(first["start"] * 10) + 29, len(st3)):
+            t = (j + 1) / 10
+            if t > tail or st3[j] >= hit_db - UNDER_HIT:
+                continue
+            # The 3 s window ending at t overlaps the breakdown.
+            if any(d["start"] < t and t - 3.0 < d["end"] + 1.0 for d in downs):
+                continue
+            under.append(round(t, 1))
+        out["underHit"] = {"hit": round(hit_db, 1), "under": under[:20], "count": len(under)}
+        checks["neverUnderHit"] = not under
+    out["checks"] = checks
+    out["pass"] = all(checks.values())
     return out
 
 

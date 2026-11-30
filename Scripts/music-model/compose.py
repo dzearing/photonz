@@ -15,9 +15,11 @@ words describe it; what this adds is general to any request:
   (the user, 2026-11-29: two generations joined at the drop sounded "as if
   it was doing music format A until time X came along and then it did B").
   The moment is made by arranging that same music to an energy plan on its
-  own bar lines (shape.py): a held back open, a build that lets the drums,
-  bass and top in with a riser, a hit on the moment with an impact, a
-  breakdown, and a bigger lift to the end.
+  own bar lines (shape.py): an open with the kick and bass held back, a
+  build that lets them in bar by bar with a riser, a hit on the moment with
+  an impact, a breakdown, and a lift to the end. Every section is full band
+  and nothing rides the level (shape.clarity, the user on 2026-11-30: never
+  muffled, never jumping).
 * The ending. A take told again by how far its ending missed, twice at
   most; one that still rings out early by no more than 2 per cent of its
   length is played that much slower (a third of a semitone at most), so it
@@ -411,6 +413,11 @@ def score(t: dict, seconds: float, asked: str | None = None) -> float:
     if t.get("steady"):
         st = t["steady"]
         s += 2.0 * ((st["fromMedian"] <= 3.0) + (st["most1sRise"] <= 2.0) + (st["lastThirdOverFirst"] <= 0.0))
+    # Clear (full band, no lurch) as it was arranged: the clearest first.
+    if t.get("clear") is not None:
+        s += 4.0 if t["clear"] else 0.0
+    if t.get("clarity") and not t.get("shape"):
+        s += 2.0 * sum(1 for v in t["clarity"]["checks"].values() if v)
     return s
 
 
@@ -450,13 +457,24 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
                 slower = {**measure(y, seconds, bpm, at, t["seed"], t["told"], rate), "plan": plan, "arranged": t["arranged"]}
                 if score(slower, seconds, asked) > score(t, seconds, asked):
                     t = slower
+        # Full band in every second and no lurch, as played (shape.clarity):
+        # the model now and then writes a dull, filtered sounding intro or
+        # drops out of its own accord, and a take that does is the one a
+        # person hears as muffled or jumping (the user, 2026-11-30).
+        if t.get("audio") is not None:
+            plan = t.get("plan") or None
+            c = shape.clarity(t["audio"], plan, steady=peak is None,
+                              bars=plan[0].get("bars") if plan else None)
+            t["clear"] = bool(c["checks"].get("fullBand") and c["checks"].get("noLurch"))
         found.append(t)
         # None yet that holds together in the mode the words ask for (an
         # uplifting request that reads minor got 1 of 5 from the user every
-        # time, 2026-11-30): a few more tries, stopping at the first that does.
-        if (i + 1 == total and asked and total < takes + MORE_FOR_MODE
-                and not any((f.get("coherence") or {}).get("mode") == asked and f["coherence"].get("oneSong")
-                            for f in found)):
+        # time, 2026-11-30), or none yet that is clear: a few more tries,
+        # stopping at the first that is.
+        moded = not asked or any((f.get("coherence") or {}).get("mode") == asked and f["coherence"].get("oneSong")
+                                 for f in found)
+        clear = any(f.get("clear", True) for f in found)
+        if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear):
             total += 1
     if master:
         found = [mastered(t, seconds, bpm, steady=peak is None) for t in found]
@@ -476,6 +494,8 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False) -
     m = measure(y, seconds, bpm, t["peak"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
     m["plan"] = plan
+    if "clear" in t:
+        m["clear"] = t["clear"]
     # The jump of a mastered take is read as a listener hears it (K-weighted
     # loudness, the measure the master holds the drop to), not raw level:
     # after EQ and the limiter the two differ by a few tenths of a dB.
@@ -488,4 +508,6 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False) -
         m["jump"] = r["hit"]["overBefore"]
     elif steady:
         m["steady"] = shape.report(y, steady=True)["steady"]
+        # Full band, no lurch, a range of at most 4 LU (shape.clarity).
+        m["clarity"] = {k: v for k, v in shape.clarity(y, steady=True).items() if k != "perSecond"}
     return m

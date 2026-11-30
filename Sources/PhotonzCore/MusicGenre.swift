@@ -11,7 +11,12 @@ import Foundation
 /// emotional epic music under a reel "is depressing"); trance asks for a
 /// driving, cinematic, restrained sound instead, because the user heard
 /// major key trance as "happy major trance which isn't really going to fit
-/// into any sizzle reel". The words are general production
+/// into any sizzle reel". The epic genres ask for modern hybrid epic
+/// (pulsing synths, big drums, low end, a few cinematic strings), the sound
+/// under the brand references, never a film orchestra (the user, 2026-11-30,
+/// on the Copilot ad: "the epic syphonic orchestra? wrong music"), and no
+/// genre asks for filter sweeps: the user never wants music muffled (the
+/// same day). The words are general production
 /// language for the genre, never a stored track, and any words still do:
 /// the menu only fills the request field.
 ///
@@ -44,9 +49,9 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                        + "risers into a big hit, confident and fast, instrumental",
                    bpm: 128),
         MusicGenre(id: "epic", name: "Epic",
-                   words: "epic cinematic hybrid trailer, pulsing synth ostinato, huge low brass and strings, "
-                       + "massive drums, risers and impacts, builds layer by layer to a powerful climax, proud and uplifting, "
-                       + "major key, instrumental",
+                   words: "epic modern hybrid trailer for a tech launch, pulsing synth ostinato, big punchy hybrid drums, "
+                       + "deep sub bass, wide modern synths, a few cinematic strings, risers and impacts, "
+                       + "builds layer by layer to a powerful climax, proud and uplifting, major key, instrumental",
                    bpm: 110),
         MusicGenre(id: "dance", name: "Dance",
                    words: "uplifting modern dance pop with a house groove, happy and euphoric, bright major key synth and "
@@ -58,20 +63,22 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                        + "bouncy synth bass, claps, confident and stylish, major key, polished production, instrumental",
                    bpm: 118),
         MusicGenre(id: "tense-epic", name: "Tense epic",
-                   words: "epic cinematic anticipation, driving low string ostinato, ticking pulse, rising strings "
-                       + "and synths, building momentum, confident and exciting, resolving into a massive hit, instrumental",
+                   words: "epic modern anticipation, driving synth bass ostinato, ticking pulse, "
+                       + "rising synths and a few low strings, hybrid drums building momentum, confident and exciting, "
+                       + "resolving into a massive hit, instrumental",
                    bpm: 120),
         MusicGenre(id: "dark-epic", name: "Dark epic",
-                   words: "dark epic cinematic trailer, heavy hybrid drums, deep distorted brass, low strings, "
-                       + "powerful and relentless, huge impacts, instrumental",
+                   words: "dark epic modern hybrid trailer, heavy hybrid drums, deep distorted synth bass, "
+                       + "a few low strings, powerful and relentless, huge impacts, instrumental",
                    bpm: 100),
         MusicGenre(id: "emotional-epic", name: "Emotional epic",
-                   words: "emotional epic cinematic, soaring strings and piano, warm pads, big drums enter, "
-                       + "hopeful and proud, major key, builds to an uplifting powerful climax, instrumental",
+                   words: "emotional modern cinematic electronic, warm piano and wide synth pads, pulsing synth arpeggio, "
+                       + "a few cinematic strings, big punchy drums enter, deep sub bass, hopeful and proud, major key, "
+                       + "builds to an uplifting powerful climax, instrumental",
                    bpm: 90),
         MusicGenre(id: "heroic-epic", name: "Heroic epic",
-                   words: "heroic epic orchestral trailer, bold french horns, driving strings, big taiko and hybrid "
-                       + "drums, triumphant and powerful, major key, instrumental",
+                   words: "heroic modern hybrid epic, driving pulsing synth bass, bold bright synth stabs, "
+                       + "big hybrid drums, a few cinematic strings, triumphant and powerful, major key, instrumental",
                    bpm: 120),
         MusicGenre(id: "dubstep", name: "Dubstep",
                    words: "modern melodic dubstep, heavy sub bass, growling wobble bass drop, half time drums, "
@@ -79,7 +86,7 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                    bpm: 140),
         MusicGenre(id: "trance", name: "Trance",
                    words: "driving modern cinematic trance, pulsing rolling bassline, tight drums, wide evolving synths, "
-                       + "restrained and polished, builds with filter sweeps and risers, confident, instrumental",
+                       + "restrained and polished, builds with risers as the drums arrive, confident, instrumental",
                    bpm: 138),
         MusicGenre(id: "ambient", name: "Ambient",
                    words: "calm spa-like ambient background, sustained warm pads, gentle soft bell and piano tones, "
