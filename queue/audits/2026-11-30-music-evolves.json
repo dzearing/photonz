@@ -1,0 +1,27 @@
+{
+  "feature": "Music that keeps itself interesting, and trance re-tested",
+  "epic": "video-sizzle",
+  "task": "generated-music-sounds-commercial-mixed-and-mast",
+  "summary": "A new check measures whether a take changes its sound or arrangement at least every 8 bars. It is checked against real production cues, and today's takes pass it more often than those cues do. Trance with its new words was made fresh five times, and one of those takes plays under the Copilot ad after the trance you called cheesy.",
+  "setup": "No app change: these are the music tools and the measuring scripts. The reel is on the Reels page, marked private because it shows a Microsoft ad. Measured with Scripts/music-score/score.sh evolution (real cues: --cuts on the 26 sizzle cues in ~/Library/Caches/photonz-music-quality/refs-sizzle).",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Reels page and play 'Trance under the Copilot ad: the 29 November take, then today's words'." },
+    { "do": "Listen to the first 45 s: the trance you heard as happy compilation trance, with its join at 29.7 s." },
+    { "do": "Listen to the last 45 s: the same request with today's words, one generation arranged to a quiet open, a hit at 12 s, a breakdown and a lift at 30 s." },
+    { "do": "Leave a note on the reel at any moment that still sounds cheesy or jumps." }
+  ],
+  "evaluate": [
+    "Does the second trance sound like it belongs under a product launch, or is it still happy compilation trance?",
+    "Does it hold your interest for 45 s without sounding like a new song at the lift?",
+    "If trance still sounds cheesy, should it leave the genre list?"
+  ],
+  "rough": [
+    "Evolution, measured per 2 bar unit on the take's own bar grid: a change is the level moving 3 dB, the balance of six bands moving 2 dB (root mean square), or the onset rate moving by half. The longest stretch with no change is the number. A 2 bar loop repeated fails it (26 and 28 bars with no change).",
+    "Real cues are slower to change than the bar the task set: whole cues change at least every 8 bars in 7 of 26 (median 13 bars with no change), 60 s cuts 12 of 26, 30 s cuts 18 of 26, 15 s cuts 26 of 26. Over all 104 cuts: 63 pass, median 8 bars, 90th percentile 17.",
+    "Today's generator (sets/shaped-final, one generation arranged to the energy plan): 12 of 13 change at least every 8 bars, median 2 bars. The one over is drum and bass at 10 bars (read at half time, 86 BPM), inside the real 60 s cuts' range (median 10, most 22).",
+    "The model on its own, with no arrangement (sets/raw-c5): 8 of 13, median 8 bars, the same as real cues. So the interest today comes from the arrangement to the plan (filter opening, drums held back and let in), not from the model.",
+    "Trance, five fresh requests with today's words (seeds 1001 to 5021, 3 takes each, the best kept): all five change at least every 8 bars and all five pass the one song check Make Music ranks by. The stricter measuring check passes 2 of 5: the other three sit between G minor and D minor with no window fitting either at 0.5, which reads as an unclear key rather than a wander. The reel uses take 3, which passes both one song checks and every shape number (hit +6.9 dB, breakdown -9.4 dB, no unprepared jump).",
+    "Not done this pass: five fresh requests for each of the other twelve genres laid beside the brand references and judged for cheesiness. That is a judgement by ear, which a runner cannot make. The trance reel asks for it on the one genre you named."
+  ]
+}
