@@ -29,6 +29,10 @@
   #listen .ls-pick .ls-label{font-size:12px;color:var(--dim);margin-right:4px}
   #listen .ls-send{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:var(--r2);padding:6px 16px;cursor:pointer}
   #listen .ls-send:disabled{opacity:.45;cursor:default}
+  #listen .ls-nav{display:flex;gap:var(--gap-sm);align-items:center}
+  #listen .ls-back{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--r2);padding:6px 16px;cursor:pointer}
+  #listen .ls-back:disabled{opacity:.45;cursor:default}
+  #listen .ls-hint{font-size:12px;color:var(--dim)}
   #listen .ls-empty{color:var(--dim);font-size:13px}
   #listen .ls-says{font-size:13px;color:var(--ink);margin:0}
   #listen .ls-says.ls-pair{color:var(--dim)}
@@ -39,7 +43,7 @@
 <body class="page">
 <main class="stage">
 <section class="screen on" id="listen">
-  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Listen</h2><span class="k">· two takes of one request, blind; pick the one you would put under an ad, and say why in your own words</span></div>
+  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Listen</h2><span class="k">· two takes of one request, blind; pick one if you like, say why in your own words, or just move on</span></div>
   <div class="ls-wrap" id="ls-wrap"><p class="ls-empty">Loading…</p></div>
 </section>
 </main>
@@ -48,31 +52,41 @@
 (function () {
   var wrap = document.getElementById('ls-wrap');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  var pairs = [];
+  // Where the user is in the round. Voting is never required: Next moves on
+  // whether or not anything was picked, Back goes to the one before (the user,
+  // 2026-11-30: "i hate the voting. sometimes i just want to skip to the next one").
+  var pairs = [], at = -1;
   function load() {
     fetch('/api/listen', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
-      pairs = list; show();
+      pairs = list;
+      if (at < 0) { at = pairs.findIndex(function (x) { return !x.voted; }); if (at < 0) at = 0; }
+      show();
     }).catch(function () { wrap.textContent = ''; wrap.appendChild(el('p', 'ls-empty', 'Could not read the listening pairs.')); });
   }
   function show() {
     wrap.textContent = '';
-    var left = pairs.filter(function (p) { return !p.voted; });
     if (!pairs.length) { wrap.appendChild(el('p', 'ls-empty', 'Nothing to listen to yet.')); return; }
-    if (!left.length) { wrap.appendChild(el('p', 'ls-empty', 'All ' + pairs.length + ' pairs heard. Thank you.')); return; }
-    var p = left[0];
+    if (at >= pairs.length) {
+      wrap.appendChild(el('p', 'ls-empty', 'That was the last one.'));
+      var again = el('button', 'ls-send', 'Back to the first');
+      again.addEventListener('click', function () { at = 0; show(); });
+      wrap.appendChild(again);
+      return;
+    }
+    var p = pairs[at];
     var vote = { pair: p.id, prefer: null, gradeA: null, gradeB: null, tagsA: [], tagsB: [] };
     var card = el('div', 'ls-card');
     var head = el('div', 'ls-head');
     head.appendChild(el('h3', 'ls-title', p.label));
-    head.appendChild(el('span', 'ls-count', (pairs.length - left.length + 1) + ' of ' + pairs.length));
+    head.appendChild(el('span', 'ls-count', (at + 1) + ' of ' + pairs.length + (p.voted ? ' · you answered this one' : '')));
     card.appendChild(head);
     // What changed in this round, so the ear knows what to listen for.
     if (p.says) card.appendChild(el('p', 'ls-says', p.says));
     if (p.pairSays) card.appendChild(el('p', 'ls-says ls-pair', p.pairSays));
     wrap.classList.toggle('ls-wide', Boolean(p.video));
     var send = el('button', 'ls-send', 'Next');
-    send.disabled = true;
-    function ready() { send.disabled = !vote.prefer; }
+    function said() { return Boolean(vote.prefer || vote.gradeA || vote.gradeB || vote.tagsA.length || vote.tagsB.length); }
+    function ready() { send.textContent = said() ? 'Send and next' : 'Next'; }
     [['A', p.a, 'gradeA'], ['B', p.b, 'gradeB']].forEach(function (s) {
       var row = el('div', 'ls-side');
       row.appendChild(el('div', 'ls-letter', s[0]));
@@ -115,6 +129,7 @@
           var on = vote[tags].indexOf(name) < 0;
           vote[tags] = on ? vote[tags].concat([name]) : vote[tags].filter(function (x) { return x !== name; });
           b.classList.toggle('on', on);
+          ready();
         });
         t.appendChild(b);
       });
@@ -127,22 +142,36 @@
       card.appendChild(row);
     });
     var pick = el('div', 'ls-pick');
-    pick.appendChild(el('span', 'ls-label', 'Better'));
+    pick.appendChild(el('span', 'ls-label', 'Better (optional)'));
     [['a', 'A'], ['b', 'B'], ['same', 'Same']].forEach(function (o) {
       var b = el('button', null, o[1]);
       b.addEventListener('click', function () { vote.prefer = o[0]; pick.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); ready(); });
       pick.appendChild(b);
     });
     card.appendChild(pick);
+    function move(by) {
+      document.querySelectorAll('audio, video').forEach(function (o) { o.pause(); });
+      at = Math.max(0, at + by); show(); window.scrollTo(0, 0);
+    }
     send.addEventListener('click', function () {
-      send.disabled = true;
-      // A note written but not sent goes with the vote.
+      // A note written but not sent goes as you leave.
       card.querySelectorAll('.mn-box').forEach(function (b) { if (b.pending()) b.querySelector('.mn-send').click(); });
+      if (!said()) return move(1);
+      // A grade or tag without a pick is sent as "same"; the server needs one.
+      if (!vote.prefer) vote.prefer = 'same';
+      send.disabled = true;
       fetch('/api/listen/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(vote) })
-        .then(function (r) { if (!r.ok) throw new Error(); p.voted = true; show(); })
+        .then(function (r) { if (!r.ok) throw new Error(); p.voted = true; move(1); })
         .catch(function () { send.disabled = false; send.textContent = 'Try again'; });
     });
-    card.appendChild(send);
+    var nav = el('div', 'ls-nav');
+    var back = el('button', 'ls-back', 'Back');
+    back.disabled = at === 0;
+    back.addEventListener('click', function () { move(-1); });
+    nav.appendChild(back);
+    nav.appendChild(send);
+    nav.appendChild(el('span', 'ls-hint', 'Nothing has to be picked. Next just moves on.'));
+    card.appendChild(nav);
     wrap.appendChild(card);
   }
   load();
