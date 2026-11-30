@@ -1,0 +1,35 @@
+{
+  "id": "reel-music-is-never-muffled-and-never-jumps-it-b",
+  "title": "Reel music is never muffled and never jumps: it builds by what plays, not by a filter and a volume ride",
+  "goal": "Generated music for a reel must sound full and clear from its first second to its last, and its loudness must move like a real track: it builds, it hits, it never lurches up and down. Today the quiet open is made by muffling the whole track, and the level jumps by 10 dB or more again and again.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-30T14:09:38.984Z",
+  "updated": "2026-11-30T14:09:39.127Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-11-30, on the new reel music: \"grossly horrible reel music changes. the intro is excessively muffled. Then suddenly its all loud and clear. i do not every want muffled. it sounds low fidelity. i really really don't think this was a good improvement on the music. and the 365 copilot with the epic syphonic orchestra? wrong music. and holy shit the volume and quality just jumps and jumps...... horrible\". Landed by 7069827f2 (Reel music builds: one generation arranged to an energy plan) and 2fce8f087 (Reel music pass 2). shape.py's OPEN/PULL/BREAKDOWN/BUILT dicts (lines about 50 to 60) set lp and a level ride of -5 to -12.5 dB against the hit; arrange() applies them. One generation fixed the change of song; the arrangement on top made it muffled and lurching. Reel lab batch 3 was running on this generator when this was filed and chose to use the cue arrangement: its ads need re-scoring once this lands.",
+  "acceptance": [
+    "Reproduce first, on these files, and put the numbers in the audit: queue/reels/2026-11-30-reel-music-pass-2-energetic-dance-and-ambient.mp4 and the Listen round 'Ad 2.1: Microsoft 365 Copilot' (queue/listening/audio/reel-lab-2-today-s-music-under-the-pictu-ad-1-a and -b). Measured 2026-11-30 in 1 s windows: the pass 2 reel has 0.0% of its energy above 4 kHz for its first 18 s, then the level leaps from about -19 to -11 dB in 2 s as the top opens; its ambient part (62 to 80 s) has 0.0% above 4 kHz throughout. Copilot take A sits at -25 dB with 0.0% above 4 kHz, jumps to -13.5 at 15 s, falls back to -25 at 24 s, and jumps again to -12 at 36 s.",
+    "Never muffled: no low pass on the whole mix in any section. The cause is in Scripts/music-model/shape.py: the arrangement holds sections back with a low pass on the mix (OPEN lp 1800 Hz, PULL 1500, BREAKDOWN 1100, BUILT 5000). Remove that. Bar, per 1 s window across the whole track: the share of energy above 4 kHz is at least half the median of the track's full sections, in every window that is not true silence. The one exception allowed is a filter sweep of at most one bar straight into a hit, as an effect the listener hears as a sweep.",
+    "Never lurches: short term loudness (3 s) never steps more than 4 dB within 2 s except on a planned hit, a hit rises at most 6 dB above the end of its build, and the build before it has risen steadily over at least two bars. After the first hit the level never falls more than 6 dB below the hit except in one breakdown per track, which stays full band. The whole track's quiet to loud range (LRA) is at most 8 LU for every genre and at most 4 LU for ambient. Today's takes fail all three.",
+    "Builds come from what plays: fewer instruments at the open, more arriving through the build, all of it full band and at full fidelity. Reach that through the generation itself (descriptions and conditioning that ask for an intro that grows, the model's own arrangement, generating to the plan), through stems held back or let in at full bandwidth, or through general techniques; never a master filter, never a volume ride doing the build. Risers and impacts may stay.",
+    "Genre fit for a tech product: the Copilot ad's epic take came out as a symphonic film orchestra, and the user said it is the wrong music. Epic for a product launch means modern hybrid epic (pulsing synths, big drums, low end, a few cinematic strings at most), not a film score orchestra. Re-describe epic, heroic epic and emotional epic toward that and check every genre against the music under the brand references already cached (~/Movies/Photonz Sizzle Masters/brand-refs/).",
+    "Re-render the Listen round and the reels this task's predecessors posted with today's generator, and take down the muffled ones (the pass 2 reel, 'Reel music after: one generation...', and the Listen round 'Reel music that builds'), replacing them with re-renders that meet the bars, played under picture, with the 1 s loudness and high frequency numbers under each.",
+    "This task wins over music-for-a-product-reel-builds-a-quiet-open-a-r and generated-music-sounds-commercial-mixed-and-mast where they disagree: their shape plan stays, its filter and level ride go. An audit under queue/audits/ with before and after numbers per genre; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-30T14:09:38.986Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-30T14:09:39.126Z",
+      "note": "seq 305 -> 4"
+    }
+  ]
+}
