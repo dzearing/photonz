@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.407Z",
-  "updated": "2026-11-30T13:15:21.628Z",
+  "updated": "2026-11-30T21:23:18.338Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nToday's kinds: dissolve, dipToBlack, dipToWhite, push, wipe, blurThrough, flip, cube, swing, doorway, revolve, pushInDepth. set_transition takes a curve through run_command set_transition_curve (Linear to Ease out expo). The 3D kinds' bugs (covering at once, black void, framing lost) are 3d-transitions-ease-in-and-out, filed beside this: fix there, not twice. Motion blur on moving layers is part of motion-that-feels-like-apple-springs-speed-ramps; share the implementation.",
@@ -73,6 +73,10 @@
     {
       "t": "2026-11-30T13:15:21.627Z",
       "note": "seq 100 -> 120"
+    },
+    {
+      "t": "2026-11-30T21:23:18.337Z",
+      "note": "Reel lab 3 (2026-11-30): every one of the eight ads ended up all hard cuts, because a push between enlarged or cropped clips blinks (filed: a-push-between-enlarged-or-cropped-clips-slides; 59x at Cowork A 8.0 s, 42.85x at Teams 10.0 s). The judge scored transitions 2, 2, 3 and sound 2, 2, 2 on the three Cowork ads: no whoosh or hit with any cut. The only sound design was a riser and a boom made with make_music in a scratch video and laid by hand (/tmp/reellab3/sfx/), which a transition-carried sound would replace."
     }
   ]
 }

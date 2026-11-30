@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-11-30T13:15:21.148Z",
+  "updated": "2026-11-30T21:23:18.409Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -87,6 +87,14 @@
     {
       "t": "2026-11-30T13:15:21.147Z",
       "note": "seq 50 -> 60"
+    },
+    {
+      "t": "2026-11-30T20:34:41.770Z",
+      "note": "Reel lab 3 Cowork A, 2026-11-30 (probe 0.26.0): (1) a new video cannot be saved by an agent: run_command save answers 'This document has no file to save back to yet' and list_commands has no Save As, so a finished cut lives only as its build script and a read_document dump; (2) add_clip of a recording has no length, so it lands at the recording's full length and cuts every later clip it covers before it can be trimmed (A06 at 14 s erased when A05, 7.5 s long, was added at 12 s); worked round by adding on a spare track, trimming, then move_clip onto V1."
+    },
+    {
+      "t": "2026-11-30T21:23:18.408Z",
+      "note": "Reel lab 3 (2026-11-30), still true on 0.26.0: a still picture cannot go on a video, so the art cards, the Activate dialog, two deck titles and the end lockups were held as clips with still2clip.sh (ffmpeg loop), eight times across three ads; the judge marked the held ones dead still until each got a Linear push."
     }
   ],
   "started": "2026-11-29T01:03:24.945Z",

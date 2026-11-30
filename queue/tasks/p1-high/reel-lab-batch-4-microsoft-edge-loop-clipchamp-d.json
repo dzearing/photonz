@@ -1,0 +1,29 @@
+{
+  "id": "reel-lab-batch-4-microsoft-edge-loop-clipchamp-d",
+  "title": "Reel lab, batch 4: Microsoft Edge, Loop, Clipchamp, Designer and Windows ads, judged against Microsoft's own",
+  "goal": "Five more private spec ads, for Microsoft Edge, Microsoft Loop, Clipchamp, Microsoft Designer and Windows, each made in Photonz to the finish batch 3 reached and graded against two of that product's own Microsoft films, so the reels keep showing what the video work has changed. Google, YouTube and Nike follow in a later batch.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 55,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-30T21:23:38.590Z",
+  "updated": "2026-11-30T21:23:38.593Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Filed by reel-lab-batch-3-five-more-microsoft-product-ads on 2026-11-30. Start from batch 3: queue/audits/2026-11-30-reel-lab-3/ (README, BRIEF.md, ADS.md) and /tmp/reellab3/BUILDER-NOTES.md if still there (copied into the audit folder as BUILDER-NOTES.md): every pitfall found (add_clip lands at full length and cuts later clips before a trim; pushes blink on enlarged or cropped clips; stills held as clips need a Linear push; first word visible by 0.25 s; check every shot's first and last frames for loading spinners, pointers and seams), and the working scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-3/<n>/. Sequenced after music presets (seq 40) and the flowing gradient word (seq 50) land.",
+  "acceptance": [
+    "One ad each for Microsoft Edge, Microsoft Loop, Clipchamp, Microsoft Designer and Windows (moved from batch 3 on the user's word, 2026-11-29), built one at a time to finished quality and each posted to the Reels page as soon as it passes the music, type and blink bars; each its own genre from the sizzle set, its own story, at least six cuts, the product filling the frame on at least a third of the beats.",
+    "Each graded by one judge on queue/audits/2026-11-29-reel-lab-2/RUBRIC.md against two of that product's own Microsoft films (found, cached under ~/Movies/Photonz Sizzle Masters/brand-refs/, measured as batch 3 did), and the judge's fixes applied once before the audit.",
+    "Music: Photonz's own generator only, one song per ad (one generation, one key family, steady tempo, no seam), no take that reads mostly minor unless the genre is tense; the two best takes per ad on the Listen page under the picture.",
+    "Private: every ad added with node queue/bin/reel-add.mjs --private and nothing from the ads (frames, sheets, logos) in git; the end card is the product's own lockup cut from its Microsoft film (no Segoe on this Mac), shown once, then the Microsoft logo.",
+    "Every gap goes onto the open video-sizzle task that owns it or is filed; the audit leads with a one screen summary: grade per ad, distance from its references by line, what moved since batch 3. Before closing, file Reel lab batch 5 for Google, YouTube and Nike, each judged against that brand's own ads and kept private; stop filing batches only when the user says so or a batch averages 4.5 or more on every rubric line."
+  ],
+  "log": [
+    {
+      "t": "2026-11-30T21:23:38.592Z",
+      "note": "created (manual)"
+    }
+  ]
+}
