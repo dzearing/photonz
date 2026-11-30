@@ -942,7 +942,14 @@ export function passesToday(t, at = new Date()) {
     const next = log[i + 1];
     const refused = next && next.t && /^runner (failed|could not sign in)/.test(next.note || '')
       && new Date(next.t) - new Date(e.t) <= REFUSED_WITHIN_MS;
-    return !refused;
+    // A runner a person stopped (queue/bin/stop-runner.sh logs it) is not a
+    // pass either: on 2026-11-29 the intake window stopped the music task on
+    // the user's word to put the reels first, and the cap then kept that task
+    // waiting for tomorrow while lower tasks ran.
+    const end = log.findIndex((x, j) => j > i && x && x.note === 'claimed by go loop');
+    const stopped = log.slice(i + 1, end === -1 ? undefined : end)
+      .some((x) => x && /^Runner stopped by a person/.test(x.note || ''));
+    return !refused && !stopped;
   }).length;
 }
 export function cappedForToday(t, at = new Date()) {
