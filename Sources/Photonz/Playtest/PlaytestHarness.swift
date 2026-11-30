@@ -16817,7 +16817,12 @@ private final class Run {
     private func openPanelMenu(_ name: String, in row: String?, shot: String?, choose: String?,
                                clicking: String?, at spots: [PlaytestFaceSpot] = [],
                                number: Int) async throws {
-        let host = try requireWindow()
+        // The sheet on the editor when one is up: while a sheet stands, its
+        // menus are the only ones a hand can reach (Make Music's Genre menu).
+        let editor = try requireWindow()
+        let sheet = editor.attachedSheet
+            ?? NSApp.windows.first { $0.sheetParent === editor && $0.isVisible }
+        let host: NSWindow = sheet ?? editor
         guard let content = host.contentView else {
             throw Failure(description: "the window has no content view")
         }

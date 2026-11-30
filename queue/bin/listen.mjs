@@ -9,6 +9,19 @@
 //       dashboard plays them and never sees which side is which. --append
 //       adds the round after the pairs already there (a round not yet heard
 //       is kept) instead of replacing them.
+//   node queue/bin/listen.mjs round <round.json> [--task <id>] [--append]
+//       A round written out pair by pair: {"round", "says", "pairs": [{"id",
+//       "label", "kind", "says"?, "sides": {"<version>": "<file.wav>", ...}}]}
+//       with two sides each. `says` is the one line the page shows over the
+//       round (what changed, so the user knows what to listen for, never which
+//       side is which). `kind` is "compare" (old against new, the only kind
+//       that counts as a preference), "anchor" (a real commercial cue against
+//       a take: a grade of 4 or 5 reads as close to the real thing) or
+//       "apart" (two genres side by side: Same means they sound alike).
+//       Every pair is measured first (Scripts/music-score/score.sh prep
+//       apart) and a pair whose sides are too close to hear is refused
+//       unless it says "made": "two ways". The rounds already up are moved
+//       to retired.json (their votes stay readable) unless --append.
 //   node queue/bin/listen.mjs report [--scores <old.score.json> <new.score.json>]
 //       Reads queue/listening/votes.jsonl: how many pairs preferred the new
 //       version, mean commercial grade for each, and, with the score files,
@@ -18,12 +31,13 @@
 // "listening is the final judge, and the user is the ear".
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIR = join(process.env.PHOTONZ_QUEUE_DIR || join(REPO, 'queue'), 'listening');
 const PAIRS = join(DIR, 'pairs.json');
+const RETIRED = join(DIR, 'retired.json');
 const VOTES = join(DIR, 'votes.jsonl');
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf('--' + k); return i > -1 ? args[i + 1] : undefined; };
@@ -74,6 +88,58 @@ function make() {
   console.log(`${pairs.length} pairs written to ${PAIRS}; open the dashboard's Listen page (Project > Status & progress > Listen).`);
 }
 
+function round() {
+  const spec = JSON.parse(readFileSync(args[1], 'utf8'));
+  if (!spec.round || !spec.says || !Array.isArray(spec.pairs)) {
+    console.error('round.json needs "round", "says" (one line: what changed) and "pairs"');
+    process.exit(2);
+  }
+  mkdirSync(join(DIR, 'audio'), { recursive: true });
+  const slug = spec.round.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  const files = spec.pairs.flatMap((p) => Object.values(p.sides));
+  const measured = execFileSync(join(REPO, 'Scripts', 'music-score', 'score.sh'), ['prep', 'apart', ...files], { encoding: 'utf8' })
+    .split('\n').filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
+  const pairs = [];
+  spec.pairs.forEach((p, i) => {
+    const versions = Object.keys(p.sides);
+    if (versions.length !== 2) throw new Error(`${p.id}: a pair has two sides`);
+    const m = measured[i];
+    if (m.subtle && p.made !== 'two ways') {
+      console.log(`  refused ${p.id}: the sides never part by 3 dB (curves ${m.curveGap} dB, bands ${m.bandGap} dB), too close to hear`);
+      return;
+    }
+    const id = `${slug}-${p.id}`;
+    const flip = sideFor(`${spec.round}:${p.id}`);
+    const [va, vb] = flip ? [versions[1], versions[0]] : versions;
+    const enc = (v, tag) => {
+      const out = `${id}-${tag}.m4a`;
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', p.sides[v], '-c:a', 'aac', '-b:a', '256k', join(DIR, 'audio', out)]);
+      return { audio: out, version: v, from: resolve(p.sides[v]) };
+    };
+    pairs.push({ id, round: spec.round, kind: p.kind || 'compare', label: p.label, says: p.says || null,
+      apart: { curveGap: m.curveGap, bandGap: m.bandGap }, file: basename(p.sides[versions[0]]), a: enc(va, 'a'), b: enc(vb, 'b') });
+    console.log(`  ${p.id.padEnd(18)} ${(p.kind || 'compare').padEnd(8)} apart by ${m.curveGap} dB (curves), ${m.bandGap} dB (bands)`);
+  });
+  let keep = [];
+  let rounds = { [spec.round]: spec.says };
+  if (existsSync(PAIRS)) {
+    const was = JSON.parse(readFileSync(PAIRS, 'utf8'));
+    const old = (was.pairs || []).filter((p) => (p.round || was.round) !== spec.round)
+      .map((p) => ({ round: was.round, old: was.old, new: was.new, ...p }));
+    if (args.includes('--append')) { keep = old; rounds = { ...(was.rounds || {}), ...rounds }; }
+    else if (old.length) {
+      const retired = existsSync(RETIRED) ? JSON.parse(readFileSync(RETIRED, 'utf8')) : { pairs: [] };
+      const ids = new Set(retired.pairs.map((p) => p.id));
+      retired.pairs.push(...old.filter((p) => !ids.has(p.id)));
+      writeFileSync(RETIRED, JSON.stringify(retired, null, 1) + '\n');
+      console.log(`  retired ${old.length} pairs of the rounds before (${[...new Set(old.map((p) => p.round))].join('; ')}) to ${RETIRED}`);
+    }
+  }
+  writeFileSync(PAIRS, JSON.stringify({ round: spec.round, rounds, task: opt('task') || null, made: new Date().toISOString(),
+    pairs: [...keep, ...pairs] }, null, 1) + '\n');
+  console.log(`${pairs.length} pairs up on the Listen page (Project > Status & progress > Listen).`);
+}
+
 function report() {
   if (!existsSync(PAIRS)) { console.log('No pairs yet: listen.mjs make first.'); return; }
   const set = JSON.parse(readFileSync(PAIRS, 'utf8'));
@@ -87,18 +153,30 @@ function report() {
       for (const m of JSON.parse(readFileSync(f, 'utf8'))) scores[`${tag}:${m.file}`] = m.inside;
     }
   }
-  const rounds = [...new Set(set.pairs.map((p) => p.round || set.round))];
-  for (const round of rounds) tally(round, set.pairs.filter((p) => (p.round || set.round) === round), last, scores, si);
+  const all = [...(existsSync(RETIRED) && !args.includes('--current') ? JSON.parse(readFileSync(RETIRED, 'utf8')).pairs : []),
+    ...set.pairs.map((p) => ({ round: set.round, ...p }))];
+  const rounds = [...new Set(all.map((p) => p.round))];
+  for (const round of rounds) tally(round, all.filter((p) => p.round === round), last, scores, si);
 }
 
 function tally(round, pairs, last, scores, si) {
   let heard = 0, preferNew = 0, preferOld = 0, same = 0, agree = 0, compared = 0;
   const grades = { old: [], new: [] };
+  const others = [];
   for (const p of pairs) {
     const v = last.get(p.id);
     if (!v) continue;
-    heard++;
     const pick = v.prefer === 'same' ? 'same' : p[v.prefer].version;
+    const gradeOf = (ver) => v[p.a.version === ver ? 'gradeA' : 'gradeB'] ?? '-';
+    if ((p.kind || 'compare') !== 'compare') {
+      // An anchor or a genres-apart pair is never a preference win.
+      const [x, y] = [p.a.version, p.b.version].sort();
+      others.push(p.kind === 'anchor'
+        ? `  anchor ${p.label}: the real cue graded ${gradeOf('real')}, the take ${gradeOf(x === 'real' ? y : x)}; ${pick === 'same' ? 'heard as the same' : pick + ' preferred'}`
+        : `  apart ${p.label}: ${pick === 'same' ? 'heard as the SAME kind of music' : 'heard as different'} (${x} graded ${gradeOf(x)}, ${y} ${gradeOf(y)})`);
+      continue;
+    }
+    heard++;
     if (pick === 'new') preferNew++; else if (pick === 'old') preferOld++; else same++;
     if (v.gradeA) grades[p.a.version].push(v.gradeA);
     if (v.gradeB) grades[p.b.version].push(v.gradeB);
@@ -112,11 +190,15 @@ function tally(round, pairs, last, scores, si) {
       (so != null ? `  score old ${so} new ${sn}` : ''));
   }
   const mean = (a) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(2) : '-');
-  console.log(`\n${round}: ${heard} of ${pairs.length} pairs heard. New preferred in ${preferNew}, old in ${preferOld}, same in ${same}.`);
+  const compares = pairs.filter((p) => (p.kind || 'compare') === 'compare').length;
+  console.log(`\n${round}: ${heard} of ${compares} pairs heard. New preferred in ${preferNew}, old in ${preferOld}, same in ${same}.`);
+  if (heard && same * 2 > heard) console.log('Mostly Same: the change was not audible to the ear, so this round is no preference win.');
+  for (const o of others) console.log(o);
   console.log(`Commercial grade (1 to 5): old ${mean(grades.old)}, new ${mean(grades.new)}.`);
   if (si > -1) console.log(`The score agrees with the ear on ${agree} of ${compared} pairs where both took a side.`);
 }
 
 if (args[0] === 'make') make();
+else if (args[0] === 'round') round();
 else if (args[0] === 'report') report();
 else { console.error('usage: listen.mjs make <old> <new> --round "<name>" | report [--scores old.json new.json]'); process.exit(2); }

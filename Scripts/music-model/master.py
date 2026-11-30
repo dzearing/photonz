@@ -38,11 +38,14 @@ LIMIT_AT = CEILING_DBTP - 0.3
 DROP_RISE = 3.5
 
 # The tonal balance of real production music: each band's share of the
-# whole (dB), the median of 16 library cues in six moods measured on
-# 2026-11-29 (Scripts/music-score/reference.json "curve").
+# whole (dB), the median of 26 library cues in the 13 sizzle genres (energetic
+# to electronic, two each, whole and cut to 15, 30 and 60 s) measured on
+# 2026-11-29 (Scripts/music-score/reference.json "curve"). Sizzle music has
+# about 5 dB more sub and 3 dB more presence and air than the first six-mood
+# set (-10.1 / -23.6 / -27.3), which had calm and playful cues in it.
 BANDS = [("sub", 20, 60), ("bass", 60, 250), ("lowMid", 250, 1000), ("mid", 1000, 4000),
          ("presence", 4000, 8000), ("air", 8000, 16000)]
-CURVE = {"sub": -10.1, "bass": -3.5, "lowMid": -6.5, "mid": -12.2, "presence": -23.6, "air": -27.3}
+CURVE = {"sub": -5.5, "bass": -4.3, "lowMid": -7.3, "mid": -12.3, "presence": -20.1, "air": -24.8}
 EQ_STRENGTH = 0.6
 EQ_MOST = {"sub": (-8.0, 3.0), "bass": (-6.0, 4.0), "lowMid": (-6.0, 4.0), "mid": (-6.0, 5.0),
            "presence": (-6.0, 6.0), "air": (-6.0, 6.0)}

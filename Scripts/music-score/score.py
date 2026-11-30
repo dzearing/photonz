@@ -30,7 +30,7 @@ The lines (per track, and loudness, key and chord timing per section):
 * artefacts: clipped samples, the noise floor, how sharp the transients are,
   and pitch wobble on held notes (warble), in cents.
 
-Calibration measures each reference whole and as 30 s and 60 s cuts from
+Calibration measures each reference whole and as 15, 30 and 60 s cuts from
 30 per cent in (the lengths of generated tracks); a line's reference range is
 the 10th to 90th percentile of those, one-sided where more (or less) is only
 better. True peak and clipping are held to the delivery standard instead.
@@ -522,7 +522,7 @@ def calibrate(files: list[str], out: str) -> dict:
     cuts = []
     for f in files:
         cuts.append(f)
-        for secs in (30.0, 60.0):
+        for secs in (15.0, 30.0, 60.0):
             c = excerpt(f, 0.3, secs, tmp)
             if c:
                 cuts.append(c)

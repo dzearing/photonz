@@ -41,6 +41,7 @@ import wave
 
 import numpy as np
 
+import coherence
 import master as mastering
 
 SAMPLE_RATE = 44_100
@@ -362,6 +363,8 @@ def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, 
         "bpm": round(heard, 1) if heard else None,
         "beats": beat_grid(y, heard, seconds) if heard else [],
         "stretch": round(stretch, 4),
+        # One song: the key held, no silent opening or dropout (coherence.py).
+        "coherence": coherence.measure(y),
     }
 
 
@@ -393,10 +396,14 @@ def stretched(y: np.ndarray, seconds: float, beat: float) -> tuple[np.ndarray, f
 
 
 def score(t: dict, seconds: float) -> float:
-    """Higher is better: a real ending on the edit's end first, then the peak."""
+    """Higher is better: a real ending on the edit's end, a take that holds
+    together as one song (its key held, no silent opening: the user,
+    2026-11-29, "totally different song" at a take's drop), then the peak."""
     s = -abs(seconds - t["ends"]) - (0.0 if t["realEnding"] else 6.0) + (10.0 if t["endsWithinBeat"] else 0.0)
     if t["jump"] is not None:
         s += min(t["jump"], 8.0) * 0.5 - (4.0 if t["jump"] < 3.0 else 0.0)
+    if t.get("coherence"):
+        s += coherence.rank_bonus(t["coherence"])
     return s
 
 

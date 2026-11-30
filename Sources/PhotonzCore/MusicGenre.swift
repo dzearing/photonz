@@ -1,0 +1,96 @@
+import Foundation
+
+/// A kind of music Make Music offers with a click: its name in the sheet's
+/// Genre menu, the words it asks the model for, and its usual tempo.
+///
+/// The list is the sizzle set the user named on 2026-11-29 ("things a sizzle
+/// reel would use ... modern, epic commercials, not kids toys commercials"),
+/// tense epic split from dark epic the same day (anticipation before
+/// something massive hits, never horror). Every genre but those two and
+/// trance asks for an uplifting major key (the user, 2026-11-29: the
+/// emotional epic music under a reel "is depressing"); trance asks for a
+/// driving, cinematic, restrained sound instead, because the user heard
+/// major key trance as "happy major trance which isn't really going to fit
+/// into any sizzle reel". The words are general production
+/// language for the genre, never a stored track, and any words still do:
+/// the menu only fills the request field.
+///
+/// The music quality score's fixed request set
+/// (`Scripts/music-score/prompts.json`) is this list word for word, so the
+/// eval judges what a person picks (`MusicGenreTests`).
+public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
+    public let id: String
+    public let name: String
+    public let words: String
+    /// Beats a minute, nil to leave it to the model (the field reads Auto).
+    public let bpm: Double?
+    /// Whether it builds to a drop. Ambient does not (the user, 2026-11-29:
+    /// spa-like background tones, no crescendo), so picking it sets the
+    /// sheet's Peak to None and no drop is steered.
+    public let builds: Bool
+
+    public init(id: String, name: String, words: String, bpm: Double?, builds: Bool = true) {
+        self.id = id
+        self.name = name
+        self.words = words
+        self.bpm = bpm
+        self.builds = builds
+    }
+
+    public static let sizzle: [MusicGenre] = [
+        MusicGenre(id: "energetic", name: "Energetic",
+                   words: "energetic modern electronic rock for a product launch, driving kick, punchy big drums, "
+                       + "distorted synth bass, bright synth lead, risers into a big hit, confident and fast, uplifting, major key, "
+                       + "instrumental",
+                   bpm: 128),
+        MusicGenre(id: "epic", name: "Epic",
+                   words: "epic cinematic hybrid trailer, pulsing synth ostinato, huge low brass and strings, "
+                       + "massive drums, risers and impacts, builds layer by layer to a powerful climax, proud and uplifting, "
+                       + "major key, instrumental",
+                   bpm: 110),
+        MusicGenre(id: "dance", name: "Dance",
+                   words: "modern house dance pop, four on the floor kick, sidechained synth chords, deep bass, "
+                       + "claps, bright and euphoric, major key, polished club production, instrumental",
+                   bpm: 124),
+        MusicGenre(id: "fun", name: "Fun",
+                   words: "fun modern upbeat electronic pop, one catchy synth hook repeated throughout, punchy beat, "
+                       + "bouncy synth bass, claps, confident and stylish, major key, polished production, instrumental",
+                   bpm: 118),
+        MusicGenre(id: "tense-epic", name: "Tense epic",
+                   words: "epic cinematic anticipation, driving low string ostinato, ticking pulse, rising strings "
+                       + "and synths, building momentum, confident and exciting, resolving into a massive hit, instrumental",
+                   bpm: 120),
+        MusicGenre(id: "dark-epic", name: "Dark epic",
+                   words: "dark epic cinematic trailer, heavy hybrid drums, deep distorted brass, low strings, "
+                       + "powerful and relentless, huge impacts, instrumental",
+                   bpm: 100),
+        MusicGenre(id: "emotional-epic", name: "Emotional epic",
+                   words: "emotional epic cinematic, soaring strings and piano, warm pads, big drums enter, "
+                       + "hopeful and proud, major key, builds to an uplifting powerful climax, instrumental",
+                   bpm: 90),
+        MusicGenre(id: "heroic-epic", name: "Heroic epic",
+                   words: "heroic epic orchestral trailer, bold french horns, driving strings, big taiko and hybrid "
+                       + "drums, triumphant and powerful, major key, instrumental",
+                   bpm: 120),
+        MusicGenre(id: "dubstep", name: "Dubstep",
+                   words: "modern melodic dubstep, heavy sub bass, growling wobble bass drop, half time drums, "
+                       + "risers, big and uplifting, major key, instrumental",
+                   bpm: 140),
+        MusicGenre(id: "trance", name: "Trance",
+                   words: "driving modern cinematic trance, pulsing rolling bassline, tight drums, wide evolving synths, "
+                       + "restrained and polished, builds with filter sweeps and risers, confident, instrumental",
+                   bpm: 138),
+        MusicGenre(id: "ambient", name: "Ambient",
+                   words: "calm spa-like ambient background, sustained warm pads, gentle soft bell and piano tones, "
+                       + "slow and minimal, steady and even, warm and hopeful, major key, no drums, instrumental",
+                   bpm: nil, builds: false),
+        MusicGenre(id: "drum-and-bass", name: "Drum and bass",
+                   words: "subtle liquid drum and bass, smooth steady rolling groove, warm sub bass, atmospheric pads, "
+                       + "builds with risers into a fuller section, hopeful, major key, instrumental",
+                   bpm: 172),
+        MusicGenre(id: "electronic", name: "Electronic",
+                   words: "modern electronic, one catchy synth hook, warm punchy synth bass, crisp drums, sidechained pads, "
+                       + "sleek and exciting, major key, instrumental",
+                   bpm: 122),
+    ]
+}

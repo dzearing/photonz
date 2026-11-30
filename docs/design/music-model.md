@@ -199,6 +199,26 @@ after the drop, the range lift, LUFS, true peak, rise and how far the loudest
 2 s sit over the drop. Checks: `Scripts/music-model/test_master.py`, run with
 the music tools' Python (plain asserts, numpy only).
 
+## One song (`Scripts/music-model/coherence.py`)
+
+Every take also carries `coherence`: its main key (a relative major and minor
+counted as one), the share of 5 s windows in it, whether the ending stays in
+it, and any silent opening or dropout. Compose ranks takes by it
+(`rank_bonus`: up to 12 for a key held throughout, less 20 for a silent opening
+or a dropout), so of a request's takes the one that holds together is offered
+first. It is a plain FFT chroma from spectral peaks (numpy only, it ships):
+against the measuring check below on 30 real takes it agrees on pass or fail
+for 22 and correlates 0.75, enough to rank, not to gate alone. Checks:
+`Scripts/music-model/test_coherence.py`.
+
+The gate itself is `Scripts/music-score/score.sh coherence <files> [--prompts
+prompts.json]` (librosa CQT chroma, measuring only): key held in 80% of 5 s
+windows, the last two not both out of it, no 10 s window off the tempo by 3%,
+no seam into another key, no opening of more than 1 s under -40 LUFS, no
+dropout; with `--prompts`, a minor main key fails every genre but tense epic
+and dark epic, and ambient must hold within 3 dB with no swell. The take the
+user liked on 2026-11-29 passes and the trance take they disliked fails.
+
 ## The music quality score (`Scripts/music-score/`)
 
 `score.sh report <file or folder> [--prompts prompts.json]` judges any audio
@@ -212,7 +232,7 @@ tempo steadiness and artefacts (clipping, noise floor, transient sharpness,
 warble on held notes). It runs in its own environment built by uv (librosa
 ISC, pyloudnorm MIT, scipy and numpy BSD, soundfile BSD), never in the app.
 `aesthetics.sh` adds Meta's Audiobox Aesthetics (CC-BY 4.0) as a learned
-second opinion. `make-set.py` makes the fixed 12 requests in `prompts.json`
+second opinion. `make-set.py` makes the fixed 13 requests in `prompts.json`
 the way the app does; `separation.py` says how well the score tells the
 references from a set.
 

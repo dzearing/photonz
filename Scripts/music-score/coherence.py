@@ -1,0 +1,251 @@
+"""One song from start to finish: whether a take holds together the way the
+user hears it (2026-11-29: the epic take they liked holds D minor in 10 of
+12 windows at 108 BPM throughout; the trance take they disliked "changes
+everything at 45 s in ... totally different song").
+
+    Scripts/music-score/score.sh coherence <file.wav|folder> [...] [--prompts prompts.json] [--json out.json]
+
+Per take, the one song gate (`gate`) a take must pass before it is shipped
+or played on the Listen page, then its genre's own bars (`moodFails`;
+`ship` is both):
+
+* key: the key of every 5 s window (Krumhansl profiles on CQT chroma), a
+  relative major and minor counted as one key (same notes), a window that
+  fits no key well left out; the main key's share of the windows must be at
+  least 0.8, and the last two windows may not both leave it (endings are
+  where takes drift: a half step up under an end card).
+* tempo: a line fitted through the beats of each 10 s window; no window off
+  the take's tempo by more than 3 per cent, half and double time aside.
+* seam: the biggest jump of timbre and harmony between neighbouring 5 s
+  windows against the median jump. A seam is only a failure when the music
+  after it is in another key (a planned section change keeps the key).
+* holes: no lone tenth of a second 12 dB under the 2 s round it (no other
+  dip within 3 s), the mark of a join: the user, 2026-11-29, heard a take
+  "fade out at 29.3 s and a new song pop in at 30.0 s" (0.1 s at -31.5 dB in
+  music at -14, where the drop was joined on). Same rule as the shipped
+  check, Scripts/music-model/coherence.py `holes`.
+* opening and dropouts: no more than 1 s under -40 LUFS (1 s short term) at
+  the start, and no second under -40 LUFS between there and the last 2 s.
+* mode (--prompts): every genre but tense epic and dark epic is uplifting
+  (the user, 2026-11-29: the emotional epic takes came out sad), so its main
+  key must read major.
+* even (--prompts, a genre with no peak, which is ambient): 3 s short term
+  loudness stays within 3 dB of its median after a fade in of at most 2 s,
+  no rise of over 2 dB inside any 1 s, and the last third no louder than
+  the first.
+
+Ported from the reel lab's ranking tool (queue/audits/2026-11-29-reel-lab-2/
+tools/music_rank.py), whose key share ranked the 13 sizzle takes the way the
+user heard them where the full score did not.
+
+Libraries (measuring only): numpy (BSD), librosa (ISC), pyloudnorm (MIT).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "music-model"))
+import score  # noqa: E402
+import coherence as shipped  # noqa: E402  (Scripts/music-model, numpy only)
+
+KEY_SHARE = 0.8
+TEMPO_OFF = 0.03
+SEAM_RATIO = 2.5
+# A window whose chroma fits no key well (a riser, a drum fill, a held
+# cluster) says nothing about the key and is not counted either way.
+UNCLEAR_FIT = 0.35
+# A window whose beats stray from a straight line by more than this share of
+# a beat has no clear pulse (a sparse intro), so its tempo is not judged.
+LOOSE_BEATS = 0.08
+SILENT_LUFS = -40.0
+OPENING_SILENCE = 1.0
+# Genres that may sit in a minor key (prompts.json ids); every other genre
+# is asked for uplifting music and fails a minor main key.
+MAY_BE_MINOR = {"tense-epic", "dark-epic"}
+
+
+def family(k: int, mode: str) -> int:
+    """The relative major's tonic: one number for a key and its relative."""
+    return k if mode == "major" else (k + 3) % 12
+
+
+def same_tempo(a: float, b: float) -> bool:
+    return any(abs(a * m - b) / b <= TEMPO_OFF for m in (1.0, 2.0, 0.5))
+
+
+def fit_bpm(beats: np.ndarray) -> float:
+    slope = np.polyfit(np.arange(len(beats)), beats, 1)[0]
+    return 60.0 / slope
+
+
+def looseness(beats: np.ndarray) -> float:
+    """How far the beats stray from a straight line, in beats."""
+    idx = np.arange(len(beats))
+    slope, icpt = np.polyfit(idx, beats, 1)
+    return float(np.std(beats - (slope * idx + icpt)) / slope)
+
+
+def analyse(path: str, may_be_minor: bool = True, even: bool = False) -> dict:
+    import librosa
+    import pyloudnorm as pyln
+    y2 = score.load(path)
+    mono = librosa.resample(y2.mean(axis=0).astype(np.float32), orig_sr=score.SR, target_sr=22050)
+    sr = 22050
+    dur = len(mono) / sr
+    # Tempo from a straight line through the beats (a median of beat gaps
+    # reads in 4 per cent steps at 120 BPM: one hop either way).
+    tempo, beats = librosa.beat.beat_track(y=mono, sr=sr, hop_length=128, units="time")
+    beats = np.asarray(beats)
+    tempo = fit_bpm(beats) if len(beats) >= 8 else float(np.atleast_1d(tempo)[0])
+    windows_bpm = []
+    for s in np.arange(0, max(dur - 4.99, 0.01), 10.0):
+        b = beats[(beats >= s) & (beats < s + 10)]
+        if len(b) >= 6 and looseness(b) <= LOOSE_BEATS:
+            windows_bpm.append(round(fit_bpm(b), 1))
+    off = [w for w in windows_bpm if not same_tempo(w, tempo)]
+    # Key per 5 s window, and the seam.
+    chroma = librosa.feature.chroma_cqt(y=mono, sr=sr, hop_length=512)
+    mfcc = librosa.feature.mfcc(y=mono, sr=sr, hop_length=512, n_mfcc=13)
+    fps = sr / 512
+    keys, fams, feats = [], [], []
+    for s in np.arange(0, dur - 2.5, 5.0):
+        a, b = int(s * fps), int(min(s + 5, dur) * fps)
+        if b - a < fps * 2.5:
+            continue
+        k, mode, r = score.key_of(chroma[:, a:b].sum(axis=1))
+        keys.append({"t": round(float(s), 1), "key": f"{score.NOTES[k]} {mode}", "fit": round(r, 2)})
+        fams.append(family(k, mode) if r >= UNCLEAR_FIT else None)
+        cm = chroma[:, a:b].mean(axis=1)
+        mm = mfcc[1:, a:b].mean(axis=1)
+        feats.append(np.concatenate([cm / (np.linalg.norm(cm) + 1e-9) * 3, mm / 20.0]))
+    clear = [f for f in fams if f is not None]
+    main = max(set(clear), key=clear.count) if clear else 0
+    share = clear.count(main) / len(clear) if clear else 1.0
+    # The last window may close away from home (a cadence on the dominant);
+    # both of the last two out of key is a drift (a half step up at the end).
+    tail = [f for f in fams[-2:] if f is not None]
+    end_in_key = len(tail) < 2 or main in tail
+    # The main key's mode: the major or the relative minor, whichever fits
+    # the windows in the main key better.
+    inside = [i for i, f in enumerate(fams) if f == main]
+    if inside:
+        c = sum(chroma[:, int(keys[i]["t"] * fps):int(min(keys[i]["t"] + 5, dur) * fps)].sum(axis=1) for i in inside)
+        pm, pn = score.MAJOR - score.MAJOR.mean(), score.MINOR - score.MINOR.mean()
+        cc = c - c.mean()
+        r_major = float(np.corrcoef(cc, np.roll(pm, main))[0, 1])
+        r_minor = float(np.corrcoef(cc, np.roll(pn, (main + 9) % 12))[0, 1])
+        mode = "major" if r_major >= r_minor else "minor"
+        main_name = f"{score.NOTES[main]} major" if mode == "major" else f"{score.NOTES[(main + 9) % 12]} minor"
+    else:
+        mode, main_name = "major", "none"
+    jumps = [float(np.linalg.norm(feats[i + 1] - feats[i])) for i in range(len(feats) - 1)]
+    seam_ratio, seam_at, seam_keeps_key = 0.0, None, True
+    if len(jumps) >= 3:
+        j = int(np.argmax(jumps))
+        seam_ratio = jumps[j] / (float(np.median(jumps)) + 1e-6)
+        seam_at = keys[j + 1]["t"]
+        after = [f for f in fams[j + 1:j + 3] if f is not None]
+        seam_keeps_key = not after or sum(f == main for f in after) * 2 >= len(after)
+    seam_breaks = seam_ratio > SEAM_RATIO and not seam_keeps_key
+    # Opening silence and dropouts, from 1 s short-term loudness every 0.25 s.
+    meter = pyln.Meter(score.SR)
+    t1, st1 = score.short_term(meter, y2, window=1.0, hop=0.25)
+    quiet = st1 < SILENT_LUFS
+    lead = 0
+    while lead < len(quiet) and quiet[lead]:
+        lead += 1
+    opening = lead * 0.25
+    body = (t1 > opening + 0.5) & (t1 < dur - 2.0)
+    dropout = float((quiet & body).sum() * 0.25)
+    out = {
+        "file": os.path.basename(path), "seconds": round(dur, 2), "bpm": round(tempo, 1),
+        "bpmWindows": windows_bpm, "tempoOff": off, "mainKey": main_name, "mode": mode,
+        "keyShare": round(share, 2), "windows": len(clear), "endInKey": bool(end_in_key), "keys": keys,
+        "seamRatio": round(seam_ratio, 2), "seamAt": seam_at, "seamKeepsKey": bool(seam_keeps_key),
+        "openingSilence": round(opening, 2), "dropout": round(dropout, 2),
+    }
+    fails = []
+    if share < KEY_SHARE:
+        fails.append(f"key holds {clear.count(main)} of {len(clear)} windows")
+    if not end_in_key:
+        fails.append("ends out of key")
+    if off:
+        fails.append(f"tempo off in {len(off)} of {len(windows_bpm)} windows")
+    if seam_breaks:
+        fails.append(f"seam at {seam_at} s into another key")
+    if opening > OPENING_SILENCE:
+        fails.append(f"opens with {opening:.1f} s of near silence")
+    if dropout > 0.5:
+        fails.append(f"drops out for {dropout:.1f} s")
+    gaps = shipped.holes(y2.mean(axis=0))
+    out["holes"] = gaps
+    if gaps:
+        fails.append("a hole at " + ", ".join(f"{t} s" for t in gaps) + " (a join)")
+    # The genre's own bars, apart from whether it is one song.
+    mood = []
+    if not may_be_minor and mode == "minor":
+        mood.append(f"minor ({main_name}) where the genre is uplifting")
+    if even:
+        out["even"] = evenness(meter, y2, dur)
+        mood += out["even"]["fails"]
+    out["fails"] = fails
+    out["gate"] = not fails
+    out["moodFails"] = mood
+    out["ship"] = not fails and not mood
+    return out
+
+
+def evenness(meter, y2: np.ndarray, dur: float) -> dict:
+    """The ambient bar: held level, no swell, no crescendo into the end."""
+    t3, st3 = score.short_term(meter, y2, window=3.0, hop=0.5)
+    live = t3 >= 2.0 + 1.5  # after a fade in of at most 2 s (3 s windows centred)
+    s = st3[live] if live.any() else st3
+    med = float(np.median(s))
+    spread = float(np.max(np.abs(s - med))) if len(s) else 0.0
+    t1, st1 = score.short_term(meter, y2, window=1.0, hop=0.25)
+    rise = float(np.max(st1[4:] - st1[:-4])) if len(st1) > 4 else 0.0
+    third = dur / 3
+    first = score.window_loudness(t3, st3, 0, third)
+    last = score.window_loudness(t3, st3, 2 * third, dur)
+    fails = []
+    if spread > 3.0:
+        fails.append(f"level strays {spread:.1f} dB from its median")
+    if rise > 2.0:
+        fails.append(f"rises {rise:.1f} dB inside 1 s")
+    if last > first + 0.5:
+        fails.append(f"last third {last - first:.1f} dB louder than the first")
+    return {"spread": round(spread, 1), "riseIn1s": round(rise, 1), "lastOverFirst": round(last - first, 1), "fails": fails}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("files", nargs="+")
+    ap.add_argument("--prompts", help="a prompts.json: a file named for a prompt id gets its genre's mode and evenness checks")
+    ap.add_argument("--json")
+    a = ap.parse_args()
+    asked = {}
+    if a.prompts:
+        asked = {p["id"]: p for p in json.load(open(a.prompts))}
+    rows = []
+    for f in score.files_from(a.files):
+        p = asked.get(os.path.basename(f)[:-4])
+        r = analyse(f, may_be_minor=p is None or p["id"] in MAY_BE_MINOR, even=bool(p) and p.get("peak") is None)
+        rows.append(r)
+        mark = "ok  " if r["gate"] else "FAIL"
+        mood = "" if not r["moodFails"] else f"  | genre: {'; '.join(r['moodFails'])}"
+        print(f"{mark} {r['file']:<34} {r['mainKey']:<9} {int(round(r['keyShare'] * r['windows']))}/{r['windows']} "
+              f"{r['bpm']:>6} BPM  seam {r['seamRatio']:>4}" + (f"  {'; '.join(r['fails'])}" if r["fails"] else "") + mood, flush=True)
+    passed = sum(1 for r in rows if r["gate"])
+    print(f"\n{passed} of {len(rows)} hold together as one song; {sum(1 for r in rows if r['ship'])} also meet their genre's bar")
+    if a.json:
+        json.dump(rows, open(a.json, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

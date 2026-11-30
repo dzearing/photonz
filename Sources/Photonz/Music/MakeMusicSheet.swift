@@ -16,9 +16,30 @@ struct MakeMusicSheet: View {
 
     private var music: EditorMusic { editorState.music }
 
-    /// Words that start a request, a click each; any words do.
-    static let moods = ["Epic build with a drop", "Calm and premium", "Tense reveal", "Playful", "Emotional",
-                        "Corporate uplifting"]
+    /// The genre whose words the request still holds, else Custom (words of
+    /// the person's own, or none yet).
+    private var genreWords: String {
+        Self.genres.first { $0.words == music.prompt }?.name ?? "Custom"
+    }
+
+    /// Picking a genre fills the request with its words and its tempo (and
+    /// Peak None for a genre that does not build); picking Custom leaves the
+    /// words as they are.
+    private var genreChoice: Binding<String?> {
+        Binding(
+            get: { Self.genres.first { $0.words == music.prompt }?.id },
+            set: { id in
+                guard let genre = Self.genres.first(where: { $0.id == id }) else { return }
+                music.prompt = genre.words
+                music.bpm = genre.bpm
+                // Ambient never builds: no drop is steered into it.
+                if !genre.builds { music.peakChoice = "none" }
+            })
+    }
+
+    /// The genres a sizzle reel uses (`MusicGenre.sizzle`): a click fills the
+    /// request with the genre's words and its tempo; any words still do.
+    static let genres = MusicGenre.sizzle
 
     var body: some View {
         @Bindable var music = editorState.music
@@ -29,19 +50,24 @@ struct MakeMusicSheet: View {
                 notInstalled
             } else {
                 Form {
-                    TextField("Music", text: $music.prompt, prompt: Text("Calm piano that builds to a drop"))
+                    TextField("Music", text: $music.prompt, prompt: Text("Epic trailer that builds to a drop"))
                         .focused($promptFocused)
                         .disabled(music.making)
                         .playtestField("Music prompt")
-                    LabeledContent("Moods") {
-                        Menu("Choose") {
-                            ForEach(Self.moods, id: \.self) { mood in
-                                Button(mood) { music.prompt = mood }
-                            }
-                        }
-                        .fixedSize()
-                        .disabled(music.making)
-                        .playtestControl("Music moods", detail: "Choose")
+                    LabeledContent("Genre") {
+                        // The app's own dropdown, a real pop-up button a
+                        // click on its face opens (and a walk can read).
+                        VideoKit.Dropdown(
+                            label: "Music genre",
+                            value: genreWords,
+                            choices: .picking([String?.none] + Self.genres.map { Optional($0.id) },
+                                              current: genreChoice.wrappedValue,
+                                              title: { id in Self.genres.first { $0.id == id }?.name ?? "Custom" }) {
+                                genreChoice.wrappedValue = $0
+                            })
+                            .frame(width: 160)
+                            .disabled(music.making)
+                        .playtestControl("Music genre", detail: genreWords)
                     }
                     LabeledContent("Length") {
                         HStack(spacing: 4) {

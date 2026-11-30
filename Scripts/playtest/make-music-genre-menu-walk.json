@@ -1,0 +1,112 @@
+{
+  "out": "/tmp/photonz-playtest/make-music-genre-menu-walk",
+  "seed": "Sequence > Make Music's Genre menu, at Next defaults with no switch touched: it lists the 13 sizzle genres the user named on 2026-11-29 (energetic to electronic, tense epic apart from dark epic), and picking one fills the request with the genre's words and its tempo, and the menu then reads the genre's name (Custom before); Ambient, the one genre with no build, also sets Peak to None. Needs the music model set up (Settings > Music). Task generated-music-sounds-commercial-mixed-and-mast.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleTalk"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"make_music\"}",
+      "comment": "What Sequence > Make Music runs"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "control": "Music genre",
+      "reads": "Custom"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Music genre",
+      "choose": "Tense epic"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "1-tense-epic",
+      "note": "THE TEST: the request holds tense epic's words (anticipation, never horror), Tempo reads 120 and the menu reads Tense epic"
+    },
+    {
+      "do": "expect",
+      "control": "Music genre",
+      "reads": "Tense epic"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-tense-epic"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Music genre",
+      "choose": "Drum and bass"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "expect",
+      "control": "Music genre",
+      "reads": "Drum and bass"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-drum-and-bass"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Music genre",
+      "choose": "Ambient"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "3-ambient",
+      "note": "Ambient never builds (the user, 2026-11-29): its calm words fill the request and Peak goes to None"
+    },
+    {
+      "do": "expect",
+      "control": "Music genre",
+      "reads": "Ambient"
+    },
+    {
+      "do": "expect",
+      "control": "Music peak",
+      "reads": "None"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-ambient"
+    },
+    {
+      "do": "key",
+      "key": "escape"
+    }
+  ]
+}

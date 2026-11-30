@@ -1,12 +1,16 @@
-"""Makes the fixed set of 12 prompts (prompts.json) the way the app does, so
-the score can judge a change to the generator on the same requests.
+"""Makes the fixed set of 13 requests (prompts.json, one per sizzle genre,
+word for word the app's Genre menu: MusicGenre.sizzle) the way the app does,
+so the score can judge a change to the generator on the same requests.
 
-    <music tools python> Scripts/music-score/make-set.py <out folder> [--raw] [--only id,id]
+    <music tools python> Scripts/music-score/make-set.py <out folder> [--raw] [--only id,id] [--name-only]
 
 Run it with the Python the app's Settings installed
 (~/Library/Application Support/Photonz/Models/music-tools/env/bin/python);
 PHOTONZ_MUSIC_MODEL names the weights folder (the medium model by default).
 --raw skips the mix and master stage, which is how the set sounded before it.
+--name-only asks for the genre's name alone at the model's own tempo, which is
+what a person typing the genre got before the Genre menu (2026-11-29).
+Each request is made at its genre's tempo (--bpm for one with none, else Auto).
 """
 import argparse
 import json
@@ -23,7 +27,8 @@ ap.add_argument("out")
 ap.add_argument("--raw", action="store_true")
 ap.add_argument("--only")
 ap.add_argument("--takes", type=int, default=3)
-ap.add_argument("--bpm", type=float, default=120)
+ap.add_argument("--bpm", type=float)
+ap.add_argument("--name-only", action="store_true")
 ap.add_argument("--form", type=float, help="draw the drop from the build's last phrase from this noise level (off by default; compose.FORM_START is 0.891)")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -42,7 +47,9 @@ for i, p in enumerate(prompts):
     kw = {} if not a.raw else {"master": False}
     if a.form is not None:
         kw["form"] = a.form or None
-    takes = compose.compose(model, p["prompt"], p["seconds"], a.bpm, p["peak"], seed=100 + 31 * i, takes=a.takes, **kw)
+    words = p["name"] if a.name_only else p["prompt"]
+    bpm = a.bpm if a.name_only else (p.get("bpm") or a.bpm)
+    takes = compose.compose(model, words, p["seconds"], bpm, p["peak"], seed=100 + 31 * i, takes=a.takes, **kw)
     t = takes[0]
     compose.write_wav(os.path.join(a.out, f"{p['id']}.wav"), t.pop("audio"))
     t.pop("beats", None)

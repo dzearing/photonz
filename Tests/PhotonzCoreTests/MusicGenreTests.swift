@@ -1,0 +1,90 @@
+import Foundation
+@testable import PhotonzCore
+import Testing
+
+/// The genres Make Music offers are the ones a sizzle reel uses (the user,
+/// 2026-11-29), and the music quality score's fixed request set is the same
+/// list, so the eval judges exactly what a person picks.
+@Suite("Music: the sizzle genres")
+struct MusicGenreTests {
+    @Test func theThirteenGenresTheUserNamedInTheirOrder() {
+        #expect(MusicGenre.sizzle.map(\.id) == [
+            "energetic", "epic", "dance", "fun", "tense-epic", "dark-epic", "emotional-epic", "heroic-epic",
+            "dubstep", "trance", "ambient", "drum-and-bass", "electronic",
+        ])
+        #expect(Set(MusicGenre.sizzle.map(\.name)).count == 13)
+    }
+
+    @Test func namesFitTheChromeBudget() {
+        for g in MusicGenre.sizzle { #expect(g.name.count <= 30, "\(g.name)") }
+    }
+
+    @Test func noGenreAsksForWhatTheUserRuledOut() {
+        // "Not kids toys commercials", and tense is anticipation, never horror.
+        let out = ["lo-fi", "lofi", "ukulele", "glockenspiel", "whistl", "pizzicato", "marimba", "acoustic guitar",
+                   "kid", "toy", "cartoon", "horror", "creepy", "scary", "heartbeat", "dissonan", "quirky"]
+        for g in MusicGenre.sizzle {
+            let words = g.words.lowercased()
+            for w in out { #expect(!words.contains(w), "\(g.id) says \(w)") }
+            #expect(words.hasSuffix("instrumental"), "\(g.id)")
+        }
+    }
+
+    @Test func tenseEpicIsAnticipationAndDarkEpicIsItsOwnGenre() throws {
+        let tense = try #require(MusicGenre.sizzle.first { $0.id == "tense-epic" })
+        let dark = try #require(MusicGenre.sizzle.first { $0.id == "dark-epic" })
+        #expect(!tense.words.lowercased().contains("dark"))
+        #expect(tense.words.lowercased().contains("anticipation"))
+        #expect(tense.words != dark.words)
+    }
+
+    /// The user, 2026-11-29: the emotional epic music under the OneDrive ad
+    /// "is depressing". Every genre but the two dark ones and trance asks
+    /// for an uplifting major key; trance asks for a driving, restrained
+    /// sound, since major key trance read as "happy major trance" to them.
+    @Test func everyGenreButTenseDarkAndTranceAsksForAMajorKey() {
+        for g in MusicGenre.sizzle {
+            let major = g.words.lowercased().contains("major key")
+            #expect(major == !["tense-epic", "dark-epic", "trance"].contains(g.id), "\(g.id)")
+        }
+        let trance = MusicGenre.sizzle.first { $0.id == "trance" }?.words.lowercased() ?? ""
+        for w in ["euphoric", "supersaw", "happy", "uplifting trance"] {
+            #expect(!trance.contains(w), "trance says \(w)")
+        }
+    }
+
+    @Test func ambientIsTheOneGenreWithNoBuild() {
+        #expect(MusicGenre.sizzle.filter { !$0.builds }.map(\.id) == ["ambient"])
+        let ambient = MusicGenre.sizzle.first { $0.id == "ambient" }?.words.lowercased() ?? ""
+        for w in ["rise", "swell", "build", "riser", "impact", "drop", "arpeggio", "pulsing"] {
+            #expect(!ambient.contains(w), "ambient says \(w)")
+        }
+    }
+
+    @Test func tempoIsTheGenresOwnOrLeftToTheModel() {
+        for g in MusicGenre.sizzle {
+            if let bpm = g.bpm { #expect((60...180).contains(bpm), "\(g.id)") }
+        }
+        #expect(MusicGenre.sizzle.first { $0.id == "drum-and-bass" }?.bpm == 172)
+        #expect(MusicGenre.sizzle.first { $0.id == "trance" }?.bpm == 138)
+    }
+
+    /// Scripts/music-score/prompts.json is the score's fixed request set: one
+    /// request per genre, word for word the genre the app offers.
+    @Test func theScoresRequestSetIsTheGenreList() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Scripts/music-score/prompts.json")
+        let list = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [[String: Any]] ?? []
+        #expect(list.count == MusicGenre.sizzle.count)
+        for (p, g) in zip(list, MusicGenre.sizzle) {
+            #expect(p["id"] as? String == g.id)
+            #expect(p["prompt"] as? String == g.words)
+            #expect(p["name"] as? String == g.name)
+            #expect((p["bpm"] as? Double) == g.bpm)
+            // A genre with no build is asked for no peak.
+            #expect((p["peak"] as? Double == nil) == !g.builds, "\(g.id)")
+        }
+        let lengths = list.compactMap { $0["seconds"] as? Double }
+        #expect(lengths.min() == 15 && lengths.max() == 60)
+    }
+}
