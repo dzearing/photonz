@@ -138,3 +138,14 @@ dashboard blocks its task but not the queue; if the user has effectively answere
 one in conversation, resolve it with
 `node queue/bin/queue.mjs resolve <decisionId> <choiceId> "<why>"` rather than
 leaving the work parked.
+
+## Notes the user leaves on reels and listening rounds
+
+The Reels and Listen pages have a notes box on every reel and take, with a
+"Mark this moment" button that stamps the playback time (`[0:13] ...`). Each
+note is appended to `queue/listening/notes.jsonl` and logged onto the task that
+made the reel or round as `USER NOTE on ...`, where that task's runner reads it.
+A note whose task is already finished (`"taskOpen": false`) has no runner: when
+the user says they left notes, or at the start of a session, read the new lines
+there and treat each one like anything the user says here: reproduce it, then
+file it or extend the open task that owns it.

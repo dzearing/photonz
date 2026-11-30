@@ -286,7 +286,7 @@ async function serveListening(req, res, url) {
     // A side with `video` plays the take under the picture it was made for (reel lab rounds).
     const says = pairs.rounds || {};
     return json(200, (pairs.pairs || []).map((p) => ({ id: p.id, round: p.round || pairs.round, says: says[p.round || pairs.round] || null,
-      pairSays: p.says || null, label: p.label, a: p.a.video || p.a.audio, b: p.b.video || p.b.audio,
+      pairSays: p.says || null, label: p.label, task: p.task || pairs.task || null, a: p.a.video || p.a.audio, b: p.b.video || p.b.audio,
       video: Boolean(p.a.video && p.b.video), voted: voted.has(p.id) })));
   }
   if (url === '/api/listen/vote' && req.method === 'POST') {
@@ -296,7 +296,7 @@ async function serveListening(req, res, url) {
     try { v = JSON.parse(body || '{}'); } catch { return json(400, { error: 'bad json' }); }
     if (!v.pair || !['a', 'b', 'same'].includes(v.prefer)) return json(400, { error: 'pair and prefer (a, b or same) required' });
     const grade = (g) => (Number.isInteger(g) && g >= 1 && g <= 5 ? g : null);
-    const TAGS = ['Muddy', 'Harsh', 'Squashed', 'Chords', 'Melody', 'Cheesy', 'Glitchy', 'Boring'];
+    const TAGS = ['Muddy', 'Harsh', 'Squashed', 'Chords', 'Melody', 'Cheesy', 'Glitchy', 'Boring', 'Mood', 'Jump', 'Beat', 'Song'];
     const tags = (t) => (Array.isArray(t) ? t.filter((x) => TAGS.includes(x)) : []);
     const line = { t: new Date().toISOString(), pair: String(v.pair), prefer: v.prefer, gradeA: grade(v.gradeA), gradeB: grade(v.gradeB),
       tagsA: tags(v.tagsA), tagsB: tags(v.tagsB) };
@@ -355,11 +355,52 @@ async function serveReels(req, res, url) {
   return createReadStream(file).pipe(res);
 }
 
+// Notes the user writes while watching or listening (Reels and Listen pages):
+// plain words, optionally pinned to a moment ("[0:13] an extra beat"). Asked
+// for on 2026-11-29: buttons alone could not say "the whistle is off key" or
+// "this transition is horrible", and the user did not know what "Squashed"
+// meant. Each note is appended to queue/listening/notes.jsonl and written onto
+// the task that made the reel or round, where its runner reads it.
+const QUEUE_DIR = process.env.PHOTONZ_QUEUE_DIR || join(ROOT, '..', '..', '..', 'queue');
+export function feedbackLine(v, now = new Date()) {
+  const text = typeof v.text === 'string' ? v.text.trim().slice(0, 4000) : '';
+  if (!text) return null;
+  const clean = (x, n) => (typeof x === 'string' ? x.slice(0, n) : null);
+  return { t: now.toISOString(), where: v.where === 'listen' ? 'listen' : 'reel', ref: clean(v.ref, 300), title: clean(v.title, 300),
+    side: v.side === 'A' || v.side === 'B' ? v.side : null, task: /^[a-z0-9-]{3,80}$/.test(v.task || '') ? v.task : null, text };
+}
+async function serveFeedback(req, res) {
+  const { appendFile } = await import('node:fs/promises');
+  let body = '';
+  for await (const c of req) body += c;
+  let v;
+  try { v = JSON.parse(body || '{}'); } catch { res.writeHead(400); return res.end('bad json'); }
+  const line = feedbackLine(v);
+  if (!line) { res.writeHead(400); return res.end('a note needs words'); }
+  // A note on a finished task's reel has no runner to read it: it is marked
+  // for the intake window, which files it (queue/listening/notes.jsonl, taskOpen false).
+  if (line.task) {
+    let status = null;
+    for (const pri of ['p0-critical', 'p1-high', 'p2-normal', 'p3-low']) {
+      try { status = JSON.parse(readFileSync(join(QUEUE_DIR, 'tasks', pri, line.task + '.json'), 'utf8')).status; break; } catch {}
+    }
+    line.taskOpen = status === 'pending' || status === 'in_progress' || status === 'blocked';
+  }
+  await appendFile(join(QUEUE_DIR, 'listening', 'notes.jsonl'), JSON.stringify(line) + '\n');
+  if (line.task) {
+    const what = `${line.where === 'listen' ? 'Listen round' : 'Reel'} "${line.title || line.ref}"${line.side ? `, take ${line.side}` : ''}`;
+    execFile('node', [join(QUEUE_DIR, 'bin', 'queue.mjs'), 'log', line.task, `USER NOTE on ${what}: ${line.text}`], { cwd: join(QUEUE_DIR, '..') }, () => {});
+  }
+  res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
+  return res.end(JSON.stringify(line));
+}
+
 const server = http.createServer(async (req, res) => {
   const url = req.url.split('?')[0];
   // Reels (queue/reels/): the list and the videos, with byte ranges so a
   // <video> can seek and Safari will play at all.
   if (url === '/api/reels' || url.startsWith('/reels/')) return serveReels(req, res, url);
+  if (url === '/api/media-note' && req.method === 'POST') return serveFeedback(req, res);
   if (url === '/api/listen' || url === '/api/listen/vote' || url.startsWith('/listen/')) return serveListening(req, res, url);
   if (url.startsWith('/api/')) return handleApi(req, res, url);
   const bundle = url === '/shared/photonz-ds.css' ? 'css'

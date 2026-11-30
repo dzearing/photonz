@@ -39,10 +39,11 @@
 <body class="page">
 <main class="stage">
 <section class="screen on" id="listen">
-  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Listen</h2><span class="k">· two takes of one request, blind; pick the one you would put under an ad</span></div>
+  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Listen</h2><span class="k">· two takes of one request, blind; pick the one you would put under an ad, and say why in your own words</span></div>
   <div class="ls-wrap" id="ls-wrap"><p class="ls-empty">Loading…</p></div>
 </section>
 </main>
+<script src="/shared/media-notes.js"></script>
 <script>
 (function () {
   var wrap = document.getElementById('ls-wrap');
@@ -71,7 +72,7 @@
     wrap.classList.toggle('ls-wide', Boolean(p.video));
     var send = el('button', 'ls-send', 'Next');
     send.disabled = true;
-    function ready() { send.disabled = !(vote.prefer && vote.gradeA && vote.gradeB); }
+    function ready() { send.disabled = !vote.prefer; }
     [['A', p.a, 'gradeA'], ['B', p.b, 'gradeB']].forEach(function (s) {
       var row = el('div', 'ls-side');
       row.appendChild(el('div', 'ls-letter', s[0]));
@@ -81,7 +82,7 @@
       a.addEventListener('play', function () { document.querySelectorAll('audio, video').forEach(function (o) { if (o !== a) o.pause(); }); });
       row.appendChild(a);
       var g = el('div', 'ls-grade');
-      g.appendChild(el('span', null, 'Commercial grade'));
+      g.appendChild(el('span', null, 'Grade (optional)'));
       for (var i = 1; i <= 5; i++) (function (n) {
         var b = el('button', null, String(n));
         b.title = n === 1 ? 'Not usable' : n === 5 ? 'Ready for an ad' : '';
@@ -93,8 +94,23 @@
       var t = el('div', 'ls-grade ls-tags');
       t.appendChild(el('span', null, 'Wrong'));
       var tags = s[2] === 'gradeA' ? 'tagsA' : 'tagsB';
-      ['Muddy', 'Harsh', 'Squashed', 'Chords', 'Melody', 'Cheesy', 'Glitchy', 'Boring'].forEach(function (name) {
-        var b = el('button', null, name);
+      // Plain words: the user did not know what "Squashed" meant (2026-11-29).
+      // The ids stay what the loop already reads.
+      [['Mood', 'Wrong mood for the ad', 'Sad, cheesy, too dark, or just not this product'],
+       ['Song', 'Turns into another song', 'The music changes key, sound or style part way'],
+       ['Jump', 'Jarring jump', 'A sudden change of loudness with no build into it'],
+       ['Beat', 'Beat stumbles', 'An extra or missing beat, the rhythm slips'],
+       ['Melody', 'Off-key or wandering tune', 'A tune that sounds wrong or never settles'],
+       ['Chords', 'Dull chords', 'The harmony goes nowhere'],
+       ['Boring', 'Boring', 'Nothing changes or builds'],
+       ['Cheesy', 'Cheesy', 'Sounds like a dance compilation or a toy advert'],
+       ['Squashed', 'Flat, no punch', 'Everything the same loudness, hits do not hit'],
+       ['Muddy', 'Muddy', 'Unclear, boomy, instruments blur together'],
+       ['Harsh', 'Harsh', 'Shrill or tiring to listen to'],
+       ['Glitchy', 'Glitches', 'Clicks, pops, artefacts']].forEach(function (tag) {
+        var name = tag[0];
+        var b = el('button', null, tag[1]);
+        b.title = tag[2];
         b.addEventListener('click', function () {
           var on = vote[tags].indexOf(name) < 0;
           vote[tags] = on ? vote[tags].concat([name]) : vote[tags].filter(function (x) { return x !== name; });
@@ -103,6 +119,11 @@
         t.appendChild(b);
       });
       row.appendChild(t);
+      // Their own words about this take, pinned to a moment if they like.
+      var nb = PhotonzNotes.box({ media: a, where: 'listen', ref: p.id, title: p.label, task: p.task || null, side: s[0],
+        placeholder: 'Anything about take ' + s[0] + ' in your words: "the whistle is off key", "the genre does not fit". Mark this moment adds the time.' });
+      nb.style.gridColumn = '2';
+      row.appendChild(nb);
       card.appendChild(row);
     });
     var pick = el('div', 'ls-pick');
@@ -115,6 +136,8 @@
     card.appendChild(pick);
     send.addEventListener('click', function () {
       send.disabled = true;
+      // A note written but not sent goes with the vote.
+      card.querySelectorAll('.mn-box').forEach(function (b) { if (b.pending()) b.querySelector('.mn-send').click(); });
       fetch('/api/listen/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(vote) })
         .then(function (r) { if (!r.ok) throw new Error(); p.voted = true; show(); })
         .catch(function () { send.disabled = false; send.textContent = 'Try again'; });
@@ -124,7 +147,8 @@
   }
   load();
   // Audio playing holds the page's live reload.
-  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('audio, video'), function (v) { return !v.paused; }); };
+  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('audio, video'), function (v) { return !v.paused; })
+    || Array.prototype.some.call(document.querySelectorAll('textarea'), function (t) { return t.value.trim(); }); };
 })();
 </script>
 </body>

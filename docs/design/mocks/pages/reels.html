@@ -18,6 +18,8 @@
     border:1px solid var(--line-soft);border-radius:999px;padding:1px 8px}
   #reels .rl-notes{font-size:12.5px;color:var(--dim);line-height:1.45;margin:0}
   #reels .rl-task{font-family:var(--mono);font-size:11px;color:var(--accent);cursor:pointer;background:none;border:0;padding:0;text-align:left}
+  #reels .rl-note summary{font-size:12.5px;color:var(--accent);cursor:pointer}
+  #reels .rl-note[open] summary{margin-bottom:6px}
   #reels .rl-empty{color:var(--dim);font-size:13px}
   @media (max-width:520px){#reels .rl-grid{grid-template-columns:1fr}}
 </style>
@@ -29,6 +31,7 @@
   <div class="rl-grid" id="rl-grid"><p class="rl-empty">Loading…</p></div>
 </section>
 </main>
+<script src="/shared/media-notes.js"></script>
 <script>
 (function () {
   var grid = document.getElementById('rl-grid');
@@ -51,6 +54,12 @@
       if (r.madeOn) meta.appendChild(el('span', null, 'made on ' + r.madeOn));
       body.appendChild(meta);
       if (r.notes) body.appendChild(el('p', 'rl-notes', r.notes));
+      // Notes in the user's own words, pinned to a moment if they like.
+      var nb = el('details', 'rl-note');
+      nb.appendChild(el('summary', null, 'Leave a note'));
+      nb.appendChild(PhotonzNotes.box({ media: v, where: 'reel', ref: r.file, title: r.title, task: r.task || null,
+        placeholder: 'What works or what is wrong, in your words: "the music changes song at the drop", "this transition blinks". Mark this moment adds the time.' }));
+      body.appendChild(nb);
       if (r.task) {
         var t = el('button', 'rl-task', r.task);
         t.title = 'Open this task';
@@ -62,7 +71,8 @@
     });
   }).catch(function () { grid.textContent = ''; grid.appendChild(el('p', 'rl-empty', 'Could not read the reels list.')); });
   // A playing reel holds the page's live reload.
-  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('video'), function (v) { return !v.paused; }); };
+  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('video'), function (v) { return !v.paused; })
+    || Array.prototype.some.call(document.querySelectorAll('textarea'), function (t) { return t.value.trim(); }); };
 })();
 </script>
 </body>
