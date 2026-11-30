@@ -1,0 +1,34 @@
+{
+  "id": "generated-music-goes-through-a-real-production-c",
+  "title": "Generated music goes through a real production chain, tailored per genre and per part, so it sounds produced rather than raw AI output",
+  "goal": "Every generated track is finished the way a producer and mastering engineer would finish it: its parts cleaned up and shaped (drums punchy, bass solid, top clear and free of AI artefacts), then a mastering chain chosen for its genre, so the result sounds professionally tailored rather than like a model's raw output.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 4.7,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-30T16:51:41.053Z",
+  "updated": "2026-11-30T16:51:41.185Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-11-30: \"another potential option for the music is to have a processing chain - maybe eq, compression, etc would help refine the audio output so that it sounds professionally tailored rather than just pure ai output\". A chain already exists: master.py does corrective EQ toward one average production music curve (EQ_STRENGTH 0.6, within -6 to +6 dB per band), low end mono plus a slow 3:1 compressor, a 2:1 glue compressor (skipped when the track is shaped), a range lift, side narrowing, a drop ride, and a true peak limiter to -14 LUFS. What it lacks is per part processing, per genre settings, saturation, multiband, transient shaping and artefact cleanup. The clear-4 take logs show the EQ cutting presence and air by its full 6 dB on dance and energetic. Keep it pure numpy where possible (it ships with the music tools); a heavier dependency needs its licence and size checked. Related: generated-music-sounds-commercial-mixed-and-mast owns the quality score and blind listening; this task owns the chain and wins on how a track is processed.",
+  "acceptance": [
+    "Reproduce first: measure what today's chain (Scripts/music-model/master.py) does to the clear-4 set (~/Library/Caches/photonz-music-quality/sets/clear-4/) and what is left that sounds like AI output. Suspect, not confirmed: its corrective EQ pulls every take toward one average curve and on 2026-11-30 cut presence and air by 5.8 to 6 dB on dance and energetic (the limit of its range) and about 2 to 3 dB on epic, which the user found needs 'a little more clarity'; and the glue compressor is skipped for shaped reel tracks. Say in the audit which of these is real, with numbers.",
+    "A chain per part: split each take into drums, bass and the rest (the split shape.py already makes, or a better stem separation if one runs on this Mac within the music tools' licence and size), and process each the way a mix engineer would: drums with transient shaping and parallel compression so hits snap; bass made mono below about 120 Hz, held steady and given harmonics (gentle saturation) so it reads on laptop and phone speakers; the music bed cleaned of AI artefacts (metallic or phasey highs, smeared transients, noise) and given presence and air, with space from a short reverb only where the genre wants it. Then recombine.",
+    "A mastering chain per genre, not one curve for all: tonal balance matched to that genre's own references (the 26 reference cues already measured, Scripts/music-score/reference.json, grouped by genre, plus the brand refs), multiband compression, gentle saturation or an exciter for density and sheen, stereo width set per band (narrow lows, wider top), and the existing true peak limiter and loudness target. Each genre's chain is a setting chosen by measurement, not a stored song. Ambient stays light and spacious, drum and bass and dubstep get tight low end and punch, epic gets clarity and size.",
+    "Measured bar against the references, per genre, before and after, in the audit: tonal balance per band within 2 dB of that genre's reference median, crest factor and short term dynamics within the references' range (punch kept, not squashed), high frequency content above 8 kHz within the references' range with no metallic artefacts (a measure of spectral flatness or phasiness in the top band, compared with the references), and the mono sum losing no more than 1.5 dB. The existing bars still hold: never muffled, never lurching (reel-music-is-never-muffled-and-never-jumps-it-b), one song, phrase lines and endings (reel-music-moves-on-the-phrase-and-ends-like-a-s).",
+    "Heard, not only measured: the Listen round plays raw take, today's master and the new chain for the same take, under picture where it is a reel, with plain notes on what changed; the notes box carries the user's words. The chain runs in about the time today's does (about a second per minute of music) or the wait is stated.",
+    "An audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-11-30T16:51:41.055Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-11-30T16:51:41.184Z",
+      "note": "seq 305 -> 4.7"
+    }
+  ]
+}
