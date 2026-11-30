@@ -23700,3 +23700,9 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 - 13 request set (sets/phrase-3): endings 2 of 13 > 13 of 13; plan changes on 4 bar lines in all 12 planned genres; the model's own changes off the phrase: none in 7 genres, 2 to 6 in the epic family, dubstep and drum and bass. Listen round 'Reel lab 2, on the phrase' and reel 'Reel music on the phrase' up. Audit: queue/audits/2026-11-30-reel-music-on-the-phrase.json.
 - `clickRuler` watched surviving a lock and added to `PlaytestLockSafety`.
 - Open: dark epic reads 133.5 BPM for an asked 100 (4/3); its grid may be wrong.
+
+## 2026-11-30 — generated music gets a production chain
+
+- Measured first: generated takes are bright with hiss above 8 kHz, not dull; today's single-curve EQ turned the music down with the hiss and left 12 of 13 genres off their references.
+- New `Scripts/music-model/produce.py` (per part cleanup, drum snap and density, bass overtones, sheen, room; per genre reference EQ, multiband, saturation, width, step and mono guards), on for every take through `master.master(words=...)`. Measured with `Scripts/music-score/production.py`: tone within 2 dB on 13/13 takes (today 1/13), earlier bars held or better, about 2.9 s per minute of music.
+- Next: the Listen round "Reel lab 2, production chain" decides whether the epic genres are now too dark above 8 kHz.
