@@ -180,6 +180,14 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// Texts' pieces for their reveals (`TextRevealRasterizer.swift`).
     private var piecesCache: [RasterKey: TextRevealPieces] = [:]
     private var piecesOrder: [RasterKey] = []
+    /// The same pieces laid out at the weights a reveal moves them through
+    /// (`TextRevealWeights`): two dozen per text, kept by size so a reveal's
+    /// steps stay while it plays and a long video's titles do not pile up.
+    private var weightStepCache: [RasterKey: TextRevealPieces] = [:]
+    private var weightStepOrder: [RasterKey] = []
+    private var weightStepBytes = 0
+    /// A big headline's two dozen weights at 4K, and no more.
+    private static let weightStepByteCap = 96 << 20
     /// How far past their box those pieces draw while one reveal brings them
     /// in (`TextRevealCompositor.reach(of:reveal:eyeDistance:)`): it follows
     /// every piece through its whole move, too much to do every frame, and
@@ -448,6 +456,42 @@ public final class DocumentRenderer: @unchecked Sendable {
         return pieces
     }
 
+    /// `text`'s pieces at each weight its reveal moves them through, laid
+    /// out when first asked and kept within `weightStepByteCap`.
+    private func revealWeights(home: TextRevealPieces, for text: TextContent, from: Double, size: CGSize,
+                               box: CGSize, outlines: [TextRasterizer.TextOutline], bake: CGFloat,
+                               variant: String, unit: TextRevealUnit, placing: PixelPlacing?) -> TextRevealWeights {
+        TextRevealWeights(home: home) { [self] step in
+            let drawn = TextRevealWeights.text(text, from: from, step: step, home: home)
+            let key = piecesKey(for: drawn, size: size, variant: variant + "|weigh", unit: unit)
+            cacheLock.lock()
+            if let hit = weightStepCache[key] {
+                if let at = weightStepOrder.firstIndex(of: key) {
+                    weightStepOrder.remove(at: at)
+                    weightStepOrder.append(key)
+                }
+                cacheLock.unlock()
+                return hit
+            }
+            cacheLock.unlock()
+            guard let pieces = TextRasterizer.revealPieces(drawn, size: box, outlines: outlines, scale: bake,
+                                                            unit: unit, placing: placing)
+            else { return nil }
+            cacheLock.lock()
+            if weightStepCache[key] == nil {
+                weightStepCache[key] = pieces
+                weightStepOrder.append(key)
+                weightStepBytes += pieces.bytes
+                while weightStepBytes > Self.weightStepByteCap, weightStepOrder.count > 1 {
+                    let gone = weightStepOrder.removeFirst()
+                    weightStepBytes -= weightStepCache.removeValue(forKey: gone)?.bytes ?? 0
+                }
+            }
+            cacheLock.unlock()
+            return pieces
+        }
+    }
+
     /// `TextRevealCompositor.reach(of:reveal:eyeDistance:)` for pieces from
     /// `revealPieces(for:…)` with the same words, size, variant and unit,
     /// worked out once per reveal.
@@ -712,6 +756,9 @@ public final class DocumentRenderer: @unchecked Sendable {
         passingBytes = 0
         piecesCache.removeAll()
         piecesOrder.removeAll()
+        weightStepCache.removeAll()
+        weightStepOrder.removeAll()
+        weightStepBytes = 0
         reachCache.removeAll()
         reachOrder.removeAll()
         wrapCache.removeAll()
@@ -1940,9 +1987,16 @@ public final class DocumentRenderer: @unchecked Sendable {
                 let reach = layer.crop == nil && contentOutset == 0
                     ? revealReach(pieces, for: still, size: layer.frame.size, variant: variant, reveal: reveal,
                                   eyeDistance: eye) : 0
+                // Pieces whose weight moves on the way in are drawn from the
+                // words laid out at the weights between.
+                let weights = reveal.startWeight.map {
+                    revealWeights(home: pieces, for: still, from: $0, size: layer.frame.size, box: setting,
+                                  outlines: outlines, bake: bake, variant: variant, unit: reveal.unit,
+                                  placing: placing)
+                }
                 image = magnified(TextRevealCompositor.image(pieces, reveal: reveal, elapsedMS: elapsed,
                                                              shutterMS: text.revealShutterMS,
-                                                             eyeDistance: eye, reach: reach),
+                                                             eyeDistance: eye, reach: reach, weights: weights),
                                   nearest: magnifyNearest, scale: shown)
                 contentOutset = reach * shown
                 break

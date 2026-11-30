@@ -599,7 +599,7 @@ struct TitleCompiler {
         case .blurIn: build.amount * Double(unit) / Double(max(1, text.fontSize)) * 100
         case .trackIn, .swingIn, .flipUp, .tiltSettle, .popIn, .slamIn, .spinIn: build.amount
         case .flyInFromDepth: build.amount * Double(unit) / Double(max(1, text.fontSize)) * 100
-        case .maskReveal, .typewriter, .wipe: nil
+        case .maskReveal, .typewriter, .wipe, .weightIn: nil
         }
         return TextReveal(style: style, unit: unitOfWords, staggerMS: build.staggerMS, lengthMS: length,
                           startMS: clock + start, amount: amount, direction: build.direction,

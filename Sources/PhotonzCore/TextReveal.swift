@@ -102,6 +102,10 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
     /// Turns into place flat on the screen from `amount` degrees round as it
     /// grows, clockwise unless it comes from the left or from below.
     case spinIn
+    /// Comes in thin where it stands and thickens to its own weight: a
+    /// variable font's weight animated a piece at a time
+    /// (`TextReveal.fromWeight`).
+    case weightIn
 
     public var title: String {
         switch self {
@@ -118,6 +122,7 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
         case .popIn: "Pop In"
         case .slamIn: "Slam In"
         case .spinIn: "Spin In"
+        case .weightIn: "Weight In"
         }
     }
 
@@ -128,7 +133,7 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
         case .riseAndFade: 35
         case .blurIn: 12
         case .trackIn: 40
-        case .maskReveal, .typewriter, .wipe: 0
+        case .maskReveal, .typewriter, .wipe, .weightIn: 0
         case .swingIn: 90
         case .flipUp: 90
         case .flyInFromDepth: 900
@@ -145,6 +150,7 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
         switch self {
         case .slamIn: unit == .letter ? 260 : 320
         case .popIn: unit == .letter ? 420 : 520
+        case .weightIn: unit == .letter ? 500 : 700
         default: unit == .letter ? 400 : 600
         }
     }
@@ -158,6 +164,10 @@ public enum TextRevealStyle: String, CaseIterable, Hashable, Codable, Sendable {
         case .swingIn, .flipUp, .flyInFromDepth, .tiltSettle: .easeInOutSine
         case .popIn, .spinIn: .easeOutBack
         case .slamIn: .easeIn
+        // Shown thin, then filled out: on an ease out a third of the
+        // thickening was over before the letters were all on screen
+        // (measured on the Weight In sample, x1.64 against x2 on this).
+        case .weightIn: .easeInOut
         default: .easeOutExpo
         }
     }
@@ -227,6 +237,9 @@ public struct TextRevealPose: Hashable, Sendable {
     /// How far it is turned flat on the screen, in degrees clockwise, about
     /// the middle of its own line box: a spin.
     public var rotation: Double = 0
+    /// How far from its reveal's start weight to its own weight it is drawn:
+    /// 0 at the start weight, 1 at its own (`TextReveal.fromWeight`).
+    public var weight: Double = 1
 
     public init(direction: TitleDirection = .up) {
         self.direction = direction
@@ -239,7 +252,7 @@ public struct TextRevealPose: Hashable, Sendable {
 
     public var isAtRest: Bool {
         opacity >= 1 && offsetEm == .zero && blurEm <= 0 && slide <= 0 && shown >= 1 && !isTurned
-            && !isTransformed
+            && !isTransformed && weight >= 1
     }
 
     /// The turn as a layer's, for a piece whose type is `em` long: what the
@@ -270,11 +283,16 @@ public struct TextReveal: Hashable, Codable, Sendable {
     public var direction: TitleDirection
     /// The curve each piece arrives on.
     public var curve: EasingCurve
+    /// The CSS weight, 100 to 900, each piece starts at and moves from to its
+    /// own as it arrives, whatever else it does on the way: a word that slams
+    /// in and gets heavier. Nil keeps every piece at its own weight, except
+    /// under Weight In, which starts thin (`startWeight`).
+    public var fromWeight: Double?
 
     public init(style: TextRevealStyle, unit: TextRevealUnit, staggerMS: Int? = nil,
                 lengthMS: Int? = nil, order: TextRevealOrder = .forward, seed: UInt32 = 1,
                 startMS: Int = 0, amount: Double? = nil, direction: TitleDirection? = nil,
-                curve: EasingCurve? = nil) {
+                curve: EasingCurve? = nil, fromWeight: Double? = nil) {
         self.style = style
         self.unit = unit
         self.staggerMS = max(0, staggerMS ?? (style == .typewriter ? 50 : unit.defaultStaggerMS))
@@ -285,6 +303,17 @@ public struct TextReveal: Hashable, Codable, Sendable {
         self.amount = amount ?? style.defaultAmount
         self.direction = direction ?? (style == .wipe ? .right : .up)
         self.curve = curve ?? style.defaultCurve
+        self.fromWeight = fromWeight.map(TextContent.clampedWeight)
+    }
+
+    /// The weight Weight In starts thin at when nobody says.
+    public static let weightInStart: Double = 100
+
+    /// The CSS weight the pieces start at, or nil where they keep their own
+    /// all the way in. A typewriter's letters appear whole, at their own.
+    public var startWeight: Double? {
+        guard style.hasLength else { return nil }
+        return fromWeight ?? (style == .weightIn ? Self.weightInStart : nil)
     }
 
     // MARK: Pieces
@@ -376,6 +405,9 @@ public struct TextReveal: Hashable, Codable, Sendable {
         let p = curve.value(at: t)
         let left = 1 - p
         let size = amount / 100
+        // Toward its own weight on the same curve, never past it on an
+        // overshoot.
+        if startWeight != nil { pose.weight = min(max(p, 0), 1) }
         switch style {
         case .riseAndFade:
             pose.opacity = min(max(p, 0), 1)
@@ -446,6 +478,10 @@ public struct TextReveal: Hashable, Codable, Sendable {
             let sign: Double = direction == .left || direction == .down ? -1 : 1
             pose.rotation = sign * amount * left
             pose.scale = max(0.01, 1 - 0.5 * min(max(left, 0), 1))
+        case .weightIn:
+            // Seen thin in its first moments, so the thickening is what is
+            // watched.
+            pose.opacity = min(max(t / 0.15, 0), 1)
         }
         return pose
     }

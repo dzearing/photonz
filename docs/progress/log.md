@@ -23682,3 +23682,10 @@ announced 0.25.0.
 - The Listen page can play a take under the picture (video pairs). Scripts/mcp-call.mjs no longer cuts piped answers at 64 KB.
 - Music on real reels: few takes hold one key (OneDrive 1 of 108), a take's own hit lands early whatever the prompt says, so three reveals moved early. Logged on the music tasks.
 - Next: reel-lab-batch-3-five-more-microsoft-product-ads after the two music tasks. Open question for the user: is 2.1's half-step ending audible (Listen page)?
+
+## 2026-11-30 — Kinetic type pass 5: weight that moves a piece at a time
+
+- New reveal style Weight In (each letter, word or line comes in thin and thickens to its own weight) and `fromWeight` on any reveal (a slam that gets heavier). Core: `TextReveal.fromWeight/startWeight`, `TextRevealPose.weight`, `TextContent.atRevealWeight` and `pinningLineBreaks`. Render: `TextRevealWeights` draws in-flight pieces from the words laid out at 24 weights between, blended, in a 96 MB byte-capped cache. Agents: `reveal.fromWeight`, `weightIn`, read back by read_document; skill updated.
+- Fixed before shipping: the blend greyed letters (colour matrix scaled colour too).
+- Sample reel and measured bar: `Scripts/kinetic-type-weight-in.mjs`; walk `title-words-weight-in-walk`.
+- Next: the person's panel for weights past bold, width, hollow and emphasis (a-person-sets-black-weight-width-hollow-letters, p2).

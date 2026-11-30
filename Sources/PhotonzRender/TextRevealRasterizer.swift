@@ -42,6 +42,105 @@ public struct TextRevealPieces: @unchecked Sendable {
     public let emPixels: CGFloat
     /// A caption's plate, drawn whole under the pieces.
     public let plate: CIImage?
+    /// Where each line the layout made ends, in UTF-16 units of the words:
+    /// what the same words drawn at another weight are held to
+    /// (`TextContent.pinningLineBreaks(atEnds:)`).
+    public var lineEnds: [Int] = []
+
+    /// About how many bytes the pieces' pictures hold.
+    var bytes: Int {
+        pieces.reduce(0) { $0 + Int($1.rect.width * $1.rect.height) * 4 }
+            + (plate == nil ? 0 : Int(pixelSize.width * pixelSize.height) * 4)
+    }
+}
+
+/// A text's pieces drawn at the weights between its reveal's start weight and
+/// its own (`TextReveal.fromWeight`), for the pieces still arriving.
+///
+/// A piece is a picture drawn once and moved, so a piece whose weight moves is
+/// drawn from the whole words laid out again at a few weights between
+/// (`steps` of them, each kept until the words change), each piece centred on
+/// where it rests and blended between the two steps either side of where its
+/// weight is. Laying the words out again, rather than thickening a picture,
+/// is what makes it the face's own weights: the letters change shape the way
+/// the font's designer drew them, and a word set apart at its own weight moves
+/// to that weight.
+public struct TextRevealWeights {
+    /// Weights drawn between the start and the words' own: about one a frame
+    /// over a piece's arrival at 30 fps, and the blend between neighbours
+    /// covers the rest. At 12 the blend between two neighbours 70 weights
+    /// apart showed as a grey rim round a 300 point letter while it thickened.
+    public static let steps = 24
+
+    /// The words at rest.
+    public let home: TextRevealPieces
+    /// The words drawn `step` of `steps` of the way from the start weight to
+    /// their own, or nil where they cannot be.
+    public let drawn: (Int) -> TextRevealPieces?
+
+    public init(home: TextRevealPieces, drawn: @escaping (Int) -> TextRevealPieces?) {
+        self.home = home
+        self.drawn = drawn
+    }
+
+    /// `text` at step `step` of the way from `from` to its own weight, held
+    /// to the lines `home` was laid out in.
+    public static func text(_ text: TextContent, from: Double, step: Int, home: TextRevealPieces) -> TextContent {
+        text.pinningLineBreaks(atEnds: home.lineEnds)
+            .atRevealWeight(from: from, fraction: Double(step) / Double(steps))
+    }
+
+    /// For tests and one-off drawing: each step laid out when first asked.
+    public static func drawing(_ text: TextContent, from: Double, size: CGSize,
+                               outlines: [TextRasterizer.TextOutline] = [], scale: CGFloat = 1,
+                               unit: TextRevealUnit, home: TextRevealPieces) -> TextRevealWeights {
+        let kept = KeptSteps()
+        return TextRevealWeights(home: home) { step in
+            if let hit = kept.pieces[step] { return hit }
+            let pieces = TextRasterizer.revealPieces(Self.text(text, from: from, step: step, home: home), size: size,
+                                                     outlines: outlines, scale: scale, unit: unit)
+            kept.pieces[step] = pieces
+            return pieces
+        }
+    }
+
+    private final class KeptSteps { var pieces: [Int: TextRevealPieces] = [:] }
+
+    /// Piece `index` drawn at `share` of the way from the start weight to its
+    /// own, sitting where it rests; nil where the words at that weight did
+    /// not break into the same pieces.
+    public func image(of index: Int, at share: Double) -> CIImage? {
+        guard index < home.pieces.count else { return nil }
+        let scaled = min(max(share, 0), 1) * Double(Self.steps)
+        let low = min(Int(scaled.rounded(.down)), Self.steps)
+        let blend = scaled - Double(low)
+        guard let below = picture(of: index, step: low) else { return nil }
+        guard blend > 0.001, let above = picture(of: index, step: low + 1) else { return below }
+        // Each at its share, added: the two weights' ink in proportion, no
+        // halo where both cover. The matrix works on colour before it is
+        // premultiplied, so only the alpha is scaled: scaling the colour too
+        // drew the letters part way in grey.
+        func faded(_ image: CIImage, _ alpha: Double) -> CIImage {
+            image.applyingFilter("CIColorMatrix", parameters: [
+                "inputAVector": CIVector(x: 0, y: 0, z: 0, w: CGFloat(alpha)),
+            ])
+        }
+        return faded(above, blend).applyingFilter("CIAdditionCompositing", parameters: [
+            kCIInputBackgroundImageKey: faded(below, 1 - blend),
+        ])
+    }
+
+    /// Piece `index` of step `step` moved onto where the piece rests: centred
+    /// across its place, on its baseline.
+    private func picture(of index: Int, step: Int) -> CIImage? {
+        let rest = home.pieces[index]
+        if step >= Self.steps { return rest.image }
+        guard let pieces = drawn(step), pieces.pieces.count == home.pieces.count else { return nil }
+        let piece = pieces.pieces[index]
+        let dx = rest.box.midX - piece.box.midX
+        let dy = (rest.box.minY - piece.box.minY).rounded()
+        return piece.image.transformed(by: CGAffineTransform(translationX: dx, y: dy))
+    }
 }
 
 extension TextRasterizer {
@@ -241,7 +340,11 @@ extension TextRasterizer {
             },
             pixelSize: CGSize(width: width, height: height),
             emPixels: text.fontSize * scale,
-            plate: plate)
+            plate: plate,
+            lineEnds: lines.map { line in
+                let range = CTLineGetStringRange(line)
+                return range.location + range.length
+            })
     }
 }
 
@@ -269,9 +372,13 @@ public enum TextRevealCompositor {
     /// comes back that much bigger on every side, its origin still at nought,
     /// so nothing rising in from under it, tracked in from past its end or
     /// turned toward the camera is cut at the box's edge.
+    ///
+    /// `weights`, where the reveal starts its pieces at another weight, draws
+    /// each piece still arriving at the weight it has reached; without them
+    /// every piece is drawn at its own.
     public static func image(_ pieces: TextRevealPieces, reveal: TextReveal, elapsedMS: Int,
                              shutterMS: Double? = nil, eyeDistance: Double? = nil,
-                             reach: CGFloat = 0) -> CIImage {
+                             reach: CGFloat = 0, weights: TextRevealWeights? = nil) -> CIImage {
         let whole = CGRect(origin: .zero, size: pieces.pixelSize)
         let ground = CIImage(color: .clear).cropped(to: whole.insetBy(dx: -max(reach, 0), dy: -max(reach, 0)))
         var out = pieces.plate.map { $0.composited(over: ground) } ?? ground
@@ -282,6 +389,9 @@ public enum TextRevealCompositor {
             let pose = reveal.pose(rank: ranks[index], atElapsedMS: elapsedMS, place: piece.place)
             guard pose.opacity > 0.001, pose.shown > 0.0001 else { continue }
             var image = piece.image
+            if pose.weight < 1, let weights, let weighed = weights.image(of: index, at: pose.weight) {
+                image = weighed
+            }
             if pose.isTurned {
                 // Turned in depth: warped to where the camera sees it, smeared
                 // between where it was while the shutter was open.

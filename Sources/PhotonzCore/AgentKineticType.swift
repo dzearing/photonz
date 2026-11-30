@@ -31,7 +31,7 @@ extension AgentTools {
             ["type": "string", "enum": ["none"]],
             ["type": "object", "properties": [
                 "style": ["type": "string",
-                          "description": .string("How each piece arrives: \(TextRevealStyle.allCases.map(\.rawValue).joined(separator: ", ")). maskReveal rises out of its own baseline, the standard premium headline; trackIn closes up from wide letter spacing; blurIn sharpens; typewriter types a prompt; wipe uncovers; swingIn, flipUp, flyInFromDepth and tiltSettle turn in depth. riseAndFade when left out.")],
+                          "description": .string("How each piece arrives: \(TextRevealStyle.allCases.map(\.rawValue).joined(separator: ", ")). maskReveal rises out of its own baseline, the standard premium headline; trackIn closes up from wide letter spacing; blurIn sharpens; typewriter types a prompt; wipe uncovers; swingIn, flipUp, flyInFromDepth and tiltSettle turn in depth; popIn, slamIn and spinIn grow or turn flat on a hit; weightIn comes in thin and thickens to its weight. riseAndFade when left out.")],
                 "unit": ["type": "string", "enum": .array(TextRevealUnit.allCases.map { .string($0.rawValue) }),
                          "description": "What the words split into: whole, line, word or letter. word when left out."],
                 "staggerSeconds": ["type": "number", "minimum": 0, "maximum": 2,
@@ -48,6 +48,8 @@ extension AgentTools {
                 "curve": ["type": "string", "description": .string("The run each piece arrives on: \(AgentKeyCurve.words), or cubic-bezier(x1, y1, x2, y2). Ease out back overshoots and settles, for a hit.")],
                 "seconds": ["type": "number", "minimum": 0,
                             "description": "When the first piece starts, on the video's clock. As the words come on when left out."],
+                "fromWeight": ["description": "The weight each piece starts at and thickens or thins from to its own as it arrives, on any style: a word that slams in and gets heavier. A weight word or 100 to 900; thin under weightIn when left out; none takes it off.",
+                               "anyOf": [["type": "string"], ["type": "number", "minimum": 100, "maximum": 900]]],
                 "landSeconds": ["type": "number", "minimum": 0,
                                 "description": "When the last piece arrives (visibly in place, its last few pixels still settling), on the video's clock: put a beat or a downbeat here and the line hits on it. Instead of seconds."],
             ], "additionalProperties": false],
@@ -197,6 +199,15 @@ extension AgentTools {
                 return fail("there is no curve called \(word); the curves are \(AgentKeyCurve.words).")
             }
             reveal.curve = curve
+        }
+        switch json["fromWeight"] {
+        case nil: break
+        case .string("none")?: reveal.clearsFromWeight = true
+        case let said?:
+            guard let weight = weightValue(said) else {
+                return fail("fromWeight is a weight word (\(TextContent.weightWordList.joined(separator: ", "))), 100 to 900, or none.")
+            }
+            reveal.fromWeight = weight
         }
         reveal.startMS = ms("seconds")
         reveal.landMS = ms("landSeconds")

@@ -145,6 +145,46 @@ extension TextContent {
         return set
     }
 
+    /// These words drawn `fraction` of the way from the CSS weight `from` to
+    /// their own, and every stretch set apart at a weight of its own the same
+    /// share of the way to that: what a piece still arriving under a reveal
+    /// with a start weight is drawn at (`TextReveal.fromWeight`). Only the
+    /// weight moves.
+    public func atRevealWeight(from: Double, fraction: Double) -> TextContent {
+        let from = Self.clampedWeight(from)
+        let share = min(max(fraction.isFinite ? fraction : 1, 0), 1)
+        func between(_ own: Double) -> Double { from + (own - from) * share }
+        var drawn = self
+        drawn.weightValue = between(resolvedWeightValue)
+        drawn.runs = runs?.map { run in
+            var run = run
+            if let own = run.style.weightValue { run.style.weightValue = between(own) }
+            return run
+        }
+        return drawn
+    }
+
+    /// These words with each line the renderer laid out (`ends`, each
+    /// line's end in UTF-16 units) held where it is: the space a line wrapped
+    /// at becomes a line break (U+2028), so the words drawn at another weight,
+    /// narrower or wider, break into the same lines. The same length, so
+    /// every stretch set apart still lands on its words; a line that ends in a
+    /// return, or mid-word, is left as it is.
+    public func pinningLineBreaks(atEnds ends: [Int]) -> TextContent {
+        let units = Array(string.utf16)
+        var pinned = units
+        for end in ends where end > 0 && end < units.count {
+            let last = units[end - 1]
+            guard let scalar = Unicode.Scalar(last), scalar == " " || scalar == "\t"
+            else { continue }
+            pinned[end - 1] = 0x2028
+        }
+        guard pinned != units else { return self }
+        var drawn = self
+        drawn.string = String(decoding: pinned, as: UTF16.self)
+        return drawn
+    }
+
     /// The words all one colour again: every run lets go of its own, and a
     /// run that set nothing else goes.
     public mutating func clearRunColours() {
@@ -303,11 +343,16 @@ public struct AgentTextReveal: Hashable, Sendable {
     /// When the last piece arrives, on the video's clock: the hit
     /// (`TextReveal.arrivalMS(count:)`).
     public var landMS: Int?
+    /// The CSS weight each piece starts at (`TextReveal.fromWeight`).
+    public var fromWeight: Double?
+    /// Take the start weight off: every piece keeps its own all the way in.
+    public var clearsFromWeight: Bool
 
     public init(removes: Bool = false, style: TextRevealStyle? = nil, unit: TextRevealUnit? = nil,
                 staggerMS: Int? = nil, lengthMS: Int? = nil, order: TextRevealOrder? = nil, seed: UInt32? = nil,
                 amount: Double? = nil, direction: TitleDirection? = nil, curve: EasingCurve? = nil,
-                startMS: Int? = nil, landMS: Int? = nil) {
+                startMS: Int? = nil, landMS: Int? = nil, fromWeight: Double? = nil,
+                clearsFromWeight: Bool = false) {
         self.removes = removes
         self.style = style
         self.unit = unit
@@ -320,6 +365,8 @@ public struct AgentTextReveal: Hashable, Sendable {
         self.curve = curve
         self.startMS = startMS
         self.landMS = landMS
+        self.fromWeight = fromWeight.map(TextContent.clampedWeight)
+        self.clearsFromWeight = clearsFromWeight
     }
 
     /// How many pieces `string` comes in as for `unit`: lines are counted as
@@ -358,6 +405,8 @@ public struct AgentTextReveal: Hashable, Sendable {
         if let amount, amount.isFinite { reveal.amount = amount }
         if let direction { reveal.direction = direction }
         if let curve { reveal.curve = curve }
+        if let fromWeight { reveal.fromWeight = fromWeight }
+        if clearsFromWeight { reveal.fromWeight = nil }
         if let startMS {
             reveal.startMS = clockAtDocumentMS(startMS)
         } else if let landMS {

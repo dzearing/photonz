@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10.4,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.682Z",
-  "updated": "2026-11-30T10:56:02.105Z",
+  "updated": "2026-11-30T11:46:44.302Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nOverlaps: keynote-clean-soft-gradient-glass-kinetic-bold-t (done) redesigned title looks from a reference board; reuse its colour and type rules. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.\n\nUser, 2026-11-29 11:50 on the OneDrive ad of reel lab batch 2: \"the onedrive one is not fun at all, the text feels like close captioning and not typography in a professional commercial\". Moved up from seq 180 to 10.4 (after the reel lab, before the music build task) so the next reels have real type.\n\n2026-11-29, the user on the batch 2 Copilot ad: \"one other thing - on the copilot take, again, the typography is small, bland, can't be read, doesn't convey a message.\" Measured: benefit lines about 4.6% of frame height, bottom centre, under a screenshot, identical treatment on all five beats. 'again' means the OneDrive note applies to every ad, not one.",
@@ -189,10 +189,39 @@
     {
       "t": "2026-11-30T10:56:02.104Z",
       "note": "Pass 4 shipped: the OneDrive ad re-cut for type (same footage, cuts and music; caps 7.1 to 16.9%, 12 entrances, no plates, the line leads every beat), private reels and a side by side for the user; fixed a bigger key word on a tight last line being dropped, and a title's words losing weight 900. Open: per-piece weight as a reveal, a person's panel for weights past bold, width, hollow and emphasis, and the user's verdict on the side by side."
+    },
+    {
+      "t": "2026-11-30T10:56:39.064Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-30T11:46:43.910Z",
+      "note": "walks title-words-slam-in-walk -> title-words-slam-in-walk, title-words-weight-in-walk"
+    },
+    {
+      "t": "2026-11-30T11:46:43.988Z",
+      "note": "Pass 5 adversarial look: an After Effects editor animates a variable font's weight per character with a text animator (letters come in thin and fill out); here pieces were drawn once and moved, so a piece's weight could not change on its way in, the last motion property the checklist names that was missing. Built Weight In and a start weight on any reveal."
+    },
+    {
+      "t": "2026-11-30T11:46:44.066Z",
+      "note": "Chose to draw each in-flight piece from the whole words laid out again at 24 weights between (line breaks pinned to the rest layout, U+2028 at the wrapped space), centred on the piece's rest place and blended between the two nearest, over thickening a picture or laying out each piece alone, because it is the face's own weights, keeps gradients, hollow and outlines for free, and costs at most 24 layouts per text, kept in a 96 MB cache. Chose ease in out as Weight In's curve over ease out because on ease out a third of the thickening was over before the letters were all on screen (x1.64 against a bar of x2; x4.52 after)."
+    },
+    {
+      "t": "2026-11-30T11:46:44.145Z",
+      "note": "Found and fixed while measuring (reproduced on the first reel): letters part way through their weight were drawn grey, because the blend scaled colour as well as alpha in a colour matrix that works before premultiplying. Test blendKeepsTheColour: 23030 of 23030 solid pixels grey with the old blend, 0 with the fix. At 12 weights the blend between neighbours showed a grey rim on 300 pt letters; steps doubled to 24."
+    },
+    {
+      "t": "2026-11-30T11:46:44.223Z",
+      "note": "Pictures looked at: the HEAVIER strip (thin letters filling out to black in place, white throughout), the whole-reel sheet (Every memory. thin then full with memory. going to black; DROP big and thin, landing black; Shared with family. rising), the mask card frames 8.9 to 9.6 s, and the walk's panel capture (Preset Weight In, By Letter) and export frame at 0.5 s. Reel on the Reels page; audit 2026-11-30-kinetic-type-5-weight-in.json."
+    },
+    {
+      "t": "2026-11-30T11:46:44.301Z",
+      "note": "Left rough, under the bar: a face without a weight axis blends between its family's few faces rather than moving smoothly; under a mask reveal or slam the weight follows that entrance's quick curve, so the change is mostly done before the piece is seen (Weight In is the one to watch it). A person's panel for weights past bold, width, hollow and a word set apart filed as a-person-sets-black-weight-width-hollow-letters (p2). Acceptance item 1's 'the user prefers the new cut' is a person's judgement: my call (pass 4) is that the re-cut is the better ad; the audit asks the user."
     }
   ],
-  "started": "2026-11-30T10:11:15.255Z",
+  "started": "2026-11-30T10:56:39.063Z",
   "walks": [
-    "title-words-slam-in-walk"
+    "title-words-slam-in-walk",
+    "title-words-weight-in-walk"
   ]
 }

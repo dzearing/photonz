@@ -209,6 +209,14 @@ techniques for any words and any brand, not designs to copy:
     onto the line from big, fast: the word that hits the drop.
   - `{"style": "popIn", "unit": "letter"}` grows each letter past its size and
     back; `{"style": "spinIn", "unit": "letter"}` turns each into place.
+  - `{"style": "weightIn", "unit": "letter"}` brings each letter in thin where it
+    stands and thickens it to its own weight, the variable-font entrance; set the
+    line heavy or black so there is a weight to grow to.
+  - `"fromWeight"` on any style starts every piece at that weight (a word or 100 to
+    900) and moves it to its own on the way in: `{"style": "slamIn", "unit": "word",
+    "fromWeight": "thin"}` slams in and gets heavier as it lands; `maskReveal` with
+    `"fromWeight": "light"` rises and fills out. A word set apart at black thickens
+    further than the rest. `"fromWeight": "none"` takes it off.
   - `swingIn`, `flipUp`, `flyInFromDepth`, `tiltSettle` turn in depth; one per reel.
   `staggerSeconds` spaces the pieces (0.03 a letter, 0.07 a word), `order` is
   `forward`, `reverse`, `centerOut` or `random` (with `seed`).

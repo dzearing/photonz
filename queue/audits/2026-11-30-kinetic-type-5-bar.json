@@ -1,0 +1,23 @@
+{
+ "document": "d1",
+ "cards": [
+  {
+   "text": "HEAVIER",
+   "ratio": 1.85,
+   "frames": 50,
+   "backwards": 0,
+   "biggestStepOverNeighbours": 1.09,
+   "baselineDriftPx": 0,
+   "lengthChange": 0.023
+  },
+  {
+   "text": "Every memory.",
+   "ratio": 4.523,
+   "frames": 59,
+   "backwards": 0,
+   "biggestStepOverNeighbours": 1.28,
+   "baselineDriftPx": 2,
+   "lengthChange": 0.109
+  }
+ ]
+}

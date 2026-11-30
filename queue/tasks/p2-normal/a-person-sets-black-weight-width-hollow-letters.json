@@ -1,0 +1,29 @@
+{
+  "id": "a-person-sets-black-weight-width-hollow-letters",
+  "title": "A person sets black weight, width, hollow letters and a key word apart from the panel",
+  "goal": "Agents can set type heavier than bold, condensed or expanded, as outlines only, and with one word in its own colour or weight, but a person editing a title in Photonz cannot: the panel offers only four weights. Give the text panel the same typographic controls a Photoshop user finds in its character panel.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 17.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-30T11:46:31.712Z",
+  "updated": "2026-11-30T11:46:31.715Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From kinetic-type-that-hits-letters-words-and-lines-a pass 5 (2026-11-30). Model already has it all: TextContent.weightValue/setWeight(value:), stretch, hollowPoints, runs (TextStyledRun); agent path in Sources/PhotonzCore/AgentKineticType.swift. The panel Weight menu is StyleReading<TextWeight> (four names) in text and captions. Place by UX-PATTERNS placement contract (inspector = values you tune).",
+  "acceptance": [
+    "The text panel Weight menu offers thin to black (100 to 900), and picking Black on a headline draws it black",
+    "A width control sets the letters condensed or expanded on faces that have a width axis",
+    "A hollow letters switch draws the words as outlines",
+    "Selecting a word inside a text and giving it a colour or weight sets that word apart, the way an agent emphasis does",
+    "A walk reaches each control at Next defaults with the pointer"
+  ],
+  "log": [
+    {
+      "t": "2026-11-30T11:46:31.714Z",
+      "note": "created (manual)"
+    }
+  ]
+}

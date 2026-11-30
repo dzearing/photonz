@@ -1,0 +1,27 @@
+{
+  "feature": "Kinetic type: weight that moves a letter at a time",
+  "epic": "video-sizzle",
+  "summary": "Letters and words can now come in thin and thicken to their own weight as they arrive (Weight In), and any other entrance can start its pieces at another weight, so a word slams in and gets heavier as it lands. A word set apart at black thickens further than the rest.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on a 12 s sample made only through the agent tools on the probe (node Scripts/kinetic-type-weight-in.mjs), and on the walk title-words-weight-in-walk, which picks Weight In from the panel with the pointer.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video, right-click track V1 and choose Add Track Above, then right-click V2 and choose Add Title Page > More Styles > Main Title, then type a headline.", "shot": "2026-11-30-kinetic-type-5-panel-weight-in-sc.png" },
+    { "do": "Double click the headline, and in the panel's Reveal section set Preset to Weight In and By to Letter." },
+    { "do": "Press Home, then step through the first second with the right arrow: each letter comes in thin and fills out." },
+    { "do": "Watch the sample reel on the Reels page: HEAVIER thickens a letter at a time from thin to black.", "shot": "2026-11-30-kinetic-type-5-heavier-strip.png" },
+    { "do": "In the same reel, watch DROP slam in thin and land black, and Every memory. thicken with its orange word going further.", "shot": "2026-11-30-kinetic-type-5-sheet.png" }
+  ],
+  "evaluate": [
+    "Does a letter coming in thin and filling out read as a deliberate typographic move, or as a glitch?",
+    "Is Weight In's pace right: thin long enough to be seen, full by the beat?",
+    "Does a slam that also gets heavier hit harder than a slam alone?",
+    "Comparing the OneDrive re-cut from the last pass with batch 2 (both on the Reels page), which ad do you prefer?"
+  ],
+  "rough": [
+    "Measured on the export: Every memory. (both words together) thickens x4.52 in ink from the frame both are on screen to rest (bar x2; a reveal without the weight moving reads about 1.0); both Weight In cards only ever thicken, no frame changing more than 1.3 times its neighbours; the baseline holds within 2 px and the line keeps its length within 11% (each thin word is narrower about its own middle).",
+    "Between two of the 24 weights drawn, a large letter can show a soft edge for a frame while it thickens; at 12 weights it was a visible grey rim, so the count was doubled.",
+    "A face without a weight axis (the Main Title's serif) blends between the few weights its family has rather than moving smoothly; SF Pro and other variable faces move smoothly.",
+    "A person's panel still offers only the four named weights, with no width, hollow or word set apart; agents have all of it. Filed as a-person-sets-black-weight-width-hollow-letters.",
+    "Under a mask reveal or a slam, the weight moves on that entrance's own curve, so most of the thickening is over by the time the piece is visible; Weight In is the entrance for watching it."
+  ]
+}

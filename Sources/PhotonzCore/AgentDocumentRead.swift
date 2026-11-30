@@ -119,6 +119,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var curve: String
         /// How long from the first piece starting to the last one home.
         public var totalSeconds: Double
+        /// The weight each piece starts at, where it moves on the way in.
+        public var fromWeight: Double?
     }
 
     public struct Shape: Codable, Hashable, Sendable {
@@ -632,7 +634,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
                                      staggerSeconds: Double(reveal.staggerMS) / 1000,
                                      lengthSeconds: Double(reveal.lengthMS) / 1000, order: reveal.order.rawValue,
                                      curve: AgentKeyCurve.word(reveal.curve),
-                                     totalSeconds: Double(reveal.lengthMS(count: count)) / 1000)
+                                     totalSeconds: Double(reveal.lengthMS(count: count)) / 1000,
+                                     fromWeight: reveal.startWeight)
             }
             node.text = said
         case .annotation(let shape):
