@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 4.7,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T16:51:41.053Z",
-  "updated": "2026-11-30T17:37:09.503Z",
+  "updated": "2026-11-30T20:12:35.668Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-11-30: \"another potential option for the music is to have a processing chain - maybe eq, compression, etc would help refine the audio output so that it sounds professionally tailored rather than just pure ai output\". A chain already exists: master.py does corrective EQ toward one average production music curve (EQ_STRENGTH 0.6, within -6 to +6 dB per band), low end mono plus a slow 3:1 compressor, a 2:1 glue compressor (skipped when the track is shaped), a range lift, side narrowing, a drop ride, and a true peak limiter to -14 LUFS. What it lacks is per part processing, per genre settings, saturation, multiband, transient shaping and artefact cleanup. The clear-4 take logs show the EQ cutting presence and air by its full 6 dB on dance and energetic. Keep it pure numpy where possible (it ships with the music tools); a heavier dependency needs its licence and size checked. Related: generated-music-sounds-commercial-mixed-and-mast owns the quality score and blind listening; this task owns the chain and wins on how a track is processed.",
@@ -33,6 +33,49 @@
     {
       "t": "2026-11-30T17:37:09.502Z",
       "note": "From reel-music-is-never-muffled (2026-11-30): the epic family's quiet opens are dark as generated, strings and pads with almost nothing above 4 kHz (Emotional epic 18 to 53% of seconds under half its hits' top, runs up to 20 s; the app's own 'an epic build' take dark for its first 8 s). Wording no longer moves it (five wordings tried). A per part chain that brightens the pads and strings in quiet sections, never a master filter, is the place for it. Measure with Scripts/music-model/shape.py <set folder> --prompts Scripts/music-score/prompts.json --made <made.json> (shape.clarity, 1 s windows)."
+    },
+    {
+      "t": "2026-11-30T19:17:52.193Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-30T20:11:41.540Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-11-30T20:12:14.491Z",
+      "note": "Reproduced: 13 raw takes (make-set --raw, today's generator, ~/Library/Caches/photonz-music-quality/sets/prod-raw) against the 26 refs (production.py refs). Raw takes are 3 to 14 dB BRIGHTER above 8 kHz than their genre's refs and the top is hiss (flatness 0.38-0.51, refs <= 0.43). Today's EQ did cut presence/air by its full 6 dB on dance and energetic, in the right direction, but turned the music down with the hiss; tonal within 2 dB of genre refs: raw 0/13, today 1/13. Glue skipped on 12/13 (all arranged takes): real."
+    },
+    {
+      "t": "2026-11-30T20:12:14.563Z",
+      "note": "Built Scripts/music-model/produce.py (per part: hiss floor cleanup over the whole top with hit frames spared, dark-passage top lift on the rest, drum transient shaper + parallel comp, bass overtones, exciter, short room per genre; per genre: ref curve EQ solved against its own spectrum, multiband, warmth, top width, second EQ, step guard, mono guard). master.master(words=..., chain=True); compose passes the prompt; build-app.sh ships produce.py. Measuring: Scripts/music-score/production.py refs|master|compare|bars."
+    },
+    {
+      "t": "2026-11-30T20:12:14.633Z",
+      "note": "Final (prod-final): tone within 2 dB on every band played 13/13 (today 1/13; ambient plays no sub), topFlat/air/mono/crest/micro inside refs 13/13. Earlier bars: noLurch 11/13 (today 10), fullBand 6/13 (5), shape checks met 131 (129), oneSong 12/13 and ending 13/13 unchanged. 5 fresh ad takes: 5/5 all bars (today 0/5 tone). Time ~2.9 s per minute of music (today 0.9 s): a 60 s request of 3 takes waits ~6 s longer, stated in the audit and the design doc."
+    },
+    {
+      "t": "2026-11-30T20:12:14.704Z",
+      "note": "Chose an EQ that also solves against the spectrum it makes over the old interpolated one because on lopsided takes (ambient) the bands landed 3 to 4 dB off where they were asked. Chose to read a genre's reference as shares that add up (the per-band medians sum to 70 per cent on ambient) because otherwise every band reads a uniform +2 dB that no EQ can fix. Chose a step guard (at most 1.5 dB, a few tenths in practice) over a weaker EQ because the stronger EQ nudged breakdown falls the music already makes (3.4 dB) just over the 4 dB lurch bar, and a weaker EQ missed the tone bar."
+    },
+    {
+      "t": "2026-11-30T20:12:14.773Z",
+      "note": "Listen round 'Reel lab 2, production chain' appended (7 pairs, 5 under the reel lab 2 ad pictures, private): today vs chain on ads 1,3,5, raw vs chain on ads 1,3, today vs chain on set dubstep and ambient. Ads 2 (fun) and 4 (dnb) were refused by prep as too close to hear. Reels: Copilot before/after (private). Python checks: test_produce 17, test_master 13, test_shape 28, test_coherence pass; Scripts/test.sh green."
+    },
+    {
+      "t": "2026-11-30T20:12:14.843Z",
+      "note": "left rough (none clears the follow-up bar; the Listen round is the user's call): epic family now much darker above 8 kHz than today's master to match the two Audiomachine refs (Copilot take air -32.6 vs -21.8); trance build lost its rise by 0.4 dB while dark epic gained one; heroic and emotional epic still lurch as under today's master; ~2 s more per minute of music; two refs per genre (folded into generated-music-sounds-commercial-mixed-and-mast)."
+    },
+    {
+      "t": "2026-11-30T20:12:14.912Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-11-30T20:12:35.666Z",
+      "note": "Production chain in Scripts/music-model/produce.py, run by master.master for every take (words pick the genre). Reproduced first: raw takes are bright with hiss, not dull (flatness 0.38-0.51 above 8 kHz, over every reference); today's EQ cut presence/air 6 dB on dance and energetic and left 12/13 genres off their references; glue was skipped on every arranged take. Now on 13 sizzle takes: every band played within 2 dB of its genre's references 13/13 (today 1/13; ambient plays no sub, not invented), top flatness, air, mono sum, crest and punch inside the references 13/13; never lurching 11/13 (today 10), full band 6/13 (5), shape checks 131 (129), one song and endings unchanged; 5 fresh ad takes 5/5. ~2.9 s per minute of music vs 0.9 s (stated). Measured with Scripts/music-score/production.py; checks test_produce (17), test_master, test_shape, test_coherence and Scripts/test.sh pass. Listen round 'Reel lab 2, production chain' (7 pairs under the ads) and Copilot before/after reels; audit queue/audits/2026-11-30-generated-music-production-chain.json."
     }
-  ]
+  ],
+  "started": "2026-11-30T19:17:52.192Z",
+  "walks": [],
+  "completed": "2026-11-30T20:12:35.667Z"
 }
