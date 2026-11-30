@@ -51,22 +51,26 @@ def test_plan_covers_the_track_on_bar_lines():
     bars = bars_of(30.0, 120.0, 0.0)
     p = shape.plan(30.0, 10.0, bars)
     kinds = [s["kind"] for s in p]
-    assert kinds == ["build", "hit", "breakdown", "rebuild", "lift"], kinds
-    # The build into the hit is at least 9.5 s, so it is heard coming.
-    assert p[1]["start"] - p[0]["start"] >= 9.5 or p[0]["start"] == 0.0
+    assert kinds == ["open", "build", "lift", "end"], kinds
+    # The build into the hit is a whole phrase, so it is heard coming.
+    assert p[1]["end"] - p[1]["start"] == 8.0, p
     assert p[0]["start"] == 0.0 and p[-1]["end"] == 30.0
     for a, b in zip(p, p[1:]):
         assert a["end"] == b["start"], (a, b)
         assert any(abs(b["start"] - x) < 1e-6 for x in bars), b
     hit = [s for s in p if s.get("cue")]
-    assert len(hit) == 1 and hit[0]["kind"] == "hit" and hit[0]["start"] == 10.0
+    assert len(hit) == 1 and hit[0]["kind"] == "lift" and hit[0]["start"] == 10.0
+    # With room, the hit breathes and lifts again: 45 s, the cue at 10 s.
+    p = shape.plan(45.0, 10.0, bars_of(45.0, 120.0, 0.0))
+    assert [s["kind"] for s in p] == ["open", "build", "hit", "breakdown", "rebuild", "lift", "end"], p
 
 
 def test_a_late_cue_is_the_lift_with_a_first_hit_before_it():
     bars = bars_of(45.0, 120.0, 0.0)
     p = shape.plan(45.0, 40.0, bars)
     kinds = [s["kind"] for s in p]
-    assert kinds[-1] == "lift" and p[-1].get("cue") and p[-1]["start"] == 40.0, p
+    assert kinds[-2] == "lift" and p[-2].get("cue") and p[-2]["start"] == 40.0, p
+    assert kinds[-1] == "end", p
     assert "hit" in kinds and "breakdown" in kinds, kinds
     hit = next(s for s in p if s["kind"] == "hit")
     assert hit["start"] < 30.0
@@ -124,9 +128,12 @@ def test_only_a_longer_planned_take_leaves_out_the_models_intro():
 
 def test_one_steady_take_arranged_and_mastered_has_the_shape():
     bpm = 120.0
-    y = made_up(40.0, bpm)
-    bars = bars_of(40.0, bpm, 0.0)
-    p = shape.plan(40.0, 14.0, bars)
+    # 50 s with the cue at 14 s: room after the hit for a breakdown and a
+    # rebuild a phrase each and a lift, all on phrase lines.
+    y = made_up(50.0, bpm)
+    bars = bars_of(50.0, bpm, 0.0)
+    p = shape.plan(50.0, 14.0, bars)
+    assert "breakdown" in [s["kind"] for s in p], p
     out = shape.arrange(y, p, bpm, seed=3)
     assert out.shape == y.shape and np.isfinite(out).all()
     m, done = master.master(out, None, plan=p)
@@ -200,8 +207,8 @@ def test_the_shape_is_not_just_a_fader():
     than in the open and the breakdown, the mids within a dB or two. A
     fader would move them together."""
     bpm = 120.0
-    y = made_up(30.0, bpm)
-    p = shape.plan(30.0, 10.0, bars_of(30.0, bpm, 0.0))
+    y = made_up(50.0, bpm)
+    p = shape.plan(50.0, 14.0, bars_of(50.0, bpm, 0.0))
     out = shape.arrange(y, p, bpm)
 
     def octave_db(x, a, b, lo, hi):
@@ -347,7 +354,9 @@ def test_a_short_reel_with_no_room_for_an_open_still_builds():
     y = made_up(15.0, bpm)
     bars = bars_of(15.0, bpm, 0.0)
     p = shape.plan(15.0, 10.0, bars)
-    assert p[0]["kind"] == "build", p
+    # A one bar pickup, then a whole phrase of build into the hit.
+    build = next(s for s in p if s["kind"] == "build")
+    assert build["start"] <= 2.0 and build["end"] == next(s for s in p if s.get("cue"))["start"], p
     a = shape.arrange(y, p, bpm, seed=3)
     m, _ = master.master(a, None, plan=p)
     # The build rises and the hit lands inside clarity's bars as arranged;
@@ -361,6 +370,179 @@ def test_a_short_reel_with_no_room_for_an_open_still_builds():
     c = shape.clarity(m, p, bars=bars)
     for k in ("fullBand", "noLurch", "lra", "neverUnderHit"):
         assert c["checks"][k], (k, {k2: v for k2, v in c.items() if k2 != "perSecond"})
+
+
+def phrased(seconds=40.0, bpm=124.0, origin=0.0, seed=0):
+    """Made-up music the way the model writes it: a four on the floor kick
+    with every beat alike (so the kick cannot say where the bar starts), the
+    hats arriving 4 bars after `origin` and the kick and bass doubling 8
+    bars after it, so the parts say where the phrases start."""
+    y = made_up(seconds, bpm, offset=origin % (60.0 / bpm), seed=seed)
+    rng = np.random.default_rng(seed + 1)
+    n = len(y)
+    t = np.arange(n) / SR
+    bar = 240.0 / bpm
+    # Beat one no louder than the others: undo made_up's accent by adding
+    # an even kick to every beat on top.
+    k = np.arange(int(0.25 * SR)) / SR
+    kick = 0.9 * np.sin(2 * np.pi * (50 + 80 * np.exp(-k / 0.03)) * k) * np.exp(-k / 0.08)
+    extra = np.zeros(n)
+    for b in np.arange(origin % (60.0 / bpm), seconds - 0.3, 60.0 / bpm):
+        a = int(b * SR)
+        extra[a:a + len(kick)] += kick[: n - a] * (1.0 if b >= origin + 8 * bar else 0.0)
+    hats = rng.standard_normal(n) * 0.05
+    hats = np.fft.irfft(np.fft.rfft(hats) * (np.fft.rfftfreq(n, 1.0 / SR) > 5000), n=n)
+    hats *= (t >= origin + 4 * bar)
+    y = y + np.stack([extra + hats, extra + hats], axis=1).astype(np.float32) * 0.5
+    return y
+
+
+def test_phrase_lines_follow_where_the_parts_change():
+    # The kick is the same on every beat, so only the parts arriving say
+    # where the phrases start: 4 and 8 bars after the music's first
+    # downbeat. On 2026-11-30 the kick alone put dance's bar lines half a
+    # bar late and every change of the plan landed half a bar early.
+    for origin in (0.0, 0.97):
+        bpm = 124.0
+        y = phrased(40.0, bpm, origin)
+        beats = compose.beat_grid(y, bpm, 40.0)
+        at = shape.phrase_origin(y, beats, 40.0)
+        bar = 240.0 / bpm
+        off = (at - origin) / (4 * bar)
+        assert abs(off - round(off)) * 4 * bar < bar / 16, (origin, at)
+
+
+def test_with_no_parts_changing_the_phrase_starts_with_the_music():
+    # A loop that never changes: the model starts its music on a downbeat,
+    # so the phrase is counted from the beat nearest the start.
+    bpm = 120.0
+    y = made_up(30.0, bpm, offset=0.0)
+    at = shape.phrase_origin(y, compose.beat_grid(y, bpm, 30.0), 30.0)
+    assert abs(at) < 0.05 or abs(at - 4 * 2.0) < 0.05 or abs(at - 8 * 2.0) < 0.05, at
+
+
+def phrase_offsets(p, cue, bar):
+    """Every change of the plan (a section starting) in bars from the cue,
+    the end aside."""
+    return [(s["kind"], (s["start"] - cue) / bar) for s in p if s["start"] > 0 and s["kind"] != "end"]
+
+
+def test_every_change_of_the_plan_is_on_a_phrase_line():
+    # Counted from the hit, every 4 bars: an editor back-times music to its
+    # moment, so the phrase lines run from it both ways and the start of
+    # the track is the pickup into the first one.
+    for seconds, cue, bpm in ((30.0, 20.0, 124.0), (45.0, 30.0, 120.0), (60.0, 40.0, 90.0),
+                              (45.0, 30.0, 138.0), (20.0, 13.0, 118.0), (15.0, 10.0, 122.0),
+                              (30.0, 20.0, 100.0), (60.0, 40.0, 174.0), (30.0, 20.0, 140.0)):
+        bar = 240.0 / bpm
+        first = cue % bar
+        bars = [round(first + i * bar, 3) for i in range(int((seconds - first) / bar) + 1)]
+        p = shape.plan(seconds, cue, bars)
+        assert p, (seconds, cue, bpm)
+        for kind, k in phrase_offsets(p, cue, bar):
+            assert abs(k - 4 * round(k / 4)) < 1e-3, (seconds, cue, bpm, kind, k, p)
+        for i, s in enumerate(p):
+            if s["kind"] in ("build", "rebuild") and s["start"] > 0:
+                n = (s["end"] - s["start"]) / bar
+                assert round(n) in (2, 4, 8) and abs(n - round(n)) < 1e-3, (seconds, cue, bpm, s)
+                assert p[i + 1]["kind"] in ("hit", "lift", "groove"), p
+        for a, b in zip(p, p[1:]):
+            assert a["end"] == b["start"], (a, b)
+        assert p[0]["start"] == 0.0 and p[-1]["end"] == seconds
+        assert sum(1 for s in p if s.get("cue")) == 1 and next(s for s in p if s.get("cue"))["start"] == cue
+
+
+def test_the_plan_ends_on_a_final_hit_that_rings_out():
+    # The last section is the ending: a final downbeat on a bar line, a
+    # phrase line when one falls there, at least a beat and 1.4 s and at
+    # most 4.5 s before the edit's end, so the hit has room to ring out.
+    for seconds, cue, bpm in ((30.0, 20.0, 124.0), (45.0, 30.0, 120.0), (60.0, 40.0, 90.0),
+                              (20.0, 13.0, 118.0), (15.0, 10.0, 122.0), (30.0, 16.28, 118.0)):
+        bar = 240.0 / bpm
+        first = cue % bar
+        bars = [round(first + i * bar, 3) for i in range(int((seconds - first) / bar) + 1)]
+        p = shape.plan(seconds, cue, bars)
+        end = p[-1]
+        assert end["kind"] == "end", p
+        ring = seconds - end["start"]
+        assert bar / 4 + 1.4 - 1e-3 <= ring <= shape.RING_MOST + 1e-3, (seconds, cue, bpm, ring)
+        assert any(abs(end["start"] - b) < 1e-3 for b in bars), end
+
+
+def test_an_arranged_take_ends_with_a_ring_out_not_a_stop():
+    # Dance at 124 and the Teams ad's fun at 118 with its reveal at 16.28 s,
+    # whose last bar line fell 1.52 s before the end and rang out for 0.8 s
+    # until the least ring counted the beat the hit plays first.
+    for bpm, cue in ((124.0, 20.0), (118.0, 16.28)):
+        seconds = 30.0
+        bar = 240.0 / bpm
+        first = cue % bar
+        y = phrased(seconds, bpm, first)
+        bars = [round(first + i * bar, 3) for i in range(int((seconds - first) / bar) + 1)]
+        p = shape.plan(seconds, cue, bars)
+        out = shape.arrange(y, p, bpm, seed=2)
+        e = shape.ending(out)
+        assert e["pass"], (bpm, e)
+        assert e["decay"] >= 1.0 and e["cutDb"] <= -30.0, e
+        m, _ = master.master(out, None, plan=p)
+        assert shape.ending(m)["pass"], shape.ending(m)
+        assert compose.real_ending(m)
+
+
+def test_the_ending_check_fails_a_hard_stop():
+    # The clear-4 dance take: full beat to 29.7 s, then nothing. The old
+    # check read the silence after the cut as a ring out.
+    bpm = 124.0
+    y = made_up(30.0, bpm)
+    cut = y.copy()
+    cut[int(29.7 * SR):] = 0.0
+    assert not shape.ending(cut)["pass"], shape.ending(cut)
+    assert not compose.real_ending(cut)
+    # Full to the very end, the 20 ms fade aside.
+    full = y.copy()
+    full[-int(0.02 * SR):] *= np.linspace(1, 0, int(0.02 * SR))[:, None]
+    assert not shape.ending(full)["pass"]
+    # A ring out: 2.5 s falling 50 dB.
+    rung = y.copy()
+    a = int(27.0 * SR)
+    rung[a:] *= (10 ** (np.linspace(0, -50, len(rung) - a) / 20))[:, None]
+    assert shape.ending(rung)["pass"], shape.ending(rung)
+    assert compose.real_ending(rung)
+
+
+def test_aligned_puts_a_phrase_line_on_the_cue():
+    # Told enough more that a phrase line of the model's own can land on
+    # the cue, after its intro when there is room.
+    bpm = 124.0
+    phrase = 16 * 60.0 / bpm
+    lead = compose.lead_for(30.0, True, bpm, 20.0)
+    assert lead >= compose.INTRO_SKIP
+    told = 30.0 + compose.TAIL + lead
+    y = made_up(told, bpm)
+    lines = [round(i * phrase, 3) for i in range(int(told / phrase) + 1)]
+    out, skip = compose.aligned(y, 30.0, lines, 20.0, lead=compose.INTRO_SKIP, most=lead)
+    assert out.shape == (30 * SR, 2)
+    k = (20.0 + skip) / phrase
+    assert abs(k - round(k)) * phrase < 1e-3, skip
+    assert compose.INTRO_SKIP - 60.0 / bpm * 2 <= skip <= lead, (skip, lead)
+
+
+def test_music_with_no_moment_rings_out_without_an_impact():
+    # Ambient (no peak) that runs to the edit's end is given an ending: its
+    # chord held and rung out, with no boom under it.
+    bpm = 120.0
+    y = made_up(20.0, bpm)
+    out = compose.finished(y, 20.0, bpm, seed=4)
+    assert shape.ending(out)["pass"], shape.ending(out)
+    # Nothing in the last 4.5 s is louder below 100 Hz than the music was
+    # there (an impact is a sub boom).
+    def low(x, i):
+        seg = shape._mono(x[i:i + int(0.3 * SR)])
+        P = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))) ** 2
+        f = np.fft.rfftfreq(len(seg), 1.0 / SR)
+        return 10 * np.log10(P[f < 100].sum() + 1e-12)
+    starts = range(int((20.0 - shape.RING_MOST) * SR), int(19.6 * SR), int(0.1 * SR))
+    assert max(low(out, i) for i in starts) <= max(low(y, i) for i in starts) + 1.0
 
 
 if __name__ == "__main__":

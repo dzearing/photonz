@@ -23693,3 +23693,10 @@ announced 0.25.0.
 ## 2026-11-30: release v0.26.0
 
 Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Next), kinetic type (Next), transitions with no blink or hard edge, the photonz skill's reel and type guidance, smoother scrubbing, and closing a window stops its playback. Scripts/test.sh green and a local DMG built before tagging; the Release workflow's three test slices, build, notarize and publish all green; the latest DMG link answers 200 and the site's version.json reads 0.26.0. Known rough on release: dance style music changes half a bar early and stops dead (reel-music-moves-on-the-phrase-and-ends-like-a-s), epic needs more clarity, and the per genre production chain is queued (generated-music-goes-through-a-real-production-c).
+
+## 2026-11-30: reel music on the phrase, with a real ending
+
+- Made music now changes on the music's own 4 bar lines, counted from the hit, and every take ends on a final hit whose chord rings out to the edit's end. Cause of dance's half bar: bar lines came from the kick's strongest beat (beat 3 on four on the floor); phrase lines now come from where the take's parts change (`shape.phrase_origin`) and the take starts late so one lands on the hit. Cause of the dead stop: the take ran out of audio and the ending check passed silence; `shape.ending` now measures the decay.
+- 13 request set (sets/phrase-3): endings 2 of 13 > 13 of 13; plan changes on 4 bar lines in all 12 planned genres; the model's own changes off the phrase: none in 7 genres, 2 to 6 in the epic family, dubstep and drum and bass. Listen round 'Reel lab 2, on the phrase' and reel 'Reel music on the phrase' up. Audit: queue/audits/2026-11-30-reel-music-on-the-phrase.json.
+- `clickRuler` watched surviving a lock and added to `PlaytestLockSafety`.
+- Open: dark epic reads 133.5 BPM for an asked 100 (4/3); its grid may be wrong.

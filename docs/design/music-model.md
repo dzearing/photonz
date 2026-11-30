@@ -63,11 +63,19 @@ lets one go before starting the other.
 Nothing in it knows about any kind of music; the request's words describe
 the music and these general steps fit it to the edit:
 
-* **The ending.** The model rings out a couple of seconds before the length it
-  is told, so it is told a little more (1.6 s), and a take whose ending missed
-  is made again told the difference, up to twice. An ending only counts when
-  the last quarter second has fallen 20 dB under the loud passages, so a note
-  cut off at the edit's end is never mistaken for one.
+* **The ending.** A take with a moment ends on its own final hit (the plan's
+  `end`, below): it is told 3 s more than it plays (`TAIL`), so the model's
+  own ending always falls after the edit's end. A take with none (Ambient,
+  Peak None) is told 1.6 s more, since the model rings out a couple of
+  seconds before the length it is told; one that still does not ring out is
+  given the same final hit with no impact under it, or with no beat to find,
+  its last 3 s faded (`compose.finished`). An ending only counts when, after
+  its last loud moment, it decays at least 1 s to 40 dB under the loud
+  passages and nothing falls 15 dB inside 100 ms from above -30 dB
+  (`shape.ending`). Until 2026-11-30 it asked only that the last quarter
+  second be quiet: the clear-4 dance take played its full beat to 29.7 s,
+  ran out of audio and was padded with silence, and passed; 11 of the 13
+  requests that morning ended cut or still sounding.
 * **The peak (2026-11-30: one generation, arranged).** A track with a peak
   is ONE generation from one description and one seed over its whole length,
   so its key, tempo, chords and instruments are the same either side of the
@@ -76,14 +84,30 @@ the music and these general steps fit it to the edit:
   heard as "doing music format A until time X came along and then it did B";
   that path (and the `form` option that tried to carry the build's phrase
   across) is gone. Now (`Scripts/music-model/shape.py`):
-  * the take is started up to a bar late so one of its own bar lines (the
-    beat grid at the tempo it really plays, phased by its kick) falls exactly
-    on the moment;
-  * an energy plan is laid on its bar lines (`shape.plan`): open, a build of at
-    least 9.5 s, a hit on the moment, a breakdown and rebuild of at least
-    9.5 s together, and a bigger lift to the end. A late moment becomes the
-    lift with a first hit before it; a long open gets a groove in the middle;
-    with no room after the moment it is open, build, lift;
+  * **On the phrase (2026-11-30).** The model starts its music on a downbeat
+    and writes its parts in 4 bar phrases from there. The take's phrase
+    lines are read from where its parts change (`shape.phrase_origin`: each
+    band a bar either side of every beat, the beat phased by the kick, the
+    line at the music's start winning a near tie), and the take is told
+    enough more (`compose.lead_for`) and started late enough that one of
+    them falls exactly on the moment, after the model's intro. Until then
+    the bar lines were the kick's strongest beat alone, which on four on the
+    floor is beat 3 as often as beat 1: the clear-4 dance take's plan sat
+    half a bar early, its top came in half a bar before the 4 bar line and
+    its kick stepped up a bar before the 8 (the user: "it transitions on the
+    build up too soon, it adds layers at weird spots");
+  * an energy plan is laid on its bar lines (`shape.plan`), every change on a
+    phrase line counted from the moment both ways (the start of the track is
+    the pickup into the first one): open, a build of one phrase (two above
+    160 BPM) ending on the hit, the hit, a breakdown and a rebuild a phrase
+    each, a lift, and the `end`: a final downbeat on a bar line (a phrase
+    line when one falls there, else a two bar line) a beat and 1.4 s to
+    4.5 s before the edit's end, whose first beat plays as written, then the
+    drums stop and its chord is held (a spectral freeze) and rings out to
+    -50 dB at the edit's end, with an impact under it. A late moment becomes
+    the lift with a first hit before it; an open of two phrases or more lets
+    the groove in on a phrase line; with no room after the moment it is
+    open, build, lift;
   * the take is arranged to the plan (`shape.arrange`): per section the kick
     (the percussive part below about 250 Hz, median filtered), the bass (the
     sustained part below about 150 Hz) and, in a breakdown only, the drums'
@@ -117,8 +141,22 @@ the music and these general steps fit it to the edit:
     music's body with its parts held back. The model's first seconds were
     where 9 of 13 genres played dull and quiet. A 15 s request keeps its
     intro: told 6 s more its hit fell under its build in 2 of 3 seeds.
-  * Into a breakdown the parts go half way on its downbeat and the rest a
-    bar later, so the level eases down rather than falling 4 to 5 dB at once.
+  * Into a breakdown the parts go half way in the bar before it and the rest
+    on its downbeat (until 2026-11-30 the second step came a bar into the
+    breakdown, part way through its phrase), so the level eases down rather
+    than falling 4 to 5 dB at once.
+  * **Phrase numbers** (`shape.changes`, in `shape.report` as `phrase`): every
+    change of 3 dB or more in a band, a bar either side of a beat, with its
+    bar counted from the moment and whether it sits on a phrase line, in
+    the bar before one (a fill, a riser, a stop before a hit) or part way
+    through a phrase. The `onPhrase` check: every change of the plan on a
+    phrase line and none of the take's own of 6 dB or more part way through
+    one. Compose ranks takes by it (4 points) and makes up to three more
+    while none is on the phrase, clear and in the asked mode. On the 13
+    request set (2026-11-30) energetic, epic, dance, fun, trance, ambient
+    and electronic have none; tense, dark, emotional and heroic epic,
+    dubstep and drum and bass write some movement of their own part way
+    through a phrase (2 to 6 changes each), which no arrangement moves.
   A take answers its `plan` and `shape` (the numbers below), and its `peak`
   is the moment as asked. `make-set.py --no-arrange` makes the same takes
   without the arrangement, for comparison.
@@ -159,7 +197,8 @@ the music and these general steps fit it to the edit:
   it reads within half a beat a minute from 90 to 160; at the ends of the range
   it can read half or double, whose grid still falls on the beats.
 * **Takes.** Three by default; the best first: a real ending within a beat of
-  the edit's end, one song (coherence below), then 2 for each shape check met.
+  the edit's end (the sound gone, 45 dB under, within a beat of it), one
+  song (coherence below), then 2 for each shape check met.
 
 Measured on 10 generations (six moods at 30 s with a drop at 20 s, four at
 60 s with a drop at 40 s, three takes each, 2026-11-28): the ending within a

@@ -1,14 +1,15 @@
 {
- "round": "Reel lab 2, never muffled",
+ "round": "Reel lab 2, on the phrase",
  "rounds": {
-  "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue."
+  "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
+  "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness."
  },
- "task": "reel-music-is-never-muffled-and-never-jumps-it-b",
- "made": "2026-11-30T17:03:28.134Z",
+ "task": "reel-music-moves-on-the-phrase-and-ends-like-a-s",
+ "made": "2026-11-30T18:58:27.682Z",
  "pairs": [
   {
-   "id": "reel-lab-2-never-muffled-ad-1",
    "round": "Reel lab 2, never muffled",
+   "id": "reel-lab-2-never-muffled-ad-1",
    "kind": "compare",
    "label": "Ad 2.1: Microsoft 365 Copilot",
    "says": "Copilot, 45 s, epic. Listen to the open: is it clear from the first second? Then into the reveal at 34 s.",
@@ -32,8 +33,8 @@
    }
   },
   {
-   "id": "reel-lab-2-never-muffled-ad-2",
    "round": "Reel lab 2, never muffled",
+   "id": "reel-lab-2-never-muffled-ad-2",
    "kind": "compare",
    "label": "Ad 2.2: Microsoft Teams",
    "says": "Teams, 30 s, fun. Listen into the reveal at 16.3 s.",
@@ -57,8 +58,8 @@
    }
   },
   {
-   "id": "reel-lab-2-never-muffled-ad-3",
    "round": "Reel lab 2, never muffled",
+   "id": "reel-lab-2-never-muffled-ad-3",
    "kind": "compare",
    "label": "Ad 2.3: OneDrive",
    "says": "OneDrive, 60 s, emotional epic. Listen to the first 30 s and into the reveal at 45 s.",
@@ -82,8 +83,8 @@
    }
   },
   {
-   "id": "reel-lab-2-never-muffled-ad-4",
    "round": "Reel lab 2, never muffled",
+   "id": "reel-lab-2-never-muffled-ad-4",
    "kind": "compare",
    "label": "Ad 2.4: Office",
    "says": "Office, 15 s, drum and bass. Listen into the reveal at 9.1 s.",
@@ -107,8 +108,8 @@
    }
   },
   {
-   "id": "reel-lab-2-never-muffled-ad-5",
    "round": "Reel lab 2, never muffled",
+   "id": "reel-lab-2-never-muffled-ad-5",
    "kind": "compare",
    "label": "Ad 2.5: Outlook",
    "says": "Outlook, 30 s, electronic. Listen into the reveal at 19.2 s.",
@@ -132,8 +133,8 @@
    }
   },
   {
-   "id": "reel-lab-2-never-muffled-ad-5-anchor",
    "round": "Reel lab 2, never muffled",
+   "id": "reel-lab-2-never-muffled-ad-5-anchor",
    "kind": "anchor",
    "label": "Ad 2.5: Outlook, again",
    "says": "Outlook once more. Grade each against what you would hear under a real ad.",
@@ -154,6 +155,153 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad5-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-on-the-phrase-ad-1",
+   "round": "Reel lab 2, on the phrase",
+   "kind": "compare",
+   "label": "Ad 2.1: Microsoft 365 Copilot",
+   "says": "Copilot, 45 s, epic. Listen into the reveal at 34 s and to the last 5 s: does it finish?",
+   "private": true,
+   "apart": {
+    "curveGap": 14.8,
+    "bandGap": 1.2
+   },
+   "file": "ad1-before.wav",
+   "a": {
+    "video": "reel-lab-2-on-the-phrase-ad-1-a.mp4",
+    "version": "phrase",
+    "from": "/private/tmp/phrase/round/ad1-phrase.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-on-the-phrase-ad-1-b.mp4",
+    "version": "before",
+    "from": "/private/tmp/phrase/round/ad1-before.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-on-the-phrase-ad-2",
+   "round": "Reel lab 2, on the phrase",
+   "kind": "compare",
+   "label": "Ad 2.2: Microsoft Teams",
+   "says": "Teams, 30 s, fun. Listen into the reveal at 16.3 s and to the last 3 s.",
+   "private": true,
+   "apart": {
+    "curveGap": 9.1,
+    "bandGap": 5.1
+   },
+   "file": "ad2-before.wav",
+   "a": {
+    "video": "reel-lab-2-on-the-phrase-ad-2-a.mp4",
+    "version": "before",
+    "from": "/private/tmp/phrase/round/ad2-before.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeB.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-on-the-phrase-ad-2-b.mp4",
+    "version": "phrase",
+    "from": "/private/tmp/phrase/round/ad2-phrase.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeB.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-on-the-phrase-ad-3",
+   "round": "Reel lab 2, on the phrase",
+   "kind": "compare",
+   "label": "Ad 2.3: OneDrive",
+   "says": "OneDrive, 60 s, emotional epic. Listen into the reveal at 45 s and to how it ends.",
+   "private": true,
+   "apart": {
+    "curveGap": 7.6,
+    "bandGap": 1.2
+   },
+   "file": "ad3-before.wav",
+   "a": {
+    "video": "reel-lab-2-on-the-phrase-ad-3-a.mp4",
+    "version": "phrase",
+    "from": "/private/tmp/phrase/round/ad3-phrase.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-on-the-phrase-ad-3-b.mp4",
+    "version": "before",
+    "from": "/private/tmp/phrase/round/ad3-before.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-on-the-phrase-ad-4",
+   "round": "Reel lab 2, on the phrase",
+   "kind": "compare",
+   "label": "Ad 2.4: Office",
+   "says": "Office, 15 s, drum and bass. Listen into the reveal at 9.1 s and to the last 3 s.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.9,
+    "bandGap": 2.1
+   },
+   "file": "ad4-before.wav",
+   "a": {
+    "video": "reel-lab-2-on-the-phrase-ad-4-a.mp4",
+    "version": "before",
+    "from": "/private/tmp/phrase/round/ad4-before.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-on-the-phrase-ad-4-b.mp4",
+    "version": "phrase",
+    "from": "/private/tmp/phrase/round/ad4-phrase.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-on-the-phrase-ad-5",
+   "round": "Reel lab 2, on the phrase",
+   "kind": "compare",
+   "label": "Ad 2.5: Outlook",
+   "says": "Outlook, 30 s, electronic. Listen into the reveal at 19.2 s and to how it ends.",
+   "private": true,
+   "apart": {
+    "curveGap": 21.1,
+    "bandGap": 2.5
+   },
+   "file": "ad5-before.wav",
+   "a": {
+    "video": "reel-lab-2-on-the-phrase-ad-5-a.mp4",
+    "version": "phrase",
+    "from": "/private/tmp/phrase/round/ad5-phrase.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-2-on-the-phrase-ad-5-b.mp4",
+    "version": "before",
+    "from": "/private/tmp/phrase/round/ad5-before.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-2-on-the-phrase-dance",
+   "round": "Reel lab 2, on the phrase",
+   "kind": "compare",
+   "label": "Dance, the take you heard",
+   "says": "Dance, 30 s, hit at 20 s. Listen to where the build starts and to the end.",
+   "apart": {
+    "curveGap": 3.3,
+    "bandGap": 0.9
+   },
+   "file": "dance-before.wav",
+   "a": {
+    "audio": "reel-lab-2-on-the-phrase-dance-a.m4a",
+    "version": "phrase",
+    "from": "/private/tmp/phrase/round/dance-phrase.wav"
+   },
+   "b": {
+    "audio": "reel-lab-2-on-the-phrase-dance-b.m4a",
+    "version": "before",
+    "from": "/private/tmp/phrase/round/dance-before.wav"
    }
   }
  ]

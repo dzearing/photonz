@@ -238,6 +238,16 @@ struct PlaytestLockSafetyTests {
     /// weighed them, 21396 bytes with nothing behind the drawing and 22069
     /// with the canvas in. That un-refuses `png-export-background-walk` too,
     /// which is a walk about the very same box.
+    /// Putting the playhead by a press on the ruler goes through the ruler's
+    /// own press, never a name. Watched on 2026-11-30 under a lock:
+    /// `music-peaks-at-the-drop-marker-walk`, forced, ran all 30 of its steps
+    /// green, its clickRuler steps included.
+    @Test("A press on the ruler needs no name, so a lock cannot stop it")
+    func clickingTheRulerRunsUnderALock() {
+        #expect(PlaytestLockSafety.stepsThatSurviveALock.contains("clickRuler"))
+        #expect(!PlaytestLockSafety.stepsALockStops.contains("clickRuler"))
+    }
+
     @Test("Writing a picture to disk needs no name, so a lock cannot stop it")
     func writingAPictureRunsUnderALock() {
         #expect(PlaytestLockSafety.stepsThatSurviveALock.contains("writePicture"))

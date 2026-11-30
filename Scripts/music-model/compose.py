@@ -61,10 +61,35 @@ INTRO_SKIP_FROM = 20.0
 def intro_skip(seconds: float, planned: bool) -> float:
     """How much of the model's own intro a take of `seconds` leaves out."""
     return INTRO_SKIP if planned and seconds >= INTRO_SKIP_FROM else 0.0
+
+
+def lead_for(seconds: float, planned: bool, bpm: float | None, cue: float | None) -> float:
+    """How much more than the edit (and its TAIL) a planned take is told, so
+    that one of the model's own phrase lines can land on the cue: the model
+    starts its music on a downbeat and counts its phrases from there, so at
+    the asked tempo the take must start (-cue) modulo a phrase late, plus
+    whole phrases until the model's intro is left out (`intro_skip`), plus
+    half a bar for where the take really plays its phrases."""
+    if not planned or cue is None:
+        return 0.0
+    bar = bar_seconds(bpm or 120.0)
+    phrase = shape.PHRASE * bar
+    base = intro_skip(seconds, planned)
+    target = (-cue) % phrase
+    while target < base - bar / 2:
+        target += phrase
+    return round(target + bar / 2, 3)
 # How much longer than the edit the model is told, so it rings out on the
 # edit's end rather than before it (it rings out about 2.4 s before the
 # length it is told; a little less than that, so takes land just inside).
 RING_OUT = 1.6
+# A planned take is told this much more than the edit and its lead, so the
+# model's own ending (about 2.4 s before what it is told) always falls after
+# the edit's end however late the take starts: a planned take ends on its
+# own final hit (shape.plan's `end`), never on the model's ending or the end
+# of the audio. The clear-4 dance take was cut where its audio ran out and
+# stopped dead mid beat (the user, 2026-11-30).
+TAIL = 3.0
 
 
 def bar_seconds(bpm: float, beats_per_bar: int = 4) -> float:
@@ -102,20 +127,27 @@ def jump_at(y: np.ndarray, t: float) -> float:
     return float(after - before)
 
 
+# When a track's sound is gone: this far under its loud passages.
+GONE_DB = 45.0
+
+
 def sound_ends(y: np.ndarray) -> float:
-    """When the track falls 30 dB under its loud passages for good."""
+    """When the track falls GONE_DB under its loud passages for good: where
+    its ring out has died away. (30 dB until 2026-11-30, which put the end
+    of a ring out over a second early.)"""
     db = levels(y, 0.05)
     if len(db) == 0:
         return 0.0
-    audible = np.where(db > np.percentile(db, 90) - 30)[0]
+    audible = np.where(db > np.percentile(db, 90) - GONE_DB)[0]
     return float((audible[-1] + 1) * 0.05) if len(audible) else 0.0
 
 
 def real_ending(y: np.ndarray) -> bool:
-    """The last quarter second is well under the loud passages (20 dB): the
-    track has rung out, it was not cut off mid-note."""
-    db = levels(y)
-    return len(db) > 4 and float(db[-1]) <= float(np.percentile(db, 90)) - 20
+    """The track rings out: after its last loud moment it decays for at
+    least a second to 40 dB under, and nothing is cut off above -30 dB
+    (shape.ending). Until 2026-11-30 this asked only that the last quarter
+    second be quiet, which a hard stop followed by silence passed."""
+    return bool(shape.ending(y)["pass"])
 
 
 def onset_flux(y: np.ndarray, hop: int = 512) -> np.ndarray:
@@ -265,33 +297,46 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
     if bpm:
         words += f", {round(bpm)} BPM"
     planned = peak is not None and 0 < peak < seconds
-    lead = intro_skip(seconds, planned)
-    told = told if told is not None else seconds + RING_OUT + lead
+    lead = lead_for(seconds, planned, bpm, peak)
+    told = told if told is not None else seconds + (TAIL if planned else RING_OUT) + lead
     latents = _sample(model, words, told, steps, seed, stop=stop)
     sections: list[dict] = []
     at = None
     if planned:
-        # Decoded whole, so the take can start after the model's intro and
-        # still fill the edit (it rings out before `told`).
+        # Decoded whole, so the take can start late enough for its phrase
+        # line to land on the moment, after the model's intro, and still
+        # play to its own final hit.
         y = _decode(model, latents, told)
-        y, sections, at = shaped(y, seconds, bpm, peak, seed, arrange, lead=lead)
+        y, sections, at = shaped(y, seconds, bpm, peak, seed, arrange,
+                                 lead=intro_skip(seconds, planned), most=max(0.0, told - seconds - TAIL))
     else:
-        y = _decode(model, latents, seconds)
+        y = finished(_decode(model, latents, seconds), seconds, bpm, seed)
     return {**measure(y, seconds, bpm, at, seed, told), "plan": sections, "arranged": arrange}
 
 
 def aligned(y: np.ndarray, seconds: float, bars: list[float], cue: float,
-            lead: float = 0.0) -> tuple[np.ndarray, float]:
+            lead: float = 0.0, most: float | None = None) -> tuple[np.ndarray, float]:
     """`y` started late so that one of its own bar lines falls exactly on
     `cue`: by up to a bar, or with a `lead`, on the first such bar line at
     least `lead` s in (less half a bar), so the model's own intro is left
     out and the open is the music's body (shape.arrange holds its parts
     back). Never later than leaves `seconds` of audio. Answers `seconds`
-    of audio and how much was left out."""
+    of audio and how much was left out.
+
+    With `most`, `bars` are the take's PHRASE lines: the take starts late
+    by at most `most`, on the first phrase line at least `lead` in (less
+    half a bar) that lands on the cue, else the latest that does, so the
+    hit is where the music itself starts a phrase."""
     bar = (bars[1] - bars[0]) if len(bars) > 1 else 0.0
     room = len(y) / SAMPLE_RATE - seconds
     later = [b for b in bars if b >= cue - 1e-3]
-    if lead > 0 and later:
+    if most is not None:
+        reach = min(most, room)
+        fits = [b - cue for b in later if b - cue <= reach + 1e-3]
+        half = bar / shape.PHRASE / 2
+        far = [k for k in fits if k >= lead - half]
+        skip = max(0.0, far[0] if far else fits[-1] if fits else min(lead, reach))
+    elif lead > 0 and later:
         fits = [b - cue for b in later if b - cue <= room + 1e-3]
         far = [k for k in fits if k >= lead - bar / 2]
         skip = far[0] if far else (fits[-1] if fits else 0.0)
@@ -332,29 +377,85 @@ def played_tempo(y: np.ndarray, bpm: float | None) -> float | None:
 
 
 def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: int, arrange: bool = True,
-           lead: float = 0.0):
-    """`y` (the whole decoded take, at least `seconds` long) lined up so a
-    bar line falls on `peak` and arranged to the reel plan there, on the
-    take's own bar lines (its beats at the asked tempo, else the heard
-    one). Answers `seconds` of audio, the plan, and where the asked moment
-    landed (None and the audio as it was when there is no room for a plan)."""
+           lead: float = 0.0, most: float | None = None):
+    """`y` (the whole decoded take, at least `seconds` long) lined up so one
+    of its own phrase lines falls on `peak` (a bar line when no phrase line
+    fits in `most`) and arranged to the reel plan there, on the take's own
+    bar lines (its beats at the asked tempo, else the heard one). Answers
+    `seconds` of audio, the plan, and where the asked moment landed (None
+    and the audio as it was when there is no room for a plan)."""
     full = len(y) / SAMPLE_RATE
     tempo = played_tempo(y, bpm)
     if not tempo:
         return aligned(y, seconds, [], peak)[0], [], None
-    bars = shape.downbeats(y, beat_grid(y, tempo, full), full)
-    y, skip = aligned(y, seconds, bars, peak, lead)
-    bars = [round(b - skip, 3) for b in bars if b - skip >= -1e-3 and b - skip < seconds]
+    beats = beat_grid(y, tempo, full)
+    bar = bar_seconds(tempo)
+    # The phrase lines the model wrote its parts on (shape.phrase_origin),
+    # not the kick's strongest beat: on four on the floor that was beat 3
+    # as often as beat 1, and the plan landed half a bar early.
+    origin = shape.phrase_origin(y, beats, full)
+    lines = shape.phrase_bars(origin, shape.PHRASE * bar, full)
+    skip = None
+    if most is not None:
+        y2, skip = aligned(y, seconds, lines, peak, lead, most=most)
+        on_phrase = any(abs(l - skip - peak) < 1e-3 for l in lines)
+    if skip is None or not on_phrase:
+        y2, skip = aligned(y, seconds, shape.phrase_bars(origin, bar, full), peak, lead)
+        on_phrase = any(abs(l - skip - peak) < 1e-3 for l in lines)
+    y = y2
+    bars = [round(b - skip, 3) for b in shape.phrase_bars(origin, bar, full)
+            if b - skip >= -1e-3 and b - skip < seconds]
     sections = shape.plan(seconds, peak, bars)
     if not sections:
         return y, [], None
     cue = next((s for s in sections if s.get("cue")), sections[-1])
     # The plan carries the bar lines it was laid on and the tempo they
-    # are at, so the shape is judged on the take's own grid.
+    # are at, so the shape is judged on the take's own grid, and where the
+    # take's own phrases start, so its changes are judged against them.
     sections[0]["bars"] = bars
     sections[0]["tempo"] = tempo
+    sections[0]["phrase"] = {"origin": round(origin - skip, 3), "onCue": bool(on_phrase), "skip": round(skip, 3)}
     # Not arranged (measuring only): the plan is answered for the score.
     return (shape.arrange(y, sections, tempo, seed) if arrange else y), sections, cue["start"]
+
+
+def phrase_strays(y: np.ndarray, plan: list[dict]) -> list[dict]:
+    """The take's own parts plainly arriving or leaving part way through a
+    phrase (shape.changes, STRAY_DB or more), counted from the plan's cue,
+    up to its ending."""
+    tempo = plan[0].get("tempo")
+    cue = next((p for p in plan if p.get("cue")), None)
+    if not tempo or cue is None:
+        return []
+    end = next((p for p in plan if p["kind"] == "end"), None)
+    until = end["start"] if end else len(y) / SAMPLE_RATE
+    return [c for c in shape.changes(y, 60.0 / tempo, cue["start"], until)
+            if c["where"] == "stray" and abs(c["db"]) >= shape.STRAY_DB]
+
+
+def finished(y: np.ndarray, seconds: float, bpm: float | None, seed: int = 1) -> np.ndarray:
+    """A take with no plan (Ambient, Peak None) that does not already ring
+    out (shape.ending) given an ending: a final hit on its last phrase line
+    (else bar line) RING_LEAST to RING_MOST before its end, rung out, or
+    with no beat to find, its last 3 s faded the way a held chord dies."""
+    if shape.ending(y)["pass"]:
+        return y
+    tempo = played_tempo(y, bpm)
+    if tempo:
+        beats = beat_grid(y, tempo, seconds)
+        bar = bar_seconds(tempo)
+        origin = shape.phrase_origin(y, beats, seconds)
+        bars = shape.phrase_bars(origin, bar, seconds)
+        if len(bars) >= 2:
+            home = int(round((origin - bars[0]) / bar))
+            e = shape.end_bar(bars, home, seconds, start=2)
+            if e is not None:
+                sections = [{"kind": "lift", "start": 0.0, "end": bars[e]},
+                            {"kind": "end", "start": bars[e], "end": seconds}]
+                return shape.arrange(y, sections, tempo, seed, end_impact=False)
+    t = np.arange(len(y)) / SAMPLE_RATE
+    g = 10 ** (shape.end_curve(t, seconds - 3.0, seconds, 0.5) / 20)
+    return (y * (g[:, None] if y.ndim == 2 else g)).astype(np.float32)
 
 
 def stretched_plan(plan: list[dict], rate: float, seconds: float) -> list[dict]:
@@ -388,6 +489,9 @@ def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, 
         "ends": round(ends, 2),
         "realEnding": real_ending(y),
         "endsWithinBeat": real_ending(y) and seconds - ends <= beat,
+        # How it ends, as heard (shape.ending): the decay after the last
+        # loud moment and anything cut off above -30 dB.
+        "ending": {k: v for k, v in shape.ending(y).items() if k != "tail"},
         "bpm": round(heard, 1) if heard else None,
         "beats": beat_grid(y, heard, seconds) if heard else [],
         "stretch": round(stretch, 4),
@@ -451,6 +555,10 @@ def score(t: dict, seconds: float, asked: str | None = None) -> float:
     # Clear (full band, no lurch) as it was arranged: the clearest first.
     if t.get("clear") is not None:
         s += 4.0 if t["clear"] else 0.0
+    # On the phrase as it was arranged (the user, 2026-11-30: "it adds
+    # layers at weird spots").
+    if t.get("onPhrase") is not None:
+        s += 4.0 if t["onPhrase"] else 0.0
     if t.get("clarity") and not t.get("shape"):
         s += 2.0 * sum(1 for v in t["clarity"]["checks"].values() if v)
     return s
@@ -501,6 +609,10 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             c = shape.clarity(t["audio"], plan, steady=peak is None,
                               bars=plan[0].get("bars") if plan else None)
             t["clear"] = bool(c["checks"].get("fullBand") and c["checks"].get("noLurch"))
+            # On the phrase, as played: no part of the take's own plainly
+            # arriving or leaving part way through a phrase (shape.changes).
+            if plan:
+                t["onPhrase"] = not phrase_strays(t["audio"], plan)
         found.append(t)
         # None yet that holds together in the mode the words ask for (an
         # uplifting request that reads minor got 1 of 5 from the user every
@@ -508,7 +620,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         # stopping at the first that is.
         moded = not asked or any((f.get("coherence") or {}).get("mode") == asked and f["coherence"].get("oneSong")
                                  for f in found)
-        clear = any(f.get("clear", True) for f in found)
+        clear = any(f.get("clear", True) and f.get("onPhrase", True) for f in found)
         if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear):
             total += 1
     if master:
@@ -531,6 +643,8 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False) -
     m["plan"] = plan
     if "clear" in t:
         m["clear"] = t["clear"]
+    if "onPhrase" in t:
+        m["onPhrase"] = t["onPhrase"]
     # The jump of a mastered take is read as a listener hears it (K-weighted
     # loudness, the measure the master holds the drop to), not raw level:
     # after EQ and the limiter the two differ by a few tenths of a dB.
@@ -538,7 +652,7 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False) -
         m["jump"] = done["rise"]
     if plan:
         r = shape.report(y, plan[0].get("tempo") or m["bpm"], sections=plan, bars=plan[0].get("bars"))
-        m["shape"] = {k: r[k] for k in ("rangeDb", "hit", "breakdown", "lift", "checks", "pass", "densityAtHit", "acrossCue") if k in r}
+        m["shape"] = {k: r[k] for k in ("rangeDb", "hit", "breakdown", "lift", "checks", "pass", "densityAtHit", "acrossCue", "phrase", "ending") if k in r}
         m["shape"]["unprepared"] = r["unprepared"]
         m["jump"] = r["hit"]["overBefore"]
     elif steady:

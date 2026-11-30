@@ -68,7 +68,9 @@ BREAKDOWN = {"kick": -24.0, "bass": -12.0, "top": -3.0}
 BUILT = {"kick": -12.0, "bass": -6.0, "top": 0.0}
 HIT = {"kick": 0.0, "bass": 0.0, "top": 0.0}
 LIFT = {"kick": 0.0, "bass": 0.0, "top": 0.0}
-STATES = {"open": OPEN, "groove": GROOVE, "breakdown": BREAKDOWN, "hit": HIT, "lift": LIFT}
+# The ending plays full on its downbeat; `arrange` then rings it out.
+END = HIT
+STATES = {"open": OPEN, "groove": GROOVE, "breakdown": BREAKDOWN, "hit": HIT, "lift": LIFT, "end": END}
 PARTS = ("kick", "bass", "top")
 # The gap before a hit: this many beats with the kick out and the bass at
 # PRE_DROP_BASS.
@@ -77,6 +79,11 @@ PRE_DROP_BASS = -18.0
 # A riser's loudness at its end against the music at full, and an impact's.
 RISER_DB = -10.0
 IMPACT_DB = -5.0
+# The final hit's impact, a little under a hit's: it closes, it does not drop.
+END_IMPACT_DB = -8.0
+# The ending's ring out: the chord on the final downbeat held and falling to
+# END_FLOOR_DB under it by the edit's end, through -30 dB a little before.
+END_FLOOR_DB = -50.0
 
 # The shape a reel cue is held to: the hit at least HIT_DB over the 4 bars
 # before it (heard as a hit), the breakdown at least BREAK_DB under the hit,
@@ -127,11 +134,189 @@ def downbeats(y: np.ndarray, beats: list[float], seconds: float) -> list[float]:
     return [round(float(t), 3) for t in np.arange(phase, seconds + 1e-6, bar)]
 
 
+# A phrase is this many bars: every change of the plan lands on one of its
+# lines, counted from the cue both ways (the user, 2026-11-30, on a dance
+# take whose layers came in half a bar early and whose build started a bar
+# before the 8 bar line: "it transitions on the build up too soon, it adds
+# layers at weird spots").
+PHRASE = 4
+# A build is a whole phrase (4 bars) when that is at least this long, else
+# two (at 160 BPM and over), so the 6 s before a hit are heard climbing.
+BUILD_LEAST = 6.0
+# The ending: a final downbeat this far before the edit's end at least (a
+# beat of the hit, then RING_LEAST of ring out, so it decays a full second
+# to 40 dB under: a ring of 1.52 s at 118 BPM left 0.8 s, 2026-11-30) and
+# at most RING_MOST, so the end card is not left in silence.
+RING_LEAST = 1.4
+RING_MOST = 4.5
+
+
+def ring_least(bar: float) -> float:
+    """The least time from the final downbeat to the edit's end."""
+    return bar / 4 + RING_LEAST
+
+
+def end_bar(bars: list[float], c: int, seconds: float, start: int | None = None) -> int | None:
+    """The bar whose downbeat is the final hit: `ring_least` to RING_MOST
+    before the edit's end, on a phrase line counted from bar `c` (the cue)
+    when one falls there, else on a two bar line, else the latest bar;
+    never before bar `start` (by default the one after the cue). None when
+    no such bar leaves `ring_least`."""
+    first = c + 1 if start is None else max(0, start)
+    least = ring_least(bars[1] - bars[0]) if len(bars) > 1 else RING_LEAST
+    fits = [e for e in range(first, len(bars)) if seconds - bars[e] >= least - 1e-6]
+    if not fits:
+        return None
+    window = [e for e in fits if seconds - bars[e] <= RING_MOST + 1e-6]
+    for step in (PHRASE, 2, 1):
+        on = [e for e in window if (e - c) % step == 0]
+        if on:
+            return on[-1]
+    return fits[-1]
+
+
+# The bands a change of parts is read in: the kick, the low mids, the mids
+# and the top (hats, cymbals, the air of a lead).
+CHANGE_BANDS = ((20.0, 150.0), (150.0, 1000.0), (1000.0, 4000.0), (4000.0, 20000.0))
+# A band that steps by more than this (a bar's mean either side) is a part
+# arriving or leaving.
+CHANGE_DB = 3.0
+# A change this big part way through a phrase is a part plainly arriving or
+# leaving off the phrase (the clear-4 dance take's top came in 7 dB half a
+# bar early); smaller ones are the music's own movement.
+STRAY_DB = 6.0
+
+
+def _band_steps(y: np.ndarray, grid: list[float]) -> np.ndarray:
+    """Each band's level (dB) in every step of `grid` (times, evenly spaced)."""
+    mono = _mono(y)
+    rows = []
+    for a, b in zip(grid[:-1], grid[1:]):
+        seg = mono[int(a * SR):int(b * SR)]
+        if len(seg) < 64:
+            rows.append([-120.0] * len(CHANGE_BANDS))
+            continue
+        p = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))) ** 2
+        f = np.fft.rfftfreq(len(seg), 1.0 / SR)
+        rows.append([10 * np.log10(max(float(p[(f >= lo) & (f < hi)].sum()), 1e-12)) for lo, hi in CHANGE_BANDS])
+    return np.array(rows)
+
+
+def changes(y: np.ndarray, beat: float, origin: float, seconds: float, *, quiet_db: float = 40.0,
+            least: float = CHANGE_DB) -> list[dict]:
+    """Where the parts change: on every beat from `origin` (a phrase line),
+    the bar after against the bar before in each band; a step of `least`
+    dB or more, the biggest within a beat either way, is a change. Answers
+    each with its time, its band, its size, the bar it falls on counted
+    from `origin`, how far it sits from the nearest phrase line in bars
+    (`fromPhrase`), and `where`: on a phrase line (`line`), in the bar
+    before one (`leadIn`: a fill, a riser, a pickup, a stop before a hit), or
+    part way through a phrase (`stray`). Passages more than `quiet_db`
+    under the track's loudest bar are left out (the ring out of an ending
+    is not a part leaving)."""
+    start = origin - math.floor(origin / beat) * beat
+    grid = list(np.arange(start, seconds + 1e-6, beat))
+    if len(grid) < 12:
+        return []
+    E = _band_steps(y, grid)
+    total = 10 * np.log10(np.maximum((10 ** (E / 10)).sum(axis=1), 1e-12))
+    loud = float(np.percentile(total, 95))
+    w = 4  # beats in a bar
+    d = np.zeros_like(E)
+    for i in range(w, len(E) - w + 1):
+        d[i] = E[i:i + w].mean(axis=0) - E[i - w:i].mean(axis=0)
+    mag = np.abs(d).max(axis=1)
+    bar = 4 * beat
+    out = []
+    for i in range(w, len(E) - w + 1):
+        if mag[i] < least or mag[i] < mag[max(0, i - 1):i + 2].max():
+            continue
+        if total[i - w:i + w].min() < loud - quiet_db:
+            continue
+        k = int(np.argmax(np.abs(d[i])))
+        t = grid[i]
+        pos = (t - origin) / bar
+        off = pos - PHRASE * round(pos / PHRASE)
+        if abs(off) < 1e-3:
+            where = "line"
+        elif -1.0 - 1e-3 <= off < 0:
+            where = "leadIn"
+        else:
+            where = "stray"
+        out.append({"t": round(float(t), 3), "band": ("kick", "lowmid", "mid", "top")[k],
+                    "db": round(float(d[i][k]), 1), "bar": round(float(pos), 2),
+                    "fromPhrase": round(float(off), 2), "where": where})
+    return out
+
+
+def phrase_origin(y: np.ndarray, beats: list[float], seconds: float) -> float:
+    """A phrase line of the take (a downbeat that starts a PHRASE bar
+    phrase): of the beats of a phrase, the one whose phrase lines the parts
+    change on most, by how much they change (each band a bar either side).
+    The model starts its music on a downbeat and counts its phrases from
+    there, so the line on the beat nearest the music's start wins a near
+    tie. The kick alone cannot tell: on four on the floor every beat is
+    alike, and on 2026-11-30 it put a dance take's bar lines half a bar
+    late."""
+    if len(beats) < 8:
+        return float(beats[0]) if beats else 0.0
+    beat = beats[1] - beats[0]
+    # Which beat is a beat is the kick's to say (the beat grid can sit on
+    # the hats' off beats: dance's did, 0.21 s off); which beat starts the
+    # bar and the phrase is the parts'.
+    kicked = downbeats(y, beats, seconds)
+    phase = kicked[0] if kicked else beats[0]
+    first = phase - math.floor(phase / beat) * beat
+    grid = list(np.arange(first, seconds + 1e-6, beat))
+    E = _band_steps(y, grid)
+    w = 4  # beats in a bar
+    nov = np.zeros(len(E))
+    # The model's own ending is not a change of parts: only up to a bar
+    # before the music last plays within 10 dB of its loud level.
+    total = 10 * np.log10(np.maximum((10 ** (E / 10)).sum(axis=1), 1e-12))
+    loud = np.where(total >= float(np.percentile(total, 90)) - 10.0)[0]
+    usable = (int(loud[-1]) if len(loud) else len(E)) - w
+    for i in range(w, min(len(E) - w + 1, usable)):
+        d = E[i:i + w].mean(axis=0) - E[i - w:i].mean(axis=0)
+        # At most 15 dB a change, so one part arriving from silence does
+        # not outvote every other change in the take.
+        nov[i] = min(15.0, float(np.maximum(np.abs(d) - 2.0, 0.0).sum()))
+    peaks = np.array([v if v > 0 and v >= nov[max(0, i - 1):i + 2].max() else 0.0 for i, v in enumerate(nov)])
+    span = PHRASE * 4  # beats in a phrase
+    score = np.zeros(span)
+    for i, v in enumerate(peaks):
+        score[i % span] += v
+        # Half a phrase on is a weaker line of the same phrase.
+        score[(i + span // 2) % span] += 0.25 * v
+    # The music's own start: the beat nearest 0 s (which may sit a hair
+    # before it).
+    near = first - round(first / beat) * beat
+    home = int(round((near - first) / beat)) % span
+    score[home] += 0.2 * float(score.max()) + 1e-6
+    best = int(np.argmax(score))
+    return round(float(first + best * beat), 3)
+
+
+def phrase_bars(origin: float, bar: float, seconds: float) -> list[float]:
+    """Bar lines every `bar` through the phrase line `origin`, from the first
+    at or after 0 s to `seconds`."""
+    a = origin - math.floor(origin / bar + 1e-9) * bar
+    return [round(float(t), 3) for t in np.arange(a, seconds + 1e-6, bar)]
+
+
 def plan(seconds: float, cue: float | None, bars: list[float]) -> list[dict]:
     """The sections of a reel cue `seconds` long whose big moment is `cue`,
     on the bar lines `bars`. Answers [] when there is no room for a shape
     (a cue in the first two bars, or fewer than six bars in all). The
-    section on the cue carries `"cue": true`."""
+    section on the cue carries `"cue": true`.
+
+    Every change lands on a phrase line: every PHRASE bars from the cue,
+    both ways, the way an editor back-times music so its downbeat lands on
+    the picture's moment; the start of the track is the pickup into the
+    first phrase line. A build is a whole phrase (two at a fast tempo)
+    ending on the downbeat it leads to. The last section is the ending
+    (`end`): a final hit on a bar line (a phrase line when one falls there)
+    that rings out to the edit's end."""
     if cue is None or len(bars) < 6:
         return []
     bar = bars[1] - bars[0]
@@ -139,7 +324,9 @@ def plan(seconds: float, cue: float | None, bars: list[float]) -> list[dict]:
     c = int(np.argmin([abs(b - cue) for b in bars]))
     if c < 2:
         return []
-    after = int((seconds - bars[c]) / bar)  # whole bars after the cue
+    e = end_bar(bars, c, seconds)
+    last = e if e is not None else n
+    build = PHRASE if PHRASE * bar >= BUILD_LEAST else 2 * PHRASE
 
     def section(kind, a, b):
         s = {"kind": kind, "start": round(bars[a], 3) if a > 0 else 0.0,
@@ -149,50 +336,43 @@ def plan(seconds: float, cue: float | None, bars: list[float]) -> list[dict]:
         return s
 
     def before(at):
-        """From the start to the bar `at`, where a hit lands: an open and a
-        build of at least BREATH s (so the 6 s before the hit are heard
-        climbing), with a groove between them when the open would run over
-        6 bars (a reel never sits filtered for half a minute)."""
-        build = min(at, max(2, math.ceil(BREATH / bar)))
-        room = at - build
-        if room <= 6:
-            return ([section("open", 0, room)] if room > 0 else []) + [section("build", room, at)]
-        opening = max(2, min(4, room // 4))
-        rise = 2
-        return [section("open", 0, opening), section("build", opening, opening + rise),
-                section("groove", opening + rise, room), section("build", room, at)]
+        """From the start to the bar `at` (a phrase line), where a hit lands:
+        an open, then a build of a whole phrase. An open of two phrases or
+        more lets the groove in on a phrase line (a reel never sits held
+        back for half a minute), rising into it over a phrase when there
+        is room."""
+        if at <= build:
+            return [section("build", 0, at)]
+        start = at - build
+        # The first phrase line at least a phrase in: the open's end.
+        o = PHRASE + (at - PHRASE) % PHRASE
+        if start - o >= 2 * PHRASE:
+            return [section("open", 0, o), section("build", o, o + PHRASE),
+                    section("groove", o + PHRASE, start), section("build", start, at)]
+        if start - o >= PHRASE:
+            return [section("open", 0, o), section("groove", o, start), section("build", start, at)]
+        return [section("open", 0, start), section("build", start, at)]
 
-    # A breakdown and its rebuild last at least BREATH s together, so the
-    # rise into the lift is heard coming (the 6 s before it climb, read on
-    # 3 s loudness, clear of the hit before).
-    breath = max(4, math.ceil(BREATH / bar))
-    rebuild = max(2, breath // 2)
-    down = breath - rebuild
-    if after >= breath + 5:
-        # Hit on the cue, breathe, lift bigger to the end; the lift gets
-        # its room first, so it is heard before the ending rings out.
-        lift = max(3, round(after * 0.35))
-        if after - lift - down - rebuild >= 6:
-            down += 1
-        hit = after - lift - down - rebuild
-        if hit < 2:
-            lift -= 2 - hit
-            hit = 2
-        if hit > 8:
-            lift += hit - 8
-            hit = 8
-        return before(c) + [section("hit", c, c + hit), section("breakdown", c + hit, c + hit + down),
-                            section("rebuild", c + hit + down, c + hit + down + rebuild),
-                            section("lift", c + hit + down + rebuild, n)]
-    if c >= breath + 2 + math.ceil(BREATH / bar):
-        # A late cue is the lift: a first hit before it, a breakdown, and
-        # the cue lands bigger.
-        hit = max(2, min(4, c - breath - math.ceil(BREATH / bar)))
-        first = c - breath - hit
-        return before(first) + [section("hit", first, first + hit),
-                                section("breakdown", first + hit, first + hit + down),
-                                section("rebuild", c - rebuild, c), section("lift", c, n)]
-    return before(c) + [section("lift", c, n)]
+    after = last - c
+    rebuild = build
+    ending = [section("end", e, n)] if e is not None else []
+    if after >= 2 * PHRASE + rebuild + PHRASE:
+        # Hit on the cue, breathe for a phrase, rebuild, and lift bigger to
+        # the end: the hit a phrase (two when there is room for a lift of
+        # two after it), the lift the rest.
+        hit = 2 * PHRASE if after - PHRASE - rebuild - 2 * PHRASE >= 2 * PHRASE else PHRASE
+        d = c + hit
+        r = d + PHRASE
+        return before(c) + [section("hit", c, d), section("breakdown", d, r),
+                            section("rebuild", r, r + rebuild), section("lift", r + rebuild, last)] + ending
+    first = c - PHRASE - PHRASE - rebuild
+    if first >= 2:
+        # A late cue is the lift: a first hit a phrase long before it, a
+        # breakdown, a rebuild, and the cue lands bigger.
+        return before(first) + [section("hit", first, first + PHRASE),
+                                section("breakdown", first + PHRASE, first + 2 * PHRASE),
+                                section("rebuild", c - rebuild, c), section("lift", c, last)] + ending
+    return before(c) + [section("lift", c, last)] + ending
 
 
 def default_cue(seconds: float) -> float:
@@ -298,14 +478,17 @@ def _tracks(sections: list[dict], times: np.ndarray, bar: float) -> dict:
         u = k / bars_in if s["kind"] in ("build", "rebuild") else np.ones(int(m.sum()))
         for part in PARTS:
             out[part][m] = state0[part] + (state1[part] - state0[part]) * u
-    # Into a breakdown over its first bar: the parts go half way on its
-    # downbeat and the rest of the way a bar later, so the level eases down
-    # rather than falling at once (a breakdown that dropped everything on
-    # its downbeat fell 4.7 dB in 2 s, 2026-11-30).
+    # Into a breakdown over the bar before it: the parts go half way on the
+    # last bar of the section before and the rest of the way on the
+    # breakdown's downbeat, so the level eases down rather than falling at
+    # once (a breakdown that dropped everything on its downbeat fell 4.7 dB
+    # in 2 s, 2026-11-30), and the breakdown itself still starts on its
+    # phrase line (until the same day the second step came a bar into it,
+    # part way through the phrase).
     prev = None
     for s, (state0, _) in zip(sections, _states(sections)):
         if s["kind"] == "breakdown" and prev is not None:
-            m = (times >= s["start"]) & (times < min(s["end"], s["start"] + bar))
+            m = (times >= max(0.0, s["start"] - bar)) & (times < s["start"])
             for part in PARTS:
                 out[part][m] = (prev[part] + state0[part]) / 2
         prev = _states([s])[0][1] if s["kind"] not in ("build", "rebuild") else BUILT
@@ -327,7 +510,7 @@ def _tracks(sections: list[dict], times: np.ndarray, bar: float) -> dict:
     return out
 
 
-def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1) -> np.ndarray:
+def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1, end_impact: bool = True) -> np.ndarray:
     """`y` (samples, channels) played to the plan `sections`: the kick, the
     bass and the drums' top held back and let in per section at full
     bandwidth, the rest of the music as generated, a riser into every hit
@@ -368,8 +551,78 @@ def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1) -> n
             _mix(out, r * level * 10 ** (RISER_DB / 20), int(round(s["end"] * SR)) - r.shape[1])
         if s["kind"] in ("hit", "lift") and s["start"] > 0:
             _mix(out, impact(rng, beat) * level * 10 ** (IMPACT_DB / 20), int(round(s["start"] * SR)))
+    end = next((s for s in sections if s["kind"] == "end"), None)
+    if end is not None:
+        out = ring_out(out, specs, G, pm, end["start"], beat, level, rng, end_impact)
     out = out.astype(np.float32)
     return out.T if stereo else out[0]
+
+
+def end_curve(t: np.ndarray, t0: float, seconds: float, beat: float) -> np.ndarray:
+    """The ending's level (dB) at times `t`: 0 until `t0`, then falling in a
+    straight line in dB (a natural, exponential decay) to -30 a little
+    before the edit's end and on to END_FLOOR_DB at it."""
+    t30 = max(t0 + 0.6, seconds - max(0.35 * beat, 0.2))
+    out = np.zeros(len(t))
+    m = (t > t0) & (t <= t30)
+    out[m] = -30.0 * (t[m] - t0) / (t30 - t0)
+    m = t > t30
+    out[m] = -30.0 + (END_FLOOR_DB + 30.0) * np.minimum(1.0, (t[m] - t30) / max(seconds - t30, 1e-3))
+    return out
+
+
+def ring_out(out: np.ndarray, specs: list[np.ndarray], G: np.ndarray, pm: np.ndarray, at: float,
+             beat: float, level: float, rng: np.random.Generator, with_impact: bool = True) -> np.ndarray:
+    """The final hit: the downbeat at `at` plays its first beat as written,
+    then the drums stop and the chord it struck is held (its sustained
+    spectrum frozen, the standard spectral freeze) and rings out to the
+    edit's end, with an impact under the downbeat (`with_impact`: never
+    under music asked to stay even, where a boom would be a hit nobody
+    asked for). `out` is (channels,
+    samples), already arranged; `specs` its channels' spectra before the
+    arrangement's gains `G`."""
+    n = out.shape[1]
+    seconds = n / SR
+    times = np.arange(len(G)) * HOP / SR
+    t0 = at + beat
+    if t0 >= seconds - 0.5:
+        return out
+    take = (times >= at) & (times < at + beat / 2)
+    if not take.any():
+        return out
+    t = np.arange(n) / SR
+    xf = 0.15
+    # The music as written, out over 150 ms after the first beat.
+    u = np.clip((t - t0) / xf, 0.0, 1.0)
+    gate = np.cos(0.5 * np.pi * u)
+    held = []
+    frames = len(G)
+    for S in specs:
+        mag = (np.abs(S[take]) * G[take] * (1 - pm[take])).mean(axis=0)
+        phase = np.exp(2j * np.pi * rng.random((frames, len(mag))))
+        X = (mag[None, :] * phase).astype(np.complex64)
+        held.append(_istft(X, n))
+    held = np.stack(held)
+    # Random phase spreads the chord over every frame: matched to the
+    # level the chord had under the downbeat.
+    a, b = int(at * SR), int(min(n, (at + beat / 2) * SR))
+    mean_sq = lambda x: float(np.mean(x[:, a:b] ** 2)) if b > a else 0.0
+    want = mean_sq(np.stack([_istft(S * G * (1 - pm), n) for S in specs]))
+    have = mean_sq(held)
+    if have > 0:
+        held *= math.sqrt(want / have)
+    curve = 10 ** (end_curve(t, t0, seconds, beat) / 20)
+    fade_in = np.sin(0.5 * np.pi * u)
+    out = out * gate[None, :] + held * (fade_in * curve)[None, :] * (t >= t0 - 1e-9)[None, :]
+    if not with_impact:
+        return out
+    # An impact on the downbeat, ending with the ring.
+    hit = impact(rng, beat) * level * 10 ** (END_IMPACT_DB / 20)
+    k = int(round(at * SR))
+    span = min(hit.shape[1], n - k)
+    if span > 0:
+        out[:, k:k + span] += hit[:, :span] * np.minimum(1.0, curve[k:k + span])[None, :]
+    return out
 
 
 def _sound_ends(power: np.ndarray) -> float:
@@ -759,6 +1012,23 @@ def report(y: np.ndarray, bpm: float | None = None, cue: float | None = None,
         out["acrossCue"] = across(y, cue["start"], 8 * bar)
         if out["acrossCue"].get("chroma") is not None:
             checks["sameMusic"] = out["acrossCue"]["chroma"] >= SAME_CHROMA
+        # On the phrase: every change of the plan on a phrase line counted
+        # from the cue, and no part of the take's own clearly arriving or
+        # leaving part way through a phrase (STRAY_DB or more, the ending's
+        # ring aside); and a real ending (`ending`).
+        end = next((s for s in sections if s["kind"] == "end"), None)
+        until = end["start"] if end else seconds
+        ch = changes(y, beat, cue["start"], until)
+        planned = [{"kind": s["kind"], "t": s["start"], "bar": round((s["start"] - cue["start"]) / bar, 2),
+                    "fromPhrase": round((s["start"] - cue["start"]) / bar
+                                        - PHRASE * round((s["start"] - cue["start"]) / bar / PHRASE), 2)}
+                   for s in sections if s["start"] > 0]
+        out["phrase"] = {"plan": planned, "changes": ch,
+                         "stray": [c for c in ch if c["where"] == "stray" and abs(c["db"]) >= STRAY_DB]}
+        checks["onPhrase"] = (not out["phrase"]["stray"]
+                              and all(abs(p["fromPhrase"]) < 1e-3 for p in planned if p["kind"] != "end"))
+        out["ending"] = {k: v for k, v in ending(y).items() if k != "tail"}
+        checks["ending"] = out["ending"]["pass"]
         # Full band, no lurch, a hit that is not a slam (clarity's bars).
         c = clarity(y, sections, bars=bars)
         out["clarity"] = {k: v for k, v in c.items() if k != "perSecond"}
@@ -768,6 +1038,52 @@ def report(y: np.ndarray, bpm: float | None = None, cue: float | None = None,
         out["checks"] = checks
         out["pass"] = all(checks.values())
     return out
+
+
+# ---------------------------------------------------------------- the ending
+
+# How a track ends, the user on 2026-11-30 ("it doesn't wrap up at all,
+# just stops mid beat"): after its last loud moment it decays for at least
+# ENDING_DECAY s to ENDING_GONE dB under its loud passages, and nothing in
+# that decay falls CUT_STEP dB inside 100 ms from above CUT_ABOVE dB.
+ENDING_LOUD = -12.0
+ENDING_GONE = -40.0
+ENDING_DECAY = 1.0
+CUT_ABOVE = -30.0
+CUT_STEP = 15.0
+
+
+def ending(y: np.ndarray) -> dict:
+    """How `y` ends, read in 100 ms blocks against its loud level (the 90th
+    percentile): when its last loud block is (`lastLoud`), how long it takes
+    from there to fall ENDING_GONE under (`decay`; None when it never does
+    before the file ends), the level it was cut off from (`cutDb`: the
+    highest block that fell CUT_STEP dB into the next, or the last block
+    when it never falls ENDING_GONE; -120 when nothing was cut), and
+    `pass`. Silence after a cut is still a cut: the clear-4 dance take
+    played its full beat to 29.7 s and fell 50 dB inside 100 ms, and the
+    old check read the silence after it as a ring out."""
+    mono = _mono(y)
+    w = int(0.1 * SR)
+    nb = len(mono) // w
+    if nb < 10:
+        return {"pass": False, "decay": None, "cutDb": 0.0, "lastLoud": None}
+    rms = np.sqrt((mono[: nb * w].reshape(nb, w) ** 2).mean(axis=1))
+    db = 20 * np.log10(np.maximum(rms, 1e-9))
+    r = db - float(np.percentile(db, 90))
+    loud = np.where(r >= ENDING_LOUD)[0]
+    last = int(loud[-1]) if len(loud) else 0
+    gone = [j for j in range(last + 1, nb) if r[j] <= ENDING_GONE]
+    decay = round((gone[0] - last) * 0.1, 2) if gone else None
+    cut = -120.0
+    for j in range(last + 1, nb):
+        if r[j - 1] > CUT_ABOVE and r[j - 1] - r[j] >= CUT_STEP:
+            cut = max(cut, float(r[j - 1]))
+    if not gone:
+        cut = max(cut, float(r[-1]))
+    ok = decay is not None and decay >= ENDING_DECAY and cut <= CUT_ABOVE
+    return {"pass": bool(ok), "decay": decay, "cutDb": round(cut, 1),
+            "lastLoud": round((last + 1) * 0.1, 2), "tail": [round(float(v), 1) for v in r[-25:]]}
 
 
 # ---------------------------------------------------------------- clarity
@@ -861,6 +1177,9 @@ def clarity(y: np.ndarray, sections: list[dict] | None = None, steady: bool = Fa
     # before the music first comes within FADE_IN_DB of its median level
     # (2 s at most) are the first notes arriving, not a muffled passage.
     tail = seconds - 3.0
+    ends = [s for s in (sections or []) if s["kind"] == "end"]
+    if ends:
+        tail = min(tail, ends[0]["start"])
     heard = l1[~silent] if (~silent).any() else l1
     med = float(np.median(heard)) if len(heard) else -70.0
     start = 0
@@ -990,6 +1309,11 @@ def _main(argv: list[str]) -> None:
             line += f" break -{r['breakdown']['underHit']}"
         if "lift" in r:
             line += f" lift {r['lift']['overHit']:+}"
+        if "phrase" in r:
+            line += f"  stray {len(r['phrase']['stray'])}"
+        if "ending" in r:
+            e = r["ending"]
+            line += f"  ending {'ok' if e['pass'] else 'NO'} decay {e['decay']} cut {e['cutDb']}"
         if "pass" in r:
             line += "  PASS" if r["pass"] else "  fail " + ",".join(k for k, v in r["checks"].items() if not v)
         if "steady" in r:

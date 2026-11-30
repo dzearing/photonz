@@ -1,0 +1,45 @@
+{
+  "feature": "Reel music moves on the phrase and ends like a song",
+  "epic": "video-sizzle",
+  "task": "reel-music-moves-on-the-phrase-and-ends-like-a-s",
+  "summary": "Made music now changes where a musician would: parts arrive and builds start on the music's own 4 bar lines, counted from the hit. Every take ends on a final hit whose chord rings out to the edit's end instead of stopping dead.",
+  "setup": "Photonz Dev, release Next, no switch changed, music model set up in Settings > Music. Numbers from Scripts/music-model/shape.py (shape.changes, shape.ending) on the 13 request set made today with this change (cache sets/phrase-3) against this morning's (sets/clear-6, epic and emotional epic from clear-6b) and the clear-4 dance take you heard. The app's own takes came from music-peaks-at-the-drop-marker-walk on a probe built with this change, run with the screen locked (forced; it passed all 30 steps).",
+  "switched": {},
+  "try": [
+    {
+      "do": "On the dashboard's Listen page, play the round 'Reel lab 2, on the phrase': five spec ads under their pictures and the dance take you heard, each against today's generator on the same seed."
+    },
+    {
+      "do": "In the Dance pair, listen to where the build starts and to the last 3 s of each side.",
+      "shot": "2026-11-30-on-the-phrase-dance.png"
+    },
+    {
+      "do": "On the Reels page, play 'Reel music on the phrase'. The dotted lines are every 4 bars from the hit: watch the parts come in on them, then the ring out at the end.",
+      "shot": "2026-11-30-on-the-phrase-epic.png"
+    },
+    {
+      "do": "In Photonz Dev open a video of 30 s or more, put the playhead on the reveal, press M, then choose Sequence > Mark as Drop.",
+      "shot": "2026-11-30-on-the-phrase-app-take-sc.png",
+      "shotNote": "Photographed while the Mac was locked. The window is the real one, drawn and driven normally, with one known cost: colours can read dimmed."
+    },
+    {
+      "do": "Choose Sequence > Make Music, set Genre to Dance, click Make, then play the take from 4 s before the drop to the end."
+    }
+  ],
+  "evaluate": [
+    "Does the dance build now start where you expect it, rather than a bar early?",
+    "Does every take in the round finish, with the final hit ringing out under the end card?",
+    "Is a final hit ringing out for 2 to 4 s right for an end card, or would you rather the music play closer to the last frame?",
+    "Does Epic read clearer to you than this morning's?"
+  ],
+  "rough": [
+    "Reproduced first on clear-4/dance.wav: the top came in at 6.8 s, half a bar before the 4 bar line at 7.8 s; the kick stepped up at 14.5 s, a bar before the 8 bar line at 15.6 s; the music played its full beat to 29.7 s and fell 46 dB inside 100 ms (cut from -6.3 dB under its loud level). The cause of the half bar: the bar lines came from the kick's strongest beat, and on four on the floor that was beat 3. On the raw take the model's own parts change exactly 4 and 8 bars from 0 s; the bar finder put the first downbeat at 0.96 s. The stop: the take ran out of audio and was padded with silence, and the old ending check (last quarter second quiet) passed it.",
+    "Phrase lines now come from where the take's own parts change. Every change of the plan lands on a 4 bar line counted from the hit in all 12 planned genres: dance build 12.26 s (bar -4), lift 20.0 (0); energetic build 12.5 (-4), lift 20.0; epic build 5.09 (-16), hit 13.82 (-12), breakdown 22.55 (-8), rebuild 31.27 (-4), lift 40.0; trance build 2.17 (-16), hit 9.13 (-12), breakdown 16.09 (-8), rebuild 23.04 (-4), lift 30.0. Builds are a whole phrase (4 bars; 8 above 160 BPM).",
+    "The take's own changes of 6 dB or more part way through a phrase: none in energetic, epic, dance, fun, trance, ambient and electronic. Tense epic 4, dark epic 6, emotional epic 5, heroic epic 2, dubstep 2, drum and bass 5. That is the model's own writing (a top swell starting a bar and a half before a line, a 2 bar drop out), which arranging cannot move; compose now ranks takes by it and makes up to three more when none is clean. Dark epic was asked for 100 BPM and read as 133.5 (4/3), so its grid may be wrong: left in this task's log, it did not earn a task alone.",
+    "Endings: before, 2 of 13 rang out (fun, drum and bass); energetic, dark epic and electronic were cut from -2 dB, the rest still sounding at -22 to -39 dB when the file ended. Today 13 of 13: a decay of 1.3 to 2.4 s to 40 dB under, nothing cut, the final hit a beat and 1.4 s to 4.5 s before the edit's end. The five ads: 5 of 5 (Teams first landed its hit 1.5 s from the end and rang 0.8 s; the least ring now counts the beat the hit plays first). The app's own four takes in the walk: 4 of 4, decay 2.4 to 2.9 s.",
+    "The final hit falls on a 4 bar line when one is 1.4 s plus a beat to 4.5 s from the end, else on a 2 bar line, else the latest bar line: fun, tense epic and heroic epic end on a 2 bar line, trance on bar 7 and electronic on bar 1 after the hit. A 15 s request (electronic) has no room to put a phrase line on its hit, so it keeps a bar line there.",
+    "Epic clarity, against the take you heard (clear-4): 3 s windows with under 1% of their energy above 4 kHz 10 of 20 > 7 of 20, the quietest 0.0% > 0.4%, quiet to loud spread 13.9 > 9.6 dB, LRA 12.8 > 7.3 LU, and every shape check passes. Real ads sit at 1 to 3%. Two brighter wordings did no better: 'sparkling top end, bright airy synths' cut the under 1% windows to 5 of 20 but failed the full band check on both seeds, so Epic's words are unchanged. The quiet stretches left are the epic family's dark strings, already in generated-music-goes-through-a-real-production-c.",
+    "A take with no moment (Ambient, Peak None) that does not ring out by itself gets the same held chord with no impact under it: the first build put a sub boom under Ambient's last chord, taken out the same hour.",
+    "Telling the model more: a planned take is told 3 s past the edit plus the lead its phrase line needs (Dance at 30 s: 44.9 s told, was 37.6). Each take costs a little more model time for that; the 13 request set took 8.4 minutes (this morning's took 17.6, with more extra takes)."
+  ]
+}

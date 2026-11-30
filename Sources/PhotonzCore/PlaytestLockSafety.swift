@@ -260,6 +260,10 @@ public enum PlaytestLockSafety {
         // of the window, never a name. The first locked run of
         // a-cut-opens-into-its-two-clips-walk is its watch.
         "expectExpandedCut",
+        // Watched 2026-11-30 under a lock: it puts the playhead through the
+        // ruler's own press, never a name, and a forced locked run of
+        // music-peaks-at-the-drop-marker-walk ran all 30 of its steps green.
+        "clickRuler",
         // Added 2026-09-28 by reading, NOT yet watched under a lock: it drives
         // the ruler's own press, drag and release through the editor, the way
         // clickRuler puts the playhead, never a name. The first locked run of
