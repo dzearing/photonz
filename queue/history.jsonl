@@ -20273,3 +20273,14 @@
 {"t":"2026-11-30T16:25:42.164Z","ev":"runner_failed","id":"reel-music-is-never-muffled-and-never-jumps-it-b","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND)"}
 {"t":"2026-11-30T16:25:42.277Z","ev":"task_note","id":"reel-music-is-never-muffled-and-never-jumps-it-b"}
 {"t":"2026-11-30T16:25:43.708Z","ev":"leftovers","id":"reel-music-is-never-muffled-and-never-jumps-it-b","task":"reel-music-is-never-muffled-and-never-jumps-it-b","state":"stashed","count":5,"stash":"f576daceff1ecefdfc4688729d85dcae77149765"}
+{"t":"2026-11-30T16:26:18.657Z","ev":"leftovers_handed","id":"reel-music-is-never-muffled-and-never-jumps-it-b","task":"reel-music-is-never-muffled-and-never-jumps-it-b","count":1}
+{"t":"2026-11-30T16:26:18.659Z","ev":"task_started","id":"reel-music-is-never-muffled-and-never-jumps-it-b","title":"Reel music is never muffled and never jumps: it builds by what plays, not by a filter and a volume ride","priority":"p1-high"}
+{"t":"2026-11-30T16:51:41.057Z","ev":"task_created","id":"generated-music-goes-through-a-real-production-c","priority":"p1-high","title":"Generated music goes through a real production chain, tailored per genre and per part, so it sounds produced rather than raw AI output"}
+{"t":"2026-11-30T16:51:41.186Z","ev":"task_resequenced","id":"generated-music-goes-through-a-real-production-c","from":305,"to":4.7}
+{"t":"2026-11-30T16:55:48.658Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
+{"t":"2026-11-30T17:37:09.504Z","ev":"task_note","id":"generated-music-goes-through-a-real-production-c"}
+{"t":"2026-11-30T17:37:09.580Z","ev":"task_note","id":"reel-music-is-never-muffled-and-never-jumps-it-b"}
+{"t":"2026-11-30T17:37:09.657Z","ev":"task_note","id":"reel-music-is-never-muffled-and-never-jumps-it-b"}
+{"t":"2026-11-30T17:37:09.732Z","ev":"task_note","id":"reel-music-is-never-muffled-and-never-jumps-it-b"}
+{"t":"2026-11-30T17:37:09.809Z","ev":"task_walks","id":"reel-music-is-never-muffled-and-never-jumps-it-b","walks":["music-peaks-at-the-drop-marker-walk"]}
+{"t":"2026-11-30T17:37:09.895Z","ev":"task_done","id":"reel-music-is-never-muffled-and-never-jumps-it-b","from":"in_progress","note":"Reel music builds from parts arriving, the open is the music's body (model intro skipped from 20 s), breakdowns ease in, brighter epic and ambient words. 13 request set vs muffled pass 2: dull seconds 23-70% > 0-30%, level jumps 20 > 2, LRA 9.9-13.6 > 3.8-9.8. Listen round and three reels re-made, muffled ones taken down. Audit queue/audits/2026-11-30-reel-music-never-muffled.json; Scripts/test.sh green; drop marker walk green."}
