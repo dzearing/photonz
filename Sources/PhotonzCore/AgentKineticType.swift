@@ -63,6 +63,9 @@ extension AgentTools {
         "lineHeight": ["type": "number", "minimum": .number(Double(TextContent.lineHeightRange.lowerBound)),
                        "maximum": .number(Double(TextContent.lineHeightRange.upperBound)),
                        "description": "Each line's height as a multiple of the type size: 0.95 for a stacked headline."],
+        "stretch": ["type": "number", "minimum": .number(TextContent.stretchRange.lowerBound),
+                    "maximum": .number(TextContent.stretchRange.upperBound),
+                    "description": "How wide the letters are drawn, percent of the face's own (CSS font-stretch): 75 condensed, 125 expanded, 100 the face's own. Works on the system face and other faces with a width axis; set_keys stretch to animate it."],
         "gradient": ["type": "array", "items": ["type": "string"],
                      "description": "Two or more #RRGGBB colours run through the letters, first to last. Instead of color."],
         "hollow": ["description": "Letters drawn as outlines only, in the colour or gradient: true, or how thick as a share of the type size (0.03 when true; 0.015 fine, 0.06 bold). false fills them again. A loud word hollow beside a filled one.",
@@ -113,6 +116,10 @@ extension AgentTools {
         }
         setting.tracking = args["tracking"]?.doubleValue.map { CGFloat($0) }
         setting.lineHeight = args["lineHeight"]?.doubleValue.map { CGFloat($0) }
+        if let said = args["stretch"] {
+            guard let percent = said.doubleValue else { return fail("stretch is a percent of the face's own width, 50 to 150.") }
+            setting.stretch = TextContent.clampedStretch(percent)
+        }
         switch args["hollow"] {
         case .bool(true)?: setting.hollow = TextContent.defaultHollow
         case .bool(false)?: setting.hollow = 0

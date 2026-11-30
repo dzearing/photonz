@@ -91,7 +91,13 @@ public enum TextMeasurement {
     /// against an average glyph width. Only used where the real thing has not
     /// been installed.
     public static func estimated(_ text: TextContent, _ maxWidth: CGFloat) -> CGSize {
-        let perGlyph: CGFloat = text.weight == .regular ? 0.52 : 0.55
+        var perGlyph: CGFloat = text.weight == .regular ? 0.52 : 0.55
+        // A weight past the named ones and a width dial (`KineticType.swift`)
+        // only where set, so every estimate from before either is unchanged:
+        // black is about a tenth wider than regular, and a face drawn at 60
+        // percent of its width is about two thirds as wide.
+        if let value = text.weightValue { perGlyph = 0.52 + 0.06 * CGFloat((value - 400) / 500) }
+        if let stretch = text.stretch { perGlyph *= CGFloat(0.15 + 0.85 * stretch / 100) }
         // A line spacing tighter than the face's own still leaves room for the
         // letters that reach past it, top and bottom (`TextRasterizer`).
         let natural = text.fontSize * 1.22

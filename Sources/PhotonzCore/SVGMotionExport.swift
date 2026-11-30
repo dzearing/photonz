@@ -211,7 +211,7 @@ enum MotionSVG {
                 }
                 wrap.omitPaint.insert(role)
                 push(" \(role)=\"\(track.base)\"", [track.element])
-            case .blur, .cornerRadius, .shadow, .textSize, .tracking, .glow, .gradientShift, .pathStart,
+            case .blur, .cornerRadius, .shadow, .textSize, .tracking, .fontWeight, .fontStretch, .lineHeight, .glow, .gradientShift, .pathStart,
              .shadowDistance, .shadowDirection, .shadowColor, .shadowOpacity, .glowColor, .glowOpacity,
              .borderWidth, .borderColor,
              .cropLeft, .cropTop, .cropRight, .cropBottom,
@@ -377,7 +377,7 @@ enum MotionSVG {
         case .trimStart, .trimEnd:
             element = "animate"
             attributes = "attributeName=\"stroke-dashoffset\""
-        case .blur, .cornerRadius, .shadow, .textSize, .tracking, .glow, .gradientShift, .pathStart,
+        case .blur, .cornerRadius, .shadow, .textSize, .tracking, .fontWeight, .fontStretch, .lineHeight, .glow, .gradientShift, .pathStart,
              .shadowDistance, .shadowDirection, .shadowColor, .shadowOpacity, .glowColor, .glowOpacity,
              .borderWidth, .borderColor,
              .cropLeft, .cropTop, .cropRight, .cropBottom,
@@ -694,7 +694,7 @@ private extension MotionProperty {
     var isTransform: Bool {
         switch self {
         case .position, .rotation, .scale: true
-        case .opacity, .color, .strokeWidth, .blur, .cornerRadius, .shadow, .textSize, .tracking, .glow, .gradientShift, .pathStart,
+        case .opacity, .color, .strokeWidth, .blur, .cornerRadius, .shadow, .textSize, .tracking, .fontWeight, .fontStretch, .lineHeight, .glow, .gradientShift, .pathStart,
              .shadowDistance, .shadowDirection, .shadowColor, .shadowOpacity, .glowColor, .glowOpacity,
              .borderWidth, .borderColor,
              .cropLeft, .cropTop, .cropRight, .cropBottom,

@@ -142,6 +142,11 @@ public struct TextContent: Hashable, Codable, Sendable {
     /// a commercial sets its loud word in (`KineticType.swift`). Nil for
     /// filled letters, which is every text written before this existed.
     public var hollow: CGFloat?
+    /// How wide the letters are drawn, as a percent of the face's own: the
+    /// width dial of a variable face (the CSS `font-stretch`), 75 condensed,
+    /// 125 expanded. Faces without the dial ignore it. Nil is the face as it
+    /// comes, which is every text written before this existed.
+    public var stretch: Double?
 
     public init(string: String, fontName: String = "SF Pro", fontSize: CGFloat = 24,
                 colorHex: String = "#FFFFFF", weight: TextWeight = .regular,
@@ -200,6 +205,8 @@ public struct TextContent: Hashable, Codable, Sendable {
         runs = try container.decodeIfPresent([TextStyledRun].self, forKey: .runs)
         // Hollow letters postdate everything: older text is filled.
         hollow = try container.decodeIfPresent(CGFloat.self, forKey: .hollow)
+        // A width postdates hollow letters: older text is the face's own width.
+        stretch = try container.decodeIfPresent(Double.self, forKey: .stretch)
     }
 }
 
@@ -211,6 +218,9 @@ extension TextContent {
     public static let trackingRange: ClosedRange<CGFloat> = -0.2...1
     /// The line spacing a person may set, as a multiple of the type size.
     public static let lineHeightRange: ClosedRange<CGFloat> = 0.5...3
+    /// The line spacing words in their face's own spacing are read as, where
+    /// a number is needed: about what the system face draws.
+    public static let usualLineHeight: CGFloat = 1.2
 
     /// The letter spacing in points: what is added after every letter.
     public var trackingPoints: CGFloat { (tracking ?? 0) * fontSize }
@@ -247,6 +257,7 @@ extension TextContent {
     public mutating func keepSetting(of existing: TextContent) {
         tracking = existing.tracking
         lineHeight = existing.lineHeight
+        stretch = existing.stretch
         fillLength = existing.fillLength
         fillShift = existing.fillShift
         onPath = existing.onPath

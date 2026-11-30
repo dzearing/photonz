@@ -220,6 +220,15 @@ techniques for any words and any brand, not designs to copy:
   over the hold, so no line sits dead still. `set_keys` `tracking` (thousandths of
   the type size, as Photoshop counts) from 0 to 150 over the hold spreads a line as
   it breathes; 0 to 400 with opacity going out is a line that tracks out as it fades.
+- **Weight and width are dials.** The system face (and any face with the axes)
+  draws every weight between 100 and 900 and every width between 50 and 150 percent:
+  `stretch: 70` on `add_text` or `set_layer` sets a condensed headline, 125 an
+  expanded one. `set_keys` `weight` from 300 to 900 thickens a word as it lands (pair
+  it with a slam or a pop, landing on the same beat); `set_keys` `stretch` from 100 to
+  140 over the hold opens a word out wide; `set_keys` `lineHeight` (percent of the
+  size) from 90 to 140 opens a stacked headline about its middle. The box follows the
+  words, so nothing wraps on the way. One dial per line: a headline that thickens,
+  stretches and tracks at once reads as noise.
 
 Check each beat with `video_frame` on it and a quarter second before: the words
 are in place on the beat and still arriving before it.

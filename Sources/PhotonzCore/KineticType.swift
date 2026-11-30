@@ -169,6 +169,52 @@ extension TextContent {
     /// A hollow letter's outline in points, nought for filled letters.
     public var hollowPoints: CGFloat { (hollow ?? 0) * fontSize }
 
+    /// How wide letters may be drawn, in percent of the face's own: the CSS
+    /// `font-stretch` range from ultra condensed to as wide as the system
+    /// face goes.
+    public static let stretchRange: ClosedRange<Double> = 50...150
+
+    /// How wide the letters are drawn, in percent: 100 is the face's own.
+    public var resolvedStretch: Double { stretch ?? 100 }
+
+    /// Draw the letters `percent` as wide as the face's own, kept in range;
+    /// the face's own width is no setting at all.
+    public mutating func setStretch(_ percent: Double) {
+        let value = Self.clampedStretch(percent)
+        stretch = value == 100 ? nil : value
+    }
+
+    public static func clampedStretch(_ percent: Double) -> Double {
+        guard percent.isFinite else { return 100 }
+        return min(max(percent, stretchRange.lowerBound), stretchRange.upperBound)
+    }
+
+    /// The box these words need once something about how they are set
+    /// changed from `was` (the words the box was made for) to how they are
+    /// now: as much wider as the words measure wider, away from the edge they
+    /// are aligned to, and as much taller about its middle. A keyed weight,
+    /// width or line height runs through here so the words never wrap or get
+    /// cut off on the way. Measured, on one line per written line, with the
+    /// app's own measure (`TextMeasurement`).
+    public func frame(_ box: CGRect, resetFrom was: TextContent) -> CGRect {
+        func size(_ text: TextContent) -> CGSize {
+            var text = text
+            text.staysOnOneLine = nil
+            text.reveal = nil
+            return TextMeasurement.size(of: text, wrappingAt: .greatestFiniteMagnitude)
+        }
+        let before = size(was), after = size(self)
+        guard before.width > 0, before.height > 0 else { return box }
+        let width = max(1, box.width * after.width / before.width)
+        let height = max(1, box.height * after.height / before.height)
+        let x: CGFloat = switch usedAlignment {
+        case .left: box.minX
+        case .right: box.maxX - width
+        case .center: box.midX - width / 2
+        }
+        return CGRect(x: x, y: box.midY - height / 2, width: width, height: height)
+    }
+
     /// A letter spacing a person may set, in em.
     public static func clampedTracking(_ value: Double) -> CGFloat {
         guard value.isFinite else { return 0 }
@@ -336,6 +382,8 @@ public struct AgentTypeSetting: Hashable, Sendable {
     /// Letters as outlines this thick, a share of the type size; nought fills
     /// them again.
     public var hollow: CGFloat?
+    /// How wide the letters are drawn, in percent of the face's own.
+    public var stretch: Double?
     /// Words set apart; given, they replace the ones set apart before.
     public var emphasis: [AgentEmphasis] = []
     public var reveal: AgentTextReveal?
@@ -346,7 +394,8 @@ public struct AgentTypeSetting: Hashable, Sendable {
 
     /// Whether the words take more or less room, so their box is measured again.
     public var changesTheMeasure: Bool {
-        weight != nil || weightValue != nil || tracking != nil || lineHeight != nil || !emphasis.isEmpty
+        weight != nil || weightValue != nil || tracking != nil || lineHeight != nil || stretch != nil
+            || !emphasis.isEmpty
     }
 
     /// Writes the setting onto `text`, or says which words of the emphasis
@@ -360,6 +409,7 @@ public struct AgentTypeSetting: Hashable, Sendable {
         }
         if let tracking { text.tracking = tracking == 0 ? nil : tracking }
         if let lineHeight { text.lineHeight = lineHeight }
+        if let stretch { text.setStretch(stretch) }
         if let hollow {
             text.hollow = hollow > 0
                 ? min(max(hollow, TextContent.hollowRange.lowerBound), TextContent.hollowRange.upperBound)

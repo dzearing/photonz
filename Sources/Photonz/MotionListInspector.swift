@@ -778,7 +778,7 @@ enum MotionEntry {
         case .strokeWidth, .blur, .cornerRadius, .shadow, .shadowDistance, .glow, .borderWidth, .textSize,
              .backgroundBlur, .depth, .pivotDepth, .cameraDepth, .cameraX, .cameraY:
             DocumentUnit.word
-        case .position, .color, .shadowColor, .glowColor, .borderColor, .tracking,
+        case .position, .color, .shadowColor, .glowColor, .borderColor, .tracking, .fontWeight, .fontStretch, .lineHeight,
              .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast: nil
         }
     }

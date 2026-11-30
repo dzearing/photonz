@@ -877,12 +877,17 @@ public enum TextRasterizer {
         // A weight past the four named ones (`KineticType.swift`) is its own
         // face: black, light, or a number between.
         let trait = text.weightValue.map(TextWeight.fontWeightTrait(css:)) ?? text.weight.fontWeightTrait
-        let key = FontFaceKey(fontName: text.fontName, trait: trait)
+        // A width dial (`KineticType.swift`), to the quarter percent a key
+        // turns it in.
+        let stretch = text.stretch.map { (TextContent.clampedStretch($0) * 4).rounded() / 4 }
+        let key = FontFaceKey(fontName: text.fontName, trait: trait, stretch: stretch)
         let descriptor: CTFontDescriptor?
         if let cached = faceCache.resolved(key) {
             descriptor = cached
         } else {
-            descriptor = resolveDescriptor(fontName: text.fontName, trait: trait)
+            descriptor = resolveDescriptor(fontName: text.fontName, trait: trait).map { face in
+                stretch.map { widened(face, to: $0) } ?? face
+            }
             faceCache.store(key, descriptor)
         }
         if let descriptor {
@@ -913,6 +918,23 @@ public enum TextRasterizer {
                 [kCTFontTraitsAttribute: [kCTFontWeightTrait: trait]] as CFDictionary)
         }
         return bestFaceDescriptor(fontName: fontName, target: trait)
+    }
+
+    /// The variable-font axis for how wide letters are drawn.
+    private static let widthAxis = NSNumber(value: 0x7764_7468)   // 'wdth'
+
+    /// `face` drawn `percent` as wide as its own, where it has a width dial;
+    /// a face without one comes back as it is. Turning the dial keeps the
+    /// weight the face was chosen at.
+    private static func widened(_ face: CTFontDescriptor, to percent: Double) -> CTFontDescriptor {
+        let font = CTFontCreateWithFontDescriptor(face, 12, nil)
+        guard let axes = CTFontCopyVariationAxes(font) as? [[String: Any]],
+              let axis = axes.first(where: {
+                  ($0[kCTFontVariationAxisIdentifierKey as String] as? NSNumber) == widthAxis
+              }) else { return face }
+        let low = (axis[kCTFontVariationAxisMinimumValueKey as String] as? NSNumber)?.doubleValue ?? percent
+        let high = (axis[kCTFontVariationAxisMaximumValueKey as String] as? NSNumber)?.doubleValue ?? percent
+        return CTFontDescriptorCreateCopyWithVariation(face, widthAxis, CGFloat(min(max(percent, low), high)))
     }
 
     /// The CoreText UI-font type backing a system display name, or nil for a
@@ -980,7 +1002,16 @@ public enum TextRasterizer {
     private struct FontFaceKey: Hashable {
         let fontName: String
         let trait: CGFloat
+        var stretch: Double?
     }
+
+    /// How many faces are remembered before the memory starts over: a weight
+    /// or a width keyed over a reel asks for a new face on every frame, and
+    /// each is cheap to find again.
+    static let rememberedFaceLimit = 512
+
+    /// How many faces are remembered now.
+    static var rememberedFaceCount: Int { faceCache.count }
 
     /// A resolved (family, weight) → face descriptor cache. CTFontDescriptor is
     /// immutable and thread-safe, and every access here is serialized by `lock`,
@@ -1000,7 +1031,13 @@ public enum TextRasterizer {
 
         func store(_ key: FontFaceKey, _ value: CTFontDescriptor?) {
             lock.lock(); defer { lock.unlock() }
+            if entries.count >= TextRasterizer.rememberedFaceLimit { entries.removeAll(keepingCapacity: true) }
             entries[key] = value
+        }
+
+        var count: Int {
+            lock.lock(); defer { lock.unlock() }
+            return entries.count
         }
     }
 

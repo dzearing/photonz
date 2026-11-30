@@ -52,6 +52,19 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// widens with the words, away from the edge they are aligned to, so they
     /// never wrap on the way (`KineticType.swift`).
     case tracking
+    /// How heavy its letters are, on the CSS 100 to 900 scale: a headline
+    /// that thickens as it lands is this going from 300 to 900. The system
+    /// face's weight is a dial, so every value between is its own weight;
+    /// a face with only a few weights steps between them. Words only.
+    case fontWeight = "weight"
+    /// How wide its letters are drawn, in percent of the face's own: a word
+    /// that stretches out on the drop is this going from 100 to 150. Faces
+    /// without a width dial ignore it. Words only.
+    case fontStretch = "stretch"
+    /// How tall each of its lines is, in percent of the type size: a stack
+    /// of lines opening up as it holds is this going from 90 to 140. The box
+    /// grows taller about its middle with it. Words only.
+    case lineHeight
     /// Where the ramp through its words sits, as a percent: nought puts the
     /// ramp's start on the first letter, 100 its end on the last
     /// (`TextContent.fillShift`). A title sweeping colour through its words
@@ -152,6 +165,9 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .shadow: "Shadow size"
         case .textSize: "Text size"
         case .tracking: "Tracking"
+        case .fontWeight: "Weight"
+        case .fontStretch: "Width"
+        case .lineHeight: "Line height"
         case .gradientShift: "Gradient position"
         case .pathStart: "Path start"
         case .glow: "Glow size"
@@ -285,7 +301,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
          .position, .rotation, .scale, .color,
          .strokeWidth, .trimStart, .trimEnd,
          .cornerRadius, .shadowDistance, .shadowDirection, .shadowColor, .shadowOpacity, .shadow,
-         .glowColor, .glowOpacity, .glow, .borderColor, .borderWidth, .textSize, .tracking, .gradientShift, .pathStart,
+         .glowColor, .glowOpacity, .glow, .borderColor, .borderWidth, .textSize, .tracking, .fontWeight, .fontStretch, .lineHeight,
+         .gradientShift, .pathStart,
          .cropLeft, .cropTop, .cropRight, .cropBottom,
          .cameraPerspective, .cameraDepth, .cameraX, .cameraY]
         // A grade changes the picture's colours, which nothing else here
@@ -380,6 +397,14 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
             return layer.text.map { .number(Double($0.fontSize)) }
         case .tracking:
             return layer.text.map { .number(Double($0.tracking ?? 0) * 1000) }
+        case .fontWeight:
+            return layer.text.map { .number($0.resolvedWeightValue) }
+        case .fontStretch:
+            return layer.text.map { .number($0.resolvedStretch) }
+        case .lineHeight:
+            // Words in their face's own spacing read as the spacing a face
+            // is usually drawn with, about a fifth more than the type size.
+            return layer.text.map { .number(Double($0.lineHeight ?? TextContent.usualLineHeight) * 100) }
         case .gradientShift:
             guard let text = layer.text, text.fillPaint != nil else { return nil }
             return .number((text.fillShift ?? 0) * 100)
@@ -1477,6 +1502,27 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             return LayerMotion(property: property, from: .number(now), to: .number(to),
                                timing: MotionTiming(startMS: 0, durationMS: 600),
                                curve: .easeInOut, repeats: plays)
+        case .fontWeight:
+            // The words thicken from a light cut to where they are set, the
+            // way a headline lands heavy.
+            let now = if case let .number(number) = current ?? .number(400) { number } else { 400.0 }
+            return LayerMotion(property: .fontWeight, from: .number(max(100, now - 400)), to: .number(now),
+                               timing: MotionTiming(startMS: 0, durationMS: 800),
+                               curve: .easeOut, repeats: plays)
+        case .fontStretch:
+            // The letters open out wide from where they are set.
+            let now = if case let .number(number) = current ?? .number(100) { number } else { 100.0 }
+            return LayerMotion(property: .fontStretch, from: .number(now),
+                               to: .number(min(TextContent.stretchRange.upperBound, now + 40)),
+                               timing: MotionTiming(startMS: 0, durationMS: 1200),
+                               curve: .easeOut, repeats: plays)
+        case .lineHeight:
+            // The lines open up from where they are set, the slow spread of
+            // a held stack.
+            let now = if case let .number(number) = current ?? .number(120) { number } else { 120.0 }
+            return LayerMotion(property: .lineHeight, from: .number(now), to: .number(now + 30),
+                               timing: MotionTiming(startMS: 0, durationMS: 2400),
+                               curve: .easeOut, repeats: plays)
         case .tracking:
             // The line tracks out: its letters drift apart from where they
             // are set, the slow spread a held headline lives on.
@@ -1813,6 +1859,28 @@ extension MotionProperty {
             text.tracking = now == 0 ? nil : now
             moved.content = .text(text)
             moved.frame = text.frame(moved.frame.standardized, trackedFrom: was, to: now)
+        case let (.fontWeight, .number(css)):
+            guard var text = moved.text else { break }
+            let was = text
+            // To a whole weight: a step nobody can see, and it keeps the
+            // faces the renderer has to find to one per weight.
+            text.setWeight(value: TextContent.clampedWeight(css).rounded())
+            moved.content = .text(text)
+            if text.onPath == nil { moved.frame = text.frame(moved.frame.standardized, resetFrom: was) }
+        case let (.fontStretch, .number(percent)):
+            guard var text = moved.text else { break }
+            let was = text
+            // To a quarter of a percent, for the same reason.
+            text.setStretch((TextContent.clampedStretch(percent) * 4).rounded() / 4)
+            moved.content = .text(text)
+            if text.onPath == nil { moved.frame = text.frame(moved.frame.standardized, resetFrom: was) }
+        case let (.lineHeight, .number(percent)):
+            guard var text = moved.text else { break }
+            let was = text
+            let range = TextContent.lineHeightRange
+            text.lineHeight = min(max(CGFloat(percent) / 100, range.lowerBound), range.upperBound)
+            moved.content = .text(text)
+            if text.onPath == nil { moved.frame = text.frame(moved.frame.standardized, resetFrom: was) }
         case let (.textSize, .number(points)):
             // The type grows and so does the box it is set in, about the box's
             // middle, so the words neither wrap nor get cut off on the way up.

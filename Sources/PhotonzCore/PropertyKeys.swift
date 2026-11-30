@@ -270,7 +270,7 @@ extension Layer {
                     }
                 }
             }
-            for property in [MotionProperty.textSize, .tracking, .gradientShift, .pathStart] + MotionProperty.cropEdges
+            for property in [MotionProperty.textSize, .tracking, .fontWeight, .fontStretch, .lineHeight, .gradientShift, .pathStart] + MotionProperty.cropEdges
             where keyStill(property) != nil {
                 list.append(.motion(property))
             }

@@ -84,6 +84,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var lineHeight: Double?
         /// How thick the outline of hollow letters is, a share of the size.
         public var hollow: Double?
+        /// How wide the letters are drawn, percent of the face's own.
+        public var stretch: Double?
         /// The ramp through the letters, first colour to last.
         public var gradient: [String]?
         /// Words set apart, as said to add_text.
@@ -616,6 +618,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
             said.tracking = text.tracking.map { Double($0) }
             said.lineHeight = text.lineHeight.map { Double($0) }
             said.hollow = text.hollow.map { Double($0) }
+            said.stretch = text.stretch
             said.gradient = text.fillPaint?.orderedStops.map(\.hex)
             let words = text.string as NSString
             let runs = text.runsFittingTheWords.map { run in
