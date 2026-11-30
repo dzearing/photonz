@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 4,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T14:09:38.984Z",
-  "updated": "2026-11-30T14:10:38.844Z",
+  "updated": "2026-11-30T16:25:43.782Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-11-30, on the new reel music: \"grossly horrible reel music changes. the intro is excessively muffled. Then suddenly its all loud and clear. i do not every want muffled. it sounds low fidelity. i really really don't think this was a good improvement on the music. and the 365 copilot with the epic syphonic orchestra? wrong music. and holy shit the volume and quality just jumps and jumps...... horrible\". Landed by 7069827f2 (Reel music builds: one generation arranged to an energy plan) and 2fce8f087 (Reel music pass 2). shape.py's OPEN/PULL/BREAKDOWN/BUILT dicts (lines about 50 to 60) set lp and a level ride of -5 to -12.5 dB against the hit; arrange() applies them. One generation fixed the change of song; the arrangement on top made it muffled and lurching. Reel lab batch 3 was running on this generator when this was filed and chose to use the cue arrangement: its ads need re-scoring once this lands.",
@@ -34,7 +34,41 @@
     {
       "t": "2026-11-30T14:10:38.839Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-30T14:44:58.373Z",
+      "note": "Reproduced (shape.clarity, 1 s windows): pass 2 reel 0.0% above 4 kHz for its first 18 s then -21 to -10 LUFS by 22 s, its ambient part 0.0% throughout, LRA 12.1; Copilot take A (ad-1-a) 0.0% above 4 kHz 0-12 s and 25-32 s, 3 s loudness -22 -> -11 at 13-16 s, -11 -> -21 at 23-26 s, -21 -> -11 at 32-36 s, six lurches over 4 dB in 2 s, LRA 11.3. Real music sits at 1-3% above 4 kHz (brand refs median 0.1-5%), so the bar is relative to each take's own hits as the task says."
+    },
+    {
+      "t": "2026-11-30T14:44:58.457Z",
+      "note": "Built: shape.arrange no longer filters or rides: per section it holds back the kick (percussive below ~250 Hz), the bass (sustained below ~150 Hz) and, only in a breakdown, the drums' top, stepped bar by bar through a build, plus a 2 beat kick and bass gap before each hit; master.py's planned path no longer pushes held back sections down up to 8 dB. shape.clarity measures the task's bars (per 1 s share above 4 kHz vs half the hits' median, 3 s loudness steps over 4 dB in 2 s off a planned hit, hit 1 to 6 dB over the build's end, build up 0.5 dB over its last two bars, nothing 6 dB under the hit but one breakdown, LRA <= 8 / ambient <= 4) and report() folds them into its checks; compose chooses takes by them and makes up to 3 more while none is clear. Tried and dropped: back-loaded build curves (lose the hit), a 'full and bright from the first bar' phrase on the words (no better on 18 takes: dance worse, epic same)."
+    },
+    {
+      "t": "2026-11-30T15:20:55.162Z",
+      "note": "USER NOTE: energetic and epic 'are improved for sure, energetic is better, epic probably needs a little more clarity'. Dance (clear-4) is bad: layers half a bar early, the build a bar early, stops dead. Filed as reel-music-moves-on-the-phrase-and-ends-like-a-so (seq 4.5)."
+    },
+    {
+      "t": "2026-11-30T15:21:05.651Z",
+      "note": "Correction: the follow-up's id is reel-music-moves-on-the-phrase-and-ends-like-a-s."
+    },
+    {
+      "t": "2026-11-30T16:25:42.159Z",
+      "note": "runner failed (exit 143, attempt 1): API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND)"
+    },
+    {
+      "t": "2026-11-30T16:25:42.274Z",
+      "note": "Runner stopped by a person, not a failure: the runner lost its connection to the API (ENOTFOUND) at 08:22 and sat stuck; restarting it on the same task"
+    },
+    {
+      "t": "2026-11-30T16:25:43.781Z",
+      "note": "ran out of turn with 5 file(s) still changed: Scripts/music-model/compose.py, Scripts/music-model/shape.py, Scripts/music-model/test_shape.py, Scripts/music-score/prompts.json, Sources/PhotonzCore/MusicGenre.swift. Put aside so the next task started clean; restore with `git stash apply f576daceff1ecefdfc4688729d85dcae77149765` before carrying on."
     }
   ],
-  "started": "2026-11-30T14:10:38.838Z"
+  "started": "2026-11-30T14:10:38.838Z",
+  "failures": 1,
+  "lastError": {
+    "at": "2026-11-30T16:25:42.158Z",
+    "exit": 143,
+    "message": "API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND)"
+  }
 }
