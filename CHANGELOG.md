@@ -2,6 +2,20 @@
 
 All notable user-visible changes. Format: `## <version> — <date>`, newest first.
 
+## 0.26.0 — 2026-11-30
+
+**Photonz writes music (Next).** Sequence > Make Music scores your edit with an original instrumental made on your Mac, to its length, with its biggest moment where you want it. Pick from thirteen styles made for product reels, from energetic and epic to ambient and drum and bass. Each piece is one song in one key from start to finish, mixed and mastered, and it builds by bringing parts in rather than turning the volume up. You can try other takes and keep the one that fits. Settings > Music downloads the model once.
+
+**Type that hits (Next).** Titles can arrive a letter, word or line at a time: slam, pop, spin, fly in from depth, or thicken from a hairline to black as they land. Weight, width, line height and letter spacing can all move, a key word can stand apart in its own size and colour, and an entrance can land on a beat of the music.
+
+**Transitions that finish cleanly.** A transition between framed shots fades the outgoing shot away, with no element blinking out and no hard edge where the shots overlap. 3D transitions ease in and out instead of slamming or spinning through black, and changing a clip's speed keeps the next cut and its transition.
+
+**Agents make better videos.** The Photonz skill now walks an agent through a launch reel: planning it by the second, type that leads each beat, music scored to the cut, transitions on every cut, and a final check like a viewer. Agents can reach a reel's sound, timing, spotlight and effects, and make music themselves.
+
+**Smoother scrubbing and playback.** Dragging the playhead, zooming and scrolling a wide timeline, and playing a 50 track edit all keep up at your display's pace. Sound clips that meet play straight through, and sound carries on when your Mac's output changes.
+
+**Fixes worth naming.** Closing a window stops its video and sound at once. A video opened from Finder goes straight into its own window, playing. Every line of a title shows after a restyle or longer words. Corner toasts are smaller and leave sooner.
+
 ## 0.25.0 — 2026-11-25
 
 **Video editing is much faster.** A timeline with 50 tracks and 100 clips scrolls, zooms and edits within a single frame, and ten recordings on screen at once never flash. Edits made while a video plays land right away and keep it playing, a pick no longer stalls playback, and long edits open, play and export faster while using less memory.
