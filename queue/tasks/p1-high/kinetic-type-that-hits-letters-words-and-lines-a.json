@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10.4,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.682Z",
-  "updated": "2026-11-30T05:03:19.668Z",
+  "updated": "2026-11-30T05:03:34.466Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nOverlaps: keynote-clean-soft-gradient-glass-kinetic-bold-t (done) redesigned title looks from a reference board; reuse its colour and type rules. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.\n\nUser, 2026-11-29 11:50 on the OneDrive ad of reel lab batch 2: \"the onedrive one is not fun at all, the text feels like close captioning and not typography in a professional commercial\". Moved up from seq 180 to 10.4 (after the reel lab, before the music build task) so the next reels have real type.\n\n2026-11-29, the user on the batch 2 Copilot ad: \"one other thing - on the copilot take, again, the typography is small, bland, can't be read, doesn't convey a message.\" Measured: benefit lines about 4.6% of frame height, bottom centre, under a screenshot, identical treatment on all five beats. 'again' means the OneDrive note applies to every ad, not one.",
@@ -129,6 +129,10 @@
     {
       "t": "2026-11-30T05:03:19.667Z",
       "note": "Still open (task stays pending, not carried to a new task): the OneDrive re-cut judged side by side by the user (reel-lab-batch-3-five-more-microsoft-product-ads does the re-cut with these tools); keyable weight and the width axis, per-piece weight motion; a person's panel for hollow, a word set apart and weights past bold; reach through add_title parts (set_layer on a title's words works, change_part is about painted parts); runs following words while typing. Left rough, under the bar: a slam with 0.5 s stagger lets the falling word cover the one before for a few frames (a technique choice, skill says one slam per line); bordered hollow letters keep the older per-shape outline."
+    },
+    {
+      "t": "2026-11-30T05:03:34.465Z",
+      "note": "Pass 2 shipped (f5d9deebd): Slam In, Pop In, Spin In per piece, hollow letters, keyed tracking, jitter bar met on moving letters (0.003 / 0.05 px), 30 s reel on music measured against the bar. Still open: the user's side by side of the OneDrive re-cut (batch 3 makes it), keyable weight/width, a person's panel for hollow and emphasis, add_title part reach."
     }
   ],
   "started": "2026-11-30T04:09:17.867Z",

@@ -20013,3 +20013,4 @@
 {"t":"2026-11-30T05:03:19.588Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
 {"t":"2026-11-30T05:03:19.669Z","ev":"task_note","id":"kinetic-type-that-hits-letters-words-and-lines-a"}
 {"t":"2026-11-30T05:03:19.751Z","ev":"task_note","id":"reel-lab-batch-3-five-more-microsoft-product-ads"}
+{"t":"2026-11-30T05:03:34.467Z","ev":"task_pending","id":"kinetic-type-that-hits-letters-words-and-lines-a","from":"in_progress","note":"Pass 2 shipped (f5d9deebd): Slam In, Pop In, Spin In per piece, hollow letters, keyed tracking, jitter bar met on moving letters (0.003 / 0.05 px), 30 s reel on music measured against the bar. Still open: the user's side by side of the OneDrive re-cut (batch 3 makes it), keyable weight/width, a person's panel for hollow and emphasis, add_title part reach."}
