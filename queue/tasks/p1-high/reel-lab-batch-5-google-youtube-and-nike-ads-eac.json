@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 56,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T04:02:16.350Z",
-  "updated": "2026-12-01T04:42:01.893Z",
+  "updated": "2026-12-01T07:13:05.729Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by reel-lab-batch-4-microsoft-edge-loop-clipchamp-d on 2026-11-30. Start from queue/audits/2026-11-30-reel-lab-4/ (README, BRIEF.md, ADS.md, grades.json, REFS-*.md) and the working scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-4/<n>/ (copies of /tmp/reellab4/<n>/). Batch 4's lessons: research every brand first in parallel (one agent each: two films, facts, 6 to 14 clean clips, lockup), then build one at a time; a type face that matches the brand and is openly licensed (batch 4 installed Selawik, Microsoft's OFL stand-in for Segoe, after the user said SF Pro felt foreign; for Google check which of its faces are under OFL, for Nike use an open condensed grotesque), never the brand's own wordmark set as type; ffmpeg reads Photonz exports' audio 0.044 s late (an-exported-video-s-sound-lines-up-with-the-pict), so never shift sound to match ffmpeg; tune riser, impact and pops to the take's key; heroic epic took 334 takes to hold a key, epic 234 with none passing raw, so word the prompt for one key from the first batch; measure LUFS before the judge.",
@@ -29,6 +29,45 @@
     {
       "t": "2026-12-01T04:42:01.892Z",
       "note": "Sound effects: use the new way in queue/audits/2026-11-30-reel-lab-4/BRIEF.md and Scripts/reel-sfx/README.md (from reel-sound-effects-that-belong-to-the-music-vari): few, at story beats only, cut from the chosen take with derive.py, levelled and limited with the music by score.py into one score.wav, measured by measure.py; batch 4's ffmpeg clicks and /tmp/reellab4/sfx riser and impact are retired."
+    },
+    {
+      "t": "2026-12-01T05:06:18.052Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T05:09:35.314Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-01T05:09:35.400Z",
+      "note": "Plan: three research agents in parallel (Google, YouTube, Nike: two films each, facts, clips, lockups, an open type face), then one builder agent per ad, one at a time, on the probe (0.26.0 at 63b69f43d), then one judge and one fix pass. Chose genres: Google fun (118), YouTube energetic (128), Nike tense (minor allowed, the user graded tense 4) because no two alike in the batch and they fit each brand's mood; Nike tense also avoids the 234 to 334 take key hunts epic and heroic epic needed. Briefs: queue/audits/2026-11-30-reel-lab-5/ADS.md and BRIEF.md."
+    },
+    {
+      "t": "2026-12-01T05:46:41.291Z",
+      "note": "5.1 Google (Pixel 11, Ask more of your phone, 30 s, fun) finished and posted (private reel + Listen pair, document d2). 16 hard cuts on 118 bpm beats, the phone filling the frame on 10 of 13 shots before the end card; reveal (the fan of every colour, 'Pick yours.') on the take's hit at 22.37 s (+8.1 dB). Music: 55 takes (12 single, 43 arranged); the first 13 arranged came out F or C major until the prompt named the chords ('only the bright chords D, G and A'); chosen take 40 D major 6/6, keyfit 1.0, seam 1.44, 118 steady, no muffled section (energy over 2 kHz 29 to 31 dB in every bar). Sound effects: 7, all from the take via score.py, each inside its bar (taps -5 to -6, whooshes -4 and -5, riser +1.7, hit +2.4 dB). Type in Google Sans Flex (OFL), caps 8.4 to 14.3%. Blink 0. Exports -15.4 LUFS. End: Google's ask-more card, the dark Pixel 11 Pro lockup, the G. Gaps: shapes have no gradient fill; add_text shadow only true/false; make_music asked for 6 made 7 once."
+    },
+    {
+      "t": "2026-12-01T06:17:35.981Z",
+      "note": "5.2 YouTube (From zero views, 30 s, energetic) finished and posted (private reel + Listen pair, document d3). 22 shots, all hard cuts on 128 bpm beats, YouTube's own screens filling the frame on 14 of 22; reveal (the view counter racing to 267.6K) on the hit at 22.50 s (+10.6 dB in the export). Music: 99 takes (66 arranged, 33 single); A and D major wording gave F# minor nearly every time, 'G major, only the bright major chords G, C and D, ends on G' fixed it; 4 passed; chosen take 85 G major 6/6, keyfit 1.0, 128 steady, seam 1.11. The app's arranger pulls kick and bass out at 15 s and rebuilds into the cue (a 5.6 dB dip, brighter not muffled). Sound effects: 8 from the take, every one inside its bar (worst +2.4 dB at the hit, quietest -6). Type in Roboto Condensed Black, caps 13 to 19.4%, red key word per line. Blink 0. Exports -15.4 LUFS. End: 'GIVE EVERYONE A VOICE.' on black, then the black YouTube lockup pushed 100 to 104. Gaps: first 3 frames blank (a reveal cannot start before 0); set_layer cannot change alignment; speed only in fixed steps; the bike shot soft after a 2x crop."
+    },
+    {
+      "t": "2026-12-01T06:49:00.235Z",
+      "note": "5.3 Nike (Let your fire run, 30 s, tense) finished and posted (private reel + Listen pair, document d4). 16 shots, 15 hard cuts on the 120 bpm beat grid, night fog to fire; the shoe fills the frame on 5 of 15 shots (Nike has no screens; its own bodies and shoes fill every frame); a held breath 20.5 to 22 s then the hit on the slow motion shoe strike at 22.01 s (+7 dB). Music: 108 takes (18 single, 90 arranged); 'D minor throughout, only the chords Dm, Bb, F and C' still gave about half major takes; chosen take 83 D minor, keyfit 1.0, 120 steady, seam 1.59. Sound effects: 7 from the take, all inside their bars (+2.4 dB riser and hit, taps -5 to -6, whooshes -4). Type in Barlow Condensed Black, caps 16 to 18%. Blink 0. Exports -15.4 LUFS. End: a red wash into Nike Running's RUN Swoosh lockup, its last frame held 28 to 30 s. Gaps: no blend mode or duotone for the red; the lockup clip is 2.5 s so its end is a held still; both type bar scripts misread white type on photographs (builder wrote typebar_white.py); a text added after the first add_shape landed on that shape's own track."
+    },
+    {
+      "t": "2026-12-01T06:59:10.361Z",
+      "note": "Judge (one agent, batch 4's method and JSON shape): Google 5.5, YouTube 5, Nike 6; batch 5.5 of 10 (batch 4 5.2 first judged, 5.6 after fixes). References: Google 8 and 7, YouTube 8 and 7, Nike 9 and 8. Lines: hook 4.0, footage 4.0, motion 3.33, type 4.0, transitions 3.33, music 3.33, sound 3.0, pacing 4.0, colour 3.67, ending 4.0. No false claims. Chose to edit the judge's music fixes before sending them back: it asked Google's opening 8 dB down and long ducks, which is the lowered-volume shape the user rejected on 2026-11-30 ('you add elements, you don't reduce volume'), so each builder makes only short clean breaths before a hit (Nike's one bar near silence, as Nike's own film does) in score.py, and YouTube lifts its 15 s sag instead. Fixes sent back to the three builders in parallel, each in its own document."
+    },
+    {
+      "t": "2026-12-01T07:13:05.602Z",
+      "note": "Fixes applied once in parallel and re-judged: Google 6, YouTube 5, Nike 6.5; batch 5.83 of 10 (lines: hook 4.0, footage 4.0, motion 3.67, type 3.67, transitions 3.33, music 4.0, sound 3.67, pacing 4.33, colour 4.0, ending 4.0). Made worse by the fixes: YouTube's early lines write on over the outgoing shot for 0.2 s at four cuts; Nike's faster build repeats three shots and its half speed lockup ghosts; Google has one black frame at 10.70 s. Posted reels replaced with the fixed versions, Listen rounds remade under the new pictures. Looked at: every builder's check frames (hook, reveal, end card) and the posted reels at 0 and 18.6 s, which show the fixes in place. Rough items: all in the audit's rough list; YouTube's early type kept as rough (one fix pass only) and carried into batch 6's checklist ('no type line ever writes on over the shot before its cut'); gaps folded into screen-recordings-sit-on-a-designed-backdrop-no, an-agent-can-change-what-it-made-fonts-captions and every-reel-feature-photonz-already-has-is-reacha; filed find-out-why-moving-a-clip-onto-another-track-so (p2, not reproduced) and reel-lab-batch-6-spotify-airbnb-and-duolingo-ads."
+    },
+    {
+      "t": "2026-12-01T07:13:05.727Z",
+      "note": "Three private spec ads built one at a time on the probe and posted with --private, each with its two best takes on the Listen page under the picture: 5.1 Google Pixel 11 (fun, D major, Google Sans Flex), 5.2 YouTube (energetic, G major, Roboto Condensed), 5.3 Nike (tense, D minor, Barlow Condensed); each 15 to 24 cuts, the brand's own footage filling the frame on 10 of 13, 14 of 22 and every shot, ending on the brand's own lockup once. Judged against two brand films each (7 to 9), fixes applied once, re-judged: 6, 5, 6.5, batch 5.83 (batch 4 5.6). Every export -15.4 LUFS, blink 0, type bar passing, every sound effect cut from its song and inside its bar (measures in the audit). Audit queue/audits/2026-11-30-reel-lab-5.json and README; filed batch 6 and a p2 move question."
     }
-  ]
+  ],
+  "started": "2026-12-01T05:06:18.051Z",
+  "walks": [],
+  "completed": "2026-12-01T07:13:05.728Z"
 }

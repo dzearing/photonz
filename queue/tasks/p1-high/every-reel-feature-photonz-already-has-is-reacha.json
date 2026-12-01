@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-11-30T21:23:18.409Z",
+  "updated": "2026-12-01T07:11:23.641Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -95,6 +95,10 @@
     {
       "t": "2026-11-30T21:23:18.408Z",
       "note": "Reel lab 3 (2026-11-30), still true on 0.26.0: a still picture cannot go on a video, so the art cards, the Activate dialog, two deck titles and the end lockups were held as clips with still2clip.sh (ffmpeg loop), eight times across three ads; the judge marked the held ones dead still until each got a Linear push."
+    },
+    {
+      "t": "2026-12-01T07:11:23.640Z",
+      "note": "Reel lab 5 (2026-11-30): clip speed only in 25/50/100/200% steps for an agent (a 1.08x stretch on YouTube's view counter was not possible; the Nike builder first thought there was no speed at all, so set_speed is hard to find); make_music asked for takes 6 made 7 to 9 in a batch for all three builders and answers with every take so far."
     }
   ],
   "started": "2026-11-29T01:03:24.945Z",

@@ -1,0 +1,43 @@
+{
+  "feature": "Reel lab, batch 5: Google, YouTube and Nike ads, with generated music and sound effects cut from it, graded against each brand's own films",
+  "epic": "video-sizzle",
+  "summary": "Three spec ads, graded after the judge's fixes: Google Pixel 11 at 6, YouTube at 5 and Nike at 6.5. They average 5.83 of 10, up from batch 4's 5.6, and the brands' own films sit at 7 to 9. Each ad uses its brand's open type face and ends on the brand's own lockup. Every sound effect is cut from that ad's own song, and each reveal comes out of a short clean stop. They play on this Mac only and none of them is in git.",
+  "setup": "Photonz Dev, release Next, nothing switched. The ads were made through the agent tools on the loop's probe app (0.26.0, main at 63b69f43d). They play on the dashboard's Reels page (tagged this Mac only) and in ~/Movies/Photonz Reels. Masters, sheets, scripts, measures and the first judged versions: ~/Movies/Photonz Sizzle Masters/reel-lab-5/<n>/. The one-screen summary, music table, effect measures and where every gap went: queue/audits/2026-11-30-reel-lab-5/README.md. The pictures here are loudness charts only, because frames of a brand's ad stay out of git. The three type faces (Google Sans Flex, Roboto Condensed, Barlow Condensed, all SIL OFL) are installed in ~/Library/Fonts.",
+  "switched": {},
+  "try": [
+    {
+      "do": "On the dashboard's Reels page, play \"Ad 5.3: Nike, Let your fire run\" with sound on. Listen for the bar of near silence and the hit on the shoe strike at 22 s.",
+      "shot": "2026-11-30-reel-lab-5-ad-3-energy.png"
+    },
+    {
+      "do": "Play \"Ad 5.1: Google Pixel 11, Ask more of your phone\" and listen for the stop before the glow at 6 s and before the fan of colours at 22.4 s.",
+      "shot": "2026-11-30-reel-lab-5-ad-1-energy.png"
+    },
+    {
+      "do": "Play \"Ad 5.2: YouTube, From zero views\" and read every line of type, watching the cuts at 3.5, 13, 16.4 and 25 s.",
+      "shot": "2026-11-30-reel-lab-5-ad-2-energy.png"
+    },
+    {
+      "do": "In all three, listen to the sound effects: the taps, whooshes, riser and hit."
+    },
+    {
+      "do": "Open Project > Status & progress > Listen and judge the three \"Reel lab 5\" rounds: each ad's two best songs under its finished picture."
+    }
+  ],
+  "evaluate": [
+    "Do the sound effects now sound like part of the song, not stuck on top of it?",
+    "Does the stop before each hit lift the reveal, or does it read as the volume dropping?",
+    "Is Nike's tense D minor song one you would keep, or does it lean towards horror?",
+    "Does each brand's type face feel like that brand's own?",
+    "Do the judge's grades (5.83 average; the brands' own films 7 to 9) match what you saw, and which ad would you show someone?"
+  ],
+  "rough": [
+    "Every cut is still a hard cut on the beat or bar grid (a-push-between-enlarged-or-cropped-clips-slides), so transitions stay the widest gap at 3.33. Only Nike's red wash into the lockup is a designed move.",
+    "YouTube's type got worse after the judge's fix. Each line now starts 0.25 s before its cut, and for 0.2 s at four cuts (3.55, 12.88, 16.40 and 25.07 s) the words write on over the outgoing shot. Not fixed: the brief allows one fix pass. Noted for batch 6 in the README's lessons.",
+    "Nike's faster build (13.5 to 19 s) repeats three shots three times each. Its half-speed lockup ghosts the runner into a double image from 28.5 to 30 s.",
+    "Google: a magenta shot at 19.3 s comes just before the magenta reveal phone, so the reveal's colour is no longer new. There is one empty black frame at 10.70 s. The end goes from Google's own lockup to the colour G, as Google's film does.",
+    "YouTube's song still dips 1.8 dB at 15 s, where the app's arranger pulls out the kick and bass before a 22.5 s cue. A louder build cut the jump on the hit from 10.6 to 7.4 dB.",
+    "Nobody listened. Music and sound effects are judged from the measures; whether Nike's song leans towards horror is yours to hear.",
+    "Most of what looks best is the brands' own footage. Photonz adds the cut, the type, the music and the sound effects."
+  ]
+}

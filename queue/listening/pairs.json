@@ -1,12 +1,28 @@
 {
- "round": "Reel lab 2, production chain",
+ "round": "Reel lab 5, Nike",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
-  "Reel lab 2, production chain": "Each pair is one take of music twice: finished as today, or through the new production chain (drums, bass and the rest finished apart, the hiss taken out of the top, a master set for the genre). Two pairs put the chain against the raw take. Same take, same loudness."
+  "Reel lab 2, production chain": "Each pair is one take of music twice: finished as today, or through the new production chain (drums, bass and the rest finished apart, the hiss taken out of the top, a master set for the genre). Two pairs put the chain against the raw take. Same take, same loudness.",
+  "Reel lab 3, Cowork A": "Copilot Cowork ad A, 30 s, tense epic. Two takes under the same cut: which carries the clock and lands the hit on the deck at 22 s?",
+  "Reel lab 3, Cowork B": "Copilot Cowork ad B, 45 s, heroic epic. Two takes under the same cut: which feels triumphant and lands the reveal at 34 s?",
+  "Reel lab 3, Cowork C": "Copilot Cowork ad C, 25 s, liquid drum and bass. Two takes under the same cut: which feels warm and calm, with a lift into the deck at 18 s?",
+  "Reel lab 3, Teams": "Teams re-cut, 30 s, fun. Your note: the whistle was cute but not a consistent jingle. Two takes under the same cut: which is the jingle you would hum?",
+  "Reel lab 3, Outlook": "Outlook re-cut, 30 s, warm trance. Your note: batch 2's music was boring and corporate. Two takes under the same cut: which feels calm but alive?",
+  "Reel lab 3, Office": "Office re-cut, 20 s, energetic. Your note: batch 2's was energetic but spazzy. Two takes under the same cut: which drives forward on a steady groove?",
+  "Reel lab 3, OneDrive": "OneDrive re-cut, 45 s, dance. Your note: batch 2's was depressing and not fun. Two takes under the same cut: which feels warm, joyful and fun?",
+  "Reel lab 4, Edge": "Microsoft Edge, 30 s, energetic. Two songs under the same cut: which drives forward on a steady groove and steps up into the calm new tab at 22.5 s?",
+  "Reel lab 4, Loop": "Microsoft Loop, 25 s, fun. Two songs under the same cut: which is the jingle you would hum?",
+  "Reel lab 4, Clipchamp": "Clipchamp, 30 s, dance. Two songs under the same cut: which feels warm, bright and fun, and lands the drop on Export?",
+  "Reel lab 4, Designer": "Microsoft Designer, 30 s, heroic epic. Two songs under the same cut: which feels triumphant and lands the city image at 22 s?",
+  "Reel lab 4, Windows": "Windows, 45 s, epic. Two songs under the same cut: which feels proud and big, and lands the laptop at 32.7 s?",
+  "Reel sound effects, Edge": "Microsoft Edge, 30 s, the same picture and the same song twice: once with batch 4's sound effects, once with fewer effects made from the song itself. Which effects feel like part of the music?",
+  "Reel lab 5, Google": "Google Pixel 11, 30 s, fun. Two songs under the same cut: which warm hook would you hum, and which lands the fan of colours at 22.4 s?",
+  "Reel lab 5, YouTube": "YouTube, 30 s, energetic. Two songs under the same cut: which drives forward and steps up as the view count races at 22.5 s?",
+  "Reel lab 5, Nike": "Nike, 30 s, tense. Two songs under the same cut: which builds grit into one big hit on the shoe strike at 22 s, without sounding like a horror film?"
  },
- "task": "generated-music-goes-through-a-real-production-c",
- "made": "2026-11-30T20:06:21.520Z",
+ "task": "reel-lab-batch-5-google-youtube-and-nike-ads-eac",
+ "made": "2026-12-01T07:07:27.388Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -306,8 +322,8 @@
    }
   },
   {
-   "id": "reel-lab-2-production-chain-ad-1",
    "round": "Reel lab 2, production chain",
+   "id": "reel-lab-2-production-chain-ad-1",
    "kind": "compare",
    "label": "Ad 2.1: Microsoft 365 Copilot",
    "says": "Copilot, 45 s, epic. Listen for clarity in the open and the size of the reveal at 34 s.",
@@ -331,8 +347,8 @@
    }
   },
   {
-   "id": "reel-lab-2-production-chain-ad-3",
    "round": "Reel lab 2, production chain",
+   "id": "reel-lab-2-production-chain-ad-3",
    "kind": "compare",
    "label": "Ad 2.3: OneDrive",
    "says": "OneDrive, 60 s, emotional epic. Listen to the quiet open: clear or dull? Then the reveal at 45 s.",
@@ -356,8 +372,8 @@
    }
   },
   {
-   "id": "reel-lab-2-production-chain-ad-5",
    "round": "Reel lab 2, production chain",
+   "id": "reel-lab-2-production-chain-ad-5",
    "kind": "compare",
    "label": "Ad 2.5: Outlook",
    "says": "Outlook, 30 s, electronic. Listen to the top: does one side hiss?",
@@ -381,8 +397,8 @@
    }
   },
   {
-   "id": "reel-lab-2-production-chain-ad-1-raw",
    "round": "Reel lab 2, production chain",
+   "id": "reel-lab-2-production-chain-ad-1-raw",
    "kind": "compare",
    "label": "Ad 2.1 again: Copilot",
    "says": "Copilot once more: one side is the take as the model made it, only brought to the same loudness.",
@@ -406,8 +422,8 @@
    }
   },
   {
-   "id": "reel-lab-2-production-chain-ad-3-raw",
    "round": "Reel lab 2, production chain",
+   "id": "reel-lab-2-production-chain-ad-3-raw",
    "kind": "compare",
    "label": "Ad 2.3 again: OneDrive",
    "says": "OneDrive once more: one side is the take as the model made it, only brought to the same loudness.",
@@ -431,8 +447,8 @@
    }
   },
   {
-   "id": "reel-lab-2-production-chain-dubstep",
    "round": "Reel lab 2, production chain",
+   "id": "reel-lab-2-production-chain-dubstep",
    "kind": "compare",
    "label": "Dubstep, 30 s",
    "says": "Dubstep on its own, hit at 20 s. Listen to the sub and the drop.",
@@ -453,8 +469,8 @@
    }
   },
   {
-   "id": "reel-lab-2-production-chain-ambient",
    "round": "Reel lab 2, production chain",
+   "id": "reel-lab-2-production-chain-ambient",
    "kind": "compare",
    "label": "Ambient, 20 s",
    "says": "Ambient on its own. Listen for space and for hiss in the bells.",
@@ -472,6 +488,381 @@
     "audio": "reel-lab-2-production-chain-ambient-b.m4a",
     "version": "today",
     "from": "/private/tmp/chainround/round/set-ambient-today.wav"
+   }
+  },
+  {
+   "round": "Reel lab 3, Cowork A",
+   "id": "reel-lab-3-cowork-a-reel-lab-3-ad-6",
+   "kind": "compare",
+   "label": "Ad 3.6: Copilot Cowork, Coming up fast",
+   "says": "One take holds C minor and swells into the hit; the other sits in A flat major with a bigger jump at the hit.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.5,
+    "bandGap": 0.5
+   },
+   "file": "takeA.wav",
+   "a": {
+    "video": "reel-lab-3-cowork-a-reel-lab-3-ad-6-a.mp4",
+    "version": "takeC",
+    "from": "/tmp/reellab3/6/takeC.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/6/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-3-cowork-a-reel-lab-3-ad-6-b.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab3/6/takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/6/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 3, Cowork B",
+   "id": "reel-lab-3-cowork-b-reel-lab-3-ad-7",
+   "kind": "compare",
+   "label": "Ad 3.7: Copilot Cowork, Launch",
+   "says": "One take sits in G major with a sharp jump into the deck; the other in C major with a softer one.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.7,
+    "bandGap": 0.1
+   },
+   "file": "takeA.wav",
+   "a": {
+    "video": "reel-lab-3-cowork-b-reel-lab-3-ad-7-a.mp4",
+    "version": "takeC",
+    "from": "/tmp/reellab3/7/takeC.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/7/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-3-cowork-b-reel-lab-3-ad-7-b.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab3/7/takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/7/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 3, Cowork C",
+   "id": "reel-lab-3-cowork-c-reel-lab-3-ad-8",
+   "kind": "compare",
+   "label": "Ad 3.8: Copilot Cowork, While you're away",
+   "says": "One take is arranged to lift into the deck; the other was made in one pass and stays even all the way.",
+   "private": true,
+   "apart": {
+    "curveGap": 7.9,
+    "bandGap": 0.5
+   },
+   "file": "takeA.wav",
+   "a": {
+    "video": "reel-lab-3-cowork-c-reel-lab-3-ad-8-a.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab3/8/takeB.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/8/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-3-cowork-c-reel-lab-3-ad-8-b.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab3/8/takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/8/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 3, Teams",
+   "id": "reel-lab-3-teams-reel-lab-3-ad-2",
+   "kind": "compare",
+   "label": "Ad 3.2: Microsoft Teams",
+   "says": "Both repeat one hook; one in D major, one in F sharp major with its hook back in every phrase.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.4,
+    "bandGap": 1.2
+   },
+   "file": "takeA.wav",
+   "a": {
+    "video": "reel-lab-3-teams-reel-lab-3-ad-2-a.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab3/2/takeB.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/2/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-3-teams-reel-lab-3-ad-2-b.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab3/2/takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/2/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 3, Outlook",
+   "id": "reel-lab-3-outlook-reel-lab-3-ad-5",
+   "kind": "compare",
+   "label": "Ad 3.5: Outlook",
+   "says": "One take is shaped: quiet, a lift, a breakdown and a release on the icon; the other holds one even level all the way.",
+   "private": true,
+   "apart": {
+    "curveGap": 12.9,
+    "bandGap": 1.2
+   },
+   "file": "takeA.wav",
+   "a": {
+    "video": "reel-lab-3-outlook-reel-lab-3-ad-5-a.mp4",
+    "version": "takeB",
+    "from": "/tmp/reellab3/5/pm/takeB.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/5/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-3-outlook-reel-lab-3-ad-5-b.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab3/5/pm/takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/5/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 3, OneDrive",
+   "id": "reel-lab-3-onedrive-reel-lab-3-ad-3",
+   "kind": "compare",
+   "label": "Ad 3.3: OneDrive",
+   "says": "One take is bright G major from the first bar; the other is another bright major take with its own groove.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.3,
+    "bandGap": 0.9
+   },
+   "file": "takeA.wav",
+   "a": {
+    "video": "reel-lab-3-onedrive-reel-lab-3-ad-3-a.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab3/3/takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/3/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-3-onedrive-reel-lab-3-ad-3-b.mp4",
+    "version": "takeC",
+    "from": "/tmp/reellab3/3/takeC.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/3/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 4, Edge",
+   "id": "reel-lab-4-edge-reel-lab-4-ad-1",
+   "kind": "compare",
+   "label": "Ad 4.1: Microsoft Edge",
+   "says": "Both in B major and steady; one was arranged to step up into the reveal, the other was made in one pass and stays level.",
+   "private": true,
+   "apart": {
+    "curveGap": 5.2,
+    "bandGap": 0.7
+   },
+   "file": "takeA.wav",
+   "a": {
+    "video": "reel-lab-4-edge-reel-lab-4-ad-1-a.mp4",
+    "version": "single",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-162137-7.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-4-edge-reel-lab-4-ad-1-b.mp4",
+    "version": "takeA",
+    "from": "/tmp/reellab4/1/takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/1/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 4, Loop",
+   "id": "reel-lab-4-loop-reel-lab-4-ad-2",
+   "kind": "compare",
+   "label": "Ad 4.2: Microsoft Loop",
+   "says": "Both in C major at 118; one was arranged to hit on the shared panel at 18.3 s, the other was made in one pass.",
+   "private": true,
+   "apart": {
+    "curveGap": 2.4,
+    "bandGap": 0.8
+   },
+   "file": "music-20261130-164944-9.wav",
+   "a": {
+    "video": "reel-lab-4-loop-reel-lab-4-ad-2-a.mp4",
+    "version": "single",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-165022-4.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/2/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-4-loop-reel-lab-4-ad-2-b.mp4",
+    "version": "arranged",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-164944-9.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/2/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 4, Designer",
+   "id": "reel-lab-4-designer-reel-lab-4-ad-4",
+   "kind": "compare",
+   "label": "Ad 4.4: Microsoft Designer",
+   "says": "Both in D major at 120; one was arranged to build and hit on the city at 22 s, the other was made in one pass and stays level.",
+   "private": true,
+   "apart": {
+    "curveGap": 6,
+    "bandGap": 0.6
+   },
+   "file": "music-20261130-184423-3.wav",
+   "a": {
+    "video": "reel-lab-4-designer-reel-lab-4-ad-4-a.mp4",
+    "version": "arranged",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-184423-3.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/4/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-4-designer-reel-lab-4-ad-4-b.mp4",
+    "version": "single",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-185105-6.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/4/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 4, Windows",
+   "id": "reel-lab-4-windows-reel-lab-4-ad-5",
+   "kind": "compare",
+   "label": "Ad 4.5: Windows",
+   "says": "Both in D major at 110; one was arranged to build and hit on the laptop, the other was made in one pass and stays level.",
+   "private": true,
+   "apart": {
+    "curveGap": 5,
+    "bandGap": 0.4
+   },
+   "file": "music-20261130-194513-2.wav",
+   "a": {
+    "video": "reel-lab-4-windows-reel-lab-4-ad-5-a.mp4",
+    "version": "single",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-193252-1.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/5/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-4-windows-reel-lab-4-ad-5-b.mp4",
+    "version": "arranged",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-194513-2.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/5/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 4, Clipchamp",
+   "id": "reel-lab-4-clipchamp-reel-lab-4-ad-3",
+   "kind": "compare",
+   "label": "Ad 4.3: Clipchamp",
+   "says": "Both in D major at 124; one was arranged to drop on the Export press at 21.3 s with the full groove from bar one, the other was made in one pass and stays level.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.7,
+    "bandGap": 0.6
+   },
+   "file": "music-20261130-200337-3.wav",
+   "a": {
+    "video": "reel-lab-4-clipchamp-reel-lab-4-ad-3-a.mp4",
+    "version": "single",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-170725-7.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/3/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-4-clipchamp-reel-lab-4-ad-3-b.mp4",
+    "version": "arranged",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-200337-3.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/3/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel sound effects, Edge",
+   "id": "reel-sound-effects-edge-edge-effects",
+   "kind": "compare",
+   "label": "Ad 4.1: Microsoft Edge, sound effects",
+   "says": "Listen at 7.4 s (Compare my tabs), 9.4 s, 15 s (send), 19.2 s and the reveal at 22.5 s.",
+   "private": true,
+   "apart": {
+    "curveGap": 1.4,
+    "bandGap": 1
+   },
+   "file": "edge-effects-batch4.wav",
+   "a": {
+    "video": "reel-sound-effects-edge-edge-effects-a.mp4",
+    "version": "batch4",
+    "from": "/tmp/reelsfx/listen/edge-effects-batch4.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-sound-effects-edge-edge-effects-b.mp4",
+    "version": "from-the-song",
+    "from": "/tmp/reelsfx/listen/edge-effects-from-the-song.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/1/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 5, Google",
+   "id": "reel-lab-5-google-reel-lab-5-ad-1",
+   "kind": "compare",
+   "label": "Ad 5.1: Google Pixel 11",
+   "says": "Both in D major at 118 and arranged to hit on the reveal; one keeps its hook steady and builds its bass from 14 s, the other answers its hook every other bar.",
+   "private": true,
+   "apart": {
+    "curveGap": 1.4,
+    "bandGap": 0.2
+   },
+   "file": "music-20261130-213226-3.wav",
+   "a": {
+    "video": "reel-lab-5-google-reel-lab-5-ad-1-a.mp4",
+    "version": "take46",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-213310-3.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-5-google-reel-lab-5-ad-1-b.mp4",
+    "version": "take40",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-213226-3.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/1/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 5, YouTube",
+   "id": "reel-lab-5-youtube-reel-lab-5-ad-2",
+   "kind": "compare",
+   "label": "Ad 5.2: YouTube",
+   "says": "Both in G major at 128 and arranged to hit on the counter; one opens fuller and brighter, the other opens thinner so its step at 7.5 s is bigger.",
+   "private": true,
+   "apart": {
+    "curveGap": 5.6,
+    "bandGap": 0.3
+   },
+   "file": "music-20261130-220244-1.wav",
+   "a": {
+    "video": "reel-lab-5-youtube-reel-lab-5-ad-2-a.mp4",
+    "version": "take85",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-220244-1.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/2/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-5-youtube-reel-lab-5-ad-2-b.mp4",
+    "version": "take71",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-220244-6.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/2/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-5-nike-reel-lab-5-ad-3",
+   "round": "Reel lab 5, Nike",
+   "kind": "compare",
+   "label": "Ad 5.3: Nike",
+   "says": "Both at 120 and arranged to hit at 22 s; one stays in D minor and builds into the hit, the other leans major, brighter and flatter through the build with a bigger jump at the hit.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.2,
+    "bandGap": 0.5
+   },
+   "file": "music-20261130-224114-2.wav",
+   "a": {
+    "video": "reel-lab-5-nike-reel-lab-5-ad-3-a.mp4",
+    "version": "take91",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-224450-1.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/3/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-5-nike-reel-lab-5-ad-3-b.mp4",
+    "version": "take83",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-224114-2.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/3/ad-takeA.mp4"
    }
   }
  ]

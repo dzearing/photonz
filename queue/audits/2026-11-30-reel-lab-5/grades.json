@@ -1,0 +1,540 @@
+{
+ "batch": "5",
+ "judged": "2026-11-30",
+ "judge": "single judge for all three (one film per pass, same method and calibration as batch 4's grades)",
+ "scale": "lines 1 to 5; overall /10 on the 2026-11-28 benchmark scale (Screen Studio 4.0 = 8, Linear Agent = 6, agent Photonz reel = 5, agent Ghoztty reel = 3)",
+ "method": "Judged ad-takeA.mp4 for picture: frames at 0, 0.25, 0.5, 1, 1.5, 2 s, one per second through each film, and frame-stepped around every cut, the reveal and the end card (sheet.py, sheets s*, f* in /tmp/reellab5/judge/); hard and soft cuts (ffmpeg scene over 0.3 and 0.12); motion as mean luma frame difference per half second at 96x54 with still runs (1 s or more under 0.3), for the ads and the six reference films; loudness as RMS per half second of each export (0.044 s subtracted) and integrated loudness (ffmpeg ebur128) of all nine exports and six references; sound effects from each builder's measures.json, checked against the score stems (effects.wav against music.wav per effect window) after aligning each export to its score.wav (export lags the score by 0.048 s, the known 0.044 s priming plus 4 ms, so effects sit where planned). Batch 4's shared-audio test does not apply: batch 5's effects are cut from each take, so no two takes share them. Reference films looked at in matching frame sheets (rg1, rg2, ry1, ry2, rn1, rn2) and given their own overall. Claims checked against each REFS file's 'what not to show or say' list. Nobody listened: music and sound are judged from numbers.",
+ "loudness": {
+  "ads": {
+   "5.1": {
+    "A": -15.4,
+    "B": -15.4,
+    "C": -15.4
+   },
+   "5.2": {
+    "A": -15.4,
+    "B": -15.4,
+    "C": -15.4
+   },
+   "5.3": {
+    "A": -15.4,
+    "B": -15.4,
+    "C": -15.4
+   }
+  },
+  "references": {
+   "1xw8-y4duDQ": -16.2,
+   "Yj_pnXsTrpA": -16.0,
+   "qAyZIVQrC_Y": -13.7,
+   "uMaRy-lgGj0": -24.3,
+   "HJ1S9P5_Hjk": -12.8,
+   "MkB36PrYfTA": -14.0
+  },
+  "note": "All nine exports read -15.4 LUFS, inside the -14 to -16 bar and within the references' -12.8 to -16.2 (the Brandcast film is a -24.3 voice-over); batch 4's quiet mixes (-20.8 to -26.2) are fixed."
+ },
+ "batchAverage": {
+  "hook": 4.0,
+  "footage": 4.0,
+  "motion": 3.33,
+  "type": 4.0,
+  "transitions": 3.33,
+  "music": 3.33,
+  "sound": 3.0,
+  "pacing": 4.0,
+  "colour": 3.67,
+  "ending": 4.0,
+  "overall": 5.5
+ },
+ "batch4Averages": {
+  "firstPass": {
+   "hook": 3.6,
+   "footage": 3.4,
+   "motion": 3.4,
+   "type": 3.8,
+   "transitions": 3.0,
+   "music": 3.4,
+   "sound": 3.0,
+   "pacing": 4.0,
+   "colour": 3.2,
+   "ending": 4.0,
+   "overall": 5.2
+  },
+  "revised": {
+   "hook": 3.6,
+   "footage": 4.0,
+   "motion": 3.8,
+   "type": 3.8,
+   "transitions": 3.0,
+   "music": 3.8,
+   "sound": 3.2,
+   "pacing": 4.0,
+   "colour": 3.4,
+   "ending": 4.2,
+   "overall": 5.6
+  }
+ },
+ "weakestLines": [
+  "Sound (3.0, every ad 3): the hits now land 2.4 LU over the music on every reveal and the effects are cut from the songs, but every whoosh sits 6.5 to 10.9 dB under the bed (5.1 at 10.8 and 26.1 s, 5.2 at 8.9 s, 5.3 at 1.1 and 25.1 s), no ad makes a real silence before its reveal (dips of 1 dB in 5.1 at 20.5 to 21.5 s, half a beat in 5.2 at 21.5 s, 3 dB in 5.3 at 20.5 to 21.9 s, against HJ1S9P5_Hjk's 30 dB four second dropout and Google's stop to -31 dB), and 5.2 keeps no silence under its 0 views counter where the Brandcast film does.",
+  "Music (3.33): all three are in key and steady with the step to the frame of the reveal (22.36, 22.503, 22.009 s) and a fall under the end, but none builds: 5.1 sits at -17.5 to -23.4 dB for 21.5 s with no quiet intro or drop for the 6.1 s glow, 5.2 drops 5 dB at 15 s under its fastest cutting (the volume dip the user rejected), and 5.3 climbs only 4 dB in 20 s.",
+  "Motion (3.33), with transitions (3.33) close behind: still runs sit in the builds and the ends (5.1 4.13 to 6.13 and 17.33 to 19.6 s, 5.2 17.2 to 18.77 and 25.9 to 27.2 s, every ad's last 1.5 to 1.9 s), 5.3's median motion is 3.6 against its reference's 9.6, and the cuts are still a bar metronome (5.2 enters five cards on an empty white or black frame; only 5.3's red wash at 24.9 to 25.5 s is a designed transition)."
+ ],
+ "falseClaims": [
+  "None false. Soft spots: 5.1 cuts the Book a table beat at 10.17 s with 'Confirm Reservation' lit but untapped (REFS asks to keep the person's own tap) and drops Google's 'Screens simulated' and Gemini availability footnotes with the crop; 5.2 carries 4.6 s of Premium and YouTube Music footage (Song to Video switch, offline bike film, a Download button) with no super, inside REFS' 'people watching' allowance. 5.3 is clean."
+ ],
+ "notes": [
+  "Batch 5 lands at 5.5, level with batch 4 after its fixes (5.6) and above its first pass (5.2). The lift is on hook (4.0 against 3.6), footage (4.0), type (4.0), pacing (4.0) and loudness: every export is -15.4 LUFS.",
+  "As in batch 4, most of what looks best is borrowed: 5.1 is Google's own film shots in nearly Google's order, 5.2 is the Brandcast film's opening, words and counter, and 5.3's best frames and its end are HJ1S9P5_Hjk's. Photonz's own contribution is still the cut, the type, the music and the effects, and the music and effects are where the batch is weakest.",
+  "The new sound effect method fixed the old faults (no synthetic clicks, never the same sound twice, hits audible), but it levels whooshes under the bed where they do nothing; the next gain is silence: ducking the score clip before each reveal, which every reference does and no ad did.",
+  "5.2 is the one ad with plainly broken frames: five cuts land on an empty white or black frame (3.77, 13.13, 16.67, 24.87, 27.2 s) because its type enters after the cut rather than on it.",
+  "References scored: Google 8 and 7, YouTube 8 and 7, Nike 9 and 8; the ads sit 1.5 to 3 points under them."
+ ],
+ "films": [
+  {
+   "film": "5.1",
+   "product": "Google Pixel 11 Pro, conceit A 'Ask more of your phone' (30 s, fun 118)",
+   "file": "/tmp/reellab5/1/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 4,
+     "evidence": "0 s opens on Google's own macro gliding along the coral camera bar (motion 6.7 to 14.8 per half second), the pair of Pros standing by 0.9 s: a beautiful object at once, though it is Google's shot as Google cut it and nothing says what the ad is about until 'Tap less.' at 2.97 s.",
+     "reference": "1xw8-y4duDQ opens on the coral lockup and writes 'Get more done. Be more present.' by 3.6 s; Yj_pnXsTrpA turns the lavender phone from edge on."
+    },
+    "footage": {
+     "score": 4,
+     "evidence": "Google's own product fills the frame on 10 of 12 shots and the Cove Grill card is large and legible (7.63 to 10.17 s), but 17.29 to 18.31 s is an olive phone small and still in the middle of a grey frame and 4.13 to 6.13 s is the empty gradient with only a line on it.",
+     "reference": "Both Google films keep every macro full frame on one gradient and put the UI on a tilted phone, as here."
+    },
+    "motion": {
+     "score": 3,
+     "evidence": "The macros glide and the party moves, but four still runs read under 0.3: the 'Tap less. Do more.' card 4.13 to 6.13 s (2.0 s), the olive phone 17.33 to 18.33 s, the 'Every color' card 18.37 to 19.60 s (so 3.3 s of the last build is near frozen) and the G 28.47 to 30 s.",
+     "reference": "Google's own films hold type cards still too (1xw8-y4duDQ 2.54 to 4.5 s, Yj_pnXsTrpA 2.59 to 4.25 s), but never in the run into a reveal."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Google Sans Flex regular writing on word by word with Google's own lines ('Tap less. Do more.' 2.97 s, 'Magic Capture' 10.2 s, 'Be more present.' 15.27 s, 'Pick yours.' 22.4 s), cap 8.4 to 14% and always legible; but 'Every color' (18.31 to 19.58 s) is set in a rainbow gradient Google never uses, the rail line runs through 'Tap' at 3.0 to 4.07 s, and 'Pick yours.' drifts to 4.6% from the left edge by 25 s.",
+     "reference": "Google sets small white lines centred (cap about 49 px) and feature names on the product; the colour is kept for the closing line in the phone's peach."
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "Sixteen hard cuts, every one on a bar or half bar of 118 (blink bar 0.0), but they are a metronome: a cut every bar from 15.25 to 19.58 s, each flipping the ground (black, lavender, grey, white, lime, obsidian, lavender), and the gradient card is entered by a plain cut at 4.07 s where Google glides.",
+     "reference": "1xw8-y4duDQ cuts 8 times in 30 s and changes picture inside shots by glides along one object on one ground."
+    },
+    "music": {
+     "score": 3,
+     "evidence": "Take A is D major in all six windows (keyfit 1.0), 118 steady, the hook back in 7 of 12 bars and a clean +8 dB step on the reveal (-18.9 dB at 21.5 s to -10.5 dB at 22.5 s), falling -19, -32, -46 dB from 27 to 29 s; but it is flat from 0 to 21.5 s (-17.5 to -23.4 dB per half second), with no quiet intro and no stop before 6.1 s, so the HiLight glow lands on nothing. Nobody listened: read from the numbers.",
+     "reference": "Google's track sits at -24 to -27 dB, stops to -31 dB at 6 s and drops to -15 dB on the glow at 6.5 s."
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "Seven effects cut from the take, the riser 1.7 and the hit 2.4 LU over the music at 22.37 s and the taps 1.4 to 6.4 dB under it (glow 6.1 s, Book a table 8.17 s, picks 13.9 s), but both whooshes sit 6.5 and 7.9 dB under the bed (10.8 and 26.1 s) and there is no dip before the reveal (-17.7, -19.4, -18.9 dB at 20.5 to 21.5 s). From the stems and the export, not by ear.",
+     "reference": "Google's films use no effects at all; their one sound event is the stop and the drop."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 2.03 s (6.8%), help 7.63 to 15.25 s, the reveal on the hit at 22.37 s (74.6%, hit 22.36 s) held 3.05 s, end 25.43 to 30 s (4.57 s); the 6.1 s glow has no musical moment under it and the 2 s gradient hold is the slowest beat of the film.",
+     "reference": null
+    },
+    "colour": {
+     "score": 4,
+     "evidence": "One clean studio grade throughout and the most beautiful frames of the batch (coral 0 to 6.1 s, the colour fan 22.4 to 25.4 s), no washed or muddy frame; but the ground changes every bar from 16.3 to 22.4 s, which spends the 'every colour' reveal before it arrives, and 18.33 s is a near blank pale grey frame.",
+     "reference": "Each Google film keeps one ground, the phone's colour, from first frame to last, with black for lenses and the end."
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "Google's own 'Ask more of your phone.' (25.43 to 26.44 s), the coral Pro lockup building out of the dark (26.44 to 29.2 s) and the four colour G to 30 s, 4.57 s with the music falling from -15.5 to -46 dB; but the line is still fading up for most of its 1.0 s and the G holds dead still for 1.6 s.",
+     "reference": "1xw8-y4duDQ holds the same line 1.4 s, then the same lockup and G."
+    }
+   },
+   "overall": 5.5,
+   "references": [
+    {
+     "id": "1xw8-y4duDQ",
+     "title": "Meet Google Pixel 11 Pro | Attention-Grabbing. Not Attention-Seeking. (30 s, no voice, 141 bpm)",
+     "overall": 8
+    },
+    {
+     "id": "Yj_pnXsTrpA",
+     "title": "Meet Google Pixel 11 | Anything But Ordinary (30 s, no voice, 141 bpm)",
+     "overall": 7
+    }
+   ],
+   "gapLines": [
+    "motion",
+    "music",
+    "transitions",
+    "sound"
+   ],
+   "claims": "Clean on words: every line is Google's own ('Tap less. Do more.', 'Magic Capture', 'Be more present.', 'Every color' from 'Every color is a vibe.', 'Pick yours.'), HiLight's glow is unnamed and the lockup is the Pro's, no numbers, no colour names. Soft spots: the Book a table beat is cut at 10.17 s with 'Confirm Reservation' lit but untapped, where REFS asks to keep the person's own tap, so Gemini appears to book on its own; and Google's 'Screens simulated and sequences shortened' and Gemini availability footnotes are cropped off the UI shots (7.63 to 10.17 s, 11.19 to 15.25 s).",
+   "falseClaims": [],
+   "music": {
+    "verdict": "In key, warm, the hook returns and the step lands on the reveal to the frame; but 21 seconds at one level, so it reads as a pleasant loop with one lift, not Google's quiet intro, stop and drop.",
+    "keep": "A",
+    "why": "B reads B minor and A major in two windows; C holds key but its hit rises only 1.9 dB."
+   },
+   "fixes": [
+    "Give the glow its drop: key the score clip's volume -8 dB from 0 to 5.6 s, -25 dB on the one beat 5.6 to 6.1 s, back to 0 dB on 6.1 s, and -4 dB from 21.36 to 22.37 s under the riser, so the HiLight glow at 6.1 s and the reveal at 22.37 s both come out of a drop as Google's track does at 6.5 s. Moves music 3 to 4, pacing toward 5, sound toward 4.",
+    "Unfreeze the run into the reveal: replace the olive phone 17.29 to 18.31 s with a full frame coral or colour macro (G03's back glide), put 'Every color' in white (Google's) over a moving macro 18.31 to 19.58 s instead of on the blank grey card, and run a linear push 100 to 106 across the 'Tap less. Do more.' card 4.07 to 6.10 s. Moves motion 3 to 4 and removes the near blank frame at 18.33 s.",
+    "Keep the person's tap and lift the lost effects: extend G08 about 0.4 s past 10.17 s so the finger presses 'Confirm Reservation' (take it from the Magic Capture card, which can start at 10.6 s), and raise the whooshes at 10.78 and 25.94 s by 5 dB so they sit near the bed. Clears the claim soft spot, sound toward 4."
+   ],
+   "vsReferences": {
+    "1xw8-y4duDQ": "About 2.5 points short: the same shots in nearly the same order, but Google's one coral ground, its glides inside each shot and its stop and drop on the glow are the parts the ad does not have.",
+    "Yj_pnXsTrpA": "About 1.5 points short: the ad is cleaner of footnotes and its colour fan is a stronger reveal, but the lavender film moves inside every shot and its music drops at 6.8 s."
+   },
+   "revised": {
+    "file": "/tmp/reellab5/1/ad-takeA.mp4",
+    "judged": "2026-11-30, second pass after the builders applied the fixes once, same method and scale",
+    "lines": {
+     "hook": {
+      "score": 4,
+      "evidence": "Unchanged: 0 s opens on Google's own coral bar macro, the pair of Pros by 0.9 s."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "Better: the booking shot now runs to the finger on 'Confirm Reservation' (10.2 to 10.5 s, cut 10.68 s), and the small still olive phone and blank grey card are gone, replaced by full frame lavender and coral lens macros (17.29 to 19.32 s); 4.07 to 6.10 s is still type on an empty gradient, as Google does."
+     },
+     "motion": {
+      "score": 4,
+      "evidence": "Only one still run left, the G at 28.47 to 30 s; the 'Tap less. Do more.' card now pushes with a light drift (no run under 0.3 from 4.13 to 6.13 s) and median motion rises from 3.5 to 4.5 per half second."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "'Every color' is now white riding the coral lens macro (18.8 s), Google's colour, legible on the black lens; the rail still runs through 'Tap' at 3.0 to 4.07 s and 'Pick yours.' still drifts to the left edge by 25 s."
+     },
+     "transitions": {
+      "score": 3,
+      "evidence": "Still a cut every bar from 15.25 to 22.37 s, each a new colour, though the lens macros now rhyme in shape (17.29, 18.31, 19.32 s); the Magic Capture card opens on one empty black frame at 10.70 s before 'Magic' writes on."
+     },
+     "music": {
+      "score": 4,
+      "evidence": "Two clean half beat stops land the moments: digital silence 5.60 to 6.05 s, then the glow at 6.1 s on the music's return (-14 dB), and 21.90 to 22.30 s, then the hit (-8 dB at 22.4 s); the body is still flat at -18 to -23 dB from 6.5 to 21.5 s, and both stops are true silence (-78 to -88 dB), harder than Google's -31 dB stop. Nobody listened."
+     },
+     "sound": {
+      "score": 4,
+      "evidence": "Both whooshes now sit 2 dB under the music (11.29 and 25.94 s, were 6.5 and 7.9), the riser runs to 21.86 s and the hit comes out of silence 2.3 LU over the music; the taps stay 5 to 6 dB under."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "Hook 0 to 2.03 s, the glow at 6.1 s now on a musical return, reveal on the hit at 22.37 s (74.6%) held 3.05 s, end 4.57 s; still one cut a bar through the build."
+     },
+     "colour": {
+      "score": 4,
+      "evidence": "Unchanged grade and no near blank frame now; the ground still changes every bar from 16.3 to 22.4 s, and magenta now appears at 19.32 to 19.6 s just before the magenta reveal phone."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "Unchanged: Google's own line, lockup and G, 4.57 s, music falling to -46 dB; the G holds still 1.6 s."
+     }
+    },
+    "overall": 6,
+    "madeWorse": [
+     "19.32 to 19.6 s: the new colour run shows magenta just before the magenta reveal phone at 22.37 s, so the reveal's first colour is no longer new.",
+     "10.70 s: one empty black frame before 'Magic' writes on (the card now enters on the cut at 10.68 s)."
+    ]
+   }
+  },
+  {
+   "film": "5.2",
+   "product": "YouTube, conceit A 'From zero views' (30 s, energetic 128)",
+   "file": "/tmp/reellab5/2/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 4,
+     "evidence": "0 s is blank white for three frames, 'IT' by 0.25 s and 'IT STARTED SMALL.' whole by 1.0 s (SMALL red), then the + Create pill clicked at 1.9 s: a story in two seconds, though it is the Brandcast film's own opening words and shots.",
+     "reference": "uMaRy-lgGj0 builds 'IT / STARTED / SMALL' word by word on a voice over off-white paper; qAyZIVQrC_Y pops Shorts in on the beat from a white frame."
+    },
+    "footage": {
+     "score": 4,
+     "evidence": "YouTube's own screens are huge and legible: Create 1.9 to 3.75 s, the 0 views counter 5.63 to 7.5 s and the race 22.5 to 24.84 s, the channel page 15.47 s, 'Subscribed!' 21.56 s; but the Shorts fill a third of the frame at 7.5 to 8.5 s, the 16:9 cards beside 'EVERY WEEK.' and 'EVERY DAY.' are about 30% of the width, and the Live shot at 15.0 s leaves its bottom quarter plain white.",
+     "reference": "YouTube's films blow single controls up to fill the frame and put full pages at desktop size on white, as here; the counter is cropped mid date in the Brandcast film too."
+    },
+    "motion": {
+     "score": 3,
+     "evidence": "Pop ins, mask reveals and the counter push keep the body moving, but 23 of 61 half seconds read under 1.0 (qAyZIVQrC_Y: 14) and three still runs: 'EVERY MOMENT.' 17.2 to 18.77 s, 'GIVE EVERYONE A VOICE.' 25.9 to 27.2 s and the lockup 28.13 to 30 s.",
+     "reference": "qAyZIVQrC_Y flies its 'Every' cards in skewed, scrolls comments behind them and is never still before its button."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Roboto Condensed Black caps, black with one red word and the small words at half size ('A PLACE TO / TELL STORIES.' 5.0 s), every line YouTube's own and 13 to 19% cap; but it is upright where YouTube's is heavy italic condensed, 'STORIES.' and 'MOMENT.' are still pale pink at 4.6 and 17.0 s, three cards open on an empty white frame (3.77 to 4.3, 13.13 to 13.44, 16.64 to 16.8 s), and 'GIVE EVERYONE A VOICE.' is five words.",
+     "reference": "uMaRy-lgGj0 sets YouTube Sans heavy condensed italic, black with the key word red; qAyZIVQrC_Y sets two words a card in pure red."
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "22 hard cuts on the 128 grid that tighten to a beat at 15.0 to 16.64 and 18.75 to 22.5 s, but five cuts land on an empty frame (white at 3.77, 13.13 and 16.67 s, black at 24.87 and 27.2 s) and the ground flips white to black at 24.84 s for the last 5.2 s.",
+     "reference": "qAyZIVQrC_Y moves its type section inside one white canvas (two hard cuts in 13 s); uMaRy-lgGj0 cuts to black only for the logo."
+    },
+    "music": {
+     "score": 3,
+     "evidence": "Take A is G major in all six windows (keyfit 1.0), 128 steady, a real groove step at 7.5 s (-20.4 to -13.9 dB) and a +8 dB step on the reveal (-19.9 dB at 22.0 s to -11.6 dB at 22.5 s), falling to -45.6 dB by 29 s; but it pulls back 5 dB at 15 s (-20 to -24.9 dB to 22 s) just as the cutting speeds up, the volume drop the user rejected. Nobody listened: read from the numbers.",
+     "reference": "uMaRy-lgGj0 drops its bed to silence under '0 views' and brings it back with the count (11.4 s); qAyZIVQrC_Y lifts 7 dB for its 'Every' run."
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "The Create tap is 5.7 dB over the music at 2.1 s and the hit 2.4 LU over it at 22.5 s with a riser into it, but the whoosh into 'EVERY WEEK.' sits 8.8 dB under the bed (8.9 s), the counter at 5.63 to 7.5 s has no silence under it (-21.5 to -22.4 dB), and the only dip before the reveal is half a beat (-23.0 dB at 21.5 s). From the stems and the export, not by ear.",
+     "reference": "uMaRy-lgGj0's sound design is the silence: three gaps under 0, 1 and 4 views (7.6 to 11.4 s)."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 1.875 s (6.3%), groove on the Shorts at 7.5 s, the reveal on the hit at 22.5 s (75%, hit 22.503 s), end 24.84 to 30 s; but the counter race, the film's best idea, holds only 2.34 s, and the end runs 5.16 s, longer than the 4 to 5 s board.",
+     "reference": null
+    },
+    "colour": {
+     "score": 4,
+     "evidence": "White UI grounds with YouTube red as the only brand colour, colour from the footage (denim dance, gold phone, pink studio, green live field), black only for Create and the end, as YouTube does; the mountain bike shot 12.19 to 13.13 s is a dark brown smear.",
+     "reference": "Both YouTube films: white or off-white grounds, black only for Create and the end card."
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "YouTube's mission line on black (24.84 to 27.19 s) then YouTube's own icon pop and wordmark write on (27.19 to 30 s), the music falling from -15 to -45.6 dB; but 0.35 s of empty black before 'GIVE' writes on and 0.2 s more at 27.2 s, both cards dead still, and 5.16 s in all.",
+     "reference": "uMaRy-lgGj0 ends 'READY to GET / STARTED?' then the same lockup on black in silence; qAyZIVQrC_Y ends on the Subscribe press."
+    }
+   },
+   "overall": 5,
+   "references": [
+    {
+     "id": "qAyZIVQrC_Y",
+     "title": "YouTube's YouTube (30 s, voices, 110 bpm bed)",
+     "overall": 8
+    },
+    {
+     "id": "uMaRy-lgGj0",
+     "title": "Why the original home of creators is the best platform for brands (79 s, voice-over, 122 bpm bed)",
+     "overall": 7
+    }
+   ],
+   "gapLines": [
+    "motion",
+    "transitions",
+    "music",
+    "sound"
+   ],
+   "claims": "Clean on words: 'IT STARTED SMALL.', 'A PLACE TO TELL STORIES.' and 'EVERY WEEK. / DAY. / MOMENT.' are YouTube's film lines and 'GIVE EVERYONE A VOICE.' its mission; no numbers as claims (the counter and the channel page's subscriber count are footage), no names, the logo is YouTube's own build. Soft spot: 4.6 s of Premium and YouTube Music footage with no super (the Y13 Song to Video switch 11.25 to 12.19 and 20.63 to 21.56 s, the Y10 offline bike film 12.19 to 13.13 s, a watch page with a Download button 13.44 to 15.0 and 19.69 to 20.63 s), inside REFS' allowance as people watching but close to a Premium feature demo in a YouTube spot.",
+   "falseClaims": [],
+   "music": {
+    "verdict": "Bright, in key and on the grid with a real groove at 7.5 s and a clear step on the reveal, but the middle phrase drops 5 dB under the fastest cutting, so the run into the reveal sounds smaller than the verse before it.",
+    "keep": "A",
+    "why": "B and C open 3 to 4 dB quieter (-21.4 and -20.9 dB short term at 2 s) and B reads B minor in one window; C's dip at 15 s is a little smaller but its seam is higher (1.6)."
+   },
+   "fixes": [
+    "Close the empty frames: start each line 0.25 s before its cut so its first word is already on the cut (3.75, 13.125, 16.641, 24.844 s), start 'IT' on frame 0, and trim the first 0.2 s of black off lockup-black at 27.19 s. Moves transitions 3 to 4 and type toward 5.",
+    "Hold the reveal and tighten the end: slow Y05 1.08x so the counter race runs 22.5 to 25.3 s, start 'GIVE EVERYONE A VOICE.' at 25.3 s with a linear push 100 to 106, and push 'EVERY MOMENT.' 100 to 106 from 16.64 to 18.75 s. The end becomes 4.7 s and the two still runs move. Moves pacing toward 5, motion 3 to 4, ending toward 5.",
+    "Make phrase 3 climb: key the score clip +2 dB at 15.0 s rising to +5 dB at 22.3 s, and -6 dB for the half beat 22.03 to 22.5 s, so the bed builds into the step instead of sagging and the hit comes out of a breath. Moves music 3 to 4, sound toward 4."
+   ],
+   "vsReferences": {
+    "qAyZIVQrC_Y": "About 3 points short: the same white and red world, but YouTube's film never shows an empty frame, flies its cards and scrolls behind its type, and its 24 cuts in 14 s carry the energy the ad's 128 bpm grid promises.",
+    "uMaRy-lgGj0": "About 2 points short: the ad borrows its story, words and counter faithfully, but loses its silences under the counter and its italic type, the two things that make the original land."
+   },
+   "revised": {
+    "file": "/tmp/reellab5/2/ad-takeA.mp4",
+    "judged": "2026-11-30, second pass after the builders applied the fixes once, same method and scale",
+    "lines": {
+     "hook": {
+      "score": 4,
+      "evidence": "'IT' is now up on frame 0 (no blank white), 'IT STARTED SMALL.' whole by 1.0 s, Create at 1.9 s."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "The counter now holds 22.5 to 25.31 s and races to 206.7K full frame; otherwise as before (Shorts a third of the frame at 7.5 s, small 16:9 cards beside the 'Every' lines)."
+     },
+     "motion": {
+      "score": 3,
+      "evidence": "Worse on still runs: five now (4.4 to 5.63, 13.5 to 14.73, 16.77 to 18.77, 26.03 to 27.2, 27.97 to 30 s) because the cards arrive earlier and then sit; the 100 to 106 push on 'EVERY MOMENT.' does not register (2.0 s under 0.3), and 24 of 61 half seconds read under 1.0."
+     },
+     "type": {
+      "score": 3,
+      "evidence": "The empty frames are gone, but each line now writes on over the outgoing shot: 'A PLACE' dark on the dark upload arrow (3.55 to 3.75 s), 'EVERY' black on the blurred bike (12.88 to 13.125 s), 'EVERY MOMENT.' over the pink TV studio (16.40 to 16.64 s), and white 'GIVE' colliding with the white counter's numerals (25.07 to 25.31 s), none legible on what is behind it."
+     },
+     "transitions": {
+      "score": 3,
+      "evidence": "No more empty white or black frames and the lockup starts on its icon at 27.19 s, but four cuts now carry a quarter second of type laid over the wrong picture (3.55, 12.88, 16.40, 25.07 s), which reads as a mistake rather than a pre-lap."
+     },
+     "music": {
+      "score": 4,
+      "evidence": "The 15 s sag is lifted: 15 to 22 s now -15.9 to -22.8 dB against -15 to -18.4 dB before it, so the bed holds into the step, then +6 dB at 22.5 s and the fall to -46.7 dB by 29 s; it holds level rather than climbs. Nobody listened."
+     },
+     "sound": {
+      "score": 3,
+      "evidence": "The 0.2 s breath before 22.5 s is a 5 dB dip (-23 dB at 22.3 s), too short to read as a stop; the hit is 2.4 LU over and the whoosh into 'EVERY WEEK.' is still 3.9 dB under."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "Reveal on the hit at 22.5 s now holds 2.81 s, end 25.31 to 30 s (4.69 s), the board met; the build is still a beat grid."
+     },
+     "colour": {
+      "score": 4,
+      "evidence": "Unchanged: white and red, footage colour, black for Create and the end."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "4.69 s, the lockup starts on its icon (27.19 s, no black), music falling to -46.7 dB; but 'GIVE' arrives over the counter at 25.07 s and both cards still sit dead (26.03 to 27.2, 27.97 to 30 s)."
+     }
+    },
+    "overall": 5,
+    "madeWorse": [
+     "Type over the wrong picture at four cuts: 'A PLACE' on the dark upload arrow (3.55 to 3.75 s), 'EVERY' on the blurred bike (12.88 to 13.125 s), 'EVERY MOMENT.' on the TV studio (16.40 to 16.64 s), white 'GIVE' colliding with the counter's numerals at the end of the reveal (25.07 to 25.31 s).",
+     "Two new still runs as the cards arrive early and sit: 4.4 to 5.63 s and 13.5 to 14.73 s; 'EVERY MOMENT.' is still dead for 2.0 s (16.77 to 18.77 s) despite the push."
+    ]
+   }
+  },
+  {
+   "film": "5.3",
+   "product": "Nike Running, conceit A 'Let your fire run' (30 s, tense 120)",
+   "file": "/tmp/reellab5/3/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 4,
+     "evidence": "0 s opens on Nike's own four runners bent double in night fog, 'WHY' by 0.25 s and 'WHY DO IT?' whole by 1.5 s: effort and a question at once; the question is set in orange where Nike would use its red or white.",
+     "reference": "HJ1S9P5_Hjk opens on the RUN Swoosh writing over a runner on a wet road; MkB36PrYfTA holds the foggy night track."
+    },
+    "footage": {
+     "score": 4,
+     "evidence": "Nike's own shots full frame and crisp, shoes filling the frame on five beats (8.0 to 10.5, 12.0 to 13.5, 15.5 to 17.0, 19.5 to 20.5, 22.0 to 23.5 s); but after 8 s there is no face, sweat or breath, the canal jog (13.5 to 15.5 s) and the runner against clouds (17.0 to 19.5 s) are easy daylight training, and 3.0 to 4.0 s is an empty dark track once the line has gone.",
+     "reference": "HJ1S9P5_Hjk lives tight on faces, water over a head and feet; MkB36PrYfTA on sweat, socks, an ice bath."
+    },
+    "motion": {
+     "score": 4,
+     "evidence": "Slow motion strides, a splash and a sash, and the only still run is the end (28.53 to 30 s); but median motion is 3.6 per half second against HJ1S9P5_Hjk's 9.6, and 2.0 to 3.5 s reads 0.2 to 0.85.",
+     "reference": "HJ1S9P5_Hjk has 3 half seconds under 1.0 in 33 s of zoom blurs, flashes and burns."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Two lines, both Nike's own, Barlow Condensed Black at 16 to 18% cap: 'WHY DO IT?' (0 to 3 s) and 'TRYING STILL COUNTS.' on the lone runner's sky (20.5 to 22 s), clean and legible; 'WHY' is orange, not Nike's #ff0002, 'IT?' lands on a lower baseline at 1.0 s, and the second line is readable for only 1.0 s.",
+     "reference": "Nike sets nothing until the end; one line, medium weight, centred."
+    },
+    "transitions": {
+     "score": 4,
+     "evidence": "Fifteen clean hard cuts on the 120 bar grid and the batch's one designed transition, the sash washing into red (24.9 to 25.5 s) and becoming Nike's red lockup; but at 30 cuts a minute against the references' 62 and 90 the cut never quickens, and 17.0 to 19.5 s holds one shot where the build should cut on the beat.",
+     "reference": "HJ1S9P5_Hjk cuts every 0.4 to 0.5 s from 9 to 13.7 s with red flashes and film burns."
+    },
+    "music": {
+     "score": 4,
+     "evidence": "One minor key (D minor, F major family in six windows, keyfit 1.0; the first window reads D major), 120 steady, a pulse from -23 to -19 dB, a 3 dB breath at 20.5 to 21.9 s and an +11.5 dB hit on the reveal (-21.6 dB at 21.5 s to -10.1 dB at 22.0 s, hit 22.009 s), falling from -12 to -41.5 dB under the end; the build is only 4 dB in 20 s and the breath is nothing like the reference's dropout. Nobody listened: no horror sting can be ruled out by ear, only by the prompt and the key read.",
+     "reference": "HJ1S9P5_Hjk's pulse runs at -11 to -13 dB, drops to -33 to -50 dB for four seconds and comes back as a 25.7 dB hit."
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "The splash tap at 12.0 s is 4.2 dB over the music and the hit 2.4 LU over it at 22.0 s with a riser in, but the whooshes at 1.1 and 25.1 s sit 7.7 and 10.9 dB under the bed, there is no breath, footfall or heartbeat in the break, and the dip before the hit is 3 dB. From the stems and the export, not by ear.",
+     "reference": "HJ1S9P5_Hjk's break is breath only for four seconds before the hit."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 1.5 s, effort to 8 s, the lone runner break 20.5 to 22 s exactly where the reference puts its quiet, the hit at 22.0 s (73%) on the shoe strike, end 25.5 to 30 s (4.5 s); but the shot length stays 1.5 to 2.5 s from 4 to 22 s, so the build never tightens.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "No washed or muddy frame and the red end is Nike's own, but it is four films' grades in a row: night teal 0 to 4 s, purple dusk to 6.5 s, pink 6.5 to 8 s, gold 8 to 10.5 s, flat overcast daylight 10.5 to 12 and 13.5 to 19.5 s, gold, pink, green-grey road 22 to 23.5 s, pale sky 23.5 to 25 s, so the cold night to fire arc breaks in the middle.",
+     "reference": "HJ1S9P5_Hjk is graded hot throughout; MkB36PrYfTA night blue throughout."
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "Nike's own 'LET YOUR FIRE RUN.' and RUN Swoosh writing on over the red runner (25.5 to 28 s), entered by the red wash with no ground flip, 4.5 s with the music falling to -41.5 dB; but 28.0 s cuts to the still png, so the runner freezes for the last 1.5 s.",
+     "reference": "HJ1S9P5_Hjk keeps the runner running under the settled lockup to 30.05 s, in silence."
+    }
+   },
+   "overall": 6,
+   "references": [
+    {
+     "id": "HJ1S9P5_Hjk",
+     "title": "Let Your Fire Run (NIKE JAPAN, 30 s, no voice, 120.5 bpm, Eb minor)",
+     "overall": 9
+    },
+    {
+     "id": "MkB36PrYfTA",
+     "title": "Connect the strength you built (NIKE JAPAN, 24 s, no voice)",
+     "overall": 8
+    }
+   ],
+   "gapLines": [
+    "colour",
+    "sound",
+    "pacing",
+    "music"
+   ],
+   "claims": "Clean: 'WHY DO IT?' is Nike's campaign name, 'TRYING STILL COUNTS.' its Why Do It? line, 'LET YOUR FIRE RUN.' and the RUN Swoosh are inside Nike's own lockup clip; no names, universities, numbers or shoe models; the flame shoes are shown in motion with nothing implying they are on sale.",
+   "falseClaims": [],
+   "music": {
+    "verdict": "The brief's bar met on paper: one minor key, a steady pulse and one big hit to the frame of the reveal, falling under the end; what it lacks is the drama of the reference, a build that grows and a real silence before the hit.",
+    "keep": "A",
+    "why": "B reads D major in five windows (a major take for a tense ad); C holds D minor in all six but its hit rises only 7.5 dB and its seam is higher (1.99)."
+   },
+   "fixes": [
+    "Make the break a real dropout: key the score clip -20 dB from 20.5 to 21.95 s (the riser goes with it, as the reference has none) so 'TRYING STILL COUNTS.' sits in near silence and the 22.0 s hit comes out of it like HJ1S9P5_Hjk's at 19 s. Moves music 4 to 5 and sound 3 to 4.",
+    "Tighten the build: cut N11 to 17.0 to 18.0 s and fill 18.0 to 19.5 s with three half second shots (N14 silhouettes, N02 bent over, N10 stride), and cut the canal jog 13.5 to 15.5 s in two (N12 1 s, N04 hands on knees 1 s), so the shots shorten from 2 s to 0.5 s into the break. Moves pacing 4 to 5, transitions toward 5, motion toward 5.",
+    "One grade and a moving end: put one cool, slightly desaturated look on the daylight shots 10.5 to 20.5 s (and the green-grey road 22 to 23.5 s warm) so the film goes night, cold, then fire, and replace the still png 28.0 to 30 s with lockup-run-red.mp4 so the runner keeps running under the Swoosh. Moves colour 3 to 4 and ending 4 to 5."
+   ],
+   "vsReferences": {
+    "HJ1S9P5_Hjk": "About 3 points short: the same shoes, runner and lockup, but the reference's 60 cuts a minute, hot single grade, faces and four second silence before the hit are what make it tense; the ad is calm by comparison.",
+    "MkB36PrYfTA": "About 2 points short: the ad borrows its fog and sash and does the payoff well, but not the hidden work (sweat, ice, alarm clocks) or the two silences before the hands meet."
+   },
+   "revised": {
+    "file": "/tmp/reellab5/3/ad-takeA.mp4",
+    "judged": "2026-11-30, second pass after the builders applied the fixes once, same method and scale",
+    "lines": {
+     "hook": {
+      "score": 4,
+      "evidence": "Unchanged: runners bent double in night fog, 'WHY DO IT?' by 1.5 s."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "Same Nike shots; the build 13.5 to 19.5 s is now three shots in rotation (canal pack 13.5, 15.5, 17.0 s; feet planted 14.5, 16.0, 17.5 s; runner against clouds 15.0, 16.5, 18.0, 19.0 s), so the viewer sees the same jog three times."
+     },
+     "motion": {
+      "score": 4,
+      "evidence": "No still run at all now (the end moves), median 4.2 per half second against 3.6; the 50% lockup ghosts the runner into a double image from 28.5 to 30 s."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "Unchanged: two of Nike's lines in Barlow Condensed Black, 'WHY' in orange."
+     },
+     "transitions": {
+      "score": 4,
+      "evidence": "The build now cuts every half second from 14.5 to 19.5 s into the break, and the red wash into the lockup stays; the cuts rotate the same three shots rather than adding new ones."
+     },
+     "music": {
+      "score": 4,
+      "evidence": "A real breath now: near silence from 20.9 to 21.95 s (-50 to -62 dB) and the hit out of it at 22.0 s (-12 to -8 dB), like the reference's dropout though 1 s rather than 4; the pulse still builds only 4 dB in 20 s. Nobody listened."
+     },
+     "sound": {
+      "score": 4,
+      "evidence": "The dropout is the sound design the film needed: the riser swells to 20.85 s, then silence, then the hit 2.3 LU over the music; the whooshes stay 4 dB under."
+     },
+     "pacing": {
+      "score": 5,
+      "evidence": "Hook 0 to 1.5 s, shots shortening from 2 s to 0.5 s into the break (14.5 to 19.5 s), the lone runner and the silence 20.5 to 22 s, the hit on the shoe at 22.0 s (73%), end 25.5 to 30 s (4.5 s) with the music falling: the reference's shape."
+     },
+     "colour": {
+      "score": 4,
+      "evidence": "The cool look on 10.5 to 20.5 s holds the daylight runs in one cold blue, so the film reads night, cold, then fire at 25.5 s; the green-grey road at 22 to 23.5 s and the pale sash sky remain."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "Nike's lockup now runs to the end (100% then 50%, last frame pushed), no freeze, music falling to -41.6 dB, 4.5 s; the 50% part ghosts the runner into a double image (28.5 to 30 s)."
+     }
+    },
+    "overall": 6.5,
+    "madeWorse": [
+     "13.5 to 19.0 s: the faster build repeats three shots three times each (canal pack, feet planted, runner against clouds) instead of new effort.",
+     "28.5 to 30 s: the 50% lockup ghosts the runner into a double image where the first version froze it."
+    ]
+   }
+  }
+ ],
+ "revisedLineAverages": {
+  "hook": 4.0,
+  "footage": 4.0,
+  "motion": 3.67,
+  "type": 3.67,
+  "transitions": 3.33,
+  "music": 4.0,
+  "sound": 3.67,
+  "pacing": 4.33,
+  "colour": 4.0,
+  "ending": 4.0
+ },
+ "revisedBatchAverage": 5.83,
+ "revisedNotes": [
+  "All three revised exports read -15.4 LUFS. Fix 1 to 3 of every ad landed in some form; the coordinator replaced the long ducks with short breaths, judged as delivered.",
+  "The breaths worked: 5.1's half beat stops and 5.3's one bar near silence give the moments a musical event; 5.2's 0.2 s breath is too short to read.",
+  "5.2 got worse on type: starting each line 0.25 s before its cut removed the empty frames but lays the type over the outgoing shot, illegibly at 25.07 s on the reveal."
+ ]
+}

@@ -23736,3 +23736,11 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 - The take's own material beat the music model and a CC0 library (Kenney's UI set, a swish pack) on key fit and tone for every kind. The Edge re-cut (six effects, all from its song) passes every bar: worst level +2.0 dB, worst brightness +3.5, likeness at most 0.24, one effect a bar. On the Listen page under its picture and on the Reels page (private).
 - The way is in the reel lab brief (`queue/audits/2026-11-30-reel-lab-4/BRIEF.md`), batch 5's checklist and the skill's sound step. Filed `sound-effects-made-from-the-video-s-own-music-a` (p1) for the app to do it itself, titles and transitions included.
 - Next: the user's ear on the Edge pair; then the in-app feature.
+
+## 2026-11-30 — Reel lab batch 5: Google, YouTube and Nike
+
+- Three private spec ads built one at a time on the probe (0.26.0 at 63b69f43d) after three research agents found two brand films each, 13 to 14 clean clips, lockups and an open type face per brand: 5.1 Google Pixel 11 (fun, Google Sans Flex), 5.2 YouTube (energetic, Roboto Condensed), 5.3 Nike (tense in D minor, Barlow Condensed). Posted with `--private`, two takes each on the Listen page under the picture.
+- One judge, its fixes once, the judge again: Google 6, YouTube 5, Nike 6.5 (the lab's best); batch 5.83 of 10 (batch 4 5.6). Sound up to 3.67 with every effect cut from the song the `Scripts/reel-sfx` way; transitions still the widest gap (3.33, all hard cuts).
+- Naming the chords in the first music prompt held the key (55 to 108 takes, against batch 4's 234 to 334). The judge's fixes asked for lowered stretches; chose short clean stops before each hit instead, after the user's "you don't reduce volume" note.
+- Filed `find-out-why-moving-a-clip-onto-another-track-so` (p2, not reproduced on a clean document) and `reel-lab-batch-6-spotify-airbnb-and-duolingo-ads`. Audit `queue/audits/2026-11-30-reel-lab-5.json` and README.
+- Next: the user's ear on the three Listen rounds and Nike's minor song; batch 6.
