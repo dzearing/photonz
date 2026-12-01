@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 55,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T21:23:38.590Z",
-  "updated": "2026-11-30T21:23:38.593Z",
+  "updated": "2026-12-01T03:06:42.213Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by reel-lab-batch-3-five-more-microsoft-product-ads on 2026-11-30. Start from batch 3: queue/audits/2026-11-30-reel-lab-3/ (README, BRIEF.md, ADS.md) and /tmp/reellab3/BUILDER-NOTES.md if still there (copied into the audit folder as BUILDER-NOTES.md): every pitfall found (add_clip lands at full length and cuts later clips before a trim; pushes blink on enlarged or cropped clips; stills held as clips need a Linear push; first word visible by 0.25 s; check every shot's first and last frames for loading spinners, pointers and seams), and the working scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-3/<n>/. Sequenced after music presets (seq 40) and the flowing gradient word (seq 50) land.",
@@ -24,6 +24,48 @@
     {
       "t": "2026-11-30T21:23:38.592Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-11-30T23:59:31.457Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T00:01:53.567Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-01T00:16:39.685Z",
+      "note": "Plan: five ads built one at a time by one builder agent each on the probe (0.26.0 at 83a154a0f), after five research agents in parallel found two Microsoft films per product, footage and lockups (REFS-<product>.md in queue/audits/2026-11-30-reel-lab-4/). 4.1 Edge 30 s energetic, 4.2 Loop 25 s fun, 4.3 Clipchamp 30 s dance, 4.4 Designer 30 s heroic epic, 4.5 Windows 45 s epic. One judge at the end. Builder brief: BRIEF.md and ADS.md there."
+    },
+    {
+      "t": "2026-12-01T00:16:39.756Z",
+      "note": "Chose genres from the user's own grades (epic 5, heroic epic 4, energetic 4, dance 3, fun 3) and no two alike; no tense genre so every take must read major. Chose Selawik (Microsoft's open source Segoe UI stand-in, SIL OFL, installed to ~/Library/Fonts) for on-screen type over SF Pro, because of the user's note on Cowork C (2026-11-30): the display text isn't Segoe Sans so it feels foreign. Weights 300/400/600/700 render in the probe (checked in a scratch video). Chose to let builders make click and whoosh source sounds with ffmpeg as source material (like footage), logged as a gap, since Photonz has no sound effects library and batch 3's sound line was 2.1."
+    },
+    {
+      "t": "2026-12-01T00:42:42.596Z",
+      "note": "4.1 Edge (Tab overload, 30 s, energetic) finished and posted (private reel + Listen pair). 18 shots, 17 hard cuts on 128 bpm beats, product filling the frame on 13 of 18; reveal (one calm new tab) on the take's hit at 22.5 s. Music: 36 takes (15 single, 21 arranged to 22.5); chosen take 7, B major 6/6 windows, steady, seam 1.45, hit +8.5 dB on 22.5. Type: 6 Selawik lines, caps 8.4-12.3%, no plates. Blink 0. Impact 2.8 dB over the music at the reveal; clicks, pops and whooshes made with ffmpeg (no sound effects in Photonz). End: Edge lockup build-in from Microsoft's film, then the Microsoft logo on a matching pale ground. Listen: arranged vs single pass (the three arranged takes measure too close to hear apart). Gaps for the summary: move_clip with track+time sometimes moves only the time (3 times, no error); two keys under a frame apart refused; speed only in fixed steps."
+    },
+    {
+      "t": "2026-12-01T01:04:38.604Z",
+      "note": "4.2 Loop (Type it once, 25 s, fun) finished and posted (private reel + Listen pair). 17 shots, 16 hard cuts on 118 bpm bars, product filling the frame in 13 of 17; reveal (the Shared locations panel: Loop, Teams chat, Outlook email) on the hit at 18.3 s (+7.8 dB). Music: 54 takes (24 single, 30 arranged); the first prompt gave mostly minor takes, 'sunny C major jingle, no minor chords' fixed it; chosen take 48 C major 5/5, keyfit 1.0, steady 118, seam 1.8 in export, two bar hook back in 9 of 10 later bars. Type: Selawik, caps 7.8-12.3%, no plates. Blink 0. Impact 2.6 dB over the music. End: Loop lockup then the Microsoft logo, both on white, 4.15 s. Gaps: document d3 vanished from the probe 10 minutes in with its 30 takes (rebuilt in d4); set_layer changing a line's text drops its key word colour; set_layer cannot change alignment."
+    },
+    {
+      "t": "2026-12-01T01:25:59.532Z",
+      "note": "4.3 Clipchamp (Made in minutes, 30 s, dance) finished and posted (private reel + Listen pair). 15 shots, 14 hard cuts on 124 bpm beats, product full frame on 24 of 52 beats; reveal (Export pressed into the tunnel) on the hit at 21.29 s (+11.7 dB). Music: 27 takes (15 single, 12 arranged), all asked for sunny D major; chosen take 16 D major 6/6, keyfit 1.0, steady 124, seam 1.84. Type: 7 Selawik lines, caps 7.8-13%, no plates. Blink 0 (a 0.5 s dip to white before the Microsoft logo: a dissolve put the logo inside the clapper icon). Riser and impact retuned to D (the shared impact sits on C# and flipped a key window to F# minor). Gaps: a text with a reveal that is trimmed then moved never draws though read_document lists it (re-adding fixed it; to reproduce before filing); set_layer refuses alignment and fontName; speed at 50% repeats frames so a short clip judders."
+    },
+    {
+      "t": "2026-12-01T03:01:20.950Z",
+      "note": "4.4 Designer (Describe it. Design it., 30 s, heroic epic) finished and posted (private reel + Listen pair). 16 shots, 15 hard cuts on 120 bpm bars then half bars, the product filling the frame on every beat before the end card; reveal (the sharp city image) on the hit at 21.95 s (+7.9 dB). Music: 334 takes in 44 batches (78 single, 256 arranged) before one held D major: heroic epic kept changing key; only 3 passed; chosen take 273 D major 6/6, keyfit 1.0, steady 120, seam 1.33. Type: 4 Selawik lines, caps 7.8-13.9%, no plates. Blink 0. Impact 5.5 dB over the music; pops tuned to D. Gaps: make_music hung once (about 17:30 to 18:05) and blocked the app; product page clips carried their own music into the first export until muted; builder reports export audio 48 ms late (AAC priming with no edit list), to reproduce before filing."
+    },
+    {
+      "t": "2026-12-01T03:02:52.867Z",
+      "note": "Reproduced the builder's export lag claim on a clean document (d7): a click at 1.000 s decodes at 1.044 s with ffmpeg but at 1.000 s with AVFoundation; the audio edit list says media_time 0, so only ffmpeg-based players (VLC, YouTube's ingest, the lab's own tools) hear it 44 ms late. Filed an-exported-video-s-sound-lines-up-with-the-pict (p2, Apple players are right). Sent the Designer builder back to undo its 48 ms early shift and re-export."
+    },
+    {
+      "t": "2026-12-01T03:06:42.212Z",
+      "note": "USER NOTE on the batch 4 sound effects: 'i like that there are sound effects, but, i think they're repetitive, don't really fit, don't sound like the medium, too jarring'. Cause found: one synthesised click/pop/whoosh wav reused verbatim per ad, dry, near full level. Filed reel-sound-effects-that-belong-to-the-music-vari; if Windows (4.5) is not built yet, keep effects few and quiet, varied, made from the take's own material, until that task lands."
     }
-  ]
+  ],
+  "started": "2026-11-30T23:59:31.456Z",
+  "walks": []
 }

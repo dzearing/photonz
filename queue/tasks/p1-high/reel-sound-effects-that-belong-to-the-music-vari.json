@@ -1,0 +1,36 @@
+{
+  "id": "reel-sound-effects-that-belong-to-the-music-vari",
+  "title": "Reel sound effects that belong to the music: varied, sparse, in the song's own sound and space",
+  "goal": "The user likes that the reels now have sound effects, but the ones in batch 4 repeat, do not fit, do not sound like the music they sit in and jump out. Every effect should sound like part of the track: made from or matched to the song's own sounds and key, sitting in the same room as the music, different each time it plays, used only where something meaningful happens, and never louder or brighter than it needs to be.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-01T03:06:35.791Z",
+  "updated": "2026-12-01T03:06:42.126Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-11-30, on the batch 4 reels: 'i like that there are sound effects, but, i think they're repetitive, don't really fit, don't sound like the medium, too jarring'.\n\nReproduced the cause from the builders' own files under ~/Movies/Photonz Sizzle Masters/reel-lab-4/: Photonz has no sound effects, so batch 4 chose (task log) to let builders make them with numpy/ffmpeg. Ad 4.1 (1/build_sound.py) places ONE click.wav five times (tab, book, compare, send) at volumeDB -1, ONE pop.wav three times at -1.5, ONE whoosh.wav three times; 3/sfx/make_sfx.py builds the riser and impact from bare sines and filtered noise. So the same sample repeats verbatim, the sounds are synthetic tones unrelated to the take's instruments, they are dry (no shared room with the music), and clicks sit near full level: exactly 'repetitive, don't fit, don't sound like the medium, jarring'. Not yet measured: the per effect loudness against the music (the acceptance asks for it).\n\nBatch 3's audit had the opposite fault: one riser and one boom per ad laid 10 to 18 dB under the music, inaudible. The target is between: few, audible, blended.\n\nRelated: titles-can-play-a-soft-whoosh-and-tick-as-they-b (done; synthesises its own whoosh and tick in the app, check those against the same bar and file if they fail). reel-lab-batch-4 is in progress: a USER NOTE has been logged on it. generated-music-goes-through-a-real-production-c owns the master chain these should pass through. Stable Audio can generate short effects from a prompt; the take's stems are the other source (Scripts/music-model/shape.py splits parts).",
+  "acceptance": [
+    "Reproduce first: measure ad 4.1 Edge as posted (the clicks, pops and whooshes) on the measures below and put the numbers in the audit as the before.",
+    "No identical effect twice: every placed effect differs from every other of its kind (pitch, length, tone or the sound itself); measured as no two effect regions in the export correlating above 0.9.",
+    "Sparse: effects mark the story's real beats (the reveal, a send, a scene change), not every tap; at most one effect per bar outside the reveal, measured and listed with times.",
+    "In the song's sound: each effect is made from the chosen take's own material (a slice, a hit, a sweep of its own pads or drums, in its key) or from Photonz's music generator asked for that sound in the song's genre, never a bare synthesised sine, click or noise burst; the audit says where each came from.",
+    "In the song's space and level: effects go through the same production chain as the music (shared reverb or room and the master), and no effect is more than 3 dB over the music's short term loudness in its 400 ms window, nor brighter above 4 kHz than the music around it by more than 6 dB; measured per effect.",
+    "The way to make them is written into the reel lab brief and the video skill so every later batch uses it; and if the clean way needs a Photonz feature (a sound effect that follows a track's key and room), that is filed.",
+    "Re-cut the Edge ad (4.1) sound with the new effects and post it beside the old one on the Listen page under its picture, so the user can hear the difference; the Windows ad (4.5) if still unbuilt uses the new way from the start.",
+    "Audit under queue/audits/ with the before and after measures per effect; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-01T03:06:35.793Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-01T03:06:42.125Z",
+      "note": "seq 307.5 -> 5"
+    }
+  ]
+}
