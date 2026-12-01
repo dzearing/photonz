@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-01T21:36:59.670Z",
+  "updated": "2026-12-01T21:48:32.984Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -182,6 +182,10 @@
     {
       "t": "2026-12-01T21:36:59.669Z",
       "note": "left rough: Clean noise shows ticked on a placed preset's Gain section (seen in the walk picture); not reproduced as a problem, so not filed."
+    },
+    {
+      "t": "2026-12-01T21:48:32.977Z",
+      "note": "Claim 1 (512e20d3e): presets pipeline built end to end and 6 of 13 genres shipped (Presets shelf, place_music_preset, fit to any length measured 24/24 at 15-60 s). Still open: 12 presets, judged lines by ear with an anchor, risers/impacts/whooshes, set_fade and loop on sounds, reels under real pictures and the reel lab ads re-scored."
     }
   ],
   "started": "2026-12-01T20:23:04.801Z",

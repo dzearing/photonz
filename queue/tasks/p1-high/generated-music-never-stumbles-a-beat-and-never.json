@@ -4,12 +4,12 @@
   "goal": "Two things the music generator still cannot check for itself: a drum fill that lands late so the beat seems to trip (the user heard it in a trance take at 13 s), and a take that sounds cheesy or like a kids or dance compilation track rather than a product launch. Build a measure for the first that real production music passes, and have every genre judged by ear beside real brand music for the second.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 20,
+  "seq": 335,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T10:24:56.577Z",
-  "updated": "2026-12-01T20:01:56.021Z",
+  "updated": "2026-12-01T20:10:41.073Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Carried from generated-music-sounds-commercial-mixed-and-mast (closed 2026-12-01 after its 13 genre bar was met: 10 of 13 inside every score line, 13 of 13 one song, fixed seeds), its acceptance items 15 (1) and 16. Item 16 history: claim 5 (2026-11-30) reproduced the stumble and found the pulse does NOT slip off the grid after 14 s; the fault is a 1.5 beat fill inside the drop out, low hits at 13.25, 13.47, 13.69 s each ~0.18 beat late, so the drums return 0.83 beat after the last one. A detector (three or more strong low hits in a 2 beat window pushed the same way 0.12 to 0.22 beat off the eighth grid) fired on 19 of 26 real cues, so it cannot gate; the grid bar (four beats a sixteenth off, drums back on a downbeat) is met by this take and would not catch it. Item 15 (1): a runner cannot hear cheesiness; claim 7 put a trance under the Copilot ad (private reel) for the user; no verdict yet. Measure: Scripts/music-score/score.sh coherence|report <folder> --prompts Scripts/music-score/prompts.json; sets made by Scripts/music-score/make-set.py with the music tools python.",
@@ -122,8 +122,24 @@
     {
       "t": "2026-12-01T20:01:56.020Z",
       "note": "Items 1 and 2 met earlier (bc92c7531). This claim answered the user's Ambient notes (30edb760f): Ambient's words drop piano and bells for soft held pads, and Make Music ranks down an even take full of struck notes (struck share median 0.35 to 0.10 on the same seeds; endings no longer stutter on 4 of 5). New Listen round 'Ambient, soothing and soft'. Item 3's second half still waits on the user's Cheesy marks (0 of 65 in 'Cheesy or not'); nothing more to do until they mark."
+    },
+    {
+      "t": "2026-12-01T20:09:47.767Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T20:10:40.917Z",
+      "note": "Claim at 20:09Z: nothing to do. listen.mjs report: 'Cheesy or not' 0 of 65 marked, 'Ambient, soothing and soft' 0 of 5, 'A beat that trips' 0 of 1; newest Listen note is 15:43Z, already answered by 30edb760f. Second claim in an hour with no new input, so moved seq 20 -> 335 (still p1, behind the p1 work that can move) so the loop stops spending runs on it. When the user marks the Cheesy round, move it back up: node queue/bin/queue.mjs seq generated-music-never-stumbles-a-beat-and-never 20."
+    },
+    {
+      "t": "2026-12-01T20:10:40.995Z",
+      "note": "seq 20 -> 335"
+    },
+    {
+      "t": "2026-12-01T20:10:41.072Z",
+      "note": "Waiting on the user's ear: items 1 and 2 met (bc92c7531), Ambient notes answered (30edb760f); item 3's second half needs Cheesy marks on the Listen page round 'Cheesy or not' (0 of 65). Re-sequenced to the end of p1 until marks arrive."
     }
   ],
   "walks": [],
-  "started": "2026-12-01T19:22:00.980Z"
+  "started": "2026-12-01T20:09:47.766Z"
 }
