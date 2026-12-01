@@ -20615,3 +20615,23 @@
 {"t":"2026-12-01T13:50:38.356Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":640,"to":630}
 {"t":"2026-12-01T13:50:38.388Z","ev":"triage","summary":"addendum: moved 1 (generated-music-never-stumbles p2 to p1, a user report carried from a closed p1 task), p1 and p2 renumbered again"}
 {"t":"2026-12-01T13:51:38.125Z","ev":"digest","file":"2026-12-01.md"}
+{"t":"2026-12-01T13:51:56.718Z","ev":"task_started","id":"generated-music-never-stumbles-a-beat-and-never","title":"Generated music never stumbles a beat and never sounds cheesy, checked by a beat measure and by ear per genre","priority":"p1-high"}
+{"t":"2026-12-01T13:54:38.977Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-12-01T14:42:47.998Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T14:42:48.076Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T14:42:48.155Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T14:42:56.508Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T15:42:13.521Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-12-01T15:42:45.067Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-12-01T15:43:01.213Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-12-01T15:43:08.354Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
+{"t":"2026-12-01T15:44:59.936Z","ev":"task_created","id":"every-reel-lab-ad-shows-its-references-beside-it","priority":"p1-high","title":"Every reel lab ad shows its references beside it, and how different ours is, and stops being a re-cut of them"}
+{"t":"2026-12-01T15:45:11.642Z","ev":"task_resequenced","id":"every-reel-lab-ad-shows-its-references-beside-it","from":305,"to":6}
+{"t":"2026-12-01T15:45:11.749Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T15:48:28.274Z","ev":"task_created","id":"product-shots-that-look-rendered-ui-as-physical","priority":"p1-high","title":"Product shots that look rendered: UI as physical objects with light, material, depth of field and a pointer that presses"}
+{"t":"2026-12-01T15:48:28.420Z","ev":"task_resequenced","id":"product-shots-that-look-rendered-ui-as-physical","from":305,"to":7}
+{"t":"2026-12-01T15:59:59.093Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T15:59:59.173Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T15:59:59.253Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T15:59:59.332Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T16:00:21.966Z","ev":"task_pending","id":"generated-music-never-stumbles-a-beat-and-never","from":"in_progress","note":"Items 1 and 2 met (bc92c7531): coherence.stumbles fires on the trance take at 13.28 s (any tempo reading 134 to 141 BPM) and on 2 of 26 real cues, 0 of 31 brand soundtracks; Make Music ranks a take that trips 12 under one that does not (remade Fun request: its tripping take now ranks second), score.sh coherence reports it per take. Item 3 half done: 65 fresh takes, five per genre, beside brand music on the Listen page (round 'Cheesy or not'); waiting on the user's Cheesy marks, after which marked genres get new words or leave the list. Audit queue/audits/2026-12-01-music-never-trips.json."}
