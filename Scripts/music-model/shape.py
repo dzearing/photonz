@@ -49,8 +49,13 @@ HOP = 512
 # What each kind of section holds back, in dB, by part: the kick (the
 # percussive part of the sound below about 250 Hz), the bass (the sustained
 # part below about 150 Hz) and the drums' top (the percussive part above:
-# hats, snares, claps; held back only in a breakdown, since it carries most
-# of a dance track's high band). The rest of the music, the sustained part above the
+# hats, snares, claps; only TOP_HELD back in the open and at a build's
+# start, since it carries most of a dance track's high band, and let in
+# bar by bar over the build: with the top at full from the first second,
+# 8 of 14 takes built flat, their last three bars within 0.5 dB, and 4
+# did with it 4.5 dB back, none of them muffled, 2026-12-01; 6 dB back
+# nudged the mastered ending of a made-up take under its 1 s ring, 9 dB a
+# take's rise read unprepared). The rest of the music, the sustained part above the
 # bass, plays as it was generated in every section. Nothing is filtered
 # and nothing rides the level: a section is quieter only by what it leaves
 # out, at full bandwidth, the way a producer mutes parts (the user,
@@ -60,9 +65,10 @@ HOP = 512
 # section before them to the state under the section they lead into (BUILT
 # before a hit or lift, GROOVE before a groove); hits and lifts land full
 # on their downbeat.
-OPEN = {"kick": -24.0, "bass": -16.0, "top": 0.0}
+TOP_HELD = -4.5
+OPEN = {"kick": -24.0, "bass": -16.0, "top": TOP_HELD}
 # A build that follows a full section starts pulled back to this.
-PULL = {"kick": -24.0, "bass": -16.0, "top": 0.0}
+PULL = {"kick": -24.0, "bass": -16.0, "top": TOP_HELD}
 GROOVE = {"kick": -3.0, "bass": -1.5, "top": 0.0}
 BREAKDOWN = {"kick": -24.0, "bass": -12.0, "top": -3.0}
 BUILT = {"kick": -12.0, "bass": -6.0, "top": 0.0}

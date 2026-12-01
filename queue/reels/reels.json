@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-01-trance-build-after-hats-and-snares-come-in-over-the-build.mp4",
+    "title": "Trance build, after: hats and snares come in over the build",
+    "added": "2026-12-01T11:38:58.983Z",
+    "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+    "madeOn": "main with this change, music tools",
+    "kind": "after",
+    "notes": "Same seed. The open is a little thinner and the hats arrive bar by bar into the hit at 30 s. A small change: listen to the last 7 s before the hit."
+  },
+  {
+    "file": "2026-12-01-trance-build-before-hats-at-full-from-the-first-second.mp4",
+    "title": "Trance build, before: hats at full from the first second",
+    "added": "2026-12-01T11:38:58.928Z",
+    "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+    "madeOn": "main 7132b9abd, music tools",
+    "kind": "before",
+    "notes": "Listen to the 7 s before the hit at 30 s: the build sits flat into it."
+  },
+  {
     "file": "2026-11-30-gradient-word-colour-flow-every-setting-4-s-each.mp4",
     "title": "Gradient Word colour flow: every setting, 4 s each",
     "added": "2026-11-30T23:38:09.081Z",

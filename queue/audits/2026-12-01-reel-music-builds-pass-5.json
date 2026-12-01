@@ -1,0 +1,41 @@
+{
+  "feature": "Reel music that builds: the hats and snares come in over the build",
+  "epic": "video-sizzle",
+  "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+  "summary": "A build into a hit now adds parts the way a producer does: the hats and snares start 4.5 dB back in the open and come in a bar at a time over the build, along with the kick and bass. Builds that used to sit flat into the hit now climb, with nothing muffled and no level ride.",
+  "setup": "Photonz Dev, release Next, no switch changed, music model set up in Settings > Music. Numbers from Scripts/music-model/shape.py on the 13 request set made with this change (cache sets/c10-build) against this morning's set on the same seeds (sets/c9-fixed), and on 14 raw takes (7 genres, 2 seeds each) arranged both ways offline. The app's own take came from music-peaks-at-the-drop-marker-walk on a probe built with this change.",
+  "switched": {},
+  "try": [
+    {
+      "do": "On the Reels page, play 'Trance build, before' and then 'Trance build, after'. Listen to the 7 s before the hit at 30 s.",
+      "shot": "2026-12-01-reel-builds-trance.png"
+    },
+    {
+      "do": "Look at the Energetic picture: the blue line climbs through the build into the hit at 20 s.",
+      "shot": "2026-12-01-reel-builds-energetic.png"
+    },
+    {
+      "do": "In Photonz Dev open a video of 30 s or more, put the playhead on the reveal, press M, then choose Sequence > Mark as Drop.",
+      "shot": "2026-12-01-reel-builds-app-take-sc.png"
+    },
+    {
+      "do": "Choose Sequence > Make Music, set Genre to Energetic, click Make, then play from 8 s before the drop to 2 s after it."
+    },
+    {
+      "do": "Listen to the open of the same take: the hats should be there, just a little back, never dull."
+    }
+  ],
+  "evaluate": [
+    "Can you hear the build climb into the hit, or does it still sit level until the drop?",
+    "Is the open still clear to you with the hats a little back, or does it read as thin?",
+    "Would you rather builds climb more than this, even if the open has to start thinner?"
+  ],
+  "rough": [
+    "The change is small to the ear. On the same trance take the last bars before the hit rise 0.6 dB where they did not rise at all; on the 14 raw takes, flat builds went from 8 to 4 and takes meeting every check from 2 to 4. That passes the check but is a modest climb, not a big riser-style build.",
+    "Measured on the 13 request set (one per genre, three takes each, same seeds as this morning): 5 of 12 build genres meet every shape check, up from 4; flat builds 2, down from 5. The task's close bar is 9 of 12, so this task stays open.",
+    "What still fails is mostly not the build: 'on the phrase' (the model's own parts arriving part way through a phrase: dark, tense, emotional and heroic epic, dubstep, drum and bass) and 'full band' (the epic family's dark, quiet passages). More takes do not fix them: 30 takes of energetic, dark epic, dubstep and trance this morning had none passing every check.",
+    "Epic's loudness range went from 7.6 to 8.3 LU, just over the 8 LU line, with the open a little thinner. It is still inside the real trailer cues' range (up to 10.5 LU).",
+    "A riser 4 dB louder did nothing for the build, so the riser is unchanged.",
+    "No Listen round this pass: the change is too small for a blind pair to be heard (your note of 29 November about pairs too close to tell apart), and the 12 request round for this task's close bar waits until the measured bar is met."
+  ]
+}

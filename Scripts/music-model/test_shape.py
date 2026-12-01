@@ -230,6 +230,32 @@ def test_the_shape_is_not_just_a_fader():
     assert r["checks"]["densityFalls"], r["densityAtHit"]
 
 
+def test_a_build_lets_the_drums_top_in_bar_by_bar_and_rises():
+    """The open holds the hats and snares back as well as the kick and bass,
+    and the build lets them in a bar at a time, so its last bars climb into
+    the hit by what plays (the user, 2026-11-30: 'when you want to build up,
+    you just have less elements and then you add elements'). On 2026-12-01
+    eight of 14 real takes built flat (their last three bars within 0.5 dB)
+    with the top at full from the first second, 4 with it held 4.5 dB back."""
+    bpm = 120.0
+    bar = 2.0
+    p = shape.plan(30.0, 20.0, bars_of(30.0, bpm, 0.0))
+    build = next(s for s in p if s["kind"] == "build")
+    times = np.arange(0.0, 30.0, 0.05)
+    tr = shape._tracks(p, times, bar)
+    at = lambda t: float(tr["top"][int(round(t / 0.05))])
+    assert at(1.0) <= -4.0, at(1.0)
+    steps = [at(build["start"] + (k + 0.5) * bar) for k in range(int((build["end"] - build["start"]) / bar))]
+    assert all(b >= a for a, b in zip(steps, steps[1:])), steps
+    assert steps[0] < steps[-1] <= 0.0, steps
+    lift = next(s for s in p if s["kind"] == "lift")
+    assert at(lift["start"] + 1.0) == 0.0
+    out = shape.arrange(made_up(30.0, bpm), p, bpm, seed=3)
+    c = shape.clarity(out, p, bars=bars_of(30.0, bpm, 0.0))
+    assert c["checks"]["buildRises"], c["hit"]
+    assert c["checks"]["fullBand"], c["dull"]
+
+
 def test_risers_and_impacts_are_made_per_request():
     rng = np.random.default_rng(1)
     a = shape.riser(4.0, rng)
