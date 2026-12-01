@@ -1,0 +1,877 @@
+{
+ "batch": "4",
+ "judged": "2026-11-30",
+ "judge": "single judge for all five (one film per pass, same method and calibration against batch 3's grades)",
+ "scale": "lines 1 to 5; overall /10 on the 2026-11-28 benchmark scale (Screen Studio 4.0 = 8, Linear Agent = 6, agent Photonz reel = 5, agent Ghoztty reel = 3)",
+ "method": "Judged ad-takeA.mp4 for picture: frames at 0, 0.25, 0.5, 1, 1.5, 2 s, one per second through each film, and frame-stepped around every suspect cut, the reveal and the end card (sheet.py); hard and soft cuts (ffmpeg scene over 0.3 and 0.12); motion as mean luma frame difference per half second at 96x54, with still runs (1 s or more under 0.3); music from measures.json (keys per 5 s, keyfit, tempo, hit, loudness per second for A/B/C, jingle numbers) against the cuts, plus integrated loudness (ffmpeg ebur128) of every ad, batch 3's ads and the ten reference films; sound effects as audio shared by takes A, B and C (correlation per 100 ms window over 0.5 in both pairs) plus a matched filter for each ad's own riser, impact, whoosh, pop and click wavs giving where each sits and its level against the mix (the filter fails on the 20 to 80 ms clicks, so click levels are the builder's sfx-levels.txt, cross-checked against the shared-audio windows). 0.044 s was subtracted from every audio time read off an export (unmarked AAC priming). The reference films were watched the same way (their sheets and frames, their measure and music files) and given their own overall. Claims checked against each REFS-<product>.md FACTS section. The user's music notes (ADS.md bars) were the bar; Selawik type and Microsoft's own lockups were taken as given. Nobody listened. Scripts and frames in /tmp/reellab4/judge/.",
+ "batchAverage": {
+  "hook": 3.6,
+  "footage": 3.4,
+  "motion": 3.4,
+  "type": 3.8,
+  "transitions": 3.0,
+  "music": 3.4,
+  "sound": 3.0,
+  "pacing": 4.0,
+  "colour": 3.2,
+  "ending": 4.0,
+  "overall": 5.2
+ },
+ "batch3Averages": {
+  "hook": 2.75,
+  "footage": 3.0,
+  "motion": 2.88,
+  "type": 3.25,
+  "transitions": 3.0,
+  "music": 3.5,
+  "sound": 2.12,
+  "pacing": 3.75,
+  "colour": 3.5,
+  "ending": 3.25,
+  "overall": 4.5
+ },
+ "weakestLines": [
+  "Transitions (3.0, every ad 3): all hard cuts on a metronomic bar grid with the ground flipping light to dark and back (4.1 five times between 9.4 and 23.44 s, 4.4 at 5.97, 15.97, 19.97 and 25.47 s, 4.5 pale Recall to dark street at 23.97 s), a one-frame blink at 4.3's first cut (1.933 s, bare lavender) and ghosted logos in 4.1's only dissolve (27.8 s); nothing is designed beyond the cut.",
+  "Sound (3.0, every ad 3, up from 2.1): impacts now peak 3 to 8 dB over the music on every reveal and pops are shared by all three takes, but in all five ads the UI clicks sit 9 to 15 dB under the bed and do not register (4.1 at 3.27, 7.42, 14.96 s; 4.2 at 6.79 to 16.14 s; 4.5 at 11.19 to 19.82 s), no ad dips before its reveal, and three mixes are quiet (4.3 -26.2, 4.5 -25.3, 4.4 -20.8 LUFS against batch 3's -14.0 to -17.4 and the references' -8.6 to -19.0).",
+  "Colour (3.2): four of five films are not one look: 4.1 swings pale, navy, white, navy, white, sky, navy, pale (0 to 28 s), 4.4 goes blush to a navy cyberpunk city and back to white (20 to 25.5 s), 4.5 flips navy, pastel, dark street and dusk every half beat in its 26 to 30.5 s montage, 4.3 runs lavender through teal, green, black and a milky nebula; only Loop (4.2) holds one palette."
+ ],
+ "falseClaims": [
+  "4.2 Loop, 'It's everywhere.' (2.03 to 5.08 s): Loop's pages say 'wherever you are' and name the apps (Teams, Outlook, OneNote for Windows, Whiteboard); they never say everywhere, Word for the web was retired 2025-09-01, and the shot's third window is a Word window. An overstatement (REFS-loop.md's own conceit suggested the card), not an invented feature; 'In chat and email.' is true.",
+  "4.5 Windows, live caption translation (8.68 to 10.86 s) is shown without the 'Copilot+ PC' tag every other Copilot+ feature in the film carries, so it reads as plain Windows 11; Microsoft's support page says translation into English needs a Copilot+ PC.",
+  "Soft spots, not false: 4.1 shows Copilot Mode era navy UI (9.4 to 19.2 s), a mode Microsoft retired on 2026-05-13, and its composer types one ask (12.2 to 14 s) then sends another (14.05 s); 4.3 sets 'On brand.' on the brand kit, a Premium feature, without saying so. 4.4 is clean: every super is Microsoft's own wording."
+ ],
+ "notes": [
+  "The lift over batch 3 (4.5 to 5.2) is real on hook (2.75 to 3.6), sound (2.1 to 3.0), type (3.25 to 3.8) and ending (3.25 to 4.0): no ad opens on an empty frame, every reveal has an impact you can hear, Selawik semibold reads like Microsoft, and every end card is Microsoft's own lockup shown once then the Microsoft logo, 4.15 to 4.8 s.",
+  "Much of that lift is borrowed: the hooks of 4.1, 4.2, 4.3 and 4.5 and the best frames of 4.3 and 4.5 are Microsoft's own film shots cut again (4.1's hook is CLH8gU--YBU's own opening slowed 1.6x). What Photonz itself adds is the cut, the type, the music and the effects, and those lines (transitions, sound, music, colour) are where the batch is weakest.",
+  "Ends are still the stillest part of every ad: the lockup and Microsoft logo read under 0.3 motion for 3.4 to 5.1 s in all five, and 4.4's reveal is two still frames, so its last 7.8 s are frozen.",
+  "The mixes went quiet: three ads sit 3 to 12 LU under batch 3. The builders made effects audible partly by leaving the bed low; lift the music clip, not just the effects."
+ ],
+ "films": [
+  {
+   "film": "4.1",
+   "product": "Microsoft Edge, conceit C 'Tab overload' (30 s, energetic 128)",
+   "file": "/tmp/reellab4/1/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 4,
+     "evidence": "0 s opens on Microsoft's own tabs piling up row on row (motion 3 to 5 per half second) with 'Too many' revealed by 0.25 s and 'Too many tabs?' whole by 0.5 s, a problem anyone knows in half a second; the shot is CLH8gU--YBU's own hook slowed 1.6x and its top band is still empty pale grey at 0.0 s.",
+     "reference": "CLH8gU--YBU asks '...like this?' in big type on pale grey and then piles the same tabs until they fill the frame by 3.4 s; W0AoFWipAMM types a two-line question on white."
+    },
+    "footage": {
+     "score": 3,
+     "evidence": "Microsoft's own lifted-out pieces fill the frame on 13 of 18 shots, but the push crops them: the donut's '58.76' is sliced by the top edge from 7.6 to 9.3 s, the composer reads 't together a walking tour of mus' at 13.95 s and 'eeting' at 14.95 s, 19.25 to 22.45 s is a white news page pushed in until only a tab strip and blank page show, and the reveal's new tab (22.5 to 23.4 s) is small grey UI on sky that cannot be read.",
+     "reference": "W0AoFWipAMM shows the same donut whole with '58.76' and both stat tiles inside the frame, and lifts each piece out on white with room around it; CLH8gU--YBU sets the composer text huge and whole."
+    },
+    "motion": {
+     "score": 3,
+     "evidence": "The body is the liveliest of any lab ad (no still run from 0 to 23.5 s, whips at 9.4 to 10.6 s and a cut every beat at 20.6 to 22.5 s), but the last six seconds are 5.1 s under 0.3: the type card at 24.0 to 25.3 s, the lockup held 25.8 to 27.7 s and the Microsoft logo 28.2 to 30.0 s, and the 14.05 to 14.95 s push drifts the composer's words off the left edge.",
+     "reference": "CLH8gU--YBU moves inside every held shot (cards slide 16 to 19 s, sites stack in 3D) and spins its icon in as a loader for the lockup."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Six short Selawik semibold lines, each Microsoft's own or a plain line, with one word in Edge blue ('Too many tabs?' 0.5 s, 'Ask your tabs.' 4.7 s, 'Compare across tabs.' 10.3 s, 'Jump back in.' 15.5 s), always legible; but 'Question your browser.' (23.4 to 25.3 s) switches to a cyan none of the others use, arrives skewed and smeared ('browser' at 23.6 s), and its 'Question' touches the inset window's edge at 23.45 to 23.9 s, and 6.0 s holds 'Ask your tabs.' alone on an empty pale frame.",
+     "reference": "W0AoFWipAMM sets two-line questions in regular Segoe with the second line in Edge blue; CLH8gU--YBU makes the typed composer its type and adds only two lines."
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "Every cut lands on the 128 bpm beat grid (3, 8, 14, 20, 26, 32 ... 59 beats) and tightens to one a beat at 20.6 to 22.5 s, but the ground flips light to navy and back five times (9.4, 14.03, 15.0, 19.23, 23.44 s, frame differences 162 to 213), navy to pale again at 25.31 s (ratio 202), and the one dissolve, lockup to Microsoft logo at 27.66 s, shows both logos ghosted over each other at 27.8 to 28.0 s.",
+     "reference": "W0AoFWipAMM changes picture every 1 to 2 s by whips, morphs and pushes on one white canvas (4 hard cuts a minute); CLH8gU--YBU keeps one navy ground from 8 s to the end."
+    },
+    "music": {
+     "score": 4,
+     "evidence": "Take A is B major in all six 5 s windows (keyfit 1.0), quiet at -27 dB for 0 to 5 s, steps to -21 dB on the 7.5 s phrase and hits +5.6 to +8.5 dB on the 22.5 s reveal, then falls -18.6, -22.4, -30.5, -41, -55 dB from 24 to 29 s; but phrase 3 sags to -24 dB from 15 to 20 s just as the cutting speeds up, so the step up comes from a dip rather than a climb, and the rank tool reads 87.8 bpm against the 128 grid.",
+     "reference": null
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "The first lab ad whose effects can be heard: the impact at 22.5 s sits 6.2 dB over the music (peak -1.7 against -4.5), the riser 20.5 to 22.5 s 3 dB over it, and taps, pops and whooshes are laid at 3.27, 5.45, 5.7, 7.42, 7.5, 14.05, 14.96, 15.05 and 18.31 s; but audio shared by takes A, B and C is found only at 5.76 to 6.06 s (whoosh), 15.06 to 15.16 s (pop) and 21.36 to 23.46 s (riser and impact, all times less 0.044 s), so the clicks at 3.27, 7.42, 14.96 and 18.31 s are lost under the bed (4 to 9 dB under it over 500 ms), they are synthetic sine ticks, and there is no dip before the reveal (-23.1, -20.8, -14.1 dB at 20, 21, 22 s).",
+     "reference": "Both Edge films carry a voice the whole way and duck the bed under it; CLH8gU--YBU drops to -32 dB for its title card at 10 s and fades to -34 dB on the URL."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 1.4 s (4.7%), problem 0 to 3.75 s on two bars, reveal on the 22.5 s phrase (75%) on the music's hit, cuts tightening from 2 bars to one beat into it, end card 25.3 to 30 s (4.7 s); but the reveal itself holds only 0.94 s (22.5 to 23.44 s) before a type card takes over, so the biggest musical moment gets the shortest product shot.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "Each piece keeps Microsoft's clean grade (no washed or muddy frame), but the film is not one look: pale grey 0 to 9.4 s, navy 9.4 to 14 s, white 14 to 15 s, navy 15 to 19.2 s, white 19.2 to 22.5 s, sky 22.5 s, navy 23.4 s, pale green-grey 25.3 s, white 28 s, where the conceit promised light into navy once.",
+     "reference": null
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "Microsoft's own Edge lockup from je-CtqdQNLc builds in (icon spins in 25.3 to 26.5 s), is shown once, then the Microsoft logo (27.7 to 30 s), 4.7 s in all, with the music falling from -22 to -55 dB and a near silent last second; but the ground flips navy to pale on the cut in, the 0.47 s dissolve ghosts the two logos at 27.8 s, and both cards then hold dead still for about 1.9 s.",
+     "reference": "CLH8gU--YBU ends 'Question your browser.' on navy, then the icon spinning in as a loader into icon, 'Microsoft Edge' and 'Your AI browser' on the same navy; W0AoFWipAMM holds its Edge for Business lockup 5 s on white, and neither adds the Microsoft logo."
+    }
+   },
+   "overall": 5,
+   "references": [
+    {
+     "id": "CLH8gU--YBU",
+     "title": "Meet Copilot Mode in Edge: Your AI Browser (87 s, voice, 97 bpm bed)",
+     "overall": 8
+    },
+    {
+     "id": "W0AoFWipAMM",
+     "title": "Edge for Business: Your AI browser for work (60 s, voice, 101 bpm bed)",
+     "overall": 7
+    }
+   ],
+   "gapLines": [
+    "footage",
+    "motion",
+    "transitions",
+    "colour",
+    "sound"
+   ],
+   "claims": "Clean. Every line is Microsoft's own or plain ('Compare across tabs', 'Jump back in', 'Question your browser.' are Microsoft's; 'Ask your tabs.' restates 'Copilot in Edge can reason across your open tabs'). No Copilot Mode name, no footer, no numbers, no Cowork booking. Soft spots: the navy composer, journeys and 3D gym stack (9.4 to 19.2 s) are Copilot Mode era UI from CLH8gU--YBU, a mode Microsoft retired on 2026-05-13, and Journeys is desktop, English markets only with no footnote; the composer types a walking tour ask at 12.2 to 14 s and then sends a different one, 'Help me prep for my next meeting', at 14.05 to 15 s.",
+   "falseClaims": [],
+   "music": {
+    "verdict": "Major from the first bar to the last, a clean hit on the reveal and a proper fall under the end card; the middle phrase sags when the picture speeds up, so it reads as a quiet groove with one hit, not an energetic build.",
+    "keep": "A",
+    "why": "C has the same arc and keys within 1 dB (a small bump at 13 s); B reads A flat minor in two of six windows and opens 4 dB quieter (-31.6 dB at 0 s)."
+   },
+   "fixes": [
+    "Hold the reveal: run E03's clean new tab full frame from 22.5 to 25.3 s with a linear push 104 to 114 cropped so 'Hi Emily, what should we dive into today?' and the composer read large, and set 'Question your browser.' on it in Edge blue (#0f6cbd, the other lines' blue), removing the 23.44 s cut to the navy card with a small inset and the navy to pale flip at 25.31 s. Moves footage 3 to 4, colour 3 to 4 and pacing toward 5; transitions gain one less ground flip.",
+    "Re-crop the clipped and bland frames: scale E10 down so '58.76' and both stat tiles sit whole from 7.5 to 9.3 s, stop the composer pushes at 13.95 to 15.0 s before the words leave the frame, and replace the white news page push-ins at 19.2 to 20.6 and 22.03 to 22.5 s with E01 or E02 crops that show crowded tabs, not blank page. Moves footage 3 to 4.",
+    "Give the end motion and a clean join: a linear push 100 to 106 across the lockup (25.3 to 27.66 s) and the Microsoft logo (27.66 to 30 s), and swap the 0.47 s dissolve at 27.66 s for a hard cut on that beat so the two logos never ghost; while there, raise the clicks at 3.27, 7.42, 14.96 and 18.31 s by 4 dB so they clear the bed. Moves motion 3 to 4 and ending 4 to 5, sound toward 4."
+   ],
+   "vsReferences": {
+    "CLH8gU--YBU": "About 3 points short: the same hook and footage, but its one navy world, huge whole composer type and voice-led asks against our five ground flips, cropped words and a 0.94 s reveal.",
+    "W0AoFWipAMM": "About 2 points short: our cutting and sound are livelier, but its whips and morphs on one white canvas and whole, airy compositions outclass our hard cuts between light and navy and our clipped donut."
+   },
+   "revised": {
+    "file": "/tmp/reellab4/1/ad-takeA.mp4",
+    "judged": "2026-11-30, second pass, same method and scale",
+    "lines": {
+     "hook": {
+      "score": 4,
+      "evidence": "Unchanged: 0 s opens on Microsoft's tabs piling up with 'Too many tabs?' whole by 0.5 s (now set larger, 190), motion 3 to 5.5 per half second; the top band is still empty pale grey at 0.0 s and the shot is CLH8gU--YBU's own hook slowed."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "The fixes landed where it mattered: the donut card now sits whole with '58.76' and both stat tiles inside the frame (7.5 to 9.3 s), the white news page is gone from the build (19.2 to 22.5 s is crowded tab strips), and the reveal is Edge's new tab at legible size ('Hi Emily, what should we dive into today?', composer and app row, 22.5 to 25.3 s); still, the navy composer card runs off the right edge (12.2 to 13.1 s), the second ask is a small tilted box on an otherwise empty white frame (13.13 to 15.0 s), and a navy band shows across the top at 21.1 to 21.3 s."
+     },
+     "motion": {
+      "score": 4,
+      "evidence": "Only two still runs are left, the lockup 25.67 to 27.67 s and the Microsoft logo 27.7 to 30.07 s (2.0 and 2.4 s, both under the 2.5 s bar), and the reveal now pushes slowly (1.1 to 1.4 per half second, 23.0 to 24.5 s); but the 100 to 106 push on the end cards does not register (0.01 to 0.16), and 22.1 to 22.4 s is a smeared double image on the fast push."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "'Question your browser.' now sits clear on the reveal in white with 'Question' bold, readable on the blue sky at 24.0 to 25.25 s and no longer touching an inset; the other five lines are unchanged and legible, but it still types in letter by letter (23.44 to 23.9 s, 'Question y' at 23.7 s), every line has its own entrance, and 'Ask your tabs.' still holds over a mostly empty pale frame at 5.0 to 6.0 s."
+     },
+     "transitions": {
+      "score": 3,
+      "evidence": "The end's ghosting dissolve is now a clean hard cut (27.656 s, no double logo) and the reveal no longer cuts away to a navy card, but every change is still a hard cut and the ground still flips five times (pale to navy 9.4 s, navy to white 13.13 s, white to navy 15.0 s, navy to white 19.23 s, sky blue to pale 25.31 s, frame differences 94 to 216); the flip at 23.44 s moved rather than went."
+     },
+     "music": {
+      "score": 4,
+      "evidence": "The same B major take (keyfit 1.0) now sits at -15.9 LUFS (was -18.9), steps from -23 to -17 dB at 7 s and hits -13.4 dB on the 22.5 s reveal before falling -18, -27, -38, -52 dB from 24 to 29 s; phrase 3 still sags (-20.5 dB at 16 to 17 s) while the cutting speeds up, and the new -4.5 dB duck sits under the hit (22.35 to 24 s), not before it."
+     },
+     "sound": {
+      "score": 3,
+      "evidence": "Clicks were swapped for a saturated click 2.7 to 4.1 dB hotter and now peak over the music (3.27 s -1.4 against -3.9, 7.42 s -1.4 against -6.0), and the compare tap with the donut pop (7.36 to 7.56 s), the journey pop (15.06 s), the burger pop (18.26 s) and the riser into the impact (21.66 to 23.46 s, impact 4.1 dB peak over the music) are now shared by takes A, B and C (times less 0.044 s); but the 3.27 and 5.45 s clicks still sit 2 to 4 dB under the bed over 500 ms and do not show in the shared test, the send tap's click was removed, and there is still no dip before the reveal (-19.1, -18.0, -13.4 dB at 20, 21, 22 s)."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "Hook 0 to 1.4 s, reveal on the 22.5 s hit (75%) now held 2.8 s on the product with its line, cuts tightening to one a beat at 20.6 to 22.5 s, end card 25.3 to 30 s (4.7 s); the 3.75 to 6.56 s 'Ask your tabs.' hold and the 2-bar grid still run metronomic."
+     },
+     "colour": {
+      "score": 3,
+      "evidence": "Each shot keeps Microsoft's clean grade and the sky blue reveal is the best-looking frame, but the film is still not one look: pale grey to 9.4 s, navy to 13.1 s, white to 15.0 s, navy to 19.2 s, white to 22.5 s, sky blue to 25.3 s, pale green-grey and white end cards."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "Microsoft's own Edge lockup builds in (icon spinning in at 25.34 s) and is shown once, then a clean hard cut to the Microsoft logo at 27.66 s (the ghosting is gone), 4.7 s in all with the music falling to -52 dB; but both cards are dead still for 2.0 and 2.4 s (the push did not register) and the ground flips sky blue to pale on the cut in."
+     }
+    },
+    "overall": 5.5,
+    "fixesLanded": [
+     {
+      "fix": "Hold the reveal on the new tab",
+      "landed": "yes",
+      "evidence": "22.5 to 25.3 s now holds Edge's new tab full frame, legible, with a slow push and 'Question your browser.' on it, and the 23.44 s cut to the navy inset card is gone; the line is white with a bold 'Question' rather than Edge blue (the builder measured blue on that sky at about 1.3:1, a fair call), and the end card still enters by a ground flip (sky blue to pale at 25.31 s), so colour did not move."
+     },
+     {
+      "fix": "Re-crop clipped and bland frames",
+      "landed": "yes",
+      "evidence": "The donut sits whole with '58.76' and both tiles in frame (7.5 to 9.3 s), the white news page push-ins at 19.2 to 22.5 s are replaced by crowded tab strips, and the composer words no longer drift off the left edge; the navy composer card is still cut at the right edge at 12.2 to 13.1 s and the second ask sits small on empty white (13.13 to 15.0 s)."
+     },
+     {
+      "fix": "Move the end, hard cut the logos, raise the clicks",
+      "landed": "partly",
+      "evidence": "The 27.66 s dissolve is a hard cut with no ghosting and the clicks are 2.7 to 4.1 dB hotter (the 7.42 s tap now shows in the shared-audio test), but the 100 to 106 push on the lockup and logo does not register (25.67 to 27.67 and 27.7 to 30.07 s read 0.01 to 0.16), and the 14.96 s send click was removed rather than raised."
+     }
+    ],
+    "madeWorse": [
+     "22.1 to 22.4 s: the tab strip shot that replaced the white news page on the last build beat reads as a smeared double image of tab strips on the fast push, the only ghosted frames in the body.",
+     "The send tap no longer has a sound: the 14.96 s click was removed with the old send shot, and the new second ask (13.13 to 15.0 s) is typed and cut away without being sent."
+    ],
+    "falseClaims": []
+   }
+  },
+  {
+   "film": "4.2",
+   "product": "Microsoft Loop, conceit A 'Type it once' (25 s, fun 118)",
+   "file": "/tmp/reellab4/2/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 4,
+     "evidence": "0 s opens on Microsoft's own Campaign themes component in Loop lilac with three presence avatars and a big purple cursor (motion 1.2 to 3.0 per half second), and 'Type it once.' lands two-tone by 0.5 s and sits clear of the card at 1.0 to 2.0 s; the footage is the reference's, so the hook is borrowed rather than built, and 2.03 to 2.5 s drops straight to a two-thirds empty white frame.",
+     "reference": "_X2WiT0xYJk types 'What is Loop?' with an 'MS' presence flag on white in its first 3 s; BkhaV46HM2E assembles the glass Loop icon and frosted wordmark in its first 2 s."
+    },
+    "footage": {
+     "score": 3,
+     "evidence": "Most shots are Microsoft's handsome designed Loop UI full frame (0 to 2 s, 10.2 to 16.3 s, the legible Shared locations reveal at 18.3 to 20.8 s), but 2.03 to 5.08 s pushes the Teams and Outlook composite off the right frame edge with the left two-thirds empty white, 5.08 to 8.14 s is the bland white Outlook grid with 20 px names and its right column cut, and the 16.3 to 18.3 s beats are cropped reprises that cut words ('itize #1' 16.4 s, 'beans delivered' 16.6 s).",
+     "reference": "_X2WiT0xYJk keeps every UI card whole and centred on lilac with room around it; BkhaV46HM2E renders the panes as glass sheets on pastel desks and pedestals."
+    },
+    "motion": {
+     "score": 3,
+     "evidence": "10.2 to 19.5 s keeps moving (cards sliding, ticks, typing, beat cuts at 1.5 to 4.4 per half second), but five still runs sit under 0.3: 3.87 to 5.10 s (the composite), 5.70 to 6.83 s (the table), 8.67 to 10.07 s (the comment thread), and the lockup and logo at 21.6 to 22.9 and 23.5 to 25.0 s.",
+     "reference": "_X2WiT0xYJk never stops: pushes, zooms and cards flying in every 2 to 4 s with no hard cut; BkhaV46HM2E fans and peels its panes in 3D throughout."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Six short lines of at most four words in Selawik semibold with a purple key word ('Type it once.' 0.5 s, 'Edit live, together.' 5.6 s, 'You're in the loop.' 11 s, 'Always in sync.' 19.3 s), legible on lilac and white, though each line has its own entrance (six styles in 25 s), 'You're in the' arrives cut by the bottom frame edge at 10.5 s, 'Edit live, togeth e r .' reads broken while tracking in at 5.5 s, and 'Always in sync.' flies in over the card's header at 19.0 s.",
+     "reference": "_X2WiT0xYJk types every label on with one device, a presence cursor flag riding the end of the line, in Segoe semibold with a purple to blue gradient."
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "Sixteen hard cuts, all on the 2.03 s bar grid then halving to beats from 16.27 s (blink bar passes, scene 0.14 to 0.41), landing cleanly, but nothing is designed beyond the cut, and the 20.85 s cut from a shrinking card to an almost empty white frame (the lockup's icon arc only) is abrupt.",
+     "reference": "_X2WiT0xYJk has one hard cut in 129 s and moves by pushes and morphs; BkhaV46HM2E cuts on the beat between rendered moves and builds its Microsoft logo out of pedestal tops."
+    },
+    "music": {
+     "score": 4,
+     "evidence": "Take A is C major in all five windows at a steady 117.5 to 117.8 bpm with a two-bar hook stated in bars 1 and 2 that returns in 9 of the 10 later bars (similarity 0.71 to 0.96), a real jingle as the Teams note asked, hitting +7.1 dB on 18.29 s against the 18.305 s reveal and falling from -21.4 to -44.4 dB by 24 s; but 0 to 17 s is a flat -21 to -26 dB with no step up, so the 'fun' build is all in the last second before the hit.",
+     "reference": null
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "Better than batch 3: the impact is heard on the reveal (matched at 18.31 s after the 0.044 s offset, -15.2 dB against a -13.4 dB mix) under a riser from 16.31 s, and card and flag pops are shared by all three takes at 0.06, 1.06, 3.26, 10.0, 10.46 and 11.26 s; but the five clicks on cells, ticks and Create (6.79, 7.68, 12.45, 13.05, 16.14 s) sit 9 to 14 dB under the music and do not register, the lockup whoosh is 16 dB down, no cut has a whoosh, and there is no dip before the reveal (-22.5 dB at 16 s climbing straight to -12.6 at 18 s).",
+     "reference": "BkhaV46HM2E drops into a breakdown at 24 to 27 s (-20 to -27 dB) before its hit at 28 s and pops emoji reactions off the pages; _X2WiT0xYJk carries its sound on the voice with pauses at phrase breaks."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 2.03 s (8.1%), reveal at 18.305 s (73.2%) on the music's hit, end card 20.85 to 25.0 s (4.15 s), cuts on whole bars that halve to beats for the last two bars of the build; only the 3 s holds at 2.03 to 8.14 s, both near still, sag.",
+     "reference": null
+    },
+    "colour": {
+     "score": 4,
+     "evidence": "One Loop look throughout: lilac to violet grounds, a sky blue gradient under the notifications (10.2 to 12.2 s), purple to blue type and a white lockup, matching the references' purple to cyan pair; the plain white table, comment and checklist shots (5 to 10, 12 to 16 s) are flat but not muddy.",
+     "reference": null
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "Microsoft's own Loop lockup draws on and holds on white (20.85 to 22.88 s, still for 1.3 s), then the pedestals become the Microsoft four-square and the flat logo with wordmark holds on white (22.88 to 25.0 s) while the music falls -21.4 to -28.6 to -44.4 dB with a near silent last second; the first 0.4 s of the lockup is a nearly empty white frame and the pedestal shot flashes a grey ground at 22.9 s.",
+     "reference": "_X2WiT0xYJk ends on the icon over 'Microsoft Loop' on white for 3 s and a small Microsoft logo for 0.5 s; BkhaV46HM2E builds the four-square from pedestals and holds the logo on white 1.5 s."
+    }
+   },
+   "overall": 5.5,
+   "references": [
+    {
+     "id": "_X2WiT0xYJk",
+     "title": "Microsoft Loop - think, plan and create together like never before! (2023 app film, voiceover, flat UI motion graphics, 129.5 s)",
+     "overall": 7
+    },
+    {
+     "id": "BkhaV46HM2E",
+     "title": "Introducing Microsoft Loop (Ignite 2021, rendered 3D glass world, 136 to 145 bpm electronic pop, no voice, 60 s)",
+     "overall": 8
+    }
+   ],
+   "gapLines": [
+    "footage",
+    "motion",
+    "sound",
+    "transitions"
+   ],
+   "claims": "Mostly clean: 'Type it once.', 'Edit live, together.' and 'Always in sync.' are Microsoft's own claims (components 'stay in sync across all the places they're shared', 'live editing, presence indicators, and shared cursors'), and the people and Fourth Coffee are Microsoft's demo names. 'It's everywhere.' (2.03 to 5.08 s) is broader than the pages, which name Teams, Outlook, OneNote for Windows and Whiteboard and have retired Word for the web.",
+   "falseClaims": [
+    "'It's everywhere.' (2.03 to 5.08 s): Microsoft's pages say components sync 'across all the places they're shared' and 'wherever you are', in a named list of apps (Teams, Outlook, OneNote for Windows, Whiteboard); they never say everywhere, Word for the web was retired 2025-09-01, and personal accounts do not get components in Teams or Outlook. The shot behind it is the L08 clip whose third window (cut off at the right frame edge) is the Word window REFS says not to name. An overstatement rather than an invented feature; 'Stays in sync.' or 'In chat and email.' would be true."
+   ],
+   "music": {
+    "verdict": "The best answer yet to the user's jingle note: one two-bar hook from bar one returning in 9 of 10 bars, C major throughout, steady, a hit on the reveal and a clean fall; it is flat for 17 s before the hit.",
+    "keep": "A",
+    "why": "B's hook returns in only 6 of 10 bars and one window reads F major; C (single pass) holds the hook 9 of 10 but hits at 17 s, a second early, with the weakest rise (+5.4 dB)."
+   },
+   "fixes": [
+    "Re-frame the two weak shots after the hook: scale and centre the L08 composite at 2.03 to 5.08 s so all three windows sit inside the frame (no edge cut, 'It's everywhere.' replaced by 'In chat and email.'), and push the M01 Outlook table at 5.08 to 8.14 s from 104 to 120 into the cells that fill so the names read at twice the size. Moves footage 3 to 4 and motion 3 to 4 (kills the 3.87 to 5.10 and 5.70 to 6.83 s still runs), and clears the one overstated claim.",
+    "Make the small sounds audible and give the reveal a breath: raise the five clicks at 6.79, 7.68, 12.45, 13.05 and 16.14 s by 8 to 10 dB (they sit 9 to 14 dB under the music), lay a short whoosh on each beat cut at 16.27, 16.78, 17.29 and 17.80 s, and key the music down 5 dB from 17.8 to 18.3 s so the impact lands out of a dip. Moves sound 3 to 4.",
+    "Replace the 16.27 to 18.31 s cropped reprises (which cut 'itize #1' and 'beans delivered') with whole-frame beats not yet shown (L03 docs landing, L01 workspaces, L10 times table pushed in), and push the comment thread at 8.14 to 10.17 s from 104 to 112 so 8.67 to 10.07 s is no longer still. Moves footage 3 to 4 and motion 3 to 4; with fix 1, footage and motion both reach 4."
+   ],
+   "vsReferences": {
+    "_X2WiT0xYJk": "About 1.5 points short: it is our source footage, and it moves continuously with one hard cut and one typed-on type device, where we cut it into 2 s pieces with six entrance styles; our jingle and our 25 s pace are the better half.",
+    "BkhaV46HM2E": "About 2.5 points short: a rendered glass world on pastel desks with a beat-cut groove, a breakdown and a drop, against our flat recut of the 2023 film with hard cuts and a bed that is flat until the hit."
+   },
+   "revised": {
+    "file": "/tmp/reellab4/2/ad-takeA.mp4",
+    "judged": "2026-11-30, second pass, same method and scale",
+    "lines": {
+     "hook": {
+      "score": 4,
+      "evidence": "Unchanged 0 to 2.03 s (Microsoft's lilac Campaign themes card with presence avatars, 'Type it once.' two-tone by 0.5 s), and the frame after it at 2.1 s is now a centred composite rather than a two-thirds empty white frame, though the hook is still the reference's own footage."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "The Teams and Outlook composite now sits whole and centred at 2.1 to 5.0 s, the Outlook table at 5.1 to 8.1 s is pushed in so 'Miriam Graham', 'Pradeep' and 'Bianca Pis' read at about twice the old size, and the cropped reprises at 16.27 to 18.3 s are replaced by whole beats (Fourth Coffee page 16.3 s, Workspaces 16.8 s, Available times 17.8 s); but the new punch-in cuts the Workspaces title to 'aces' and 'es' at 17.3 to 17.8 s, 'Let Loop get you started!' is still cut at the left edge at 16.0 s, and the composite's text stays too small to read."
+     },
+     "motion": {
+      "score": 3,
+      "evidence": "Two of the five still runs are gone (3.87 to 5.10 and 5.70 to 6.83 s; the table now moves with the typing), but the composite's 100 to 110 push barely registers (0.27 and 0.20 per half second at 4.0 to 5.0 s), the comment thread is still a still run from 8.70 to 10.07 s (0.16 to 0.17) because its 104 to 112 push did not show, and the lockup and logo are still at 21.6 to 22.9 and 23.5 to 25.07 s."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "Seven short Selawik semibold lines with a purple key word, now including 'In chat and email.' (bottom, landing about 2.9 s, so 2.03 to 2.9 s has no line) and 'Everyone's in.' (9.0 to 10.2 s), all legible; 'Edit live, togethe r .' still reads broken while tracking in at 5.6 s and 'Always in sync.' still flies in over the card's header at 19.0 s."
+     },
+     "transitions": {
+      "score": 3,
+      "evidence": "Still sixteen hard cuts on the bar grid halving to beats from 16.27 s (scene 0.14 to 0.41, blink bar 0 failures), now with whooshes under the four beat cuts, but nothing is designed beyond the cut and 20.85 s still cuts to a nearly empty white frame before the lockup draws on."
+     },
+     "music": {
+      "score": 4,
+      "evidence": "The same C major jingle take (hook back in 9 of 10 bars, 117.5 bpm) now sits about 3 dB higher (-15.6 LUFS, was -18.7), hits +7.8 dB on the 18.29 s reveal and falls to -48.9 dB by 24.5 s; 0 to 17 s is still a flat -18 to -22 dB with no step up before the last bar."
+     },
+     "sound": {
+      "score": 4,
+      "evidence": "The cell, tick and Create clicks are now shared by takes A, B and C at 6.76, 7.66, 12.36, 13.06 and 16.06 s (they register over the bed where none did before), whooshes on the beat cuts and the riser are shared from 16.66 to 19.26 s, and the impact lands at 18.3 s; but the promised dip before the reveal does not measure (17.5 to 18.1 s reads -18.5, -19.4, -25.7 dB against -19.5, -19.8, -25.4 in the first version, the riser filling it), and the effects are still synthetic tocks and pops."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "Unchanged: hook 0 to 2.03 s (8.1%), reveal at 18.305 s (73.2%) on the hit, end card 20.85 to 25.0 s (4.15 s), cuts on whole bars halving to beats into the reveal; the 3 s holds at 2.03 to 8.14 s now move but still sag against the later beat cuts."
+     },
+     "colour": {
+      "score": 4,
+      "evidence": "One Loop look holds: lilac and violet grounds, purple to blue type, the new Workspaces beats (16.8 to 17.8 s) adding Loop's own pastel 3D thumbnails; the white table and comment shots (5 to 10 s) stay flat but not muddy."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "Microsoft's own Loop lockup on white (20.85 to 22.88 s) then the Microsoft logo (22.88 to 25.0 s), shown once, falling to -48.9 dB with a near silent last half second; the music now sits louder under the lockup (-14.8 to -21.8 dB at 20.6 to 22.4 s, was -18.3 to -25.5) so it falls later, and both cards are still dead still (motion 0.01 to 0.03)."
+     }
+    },
+    "overall": 6,
+    "fixesLanded": [
+     {
+      "fix": "Re-frame the composite and the table, replace 'It's everywhere.'",
+      "landed": "yes",
+      "evidence": "The composite is whole and centred at 2.1 to 5.0 s under 'In chat and email.', and the table at 5.1 to 8.1 s is pushed to about 2x with readable names; the composite's own push barely moves (0.20 to 0.27 at 4.0 to 5.0 s)."
+     },
+     {
+      "fix": "Audible clicks, whooshes on beat cuts, a dip before the reveal",
+      "landed": "partly",
+      "evidence": "Clicks now register (shared by all three takes at 6.76, 7.66, 12.36, 13.06, 16.06 s) and the beat-cut whooshes are laid (shared 16.66 to 19.26 s), but the 17.5 to 18.3 s dip does not show in the export (within 1 dB of the first version)."
+     },
+     {
+      "fix": "Whole-frame beats for the 16.27 to 18.31 s reprises, push the comment thread",
+      "landed": "partly",
+      "evidence": "The cropped reprises are replaced by whole Fourth Coffee, Workspaces and Available times beats, but the punch-in at 17.3 to 17.8 s crops a new title ('aces', 'es') and the comment thread push did not register (still run 8.70 to 10.07 s)."
+     }
+    ],
+    "madeWorse": [
+     "The new Workspaces punch-in cuts its own title to 'aces' and 'es' at the top left (17.3 to 17.8 s), the same kind of cropped word fix 3 was meant to remove.",
+     "Centring the composite brings its third window, a Word window (blue W icon, top right, 2.1 to 5.0 s), whole into frame under 'In chat and email.'; REFS-loop.md says not to name or show Word (Word for the web components retired 2025-09-01), and before it was cut off at the right edge.",
+     "The music sits about 3 to 4 dB louder under the lockup (20.6 to 22.4 s), so the fall under the end card starts later."
+    ],
+    "falseClaims": []
+   }
+  },
+  {
+   "film": "4.3",
+   "product": "Microsoft Clipchamp, conceit A 'Made in minutes' (30 s, dance 124)",
+   "file": "/tmp/reellab4/3/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 3,
+     "evidence": "0 s opens on Microsoft's own lavender desk render with Clipchamp on the laptop and file icons drifting in, 'Create videos' set by 0.5 s, but the shot runs at 50% speed (motion 0.6 to 1.3 per half second) and at 1.933 s the desk drops out for one frame, leaving the words on bare lavender before the trim shot.",
+     "reference": "DEh4yIBbyLw fades its lockup up on lavender at 1 s and pushes into the same desk by 3.5 s; UksuVFUvcac opens on a person talking to camera and rings 'essential' with a hand-drawn circle by 1.5 s."
+    },
+    "footage": {
+     "score": 3,
+     "evidence": "The trim (2.0 to 3.9 s), the brand kit window (14.5 to 16.5 s) and the Export press (20.3 to 23.2 s) fill the frame, but auto compose is a small white dialog about a fifth of the frame wide with unreadable labels for 3.9 s (3.87 to 7.74 s), the green screen sits in a third-width window (12.6 to 14.5 s), the Contoso card is bland corporate teal (9.7 to 11.6 s), the caption crop is soft with 'oso' clipped at the top edge (11.65 s), and the best-looking frames (0 to 1.9, 14.5 to 16.5, 20.3 to 25.2 s) are Microsoft's own film's shots re-cut.",
+     "reference": "DEh4yIBbyLw crops the dark editor close beside one line of type on lavender (9.5, 12, 30 s) and builds a photoreal desk; UksuVFUvcac morphs pills and cards on one gradient but shows the editor only briefly (43 to 58 s)."
+    },
+    "motion": {
+     "score": 4,
+     "evidence": "No stretch of 1 s or more sits under 0.3 motion before the end card (the only still runs are the lockup 25.97 to 27.37 s and the Microsoft logo 27.97 to 30.0 s, both under 2.5 s), the warp and nebula move hard at 17 to 19.5 s and the tunnel opens on the drop at 21.3 s, though the 50% speed hook and the 0.9 s static Export button (20.34 to 21.2 s, 0.23) are slack.",
+     "reference": "DEh4yIBbyLw moves by slow pushes into the UI and one tunnel at 51.5 s; UksuVFUvcac never stops morphing (pills, wipes, sliding cards every 2 to 3 s)."
+    },
+    "type": {
+     "score": 3,
+     "evidence": "Seven Selawik semibold lines of two to four words, two-tone ink and violet, legible on lavender and dark ('Drag. Drop. Trim.' 3.0 s, 'On brand.' 15 to 16.4 s, 'Made in minutes.' 22 to 25 s), but 'One click.' collides as 'Oneclick' and 'Onclick.' at 13.3 to 13.45 s after a giant 'One' cut off by the bottom edge at 13.1 s, 'Made in minutes.' runs edge to edge across the top (23.24 s), and the films' hand-drawn swish is missing.",
+     "reference": "DEh4yIBbyLw sets one regular-weight line at a time ('Drag and drop, trim and crop' 12 s) with a hand-drawn swish under one word; UksuVFUvcac rings 'essential' and underlines 'Webcam' and 'Video resizer'."
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "Thirteen hard cuts on the 0.484 s beat grid that quicken to half bars at 19.35, 19.84 and 20.32 s and a borrowed tunnel on the 21.3 s drop, but the 1.933 s cut blinks one bare-lavender frame, and 25.16 s cuts hard from the dark dusk desk to the pale lockup (frame difference 154, the biggest jump with 23.23 s).",
+     "reference": "UksuVFUvcac has one hard cut in 82 s and moves by morphs and wipes; DEh4yIBbyLw pushes and slides with four hard cuts in 67 s."
+    },
+    "music": {
+     "score": 3,
+     "evidence": "Take A is D major in all six windows at a steady 124 bpm with the arranged hit at 21.27 s on the 21.29 s reveal (+7.8 dB in the export) and falls from -27 to -53 dB under the end card, but the first 16 s are thin (low band 15 to 20 dB under 18 to 26 s) with near-silent holes of 0.2 to 0.35 s in the take itself at 1.3, 4.7, 5.2 and 5.6 s, so it is not dance from the first bar, and the whole mix sits at -26.2 LUFS, 12 dB under batch 3's Teams ad (-14.0) and 17.6 dB under DEh4yIBbyLw (-8.6).",
+     "reference": null
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "The most effects any reel lab ad has had: a riser 19.3 to 21.24 s ending about 8 dB over the music and a D-tuned impact on the 21.30 s drop peaking 7.5 dB over it (its 1.2 s body still 7 dB under the mix), plus pops, clicks and whooshes on the file drop, captions, logo, warp, finished videos and clapper, nine of them shared by takes A, B and C (0.66, 7.66, 11.06, 15.46, 17.06, 20.56 to 21.36, 23.66, 24.56, 25.06 s after the 0.044 s shift); the style-flip and trim clicks (2.9, 4.6 to 6.5, 12.1 s) do not register, and the whole mix is quiet.",
+     "reference": "DEh4yIBbyLw has no audible effects over one flat compressed groove at -8.6 LUFS; UksuVFUvcac carries on a voiceover with true silence at 0 to 0.4 s and 47.7 to 48.0 s."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 1.94 s (6.5%), reveal on the music's hit at 21.29 s (71%), end card 25.16 to 30 s (4.8 s), every cut on a bar or beat with half-bar cuts building into the drop, though the bar grid is metronomic and auto compose takes a double bar (3.87 to 7.74 s) for its small dialog.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "Lavender and violet frame the film as in both references, but it swings through the dark editor (2 to 3.9 s), Contoso teal (9.7 to 12.6 s), saturated green (12.6 to 13.5 s), black starfield, a washed grey warp and a milky nebula (17.5 to 18.3 s) and the dusk desk (23.2 to 25.2 s).",
+     "reference": null
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "Microsoft's own Clipchamp lockup on pale lavender 25.16 to 27.58 s, a 0.5 s dip to white into the Microsoft logo 27.58 to 30 s, grounds matched, the music falling from -27 to -53 dB with about half a second of tail; the lockup is small and still for 1.4 s, the logo still for 2.1 s, and it arrives by a hard cut from the dark desk.",
+     "reference": "UksuVFUvcac ends on the same lockup (3 s) and the Microsoft logo on white (2.7 s); DEh4yIBbyLw ends on 'Try Clipchamp today' and the icon on the dusk desk as the music fades."
+    }
+   },
+   "overall": 5,
+   "references": [
+    {
+     "id": "DEh4yIBbyLw",
+     "title": "Meet Microsoft Clipchamp, fast and free video editor (2024 brand film, no voice, 94 bpm, 67.6 s)",
+     "overall": 8
+    },
+    {
+     "id": "UksuVFUvcac",
+     "title": "Introducing Microsoft Clipchamp: Unlock the power of video at work (2023 launch film, voiceover, 82.5 s)",
+     "overall": 7
+    }
+   ],
+   "gapLines": [
+    "music",
+    "type",
+    "footage",
+    "sound"
+   ],
+   "claims": "Clean. 'Create videos' / 'Made in minutes.' is Microsoft's own 'Create videos in minutes' [F3]; 'Drag. Drop. Trim.' [F1], 'Auto compose' [C3], 'AI captions' [C1, C3], 'One click.' on the green screen swap [C7]; 'On brand.' sits on the brand kit (Premium only) without saying free, and no caption language count is shown.",
+   "falseClaims": [],
+   "music": {
+    "verdict": "Major, steady and on the reveal, the user's 'never minor' note met in all six windows, but a thin, gappy first 16 s and a mix 12 dB quieter than batch 3 keep it from sounding like a dance ad.",
+    "keep": "A",
+    "why": "B is the same arrangement with a smaller hit (+5.9 dB); C is a single pass that sits flat at -28 to -31 dB with a +4 dB bump at 21 s."
+   },
+   "fixes": [
+    "Turn the music up about 11 dB with set_sound (the export reads it about 13.7 dB under the take; whole ad -26.2 LUFS) and the effects tracks with it, so the ad sits near -14 LUFS like batch 3 and the impact still peaks over the music at 21.29 s; if the 0 to 16 s holes at 1.3, 4.7, 5.2 and 5.6 s still show, swap in a take whose kick runs from bar one. Moves music 3 to 4 and lets the laid effects read on a laptop speaker (sound 3 to 4).",
+    "Make the product fill the frame where it is small: crop auto compose (3.87 to 7.74 s) to x2.5 on the style card and cut it to one bar, give the freed bar to the green screen swap at full frame instead of the third-width window (12.6 to 14.5 s), and trim S9 to start on the nebula so the grey warp and milky frames (17.5 to 18.3 s) go. Moves footage 3 to 4 and colour 3 to 4.",
+    "Stagger 'One click.' so 'click.' lands beside 'One' at the same size instead of slamming over it (13.1 to 13.5 s), keep 'Made in minutes.' inside a 90% safe width (23.24 s), and extend the desk clip one frame to 1.967 s so the first cut does not blink. Moves type 3 to 4 and transitions 3 to 4."
+   ],
+   "vsReferences": {
+    "DEh4yIBbyLw": "About 3 points short: a third of our best frames are its own shots (the desk, the brand kit, the Export tunnel, the dusk desk) re-cut to a beat; between them our feature beats are small windows and a colliding super where it crops close and sets one calm line with a swish.",
+    "UksuVFUvcac": "About 2 points short: we show more of the real editor and have a real hit and laid sound, but its one gradient world, morphing transitions and ringed words outclass our hard cuts across five grounds and a mix at -26 LUFS."
+   },
+   "revised": {
+    "file": "/tmp/reellab4/3/ad-takeA.mp4",
+    "judged": "2026-11-30, second pass, same method and scale",
+    "lines": {
+     "hook": {
+      "score": 3,
+      "evidence": "0 to 1.95 s is unchanged, Microsoft's lavender desk at 50% speed (motion 0.6 to 1.3 per half second) with 'Create videos' by 0.5 s; the bare lavender frame at 1.933 s is gone (desk holds to 1.951 s, cut lands clean on the trim at 1.967 s), but the opening is still a slow drift."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "Auto compose is now its style cards at x2.5 filling the frame for one bar (PLAYFUL 4.0 s, EDITORIAL 5.0 s), the green screen swap is full frame for two bars (10.65 to 13.55 s) and the grey warp and milky nebula frames are gone (16.45 to 18.39 s), so the product fills 34 of 52 beats; the Contoso card still sits small in lavender (7.74 to 9.68 s), the 19.0 s Vintage beat clips its step bar at the top edge, and the richest frames are still Microsoft's film shots re-cut."
+     },
+     "motion": {
+      "score": 4,
+      "evidence": "Every shot moves except a new still run at 11.7 to 13.57 s (1.9 s under 0.3: the static couple on the star field under 'One click.'), the lockup 25.97 to 27.37 s and the Microsoft logo 27.97 to 30 s; the 16.45 s warp and 21.3 s tunnel still drive the climax, and the hook is still at 50% speed."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "'One click.' now stacks 'One' over 'click.' at the same size on the left and settles cleanly by 11.6 s (no collision from 11.0 to 13.4 s), 'Made in minutes.' sits inside about 80% of the width at 22.2 and 23.24 s, and all seven Selawik lines read two-tone; 'AI captions' still spells in letter by letter (8.0 s) and 'Made' arrives as a blur at 21.3 s."
+     },
+     "transitions": {
+      "score": 3,
+      "evidence": "The 1.933 s blink is fixed, but a new one-frame bare lavender flash sits at 16.933 s between the black warp and the nebula (frame difference 172 in and 171 out, the biggest jump in the film), the 25.16 s cut still jumps from the dark dusk desk to the pale lockup (155), and the 0.5 s dip to white leaves an empty white frame at 27.6 s."
+     },
+     "music": {
+      "score": 4,
+      "evidence": "Take 30 is D major in all six windows at a steady 124.0 bpm with no holes before 16 s (bed -21 to -23 dB from 0 s), climbs from -19 dB at 17 s to -14.3 at 22 s, hits at 21.34 s (export less 0.044 s) on the 21.29 s reveal and falls -17.4, -27.5, -41.9 dB from 27 to 29 s, at -16.1 LUFS; the hit is softer than before (+3.8 dB on the export against +7.8, +4.3 dB on a 0.9 s window) and the bed holds full level under the lockup (25.2 to 27.5 s at -15.4 dB)."
+     },
+     "sound": {
+      "score": 3,
+      "evidence": "Clicks now lift 4 to 7 dB over the bed for 10 to 20 ms at 2.90, 10.16 and 11.61 s (they were buried), the riser peaks 4 dB over the music into 21.1 s, and the 60 ms ducks under each click dip the bed only 3 to 7 dB for a few frames, too short to pump; but the impact at 21.29 s now peaks at -5.9 against music at -5.1 (it was 7.5 dB over) with its body 6 dB under the mix, so the drop lands softer, and only six audio events are shared by A, B and C (0.66, 5.96, 14.46, 16.66, 20.96 to 21.26, 24.56 s after the 0.044 s shift) against nine before."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "Hook 0 to 1.94 s (6.5%), auto compose cut to one bar (3.87 to 5.81 s), reveal on the hit at 21.29 s (71%), end card 25.16 to 30 s (4.8 s), half-bar cuts building into the drop from 18.39 s; the grid is still metronomic and 'One click.' takes three bars (10.65 to 13.55 s) of which the last 1.9 s stand still."
+     },
+     "colour": {
+      "score": 3,
+      "evidence": "The grey warp and milky nebula are gone, but the film still swings through the dark editor (2 to 3.9 s), pink and black style cards, Santorini blue, Contoso teal, saturated green (10.65 to 11.7 s), black stars, a brown nebula, a white Vintage card (19.0 s), orange (20.0 s), the violet tunnel and the dusk desk; lavender only frames it."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "Microsoft's own Clipchamp lockup on pale lavender 25.16 to 27.58 s, a dip to white into the Microsoft logo 27.58 to 30 s, grounds matched, the music falling -21.4, -35.3, -50.8 dB from 27.6 s with about half a second of tail; the lockup is still for 1.4 s, the logo for 2.1 s, and the dip shows a nearly empty white frame at 27.6 s."
+     }
+    },
+    "overall": 5.5,
+    "fixesLanded": [
+     {
+      "fix": "Raise the mix to about -14 LUFS, keep the impact over the music, a take with a kick from bar one",
+      "landed": "partly",
+      "evidence": "The take is now 30 (no holes, groove from 0 s) and the ad reads -16.1 LUFS against -26.2, but the loudness came from ducking the bed, and the impact at 21.29 s no longer peaks over the music (-5.9 against -5.1, was 7.5 dB over) and the export's hit rise fell from +7.8 to +3.8 dB."
+     },
+     {
+      "fix": "Fill the frame: auto compose x2.5 for one bar, green screen full frame, trim the grey and milky warp frames",
+      "landed": "yes",
+      "evidence": "Style cards at x2.5 for 3.87 to 5.81 s, the green screen full frame for 10.65 to 13.55 s, and the warp now runs on black streaks into the nebula with no grey or milky frame (16.45 to 18.39 s)."
+     },
+     {
+      "fix": "Stagger 'One click.', keep 'Made in minutes.' inside 90% width, extend the desk past the first cut",
+      "landed": "yes",
+      "evidence": "'One click.' stacks cleanly from 11.36 s, 'Made in minutes.' fits inside about 80% of the width (23.24 s), and the 1.933 s frame now shows the desk; but see madeWorse for the new flash at 16.933 s."
+     }
+    ],
+    "madeWorse": [
+     "A new one-frame bare lavender flash at 16.933 s, at the join of the trimmed warp (S9a) and the nebula (S9b): the same fault fixed at 1.933 s, moved into the climax between two black space shots, where it reads as a bright blink.",
+     "The drop is softer: with the bed ducked up to loudness, the impact peaks under the music at 21.29 s (was 7.5 dB over) and the hit rise on the export is +3.8 dB against +7.8.",
+     "A new 1.9 s still run at 11.7 to 13.57 s: the green screen now holds full frame for two bars, and after the swap the couple and the star field stand still under 'One click.'."
+    ],
+    "falseClaims": []
+   }
+  },
+  {
+   "film": "4.4",
+   "product": "Microsoft Designer, conceit A 'Describe it. Design it.' (30 s, heroic epic)",
+   "file": "/tmp/reellab4/4/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 3,
+     "evidence": "Frame 0 is already moving, Microsoft's own prompt card typing 'Create an ima' on lilac, with 'Describe it.' landing in two-tone Selawik by 0.5 s and the dog image blooming at 2.8 to 3.2 s, but the card is a 2x blow-up of a small loop (ghosted letters behind 'illustration' and the send button running off the bottom edge at 1.0 s) and nothing in the first 2 s is a picture yet.",
+     "reference": "10-RZZyQ05w opens on a lit lifestyle shot with 'Your big ideas, realized.' typed on (0 to 2 s); LPBC-lP-LQM draws its icon and lockup in 2.4 s and throws a paint ribbon through frame by 3 s."
+    },
+    "footage": {
+     "score": 4,
+     "evidence": "Every beat before the end card is Designer's own UI or its image filling the frame, mostly Microsoft's glass panels and 3D sets (duck sticker 5.0 s, vases 7.0 s, invitations 8.0 s, G&D monogram 11.0 s, cake set 13.0 s, editor 15.0 s), but 16.0 to 17.9 s is the flat white web page with a clipped title ('ge' top left) and unrelated thumbnails until the cabins arrive at 17.25 s, and 20.0 to 21.95 s is a dimmed blur of the city with no product at all.",
+     "reference": "Both films float the panels tilted in a pastel 3D set with props and depth of field the whole way through (10-RZZyQ05w 3 to 25 s, LPBC-lP-LQM 3 to 28 s); ours borrows those shots, then drops to a flat web page and a blur."
+    },
+    "motion": {
+     "score": 3,
+     "evidence": "0 to 22 s moves in every shot (the loops' own blooms and flies, motion 0.4 to 16 per half second, no still run), but from the reveal on nothing does: 22.23 to 23.97 and 24.2 to 25.47 s are still under 0.3 (the hero city is a still frame cut from HMYVPfoOfCY, not its live clip), and the lockup and Microsoft logo read 0.01 from 25.5 to 30.0 s, so the last 7.8 s of 30 are frozen.",
+     "reference": "LPBC-lP-LQM keeps flying the camera through its sets right to the URL shot (28.5 s), and 10-RZZyQ05w's panels drift and tilt in every shot until the end card."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Four short lines in Selawik semibold with one heavy key word, all Microsoft's own words ('Describe it.' 0.25 s, 'Your big ideas, realized.' 12.1 to 13.95 s plum on the cake set, 'Anything you can imagine' typed 20.25 to 21.25 s, 'Design it.' 21.5 to 25.45 s), legible and placed clear of the UI, though 'Design it.' arrives 0.5 s before the image it names and holds 4 s, and the first 0.25 s of 20.0 s is an empty blur waiting for the typewriter.",
+     "reference": "10-RZZyQ05w sets three or four regular-weight words in white or plum ('Your photos, reimagined.' 8.6 s, 'If you can describe it, / you can design it.' 25 to 28 s); LPBC-lP-LQM uses only UI type and the URL."
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "Fifteen hard cuts on the bar (every 2 s, 1 s at 17.95 to 19.95 s), clean with no blink, but four of them jump the whole ground (5.97 s card to 3D set, 15.97 s editor to white web page, 19.97 s lilac to dark blur, 25.47 s navy city to white lockup, frame differences 178 to 212) and none is designed.",
+     "reference": "LPBC-lP-LQM has four hard cuts in 31.7 s and changes picture every 2 to 3 s by morphs and camera flies (soft 20.8/min); 10-RZZyQ05w moves between its sets by flies and grows panels out of the last."
+    },
+    "music": {
+     "score": 3,
+     "evidence": "Take A is D major in all 6 windows at a steady 120 bpm and its hit lands on the 22.0 s reveal (rise 6.0 dB on the export) before falling from -22.8 to -41 dB under the end card, but the build is a gentle 10 dB slope (-31 dB at 0 to 2 s to -21 at 22 s) with onset strength falling from 1.96 to 1.1, and the whole bed sits about 10 dB under the references (-26 against their -15 dB a second), so it reads pleasant, not heroic.",
+     "reference": null
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "Now audible: the D-tuned riser carries 20.05 to 21.95 s (-24.6 dB against a -22.4 dB mix) into the impact at 22.0 s (peak 4.8 dB over the music), and pops shared by all three takes land on the dog (2.96 s), duck (4.76 s), monogram (10.86 s), cake whoosh (12.76 s) and bulb and card (18.36, 19.16 s), but the impact's 1.2 s body sits 6 dB under the mix (-25.5 against -19.7), the three send clicks (1.88, 14.37, 16.48 s) sit 10 dB under the music and do not read, and there is no dip before the reveal.",
+     "reference": "LPBC-lP-LQM dips under the editor (18 to 22 s, -17 to -19 dB) and steps up 6.8 dB at 24 s into the payoff; 10-RZZyQ05w relies on a flat bright groove with no effects."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 1.95 s (6.5%), reveal at 21.95 s (73.2%) on the 22.0 s hit, end card 25.45 to 30 s (4.55 s) and the cut rate doubles at 17.95 s, but the 2 s grid is metronomic for 18 s and the two seconds before the hit (19.95 to 21.95 s) are spent on a blur rather than the climax of the build.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "0 to 19.9 s is one blush, lilac and peach family, Designer's own (close to both references), but 16.0 to 17.9 s is a flat white web page, 20.0 to 25.45 s turns to a dark navy cyberpunk city with a muddy dimmed blur behind it (20 to 21.95 s), and 25.47 s flips hard from that navy to the near white lockup.",
+     "reference": null
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "Microsoft's own 2024 end card is used once and right (Designer icon over grey 'Designer' 25.45 to 27.95 s, then the Microsoft logo 27.95 to 30 s, both on matching near white, 4.55 s in all), with the music falling from -22.8 to -41 dB, but both cards read dead still (motion 0.01, the 100 to 106 push does not register) and they are entered by a hard flip from the navy city.",
+     "reference": "10-RZZyQ05w ends on the same icon and 'Designer' (1 s) then the Microsoft logo (1 s), hard cut in; LPBC-lP-LQM ends on the Microsoft logo and URL on white for 1.4 s, then silence."
+    }
+   },
+   "overall": 5,
+   "references": [
+    {
+     "id": "10-RZZyQ05w",
+     "title": "Create with Microsoft Designer (Microsoft Copilot channel, 2024, 30.1 s, 103 bpm flat groove, no voice)",
+     "overall": 7
+    },
+    {
+     "id": "LPBC-lP-LQM",
+     "title": "Microsoft Designer launch video (Microsoft Design with NotReal, 2022, 31.7 s, 126 bpm, hit at 24 s)",
+     "overall": 9
+    }
+   ],
+   "gapLines": [
+    "motion",
+    "transitions",
+    "colour",
+    "music"
+   ],
+   "claims": "Clean. Every super is Microsoft's own wording: 'Describe it.' and 'Design it.' split 'If you can describe it, you can design it.' (2024 film, Microsoft 365 blog), 'Your big ideas, realized.' (2024 film), 'Anything you can imagine' (product page 'Create anything you can imagine'); every prompt and image is Microsoft's footage, no model, credit, speed or 'unlimited' claim is made, and the 2022 cake set and editor shots carry no retired icon.",
+   "falseClaims": [],
+   "music": {
+    "verdict": "Answers the brief on paper (D major throughout, steady 120, hit on the reveal, falls under the end card), but it is a gentle slope sitting 10 dB under Microsoft's films, not a triumphant build.",
+    "keep": "A",
+    "why": "B runs at 150 bpm against the 120 cut grid with an F# minor window and a weaker rise (3.9 dB); C has an A major window and rises only 3.8 dB at the reveal."
+   },
+   "fixes": [
+    "Make the climax move: at 21.95 to 25.45 s replace the two stills from HMYVPfoOfCY with the live H02 clip (three neon city options flipping) pushed 100 to 112 across the shot, and at 19.95 to 21.95 s replace the dark blur with H01's prompt or the city prompt typing on the light ground under 'Anything you can imagine'. Moves motion 3 to 4 and colour 3 to 4, and lifts footage within its 4.",
+    "Smooth the four ground jumps: cut S9's flat white web page (15.95 to 17.25 s) down to the cabins appearing (17.25 to 17.95 s) or swap in a 3D-set loop, keep the reveal on a light or lilac ground so 25.45 s no longer flips navy to white, and push the lockup and Microsoft logo 100 to 112 so the last 4.5 s move. Moves transitions 3 to 4 and ending 4 to 5.",
+    "Rebalance the sound: raise the three send clicks (1.88, 14.37, 16.48 s) by 8 to 10 dB, duck the music 4 dB from 21.0 to 21.95 s so the riser and the 22.0 s impact land out of a dip, and lift the whole mix about 6 dB so the bed and hit sit near the references' level. Moves sound 3 to 4 and music 3 to 4."
+   ],
+   "vsReferences": {
+    "10-RZZyQ05w": "About 2 points short: ours borrows its glass panels and has a better shaped track (a real hit where its groove is flat), but it never drops out of its pastel set or freezes, where ours goes to a flat web page, a blur, a still city and a frozen end.",
+    "LPBC-lP-LQM": "About 4 points short: a continuous photoreal 3D world where the prompt builds the set, a motif ribbon and a dip and step up into the payoff, against our hard-cut montage of other films' shots and a still reveal."
+   },
+   "revised": {
+    "file": "/tmp/reellab4/4/ad-takeA.mp4",
+    "judged": "2026-11-30, second pass, same method and scale",
+    "lines": {
+     "hook": {
+      "score": 3,
+      "evidence": "Unchanged: frame 0 types 'Create an ima' on Microsoft's lilac prompt card and 'Describe it.' lands by 0.5 s, but it is a 2x blow-up of a small loop and nothing in the first 2 s is a picture yet (the dog blooms at 2.8 to 3.2 s)."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "Now Designer's own product on every beat before the end card: the flat white web page at 16 s is replaced by four sticker prompts blooming into stickers (16.0 to 17.9 s), the dark blur at 20 to 22 s by the city prompt typing at 2.74x, and the reveal is the live image view flipping three city options (21.95 to 25.45 s); the typed prompt text is small grey UI under the big line and 21.9 s is a frame of blank placeholders."
+     },
+     "motion": {
+      "score": 4,
+      "evidence": "The frozen end is gone: the reveal moves (motion 4.8 to 13 per half second at 23.0 to 25.0 s as the options flip under a 100 to 112 push), and the lockup and Microsoft logo grow about 12% across their 2.5 and 2.05 s (logo width 240 to 268 px, 524 to 584 px) though the half-second metric on white reads them as 0.01; only the 20.0 to 21.0 s typing is slow (0.4 to 0.5)."
+     },
+     "type": {
+      "score": 3,
+      "evidence": "'Describe it.', 'Your big ideas, realized.' and the typed 'Anything you can imagine' (20.25 to 21.9 s) read well, but the new live reveal slides the city images under 'Design it.' as they flip, so 'it.' sits over the dark image edge at 23.45 to 23.55 s and again at 24.7 to 24.8 s, and 'Design it.' arrives smeared at 22.0 s before it settles."
+     },
+     "transitions": {
+      "score": 3,
+      "evidence": "Three of the four ground jumps are gone (15.97 s now editor to pink stickers, 19.97 s lilac to the light prompt page, 25.47 s light page to white lockup, frame difference 80 against about 200), but every change is still a hard cut on a 2 s grid, and the 5.95 s cut from the lilac duck card to the pink 3D set carries a full black frame at 5.967 s (frame 179, luma 0 between 210 and 208), which was in the first version too and which I missed in the first pass."
+     },
+     "music": {
+      "score": 3,
+      "evidence": "The level is fixed (-15.3 LUFS against -20.8, near the references' -13.2 and -10.6), and it is still D major in all six windows at 120 with the hit on the 22.0 s reveal and a fall to -47 dB by 29.5 s, but the shape is unchanged: -26 dB at 0 s rising to -18 by 6 s, then flat between -18 and -23 dB for 15 s, so it reads pleasant rather than heroic."
+     },
+     "sound": {
+      "score": 3,
+      "evidence": "The impact's body now sits level with the music at 22.0 s (-0.3 dB, was -6), the send and tap clicks were raised to the music's peak level (1.88, 14.37, 23.37, 24.58 s) and the bed dips about 3 dB at 21.16 to 21.36 s before the riser, but the pops were not raised with the louder bed: audio shared by takes A, B and C now shows only at 5.96 to 6.16, 12.86 to 13.06 and 21.26 to 22.36 s (after the 0.044 s shift) where the first version showed ten events, so the dog, duck, monogram, bulb and card pops (2.96 to 19.16 s) are now buried, and the impact peaks only 2.3 dB over the music (was 4.8)."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "Hook 0 to 1.95 s (6.5%), reveal at 21.95 s (73%) on the 22.0 s hit, end card 25.45 to 30 s (4.55 s), and the two seconds before the hit are now the build's climax (the city prompt typing) rather than a blur, but the 2 s grid is still metronomic for 18 s."
+     },
+     "colour": {
+      "score": 4,
+      "evidence": "Now one blush, lilac, pink and white family from 0 to 30 s: the navy cyberpunk ground and muddy dimmed blur at 20 to 25.45 s are replaced by Designer's light page with the neon city as an image inside it; the 5.967 s black frame is the one break."
+     },
+     "ending": {
+      "score": 5,
+      "evidence": "Microsoft's own 2024 end card once and right: the Designer icon and wordmark (25.45 to 27.95 s) then the Microsoft logo (27.95 to 30 s), on near white matched to the light reveal page, each pushing about 12%, with the music falling -16.7, -25.3, -35, -47 dB across 26 to 29.5 s for a near silent last second."
+     }
+    },
+    "overall": 5.5,
+    "fixesLanded": [
+     {
+      "fix": "Make the climax move (live H02 clip, prompt typing instead of the dark blur)",
+      "landed": "yes",
+      "evidence": "21.95 to 25.45 s is the live image view flipping three city options under a 100 to 112 push (motion 4.8 to 13), and 19.95 to 21.95 s types 'a futuristic city skyline with neon lights' on the light page under 'Anything you can imagine'; the last 7.8 s are no longer frozen."
+     },
+     {
+      "fix": "Smooth the four ground jumps and push the end cards",
+      "landed": "partly",
+      "evidence": "15.97, 19.97 and 25.47 s are smoothed (stickers replace the white web page, the reveal stays light, 25.47 s difference about 80) and both end cards push about 12% (measured on the logo widths), but the 5.95 s lilac card to 3D set cut is untouched and still carries a one-frame black flash at 5.967 s."
+     },
+     {
+      "fix": "Rebalance the sound (raise clicks, dip before the hit, lift the mix about 6 dB)",
+      "landed": "partly",
+      "evidence": "The mix is up 5.5 LU to -15.3 LUFS, the clicks reach the music's peak level and there is a 3 dB dip at 21.16 to 21.36 s, but the pops were left at their old level under a louder bed (shared events fall from ten to three) and the impact's peak margin over the music shrank from 4.8 to 2.3 dB."
+     }
+    ],
+    "madeWorse": [
+     "Type: the live reveal clip slides the flipping city images under 'Design it.', so 'it.' sits over the dark image edge at 23.45 to 23.55 s and 24.7 to 24.8 s (type 4 to 3).",
+     "Sound: the pops on the dog, duck, monogram, bulb and card (2.96 to 19.16 s) were not raised with the music and are now buried (shared A/B/C audio from ten events to three), and the impact now peaks 2.3 dB over the music instead of 4.8.",
+     "Not made worse but newly found: the one-frame black flash at 5.967 s was in the first version as well; the first pass read it as a ground jump."
+    ],
+    "falseClaims": []
+   }
+  },
+  {
+   "film": "4.5",
+   "product": "Windows 11 (conceit C 'From the chip up', 45 s, epic 110)",
+   "file": "/tmp/reellab4/5/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 4,
+     "evidence": "0 s opens on Microsoft's own glossy NPU chip on navy lifting in layers with light rising (motion 2.9 to 3.2 in the first second), and 'Intelligence in every layer' masks in from 2.4 s; it pulls you in, though the first 2.4 s carry no words and slow to 0.7 to 0.9 motion from 1 to 2.4 s.",
+     "reference": "5JmkWJNng2I opens on 'A new' inside giant glossy 3D letter forms with light raking across them, one word per shape, by 1 s."
+    },
+    "footage": {
+     "score": 4,
+     "evidence": "Full-frame Microsoft footage on 13 of 16 beats looks rich (chip 0 s, Copilot logo 5 s, Studio Effects over the bloom 7 s, generative fill dog 21 s, Saturn V 31 s, laptop hero 33 to 40 s), but the bland upscaled PowerPoint 'Technical Stories' comes back twice (16 to 17.4 s and 29.1 s) after the user's note on a bland deck, and 21.8 to 23.2 s is a search bar over an empty pale band with a blank white frame at 23.2 s before the results flash for 0.4 s.",
+     "reference": "5JmkWJNng2I floats each feature's UI in 3D on pastel with props (the Recall fan, the 'My road trip with Renata' photo swirl); wbpfbL3_C3g shoots the laptop and chip as lit hardware heroes."
+    },
+    "motion": {
+     "score": 4,
+     "evidence": "Source UI motion and the reveal's camera swing keep it moving (only three still runs: 21.83 to 23.2 s on the Recall search, and the end lockups 41.1 to 42.5 and 42.57 to 45 s), but Studio Effects (7 to 8.5 s, 0.8) and the Recall timeline (12 to 13 s, 0.3 to 0.5) barely drift, and the montage (26.1 to 30.5 s) has no motion blur on its half-beat cuts.",
+     "reference": "wbpfbL3_C3g never sits still: slow pushes inside every held shot, dissolves within the first 27 s, and a push into the bloom (5 s on its sheet) to end the laptop section."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Five lines of at most four words in Selawik semibold with one blue key word ('Intelligence in every layer' 2.4 s, 'Just ask Copilot' 4.3 s, 'Organized in a snap' 17.4 s, 'Super. Speed.' 26.1 s, 'More is possible' 32.7 s) read at once and look like Microsoft's own, though 'Organized in a snap' is still over the busy resume text at 19.0 s and 'More is possible' sits unchanged for 6.5 s (33.2 to 39.7 s).",
+     "reference": "5JmkWJNng2I sets one light Segoe line per feature with a blue to violet gradient word ('A better way to recall anything', '40+ trillion'), then one big word per beat in its closing montage."
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "24 hard cuts land on the 110 bpm grid, the montage tightens to every beat then half beat (26.1 to 30.5 s), and the end pushes into the screen (39.6 to 40.3 s) before cutting to black, but nothing else is designed, and 23.97 s jumps pale Recall to the dark street with the film's biggest frame difference (164).",
+     "reference": "5JmkWJNng2I morphs one 3D form into the next (the letter forms into '+PC', the Copilot logo into the key) and wbpfbL3_C3g dissolves and pushes for 27 s before its first run of cuts."
+    },
+    "music": {
+     "score": 3,
+     "evidence": "Take A is D major in 8 of 9 windows at a steady 110 bpm and hits +6.5 dB on the 32.68 s reveal (0.02 s off), falling from -23.7 to -37 dB by 44 s, but there is no build: it peaks early (-24 dB at 7 s), sits flat at -31 to -32 dB from 13 to 31 s, and the whole export reads -25.3 LUFS against -9.4 and -15.8 for the two references, so the epic genre arrives at a whisper.",
+     "reference": null
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "Takes A, B and C share sound at 5.6, 15.0, 18.9, 20.2, 21.2, 23.1 and 25.9 s (pops on the key drop, crop, snap, generate and results), a riser 31.2 to 32.6 s that sits about 2 dB over the mix, an impact at 32.68 s and bell chords under the lockup and logo (40.1, 42.6 s), but the four clicks (11.19, 13.34, 16.55, 19.82 s) sit 11 to 15 dB under the music and are lost, and the effects ride a mix that peaks only -8.4 dBFS.",
+     "reference": "5JmkWJNng2I lets a driving 136 bpm track carry every move and pulls it back under the last 12 s; wbpfbL3_C3g uses pulses with silences between them and stabs under the end."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 4.3 s (9.6%), one bar per beat of the build, a one-beat then half-beat montage from 26.1 s, the reveal at 32.68 s (72.6%) on the hit and an end of 4.7 s (lockup 2.2 s, logo 2.5 s), but ten shots in a row run exactly one bar each (4.3 to 26.1 s) and the reveal holds 7.6 s.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "Navy chip, pastel Copilot logo, pale bloom UI, a yellow car, a dark street (24 to 26 s), the same flipped every half beat in the montage (26 to 30.5 s), a dusk rocket, a warm dark office and black: no single grade, though no frame is muddy.",
+     "reference": null
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "Microsoft's own Windows 11 lockup on black (logo, then wordmark, 40.33 to 42.5 s) after a push into the screen, then the Microsoft logo white on black (42.5 to 45 s), grounds matched, a bell chord on each and the music falling from -23.7 to -37 dB; the Microsoft logo is a held still frame for 2.5 s and the bed does not reach silence.",
+     "reference": "wbpfbL3_C3g puts 'Windows' then the Microsoft logo over its closing live shot (63 to 67 s) on stabs and silence; 5JmkWJNng2I ends on the Copilot+ PC lockup then the Microsoft logo on its lavender gradient in true silence from 84.3 s."
+    }
+   },
+   "overall": 5.5,
+   "references": [
+    {
+     "id": "5JmkWJNng2I",
+     "title": "Introducing Copilot+ PCs (launch film, 136 bpm, no voice, 85.9 s)",
+     "overall": 9
+    },
+    {
+     "id": "wbpfbL3_C3g",
+     "title": "Windows: Evolving the OS for People and Agents (Ignite 2025 brand film, voiceover, 68.0 s)",
+     "overall": 8
+    }
+   ],
+   "gapLines": [
+    "music",
+    "transitions",
+    "colour",
+    "sound"
+   ],
+   "claims": "Mostly clean: every line is Microsoft's own words ('Intelligence in every layer' from the brand film, 'Just ask Copilot', 'Get organized in a snap', 'Super. Speed.', 'More is possible'), and Studio Effects, Recall, Click to Do, generative fill and Recall search all carry a small 'Copilot+ PC' tag. The one miss: live caption translation (8.68 to 10.86 s) has no tag, so it reads as plain Windows 11.",
+   "falseClaims": [
+    "8.68 to 10.86 s: live captions translating Japanese to English are shown without the 'Copilot+ PC' tag every other Copilot+ feature in the film carries, so by the film's own convention it reads as plain Windows 11; Microsoft says caption translation needs a Copilot+ PC (W2, W8)."
+   ],
+   "music": {
+    "verdict": "Major, steady and on the hit, which is the user's bar, but the climb the epic genre promises is missing (flat -31 dB for 18 s after a louder intro) and the whole master sits 10 to 16 LU under Microsoft's films.",
+    "keep": "A",
+    "why": "A has the hardest hit (+7.1 on the rank tool against B's 3.4) and the only real fall under the end; B is flat -27 to -29 dB from start to finish and C fails the gate (118 bpm window, a G major window)."
+   },
+   "fixes": [
+    "Lift the music clip about +9 dB (set_sound) so the export reads near -16 LUFS like wbpfbL3_C3g, and key its volume (set_keys) from -6 dB at 13.0 s up to 0 dB at 30.5 s so 13 to 31 s climbs into the 32.68 s hit instead of sitting at -31 dB below the 7 s intro; check the effects and clicks still sit where they do now against it. Moves music 3 to 4 and sound 3 to 4.",
+    "Replace the 21.77 to 23.95 s Recall search with W08 trimmed to start on its results (about 3.0 s into the clip) or with W03's agent card, and swap the two bland PowerPoint shots (W13 at 15.22 to 17.41 s and its montage beat at 29.1 s) for W02's chip glow or W11's second variant, so no beat holds an empty pale band or a plain deck. Moves footage toward 5, keeps motion at 4 with no still run before the end, and helps colour.",
+    "Put the same small 'Copilot+ PC' tag on the live captions shot (8.68 to 10.86 s), and at 23.95 s replace the hard cut from pale Recall to the dark street with a one-beat push or flash on the beat (keep it only if the blink bar passes), with the pale UI shots dropped about 10% in exposure so the film steps light to dark once instead of flipping. Clears the false claim and moves transitions 3 to 4 and colour 3 to 4."
+   ],
+   "vsReferences": {
+    "5JmkWJNng2I": "About 3.5 points short: we cut its footage well on the beat, but it builds its own 3D type and morphs every idea into the next on a driving track 16 LU louder than ours.",
+    "wbpfbL3_C3g": "About 2.5 points short: we borrow its two best shots (chip and laptop) as hook and reveal, but it holds one dark cinematic grade with a voice and one long climb where we swing pale to dark and our bed sits flat."
+   },
+   "revised": {
+    "file": "/tmp/reellab4/5/ad-takeA.mp4",
+    "judged": "2026-11-30, second pass, same method and scale",
+    "lines": {
+     "hook": {
+      "score": 4,
+      "evidence": "Unchanged: 0 s opens on Microsoft's glossy NPU chip lifting in layers with light rising (motion 2.9 to 3.2 in the first second) and 'Intelligence in every layer' masks in from 2.4 s; the first 2.4 s still carry no words and slow to 0.7 to 0.9 motion from 1 to 2.4 s."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "Both bland beats are gone: the PowerPoint deck at 15.2 to 17.4 s is now Paint Cocreator turning a beach sketch into an oil painting, the 29.1 s montage beat is the Cocreator jungle, and the empty Recall search (21.8 to 23.95 s) is now the Researcher card going In progress to Completed over the warm wallpaper (legible at 22.5 and 23.3 s); but the Cocreator painting is a soft upscale (16.6 s), 21.8 to 22.3 s is wallpaper and taskbar before the card arrives, and Studio Effects (7 s) is still a small panel at the frame's right."
+     },
+     "motion": {
+      "score": 4,
+      "evidence": "The 21.83 to 23.2 s still run is gone (the card animates, 1.5 to 4 per half second), so the only still runs are the end cards (41.1 to 42.5 and 42.57 to 45 s); Studio Effects (7 to 8.5 s, 0.7) and Recall's timeline (12 to 13 s, 0.3 to 0.4) still barely drift and the half-beat montage (26.1 to 30.5 s) still has no motion blur."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "Unchanged five lines in Selawik semibold with a blue key word ('Intelligence in every layer' 2.4 s, 'Just ask Copilot' 4.3 s, 'Organized in a snap' 17.4 s, 'Super. Speed.' 26.1 s, 'More is possible' 32.7 s), legible; 'More is possible' still sits unchanged for 6.5 s (33.2 to 39.7 s)."
+     },
+     "transitions": {
+      "score": 3,
+      "evidence": "The 23.95 s join is now a 0.27 s dissolve between two dark shots (Researcher card ghosting into the street at 23.95 to 24.15 s, clean by 24.2 s, blink ratio 2.0, no mush), which removes the film's biggest jump (frame difference 164 before); the other 23 changes are still hard cuts on the bar grid with nothing designed beyond the push into the screen at 39.6 to 40.3 s."
+     },
+     "music": {
+      "score": 4,
+      "evidence": "The export now reads -16.0 LUFS (was -25.3; wbpfbL3_C3g is -15.8) and the bed climbs from -25.7 dB at 13 to 14 s through -23.5, -21.1, -20.4, -18.7 to -17.1 dB at 30 s into the hit (-12.8 dB at 33 s, D major in 8 of 9 windows, the ninth B minor, steady 110), then falls -14.1, -17.0, -22.3, -30.8 to -44.2 dB from 40 to 44 s with no duck holes in any 100 ms window; the 6 to 9 s intro bump (-17.9 dB) still outranks 13 to 20 s, so the build starts from a sag, and the hit rises only about 4 dB over 32 s (was 6.5)."
+     },
+     "sound": {
+      "score": 3,
+      "evidence": "Effects now play at a normal listening level: the riser 30.65 to 32.65 s peaks 8.1 dB over the music and the impact at 32.68 s peaks 3.5 dB over it, pops are shared by A, B and C at 5.6, 15.0, 18.9, 20.2, 21.2 and 26.4 s (less 0.044 s), and a bell chord sits under the Microsoft logo (42.6 s); but the impact's body sits 2 dB under the music over 500 ms (-19.3 against -17.1), the clicks at 11.19 and 16.55 s are still 7 to 12 dB under the bed, and there is no dip before the reveal (-17.1, -18.5, -16.6 dB at 30 to 32 s)."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "Unchanged board: hook 0 to 4.3 s (9.6%), one bar per beat of the build, the one-beat then half-beat montage from 26.1 s, reveal at 32.68 s (72.6%) on the hit, end card 40.3 to 45 s (4.7 s); ten shots in a row still run exactly one bar each (4.3 to 26.1 s) and the reveal holds 7.6 s."
+     },
+     "colour": {
+      "score": 3,
+      "evidence": "Better stepped: the pale Recall search is gone, so 21.8 to 26.1 s runs warm wallpaper into the dark street through a dissolve, and the 10% dim takes the glare off the pale UI run (4.3 to 19.6 s); but the film still passes navy chip, pastel Copilot, pale UI, a pale Cocreator page (15.2 to 17.4 s), a yellow car, a dark street, a half-beat flicker of all of them (26.1 to 30.5 s), a dusk rocket and a warm office, with no single grade."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "Microsoft's own Windows 11 lockup on black (40.3 to 42.5 s) after the push into the screen, then the Microsoft logo (42.5 to 45 s), grounds matched, bell chords under both, and the music now falls to -44 dB in the last second (was -37); the Microsoft logo is still a held still frame for 2.5 s (42.57 to 45 s under 0.3)."
+     }
+    },
+    "overall": 5.5,
+    "fixesLanded": [
+     {
+      "fix": "Lift the music about 9 dB and key a climb 13 to 30.5 s into the 32.68 s hit",
+      "landed": "yes",
+      "evidence": "-25.3 to -16.0 LUFS, and per second loudness climbs about 8.6 dB from 13 s (-25.7) to 30 s (-17.1) with no duck holes; music moves 3 to 4, but sound stays 3 because the clicks are still lost and the impact's body now sits under the louder bed."
+     },
+     {
+      "fix": "Replace the empty Recall search and the two PowerPoint beats",
+      "landed": "yes",
+      "evidence": "Researcher card at 21.77 to 23.95 s, Paint Cocreator at 15.22 to 17.41 s and the Cocreator jungle at 29.1 s; the 21.83 to 23.2 s still run is gone. Footage stays 4 (soft Cocreator upscale, small Studio Effects panel) and motion stays 4."
+     },
+     {
+      "fix": "Copilot+ PC tag on live captions, a softer join at 23.95 s, dim the pale shots",
+      "landed": "partly",
+      "evidence": "The tag is on the captions (8.8 s, top right) and on Cocreator (16.6 s, top left), the 0.27 s dissolve at 23.95 s is clean and the 10% dim is in; but one dissolve between hard cuts does not move transitions off 3 and the half-beat montage still flips the grade, so colour stays 3."
+     }
+    ],
+    "madeWorse": [
+     "The hit is smaller against the louder climb: the reveal now rises about 4 dB over the second before it (-16.6 to -12.8 dB at 32 to 33 s; hitExport 4.2 dB) where the first version rose 6.5, and the impact's 500 ms body is 2 dB under the music."
+    ],
+    "falseClaims": [],
+    "claimsNote": "Clean now: live captions (8.7 to 10.9 s) and Cocreator (15.2 to 17.4 s) carry the Copilot+ PC tag. Soft spot: the new Researcher card on the taskbar (21.8 to 23.95 s) is a Microsoft 365 Copilot agent from the brand film's agents section, not something every Windows 11 PC has; no type claims it."
+   }
+  }
+ ],
+ "revisedLineAverages": {
+  "hook": 3.6,
+  "footage": 4.0,
+  "motion": 3.8,
+  "type": 3.8,
+  "transitions": 3.0,
+  "music": 3.8,
+  "sound": 3.2,
+  "pacing": 4.0,
+  "colour": 3.4,
+  "ending": 4.2
+ },
+ "revisedBatchAverage": 5.6
+}

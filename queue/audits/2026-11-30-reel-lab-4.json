@@ -1,0 +1,32 @@
+{
+  "feature": "Reel lab, batch 4: Microsoft Edge, Loop, Clipchamp, Designer and Windows ads, with generated music, graded against Microsoft's own",
+  "epic": "video-sizzle",
+  "summary": "Five new spec ads (Edge 5.5, Loop 6, Clipchamp 5.5, Designer 5.5, Windows 5.5 after the judge's fixes) average 5.6 of 10, up from batch 3's 4.5; Microsoft's own films sit at 7 to 9. Type is now set in Microsoft's open Segoe stand-in, and every reveal has a hit you can hear. They play on this Mac only; nothing of them is in git.",
+  "setup": "Photonz Dev, release Next, nothing switched. The ads were made through the agent tools on the loop's probe app (0.26.0, main at 83a154a0f) and play on the dashboard's Reels page (tagged this Mac only) and in ~/Movies/Photonz Reels. Masters, sheets, scripts, measures and the judged first versions: ~/Movies/Photonz Sizzle Masters/reel-lab-4/<n>/. The one-screen summary, the music table and where every gap went: queue/audits/2026-11-30-reel-lab-4/README.md. The pictures here are loudness charts only, since frames of a brand's ad stay out of git.",
+  "switched": {},
+  "try": [
+    { "do": "On the dashboard's Reels page, play \"Reel lab 4.2: Microsoft Loop, type it once\" with sound on and hum the jingle after it ends.", "shot": "2026-11-30-reel-lab-4-ad-2-energy.png" },
+    { "do": "Play \"Reel lab 4.5: Windows, from the chip up\" and watch the laptop land on the hit at 32.7 s.", "shot": "2026-11-30-reel-lab-4-ad-5-energy.png" },
+    { "do": "Play \"Reel lab 4.1: Microsoft Edge, tab overload\" and read every line of type.", "shot": "2026-11-30-reel-lab-4-ad-1-energy.png" },
+    { "do": "Play \"Reel lab 4.3: Clipchamp, made in minutes\" and listen for the drop on the Export press at 21.3 s.", "shot": "2026-11-30-reel-lab-4-ad-3-energy.png" },
+    { "do": "Play \"Reel lab 4.4: Microsoft Designer, describe it, design it\" and judge whether the images look gorgeous.", "shot": "2026-11-30-reel-lab-4-ad-4-energy.png" },
+    { "do": "Open Project > Status & progress > Listen and judge the five \"Reel lab 4\" rounds: each ad with its arranged song against a song made in one pass." }
+  ],
+  "evaluate": [
+    "Does the type now read as Microsoft's own, or does it still feel foreign?",
+    "Is Loop's music a jingle you could hum, and is any of the five songs one you would keep?",
+    "Do the judge's grades (5.6 average, Microsoft's films 7 to 9) match what you saw?",
+    "Which ad would you show someone, and what stops the others?",
+    "Should batch 5 go to Google, YouTube and Nike as filed, or should the lab pause until real transitions land?"
+  ],
+  "rough": [
+    "Every cut in all five ads is a hard cut, because a push between enlarged or cropped clips still blinks (a-push-between-enlarged-or-cropped-clips-slides); transitions stay at 3.0 and are the widest gap.",
+    "Raising each mix to -15 to -16 LUFS by ducking the music under the effects shrank the reveal hit in Clipchamp, Designer and Windows (Clipchamp +7.8 to +3.8 dB); on music-for-a-product-reel-builds-a-quiet-open-a-r.",
+    "The fixes added faults the judge found on the second pass: a one-frame lavender flash at 16.93 s in Clipchamp, 'Design it.' over a sliding image edge at 23.45 s in Designer, Loop's close-up cutting its title to 'aces' at 17.3 s, Edge's tab strip smearing at 22.1 s.",
+    "Much of the gain is borrowed: four of five openings and the best frames of Clipchamp and Windows are Microsoft's own shots cut again.",
+    "Heroic epic took 334 takes and epic 234 to hold one major key; Windows' song fails the strict gate on its last window raw and passes only in the mix.",
+    "Exported sound plays 44 ms late in players that are not Apple's (ffmpeg, VLC, YouTube's ingest); filed as an-exported-video-s-sound-lines-up-with-the-pict.",
+    "Sound effects are hand-made wav files: Photonz has none (reel-sound-effects-that-belong-to-the-music-vari).",
+    "Selawik is installed in ~/Library/Fonts on this Mac only; another Mac would draw these lines in SF Pro."
+  ]
+}

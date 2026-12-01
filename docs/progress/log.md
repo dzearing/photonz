@@ -23720,3 +23720,11 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 - Gradient Word flows by default; the Title section has Colors, Speed and Direction rows; agents set `colorFlow` on set_layer and add_text, and read_document reports it (hidden from Ask's own tool list).
 - Bar: lowest 0.5 s window in the hold 0.002 before, 0.60 after (`Scripts/gradient-flow-reel.mjs` + `Scripts/gradient-flow-bar.py`); 0.81 ms a frame to redraw the words at 1080p (`GradientFlowPerfTests`). Walk: `gradient-word-colours-keep-flowing-walk`; the walk step `expectPictureMoves` takes `"still": true` now.
 - Next: nothing open on this; plain text with a gradient has no panel row for the flow yet (agents only).
+
+## 2026-11-30 — Reel lab batch 4: Edge, Loop, Clipchamp, Designer and Windows
+
+- Five private spec ads made through the agent tools on the probe (0.26.0 at 83a154a0f), researched in parallel (two Microsoft films each, footage, lockups: `queue/audits/2026-11-30-reel-lab-4/REFS-*.md`) and built one at a time; each posted to the Reels page (this Mac only) and its songs to the Listen page.
+- One judge, then its three fixes per ad, then the same judge again: Edge 5.5, Loop 6, Clipchamp 5.5, Designer 5.5, Windows 5.5; batch 5.6 of 10 (batch 3 4.5). Transitions (3.0, all hard cuts), sound (3.2) and colour (3.4) are the widest gaps.
+- Type set in Selawik, Microsoft's open Segoe UI stand-in, installed in ~/Library/Fonts (the user said SF Pro felt foreign).
+- Filed: `an-exported-video-s-sound-lines-up-with-the-pict` (exports' sound 44 ms late outside Apple's players, reproduced), `changing-a-line-s-words-keeps-its-key-word-s-col` (reproduced), `reel-lab-batch-5-google-youtube-and-nike-ads-eac`.
+- Next: batch 5; the push blink and sound effects tasks are what would move the lab's weakest lines. Open question for the user: the five Listen rounds and whether Selawik reads as Microsoft's own.
