@@ -20420,3 +20420,9 @@
 {"t":"2026-12-01T12:46:38.657Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-01T12:46:38.737Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-01T12:46:38.817Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 6 (cbf68b107): drum parts the model brings in off the phrase in quiet sections now wait for the phrase line, and the clarity check fails only what we muffled (fullBand failures 4 -> 0 on the 13 set). Every check still 5 of 12; open: LRA, two unprepared rises, two flat builds, the model's own off-phrase changes, and dubstep and trance reading minor; then the user's 12 request round."}
+{"t":"2026-12-01T12:47:21.841Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high"}
+{"t":"2026-12-01T13:43:46.954Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T13:43:47.035Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T13:43:47.117Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T13:43:47.197Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T13:43:57.524Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 7 (f3d69a341): tense epic, heroic epic and dubstep ask for steady energy from the first bar, so the plan's build is the only build; every shape check met 7 of 12 build genres (was 5), tense epic and dubstep pass everything. Open: 9 of 12 needs dark epic, epic, emotional epic (the model's own long crescendo), drum and bass and heroic epic; then the user's 12 request round."}
