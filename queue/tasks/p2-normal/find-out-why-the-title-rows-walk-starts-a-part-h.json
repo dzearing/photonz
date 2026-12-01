@@ -4,12 +4,12 @@
   "goal": "A check that drags the start of a title part fails on some runs because the part starts half a second earlier than expected before anything is dragged. Find out whether the app places the part differently from run to run, or the check is at fault.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 60,
+  "seq": 110,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-25T14:48:11.754Z",
-  "updated": "2026-11-30T13:16:13.585Z",
+  "updated": "2026-12-01T13:50:34.139Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Command: Scripts/playtest.sh Scripts/playtest/timeline-sub-layer-rows-walk.json --no-build, run alone five times on 2026-11-25: 2 failed, 3 passed. Output of both failures: [31 dragPart] FAILED: Subtitle starts at 0.95s into the title after the drag, not 1.45s (it started at 0.45s). Also failed once in pass 3 of an-edit-with-50-tracks-and-100-clips-scrolls-pla on 2026-11-24. Not checked against an older build.",
@@ -41,6 +41,14 @@
     {
       "t": "2026-11-30T13:16:13.574Z",
       "note": "seq 70 -> 60"
+    },
+    {
+      "t": "2026-12-01T13:48:50.967Z",
+      "note": "seq 60 -> 120"
+    },
+    {
+      "t": "2026-12-01T13:50:34.138Z",
+      "note": "seq 120 -> 110"
     }
   ],
   "walks": [

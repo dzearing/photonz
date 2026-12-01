@@ -19527,7 +19527,7 @@
 {"t":"2026-11-28T21:33:08.737Z","ev":"task_note","id":"where-the-loop-s-day-went-counts-a-resumed-walk"}
 {"t":"2026-11-28T21:33:08.766Z","ev":"triage","summary":"0 merged, 1 dropped (export timing question folded into the 60 fps export task as an acceptance item), 0 moved, 0 reset, 0 leftovers, 0 open decisions; loop day finding folded into where-the-loop-s-day-went; queue otherwise unchanged since 2026-11-27 because no runner worked (weekly usage limit, then the Mac asleep)"}
 {"t":"2026-11-28T21:33:46.645Z","ev":"digest","file":"2026-11-28.md"}
-{"t":"2026-11-28T21:34:02.523Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high"}
+{"t":"2026-11-28T21:34:02.523Z","ev":"task_started","id":"scrubbing-a-long-edit-never-trails-the-pointer-b","title":"Scrubbing a long edit never trails the pointer by more than one display frame","priority":"p1-high","repeats":1,"until":"2026-11-28T21:34:02.523Z","rolledUp":true}
 {"t":"2026-11-28T21:59:41.446Z","ev":"task_note","id":"scrubbing-a-long-edit-never-trails-the-pointer-b"}
 {"t":"2026-11-28T22:00:19.674Z","ev":"task_reprioritized","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":"p1-high","to":"p2-normal"}
 {"t":"2026-11-28T22:00:19.750Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
@@ -19602,19 +19602,19 @@
 {"t":"2026-11-28T22:16:54.428Z","ev":"task_note","id":"an-agent-can-watch-its-own-video-and-tell-whethe"}
 {"t":"2026-11-28T22:17:46.938Z","ev":"manager","filed":1,"readyBefore":83,"readyAfter":83,"report":"queue/manager/2026-11-28-1420.md"}
 {"t":"2026-11-28T22:18:06.248Z","ev":"manager_pass","exit":0,"ready":83}
-{"t":"2026-11-28T22:18:06.327Z","ev":"task_started","id":"the-app-crashed-in-passsampler-othersnow","title":"The app crashed in PassSampler.othersNow","priority":"p1-high"}
+{"t":"2026-11-28T22:18:06.327Z","ev":"task_started","id":"the-app-crashed-in-passsampler-othersnow","title":"The app crashed in PassSampler.othersNow","priority":"p1-high","repeats":1,"until":"2026-11-28T22:18:06.327Z","rolledUp":true}
 {"t":"2026-11-28T22:33:43.881Z","ev":"task_note","id":"the-app-crashed-in-passsampler-othersnow"}
 {"t":"2026-11-28T22:45:27.081Z","ev":"task_walks","id":"the-app-crashed-in-passsampler-othersnow","walks":[]}
 {"t":"2026-11-28T22:45:27.154Z","ev":"task_note","id":"the-app-crashed-in-passsampler-othersnow"}
 {"t":"2026-11-28T22:45:27.240Z","ev":"task_done","id":"the-app-crashed-in-passsampler-othersnow","from":"in_progress","note":"Cause reproduced: an exiting thread reads its stack top as ESRCH (0x3) with size 0x80000, so high - size overflowed. Bounds check now ThreadStackBounds.make in PhotonzCore with tests carrying the crash's values, used at both reads in PassSampler (b70b70d71). Suite green; a pass profile ran clean; no crash report since 2026-11-26 21:09."}
 {"t":"2026-11-28T22:57:32.875Z","ev":"slice_pass","walks":20,"passed":20,"failed":0,"seconds":560,"of":1210,"couldNotRun":0,"timedOut":false,"rotating":true,"from":251,"to":266,"moved":15}
-{"t":"2026-11-28T22:57:33.065Z","ev":"task_started","id":"toasts-are-smaller-sit-closer-to-the-screen-corn","title":"Toasts are smaller, sit closer to the screen corner and are gone in half the time","priority":"p1-high"}
+{"t":"2026-11-28T22:57:33.065Z","ev":"task_started","id":"toasts-are-smaller-sit-closer-to-the-screen-corn","title":"Toasts are smaller, sit closer to the screen corner and are gone in half the time","priority":"p1-high","repeats":1,"until":"2026-11-28T22:57:33.065Z","rolledUp":true}
 {"t":"2026-11-28T23:12:48.393Z","ev":"task_note","id":"toasts-are-smaller-sit-closer-to-the-screen-corn"}
 {"t":"2026-11-28T23:12:48.472Z","ev":"task_note","id":"toasts-are-smaller-sit-closer-to-the-screen-corn"}
 {"t":"2026-11-28T23:12:48.553Z","ev":"task_walks","id":"toasts-are-smaller-sit-closer-to-the-screen-corn","walks":["toast-corner-size-and-time-walk","a-recording-opens-at-stop-walk","capture-shortcuts-clear-the-corner-walk","screenshot-reaches-the-clipboard-walk"]}
 {"t":"2026-11-28T23:47:57.652Z","ev":"task_note","id":"toasts-are-smaller-sit-closer-to-the-screen-corn"}
 {"t":"2026-11-28T23:47:57.768Z","ev":"task_done","id":"toasts-are-smaller-sit-closer-to-the-screen-corn","from":"in_progress","note":"Toasts a quarter smaller (capture picture 96x60, note 184 wide), 10 pt from the corner (was 24), gone in 5 s (3.5 hold + 1.5 fade, was 7 + 3); ToastCorner in PhotonzCore with tests, Experiments sliders default to the new timing. Verified by toast-corner-size-and-time-walk measurements and four existing toast walks; audit 2026-11-28-toast-corner.json. Commit 1d1c9a62d."}
-{"t":"2026-11-28T23:48:23.298Z","ev":"task_started","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","title":"An agent makes a sizzle reel of a real app end to end, and every gap it hits becomes a task","priority":"p1-high"}
+{"t":"2026-11-28T23:48:23.298Z","ev":"task_started","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","title":"An agent makes a sizzle reel of a real app end to end, and every gap it hits becomes a task","priority":"p1-high","repeats":1,"until":"2026-11-28T23:48:23.298Z","rolledUp":true}
 {"t":"2026-11-28T23:50:54.077Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
 {"t":"2026-11-29T00:13:17.310Z","ev":"task_created","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","priority":"p1-high","title":"Trimming a slowed or sped-up clip keeps its speed and the length you asked for"}
 {"t":"2026-11-29T00:13:26.584Z","ev":"task_created","id":"a-finished-edit-goes-out-at-4k-changing-a-video","priority":"p1-high","title":"A finished edit goes out at 4K: changing a video's frame size scales everything on it"}
@@ -19635,7 +19635,7 @@
 {"t":"2026-11-29T00:16:05.241Z","ev":"task_note","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t"}
 {"t":"2026-11-29T00:16:05.316Z","ev":"task_walks","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","walks":[]}
 {"t":"2026-11-29T00:16:15.751Z","ev":"task_done","id":"an-agent-makes-a-sizzle-reel-of-a-real-app-end-t","from":"in_progress","note":"Benchmark run 2026-11-28: measured board of 20 launch films (queue/audits/2026-11-28-sizzle-board) and rules (docs/design/sizzle-reel-guidance.md); two 46 s reels made through MCP only (Photonz 1080p30, Ghoztty 4K30 + 1080p30) on the Reels page; side by sides vs Screen Studio 4.0 and Linear Agent; blind score 5 and 3 of 10 vs 8 and 6; ranked gap report queue/audits/2026-11-28-sizzle-benchmark/README.md, two new p1 tasks filed (trim+speed bug, 4K from a built edit), nine findings folded into existing tasks. Photonz reel has no 4K version, blocked by the filed Resize Image gap."}
-{"t":"2026-11-29T00:16:57.870Z","ev":"task_started","id":"reel-lab-batch-1-five-different-sample-reels-eac","title":"Reel lab, batch 1: five different sample reels, each graded against real launch films, every gap filed","priority":"p1-high"}
+{"t":"2026-11-29T00:16:57.870Z","ev":"task_started","id":"reel-lab-batch-1-five-different-sample-reels-eac","title":"Reel lab, batch 1: five different sample reels, each graded against real launch films, every gap filed","priority":"p1-high","repeats":1,"until":"2026-11-29T00:16:57.870Z","rolledUp":true}
 {"t":"2026-11-29T00:21:17.308Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
 {"t":"2026-11-29T00:59:26.042Z","ev":"task_created","id":"recolouring-a-part-of-a-title-page-changes-it-in","priority":"p1-high","title":"Recolouring a part of a title page changes it, instead of answering done and leaving it"}
 {"t":"2026-11-29T00:59:37.175Z","ev":"task_created","id":"a-held-frame-can-still-move-keys-inside-a-freeze","priority":"p1-high","title":"A held frame can still move: keys inside a freeze frame stay where they were put"}
@@ -19664,7 +19664,7 @@
 {"t":"2026-11-29T01:02:09.655Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
 {"t":"2026-11-29T01:02:09.726Z","ev":"task_note","id":"reel-lab-batch-1-five-different-sample-reels-eac"}
 {"t":"2026-11-29T01:02:23.507Z","ev":"task_done","id":"reel-lab-batch-1-five-different-sample-reels-eac","from":"in_progress","note":"Five reels (Spotify 15 s, Photonz inspector 30 s, Google/YouTube 45 s, Ghoztty 60 s, Photonz video 45 s) made through the agent tools on the probe, each on the Reels page with its grade; one judge on a 10-line rubric: 4, 3, 3, 3, 4 of 10 (audit queue/audits/2026-11-28-reel-lab-1.json, README with summary, rubric table and where each gap went). Two reproduced p1 bugs filed, eleven gaps folded with evidence, framing task raised to 24.7, batch 2 filed after the next two sizzle features."}
-{"t":"2026-11-29T01:03:24.948Z","ev":"task_started","id":"every-reel-feature-photonz-already-has-is-reacha","title":"Every reel feature Photonz already has is reachable by an agent","priority":"p1-high"}
+{"t":"2026-11-29T01:03:24.948Z","ev":"task_started","id":"every-reel-feature-photonz-already-has-is-reacha","title":"Every reel feature Photonz already has is reachable by an agent","priority":"p1-high","repeats":1,"until":"2026-11-29T01:03:24.948Z","rolledUp":true}
 {"t":"2026-11-29T01:36:19.836Z","ev":"task_note","id":"every-reel-feature-photonz-already-has-is-reacha"}
 {"t":"2026-11-29T01:46:04.901Z","ev":"task_created","id":"gradient-word-s-colours-keep-flowing-for-as-long","priority":"p1-high","title":"Gradient Word's colours keep flowing for as long as the title is up, with speed and direction you can set"}
 {"t":"2026-11-29T01:46:05.085Z","ev":"task_resequenced","id":"gradient-word-s-colours-keep-flowing-for-as-long","from":107.8125,"to":21}
@@ -19688,7 +19688,7 @@
 {"t":"2026-11-29T02:11:09.775Z","ev":"task_pending","id":"every-reel-feature-photonz-already-has-is-reacha","from":"in_progress","note":"Most reel features are now reachable and a fresh agent made a 20 s reel with 13 of them (1897696c7, 4eb9c3310; audit queue/audits/2026-11-28-reel-reach.json). Acceptance item 2 is not met yet: title restyle, Library backgrounds, caption look, click style, camera values, gradient fill, grade read-back, speed read-back and a few curves are still out of an agent's reach; listed in the log."}
 {"t":"2026-11-29T02:11:15.577Z","ev":"task_created","id":"sound-keeps-playing-after-the-mac-s-audio-output","priority":"p1-high","title":"Sound keeps playing after the Mac's audio output changes (sleep, headphones, a display, another app)"}
 {"t":"2026-11-29T02:11:15.709Z","ev":"task_resequenced","id":"sound-keeps-playing-after-the-mac-s-audio-output","from":4080,"to":16}
-{"t":"2026-11-29T02:19:04.840Z","ev":"task_started","id":"sound-keeps-playing-after-the-mac-s-audio-output","title":"Sound keeps playing after the Mac's audio output changes (sleep, headphones, a display, another app)","priority":"p1-high"}
+{"t":"2026-11-29T02:19:04.840Z","ev":"task_started","id":"sound-keeps-playing-after-the-mac-s-audio-output","title":"Sound keeps playing after the Mac's audio output changes (sleep, headphones, a display, another app)","priority":"p1-high","repeats":1,"until":"2026-11-29T02:19:04.840Z","rolledUp":true}
 {"t":"2026-11-29T03:56:48.324Z","ev":"task_walks","id":"sound-keeps-playing-after-the-mac-s-audio-output","walks":["sound-carries-on-when-the-output-changes-walk"]}
 {"t":"2026-11-29T03:57:32.790Z","ev":"task_note","id":"sound-keeps-playing-after-the-mac-s-audio-output"}
 {"t":"2026-11-29T03:57:32.875Z","ev":"task_note","id":"sound-keeps-playing-after-the-mac-s-audio-output"}
@@ -19700,7 +19700,7 @@
 {"t":"2026-11-29T04:06:58.091Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
 {"t":"2026-11-29T04:06:58.130Z","ev":"task_note","id":"picking-a-caption-answers-at-once-again"}
 {"t":"2026-11-29T04:09:16.414Z","ev":"slice_pass","walks":31,"passed":29,"failed":2,"seconds":524,"of":1212,"couldNotRun":0,"timedOut":false,"rotating":true,"from":266,"to":290,"moved":24}
-{"t":"2026-11-29T04:09:16.594Z","ev":"task_started","id":"photonz-writes-the-music-an-ai-music-model-built","title":"Photonz writes the music: an AI music model built in that scores an edit to its length and mood","priority":"p1-high"}
+{"t":"2026-11-29T04:09:16.594Z","ev":"task_started","id":"photonz-writes-the-music-an-ai-music-model-built","title":"Photonz writes the music: an AI music model built in that scores an edit to its length and mood","priority":"p1-high","repeats":3,"until":"2026-11-29T09:22:38.061Z","rolledUp":true}
 {"t":"2026-11-29T05:00:53.250Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T05:00:53.319Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T05:00:53.388Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
@@ -19711,7 +19711,6 @@
 {"t":"2026-11-29T05:00:53.733Z","ev":"task_pending","id":"photonz-writes-the-music-an-ai-music-model-built","from":"in_progress","note":"Slice 1 of the build landed (4e9fe3f83): model chosen with evidence (Stable Audio 3), pure plan with tests, server that fits an edit (endings 9/10, peaks 10/10). App side, agent tools, walk and re-scored reels still to build; see log."}
 {"t":"2026-11-29T05:01:00.613Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-11-29T05:01:00.683Z","ev":"task_note","id":"photonz-hears-the-beats-bars-and-build-of-any-mu"}
-{"t":"2026-11-29T05:08:43.664Z","ev":"task_started","id":"photonz-writes-the-music-an-ai-music-model-built","title":"Photonz writes the music: an AI music model built in that scores an edit to its length and mood","priority":"p1-high"}
 {"t":"2026-11-29T05:34:35.362Z","ev":"task_created","id":"generated-music-sounds-commercial-mixed-and-mast","priority":"p1-high","title":"Generated music sounds commercial: mixed and mastered, a level punch, and chord progressions a listener can follow, measured by a music quality score"}
 {"t":"2026-11-29T05:34:35.503Z","ev":"task_resequenced","id":"generated-music-sounds-commercial-mixed-and-mast","from":107.8125,"to":20.55}
 {"t":"2026-11-29T05:34:35.588Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
@@ -19724,7 +19723,7 @@
 {"t":"2026-11-29T06:22:01.615Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T06:22:01.701Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T06:22:01.773Z","ev":"task_pending","id":"photonz-writes-the-music-an-ai-music-model-built","from":"in_progress","note":"Slice 2 landed: Settings download, Sequence > Make Music, agent tools, heard tempo, audit and reels. Left: Library Music shelf, endings 10/10, Drop marker and end card as default peak."}
-{"t":"2026-11-29T06:22:30.744Z","ev":"task_started","id":"opening-a-video-from-finder-goes-straight-into-t","title":"Opening a video from Finder goes straight into the video, already playing, with no other window flashing first","priority":"p1-high"}
+{"t":"2026-11-29T06:22:30.744Z","ev":"task_started","id":"opening-a-video-from-finder-goes-straight-into-t","title":"Opening a video from Finder goes straight into the video, already playing, with no other window flashing first","priority":"p1-high","repeats":1,"until":"2026-11-29T06:22:30.744Z","rolledUp":true}
 {"t":"2026-11-29T09:11:35.977Z","ev":"task_walks","id":"opening-a-video-from-finder-goes-straight-into-t","walks":["opening-a-video-from-finder-walk"]}
 {"t":"2026-11-29T09:11:36.045Z","ev":"task_note","id":"opening-a-video-from-finder-goes-straight-into-t"}
 {"t":"2026-11-29T09:11:36.114Z","ev":"task_note","id":"opening-a-video-from-finder-goes-straight-into-t"}
@@ -19736,7 +19735,6 @@
 {"t":"2026-11-29T09:20:21.582Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T09:20:21.624Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-11-29T09:22:37.888Z","ev":"slice_pass","walks":25,"passed":23,"failed":2,"seconds":464,"of":1216,"couldNotRun":0,"timedOut":false,"rotating":true,"from":290,"to":306,"moved":16}
-{"t":"2026-11-29T09:22:38.061Z","ev":"task_started","id":"photonz-writes-the-music-an-ai-music-model-built","title":"Photonz writes the music: an AI music model built in that scores an edit to its length and mood","priority":"p1-high"}
 {"t":"2026-11-29T10:54:16.987Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
 {"t":"2026-11-29T10:54:17.057Z","ev":"task_walks","id":"photonz-writes-the-music-an-ai-music-model-built","walks":["make-music-for-an-edit-walk","make-music-from-the-sheet-walk","music-model-in-settings-walk","music-shelf-in-the-library-walk","music-peaks-at-the-drop-marker-walk"]}
 {"t":"2026-11-29T11:05:32.408Z","ev":"task_note","id":"photonz-hears-the-beats-bars-and-build-of-any-mu"}
@@ -19747,7 +19745,7 @@
 {"t":"2026-11-29T11:05:32.765Z","ev":"task_note","id":"photonz-writes-the-music-an-ai-music-model-built"}
 {"t":"2026-11-29T11:05:37.819Z","ev":"task_done","id":"photonz-writes-the-music-an-ai-music-model-built","from":"in_progress","note":"Photonz writes the music, all eight items met. This claim: the Library's Music shelf (Catalog > Music: Make Music, then each take, play, double click to use, one undo step); peak where asked (Sequence > Mark as Drop names a marker Drop, else the end card's start, else a second given; the sheet's Peak row says which); endings within a beat 10/10 and jumps of 3 dB or more 10/10 on the kit's 10 generations (a take early by 2 per cent or less is played that much slower); the Settings walk fixed to mean the same whether or not the Mac has set the model up. Verified by Scripts/test.sh green and eight music walks green at Next defaults (music-shelf-in-the-library-walk, music-peaks-at-the-drop-marker-walk, music-model-in-settings-walk, make-music-for-an-edit-walk and others). Audit queue/audits/2026-11-29-music-shelf-and-drop.json beside 2026-11-29-make-music.json. Commits aef301817, f45319d55, db36e5fb9."}
 {"t":"2026-11-29T12:36:11.264Z","ev":"sweep_pass","walks":186,"seconds":5405,"passed":181,"failed":5,"complete":false,"total":1218,"interrupted":true,"stoppedBy":"sitting"}
-{"t":"2026-11-29T12:36:11.493Z","ev":"task_started","id":"generated-music-sounds-commercial-mixed-and-mast","title":"Generated music sounds commercial: mixed and mastered, a level punch, and chord progressions a listener can follow, measured by a music quality score","priority":"p1-high"}
+{"t":"2026-11-29T12:36:11.493Z","ev":"task_started","id":"generated-music-sounds-commercial-mixed-and-mast","title":"Generated music sounds commercial: mixed and mastered, a level punch, and chord progressions a listener can follow, measured by a music quality score","priority":"p1-high","repeats":1,"until":"2026-11-29T12:36:11.493Z","rolledUp":true}
 {"t":"2026-11-29T13:08:02.113Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
 {"t":"2026-11-29T13:08:02.271Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
 {"t":"2026-11-29T13:08:02.432Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
@@ -20426,3 +20424,194 @@
 {"t":"2026-12-01T13:43:47.117Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-01T13:43:47.197Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-01T13:43:57.524Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 7 (f3d69a341): tense epic, heroic epic and dubstep ask for steady energy from the first bar, so the plan's build is the only build; every shape check met 7 of 12 build genres (was 5), tense epic and dubstep pass everything. Open: 9 of 12 needs dark epic, epic, emotional epic (the model's own long crescendo), drum and bass and heroic epic; then the user's 12 request round."}
+{"t":"2026-12-01T13:48:36.189Z","ev":"task_note","id":"an-agent-can-record-the-most-credible-moments-of"}
+{"t":"2026-12-01T13:48:36.269Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T13:48:40.585Z","ev":"task_note","id":"a-push-between-enlarged-or-cropped-clips-slides"}
+{"t":"2026-12-01T13:48:47.746Z","ev":"task_resequenced","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":20,"to":10}
+{"t":"2026-12-01T13:48:47.826Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":40,"to":20}
+{"t":"2026-12-01T13:48:47.906Z","ev":"task_resequenced","id":"every-reel-feature-photonz-already-has-is-reacha","from":60,"to":30}
+{"t":"2026-12-01T13:48:47.987Z","ev":"task_resequenced","id":"the-probe-never-puts-a-screen-recording-dialog-i","from":70,"to":40}
+{"t":"2026-12-01T13:48:48.066Z","ev":"task_resequenced","id":"photonz-hears-the-beats-bars-and-build-of-any-mu","from":80,"to":50}
+{"t":"2026-12-01T13:48:48.145Z","ev":"task_resequenced","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":90,"to":60}
+{"t":"2026-12-01T13:48:48.225Z","ev":"task_resequenced","id":"music-drives-the-cut-photonz-finds-the-beats-bar","from":100,"to":70}
+{"t":"2026-12-01T13:48:48.305Z","ev":"task_resequenced","id":"an-agent-can-watch-its-own-video-and-tell-whethe","from":110,"to":80}
+{"t":"2026-12-01T13:48:48.385Z","ev":"task_resequenced","id":"transitions-that-feel-expensive-a-modern-set-wit","from":120,"to":90}
+{"t":"2026-12-01T13:48:48.467Z","ev":"task_resequenced","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","from":130,"to":100}
+{"t":"2026-12-01T13:48:48.545Z","ev":"task_resequenced","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":140,"to":110}
+{"t":"2026-12-01T13:48:48.627Z","ev":"task_resequenced","id":"device-frames-show-a-recording-inside-a-macbook","from":150,"to":120}
+{"t":"2026-12-01T13:48:48.707Z","ev":"task_resequenced","id":"lift-a-part-of-the-app-out-of-the-recording-floa","from":160,"to":130}
+{"t":"2026-12-01T13:48:48.788Z","ev":"task_resequenced","id":"callouts-and-keycaps-that-follow-the-app-shortcu","from":170,"to":140}
+{"t":"2026-12-01T13:48:48.867Z","ev":"task_resequenced","id":"match-cuts-and-morphs-one-shot-s-element-becomes","from":180,"to":150}
+{"t":"2026-12-01T13:48:48.944Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":190,"to":160}
+{"t":"2026-12-01T13:48:49.021Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":200,"to":170}
+{"t":"2026-12-01T13:48:49.099Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":210,"to":180}
+{"t":"2026-12-01T13:48:49.177Z","ev":"task_resequenced","id":"one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi","from":220,"to":190}
+{"t":"2026-12-01T13:48:49.255Z","ev":"task_resequenced","id":"a-finished-edit-goes-out-at-4k-changing-a-video","from":230,"to":200}
+{"t":"2026-12-01T13:48:49.332Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":240,"to":210}
+{"t":"2026-12-01T13:48:49.410Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":250,"to":220}
+{"t":"2026-12-01T13:48:49.489Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":260,"to":230}
+{"t":"2026-12-01T13:48:49.568Z","ev":"task_resequenced","id":"trying-another-music-take-keeps-the-volume-and-f","from":270,"to":240}
+{"t":"2026-12-01T13:48:49.647Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":290,"to":250}
+{"t":"2026-12-01T13:48:49.727Z","ev":"task_resequenced","id":"a-person-sets-black-weight-width-hollow-letters","from":300,"to":260}
+{"t":"2026-12-01T13:48:49.806Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":305,"to":270}
+{"t":"2026-12-01T13:48:49.884Z","ev":"task_resequenced","id":"sound-effects-made-from-the-video-s-own-music-a","from":307.5,"to":280}
+{"t":"2026-12-01T13:48:49.962Z","ev":"task_resequenced","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads","from":308.75,"to":290}
+{"t":"2026-12-01T13:48:50.041Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":310,"to":300}
+{"t":"2026-12-01T13:48:50.120Z","ev":"task_resequenced","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","from":320,"to":310}
+{"t":"2026-12-01T13:48:50.200Z","ev":"task_resequenced","id":"a-task-waiting-only-on-the-user-s-listen-grades","from":25,"to":30}
+{"t":"2026-12-01T13:48:50.276Z","ev":"task_resequenced","id":"find-out-why-open-videos-vanished-from-the-probe","from":27.5,"to":40}
+{"t":"2026-12-01T13:48:50.353Z","ev":"task_resequenced","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":28.75,"to":50}
+{"t":"2026-12-01T13:48:50.432Z","ev":"task_resequenced","id":"changing-a-line-s-words-keeps-its-key-word-s-col","from":29.375,"to":60}
+{"t":"2026-12-01T13:48:50.510Z","ev":"task_resequenced","id":"find-out-why-moving-a-clip-onto-another-track-so","from":29.6875,"to":70}
+{"t":"2026-12-01T13:48:50.592Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":29.84375,"to":80}
+{"t":"2026-12-01T13:48:50.671Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":30,"to":90}
+{"t":"2026-12-01T13:48:50.789Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":40,"to":100}
+{"t":"2026-12-01T13:48:50.887Z","ev":"task_resequenced","id":"labels-on-arrows-and-measurements-move-as-one-sm","from":50,"to":110}
+{"t":"2026-12-01T13:48:50.969Z","ev":"task_resequenced","id":"find-out-why-the-title-rows-walk-starts-a-part-h","from":60,"to":120}
+{"t":"2026-12-01T13:48:51.050Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":70,"to":130}
+{"t":"2026-12-01T13:48:51.132Z","ev":"task_resequenced","id":"ask-on-qwen3-8-27b-keeps-a-drawing-its-look-name","from":75,"to":140}
+{"t":"2026-12-01T13:48:51.211Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":80,"to":150}
+{"t":"2026-12-01T13:48:51.289Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":90,"to":160}
+{"t":"2026-12-01T13:48:51.367Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":100,"to":170}
+{"t":"2026-12-01T13:48:51.447Z","ev":"task_resequenced","id":"find-out-why-the-ruler-right-click-in-the-transi","from":110,"to":180}
+{"t":"2026-12-01T13:48:51.524Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":120,"to":190}
+{"t":"2026-12-01T13:48:51.605Z","ev":"task_resequenced","id":"a-title-s-name-is-drawn-once-never-twice-or-not","from":130,"to":200}
+{"t":"2026-12-01T13:48:51.685Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":140,"to":210}
+{"t":"2026-12-01T13:48:51.763Z","ev":"task_resequenced","id":"a-picked-transition-shows-its-own-settings-in-th","from":150,"to":220}
+{"t":"2026-12-01T13:48:51.842Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":160,"to":230}
+{"t":"2026-12-01T13:48:51.922Z","ev":"task_resequenced","id":"animate-a-property-fits-on-screen-on-a-title-wit","from":170,"to":240}
+{"t":"2026-12-01T13:48:52.001Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":180,"to":250}
+{"t":"2026-12-01T13:48:52.080Z","ev":"task_resequenced","id":"option-delete-ripple-deletes-on-the-timeline-as","from":190,"to":260}
+{"t":"2026-12-01T13:48:52.159Z","ev":"task_resequenced","id":"wherever-you-ease-a-key-a-segment-a-row-or-the-b","from":200,"to":270}
+{"t":"2026-12-01T13:48:52.238Z","ev":"task_resequenced","id":"a-clip-or-title-held-as-an-insert-shows-what-mov","from":210,"to":280}
+{"t":"2026-12-01T13:48:52.318Z","ev":"task_resequenced","id":"the-panel-s-hold-takes-any-typed-length","from":220,"to":290}
+{"t":"2026-12-01T13:48:52.397Z","ev":"task_resequenced","id":"a-ramped-clip-s-bar-is-tinted-by-its-speed-bands","from":230,"to":300}
+{"t":"2026-12-01T13:48:52.476Z","ev":"task_resequenced","id":"a-picked-cut-opens-from-a-chevron-on-its-track-h","from":240,"to":310}
+{"t":"2026-12-01T13:48:52.556Z","ev":"task_resequenced","id":"words-on-a-curve-are-typed-on-the-curve-and-come","from":250,"to":320}
+{"t":"2026-12-01T13:48:52.639Z","ev":"task_resequenced","id":"a-title-part-row-shows-where-its-hand-dragged-mo","from":260,"to":330}
+{"t":"2026-12-01T13:48:52.720Z","ev":"task_resequenced","id":"a-picked-measurement-s-numbers-stay-readable-cle","from":270,"to":340}
+{"t":"2026-12-01T13:48:52.799Z","ev":"task_resequenced","id":"the-measuring-legend-says-something-useful-now-t","from":280,"to":350}
+{"t":"2026-12-01T13:48:52.877Z","ev":"task_resequenced","id":"words-can-be-underlined-and-the-underline-follow","from":290,"to":360}
+{"t":"2026-12-01T13:48:52.956Z","ev":"task_resequenced","id":"the-daily-renumbering-never-undoes-an-order-the","from":300,"to":370}
+{"t":"2026-12-01T13:48:53.036Z","ev":"task_resequenced","id":"where-the-loop-s-day-went-counts-a-resumed-walk","from":310,"to":380}
+{"t":"2026-12-01T13:48:53.117Z","ev":"task_resequenced","id":"folding-a-section-that-lets-the-panel-fit-again","from":320,"to":390}
+{"t":"2026-12-01T13:48:53.196Z","ev":"task_resequenced","id":"the-library-shelf-picker-keeps-its-segments-when","from":330,"to":400}
+{"t":"2026-12-01T13:48:53.275Z","ev":"task_resequenced","id":"clicking-shorten-the-cut-trims-the-clips-and-pla","from":340,"to":410}
+{"t":"2026-12-01T13:48:53.355Z","ev":"task_resequenced","id":"a-path-s-line-picks-its-brush-by-its-stroke-with","from":350,"to":420}
+{"t":"2026-12-01T13:48:53.435Z","ev":"task_resequenced","id":"brush-sizes-use-the-same-unit-word-as-every-othe","from":360,"to":430}
+{"t":"2026-12-01T13:48:53.516Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":370,"to":440}
+{"t":"2026-12-01T13:48:53.596Z","ev":"task_resequenced","id":"picking-a-perspective-preset-or-sliding-it-keeps","from":380,"to":450}
+{"t":"2026-12-01T13:48:53.677Z","ev":"task_resequenced","id":"a-task-waits-on-the-user-only-when-nothing-is-le","from":390,"to":460}
+{"t":"2026-12-01T13:48:53.757Z","ev":"task_resequenced","id":"a-copy-s-own-words-stay-centred-in-their-control","from":400,"to":470}
+{"t":"2026-12-01T13:48:53.836Z","ev":"task_resequenced","id":"leaving-preview-slides-back-without-a-hitch","from":410,"to":480}
+{"t":"2026-12-01T13:48:53.916Z","ev":"task_resequenced","id":"the-agent-panel-shows-what-ask-will-work-on-as-i","from":420,"to":490}
+{"t":"2026-12-01T13:48:53.994Z","ev":"task_resequenced","id":"building-the-app-stops-running-a-second-build-an","from":430,"to":500}
+{"t":"2026-12-01T13:48:54.074Z","ev":"task_resequenced","id":"an-agent-can-change-what-it-made-fonts-captions","from":440,"to":510}
+{"t":"2026-12-01T13:48:54.154Z","ev":"task_resequenced","id":"the-moving-icon-preview-speed-check-passes-on-a","from":450,"to":520}
+{"t":"2026-12-01T13:48:54.233Z","ev":"task_resequenced","id":"the-title-presets-walk-pulls-film-super-off-the","from":460,"to":530}
+{"t":"2026-12-01T13:48:54.312Z","ev":"task_resequenced","id":"a-colour-swatch-at-the-very-top-of-the-panel-ope","from":470,"to":540}
+{"t":"2026-12-01T13:48:54.391Z","ev":"task_resequenced","id":"a-title-tile-you-pick-on-the-video-library-stays","from":480,"to":550}
+{"t":"2026-12-01T13:48:54.472Z","ev":"task_resequenced","id":"a-picked-sound-clip-draws-no-size-badge-or-handl","from":490,"to":560}
+{"t":"2026-12-01T13:48:54.551Z","ev":"task_resequenced","id":"a-crash-in-a-runner-s-own-half-built-probe-is-lo","from":500,"to":570}
+{"t":"2026-12-01T13:48:54.631Z","ev":"task_resequenced","id":"a-landed-component-sheet-draws-without-a-hold","from":510,"to":580}
+{"t":"2026-12-01T13:48:54.712Z","ev":"task_resequenced","id":"a-spotlight-draws-the-border-shadow-and-blur-it","from":520,"to":590}
+{"t":"2026-12-01T13:48:54.791Z","ev":"task_resequenced","id":"line-spacing-set-on-a-font-with-built-in-leading","from":530,"to":600}
+{"t":"2026-12-01T13:48:54.870Z","ev":"task_resequenced","id":"a-typed-title-caret-follows-the-letters-as-they","from":540,"to":610}
+{"t":"2026-12-01T13:48:54.949Z","ev":"task_resequenced","id":"a-colour-grade-look-can-be-saved-to-the-library","from":550,"to":620}
+{"t":"2026-12-01T13:48:55.028Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":560,"to":630}
+{"t":"2026-12-01T13:48:55.108Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":570,"to":640}
+{"t":"2026-12-01T13:49:46.144Z","ev":"task_note","id":"an-agent-can-watch-its-own-video-and-tell-whethe"}
+{"t":"2026-12-01T13:50:06.222Z","ev":"task_note","id":"a-task-waiting-only-on-the-user-s-listen-grades"}
+{"t":"2026-12-01T13:50:14.370Z","ev":"triage","summary":"merged 0, dropped 0, moved 0, reset 0, renumbered 93 seqs across p1/p2/p3 to clean steps of 10, folded 3 findings (user Cowork C notes onto credible-footage and reel lab 6 acceptance; lab measuring scripts onto the watch-its-own-video task), 1 new p1 bug reproduced (push between enlarged clips, ratio 4.77), groomed 0 (all open tasks had epic, goal, acceptance)"}
+{"t":"2026-12-01T13:50:31.109Z","ev":"task_reprioritized","id":"generated-music-never-stumbles-a-beat-and-never","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-01T13:50:31.190Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":80,"to":15}
+{"t":"2026-12-01T13:50:31.271Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-01T13:50:31.425Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":15,"to":20}
+{"t":"2026-12-01T13:50:31.506Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":20,"to":30}
+{"t":"2026-12-01T13:50:31.591Z","ev":"task_resequenced","id":"every-reel-feature-photonz-already-has-is-reacha","from":30,"to":40}
+{"t":"2026-12-01T13:50:31.676Z","ev":"task_resequenced","id":"the-probe-never-puts-a-screen-recording-dialog-i","from":40,"to":50}
+{"t":"2026-12-01T13:50:31.758Z","ev":"task_resequenced","id":"photonz-hears-the-beats-bars-and-build-of-any-mu","from":50,"to":60}
+{"t":"2026-12-01T13:50:31.838Z","ev":"task_resequenced","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":60,"to":70}
+{"t":"2026-12-01T13:50:31.916Z","ev":"task_resequenced","id":"music-drives-the-cut-photonz-finds-the-beats-bar","from":70,"to":80}
+{"t":"2026-12-01T13:50:31.995Z","ev":"task_resequenced","id":"an-agent-can-watch-its-own-video-and-tell-whethe","from":80,"to":90}
+{"t":"2026-12-01T13:50:32.075Z","ev":"task_resequenced","id":"transitions-that-feel-expensive-a-modern-set-wit","from":90,"to":100}
+{"t":"2026-12-01T13:50:32.154Z","ev":"task_resequenced","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","from":100,"to":110}
+{"t":"2026-12-01T13:50:32.233Z","ev":"task_resequenced","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":110,"to":120}
+{"t":"2026-12-01T13:50:32.313Z","ev":"task_resequenced","id":"device-frames-show-a-recording-inside-a-macbook","from":120,"to":130}
+{"t":"2026-12-01T13:50:32.392Z","ev":"task_resequenced","id":"lift-a-part-of-the-app-out-of-the-recording-floa","from":130,"to":140}
+{"t":"2026-12-01T13:50:32.472Z","ev":"task_resequenced","id":"callouts-and-keycaps-that-follow-the-app-shortcu","from":140,"to":150}
+{"t":"2026-12-01T13:50:32.552Z","ev":"task_resequenced","id":"match-cuts-and-morphs-one-shot-s-element-becomes","from":150,"to":160}
+{"t":"2026-12-01T13:50:32.631Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":160,"to":170}
+{"t":"2026-12-01T13:50:32.710Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":170,"to":180}
+{"t":"2026-12-01T13:50:32.790Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":180,"to":190}
+{"t":"2026-12-01T13:50:32.871Z","ev":"task_resequenced","id":"one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi","from":190,"to":200}
+{"t":"2026-12-01T13:50:32.954Z","ev":"task_resequenced","id":"a-finished-edit-goes-out-at-4k-changing-a-video","from":200,"to":210}
+{"t":"2026-12-01T13:50:33.034Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":210,"to":220}
+{"t":"2026-12-01T13:50:33.112Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":220,"to":230}
+{"t":"2026-12-01T13:50:33.191Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":230,"to":240}
+{"t":"2026-12-01T13:50:33.269Z","ev":"task_resequenced","id":"trying-another-music-take-keeps-the-volume-and-f","from":240,"to":250}
+{"t":"2026-12-01T13:50:33.348Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":250,"to":260}
+{"t":"2026-12-01T13:50:33.427Z","ev":"task_resequenced","id":"a-person-sets-black-weight-width-hollow-letters","from":260,"to":270}
+{"t":"2026-12-01T13:50:33.505Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":270,"to":280}
+{"t":"2026-12-01T13:50:33.585Z","ev":"task_resequenced","id":"sound-effects-made-from-the-video-s-own-music-a","from":280,"to":290}
+{"t":"2026-12-01T13:50:33.663Z","ev":"task_resequenced","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads","from":290,"to":300}
+{"t":"2026-12-01T13:50:33.743Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":300,"to":310}
+{"t":"2026-12-01T13:50:33.823Z","ev":"task_resequenced","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","from":310,"to":320}
+{"t":"2026-12-01T13:50:33.902Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":90,"to":80}
+{"t":"2026-12-01T13:50:33.982Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":100,"to":90}
+{"t":"2026-12-01T13:50:34.061Z","ev":"task_resequenced","id":"labels-on-arrows-and-measurements-move-as-one-sm","from":110,"to":100}
+{"t":"2026-12-01T13:50:34.140Z","ev":"task_resequenced","id":"find-out-why-the-title-rows-walk-starts-a-part-h","from":120,"to":110}
+{"t":"2026-12-01T13:50:34.218Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":130,"to":120}
+{"t":"2026-12-01T13:50:34.299Z","ev":"task_resequenced","id":"ask-on-qwen3-8-27b-keeps-a-drawing-its-look-name","from":140,"to":130}
+{"t":"2026-12-01T13:50:34.377Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":150,"to":140}
+{"t":"2026-12-01T13:50:34.456Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":160,"to":150}
+{"t":"2026-12-01T13:50:34.535Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":170,"to":160}
+{"t":"2026-12-01T13:50:34.614Z","ev":"task_resequenced","id":"find-out-why-the-ruler-right-click-in-the-transi","from":180,"to":170}
+{"t":"2026-12-01T13:50:34.692Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":190,"to":180}
+{"t":"2026-12-01T13:50:34.770Z","ev":"task_resequenced","id":"a-title-s-name-is-drawn-once-never-twice-or-not","from":200,"to":190}
+{"t":"2026-12-01T13:50:34.849Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":210,"to":200}
+{"t":"2026-12-01T13:50:34.926Z","ev":"task_resequenced","id":"a-picked-transition-shows-its-own-settings-in-th","from":220,"to":210}
+{"t":"2026-12-01T13:50:35.009Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":230,"to":220}
+{"t":"2026-12-01T13:50:35.083Z","ev":"task_resequenced","id":"animate-a-property-fits-on-screen-on-a-title-wit","from":240,"to":230}
+{"t":"2026-12-01T13:50:35.160Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":250,"to":240}
+{"t":"2026-12-01T13:50:35.239Z","ev":"task_resequenced","id":"option-delete-ripple-deletes-on-the-timeline-as","from":260,"to":250}
+{"t":"2026-12-01T13:50:35.317Z","ev":"task_resequenced","id":"wherever-you-ease-a-key-a-segment-a-row-or-the-b","from":270,"to":260}
+{"t":"2026-12-01T13:50:35.398Z","ev":"task_resequenced","id":"a-clip-or-title-held-as-an-insert-shows-what-mov","from":280,"to":270}
+{"t":"2026-12-01T13:50:35.477Z","ev":"task_resequenced","id":"the-panel-s-hold-takes-any-typed-length","from":290,"to":280}
+{"t":"2026-12-01T13:50:35.557Z","ev":"task_resequenced","id":"a-ramped-clip-s-bar-is-tinted-by-its-speed-bands","from":300,"to":290}
+{"t":"2026-12-01T13:50:35.638Z","ev":"task_resequenced","id":"a-picked-cut-opens-from-a-chevron-on-its-track-h","from":310,"to":300}
+{"t":"2026-12-01T13:50:35.719Z","ev":"task_resequenced","id":"words-on-a-curve-are-typed-on-the-curve-and-come","from":320,"to":310}
+{"t":"2026-12-01T13:50:35.831Z","ev":"task_resequenced","id":"a-title-part-row-shows-where-its-hand-dragged-mo","from":330,"to":320}
+{"t":"2026-12-01T13:50:35.938Z","ev":"task_resequenced","id":"a-picked-measurement-s-numbers-stay-readable-cle","from":340,"to":330}
+{"t":"2026-12-01T13:50:36.020Z","ev":"task_resequenced","id":"the-measuring-legend-says-something-useful-now-t","from":350,"to":340}
+{"t":"2026-12-01T13:50:36.129Z","ev":"task_resequenced","id":"words-can-be-underlined-and-the-underline-follow","from":360,"to":350}
+{"t":"2026-12-01T13:50:36.209Z","ev":"task_resequenced","id":"the-daily-renumbering-never-undoes-an-order-the","from":370,"to":360}
+{"t":"2026-12-01T13:50:36.290Z","ev":"task_resequenced","id":"where-the-loop-s-day-went-counts-a-resumed-walk","from":380,"to":370}
+{"t":"2026-12-01T13:50:36.370Z","ev":"task_resequenced","id":"folding-a-section-that-lets-the-panel-fit-again","from":390,"to":380}
+{"t":"2026-12-01T13:50:36.449Z","ev":"task_resequenced","id":"the-library-shelf-picker-keeps-its-segments-when","from":400,"to":390}
+{"t":"2026-12-01T13:50:36.529Z","ev":"task_resequenced","id":"clicking-shorten-the-cut-trims-the-clips-and-pla","from":410,"to":400}
+{"t":"2026-12-01T13:50:36.609Z","ev":"task_resequenced","id":"a-path-s-line-picks-its-brush-by-its-stroke-with","from":420,"to":410}
+{"t":"2026-12-01T13:50:36.689Z","ev":"task_resequenced","id":"brush-sizes-use-the-same-unit-word-as-every-othe","from":430,"to":420}
+{"t":"2026-12-01T13:50:36.769Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":440,"to":430}
+{"t":"2026-12-01T13:50:36.847Z","ev":"task_resequenced","id":"picking-a-perspective-preset-or-sliding-it-keeps","from":450,"to":440}
+{"t":"2026-12-01T13:50:36.926Z","ev":"task_resequenced","id":"a-task-waits-on-the-user-only-when-nothing-is-le","from":460,"to":450}
+{"t":"2026-12-01T13:50:37.007Z","ev":"task_resequenced","id":"a-copy-s-own-words-stay-centred-in-their-control","from":470,"to":460}
+{"t":"2026-12-01T13:50:37.086Z","ev":"task_resequenced","id":"leaving-preview-slides-back-without-a-hitch","from":480,"to":470}
+{"t":"2026-12-01T13:50:37.166Z","ev":"task_resequenced","id":"the-agent-panel-shows-what-ask-will-work-on-as-i","from":490,"to":480}
+{"t":"2026-12-01T13:50:37.247Z","ev":"task_resequenced","id":"building-the-app-stops-running-a-second-build-an","from":500,"to":490}
+{"t":"2026-12-01T13:50:37.327Z","ev":"task_resequenced","id":"an-agent-can-change-what-it-made-fonts-captions","from":510,"to":500}
+{"t":"2026-12-01T13:50:37.406Z","ev":"task_resequenced","id":"the-moving-icon-preview-speed-check-passes-on-a","from":520,"to":510}
+{"t":"2026-12-01T13:50:37.485Z","ev":"task_resequenced","id":"the-title-presets-walk-pulls-film-super-off-the","from":530,"to":520}
+{"t":"2026-12-01T13:50:37.562Z","ev":"task_resequenced","id":"a-colour-swatch-at-the-very-top-of-the-panel-ope","from":540,"to":530}
+{"t":"2026-12-01T13:50:37.638Z","ev":"task_resequenced","id":"a-title-tile-you-pick-on-the-video-library-stays","from":550,"to":540}
+{"t":"2026-12-01T13:50:37.720Z","ev":"task_resequenced","id":"a-picked-sound-clip-draws-no-size-badge-or-handl","from":560,"to":550}
+{"t":"2026-12-01T13:50:37.800Z","ev":"task_resequenced","id":"a-crash-in-a-runner-s-own-half-built-probe-is-lo","from":570,"to":560}
+{"t":"2026-12-01T13:50:37.880Z","ev":"task_resequenced","id":"a-landed-component-sheet-draws-without-a-hold","from":580,"to":570}
+{"t":"2026-12-01T13:50:37.959Z","ev":"task_resequenced","id":"a-spotlight-draws-the-border-shadow-and-blur-it","from":590,"to":580}
+{"t":"2026-12-01T13:50:38.039Z","ev":"task_resequenced","id":"line-spacing-set-on-a-font-with-built-in-leading","from":600,"to":590}
+{"t":"2026-12-01T13:50:38.118Z","ev":"task_resequenced","id":"a-typed-title-caret-follows-the-letters-as-they","from":610,"to":600}
+{"t":"2026-12-01T13:50:38.197Z","ev":"task_resequenced","id":"a-colour-grade-look-can-be-saved-to-the-library","from":620,"to":610}
+{"t":"2026-12-01T13:50:38.278Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":630,"to":620}
+{"t":"2026-12-01T13:50:38.356Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":640,"to":630}
+{"t":"2026-12-01T13:50:38.388Z","ev":"triage","summary":"addendum: moved 1 (generated-music-never-stumbles p2 to p1, a user report carried from a closed p1 task), p1 and p2 renumbered again"}
+{"t":"2026-12-01T13:51:38.125Z","ev":"digest","file":"2026-12-01.md"}

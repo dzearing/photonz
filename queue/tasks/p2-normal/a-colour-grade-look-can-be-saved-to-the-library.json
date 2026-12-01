@@ -4,12 +4,12 @@
   "goal": "The compositing mock shows a grade.look preset tile in the Library. Today a colour grade can be added over the video, but a grade you have tuned cannot be kept and reused: saving it as a look and dropping that tile on the timeline (or on a grade) should bring the same grade back.",
   "epic": "video-editing",
   "priority": "p2-normal",
-  "seq": 550,
+  "seq": 610,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-23T01:16:34.885Z",
-  "updated": "2026-11-30T13:16:17.602Z",
+  "updated": "2026-12-01T13:50:38.196Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Mock: docs/design/mocks/pages/video-compositing.html line 287 (libtile grade.look preset). The grade track is ColorGradeLayer.swift (a full-frame lens, adjustment colorGrade, graded by its own ColorGradeEffect in style.effects); EditorState+ColorGradeTrack.swift adds one. Split out of a-colour-grade-can-be-its-own-track-over-the-cli, whose notes named the preset but whose checklist did not.",
@@ -46,6 +46,14 @@
     {
       "t": "2026-11-30T13:16:17.601Z",
       "note": "seq 560 -> 550"
+    },
+    {
+      "t": "2026-12-01T13:48:54.947Z",
+      "note": "seq 550 -> 620"
+    },
+    {
+      "t": "2026-12-01T13:50:38.195Z",
+      "note": "seq 620 -> 610"
     }
   ]
 }

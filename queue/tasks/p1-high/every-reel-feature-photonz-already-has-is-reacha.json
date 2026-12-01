@@ -4,12 +4,12 @@
   "goal": "Photonz already has a spotlight, a colour grade track, grain, glow and motion blur effects, live backgrounds, keyframes with spring-like eases, ducking under speech and more, but an agent making a reel through the tools often cannot reach them, so its reels look poorer than the app can make. Make every one of them reachable and documented in the skill.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 60,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-12-01T08:34:21.186Z",
+  "updated": "2026-12-01T13:50:31.590Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -135,6 +135,14 @@
     {
       "t": "2026-12-01T08:34:21.185Z",
       "note": "Slice shipped in d61886a15: add_clip takes stills, Library backgrounds (behind: true for a backdrop) and a recording's length; save_as; addedTracks; read_document speeds. Drill 23 of 23, suite green, audit queue/audits/2026-12-01-reel-reach-stills.json. Item 2 still open: title restyle, caption look, click style, camera values, gradient fill, grade read-back, ramp blend, fade and level curves, EQ."
+    },
+    {
+      "t": "2026-12-01T13:48:47.904Z",
+      "note": "seq 60 -> 30"
+    },
+    {
+      "t": "2026-12-01T13:50:31.589Z",
+      "note": "seq 30 -> 40"
     }
   ],
   "started": "2026-12-01T07:13:42.891Z",

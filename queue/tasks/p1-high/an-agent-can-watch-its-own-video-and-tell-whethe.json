@@ -4,12 +4,12 @@
   "goal": "Today an agent can only look at still frames, so it cannot tell if its reel stutters, jitters, misses the beat or flashes text too fast to read. Give it a way to watch: measured reports on a span of the video that say where motion is rough, where cuts miss the music and where words are on screen too briefly.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 110,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.286Z",
-  "updated": "2026-11-30T13:15:21.549Z",
+  "updated": "2026-12-01T13:50:31.994Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.",
@@ -18,7 +18,8 @@
     "It also gives the pictures that matter: frames on each cut, at each section change, and a strip of the busiest motion, so the agent's eyes go where the problems are.",
     "Each measure is checked against a hand-made case that has the fault and one that does not, in unit tests first; numbers in the audit.",
     "It reports the sound too, since an agent cannot listen: silent stretches (the 2026-11-26 reel had 14.36 to 15.04 s silent and only ffmpeg silencedetect found it), clipping, the mix's loudness against a target for online video, whether the music ends on the edit's end or is cut off, and whether a hit or the loudest moment lands on the reveal. Each is checked against a made case with the fault and one without.",
-    "The skill tells agents to run it after every meaningful change to a reel and fix what it reports before exporting. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+    "The skill tells agents to run it after every meaningful change to a reel and fix what it reports before exporting. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
+    "It reports whether type is readable over what is behind it, on light grounds and over photographs as well as on dark plates, and a transition blink ratio per cut (largest frame change inside it against the median, bar 3). Both replace the reel lab copies that live only under /tmp (blink.py, kinetic-type-bar-light.py, typebar_white.py), and reel lab briefs point at the shipped tool."
   ],
   "log": [
     {
@@ -76,6 +77,18 @@
     {
       "t": "2026-11-30T13:15:21.548Z",
       "note": "seq 90 -> 110"
+    },
+    {
+      "t": "2026-12-01T13:48:48.303Z",
+      "note": "seq 110 -> 80"
+    },
+    {
+      "t": "2026-12-01T13:49:46.142Z",
+      "note": "Folded by the 2026-12-01 digest design review: every reel lab batch since 3 judges its ads with scripts that live only under /tmp. blink.py (/tmp/reellab3/tools) is the bar the push bug and batches 3 to 6 are measured with. The shipped Scripts/kinetic-type-bar.py counts any pixel over 70 grey as a plate, so batch 3 wrote kinetic-type-bar-light.py and batch 5 wrote typebar_white.py for white type on photographs. These are the same measures this task asks for; added an acceptance item so they ship once, in the agent tool, instead of being rewritten each batch."
+    },
+    {
+      "t": "2026-12-01T13:50:31.993Z",
+      "note": "seq 80 -> 90"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "During reel lab batch 3 four open, unsaved videos disappeared from the running app part way through an agent's work, so their edits were lost and had to be rebuilt. Find out what closed them, and whether a person's unsaved video can vanish the same way.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 27.5,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T21:31:15.615Z",
-  "updated": "2026-12-01T01:04:38.673Z",
+  "updated": "2026-12-01T13:48:50.275Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-11-30 ~13:07 to 13:20 PST on the probe (0.26.0 at 33617a2ad), three agents calling the MCP tools at once (Scripts/mcp-call.mjs, PHOTONZ_APP=probe): d7 (a 4 s video holding only make_music takes, no layers), d8 (30 s, only make_music takes), d9 (an Office ad document with 18 takes; its builder saw it go mid-session) and d10 (a OneDrive ad document, gone during its first make_music batch: \"There is no document d10. The open ones are d13, d12, d11, d6, ...\"). The probe did not restart (d1 to d6 stayed open). No agent called any close command (grep of every script and log under /tmp/reellab3/3 and /4 finds none). Not reproduced: (1) new_video x3, one with a shape, list_documents after 15 s: all open; (2) new_video X + make_music place false, new_video Y + make_music place false, list after 10 s: both open. Next idea: many make_music calls in flight at once from separate bridges, or memory pressure from 45 s takes, or the History/auto-close of untitled windows.",
@@ -25,6 +25,10 @@
     {
       "t": "2026-12-01T01:04:38.672Z",
       "note": "Seen again 2026-11-30 about 16:51 by reel lab batch 4 (ad 4.2): new video d3 vanished about ten minutes into an agent build, with 30 music takes in it; the probe was not restarted and d1 and d2 stayed open. The builder carried on in d4."
+    },
+    {
+      "t": "2026-12-01T13:48:50.274Z",
+      "note": "seq 27.5 -> 40"
     }
   ]
 }

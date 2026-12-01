@@ -4,12 +4,12 @@
   "goal": "When a sound clip (music, a tone, a voice) is picked in a video, the picture shows a blue \"0 × 0\" size badge and a handle at its top left corner, as if the sound were a box with no size. A sound has nothing on the picture, so nothing should be drawn there for it.",
   "epic": "video-editing",
   "priority": "p2-normal",
-  "seq": 490,
+  "seq": 550,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-13T20:33:55.503Z",
-  "updated": "2026-11-30T13:16:17.121Z",
+  "updated": "2026-12-01T13:50:37.719Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-11-13 by the playback-speed runner: Scripts/playtest.sh Scripts/playtest/playback-speed-walk.json drops fixtures/A 440 Hz tone 12s.m4a onto the sample recording; it lands picked, and every window capture after (queue/audits/2026-11-13-picked-sound-shows-0x0-badge.png, top left of the picture at about (400,115) in the 2541-wide view) shows a blue 0 × 0 pill and a handle above the picture. Not chased further.",
@@ -81,6 +81,14 @@
     {
       "t": "2026-11-30T13:16:17.120Z",
       "note": "seq 500 -> 490"
+    },
+    {
+      "t": "2026-12-01T13:48:54.470Z",
+      "note": "seq 490 -> 560"
+    },
+    {
+      "t": "2026-12-01T13:50:37.718Z",
+      "note": "seq 560 -> 550"
     }
   ]
 }
