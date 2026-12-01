@@ -1,5 +1,5 @@
 {
- "round": "A beat that trips",
+ "round": "Reel lab 6, Duolingo",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -23,13 +23,17 @@
   "Ambient with a low end": "Ambient asked two ways on the same seed: one asks for a warm deep low pad under the bells and piano. Listen for warm and full against muffled or thin.",
   "A clearer key": "Each pair is one request made two ways: the generator now passes over a take whose key is blurrier than real music's. Listen for which one sounds settled in its key.",
   "Cheesy or not": "Five new takes of every genre, each beside real brand music. Tag any take that sounds cheesy, or like a kids or dance compilation.",
-  "A beat that trips": "Two takes of Fun. Does either one trip a beat, as if an extra beat came in?"
+  "A beat that trips": "Two takes of Fun. Does either one trip a beat, as if an extra beat came in?",
+  "Reel lab 6, Spotify": "Spotify, 30 s, dance. Two songs under the same cut: which keeps you dancing through the night and lifts into the crowd at 21.3 s?",
+  "Reel lab 6, Airbnb": "Airbnb, 30 s, epic, worded warm and open. Two songs under the same cut: which feels wide and warm, and lands the Positano terrace at 21.8 s?",
+  "Reel lab 6, Duolingo": "Duolingo, 30 s, heroic epic with a wink. Two songs under the same cut: which feels like a quest won, and lands Lesson Complete at 22 s?"
  },
- "task": "generated-music-never-stumbles-a-beat-and-never",
- "made": "2026-12-01T15:58:01.118Z",
+ "task": "reel-lab-batch-6-spotify-airbnb-and-duolingo-ads",
+ "made": "2026-12-01T17:59:09.875Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-never-muffled-ad-1",
    "kind": "compare",
    "label": "Ad 2.1: Microsoft 365 Copilot",
@@ -51,11 +55,11 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad1-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, never muffled",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-never-muffled-ad-2",
    "kind": "compare",
    "label": "Ad 2.2: Microsoft Teams",
@@ -77,11 +81,11 @@
     "version": "nov29",
     "from": "/private/tmp/rmx2/round/ad2-nov29.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeB.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, never muffled",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-never-muffled-ad-3",
    "kind": "compare",
    "label": "Ad 2.3: OneDrive",
@@ -103,11 +107,11 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad3-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, never muffled",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-never-muffled-ad-4",
    "kind": "compare",
    "label": "Ad 2.4: Office",
@@ -129,11 +133,11 @@
     "version": "nov29",
     "from": "/private/tmp/rmx2/round/ad4-nov29.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, never muffled",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-never-muffled-ad-5",
    "kind": "compare",
    "label": "Ad 2.5: Outlook",
@@ -155,11 +159,11 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad5-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, never muffled",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-never-muffled-ad-5-anchor",
    "kind": "anchor",
    "label": "Ad 2.5: Outlook, again",
@@ -181,11 +185,11 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad5-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, on the phrase",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-on-the-phrase-ad-1",
    "kind": "compare",
    "label": "Ad 2.1: Microsoft 365 Copilot",
@@ -207,11 +211,11 @@
     "version": "before",
     "from": "/private/tmp/phrase/round/ad1-before.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, on the phrase",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-on-the-phrase-ad-2",
    "kind": "compare",
    "label": "Ad 2.2: Microsoft Teams",
@@ -233,11 +237,11 @@
     "version": "phrase",
     "from": "/private/tmp/phrase/round/ad2-phrase.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeB.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, on the phrase",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-on-the-phrase-ad-3",
    "kind": "compare",
    "label": "Ad 2.3: OneDrive",
@@ -259,11 +263,11 @@
     "version": "before",
     "from": "/private/tmp/phrase/round/ad3-before.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, on the phrase",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-on-the-phrase-ad-4",
    "kind": "compare",
    "label": "Ad 2.4: Office",
@@ -285,11 +289,11 @@
     "version": "phrase",
     "from": "/private/tmp/phrase/round/ad4-phrase.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, on the phrase",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-on-the-phrase-ad-5",
    "kind": "compare",
    "label": "Ad 2.5: Outlook",
@@ -311,11 +315,11 @@
     "version": "before",
     "from": "/private/tmp/phrase/round/ad5-before.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, on the phrase",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-on-the-phrase-dance",
    "kind": "compare",
    "label": "Dance, the take you heard",
@@ -334,11 +338,11 @@
     "audio": "reel-lab-2-on-the-phrase-dance-b.m4a",
     "version": "before",
     "from": "/private/tmp/phrase/round/dance-before.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, production chain",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-production-chain-ad-1",
    "kind": "compare",
    "label": "Ad 2.1: Microsoft 365 Copilot",
@@ -360,11 +364,11 @@
     "version": "chain",
     "from": "/private/tmp/chainround/round/ad1-chain.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, production chain",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-production-chain-ad-3",
    "kind": "compare",
    "label": "Ad 2.3: OneDrive",
@@ -386,11 +390,11 @@
     "version": "chain",
     "from": "/private/tmp/chainround/round/ad3-chain.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, production chain",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-production-chain-ad-5",
    "kind": "compare",
    "label": "Ad 2.5: Outlook",
@@ -412,11 +416,11 @@
     "version": "chain",
     "from": "/private/tmp/chainround/round/ad5-chain.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, production chain",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-production-chain-ad-1-raw",
    "kind": "compare",
    "label": "Ad 2.1 again: Copilot",
@@ -438,11 +442,11 @@
     "version": "raw",
     "from": "/private/tmp/chainround/round/ad1-raw.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, production chain",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-production-chain-ad-3-raw",
    "kind": "compare",
    "label": "Ad 2.3 again: OneDrive",
@@ -464,11 +468,11 @@
     "version": "raw",
     "from": "/private/tmp/chainround/round/ad3-raw.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, production chain",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-production-chain-dubstep",
    "kind": "compare",
    "label": "Dubstep, 30 s",
@@ -487,11 +491,11 @@
     "audio": "reel-lab-2-production-chain-dubstep-b.m4a",
     "version": "chain",
     "from": "/private/tmp/chainround/round/set-dubstep-chain.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 2, production chain",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-2-production-chain-ambient",
    "kind": "compare",
    "label": "Ambient, 20 s",
@@ -510,11 +514,11 @@
     "audio": "reel-lab-2-production-chain-ambient-b.m4a",
     "version": "today",
     "from": "/private/tmp/chainround/round/set-ambient-today.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 3, Cowork A",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-3-cowork-a-reel-lab-3-ad-6",
    "kind": "compare",
    "label": "Ad 3.6: Copilot Cowork, Coming up fast",
@@ -536,11 +540,11 @@
     "version": "takeA",
     "from": "/tmp/reellab3/6/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/6/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 3, Cowork B",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-3-cowork-b-reel-lab-3-ad-7",
    "kind": "compare",
    "label": "Ad 3.7: Copilot Cowork, Launch",
@@ -562,11 +566,11 @@
     "version": "takeA",
     "from": "/tmp/reellab3/7/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/7/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 3, Cowork C",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-3-cowork-c-reel-lab-3-ad-8",
    "kind": "compare",
    "label": "Ad 3.8: Copilot Cowork, While you're away",
@@ -588,11 +592,11 @@
     "version": "takeA",
     "from": "/tmp/reellab3/8/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/8/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 3, Teams",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-3-teams-reel-lab-3-ad-2",
    "kind": "compare",
    "label": "Ad 3.2: Microsoft Teams",
@@ -614,11 +618,11 @@
     "version": "takeA",
     "from": "/tmp/reellab3/2/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/2/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 3, Outlook",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-3-outlook-reel-lab-3-ad-5",
    "kind": "compare",
    "label": "Ad 3.5: Outlook",
@@ -640,11 +644,11 @@
     "version": "takeA",
     "from": "/tmp/reellab3/5/pm/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/5/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 3, OneDrive",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-3-onedrive-reel-lab-3-ad-3",
    "kind": "compare",
    "label": "Ad 3.3: OneDrive",
@@ -666,11 +670,11 @@
     "version": "takeC",
     "from": "/tmp/reellab3/3/takeC.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/3/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 4, Edge",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-4-edge-reel-lab-4-ad-1",
    "kind": "compare",
    "label": "Ad 4.1: Microsoft Edge",
@@ -692,11 +696,11 @@
     "version": "takeA",
     "from": "/tmp/reellab4/1/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/1/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 4, Loop",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-4-loop-reel-lab-4-ad-2",
    "kind": "compare",
    "label": "Ad 4.2: Microsoft Loop",
@@ -718,11 +722,11 @@
     "version": "arranged",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-164944-9.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/2/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 4, Designer",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-4-designer-reel-lab-4-ad-4",
    "kind": "compare",
    "label": "Ad 4.4: Microsoft Designer",
@@ -744,11 +748,11 @@
     "version": "single",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-185105-6.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/4/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 4, Windows",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-4-windows-reel-lab-4-ad-5",
    "kind": "compare",
    "label": "Ad 4.5: Windows",
@@ -770,11 +774,11 @@
     "version": "arranged",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-194513-2.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/5/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 4, Clipchamp",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-4-clipchamp-reel-lab-4-ad-3",
    "kind": "compare",
    "label": "Ad 4.3: Clipchamp",
@@ -796,11 +800,11 @@
     "version": "arranged",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-200337-3.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/3/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel sound effects, Edge",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-sound-effects-edge-edge-effects",
    "kind": "compare",
    "label": "Ad 4.1: Microsoft Edge, sound effects",
@@ -822,11 +826,11 @@
     "version": "from-the-song",
     "from": "/tmp/reelsfx/listen/edge-effects-from-the-song.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/1/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 5, Google",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-5-google-reel-lab-5-ad-1",
    "kind": "compare",
    "label": "Ad 5.1: Google Pixel 11",
@@ -848,11 +852,11 @@
     "version": "take40",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-213226-3.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/1/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 5, YouTube",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-5-youtube-reel-lab-5-ad-2",
    "kind": "compare",
    "label": "Ad 5.2: YouTube",
@@ -874,11 +878,11 @@
     "version": "take71",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-220244-6.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/2/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Reel lab 5, Nike",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "reel-lab-5-nike-reel-lab-5-ad-3",
    "kind": "compare",
    "label": "Ad 5.3: Nike",
@@ -900,11 +904,11 @@
     "version": "take83",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-224114-2.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/3/ad-takeA.mp4"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Ambient with a low end",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "ambient-with-a-low-end-ambient-low-end-1",
    "kind": "compare",
    "label": "Ambient, seed 1",
@@ -923,11 +927,11 @@
     "audio": "ambient-with-a-low-end-ambient-low-end-1-b.m4a",
     "version": "today",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/today-0.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Ambient with a low end",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "ambient-with-a-low-end-ambient-low-end-2",
    "kind": "compare",
    "label": "Ambient, seed 2",
@@ -946,11 +950,11 @@
     "audio": "ambient-with-a-low-end-ambient-low-end-2-b.m4a",
     "version": "lowpad",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/low-1.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Ambient with a low end",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "ambient-with-a-low-end-ambient-low-end-3",
    "kind": "compare",
    "label": "Ambient, seed 3",
@@ -969,11 +973,11 @@
     "audio": "ambient-with-a-low-end-ambient-low-end-3-b.m4a",
     "version": "today",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/today-2.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "A clearer key",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "a-clearer-key-clear-key-dark-epic",
    "kind": "compare",
    "label": "Dark epic, 30 s",
@@ -992,11 +996,11 @@
     "audio": "a-clearer-key-clear-key-dark-epic-b.m4a",
     "version": "after",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/dark-epic.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "A clearer key",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "a-clearer-key-clear-key-electronic",
    "kind": "compare",
    "label": "Electronic, 15 s",
@@ -1015,11 +1019,11 @@
     "audio": "a-clearer-key-clear-key-electronic-b.m4a",
     "version": "after",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/electronic.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "A clearer key",
+   "task": "generated-music-sounds-commercial-mixed-and-mast",
    "id": "a-clearer-key-clear-key-electronic-anchor",
    "kind": "anchor",
    "label": "Electronic, again",
@@ -1038,11 +1042,11 @@
     "audio": "a-clearer-key-clear-key-electronic-anchor-b.m4a",
     "version": "after",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/electronic.wav"
-   },
-   "task": "generated-music-sounds-commercial-mixed-and-mast"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-energetic-1",
    "kind": "anchor",
    "label": "Energetic 1",
@@ -1062,11 +1066,11 @@
     "audio": "cheesy-or-not-energetic-1-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/energetic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-energetic-2",
    "kind": "anchor",
    "label": "Energetic 2",
@@ -1086,11 +1090,11 @@
     "audio": "cheesy-or-not-energetic-2-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/energetic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-energetic-3",
    "kind": "anchor",
    "label": "Energetic 3",
@@ -1110,11 +1114,11 @@
     "audio": "cheesy-or-not-energetic-3-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/energetic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-energetic-4",
    "kind": "anchor",
    "label": "Energetic 4",
@@ -1134,11 +1138,11 @@
     "audio": "cheesy-or-not-energetic-4-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/energetic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-energetic-5",
    "kind": "anchor",
    "label": "Energetic 5",
@@ -1158,11 +1162,11 @@
     "audio": "cheesy-or-not-energetic-5-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/energetic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-epic-1",
    "kind": "anchor",
    "label": "Epic 1",
@@ -1182,11 +1186,11 @@
     "audio": "cheesy-or-not-epic-1-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-epic-2",
    "kind": "anchor",
    "label": "Epic 2",
@@ -1206,11 +1210,11 @@
     "audio": "cheesy-or-not-epic-2-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-epic-3",
    "kind": "anchor",
    "label": "Epic 3",
@@ -1230,11 +1234,11 @@
     "audio": "cheesy-or-not-epic-3-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-epic-4",
    "kind": "anchor",
    "label": "Epic 4",
@@ -1254,11 +1258,11 @@
     "audio": "cheesy-or-not-epic-4-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-epic-5",
    "kind": "anchor",
    "label": "Epic 5",
@@ -1278,11 +1282,11 @@
     "audio": "cheesy-or-not-epic-5-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dance-1",
    "kind": "anchor",
    "label": "Dance 1",
@@ -1302,11 +1306,11 @@
     "audio": "cheesy-or-not-dance-1-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/dance.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dance-2",
    "kind": "anchor",
    "label": "Dance 2",
@@ -1326,11 +1330,11 @@
     "audio": "cheesy-or-not-dance-2-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/dance-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dance-3",
    "kind": "anchor",
    "label": "Dance 3",
@@ -1350,11 +1354,11 @@
     "audio": "cheesy-or-not-dance-3-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/dance.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dance-4",
    "kind": "anchor",
    "label": "Dance 4",
@@ -1374,11 +1378,11 @@
     "audio": "cheesy-or-not-dance-4-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/dance-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dance-5",
    "kind": "anchor",
    "label": "Dance 5",
@@ -1398,11 +1402,11 @@
     "audio": "cheesy-or-not-dance-5-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/dance.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-fun-1",
    "kind": "anchor",
    "label": "Fun 1",
@@ -1422,11 +1426,11 @@
     "audio": "cheesy-or-not-fun-1-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/fun.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-fun-2",
    "kind": "anchor",
    "label": "Fun 2",
@@ -1446,11 +1450,11 @@
     "audio": "cheesy-or-not-fun-2-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/fun-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-fun-3",
    "kind": "anchor",
    "label": "Fun 3",
@@ -1470,11 +1474,11 @@
     "audio": "cheesy-or-not-fun-3-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/fun.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-fun-4",
    "kind": "anchor",
    "label": "Fun 4",
@@ -1494,11 +1498,11 @@
     "audio": "cheesy-or-not-fun-4-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/fun-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-fun-5",
    "kind": "anchor",
    "label": "Fun 5",
@@ -1518,11 +1522,11 @@
     "audio": "cheesy-or-not-fun-5-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/fun.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-tense-epic-1",
    "kind": "anchor",
    "label": "Tense epic 1",
@@ -1542,11 +1546,11 @@
     "audio": "cheesy-or-not-tense-epic-1-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/tense-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-tense-epic-2",
    "kind": "anchor",
    "label": "Tense epic 2",
@@ -1566,11 +1570,11 @@
     "audio": "cheesy-or-not-tense-epic-2-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/tense-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-tense-epic-3",
    "kind": "anchor",
    "label": "Tense epic 3",
@@ -1590,11 +1594,11 @@
     "audio": "cheesy-or-not-tense-epic-3-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/tense-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-tense-epic-4",
    "kind": "anchor",
    "label": "Tense epic 4",
@@ -1614,11 +1618,11 @@
     "audio": "cheesy-or-not-tense-epic-4-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/tense-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-tense-epic-5",
    "kind": "anchor",
    "label": "Tense epic 5",
@@ -1638,11 +1642,11 @@
     "audio": "cheesy-or-not-tense-epic-5-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/tense-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dark-epic-1",
    "kind": "anchor",
    "label": "Dark epic 1",
@@ -1662,11 +1666,11 @@
     "audio": "cheesy-or-not-dark-epic-1-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/dark-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dark-epic-2",
    "kind": "anchor",
    "label": "Dark epic 2",
@@ -1686,11 +1690,11 @@
     "audio": "cheesy-or-not-dark-epic-2-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/dark-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dark-epic-3",
    "kind": "anchor",
    "label": "Dark epic 3",
@@ -1710,11 +1714,11 @@
     "audio": "cheesy-or-not-dark-epic-3-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/dark-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dark-epic-4",
    "kind": "anchor",
    "label": "Dark epic 4",
@@ -1734,11 +1738,11 @@
     "audio": "cheesy-or-not-dark-epic-4-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/dark-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dark-epic-5",
    "kind": "anchor",
    "label": "Dark epic 5",
@@ -1758,11 +1762,11 @@
     "audio": "cheesy-or-not-dark-epic-5-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/dark-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-emotional-epic-1",
    "kind": "anchor",
    "label": "Emotional epic 1",
@@ -1782,11 +1786,11 @@
     "audio": "cheesy-or-not-emotional-epic-1-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/emotional-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-emotional-epic-2",
    "kind": "anchor",
    "label": "Emotional epic 2",
@@ -1806,11 +1810,11 @@
     "audio": "cheesy-or-not-emotional-epic-2-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/emotional-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-emotional-epic-3",
    "kind": "anchor",
    "label": "Emotional epic 3",
@@ -1830,11 +1834,11 @@
     "audio": "cheesy-or-not-emotional-epic-3-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/emotional-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-emotional-epic-4",
    "kind": "anchor",
    "label": "Emotional epic 4",
@@ -1854,11 +1858,11 @@
     "audio": "cheesy-or-not-emotional-epic-4-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/emotional-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-emotional-epic-5",
    "kind": "anchor",
    "label": "Emotional epic 5",
@@ -1878,11 +1882,11 @@
     "audio": "cheesy-or-not-emotional-epic-5-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/emotional-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-heroic-epic-1",
    "kind": "anchor",
    "label": "Heroic epic 1",
@@ -1902,11 +1906,11 @@
     "audio": "cheesy-or-not-heroic-epic-1-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/heroic-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-heroic-epic-2",
    "kind": "anchor",
    "label": "Heroic epic 2",
@@ -1926,11 +1930,11 @@
     "audio": "cheesy-or-not-heroic-epic-2-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/heroic-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-heroic-epic-3",
    "kind": "anchor",
    "label": "Heroic epic 3",
@@ -1950,11 +1954,11 @@
     "audio": "cheesy-or-not-heroic-epic-3-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/heroic-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-heroic-epic-4",
    "kind": "anchor",
    "label": "Heroic epic 4",
@@ -1974,11 +1978,11 @@
     "audio": "cheesy-or-not-heroic-epic-4-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/heroic-epic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-heroic-epic-5",
    "kind": "anchor",
    "label": "Heroic epic 5",
@@ -1998,11 +2002,11 @@
     "audio": "cheesy-or-not-heroic-epic-5-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/heroic-epic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dubstep-1",
    "kind": "anchor",
    "label": "Dubstep 1",
@@ -2022,11 +2026,11 @@
     "audio": "cheesy-or-not-dubstep-1-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/dubstep.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dubstep-2",
    "kind": "anchor",
    "label": "Dubstep 2",
@@ -2046,11 +2050,11 @@
     "audio": "cheesy-or-not-dubstep-2-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/dubstep-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dubstep-3",
    "kind": "anchor",
    "label": "Dubstep 3",
@@ -2070,11 +2074,11 @@
     "audio": "cheesy-or-not-dubstep-3-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/dubstep.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dubstep-4",
    "kind": "anchor",
    "label": "Dubstep 4",
@@ -2094,11 +2098,11 @@
     "audio": "cheesy-or-not-dubstep-4-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/dubstep-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-dubstep-5",
    "kind": "anchor",
    "label": "Dubstep 5",
@@ -2118,11 +2122,11 @@
     "audio": "cheesy-or-not-dubstep-5-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/dubstep.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-trance-1",
    "kind": "anchor",
    "label": "Trance 1",
@@ -2142,11 +2146,11 @@
     "audio": "cheesy-or-not-trance-1-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/trance.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-trance-2",
    "kind": "anchor",
    "label": "Trance 2",
@@ -2166,11 +2170,11 @@
     "audio": "cheesy-or-not-trance-2-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/trance-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-trance-3",
    "kind": "anchor",
    "label": "Trance 3",
@@ -2190,11 +2194,11 @@
     "audio": "cheesy-or-not-trance-3-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/trance.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-trance-4",
    "kind": "anchor",
    "label": "Trance 4",
@@ -2214,11 +2218,11 @@
     "audio": "cheesy-or-not-trance-4-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/trance-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-trance-5",
    "kind": "anchor",
    "label": "Trance 5",
@@ -2238,11 +2242,11 @@
     "audio": "cheesy-or-not-trance-5-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/trance.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-ambient-1",
    "kind": "anchor",
    "label": "Ambient 1",
@@ -2262,11 +2266,11 @@
     "audio": "cheesy-or-not-ambient-1-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/ambient-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-ambient-2",
    "kind": "anchor",
    "label": "Ambient 2",
@@ -2286,11 +2290,11 @@
     "audio": "cheesy-or-not-ambient-2-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/ambient.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-ambient-3",
    "kind": "anchor",
    "label": "Ambient 3",
@@ -2310,11 +2314,11 @@
     "audio": "cheesy-or-not-ambient-3-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/ambient-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-ambient-4",
    "kind": "anchor",
    "label": "Ambient 4",
@@ -2334,11 +2338,11 @@
     "audio": "cheesy-or-not-ambient-4-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/ambient.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-ambient-5",
    "kind": "anchor",
    "label": "Ambient 5",
@@ -2358,11 +2362,11 @@
     "audio": "cheesy-or-not-ambient-5-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/ambient-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-drum-and-bass-1",
    "kind": "anchor",
    "label": "Drum and bass 1",
@@ -2382,11 +2386,11 @@
     "audio": "cheesy-or-not-drum-and-bass-1-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/drum-and-bass-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-drum-and-bass-2",
    "kind": "anchor",
    "label": "Drum and bass 2",
@@ -2406,11 +2410,11 @@
     "audio": "cheesy-or-not-drum-and-bass-2-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/drum-and-bass.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-drum-and-bass-3",
    "kind": "anchor",
    "label": "Drum and bass 3",
@@ -2430,11 +2434,11 @@
     "audio": "cheesy-or-not-drum-and-bass-3-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/drum-and-bass-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-drum-and-bass-4",
    "kind": "anchor",
    "label": "Drum and bass 4",
@@ -2454,11 +2458,11 @@
     "audio": "cheesy-or-not-drum-and-bass-4-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/drum-and-bass.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-drum-and-bass-5",
    "kind": "anchor",
    "label": "Drum and bass 5",
@@ -2478,11 +2482,11 @@
     "audio": "cheesy-or-not-drum-and-bass-5-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/drum-and-bass-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-electronic-1",
    "kind": "anchor",
    "label": "Electronic 1",
@@ -2502,11 +2506,11 @@
     "audio": "cheesy-or-not-electronic-1-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/electronic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-electronic-2",
    "kind": "anchor",
    "label": "Electronic 2",
@@ -2526,11 +2530,11 @@
     "audio": "cheesy-or-not-electronic-2-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/electronic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-electronic-3",
    "kind": "anchor",
    "label": "Electronic 3",
@@ -2550,11 +2554,11 @@
     "audio": "cheesy-or-not-electronic-3-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/electronic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-electronic-4",
    "kind": "anchor",
    "label": "Electronic 4",
@@ -2574,11 +2578,11 @@
     "audio": "cheesy-or-not-electronic-4-b.m4a",
     "version": "take",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/electronic.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
    "round": "Cheesy or not",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
    "id": "cheesy-or-not-electronic-5",
    "kind": "anchor",
    "label": "Electronic 5",
@@ -2598,12 +2602,12 @@
     "audio": "cheesy-or-not-electronic-5-b.m4a",
     "version": "real",
     "from": "/tmp/stumble/round/electronic-real.wav"
-   },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   }
   },
   {
-   "id": "a-beat-that-trips-fun",
    "round": "A beat that trips",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "id": "a-beat-that-trips-fun",
    "kind": "compare",
    "label": "Fun, around 4 s",
    "says": "Listen to the first 6 seconds of each. Note the side that trips, and when.",
@@ -2621,8 +2625,85 @@
     "audio": "a-beat-that-trips-fun-b.m4a",
     "version": "trips",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-stumble-fun/fun-trips-seed207.wav"
+   }
+  },
+  {
+   "round": "Reel lab 6, Spotify",
+   "task": "reel-lab-batch-6-spotify-airbnb-and-duolingo-ads",
+   "id": "reel-lab-6-spotify-reel-lab-6-ad-1",
+   "kind": "compare",
+   "label": "Ad 6.1: Spotify",
+   "says": "Both G major house at 124, arranged to hit at 21.3 s out of a one beat stop; one opens brighter and builds flatter until 16 s.",
+   "private": true,
+   "apart": {
+    "curveGap": 2,
+    "bandGap": 0.1
    },
-   "task": "generated-music-never-stumbles-a-beat-and-never"
+   "file": "music-20261201-090224-4.wav",
+   "a": {
+    "video": "reel-lab-6-spotify-reel-lab-6-ad-1-a.mp4",
+    "version": "take22",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261201-090224-4.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-6/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-6-spotify-reel-lab-6-ad-1-b.mp4",
+    "version": "take36",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261201-090440-6.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-6/1/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Reel lab 6, Airbnb",
+   "task": "reel-lab-batch-6-spotify-airbnb-and-duolingo-ads",
+   "id": "reel-lab-6-airbnb-reel-lab-6-ad-2",
+   "kind": "compare",
+   "label": "Ad 6.2: Airbnb",
+   "says": "Both at 110 and arranged to hit at 21.8 s; one stays on major chords and builds evenly, the other hits harder and passes a minor chord in the build.",
+   "private": true,
+   "apart": {
+    "curveGap": 2.2,
+    "bandGap": 0.1
+   },
+   "file": "music-20261201-092147-5.wav",
+   "a": {
+    "video": "reel-lab-6-airbnb-reel-lab-6-ad-2-a.mp4",
+    "version": "takeA3-1",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261201-092027-1.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-6/2/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-6-airbnb-reel-lab-6-ad-2-b.mp4",
+    "version": "takeA4-5",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261201-092147-5.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-6/2/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "reel-lab-6-duolingo-reel-lab-6-ad-3",
+   "round": "Reel lab 6, Duolingo",
+   "kind": "compare",
+   "label": "Ad 6.3: Duolingo",
+   "says": "Both at 120 and arranged to hit at 22 s; one has the bigger hit, the other holds its harmony steadier and lands softer.",
+   "task": "reel-lab-batch-6-spotify-airbnb-and-duolingo-ads",
+   "private": true,
+   "apart": {
+    "curveGap": 1,
+    "bandGap": 0.1
+   },
+   "file": "music-20261201-093749-2.wav",
+   "a": {
+    "video": "reel-lab-6-duolingo-reel-lab-6-ad-3-a.mp4",
+    "version": "takeA2-1",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261201-093326-1.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-6/3/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "reel-lab-6-duolingo-reel-lab-6-ad-3-b.mp4",
+    "version": "takeA3-2",
+    "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261201-093749-2.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-6/3/ad-takeA.mp4"
+   }
   }
  ]
 }

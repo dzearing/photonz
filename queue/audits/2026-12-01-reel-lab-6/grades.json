@@ -1,0 +1,553 @@
+{
+ "batch": "6",
+ "judged": "2026-12-01",
+ "judge": "single judge for all three (one film per pass, batch 5's method and calibration)",
+ "scale": "lines 1 to 5 (originality from batch 6: 5 = a viewer who knows the reference would not connect them); overall /10 on the 2026-11-28 benchmark scale (Screen Studio 4.0 = 8, Linear Agent = 6, agent Photonz reel = 5, agent Ghoztty reel = 3)",
+ "method": "Judged ad-takeA.mp4 for picture. Frames at 0, 0.25, 0.5, 1, 1.5 and 2 s, then one a second (sheets s1a to s3c in /tmp/reellab6/judge/sh/), frame-stepped (two frames either side) around every cut, every designed move, every type line's first frame, the reveal and the end card (fs/f1a to f3e). Hard and soft cuts by ffmpeg scene score (over 0.3 and 0.12). Motion as mean luma frame difference per half second at 96x54, with still runs (1 s or more under 0.3), for the three ads and six references. A new edge check looks for black strips at the frame edge while the picture is bright (scripts/edges.py). Loudness: ebur128 integrated for all nine exports and six references; RMS per half second and per 50 ms around each reveal, with 0.044 s subtracted. Sound effects come from each builder's measures.json and were checked against the score stems: effects.wav against music.wav per effect window, after aligning each export to its score.wav (the export lags by 0.048 s on all three). Full-resolution crops of product controls and lockups. The six reference films were looked at in matching 24-frame sheets (rs/) and given their own overall. Claims were checked against each REFS file's 'what not to show' list, originality against the REFS story, order and lines, and reel-refs shares from each measures.json. Nobody listened: music and sound are judged from numbers.",
+ "loudness": {
+  "ads": {
+   "6.1": {
+    "A": -15.0,
+    "B": -15.0,
+    "C": -15.0
+   },
+   "6.2": {
+    "A": -15.0,
+    "B": -15.0,
+    "C": -15.0
+   },
+   "6.3": {
+    "A": -15.0,
+    "B": -15.0,
+    "C": -15.0
+   }
+  },
+  "references": {
+   "7h9MFgM4dkI": -14.3,
+   "_CzPOCWMF2o": -10.4,
+   "nJM6bltqMBk": -14.3,
+   "_cdKCUKct6A": -16.5,
+   "B1QJlun36eU": -12.0,
+   "RavRouFiUio": -14.4
+  },
+  "note": "All nine exports read -15.0 LUFS, inside the -14 to -16 bar; the references run -10.4 to -16.5. Every ad now makes a true silence before its hit (6.1 one beat to -77 dB, 6.2 half a beat to -56 dB, 6.3 a quarter beat to -52 dB), the reveal dip batch 5 lacked."
+ },
+ "batchAverage": {
+  "hook": 3.33,
+  "footage": 3.0,
+  "motion": 2.33,
+  "type": 3.67,
+  "transitions": 3.67,
+  "music": 3.33,
+  "sound": 3.33,
+  "pacing": 3.67,
+  "colour": 3.67,
+  "ending": 4.0,
+  "originality": 5.0,
+  "overall": 5.17
+ },
+ "batch5Average": {
+  "hook": 4.0,
+  "footage": 4.0,
+  "motion": 3.33,
+  "type": 4.0,
+  "transitions": 3.33,
+  "music": 3.33,
+  "sound": 3.0,
+  "pacing": 4.0,
+  "colour": 3.67,
+  "ending": 4.0,
+  "overall": 5.5
+ },
+ "weakestLines": [
+  "Motion (2.33; 6.2 and 6.3 score 2): our own stills and screencasts sit still between cuts. Median motion is 0.32 (6.2) and 0.29 (6.3) per half second against 2.0 to 5.0 for their references, with 41 of 61 halves under 1.0 in both. Still runs: 6.2 4.27 to 8.2 and 10.7 to 15.3 s; 6.3 8.3 to 10, 18 to 20 and 20.67 to 22 s. The planned slow pushes either were not keyed or move too little to read. 6.1 (median 1.48) shows it can be done: its Browse run at speed is the best motion of the batch.",
+  "Footage (3.0): with our own captures, framing is now the job, and it slips where the raw page shows. 6.2 has 7.6 s of form UI on near white (2.18 to 9.82 s) and a black band at the top of the map for 25 frames (9.82 to 10.65 s). 6.3 has four raw lesson pages with SKIP and CHECK at full frame. 6.1's Psytrance band fills 40% of its frame. Where the builders framed a crop on a designed ground (6.1's cover flips, 6.3's cards, 6.2's grids), it looks pro.",
+  "Music (3.33), sound (3.33), hook (3.33) and transitions (3.67): two of three songs wander key (6.2 keyfit 0.33, 6.3 0.67; both builders' gates false), and 6.2 and 6.3 keep their whooshes 5.8 to 7.7 dB under the bed. The hooks are clean but quiet: grey or flat ground, nearly still, with colour only from about 3 s (6.1) or never (6.2). 6.3 still cuts a hard metronome against references with zero hard cuts."
+ ],
+ "falseClaims": [
+  "None false. Soft spots: 6.1's captures show playlist save counts (14.3 to 15.5 and 19.4 to 21.3 s), and Netflix and Disney tiles in the last Browse frames (24 to 25.5 s) just before the lockup; 6.3's flags pan includes the Chess course tile. 6.2 is clean."
+ ],
+ "notes": [
+  "Batch 6 averages 5.17, under batch 5's 5.5. Almost all the drop is footage and motion, and that is the honest price of originality: batch 5's best frames were the brands' own films, and batch 6's are our captures. Originality is 5 on all three: every picture second is ours (reel-refs: ours 1.0, reference 0 on each), and no story, order or line is a reference's.",
+  "6.1 Spotify is the best ad (6.0). It is the only one whose captures move (page scrolls, the Browse run at speed), and its cover flips and cover-to-page match cut look designed, its song holds key, and its one-beat silent stop lands the drop to the frame. 6.3 Duolingo (5.0) has the best premise and the cleanest cards but is static and metronomic. 6.2 Airbnb (4.5) has the best designed transitions (four, all clean) and the best reveal frames, but has the only broken frames (the black band) and the blandest first third.",
+  "What batch 5 asked for and batch 6 did: a real silence before every hit (all three), whooshes nearer the bed in 6.1 (-3 dB, against -6.5 to -10.9), and designed transitions in every ad (two, four and three, all under the blink bar). What is still open: whooshes in 6.2 and 6.3, songs that hold one key, and moving stills.",
+  "The next gain is cheap and mechanical: key a camera on every still and card (100 to 108 across each shot) and frame every raw page as a card on a brand ground. Both are agent-tool work on the existing documents, and both lift motion and footage, the two weakest lines.",
+  "References scored: Spotify 8 (Running Mode) and 7 (Jam), Airbnb 8 (Experiences) and 7 (Tokyo), Duolingo 7 and 7. The ads sit 1 to 3.5 points under them."
+ ],
+ "referenceOveralls": {
+  "7h9MFgM4dkI": 8,
+  "_CzPOCWMF2o": 7,
+  "nJM6bltqMBk": 8,
+  "_cdKCUKct6A": 7,
+  "B1QJlun36eU": 7,
+  "RavRouFiUio": 7
+ },
+ "films": [
+  {
+   "film": "6.1",
+   "product": "Spotify web player, 'Tonight' (dance 124, 30 s)",
+   "file": "~/Movies/Photonz Sizzle Masters/reel-lab-6/1/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 3,
+     "evidence": "0 to 2.9 s is a grey search pill typing 'dance all night' under '8 PM' on flat black. It is legible and has a premise, but it is near still (still run 0.6 to 2.7 s) and has no colour until the pink sweep at 2.95 s.",
+     "reference": "7h9MFgM4dkI opens on a runner and by 1.3 s has three lime RUNNING MODE banners filling the frame; _CzPOCWMF2o opens on a glittering party."
+    },
+    "footage": {
+     "score": 4,
+     "evidence": "The cover flips on backdrops taken from each cover (11.6 to 14.25 s), the Mood/Party/Love tiles (7.74 to 9.68 s) and the cover flying into its own Dance Party header (14.25 s) look designed. Against that, the Mood page runs flat for 4.3 s (3.43 to 7.74 s), Dance/Electronic for 3.9 s (15.48 to 19.36 s), and the Psytrance band at 19.4 to 21.3 s fills only the top 40% of the frame over an empty purple half.",
+     "reference": "Both Spotify films lay the UI over film as graphics or show it on a phone in hand; neither shows a page scroll."
+    },
+    "motion": {
+     "score": 3,
+     "evidence": "Median 1.48 per half second against 10.9 and 5.68 for the references. There are still runs at 0.6 to 2.7 s (the hook), 19.73 to 21.3 s (the breakdown, where a slow zoom was planned) and 26.27 to 30 s (the lockup held dead still for 2.6 s). The Browse run at speed (23.2 to 25.5 s, 21 to 26) is the best motion in the batch.",
+     "reference": "7h9MFgM4dkI never holds still (3 of 66 halves under 1.0)."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "Figtree time cards are white, one or two words, with cap heights 9 to 15.6%. They reveal on the cut or later ('10 PM' 7.80 s, 'Midnight' 15.5 s, '1 AM' 19.43 s), and 'Still going.' pops word by word at 21.77 s at hero size, centred over the crowd. All of them are legible. The four places used (top, left, top right, bottom left) vary for no reason the story gives, and 'Midnight' competes with the page's own big 'Dance/Electronic' title (16 to 17.4 s).",
+     "reference": "The references use one extended display voice, centred: RUNNING MODE banners, 'Start a Jam'."
+    },
+    "transitions": {
+     "score": 4,
+     "evidence": "Two designed moves are clean: the pink colour sweep (2.95 to 3.99 s, four solid pink frames at 3.37 to 3.47 s, no single-frame flash) and the cover that flies into its page (13.6 to 14.52 s, blink ratio 2.64). The cover flips land every half bar. Two same-page jump cuts read as hitches: the Mood still into the Mood scroll at 5.806 s (the title jumps) and the Dance/Electronic still into its scroll at 17.419 s.",
+     "reference": "7h9MFgM4dkI cuts 48 a minute, with kinetic type swaps between cuts."
+    },
+    "music": {
+     "score": 4,
+     "evidence": "G major in all six windows (keyfit 1.0) at a steady 124. It climbs from about -21 dB to -15.5 dB by 19 s, makes a true one-beat stop (20.80 to 21.25 s, down to -77 dB), lifts 8 to 9 dB on the drop at 21.27 s (hit 21.269 s against the reveal at 21.29 s), and falls -14, -24, -43 dB from 26.5 to 29 s. Read from the numbers; nobody listened.",
+     "reference": "7h9MFgM4dkI has a level bed with a 4.1 dB rise and no drop; _CzPOCWMF2o rises 7.5 dB at 21 s."
+    },
+    "sound": {
+     "score": 4,
+     "evidence": "Six effects cut from the take, measured in the stems after aligning the export (lag 0.048 s). The whooshes sit 2.9 to 3.4 dB under the bed (3.2 s, 14.1 s; batch 5 had 6.5 to 10.9 dB), the hit 2.3 LU over at 21.27 s, and the clean silence before the drop is the reveal dip batch 5 lacked. The riser averages 11 dB under the music over its 1.6 s, and the lockup tap sits 6.8 dB under at 26.13 s. From the numbers, not by ear.",
+     "reference": "Neither Spotify film uses designed effects; Jam ducks its bed under the phone beat."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 3.43 s (11%, long), a cut a bar from 3.43 s and every half bar from 11.6 to 13.55 s, the drop at 21.29 s (71%) exactly on the hit, the end at 26.13 s (3.87 s). The four-bar phrases are audible in the cut.",
+     "reference": null
+    },
+    "colour": {
+     "score": 4,
+     "evidence": "One dark player look. The page colours heat on cue: pink Mood, purple, rose 90s, magenta Dance Party, amber Dance/Electronic, violet Psytrance, then the purple crowd. Nothing is washed or muddy. The Mood and Browse pages bring many unrelated cover colours, and 19.4 to 21.3 s is mostly flat dark purple.",
+     "reference": "Both films are warm, saturated film grades with one accent, lime or Spotify green."
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "The Browse grid dims to black (25.5 to 26.1 s), then the green full logo on #000000 runs 26.13 to 29.0 s (about 34% wide, clean, the exclusion zone kept), black to 30 s on the fall. The end is 3.87 s, under the 4 to 5 s bar, and the lockup holds dead still for 2.6 s.",
+     "reference": "_CzPOCWMF2o puts the white Premium lockup over the dancing crowd for 2.1 s; 7h9MFgM4dkI ends on a small 'Yours with Premium' line."
+    },
+    "originality": {
+     "score": 5,
+     "evidence": "No people, no workout, no BPM, no dispute, no phone. It tells one night through the player's own pages, with time cards as the only words until 'Still going.' The crowd's hands at the drop (21.29 s) are the only party image, and they come from Spotify's Party category photo, not from Jam. reel-refs: ours 1.0, reference 0, brand 0.",
+     "reference": "Running Mode is a workout tuned by BPM; Jam settles a party argument with a shared queue."
+    }
+   },
+   "overall": 6.0,
+   "references": [
+    {
+     "id": "7h9MFgM4dkI",
+     "title": "Running Mode (30.1 s)",
+     "overall": 8
+    },
+    {
+     "id": "_CzPOCWMF2o",
+     "title": "Jam | Spotify Premium (27.05 s)",
+     "overall": 7
+    }
+   ],
+   "checks": {
+    "typeBeforeCut": "pass: every line starts on or after its shot's first frame (8 PM 0.0, 10 PM 7.80, Midnight 15.50, 1 AM 19.43, Still going 21.77)",
+    "designedMovesNoGapOrFlash": "pass: sweep 2.95 to 3.99 s (the wash is four solid pink frames, by design), cover-to-page 13.6 to 14.52 s",
+    "noRealFaceAsHero": "pass: the crowd at 21.3 to 23.2 s is silhouettes; faces appear only small on covers (Good Vibes 4 to 7.7 s, the Party shelves 9.7 to 11.6 s, Browse tiles 23.2 to 25.5 s)",
+    "forbiddenClaims": "soft: the captures show '9,237,272 saves' (14.3 to 15.5 s) and '606,691 saves' (19.4 to 21.3 s), product numbers that REFS says need footnotes; the last Browse frames (24 to 25.5 s) carry Netflix and Disney tiles just before the lockup, against [S3]'s rule about other brands. Our type makes no claim.",
+    "typeLegible": "pass in every frame",
+    "productShape": "pass: the Play button at 15 s reads round",
+    "productDesignedNotBland": "mostly; the Psytrance band at 19.4 to 21.3 s is half empty",
+    "lockupClean": "pass: green full logo on black, edges clean"
+   },
+   "fixes": [
+    "Fill the breakdown and kill the empty half (19.36 to 21.29 s): scale the Psytrance band clip so its header fills the frame and key a linear push 100 to 112 across the bar; move '1 AM' onto the header gradient, bottom left. Removes the still run 19.73 to 21.3 s and the half-empty frame. Lifts footage 4 to 5 and motion 3 to 4.",
+    "Give the hook colour and motion (0 to 3.43 s): put the search pill on a Photonz backdrop that runs from the Mood pink at the bottom to #121212, and key the pill layer's scale 100 to 112 eased across 0 to 3.43 s so frame 0 already has colour and the typing pushes in. Lifts hook 3 to 4, plus motion.",
+    "Remove the two same-page jump cuts: cross the Mood still into the Mood scroll at 5.806 s, and the Dance/Electronic still into its scroll at 17.419 s, with a 0.2 s crossfade, keying each still's last position to match the scroll's first frame (or trim each scroll to start where the still ends). Lifts transitions 4 to 5.",
+    "Lengthen and animate the end: bring the black and the lockup in at 25.6 s (cut the grid's fade 0.5 s earlier) so the end runs 4.4 s, and key the lockup's scale 100 to 104 linear from 25.6 to 29.0 s so it never holds dead still. Lifts ending 4 to 5.",
+    "Raise both whooshes (3.43 and 14.52 s) by 3 dB and the lockup tap at 26.13 s by 4 dB so each sits at the bed. Lifts sound toward 5."
+   ],
+   "revised": {
+    "lines": {
+     "hook": {
+      "score": 4,
+      "evidence": "Frame 0 now has colour: the pill and '8 PM' sit on black falling to the Mood pink. The pill's 100 to 112 push is too slow to read (still run 1.1 to 2.97 s), but the opening now promises the night's colours."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "The Psytrance header now fills the frame with '1 AM' below it (19.36 to 21.29 s), and the cover flips and tiles stay designed. The Mood (3.43 to 7.74 s) and Dance/Electronic (15.48 to 19.36 s) stretches are still flat page scrolls, and 19.4 to 21.3 s now shows the track list's 'Album / Date added' rows under '1 AM'."
+     },
+     "motion": {
+      "score": 3,
+      "evidence": "Still runs fall from four to three: the breakdown run is gone, and 1.1 to 2.97 s and 25.77 to 30 s remain. The median falls to 0.8 (from 1.48) because the slower v01 Browse clip replaced v07 and the matched jump cuts no longer spike. The end lockup's 100 to 104 push measures as still."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "Unchanged and clean: every line enters on or after its cut ('1 AM' at 19.43 s, 'Still going.' at 21.77 s), all legible; the time cards still wander between four places."
+     },
+     "transitions": {
+      "score": 4,
+      "evidence": "Both same-page jump cuts are gone (5.806 and 17.419 s are now seamless continuations) and both designed moves are clean (blink 1.54 and 2.64), but the rest are still hard cuts on the bar."
+     },
+     "music": {
+      "score": 4,
+      "evidence": "Same take: G major in all windows, the one-beat silent stop at 20.80 to 21.25 s, a 9 dB drop, falling to -43 dB by 29 s."
+     },
+     "sound": {
+      "score": 4,
+      "evidence": "The whooshes now sit at the bed (-1.2 dB at 3.1 s, +0.1 dB at 14.1 s) and the lockup tap is 2.7 dB under at 25.6 s. The hit is +2.3 LU; the riser still averages 11 dB under."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "The end now starts at 25.6 s (4.4 s), inside the bar, with the drop at 21.29 s (71%). The hook still takes 3.43 s (11%)."
+     },
+     "colour": {
+      "score": 4,
+      "evidence": "One dark player look with the page colours heating on cue. The hook now opens in pink, and the half-empty purple frame at 20 s is gone."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "The grid dims and the green lockup holds on black from 25.6 to 29.0 s, then black to 30 s with the music falling (-15 to -43 dB), 4.4 s in all. Disney and Netflix tiles are still in the grid's last rows at 25.2 to 25.4 s, despite the v01 swap. The lockup stays 3.4 s against ADS's 2 to 3 s, and it does not visibly move."
+     },
+     "originality": {
+      "score": 5,
+      "evidence": "Unchanged: a night told in the player's own pages, no people, workout or dispute; reel-refs ours 1.0, reference 0."
+     }
+    },
+    "overall": 6.5,
+    "checks": {
+     "touchedCutsGapOrFlash": "pass: 3.37 to 3.47 s is the designed pink wash; 5.806 and 17.419 s are seamless; the lockup fades in over two frames at 25.60 to 25.67 s",
+     "typeBeforeCut": "pass",
+     "roundControls": "pass",
+     "hookBackdrop": "pass: black to Mood pink gradient, legible pill",
+     "end": "pass on length (4.4 s); soft: Disney and Netflix tiles remain at 25.2 to 25.4 s, and the lockup runs 3.4 s",
+     "edgeGaps": "none found"
+    }
+   }
+  },
+  {
+   "film": "6.2",
+   "product": "Airbnb homes, map, search and listing pages, 'From one word to a view' (epic 110, 30 s)",
+   "file": "~/Movies/Photonz Sizzle Masters/reel-lab-6/2/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 3,
+     "evidence": "Frame 0 is our white pill with a Rausch cursor on light grey, and 'Where to?' types by 1.0 s. The opening is clean, Airbnb-like and our own, but it is grey on grey and still (0.1 to 1.67 s), and 1.77 to 2.13 s is an almost empty grey frame while the pill flies to the corner.",
+     "reference": "nJM6bltqMBk opens on black with two small yellow words and a voice, then a laughing woman under a waterfall; _cdKCUKct6A slams 'DON'T JUST SEE 東京' over neon."
+    },
+    "footage": {
+     "score": 2,
+     "evidence": "Two visible faults. For 25 frames after the cut at 9.818 s, until about 10.65 s, a black band up to 36 px tall shows across the top of the map: the edge of the still. And 2.18 to 9.82 s is 7.6 s of raw form UI at full frame on near white (the autocomplete list, the calendar, the guest counter), with grey text and empty margins, the bland content the user rejected. The listing cards are cropped by the right edge at 18.5 s, and the photo tour shows the page's white side gutters at 19.1 to 21.5 s. The Positano and Oia grids (21.8 to 25 s) are beautiful.",
+     "reference": "Neither Airbnb film shows the app at all: documentary people, food and places, full frame."
+    },
+    "motion": {
+     "score": 2,
+     "evidence": "Median 0.32 per half second against 4.97 and 3.69 for the references; 41 of 61 halves are under 1.0. Still runs cover 0.1 to 1.67, 4.27 to 8.2, 10.7 to 15.3 and 25.13 to 30 s: the map 'pan' and the Lake Como strips do not visibly move for 4.6 s. The photo tour scroll and the scale-through (18.5 to 21.9 s, 6.6 to 15.9) are the only real motion.",
+     "reference": "nJM6bltqMBk holds still only on its black cards and the Fuji close."
+    },
+    "type": {
+     "score": 4,
+     "evidence": "DM Sans in sentence case, four lines of our own: 'Where to?' typed into the pill (0 to 1 s), 'Every pin, a window.' revealed on the cut at 9.83 s (dark on the pastel map), 'Or somewhere bluer.' rising with the dissolve at 15.27 s, and 'Now it's yours.' blurring in white on the sky at 22.09 s. All are legible, including 'yours.' over the town at 23 to 24 s. 'Every' first reads over the black band (9.83 to 10.3 s), and no line reaches hero size (largest cap 10.4%).",
+     "reference": "Airbnb sets one small centred line, cap height 4 to 5%, in one colour per film."
+    },
+    "transitions": {
+     "score": 4,
+     "evidence": "Four designed moves, all passing the blink bar (worst 2.32). The pill flies onto the captured Where field (1.64 to 2.78 s), Lake Como's photos dissolve into Santorini's in the same frame (15.27 to 15.87 s), the photo tour scales through into the Positano grid on the hit (21.70 to 21.88 s), and a white wash runs into the end ground (24.49 to 25.09 s). The match dissolve is the best designed move of the batch. The hard cut at 9.818 s lands on the black band.",
+     "reference": "_cdKCUKct6A uses stutters and graphic wipes at 55 cuts a minute; nJM6bltqMBk uses plain cuts with black cards."
+    },
+    "music": {
+     "score": 3,
+     "evidence": "Steady at 110 and in a major family, but the key wanders: C, G, D, C, D, G by window, keyfit 0.33, and the builder's export gate is false. The build is gentle, from -23 dB to -17 dB over 20 s, with a half-beat clean stop (21.50 to 21.75 s, to -56 dB) and a 9 dB step on the hit at 21.79 s (reveal 21.818 s), falling -15.5 to -47.6 dB from 26.5 to 29 s. Warm and proud on paper; nobody listened.",
+     "reference": "nJM6bltqMBk is Bb major (share 0.67), level, with no hit; _cdKCUKct6A is a beat bed under a voice."
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "The whooshes sit 6.4 and 7.7 dB under the bed (1.8 and 14.9 s), so neither the pill move nor the dissolve is heard. The date tap lands +1.1 dB at 6.7 s, the riser and hit run 2.8 dB under across 19.8 to 23.8 s (+2.0 LU on the hit itself), and the lockup tap is 5.8 dB under. The half-beat stop is real.",
+     "reference": "nJM6bltqMBk carries live sound (sizzle, water, laughter) under the voice."
+    },
+    "pacing": {
+     "score": 3,
+     "evidence": "The sections are proportioned right: hook 2.18 s (7%), reveal at 21.818 s (72.7%) on the hit, end 25.09 to 30 s (4.9 s). The cutting is slow, though: 12 cuts in 30 s (24 a minute against the references' 43 and 55), three form shots of 2.7 to 3.3 s each before 9.8 s, and a 2.2 s hold on two unmoving cards (13.1 to 15.3 s), so the build drags until 17 s.",
+     "reference": null
+    },
+    "colour": {
+     "score": 3,
+     "evidence": "The first third is near-white UI on #f7f7f7 and reads washed. The pastel map follows, then the saturated Santorini blues and Positano sky, and the end is a white wash into white. Three looks, no one grade, and no warm colour until the terrace at 21.8 s.",
+     "reference": "nJM6bltqMBk keeps one warm, faded, grained grade throughout."
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "The white wash (24.49 to 25.09 s), the Rausch cursor from the opening blinking alone (25.1 to 26.18 s), then the wordmark lockup in Rausch on white (26.18 to 29.0 s, about 45% wide, clean), white to 30 s with the music falling to -47.6 dB. The end is 4.9 s and bookends the opening. The cursor second is a near-blank white frame.",
+     "reference": "nJM6bltqMBk ends on the yellow Bélo, then 'airbnb experiences' on black, 2.4 s with the music tailing out."
+    },
+    "originality": {
+     "score": 5,
+     "evidence": "The interface is the story: a word typed, then a map, listings and finally a view. It has no people, voice, hosts, numbered list or souvenirs, and every line is ours. reel-refs: ours 1.0, reference 0, brand 0.",
+     "reference": "nJM6bltqMBk is a voiced list of experiences; _cdKCUKct6A is three numbered Tokyo experiences with hosts."
+    }
+   },
+   "overall": 4.5,
+   "references": [
+    {
+     "id": "nJM6bltqMBk",
+     "title": "Things to do that stay with you | Airbnb Experiences (60.1 s)",
+     "overall": 8
+    },
+    {
+     "id": "_cdKCUKct6A",
+     "title": "Don't just see Tokyo, experience it on Airbnb (45.0 s)",
+     "overall": 7
+    }
+   ],
+   "checks": {
+    "typeBeforeCut": "pass: 'Every' on the 9.83 s cut, 'Or' on the first frame of the 15.27 s dissolve, 'Now it's' at 22.09 s after the 21.818 s cut",
+    "designedMovesNoGapOrFlash": "pass (worst ratio 2.32); the pill move holds about 0.4 s of almost empty grey frame (1.77 to 2.13 s) before the page fades up",
+    "noRealFaceAsHero": "pass: no faces",
+    "forbiddenClaims": "pass: prices, ratings and 'Guest favorite' appear only as the product shows them (map pins 9.8 to 13.1 s, cards 17.45 to 19.09 s); no tagline, no listing name set as type",
+    "typeLegible": "pass",
+    "productShape": "pass: the screencasts are at their true shape and the counter buttons read round",
+    "productDesignedNotBland": "FAIL for 2.18 to 9.82 s (raw autocomplete list, calendar and guest form on near white) and 9.82 to 10.65 s (black band on the map)",
+    "edgeGap": "FAIL: the map still's top edge shows as a black band 9.82 to about 10.65 s (measured 36 px at 9.84 s, 20 px at 10.2 s)",
+    "lockupClean": "pass: Rausch wordmark on white, edges clean"
+   },
+   "fixes": [
+    "Close the black band on the map (9.82 to 10.65 s): rekey the Lake Como map still's position (or raise its start scale about 4%) so its top edge stays above the frame through the whole pan, and make the pan travel visibly (key a 100 to 108 push across 9.82 to 13.09 s). Removes the broken frames. Lifts footage 2 to 3 and motion.",
+    "Turn the 7.6 s of forms into product shots (2.18 to 9.82 s): key each of the three UI clips from its 1.6x to about 2.3x, eased, onto the live element (the typed field and its first suggestion, the 18 to 23 range filling, the Adults counter going to 2), so the grey lists and margins leave the frame and every shot moves. Lifts footage 3 to 4, motion 2 to 3 and colour.",
+    "Shorten the slow build: trim the guest counter shot to 1.1 s and the Lake Como strips (13.09 to 15.27 s) to 1.1 s, give the time to the map and the Santorini cards, and key a slow 100 to 106 push on both strips so the 13.1 to 15.3 s still run goes. Lifts pacing 3 to 4.",
+    "Frame the card swipe (17.45 to 19.09 s): scale the v06 clip to about 94% on a white backdrop with corner radius and shadow, so the right card's rating and price no longer touch the frame edge; and crop the photo tour (19.09 to 21.7 s) 6% wider so its white side gutters leave the frame. Lifts footage.",
+    "Raise both whooshes (pill 2.18 s, dissolve 15.27 s) by 5 dB and the lockup tap by 4 dB so the two designed moves are heard. Lifts sound 3 to 4."
+   ],
+   "revised": {
+    "lines": {
+     "hook": {
+      "score": 3,
+      "evidence": "Unchanged: our pill typing 'Where to?' on light grey, clean but grey on grey and still (0.1 to 1.67 s), then about 0.4 s of a nearly empty frame while the pill flies."
+     },
+     "footage": {
+      "score": 3,
+      "evidence": "The black band is gone: no edge shows on the map from 9.27 s on (the edge check is clean). The forms now push to about 2.35x onto the field, the 18 to 23 range and the counter, so they are larger and legible. They are still white form UI, though, and the page's dark tab underline shows at the top edge from 4.0 to 5.4 s. The photo tour still has about 140 px white gutters each side (19.1 to 21.7 s), while the card swipe is now framed at 94% with corners (17.45 to 19.09 s)."
+     },
+     "motion": {
+      "score": 2,
+      "evidence": "Median 0.64 (from 0.32), and the form shots now move (10.1 at 3 s, 7.6 at 5.5 s, 7.7 at 8 s). The 100 to 108 and 100 to 106 pushes on the map and strips are too slow to read, though: still runs 9.97 to 13.67, 13.7 to 14.73 and 15.4 to 17.47 s, nearly 7 s of the build."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "'Every pin, a window.' now reveals on the 9.273 s cut over a clean map; all four lines enter on or after their cuts and are legible; still no hero-size line."
+     },
+     "transitions": {
+      "score": 4,
+      "evidence": "All four designed moves pass (worst 2.33): the pill match, the dissolve now at 14.73 to 15.33 s, the scale-through on the hit and the white wash. The cut at 9.273 s now lands clean."
+     },
+     "music": {
+      "score": 3,
+      "evidence": "Same take: the key still wanders C, G, D, C, D, G (keyfit 0.33), with the half-beat stop and the 9 dB hit at 21.79 s."
+     },
+     "sound": {
+      "score": 4,
+      "evidence": "The whooshes now sit 2.0 and 2.5 dB under the bed (1.7 and 14.4 s, from 6.4 and 7.7). The date tap is +1.1, the hit +2.0 LU, and the lockup tap still 5.4 dB under."
+     },
+     "pacing": {
+      "score": 3,
+      "evidence": "The proportions are right (reveal at 72.7%, end 4.9 s), but 7.1 s of forms come before the first place (2.18 to 9.27 s), the map now holds 4.4 s, and there are still only 12 cuts."
+     },
+     "colour": {
+      "score": 3,
+      "evidence": "The first third is still white UI (now pushed in, with green and red date dots), then the pastel map, the Santorini blues and a white end: three looks."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "Unchanged: the wash, the cursor bookend, the Rausch wordmark on white (26.18 to 29.0 s), white to 30 s, music falling, 4.9 s."
+     },
+     "originality": {
+      "score": 5,
+      "evidence": "Unchanged: the interface becomes the place; no people, voice or list; reel-refs ours 1.0."
+     }
+    },
+    "overall": 5.0,
+    "checks": {
+     "mapEdge": "pass: no black at any frame edge from 9.27 s on (edges.py clean over the whole film)",
+     "formPushes": "pass on shape (the date circles read round); soft: still form UI, and a dark tab underline at the top edge from 4.0 to 5.4 s",
+     "touchedCutsGapOrFlash": "pass (blink 1.59, 1.35, 2.33, 1.16)",
+     "typeBeforeCut": "pass",
+     "photoTourGutters": "open: about 140 px of white each side, 19.1 to 21.7 s"
+    }
+   }
+  },
+  {
+   "film": "6.3",
+   "product": "Duolingo lesson, characters and path, 'The Legend of Gato' (heroic epic 120, 30 s)",
+   "file": "~/Movies/Photonz Sizzle Masters/reel-lab-6/3/ad-takeA.mp4",
+   "lines": {
+    "hook": {
+     "score": 4,
+     "evidence": "'A hero awakens.' rises word by word in white Fredoka on Feather green (0.25 to 0.84 s), and Duo's 'Hi there! I'm Duo!' card rises out of the same green by 2.35 s. The mock-epic joke lands at once. Frame 0 is an empty green field, and 0.57 to 1.93 s is still.",
+     "reference": "B1QJlun36eU opens on 'Ready to level up?' over a crying egg Duo; RavRouFiUio opens on Duo in big glasses against a starry sky."
+    },
+    "footage": {
+     "score": 3,
+     "evidence": "The framed cards on brand grounds are clean and designed: the Duo card, the flags pan, the cat question, match pairs on Macaw, the gold bar card, the chest, the campfire. Four shots are the raw lesson page full frame on white, with SKIP and CHECK at the bottom and wide empty margins (8 to 10, 14 to 16, 18 to 20 and 22 to 24 s). Duo is cut off at the bottom left at 18 to 20 s, and the 1080p screencasts look soft pushed in (Duo at 3.5 s).",
+     "reference": "Both Duolingo films are crisp vector animation; real UI appears only as clean flat cards (B1Q) or on a stylised phone (RavRouFiUio)."
+    },
+    "motion": {
+     "score": 2,
+     "evidence": "Median 0.29 per half second against 3.66 and 2.01 for the references; 41 of 61 halves are under 1.0. Still runs: 0.57 to 1.93, 8.3 to 10.0, 18.03 to 20.0, 20.67 to 22.0 and 27.1 to 30 s. Between the cuts the cards sit where they land, and the only real moves are the rise (1.7 to 2.35 s) and the card opening into the lesson (7.3 to 8.0 s).",
+     "reference": "RavRouFiUio is one continuous camera fly-through; B1QJlun36eU pushes and wipes on every change."
+    },
+    "type": {
+     "score": 3,
+     "evidence": "Fredoka in white and Bee yellow, nine lines of our own, each four words or fewer, legible on their grounds. 'Victory.' slams in oversized at 24.0 s and for about eight frames (to about 24.25 s) runs off the left edge and draws its 'y.' across the white chest card. 'Final question.' leaves the Humpback card empty for 0.4 s (20.0 to 20.4 s) before tracking in. 'Trial three.' switches to Eel grey on white at 14.5 s.",
+     "reference": "B1QJlun36eU sets Feather Bold white with a soft shadow at 6 to 7% of the frame, 'Unlock B2' at 14%."
+    },
+    "transitions": {
+     "score": 3,
+     "evidence": "Three designed moves are clean: the rise (1.72 to 2.35 s, blink 1.39), the question card opening exactly into the lesson where the cat is picked (7.3 to 8.0 s, a true match cut), and the campfire card shrinking into the lockup (26.7 to 27.4 s). The other ten are hard cuts exactly every 2.0 s that flip the ground green, blue, white, dark grey, white, blue, white: a bar metronome.",
+     "reference": "Both references have zero hard cuts (soft changes 24 and 9.4 a minute: pushes, wipes, kinetic swaps)."
+    },
+    "music": {
+     "score": 3,
+     "evidence": "A steady 120, but the key moves F, Bb, Eb, D minor, C, C (keyfit 0.67; the builder's gate is false). The level sits flat at -19 to -23 dB for 21 s: the steady drive asked for, but no build. A quarter-beat clean stop (21.75 to 22.0 s, -52 dB) is followed by a 9 dB hit on 22.013 s, and the music falls -18 to -42 dB from 26.5 to 29 s. Nobody listened.",
+     "reference": "B1QJlun36eU is a flat 147 bpm pop bed; RavRouFiUio is a soft 118 F major bed with no hit."
+    },
+    "sound": {
+     "score": 3,
+     "evidence": "Seven effects. The three whooshes sit 5.8 to 6.5 dB under the bed (1.6, 4.7 and 26.7 s), the right-answer and gold taps sit at the bed (-1.3 and +0.9 dB), and the riser runs 5.7 dB under. The hit is +1.8 LU (2.2 dB under across its 2 s ring). The stop before the hit is only a quarter beat.",
+     "reference": "RavRouFiUio's sound follows its camera; B1Q is voice over a bed."
+    },
+    "pacing": {
+     "score": 4,
+     "evidence": "Hook 0 to 2 s (6.7%), three trials a bar or two each, the break at 20 s, the hit and the 'Lesson Complete!' cut at 22.0 s (73%), end 25.5 to 30 s (4.5 s). The story beats sit on bar lines, but every shot is exactly 2.0 s (one is 4.0 s), so the build never accelerates into the hit.",
+     "reference": null
+    },
+    "colour": {
+     "score": 4,
+     "evidence": "Brand flats throughout: Feather green, Macaw blue, Humpback, Bee yellow on white. The colour is clean and bright, with no washed frames. The dark grey ground at 16 to 18 s (under 'The bar turns gold.') is the one muddy frame, and the four full-white page shots break the colour run.",
+     "reference": "Both references use the brand palette, Macaw blue gradients and Feather green, on every frame."
+    },
+    "ending": {
+     "score": 4,
+     "evidence": "'Victory.' and the chest (24 to 25.5 s), 'Rest well, hero.' under the campfire card (25.5 to 27 s), then the white owl and wordmark lockup on Feather green, about 31% wide and clean (27.0 to 29.6 s), fading out, green to 30 s, with the music falling to -42 dB. The end is 4.5 s. The lockup fades in over about 0.3 s and holds still for 2.2 s.",
+     "reference": "RavRouFiUio ends on the green lockup on white held in silence; B1Q ends on a series bumper."
+    },
+    "originality": {
+     "score": 5,
+     "evidence": "One beginner lesson told as a wordless mock-heroic quest: the call, a land chosen, three trials, the gold bar, the final question, victory, rest. Every line is ours, and nothing is announced or listed as a feature. reel-refs: ours 1.0, reference 0; the lockup is too small to register on the grid.",
+     "reference": "B1QJlun36eU announces advanced content with a voiced benefit list; RavRouFiUio teases math and music in an animated fly-through."
+    }
+   },
+   "overall": 5.0,
+   "references": [
+    {
+     "id": "B1QJlun36eU",
+     "title": "Duolingo Unlocks Advanced Language Content (30.1 s)",
+     "overall": 7
+    },
+    {
+     "id": "RavRouFiUio",
+     "title": "Introducing Duolingo Math and Music! (32.1 s)",
+     "overall": 7
+    }
+   ],
+   "checks": {
+    "typeBeforeCut": "pass: every line starts on its shot's first frame ('The' at 15.967 s is the first frame of the gold bar shot)",
+    "designedMovesNoGapOrFlash": "pass (worst blink 1.39); the rise shows the title ghosting through the card for two frames (1.93 to 1.97 s), which is a crossfade, not a gap",
+    "noRealFaceAsHero": "pass: cartoon characters only",
+    "forbiddenClaims": "pass: no counts on the flags pan, no 7x bubble, no price or 'free'; XP and 100% appear only as the product shows them (22 to 24 s). The flags pan includes the Chess course tile (4 to 6 s), off subject for a language quest",
+    "typeLegible": "FAIL briefly: 'Victory.' crosses the white chest card at 24.0 to about 24.25 s, with its 'y.' white on white",
+    "productShape": "pass: Duo's eyes and the cards read true",
+    "productDesignedNotBland": "partly: four raw full-frame lesson pages on white (8 to 10, 14 to 16, 18 to 20, 22 to 24 s)",
+    "lockupClean": "pass: white lockup on Feather green, edges clean"
+   },
+   "fixes": [
+    "Card the four raw pages: scale the full-frame lesson clips (8 to 10, 14 to 16, 18 to 20, 22 to 24 s) to about 72% with corner radius and shadow on Feather green or Macaw backdrops, cropping off the SKIP and CHECK bar, as every other shot is framed; on 18 to 20 s recentre so Duo is whole. Lifts footage 3 to 4 and colour 4 to 5.",
+    "Give every card a camera: key a slow push 100 to 108, eased, across each card shot (Duo 2 to 4, cat 6 to 7.3, match pairs 10 to 14, gold bar 16 to 18, chest 24 to 25.5, campfire 25.5 to 27 s), and a drift on the 'Final question.' backdrop (20 to 22 s). Removes the still runs 8.3 to 10, 18 to 20 and 20.67 to 22 s. Lifts motion 2 to 3 or 4.",
+    "Fix the 'Victory.' entrance (24.0 s): replace the slam with a rise and fade, or cap its scale keys at 100%, so the word stays left of the chest card from its first frame; and have 'Final question.' land by 20.25 s rather than 20.75 s. Lifts type 3 to 4.",
+    "Replace four of the bar-metronome hard cuts with pushes or slides on the beat (set_transition at 10.0, 14.0, 18.0 and 24.0 s), so the film moves the way the references do (zero hard cuts). Lifts transitions 3 to 4.",
+    "Make the stop before the hit a half beat: key the score clip's volume to silence from 21.5 to 22.0 s (now 21.75 s), and raise the three whooshes by 4 dB. Lifts sound 3 to 4 and makes the hit land harder."
+   ],
+   "revised": {
+    "lines": {
+     "hook": {
+      "score": 4,
+      "evidence": "Unchanged: 'A hero awakens.' on Feather green from 0.25 s, Duo's card rising by 2.35 s; frame 0 is still an empty green field."
+     },
+     "footage": {
+      "score": 4,
+      "evidence": "Every product shot is now a card at about 70% on Feather green or Macaw, with the SKIP and CHECK bar gone (8 to 10, 14 to 16, 18 to 20, 22 to 24 s), and the gold bar card is on green. Duo's body is still cut by the card's bottom edge at 18 to 20 s, and the pushed 1080p captures stay a little soft."
+     },
+     "motion": {
+      "score": 3,
+      "evidence": "Still runs fall from five to three (0.57 to 1.93, 20.3 to 21.33 and 27.1 to 30 s), and slides now move on 10, 14 and 18 s. The 100 to 108 pushes are too slow to read (median 0.4 against 3.66 and 2.01)."
+     },
+     "type": {
+      "score": 4,
+      "evidence": "'Victory.' now rises in clear of the chest card (24.1 to 24.3 s), 'Final question.' lands by 20.2 s, and 'The bar turns gold.' sits under its card. Every line enters on or after its cut and is legible."
+     },
+     "transitions": {
+      "score": 3,
+      "evidence": "Seven designed moves, all under the blink bar (worst 2.82), but none overlaps its cards. On each slide the old card has gone before the new one arrives, so 10.0, 14.0 and 18.0 s are each one frame of about 97% bare ground, and the ground colour hard-cuts on that frame. The 24.0 s 'scale-through' is a dip with one fully empty green frame (24.017 s, std 0). Hard cuts remain at 4, 6, 16, 20, 22 and 25.5 s."
+     },
+     "music": {
+      "score": 3,
+      "evidence": "Same take: the key still moves F, Bb, Eb, D minor, C (keyfit 0.67) and the level is flat for 21 s. The stop is now a full beat of silence (21.5 to 22.0 s, down to -68 dB) before a 9 dB hit."
+     },
+     "sound": {
+      "score": 4,
+      "evidence": "The whooshes now sit 1.8 to 2.5 dB under the bed (1.6, 4.7 and 26.7 s, from 5.8 to 6.5); the taps at the bed, the hit +1.8 LU, the silent beat real."
+     },
+     "pacing": {
+      "score": 4,
+      "evidence": "Unchanged proportions: hook 2 s, the hit at 22.0 s (73%), end 4.5 s. The slides soften the 2.0 s metronome on three cuts."
+     },
+     "colour": {
+      "score": 5,
+      "evidence": "One look now: brand cards on Feather green and Macaw throughout, the dark grey ground and the full-white pages gone. The Humpback 'Final question.' ground (20 to 22 s) has a radial lift that suits it."
+     },
+     "ending": {
+      "score": 4,
+      "evidence": "Unchanged: 'Victory.', 'Rest well, hero.', and the white lockup on green 27.0 to 29.6 s, fading out, with the music falling; 4.5 s. The lockup still holds still."
+     },
+     "originality": {
+      "score": 5,
+      "evidence": "Unchanged: one lesson as a wordless mock-heroic quest; reel-refs ours 1.0."
+     }
+    },
+    "overall": 6.0,
+    "checks": {
+     "slides10_14_18": "FAIL (one-frame gap): no overlap; the frames at 10.000, 14.000 and 18.000 s are about 97% bare ground with only the incoming card's edge showing, and the ground colour switches on that frame (std 19.5 to 23 against 54 to 73 either side)",
+     "dip24": "FAIL (one-frame gap): 24.017 s is a fully empty green frame between the fading 'Lesson Complete' card and the chest card, with near-empty frames on either side (23.97 to 24.07 s)",
+     "typeBeforeCut": "pass ('The' at 15.97 s is the gold bar shot's first frame)",
+     "roundControls": "pass: Duo's eyes read round at 19 s",
+     "victoryLegible": "pass: clear of the chest card"
+    }
+   }
+  }
+ ],
+ "revisedLineAverages": {
+  "hook": 3.67,
+  "footage": 3.67,
+  "motion": 2.67,
+  "type": 4.0,
+  "transitions": 3.67,
+  "music": 3.33,
+  "sound": 4.0,
+  "pacing": 3.67,
+  "colour": 4.0,
+  "ending": 4.0,
+  "originality": 5.0
+ },
+ "revisedBatchAverage": 5.83,
+ "revisedNotes": [
+  "Revised batch average 5.83 (from 5.17): 6.1 is 6.5 (from 6.0), 6.2 is 5.0 (from 4.5) and 6.3 is 6.0 (from 5.0). Originality stays 5 on all three.",
+  "What landed: 6.2's map edge is gone (no edge anywhere in any film); 6.3 cards every product shot, and its colour is now one look (5); 'Victory.' is clean and 'Final question.' lands on time; 6.1's hook has colour on frame 0, its jump cuts are seamless, and its Psytrance frame fills; the end is 4.4 s. Every whoosh in the batch now sits within 2.5 dB of the bed (from 3 to 8 dB under), and 6.3's stop is a full silent beat.",
+  "What got worse or is new: 6.3's keyed slides do not overlap, so each of 10.0, 14.0 and 18.0 s is one frame of bare ground on which the colour hard-cuts, and the 24.0 s dip has one fully empty green frame (24.017 s). Both fail the one-frame-gap check even though the blink ratio passes; overlap each slide by 4 to 6 frames and crossfade the 24.0 s cards instead of dipping. 6.1's median motion fell (0.8 from 1.48) with the slower Browse clip, and its Disney and Netflix tiles are still in frame at 25.2 to 25.4 s despite the swap.",
+  "Still open: motion is the weakest line (2.67). The 100 to 108 pushes are keyed, but they are too slow to read at 96x54, and 6.2 keeps about 7 s of still build. A push needs about 100 to 115 over 2 s to show. 6.2's photo tour gutters (about 140 px) and its white forms remain, and two of the three songs still wander key."
+ ]
+}

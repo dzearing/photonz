@@ -23756,3 +23756,10 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 ## 2026-12-01 — Release v0.27.0
 
 Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffled, production chain per genre and part, builds that add parts, phrase-line changes and real endings, better take ranking), Gradient Word that keeps flowing with Colors, Speed and Direction, and agents putting stills and moving backdrops on a video. Local Scripts/test.sh and DMG green; Release workflow (three test slices, build, sign, notarize, publish) green; Photonz.dmg downloads (HTTP 200); site version.json reads 0.27.0. Still open: reel build shaping for dark epic, epic, emotional epic, drum and bass and heroic epic; the in-app Add Sound Effect.
+
+## 2026-12-01 — Reel lab batch 6: Spotify, Airbnb and Duolingo out of our own captures
+
+- First ads held to the originality gate: every frame is our recording of the real product (web apps captured signed out in a background Chrome tab through the chrome-devtools tools: 3840x2160 stills, ~30 fps screencasts), Photonz type and backdrops, our lockup from each brand's logo file. 100% ours, 0% from the reference films, every line our own; posted private with References.
+- Judge: 5.17 first, 5.83 after one fix round (Spotify 6.5, Airbnb 5, Duolingo 6; originality 5 each). Widest gap now motion (2.67): pushes on page captures too slow to read. Epic and heroic epic songs wander key even with named chords; dance held.
+- Found: screencasts scaled to 1920x1080 non-uniformly carry a pixel-shape tag Photonz honours; re-tagging them square stretched shots 25% (fixed, lesson in the README). Variable fonts draw in-between weights as the lower instance; static instances cut with fontTools.
+- Audit `queue/audits/2026-12-01-reel-lab-6.json`, details `queue/audits/2026-12-01-reel-lab-6/README.md`. Next: `reel-lab-batch-7-three-more-ads-out-of-our-own-c`.

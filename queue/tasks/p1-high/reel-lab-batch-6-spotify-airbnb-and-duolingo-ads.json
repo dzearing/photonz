@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 7,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T07:12:43.139Z",
-  "updated": "2026-12-01T16:18:23.871Z",
+  "updated": "2026-12-01T18:07:21.340Z",
   "deps": [
     "every-reel-lab-ad-shows-its-references-beside-it"
   ],
@@ -57,7 +57,49 @@
     {
       "t": "2026-12-01T16:18:23.870Z",
       "note": "seq 300 -> 7"
+    },
+    {
+      "t": "2026-12-01T16:30:29.630Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T16:33:35.798Z",
+      "note": "Started: briefs in queue/audits/2026-12-01-reel-lab-6/ (ADS.md, RESEARCH-PROMPT.md). Genres dance (Spotify), epic (Airbnb), heroic epic (Duolingo). Captures made by us in a background Chrome tab via the Chrome devtools tools (3840x2160 stills, ~30 fps screencasts while the page changes)."
+    },
+    {
+      "t": "2026-12-01T16:57:24.952Z",
+      "note": "Research done (REFS-spotify/airbnb/duolingo.md): 19, 18 and 26 captures of our own. Fonts installed and checked in the probe: Figtree (+ Figtree Heavy static for 900), DM Sans (+ Medium, SemiBold statics), Fredoka (+ Medium, Bold), Nunito (+ Black); variable weights between named instances drew as the lower one, so static instances were cut with fontTools under their own family names. Builder brief BRIEF.md written."
+    },
+    {
+      "t": "2026-12-01T17:11:04.920Z",
+      "note": "6.1 Spotify 'Tonight' built (doc d3, 13 min) and posted --private --refs: 100% ours, 0% reference, two designed moves (pink sweep 2.95-3.99 s, cover match cut 13.85-14.52 s) under the blink bar, -15.0 LUFS, G major dance at 124. My look at its 1 fps sheet: 'Midnight' sits beside the page's own 'Dance/Electronic' header (two headlines fighting) and several shots show whole pages of tiny text; for the judge."
+    },
+    {
+      "t": "2026-12-01T17:28:48.394Z",
+      "note": "6.2 Airbnb 'From one word to a view' built (doc d4) and posted --private --refs: 100% ours, four designed moves (pill match cut onto the real Where field 1.64-2.78 s, Lake Como to Santorini match dissolve 15.27 s, push-through onto the hit 21.7 s, white wash 24.5 s), blink 1.16 to 2.32. Music: G major epic 110 take A4-5, hit 21.79 +7.6 dB, but music_rank keyShare / keyfit read 0.33 (the 5 s reader splits I, IV, V); the builder counts every window on G major chords. Capture bug found and fixed: the research converted screencasts recorded at a 1200x841 area into 1920x1080 non-uniformly, leaving a 321:400 / 675:841 pixel-shape tag; Photonz drew them correctly, the builder's square-pixel re-wrap stretched them 25% wide (round buttons became ovals, checked by frame). All Airbnb and Duolingo screencasts re-encoded at true shape 1540x1080 square pixels (originals in captures/orig-sar/), Airbnb shots rebuilt before posting."
+    },
+    {
+      "t": "2026-12-01T17:42:53.961Z",
+      "note": "6.3 Duolingo 'The Legend of Gato' built (doc d5) and posted --private --refs: 100% ours, three designed moves (title into Duo card 2.0 s, question card opening into the lesson 8.0 s, campfire card into the lockup 27.0 s), blink 1.21 to 1.39. Music: 44 takes, the model ignored 'G major, only G, C and D' and an F major retry; take A keyfit 0.67, hit 22.01 +6.1 dB. First versions copied to masters/<n>/first-version/. Judge next."
+    },
+    {
+      "t": "2026-12-01T18:07:11.219Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-01T18:07:11.292Z",
+      "note": "Judge: first pass 5.17 (Spotify 6, Airbnb 4.5, Duolingo 5), one round of its fixes in each document, second pass 5.83 (6.5, 5, 6); originality 5 on all three; transitions 3.67 average. The second pass caught Duolingo's new keyed slides leaving one frame of bare ground (10, 14, 18 s) and an empty frame (24.017 s) though the blink ratio passed; a gap-only pass overlapped the slides by 15 frames and made 24 s a crossfade; I frame-stepped all four and found no bare or empty frame. Reels on the Reels page replaced with the fixed takes and their References re-attached (each 100% ours, 0% reference, 0 lines theirs, PASS). Listen rounds 'Reel lab 6, Spotify / Airbnb / Duolingo' up with each ad's two takes under its picture."
+    },
+    {
+      "t": "2026-12-01T18:07:11.361Z",
+      "note": "Pictures I looked at: each ad's 1 fps contact sheet before and after the fixes, the capture contact sheets, the font test renders, the true-shape vs forced-square frame of Airbnb v05, and the 0.3 s frame strips round Duolingo's 10/14/18/24 s moves. Chose to cut static font instances (DM Sans Medium/SemiBold, Fredoka Medium/Bold, Nunito Black, Figtree Heavy) over living with snapped weights because the user rejected ads twice for type that was not the brand's own feel. Left rough, not filed: Spotify's Netflix/Disney tiles for 0.2 s at 25.2 s and its 3.4 s lockup hold; reel-refs reads a photo-layer logo as ours (about 1 to 2% of the end); screencasts whose first frame starts 0.3 s late draw black if trimmed from 0 (a capture property, in batch 7's notes). Filed batch 7: reel-lab-batch-7-three-more-ads-out-of-our-own-c. Folded into a-push-between-enlarged-or-cropped-clips-slides (push on cropped cards, centre-pivot drift) and music-for-a-product-reel-builds-a-quiet-open-a-r (epic and heroic epic key drift)."
+    },
+    {
+      "t": "2026-12-01T18:07:21.338Z",
+      "note": "Three private spec ads posted to the Reels page with References: 6.1 Spotify Tonight (dance) 6.5, 6.2 Airbnb From one word to a view (epic) 5, 6.3 Duolingo The legend of Gato (heroic epic) 6, average 5.83 after one judge round (5.17 first). Every ad 100% our own captures and titles, 0% reference film, 0 lines theirs, originality gate passed and scored 5; designed moves in every ad, blink and frame-stepped gap checks pass; transitions 3.67; all exports -15.0 LUFS; two takes each on the Listen page. Audit queue/audits/2026-12-01-reel-lab-6.json and README; masters in ~/Movies/Photonz Sizzle Masters/reel-lab-6/. Batch 7 filed."
     }
   ],
-  "walks": []
+  "walks": [],
+  "started": "2026-12-01T16:30:29.629Z",
+  "completed": "2026-12-01T18:07:21.339Z"
 }

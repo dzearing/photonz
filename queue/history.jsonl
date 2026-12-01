@@ -20643,3 +20643,16 @@
 {"t":"2026-12-01T16:25:16.504Z","ev":"task_note","id":"every-reel-lab-ad-shows-its-references-beside-it"}
 {"t":"2026-12-01T16:25:16.573Z","ev":"task_note","id":"every-reel-lab-ad-shows-its-references-beside-it"}
 {"t":"2026-12-01T16:29:52.549Z","ev":"task_done","id":"every-reel-lab-ad-shows-its-references-beside-it","from":"in_progress","note":"Reels page now shows each reel lab ad's references: films with posters, links and a side by side player, a bar of where each second came from, shares, and how ours differs; 17 reels backfilled via queue/bin/reel-refs.mjs (reel-add.mjs --refs for new ones). Measured before: 12% of 520 s ours, 0 of 16 pass. Originality gate written into the rubric; batch 6 held to it and moved up. Checked in Chrome, dark and light; drill and test.sh green."}
+{"t":"2026-12-01T16:30:29.632Z","ev":"task_started","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads","title":"Reel lab, batch 6: Spotify, Airbnb and Duolingo ads, each judged against that brand's own, with a designed move in every ad","priority":"p1-high"}
+{"t":"2026-12-01T16:33:35.800Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T16:57:24.954Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T17:11:04.922Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T17:28:48.396Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T17:42:53.963Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T18:02:49.505Z","ev":"task_note","id":"a-push-between-enlarged-or-cropped-clips-slides"}
+{"t":"2026-12-01T18:02:49.573Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T18:07:00.339Z","ev":"task_created","id":"reel-lab-batch-7-three-more-ads-out-of-our-own-c","priority":"p1-high","title":"Reel lab, batch 7: three more ads out of our own captures, with a camera that moves on every product shot"}
+{"t":"2026-12-01T18:07:11.221Z","ev":"task_walks","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads","walks":[]}
+{"t":"2026-12-01T18:07:11.294Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T18:07:11.363Z","ev":"task_note","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads"}
+{"t":"2026-12-01T18:07:21.341Z","ev":"task_done","id":"reel-lab-batch-6-spotify-airbnb-and-duolingo-ads","from":"in_progress","note":"Three private spec ads posted to the Reels page with References: 6.1 Spotify Tonight (dance) 6.5, 6.2 Airbnb From one word to a view (epic) 5, 6.3 Duolingo The legend of Gato (heroic epic) 6, average 5.83 after one judge round (5.17 first). Every ad 100% our own captures and titles, 0% reference film, 0 lines theirs, originality gate passed and scored 5; designed moves in every ad, blink and frame-stepped gap checks pass; transitions 3.67; all exports -15.0 LUFS; two takes each on the Listen page. Audit queue/audits/2026-12-01-reel-lab-6.json and README; masters in ~/Movies/Photonz Sizzle Masters/reel-lab-6/. Batch 7 filed."}

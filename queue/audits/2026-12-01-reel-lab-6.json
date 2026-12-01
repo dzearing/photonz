@@ -1,0 +1,44 @@
+{
+  "feature": "Reel lab, batch 6: Spotify, Airbnb and Duolingo ads made out of our own captures of each product, graded against each brand's own films",
+  "epic": "video-sizzle",
+  "summary": "Three spec ads, and the first the lab has made out of its own material: every frame is our recording of the real product, Photonz type and backdrops, and our lockup set from the brand's logo file, with nothing cut from any brand film. After one round of the judge's fixes: Spotify 6.5, Airbnb 5 and Duolingo 6, an average of 5.83 (the same as batch 5, which was half the brands' own films), with originality 5 on all three. They play on this Mac only and none of them is in git.",
+  "setup": "Photonz Dev, release Next, nothing switched. The ads were made through the agent tools on the loop's probe app (0.27.0, main at 6a5bdc3b2) from captures of each product's web app recorded in a background browser tab. They play on the dashboard's Reels page (tagged this Mac only), each with its References section, and in ~/Movies/Photonz Reels. Masters, scripts, measures, captures and the first judged versions: ~/Movies/Photonz Sizzle Masters/reel-lab-6/. The one screen summary, the originality gate per ad, music, effect measures and lessons: queue/audits/2026-12-01-reel-lab-6/README.md. The pictures here are loudness charts only, because frames of a brand's ad stay out of git. The fonts (Figtree, DM Sans, Fredoka, Nunito, all SIL OFL, plus static weights cut from them) are installed in ~/Library/Fonts.",
+  "switched": {},
+  "try": [
+    {
+      "do": "On the dashboard's Reels page, play \"Ad 6.1: Spotify, Tonight\" with sound on. Watch the pink sweep at 3 s and the cover that flies into its own page at 14 s.",
+      "shot": "2026-12-01-reel-lab-6-ad-1-energy.png"
+    },
+    {
+      "do": "Play \"Ad 6.3: Duolingo, the legend of Gato\" and watch the question card open into the lesson at 8 s and Lesson Complete land on the hit at 22 s.",
+      "shot": "2026-12-01-reel-lab-6-ad-3-energy.png"
+    },
+    {
+      "do": "Play \"Ad 6.2: Airbnb, from one word to a view\" and watch our search pill land on the real Where field at 2 s and Lake Como turn into Santorini at 15 s.",
+      "shot": "2026-12-01-reel-lab-6-ad-2-energy.png"
+    },
+    {
+      "do": "Under any of the three, open its References section and click Side by side to play it beside one of the brand's own films."
+    },
+    {
+      "do": "Open Project > Status & progress > Listen and judge the three \"Reel lab 6\" rounds: each ad's two best songs under its finished picture."
+    }
+  ],
+  "evaluate": [
+    "Do these read as our own ads now, with nothing of the brands' films in them?",
+    "Is the product shown well enough, or do our captures still look like web pages next to the brands' cinematography?",
+    "Which of the three would you show someone, and does the judge's order (Spotify 6.5, Duolingo 6, Airbnb 5) match yours?",
+    "Does Duolingo's mock heroic story land as a wink, or does it feel silly?",
+    "Do Figtree, DM Sans and Fredoka feel like Spotify, Airbnb and Duolingo?"
+  ],
+  "rough": [
+    "Motion is the widest gap at 2.67: our captures are pages, and the 100 to 108 pushes on them are too slow to read. Airbnb's build still holds about 7 s nearly still. Written into batch 7's lessons and its task (reel-lab-batch-7-three-more-ads-out-of-our-own-c).",
+    "Airbnb's first ten seconds are white form screens (search, dates, guests), pushed in but still forms, and its photo tour keeps about 140 px of white page each side; it scored 5, the lowest of the three.",
+    "The epic and heroic epic songs wander key even with the key and its chords named in the first prompt (Airbnb 53 takes, Duolingo 44); dance held G major. Folded into music-for-a-product-reel-builds-a-quiet-open-a-r. Nobody has listened yet: music is judged from the numbers.",
+    "Duolingo's product is a card at about 70% of the frame on every beat after the fixes: always the hero, never filling the frame. Its 24 s crossfade overlaps two cards for about 0.3 s, clean but busy.",
+    "Duolingo's first keyed slides passed the blink ratio but left one frame of bare ground (10, 14, 18 s) and one empty frame (24.017 s); a gap-only third pass fixed them, checked frame by frame. Its builder built slides from keys because a push between cropped cards slid the content inside its crop (folded into a-push-between-enlarged-or-cropped-clips-slides).",
+    "Spotify's last Browse rows show Netflix and Disney tiles for 0.2 s (25.2 to 25.4 s), and its lockup holds 3.4 s against the 2 to 3 s rule.",
+    "The research converted some screencasts to 1920x1080 non-uniformly; Photonz drew them at their true shape, and the first Airbnb workaround stretched them 25% wide. Caught by frame, every capture re-made at its true shape and the Airbnb shots rebuilt before posting.",
+    "The originality measure reads the logo (a photo layer) as ours, so page shows 0% where it is about 1 to 2% of the end."
+  ]
+}
