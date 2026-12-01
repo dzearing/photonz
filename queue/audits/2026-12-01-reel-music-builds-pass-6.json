@@ -1,0 +1,25 @@
+{
+  "feature": "Reel music builds: parts change on the phrase, full band judged by what we did",
+  "epic": "video-sizzle",
+  "summary": "When the model brings the hats or the kick in part way through a phrase in a quiet section, the music now holds that part back until the next phrase line, by what plays and never a filter. The clarity check now fails a take only where our arrangement or master took the top away, not where the model wrote a dark passage.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on the 13 request set (~/Library/Caches/photonz-music-quality/sets/c12-final against c10-build, same seeds) and the walk music-peaks-at-the-drop-marker-walk on the probe.",
+  "switched": {},
+  "try": [
+    { "do": "Open any video in Photonz Dev and put a Drop marker at 0:12 on the ruler.", "shot": "2026-12-01-reel-music-pass-6-drop-sc.png" },
+    { "do": "Choose Make Music, pick Dance, keep Peak on Drop at 0:12, and make it." },
+    { "do": "Play from the start: listen for the hats arriving on a phrase line in the quiet opening, not one bar into it." },
+    { "do": "Listen through the Drop at 0:12: the music should land there with the drums and bass coming in, at full clarity throughout." }
+  ],
+  "evaluate": [
+    "Does every part arrive in the quiet opening on a phrase line (every 4 bars) rather than part way through one?",
+    "Does any second sound muffled, as if the top had been filtered off, rather than just a quieter, darker part of the music?",
+    "Does the Drop at 0:12 land with the drums and bass, on the beat?"
+  ],
+  "rough": [
+    "The close bar is still short: 5 of 12 build genres meet every check (unchanged from pass 5). With the stray-change line read beside the rest, 6 of 12; counting the asked major key as well, 4 of 12 (dubstep asks for a major key and reads B minor; trance's words ask for none and it reads Eb minor). The machine bar is not reached, so the task stays open (music-for-a-product-reel-builds-a-quiet-open-a-r).",
+    "The holds rarely fire on real takes: one hold kept in the 13 set (dance's hats in the open). Most of the model's own off-phrase changes are in builds, hits and lifts, where holding hurt (it flattened two builds and took one hit away), or in sustained sounds the drum parts cannot reach.",
+    "The stray-change line fails every real cue measured: 26 of 26 trailer and sizzle library cues show 1 to 19 off-phrase part changes in their first minute on their own grid, so it is reported beside the close bar rather than counted against it (music-for-a-product-reel-builds-a-quiet-open-a-r).",
+    "The epic family's dark passages are the model's own and the production chain's matched tone; they still rank a take down, so the brightest take is picked, but no longer fail the clarity line (generated-music-goes-through-a-real-production-c, done).",
+    "No reel or Listen round this pass: the only audible change in the set is one hat entrance in dance, under the 3 dB audible-pair rule."
+  ]
+}
