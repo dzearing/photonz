@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-01-dubstep-preset-fitted-to-30-s-then-15-s.mp4",
+    "title": "Dubstep preset fitted to 30 s, then 15 s",
+    "added": "2026-12-01T22:25:28.609Z",
+    "task": "music-presets-that-build-a-library-of-scored-tra",
+    "madeOn": "main after 512e20d3e, app's own fit (MusicPresetFitStudyTests)",
+    "kind": "sample",
+    "notes": "The seventh preset: listen for the build into the drop at 20 s (30 s fit) and whether the 15 s cut sounds like the same song"
+  },
+  {
     "file": "2026-12-01-music-presets-fitted-to-30-s-and-15-s-epic-tense-epic-dance-.mp4",
     "title": "Music presets fitted to 30 s and 15 s: Epic, Tense epic, Dance, Drum and bass",
     "added": "2026-12-01T21:36:08.141Z",

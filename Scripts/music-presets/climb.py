@@ -3,6 +3,7 @@ built in music model, each measured against the presets' bar, round after
 round, the best passing take kept as the preset's source.
 
     <music tools python> Scripts/music-presets/climb.py round <n> [--only id,id] [--takes 2]
+        [--key "D major"] [--bpm 120] [--extra "<production words>"] [--seconds 30 --cue 20] --why "..."
     <music tools python> Scripts/music-presets/climb.py status
     <music tools python> Scripts/music-presets/climb.py export [--only id,id]
 
@@ -92,12 +93,22 @@ def tempo_windows(y: np.ndarray, bpm: float | None, window: float = 10.0) -> dic
     return {"windows": heard, "worstPercent": round(worst, 2), "worstBpm": round(worst_bpm, 2)}
 
 
+# The genres allowed a minor key. Every other one reads uplifting and
+# positive, major (the user, 2026-11-29: the emotional epic takes came out
+# sad), whether or not its words say "major key".
+MINOR_ALLOWED = {"tense-epic", "dark-epic"}
+
+
+def asked_mode(g: dict) -> str | None:
+    return coherence.asked_mode(g["prompt"]) or (None if g["id"] in MINOR_ALLOWED else "major")
+
+
 def verdict(g: dict, t: dict, tempo: dict) -> dict:
     """Every line of the bar, met or not."""
     builds = g.get("peak") is not None
     m = t.get("master") or {}
     c = t.get("coherence") or {}
-    asked = coherence.asked_mode(g["prompt"])
+    asked = asked_mode(g)
     lines = {
         "loudness": m.get("lufs") is not None and abs(m["lufs"] + 14.0) <= 1.0,
         "truePeak": m.get("truePeak") is not None and m["truePeak"] <= -1.0 + 1e-6,
@@ -139,6 +150,9 @@ def _lines(line: dict) -> dict:
     lines = dict(line.get("lines") or {})
     if not line.get("bpm"):
         lines["tempoSteady"] = True
+    # Takes logged before the major rule was written down are read by it too.
+    if line.get("genre") not in MINOR_ALLOWED and line.get("mode") == "minor":
+        lines["mode"] = False
     return lines
 
 
@@ -150,8 +164,21 @@ def failing(line: dict) -> list[str]:
     return [k for k, v in _lines(line).items() if not v and k in GATE]
 
 
+def asked_words(g: dict, key: str | None = None, extra: str | None = None) -> str:
+    """The genre's own words, with the climb's levers on the end: a key to
+    write in (a musical setting, like the tempo the model is already told,
+    never a subject) and any extra production words being tried."""
+    words = g["prompt"].strip()
+    if extra:
+        words += f", {extra.strip()}"
+    if key:
+        words += f", in {key.strip()}"
+    return words
+
+
 def run_round(n: int, only: set[str] | None, takes: int, seconds: float = SOURCE_SECONDS,
-              cue: float = SOURCE_CUE, why: str = "") -> None:
+              cue: float = SOURCE_CUE, why: str = "", key: str | None = None, bpm: float | None = None,
+              extra: str | None = None) -> None:
     from mlx_audio.music import load  # noqa: E402
     import mlx.core as mx  # noqa: E402
     mx.set_cache_limit(512 * 1024 * 1024)
@@ -163,8 +190,11 @@ def run_round(n: int, only: set[str] | None, takes: int, seconds: float = SOURCE
             continue
         builds = g.get("peak") is not None
         seed = SEED_BASE + 1000 * n + 31 * i
+        words = asked_words(g, key, extra)
+        if bpm and g.get("bpm"):
+            g = {**g, "bpm": bpm}
         t0 = time.time()
-        made = compose.compose(model, g["prompt"], seconds, g.get("bpm"),
+        made = compose.compose(model, words, seconds, g.get("bpm"),
                                cue if builds else None, seed=seed, takes=takes)
         took = round(time.time() - t0, 1)
         folder = os.path.join(TAKES, g["id"])
@@ -176,12 +206,12 @@ def run_round(n: int, only: set[str] | None, takes: int, seconds: float = SOURCE
             compose.write_wav(path, y)
             tempo = tempo_windows(y, g.get("bpm") or t.get("bpm"))
             t["sourceSeconds"] = seconds
-            v = verdict(g, t, tempo)
+            v = verdict({**g, "prompt": words}, t, tempo)
             line = {
                 "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "round": n, "genre": g["id"], "seed": t["seed"],
-                "rank": rank, "path": path, "secondsToMake": took, "words": g["prompt"],
+                "rank": rank, "path": path, "secondsToMake": took, "words": words, "askedKey": key, "extra": extra,
                 "bpm": g.get("bpm"), "cue": cue if builds else None, "sourceSeconds": seconds, "why": why,
-                "score": round(compose.score(t, seconds, coherence.asked_mode(g["prompt"])), 2),
+                "score": round(compose.score(t, seconds, coherence.asked_mode(words)), 2),
                 "pass": v["pass"], "failed": v["failed"], "lines": v["lines"], "tempo": tempo,
                 "lufs": (t.get("master") or {}).get("lufs"), "truePeak": (t.get("master") or {}).get("truePeak"),
                 "jump": t.get("jump"), "ends": t.get("ends"), "realEnding": t.get("realEnding"),
@@ -334,12 +364,15 @@ def main() -> None:
     ap.add_argument("--seconds", type=float, default=SOURCE_SECONDS, help="the source's length")
     ap.add_argument("--cue", type=float, default=SOURCE_CUE, help="where the source's biggest moment is asked for")
     ap.add_argument("--why", default="", help="what this round changed from the last, kept in the round log")
+    ap.add_argument("--key", help="a key to write the take in, e.g. 'D major' (a lever for key hold)")
+    ap.add_argument("--bpm", type=float, help="a tempo other than the genre's own (a lever for tempo hold)")
+    ap.add_argument("--extra", help="production words added to the genre's own for this round")
     a = ap.parse_args()
     only = set(a.only.split(",")) if a.only else None
     if a.what == "round":
         if a.n is None:
             ap.error("round needs its number")
-        run_round(a.n, only, a.takes, a.seconds, a.cue, a.why)
+        run_round(a.n, only, a.takes, a.seconds, a.cue, a.why, a.key, a.bpm, a.extra)
     elif a.what == "status":
         status()
     else:

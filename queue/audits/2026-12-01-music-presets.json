@@ -1,18 +1,36 @@
 {
   "feature": "Music presets: ready made tracks fitted to any edit",
   "epic": "video-sizzle",
-  "summary": "The Library's Music shelf now has a Presets header with six ready made tracks (Energetic, Epic, Dance, Tense epic, Drum and bass, Electronic). A double click puts one under the edit as one clip, rearranged from its own bars to the edit's length, building into its big moment and ending on its own final hit at the last frame, with no model and no wait.",
-  "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with a few seconds in it. Measured with Scripts/music-presets/measure-fits.py on every preset at 15, 30, 45 and 60 s (queue/audits/music-presets/fits-2026-12-01.json), and the walk music-presets-on-the-shelf-walk. The climb's every take is in queue/audits/music-presets/rounds.jsonl.",
+  "summary": "The Library's Music shelf now has a Presets header with seven ready made tracks (Energetic, Epic, Dance, Tense epic, Dubstep, Drum and bass, Electronic). A double click puts one under the edit as one clip, rearranged from its own bars to the edit's length, building into its big moment and ending on its own final hit at the last frame, with no model and no wait.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with a few seconds in it. Measured with Scripts/music-presets/measure-fits.py on every preset at 15, 30, 45 and 60 s (queue/audits/music-presets/fits-2026-12-01b.json, 28 of 28 pass), and the walk music-presets-on-the-shelf-walk. The climb's every take is in queue/audits/music-presets/rounds.jsonl.",
   "switched": {},
   "try": [
-    { "do": "Open a video, then Library > Catalog > Music. Under Make Music there is a Presets header.", "shot": "2026-12-01-music-presets-1-shelf.png" },
-    { "do": "Rest the pointer on Epic and click its play button: a 15 s arrangement of it plays. Click again to stop." },
-    { "do": "Double click Epic. It lands on a sound track as one clip as long as the edit (or its In to Out range).", "shot": "2026-12-01-music-presets-2-in-use.png" },
-    { "do": "Press Space and listen to the end: the last hit should ring out on the last frame, not stop mid note." },
-    { "do": "Put a marker where your reveal is, choose Sequence > Mark as Drop, then double click Tense epic: its big moment lands on that marker's bar." },
-    { "do": "Set In and Out 15 s apart (I, O) and double click Dance: the same track rearranged to 15 s." },
-    { "do": "Press Cmd-Z once: the music goes and the shelf stays." },
-    { "do": "Listen to the reel 'Music presets fitted to 30 s and 15 s' on the Reels page: each preset at 30 s then at 15 s." }
+    {
+      "do": "Open a video, then Library > Catalog > Music. Under Make Music there is a Presets header with seven tiles.",
+      "shot": "2026-12-01-music-presets-claim2-shelf.png"
+    },
+    {
+      "do": "Rest the pointer on Epic and click its play button: a 15 s arrangement of it plays. Click again to stop."
+    },
+    {
+      "do": "Double click Epic. It lands on a sound track as one clip as long as the edit (or its In to Out range).",
+      "shot": "2026-12-01-music-presets-2-in-use.png"
+    },
+    {
+      "do": "Press Space and listen to the end: the last hit should ring out on the last frame, not stop mid note."
+    },
+    {
+      "do": "Put a marker where your reveal is, choose Sequence > Mark as Drop, then double click Tense epic: its big moment lands on that marker's bar."
+    },
+    {
+      "do": "Set In and Out 15 s apart (I, O) and double click Dance: the same track rearranged to 15 s."
+    },
+    {
+      "do": "Press Cmd-Z once: the music goes and the shelf stays."
+    },
+    {
+      "do": "On the Reels page, listen to 'Music presets fitted to 30 s and 15 s' and 'Dubstep preset fitted to 30 s, then 15 s': each preset at 30 s then at 15 s."
+    }
   ],
   "evaluate": [
     "Do the 15 s versions sound like the same song cut by an editor, or can you hear where the bars were joined?",
@@ -21,10 +39,10 @@
     "Of the six, which would you actually put under a product reel, and which sound generated?"
   ],
   "rough": [
-    "Six genres reached the measured bar, seven did not after three rounds (181 takes): fun (its jump into the moment), dark epic, emotional epic, heroic epic, dubstep and trance (key held in under 80 per cent of windows, and dull or lurching seconds), and ambient (key and evenness). They keep climbing on this task (music-presets-that-build-a-library-of-scored-tra).",
+    "Seven genres reached the measured bar and six did not after ten rounds (334 takes). Claim 2 added levers to the climb (the key named in the words, a tempo the model actually plays, extra production words): Dubstep passed with its key named and 'one chord progression repeated throughout'; Trance passed once but in Eb minor, which the major rule (your words, 2026-11-29) fails. Still under the bar, best lines: Heroic epic (key held 5 of 6 windows or the jump at 2.3 dB, one line short every round), Fun (on the phrase), Trance (major and clear together), Emotional epic (clear), Dark epic (key held; a bright top asked for fixed its clear line, best score 50 after 41 to 45), Ambient (stopped rising: 29.4, 27.2, 29.9, then 6.4 with chords asked for). They keep climbing on this task (music-presets-that-build-a-library-of-scored-tra).",
     "Nobody has graded these by ear yet: the bar so far is measured (loudness, true peak, ending, one key, steady tempo, the jump, joins). The judged lines against real ad cues are this task's next listening round (music-presets-that-build-a-library-of-scored-tra).",
     "Sources are 30 s, so a 60 s fit repeats its opening and build bars rather than playing a second hit and breakdown; 60 s sources failed the bar on 12 of 13 genres in round 1. Chose 30 s because it passed six; a longer source per genre stays open on this task (music-presets-that-build-a-library-of-scored-tra).",
-    "Not yet built from the checklist: risers, impacts, whooshes and hits to place on a moment; set_fade and loop on loose sound clips; the four-mood reel under real pictures and the reel lab ads re-scored (music-presets-that-build-a-library-of-scored-tra).",
+    "Not built here, owned by other open tasks: risers, impacts, whooshes and hits (sound-effects-made-from-the-video-s-own-music-a); set_fade, loop and level on loose sound clips (every-reel-feature-photonz-already-has-is-reacha). The four-mood reel under real pictures and the reel lab ads re-scored stay on this task (music-presets-that-build-a-library-of-scored-tra).",
     "Some fits read the relative minor in a few windows (Dance at 45 s reads A minor against its C major): the same key, counted the same by the task's own rule.",
     "Listen on a preset tile plays a 15 s arrangement rather than a few seconds of each section in turn; it covers open, build, moment and ending in 15 s.",
     "No mock covers a presets shelf; it follows the Music shelf's existing tiles under a header of its own, the way More Styles sits under Title Pages.",
