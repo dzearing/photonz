@@ -417,8 +417,29 @@ def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: 
     sections[0]["bars"] = bars
     sections[0]["tempo"] = tempo
     sections[0]["phrase"] = {"origin": round(origin - skip, 3), "onCue": bool(on_phrase), "skip": round(skip, 3)}
+    # The take's own top, each second, so full band is judged by what the
+    # arrangement and master did to it, not by what the model wrote
+    # (shape.clarity).
+    sections[0]["hfRaw"] = [None if not np.isfinite(v) else round(float(v), 6) for v in shape.hf_shares(y)]
     # Not arranged (measuring only): the plan is answered for the score.
-    return (shape.arrange(y, sections, tempo, seed) if arrange else y), sections, cue["start"]
+    if not arrange:
+        return y, sections, cue["start"]
+    out = shape.arrange(y, sections, tempo, seed)
+    # A drum part the model brings in or takes out part way through a
+    # phrase is held to the phrase line (shape.holds), and the take played
+    # again with it.
+    held = shape.holds(out, sections, tempo)
+    if held:
+        sections[0]["holds"] = held
+        tried = shape.arrange(y, sections, tempo, seed)
+        # Only the holds that took their change away.
+        kept = shape.kept_holds(tried, sections, tempo, held)
+        sections[0]["holds"] = kept
+        if len(kept) == len(held):
+            out = tried
+        elif kept:
+            out = shape.arrange(y, sections, tempo, seed)
+    return out, sections, cue["start"]
 
 
 def phrase_strays(y: np.ndarray, plan: list[dict]) -> list[dict]:
@@ -469,6 +490,12 @@ def stretched_plan(plan: list[dict], rate: float, seconds: float) -> list[dict]:
         out[0]["bars"] = [round(b * rate, 3) for b in out[0]["bars"] if b * rate < seconds]
     if out and out[0].get("tempo"):
         out[0]["tempo"] = round(out[0]["tempo"] / rate, 3)
+    if out and out[0].get("hfRaw"):
+        raw = out[0]["hfRaw"]
+        out[0]["hfRaw"] = [raw[min(len(raw) - 1, int(i / rate))] for i in range(int(seconds))]
+    if out and out[0].get("holds"):
+        out[0]["holds"] = [{**h, "start": round(h["start"] * rate, 3), "end": round(h["end"] * rate, 3)}
+                           for h in out[0]["holds"]]
     return out
 
 
@@ -610,7 +637,10 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             plan = t.get("plan") or None
             c = shape.clarity(t["audio"], plan, steady=peak is None,
                               bars=plan[0].get("bars") if plan else None)
-            t["clear"] = bool(c["checks"].get("fullBand") and c["checks"].get("noLurch"))
+            # Ranked on every dark second, the model's own included (its
+            # dull intros are heard as muffled even though nothing here
+            # took the top away; shape.clarity's fullBand judges only that).
+            t["clear"] = bool(not c["darkSeconds"] and c["checks"].get("noLurch"))
             # On the phrase, as played: no part of the take's own plainly
             # arriving or leaving part way through a phrase (shape.changes).
             if plan:

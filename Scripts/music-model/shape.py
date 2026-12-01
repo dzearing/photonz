@@ -255,6 +255,85 @@ def changes(y: np.ndarray, beat: float, origin: float, seconds: float, *, quiet_
     return out
 
 
+# The most a part of the take is held back to its phrase line: as far as
+# the open holds the kick, out of the mix.
+HOLD_MOST = 24.0
+# Where the hats and cymbals are read and held (the change bands' top).
+HATS_HZ = 4000.0
+
+
+def holds(y: np.ndarray, sections: list[dict], bpm: float) -> list[dict]:
+    """Where the arranged take `y` still has a drum part of the model's own
+    (the kick and bass below 150 Hz, the drums' top above 4 kHz) plainly
+    arriving or leaving part way through a phrase (`changes`, STRAY_DB or
+    more, counted from the cue): that part held back, by the size of the
+    change (at most HOLD_MOST dB), from the beat it arrived on to the next
+    phrase line, or from the phrase line before to where it left. Only in
+    the open, a groove and a breakdown: a build is parts arriving, and a hit
+    or a lift plays as written. Each hold carries the change it answers
+    ("for": its time and band), so one that does not take it away can be
+    dropped (`kept_holds`). So the change
+    lands on the line by what plays, never a filter or a fade. Answers
+    [{"parts", "start", "end", "db"}] for the plan's first section's
+    "holds"; the mids are the music's own sound and are left alone."""
+    cue = next((s for s in sections if s.get("cue")), None)
+    if cue is None or not bpm:
+        return []
+    seconds = (y.shape[0] if y.ndim == 2 else len(y)) / SR
+    end = next((s for s in sections if s["kind"] == "end"), None)
+    until = end["start"] if end else seconds
+    beat = 60.0 / bpm
+    bar = 4 * beat
+    phrase = PHRASE * bar
+    out = []
+    for c in changes(y, beat, cue["start"], until):
+        if c["where"] != "stray" or abs(c["db"]) < STRAY_DB or c["band"] not in ("kick", "top"):
+            continue
+        k = math.floor((c["t"] - cue["start"]) / phrase + 1e-6)
+        before = cue["start"] + k * phrase
+        after = before + phrase
+        if c["db"] > 0:
+            # From the beat it arrives on, so its step there is taken away
+            # and the rest of the music before it is left as written.
+            a, b = c["t"], min(after, until)
+        else:
+            a, b = max(before, 0.0), c["t"]
+        # A hit or a lift plays as the model wrote it: a part it drops two
+        # bars into the hit, taken out from the hit's downbeat, took the hit
+        # with it (epic seed 138), and a kick it brings in half a bar late,
+        # held to the next line, left the lift without one (dark epic seed
+        # 262, 2026-12-01).
+        # A build is parts arriving: one the model brings in part way
+        # through it is the build doing its job, and held to the hit it
+        # flattened the build (dubstep, emotional epic, 2026-12-01).
+        if any(s["kind"] in ("hit", "lift", "end", "build", "rebuild") and s["start"] < b and a < s["end"]
+               for s in sections):
+            continue
+        if b - a < beat / 2:
+            continue
+        out.append({"parts": ["kick", "bass"] if c["band"] == "kick" else ["hats"],
+                    "start": round(a, 3), "end": round(b, 3), "db": -min(abs(c["db"]), HOLD_MOST),
+                    "for": {"t": c["t"], "band": c["band"]}})
+    return out
+
+
+def kept_holds(y: np.ndarray, sections: list[dict], bpm: float, held: list[dict]) -> list[dict]:
+    """Of the holds `held` that `y` (the take arranged with them) was played
+    with, the ones that took their change away: a change the parts cannot
+    reach (a synth's top read as the hats, a long sub read as the kick)
+    is left as it was, rather than holding back a part for nothing."""
+    cue = next((s for s in sections if s.get("cue")), None)
+    if cue is None or not held:
+        return []
+    seconds = (y.shape[0] if y.ndim == 2 else len(y)) / SR
+    end = next((s for s in sections if s["kind"] == "end"), None)
+    beat = 60.0 / bpm
+    left = [c for c in changes(y, beat, cue["start"], end["start"] if end else seconds)
+            if c["where"] == "stray" and abs(c["db"]) >= STRAY_DB]
+    return [h for h in held if not any(c["band"] == h["for"]["band"] and abs(c["t"] - h["for"]["t"]) <= beat
+                                       for c in left)]
+
+
 def phrase_origin(y: np.ndarray, beats: list[float], seconds: float) -> float:
     """A phrase line of the take (a downbeat that starts a PHRASE bar
     phrase): of the beats of a phrase, the one whose phrase lines the parts
@@ -473,7 +552,7 @@ def _tracks(sections: list[dict], times: np.ndarray, bar: float) -> dict:
     """Each part's gain (dB) at each frame time. In a build each part steps
     from its state at the build's start to its state at the end on the bar
     lines, a part arriving with every bar, never a fade."""
-    out = {k: np.zeros(len(times)) for k in PARTS}
+    out = {k: np.zeros(len(times)) for k in PARTS + ("hats",)}
     for s, (state0, state1) in zip(sections, _states(sections)):
         m = (times >= s["start"]) & (times < s["end"])
         span = max(s["end"] - s["start"], 1e-3)
@@ -498,6 +577,13 @@ def _tracks(sections: list[dict], times: np.ndarray, bar: float) -> dict:
             for part in PARTS:
                 out[part][m] = (prev[part] + state0[part]) / 2
         prev = _states([s])[0][1] if s["kind"] not in ("build", "rebuild") else BUILT
+    # The take's own parts held to the phrase line (`holds`): a part the
+    # model brings in part way through a phrase waits for the next line, one
+    # it takes out goes on the line before.
+    for h in (sections[0].get("holds") or []) if sections else []:
+        m = (times >= h["start"]) & (times < h["end"])
+        for part in h["parts"]:
+            out[part][m] += h["db"]
     # The last two beats of a build into a hit or lift drop the kick and the
     # bass (the riser and the rest play on), so the hit lands out of a
     # gap the way a producer cuts into a drop.
@@ -510,7 +596,7 @@ def _tracks(sections: list[dict], times: np.ndarray, bar: float) -> dict:
             out["bass"][m] = PRE_DROP_BASS
     # Joined over 40 ms, so a part comes in on its downbeat without a click.
     w = max(1, int(round(0.04 * SR / HOP)))
-    for part in PARTS:
+    for part in out:
         v = np.pad(out[part], w, mode="edge")
         out[part] = np.convolve(v, np.ones(2 * w + 1) / (2 * w + 1), mode="same")[w:-w]
     return out
@@ -539,8 +625,11 @@ def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1, end_
         return np.clip((np.log(hi) - np.log(np.maximum(f, 1.0))) / (np.log(hi) - np.log(lo)), 0, 1)[None, :]
 
     kick_band, bass_band = below(150.0, 300.0), below(110.0, 180.0)
+    # The hats and cymbals: the drums above HATS_HZ, held on their own when
+    # the model brings them in off the phrase (`holds`).
+    hats_band = 1 - below(HATS_HZ * 0.75, HATS_HZ)
     g = lambda part: (10 ** (tr[part] / 20))[:, None].astype(np.float32)
-    perc = kick_band * g("kick") + (1 - kick_band) * g("top")
+    perc = kick_band * g("kick") + (1 - kick_band) * g("top") * (1 + hats_band * (g("hats") - 1))
     harm = bass_band * g("bass") + (1 - bass_band)
     G = (pm * perc + (1 - pm) * harm).astype(np.float32)
     out = np.stack([_istft(S * G, n) for S in specs])
@@ -1191,7 +1280,27 @@ def clarity(y: np.ndarray, sections: list[dict] | None = None, steady: bool = Fa
     start = 0
     while start < min(2, n1) and l1[start] < med - FADE_IN_DB:
         start += 1
-    dull = [i for i in range(start, n1) if not silent[i] and hf[i] < floor and i + 1 <= tail]
+    dark = [i for i in range(start, n1) if not silent[i] and hf[i] < floor and i + 1 <= tail]
+    # Dull is a dark second WE made: with the model's own take's shares in
+    # the plan ("hfRaw", per second on this take's time line), a second is
+    # dull only where its share fell under HF_FLOOR of what the take had
+    # there (against the full sections' ratio, so the master's steady tone
+    # is not counted). A dark passage the model wrote (its low strings
+    # alone) is the music: 26 of 26 real library cues have 3 to 27 s under
+    # the absolute floor in their first minute (2026-12-01).
+    raw = (sections[0].get("hfRaw") if sections else None) or []
+    if raw:
+        rawv = np.array([np.nan if v is None else float(v) for v in raw], dtype=float)
+        ratio = lambda i: hf[i] / rawv[i] if i < len(rawv) and np.isfinite(rawv[i]) and rawv[i] > 0 else np.nan
+        rs = [ratio(i) for i in ref]
+        rs = [r for r in rs if np.isfinite(r)]
+        norm = float(np.median(rs)) if rs else 1.0
+        # Past the take's own shares, the absolute reading; where the take
+        # itself had no top (or no sound), the model wrote it so.
+        dull = [i for i in dark if i >= len(rawv)
+                or (np.isfinite(ratio(i)) and ratio(i) < HF_FLOOR * norm)]
+    else:
+        dull = dark
     hits = [s["start"] for s in full if s["start"] > 0]
     k = int(round(STEP_S * 10))
     lurches = []
@@ -1216,7 +1325,7 @@ def clarity(y: np.ndarray, sections: list[dict] | None = None, steady: bool = Fa
                           "lufs3": round(float(st3[min(len(st3) - 1, (i + 1) * 10 - 1)]), 1),
                           "hf": None if not np.isfinite(hf[i]) else round(float(hf[i]) * 100, 1)}
                          for i in range(n1)],
-           "dull": dull, "lurches": lurches}
+           "dull": dull, "darkSeconds": dark, "lurches": lurches}
     checks = {"fullBand": not dull, "noLurch": not lurches,
               "lra": out["lra"] <= (LRA_STEADY if steady or not full else LRA_MOST)}
     if not full and not steady:

@@ -363,7 +363,8 @@ def test_more_takes_only_while_none_is_full_band_and_steady():
 
     def fake_clarity(y, sections=None, steady=False, bars=None):
         ok = bool(y.max() > 0)
-        return {"checks": {"fullBand": ok, "noLurch": True}, "pass": ok}
+        return {"checks": {"fullBand": ok, "noLurch": True}, "pass": ok,
+                "dull": [] if ok else [0], "darkSeconds": [] if ok else [0]}
     try:
         compose.take, shape.clarity = fake, fake_clarity
         out = compose.compose(None, "uplifting pop, major key, instrumental", 20.0, takes=3, master=False)
@@ -569,6 +570,114 @@ def test_music_with_no_moment_rings_out_without_an_impact():
         return 10 * np.log10(P[f < 100].sum() + 1e-12)
     starts = range(int((20.0 - shape.RING_MOST) * SR), int(19.6 * SR), int(0.1 * SR))
     assert max(low(out, i) for i in starts) <= max(low(y, i) for i in starts) + 1.0
+
+
+
+def hats_at(y, bpm, start, stop, gain=1.2, seed=5):
+    """`y` with loud hats on the eighths from `start` to `stop` s: a part
+    the model brings in (or takes out) wherever it likes."""
+    rng = np.random.default_rng(seed)
+    n = len(y)
+    m = int(0.03 * SR)
+    hat = rng.standard_normal(m) * np.exp(-np.arange(m) / (0.006 * SR))
+    hat = np.fft.irfft(np.fft.rfft(hat) * (np.fft.rfftfreq(m, 1.0 / SR) > 4000), n=m) * gain
+    out = y.astype(np.float64).copy()
+    for b in np.arange(start, stop - 0.05, 30.0 / bpm):
+        a = int(b * SR)
+        out[a:a + m] += hat[: n - a, None] * 0.5
+    return out.astype(np.float32)
+
+
+def test_a_part_the_model_brings_in_mid_phrase_waits_for_the_line():
+    """The model brings the hats in (or takes them out) a bar after a phrase
+    line, where an editor would have them change on the line: in a held
+    back section the arrangement holds the arriving part back to the next
+    phrase line and takes a leaving one out on the line before, so the
+    change lands where the phrase does (the user, 2026-11-30: 'you just have
+    less elements and then you add elements'). On 2026-12-01 nine of 14 real
+    takes changed a part of their own part way through a phrase. A hit or a
+    lift plays as written."""
+    bpm, seconds, cue = 120.0, 50.0, 24.0
+    bars = bars_of(seconds, bpm, 0.0)
+    p = shape.plan(seconds, cue, bars)
+    assert [s["kind"] for s in p][:3] == ["open", "groove", "build"], p
+    end = next(s for s in p if s["kind"] == "end")["start"]
+    for start, stop, at, line in ((10.0, seconds, 10.0, 16.0), (0.0, 10.0, 10.0, 8.0)):
+        y = hats_at(made_up(seconds, bpm), bpm, start, stop)
+        plain = shape.arrange(y, [dict(s) for s in p], bpm, seed=3)
+        strays = [c for c in shape.changes(plain, 0.5, cue, end) if c["where"] == "stray" and abs(c["db"]) >= shape.STRAY_DB]
+        assert any(c["band"] == "top" and abs(c["t"] - at) <= 0.5 for c in strays), strays
+        held = shape.holds(plain, p, bpm)
+        assert any("hats" in h["parts"] and h["start"] <= at <= h["end"] for h in held), held
+        q = [dict(s) for s in p]
+        q[0]["holds"] = held
+        out = shape.arrange(y, q, bpm, seed=3)
+        ch = shape.changes(out, 0.5, cue, end)
+        assert not [c for c in ch if c["where"] == "stray" and abs(c["db"]) >= shape.STRAY_DB and c["t"] < cue], ch
+        # The hats step on the line (by the top band a bar either side).
+        E = shape._band_steps(out, [line - 2.0, line, line + 2.0])
+        assert abs(E[1][3] - E[0][3]) >= 6.0, (line, E)
+        # Outside the hold the part plays as written.
+        seg = lambda x: x[int(17 * SR):int(19 * SR)]
+        assert np.allclose(seg(out), seg(plain), atol=1e-3)
+    # In the lift the same late hats are left as the model wrote them.
+    y = hats_at(made_up(seconds, bpm), bpm, 34.0, seconds)
+    plain = shape.arrange(y, p, bpm, seed=3)
+    assert not [h for h in shape.holds(plain, p, bpm) if h["end"] > cue], shape.holds(plain, p, bpm)
+
+
+def test_a_hold_that_cannot_reach_its_change_is_dropped():
+    """A held synth tone up top arriving part way through a phrase reads as
+    the hats arriving, but holding the drums cannot take it away: that hold
+    is dropped rather than holding the hats back for nothing (dark epic's
+    top changes, 2026-12-01). The hats' own late arrival is kept."""
+    bpm, seconds, cue = 120.0, 50.0, 24.0
+    p = shape.plan(seconds, cue, bars_of(seconds, bpm, 0.0))
+    t = np.arange(int(seconds * SR)) / SR
+    tone = (0.05 * np.sin(2 * np.pi * 6000 * t) * (t >= 10.0)).astype(np.float32)
+    y = made_up(seconds, bpm) + np.stack([tone, tone], axis=1)
+    plain = shape.arrange(y, p, bpm, seed=3)
+    held = shape.holds(plain, p, bpm)
+    assert any(h["for"]["band"] == "top" and abs(h["for"]["t"] - 10.0) <= 0.5 for h in held), held
+    q = [dict(s) for s in p]
+    q[0]["holds"] = held
+    assert shape.kept_holds(shape.arrange(y, q, bpm, seed=3), q, bpm, held) == []
+    y = hats_at(made_up(seconds, bpm), bpm, 10.0, seconds)
+    held = shape.holds(shape.arrange(y, p, bpm, seed=3), p, bpm)
+    q = [dict(s) for s in p]
+    q[0]["holds"] = held
+    assert shape.kept_holds(shape.arrange(y, q, bpm, seed=3), q, bpm, held) == held
+
+def test_full_band_is_read_against_the_models_own_take():
+    """A dark open the model wrote (its strings alone, nothing above 4 kHz)
+    is the music, not a muffle: with the take's own high band shares in the
+    plan, only a second whose top WE took away is dull. Real cues have
+    such openings (26 of 26 library cues have 3 to 27 s under half their
+    loud seconds' top, 2026-12-01), so the absolute reading is reported,
+    not judged."""
+    bpm = 120.0
+    y = made_up(30.0, bpm).astype(np.float64)
+    X = np.fft.rfft(y[: 10 * SR], axis=0)
+    f = np.fft.rfftfreq(10 * SR, 1.0 / SR)
+    dark = y.copy()
+    dark[: 10 * SR] = np.fft.irfft(X / np.sqrt(1 + (f / 1500.0) ** 4)[:, None], n=10 * SR, axis=0)
+    dark = dark.astype(np.float32)
+    p = [{"kind": "build", "start": 0.0, "end": 10.0}, {"kind": "lift", "start": 10.0, "end": 30.0}]
+    # The model's own dark open: passes, and the reading is still reported.
+    q = [dict(s) for s in p]
+    q[0]["hfRaw"] = shape.hf_shares(dark).tolist()
+    c = shape.clarity(dark, q)
+    assert c["checks"]["fullBand"], c["dull"]
+    assert set(range(1, 9)) <= set(c["darkSeconds"]), c["darkSeconds"]
+    # A take with nothing at all up top there (its share 0) is the model's
+    # own dark too, not a second to divide by.
+    q[0]["hfRaw"] = [0.0 if i < 10 else v for i, v in enumerate(shape.hf_shares(y.astype(np.float32)).tolist())]
+    assert shape.clarity(dark, q)["checks"]["fullBand"]
+    # The same open muffled by us, from a full band take: fails.
+    q[0]["hfRaw"] = shape.hf_shares(y.astype(np.float32)).tolist()
+    c = shape.clarity(dark, q)
+    assert not c["checks"]["fullBand"], c
+    assert set(range(1, 9)) <= set(c["dull"]), c["dull"]
 
 
 if __name__ == "__main__":
