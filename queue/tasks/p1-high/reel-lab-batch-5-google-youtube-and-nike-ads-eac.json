@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-01T04:02:16.350Z",
-  "updated": "2026-12-01T04:02:16.353Z",
+  "updated": "2026-12-01T04:42:01.893Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by reel-lab-batch-4-microsoft-edge-loop-clipchamp-d on 2026-11-30. Start from queue/audits/2026-11-30-reel-lab-4/ (README, BRIEF.md, ADS.md, grades.json, REFS-*.md) and the working scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-4/<n>/ (copies of /tmp/reellab4/<n>/). Batch 4's lessons: research every brand first in parallel (one agent each: two films, facts, 6 to 14 clean clips, lockup), then build one at a time; a type face that matches the brand and is openly licensed (batch 4 installed Selawik, Microsoft's OFL stand-in for Segoe, after the user said SF Pro felt foreign; for Google check which of its faces are under OFL, for Nike use an open condensed grotesque), never the brand's own wordmark set as type; ffmpeg reads Photonz exports' audio 0.044 s late (an-exported-video-s-sound-lines-up-with-the-pict), so never shift sound to match ffmpeg; tune riser, impact and pops to the take's key; heroic epic took 334 takes to hold a key, epic 234 with none passing raw, so word the prompt for one key from the first batch; measure LUFS before the judge.",
@@ -18,12 +18,17 @@
     "Each graded by one judge on queue/audits/2026-11-29-reel-lab-2/RUBRIC.md against two of that brand's own films (found, cached under ~/Movies/Photonz Sizzle Masters/brand-refs/, measured as batch 4 did), and the judge's fixes applied once before the audit.",
     "Music: Photonz's own generator only, one song per ad, major unless the genre is tense, the two best takes per ad on the Listen page under the picture; each export near -14 to -16 LUFS.",
     "Private: every ad added with node queue/bin/reel-add.mjs --private and nothing from the ads (frames, sheets, logos, fonts) in git; the end card is the brand's own lockup cut from its film, shown once.",
-    "The audit leads with a one screen summary: grade per ad, distance from its references by line, what moved since batch 4. Before closing, file batch 6 unless the user has said stop or a batch averages 4.5 or more on every rubric line."
+    "The audit leads with a one screen summary: grade per ad, distance from its references by line, what moved since batch 4. Before closing, file batch 6 unless the user has said stop or a batch averages 4.5 or more on every rubric line.",
+    "Sound effects made the Scripts/reel-sfx way (few, from the take, never the same twice), and each ad's effect measures (level against the music, brightness, likeness, effects per bar) in the audit, every one inside the bar."
   ],
   "log": [
     {
       "t": "2026-12-01T04:02:16.352Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-01T04:42:01.892Z",
+      "note": "Sound effects: use the new way in queue/audits/2026-11-30-reel-lab-4/BRIEF.md and Scripts/reel-sfx/README.md (from reel-sound-effects-that-belong-to-the-music-vari): few, at story beats only, cut from the chosen take with derive.py, levelled and limited with the music by score.py into one score.wav, measured by measure.py; batch 4's ffmpeg clicks and /tmp/reellab4/sfx riser and impact are retired."
     }
   ]
 }

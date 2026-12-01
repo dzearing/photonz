@@ -1,0 +1,30 @@
+{
+  "id": "sound-effects-made-from-the-video-s-own-music-a",
+  "title": "Sound effects made from the video's own music: a tap, whoosh, riser or hit in its key, sound and room",
+  "goal": "Anyone adding a sound effect to a video (a person, a title, a transition or an agent) gets one cut from the music already on the timeline, so it is in the song's key and sound, sits in its room, is different every time it is placed and lands at a level that blends, instead of a synthesised beep or noise that jumps out.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 307.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-01T04:41:52.735Z",
+  "updated": "2026-12-01T04:41:52.738Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Filed by reel-sound-effects-that-belong-to-the-music-vari (2026-11-30). The method is proven offline in Scripts/reel-sfx/ (derive.py cuts the bank from a take with the production chain's own percussive split; score.py voices, rooms and levels each against the music; measure.py is the bar). On the Edge ad the take's own material beat the music model and a CC0 library on key fit and tone for every kind (audit 2026-11-30-reel-sound-effects-that-belong-to-the-music-vari.json). Titles today: Sources/PhotonzMedia/TitleSoundSynth.swift synthesises noise and two tones, which by construction fails the user's rule (never a bare synthesised sound) whenever a video has music; transitions-that-feel-expensive-a-modern-set-wit asks for whoosh and hit sounds from music presets and should take them from here. Port the derive/level logic to Swift (PhotonzMedia, Accelerate) with tests in PhotonzCore for the pure parts (which onset, which level).",
+  "acceptance": [
+    "Right-click on the timeline at a moment offers Add Sound Effect with Tap, Whoosh, Riser and Hit; each is made from the music on the timeline (a pluck or drum hit of it, its pads reversed and swept, its own hit chord reversed into a swell, its own downbeat an octave down) and placed on a sound track, one undo step",
+    "No two placed effects are the same sound: measured as no two correlating above 0.9 on the Edge re-cut plan (Scripts/reel-sfx/measure.py)",
+    "Each lands at a level against the music (tap about 5 dB under, whoosh 4 under, riser level, hit 2 over in its loudest 400 ms) and no more than 6 dB brighter above 4 kHz than the music there, measured on an export",
+    "The title Sounds switch and the transition sounds use the same effects when the video has music, and keep today's made sounds only when it has none",
+    "Agents reach it through an MCP tool (kind, moment) and the skill's sound step names it in place of asking make_music for effects"
+  ],
+  "log": [
+    {
+      "t": "2026-12-01T04:41:52.737Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": []
+}

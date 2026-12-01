@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 5,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T03:06:35.791Z",
-  "updated": "2026-12-01T04:03:39.897Z",
+  "updated": "2026-12-01T04:53:24.852Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-30, on the batch 4 reels: 'i like that there are sound effects, but, i think they're repetitive, don't really fit, don't sound like the medium, too jarring'.\n\nReproduced the cause from the builders' own files under ~/Movies/Photonz Sizzle Masters/reel-lab-4/: Photonz has no sound effects, so batch 4 chose (task log) to let builders make them with numpy/ffmpeg. Ad 4.1 (1/build_sound.py) places ONE click.wav five times (tab, book, compare, send) at volumeDB -1, ONE pop.wav three times at -1.5, ONE whoosh.wav three times; 3/sfx/make_sfx.py builds the riser and impact from bare sines and filtered noise. So the same sample repeats verbatim, the sounds are synthetic tones unrelated to the take's instruments, they are dry (no shared room with the music), and clicks sit near full level: exactly 'repetitive, don't fit, don't sound like the medium, jarring'. Not yet measured: the per effect loudness against the music (the acceptance asks for it).\n\nBatch 3's audit had the opposite fault: one riser and one boom per ad laid 10 to 18 dB under the music, inaudible. The target is between: few, audible, blended.\n\nRelated: titles-can-play-a-soft-whoosh-and-tick-as-they-b (done; synthesises its own whoosh and tick in the app, check those against the same bar and file if they fail). reel-lab-batch-4 is in progress: a USER NOTE has been logged on it. generated-music-goes-through-a-real-production-c owns the master chain these should pass through. Stable Audio can generate short effects from a prompt; the take's stems are the other source (Scripts/music-model/shape.py splits parts).",
@@ -39,6 +39,41 @@
     {
       "t": "2026-12-01T04:03:39.896Z",
       "note": "Reel lab batch 4 (2026-11-30), five ads: Photonz still has no sound effects, so every builder made its own clicks, pops, whooshes, riser and impact as wav files with ffmpeg. The shared impact sits on C# and flipped key windows to minor in two ads (Clipchamp, Designer), so builders retuned riser, impact and pops to the song's key by hand. The judge: every reveal now has an audible impact (sound line 3.0, batch 3 2.1), but tap clicks sat 9 to 15 dB under the music in all five ads and no ad dips the music before its reveal. Grades: queue/audits/2026-11-30-reel-lab-4/grades.json."
+    },
+    {
+      "t": "2026-12-01T04:29:33.604Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T04:42:02.068Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-01T04:52:53.566Z",
+      "note": "Reproduced: rebuilt 4.1 Edge's sound from its own document and files (matches the posted export to 23 dB under the mix). Before, per effect in its loudest 400 ms: 6 of 9 effects are the same file (likeness 1.00: three click2, three pop2), bars 3 and 4 hold two effects each, the riser sits 3.3 dB over the music, the whoosh 10.8 dB brighter. Fails 4 of 5 bars."
+    },
+    {
+      "t": "2026-12-01T04:52:53.646Z",
+      "note": "Sources compared on the Edge take (Scripts/reel-sfx/compare.py): the take's own material won every kind on key fit and tone (taps 0.70 / 10.6 dB vs model 0.45 / 16.4, CC0 Kenney UI 0.59 / 20.9, batch 4 synth 0.35 / 27.6; whoosh 0.79 / 8.0 vs model 0.76 / 11.4, CC0 swishes 0.62 / 9.2; impact 0.86 / 2.5 vs model 0.89 / 4.5). Music model second (12 effects in 10 s, about 7 GB, let go). CC0 last: cannot follow the key. Licences checked: OpenGameArt pages and the Kenney readme say CC0; nothing from them is used or committed."
+    },
+    {
+      "t": "2026-12-01T04:52:53.726Z",
+      "note": "Chose six effects at story beats (Compare my tabs 7.42, the cut to navy 9.375, the send 14.96, the tabs piling back 19.219, the swell and hit at 22.5) over batch 4's nine because the user asked for fewer and meaningful; dropped the book tap, the second and third pops and the whip whoosh. Chose a short room (0.6 s, 20 dB under) for all effects because the energetic chain adds no room of its own."
+    },
+    {
+      "t": "2026-12-01T04:52:53.805Z",
+      "note": "left rough: measured back out of the AAC export the 7.42 s tap reads 7.8 dB brighter than the music (2.7 on the effect itself) because AAC's coding error, about 20 dB under the music and bright, joins any quiet effect subtracted from an export; levels and likeness read the same either way. Not a thing a person hears, so no task. Windows 4.5 was already finished before this task, so it keeps batch 4's effects; batch 5 carries the new way."
+    },
+    {
+      "t": "2026-12-01T04:52:53.886Z",
+      "note": "Filed sound-effects-made-from-the-video-s-own-music-a (p1): the in-app feature (right-click Add Sound Effect, the title Sounds switch and transitions using it, an MCP tool). The title Sounds switch's synthesised whoosh and tick fail 'never a bare synthesised sound' by construction; folded into that task's checklist. Folded the new way into reel-lab-batch-5 (log + a checklist item) and transitions-that-feel-expensive (log)."
+    },
+    {
+      "t": "2026-12-01T04:53:24.850Z",
+      "note": "Edge ad 4.1 re-cut with six effects cut from its own song (plucks, pads, its own hit), voiced, roomed and limited with the music by the new Scripts/reel-sfx tools; passes every bar (worst level +2.0 dB vs 4.1's +3.3, brightness +3.5 vs +10.8, likeness 0.24 vs 1.00, one effect a bar vs two crowded bars). Take's own material beat the music model and a CC0 library on every kind. Pair on the Listen page under the picture, re-cut on the Reels page (private). Method in the reel lab brief, batch 5's checklist and the skill. Filed sound-effects-made-from-the-video-s-own-music-a for the app. Audit queue/audits/2026-11-30-reel-sound-effects-that-belong-to-the-music-vari.json; Scripts/test.sh green; commit e6ddc742e."
     }
-  ]
+  ],
+  "started": "2026-12-01T04:29:33.603Z",
+  "walks": [],
+  "completed": "2026-12-01T04:53:24.851Z"
 }
