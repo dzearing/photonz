@@ -92,7 +92,7 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                    bpm: 138),
         MusicGenre(id: "ambient", name: "Ambient",
                    words: "calm bright spa-like ambient background, soft shimmering synth pads with sparkling high bell tones "
-                       + "and gentle piano, clean modern production, slow and minimal, steady and even, hopeful, major key, "
+                       + "and gentle piano over a warm deep low pad, clean modern production, slow and minimal, steady and even, hopeful, major key, "
                        + "no drums, instrumental",
                    bpm: nil, builds: false),
         MusicGenre(id: "drum-and-bass", name: "Drum and bass",

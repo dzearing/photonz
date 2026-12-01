@@ -81,6 +81,8 @@ UNCLEAR_FIT = 0.35
 # a beat has no clear pulse (a sparse intro), so its tempo is not judged.
 LOOSE_BEATS = 0.08
 SILENT_LUFS = -40.0
+# An even take may close on a fade this long, which the evenness bar leaves out.
+CLOSING_FADE = 5.0
 OPENING_SILENCE = 1.0
 # Genres that may sit in a minor key (prompts.json ids); every other genre
 # is asked for uplifting music and fails a minor main key.
@@ -111,6 +113,35 @@ def fit_bpm(beats: np.ndarray) -> float:
     return 60.0 / slope
 
 
+# A tracked beat further than this share of a beat off the window's line is
+# the tracker caught on an accent between beats, not the tempo.
+STRAY_BEAT = 0.15
+
+
+def window_bpm(beats: np.ndarray) -> float:
+    """A window's tempo from a line through its beats, each placed at the
+    nearest sixteenth of the window's typical beat gap from the first, so a
+    beat the tracker pulled onto a syncopated sixteenth keeps its place
+    (then fitted again without any beat still STRAY_BEAT off the line). A
+    plain line through the beats in order tilted when the tracker slipped a
+    quarter beat onto sixteenths: every hit of a 89.9 BPM take sat on its
+    sixteenth grid, and its last window read 95.2 (emotional epic,
+    2026-12-01)."""
+    gap = float(np.median(np.diff(beats)))
+    idx = np.round((beats - beats[0]) / gap * 4) / 4
+    slope, icpt = np.polyfit(idx, beats, 1)
+    keep = np.abs(beats - (slope * idx + icpt)) <= STRAY_BEAT * slope
+    if keep.sum() >= 6 and not keep.all():
+        slope = np.polyfit(idx[keep], beats[keep], 1)[0]
+    return 60.0 / slope
+
+
+def take_tempo(whole: float, windows: list[float]) -> float:
+    """The take's tempo: what its clear windows agree on (their median), or
+    the line through every beat when no window has a clear pulse."""
+    return float(np.median(windows)) if windows else whole
+
+
 def looseness(beats: np.ndarray) -> float:
     """How far the beats stray from a straight line, in beats."""
     idx = np.arange(len(beats))
@@ -134,7 +165,13 @@ def analyse(path: str, may_be_minor: bool = True, even: bool = False) -> dict:
     for s in np.arange(0, max(dur - 4.99, 0.01), 10.0):
         b = beats[(beats >= s) & (beats < s + 10)]
         if len(b) >= 6 and looseness(b) <= LOOSE_BEATS:
-            windows_bpm.append(round(fit_bpm(b), 1))
+            windows_bpm.append(round(window_bpm(b), 1))
+    # The take's tempo is the one its clear windows agree on: a line through
+    # every beat leans on the loose ones (a sparse open, a breakdown) and
+    # read a steady 119.9 BPM take at 123.8 (tense epic, 2026-12-01), and a
+    # 20 s take whose one clear window ran at its asked 118 at 113.6, failing
+    # its windows against a tempo nothing in it plays.
+    tempo = take_tempo(tempo, windows_bpm)
     off = [w for w in windows_bpm if not same_tempo(w, tempo)]
     # Key per 5 s window, and the seam.
     chroma = librosa.feature.chroma_cqt(y=mono, sr=sr, hop_length=512)
@@ -249,9 +286,18 @@ def evenness(meter, y2: np.ndarray, dur: float) -> dict:
     """The ambient bar: held level, no swell, no crescendo into the end."""
     t3, st3 = score.short_term(meter, y2, window=3.0, hop=0.5)
     live = t3 >= 2.0 + 1.5  # after a fade in of at most 2 s (3 s windows centred)
+    # ...and before its closing fade of at most CLOSING_FADE seconds: the
+    # level falling from there to the end and never coming back is how a
+    # bed ends, not a swell (a 20 s take read "strays 21 dB" from its last
+    # 4.5 s alone, 2026-12-01).
+    live &= t3 < dur - CLOSING_FADE - 1.5
     s = st3[live] if live.any() else st3
     med = float(np.median(s))
     spread = float(np.max(np.abs(s - med))) if len(s) else 0.0
+    # The closing fade may only fall: anything in it above the median counts.
+    tail = st3[(t3 >= dur - CLOSING_FADE - 1.5)]
+    if len(tail):
+        spread = max(spread, float(np.max(tail - med)))
     t1, st1 = score.short_term(meter, y2, window=1.0, hop=0.25)
     rise = float(np.max(st1[4:] - st1[:-4])) if len(st1) > 4 else 0.0
     third = dur / 3

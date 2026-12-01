@@ -77,6 +77,10 @@ struct MusicGenreTests {
         for w in ["rise", "swell", "build", "riser", "impact", "drop", "arpeggio", "pulsing"] {
             #expect(!ambient.contains(w), "ambient says \(w)")
         }
+        // A low end under the bells: without one, 2 of 3 takes had nothing
+        // below 250 Hz (bass 37 dB under the whole) where real ambient cues
+        // sit about 5 dB under (2026-12-01).
+        #expect(ambient.contains("warm deep low pad"))
     }
 
     @Test func tempoIsTheGenresOwnOrLeftToTheModel() {

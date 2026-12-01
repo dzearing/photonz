@@ -29,6 +29,7 @@ ap.add_argument("--only")
 ap.add_argument("--takes", type=int, default=3)
 ap.add_argument("--bpm", type=float)
 ap.add_argument("--name-only", action="store_true")
+ap.add_argument("--seed-base", type=int, default=100, help="the set's seeds are this + 31 per request (100: the fixed set)")
 ap.add_argument("--no-arrange", action="store_true", help="one generation with no arrangement to the plan (the plan is still measured)")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -49,7 +50,7 @@ for i, p in enumerate(prompts):
         kw["arrange"] = False
     words = p["name"] if a.name_only else p["prompt"]
     bpm = a.bpm if a.name_only else (p.get("bpm") or a.bpm)
-    takes = compose.compose(model, words, p["seconds"], bpm, p["peak"], seed=100 + 31 * i, takes=a.takes, **kw)
+    takes = compose.compose(model, words, p["seconds"], bpm, p["peak"], seed=a.seed_base + 31 * i, takes=a.takes, **kw)
     t = takes[0]
     compose.write_wav(os.path.join(a.out, f"{p['id']}.wav"), t.pop("audio"))
     t.pop("beats", None)

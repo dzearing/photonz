@@ -546,12 +546,25 @@ def calibrate(files: list[str], out: str) -> dict:
     return ref
 
 
+# A take arranged to an energy plan (made.json "plan": a quiet open, a build,
+# the lift on the cue) has its level shaped on purpose, the way the reel's
+# picture asks: these lines read real cues' level, not a plan's, so a planned
+# take is not judged on them (decided by music-for-a-product-reel-builds-a-
+# quiet-open-a-r, 2026-11-30: quietest 3 s 10 dB under the loudest, the
+# breakdown 6 dB under the hit). The plan's own checks (shape.report) judge it.
+PLANNED_LINES = {"loudness.range", "structure.wander"}
+
+
 def judge(m: dict, ref: dict) -> list[dict]:
     lines = []
     for g, k, label, unit, side in LINES:
         r = ref["ranges"].get(f"{g}.{k}")
         v = value(m, g, k, ref["curve"])
         if r is None:
+            continue
+        if m.get("planned") and f"{g}.{k}" in PLANNED_LINES:
+            lines.append({"line": f"{g}.{k}", "label": label, "unit": unit, "side": side, "value": v,
+                          "min": r["min"], "max": r["max"], "inside": None, "planned": True})
             continue
         if v is None and k in ("onBar", "changesOnBar", "repeats", "keySteady", "beatSpread") and not m["structure"].get("pulse", True):
             lines.append({"line": f"{g}.{k}", "label": label, "unit": unit, "side": side, "value": None,
@@ -575,9 +588,12 @@ def print_report(m: dict, ref: dict | None) -> None:
         lines = judge(m, ref)
         inside = sum(1 for l in lines if l["inside"])
         na = sum(1 for l in lines if l["inside"] is None)
-        print(f"  inside the reference range on {inside} of {len(lines) - na} lines" + (f" ({na} n/a: no beat)" if na else ""))
+        planned = sum(1 for l in lines if l.get("planned"))
+        why = ", ".join(x for x in ((f"{na - planned} no beat" if na - planned else ""),
+                                     (f"{planned} planned shape" if planned else "")) if x)
+        print(f"  inside the reference range on {inside} of {len(lines) - na} lines" + (f" (n/a: {why})" if na else ""))
         for l in lines:
-            mark = "  " if l["inside"] else ("na" if l["inside"] is None else "!!")
+            mark = "  " if l["inside"] else ("pl" if l.get("planned") else "na" if l["inside"] is None else "!!")
             rng = {"low": f"at most {l['max']}", "high": f"at least {l['min']}"}.get(l.get("side"), f"{l['min']} to {l['max']}")
             print(f"  {mark} {l['label']:<42} {str(l['value']):>8} {l['unit']:<5}  ref {rng}")
     print("  bands (dB against the whole): " + "  ".join(f"{b} {m['bands'][b]}" for b, _, _ in BANDS))
@@ -602,6 +618,8 @@ def main() -> None:
     ap.add_argument("--json")
     ap.add_argument("--reference", default=REFERENCE)
     ap.add_argument("--prompts", help="a prompts.json: each file named for a prompt id is judged at that prompt's peak")
+    ap.add_argument("--made", help="a made.json (make-set.py): a take whose entry carries a plan is judged as planned "
+                                   "(PLANNED_LINES n/a); by default the made.json beside the files, if there is one")
     a = ap.parse_args()
     if a.command == "rejudge":
         # Judge measurements already taken (a --json file) against the
@@ -628,8 +646,13 @@ def main() -> None:
     asked = {}
     if a.prompts:
         asked = {p["id"]: p.get("peak") for p in json.load(open(a.prompts))}
+    made = a.made
+    if made is None and files and os.path.exists(os.path.join(os.path.dirname(files[0]), "made.json")):
+        made = os.path.join(os.path.dirname(files[0]), "made.json")
+    planned = {t["id"] for t in json.load(open(made)) if t.get("plan")} if made else set()
     for f in files:
         m = measure(f, asked.get(os.path.basename(f)[:-4], a.peak))
+        m["planned"] = os.path.basename(f)[:-4] in planned
         if ref:
             m["judged"] = judge(m, ref)
             m["inside"] = sum(1 for l in m["judged"] if l["inside"])
