@@ -16,7 +16,12 @@ import Foundation
 /// under the brand references, never a film orchestra (the user, 2026-11-30,
 /// on the Copilot ad: "the epic syphonic orchestra? wrong music"), and no
 /// genre asks for filter sweeps: the user never wants music muffled (the
-/// same day). The words are general production
+/// same day). Tense epic, heroic epic and dubstep ask for steady energy
+/// from the first bar rather than a build or a drop of the model's own:
+/// the reel plan builds by letting parts in, and a build the model writes
+/// lands where it likes, so their takes met the plan (the phrase line
+/// apart) in 9 of 18 tries with these words and 0 of 17 with the old
+/// (2026-12-01). The words are general production
 /// language for the genre, never a stored track, and any words still do:
 /// the menu only fills the request field.
 ///
@@ -65,8 +70,8 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                    bpm: 118),
         MusicGenre(id: "tense-epic", name: "Tense epic",
                    words: "epic modern anticipation, driving synth bass ostinato, ticking pulse, "
-                       + "rising synths and a few low strings, hybrid drums building momentum, confident and exciting, "
-                       + "resolving into a massive hit, instrumental",
+                       + "rising synths and a few low strings, hybrid drums with steady momentum from the first bar, "
+                       + "confident and exciting, instrumental",
                    bpm: 120),
         MusicGenre(id: "dark-epic", name: "Dark epic",
                    words: "dark epic modern hybrid trailer, heavy hybrid drums, deep distorted synth bass, "
@@ -80,11 +85,12 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                    bpm: 90),
         MusicGenre(id: "heroic-epic", name: "Heroic epic",
                    words: "heroic modern hybrid epic, driving pulsing synth bass, bold bright synth stabs, "
-                       + "big hybrid drums, a few cinematic strings, triumphant and powerful, major key, instrumental",
+                       + "big hybrid drums, a few cinematic strings, triumphant and powerful, major key, "
+                       + "steady driving energy from the first bar, instrumental",
                    bpm: 120),
         MusicGenre(id: "dubstep", name: "Dubstep",
-                   words: "modern melodic dubstep, heavy sub bass, growling wobble bass drop, half time drums, "
-                       + "risers, big and uplifting, major key, instrumental",
+                   words: "modern melodic dubstep, euphoric and uplifting, bright major key synth chords, heavy sub bass, "
+                       + "growling wobble bass, half time drums, big and uplifting, instrumental",
                    bpm: 140),
         MusicGenre(id: "trance", name: "Trance",
                    words: "driving modern cinematic trance, pulsing rolling bassline, tight drums, wide evolving synths, "

@@ -1,0 +1,26 @@
+{
+  "feature": "Reel music builds, pass 7: steady words for tense epic, heroic epic and dubstep",
+  "epic": "video-sizzle",
+  "summary": "Tense epic, heroic epic and dubstep now ask the model for steady energy from the first bar instead of a build or drop of its own, so the reel plan's build is the only one. On the 13 request set, every shape check is met by 7 of 12 build genres (was 5): tense epic and dubstep now pass everything, and dubstep reads major as its words ask.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured with Scripts/music-score/make-set.py (three ranked takes, as the app makes them) on the fixed seeds; set ~/Library/Caches/photonz-music-quality/sets/c13-words against c12-final.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video in Photonz Dev and choose Sequence > Make Music.", "shot": "2026-12-01-reel-music-pass-7-genre-sc.png" },
+    { "do": "Pick Tense epic in the Genre menu, leave Peak on Auto and click Make." },
+    { "do": "Play it from the start and listen to whether the climb into the big moment feels like one build." },
+    { "do": "Pick Dubstep, click Make and play it.", "shot": "2026-12-01-reel-music-pass-7-dubstep.png" },
+    { "do": "Watch the reel 'Tense epic and dubstep, steady words' on the Reels page, then its 'old words' partner.", "shot": "2026-12-01-reel-music-pass-7-tense-epic.png" }
+  ],
+  "evaluate": [
+    "Does tense epic still sound like anticipation before something big, now that it no longer asks the model for a massive hit of its own?",
+    "Does dubstep's build into its drop sound like parts arriving rather than a level change?",
+    "Is the new dubstep (C major, euphoric) the dubstep you would put under a product reel?"
+  ],
+  "rough": [
+    "Heroic epic's words also changed (2 of 6 offline takes met the plan, 0 of 5 before) but the take the ranking picked for the set still fails: no breakdown and a flat build.",
+    "Still failing in the set: dark epic (an unprepared rise and a range of 9.8 against 8), epic (range 8.3), emotional epic (range and phrase), drum and bass (flat build). Emotional epic is the model's own long crescendo, -30 to -11 LUFS over a minute, so its planned first hit lands in a quiet piano passage.",
+    "Tried and dropped: a fuller end of build, an accelerating build and a deeper pull back at the build's start each moved the build bars under 1 dB, inside the model's own bar to bar wobble; words asking epic, emotional epic, dark epic and drum and bass for full energy throughout turned 4 of 6 emotional and drum and bass takes minor.",
+    "Trance keeps its words: the user ruled out euphoric and major key trance on 29 Nov, and its takes already pass.",
+    "The close bar's 9 of 12 is not reached (7 of 12), and the user's grades of a 12 request round are still to come."
+  ]
+}

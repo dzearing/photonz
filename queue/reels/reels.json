@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-01-tense-epic-and-dubstep-steady-words.mp4",
+    "title": "Tense epic and dubstep, steady words",
+    "added": "2026-12-01T13:43:18.083Z",
+    "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+    "madeOn": "main plus this pass's words (0.26.0), make-set",
+    "kind": "after",
+    "notes": "Words ask for steady energy from the first bar so the plan's build is the only build. Listen for whether tense epic still feels like anticipation."
+  },
+  {
+    "file": "2026-12-01-tense-epic-and-dubstep-old-words.mp4",
+    "title": "Tense epic and dubstep, old words",
+    "added": "2026-12-01T13:43:18.025Z",
+    "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+    "madeOn": "main at cbf68b107 (0.26.0), make-set",
+    "kind": "before",
+    "notes": "The model writes its own build and drop: tense epic's build climbs late, dubstep's open and build wobble. Tense epic first, then dubstep."
+  },
+  {
     "file": "2026-12-01-trance-build-after-hats-and-snares-come-in-over-the-build.mp4",
     "title": "Trance build, after: hats and snares come in over the build",
     "added": "2026-12-01T11:38:58.983Z",
