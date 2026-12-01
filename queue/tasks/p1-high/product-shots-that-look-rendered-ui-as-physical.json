@@ -1,0 +1,34 @@
+{
+  "id": "product-shots-that-look-rendered-ui-as-physical",
+  "title": "Product shots that look rendered: UI as physical objects with light, material, depth of field and a pointer that presses",
+  "goal": "Microsoft's ads show app windows and buttons as physical objects: frosted glass panels tilted in 3D, soft lit materials, shallow focus, a large pointer pressing big buttons that give under it, on a styled set with props. Photonz should let a person (and an agent) build that look from their own screenshots and recordings, so our reels can reach that fidelity with our own material instead of borrowing the brands' footage. Start by measuring exactly which ingredients make the look, then build the ones Photonz lacks in order of how much they close the gap.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 7,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-01T15:48:28.270Z",
+  "updated": "2026-12-01T15:48:28.419Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-01: 'when i look at the microsoft ads, i see these beautiful cuts of arrows clicking large buttons, things looking like they are physical objects moving, that have materials and feel rendered. How are these things being created? How can we replicate them? does photonz need additional features to build that fidelity of content'.\n\nHow they are made (from the refs, not yet measured): the Designer films are studio 3D work (REFS-designer.md: the 2022 launch film was made by Microsoft's in house design team with the studio NotReal; frames carry 'Screens simulated'), so the UI is rebuilt from design files as layers and rendered in a 3D package with physical lights, materials and camera lens, then finished in a motion tool. They are not screen recordings.\n\nAlready in Photonz (done tasks): layers-can-turn-about-x-and-y-and-move-in-depth (2.5D under a camera), 3d-tilt-and-depth-can-be-keyed-and-tweaked-as-ea, motion-blur-on-titles-that-move-fast, a-recording-remembers-where-the-cursor-went-and (cursor path and clicks are stored), glass surfaces exist in the UI. Not found in Sources: depth of field (grep depthOfField: 0), any styled pointer layer, any lit material on layers, any 3D props; no SceneKit or RealityKit. Trap: do not reach for a full 3D engine first; most of the look may be 2.5D compositing (blur by depth, light and specular as layer effects, a pointer layer), which fits Core Image and Metal and keeps the app light (objectives: light on memory). Decide that from the study. Related: every-reel-lab-ad-shows-its-references-beside-it (wants our own material to fill at least half of each ad, which this enables).",
+  "acceptance": [
+    "Study first, measured, in an audit under queue/audits/: from the reference films already cached (brand-refs/designer 10-RZZyQ05w and LPBC-lP-LQM, the Copilot and Microsoft 365 refs), list each ingredient of the rendered look with frames and numbers: depth of field (blur against distance), tilt angles and camera moves, light (a soft key, a rim, specular highlights on glass edges), materials (frosted glass with refraction and edge light, matte plastic, soft shadows with contact shadow), the pointer (size against the window, press squash, click ripple, its own shadow and motion blur), button press depth, spring timing, props and set, and how UI is rebuilt as clean layers rather than screen captures. For each, say what Photonz already does (2.5D layers under a camera, keyed tilt and depth, motion blur on titles, recorded cursor and clicks, glass surfaces) and what is missing.",
+    "A side by side made in Photonz today, at Next defaults, of one reference beat (the Image Creator window on a pastel set, a pointer clicking Create) from our own capture of a real app, against the reference, scored on the same ingredient list, as the before.",
+    "Build the missing ingredients in order of the gap they close, each its own slice with its own measured bar and a before and after reel; at least the first slice lands in this task. Likely candidates (confirm by the study, do not assume): depth of field from layer depth under the camera; a light with soft key, rim and specular on layer edges, and a glass material with refraction; a pointer layer (large, styled, with press, ripple, shadow) that can follow a recording's own cursor and clicks; a button press (a region of a capture that sinks and springs back); a set with simple props (rounded shapes, tubes, rings) in the same 3D space.",
+    "Each ingredient reachable at Next defaults from the editor where a pro editor would look (an inspector section, a right-click on the layer), and through the MCP tools so an agent can use it.",
+    "The rebuilt reference beat made again with the new ingredients, side by side with the reference and the before, scored on the same list; the reel posted privately on the Reels page with its references.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-01T15:48:28.272Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-01T15:48:28.409Z",
+      "note": "seq 305 -> 7"
+    }
+  ]
+}
