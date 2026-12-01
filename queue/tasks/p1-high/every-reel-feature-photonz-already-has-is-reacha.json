@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-12-01T07:11:23.641Z",
+  "updated": "2026-12-01T08:34:21.186Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -99,8 +99,44 @@
     {
       "t": "2026-12-01T07:11:23.640Z",
       "note": "Reel lab 5 (2026-11-30): clip speed only in 25/50/100/200% steps for an agent (a 1.08x stretch on YouTube's view counter was not possible; the Nike builder first thought there was no speed at all, so set_speed is hard to find); make_music asked for takes 6 made 7 to 9 in a batch for all three builders and answers with every take so far."
+    },
+    {
+      "t": "2026-12-01T07:13:42.892Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T08:40:00.000Z",
+      "note": "Picked the slice reel labs 2 to 5 hit most: a still picture on a video (labs 2 and 3, eight ffmpeg stills), a recording's length as it lands (lab 3), Save As to a path (lab 3), a new track's id (lab 2), plus Library backgrounds and a clip's speed read back from the item 2 list."
+    },
+    {
+      "t": "2026-12-01T08:40:00.000Z",
+      "note": "Chose a new behind:true on add_clip over leaving a background on top like a person's drop: the probe frame at 3 s showed a background added with no track covering the recording, and every reel uses it as a backdrop."
+    },
+    {
+      "t": "2026-12-01T08:40:00.000Z",
+      "note": "Fixed the default picture track (lowest row holding a recording, then the lowest empty one) because behind made a-clip-added-with-no-track-named-goes-on-v1-not happen on every reel: the drill's first run put the next recording on the backdrop row and cut it."
+    },
+    {
+      "t": "2026-12-01T08:40:00.000Z",
+      "note": "Chose not to build close_document: EveryMenuCommandHasANameTests lists Close as left out on purpose (an agent works in documents it names and leaves windows to the person). Chose not to widen set_speed: a person also gets only the menu's steps (25 to 3000 percent), so 108 percent is not a reach gap."
+    },
+    {
+      "t": "2026-12-01T08:40:00.000Z",
+      "note": "Proof: Scripts/agent-reel-reach-drill.mjs 23 of 23 on the probe (stills, backdrop behind, background by name, recording length, track id, save_as). A 12 s sample built with the tools alone is on the Reels page (private: it shows the person's own desktop); I looked at its frames at 3 s (recording floating on the moving backdrop) and 9 s (logo card and word over it). Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-01T08:40:00.000Z",
+      "note": "Item 2 still not met, so this stays pending: title restyle (theme, font pair, energy, live backgrounds), caption look, click style, the 3D camera's panel values, a gradient fill, grade read-back, a ramp's blend, a picture fade's curve, a level segment's curve, EQ and compressor."
+    },
+    {
+      "t": "2026-12-01T08:34:21.114Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-01T08:34:21.185Z",
+      "note": "Slice shipped in d61886a15: add_clip takes stills, Library backgrounds (behind: true for a backdrop) and a recording's length; save_as; addedTracks; read_document speeds. Drill 23 of 23, suite green, audit queue/audits/2026-12-01-reel-reach-stills.json. Item 2 still open: title restyle, caption look, click style, camera values, gradient fill, grade read-back, ramp blend, fade and level curves, EQ."
     }
   ],
-  "started": "2026-11-29T01:03:24.945Z",
+  "started": "2026-12-01T07:13:42.891Z",
   "walks": []
 }
