@@ -20413,3 +20413,10 @@
 {"t":"2026-12-01T11:40:14.612Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-01T11:40:14.689Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-01T11:40:38.912Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 5 (419be22b6): builds now let the hats and snares in bar by bar; every shape check met 5 of 12 (was 4), flat builds 2 (was 5). Open: 9 of 12 needs the model's mid-phrase part changes (onPhrase) and the epic family's dark passages (fullBand) handled, then the user's 12 request Listen round."}
+{"t":"2026-12-01T11:41:06.172Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high"}
+{"t":"2026-12-01T12:46:38.418Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T12:46:38.497Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T12:46:38.577Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T12:46:38.657Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T12:46:38.737Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T12:46:38.817Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 6 (cbf68b107): drum parts the model brings in off the phrase in quiet sections now wait for the phrase line, and the clarity check fails only what we muffled (fullBand failures 4 -> 0 on the 13 set). Every check still 5 of 12; open: LRA, two unprepared rises, two flat builds, the model's own off-phrase changes, and dubstep and trance reading minor; then the user's 12 request round."}
