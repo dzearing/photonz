@@ -115,7 +115,7 @@ enum AgentWork {
             return answer
         case .setSound, .addLens, .setEffect:
             return try await AgentReelWork.answer(request)
-        case .makeMusic, .listMusicTakes, .placeMusic:
+        case .makeMusic, .listMusicTakes, .placeMusic, .listMusicPresets, .placeMusicPreset:
             return try await AgentMusicWork.answer(request)
         }
     }

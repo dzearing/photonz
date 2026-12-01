@@ -112,6 +112,8 @@ public enum AgentRequest: Hashable, Sendable {
     case makeMusic(document: String?, call: AgentMusicCall)
     case listMusicTakes(document: String?)
     case placeMusic(document: String?, take: Int)
+    case listMusicPresets
+    case placeMusicPreset(document: String?, call: AgentMusicPresetCall)
     // The product-shot pointer (`AgentPointer.swift`)
     case addPointer(document: String?, call: AgentPointerCall)
 }
@@ -331,7 +333,7 @@ public enum AgentTools {
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
     ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools
-        + musicTools + pointerTools
+        + musicTools + musicPresetTools + pointerTools
 
     /// Slice 3: build a picture out of real layers and export it.
     static let drawingTools: [AgentTool] = [

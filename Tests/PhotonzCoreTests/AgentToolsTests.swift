@@ -30,7 +30,7 @@ struct AgentToolsTests {
             "change_part", "restyle_icon",
             "set_keys", "remove_keys", "change_keys", "set_timing",
             "set_sound", "add_lens", "set_effect",
-            "make_music", "list_music_takes", "place_music",
+            "make_music", "list_music_takes", "place_music", "list_music_presets", "place_music_preset",
             "add_pointer",
         ])
     }

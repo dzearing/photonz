@@ -225,7 +225,7 @@ in 10 of 10 (4 by the music alone, 6 with the build mixed under).
   others. A take lands at the In mark (or the start) on the first sound track
   free for its length, named "Music, take N", as one undo step; Use replaces it
   in place, also one step.
-* **Agents**: `make_music`, `list_music_takes`, `place_music`
+* **Agents**: `make_music`, `list_music_takes`, `place_music`; the ready made presets through `list_music_presets` and `place_music_preset` (see "Presets" below)
   (`MusicMaking.swift`, `AgentMusicWork`), each take answered with its `bpm`
   and `beats`. The shipped skill's reel recipe scores with `make_music`, falling
   back to a loop only when the model is not set up.
@@ -425,3 +425,40 @@ are the judge there.
 
 * Any marker name but Drop from a person's hand: the model takes any name
   (`nameMarker`), and only Mark as Drop sets one.
+
+
+## Presets: ready made music, fitted to any edit
+
+Photonz ships a few finished tracks per sizzle genre (`Resources/MusicPresets`,
+AAC plus `presets.json`), so a person or an agent gets good music with no
+model download and no wait.
+
+* **Made by the climb** (`Scripts/music-presets/climb.py`): per genre, takes
+  from this model with the genre's own words, rounds of generate, measure,
+  keep the best and change what lost (length, seeds), every take's numbers in
+  `queue/audits/music-presets/rounds.jsonl`. A take ships only when it passes
+  the bar: -14 LUFS within 1 LU, true peak at or under -1 dBTP, a real ending,
+  one song (key held in 80 per cent of windows, the asked mode, a clear key,
+  no stumble, tempo within 3 per cent in every 10 s window), full band with no
+  lurch, parts arriving on the phrase, and a jump of 3 dB or more into the
+  cue (Ambient: even, no swell, held tones). `climb.py export` writes the
+  passing ones.
+* **Fitted, never regenerated** (`MusicPreset.fit`, PhotonzCore): the
+  preset's own bars in another order. It keeps the opening, keeps the build
+  into the moment, shortens or repeats the bars between on section and
+  phrase lines, puts the moment on the bar nearest where the edit asks (Drop
+  marker, end card, else in proportion), and lands its final hit so the ring
+  ends on the edit's last frame (a beat of the pickup may be left out to do
+  it; a fade, at most a beat, only over the ring). Every join is on a bar
+  line, crossed in 12 ms (1.5 s for Ambient's held tones).
+* **One clip** (`MusicPresetRender`, PhotonzMedia): the fit is written to one
+  WAV in the takes folder and placed as one clip on one sound track, in place
+  of the music there, one undo step.
+* **Measured as heard**: `PHOTONZ_PRESET_FITS=<dir>` runs
+  `MusicPresetFitStudyTests` (every preset at 15, 30, 45 and 60 s) and
+  `Scripts/music-presets/measure-fits.py <dir>` reads each fit's loudness,
+  true peak, jump into the moment, ending and joins.
+* **Licence**: the Stability AI Community License gives the person
+  generating ownership of the outputs, which are not Derivative Works, so the
+  presets ship in the app and may be used in commercial videos; the model's
+  NOTICE travels beside them.

@@ -66,7 +66,8 @@ extension EditorState {
             transitions: experiments.transitionsAtACutEnabled ? ClipTransitionKind.allCases : [],
             pictures: timelineTakesPictures ? DocumentMedia.entriesOf(documentMediaItems) : [],
             components: componentEntries,
-            music: canMakeMusic ? music.shelf : nil)
+            music: canMakeMusic ? music.shelf : nil,
+            musicPresets: musicPresetShelf)
     }
 
     /// The moving background the picked tile is, nil for any other tile.

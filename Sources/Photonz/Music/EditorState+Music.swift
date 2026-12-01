@@ -37,6 +37,8 @@ final class EditorMusic {
     /// Which take is under the edit, and as which clip.
     private(set) var placedTake: Int?
     private(set) var placedClip: UUID?
+    /// Which ready made preset is under the edit, when one is (`MusicPresets`).
+    private(set) var placedPresetID: String?
     /// Why the last request came to nothing, in one line.
     var trouble: String?
 
@@ -78,6 +80,14 @@ final class EditorMusic {
     fileprivate func placed(_ take: Int?, as clip: UUID?) {
         placedTake = take
         placedClip = clip
+        placedPresetID = nil
+    }
+
+    /// A preset went under the edit in place of the music there.
+    func placedPreset(_ id: String, as clip: UUID) {
+        placedTake = nil
+        placedClip = clip
+        placedPresetID = id
     }
 
     /// Seconds still to go, for the sheet's bar.

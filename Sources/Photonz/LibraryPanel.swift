@@ -624,6 +624,9 @@ struct LibraryPanel: View {
             } else if let index = VideoCatalog.musicTake(id: item.id),
                       editorState.music.shelf.indices.contains(index) {
                 LibraryMusicTakeTile(index: index, take: editorState.music.shelf[index])
+            } else if let presetID = VideoCatalog.musicPreset(id: item.id),
+                      let preset = editorState.musicPresetShelf.first(where: { $0.id == presetID }) {
+                LibraryMusicPresetTile(preset: preset)
             }
         case .callouts, .endCards:
             EmptyView()

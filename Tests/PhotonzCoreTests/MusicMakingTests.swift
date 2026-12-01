@@ -125,6 +125,34 @@ struct MusicMakingTests {
         #expect(try Self.refusal("place_music", #"{"take": 0}"#)?.contains("take") == true)
     }
 
+    @Test("list_music_presets and place_music_preset reach the ready made music")
+    func presetsAreReached() throws {
+        #expect(try Self.request("list_music_presets", #"{}"#).get() == .listMusicPresets)
+        guard case .placeMusicPreset(let doc, let call) = try Self.request(
+            "place_music_preset", #"{"document": "d2", "preset": "Epic", "seconds": 30, "peakSeconds": 20}"#).get()
+        else { Issue.record("not place_music_preset"); return }
+        #expect(doc == "d2")
+        #expect(call == AgentMusicPresetCall(preset: "Epic", seconds: 30, peakSeconds: 20))
+        guard case .placeMusicPreset(_, let plain) = try Self.request("place_music_preset", #"{"preset": "ambient"}"#).get()
+        else { Issue.record("not place_music_preset"); return }
+        #expect(plain == AgentMusicPresetCall(preset: "ambient"))
+        #expect(try Self.refusal("place_music_preset", #"{}"#)?.contains("preset") == true)
+        #expect(try Self.refusal("place_music_preset", #"{"preset": "epic", "seconds": 2}"#)?.contains("4") == true)
+        #expect(try Self.refusal("place_music_preset", #"{"preset": "epic", "seconds": 400}"#)?.contains("380") == true)
+    }
+
+    @Test("a preset is found by its id or its name, any case")
+    func presetFoundByName() {
+        let p = MusicPreset(id: "tense-epic", genre: "tense-epic", name: "Tense epic", file: "tense-epic.m4a",
+                            seconds: 60, soundEnds: 59.9, bpm: 120, beatsPerBar: 4, bars: [0, 2], sections: [],
+                            cueBar: nil, endBar: 1, joinFade: 0.012)
+        let library = MusicPresetLibrary(presets: [p])
+        #expect(library.preset(named: "tense-epic")?.id == "tense-epic")
+        #expect(library.preset(named: "Tense Epic")?.id == "tense-epic")
+        #expect(library.preset(named: " tense epic ")?.id == "tense-epic")
+        #expect(library.preset(named: "horror") == nil)
+    }
+
     @Test("A call is tidied into what the model is sent, length from the edit when not said")
     func callBecomesARequest() throws {
         let call = AgentMusicCall(prompt: "playful", bpm: 128, peakSeconds: 12, takes: 2)

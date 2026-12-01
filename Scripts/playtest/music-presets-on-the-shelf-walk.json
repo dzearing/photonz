@@ -1,0 +1,50 @@
+{
+  "out": "/tmp/photonz-playtest/music-presets-on-the-shelf-walk",
+  "seed": "The ready made music presets, at Next defaults with no switch touched and no music model needed: in a video, Library > Catalog > Music has a Presets header with one tile per preset Photonz ships (Energetic first). A double click on Energetic, by pointer, puts it under the edit as ONE clip on one sound track, fitted to the In to Out length (12 s here) so it ends on its own final hit at the Out mark; its tile wears a check, and one undo takes it away. place_music_preset then puts it under at 20 s with its moment at 14 s, again as one clip. Task music-presets-that-build-a-library-of-scored-tra.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openLongTalk" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 12}" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "o", "comment": "Mark Out at 0:12, Premiere's O" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "home" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "action", "action": "showLibrary" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "press", "control": "Catalog" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "press", "control": "Music" },
+    { "do": "wait", "seconds": 0.8 },
+
+    { "do": "describe", "stage": "1-presets-on-the-shelf", "note": "THE FIRST TEST: under Make Music, a Presets header with the shipped presets, Energetic among them" },
+    { "do": "expect", "control": "Make Music", "present": true },
+    { "do": "expect", "control": "Music preset Energetic", "present": true },
+    { "do": "snapshot", "name": "1-presets-on-the-shelf" },
+
+    { "do": "press", "control": "Music preset Energetic", "count": 2, "comment": "a double click by pointer on the tile's face" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "describe", "stage": "2-energetic-in-use", "note": "THE SECOND TEST: Energetic is under the edit as one clip from 0:00 to 0:12, the In to Out length, and its tile wears the check" },
+    { "do": "expectClip", "clip": "Music, Energetic", "startsAt": 0.0, "endsAt": 12.0, "count": 1 },
+    { "do": "snapshot", "name": "2-energetic-in-use" },
+
+    { "do": "agentTool", "tool": "undo" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "describe", "stage": "3-undone", "note": "one undo took it away; the preset stays on the shelf" },
+    { "do": "expectClip", "clip": "Music, Energetic", "count": 0 },
+    { "do": "expect", "control": "Music preset Energetic", "present": true },
+
+    { "do": "agentTool", "tool": "list_music_presets" },
+    { "do": "agentTool", "tool": "place_music_preset", "arguments": "{\"preset\": \"energetic\", \"seconds\": 20, \"peakSeconds\": 14}",
+      "comment": "an agent puts it under at 20 s with its moment at 14 s" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "describe", "stage": "4-placed-by-an-agent", "note": "THE THIRD TEST: one clip, 0:00 to 0:20" },
+    { "do": "expectClip", "clip": "Music, Energetic", "startsAt": 0.0, "endsAt": 20.0, "count": 1 },
+    { "do": "snapshot", "name": "4-placed-by-an-agent" }
+  ]
+}

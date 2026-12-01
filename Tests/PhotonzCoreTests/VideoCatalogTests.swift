@@ -267,6 +267,31 @@ struct VideoCatalogMusicTests {
         #expect(all.flatMap(\.items).count == 3)
     }
 
+    @Test("the ready made presets sit under their own Presets header after the takes")
+    func presetsUnderTheirOwnHeader() throws {
+        let presets = [VideoCatalogMusicPreset(id: "epic", name: "Epic", bpm: 110),
+                       VideoCatalogMusicPreset(id: "ambient", name: "Ambient", bpm: nil)]
+        let made = VideoCatalog.assemble(titles: [], backgrounds: [], transitions: [], pictures: [], components: [],
+                                         music: [VideoCatalogMusicTake(words: "Calm", seconds: 30, bpm: nil)],
+                                         musicPresets: presets)
+        let music = made.items.filter { $0.category == .music }
+        #expect(music.map(\.id) == [VideoCatalog.makeMusicID, VideoCatalog.musicTakeID(0),
+                                    VideoCatalog.musicPresetID("epic"), VideoCatalog.musicPresetID("ambient")])
+        #expect(music[2].entry.name == "Epic")
+        #expect(music[2].entry.detail == "Preset · 110 BPM")
+        #expect(music[3].entry.detail == "Preset · Even")
+        #expect(VideoCatalog.musicPreset(id: music[2].id) == "epic")
+        #expect(VideoCatalog.musicPreset(id: VideoCatalog.musicTakeID(0)) == nil)
+        #expect(VideoCatalog.musicTake(id: music[2].id) == nil)
+        let groups = made.groups(category: .music, query: "", builtForVideoOnly: true)
+        #expect(groups.map(\.title) == ["Music", VideoCatalog.musicPresetsHeader])
+        #expect(groups[1].items.count == 2)
+        // A search for the genre finds its preset.
+        #expect(made.groups(category: nil, query: "ambient", builtForVideoOnly: true).flatMap(\.items).map(\.id)
+                == [VideoCatalog.musicPresetID("ambient")])
+        for item in music { #expect(item.entry.detail.count <= 30) }
+    }
+
     @Test("the chip and tile copy stay inside the chrome budget, with no em dash")
     func copyIsShort() {
         #expect(VideoCatalogCategory.music.title == "Music")

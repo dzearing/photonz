@@ -163,6 +163,16 @@ cp Scripts/music-model/server.py Scripts/music-model/compose.py Scripts/music-mo
    Scripts/music-model/LICENSE-Stability-AI-Community.md Scripts/music-model/LICENSE-Gemma.md \
    Scripts/music-model/NOTICE "$APP/Contents/Resources/MusicModel/"
 
+# The ready made music presets (Scripts/music-presets/climb.py export): their
+# audio and the manifest the Library's Music shelf and place_music_preset read.
+# Made with the same model, so its notice travels beside them.
+rm -rf "$APP/Contents/Resources/MusicPresets"
+if [[ -f Resources/MusicPresets/presets.json ]]; then
+  mkdir -p "$APP/Contents/Resources/MusicPresets"
+  cp Resources/MusicPresets/presets.json Resources/MusicPresets/*.m4a "$APP/Contents/Resources/MusicPresets/" 2>/dev/null || true
+  cp Scripts/music-model/NOTICE "$APP/Contents/Resources/MusicPresets/NOTICE"
+fi
+
 # The agent server and skill (docs/design/agent-mcp.md, "Install"): the small
 # bridge program an agent's MCP client runs, and the Photonz skill, which
 # Settings > Agents installs into Claude Code and Copilot. Built by the same

@@ -109,6 +109,35 @@ public struct AgentMusicCall: Hashable, Sendable {
     }
 }
 
+/// A place_music_preset call: which preset, how long, and where its biggest
+/// moment lands (nil: the edit's Drop marker, else its end card, else where
+/// it falls in the preset).
+public struct AgentMusicPresetCall: Hashable, Sendable {
+    public var preset: String
+    public var seconds: Double?
+    public var peakSeconds: Double?
+
+    public init(preset: String, seconds: Double? = nil, peakSeconds: Double? = nil) {
+        self.preset = preset
+        self.seconds = seconds
+        self.peakSeconds = peakSeconds
+    }
+
+    /// The shortest edit a preset fits: an opening, a bar or two and its ending.
+    public static let shortestSeconds = 4.0
+}
+
+extension MusicPresetLibrary {
+    /// The preset `words` names, by its id or its name, any case or spacing.
+    public func preset(named words: String) -> MusicPreset? {
+        func plain(_ s: String) -> String {
+            s.lowercased().replacingOccurrences(of: "-", with: " ").split(separator: " ").joined(separator: " ")
+        }
+        let asked = plain(words)
+        return presets.first { plain($0.id) == asked || plain($0.name) == asked }
+    }
+}
+
 extension AgentTools {
 
     static let musicTools: [AgentTool] = [
@@ -140,7 +169,23 @@ extension AgentTools {
             ], required: ["take"])),
     ]
 
-    static let musicToolNames: Set<String> = Set(musicTools.map(\.name))
+    static let musicPresetTools: [AgentTool] = [
+        AgentTool(
+            name: "list_music_presets",
+            description: "The ready made music Photonz ships (Library > Music > Presets), made with the music model and checked to hold its key, tempo and loudness: each preset's id, name, tempo, key and sections. place_music_preset puts one under an edit at any length, with no model and no wait.",
+            inputSchema: schema([:])),
+        AgentTool(
+            name: "place_music_preset",
+            description: "Put a music preset under the edit as one clip on one sound track, in place of the music there now, as one undo step. It is arranged to the length from its own bars: it starts with the music, builds into its biggest moment at peakSeconds, and ends on its own final hit at the end. Answers the clip, its tempo, and where its sections, bars, beats, biggest moment and final hit land.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+                "preset": ["type": "string", "description": "The preset's id or name from list_music_presets, such as \"epic\" or \"Tense epic\"."],
+                "seconds": ["type": "number", "minimum": 4, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
+                "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts. Left out: a marker named Drop, else the start of the end card, else where it falls in the preset."],
+            ], required: ["preset"])),
+    ]
+
+    static let musicToolNames: Set<String> = Set((musicTools + musicPresetTools).map(\.name))
 
     static func musicRequest(_ name: String, _ args: [String: AgentJSON],
                              document: String?) -> Result<AgentRequest, AgentToolError> {
@@ -171,6 +216,18 @@ extension AgentTools {
             return .success(.makeMusic(document: document, call: call))
         case "list_music_takes":
             return .success(.listMusicTakes(document: document))
+        case "list_music_presets":
+            return .success(.listMusicPresets)
+        case "place_music_preset":
+            let preset = args["preset"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !preset.isEmpty else { return fail("say which preset, by its id or name from list_music_presets.") }
+            let seconds = args["seconds"]?.doubleValue
+            if let seconds, seconds < AgentMusicPresetCall.shortestSeconds {
+                return fail("seconds must be at least 4, room for an opening and an ending.")
+            }
+            if let seconds, seconds > MusicRequest.longestSeconds { return fail("seconds is at most 380.") }
+            return .success(.placeMusicPreset(document: document, call: AgentMusicPresetCall(
+                preset: preset, seconds: seconds, peakSeconds: args["peakSeconds"]?.doubleValue)))
         case "place_music":
             guard let take = args["take"]?.intValue, take >= 1 else { return fail("say which take, counting from 1.") }
             return .success(.placeMusic(document: document, take: take))

@@ -580,6 +580,7 @@ struct AgentReachTests {
         "LibraryClipTile.swift › body (right-click)": "A Library clip tile",
         "LibraryTitleTile.swift › body (right-click)": "A Library title tile",
         "LibraryMusicTile.swift › body (right-click)": "A Library music tile",
+        "LibraryMusicPresetTile.swift › body (right-click)": "A Library music preset tile",
         "MeasurementsListView.swift › row (right-click)": "A row of the measurements list",
         "MotionListInspector.swift › body (right-click)": "A motion row",
         "PropertyKeysInspector.swift › body (right-click)": "A row of Properties",
@@ -696,6 +697,8 @@ struct AgentReachTests {
         LibraryTitleTile.swift › body (right-click) :: "Insert at Playhead" | command: insert_title
         LibraryMusicTile.swift › body (right-click) :: isPlaying ? "Stop" : "Listen" | leftOut: plays a take for a person's ears; list_music_takes answers each take's tempo and beats
         LibraryMusicTile.swift › body (right-click) :: "Use in Edit" | place_music.take
+        LibraryMusicPresetTile.swift › body (right-click) :: isPlaying ? "Stop" : "Listen" | leftOut: plays a preset for a person's ears; list_music_presets answers each preset's tempo, key and sections
+        LibraryMusicPresetTile.swift › body (right-click) :: "Use in Edit" | place_music_preset.preset
         LibraryTitleTile.swift › body (right-click) :: "Delete Preset" | notYet: removing a saved title preset
         MeasurementsListView.swift › row (right-click) :: MenuToggleNames.layerVisible | set_layer.visible
         TimelineCameraRow.swift › lane :: "Show Camera Settings" | leftOut: look
@@ -942,7 +945,7 @@ struct AgentReachTests {
         "SpeedInspector.swift", "SoundInspector.swift", "SoundEffectsInspector.swift", "CaptionsInspector.swift",
         "CaptionStyleInspector.swift", "TransitionInspector.swift", "TransitionsGroup.swift", "ZoomInspector.swift",
         "TrackInspector.swift", "ClickEffectRows.swift", "TitleRestyleInspector.swift", "TitleBackgroundPicker.swift",
-        "LibraryTitleTile.swift", "LibraryCatalogTiles.swift", "LibraryMusicTile.swift",
+        "LibraryTitleTile.swift", "LibraryCatalogTiles.swift", "LibraryMusicTile.swift", "LibraryMusicPresetTile.swift",
     ]
 
     @Test("The count the audit reports")

@@ -91,6 +91,20 @@ public struct VideoCatalogMusicTake: Hashable, Sendable {
     }
 }
 
+/// A ready made music preset as the Music shelf shows it: its genre's name
+/// and its tempo (nil for held tones with no beat).
+public struct VideoCatalogMusicPreset: Hashable, Sendable {
+    public let id: String
+    public let name: String
+    public let bpm: Double?
+
+    public init(id: String, name: String, bpm: Double?) {
+        self.id = id
+        self.name = name
+        self.bpm = bpm
+    }
+}
+
 /// One tile in the catalog: the entry the shelf captions and searches, and
 /// the kind it is filed under.
 public struct VideoCatalogItem: Identifiable, Hashable, Sendable {
@@ -142,6 +156,26 @@ public struct VideoCatalog: Hashable, Sendable {
     private static let backgroundPrefix = "catalog.background."
     private static let transitionPrefix = "catalog.transition."
     private static let musicTakePrefix = "catalog.music.take."
+    private static let musicPresetPrefix = "catalog.music.preset."
+
+    /// The header the ready made music sits under on the Music shelf.
+    public static let musicPresetsHeader = "Presets"
+
+    /// The tile of the music preset `id`.
+    public static func musicPresetID(_ id: String) -> String { musicPresetPrefix + id }
+
+    /// The music preset a tile id names, nil for any other tile.
+    public static func musicPreset(id: String) -> String? {
+        guard id.hasPrefix(musicPresetPrefix) else { return nil }
+        return String(id.dropFirst(musicPresetPrefix.count))
+    }
+
+    /// A preset's line under its name: "Preset · 110 BPM", or "Preset · Even"
+    /// for held tones with no beat.
+    public static func musicPresetEntryDetail(bpm: Double?) -> String {
+        guard let bpm else { return "Preset · Even" }
+        return "Preset · \(Int(bpm.rounded())) BPM"
+    }
 
     /// The Music shelf's first tile, which opens Make Music.
     public static let makeMusicID = "catalog.music.make"
@@ -188,7 +222,8 @@ public struct VideoCatalog: Hashable, Sendable {
     public static func assemble(titles: [TitlePreset], backgrounds: [LiveLook],
                                 transitions: [ClipTransitionKind], pictures: [LibraryEntry],
                                 components: [LibraryEntry],
-                                music: [VideoCatalogMusicTake]? = nil) -> VideoCatalog {
+                                music: [VideoCatalogMusicTake]? = nil,
+                                musicPresets: [VideoCatalogMusicPreset] = []) -> VideoCatalog {
         func item(_ id: String, _ name: String, _ detail: String, _ category: VideoCatalogCategory,
                   section: String? = nil) -> VideoCatalogItem {
             VideoCatalogItem(entry: LibraryEntry(id: id, scope: .catalog, name: name, detail: detail),
@@ -212,6 +247,9 @@ public struct VideoCatalog: Hashable, Sendable {
             items.append(item(makeMusicID, "Make Music", makeMusicDetail, .music))
             items += music.enumerated().map { index, take in
                 item(musicTakeID(index), take.words, musicTakeEntryDetail(index: index, seconds: take.seconds), .music)
+            }
+            items += musicPresets.map {
+                item(musicPresetID($0.id), $0.name, musicPresetEntryDetail(bpm: $0.bpm), .music, section: musicPresetsHeader)
             }
         }
         items += pictures.map { item($0.id, $0.name, VideoCatalogCategory.logos.singular, .logos) }

@@ -30,6 +30,29 @@ enum AgentMusicWork {
                 throw Failure("place_music: take \(take) could not go under the edit.")
             }
             return .json(Listed(takes: takes(of: editor), placed: placed(in: editor)))
+        case .listMusicPresets:
+            return .json(PresetList(presets: MusicPresets.library.presets.map(PresetInfo.init)))
+        case .placeMusicPreset(let id, let call):
+            let editor = try video(id)
+            let library = MusicPresets.library
+            guard let preset = library.preset(named: call.preset) else {
+                throw Failure("place_music_preset: there is no preset called \(call.preset). list_music_presets lists "
+                              + (library.presets.isEmpty ? "none on this build." : "them: "
+                                 + library.presets.map(\.id).joined(separator: ", ") + "."))
+            }
+            guard let (clip, fit) = await editor.placeMusicPreset(preset, seconds: call.seconds,
+                                                                  peakSeconds: call.peakSeconds) else {
+                throw Failure("place_music_preset: \(preset.name) could not go under the edit at that length.")
+            }
+            let track = editor.document?.trackID(ofClip: clip)
+            return .json(PresetPlaced(
+                preset: preset.id, clip: clip.uuidString, track: track.flatMap { editor.document?.track(id: $0)?.name },
+                trackID: track?.uuidString, startSeconds: Double(editor.musicStartMS) / 1000,
+                seconds: fit.seconds, bpm: preset.bpm, peakSeconds: fit.cueAt.map(Self.round),
+                finalHitSeconds: Self.round(fit.endAt),
+                sections: fit.sections.map { PresetSection(kind: $0.kind, atSeconds: Self.round($0.at)) },
+                bars: fit.bars.map(Self.round), beats: fit.beats.map(Self.round),
+                joins: fit.joins.map(Self.round)))
         default:
             throw Failure("That is not a music tool.")
         }
@@ -77,6 +100,55 @@ enum AgentMusicWork {
         let takes: [Take]
         let placed: Placed?
     }
+
+    struct PresetSection: Encodable {
+        let kind: String
+        let atSeconds: Double
+    }
+
+    struct PresetInfo: Encodable {
+        let id: String
+        let name: String
+        let bpm: Double?
+        let key: String?
+        let builds: Bool
+        let sourceSeconds: Double
+        let sections: [PresetSection]
+
+        init(_ p: MusicPreset) {
+            id = p.id
+            name = p.name
+            bpm = p.bpm
+            key = p.key
+            builds = p.cueBar != nil
+            sourceSeconds = p.seconds
+            sections = p.sections.compactMap { s in
+                p.bars.indices.contains(s.startBar) ? PresetSection(kind: s.kind, atSeconds: AgentMusicWork.round(p.bars[s.startBar])) : nil
+            }
+        }
+    }
+
+    struct PresetList: Encodable {
+        let presets: [PresetInfo]
+    }
+
+    struct PresetPlaced: Encodable {
+        let preset: String
+        let clip: String
+        let track: String?
+        let trackID: String?
+        let startSeconds: Double
+        let seconds: Double
+        let bpm: Double?
+        let peakSeconds: Double?
+        let finalHitSeconds: Double
+        let sections: [PresetSection]
+        let bars: [Double]
+        let beats: [Double]
+        let joins: [Double]
+    }
+
+    nonisolated static func round(_ t: Double) -> Double { (t * 1000).rounded() / 1000 }
 
     private static func takes(of editor: EditorState) -> [Take] {
         let inUse = editor.placedMusicTake
