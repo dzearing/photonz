@@ -1,0 +1,111 @@
+{
+ "length": 30,
+ "style": "energetic",
+ "loudness": -15.98,
+ "bpm": 128,
+ "beat0": 0.015,
+ "reveal": [
+  20.6,
+  24.4
+ ],
+ "music": {
+  "file": "~/Library/Application Support/Photonz/Music/music-20261130-161950-1.wav",
+  "volumeDB": 0,
+  "level": [
+   {
+    "dB": -96,
+    "seconds": 0
+   },
+   {
+    "dB": 0,
+    "seconds": 0.2
+   },
+   {
+    "dB": 0,
+    "seconds": 21.8
+   },
+   {
+    "dB": -4.5,
+    "seconds": 22.35
+   },
+   {
+    "dB": -4.5,
+    "seconds": 24
+   },
+   {
+    "dB": -2,
+    "seconds": 25.3
+   },
+   {
+    "dB": -6,
+    "seconds": 27
+   },
+   {
+    "dB": -6,
+    "seconds": 28.8
+   },
+   {
+    "dB": -96,
+    "seconds": 30
+   }
+  ],
+  "fadeInSeconds": 0.2,
+  "fadeOutSeconds": 1.2
+ },
+ "effects": [
+  {
+   "name": "compare-tap",
+   "kind": "tap",
+   "at": 7.42,
+   "file": "derive-tap-1.wav",
+   "over": -5,
+   "land": 0,
+   "from": "a pluck of the take's own chords at 7.01 s"
+  },
+  {
+   "name": "into-navy",
+   "kind": "whoosh",
+   "at": 9.375,
+   "file": "derive-whoosh-1.wav",
+   "over": -4,
+   "land": "peak",
+   "from": "the take's own pads at 25.50 s, reversed, swept up"
+  },
+  {
+   "name": "send-tap",
+   "kind": "tap",
+   "at": 14.96,
+   "file": "derive-tap-3.wav",
+   "over": -5,
+   "land": 0,
+   "from": "a pluck of the take's own chords at 3.03 s, an octave up"
+  },
+  {
+   "name": "into-pile",
+   "kind": "whoosh",
+   "at": 19.219,
+   "file": "derive-whoosh-3.wav",
+   "over": -4,
+   "land": "peak",
+   "from": "the take's own pads at 20.00 s, reversed, swept up"
+  },
+  {
+   "name": "riser",
+   "kind": "riser",
+   "at": 22.5,
+   "file": "derive-riser-4.wav",
+   "over": -1,
+   "land": "end",
+   "from": "the take's own hit chord from 22.99 s, reversed into a swell of 1.8 s"
+  },
+  {
+   "name": "impact",
+   "kind": "impact",
+   "at": 22.5,
+   "file": "derive-impact-1.wav",
+   "over": 2,
+   "land": 0,
+   "from": "the take's own downbeat at 22.50 s: its drums and bass an octave down under its chord ringing out"
+  }
+ ]
+}

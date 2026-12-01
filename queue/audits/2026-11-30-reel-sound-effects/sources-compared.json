@@ -1,0 +1,722 @@
+{
+ "effects": [
+  {
+   "source": "batch4",
+   "kind": "impact",
+   "file": "s-impact-1.wav",
+   "key": 0.59,
+   "tone": 10.6,
+   "bright": -31.2,
+   "alike": 0.0
+  },
+  {
+   "source": "batch4",
+   "kind": "riser",
+   "file": "s-riser-1.wav",
+   "key": 0.87,
+   "tone": 4.2,
+   "bright": -2.7,
+   "alike": 0.0
+  },
+  {
+   "source": "batch4",
+   "kind": "tap",
+   "file": "s-tap-1.wav",
+   "key": 0.24,
+   "tone": 23.0,
+   "bright": -16.2,
+   "alike": 0.92
+  },
+  {
+   "source": "batch4",
+   "kind": "tap",
+   "file": "s-tap-2.wav",
+   "key": 0.24,
+   "tone": 20.3,
+   "bright": -12.6,
+   "alike": 0.92
+  },
+  {
+   "source": "batch4",
+   "kind": "tap",
+   "file": "s-tap-3.wav",
+   "key": 0.48,
+   "tone": 31.3,
+   "bright": -69.7,
+   "alike": 0.96
+  },
+  {
+   "source": "batch4",
+   "kind": "tap",
+   "file": "s-tap-4.wav",
+   "key": 0.43,
+   "tone": 35.9,
+   "bright": -35.7,
+   "alike": 0.96
+  },
+  {
+   "source": "batch4",
+   "kind": "whoosh",
+   "file": "s-whoosh-1.wav",
+   "key": 0.82,
+   "tone": 11.9,
+   "bright": 6.8,
+   "alike": 0.0
+  },
+  {
+   "source": "derived",
+   "kind": "impact",
+   "file": "derive-impact-1.wav",
+   "key": 0.88,
+   "tone": 1.7,
+   "bright": -5.3,
+   "alike": 0.83
+  },
+  {
+   "source": "derived",
+   "kind": "impact",
+   "file": "derive-impact-2.wav",
+   "key": 0.86,
+   "tone": 2.5,
+   "bright": -6.0,
+   "alike": 0.6
+  },
+  {
+   "source": "derived",
+   "kind": "impact",
+   "file": "derive-impact-3.wav",
+   "key": 0.78,
+   "tone": 2.1,
+   "bright": -6.2,
+   "alike": 0.83
+  },
+  {
+   "source": "derived",
+   "kind": "impact",
+   "file": "derive-impact-4.wav",
+   "key": 0.94,
+   "tone": 3.9,
+   "bright": -11.3,
+   "alike": 0.76
+  },
+  {
+   "source": "derived",
+   "kind": "riser",
+   "file": "derive-riser-1.wav",
+   "key": 0.94,
+   "tone": 11.4,
+   "bright": 2.8,
+   "alike": 0.05
+  },
+  {
+   "source": "derived",
+   "kind": "riser",
+   "file": "derive-riser-2.wav",
+   "key": 0.95,
+   "tone": 9.3,
+   "bright": 3.5,
+   "alike": 0.05
+  },
+  {
+   "source": "derived",
+   "kind": "riser",
+   "file": "derive-riser-3.wav",
+   "key": 0.91,
+   "tone": 11.4,
+   "bright": 2.5,
+   "alike": 0.03
+  },
+  {
+   "source": "derived",
+   "kind": "riser",
+   "file": "derive-riser-4.wav",
+   "key": 0.95,
+   "tone": 8.8,
+   "bright": 3.0,
+   "alike": 0.05
+  },
+  {
+   "source": "derived",
+   "kind": "tap",
+   "file": "derive-tap-1.wav",
+   "key": 0.9,
+   "tone": 7.6,
+   "bright": -2.0,
+   "alike": 0.29
+  },
+  {
+   "source": "derived",
+   "kind": "tap",
+   "file": "derive-tap-2.wav",
+   "key": 0.62,
+   "tone": 4.7,
+   "bright": 9.2,
+   "alike": 0.36
+  },
+  {
+   "source": "derived",
+   "kind": "tap",
+   "file": "derive-tap-3.wav",
+   "key": 0.59,
+   "tone": 24.0,
+   "bright": 1.6,
+   "alike": 0.29
+  },
+  {
+   "source": "derived",
+   "kind": "tap",
+   "file": "derive-tap-4.wav",
+   "key": 0.68,
+   "tone": 6.0,
+   "bright": -1.0,
+   "alike": 0.36
+  },
+  {
+   "source": "derived",
+   "kind": "whoosh",
+   "file": "derive-whoosh-1.wav",
+   "key": 0.85,
+   "tone": 6.5,
+   "bright": 1.7,
+   "alike": 0.11
+  },
+  {
+   "source": "derived",
+   "kind": "whoosh",
+   "file": "derive-whoosh-2.wav",
+   "key": 0.89,
+   "tone": 6.1,
+   "bright": -3.5,
+   "alike": 0.16
+  },
+  {
+   "source": "derived",
+   "kind": "whoosh",
+   "file": "derive-whoosh-3.wav",
+   "key": 0.96,
+   "tone": 7.6,
+   "bright": 4.1,
+   "alike": 0.16
+  },
+  {
+   "source": "derived",
+   "kind": "whoosh",
+   "file": "derive-whoosh-4.wav",
+   "key": 0.47,
+   "tone": 11.9,
+   "bright": 0.8,
+   "alike": 0.12
+  },
+  {
+   "source": "generated",
+   "kind": "impact",
+   "file": "gen-impact-1.wav",
+   "key": 0.9,
+   "tone": 4.1,
+   "bright": -1.6,
+   "alike": 0.46
+  },
+  {
+   "source": "generated",
+   "kind": "impact",
+   "file": "gen-impact-2.wav",
+   "key": 0.8,
+   "tone": 7.1,
+   "bright": -3.5,
+   "alike": 0.46
+  },
+  {
+   "source": "generated",
+   "kind": "impact",
+   "file": "gen-impact-3.wav",
+   "key": 0.96,
+   "tone": 2.3,
+   "bright": -5.5,
+   "alike": 0.46
+  },
+  {
+   "source": "generated",
+   "kind": "riser",
+   "file": "gen-riser-1.wav",
+   "key": 0.77,
+   "tone": 8.9,
+   "bright": 4.5,
+   "alike": 0.04
+  },
+  {
+   "source": "generated",
+   "kind": "riser",
+   "file": "gen-riser-2.wav",
+   "key": 0.89,
+   "tone": 7.7,
+   "bright": 6.5,
+   "alike": 0.04
+  },
+  {
+   "source": "generated",
+   "kind": "riser",
+   "file": "gen-riser-3.wav",
+   "key": 0.77,
+   "tone": 12.8,
+   "bright": 9.6,
+   "alike": 0.02
+  },
+  {
+   "source": "generated",
+   "kind": "tap",
+   "file": "gen-tap-1.wav",
+   "key": 0.58,
+   "tone": 17.4,
+   "bright": -43.4,
+   "alike": 0.48
+  },
+  {
+   "source": "generated",
+   "kind": "tap",
+   "file": "gen-tap-2.wav",
+   "key": 0.57,
+   "tone": 15.9,
+   "bright": -44.6,
+   "alike": 0.53
+  },
+  {
+   "source": "generated",
+   "kind": "tap",
+   "file": "gen-tap-3.wav",
+   "key": 0.19,
+   "tone": 16.0,
+   "bright": -41.7,
+   "alike": 0.53
+  },
+  {
+   "source": "generated",
+   "kind": "whoosh",
+   "file": "gen-whoosh-1.wav",
+   "key": 0.79,
+   "tone": 14.6,
+   "bright": 10.5,
+   "alike": 0.03
+  },
+  {
+   "source": "generated",
+   "kind": "whoosh",
+   "file": "gen-whoosh-2.wav",
+   "key": 0.75,
+   "tone": 12.6,
+   "bright": 2.6,
+   "alike": 0.11
+  },
+  {
+   "source": "generated",
+   "kind": "whoosh",
+   "file": "gen-whoosh-3.wav",
+   "key": 0.75,
+   "tone": 7.0,
+   "bright": 0.6,
+   "alike": 0.11
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "click1.wav",
+   "key": 0.67,
+   "tone": 5.6,
+   "bright": 3.7,
+   "alike": 0.55
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "click2.wav",
+   "key": 0.47,
+   "tone": 4.2,
+   "bright": -5.2,
+   "alike": 0.55
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "click3.wav",
+   "key": 0.86,
+   "tone": 7.7,
+   "bright": 5.5,
+   "alike": 0.34
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "click4.wav",
+   "key": 0.55,
+   "tone": 36.8,
+   "bright": 9.1,
+   "alike": 0.71
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "click5.wav",
+   "key": 0.54,
+   "tone": 36.3,
+   "bright": 7.2,
+   "alike": 0.71
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch1.wav",
+   "key": 0.78,
+   "tone": 13.4,
+   "bright": 11.5,
+   "alike": 0.29
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch10.wav",
+   "key": 0.79,
+   "tone": 31.4,
+   "bright": 5.7,
+   "alike": 0.56
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch11.wav",
+   "key": 0.61,
+   "tone": 32.2,
+   "bright": 2.3,
+   "alike": 0.56
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch12.wav",
+   "key": 0.31,
+   "tone": 34.3,
+   "bright": 7.8,
+   "alike": 0.2
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch13.wav",
+   "key": 0.16,
+   "tone": 38.7,
+   "bright": 13.5,
+   "alike": 0.69
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch14.wav",
+   "key": 0.24,
+   "tone": 36.1,
+   "bright": 13.2,
+   "alike": 0.69
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch15.wav",
+   "key": 0.73,
+   "tone": 11.9,
+   "bright": 9.0,
+   "alike": 0.45
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch16.wav",
+   "key": 0.56,
+   "tone": 12.3,
+   "bright": 10.3,
+   "alike": 0.64
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch17.wav",
+   "key": 0.69,
+   "tone": 11.4,
+   "bright": 5.4,
+   "alike": 0.59
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch18.wav",
+   "key": 0.64,
+   "tone": 10.7,
+   "bright": 9.1,
+   "alike": 0.64
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "file": "switch19.wav",
+   "key": 0.83,
+   "tone": 11.9,
+   "bright": 8.1,
+   "alike": 0.45
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-1.wav",
+   "key": 0.69,
+   "tone": 8.8,
+   "bright": -14.2,
+   "alike": 0.74
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-10.wav",
+   "key": 0.77,
+   "tone": 8.3,
+   "bright": -10.7,
+   "alike": 0.51
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-11.wav",
+   "key": 0.39,
+   "tone": 8.9,
+   "bright": -15.0,
+   "alike": 0.62
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-12.wav",
+   "key": 0.61,
+   "tone": 9.7,
+   "bright": -13.9,
+   "alike": 0.69
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-13.wav",
+   "key": 0.44,
+   "tone": 11.2,
+   "bright": -12.5,
+   "alike": 0.69
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-2.wav",
+   "key": 0.65,
+   "tone": 9.9,
+   "bright": -19.1,
+   "alike": 0.84
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-3.wav",
+   "key": 0.36,
+   "tone": 10.0,
+   "bright": -22.0,
+   "alike": 0.72
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-4.wav",
+   "key": 0.54,
+   "tone": 9.7,
+   "bright": -16.9,
+   "alike": 0.65
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-5.wav",
+   "key": 0.53,
+   "tone": 8.7,
+   "bright": -15.3,
+   "alike": 0.81
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-6.wav",
+   "key": 0.7,
+   "tone": 8.9,
+   "bright": -15.7,
+   "alike": 0.84
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-7.wav",
+   "key": 0.81,
+   "tone": 8.9,
+   "bright": -16.9,
+   "alike": 0.7
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-8.wav",
+   "key": 0.75,
+   "tone": 9.1,
+   "bright": -16.9,
+   "alike": 0.7
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "file": "swish-9.wav",
+   "key": 0.76,
+   "tone": 7.8,
+   "bright": -13.0,
+   "alike": 0.63
+  }
+ ],
+ "summary": [
+  {
+   "source": "batch4",
+   "kind": "impact",
+   "n": 1,
+   "key": 0.59,
+   "tone": 10.6,
+   "bright": -31.2,
+   "worstBright": -31.2,
+   "alike": 0.0
+  },
+  {
+   "source": "derived",
+   "kind": "impact",
+   "n": 4,
+   "key": 0.86,
+   "tone": 2.55,
+   "bright": -7.2,
+   "worstBright": -5.3,
+   "alike": 0.75
+  },
+  {
+   "source": "generated",
+   "kind": "impact",
+   "n": 3,
+   "key": 0.89,
+   "tone": 4.5,
+   "bright": -3.53,
+   "worstBright": -1.6,
+   "alike": 0.46
+  },
+  {
+   "source": "batch4",
+   "kind": "riser",
+   "n": 1,
+   "key": 0.87,
+   "tone": 4.2,
+   "bright": -2.7,
+   "worstBright": -2.7,
+   "alike": 0.0
+  },
+  {
+   "source": "derived",
+   "kind": "riser",
+   "n": 4,
+   "key": 0.94,
+   "tone": 10.23,
+   "bright": 2.95,
+   "worstBright": 3.5,
+   "alike": 0.04
+  },
+  {
+   "source": "generated",
+   "kind": "riser",
+   "n": 3,
+   "key": 0.81,
+   "tone": 9.8,
+   "bright": 6.87,
+   "worstBright": 9.6,
+   "alike": 0.03
+  },
+  {
+   "source": "batch4",
+   "kind": "tap",
+   "n": 4,
+   "key": 0.35,
+   "tone": 27.62,
+   "bright": -33.55,
+   "worstBright": -12.6,
+   "alike": 0.94
+  },
+  {
+   "source": "cc0",
+   "kind": "tap",
+   "n": 16,
+   "key": 0.59,
+   "tone": 20.93,
+   "bright": 7.26,
+   "worstBright": 13.5,
+   "alike": 0.54
+  },
+  {
+   "source": "derived",
+   "kind": "tap",
+   "n": 4,
+   "key": 0.7,
+   "tone": 10.57,
+   "bright": 1.95,
+   "worstBright": 9.2,
+   "alike": 0.32
+  },
+  {
+   "source": "generated",
+   "kind": "tap",
+   "n": 3,
+   "key": 0.45,
+   "tone": 16.43,
+   "bright": -43.23,
+   "worstBright": -41.7,
+   "alike": 0.51
+  },
+  {
+   "source": "batch4",
+   "kind": "whoosh",
+   "n": 1,
+   "key": 0.82,
+   "tone": 11.9,
+   "bright": 6.8,
+   "worstBright": 6.8,
+   "alike": 0.0
+  },
+  {
+   "source": "cc0",
+   "kind": "whoosh",
+   "n": 13,
+   "key": 0.62,
+   "tone": 9.22,
+   "bright": -15.55,
+   "worstBright": -10.7,
+   "alike": 0.7
+  },
+  {
+   "source": "derived",
+   "kind": "whoosh",
+   "n": 4,
+   "key": 0.79,
+   "tone": 8.03,
+   "bright": 0.77,
+   "worstBright": 4.1,
+   "alike": 0.14
+  },
+  {
+   "source": "generated",
+   "kind": "whoosh",
+   "n": 3,
+   "key": 0.76,
+   "tone": 11.4,
+   "bright": 4.57,
+   "worstBright": 10.5,
+   "alike": 0.08
+  }
+ ]
+}

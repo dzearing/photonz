@@ -1,0 +1,101 @@
+{
+ "effects": [
+  {
+   "name": "compare-tap",
+   "kind": "tap",
+   "at": 7.42,
+   "length": 0.25,
+   "effectLUFS": -20.7,
+   "musicLUFS": -15.7,
+   "over": -5.0,
+   "bright": 7.8,
+   "from": "a pluck of the take's own chords at 7.01 s",
+   "bar": 4,
+   "like": 0.25,
+   "likeWith": "send-tap"
+  },
+  {
+   "name": "into-navy",
+   "kind": "whoosh",
+   "at": 8.835,
+   "length": 0.73,
+   "effectLUFS": -19.3,
+   "musicLUFS": -15.5,
+   "over": -3.8,
+   "bright": 3.3,
+   "from": "the take's own pads at 25.50 s, reversed, swept up",
+   "bar": 5,
+   "like": 0.14,
+   "likeWith": "into-pile"
+  },
+  {
+   "name": "send-tap",
+   "kind": "tap",
+   "at": 14.96,
+   "length": 0.25,
+   "effectLUFS": -20.4,
+   "musicLUFS": -14.9,
+   "over": -5.5,
+   "bright": 1.3,
+   "from": "a pluck of the take's own chords at 3.03 s, an octave up",
+   "bar": 8,
+   "like": 0.25,
+   "likeWith": "compare-tap"
+  },
+  {
+   "name": "into-pile",
+   "kind": "whoosh",
+   "at": 18.809,
+   "length": 0.569,
+   "effectLUFS": -18.6,
+   "musicLUFS": -14.9,
+   "over": -3.7,
+   "bright": 3.4,
+   "from": "the take's own pads at 20.00 s, reversed, swept up",
+   "bar": 11,
+   "like": 0.14,
+   "likeWith": "into-navy"
+  },
+  {
+   "name": "riser",
+   "kind": "riser",
+   "at": 20.7,
+   "length": 1.85,
+   "effectLUFS": -15.1,
+   "musicLUFS": -16.2,
+   "over": 1.2,
+   "bright": 3.8,
+   "from": "the take's own hit chord from 22.99 s, reversed into a swell of 1.8 s",
+   "bar": 12,
+   "like": 0.02,
+   "likeWith": "into-navy"
+  },
+  {
+   "name": "impact",
+   "kind": "impact",
+   "at": 22.5,
+   "length": 2.55,
+   "effectLUFS": -14.8,
+   "musicLUFS": -16.6,
+   "over": 1.8,
+   "bright": 0.0,
+   "from": "the take's own downbeat at 22.50 s: its drums and bass an octave down under its chord ringing out",
+   "bar": 12,
+   "like": 0.08,
+   "likeWith": "compare-tap"
+  }
+ ],
+ "count": 6,
+ "worstOver": 1.8,
+ "worstBright": 7.8,
+ "worstLike": 0.25,
+ "quietest": -5.5,
+ "crowdedBars": [],
+ "passes": {
+  "notIdentical": true,
+  "sparse": true,
+  "level": true,
+  "bright": false,
+  "heard": true
+ }
+}

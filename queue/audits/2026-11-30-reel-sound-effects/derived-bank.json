@@ -1,0 +1,82 @@
+[
+ {
+  "file": "derive-tap-1.wav",
+  "kind": "tap",
+  "from": "a pluck of the take's own chords at 7.01 s"
+ },
+ {
+  "file": "derive-tap-2.wav",
+  "kind": "tap",
+  "from": "a drum hit of the take at 9.13 s, +1.2 semitones"
+ },
+ {
+  "file": "derive-tap-3.wav",
+  "kind": "tap",
+  "from": "a pluck of the take's own chords at 3.03 s, an octave up"
+ },
+ {
+  "file": "derive-tap-4.wav",
+  "kind": "tap",
+  "from": "a drum hit of the take at 5.37 s, +1.2 semitones"
+ },
+ {
+  "file": "derive-whoosh-1.wav",
+  "kind": "whoosh",
+  "from": "the take's own pads at 25.50 s, reversed, swept up"
+ },
+ {
+  "file": "derive-whoosh-2.wav",
+  "kind": "whoosh",
+  "from": "the take's own pads at 24.50 s, reversed, swept down"
+ },
+ {
+  "file": "derive-whoosh-3.wav",
+  "kind": "whoosh",
+  "from": "the take's own pads at 20.00 s, reversed, swept up"
+ },
+ {
+  "file": "derive-whoosh-4.wav",
+  "kind": "whoosh",
+  "from": "the take's own pads at 21.00 s, reversed, swept down"
+ },
+ {
+  "file": "derive-riser-1.wav",
+  "kind": "riser",
+  "from": "the take's own hit chord from 22.52 s, reversed into a swell of 2.0 s"
+ },
+ {
+  "file": "derive-riser-2.wav",
+  "kind": "riser",
+  "from": "the take's own hit chord from 22.52 s, reversed into a swell of 1.6 s"
+ },
+ {
+  "file": "derive-riser-3.wav",
+  "kind": "riser",
+  "from": "the take's own hit chord from 22.99 s, reversed into a swell of 2.4 s"
+ },
+ {
+  "file": "derive-riser-4.wav",
+  "kind": "riser",
+  "from": "the take's own hit chord from 22.99 s, reversed into a swell of 1.8 s"
+ },
+ {
+  "file": "derive-impact-1.wav",
+  "kind": "impact",
+  "from": "the take's own downbeat at 22.50 s: its drums and bass an octave down under its chord ringing out"
+ },
+ {
+  "file": "derive-impact-2.wav",
+  "kind": "impact",
+  "from": "the take's own downbeat at 24.38 s: its drums and bass an octave down under its chord ringing out"
+ },
+ {
+  "file": "derive-impact-3.wav",
+  "kind": "impact",
+  "from": "the take's own downbeat at 26.25 s: its drums and bass an octave down under its chord ringing out"
+ },
+ {
+  "file": "derive-impact-4.wav",
+  "kind": "impact",
+  "from": "the take's own downbeat at 11.25 s: its drums and bass an octave down under its chord ringing out"
+ }
+]

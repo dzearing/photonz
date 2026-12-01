@@ -23728,3 +23728,11 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 - Type set in Selawik, Microsoft's open Segoe UI stand-in, installed in ~/Library/Fonts (the user said SF Pro felt foreign).
 - Filed: `an-exported-video-s-sound-lines-up-with-the-pict` (exports' sound 44 ms late outside Apple's players, reproduced), `changing-a-line-s-words-keeps-its-key-word-s-col` (reproduced), `reel-lab-batch-5-google-youtube-and-nike-ads-eac`.
 - Next: batch 5; the push blink and sound effects tasks are what would move the lab's weakest lines. Open question for the user: the five Listen rounds and whether Selawik reads as Microsoft's own.
+
+## 2026-11-30 — Reel sound effects that belong to the music
+
+- The user on batch 4's effects: "repetitive, don't really fit, don't sound like the medium, too jarring". Reproduced on 4.1 Edge as posted: 6 of its 9 effects were the same two ffmpeg files (likeness 1.00), two bars held two effects, the riser sat 3.3 dB over the music and the whoosh 10.8 dB brighter.
+- New `Scripts/reel-sfx/` (README there): `derive.py` cuts taps, whooshes, a riser and a hit from the take itself (the production chain's own split), `generate.py` asks the music model for them in the song's genre and key, `compare.py` ranks sources, `score.py` voices, rooms and levels each effect against the music and sums both through the master's limiter, `measure.py` is the bar (per effect: level against the music, brightness above 4 kHz, likeness, effects per bar). Tested by `test_reel_sfx.py`.
+- The take's own material beat the music model and a CC0 library (Kenney's UI set, a swish pack) on key fit and tone for every kind. The Edge re-cut (six effects, all from its song) passes every bar: worst level +2.0 dB, worst brightness +3.5, likeness at most 0.24, one effect a bar. On the Listen page under its picture and on the Reels page (private).
+- The way is in the reel lab brief (`queue/audits/2026-11-30-reel-lab-4/BRIEF.md`), batch 5's checklist and the skill's sound step. Filed `sound-effects-made-from-the-video-s-own-music-a` (p1) for the app to do it itself, titles and transitions included.
+- Next: the user's ear on the Edge pair; then the in-app feature.

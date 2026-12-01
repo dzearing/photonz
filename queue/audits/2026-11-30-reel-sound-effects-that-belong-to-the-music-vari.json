@@ -1,0 +1,59 @@
+{
+  "feature": "Reel sound effects that belong to the music",
+  "epic": "video-sizzle",
+  "task": "reel-sound-effects-that-belong-to-the-music-vari",
+  "summary": "The Edge ad (4.1) now has six sound effects instead of nine, each cut from its own song (a pluck of its chords, its pads reversed and swept, its own hit chord swelling into the hit, its own downbeat an octave down), voiced and roomed like the song and finished with the music through one limiter. No sound repeats, none jumps out, and the way to make them is written into the reel lab brief, the scripts and the skill.",
+  "setup": "Hear it on the dashboard: Listen page, round 'Reel sound effects, Edge' (one pair under the ad's picture, sides shuffled), and the Reels page (private, this Mac only): 'Reel lab 4.1 Edge, sound effects from the song' beside 'Reel lab 4.1: Microsoft Edge, tab overload'. Made on the probe (0.26.0, main e12957651): a new video with 4.1's exported picture (its own sound silenced) and the new score.wav at 0, exported to MP4; the picture is frame for frame the posted one. Measured with Scripts/reel-sfx/measure.py on the music and effects stems as they play in the mix (the before rebuilt from 4.1's own document and files, matching its export to 23 dB under the mix).",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Listen page and play the pair 'Ad 4.1: Microsoft Edge, sound effects' from the start on side A, then side B." },
+    { "do": "On each side, listen at 7.4 s (Compare my tabs pressed), 9.4 s (the cut to the navy ground), 15 s (the prompt sent) and 19.2 s (the tabs pile back up)." },
+    { "do": "Listen to the reveal at 22.5 s on both sides: the swell into it and the hit on the calm new tab." },
+    { "do": "Pick the side whose effects feel like part of the music, and grade it.", "shot": "2026-11-30-reel-sound-effects-levels.png" },
+    { "do": "Open the Reels page and watch 'Reel lab 4.1 Edge, sound effects from the song' through once with the sound up." }
+  ],
+  "evaluate": [
+    "Does every effect sound like it came out of the song rather than being laid on top of it?",
+    "Are six effects enough, or does the middle (9 to 19 s) now feel too bare?",
+    "Is any effect too quiet to notice, especially the taps at 7.4 s and 15 s?",
+    "Does the swell into the reveal and the hit on it land as well as batch 4's riser and impact did?"
+  ],
+  "measures": {
+    "bar": "Per effect, in its loudest 400 ms: over = effect loudness minus the music's (K-weighted), at most 3 dB and more than -12; bright = how much more of its energy sits above 4 kHz than the music's there, at most 6 dB; like = highest cross-correlation with any other effect, at most 0.9; at most one effect per bar (128 bpm) outside the reveal (20.6 to 24.4 s).",
+    "before (4.1 as posted)": [
+      "click 3.27 s bar 2: over -2.1, bright 3.6, like 1.00 (same file as 5.45 and 7.42)",
+      "click 5.45 s bar 3: over -0.2, bright 2.9, like 1.00",
+      "whoosh 5.62 s bar 3: over 0.8, bright 10.8, like 0.01 (shares bar 3 with the click)",
+      "click 7.42 s bar 4: over 1.9, bright 1.5, like 1.00",
+      "pop 7.50 s bar 4: over 2.4, bright 1.8, like 1.00 (same file as 15.05 and 18.31; shares bar 4)",
+      "pop 15.05 s bar 9: over -1.1, bright -18.6, like 1.00",
+      "pop 18.31 s bar 10: over 0.0, bright -18.7, like 1.00",
+      "riser 20.50 s: over 3.3, bright -7.3, like 0.01",
+      "impact 22.50 s: over 1.8, bright -29.3, like 0.01",
+      "Fails: identical sounds (6 of 9 repeat at 1.00), two crowded bars, the riser 3.3 over, the whoosh 10.8 brighter. All nine are ffmpeg sines, clicks and filtered noise, unrelated to the song."
+    ],
+    "after (the re-cut)": [
+      "compare-tap 7.42 s bar 4: over -5.0, bright 2.7, like 0.24; a pluck of the take's own chords at 7.01 s",
+      "into-navy whoosh landing 9.375 s bar 5: over -4.0, bright 3.0, like 0.15; the take's own pads at 25.5 s, reversed, swept up",
+      "send-tap 14.96 s bar 8: over -5.3, bright -0.7, like 0.24; a pluck of the take's own chords at 3.03 s, an octave up",
+      "into-pile whoosh landing 19.219 s bar 11: over -4.1, bright 3.1, like 0.15; the take's own pads at 20.0 s, reversed, swept up",
+      "riser 20.70 to 22.5 s: over 0.9, bright 3.5, like 0.02; the take's own hit chord from 22.99 s, reversed into a swell",
+      "impact 22.50 s: over 2.0, bright -1.0, like 0.07; the take's own downbeat at 22.5 s, its drums and bass an octave down under its chord ringing out",
+      "Passes every bar. Score -15.9 LUFS (4.1 was -16.0), true peak -1.3 dBTP, the limiter took at most 1.4 dB. Each effect voiced half way to the music's six band balance, in one room (0.6 s, 20 dB under: the energetic chain has no room of its own) and through the master's limiter with the music."
+    ],
+    "sources compared (mean per kind; key fit 0 to 1, tone = dB off the song's spectral shape, lower is nearer)": [
+      "tap: from the take 0.70 / 10.6; music model 0.45 / 16.4 (43 dB darker than the song); CC0 library (Kenney UI set) 0.59 / 20.9; batch 4 synth 0.35 / 27.6",
+      "whoosh: from the take 0.79 / 8.0; music model 0.76 / 11.4; CC0 swish pack 0.62 / 9.2 (16 dB darker); batch 4 synth 0.82 / 11.9 (6.8 brighter)",
+      "riser: from the take 0.94 / 10.2; music model 0.81 / 9.8 (6.9 brighter); batch 4 0.87 / 4.2",
+      "impact: from the take 0.86 / 2.5; music model 0.89 / 4.5; batch 4 0.59 / 10.6",
+      "Won: the take's own material, on every kind. The music model is second (asked in the song's genre and key; 12 effects in 10 s). The CC0 library is last: it cannot follow the song's key. Licences: Kenney UI SFX set and 'swishes' from OpenGameArt are CC0 (readme and page checked); nothing from them is used in the ad or committed."
+    ]
+  },
+  "rough": [
+    "Measured back out of the exported MP4 the 7.42 s tap reads 7.8 dB brighter (2.7 on the effect itself): AAC's own coding error sits about 20 dB under the music and is bright, so a quiet effect pulled out of an export picks it up. Levels and likeness read the same from the export (worst over 1.8, worst like 0.25). Left in this task's log.",
+    "The method runs outside the app, in Scripts/reel-sfx, for the reel lab. Photonz itself cannot yet cut an effect from the video's own music; filed as sound-effects-made-from-the-video-s-own-music-a, and until then the skill tells agents to ask make_music for each effect in the song's genre and key (the second best source here).",
+    "The title Sounds switch still synthesises its whoosh and tick from noise and tones, which fails 'never a bare synthesised sound' whenever a video has music; folded into sound-effects-made-from-the-video-s-own-music-a's checklist.",
+    "The Windows ad (4.5) was finished before this task started, so it still has batch 4's effects; batch 5 (reel-lab-batch-5-google-youtube-and-nike-ads-eac) now has the new way in its brief and checklist.",
+    "Nothing listened to these: the bars are measured, and the user's ear on the Listen pair is the judge."
+  ]
+}

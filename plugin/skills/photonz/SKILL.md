@@ -173,6 +173,16 @@ for these, each a technique that works on any footage:
    `fadeInSeconds`, and a `level` that dips 10 to 14 dB under a voice. Silence a
    recording's own sound with `set_sound` `volumeDB` -96. With captions,
    `run_command duck_under_speech` lowers the music under the voice.
+   **Sound effects belong to the music.** Use few: the reveal, a send, a press
+   that matters, a change of scene, never every tap, and at most one a bar
+   outside the build into the reveal. Never lay the same sound twice. Make them
+   from the song: `make_music` asked for the effect ("one fast airy whoosh",
+   "a rising riser into a drop", "one big impact hit") in the song's own genre
+   words and key, a few seconds long, a different take for each use; never a
+   bare synthesised beep, click or noise burst. Sit them in the music: a tap
+   about 5 dB under it, a whoosh about 4 under, the hit about 2 over, never
+   more than 3 over and never so low it is lost, and no brighter than the
+   music round it (`set_sound` `volumeDB`, then listen to the export).
 8. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
    hook, the peak and the end card, and `read_document` to confirm each clip's
    `sound`, `fade` and times. Fix what reads wrong, then `export` mp4.

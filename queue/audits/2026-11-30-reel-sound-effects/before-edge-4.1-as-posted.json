@@ -1,0 +1,158 @@
+{
+ "effects": [
+  {
+   "name": "click-3.27",
+   "kind": "click",
+   "at": 3.27,
+   "length": 0.05,
+   "effectLUFS": -20.3,
+   "musicLUFS": -18.2,
+   "over": -2.1,
+   "bright": 3.6,
+   "from": "click2.wav (ffmpeg)",
+   "bar": 2,
+   "like": 1.0,
+   "likeWith": "click-7.42"
+  },
+  {
+   "name": "click-5.45",
+   "kind": "click",
+   "at": 5.45,
+   "length": 0.05,
+   "effectLUFS": -20.3,
+   "musicLUFS": -20.2,
+   "over": -0.2,
+   "bright": 2.9,
+   "from": "click2.wav (ffmpeg)",
+   "bar": 3,
+   "like": 1.0,
+   "likeWith": "click-7.42"
+  },
+  {
+   "name": "whoosh-5.62",
+   "kind": "whoosh",
+   "at": 5.62,
+   "length": 0.5,
+   "effectLUFS": -19.1,
+   "musicLUFS": -19.9,
+   "over": 0.8,
+   "bright": 10.8,
+   "from": "whoosh.wav (ffmpeg)",
+   "bar": 3,
+   "like": 0.01,
+   "likeWith": "click-7.42"
+  },
+  {
+   "name": "click-7.42",
+   "kind": "click",
+   "at": 7.42,
+   "length": 0.05,
+   "effectLUFS": -14.6,
+   "musicLUFS": -16.4,
+   "over": 1.9,
+   "bright": 1.5,
+   "from": "click2.wav (ffmpeg)",
+   "bar": 4,
+   "like": 1.0,
+   "likeWith": "click-5.45"
+  },
+  {
+   "name": "pop-7.5",
+   "kind": "pop",
+   "at": 7.5,
+   "length": 0.09,
+   "effectLUFS": -14.6,
+   "musicLUFS": -16.9,
+   "over": 2.4,
+   "bright": 1.8,
+   "from": "pop2.wav (ffmpeg)",
+   "bar": 4,
+   "like": 1.0,
+   "likeWith": "pop-18.31"
+  },
+  {
+   "name": "pop-15.05",
+   "kind": "pop",
+   "at": 15.05,
+   "length": 0.09,
+   "effectLUFS": -15.9,
+   "musicLUFS": -14.8,
+   "over": -1.1,
+   "bright": -18.6,
+   "from": "pop2.wav (ffmpeg)",
+   "bar": 9,
+   "like": 1.0,
+   "likeWith": "pop-7.5"
+  },
+  {
+   "name": "pop-18.31",
+   "kind": "pop",
+   "at": 18.31,
+   "length": 0.09,
+   "effectLUFS": -15.9,
+   "musicLUFS": -15.9,
+   "over": -0.0,
+   "bright": -18.7,
+   "from": "pop2.wav (ffmpeg)",
+   "bar": 10,
+   "like": 1.0,
+   "likeWith": "pop-7.5"
+  },
+  {
+   "name": "riser-20.5",
+   "kind": "riser",
+   "at": 20.5,
+   "length": 2.0,
+   "effectLUFS": -13.2,
+   "musicLUFS": -16.5,
+   "over": 3.3,
+   "bright": -7.3,
+   "from": "riser.wav (ffmpeg)",
+   "bar": 11,
+   "like": 0.01,
+   "likeWith": "impact-22.5"
+  },
+  {
+   "name": "impact-22.5",
+   "kind": "impact",
+   "at": 22.5,
+   "length": 3.0,
+   "effectLUFS": -15.3,
+   "musicLUFS": -17.1,
+   "over": 1.8,
+   "bright": -29.3,
+   "from": "impact.wav (ffmpeg)",
+   "bar": 12,
+   "like": 0.01,
+   "likeWith": "pop-7.5"
+  }
+ ],
+ "count": 9,
+ "worstOver": 3.3,
+ "worstBright": 10.8,
+ "worstLike": 1.0,
+ "quietest": -2.1,
+ "crowdedBars": [
+  {
+   "bar": 3,
+   "effects": [
+    "click-5.45",
+    "whoosh-5.62"
+   ]
+  },
+  {
+   "bar": 4,
+   "effects": [
+    "click-7.42",
+    "pop-7.5"
+   ]
+  }
+ ],
+ "passes": {
+  "notIdentical": false,
+  "sparse": false,
+  "level": false,
+  "bright": false,
+  "heard": true
+ }
+}

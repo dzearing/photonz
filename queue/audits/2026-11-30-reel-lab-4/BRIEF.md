@@ -14,7 +14,7 @@ better. Read, in this order, and treat later files as overriding earlier ones:
 - **Folders.** Your working folder is `/tmp/reellab4/<n>/` (n = 1 to 5 from the ad number 4.n). Footage, lockups and
   Microsoft logo clips are in `/tmp/reellab4/refs/<product>/clips/`. Tools are copied to `/tmp/reellab4/tools/`
   (the batch 3 copies in `/tmp/reellab3/tools/` still work; `export_measure.py` uses them). Sound effects:
-  `/tmp/reellab4/sfx/` (riser.wav, impact.wav). The working example of a whole ad is still `/tmp/reellab3/6/`.
+  `Scripts/reel-sfx/` (see the sound effects rule below; batch 4's `/tmp/reellab4/sfx/` riser and impact are retired). The working example of a whole ad is still `/tmp/reellab3/6/`.
   Masters at the end: `~/Movies/Photonz Sizzle Masters/reel-lab-4/<n>/`.
 - **The app.** The probe is today's main, 0.26.0 at 83a154a0f (the flowing Gradient Word title landed today: a
   title whose colours keep flowing, with Colors, Speed and Direction knobs; `list_titles` names it). You are the
@@ -28,13 +28,16 @@ better. Read, in this order, and treat later files as overriding earlier ones:
 - **Make the product look gorgeous.** The user on batch 3's Cowork C: "The powerpoint shown is so gross and bland
   that it would turn customers away from the product." Pick footage whose content looks beautiful; crop away bland
   or empty parts; never hold a dull screen.
-- **Sound design you can hear.** Lay the riser and impact at 0 to +3 dB (batch 3's -9 and -5 were inaudible), then
-  check in the export that the impact peaks above the music at the reveal. Add a short click or pop under every
-  on-screen tap, send, card or sticker landing: Photonz has no sound effects library, so you may make short source
-  sounds as wav files (ffmpeg `aevalsrc` or `sine` with a fast envelope, 20 to 80 ms; or a whoosh from filtered
-  noise, 0.3 to 0.6 s) under `/tmp/reellab4/<n>/sfx/` and `add_clip` them on their own sound tracks; note it as a
-  gap ("no sound effects in Photonz") once in your report. Keep effects in the song's register; a click must never
-  be louder than the impact.
+- **Sound effects that belong to the music** (replaces batch 4's rule, after the user heard batch 4's on
+  2026-11-30: "repetitive, don't really fit, don't sound like the medium, too jarring"). Follow
+  `Scripts/reel-sfx/README.md`: few (the reveal, a send, a press that matters, a scene change; at most one per bar
+  outside the riser and hit), never the same sound twice, cut from the chosen take itself with `derive.py` (its
+  plucks, pads, drum hits and its own hit; the music model through `generate.py` only as second choice; never a
+  synthesised sine, click or noise burst), then `score.py` voices them toward the song, puts them in one room,
+  levels each against the music (taps about 5 dB under, whooshes 4 under, riser level, hit 2 over; never more than
+  3 over, never 12 under) and sums music and effects through one limiter into one `score.wav` that you `add_clip`
+  in place of the music. Its measures (level, brightness, likeness, effects per bar) go in your report. Worked
+  example: the Edge re-cut, `queue/audits/2026-11-30-reel-sound-effects-that-belong-to-the-music-vari.json`.
 - **Never open on an empty frame; never hold a still lockup more than 2.5 s.** End card 4 to 5 s in all:
   the product's lockup (moving, 2 to 2.5 s), then the Microsoft logo (2 s), the music falling under both.
 - **No hard cut to a different ground in the last seconds** if you can avoid it: pick the lockup and Microsoft logo
