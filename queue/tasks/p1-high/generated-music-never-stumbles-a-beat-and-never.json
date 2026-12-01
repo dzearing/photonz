@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T10:24:56.577Z",
-  "updated": "2026-12-01T15:59:59.331Z",
+  "updated": "2026-12-01T16:00:21.965Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Carried from generated-music-sounds-commercial-mixed-and-mast (closed 2026-12-01 after its 13 genre bar was met: 10 of 13 inside every score line, 13 of 13 one song, fixed seeds), its acceptance items 15 (1) and 16. Item 16 history: claim 5 (2026-11-30) reproduced the stumble and found the pulse does NOT slip off the grid after 14 s; the fault is a 1.5 beat fill inside the drop out, low hits at 13.25, 13.47, 13.69 s each ~0.18 beat late, so the drums return 0.83 beat after the last one. A detector (three or more strong low hits in a 2 beat window pushed the same way 0.12 to 0.22 beat off the eighth grid) fired on 19 of 26 real cues, so it cannot gate; the grid bar (four beats a sixteenth off, drums back on a downbeat) is met by this take and would not catch it. Item 15 (1): a runner cannot hear cheesiness; claim 7 put a trance under the Copilot ad (private reel) for the user; no verdict yet. Measure: Scripts/music-score/score.sh coherence|report <folder> --prompts Scripts/music-score/prompts.json; sets made by Scripts/music-score/make-set.py with the music tools python.",
@@ -82,6 +82,10 @@
     {
       "t": "2026-12-01T15:59:59.330Z",
       "note": "left rough: the brand music in the cheesy round is matched to each genre by tempo, not style (brand-refs has no style labels); it stands for 'sounds like a real brand', not the genre's twin. Said in the audit; not worth its own task."
+    },
+    {
+      "t": "2026-12-01T16:00:21.964Z",
+      "note": "Items 1 and 2 met (bc92c7531): coherence.stumbles fires on the trance take at 13.28 s (any tempo reading 134 to 141 BPM) and on 2 of 26 real cues, 0 of 31 brand soundtracks; Make Music ranks a take that trips 12 under one that does not (remade Fun request: its tripping take now ranks second), score.sh coherence reports it per take. Item 3 half done: 65 fresh takes, five per genre, beside brand music on the Listen page (round 'Cheesy or not'); waiting on the user's Cheesy marks, after which marked genres get new words or leave the list. Audit queue/audits/2026-12-01-music-never-trips.json."
     }
   ],
   "walks": [],
