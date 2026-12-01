@@ -23752,3 +23752,7 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 - `run_command save_as` with a `path` (the menu's Save As runs the same command), answering `savedTo`; every `run_command` that makes a track answers `addedTracks` with its id. `read_document` gives a retimed clip's `speeds` per piece, held frames included.
 - Core in `AgentReelReach.swift` (`agentStillLanding`, `AgentClipLength`, `LiveLook.named`), tests in `AgentStillReachTests.swift`. `Scripts/agent-reel-reach-drill.mjs` 23 of 23 on the probe. Skill's Making a reel section updated.
 - Not done, task stays open: title restyle, caption look, click style, camera values, gradient fill, grade read-back, ramp blend, fade and level curves, EQ. Close stays a person's (the menu test lists it as left out on purpose). Speeds are the menu's steps for a person too, so reel lab 5's 108 percent is not a reach gap.
+
+## 2026-12-01 — Release v0.27.0
+
+Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffled, production chain per genre and part, builds that add parts, phrase-line changes and real endings, better take ranking), Gradient Word that keeps flowing with Colors, Speed and Direction, and agents putting stills and moving backdrops on a video. Local Scripts/test.sh and DMG green; Release workflow (three test slices, build, sign, notarize, publish) green; Photonz.dmg downloads (HTTP 200); site version.json reads 0.27.0. Still open: reel build shaping for dark epic, epic, emotional epic, drum and bass and heroic epic; the in-app Add Sound Effect.
