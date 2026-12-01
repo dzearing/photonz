@@ -36,10 +36,20 @@ struct MusicPresetFitStudyTests {
                                                from: Data(contentsOf: folder.appending(path: "presets.json")))
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         var written: [Written] = []
+        // PHOTONZ_PRESET_FIT_ASKS="epic:45:34,fun:30:16.28" adds fits to a real
+        // edit's length with the moment on its reveal (a preset under an ad).
+        let asks: [(id: String, seconds: Double, cue: Double?)] =
+            (ProcessInfo.processInfo.environment["PHOTONZ_PRESET_FIT_ASKS"] ?? "").split(separator: ",").compactMap {
+                let f = $0.split(separator: ":").map(String.init)
+                guard f.count >= 2, let s = Double(f[1]) else { return nil }
+                return (f[0], s, f.count > 2 ? Double(f[2]) : nil)
+            }
         for preset in library.presets {
-            for seconds in [15.0, 30.0, 45.0, 60.0] {
-                let fit = try #require(preset.fit(seconds: seconds, cueAt: nil), "\(preset.id) at \(seconds)")
-                let name = "\(preset.id)-\(Int(seconds)).wav"
+            let mine = asks.filter { $0.id == preset.id }.map { ($0.seconds, $0.cue) }
+            for (seconds, cue) in [(15.0, nil), (30.0, nil), (45.0, nil), (60.0, nil)] + mine {
+                let fit = try #require(preset.fit(seconds: seconds, cueAt: cue), "\(preset.id) at \(seconds)")
+                let name = cue.map { "\(preset.id)-\(Int(seconds))-cue\(String(format: "%.2f", $0)).wav" }
+                    ?? "\(preset.id)-\(Int(seconds)).wav"
                 try MusicPresetRender.write(fit, from: folder.appending(path: preset.file), to: out.appending(path: name))
                 written.append(Written(preset: preset.id, seconds: seconds, file: name, bpm: preset.bpm, cueAt: fit.cueAt,
                                        endAt: fit.endAt, fadeOut: fit.fadeOut, joins: fit.joins,

@@ -1,5 +1,5 @@
 {
- "round": "Ambient, soothing and soft",
+ "round": "Presets under the reel lab 2 ads",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -27,10 +27,12 @@
   "Reel lab 6, Spotify": "Spotify, 30 s, dance. Two songs under the same cut: which keeps you dancing through the night and lifts into the crowd at 21.3 s?",
   "Reel lab 6, Airbnb": "Airbnb, 30 s, epic, worded warm and open. Two songs under the same cut: which feels wide and warm, and lands the Positano terrace at 21.8 s?",
   "Reel lab 6, Duolingo": "Duolingo, 30 s, heroic epic with a wink. Two songs under the same cut: which feels like a quest won, and lands Lesson Complete at 22 s?",
-  "Ambient, soothing and soft": "Ambient asked two ways on the same seed: one with no piano or bells, held soft pads only. Listen for soothing against plinky, and for the ending."
+  "Ambient, soothing and soft": "Ambient asked two ways on the same seed: one with no piano or bells, held soft pads only. Listen for soothing against plinky, and for the ending.",
+  "Presets beside real cues": "Each shipped music preset at 30 s beside the last 30 s of a real production cue of the same genre, same loudness. Grade both: how close is each to music you would put under an ad?",
+  "Presets under the reel lab 2 ads": "Each ad twice under the same picture: the song it was cut to on 29 November, or a ready made preset fitted to its length with its big moment on the bar nearest the reveal."
  },
- "task": "generated-music-never-stumbles-a-beat-and-never",
- "made": "2026-12-01T19:49:56.941Z",
+ "task": "music-presets-that-build-a-library-of-scored-tra",
+ "made": "2026-12-01T23:05:36.357Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -2707,12 +2709,12 @@
    }
   },
   {
-   "id": "ambient-soothing-and-soft-ambient-soft-1",
    "round": "Ambient, soothing and soft",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "id": "ambient-soothing-and-soft-ambient-soft-1",
    "kind": "compare",
    "label": "Ambient 1",
    "says": null,
-   "task": "generated-music-never-stumbles-a-beat-and-never",
    "apart": {
     "curveGap": 8.6,
     "bandGap": 11.4
@@ -2730,12 +2732,12 @@
    }
   },
   {
-   "id": "ambient-soothing-and-soft-ambient-soft-2",
    "round": "Ambient, soothing and soft",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "id": "ambient-soothing-and-soft-ambient-soft-2",
    "kind": "compare",
    "label": "Ambient 2",
    "says": null,
-   "task": "generated-music-never-stumbles-a-beat-and-never",
    "apart": {
     "curveGap": 9.7,
     "bandGap": 22
@@ -2753,12 +2755,12 @@
    }
   },
   {
-   "id": "ambient-soothing-and-soft-ambient-soft-3",
    "round": "Ambient, soothing and soft",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "id": "ambient-soothing-and-soft-ambient-soft-3",
    "kind": "compare",
    "label": "Ambient 3",
    "says": null,
-   "task": "generated-music-never-stumbles-a-beat-and-never",
    "apart": {
     "curveGap": 9.2,
     "bandGap": 6.1
@@ -2776,12 +2778,12 @@
    }
   },
   {
-   "id": "ambient-soothing-and-soft-ambient-soft-4",
    "round": "Ambient, soothing and soft",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "id": "ambient-soothing-and-soft-ambient-soft-4",
    "kind": "compare",
    "label": "Ambient 4",
    "says": null,
-   "task": "generated-music-never-stumbles-a-beat-and-never",
    "apart": {
     "curveGap": 3.9,
     "bandGap": 31.9
@@ -2799,12 +2801,12 @@
    }
   },
   {
-   "id": "ambient-soothing-and-soft-ambient-soft-5",
    "round": "Ambient, soothing and soft",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "id": "ambient-soothing-and-soft-ambient-soft-5",
    "kind": "compare",
    "label": "Ambient 5",
    "says": null,
-   "task": "generated-music-never-stumbles-a-beat-and-never",
    "apart": {
     "curveGap": 7.9,
     "bandGap": 15
@@ -2822,12 +2824,12 @@
    }
   },
   {
-   "id": "ambient-soothing-and-soft-ambient-soft-anchor",
    "round": "Ambient, soothing and soft",
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "id": "ambient-soothing-and-soft-ambient-soft-anchor",
    "kind": "anchor",
    "label": "Ambient 2, beside a real cue",
    "says": null,
-   "task": "generated-music-never-stumbles-a-beat-and-never",
    "private": true,
    "apart": {
     "curveGap": 9,
@@ -2843,6 +2845,326 @@
     "audio": "ambient-soothing-and-soft-ambient-soft-anchor-b.m4a",
     "version": "real",
     "from": "/tmp/amb/ambient-real.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-energetic-beside-real",
+   "kind": "anchor",
+   "label": "Energetic, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 9.7,
+    "bandGap": 3.1
+   },
+   "file": "energetic-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-energetic-beside-real-a.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/energetic-30.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-energetic-beside-real-b.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/energetic-real.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-epic-beside-real",
+   "kind": "anchor",
+   "label": "Epic, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 19.1,
+    "bandGap": 3.4
+   },
+   "file": "epic-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-epic-beside-real-a.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/epic-real.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-epic-beside-real-b.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/epic-30.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-dance-beside-real",
+   "kind": "anchor",
+   "label": "Dance, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 22.6,
+    "bandGap": 6
+   },
+   "file": "dance-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-dance-beside-real-a.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/dance-real.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-dance-beside-real-b.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/dance-30.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-fun-beside-real",
+   "kind": "anchor",
+   "label": "Fun, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 3.7,
+    "bandGap": 2.7
+   },
+   "file": "fun-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-fun-beside-real-a.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/fun-real.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-fun-beside-real-b.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/fun-30.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-tense-epic-beside-real",
+   "kind": "anchor",
+   "label": "Tense epic, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 35.3,
+    "bandGap": 5.9
+   },
+   "file": "tense-epic-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-tense-epic-beside-real-a.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/tense-epic-real.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-tense-epic-beside-real-b.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/tense-epic-30.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-dubstep-beside-real",
+   "kind": "anchor",
+   "label": "Dubstep, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 20.2,
+    "bandGap": 1.5
+   },
+   "file": "dubstep-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-dubstep-beside-real-a.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/dubstep-real.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-dubstep-beside-real-b.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/dubstep-30.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-trance-beside-real",
+   "kind": "anchor",
+   "label": "Trance, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 16.3,
+    "bandGap": 4.6
+   },
+   "file": "trance-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-trance-beside-real-a.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/trance-real.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-trance-beside-real-b.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/trance-30.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-drum-and-bass-beside-real",
+   "kind": "anchor",
+   "label": "Drum and bass, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 9.3,
+    "bandGap": 8.2
+   },
+   "file": "drum-and-bass-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-drum-and-bass-beside-real-a.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/drum-and-bass-30.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-drum-and-bass-beside-real-b.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/drum-and-bass-real.wav"
+   }
+  },
+  {
+   "round": "Presets beside real cues",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-beside-real-cues-electronic-beside-real",
+   "kind": "anchor",
+   "label": "Electronic, beside a real cue",
+   "says": null,
+   "private": true,
+   "apart": {
+    "curveGap": 5.8,
+    "bandGap": 2.8
+   },
+   "file": "electronic-30.wav",
+   "a": {
+    "audio": "presets-beside-real-cues-electronic-beside-real-a.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/electronic-30.wav"
+   },
+   "b": {
+    "audio": "presets-beside-real-cues-electronic-beside-real-b.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/electronic-real.wav"
+   }
+  },
+  {
+   "id": "presets-under-the-reel-lab-2-ads-ad-1-preset",
+   "round": "Presets under the reel lab 2 ads",
+   "kind": "compare",
+   "label": "Ad 2.1: Copilot, 45 s, epic",
+   "says": "Same cut; one side has the Epic preset fitted to it.",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "private": true,
+   "apart": {
+    "curveGap": 13.6,
+    "bandGap": 4.3
+   },
+   "file": "ad1-takeA.wav",
+   "a": {
+    "video": "presets-under-the-reel-lab-2-ads-ad-1-preset-a.mp4",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/epic-45-cue34.00.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "presets-under-the-reel-lab-2-ads-ad-1-preset-b.mp4",
+    "version": "batch2",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/ad1-takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "presets-under-the-reel-lab-2-ads-ad-2-preset",
+   "round": "Presets under the reel lab 2 ads",
+   "kind": "compare",
+   "label": "Ad 2.2: Teams, 30 s, fun",
+   "says": "Same cut; one side has the Fun preset fitted to it.",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "private": true,
+   "apart": {
+    "curveGap": 5.1,
+    "bandGap": 7.7
+   },
+   "file": "ad2-takeA.wav",
+   "a": {
+    "video": "presets-under-the-reel-lab-2-ads-ad-2-preset-a.mp4",
+    "version": "batch2",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/ad2-takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "presets-under-the-reel-lab-2-ads-ad-2-preset-b.mp4",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/fun-30-cue16.28.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "presets-under-the-reel-lab-2-ads-ad-4-preset",
+   "round": "Presets under the reel lab 2 ads",
+   "kind": "compare",
+   "label": "Ad 2.4: Office, 15 s, drum and bass",
+   "says": "Same cut; one side has the Drum and bass preset fitted to it.",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "private": true,
+   "apart": {
+    "curveGap": 1.2,
+    "bandGap": 3.3
+   },
+   "file": "ad4-takeA.wav",
+   "a": {
+    "video": "presets-under-the-reel-lab-2-ads-ad-4-preset-a.mp4",
+    "version": "batch2",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/ad4-takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "presets-under-the-reel-lab-2-ads-ad-4-preset-b.mp4",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/drum-and-bass-15-cue9.14.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "presets-under-the-reel-lab-2-ads-ad-5-preset",
+   "round": "Presets under the reel lab 2 ads",
+   "kind": "compare",
+   "label": "Ad 2.5: Outlook, 30 s, electronic",
+   "says": "Same cut; one side has the Electronic preset fitted to it.",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "private": true,
+   "apart": {
+    "curveGap": 12.3,
+    "bandGap": 9.3
+   },
+   "file": "ad5-takeA.wav",
+   "a": {
+    "video": "presets-under-the-reel-lab-2-ads-ad-5-preset-a.mp4",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-fits-c3/electronic-30-cue19.19.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
+   },
+   "b": {
+    "video": "presets-under-the-reel-lab-2-ads-ad-5-preset-b.mp4",
+    "version": "batch2",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/preset-listen-c3/ad5-takeA.wav",
+    "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
    }
   }
  ]

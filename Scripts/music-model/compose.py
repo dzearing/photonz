@@ -601,6 +601,17 @@ def score(t: dict, seconds: float, asked: str | None = None) -> float:
     return s
 
 
+def heard_clear(c: dict, steady: bool) -> bool:
+    """Whether a take reads clear as played, from shape.clarity: no lurch,
+    and for a take that builds no dark second (a dull intro or a drop out of
+    the top). A take asked to stay even (Ambient's warm soft pads) has next
+    to no top by its own words, so its dark seconds are noise in a share of
+    about nothing, not a muffled passage: only a lurch counts there."""
+    if not c["checks"].get("noLurch"):
+        return False
+    return steady or not c["darkSeconds"]
+
+
 def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: float | None = None,
             seed: int = 1, takes: int = 4, steps: int = 8, stop=None, progress=None,
             master: bool = True, arrange: bool = True) -> list[dict]:
@@ -648,7 +659,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             # Ranked on every dark second, the model's own included (its
             # dull intros are heard as muffled even though nothing here
             # took the top away; shape.clarity's fullBand judges only that).
-            t["clear"] = bool(not c["darkSeconds"] and c["checks"].get("noLurch"))
+            t["clear"] = heard_clear(c, steady=peak is None)
             # On the phrase, as played: no part of the take's own plainly
             # arriving or leaving part way through a phrase (shape.changes).
             if plan:

@@ -9,6 +9,11 @@ import Foundation
 /// The audio lives beside the manifest in the app's resources; nothing here
 /// holds samples.
 public struct MusicPreset: Sendable, Codable, Equatable, Identifiable {
+    /// How long before the edit's end the final ring must be quiet: one
+    /// tenth, the block an ending is heard (and measured) in. A ring that
+    /// would still sound inside it is faded.
+    public static let quietAfterRing = 0.1
+
     /// A run of whole bars that plays one part of the plan: open, build, hit,
     /// breakdown, rebuild, lift, groove or end. `endBar` is one past its last.
     public struct Section: Sendable, Codable, Equatable {

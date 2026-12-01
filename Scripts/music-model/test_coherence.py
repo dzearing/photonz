@@ -226,6 +226,15 @@ def main():
     good &= check("and ranks a take that stumbles under the same take that does not",
                   compose.score({**plain, "coherence": trips}, 30.0) < compose.score({**plain, "coherence": steady}, 30.0) - 10)
 
+    # A take asked to stay even (Ambient: warm soft pads) has next to no top
+    # by its own words (its top band share reads 0.0 per cent), so a second
+    # under half of that is noise, not a muffled passage (2026-12-01: every
+    # ambient take of round 16 failed on it, none for a lurch).
+    pad = {"darkSeconds": [7, 8], "checks": {"noLurch": True}}
+    good &= check("a held pad's quieter top is not a muffled passage", compose.heard_clear(pad, steady=True))
+    good &= check("but dark seconds in a take that builds are", not compose.heard_clear(pad, steady=False))
+    good &= check("and a lurch fails either", not compose.heard_clear({"darkSeconds": [], "checks": {"noLurch": False}}, True))
+
     print("all passed" if good else "SOME FAILED")
     sys.exit(0 if good else 1)
 

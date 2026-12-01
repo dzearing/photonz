@@ -183,7 +183,10 @@ extension MusicPreset {
             }
         }
 
-        let fadeOut = roomToEnd < ring - 0.01 ? max(0, min(beat, roomToEnd - beat)) : 0
+        // A ring still sounding in the edit's last tenth (it fills its room to
+        // the hundredth) never reaches quiet before the picture ends: its tail
+        // is faded too, by then far down (Fun at 15 s, 2026-12-01: -37 dB).
+        let fadeOut = roomToEnd < ring + Self.quietAfterRing ? max(0, min(beat, roomToEnd - beat)) : 0
 
         var moments: [MusicPresetFit.Moment] = []
         for (k, source) in slots.enumerated() {

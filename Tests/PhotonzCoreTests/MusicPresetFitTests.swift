@@ -183,6 +183,30 @@ struct MusicPresetFitTests {
         }
     }
 
+    @Test(arguments: [15.0, 45.0])
+    func aRingHasABreathOfQuietBeforeTheEditEnds(seconds: Double) throws {
+        // Shaped like the shipped Fun source (2026-12-01): a 3.8 s ring, and
+        // at 15 and 45 s a slot 3.81 s long for it. Played to the last
+        // hundredth the ring never reaches quiet inside the edit (the fit
+        // measured -37 dB in its last tenth, a cut to the ear on a hard
+        // picture cut). The other placements cut it at -30 dB or end more
+        // than a beat early, so the fit fades the ring's tail, already far
+        // down, over at most a beat: quiet before the picture ends.
+        let bar = 4 * 60.0 / 117.99
+        let p = MusicPreset(id: "fun", genre: "fun", name: "Fun", file: "fun.m4a", seconds: 30, soundEnds: 29.9,
+                            bpm: 117.99, beatsPerBar: 4, bars: (0..<14).map { 1.695 + Double($0) * bar },
+                            sections: [.init(kind: "open", startBar: 0, endBar: 5), .init(kind: "build", startBar: 5, endBar: 9),
+                                       .init(kind: "lift", startBar: 9, endBar: 12), .init(kind: "end", startBar: 12, endBar: 14)],
+                            cueBar: 9, endBar: 12, joinFade: 0.012)
+        let fit = try #require(p.fit(seconds: seconds, cueAt: nil))
+        Self.holds(fit, of: p, seconds: seconds)
+        let last = try #require(fit.pieces.last)
+        let soundEnds = last.at + min(last.length, p.soundEnds - last.from)
+        #expect(seconds - soundEnds >= MusicPreset.quietAfterRing - 0.001 || fit.fadeOut > 0,
+                "sound ends \(soundEnds) of \(seconds) with no fade")
+        if fit.fadeOut > 0 { #expect(fit.fadeOut >= MusicPreset.quietAfterRing) }
+    }
+
     @Test func tooShortForAnEndingIsRefused() {
         #expect(Self.epic().fit(seconds: 3, cueAt: nil) == nil)
     }
