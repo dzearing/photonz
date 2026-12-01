@@ -9,8 +9,10 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-01T07:12:43.139Z",
-  "updated": "2026-12-01T13:50:33.662Z",
-  "deps": [],
+  "updated": "2026-12-01T15:45:11.748Z",
+  "deps": [
+    "every-reel-lab-ad-shows-its-references-beside-it"
+  ],
   "blockedBy": [],
   "notes": "Filed by reel-lab-batch-5-google-youtube-and-nike-ads-eac on 2026-11-30 (batch 5: Google 6, YouTube 5, Nike 6.5 after fixes, average 5.83; widest gaps transitions 3.33, motion 3.67, type 3.67, sound 3.67). Start from queue/audits/2026-11-30-reel-lab-5/ (README with lessons, BRIEF.md, RESEARCH-PROMPT.md, ADS.md, REFS-*.md, grades.json) and the builders' scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-5/<n>/ (copies of /tmp/reellab5/<n>/). Batch 5 way that worked: three research agents in parallel (about 13 to 16 minutes), then one builder agent per ad in the foreground (20 to 30 minutes each), one judge, fixes in parallel in their own documents, the judge again; about 2 hours in all. Lessons: name the chords in the first music prompt (cut the key hunt to 55 to 108 takes); a half beat to one bar clean stop before the hit made in score.py's music level line, never a lowered stretch (the user: you add elements, you dont reduce volume); the shipped type bar scripts misread white type on photographs (batch 5 Nike builder wrote typebar_white.py in its masters folder); fonts need a check that each weight renders in the probe (Google Sans Flex 500 looked like 400). Brands are a suggestion: swap any whose own films do not show the product filling the frame. Genres from the user's grades: epic 5, heroic epic 4, energetic 4, tense 4, dance 3, fun 3; batch 5 used fun, energetic, tense.",
   "acceptance": [
@@ -42,6 +44,10 @@
     {
       "t": "2026-12-01T13:50:33.661Z",
       "note": "seq 290 -> 300"
+    },
+    {
+      "t": "2026-12-01T15:45:11.747Z",
+      "note": "USER NOTE: 'i feel like these ads you're making are clones of existing ads.' Waits on every-reel-lab-ad-shows-its-references-beside-it: this batch is held to its originality bar (at least half our own material, at most a quarter from the films it is judged against, its own story) and posts with the References section."
     }
   ],
   "walks": []

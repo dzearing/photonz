@@ -1,0 +1,34 @@
+{
+  "id": "every-reel-lab-ad-shows-its-references-beside-it",
+  "title": "Every reel lab ad shows its references beside it, and how different ours is, and stops being a re-cut of them",
+  "goal": "The user feels the reel lab ads are clones of the brands' own ads. Each ad on the Reels page should show the reference films it was judged against and every source its footage came from, with a plain, measured comparison of how different our ad is: how much of its picture is the reference's own footage, whether its story, order, lines and music follow the reference, and what is ours. Ads that are mostly a reference re-cut are not the goal: the next ads must tell their own story.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 6,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-01T15:44:59.932Z",
+  "updated": "2026-12-01T15:45:11.641Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-01: 'i feel like these ads you're making are clones of existing ads. when you show them in reels, can you provide details on references used? i would like to see how different our reel is from the references.'\n\nConfirmed on ad 4.4 Designer (~/Movies/Photonz Sizzle Masters/reel-lab-4/4/build/measures.py shot list, sources in queue/audits/2026-11-30-reel-lab-4/REFS-designer.md FOOTAGE table): of 15 shots, 6 are product page loops, 2 are cut from the 2024 'Create with Microsoft Designer' film it is judged against (vases, invitations) and its end cards come from that film, 2 are the 2022 launch film (also a reference), 3 come from a Microsoft tutorial. Nothing is our own capture; ours is the type, the cut timing and the music. So 'clone' is fair: it is a re-cut of the brand's footage.\n\nToday a reel entry (queue/reels/reels.json and private/reels.json) carries only file, title, added, madeOn, kind, notes; reel-add.mjs has no refs field. The Reels page is docs/design/mocks/pages/reels.html. Keep references private for brand ads (frames in queue/reels/private/, never committed; the repo is public). Batch REFS-<product>.md files already list reference films with links and per clip sources, which is enough to backfill.\n\nRelated: reel-lab-batch-5-google-youtube-and-nike-ads-eac (filed its own next batch); the batch rubric queue/audits/2026-11-29-reel-lab-2/RUBRIC.md grades distance from the references but rewards closeness; this task changes that.",
+  "acceptance": [
+    "Reproduce first, measured: for every posted batch 3, 4 and 5 ad, the share of its seconds that are footage cut from the reference films themselves, from other Microsoft or brand films, from the product page, and made by us (Photonz titles, backdrops, our own captures); whether its shot order, story beats and on screen lines match a reference's; written per ad in an audit under queue/audits/ as the before.",
+    "Each reel can carry its references and sources (reel-add.mjs takes them; existing lab reels are backfilled): each reference film with its title, channel, year and link, and each source of footage with the seconds of our ad it fills.",
+    "The Reels page shows, on each lab ad's card, a References section: the reference films (a poster frame and link, the frames kept private like the ads), a sources bar across the ad's length coloured by where each second came from, and a short 'how ours differs' list in plain words (story, order, lines, music, look), with the numbers. Checked in the browser at the dashboard.",
+    "A side by side view on the card plays a reference and our ad together (or shows matched contact sheets), so the user can judge the difference by eye.",
+    "An originality bar for the next batches, written into the reel lab brief and rubric: our own material (captures, Photonz titles and backdrops) fills at least half the seconds, no more than a quarter comes from the films the ad is judged against, and the story beats, order and lines are not a reference's. The current batch 5 (or the next batch) is held to it and posted with the new References section.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-01T15:44:59.934Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-01T15:45:11.640Z",
+      "note": "seq 305 -> 6"
+    }
+  ]
+}
