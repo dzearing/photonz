@@ -2,6 +2,14 @@
 
 All notable user-visible changes. Format: `## <version> — <date>`, newest first.
 
+## 0.27.0 — 2026-12-01
+
+**Music that sounds produced (Next).** Make Music now opens with the song itself instead of a dull, muffled intro, so the sound never jumps in quality or volume part way through. Every piece goes through a mixing chain tuned to its style and to each part, from the bass to the top end. Builds bring in the hats and snares bar by bar, changes land on the start of a phrase, and the music ends on a final hit that rings out instead of stopping. Takes whose beat trips, whose key wanders, or that build on their own against your edit are ranked lower, so the first take you hear is the best one.
+
+**Gradient Word keeps flowing (Next).** Its colours keep moving for as long as the title is on screen, with Colors, Speed and Direction controls to tune it.
+
+**Agents dress a video.** An agent can put a still or a moving backdrop behind a video and save the edit.
+
 ## 0.26.0 — 2026-11-30
 
 **Photonz writes music (Next).** Sequence > Make Music scores your edit with an original instrumental made on your Mac, to its length, with its biggest moment where you want it. Pick from thirteen styles made for product reels, from energetic and epic to ambient and drum and bass. Each piece is one song in one key from start to finish, mixed and mastered, and it builds by bringing parts in rather than turning the volume up. You can try other takes and keep the one that fits. Settings > Music downloads the model once.
