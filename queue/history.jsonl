@@ -20404,3 +20404,12 @@
 {"t":"2026-12-01T10:34:14.753Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
 {"t":"2026-12-01T10:34:14.832Z","ev":"task_note","id":"generated-music-sounds-commercial-mixed-and-mast"}
 {"t":"2026-12-01T10:34:30.208Z","ev":"task_done","id":"generated-music-sounds-commercial-mixed-and-mast","from":"in_progress","note":"Bar met on the fixed 13 genre set (62cc211fe): Make Music now ranks down a take whose whole key is less clear than real cues (fit under 0.76, the real 10th percentile) and tries more when none is clear; 10 of 13 inside every score line and 13 of 13 one song (was 9 and 12), second seed set 7 of 13 (was 6). Ambient evenness reads 3 s loudness as the item says. Listen round 'A clearer key'; audit queue/audits/2026-12-01-music-clearer-key.json. Stumble measure and by-ear cheesiness moved to generated-music-never-stumbles-a-beat-and-never (p2)."}
+{"t":"2026-12-01T10:34:51.886Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high"}
+{"t":"2026-12-01T11:40:14.219Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T11:40:14.297Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T11:40:14.376Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T11:40:14.455Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T11:40:14.532Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T11:40:14.612Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T11:40:14.689Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T11:40:38.912Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 5 (419be22b6): builds now let the hats and snares in bar by bar; every shape check met 5 of 12 (was 4), flat builds 2 (was 5). Open: 9 of 12 needs the model's mid-phrase part changes (onPhrase) and the epic family's dark passages (fullBand) handled, then the user's 12 request Listen round."}
