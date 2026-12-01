@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T10:24:56.577Z",
-  "updated": "2026-12-01T13:50:31.424Z",
+  "updated": "2026-12-01T15:59:59.331Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Carried from generated-music-sounds-commercial-mixed-and-mast (closed 2026-12-01 after its 13 genre bar was met: 10 of 13 inside every score line, 13 of 13 one song, fixed seeds), its acceptance items 15 (1) and 16. Item 16 history: claim 5 (2026-11-30) reproduced the stumble and found the pulse does NOT slip off the grid after 14 s; the fault is a 1.5 beat fill inside the drop out, low hits at 13.25, 13.47, 13.69 s each ~0.18 beat late, so the drums return 0.83 beat after the last one. A detector (three or more strong low hits in a 2 beat window pushed the same way 0.12 to 0.22 beat off the eighth grid) fired on 19 of 26 real cues, so it cannot gate; the grid bar (four beats a sixteenth off, drums back on a downbeat) is met by this take and would not catch it. Item 15 (1): a runner cannot hear cheesiness; claim 7 put a trance under the Copilot ad (private reel) for the user; no verdict yet. Measure: Scripts/music-score/score.sh coherence|report <folder> --prompts Scripts/music-score/prompts.json; sets made by Scripts/music-score/make-set.py with the music tools python.",
@@ -46,7 +46,44 @@
     {
       "t": "2026-12-01T13:50:31.423Z",
       "note": "seq 15 -> 20"
+    },
+    {
+      "t": "2026-12-01T13:51:56.713Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T14:42:47.996Z",
+      "note": "Reproduced the 13 s trip: hats stop at 12.74 s, low hits at 13.28, 13.51, 13.72 s sit on the e and a (about 0.2 beat off the eighths) with nothing on the grid between, kick back at 14.06 s on the old grid. With no pulse left the ear takes the fill for the beat, so the return lands like an extra beat."
+    },
+    {
+      "t": "2026-12-01T14:42:48.074Z",
+      "note": "Item 1 met: coherence.stumbles (Scripts/music-model/coherence.py, numpy, one function for Make Music and the eval report). A run of 3+ evenly spaced hits 0.18+ beat off the eighth grid, nothing on the grid between, the fill 3x the grid's onset energy over its span, and one clear grid on both sides (tempo within 3%). Fires on the trance at 13.28 s at any tempo 134 to 141 BPM; real sizzle cues: shipped 0... measuring report (librosa tempo) 2 of 26 (BAGJC-sUw8M, q7bJ3Ainx6w, same shape by every number); brand ad tracks 0 of 31; 6 of 121 generated takes, all the fixed seed fun take at 4.23 s (a 2.9x hit a quarter beat off). Every setting a step either side stays at 3 or fewer real cues. The 19 of 26 detector before it counted off grid hits alone; the prototype's band strengths were mostly filter leakage, so the shipped one reads each band from its own mel bands."
+    },
+    {
+      "t": "2026-12-01T14:42:48.153Z",
+      "note": "Item 2 met: rank_bonus takes STUMBLE (12) off a take that trips, compose measures stumbles on every take at its tempo and tries again when every take so far trips; score.sh coherence fails a take with 'the beat trips at X s' and writes stumbles per take to its JSON. Proof: the fixed fun request remade (seed 193) now ranks the take that trips at 4.23 s (seed 207, the one the c13 set shipped) second, 43.5 against 47.2 for a clean take; without the penalty it scored 55.5 and won. test_coherence.py 'all passed'; Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-01T14:42:56.506Z",
+      "note": "Correction to the item 1 line: the shipped check (joint grid) fires on 2 of 26 real cues too, the same two as the measuring report (BAGJC-sUw8M, q7bJ3Ainx6w); the 0 was before the joint grid."
+    },
+    {
+      "t": "2026-12-01T15:59:59.091Z",
+      "note": "Item 3, first half done: five fresh requests per sizzle genre (seed bases 3000 to 7000, sets c14-fresh-1 to 5 in ~/Library/Caches/photonz-music-quality/sets) are on the Listen page as round 'Cheesy or not', 65 anchor pairs, each take beside a stretch of brand music (brand-refs, matched by tempo, cut to the take's length from 5 s in, private). Second half waits on the user's marks: any genre they tag Cheesy gets its words changed or leaves the list. Next claim: node queue/bin/listen.mjs report, and USER NOTE lines here; with no marks in yet there is nothing to do on this task."
+    },
+    {
+      "t": "2026-12-01T15:59:59.171Z",
+      "note": "Also on the Listen page: round 'A beat that trips', the remade Fun take that trips at 4.23 s (seed 207) against the take that now wins (seed 214), so the user's ear can confirm the check's second case. None of the 65 fresh takes trips; 61 of 65 hold together as one song."
+    },
+    {
+      "t": "2026-12-01T15:59:59.251Z",
+      "note": "Fixed on the way: listen.mjs round --append rewrote pairs.json's one task, which the page falls back to for every pair without its own, so the older rounds' notes would have come here. Each pair now carries its own task (older rounds keep the one they had). Audit: queue/audits/2026-12-01-music-never-trips.json."
+    },
+    {
+      "t": "2026-12-01T15:59:59.330Z",
+      "note": "left rough: the brand music in the cheesy round is matched to each genre by tempo, not style (brand-refs has no style labels); it stands for 'sounds like a real brand', not the genre's twin. Said in the audit; not worth its own task."
     }
   ],
-  "walks": []
+  "walks": [],
+  "started": "2026-12-01T13:51:56.712Z"
 }

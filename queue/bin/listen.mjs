@@ -128,6 +128,7 @@ function round() {
       return { audio: out, version: v, from: resolve(p.sides[v]) };
     };
     pairs.push({ id, round: spec.round, kind: p.kind || 'compare', label: p.label, says: p.says || null,
+      ...(opt('task') ? { task: opt('task') } : {}),
       ...(p.private ? { private: true } : {}),
       apart: { curveGap: m.curveGap, bandGap: m.bandGap }, file: basename(p.sides[versions[0]]), a: enc(va, 'a'), b: enc(vb, 'b') });
     console.log(`  ${p.id.padEnd(18)} ${(p.kind || 'compare').padEnd(8)} apart by ${m.curveGap} dB (curves), ${m.bandGap} dB (bands)`);
@@ -137,7 +138,10 @@ function round() {
   if (existsSync(PAIRS)) {
     const was = JSON.parse(readFileSync(PAIRS, 'utf8'));
     const old = (was.pairs || []).filter((p) => (p.round || was.round) !== spec.round)
-      .map((p) => ({ round: was.round, old: was.old, new: was.new, ...p }));
+      .map((p) => ({ round: was.round, old: was.old, new: was.new, task: was.task || null, ...p }));
+    // Each kept pair carries its own task: the file's one task is the new
+    // round's, and the page sends a note on a pair to p.task || the file's
+    // (until 2026-12-01 an appended round took every older round's notes).
     if (args.includes('--append')) { keep = old; rounds = { ...(was.rounds || {}), ...rounds }; }
     else if (old.length) {
       const retired = existsSync(RETIRED) ? JSON.parse(readFileSync(RETIRED, 'utf8')) : { pairs: [] };

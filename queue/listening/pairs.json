@@ -1,5 +1,5 @@
 {
- "round": "A clearer key",
+ "round": "A beat that trips",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -21,10 +21,12 @@
   "Reel lab 5, YouTube": "YouTube, 30 s, energetic. Two songs under the same cut: which drives forward and steps up as the view count races at 22.5 s?",
   "Reel lab 5, Nike": "Nike, 30 s, tense. Two songs under the same cut: which builds grit into one big hit on the shoe strike at 22 s, without sounding like a horror film?",
   "Ambient with a low end": "Ambient asked two ways on the same seed: one asks for a warm deep low pad under the bells and piano. Listen for warm and full against muffled or thin.",
-  "A clearer key": "Each pair is one request made two ways: the generator now passes over a take whose key is blurrier than real music's. Listen for which one sounds settled in its key."
+  "A clearer key": "Each pair is one request made two ways: the generator now passes over a take whose key is blurrier than real music's. Listen for which one sounds settled in its key.",
+  "Cheesy or not": "Five new takes of every genre, each beside real brand music. Tag any take that sounds cheesy, or like a kids or dance compilation.",
+  "A beat that trips": "Two takes of Fun. Does either one trip a beat, as if an extra beat came in?"
  },
- "task": "generated-music-sounds-commercial-mixed-and-mast",
- "made": "2026-12-01T10:23:46.568Z",
+ "task": "generated-music-never-stumbles-a-beat-and-never",
+ "made": "2026-12-01T15:58:01.118Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -49,7 +51,8 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad1-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, never muffled",
@@ -74,7 +77,8 @@
     "version": "nov29",
     "from": "/private/tmp/rmx2/round/ad2-nov29.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeB.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, never muffled",
@@ -99,7 +103,8 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad3-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, never muffled",
@@ -124,7 +129,8 @@
     "version": "nov29",
     "from": "/private/tmp/rmx2/round/ad4-nov29.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, never muffled",
@@ -149,7 +155,8 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad5-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, never muffled",
@@ -174,7 +181,8 @@
     "version": "today",
     "from": "/private/tmp/rmx2/round/ad5-today.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, on the phrase",
@@ -199,7 +207,8 @@
     "version": "before",
     "from": "/private/tmp/phrase/round/ad1-before.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, on the phrase",
@@ -224,7 +233,8 @@
     "version": "phrase",
     "from": "/private/tmp/phrase/round/ad2-phrase.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/2/ad-takeB.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, on the phrase",
@@ -249,7 +259,8 @@
     "version": "before",
     "from": "/private/tmp/phrase/round/ad3-before.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, on the phrase",
@@ -274,7 +285,8 @@
     "version": "phrase",
     "from": "/private/tmp/phrase/round/ad4-phrase.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/4/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, on the phrase",
@@ -299,7 +311,8 @@
     "version": "before",
     "from": "/private/tmp/phrase/round/ad5-before.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, on the phrase",
@@ -321,7 +334,8 @@
     "audio": "reel-lab-2-on-the-phrase-dance-b.m4a",
     "version": "before",
     "from": "/private/tmp/phrase/round/dance-before.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, production chain",
@@ -346,7 +360,8 @@
     "version": "chain",
     "from": "/private/tmp/chainround/round/ad1-chain.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, production chain",
@@ -371,7 +386,8 @@
     "version": "chain",
     "from": "/private/tmp/chainround/round/ad3-chain.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, production chain",
@@ -396,7 +412,8 @@
     "version": "chain",
     "from": "/private/tmp/chainround/round/ad5-chain.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/5/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, production chain",
@@ -421,7 +438,8 @@
     "version": "raw",
     "from": "/private/tmp/chainround/round/ad1-raw.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/1/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, production chain",
@@ -446,7 +464,8 @@
     "version": "raw",
     "from": "/private/tmp/chainround/round/ad3-raw.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-2/3/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, production chain",
@@ -468,7 +487,8 @@
     "audio": "reel-lab-2-production-chain-dubstep-b.m4a",
     "version": "chain",
     "from": "/private/tmp/chainround/round/set-dubstep-chain.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 2, production chain",
@@ -490,7 +510,8 @@
     "audio": "reel-lab-2-production-chain-ambient-b.m4a",
     "version": "today",
     "from": "/private/tmp/chainround/round/set-ambient-today.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 3, Cowork A",
@@ -515,7 +536,8 @@
     "version": "takeA",
     "from": "/tmp/reellab3/6/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/6/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 3, Cowork B",
@@ -540,7 +562,8 @@
     "version": "takeA",
     "from": "/tmp/reellab3/7/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/7/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 3, Cowork C",
@@ -565,7 +588,8 @@
     "version": "takeA",
     "from": "/tmp/reellab3/8/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/8/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 3, Teams",
@@ -590,7 +614,8 @@
     "version": "takeA",
     "from": "/tmp/reellab3/2/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/2/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 3, Outlook",
@@ -615,7 +640,8 @@
     "version": "takeA",
     "from": "/tmp/reellab3/5/pm/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/5/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 3, OneDrive",
@@ -640,7 +666,8 @@
     "version": "takeC",
     "from": "/tmp/reellab3/3/takeC.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-3/3/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 4, Edge",
@@ -665,7 +692,8 @@
     "version": "takeA",
     "from": "/tmp/reellab4/1/takeA.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/1/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 4, Loop",
@@ -690,7 +718,8 @@
     "version": "arranged",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-164944-9.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/2/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 4, Designer",
@@ -715,7 +744,8 @@
     "version": "single",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-185105-6.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/4/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 4, Windows",
@@ -740,7 +770,8 @@
     "version": "arranged",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-194513-2.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/5/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 4, Clipchamp",
@@ -765,7 +796,8 @@
     "version": "arranged",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-200337-3.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/3/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel sound effects, Edge",
@@ -790,7 +822,8 @@
     "version": "from-the-song",
     "from": "/tmp/reelsfx/listen/edge-effects-from-the-song.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-4/1/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 5, Google",
@@ -815,7 +848,8 @@
     "version": "take40",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-213226-3.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/1/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 5, YouTube",
@@ -840,7 +874,8 @@
     "version": "take71",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-220244-6.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/2/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Reel lab 5, Nike",
@@ -865,7 +900,8 @@
     "version": "take83",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-224114-2.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/3/ad-takeA.mp4"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Ambient with a low end",
@@ -887,7 +923,8 @@
     "audio": "ambient-with-a-low-end-ambient-low-end-1-b.m4a",
     "version": "today",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/today-0.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Ambient with a low end",
@@ -909,7 +946,8 @@
     "audio": "ambient-with-a-low-end-ambient-low-end-2-b.m4a",
     "version": "lowpad",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/low-1.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
    "round": "Ambient with a low end",
@@ -931,11 +969,12 @@
     "audio": "ambient-with-a-low-end-ambient-low-end-3-b.m4a",
     "version": "today",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/today-2.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
-   "id": "a-clearer-key-clear-key-dark-epic",
    "round": "A clearer key",
+   "id": "a-clearer-key-clear-key-dark-epic",
    "kind": "compare",
    "label": "Dark epic, 30 s",
    "says": null,
@@ -953,11 +992,12 @@
     "audio": "a-clearer-key-clear-key-dark-epic-b.m4a",
     "version": "after",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/dark-epic.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
-   "id": "a-clearer-key-clear-key-electronic",
    "round": "A clearer key",
+   "id": "a-clearer-key-clear-key-electronic",
    "kind": "compare",
    "label": "Electronic, 15 s",
    "says": null,
@@ -975,11 +1015,12 @@
     "audio": "a-clearer-key-clear-key-electronic-b.m4a",
     "version": "after",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/electronic.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
   },
   {
-   "id": "a-clearer-key-clear-key-electronic-anchor",
    "round": "A clearer key",
+   "id": "a-clearer-key-clear-key-electronic-anchor",
    "kind": "anchor",
    "label": "Electronic, again",
    "says": null,
@@ -997,7 +1038,1591 @@
     "audio": "a-clearer-key-clear-key-electronic-anchor-b.m4a",
     "version": "after",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/electronic.wav"
-   }
+   },
+   "task": "generated-music-sounds-commercial-mixed-and-mast"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-energetic-1",
+   "kind": "anchor",
+   "label": "Energetic 1",
+   "says": "Energetic, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.2,
+    "bandGap": 3.7
+   },
+   "file": "energetic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-energetic-1-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/energetic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-energetic-1-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/energetic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-energetic-2",
+   "kind": "anchor",
+   "label": "Energetic 2",
+   "says": "Energetic, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.4,
+    "bandGap": 3.7
+   },
+   "file": "energetic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-energetic-2-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/energetic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-energetic-2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/energetic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-energetic-3",
+   "kind": "anchor",
+   "label": "Energetic 3",
+   "says": "Energetic, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 7,
+    "bandGap": 3.7
+   },
+   "file": "energetic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-energetic-3-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/energetic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-energetic-3-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/energetic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-energetic-4",
+   "kind": "anchor",
+   "label": "Energetic 4",
+   "says": "Energetic, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.4,
+    "bandGap": 3.5
+   },
+   "file": "energetic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-energetic-4-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/energetic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-energetic-4-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/energetic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-energetic-5",
+   "kind": "anchor",
+   "label": "Energetic 5",
+   "says": "Energetic, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.1,
+    "bandGap": 3.7
+   },
+   "file": "energetic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-energetic-5-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/energetic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-energetic-5-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/energetic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-epic-1",
+   "kind": "anchor",
+   "label": "Epic 1",
+   "says": "Epic, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 7.8,
+    "bandGap": 8.1
+   },
+   "file": "epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-epic-1-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-epic-1-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-epic-2",
+   "kind": "anchor",
+   "label": "Epic 2",
+   "says": "Epic, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 8.9,
+    "bandGap": 8.1
+   },
+   "file": "epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-epic-2-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-epic-2-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-epic-3",
+   "kind": "anchor",
+   "label": "Epic 3",
+   "says": "Epic, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 9,
+    "bandGap": 8.1
+   },
+   "file": "epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-epic-3-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-epic-3-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-epic-4",
+   "kind": "anchor",
+   "label": "Epic 4",
+   "says": "Epic, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 8.3,
+    "bandGap": 8.1
+   },
+   "file": "epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-epic-4-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-epic-4-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-epic-5",
+   "kind": "anchor",
+   "label": "Epic 5",
+   "says": "Epic, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 10,
+    "bandGap": 8
+   },
+   "file": "epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-epic-5-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-epic-5-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dance-1",
+   "kind": "anchor",
+   "label": "Dance 1",
+   "says": "Dance, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 7.8,
+    "bandGap": 3.4
+   },
+   "file": "dance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dance-1-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dance-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dance-1-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/dance.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dance-2",
+   "kind": "anchor",
+   "label": "Dance 2",
+   "says": "Dance, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.4,
+    "bandGap": 3.5
+   },
+   "file": "dance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dance-2-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/dance.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dance-2-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dance-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dance-3",
+   "kind": "anchor",
+   "label": "Dance 3",
+   "says": "Dance, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6,
+    "bandGap": 3.3
+   },
+   "file": "dance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dance-3-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dance-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dance-3-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/dance.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dance-4",
+   "kind": "anchor",
+   "label": "Dance 4",
+   "says": "Dance, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.3,
+    "bandGap": 3.5
+   },
+   "file": "dance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dance-4-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/dance.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dance-4-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dance-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dance-5",
+   "kind": "anchor",
+   "label": "Dance 5",
+   "says": "Dance, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.3,
+    "bandGap": 3.5
+   },
+   "file": "dance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dance-5-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dance-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dance-5-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/dance.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-fun-1",
+   "kind": "anchor",
+   "label": "Fun 1",
+   "says": "Fun, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 25,
+    "bandGap": 7.8
+   },
+   "file": "fun-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-fun-1-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/fun-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-fun-1-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/fun.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-fun-2",
+   "kind": "anchor",
+   "label": "Fun 2",
+   "says": "Fun, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 25.8,
+    "bandGap": 7.7
+   },
+   "file": "fun-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-fun-2-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/fun.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-fun-2-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/fun-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-fun-3",
+   "kind": "anchor",
+   "label": "Fun 3",
+   "says": "Fun, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 25.2,
+    "bandGap": 7.8
+   },
+   "file": "fun-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-fun-3-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/fun-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-fun-3-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/fun.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-fun-4",
+   "kind": "anchor",
+   "label": "Fun 4",
+   "says": "Fun, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 25.4,
+    "bandGap": 7.7
+   },
+   "file": "fun-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-fun-4-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/fun.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-fun-4-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/fun-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-fun-5",
+   "kind": "anchor",
+   "label": "Fun 5",
+   "says": "Fun, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 25.6,
+    "bandGap": 7.8
+   },
+   "file": "fun-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-fun-5-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/fun-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-fun-5-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/fun.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-tense-epic-1",
+   "kind": "anchor",
+   "label": "Tense epic 1",
+   "says": "Tense epic, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.7,
+    "bandGap": 19.7
+   },
+   "file": "tense-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-tense-epic-1-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/tense-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-tense-epic-1-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/tense-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-tense-epic-2",
+   "kind": "anchor",
+   "label": "Tense epic 2",
+   "says": "Tense epic, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 7.6,
+    "bandGap": 19.7
+   },
+   "file": "tense-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-tense-epic-2-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/tense-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-tense-epic-2-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/tense-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-tense-epic-3",
+   "kind": "anchor",
+   "label": "Tense epic 3",
+   "says": "Tense epic, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.7,
+    "bandGap": 19.7
+   },
+   "file": "tense-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-tense-epic-3-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/tense-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-tense-epic-3-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/tense-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-tense-epic-4",
+   "kind": "anchor",
+   "label": "Tense epic 4",
+   "says": "Tense epic, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 5.6,
+    "bandGap": 19.8
+   },
+   "file": "tense-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-tense-epic-4-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/tense-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-tense-epic-4-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/tense-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-tense-epic-5",
+   "kind": "anchor",
+   "label": "Tense epic 5",
+   "says": "Tense epic, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 7.5,
+    "bandGap": 19.8
+   },
+   "file": "tense-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-tense-epic-5-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/tense-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-tense-epic-5-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/tense-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dark-epic-1",
+   "kind": "anchor",
+   "label": "Dark epic 1",
+   "says": "Dark epic, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 13.2,
+    "bandGap": 10.3
+   },
+   "file": "dark-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dark-epic-1-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/dark-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dark-epic-1-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dark-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dark-epic-2",
+   "kind": "anchor",
+   "label": "Dark epic 2",
+   "says": "Dark epic, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 9.5,
+    "bandGap": 11.8
+   },
+   "file": "dark-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dark-epic-2-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dark-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dark-epic-2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/dark-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dark-epic-3",
+   "kind": "anchor",
+   "label": "Dark epic 3",
+   "says": "Dark epic, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 12.8,
+    "bandGap": 12
+   },
+   "file": "dark-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dark-epic-3-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/dark-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dark-epic-3-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dark-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dark-epic-4",
+   "kind": "anchor",
+   "label": "Dark epic 4",
+   "says": "Dark epic, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 12.2,
+    "bandGap": 10.1
+   },
+   "file": "dark-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dark-epic-4-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dark-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dark-epic-4-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/dark-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dark-epic-5",
+   "kind": "anchor",
+   "label": "Dark epic 5",
+   "says": "Dark epic, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 9.6,
+    "bandGap": 12
+   },
+   "file": "dark-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dark-epic-5-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/dark-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dark-epic-5-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dark-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-emotional-epic-1",
+   "kind": "anchor",
+   "label": "Emotional epic 1",
+   "says": "Emotional epic, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 9,
+    "bandGap": 7.7
+   },
+   "file": "emotional-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-emotional-epic-1-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/emotional-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-emotional-epic-1-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/emotional-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-emotional-epic-2",
+   "kind": "anchor",
+   "label": "Emotional epic 2",
+   "says": "Emotional epic, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 8,
+    "bandGap": 7.7
+   },
+   "file": "emotional-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-emotional-epic-2-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/emotional-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-emotional-epic-2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/emotional-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-emotional-epic-3",
+   "kind": "anchor",
+   "label": "Emotional epic 3",
+   "says": "Emotional epic, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 14.3,
+    "bandGap": 7.7
+   },
+   "file": "emotional-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-emotional-epic-3-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/emotional-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-emotional-epic-3-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/emotional-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-emotional-epic-4",
+   "kind": "anchor",
+   "label": "Emotional epic 4",
+   "says": "Emotional epic, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 9.3,
+    "bandGap": 7.7
+   },
+   "file": "emotional-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-emotional-epic-4-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/emotional-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-emotional-epic-4-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/emotional-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-emotional-epic-5",
+   "kind": "anchor",
+   "label": "Emotional epic 5",
+   "says": "Emotional epic, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 9.4,
+    "bandGap": 7.7
+   },
+   "file": "emotional-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-emotional-epic-5-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/emotional-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-emotional-epic-5-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/emotional-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-heroic-epic-1",
+   "kind": "anchor",
+   "label": "Heroic epic 1",
+   "says": "Heroic epic, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 8.3,
+    "bandGap": 31.9
+   },
+   "file": "heroic-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-heroic-epic-1-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/heroic-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-heroic-epic-1-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/heroic-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-heroic-epic-2",
+   "kind": "anchor",
+   "label": "Heroic epic 2",
+   "says": "Heroic epic, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.3,
+    "bandGap": 31.9
+   },
+   "file": "heroic-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-heroic-epic-2-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/heroic-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-heroic-epic-2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/heroic-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-heroic-epic-3",
+   "kind": "anchor",
+   "label": "Heroic epic 3",
+   "says": "Heroic epic, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 10.6,
+    "bandGap": 31.8
+   },
+   "file": "heroic-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-heroic-epic-3-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/heroic-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-heroic-epic-3-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/heroic-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-heroic-epic-4",
+   "kind": "anchor",
+   "label": "Heroic epic 4",
+   "says": "Heroic epic, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 6.6,
+    "bandGap": 32.1
+   },
+   "file": "heroic-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-heroic-epic-4-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/heroic-epic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-heroic-epic-4-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/heroic-epic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-heroic-epic-5",
+   "kind": "anchor",
+   "label": "Heroic epic 5",
+   "says": "Heroic epic, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 9.9,
+    "bandGap": 31.8
+   },
+   "file": "heroic-epic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-heroic-epic-5-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/heroic-epic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-heroic-epic-5-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/heroic-epic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dubstep-1",
+   "kind": "anchor",
+   "label": "Dubstep 1",
+   "says": "Dubstep, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 7,
+    "bandGap": 4.6
+   },
+   "file": "dubstep-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dubstep-1-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dubstep-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dubstep-1-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/dubstep.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dubstep-2",
+   "kind": "anchor",
+   "label": "Dubstep 2",
+   "says": "Dubstep, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.9,
+    "bandGap": 4.6
+   },
+   "file": "dubstep-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dubstep-2-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/dubstep.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dubstep-2-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dubstep-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dubstep-3",
+   "kind": "anchor",
+   "label": "Dubstep 3",
+   "says": "Dubstep, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 5,
+    "bandGap": 4.6
+   },
+   "file": "dubstep-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dubstep-3-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dubstep-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dubstep-3-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/dubstep.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dubstep-4",
+   "kind": "anchor",
+   "label": "Dubstep 4",
+   "says": "Dubstep, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.5,
+    "bandGap": 4.6
+   },
+   "file": "dubstep-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dubstep-4-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/dubstep.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dubstep-4-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dubstep-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-dubstep-5",
+   "kind": "anchor",
+   "label": "Dubstep 5",
+   "says": "Dubstep, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.8,
+    "bandGap": 4.5
+   },
+   "file": "dubstep-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-dubstep-5-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/dubstep-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-dubstep-5-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/dubstep.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-trance-1",
+   "kind": "anchor",
+   "label": "Trance 1",
+   "says": "Trance, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 5.3,
+    "bandGap": 6.6
+   },
+   "file": "trance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-trance-1-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/trance-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-trance-1-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/trance.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-trance-2",
+   "kind": "anchor",
+   "label": "Trance 2",
+   "says": "Trance, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 5.8,
+    "bandGap": 6.6
+   },
+   "file": "trance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-trance-2-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/trance.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-trance-2-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/trance-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-trance-3",
+   "kind": "anchor",
+   "label": "Trance 3",
+   "says": "Trance, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 5.9,
+    "bandGap": 6.6
+   },
+   "file": "trance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-trance-3-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/trance-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-trance-3-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/trance.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-trance-4",
+   "kind": "anchor",
+   "label": "Trance 4",
+   "says": "Trance, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 5.2,
+    "bandGap": 6.6
+   },
+   "file": "trance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-trance-4-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/trance.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-trance-4-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/trance-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-trance-5",
+   "kind": "anchor",
+   "label": "Trance 5",
+   "says": "Trance, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 4.7,
+    "bandGap": 6.7
+   },
+   "file": "trance-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-trance-5-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/trance-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-trance-5-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/trance.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-ambient-1",
+   "kind": "anchor",
+   "label": "Ambient 1",
+   "says": "Ambient, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 2.4,
+    "bandGap": 22.3
+   },
+   "file": "ambient-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-ambient-1-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/ambient.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-ambient-1-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/ambient-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-ambient-2",
+   "kind": "anchor",
+   "label": "Ambient 2",
+   "says": "Ambient, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 1.5,
+    "bandGap": 23.1
+   },
+   "file": "ambient-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-ambient-2-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/ambient-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-ambient-2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/ambient.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-ambient-3",
+   "kind": "anchor",
+   "label": "Ambient 3",
+   "says": "Ambient, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 10.8,
+    "bandGap": 20.4
+   },
+   "file": "ambient-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-ambient-3-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/ambient.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-ambient-3-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/ambient-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-ambient-4",
+   "kind": "anchor",
+   "label": "Ambient 4",
+   "says": "Ambient, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 5.4,
+    "bandGap": 20.8
+   },
+   "file": "ambient-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-ambient-4-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/ambient-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-ambient-4-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/ambient.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-ambient-5",
+   "kind": "anchor",
+   "label": "Ambient 5",
+   "says": "Ambient, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 1.4,
+    "bandGap": 19.7
+   },
+   "file": "ambient-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-ambient-5-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/ambient.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-ambient-5-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/ambient-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-drum-and-bass-1",
+   "kind": "anchor",
+   "label": "Drum and bass 1",
+   "says": "Drum and bass, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 8.1,
+    "bandGap": 5.6
+   },
+   "file": "drum-and-bass-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-drum-and-bass-1-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/drum-and-bass.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-drum-and-bass-1-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/drum-and-bass-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-drum-and-bass-2",
+   "kind": "anchor",
+   "label": "Drum and bass 2",
+   "says": "Drum and bass, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 8,
+    "bandGap": 5.6
+   },
+   "file": "drum-and-bass-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-drum-and-bass-2-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/drum-and-bass-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-drum-and-bass-2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/drum-and-bass.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-drum-and-bass-3",
+   "kind": "anchor",
+   "label": "Drum and bass 3",
+   "says": "Drum and bass, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 9.5,
+    "bandGap": 5.4
+   },
+   "file": "drum-and-bass-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-drum-and-bass-3-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/drum-and-bass.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-drum-and-bass-3-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/drum-and-bass-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-drum-and-bass-4",
+   "kind": "anchor",
+   "label": "Drum and bass 4",
+   "says": "Drum and bass, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 15.4,
+    "bandGap": 5.6
+   },
+   "file": "drum-and-bass-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-drum-and-bass-4-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/drum-and-bass-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-drum-and-bass-4-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/drum-and-bass.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-drum-and-bass-5",
+   "kind": "anchor",
+   "label": "Drum and bass 5",
+   "says": "Drum and bass, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 8.4,
+    "bandGap": 5.6
+   },
+   "file": "drum-and-bass-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-drum-and-bass-5-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/drum-and-bass.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-drum-and-bass-5-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/drum-and-bass-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-electronic-1",
+   "kind": "anchor",
+   "label": "Electronic 1",
+   "says": "Electronic, new take 1 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 2.2,
+    "bandGap": 11.5
+   },
+   "file": "electronic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-electronic-1-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/electronic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-electronic-1-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/electronic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-electronic-2",
+   "kind": "anchor",
+   "label": "Electronic 2",
+   "says": "Electronic, new take 2 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 2.8,
+    "bandGap": 11.6
+   },
+   "file": "electronic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-electronic-2-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/electronic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-electronic-2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/electronic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-electronic-3",
+   "kind": "anchor",
+   "label": "Electronic 3",
+   "says": "Electronic, new take 3 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 2.2,
+    "bandGap": 11.5
+   },
+   "file": "electronic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-electronic-3-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/electronic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-electronic-3-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/electronic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-electronic-4",
+   "kind": "anchor",
+   "label": "Electronic 4",
+   "says": "Electronic, new take 4 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 2.2,
+    "bandGap": 11.5
+   },
+   "file": "electronic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-electronic-4-a.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/electronic-real.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-electronic-4-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/electronic.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "round": "Cheesy or not",
+   "id": "cheesy-or-not-electronic-5",
+   "kind": "anchor",
+   "label": "Electronic 5",
+   "says": "Electronic, new take 5 of 5, beside real brand music. Tag Cheesy if it sounds cheesy.",
+   "private": true,
+   "apart": {
+    "curveGap": 3.4,
+    "bandGap": 11.5
+   },
+   "file": "electronic-real.wav",
+   "a": {
+    "audio": "cheesy-or-not-electronic-5-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/electronic.wav"
+   },
+   "b": {
+    "audio": "cheesy-or-not-electronic-5-b.m4a",
+    "version": "real",
+    "from": "/tmp/stumble/round/electronic-real.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
+  },
+  {
+   "id": "a-beat-that-trips-fun",
+   "round": "A beat that trips",
+   "kind": "compare",
+   "label": "Fun, around 4 s",
+   "says": "Listen to the first 6 seconds of each. Note the side that trips, and when.",
+   "apart": {
+    "curveGap": 1,
+    "bandGap": 0.1
+   },
+   "file": "fun-trips-seed207.wav",
+   "a": {
+    "audio": "a-beat-that-trips-fun-a.m4a",
+    "version": "now",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-stumble-fun/fun-winner-seed214.wav"
+   },
+   "b": {
+    "audio": "a-beat-that-trips-fun-b.m4a",
+    "version": "trips",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-stumble-fun/fun-trips-seed207.wav"
+   },
+   "task": "generated-music-never-stumbles-a-beat-and-never"
   }
  ]
 }

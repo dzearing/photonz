@@ -1,0 +1,28 @@
+{
+  "feature": "Generated music passes over a take whose beat trips",
+  "epic": "video-sizzle",
+  "task": "generated-music-never-stumbles-a-beat-and-never",
+  "summary": "Make Music now hears the extra beat you heard at 13 s in the trance take, and ranks a take like that under one that keeps its beat. A new Listen round puts five fresh takes of every genre beside real brand music, so you can mark the genres that sound cheesy.",
+  "setup": "Photonz Dev, release Next, no switch changed. The change is in the music tools the app ships (commit bc92c7531), so it reaches Make Music on the next build of the app. Measured with Scripts/music-score/score.sh coherence on the trance take, the 26 real sizzle cues, 31 brand ad soundtracks and 121 generated takes; the fresh takes are in ~/Library/Caches/photonz-music-quality/sets/c14-fresh-1 to 5.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Listen page and pick the round 'A beat that trips'." },
+    { "do": "Play the first 6 seconds of each side of 'Fun, around 4 s', and note the side that trips and when." },
+    { "do": "Pick the round 'Cheesy or not' and play a genre's five takes, each beside a stretch of real brand music." },
+    { "do": "Tag Cheesy on any take that sounds cheesy, or like a kids or dance compilation, and grade both sides 1 to 5." },
+    { "do": "In Photonz Dev, make music with Genre set to Trance and listen through the drop out before the drums return." }
+  ],
+  "evaluate": [
+    "In 'Fun, around 4 s', which side trips for you, if either? The check says one of them does.",
+    "Which genres sound cheesy beside the brand music, in most of their five takes?",
+    "Does any take still have a moment where the beat seems to slip, in any genre?"
+  ],
+  "rough": [
+    "What the check hears: in the trance take the hats stop, then three low hits play evenly spaced but a fifth of a beat off the grid (13.28, 13.51, 13.72 s) with nothing on the beat between them, and the drums come back on the grid they left. With nothing else keeping time, the ear takes the fill for the beat, so the return lands like an extra beat. The check looks for exactly that: an off-grid fill that is the main thing playing, with the same grid on both sides of it.",
+    "How well it separates: it catches the trance take at any tempo reading from 134 to 141 BPM (it plays at 136.8, asked 138). It fires on 2 of 26 real sizzle cues, 0 of 31 brand ad soundtracks, and on one generated take, the fixed seed Fun take at 4.23 s. The two real cues have the same shape by every number, so a take that trips ranks 12 points down rather than being thrown out. An earlier try that only counted hits off the grid fired on 19 of the 26.",
+    "Make Music remade the Fun request: the take that trips at 4.23 s (the one the fixed set shipped this morning) now ranks second, under a take that keeps its beat. None of the 65 fresh takes in the cheesy round trips.",
+    "Only your ear can confirm the Fun take really trips. It is the second case the check has found, and the round 'A beat that trips' asks for it.",
+    "The cheesy question is the one thing no check here can answer. The round is 65 pairs, 13 genres times 5 fresh takes, each beside a stretch of real brand music cut to the take's length (5 s in, past the ad's opening). The brand music is matched to each genre by tempo, not by style, so read it as the bar for 'sounds like a real brand', not as the genre's twin. Any genre you mark cheesy gets its words changed or leaves the Genre menu.",
+    "One song on the fresh takes, by the measuring check: 61 of 65 hold together (11, 13, 13, 12 and 12 of 13 per set)."
+  ]
+}
