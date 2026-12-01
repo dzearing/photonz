@@ -376,6 +376,34 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var sound: Sound?
         /// Its picture's fades (run_command set_fade).
         public var fade: Fade?
+        /// Each piece's speed and where it runs, when any piece is not as
+        /// recorded: set_speed, a held frame, a ramp.
+        public var speeds: [Piece]?
+    }
+
+    /// One piece of a retimed clip, on the video's clock.
+    public struct Piece: Codable, Hashable, Sendable {
+        public var inSeconds: Double
+        public var outSeconds: Double
+        /// 100 as recorded. Nil on a held frame.
+        public var speedPercent: Int?
+        /// It holds one frame (freeze_frame).
+        public var holdsFrame: Bool?
+        /// Its speed ramps between stops (add_speed_stop).
+        public var ramped: Bool?
+    }
+
+    static func speeds(of layer: PhotonzCore.Layer) -> [Piece]? {
+        guard let time = layer.time, let pieces = layer.clipPieces?.pieces,
+              pieces.contains(where: { $0.speedPercent != ClipPiece.asRecordedPercent || $0.speedRamp != nil }) else { return nil }
+        var start = time.inMS
+        return pieces.map { piece in
+            defer { start += piece.lengthMS }
+            return Piece(inSeconds: seconds(start), outSeconds: seconds(start + piece.lengthMS),
+                         speedPercent: piece.isHeld ? nil : piece.speedPercent,
+                         holdsFrame: piece.isHeld ? true : nil,
+                         ramped: piece.speedRamp != nil ? true : nil)
+        }
     }
 
     /// One word of a caption, and when it starts being said.
@@ -530,7 +558,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
                     sourceInSeconds: time.sourceInMS > 0 ? seconds(time.sourceInMS) : nil,
                     pieces: pieces > 1 ? pieces : nil,
                     zooms: (layer.zooms?.isEmpty ?? true) ? nil : layer.zooms?.count,
-                    sound: sound(of: layer), fade: fade(of: layer))
+                    sound: sound(of: layer), fade: fade(of: layer), speeds: speeds(of: layer))
     }
 
     /// The layers top first, spending `budget` as they are listed.

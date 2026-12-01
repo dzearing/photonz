@@ -10,11 +10,22 @@
 //   add_effect grain + set_effect          amount read back
 //   add_clip over a clip                   the answer names what it replaced
 //
+// and each added on 2026-11-30 (reel labs 2 to 5):
+//
+//   add_clip a still picture               over the footage, for lengthSeconds;
+//                                          a second one after it shares its row
+//   add_clip a Library background          the whole frame, read back by name;
+//                                          behind: under every picture track
+//   add_clip a recording, lengthSeconds    keeps that much, covers nothing after
+//   run_command add_track_above            answers with the new track's id
+//   run_command save_as with a path        writes the project there
+//
 // Usage: node Scripts/agent-reel-reach-drill.mjs [recording.mp4] [loop.caf]
 // The probe must be built (Scripts/probe-app.sh); the bridge starts it if needed.
 
-import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +43,9 @@ const recording = process.argv[2] ?? firstRecording();
 const loop = process.argv[3] ?? "/Library/Audio/Apple Loops/Apple/09 Disco Funk/Disco Delight Slap Bass.caf";
 if (!recording || !existsSync(recording)) { console.error("No recording to use: pass one."); process.exit(2); }
 if (!existsSync(loop)) { console.error(`No loop at ${loop}: pass one.`); process.exit(2); }
+const scratch = mkdtempSync(path.join(tmpdir(), "reel-reach-"));
+const still = path.join(scratch, "card.png");
+execFileSync("sips", ["-s", "format", "png", path.join(repo, "Resources/AppIcon.icns"), "--out", still], { stdio: "ignore" });
 
 const bridge = spawn(path.join(repo, "Scripts/photonz-mcp.sh"), [], {
   env: { ...process.env, PHOTONZ_APP: "probe" },
@@ -176,6 +190,46 @@ try {
   const over = await must("add_clip", { document, path: recording, seconds: 2 });
   check("add_clip over a clip names it", Array.isArray(over.replaced) && over.replaced.length > 0, JSON.stringify(over.replaced));
 
+  // A still picture over the footage, and a second sharing its row.
+  const card = await oneStep(document, "add_clip a still picture at 5 s for 2 s", "add_clip", { path: still, seconds: 5, lengthSeconds: 2 }, (doc, answer) => {
+    const landed = clipsOf(doc).find((c) => c.layer === answer.clip);
+    if (!landed) return "read_document does not list it";
+    if (landed.track === shot.trackID) return "it went onto the recording's own track";
+    return (landed.inSeconds === 5 && landed.outSeconds === 7) || `landed ${landed.inSeconds} to ${landed.outSeconds}`;
+  });
+  await oneStep(document, "add_clip a second still right after shares its row", "add_clip", { path: still, seconds: 7, lengthSeconds: 1 },
+    (doc, answer) => (answer.trackID === card?.trackID) || `went on ${answer.track}, not ${card?.track}`);
+
+  // A Library background.
+  await oneStep(document, "add_clip a background for 3 s", "add_clip", { background: "Aurora", seconds: 10, lengthSeconds: 3 }, (doc, answer) => {
+    const layer = doc.layers.find((l) => l.id === answer.clip);
+    return (layer?.name === "Aurora" && answer.inSeconds === 10 && answer.outSeconds === 13) || `read back ${JSON.stringify(layer)}`;
+  });
+  await oneStep(document, "add_clip a background behind the footage", "add_clip", { background: "Light Leaks", seconds: 0, lengthSeconds: 4, behind: true }, (doc, answer) => {
+    const pictureRows = (doc.tracks ?? []).filter((t) => t.kind === "video");
+    const at = pictureRows.findIndex((t) => t.id === answer.trackID);
+    const footage = pictureRows.findIndex((t) => t.id === shot.trackID);
+    return (at > footage && at === pictureRows.length - 1) || `went on row ${at} of ${pictureRows.length}, the footage on ${footage}`;
+  });
+  const afterBackdrop = await must("add_clip", { document, path: recording, seconds: 16, lengthSeconds: 1 });
+  check("a recording with no track still goes on V1, not the backdrop row", afterBackdrop.trackID === shot.trackID, `went on ${afterBackdrop.track}`);
+  const unknown = await tool("add_clip", { document, background: "Plasma" });
+  check("an unknown background is answered with the names", unknown.refused && unknown.text.includes("Aurora"), unknown.text);
+
+  // A recording kept to a length covers nothing after it.
+  const shortTake = await oneStep(document, "add_clip a recording for 1.5 s", "add_clip", { path: recording, seconds: 14, lengthSeconds: 1.5, track: shot.trackID },
+    (doc, answer) => (Math.abs(answer.outSeconds - answer.inSeconds - 1.5) < 0.001) || `landed ${answer.inSeconds} to ${answer.outSeconds}`);
+  check("a recording kept to a length replaced nothing past it", shortTake && !(shortTake.replaced ?? []).some((r) => r.includes("removed")), JSON.stringify(shortTake?.replaced));
+
+  // A new track's id comes back.
+  const above = await must("run_command", { document, command: "add_track_above", arguments: { track: shot.trackID } });
+  check("add_track_above answers with the track", (above.addedTracks ?? []).length === 1 && typeof above.addedTracks[0].track === "string", JSON.stringify(above));
+
+  // Save As to a path.
+  const project = path.join(scratch, "reel.photonz");
+  const saved = await tool("run_command", { document, command: "save_as", arguments: { path: project } });
+  check("save_as writes the project where it is told", !saved.refused && saved.json?.savedTo === project && existsSync(project), saved.text);
+
   // One layer, one track.
   const narrow = await must("read_document", { document, layer: shot.clip });
   check("read_document of one layer lists one track", (narrow.tracks ?? []).length <= 1, `${(narrow.tracks ?? []).length} tracks`);
@@ -187,4 +241,5 @@ for (const r of results) console.log(`${r.ok ? "ok  " : "FAIL"}  ${r.name}${r.ok
 const failed = results.filter((r) => !r.ok).length;
 console.log(failed ? `${failed} of ${results.length} failed` : `all ${results.length} passed`);
 bridge.kill();
+rmSync(scratch, { recursive: true, force: true });
 process.exit(failed ? 1 : 0);

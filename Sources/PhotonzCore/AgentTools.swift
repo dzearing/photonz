@@ -65,7 +65,15 @@ public enum AgentRequest: Hashable, Sendable {
     // Slice 4: video (`AgentVideo.swift`).
     case newVideo(AgentNewVideo)
     /// `untilMS`: a sound laid again end to end until then, a loop under a reel.
-    case addClip(document: String?, clip: AgentClipSource, atMS: Int?, track: String?, untilMS: Int? = nil)
+    /// `lengthMS`: how much of a recording to keep from its start, or how
+    /// long a still picture stays.
+    /// `behind`: a still laid under every picture track, as a backdrop.
+    case addClip(document: String?, clip: AgentClipSource, atMS: Int?, track: String?, untilMS: Int? = nil,
+                 lengthMS: Int? = nil, behind: Bool = false)
+    /// A Library background, the whole frame, laid over the picture as one
+    /// dragged from the shelf is (add_clip with `background`).
+    case addBackground(document: String?, look: LiveLook, atMS: Int?, lengthMS: Int?, track: String?,
+                       behind: Bool = false)
     case cut(document: String?, atMS: Int, clip: String?)
     case trim(document: String?, clip: String, keepFromMS: Int?, keepToMS: Int?, ripple: Bool)
     case moveClip(document: String?, clip: String, toMS: Int?, track: String?)

@@ -5010,6 +5010,24 @@ final class EditorState {
         save(to: url)
     }
 
+    /// File > Save As with the place said outright, which is what an agent's
+    /// `save_as` is: the save box answered with `url`. The window saves back
+    /// there from then on, as it does after a person's Save As.
+    func saveDocument(to url: URL) {
+        finishEditingOriginal()
+        save(to: url.standardizedFileURL)
+    }
+
+    /// Whether `path` is somewhere Save As can write a project: absolute,
+    /// ending in .photonz, in a folder that is there.
+    static func isProjectPath(_ path: String) -> Bool {
+        let url = URL(fileURLWithPath: path)
+        var isFolder: ObjCBool = false
+        return path.hasPrefix("/") && url.pathExtension.lowercased() == "photonz"
+            && FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path, isDirectory: &isFolder)
+            && isFolder.boolValue
+    }
+
     private func save(to url: URL) {
         guard let document else { return }
         do {

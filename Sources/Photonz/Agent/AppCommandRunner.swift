@@ -298,6 +298,10 @@ extension EditorState {
         case .stopAnimating: if let property = propertyAnimating(named: call.word("property")) { toggleKeying(property) }
         // File
         case .save: performSave { _ in }
+        // The save box, or the place it would have been answered with: an
+        // agent's save_as says where.
+        case .saveAs:
+            if let path = call.word("path") { saveDocument(to: URL(fileURLWithPath: path)) } else { saveDocumentAs() }
         case .importMedia:
             if let path = call.word("path") { Task { await importMedia([URL(fileURLWithPath: path)]) } }
             else { importMediaFromPanel() }
@@ -586,6 +590,7 @@ extension EditorState {
             return call.word("property").map { propertyToAnimate(named: $0) != nil } ?? true
         case .stopAnimating: return propertyAnimating(named: call.word("property")) != nil
         case .save: return saveAffordance.isSaveEnabled && !saveAsksWhere
+        case .saveAs: return document != nil && call.word("path").map(Self.isProjectPath) == true
         case .importMedia: return canImportMedia
         case .resizeImage, .canvasSize, .newFrame: return hasDocument
         case .cut, .copy, .paste: return hasDocument

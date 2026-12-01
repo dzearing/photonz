@@ -636,3 +636,101 @@ extension AgentDocumentRead {
                         shape: lens.spotlightShape.rawValue)
     }
 }
+
+// MARK: - A still, a background and a clip's length
+
+extension LiveLook {
+
+    /// The background `word` names: its title ("Light Leaks") or its own
+    /// name ("lightLeaks"), however it is cased or spaced.
+    public static func named(_ word: String) -> LiveLook? {
+        let squeezed = { (text: String) in text.lowercased().filter { $0.isLetter || $0.isNumber } }
+        let wanted = squeezed(word)
+        return allCases.first { squeezed($0.title) == wanted || squeezed($0.rawValue) == wanted }
+    }
+}
+
+/// How much of a recording an agent's add_clip keeps (`lengthSeconds`): its
+/// start, so a clip asked for four seconds covers four seconds of the track
+/// and nothing after. Until 2026-11-30 a recording landed whole and cut every
+/// later clip it covered before it could be trimmed (reel lab 3, A06 erased
+/// by A05 landing at its full length).
+public enum AgentClipLength {
+    public static func keep(askedMS: Int?, recordingMS: Int) -> Result<Int, AgentToolError> {
+        guard let askedMS else { return .success(recordingMS) }
+        guard askedMS >= LayerTime.shortestMS else { return .failure(AgentToolError("lengthSeconds is too short to see.")) }
+        guard askedMS <= recordingMS else {
+            return .failure(AgentToolError("The recording is \(AgentContactSheet.label(ms: recordingMS)) long; lengthSeconds cannot be longer."))
+        }
+        return .success(askedMS)
+    }
+}
+
+extension PhotonzDocument {
+
+    /// Where an agent's still picture or Library background lands: the way
+    /// one let go on the timeline does (`PictureClip`, `backgroundLanding`),
+    /// with the moment and track said outright instead of read off a pointer.
+    ///
+    /// On a track named, into the cut there, over what it covers, so a card
+    /// can be a shot between two recordings. With none, over the footage:
+    /// on the top row of pictures and words when that is free then, so a run
+    /// of cards shares one row, and on a new Gfx track over everything
+    /// otherwise. Never onto a recording's own track unasked.
+    ///
+    /// `behind` lays it under every picture track instead, as a backdrop:
+    /// on the bottom picture row when that holds only stills and backdrops
+    /// and is free then, else on a new row straight under it.
+    public func agentStillLanding(atMS start: Int, lengthMS: Int, track named: UUID?,
+                                  behind: Bool = false) -> Result<ClipLanding, AgentToolError> {
+        let end = documentDurationMS
+        guard lengthMS >= LayerTime.shortestMS else { return .failure(AgentToolError("lengthSeconds is too short to see.")) }
+        guard start >= 0, start < max(end, 1) else {
+            return .failure(AgentToolError("The video is \(AgentContactSheet.label(ms: end)) long; a picture starts inside it."))
+        }
+        if behind, named != nil {
+            return .failure(AgentToolError("behind lays it under every picture track; leave track out."))
+        }
+        if let named {
+            guard let track = track(id: named) else {
+                return .failure(AgentToolError("There is no track \(named.uuidString). read_document lists the track ids."))
+            }
+            guard track.kind == .video else {
+                return .failure(AgentToolError("That is a sound track; a picture goes on a picture track, or leave track out."))
+            }
+            guard !track.isLocked else { return .failure(AgentToolError("\(track.name) is locked.")) }
+            let landing = clipLanding(kind: .video, lengthMS: lengthMS, atMS: start, over: .onto(named), edit: .overwrite)
+            guard landing.allowed else {
+                return .failure(AgentToolError("\(track.name) holds a layer that runs the whole video; pick another track, or leave track out."))
+            }
+            return .success(landing)
+        }
+        if behind {
+            let tracks = timelineTracks
+            guard let bottom = tracks.lastIndex(where: { $0.kind == .video }) else {
+                return .success(titleLanding(lengthMS: lengthMS, atMS: start, over: nil,
+                                             newTrackNamed: DocumentTrack.graphicsTrackName))
+            }
+            let row = tracks[bottom]
+            let span = start..<(start + lengthMS)
+            let clips = clipIDs(onTrack: row.id).compactMap { layer(id: $0) }
+            let onlyStills = !clips.isEmpty && clips.allSatisfy { !$0.hasMediaBehindIt && !$0.isGroup }
+            let free = !clips.contains { clip in
+                guard let time = clip.time else { return true }
+                return time.inMS < span.upperBound && span.lowerBound < time.outMS
+            }
+            if onlyStills, free, !row.isLocked {
+                return .success(ClipLanding(target: .onto(row.id), startMS: start, lengthMS: lengthMS, edit: .overwrite,
+                                            trackName: row.name, allowed: true))
+            }
+            return .success(titleLanding(lengthMS: lengthMS, atMS: start, over: .newTrack(at: bottom + 1),
+                                         newTrackNamed: DocumentTrack.graphicsTrackName))
+        }
+        if let top = agentOverlayTrack(for: start..<(start + lengthMS)), let track = track(id: top) {
+            return .success(ClipLanding(target: .onto(top), startMS: start, lengthMS: lengthMS, edit: .overwrite,
+                                        trackName: track.name, allowed: true))
+        }
+        return .success(titleLanding(lengthMS: lengthMS, atMS: start, over: nil,
+                                     newTrackNamed: DocumentTrack.graphicsTrackName))
+    }
+}

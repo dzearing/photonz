@@ -161,6 +161,7 @@ extension AppCommandID {
         case .stopAnimating: "pause.circle"
         // File
         case .save: "square.and.arrow.down"
+        case .saveAs: "arrow.down.doc"
         case .importMedia: "square.and.arrow.down.on.square"
         case .previewWebPage: "safari"
         // Image

@@ -23744,3 +23744,11 @@ Released v0.26.0 from main (eca9dfe47): Make Music with thirteen reel styles (Ne
 - Naming the chords in the first music prompt held the key (55 to 108 takes, against batch 4's 234 to 334). The judge's fixes asked for lowered stretches; chose short clean stops before each hit instead, after the user's "you don't reduce volume" note.
 - Filed `find-out-why-moving-a-clip-onto-another-track-so` (p2, not reproduced on a clean document) and `reel-lab-batch-6-spotify-airbnb-and-duolingo-ads`. Audit `queue/audits/2026-11-30-reel-lab-5.json` and README.
 - Next: the user's ear on the three Listen rounds and Nike's minor song; batch 6.
+
+## 2026-12-01 — Reel reach: stills, backdrops, lengths and Save As for an agent
+
+- `add_clip` takes a still picture (PNG, JPEG, HEIC, SVG; a History screenshot by `historyIndex`) and `background` (any of the nine Library looks by name), each for `lengthSeconds` (5 s when left out), landing as a drop on the timeline does: over the footage on a shared Gfx row, into the cut on a named track, or under every picture track with `behind: true`. A recording takes `lengthSeconds` too and keeps that much of its start, so it no longer cuts the clips after it before it can be trimmed. Reel labs 2 and 3 made a silent MP4 with ffmpeg for every still, eight times.
+- A recording with no track named now goes on the row holding the recordings, never a backdrop row under V1 (`agentDefaultPictureTrack`); closes `a-clip-added-with-no-track-named-goes-on-v1-not`.
+- `run_command save_as` with a `path` (the menu's Save As runs the same command), answering `savedTo`; every `run_command` that makes a track answers `addedTracks` with its id. `read_document` gives a retimed clip's `speeds` per piece, held frames included.
+- Core in `AgentReelReach.swift` (`agentStillLanding`, `AgentClipLength`, `LiveLook.named`), tests in `AgentStillReachTests.swift`. `Scripts/agent-reel-reach-drill.mjs` 23 of 23 on the probe. Skill's Making a reel section updated.
+- Not done, task stays open: title restyle, caption look, click style, camera values, gradient fill, grade read-back, ramp blend, fade and level curves, EQ. Close stays a person's (the menu test lists it as left out on purpose). Speeds are the menu's steps for a person too, so reel lab 5's 108 percent is not a reach gap.

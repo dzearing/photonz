@@ -21,17 +21,32 @@ enum AgentVideoWork {
         switch request {
         case .newVideo(let spec):
             return try await newVideo(spec)
-        case .addClip(let id, let source, let atMS, let track, let untilMS):
+        case .addClip(let id, let source, let atMS, let track, let untilMS, let lengthMS, let behind):
             let editor = try video(id)
-            let url = try file(of: source, allowingSound: true)
+            let url = try file(of: source, allowingSound: true, allowingPicture: true)
             var landed: Placed?
             try await editor.agentStep {
                 if MediaFiles.kind(of: url) == .sound {
+                    if behind { throw Failure("add_clip: behind is for a still or a background; a sound goes on a sound track.") }
+                    if lengthMS != nil { throw Failure("add_clip: a sound's length is set with untilSeconds, where it stops.") }
                     landed = try await addSound(url, to: editor, atMS: atMS, track: track, untilMS: untilMS)
+                } else if isStill(url) {
+                    if untilMS != nil { throw Failure("add_clip: untilSeconds repeats a sound; a picture stays for lengthSeconds.") }
+                    landed = try addStill(.picture(url), to: editor, atMS: atMS, track: track, lengthMS: lengthMS,
+                                          behind: behind)
                 } else {
+                    if behind { throw Failure("add_clip: behind is for a still or a background; a recording goes on a track.") }
                     if untilMS != nil { throw Failure("add_clip: untilSeconds repeats a sound; a recording plays once.") }
-                    landed = try await addClip(url, to: editor, atMS: atMS, track: track)
+                    landed = try await addClip(url, to: editor, atMS: atMS, track: track, lengthMS: lengthMS)
                 }
+            }
+            return .json(landed)
+        case .addBackground(let id, let look, let atMS, let lengthMS, let track, let behind):
+            let editor = try video(id)
+            var landed: Placed?
+            try await editor.agentStep {
+                landed = try addStill(.background(look), to: editor, atMS: atMS, track: track, lengthMS: lengthMS,
+                                      behind: behind)
             }
             return .json(landed)
         case .cut(let id, let atMS, let clip):
@@ -98,7 +113,8 @@ enum AgentVideoWork {
     }
 
     /// The recording a source names, checked to be one.
-    private static func file(of source: AgentClipSource, allowingSound: Bool = false) throws -> URL {
+    private static func file(of source: AgentClipSource, allowingSound: Bool = false,
+                             allowingPicture: Bool = false) throws -> URL {
         let url: URL
         switch source {
         case .path(let path):
@@ -116,9 +132,10 @@ enum AgentVideoWork {
             url = entries[index].url.standardizedFileURL
         }
         if allowingSound, MediaFiles.kind(of: url) == .sound { return url }
+        if allowingPicture, isStill(url) { return url }
         guard MediaFiles.kind(of: url) == .recording else {
             if MediaFiles.isPicture(url) {
-                throw Failure("\(url.lastPathComponent) is a picture. A clip comes from a video or a sound file; a still goes on a video as a picture layer.")
+                throw Failure("\(url.lastPathComponent) is a picture. A new video's clips are recordings; add_clip puts a still on it.")
             }
             throw Failure(allowingSound ? "\(url.lastPathComponent) is not a recording or a sound."
                           : "\(url.lastPathComponent) is not a recording. A clip comes from a video file; add a sound with add_clip.")
@@ -208,7 +225,8 @@ enum AgentVideoWork {
 
     /// Add Media at Playhead over the track, with the playhead where the clip
     /// goes and the track picked, which is what the menu row reads.
-    private static func addClip(_ url: URL, to editor: EditorState, atMS: Int?, track: String?) async throws -> Placed? {
+    private static func addClip(_ url: URL, to editor: EditorState, atMS: Int?, track: String?,
+                                lengthMS: Int? = nil) async throws -> Placed? {
         guard let document = editor.document else { throw Failure("That window has no document in it yet.") }
         guard let trackID = try self.track(track, in: editor) ?? document.agentDefaultPictureTrack else {
             throw Failure("This video has no picture track that is not locked.")
@@ -220,12 +238,78 @@ enum AgentVideoWork {
         if at > document.documentDurationMS {
             throw Failure("The video is \(AgentContactSheet.label(ms: document.documentDurationMS)) long; a clip starts inside it or at its end.")
         }
+        var keep: Int?
+        if let lengthMS {
+            guard let movie = await MovieLibrary.shared.movie(at: url) else {
+                throw Failure("\(url.lastPathComponent) would not open as a recording.")
+            }
+            switch AgentClipLength.keep(askedMS: lengthMS, recordingMS: movie.durationMS) {
+            case .failure(let error): throw Failure("add_clip: " + error.message)
+            case .success(let ms): keep = ms
+            }
+        }
         editor.selectedTrackIDs = [trackID]
         let before = document.agentClipsBefore(onTrack: trackID)
-        guard let landed = await editor.placeTimelineFile(url, atMS: at, onTrack: trackID) else {
+        guard let landed = await editor.placeTimelineFile(url, atMS: at, onTrack: trackID, keepingMS: keep) else {
             throw Failure("\(url.lastPathComponent) could not go on the timeline there.")
         }
         editor.moveDocumentPlayhead(toMS: at)
+        var answer = placed(landed, in: editor)
+        let replaced = editor.document?.agentOverwritten(before: before, except: landed) ?? []
+        answer?.replaced = replaced.isEmpty ? nil : replaced
+        return answer
+    }
+
+    /// What an agent lays over the picture that is not a recording.
+    enum Still {
+        case picture(URL)
+        case background(LiveLook)
+    }
+
+    /// A PNG, a JPEG, a HEIC or an SVG: what a drop on the timeline takes as
+    /// a picture.
+    private static func isStill(_ url: URL) -> Bool {
+        MediaFiles.isPicture(url) || MediaFiles.isVector(url)
+    }
+
+    /// A still or a Library background, landed the way one let go on the
+    /// timeline lands (`dropPictureFileOnTimeline`, `dropBackgroundOnTimeline`):
+    /// a picture file goes on the Library shelf too, and what lands is picked
+    /// with its track. Where `agentStillLanding` says, for `lengthMS` (five
+    /// seconds, Premiere's still length, when nil).
+    private static func addStill(_ still: Still, to editor: EditorState, atMS: Int?, track: String?,
+                                 lengthMS: Int?, behind: Bool = false) throws -> Placed? {
+        guard let document = editor.document else { throw Failure("That window has no document in it yet.") }
+        let named = try self.track(track, in: editor)
+        let length = lengthMS ?? PictureClip.lengthMS
+        let start = atMS ?? named.map(document.endOfTrackMS) ?? editor.documentTimeMS
+        let landing: ClipLanding
+        switch document.agentStillLanding(atMS: start, lengthMS: length, track: named, behind: behind) {
+        case .failure(let error): throw Failure("add_clip: " + error.message)
+        case .success(let found): landing = found
+        }
+        let before = named.map(document.agentClipsBefore(onTrack:)) ?? [:]
+        editor.pauseDocument()
+        var landed: UUID?
+        switch still {
+        case .picture(let url):
+            guard let ref = editor.importedPicture(at: url) else {
+                throw Failure("\(url.lastPathComponent) would not read as a picture.")
+            }
+            let name = PlacedImageNaming.layerName(named: PlacedImageNaming.layerName(fileName: url.lastPathComponent),
+                                                   taken: Set(document.allLayers.map(\.name)))
+            let source = DocumentMediaSource(media: .picture(ref), name: url.lastPathComponent)
+            editor.perform {
+                $0.bringIntoLibrary([source])
+                landed = $0.landPicture(ref, named: name, at: landing)
+            }
+        case .background(let look):
+            editor.perform { landed = $0.landBackground(look, at: landing) }
+        }
+        guard let landed else { throw Failure("add_clip: it could not land there.") }
+        editor.selectLayer(landed)
+        if let id = editor.document?.trackID(ofClip: landed) { editor.selectedTrackIDs = [id] }
+        editor.documentMomentChanged()
         var answer = placed(landed, in: editor)
         let replaced = editor.document?.agentOverwritten(before: before, except: landed) ?? []
         answer?.replaced = replaced.isEmpty ? nil : replaced

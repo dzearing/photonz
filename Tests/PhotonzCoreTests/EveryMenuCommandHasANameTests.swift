@@ -190,8 +190,6 @@ struct EveryMenuCommandHasANameTests {
             "closes the window in front for a person; an agent works in documents it names and leaves windows to the person",
         "body: \"Open…\"":
             "a file panel for a person; open_document opens a file by path",
-        "saveRows: \"Save As…\"":
-            "asks for a place in a save panel; export writes to a path (slices 3 and 4)",
         "saveRows: \"Export…\"":
             "asks for a place in a save panel; export writes to a path (slices 3 and 4)",
         "body: \"Undo\"":

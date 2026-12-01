@@ -645,7 +645,7 @@ struct EditorCommands: Commands {
         // fault the plain Save had: an action that preferred the image
         // editor under a test that preferred whoever had something to save.
         Button("Save As…") {
-            if editor?.document != nil { editor?.saveDocumentAs() }
+            if editor?.document != nil { editor?.run(.saveAs) }
             else if let video {
                 if Experiments.shared.recordingExportSheetEnabled {
                     video.isExportSheetPresented = true

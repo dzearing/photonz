@@ -87,7 +87,7 @@ enum AgentWork {
              .addMeasurement, .findMeasurements, .markMeasurements, .findMisalignments, .markMisalignments, .listComponents, .placeComponent, .export,
              .previewWebPage:
             return try await AgentDrawingWork.answer(request)
-        case .newVideo, .addClip, .cut, .trim, .moveClip, .setTransition, .addTitle, .listTitles,
+        case .newVideo, .addClip, .addBackground, .cut, .trim, .moveClip, .setTransition, .addTitle, .listTitles,
              .recommendedZooms, .applyZooms, .setPlayhead, .exportVideo:
             return try await AgentVideoWork.answer(request)
         case .listStyles, .addStyle, .applyStyle, .setLayout, .addComponent:
@@ -563,6 +563,17 @@ enum AgentWork {
         let picked: [String]
         let canUndo: Bool
         let canRedo: Bool
+        /// Tracks the command made (Add Track Above and the like), so the id
+        /// can go straight back as track without a read_document.
+        var addedTracks: [AddedTrack]?
+        /// Where Save and Save As wrote the project.
+        var savedTo: String?
+    }
+
+    struct AddedTrack: Encodable {
+        let track: String
+        let name: String
+        let kind: String
     }
 
     /// Picks what the call names, the way a person clicks it before choosing
@@ -596,10 +607,19 @@ enum AgentWork {
         }
         if let refusal { throw Failure(refusal) }
         let after = editor.document
-        return .json(Ran(ran: command.name, title: command.title, changed: after != before,
-                         playheadSeconds: editor.documentHasKeyClock ? Double(editor.documentTimeMS) / 1000 : nil,
-                         picked: editor.actionableLayerIDs.map(\.uuidString).sorted(),
-                         canUndo: editor.canUndo, canRedo: editor.canRedo))
+        var ran = Ran(ran: command.name, title: command.title, changed: after != before,
+                      playheadSeconds: editor.documentHasKeyClock ? Double(editor.documentTimeMS) / 1000 : nil,
+                      picked: editor.actionableLayerIDs.map(\.uuidString).sorted(),
+                      canUndo: editor.canUndo, canRedo: editor.canRedo)
+        let had = Set(before.timelineTracks.map(\.id))
+        let added = (after?.timelineTracks ?? []).filter { !had.contains($0.id) }
+            .map { AddedTrack(track: $0.id.uuidString, name: $0.name, kind: $0.kind.rawValue) }
+        ran.addedTracks = added.isEmpty ? nil : added
+        if call.id == .save || call.id == .saveAs {
+            if editor.hasUnsavedChanges { throw Failure("\(command.title) did not write the project.") }
+            ran.savedTo = editor.documentURL?.path
+        }
+        return .json(ran)
     }
 
     /// The choices a refused call could have made, where the app knows them
@@ -616,7 +636,9 @@ enum AgentWork {
         case .fillTheStack: editor.flowFillCommand.reason.map { " " + $0 } ?? ""
         case .surfaceBehind, .inFrontOfTheRest: editor.surfaceCommand.reason.map { " " + $0 } ?? ""
         case .save where editor.saveAsksWhere:
-            " This document has no file to save back to yet; export writes it to a path."
+            " This document has no file to save back to yet; save_as with a path writes it there."
+        case .saveAs:
+            " path must be absolute, end in .photonz and be in a folder that is there."
         case .insertTitle:
             if let kind = call.word("kind").flatMap(TitleKind.init(rawValue:)) {
                 " The \(kind.name) styles are " + editor.titlePresetNames(kind).joined(separator: ", ") + "."

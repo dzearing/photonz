@@ -164,6 +164,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case stopAnimating = "stop_animating"
     // File
     case save = "save"
+    case saveAs = "save_as"
     case importMedia = "import_media"
     case previewWebPage = "preview_web_page"
     // Image
@@ -978,6 +979,8 @@ public enum AppCommandTable {
 
     static let document: [AppCommand] = [
         make(.save, "Save", "File", .document, needs: "changes, and a file or History item to save them to"),
+        make(.saveAs, "Save As\u{2026}", "File", .document, needs: "a document",
+             options: [.init("path", .text, "An absolute path for the project, ending in .photonz. The whole edit is written there and the window saves back to it from then on; the recordings and sounds it plays stay where they are.", required: true)]),
         make(.importMedia, "Import Media\u{2026}", "File", .document, needs: "a document with a Library",
              options: [.init("path", .text, "An absolute path to a recording, a sound or a picture.", required: true)]),
         make(.previewWebPage, "Preview as Web Page", "File", .document,

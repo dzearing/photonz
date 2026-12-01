@@ -111,13 +111,18 @@ extension AgentTools {
             ])),
         AgentTool(
             name: "add_clip",
-            description: "Put a recording or a sound file on the timeline, as Add Media at Playhead does: at the end of what is on the track unless seconds says where, over anything already there (the answer names what it replaced). A sound goes on the first sound track free there. Answers with the clip's id and times. One undo step.",
+            description: "Put a recording, a sound, a still picture (an art card, a logo) or a Library background on the timeline, as Add Media at Playhead does. A recording goes after the last clip on its track, over anything there (the answer names what it replaced); a sound on the first sound track free; a still or background over the footage, for lengthSeconds. Answers with the clip's id and times. One undo step.",
             inputSchema: videoSchema(clipSourceProperties.merging([
-                "path": ["type": "string", "description": "An absolute path to a recording, or to a sound (m4a, mp3, wav, aiff, caf)."],
+                "path": ["type": "string", "description": "An absolute path to a recording, a sound (m4a, mp3, wav, aiff, caf) or a still picture (png, jpg, heic, svg)."],
+                "historyIndex": ["type": "integer", "minimum": 0,
+                                 "description": "An item's index in list_history, 0 the newest: a recording, or a screenshot as a still."],
+                "background": ["type": "string", "description": .string("A Library background to lay over the picture instead of a file: the whole frame, moving. One of " + LiveLook.allCases.map(\.title).joined(separator: ", ") + ". set_layer, set_keys and set_fade work on it like any layer.")],
                 "document": videoDocument,
-                "seconds": secondsProperty("Where the clip starts. Straight after the last clip on the track when left out."),
-                "track": ["type": "string", "description": "A track id from read_document. Left out, a recording goes on V1 and a sound on the first sound track free there."],
+                "seconds": secondsProperty("Where it starts. A recording or sound: straight after the last clip on its track when left out. A still or background: the playhead (the end of the track, when one is named)."),
+                "lengthSeconds": ["type": "number", "minimum": .number(0.05), "description": "How long it lasts: a recording keeps this much of its start (its whole length when left out), so it covers nothing past that; a still or background stays this long (5 s when left out). Not for a sound: see untilSeconds."],
+                "track": ["type": "string", "description": "A track id from read_document. Left out, a recording goes on V1, a sound on the first sound track free there, and a still or background over the footage: on the top row of pictures when it is free then, else a new Gfx track over everything. Named, a still goes into the cut on that track, over what it covers."],
                 "untilSeconds": secondsProperty("A sound only: lay it again end to end until this moment, the last copy cut short there: a loop as a music bed."),
+                "behind": ["type": "boolean", "description": "A still or background only: lay it under every picture track instead of over the footage, as a backdrop (a backdrop after it shares that row). Not with track."],
             ]) { $1 })),
         AgentTool(
             name: "cut",
@@ -239,16 +244,34 @@ extension AgentTools {
             let size = width.flatMap { w in height.map { CGSize(width: w, height: $0) } }
             return .success(.newVideo(AgentNewVideo(size: size, lengthMS: milliseconds(args["seconds"]), clips: clips)))
         case "add_clip":
+            let until = milliseconds(args["untilSeconds"]), length = milliseconds(args["lengthSeconds"])
+            if until != nil, length != nil {
+                return fail("untilSeconds lays a sound end to end; lengthSeconds is one clip's length. Say one.")
+            }
+            let behind = args["behind"]?.boolValue ?? false
+            if behind, args["track"] != nil { return fail("behind lays it under every picture track; leave track out, or leave behind out.") }
+            if let word = args["background"]?.stringValue {
+                if args["path"] != nil || args["historyIndex"] != nil {
+                    return fail("give a background or a file (path or historyIndex), not both.")
+                }
+                if until != nil { return fail("untilSeconds repeats a sound; a background stays for lengthSeconds.") }
+                guard let look = LiveLook.named(word) else {
+                    return fail("there is no background called \(word). The backgrounds are "
+                                + LiveLook.allCases.map(\.title).joined(separator: ", ") + ".")
+                }
+                return .success(.addBackground(document: document, look: look, atMS: milliseconds(args["seconds"]),
+                                               lengthMS: length, track: args["track"]?.stringValue, behind: behind))
+            }
             switch clipSource(.object(args), name) {
             case .failure(let error): return .failure(error)
-            case .success(nil): return fail("give the recording's path or its historyIndex.")
+            case .success(nil): return fail("give a file's path, its historyIndex, or a background.")
             case .success(let source?):
-                let until = milliseconds(args["untilSeconds"])
                 if let until, let from = milliseconds(args["seconds"]), until <= from {
                     return fail("untilSeconds must come after seconds.")
                 }
                 return .success(.addClip(document: document, clip: source, atMS: milliseconds(args["seconds"]),
-                                         track: args["track"]?.stringValue, untilMS: until))
+                                         track: args["track"]?.stringValue, untilMS: until, lengthMS: length,
+                                         behind: behind))
             }
         case "cut":
             return .success(.cut(document: document, atMS: milliseconds(args["seconds"]) ?? 0,
@@ -332,9 +355,21 @@ public enum AgentVideoSize: String, CaseIterable, Hashable, Sendable {
 extension PhotonzDocument {
 
     /// The picture track a clip goes on when the agent names none: V1, the
-    /// lowest picture track, the way a new sequence's first clip lands.
+    /// row the recordings are on, the way a new sequence's first clip lands.
+    /// That is the lowest track holding a recording; with none yet, the
+    /// lowest empty one; only then the lowest of all.
+    ///
+    /// Never simply the lowest: a backdrop laid under V1 (add_clip behind, or
+    /// a track added below) is lower, and until 2026-12-01 the next recording
+    /// landed on it and cut the backdrop in two (reel lab 2, ads 2.2 and 2.4).
     public var agentDefaultPictureTrack: UUID? {
-        timelineTracks.last { $0.kind == .video && !$0.isLocked }?.id
+        let rows = timelineTracks.filter { $0.kind == .video && !$0.isLocked }
+        let holdsRecording = { (row: DocumentTrack) in
+            self.clipIDs(onTrack: row.id).contains { self.layer(id: $0)?.movie != nil }
+        }
+        return (rows.last(where: holdsRecording)
+                ?? rows.last { clipIDs(onTrack: $0.id).isEmpty }
+                ?? rows.last)?.id
     }
 
     /// Where the last clip on a track ends: where the next one goes.

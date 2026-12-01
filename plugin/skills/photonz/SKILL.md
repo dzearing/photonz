@@ -131,12 +131,22 @@ and an end card of four or five seconds with the music falling under it. Then re
 for these, each a technique that works on any footage:
 
 1. **One frame, filled.** `new_video` 1920 by 1080 with the length you planned. A
-   backdrop first: `add_shape` rectangle over the whole frame with a gradient or a
-   dark fill, `lengthSeconds` the whole reel, then `run_command add_track_below` V1
-   and `move_clip` it there. Put each recording on with `add_clip` `seconds` and
-   `trim` it to its best few seconds; `set_layer` `cornerRadius` and `shadow` float
-   it above the backdrop. Check each answer's `replaced`: an `add_clip` over a clip
-   cuts it.
+   backdrop first: `add_clip` `background` (Aurora, Light Leaks, Liquid Gradient and
+   the rest: a moving one) with `behind: true` and `lengthSeconds` the whole reel lays
+   it under every picture track in one call. For a flat or gradient fill instead,
+   `add_shape` a rectangle over the whole frame, then `run_command add_track_below`
+   V1 (its answer's `addedTracks` gives the id) and `move_clip` it there. Put each
+   recording on with `add_clip` `seconds` and
+   `lengthSeconds` (it keeps that much of its start and covers nothing after), then
+   `trim` `fromSeconds` to its best moment; `set_layer` `cornerRadius` and `shadow`
+   float it above the backdrop. Check each answer's `replaced`: an `add_clip` over a
+   clip cuts it.
+   **Stills are pictures, never movies.** An art card, a dialog, a logo or an end
+   lockup you have as a PNG, JPEG or SVG goes on with `add_clip` `path` (a screenshot
+   in History by `historyIndex`), `seconds` and `lengthSeconds`: it lands over the
+   footage, fitted to the frame, and cards one after another share one row. Name a
+   picture `track` to cut it in between two recordings instead. Then keep it alive:
+   `set_keys` a slow push on its scale, never a still held dead.
 2. **Point the eye.** `add_lens` `does: spotlight` round the one control that matters
    (`shape: ellipse`, `dim` 60 to 75, `feather` 30 or more), for just the seconds it
    matters. `run_command punch_in` or `add_zoom` push in on it; `apply_zooms` follows
@@ -185,7 +195,9 @@ for these, each a technique that works on any footage:
    music round it (`set_sound` `volumeDB`, then listen to the export).
 8. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
    hook, the peak and the end card, and `read_document` to confirm each clip's
-   `sound`, `fade` and times. Fix what reads wrong, then `export` mp4.
+   `sound`, `fade`, `speeds` and times. Fix what reads wrong, then `export` mp4, and
+   `run_command save_as` with a `path` ending in .photonz so the edit itself is kept
+   and can be opened and changed later.
 
 ### Type that hits
 

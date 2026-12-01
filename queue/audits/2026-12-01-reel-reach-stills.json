@@ -1,0 +1,26 @@
+{
+  "feature": "Stills, moving backdrops and clip lengths an agent can place",
+  "epic": "video-sizzle",
+  "summary": "An agent making a reel can now put a PNG, JPEG or SVG (an art card, a logo, an end lockup) or one of the Library's moving backgrounds on a video for a set length, lay a backdrop under the footage in one call, keep only part of a recording as it lands, and save the edit as a project.",
+  "setup": "Any agent session with the Photonz skill and tools, on Photonz Dev once it has today's main. No switch changed from Next's defaults. Proved on the probe by Scripts/agent-reel-reach-drill.mjs (23 of 23) and a 12 s sample built with the tools alone. The feature table is queue/audits/2026-11-28-reel-reach.md.",
+  "switched": {},
+  "try": [
+    { "do": "Ask your agent: make a 12 second clip of my latest recording floating on a moving backdrop, ending on the Photonz logo with its name.", "shot": "2026-12-01-reel-reach-still-card.png" },
+    { "do": "Open the result in Photonz Dev and look at the timeline: the backdrop sits on its own row under V1, the logo on a Gfx row over it." },
+    { "do": "Click the logo's bar: it is an ordinary picture clip you can trim, fade and key, not a movie of a still." },
+    { "do": "Watch the Reels page entry 'Stills and a moving backdrop, placed by an agent in one call each'." },
+    { "do": "Ask your agent to save the edit, then use File > Open Recent to open the .photonz it wrote." }
+  ],
+  "evaluate": [
+    "Does a backdrop an agent lays sit where you would put it yourself, under the footage on its own row?",
+    "Should an agent's still default to five seconds, Premiere's still length, or to the length of the clip under it?",
+    "Is the logo end card closer to a launch film now that it can move, instead of a frozen movie of a picture?"
+  ],
+  "rough": [
+    "Still not reachable by an agent, so this task stays open: restyling a title (theme, font pair, energy, live backgrounds), caption looks, click style, the 3D camera's panel values, a gradient fill, the grade's current values, a ramp's blend, a picture fade's curve, a level segment's curve, EQ and compressor, and closing a document.",
+    "A background with no behind lands over the footage, exactly as a person's drop on the timeline does; the skill tells an agent to say behind for a backdrop.",
+    "Speeds stay the menu's steps (25 to 3000 percent): a person has no 108 percent either, so reel lab 5's ask is not a reach gap.",
+    "The sample reel is marked this Mac only because it shows a screen recording of the person's own desktop; the audit's picture is the logo frame alone.",
+    "Pictures here are the tools' own frames, not screenshots of the window: this work has no window of its own to photograph."
+  ]
+}

@@ -1,4 +1,4 @@
-# Reel features an agent can reach (2026-11-28)
+# Reel features an agent can reach (2026-11-28, updated 2026-11-30)
 
 Every video and look feature a person reaches at Next defaults, against what an
 agent reaches through the Photonz tools, after commit `1897696c7`. Built from the
@@ -25,7 +25,7 @@ another way round. **Not reachable** = no way in yet.
 | Turning a shadow, border or grade off and on | The effect row's switch | `set_effect on` refuses these three; `remove_effect` | Workaround |
 | Keyframes and eases on any property | Animate, the key lanes, Easing | `set_keys` with `curve` (Ease out back, Ease out elastic, cubic-bezier), `change_keys`, `run_command set_easing` | Reached |
 | A motion row's start, length, repeat | Motion list panel | none beyond `set_keys` | Not reachable |
-| Speed and speed ramps | Clip > Speed, speed stops | `run_command set_speed`, `add_speed_stop`, `delete_speed_stop`, `reset_ramp` | Reached, but `read_document` does not say a clip's speed |
+| Speed and speed ramps | Clip > Speed, speed stops | `run_command set_speed`, `add_speed_stop`, `delete_speed_stop`, `reset_ramp` | Reached, but `read_document` does not say a clip's speed. Speeds are the menu's steps (25 to 3000 percent) for a person too, so reel lab 5's 108 percent is not a reach gap |
 | How a ramp blends between stops | Speed panel: Between stops | none | Not reachable |
 | Freeze frame | Clip > Freeze Frame | `run_command freeze_frame` | Reached; read back only as pieces and cuts |
 | Picture fades | Clip > Fade In / Out | `run_command set_fade`, `fade_in_and_out`; read back as each clip's `fade` (new) | Reached; the fade's curve is not reachable |
@@ -34,7 +34,11 @@ another way round. **Not reachable** = no way in yet.
 | Click effects | Clip > Show Click Effects; Click Style, Size, Color | `run_command show_click_effects`, `add_click`, `hide_click_at_playhead`; style, size and colour not reachable | Partly reachable |
 | Title pages and name cards | Sequence > Insert Title Page | `add_title` with a style from `list_titles` | Reached |
 | Live title backgrounds, theme, font pair, energy, intensity | Title restyle panel, background picker | none; set_layer on a title page's parts answers done and changes nothing (`recolouring-a-part-of-a-title-page-changes-it-in`) | Not reachable |
-| Library backgrounds on the timeline | Library tile > Insert at Playhead | none | Not reachable |
+| Library backgrounds on the timeline | Library tile > Insert at Playhead, drag to the timeline | `add_clip` `background` (any of the nine looks by name), `seconds`, `lengthSeconds`, `track`; read back as a layer of that name | Reached (2026-11-30) |
+| A still picture on a video (art card, logo, dialog, lockup) | Drop a PNG or SVG on the timeline | `add_clip` with a picture `path` or a screenshot's `historyIndex`, `seconds`, `lengthSeconds`, `track`; over the footage on a shared Gfx row, or into the cut on a named track | Reached (2026-11-30) |
+| A recording for a length | Drop it, drag its end | `add_clip` `lengthSeconds` keeps that much of its start, so it covers nothing after | Reached (2026-11-30) |
+| Saving the edit as a project | File > Save As | `run_command save_as` `path`; answers `savedTo` | Reached (2026-11-30) |
+| A new track's id | Sequence > Track > Add Track Above / Below | `run_command add_track_above` / `add_track_below` answer `addedTracks` with the id | Reached (2026-11-30) |
 | Caption look (font, size, colours, word highlight, animation) | Captions panel | `run_command add_captions` makes them; the look is not reachable | Not reachable |
 | The 3D camera | Space 3D panel | `set_keys` lists cameraX, cameraY, cameraDepth, cameraPerspective but the panel's values have no way in | Not reachable |
 | Crop | Crop keys | `set_keys` cropLeft, cropTop, cropRight, cropBottom (percent of the picture) | Reached |
