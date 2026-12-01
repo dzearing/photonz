@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-01T21:48:32.984Z",
+  "updated": "2026-12-01T22:26:41.790Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -186,9 +186,37 @@
     {
       "t": "2026-12-01T21:48:32.977Z",
       "note": "Claim 1 (512e20d3e): presets pipeline built end to end and 6 of 13 genres shipped (Presets shelf, place_music_preset, fit to any length measured 24/24 at 15-60 s). Still open: 12 presets, judged lines by ear with an anchor, risers/impacts/whooshes, set_fade and loop on sounds, reels under real pictures and the reel lab ads re-scored."
+    },
+    {
+      "t": "2026-12-01T21:49:02.080Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T22:26:21.484Z",
+      "note": "Claim 2 climb (rounds 4 to 10, 153 takes, all in queue/audits/music-presets/rounds.jsonl): climb.py gained levers --key (the key written into the words, a musical setting like the BPM it already tells the model), --bpm and --extra (production words), each logged per take. Dubstep passed in round 7 (D major, 'one chord progression repeated throughout', seed 57283, 54.67): exported, 7 presets, 7.4 MB. Fits measured as heard 28 of 28 pass at 15/30/45/60 s (fits-2026-12-01b.json); Scripts/test.sh green; music-presets-on-the-shelf-walk green on a fresh probe, its shelf picture shows Music 8."
+    },
+    {
+      "t": "2026-12-01T22:26:21.554Z",
+      "note": "Chose to write the major rule into the climb's gate (every genre but tense epic and dark epic must read major, your words 2026-11-29) over trusting the words' own 'major key': Trance passed round 4 in Eb minor, which the old gate let through. All seven shipped presets read major."
+    },
+    {
+      "t": "2026-12-01T22:26:21.624Z",
+      "note": "What moved and what did not: naming the key the model already leans to raised key hold on heroic epic (1.0 and 0.83 on best takes) and dubstep; telling trance Eb major or C major still came out minor 9 of 12 times; dark epic at 100 BPM was heard at 133.5 in a window on every take, at 120 BPM the tempo held, and 'bright crisp cymbals, hi-hats and a shimmering high synth over the dark low end' cleared its clarity line for the first time (its top had been 0.1 per cent of its sound against 0.8 for the other epics; best score 50 after 41 to 45) but key hold then fell to 3 of 6. Ambient with 'a few slow held chords' fell from 29.9 to 6.4 (struck, unclear): its score has stopped rising, the next lever is fewer words, not more."
+    },
+    {
+      "t": "2026-12-01T22:26:21.695Z",
+      "note": "Checked whether the clarity line should be read on the mastered file (what the person hears) rather than before mastering: across all 334 takes it would add no new genre (two takes in genres already shipped) and would fail the dubstep take for one sub-heavy second on its drop, so the gate stays as it is."
+    },
+    {
+      "t": "2026-12-01T22:26:21.765Z",
+      "note": "Next claim, in order: heroic epic seeds on the D major words (one line short every round), fun with the round 7 words, trance with 'uplifting' plus a major key it has held (B major held 1.0 once), dark epic with the bright top and no named key; ambient with its genre words only and the key named. Then the open items that stay here: a Listen round with a hidden real cue as anchor, the four-mood reel under real pictures, the reel lab 2 ads re-scored, 60 s sources. Risers/impacts/whooshes and hits are sound-effects-made-from-the-video-s-own-music-a; set_fade/loop/level on loose sound clips are every-reel-feature-photonz-already-has-is-reacha (folded there, not built twice)."
+    },
+    {
+      "t": "2026-12-01T22:26:41.789Z",
+      "note": "Claim 2 (54278efbd): Dubstep cleared the measured bar and ships (7 of the 12 presets the task asks for); the climb gained key, tempo and word levers and the major rule. Still open, so pending: 12 presets (heroic epic, fun, trance, emotional epic, dark epic, ambient still under the bar, best lines in the log), a Listen round with a hidden real cue, the four-mood reel under real pictures, the reel lab 2 ads re-scored, 60 s sources."
     }
   ],
-  "started": "2026-12-01T20:23:04.801Z",
+  "started": "2026-12-01T21:49:02.079Z",
   "walks": [
     "music-presets-on-the-shelf-walk"
   ]
