@@ -1226,7 +1226,11 @@
       h += '</div><h2 class="db-run-title">' + esc(L.task.title) + '</h2>';
       h += '<div id="db-run-live">' + runLive() + '</div>';
     } else {
-      h += '</div><h2 class="db-run-title">' + (st.cls === 'run' ? 'Between tasks' : 'Nothing running') + '</h2>';
+      // Between tasks the loop still works (the daily digest, a walk check) and
+      // says what in its note; "Between tasks" alone read as nothing running
+      // (the user, 2026-12-01, during the digest pass).
+      var doing = L.note && L.note !== 'working' && L.note !== 'idle' ? L.note.charAt(0).toUpperCase() + L.note.slice(1) : '';
+      h += '</div><h2 class="db-run-title">' + (st.cls === 'run' ? esc(doing || 'Between tasks') : 'Nothing running') + '</h2>';
       if (st.note) h += '<div class="db-run-now"><p>' + esc(st.note) + '</p></div>';
     }
     return h + '</div>';
