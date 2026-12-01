@@ -4,7 +4,7 @@
 //
 //   node queue/bin/reel-add.mjs <video.mp4> --title "..." [--task <id>]
 //        [--made-on "0.25.0 Dev"] [--kind sample|before|after|reference] [--notes "..."]
-//        [--private]
+//        [--private] [--refs <source.json>]
 //
 // Every sizzle reel, transition reel, title reel or before/after an agent makes
 // for the user goes through here (asked for on 2026-11-26: "i would love for
@@ -16,11 +16,18 @@
 // list there, both ignored, and the Reels page shows it beside the rest. Spec ads
 // for real brands (Microsoft, Google, Nike) go this way, since the repo is public
 // and a made-up ad wearing a real brand must never be published as theirs.
+//
+// --refs names a source file (queue/reels/README.md has its
+// shape): the films the reel was judged against and where every clip came
+// from. The Reels page then shows the references beside the reel, a bar of
+// where each second came from and how ours differs (reel-refs.mjs; asked for on
+// 2026-12-01). Every reel lab ad carries one.
 import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync, mkdirSync, symlinkSync, lstatSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
+import { buildRefs, attach } from './reel-refs.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
@@ -68,6 +75,14 @@ const entry = {
 };
 list.unshift(entry);
 writeFileSync(LIST, JSON.stringify(list, null, 2) + '\n');
+
+if (opt('refs')) {
+  const source = JSON.parse(readFileSync(opt('refs'), 'utf8'));
+  const refs = buildRefs(source, out);
+  attach(name, refs);
+  const p = (k) => `${Math.round(refs.share[k] * 100)}%`;
+  console.log(`references attached: ${p('reference')} from the films it is judged against, ${p('ours')} ours; originality bar ${refs.originality.pass ? 'passed' : 'FAILED'}`);
+}
 
 // The Finder way in: ~/Movies/Photonz Reels points at this folder.
 if (!process.env.PHOTONZ_QUEUE_DIR) {

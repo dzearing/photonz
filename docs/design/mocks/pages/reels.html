@@ -22,6 +22,48 @@
   #reels .rl-note[open] summary{margin-bottom:6px}
   #reels .rl-empty{color:var(--dim);font-size:13px}
   @media (max-width:520px){#reels .rl-grid{grid-template-columns:1fr}}
+  /* References (queue/bin/reel-refs.mjs): the films a reel was judged against,
+     where each second of its picture came from, and how ours differs. */
+  #reels .rf{border-top:1px solid var(--line-soft);margin-top:4px;padding-top:8px;display:flex;flex-direction:column;gap:8px}
+  #reels .rf-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  #reels .rf-h{font-size:12px;font-weight:680;color:var(--ink);margin:0}
+  #reels .rf-verdict{font-size:11.5px;color:var(--dim)}
+  #reels .rf-bar{display:flex;height:14px;border-radius:4px;overflow:hidden;cursor:pointer;background:var(--line-soft)}
+  #reels .rf-bar span{display:block;height:100%;min-width:1px}
+  #reels .rf-bar span+span{box-shadow:inset 1px 0 0 rgba(0,0,0,.25)}
+  #reels .rf-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--dim)}
+  #reels .rf-key i,#reels .rf-src i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  #reels .rf-key b{color:var(--ink);font-weight:650}
+  #reels .k-reference{background:#e5484d} #reels .k-brand{background:#f76b15} #reels .k-page{background:#e2a336} #reels .k-ours{background:#30a46c}
+  #reels .rf-films{display:flex;flex-direction:column;gap:6px}
+  #reels .rf-film{display:grid;grid-template-columns:112px 1fr;gap:8px;align-items:start}
+  #reels .rf-film img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#000;display:block}
+  #reels .rf-film a{color:var(--ink);font-size:12.5px;font-weight:600;text-decoration:none}
+  #reels .rf-film a:hover{text-decoration:underline}
+  #reels .rf-sub{font-size:11.5px;color:var(--dim);line-height:1.4}
+  #reels .rf-btn{font:inherit;font-size:11.5px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer}
+  #reels .rf-diff{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  #reels .rf-diff li{display:grid;grid-template-columns:52px 64px 1fr;gap:6px;font-size:12px;color:var(--dim);line-height:1.4}
+  #reels .rf-diff .a{color:var(--ink);font-weight:600}
+  #reels .rf-diff .f{font-size:10.5px;font-weight:650;border:1px solid var(--line-soft);border-radius:999px;padding:0 7px;height:17px;line-height:16px;
+    justify-self:start;color:var(--ink);white-space:nowrap}
+  #reels .rf-diff .f i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  #reels .rf-srcs{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--dim)}
+  #reels .rf-more summary{font-size:12px;color:var(--accent);cursor:pointer}
+  #reels .rf-more[open] summary{margin-bottom:6px}
+  /* Side by side: ours and a reference, played together from the start. */
+  .rf-cmp{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px}
+  .rf-cmp-box{background:var(--panel-2);border:1px solid var(--line-soft);border-radius:var(--r4);padding:14px;max-width:1500px;width:100%;
+    display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto}
+  .rf-cmp-vids{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rf-cmp-vids figure{margin:0;display:flex;flex-direction:column;gap:4px}
+  .rf-cmp-vids figcaption{font-size:12px;color:var(--dim)}
+  .rf-cmp-vids video{width:100%;aspect-ratio:16/9;background:#000;display:block;border-radius:4px}
+  .rf-cmp-bar{display:flex;gap:12px;align-items:center}
+  .rf-cmp-bar button{font:inherit;font-size:12.5px;padding:4px 12px;border-radius:6px;border:1px solid var(--line-soft);background:var(--panel);color:var(--ink);cursor:pointer}
+  .rf-cmp-bar .x{margin-left:auto}
+  .rf-cmp img{width:100%;border-radius:4px;display:block}
+  .rf-cmp .rf-sub{font-size:12px;color:var(--dim)}
 </style>
 </head>
 <body class="page">
@@ -36,6 +78,121 @@
 (function () {
   var grid = document.getElementById('rl-grid');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // ---- References: what this reel was made from and how ours differs ----
+  var KIND = { reference: 'Their film', brand: 'Other brand films', page: 'Product page', ours: 'Ours' };
+  var FOLLOWS = { yes: ['Same', '#e5484d'], partly: ['Partly', '#e2a336'], no: ['Ours', '#30a46c'] };
+  var ASPECT = { story: 'Story', order: 'Order', lines: 'Lines', music: 'Music', look: 'Look' };
+  function pct(x) { return Math.round((x || 0) * 100) + '%'; }
+  function secs(x) { return (Math.round(x * 10) / 10).toFixed(1) + ' s'; }
+  function refsSection(r, v) {
+    var f = r.refs, box = el('div', 'rf');
+    var head = el('div', 'rf-head');
+    head.appendChild(el('h4', 'rf-h', 'References'));
+    var o = f.originality || {};
+    head.appendChild(el('span', 'rf-verdict', pct(f.share.ours) + ' of the picture is ours, ' + pct(f.share.reference) + ' is cut from the films it was judged against'));
+    box.appendChild(head);
+    // Where each second came from; a click plays ours from there.
+    var bar = el('div', 'rf-bar');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', 'Where each second of the picture came from');
+    (f.bar || []).forEach(function (s) {
+      var seg = el('span', 'k-' + s.kind);
+      seg.style.flex = String(Math.max(0.0001, s.to - s.from));
+      seg.title = secs(s.from) + ' to ' + secs(s.to) + ' · ' + KIND[s.kind] + (s.filmTitle ? ' · ' + s.filmTitle : '') + ' · ' + s.label;
+      seg.addEventListener('click', function () { v.currentTime = s.from + 0.01; v.play(); });
+      bar.appendChild(seg);
+    });
+    box.appendChild(bar);
+    var key = el('div', 'rf-key');
+    ['reference', 'brand', 'page', 'ours'].forEach(function (k) {
+      var it = el('span'); it.appendChild(el('i', 'k-' + k)); it.appendChild(document.createTextNode(KIND[k] + ' '));
+      it.appendChild(el('b', null, pct(f.share[k]))); key.appendChild(it);
+    });
+    box.appendChild(key);
+    // The films it was judged against.
+    var films = el('div', 'rf-films');
+    (f.references || []).forEach(function (ref) {
+      var row = el('div', 'rf-film');
+      if (ref.poster) { var im = document.createElement('img'); im.src = '/reels/' + ref.poster; im.alt = ''; im.loading = 'lazy'; row.appendChild(im); }
+      else row.appendChild(el('span'));
+      var t = el('div');
+      var a = el('a', null, ref.title); a.href = ref.url || '#'; a.target = '_blank'; a.rel = 'noopener';
+      t.appendChild(a);
+      t.appendChild(el('div', 'rf-sub', [ref.channel, ref.year].filter(Boolean).join(' · ')));
+      t.appendChild(el('div', 'rf-sub', ref.usedSeconds ? secs(ref.usedSeconds) + ' of ours is cut from it' : 'None of its footage in ours'));
+      if (ref.video) {
+        var b = el('button', 'rf-btn', 'Side by side');
+        b.addEventListener('click', function () { compare(r, ref); });
+        t.appendChild(b);
+      }
+      row.appendChild(t);
+      films.appendChild(row);
+    });
+    box.appendChild(films);
+    // How ours differs, aspect by aspect.
+    var ul = el('ul', 'rf-diff');
+    (f.differs || []).forEach(function (d) {
+      var li = el('li');
+      li.appendChild(el('span', 'a', ASPECT[d.aspect] || d.aspect));
+      var fl = FOLLOWS[d.follows] || [d.follows || '', 'transparent'];
+      var chip = el('span', 'f'); var dot = el('i'); dot.style.background = fl[1]; chip.appendChild(dot); chip.appendChild(document.createTextNode(fl[0]));
+      chip.title = d.follows === 'yes' ? 'Follows the reference' : d.follows === 'partly' ? 'Partly follows the reference' : 'Our own';
+      li.appendChild(chip);
+      li.appendChild(el('span', null, d.says));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    // Every source with the seconds of ours it fills, and the lines.
+    var more = el('details', 'rf-more');
+    more.appendChild(el('summary', null, 'Every source and line'));
+    var srcs = el('div', 'rf-srcs');
+    (f.sources || []).forEach(function (s) {
+      var line = el('div', 'rf-src'); line.appendChild(el('i', 'k-' + s.kind));
+      line.appendChild(document.createTextNode(s.title + ' · ' + KIND[s.kind] + ' · ' + secs(s.seconds)));
+      srcs.appendChild(line);
+    });
+    if (f.lines) {
+      srcs.appendChild(el('div', 'rf-sub', f.lines.same + ' of our ' + f.lines.of + ' lines are a reference’s own words.'));
+      srcs.appendChild(el('div', 'rf-sub', 'Ours: ' + (f.lines.ours || []).join(' / ')));
+      if ((f.lines.theirs || []).length) srcs.appendChild(el('div', 'rf-sub', 'Theirs: ' + f.lines.theirs.join(' / ')));
+    }
+    if (o.checks) srcs.appendChild(el('div', 'rf-sub', 'Originality bar: ' + o.checks.map(function (c) { return (c.pass ? '✓ ' : '✗ ') + c.says; }).join(', ')));
+    more.appendChild(srcs);
+    box.appendChild(more);
+    return box;
+  }
+  function compare(r, ref) {
+    var wrap = el('div', 'rf-cmp'), boxx = el('div', 'rf-cmp-box');
+    var vids = el('div', 'rf-cmp-vids');
+    function fig(src, cap) {
+      var f = el('figure'), v = document.createElement('video');
+      v.src = '/reels/' + src; v.preload = 'auto'; v.playsInline = true; v.controls = true;
+      f.appendChild(v); f.appendChild(el('figcaption', null, cap)); vids.appendChild(f); return v;
+    }
+    var ours = fig(encodeURI(r.file), 'Ours: ' + r.title);
+    var theirs = fig(ref.video, 'Theirs: ' + ref.title + (ref.year ? ' (' + ref.year + ')' : ''));
+    theirs.muted = true;
+    var bar = el('div', 'rf-cmp-bar');
+    var both = el('button', null, 'Play both from the start');
+    both.addEventListener('click', function () { [ours, theirs].forEach(function (v) { v.currentTime = 0; v.play(); }); });
+    var snd = el('button', null, 'Hear theirs');
+    snd.addEventListener('click', function () { var t = theirs.muted; theirs.muted = !t; ours.muted = t; snd.textContent = t ? 'Hear ours' : 'Hear theirs'; });
+    var x = el('button', 'x', 'Close');
+    function close() { ours.pause(); theirs.pause(); wrap.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    x.addEventListener('click', close);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.addEventListener('keydown', esc);
+    bar.appendChild(both); bar.appendChild(snd); bar.appendChild(x);
+    boxx.appendChild(bar); boxx.appendChild(vids);
+    if (ref.sheet) {
+      boxx.appendChild(el('div', 'rf-sub', 'Eight moments of each, at the same point in each film: ours on top, theirs below.'));
+      var im = document.createElement('img'); im.src = '/reels/' + ref.sheet; im.alt = 'Ours above, theirs below'; boxx.appendChild(im);
+    }
+    wrap.appendChild(boxx);
+    document.body.appendChild(wrap);
+  }
   fetch('/api/reels', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
     grid.textContent = '';
     if (!list.length) { grid.appendChild(el('p', 'rl-empty', 'No reels yet.')); return; }
@@ -54,6 +211,7 @@
       if (r.madeOn) meta.appendChild(el('span', null, 'made on ' + r.madeOn));
       body.appendChild(meta);
       if (r.notes) body.appendChild(el('p', 'rl-notes', r.notes));
+      if (r.refs && r.refs.share) body.appendChild(refsSection(r, v));
       // Notes in the user's own words, pinned to a moment if they like.
       var nb = el('details', 'rl-note');
       nb.appendChild(el('summary', null, 'Leave a note'));
@@ -71,7 +229,7 @@
     });
   }).catch(function () { grid.textContent = ''; grid.appendChild(el('p', 'rl-empty', 'Could not read the reels list.')); });
   // A playing reel holds the page's live reload.
-  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('video'), function (v) { return !v.paused; })
+  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('video'), function (v) { return !v.paused; }) || Boolean(document.querySelector('.rf-cmp'))
     || Array.prototype.some.call(document.querySelectorAll('textarea'), function (t) { return t.value.trim(); }); };
 })();
 </script>

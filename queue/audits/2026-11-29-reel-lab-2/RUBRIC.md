@@ -21,3 +21,26 @@ seen at. 5 = indistinguishable from the reference films on this line; 4 = a pro 
 
 Also give an overall out of 10 on the same scale the 2026-11-28 benchmark used (Screen Studio 4.0 = 8,
 Linear Agent = 6, the agent Photonz benchmark reel = 5, the agent Ghoztty benchmark reel = 3).
+
+## Originality: a gate, from batch 6 on (2026-12-01)
+
+The user, 2026-12-01: "i feel like these ads you're making are clones of existing ads." They were: batches 3 to 5
+were mostly the brands' own footage re-cut (measured per ad in `queue/audits/2026-12-01-reel-references-before.md`).
+The references are there to measure the FINISH against (pace, type, sound, ending), never to copy. Lines 1 to 10
+grade how close the finish gets; nothing in them rewards using the reference's shots, story or words.
+
+An ad passes the gate only when all five hold, measured by `node queue/bin/reel-refs.mjs` from its document:
+
+1. **Ours fills at least half the picture's seconds**: our own captures of the real product, Photonz titles,
+   backdrops, shapes and anything we made. A held frame of their film is theirs.
+2. **The films it is judged against fill a quarter or less.** Their end card lockup counts here.
+3. **Its own story**: not the reference's conceit or arc ("a prompt is typed, images bloom, the name lands" is
+   theirs if their film does it).
+4. **Its own order**: our beats do not come in the reference's order.
+5. **Its own lines**: no line is a reference's line or a cut of one ("Describe it. Design it." out of "If you can
+   describe it, you can design it." is theirs).
+
+The judge writes an 11th line, **Originality**, scored 1 to 5 with its evidence (5 = a viewer who knows the
+reference would not connect them; 1 = a re-cut of it), and an ad that fails the gate is not posted until it passes.
+Every ad is posted with its references: `reel-add.mjs <ad> --private --refs <source.json>` (the source shape is in
+`queue/reels/README.md`), so the Reels page shows the films, the sources bar and how ours differs beside it.

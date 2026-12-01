@@ -1,0 +1,27 @@
+{
+  "feature": "Every reel lab ad shows its references beside it, and how different ours is",
+  "epic": "video-sizzle",
+  "summary": "Each reel lab ad on the Reels page now has a References section: the films it was judged against (poster, link, a side by side player), a bar across the ad coloured by where each second of its picture came from, the shares, and how ours differs on story, order, lines, music and look. Measured, your read was right: across all 16 posted ads only 12% of the picture is ours, and none passes the new originality gate.",
+  "setup": "The dashboard's Reels page (http://127.0.0.1:8791, Reels), nothing switched. The sixteen batch 3 to 5 ads (and the Edge sound effects cut) carry references; they are private, so their posters, reference copies and contact sheets live in queue/reels/private/refs/ on this Mac only. The per ad table is queue/audits/2026-12-01-reel-references-before.md. Measured by node queue/bin/reel-refs.mjs from each ad's Photonz document.",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and scroll to \"Reel lab 4.4: Microsoft Designer\". Read its References section under the notes.", "shot": "2026-12-01-reel-references-card.png", "shotNote": "Poster frames and the ads' own frames are hidden in this picture because the repo is public; on your Mac they show." },
+    { "do": "Hover the coloured bar to see where each second came from, then click a red stretch: the ad plays from there." },
+    { "do": "Click Side by side under \"Create with Microsoft Designer\", then Play both from the start. Use Hear theirs to swap the sound." },
+    { "do": "Look at the eight moment strip under the two players: ours on top, theirs below." },
+    { "do": "Open \"Every source and line\" on the YouTube ad (5.2) to see each source with its seconds and the lines that are YouTube's own." }
+  ],
+  "evaluate": [
+    "Does the bar and the one line above it (\"0% of the picture is ours, 42% is cut from the films it was judged against\") tell you at a glance how much of an ad is a re-cut?",
+    "Is the how ours differs list the right length, or would you rather see one line per aspect?",
+    "Does the side by side player make the likeness obvious, or would a single split video be better?",
+    "Is the new gate right: at least half the picture ours, a quarter or less from the reference films, and our own story, order and lines?"
+  ],
+  "rough": [
+    "No ad passes the gate yet: batch 6 is the first held to it (its checklist was rewritten and it now sits at the front of the reel lab queue, reel-lab-batch-6-spotify-airbnb-and-duolingo-ads). Nothing new was built in this task to show what an original ad looks like.",
+    "The how ours differs sentences were written by agents from the research notes and run long (two to four lines each).",
+    "The picture measure ignores a clip's keyed scale and treats our type over a brand shot as theirs, so ours is if anything over-counted: batch 3's 26% for Copilot is mostly our backdrop around framed page tiles.",
+    "Five clips in batch 3 and three in batch 5 had no record of where they came from and were matched by eye or by their folder; each says so in its source file.",
+    "The Reels page shows every card's references in full, so the page is long; no mock covers the Reels page."
+  ]
+}

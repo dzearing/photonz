@@ -346,11 +346,14 @@ async function serveReels(req, res, url) {
     return res.end(JSON.stringify(list.filter((r) => { try { statSync(join(REELS, r.file)); return true; } catch { return false; } })));
   }
   const name = decodeURIComponent(url.slice('/reels/'.length));
-  if (!/^(private\/)?[a-z0-9._-]+\.(mp4|mov|gif)$/i.test(name)) { res.writeHead(400); return res.end('no'); }
+  // refs/ beside a reel holds its reference films' posters, playable copies and
+  // matched contact sheets (queue/bin/reel-refs.mjs).
+  if (!/^(private\/)?(refs\/)?[a-z0-9._-]+\.(mp4|mov|gif|jpg|png)$/i.test(name)) { res.writeHead(400); return res.end('no'); }
   const file = join(REELS, name);
   let size;
   try { size = statSync(file).size; } catch { res.writeHead(404); return res.end('not found'); }
-  const type = name.endsWith('.gif') ? 'image/gif' : name.endsWith('.mov') ? 'video/quicktime' : 'video/mp4';
+  const type = name.endsWith('.gif') ? 'image/gif' : name.endsWith('.mov') ? 'video/quicktime' : name.endsWith('.jpg') ? 'image/jpeg'
+    : name.endsWith('.png') ? 'image/png' : 'video/mp4';
   const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
   const { createReadStream } = await import('node:fs');
   if (range) {

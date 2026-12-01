@@ -4,23 +4,24 @@
   "goal": "Three more private spec ads, for Spotify, Airbnb and Duolingo, made in Photonz to batch 5's finish and graded against two of each brand's own films, aimed at the widest gaps left (transitions, motion and type), so the reels keep showing what the video work has changed.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 300,
+  "seq": 7,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T07:12:43.139Z",
-  "updated": "2026-12-01T15:45:11.748Z",
+  "updated": "2026-12-01T16:18:23.871Z",
   "deps": [
     "every-reel-lab-ad-shows-its-references-beside-it"
   ],
   "blockedBy": [],
-  "notes": "Filed by reel-lab-batch-5-google-youtube-and-nike-ads-eac on 2026-11-30 (batch 5: Google 6, YouTube 5, Nike 6.5 after fixes, average 5.83; widest gaps transitions 3.33, motion 3.67, type 3.67, sound 3.67). Start from queue/audits/2026-11-30-reel-lab-5/ (README with lessons, BRIEF.md, RESEARCH-PROMPT.md, ADS.md, REFS-*.md, grades.json) and the builders' scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-5/<n>/ (copies of /tmp/reellab5/<n>/). Batch 5 way that worked: three research agents in parallel (about 13 to 16 minutes), then one builder agent per ad in the foreground (20 to 30 minutes each), one judge, fixes in parallel in their own documents, the judge again; about 2 hours in all. Lessons: name the chords in the first music prompt (cut the key hunt to 55 to 108 takes); a half beat to one bar clean stop before the hit made in score.py's music level line, never a lowered stretch (the user: you add elements, you dont reduce volume); the shipped type bar scripts misread white type on photographs (batch 5 Nike builder wrote typebar_white.py in its masters folder); fonts need a check that each weight renders in the probe (Google Sans Flex 500 looked like 400). Brands are a suggestion: swap any whose own films do not show the product filling the frame. Genres from the user's grades: epic 5, heroic epic 4, energetic 4, tense 4, dance 3, fun 3; batch 5 used fun, energetic, tense.",
+  "notes": "Filed by reel-lab-batch-5-google-youtube-and-nike-ads-eac on 2026-11-30 (batch 5: Google 6, YouTube 5, Nike 6.5 after fixes, average 5.83; widest gaps transitions 3.33, motion 3.67, type 3.67, sound 3.67). Start from queue/audits/2026-11-30-reel-lab-5/ (README with lessons, BRIEF.md, RESEARCH-PROMPT.md, ADS.md, REFS-*.md, grades.json) and the builders' scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-5/<n>/ (copies of /tmp/reellab5/<n>/). Batch 5 way that worked: three research agents in parallel (about 13 to 16 minutes), then one builder agent per ad in the foreground (20 to 30 minutes each), one judge, fixes in parallel in their own documents, the judge again; about 2 hours in all. Lessons: name the chords in the first music prompt (cut the key hunt to 55 to 108 takes); a half beat to one bar clean stop before the hit made in score.py's music level line, never a lowered stretch (the user: you add elements, you dont reduce volume); the shipped type bar scripts misread white type on photographs (batch 5 Nike builder wrote typebar_white.py in its masters folder); fonts need a check that each weight renders in the probe (Google Sans Flex 500 looked like 400). Brands are a suggestion: swap any whose own films do not show the product filling the frame. Genres from the user's grades: epic 5, heroic epic 4, energetic 4, tense 4, dance 3, fun 3; batch 5 used fun, energetic, tense.\n\nOriginality (every-reel-lab-ad-shows-its-references-beside-it, 2026-12-01): the user said the ads are clones of the brands' own ads, and batches 3 to 5 measured as mostly the brands' footage re-cut (queue/audits/2026-12-01-reel-references-before.md). The references measure the FINISH (pace, type, sound, ending), never the content: build each ad's own story from our own captures of the product, Photonz titles and backdrops. Write each ad's source file as you build (shape in queue/reels/README.md) and run reel-refs.mjs --measure on it before the judge.",
   "acceptance": [
-    "One ad each for Spotify, Airbnb and Duolingo, built one at a time to finished quality and each posted to the Reels page with --private as soon as it passes the music, type and blink bars; each its own genre and story, at least six cuts, the brand's own footage filling the frame on at least a third of the beats, and at least 16 clean clips researched per brand so no shot repeats.",
+    "One ad each for Spotify, Airbnb and Duolingo, built one at a time to finished quality and each posted to the Reels page with --private as soon as it passes the music, type and blink bars; each its own genre and story, at least six cuts, and the product filling the frame on at least a third of the beats in our OWN captures of the real product (its web or Mac app recorded by us), never the brand's films re-cut.",
+    "Each ad passes the originality gate in queue/audits/2026-11-29-reel-lab-2/RUBRIC.md before it is posted, measured by node queue/bin/reel-refs.mjs from its document: our own material fills at least half the picture's seconds, the films it is judged against a quarter or less (end card included), and its story, shot order and lines are not a reference's; each is posted with reel-add.mjs --private --refs <source.json> so the Reels page shows its references, sources bar and how ours differs, and the audit gives each ad's shares and the gate's five checks.",
     "Every ad carries at least one designed move that is not a hard cut (a match cut, a wash, a whip on the beat, a push between clips) and passes the blink bar; transitions average 3.67 or more after fixes.",
     "Each graded by one judge on queue/audits/2026-11-29-reel-lab-2/RUBRIC.md against two of that brand's own films (cached under ~/Movies/Photonz Sizzle Masters/brand-refs/, measured as batch 5 did), and the judge's fixes applied once before the audit; no type line ever writes on over the shot before its cut.",
     "Music: Photonz's own generator only, one song per ad, the key named with its chords in the first prompt, the two best takes per ad on the Listen page under the picture, each export -14 to -16 LUFS; sound effects made the Scripts/reel-sfx way, every measure in the audit and inside its bar.",
-    "Private: nothing from the ads (frames, sheets, logos, fonts) in git; each brand's open licensed stand-in face, never its wordmark as type; the end card is the brand's own lockup cut from its film, shown once.",
+    "Private: nothing from the ads (frames, sheets, logos, fonts) in git; each brand's open licensed stand-in face, never its wordmark as type; the end card is the brand's lockup set by us from its logo file (a page asset), not cut from the reference film.",
     "The audit leads with a one screen summary: grade per ad, distance from its references by line, what moved since batch 5. Before closing, file batch 7 unless the user has said stop or a batch averages 4.5 or more on every rubric line.",
     "Every line of type and every end card is set in the brand own typeface, or the nearest stand-in with the reason written in the audit, and the product content on screen looks designed, not default. The user rejected Microsoft ads twice on 2026-11-30 for display type that was not Segoe Sans, and called Cowork ad C PowerPoint gross and bland."
   ],
@@ -48,6 +49,14 @@
     {
       "t": "2026-12-01T15:45:11.747Z",
       "note": "USER NOTE: 'i feel like these ads you're making are clones of existing ads.' Waits on every-reel-lab-ad-shows-its-references-beside-it: this batch is held to its originality bar (at least half our own material, at most a quarter from the films it is judged against, its own story) and posts with the References section."
+    },
+    {
+      "t": "2026-12-01T17:00:00.000Z",
+      "note": "checklist rewritten by every-reel-lab-ad-shows-its-references-beside-it: the originality gate replaces 'the brand's own footage filling the frame on a third of the beats'; posted with --refs; end card set by us"
+    },
+    {
+      "t": "2026-12-01T16:18:23.870Z",
+      "note": "seq 300 -> 7"
     }
   ],
   "walks": []

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 6,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T15:44:59.932Z",
-  "updated": "2026-12-01T15:45:11.641Z",
+  "updated": "2026-12-01T16:29:52.548Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-01: 'i feel like these ads you're making are clones of existing ads. when you show them in reels, can you provide details on references used? i would like to see how different our reel is from the references.'\n\nConfirmed on ad 4.4 Designer (~/Movies/Photonz Sizzle Masters/reel-lab-4/4/build/measures.py shot list, sources in queue/audits/2026-11-30-reel-lab-4/REFS-designer.md FOOTAGE table): of 15 shots, 6 are product page loops, 2 are cut from the 2024 'Create with Microsoft Designer' film it is judged against (vases, invitations) and its end cards come from that film, 2 are the 2022 launch film (also a reference), 3 come from a Microsoft tutorial. Nothing is our own capture; ours is the type, the cut timing and the music. So 'clone' is fair: it is a re-cut of the brand's footage.\n\nToday a reel entry (queue/reels/reels.json and private/reels.json) carries only file, title, added, madeOn, kind, notes; reel-add.mjs has no refs field. The Reels page is docs/design/mocks/pages/reels.html. Keep references private for brand ads (frames in queue/reels/private/, never committed; the repo is public). Batch REFS-<product>.md files already list reference films with links and per clip sources, which is enough to backfill.\n\nRelated: reel-lab-batch-5-google-youtube-and-nike-ads-eac (filed its own next batch); the batch rubric queue/audits/2026-11-29-reel-lab-2/RUBRIC.md grades distance from the references but rewards closeness; this task changes that.",
@@ -29,6 +29,32 @@
     {
       "t": "2026-12-01T15:45:11.640Z",
       "note": "seq 305 -> 6"
+    },
+    {
+      "t": "2026-12-01T16:12:55.653Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T16:25:16.364Z",
+      "note": "Reproduced, measured: all 16 posted batch 3-5 ads traced clip by clip (three agents read the builders' scripts and FOOTAGE tables into private source files, queue/reels/private/refs/src/). 12% of 520 s of picture is ours (type and backdrops only, no shot we captured); batch 3 is 64-92% product page imagery, batches 4-5 are 42-78% the very reference films. 0 of 16 pass the new gate. Table: queue/audits/2026-12-01-reel-references-before.md"
+    },
+    {
+      "t": "2026-12-01T16:25:16.434Z",
+      "note": "Built: queue/bin/reel-refs.mjs (measure picture sources on a 32x18 grid every 0.05 s from doc.json, lines cut from theirs, the originality gate; posters, 720p reference copies and matched 8+8 contact sheets beside the reel), reel-add.mjs --refs, drill queue/bin/reel-refs-drill.mjs (8 checks), dev-server serves refs/ assets, Reels page References section (bar, shares, films with Side by side player, how ours differs, every source and line). Checked in Chrome at the dashboard in dark and light: 17 cards with refs, no broken images, both films play together."
+    },
+    {
+      "t": "2026-12-01T16:25:16.502Z",
+      "note": "Chose to hold batch 6 (not a rebuilt batch 5) to the gate: rewrote its checklist (own captures, gate, --refs, end card set by us), moved it to seq 7. Gate written into the rubric every batch reuses. Chose 'Same / Partly / Ours' chips with a coloured dot over coloured text so the words stay legible on any panel."
+    },
+    {
+      "t": "2026-12-01T16:25:16.571Z",
+      "note": "left rough (no task: covered by batch 6 or not noticed by a person): agent-written differs sentences run long; picture measure ignores keyed scale; 8 clips' sources matched by eye (marked inferred in their source files); Reels page gets long with every card expanded."
+    },
+    {
+      "t": "2026-12-01T16:29:52.546Z",
+      "note": "Reels page now shows each reel lab ad's references: films with posters, links and a side by side player, a bar of where each second came from, shares, and how ours differs; 17 reels backfilled via queue/bin/reel-refs.mjs (reel-add.mjs --refs for new ones). Measured before: 12% of 520 s ours, 0 of 16 pass. Originality gate written into the rubric; batch 6 held to it and moved up. Checked in Chrome, dark and light; drill and test.sh green."
     }
-  ]
+  ],
+  "started": "2026-12-01T16:12:55.652Z",
+  "completed": "2026-12-01T16:29:52.547Z"
 }
