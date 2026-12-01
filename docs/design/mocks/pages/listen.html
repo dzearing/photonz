@@ -78,7 +78,8 @@
     var card = el('div', 'ls-card');
     var head = el('div', 'ls-head');
     head.appendChild(el('h3', 'ls-title', p.label));
-    head.appendChild(el('span', 'ls-count', (at + 1) + ' of ' + pairs.length + (p.voted ? ' · you answered this one' : '')));
+    var when = p.made ? new Date(p.made).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    head.appendChild(el('span', 'ls-count', (at + 1) + ' of ' + pairs.length + ', newest first' + (when ? ' · made ' + when : '') + (p.voted ? ' · you answered this one' : '')));
     card.appendChild(head);
     // What changed in this round, so the ear knows what to listen for.
     if (p.says) card.appendChild(el('p', 'ls-says', p.says));

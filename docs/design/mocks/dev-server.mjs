@@ -285,9 +285,18 @@ async function serveListening(req, res, url) {
     // `says` is what changed in the round and, for a pair, what to listen for; never which side is which.
     // A side with `video` plays the take under the picture it was made for (reel lab rounds).
     const says = pairs.rounds || {};
-    return json(200, (pairs.pairs || []).map((p) => ({ id: p.id, round: p.round || pairs.round, says: says[p.round || pairs.round] || null,
+    // Newest first (the user, 2026-12-01: old rounds sat in front of new ones).
+    // A pair carries no date, so it is when its takes were written; a round's
+    // pairs stay together, in their own order, at the time of its newest take.
+    const madeAt = (f) => { try { return statSync(join(LISTEN, 'audio', f)).mtimeMs; } catch { return 0; } };
+    const list = (pairs.pairs || []).map((p, i) => ({ id: p.id, round: p.round || pairs.round, says: says[p.round || pairs.round] || null,
       pairSays: p.says || null, label: p.label, task: p.task || pairs.task || null, a: p.a.video || p.a.audio, b: p.b.video || p.b.audio,
-      video: Boolean(p.a.video && p.b.video), voted: voted.has(p.id) })));
+      video: Boolean(p.a.video && p.b.video), voted: voted.has(p.id),
+      made: Math.max(madeAt(p.a.video || p.a.audio), madeAt(p.b.video || p.b.audio)), i }));
+    const roundAt = {};
+    for (const p of list) roundAt[p.round] = Math.max(roundAt[p.round] || 0, p.made);
+    list.sort((x, y) => (roundAt[y.round] - roundAt[x.round]) || (x.i - y.i));
+    return json(200, list.map(({ i, made, ...p }) => ({ ...p, made: made ? new Date(made).toISOString() : null })));
   }
   if (url === '/api/listen/vote' && req.method === 'POST') {
     let body = '';

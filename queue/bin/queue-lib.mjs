@@ -2244,8 +2244,20 @@ export function readManagerReport(name) {
 // the dashboard asks for it (/api/state?tasks=1) while it is on the Tasks tab
 // and leaves it out everywhere else. It defaults to on, so `queue.mjs state`
 // and anything else calling this directly still gets the whole picture.
+// One row per runner pass in the window that handed its task back still open:
+// the loop records the hand-back (in_progress to pending) with the pass's own
+// closing line. The pass that closed a task is already its Completed row.
+export function passesSince(history, rawTasks, cutoff) {
+  const titles = new Map(rawTasks.map((t) => [t.id, t.title || '']));
+  return history
+    .filter((e) => e && e.ev === 'task_pending' && e.from === 'in_progress' && e.note && (e.t || '') >= cutoff)
+    .map((e) => ({ id: e.id, title: titles.get(e.id) || e.id, ended: e.t, note: String(e.note).slice(0, 240) }))
+    .sort((x, y) => y.ended.localeCompare(x.ended));
+}
+
 export function aggregateState({ tasks: includeTasks = true } = {}) {
-  const tasks = readAllTasks().map(taskRow);
+  const raw = readAllTasks();
+  const tasks = raw.map(taskRow);
   const decisions = readDecisions();
   const history = readHistory();
   const status = readStatus();
@@ -2312,6 +2324,11 @@ export function aggregateState({ tasks: includeTasks = true } = {}) {
     // finished at 14:38 fourth of eight.
     completed24h: tasks.filter((t) => t.status === 'done' && (t.completed || '') >= cutoff24)
       .sort((a, b) => (b.completed || '').localeCompare(a.completed || '')),
+    // Passes that landed work on a task still open. A long task ran three hour
+    // long passes from 02:34 to 05:44 on 2026-12-01 and the card read "3h ago",
+    // as if nothing had happened (the user: "i expected Completed, last 24 hours
+    // to tell me these things").
+    passes24h: passesSince(history, raw, cutoff24),
     next: tasks.filter((t) => t.status === 'pending').sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) || (a.seq ?? Infinity) - (b.seq ?? Infinity) || (a.created || '').localeCompare(b.created || '')).slice(0, 8),
     series,
     // headers only: some events (a decision opening, for one) carry their whole

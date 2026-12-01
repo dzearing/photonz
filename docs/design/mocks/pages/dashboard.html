@@ -1341,10 +1341,22 @@
     h += '</div></div>';
 
     // done last 24h
-    h += '<div class="db-card"><div class="db-card-h"><i class="ic ic-check-circle" style="color:var(--good)"></i><h3>Completed, last 24 hours</h3><span class="k">' + S.completed24h.length + ' shipped</span></div><div class="db-card-b tight">';
-    if (!S.completed24h.length) h += '<div class="db-empty">Nothing finished in the last day yet.</div>';
-    S.completed24h.forEach(function (t) {
-      h += '<div class="db-row" data-key="done-' + esc(t.id) + '"><span class="dot good db-statusdot"></span><span class="db-title">' + esc(t.title) + '<span class="db-sub">' + esc(lastNote(t)) + '</span></span><span class="db-meta">' + rel(t.completed) + '</span></div>';
+    // Finished tasks and passes that landed work on a task still open, newest
+    // first, so a long task's hours of work show up here (the user, 2026-12-01).
+    var passes = S.passes24h || [];
+    var rows = S.completed24h.map(function (t) { return { at: t.completed || '', t: t }; })
+      .concat(passes.map(function (p) { return { at: p.ended, p: p }; }))
+      .sort(function (a, b) { return b.at.localeCompare(a.at); });
+    h += '<div class="db-card"><div class="db-card-h"><i class="ic ic-check-circle" style="color:var(--good)"></i><h3>Completed, last 24 hours</h3><span class="k">' + S.completed24h.length + ' shipped' + (passes.length ? ' · ' + passes.length + ' ' + (passes.length === 1 ? 'pass' : 'passes') + ' on open tasks' : '') + '</span></div><div class="db-card-b tight">';
+    if (!rows.length) h += '<div class="db-empty">Nothing finished in the last day yet.</div>';
+    rows.forEach(function (r) {
+      if (r.t) {
+        var t = r.t;
+        h += '<div class="db-row" data-key="done-' + esc(t.id) + '"><span class="dot good db-statusdot"></span><span class="db-title">' + esc(t.title) + '<span class="db-sub">' + esc(lastNote(t)) + '</span></span><span class="db-meta">' + rel(t.completed) + '</span></div>';
+      } else {
+        var p = r.p;
+        h += '<div class="db-row" data-key="pass-' + esc(p.id) + '-' + esc(p.ended) + '" title="A pass that landed work; the task is still open"><span class="dot accent db-statusdot"></span><span class="db-title">' + esc(p.title) + ' <span class="badge sm soft">still open</span><span class="db-sub">' + esc(p.note) + '</span></span><span class="db-meta">' + rel(p.ended) + '</span></div>';
+      }
     });
     h += '</div></div>';
 
