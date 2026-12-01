@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-29T19:55:17.446Z",
-  "updated": "2026-11-30T13:15:22.986Z",
+  "updated": "2026-12-01T04:03:23.684Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-29 on the probe (0.25.0, main 593757ad7) via Scripts/mcp-call.mjs on a clean video (d13): add_text {text:'Calmer inbox', fontSize:60, x:100, y:100} -> frame 336 x 75; set_layer {fontSize:150} -> frame 336 x 712 (width unchanged, height grew), and video_frame at 8 s shows 'Calm/er/inbo/x' on four lines. Not checked through the inspector by hand (set_layer is documented as the inspector's setter). Reel lab 2 builders of ads 2.4 and 2.5 hit it ('changing fontSize does not re-measure the text box') and placed every line by hand. Separately, 'SF Pro Rounded' is refused by add_text: only the system's private rounded face is on this Mac, so that is not a bug. Found by reel-lab-batch-2-five-new-sample-reels-graded-ag.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-11-30T13:15:22.985Z",
       "note": "seq 258.75 -> 290"
+    },
+    {
+      "t": "2026-12-01T04:03:23.683Z",
+      "note": "Also when the words change, not only the size (reel lab batch 4, 2026-11-30, reproduced in a scratch video on 0.26.0): add_text 'Ask your tabs.' Selawik 600 110 pt with 'tabs.' as a 700 key word, then set_layer text 'Compare tabs.' (a shorter line): it breaks onto two lines ('Compare / tabs.') because the box keeps the old width measured with the bold key word. Picture: /tmp/reellab4/lag/both2.png."
     }
   ]
 }

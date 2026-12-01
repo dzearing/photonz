@@ -1,0 +1,27 @@
+{
+  "id": "changing-a-line-s-words-keeps-its-key-word-s-col",
+  "title": "Changing a line's words keeps its key word's colour and weight when the key word is still there",
+  "goal": "When the words of a text with a key word set apart (its own colour or weight) are changed, the key word loses its colour and weight even though it is still in the new words, so every edit of a headline means setting its key word again by hand.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 29.375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-01T04:03:23.772Z",
+  "updated": "2026-12-01T04:03:23.775Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-11-30 by reel-lab-batch-4 on the probe 0.26.0 (83a154a0f), scratch video d7: add_text {text 'Ask your tabs.', fontName Selawik, weight 600, fontSize 110, color #FFFFFF, emphasis [{text 'tabs.', color #00A3FF, weight 700}]}, then set_layer {layer, text 'Compare tabs.'}; video_frame shows 'tabs.' white and at 600, and read_document's text has no emphasis left. Picture /tmp/reellab4/lag/both2.png (second line). Three of five batch 4 builders hit it and re-set the key word after every text change. The line also breaks onto two lines; that part is folded into making-text-bigger-widens-its-box-instead-of-bre.",
+  "acceptance": [
+    "Changing 'Ask your tabs.' (key word 'tabs.' in blue at 700) to 'Compare tabs.' keeps 'tabs.' blue and at 700, in the canvas and in an export",
+    "A key word that is no longer in the new words is dropped, as today",
+    "The same holds when a person edits the words on the canvas, not only through the agent tools"
+  ],
+  "log": [
+    {
+      "t": "2026-12-01T04:03:23.774Z",
+      "note": "created (manual)"
+    }
+  ]
+}

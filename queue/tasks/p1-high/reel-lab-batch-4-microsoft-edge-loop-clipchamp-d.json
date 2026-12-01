@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 55,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T21:23:38.590Z",
-  "updated": "2026-12-01T03:06:42.213Z",
+  "updated": "2026-12-01T04:29:10.436Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by reel-lab-batch-3-five-more-microsoft-product-ads on 2026-11-30. Start from batch 3: queue/audits/2026-11-30-reel-lab-3/ (README, BRIEF.md, ADS.md) and /tmp/reellab3/BUILDER-NOTES.md if still there (copied into the audit folder as BUILDER-NOTES.md): every pitfall found (add_clip lands at full length and cuts later clips before a trim; pushes blink on enlarged or cropped clips; stills held as clips need a Linear push; first word visible by 0.25 s; check every shot's first and last frames for loading spinners, pointers and seams), and the working scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-3/<n>/. Sequenced after music presets (seq 40) and the flowing gradient word (seq 50) land.",
@@ -64,8 +64,25 @@
     {
       "t": "2026-12-01T03:06:42.212Z",
       "note": "USER NOTE on the batch 4 sound effects: 'i like that there are sound effects, but, i think they're repetitive, don't really fit, don't sound like the medium, too jarring'. Cause found: one synthesised click/pop/whoosh wav reused verbatim per ad, dry, near full level. Filed reel-sound-effects-that-belong-to-the-music-vari; if Windows (4.5) is not built yet, keep effects few and quiet, varied, made from the take's own material, until that task lands."
+    },
+    {
+      "t": "2026-12-01T03:54:04.977Z",
+      "note": "4.5 Windows (From the chip up, 45 s, epic) finished and posted (private reel + Listen pair). 26 shots, 25 hard cuts on 110 bpm beats, product filling the frame 36 of 40 s; reveal (the laptop, camera swinging round it) on the hit at 32.70 s (+9.8 dB); Copilot+ PC features tagged on screen. Music: 234 takes (144 arranged, 90 single), none passed the strict raw gate (unsteady first tempo window or D minor in the reverb tail); took the best by keyfit as the brief allows: take A D major, keyfit 1.0, raw share 0.89, tempo 109.9-110.0, seam 1.95, failing only its last window raw; the export passes 9/9 D family with a D major chime laid under the end card. Type: Selawik, caps 7.3-13%, no plates. Blink 0. End: Windows 11 lockup on black then the Microsoft logo on black. Designer re-exported with its sound on true time (hit 22.0 against the 21.95 cut) and its posted reel replaced. Gaps: set_sound refuses footage with no sound track; speed only in 25/50% steps; a whoosh changed the export's tempo read after AAC encoding."
+    },
+    {
+      "t": "2026-12-01T04:02:03.967Z",
+      "note": "Judge (one agent, batch 3's method): Edge 5, Loop 5.5, Clipchamp 5, Designer 5, Windows 5.5; batch 5.2 of 10 (batch 3 4.5). References 7 to 9. Up: hook 3.6 (2.75), type 3.8 (3.25), sound 3.0 (2.1), ending 4.0 (3.25), motion 3.4 (2.9). Flat or down: transitions 3.0, music 3.4 (3.5), colour 3.2 (3.5). False claims: Loop 'It's everywhere.' (Loop's pages say wherever you are and name the apps), Windows live caption translation without its Copilot+ PC tag. Judge's three fixes per ad sent back to each builder (in parallel, own documents), plus a loudness pass to -14 to -16 LUFS (Clipchamp read -26.2, Windows -25.3)."
+    },
+    {
+      "t": "2026-12-01T04:03:40.141Z",
+      "note": "Gaps folded: sound effects into reel-sound-effects-that-belong-to-the-music-vari; music yield per genre, the 35 minute make_music hang and the quiet mixes into music-for-a-product-reel-builds-a-quiet-open-a-r; all hard cuts into a-push-between-enlarged-or-cropped-clips-slides; the vanished document into find-out-why-open-videos-vanished-from-the-probe; the narrowed box after a word change into making-text-bigger-widens-its-box-instead-of-bre. Filed: an-exported-video-s-sound-lines-up-with-the-pict (p2, reproduced), changing-a-line-s-words-keeps-its-key-word-s-col (p2, reproduced), reel-lab-batch-5-google-youtube-and-nike-ads-eac (p1). Left rough, not filed: a text with a reveal that is trimmed then moved stopped drawing for the Clipchamp builder but did not reproduce in a scratch video (add_text with maskReveal landSeconds 0.8, trim, move_clip, video_frame: drawn); move_clip with a track and a time sometimes moved only the time (seen 3 times by the Edge builder, not reproduced); two keys under a frame apart are refused; speed changes only in 25 or 50% steps; set_sound refuses footage with no sound track; set_layer refuses alignment and fontName."
+    },
+    {
+      "t": "2026-12-01T04:29:10.434Z",
+      "note": "Five private spec ads built one at a time on the probe (0.26.0 at 83a154a0f) and posted to the Reels page with --private, each with its arranged and single pass songs on the Listen page under the picture: 4.1 Edge (energetic), 4.2 Loop (fun), 4.3 Clipchamp (dance), 4.4 Designer (heroic epic), 4.5 Windows (epic); each 15 to 26 hard cuts, product filling the frame on a third to all of the beats, type in Selawik (Microsoft's open Segoe stand-in), end on the product's own lockup then the Microsoft logo. One judge against two Microsoft films each (references 7 to 9), its three fixes applied once per ad, then re-graded: 5.5, 6, 5.5, 5.5, 5.5, batch 5.6 (batch 3 4.5). Every ad passes the blink bar (0) and the type bar; music one generation per ad in one major key with the hit on the reveal; Windows' song passes the gate only in the mix (fails its last window raw, 0 of 234 passed raw), said so in the audit. Audit queue/audits/2026-11-30-reel-lab-4.json and README (grade per ad, distance by line, what moved). Filed an-exported-video-s-sound-lines-up-with-the-pict and changing-a-line-s-words-keeps-its-key-word-s-col (both reproduced) and reel-lab-batch-5-google-youtube-and-nike-ads-eac; other gaps folded into their owning tasks. Commit 03358b79a."
     }
   ],
   "started": "2026-11-30T23:59:31.456Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-01T04:29:10.435Z"
 }

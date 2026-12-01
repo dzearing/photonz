@@ -20327,3 +20327,30 @@
 {"t":"2026-11-30T23:38:42.331Z","ev":"task_note","id":"gradient-word-s-colours-keep-flowing-for-as-long"}
 {"t":"2026-11-30T23:38:42.408Z","ev":"task_note","id":"gradient-word-s-colours-keep-flowing-for-as-long"}
 {"t":"2026-11-30T23:38:53.320Z","ev":"task_done","id":"gradient-word-s-colours-keep-flowing-for-as-long","from":"in_progress","note":"Gradient Word's colours now flow for as long as the title is up (default Flow, speed 40, left to right; Settle and Pulse, speed, direction in the Title section; colorFlow on set_layer/add_text). Bar: lowest hold window 0.002 before, 0.60 after; seam ratio 404 to 1.94. 0.81 ms/frame at 1080p. Walk gradient-word-colours-keep-flowing-walk green at Next defaults; full test.sh green. Audit 2026-11-30-gradient-word-colours-keep-flowing.json, three reels on the Reels page. Commit 44622954c."}
+{"t":"2026-11-30T23:59:31.265Z","ev":"slice_pass","walks":28,"passed":28,"failed":0,"seconds":614,"of":1224,"couldNotRun":0,"timedOut":false,"rotating":true,"from":434,"to":456,"moved":22}
+{"t":"2026-11-30T23:59:31.462Z","ev":"task_started","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d","title":"Reel lab, batch 4: Microsoft Edge, Loop, Clipchamp, Designer and Windows ads, judged against Microsoft's own","priority":"p1-high"}
+{"t":"2026-12-01T00:01:53.569Z","ev":"task_walks","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d","walks":[]}
+{"t":"2026-12-01T00:16:39.687Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T00:16:39.758Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T00:42:42.598Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T01:04:38.606Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T01:04:38.674Z","ev":"task_note","id":"find-out-why-open-videos-vanished-from-the-probe"}
+{"t":"2026-12-01T01:25:59.534Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T03:01:20.952Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T03:02:24.153Z","ev":"task_created","id":"an-exported-video-s-sound-lines-up-with-the-pict","priority":"p2-normal","title":"An exported video's sound lines up with the picture in every player, not only Apple's"}
+{"t":"2026-12-01T03:02:52.869Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T03:06:35.795Z","ev":"task_created","id":"reel-sound-effects-that-belong-to-the-music-vari","priority":"p1-high","title":"Reel sound effects that belong to the music: varied, sparse, in the song's own sound and space"}
+{"t":"2026-12-01T03:06:42.127Z","ev":"task_resequenced","id":"reel-sound-effects-that-belong-to-the-music-vari","from":307.5,"to":5}
+{"t":"2026-12-01T03:06:42.214Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T03:13:54.744Z","ev":"task_note","id":"reel-sound-effects-that-belong-to-the-music-vari"}
+{"t":"2026-12-01T03:54:04.979Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T04:02:03.969Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T04:02:16.354Z","ev":"task_created","id":"reel-lab-batch-5-google-youtube-and-nike-ads-eac","priority":"p1-high","title":"Reel lab, batch 5: Google, YouTube and Nike ads, each judged against that brand's own"}
+{"t":"2026-12-01T04:03:23.685Z","ev":"task_note","id":"making-text-bigger-widens-its-box-instead-of-bre"}
+{"t":"2026-12-01T04:03:23.776Z","ev":"task_created","id":"changing-a-line-s-words-keeps-its-key-word-s-col","priority":"p2-normal","title":"Changing a line's words keeps its key word's colour and weight when the key word is still there"}
+{"t":"2026-12-01T04:03:39.898Z","ev":"task_note","id":"reel-sound-effects-that-belong-to-the-music-vari"}
+{"t":"2026-12-01T04:03:39.981Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T04:03:40.059Z","ev":"task_note","id":"a-push-between-enlarged-or-cropped-clips-slides"}
+{"t":"2026-12-01T04:03:40.143Z","ev":"task_note","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d"}
+{"t":"2026-12-01T04:24:06.768Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-01T04:29:10.437Z","ev":"task_done","id":"reel-lab-batch-4-microsoft-edge-loop-clipchamp-d","from":"in_progress","note":"Five private spec ads built one at a time on the probe (0.26.0 at 83a154a0f) and posted to the Reels page with --private, each with its arranged and single pass songs on the Listen page under the picture: 4.1 Edge (energetic), 4.2 Loop (fun), 4.3 Clipchamp (dance), 4.4 Designer (heroic epic), 4.5 Windows (epic); each 15 to 26 hard cuts, product filling the frame on a third to all of the beats, type in Selawik (Microsoft's open Segoe stand-in), end on the product's own lockup then the Microsoft logo. One judge against two Microsoft films each (references 7 to 9), its three fixes applied once per ad, then re-graded: 5.5, 6, 5.5, 5.5, 5.5, batch 5.6 (batch 3 4.5). Every ad passes the blink bar (0) and the type bar; music one generation per ad in one major key with the hit on the reveal; Windows' song passes the gate only in the mix (fails its last window raw, 0 of 234 passed raw), said so in the audit. Audit queue/audits/2026-11-30-reel-lab-4.json and README (grade per ad, distance by line, what moved). Filed an-exported-video-s-sound-lines-up-with-the-pict and changing-a-line-s-words-keeps-its-key-word-s-col (both reproduced) and reel-lab-batch-5-google-youtube-and-nike-ads-eac; other gaps folded into their owning tasks. Commit 03358b79a."}

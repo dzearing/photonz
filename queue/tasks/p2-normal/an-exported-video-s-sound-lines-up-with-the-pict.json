@@ -1,0 +1,27 @@
+{
+  "id": "an-exported-video-s-sound-lines-up-with-the-pict",
+  "title": "An exported video's sound lines up with the picture in every player, not only Apple's",
+  "goal": "A video exported from Photonz plays its sound 44 ms late in any player that does not use Apple's own decoder (anything built on ffmpeg, such as VLC and YouTube's upload processing), because the file does not say to skip the audio encoder's start-up padding. Apple's players skip it on their own, so it looks right on this Mac and drifts out of sync once shared.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 28.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-01T03:02:24.149Z",
+  "updated": "2026-12-01T03:02:24.152Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-11-30 by reel-lab-batch-4 on the probe 0.26.0 (83a154a0f). Steps: ffmpeg -f lavfi -i \"aevalsrc='if(between(t,1.0,1.002),0.9,0)':s=48000:d=3\" -ac 2 click.wav; new_video 1280x720 3 s (d7); add_clip click.wav at 0; export mp4 720p to out.mp4. ffmpeg decode (ffmpeg -i out.mp4 -vn -ac 1 -ar 48000 -f f32le): click at 1.0440 s, i.e. 2112 samples = the AAC encoder's priming. AVFoundation AVAssetReader on the same file: click at 1.000 s. The audio trak's elst is v0, one entry, media_time 0 (mdhd timescale 48000); the video trak's elst has media_time 40 at timescale 600. So the writer (Sources/PhotonzMedia/DocumentMovieWriter.swift or HardwareEncoder.swift) never records the priming; Apple infers it, ffmpeg and Chrome take the edit list literally. Found because the Designer ad's builder measured its export with ffmpeg and shifted every sound 48 ms early to compensate, which is wrong in QuickTime. Test files: /tmp/reellab4/lag/ (click.wav, out.mp4, av.swift).",
+  "acceptance": [
+    "A click laid at exactly 1.000 s in a new video decodes at 1.000 s (within 1 ms) from the exported MP4 both with ffmpeg and with AVFoundation",
+    "The audio track's edit list skips the encoder's priming samples (media_time 2112 at a 48 kHz timescale, or whatever the encoder reports), so ffprobe shows the first audio sample at 0",
+    "A unit or export test pins it, so the offset cannot come back"
+  ],
+  "log": [
+    {
+      "t": "2026-12-01T03:02:24.151Z",
+      "note": "created (manual)"
+    }
+  ]
+}
