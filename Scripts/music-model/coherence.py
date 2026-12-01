@@ -56,6 +56,17 @@ MOVE_RUN = 3
 # 0.75), so a take never ranks higher for chords that move less.
 FULL_FIT = 0.75
 UNCLEAR_FIT = 0.35
+# Key clarity: how well the whole take's chroma fits its main key family.
+# Real production cues (26 sizzle cues, whole and cut to 15, 30 and 60 s, 104
+# measurements, this chroma) fit at 0.76 or better nine times in ten (median
+# 0.83). A take under that ranks UNCLEAR_KEY lower: on 2026-12-01 the three
+# fixed-set takes the measuring score failed on key strength (dark epic,
+# dubstep, electronic) were the ranked-first takes at 0.70 to 0.75, each with
+# a take beside it at 0.78 to 0.82 (Spearman 0.63 against the measuring
+# score's key strength over their 15 takes). A cut, not a scale, so the
+# ranking never favours chords that move less once a key is clear.
+KEY_CLEAR = 0.76
+UNCLEAR_KEY = 10.0
 SILENT_DB = -40.0
 OPENING_SILENCE = 1.0
 # A hole: a tenth of a second more than HOLE_DB under the two seconds round
@@ -176,6 +187,7 @@ def measure(y: np.ndarray) -> dict:
         sums.append(c)
     clear = [f for f in fams if f is not None]
     main = max(range(12), key=lambda f: family_fit(ch.sum(axis=1), f)) if ch.shape[1] else 0
+    clarity = family_fit(ch.sum(axis=1), main) if ch.shape[1] else 0.0
     share = clear.count(main) / len(clear) if clear else 1.0
     fits = [family_fit(c, main) for c in sums]
     key_fit = sum(f >= KEY_FIT for f in fits) / len(fits) if fits else 1.0
@@ -209,7 +221,7 @@ def measure(y: np.ndarray) -> dict:
     gaps = holes(mono)
     one = (key_fit >= KEY_FIT_SHARE and not moved and end_in_key and opening <= OPENING_SILENCE
            and dropout <= 0.5 and not gaps)
-    return {"mainKey": name, "mode": mode, "keyFit": round(key_fit, 2), "moved": bool(moved),
+    return {"mainKey": name, "mode": mode, "keyFit": round(key_fit, 2), "keyClarity": round(clarity, 2), "moved": bool(moved),
             "keyShare": round(share, 2), "windows": len(clear),
             "endInKey": bool(end_in_key), "openingSilence": round(opening, 2), "dropout": round(dropout, 2),
             "holes": gaps, "oneSong": bool(one)}
@@ -281,13 +293,18 @@ def rank_bonus(c: dict, asked: str | None = None) -> float:
     so chords that move cost nothing), less 6 for a change of key, less 20
     for a silent opening or a dropout, which a person hears at once, and
     the same for a hole where a passage was joined on: a take with one never
-    ranks over a take without. With `asked` (asked_mode of the words), a take
+    ranks over a take without. Less UNCLEAR_KEY for a whole take that fits
+    its key less clearly than nine real cues in ten (KEY_CLEAR). With `asked` (asked_mode of the words), a take
     whose main key reads in the other mode loses WRONG_MODE."""
     b = 12.0 * min(1.0, c.get("keyFit", c.get("keyShare", 0.0)) / FULL_FIT)
     if asked and c.get("mode") and c["mode"] != asked:
         b -= WRONG_MODE
     if c.get("moved"):
+        # A take that changes key blurs its whole chroma by doing so: the
+        # change is what it loses for, not the blur as well.
         b -= 6.0
+    elif c.get("keyClarity", 1.0) < KEY_CLEAR:
+        b -= UNCLEAR_KEY
     if c["openingSilence"] > OPENING_SILENCE or c["dropout"] > 0.5 or c.get("holes"):
         b -= 20.0
     if not c["endInKey"]:

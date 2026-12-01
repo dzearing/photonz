@@ -1,0 +1,30 @@
+{
+  "feature": "Generated music picks the take with the clearer key",
+  "epic": "video-sizzle",
+  "task": "generated-music-sounds-commercial-mixed-and-mast",
+  "summary": "Make Music now passes over a take whose key is blurrier than real production music's, and makes more tries when none of its takes is clear. On the fixed set of 13 genre requests, 10 now sit inside the real music's range on every line of the score and all 13 hold together as one song. That is the task's bar, and the first time it has been met.",
+  "setup": "Photonz Dev, release Next, no switch changed. The change is in the music tools the app ships, so it reaches Make Music on the next build of the app. Measured with Scripts/music-score/score.sh report and score.sh coherence on sets made by Scripts/music-score/make-set.py (~/Library/Caches/photonz-music-quality/sets/c9-fixed and c9-seed2, against c8-fixed and c8-seed2 from this morning).",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Listen page and pick the round 'A clearer key'." },
+    { "do": "Play 'Dark epic, 30 s': one side is this morning's take, the other is the take the generator picks now." },
+    { "do": "Play 'Electronic, 15 s' the same way, and pick the side that sounds settled in its key, or Same." },
+    { "do": "Play 'Electronic, again': one side is a real production cue. Grade both from 1 to 5." },
+    { "do": "In Photonz Dev, make music with Genre set to Electronic and listen for a key that wanders or blurs." }
+  ],
+  "evaluate": [
+    "In each pair, does one side sound more settled in its key, or do they sound equally clear?",
+    "Does the newer electronic take sit closer to the real cue than this morning's did?",
+    "Is dark epic still dark and powerful without sounding like a horror film?"
+  ],
+  "rough": [
+    "How it works: the app's own key reader now also says how well the whole take fits its main key. Real production cues (26 sizzle cues, whole and cut to 15, 30 and 60 s, 104 readings) fit at 0.76 or better nine times in ten, median 0.83. A take under 0.76 ranks 10 points lower, and when no take is clear, in the asked mode and one song, Make Music tries up to 3 more. A cut and not a scale, so a clear key is never beaten by one whose chords move less.",
+    "Why: this morning the takes ranked first for dark epic, dubstep and electronic were the least clear of their own takes (0.75, 0.70, 0.72), each with a take beside it at 0.78 to 0.82. Over those 15 takes the app's reading agrees with the score's key strength at Spearman 0.63.",
+    "Fixed set (seeds as always), every score line AND one song: 9 of 13 this morning, 10 of 13 now. One song by the measuring check: 12 of 13 to 13 of 13 (dubstep this morning fit its key in 1 of 6 windows). Still failing a line: dark epic warble on held notes 1.1 cents (real at most 0.9), dubstep side against mid -15.2 dB (real -11.9 to -2.6), ambient tonal distance 8.4 (real at most 8.37) and key steadiness 0.0.",
+    "Second seed set (seed base 2000), the honest check that this is not one lucky seed: 6 of 13 this morning, 7 of 13 now; one song 11 of 13 to 12 of 13 (trance fixed). Still failing: dance key strength 0.38 (the two key readers disagree on it: the app's reads it clear at 0.81, the score's finds 0 of 6 windows in its key), dark epic warble, drum and bass key steadiness, dubstep width, fun width, ambient tone.",
+    "So the bar is met on the fixed set and not on a second set of seeds. The lines left are the model's sound (warble, a narrow dubstep), not anything ranking can choose away.",
+    "Ambient's steadiness check read 1 s loudness from the first sample, so a single bell strike counted as a swell (3.3 dB at 15.25 s). It now reads the 3 s short-term loudness the acceptance names, after the fade in, as the app's own check always did. A test keeps a real 6 dB step failing.",
+    "Not in this round: the dubstep and trance pairs. Their earlier takes fail the one song check, and a take that fails it never goes on the Listen page. Both are fixed by the new ranking.",
+    "Still open, moved to one follow-up (generated-music-never-stumbles-a-beat-and-never): a measure for the beat stumble you heard in trance at 13 s, which no check yet separates from real syncopation, and five fresh requests per genre judged by ear beside the brand references for cheesiness."
+  ]
+}

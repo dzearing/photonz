@@ -132,6 +132,24 @@ def main():
     good &= check("compose ranks the major take first when the words ask for a major key",
                   compose.score(bright, 30.0, asked) > compose.score(sad, 30.0, asked) + 10)
 
+    # Key clarity: how well the whole take fits its main key. Real
+    # production cues fit at KEY_CLEAR or better nine times in ten (104 cuts);
+    # the three fixed-set takes the measuring score failed on key strength on
+    # 2026-12-01 fit 0.70 to 0.75 and each had a clearer take beside it.
+    good &= check("a song that holds one key reads clear", one["keyClarity"] >= C.KEY_CLEAR, one["keyClarity"])
+    good &= check("slow chords of one key read clear too", slow["keyClarity"] >= C.KEY_CLEAR, slow["keyClarity"])
+    every = [tuple((r + i) % 12 for i in (0, 4, 7)) for r in (0, 6, 3, 9, 1, 7, 4, 10)]  # roots round the circle
+    blur = C.measure(song([every, every], bar=0.6, bars=16, pad=True))
+    good &= check("chords from every key at once read unclear", blur["keyClarity"] < C.KEY_CLEAR, blur["keyClarity"])
+    clear_c = {**one, "keyClarity": C.KEY_CLEAR + 0.05}
+    vague_c = {**one, "keyClarity": C.KEY_CLEAR - 0.05}
+    good &= check("a take with an unclear key ranks under the same take with a clear one",
+                  C.rank_bonus(vague_c) <= C.rank_bonus(clear_c) - C.UNCLEAR_KEY + 0.01,
+                  f"{C.rank_bonus(vague_c):.1f} vs {C.rank_bonus(clear_c):.1f}")
+    good &= check("a take measured before key clarity existed loses nothing",
+                  C.rank_bonus({k: v for k, v in one.items() if k != "keyClarity"}) == C.rank_bonus(one))
+    good &= check("an unclear key still ranks over a hole", C.rank_bonus(vague_c) > C.rank_bonus(j))
+
     good &= check("a held key ranks over a wandering one", C.rank_bonus(one) > C.rank_bonus(two) + 3)
     good &= check("a silent opening ranks under everything that sounds", C.rank_bonus(late) < C.rank_bonus(two) - 5)
 

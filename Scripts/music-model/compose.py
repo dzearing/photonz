@@ -529,8 +529,8 @@ def stretched(y: np.ndarray, seconds: float, beat: float) -> tuple[np.ndarray, f
     return out.astype(np.float32), float(rate)
 
 
-# At most this many takes past the asked number when none so far is in the
-# mode the words ask for.
+# At most this many takes past the asked number when none so far is one song
+# in the mode the words ask for with a clear key.
 MORE_FOR_MODE = 3
 
 
@@ -620,8 +620,12 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         # uplifting request that reads minor got 1 of 5 from the user every
         # time, 2026-11-30), or none yet that is clear: a few more tries,
         # stopping at the first that is.
-        moded = not asked or any((f.get("coherence") or {}).get("mode") == asked and f["coherence"].get("oneSong")
-                                 for f in found)
+        # A take counts when it is one song in the asked mode with a key as
+        # clear as real cues' (coherence.KEY_CLEAR): when none is, more tries.
+        moded = any((not asked or (f.get("coherence") or {}).get("mode") == asked)
+                    and (f.get("coherence") or {}).get("oneSong")
+                    and f["coherence"].get("keyClarity", 1.0) >= coherence.KEY_CLEAR
+                    for f in found)
         clear = any(f.get("clear", True) and f.get("onPhrase", True) for f in found)
         if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear):
             total += 1

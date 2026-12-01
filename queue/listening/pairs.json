@@ -1,5 +1,5 @@
 {
- "round": "Reel lab 5, Nike",
+ "round": "A clearer key",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -19,10 +19,12 @@
   "Reel sound effects, Edge": "Microsoft Edge, 30 s, the same picture and the same song twice: once with batch 4's sound effects, once with fewer effects made from the song itself. Which effects feel like part of the music?",
   "Reel lab 5, Google": "Google Pixel 11, 30 s, fun. Two songs under the same cut: which warm hook would you hum, and which lands the fan of colours at 22.4 s?",
   "Reel lab 5, YouTube": "YouTube, 30 s, energetic. Two songs under the same cut: which drives forward and steps up as the view count races at 22.5 s?",
-  "Reel lab 5, Nike": "Nike, 30 s, tense. Two songs under the same cut: which builds grit into one big hit on the shoe strike at 22 s, without sounding like a horror film?"
+  "Reel lab 5, Nike": "Nike, 30 s, tense. Two songs under the same cut: which builds grit into one big hit on the shoe strike at 22 s, without sounding like a horror film?",
+  "Ambient with a low end": "Ambient asked two ways on the same seed: one asks for a warm deep low pad under the bells and piano. Listen for warm and full against muffled or thin.",
+  "A clearer key": "Each pair is one request made two ways: the generator now passes over a take whose key is blurrier than real music's. Listen for which one sounds settled in its key."
  },
- "task": "reel-lab-batch-5-google-youtube-and-nike-ads-eac",
- "made": "2026-12-01T07:07:27.388Z",
+ "task": "generated-music-sounds-commercial-mixed-and-mast",
+ "made": "2026-12-01T10:23:46.568Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -841,8 +843,8 @@
    }
   },
   {
-   "id": "reel-lab-5-nike-reel-lab-5-ad-3",
    "round": "Reel lab 5, Nike",
+   "id": "reel-lab-5-nike-reel-lab-5-ad-3",
    "kind": "compare",
    "label": "Ad 5.3: Nike",
    "says": "Both at 120 and arranged to hit at 22 s; one stays in D minor and builds into the hit, the other leans major, brighter and flatter through the build with a bigger jump at the hit.",
@@ -863,6 +865,138 @@
     "version": "take83",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261130-224114-2.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-5/3/ad-takeA.mp4"
+   }
+  },
+  {
+   "round": "Ambient with a low end",
+   "id": "ambient-with-a-low-end-ambient-low-end-1",
+   "kind": "compare",
+   "label": "Ambient, seed 1",
+   "says": null,
+   "apart": {
+    "curveGap": 1.4,
+    "bandGap": 33.1
+   },
+   "file": "today-0.wav",
+   "a": {
+    "audio": "ambient-with-a-low-end-ambient-low-end-1-a.m4a",
+    "version": "lowpad",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/low-0.wav"
+   },
+   "b": {
+    "audio": "ambient-with-a-low-end-ambient-low-end-1-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/today-0.wav"
+   }
+  },
+  {
+   "round": "Ambient with a low end",
+   "id": "ambient-with-a-low-end-ambient-low-end-2",
+   "kind": "compare",
+   "label": "Ambient, seed 2",
+   "says": null,
+   "apart": {
+    "curveGap": 3.5,
+    "bandGap": 37.4
+   },
+   "file": "today-1.wav",
+   "a": {
+    "audio": "ambient-with-a-low-end-ambient-low-end-2-a.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/today-1.wav"
+   },
+   "b": {
+    "audio": "ambient-with-a-low-end-ambient-low-end-2-b.m4a",
+    "version": "lowpad",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/low-1.wav"
+   }
+  },
+  {
+   "round": "Ambient with a low end",
+   "id": "ambient-with-a-low-end-ambient-low-end-3",
+   "kind": "compare",
+   "label": "Ambient, seed 3",
+   "says": null,
+   "apart": {
+    "curveGap": 1.9,
+    "bandGap": 6
+   },
+   "file": "today-2.wav",
+   "a": {
+    "audio": "ambient-with-a-low-end-ambient-low-end-3-a.m4a",
+    "version": "lowpad",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/low-2.wav"
+   },
+   "b": {
+    "audio": "ambient-with-a-low-end-ambient-low-end-3-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-ambient/today-2.wav"
+   }
+  },
+  {
+   "id": "a-clearer-key-clear-key-dark-epic",
+   "round": "A clearer key",
+   "kind": "compare",
+   "label": "Dark epic, 30 s",
+   "says": null,
+   "apart": {
+    "curveGap": 13.1,
+    "bandGap": 0.3
+   },
+   "file": "dark-epic.wav",
+   "a": {
+    "audio": "a-clearer-key-clear-key-dark-epic-a.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-fixed/dark-epic.wav"
+   },
+   "b": {
+    "audio": "a-clearer-key-clear-key-dark-epic-b.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/dark-epic.wav"
+   }
+  },
+  {
+   "id": "a-clearer-key-clear-key-electronic",
+   "round": "A clearer key",
+   "kind": "compare",
+   "label": "Electronic, 15 s",
+   "says": null,
+   "apart": {
+    "curveGap": 1.1,
+    "bandGap": 0.4
+   },
+   "file": "electronic.wav",
+   "a": {
+    "audio": "a-clearer-key-clear-key-electronic-a.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c8-fixed/electronic.wav"
+   },
+   "b": {
+    "audio": "a-clearer-key-clear-key-electronic-b.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/electronic.wav"
+   }
+  },
+  {
+   "id": "a-clearer-key-clear-key-electronic-anchor",
+   "round": "A clearer key",
+   "kind": "anchor",
+   "label": "Electronic, again",
+   "says": null,
+   "apart": {
+    "curveGap": 1.8,
+    "bandGap": 2
+   },
+   "file": "electronic-real.wav",
+   "a": {
+    "audio": "a-clearer-key-clear-key-electronic-anchor-a.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-anchor/electronic-real.wav"
+   },
+   "b": {
+    "audio": "a-clearer-key-clear-key-electronic-anchor-b.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c9-fixed/electronic.wav"
    }
   }
  ]

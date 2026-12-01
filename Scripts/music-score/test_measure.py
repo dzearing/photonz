@@ -67,6 +67,21 @@ def test_evenness_leaves_out_a_closing_fade_but_not_a_swell() -> None:
     assert C.evenness(meter, tone(20, swell), 20.0)["fails"]
 
 
+def test_evenness_reads_a_1s_rise_on_the_3s_loudness() -> None:
+    import pyloudnorm as pyln
+    meter = pyln.Meter(S.SR)
+    # 0.5 s steps: a lone half second 3 dB up (a bell strike) is no swell...
+    strike = np.ones(41)
+    strike[20] = 10 ** (3 / 20)
+    r = C.evenness(meter, tone(20, strike), 20.0)
+    assert r["riseIn1s"] <= 2.0 and "inside 1 s" not in " ".join(r["fails"]), r
+    # ...a step up of 6 dB that stays is.
+    step = np.ones(41)
+    step[20:] = 10 ** (6 / 20)
+    r = C.evenness(meter, tone(20, step), 20.0)
+    assert r["riseIn1s"] > 2.0 and any("inside 1 s" in f for f in r["fails"]), r
+
+
 def test_a_planned_take_is_not_judged_on_its_shaped_level() -> None:
     ref = {"curve": {}, "ranges": {
         "loudness.range": {"min": 1.0, "max": 10.0},

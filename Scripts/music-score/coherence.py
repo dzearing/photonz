@@ -298,8 +298,12 @@ def evenness(meter, y2: np.ndarray, dur: float) -> dict:
     tail = st3[(t3 >= dur - CLOSING_FADE - 1.5)]
     if len(tail):
         spread = max(spread, float(np.max(tail - med)))
-    t1, st1 = score.short_term(meter, y2, window=1.0, hop=0.25)
-    rise = float(np.max(st1[4:] - st1[:-4])) if len(st1) > 4 else 0.0
+    # A rise over 1 s of the same 3 s short-term loudness, after the fade
+    # in: the acceptance's words ("short term loudness (3 s) ... no 1 s rise
+    # over 2 dB"). Until 2026-12-01 this read 1 s windows from the first
+    # sample, which counted the fade in and a single bell strike as a swell
+    # (fixed set ambient: 3.3 dB at 15.25 s on 1 s windows, 1.2 on 3 s).
+    rise = float(np.max(s[2:] - s[:-2])) if len(s) > 2 else 0.0
     third = dur / 3
     first = score.window_loudness(t3, st3, 0, third)
     last = score.window_loudness(t3, st3, 2 * third, dur)
