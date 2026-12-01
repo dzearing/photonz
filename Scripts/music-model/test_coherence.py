@@ -49,6 +49,48 @@ def song(progressions, bar=1.25, bars=16, quiet_open=0.0, gap_at=None, stereo=Tr
     return np.stack([y, y], axis=1) if stereo else y
 
 
+def drums(bpm=138.0, beats=40, out_from=16, out_beats=4, fill=None, hats_through=False, offbeat_bass=False, seed=3):
+    """A drum track at `bpm`: a kick on every beat and a hat on every
+    eighth, silent for `out_beats` beats from beat `out_from` (a drop out),
+    with `fill` low hits (beat positions, counted from the drop out's first
+    beat) played inside it. `hats_through` keeps the hats going through the
+    drop out; `offbeat_bass` adds a bass note on the e and a of every beat."""
+    rng = np.random.default_rng(seed)
+    beat = 60.0 / bpm
+    y = np.zeros(int((beats * beat + 1.0) * SR))
+
+    def hit(t, kind, gain=1.0):
+        i = int(t * SR)
+        if kind == "kick":
+            n = int(0.18 * SR)
+            tt = np.arange(n) / SR
+            x = np.sin(2 * np.pi * (55 + 90 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 18)
+        elif kind == "low":
+            n = int(0.15 * SR)
+            tt = np.arange(n) / SR
+            x = np.sin(2 * np.pi * 70 * tt) * np.exp(-tt * 20) + 0.3 * rng.standard_normal(n) * np.exp(-tt * 60)
+        else:
+            n = int(0.05 * SR)
+            tt = np.arange(n) / SR
+            x = 0.25 * rng.standard_normal(n) * np.exp(-tt * 90)
+            x = np.diff(np.r_[0.0, x])  # brighter
+        y[i:i + n] += gain * x[: len(y) - i]
+
+    for k in range(beats):
+        out = out_from <= k < out_from + out_beats
+        for half in (0, 1):
+            t = (k + half / 2) * beat
+            if not out or hats_through:
+                hit(t, "hat")
+            if offbeat_bass and not out:
+                hit((k + 0.25 + half / 2) * beat, "low", 0.6)
+        if not out:
+            hit(k * beat, "kick")
+    for f in fill or []:
+        hit((out_from + f) * beat, "low", 1.2)
+    return np.stack([y, y], axis=1).astype(np.float32) * 0.5
+
+
 def check(name, cond, detail=""):
     print(("ok   " if cond else "FAIL ") + name + (f"  ({detail})" if detail else ""))
     return bool(cond)
@@ -152,6 +194,37 @@ def main():
 
     good &= check("a held key ranks over a wandering one", C.rank_bonus(one) > C.rank_bonus(two) + 3)
     good &= check("a silent opening ranks under everything that sounds", C.rank_bonus(late) < C.rank_bonus(two) - 5)
+
+    # A beat that trips (the user, 2026-11-30, on a trance take at 13 s): in
+    # a drop out with nothing keeping time, three low hits evenly spaced but
+    # a fifth of a beat off the grid, then the drums come back on the grid
+    # they left. The ear takes the fill for the beat, so the return lands
+    # like an extra beat.
+    late = [1.2, 1.7, 2.2]
+    tripped = C.stumbles(drums(fill=late), 138.0)
+    at = 16 * 60 / 138 + 1.2 * 60 / 138
+    good &= check("a late fill alone in a drop out stumbles", len(tripped) == 1 and abs(tripped[0] - at) < 0.1, tripped)
+    good &= check("the same fill on the grid does not", C.stumbles(drums(fill=[1.0, 1.5, 2.0]), 138.0) == [],
+                  C.stumbles(drums(fill=[1.0, 1.5, 2.0]), 138.0))
+    good &= check("nor with the hats still keeping time under it",
+                  C.stumbles(drums(fill=late, hats_through=True), 138.0) == [])
+    good &= check("a steady groove with a bass on the off sixteenths does not",
+                  C.stumbles(drums(out_beats=0, offbeat_bass=True), 138.0) == [])
+    good &= check("nor a drop out with no fill", C.stumbles(drums(), 138.0) == [])
+    good &= check("and at a tempo read off the take", C.stumbles(drums(fill=late), None) != [])
+    steady = {**one, "stumbles": []}
+    trips = {**one, "stumbles": [13.3]}
+    good &= check("a take that stumbles ranks under the same take that does not",
+                  C.rank_bonus(trips) <= C.rank_bonus(steady) - C.STUMBLE + 0.01,
+                  f"{C.rank_bonus(trips):.1f} vs {C.rank_bonus(steady):.1f}")
+    good &= check("but over one with a hole", C.rank_bonus(trips) > C.rank_bonus({**one, "holes": [12.0]}))
+    import compose  # noqa: E402,F811
+    made = compose.measure(drums(fill=late), 18.0, 138.0, None, 1, 18.0)
+    good &= check("Make Music measures the stumble on every take", made["coherence"]["stumbles"] == tripped,
+                  made["coherence"].get("stumbles"))
+    plain = {"ends": 30.0, "realEnding": True, "endsWithinBeat": True, "jump": 6.0}
+    good &= check("and ranks a take that stumbles under the same take that does not",
+                  compose.score({**plain, "coherence": trips}, 30.0) < compose.score({**plain, "coherence": steady}, 30.0) - 10)
 
     print("all passed" if good else "SOME FAILED")
     sys.exit(0 if good else 1)

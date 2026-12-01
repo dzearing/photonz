@@ -265,6 +265,263 @@ def holes(mono: np.ndarray) -> list[float]:
             if not any(0.35 < abs(t - u) <= HOLE_ALONE for u in merged)]
 
 
+# A beat that trips. The user, 2026-11-30, on a trance take: an extra beat
+# around 13 s. What was there: the hats stop, and in the drop out three low
+# hits play evenly spaced (13.28, 13.51, 13.72 s at 136.8 BPM) on the e and
+# the a, a fifth of a beat off the eighth grid, with nothing on the grid
+# between them; the drums come back on the grid they left. With nothing
+# else keeping time the ear takes the fill for the beat, so the return
+# lands like an extra beat. Real syncopation plays with something on the
+# grid round it, and a real fill alone plays on the grid.
+#
+# `stumbles` finds that: STUMBLE_RUN or more hits in one band, each at least
+# STRONG_HIT of the band's typical hit, evenly spaced (0.4 to 1.1 beats
+# apart, within a fifth), each OFF_GRID or more off the eighth grid (nearer
+# a sixteenth off than the grid), with no hit in any band within ON_GRID of
+# the grid between the first and the last at half the weakest one's
+# strength, the onsets at the fill DOMINANT times those on the grid over
+# its span, where the music on both sides sits clearly on one eighth grid
+# (the grid it left is the grid it comes back on; see _joint_grid).
+#
+# Calibrated 2026-12-01 (generated-music-never-stumbles-a-beat-and-never)
+# on the trance take, 26 real sizzle cues, 31 brand ad tracks and 121
+# generated takes. It fires on the trance at 13.28 s (strength 0.99,
+# dominant 6.2, grid 2.2, 0.21 beat off), at any tempo from 134 to 141 BPM
+# (it plays at 136.8, asked 138); on 2 of the 26 real cues (7.88 s of one
+# and 126.93 s of another, the same shape by every number here, so a take
+# that trips ranks down rather than out); on none of the brand tracks; and
+# on the fixed seed fun take at 4.23 s (a hit 2.9 times its band's typical
+# one a quarter beat off the eighths, which resume on their old grid at
+# 5.11 s). Every setting a step either side (STRONG_HIT 0.8 to 0.9,
+# DOMINANT 2.5 to 4, CLEAR_GRID 1.5 to 2) fires on at most 3 real cues.
+# A first try that counted hits off the grid alone fired on 19 of 26.
+STUMBLE_RUN = 3
+# What a take whose beat trips loses in compose's ranking: as much as a key
+# held earns, so any take that keeps its beat ranks over it, but less than a
+# hole or a silent opening, which a person hears as two songs.
+STUMBLE = 12.0
+OFF_GRID = 0.18
+# A hit of the fill is at least this strong against its band's median onset.
+STRONG_HIT = 0.8
+# The fill is what plays: over its span, the onsets at its hits are at
+# least DOMINANT times those on the eighth grid (the trance fill: 6.0).
+DOMINANT = 3.0
+ON_GRID = 0.1
+STUMBLE_BANDS = ((30.0, 150.0), (150.0, 2000.0), (4000.0, 10000.0))
+# The music on each side of a fill is read over SIDE_BEATS beats, and keeps
+# one grid when a single eighth grid, its tempo within TEMPO_PLAY of the
+# take's, stands CLEAR_GRID over the average phase on both sides.
+SIDE_BEATS = 4.0
+TEMPO_PLAY = 0.03
+CLEAR_GRID = 1.5
+_OSR = 22050
+_OFRAME = 2048
+_OHOP = 128
+_MELS = 128
+
+
+def _mel_points() -> np.ndarray:
+    """The edges of librosa's default 128 mel bands (slaney scale) from 0 to
+    11.025 kHz: band i runs from point i to point i + 2, centred on i + 1."""
+    def mel(f):
+        f = np.asarray(f, dtype=np.float64)
+        return np.where(f < 1000.0, f * 3.0 / 200.0, 15.0 + np.log(np.maximum(f, 1e-9) / 1000.0) / (np.log(6.4) / 27.0))
+
+    def hz(m):
+        m = np.asarray(m, dtype=np.float64)
+        return np.where(m < 15.0, m * 200.0 / 3.0, 1000.0 * np.exp((m - 15.0) * np.log(6.4) / 27.0))
+
+    return hz(np.linspace(mel(0.0), mel(_OSR / 2), _MELS + 2))
+
+
+def _mel_centres() -> np.ndarray:
+    return _mel_points()[1:-1]
+
+
+def _mel_bank() -> np.ndarray:
+    """librosa's default mel filters (slaney scale and norm) for a 2048
+    point frame at 22.05 kHz, 128 bands from 0 to 11.025 kHz."""
+    fft = np.fft.rfftfreq(_OFRAME, 1.0 / _OSR)
+    pts = _mel_points()
+    gaps = np.diff(pts)
+    ramps = pts[:, None] - fft[None, :]
+    bank = np.maximum(0.0, np.minimum(-ramps[:-2] / gaps[:-1, None], ramps[2:] / gaps[1:, None]))
+    return (bank * (2.0 / (pts[2:] - pts[:-2]))[:, None]).astype(np.float32)
+
+
+def _peaks(env: np.ndarray) -> list[int]:
+    """librosa's onset_detect peak picking at hop 128: a frame that is the
+    most of the 30 ms before it, 0.07 over the mean of the 100 ms round it
+    (on the envelope scaled 0 to 1), and over 30 ms after the last one."""
+    e = env - env.min()
+    if e.max() <= 0:
+        return []
+    e = e / e.max()
+    pre_max = wait = int(0.03 * _OSR // _OHOP)
+    pre_avg = int(0.1 * _OSR // _OHOP)
+    post_avg = pre_avg + 1
+    c = np.concatenate([[0.0], np.cumsum(e, dtype=np.float64)])
+    out, last = [], -np.inf
+    for i in range(len(e)):
+        if e[i] < e[max(0, i - pre_max):i + 1].max():
+            continue
+        a0, b0 = max(0, i - pre_avg), min(len(e), i + post_avg)
+        if e[i] < (c[b0] - c[a0]) / (b0 - a0) + 0.07 or i <= last + wait:
+            continue
+        out.append(i)
+        last = i
+    return out
+
+
+def _band_onsets(mono: np.ndarray) -> tuple[np.ndarray, list[list[tuple[float, float]]]]:
+    """Each band's onset strength summed over the bands (a frame every
+    5.8 ms), and each band's onsets as (time, strength over the band's
+    median onset). One mel spectrogram of the whole mix in decibels (80 dB
+    floor under its loudest, as librosa reads it); a band's strength is
+    the rise from the frame before averaged over the mel bands inside it,
+    frame k answering for the window that ends at k * hop, and its onsets
+    are picked the way librosa's onset_detect picks them.
+
+    Until 2026-12-01 the measuring prototype band passed the mix and
+    averaged all 128 mel bands: in the low band about 120 of them are the
+    filter's stop band near the floor, so the strengths measured leakage
+    (a numpy port with a filter 0.997 alike read the fill's middle hit at
+    half of librosa's)."""
+    x = mono[: len(mono) // 2 * 2].reshape(-1, 2).mean(axis=1).astype(np.float32)  # 22.05 kHz
+    if len(x) < _OFRAME * 2:
+        return np.zeros(0), [[] for _ in STUMBLE_BANDS]
+    bank = _mel_bank()
+    pad = np.pad(x, _OFRAME // 2, mode="reflect")
+    n = 1 + (len(pad) - _OFRAME) // _OHOP
+    window = (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(_OFRAME) / _OFRAME)).astype(np.float32)
+    mels = np.zeros((n, _MELS), dtype=np.float32)
+    for a in range(0, n, 2048):
+        b = min(n, a + 2048)
+        idx = np.arange(a, b)[:, None] * _OHOP + np.arange(_OFRAME)[None, :]
+        power = np.abs(np.fft.rfft(pad[idx] * window, axis=1)) ** 2
+        mels[a:b] = power.astype(np.float32) @ bank.T
+    db = 10.0 * np.log10(np.maximum(mels, 1e-10))
+    db = np.maximum(db, db.max() - 80.0)
+    rise = np.maximum(0.0, db[1:] - db[:-1])
+    lead = np.zeros(1 + _OFRAME // (2 * _OHOP), dtype=np.float32)
+    centres = _mel_centres()
+    fps = _OSR / _OHOP
+    total = np.zeros(n, dtype=np.float32)
+    bands = []
+    for lo, hi in STUMBLE_BANDS:
+        inside = (centres >= lo) & (centres < hi)
+        env = np.concatenate([lead, rise[:, inside].mean(axis=1)])[:n]
+        total += env
+        picks = _peaks(env)
+        if not picks:
+            bands.append([])
+            continue
+        st = env[picks]
+        med = float(np.median(st)) or 1.0
+        bands.append([(i / fps, float(v) / med) for i, v in zip(picks, st)])
+    return total, bands
+
+
+def _joint_grid(env: np.ndarray, a: float, z: float, beat: float) -> tuple[float, float, float] | None:
+    """The one eighth grid the music on both sides of a fill from `a` to `z`
+    sits on: SIDE_BEATS beats before it and after it, the eighth within
+    TEMPO_PLAY of `beat` / 2 (a take plays a per cent or two off the tempo
+    it was asked for: the trance at 136.8 BPM asked 138) and its phase,
+    fitted to both sides at once. Answers (eighth, the time of one grid
+    line, how clearly the less clear side sits on it: its onsets on the
+    grid over their average at every phase), or None off the music."""
+    fps = _OSR / _OHOP
+    eighth0 = beat / 2
+    spans = ((a - eighth0 / 2 - SIDE_BEATS * beat, a - eighth0 / 2), (z + eighth0 / 2, z + eighth0 / 2 + SIDE_BEATS * beat))
+    if spans[0][0] < 0 or spans[1][1] * fps + 2 >= len(env):
+        return None
+    mid = (a + z) / 2
+    best = None
+    for scale in np.arange(1 - TEMPO_PLAY, 1 + TEMPO_PLAY + 1e-9, 0.0025):
+        g = eighth0 * scale
+        phases = np.arange(0.0, g, g / 50)
+        sides = []
+        for lo, hi in spans:
+            k = np.arange(np.floor((lo - mid) / g), np.ceil((hi - mid) / g) + 1)
+            t = mid + k[None, :] * g + phases[:, None]
+            inside = (t >= lo) & (t < hi)
+            i = np.clip(np.round(t * fps).astype(int), 1, len(env) - 2)
+            v = np.maximum(np.maximum(env[i - 1], env[i]), env[i + 1])
+            sides.append((v * inside).sum(axis=1) / np.maximum(inside.sum(axis=1), 1))
+        total = sides[0] + sides[1]
+        j = int(np.argmax(total))
+        if best is None or total[j] > best[0]:
+            clear = min(float(s[j] / s.mean()) if s.mean() > 0 else 0.0 for s in sides)
+            best = (float(total[j]), g, mid + float(phases[j]), clear)
+    return best[1:] if best else None
+
+
+def _env_at(env: np.ndarray, t: float) -> float:
+    """The onset strength at `t`, the most of the frames either side."""
+    i = int(round(t * _OSR / _OHOP))
+    return float(env[i - 1:i + 2].max()) if 1 <= i < len(env) - 1 else 0.0
+
+
+def stumbles(y: np.ndarray, bpm: float | None = None) -> list[float]:
+    """Where a take's beat trips (see STUMBLE_RUN): the time of each late
+    or early fill's first hit. `bpm` is the take's tempo (asked or heard),
+    read off the take when not given."""
+    mono = _mono(y)
+    if bpm is None:
+        from compose import estimate_tempo  # noqa: PLC0415  (compose imports this module)
+        bpm = estimate_tempo(mono)
+    if not bpm or len(mono) < SR * 4:
+        return []
+    beat = 60.0 / bpm
+    eighth = beat / 2
+    env, bands = _band_onsets(mono)
+    every = sorted(h for band in bands for h in band)
+    found = []
+    for band in bands:
+        strong = [h for h in band if h[1] >= STRONG_HIT]
+        for i in range(len(strong) - STUMBLE_RUN + 1):
+            run = [strong[i]]
+            for h in strong[i + 1:]:
+                g = (h[0] - run[-1][0]) / beat
+                if g > 1.2:
+                    break
+                if len(run) == 1:
+                    if 0.4 <= g <= 1.1:
+                        run.append(h)
+                elif abs(g - (run[1][0] - run[0][0]) / beat) <= 0.2 * (run[1][0] - run[0][0]) / beat:
+                    run.append(h)
+                if len(run) >= STUMBLE_RUN:
+                    break
+            if len(run) < STUMBLE_RUN:
+                continue
+            a, z = run[0][0], run[-1][0]
+            grid_of = _joint_grid(env, a, z, beat)
+            if grid_of is None or grid_of[2] < CLEAR_GRID:
+                continue
+            eighth, line = grid_of[0], grid_of[1]
+
+            def off(t: float) -> float:
+                r = (t - line) % eighth
+                return min(r, eighth - r) / (2 * eighth)
+
+            if any(off(h[0]) < OFF_GRID for h in run):
+                continue
+            weakest = min(h[1] for h in run)
+            if any(a + 0.05 * beat < t < z - 0.05 * beat and off(t) <= ON_GRID and s >= 0.5 * weakest for t, s in every):
+                continue
+            grid = np.arange(a - eighth / 2 + (line - (a - eighth / 2)) % eighth, z + eighth / 2, eighth)
+            on_fill = float(np.mean([_env_at(env, h[0]) for h in run]))
+            on_grid = float(np.mean([_env_at(env, t) for t in grid])) if len(grid) else 0.0
+            if on_fill < DOMINANT * on_grid:
+                continue
+            found.append(round(a, 2))
+    merged: list[float] = []
+    for t in sorted(found):
+        if not merged or t - merged[-1] > 2 * beat:
+            merged.append(t)
+    return merged
+
+
 # What a take in the other mode from the one its words ask for loses: as much
 # as a key held earns, so it ranks as if it held no key at all, but still over
 # a take with a hole or a silent opening. The user graded every take of the
@@ -294,7 +551,8 @@ def rank_bonus(c: dict, asked: str | None = None) -> float:
     for a silent opening or a dropout, which a person hears at once, and
     the same for a hole where a passage was joined on: a take with one never
     ranks over a take without. Less UNCLEAR_KEY for a whole take that fits
-    its key less clearly than nine real cues in ten (KEY_CLEAR). With `asked` (asked_mode of the words), a take
+    its key less clearly than nine real cues in ten (KEY_CLEAR), and
+    STUMBLE for a beat that trips (`stumbles`). With `asked` (asked_mode of the words), a take
     whose main key reads in the other mode loses WRONG_MODE."""
     b = 12.0 * min(1.0, c.get("keyFit", c.get("keyShare", 0.0)) / FULL_FIT)
     if asked and c.get("mode") and c["mode"] != asked:
@@ -309,4 +567,6 @@ def rank_bonus(c: dict, asked: str | None = None) -> float:
         b -= 20.0
     if not c["endInKey"]:
         b -= 3.0
+    if c.get("stumbles"):
+        b -= STUMBLE
     return b

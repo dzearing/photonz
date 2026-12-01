@@ -34,6 +34,10 @@ or played on the Listen page, then its genre's own bars (`moodFails`;
   check, Scripts/music-model/coherence.py `holes`.
 * opening and dropouts: no more than 1 s under -40 LUFS (1 s short term) at
   the start, and no second under -40 LUFS between there and the last 2 s.
+* stumble: no fill off the beat grid with nothing keeping time under it
+  and the drums back on the grid they left (the user, 2026-11-30, an
+  extra beat in a trance take at 13 s). Scripts/music-model/coherence.py
+  `stumbles`, calibrated on 26 real cues (none trips) and that take.
 * mode (--prompts): every genre but tense epic and dark epic is uplifting
   (the user, 2026-11-29: the emotional epic takes came out sad), so its main
   key must read major.
@@ -268,6 +272,13 @@ def analyse(path: str, may_be_minor: bool = True, even: bool = False) -> dict:
     out["holes"] = gaps
     if gaps:
         fails.append("a hole at " + ", ".join(f"{t} s" for t in gaps) + " (a join)")
+    # A beat that trips: a fill off the grid with nothing keeping time
+    # under it, the drums back on the grid they left (shipped.stumbles, the
+    # check Make Music ranks by, read at this take's tempo).
+    trips = shipped.stumbles(y2, tempo)
+    out["stumbles"] = trips
+    if trips:
+        fails.append("the beat trips at " + ", ".join(f"{t} s" for t in trips))
     # The genre's own bars, apart from whether it is one song.
     mood = []
     if not may_be_minor and mode == "minor":

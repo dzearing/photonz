@@ -524,8 +524,9 @@ def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, 
         "bpm": round(heard, 1) if heard else None,
         "beats": beat_grid(y, heard, seconds) if heard else [],
         "stretch": round(stretch, 4),
-        # One song: the key held, no silent opening or dropout (coherence.py).
-        "coherence": coherence.measure(y),
+        # One song: the key held, no silent opening or dropout, and a beat
+        # that never trips (coherence.py; `stumbles`, at the take's tempo).
+        "coherence": {**coherence.measure(y), "stumbles": coherence.stumbles(y, heard)},
     }
 
 
@@ -651,10 +652,12 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         # time, 2026-11-30), or none yet that is clear: a few more tries,
         # stopping at the first that is.
         # A take counts when it is one song in the asked mode with a key as
-        # clear as real cues' (coherence.KEY_CLEAR): when none is, more tries.
+        # clear as real cues' (coherence.KEY_CLEAR) and a beat that never
+        # trips (coherence.stumbles): when none is, more tries.
         moded = any((not asked or (f.get("coherence") or {}).get("mode") == asked)
                     and (f.get("coherence") or {}).get("oneSong")
                     and f["coherence"].get("keyClarity", 1.0) >= coherence.KEY_CLEAR
+                    and not f["coherence"].get("stumbles")
                     for f in found)
         clear = any(f.get("clear", True) and f.get("onPhrase", True) for f in found)
         if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear):
