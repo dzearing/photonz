@@ -295,6 +295,11 @@ extension PhotonzDocument {
         if hasClickEffects {
             shown.layers = shown.layers.flatMap { $0.withClickEffectsDrawn(atDocumentTimeMS: moment) }
         }
+        // ...and a pointer draws the ring of a click playing now under itself
+        // (`PointerRig.swift`), the same way.
+        if hasPointers {
+            shown.layers = shown.layers.flatMap { $0.withPointerRingsDrawn(atDocumentTimeMS: moment) }
+        }
         // ...and a cut with a transition on it puts a second picture on screen
         // beside the first, or a panel of colour over it
         // (`ClipTransitions.swift`). Last, so a layer told to fade over the

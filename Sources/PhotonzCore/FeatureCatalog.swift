@@ -319,6 +319,9 @@ public enum FeatureCatalog {
     public static let motionBlurFlag = "next-motion-blur"
 
     public static let colorGradeFlag = "next-color-grade"
+    /// The product-shot pointer: a big glass arrow that flies in and presses
+    /// where a video's right-click says (`PointerRig.swift`).
+    public static let productPointerFlag = "next-product-pointer"
 
     public static let titleRestyleFlag = "next-title-restyle"
 
@@ -1172,6 +1175,16 @@ public enum FeatureCatalog {
                     name: motionBlurFlag,
                     title: "Motion blur",
                     description: "Motion Blur in the Effects list on video, with a Shutter angle, worn by the built-in titles: fast moves smear along the way they go. Off means none is offered or added.",
+                    area: .motion,
+                    isEnabled: false,
+                    parameters: []),
+                releases: [.next],
+                enabledByDefaultIn: [.next]),
+            Definition(
+                flag: FeatureFlag(
+                    name: productPointerFlag,
+                    title: "Pointer clicks",
+                    description: "Add Pointer Click Here on a video's right-click: a big glass pointer flies in, presses the spot and sends a ring out, with Pointer rows for its look and size. Off means none is offered.",
                     area: .motion,
                     isEnabled: false,
                     parameters: []),

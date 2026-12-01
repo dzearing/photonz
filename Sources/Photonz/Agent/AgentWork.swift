@@ -106,6 +106,13 @@ enum AgentWork {
             return try landKeys(AgentDocuments.editor(id).get()) { $0.agentSetTiming(timing) }
         case .changeKeys(let id, let call):
             return try landKeys(AgentDocuments.editor(id).get()) { $0.agentChangeKeys(call) }
+        case .addPointer(let id, let call):
+            let editor = try AgentDocuments.editor(id).get()
+            let recorded = call.fromClip.flatMap(UUID.init(uuidString:))
+                .flatMap { editor.recordedPointerTrack(ofClip: $0)?.clicks }
+            let answer = try landKeys(editor) { $0.agentAddPointer(call, recorded: recorded) }
+            if let made = editor.document?.pointerLayers.last { editor.selectLayer(made.id) }
+            return answer
         case .setSound, .addLens, .setEffect:
             return try await AgentReelWork.answer(request)
         case .makeMusic, .listMusicTakes, .placeMusic:

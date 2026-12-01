@@ -50,6 +50,10 @@ struct EveryCommandIsInTheMenuBarTests {
     /// A right-click row the menu bar holds under other words: the right-click
     /// title, and the bar's row that does the same thing to the thing in hand.
     static let sameCommand: [String: String] = [
+        // The picture's right-click puts a pointer's click at the spot
+        // clicked; Sequence > Add Pointer Click puts it at the middle of what
+        // is picked (`EditorState+Pointer`).
+        "Add Pointer Click Here": "Add Pointer Click",
         // A freeze's own right-click changes it in the popover Clip >
         // Freeze Frame... opens on that freeze (`EditorState+FreezeAsk`).
         "Change Freeze\\u{2026}": "Freeze Frame\\u{2026}",

@@ -1,0 +1,48 @@
+{
+  "feature": "A product-shot pointer that flies in and presses",
+  "epic": "video-sizzle",
+  "summary": "Right-click a video's picture and choose Add Pointer Click Here: a big glass pointer flies in turning in space, presses that spot at the playhead and sends a ring out. Do it again later and the same pointer travels on. A recording's own clicks can make one too. It is the first ingredient of the launch-film look the study measured; the rest are filed.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured with Scripts/product-shot-reel.mjs (before, after, and a plate with no pointer) and Scripts/product-pointer-bar.py; the walk is Scripts/playtest/a-pointer-clicks-where-you-right-click-walk.json. The study, with every ingredient measured against Microsoft Designer's film, is queue/audits/2026-12-01-product-shots-study.md.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open any video in Photonz Dev, put a screenshot or recording on it, and move the playhead to where a click should land (at least half a second in).",
+      "shot": "2026-12-01-product-shot-pointer-1-panel-sc.png"
+    },
+    {
+      "do": "Right-click the picture on the button you want pressed and choose Add Pointer Click Here. The Pointer rows appear at the top of the panel."
+    },
+    {
+      "do": "Press Space: the pointer flies in turned and blurred, settles, squashes and leans into the press as its shadow closes, and a ring goes out.",
+      "shot": "2026-12-01-product-shot-pointer-press-sheet.png"
+    },
+    {
+      "do": "Move the playhead a second or two later, right-click another button and choose Add Pointer Click Here again: the same pointer travels there and presses it.",
+      "shot": "2026-12-01-product-shot-pointer-3-ring-sc.png"
+    },
+    {
+      "do": "In the Pointer rows, set Pointer to White or Black, Size to Large, or switch Ring off."
+    },
+    {
+      "do": "On a recording made with Photonz, right-click it and choose Add Pointer from Clicks (also Clip > Add Pointer from Clicks): a pointer makes the clicks it kept.",
+      "shot": "2026-12-01-product-shot-pointer-5-from-clicks-sc.png"
+    },
+    {
+      "do": "Watch the before and after on the Reels page: the same shot with a pointer drawn with the Pen, then with this one.",
+      "shot": "2026-12-01-product-shot-pointer-arrive-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Does the pointer feel like an object being pressed into the screen, the way the Designer film's does, rather than an icon sliding about?",
+    "Is a tenth of the frame's height (Medium) the right size for a product shot, or should it start bigger?",
+    "Should the ring be on by default? The Designer film has none; screen recording tools all have one.",
+    "Is right-clicking the spot at the playhead the way you would want to place each click, or would you rather drag the pointer to it?"
+  ],
+  "rough": [
+    "The glass body reads paler than the reference's deep blue to violet, and the arrow is broader than theirs: the colour bar passes (0.35 against 0.25) but by eye it is a step short. Left in this task's log.",
+    "Each click is placed with the playhead and a right-click; there is no dragging a click's spot on the canvas or its moment on the timeline yet (its keys can be dragged, but the next change to the pointer works them out again). Left in this task's log.",
+    "On a window turned in space you aim at where the button lands on screen; the pointer and its ring stay flat on the screen rather than lying on the turned window. Left in this task's log.",
+    "The rest of the look is not in this slice: depth of field is in the renderer but unreachable (folded into a-camera-for-the-whole-edit-drift-push-in-whip-p), the window as a lit glass slab is filed (a-window-turned-in-space-reads-as-a-lit-glass-sl), props on the set are folded into screen-recordings-sit-on-a-designed-backdrop-no.",
+    "No mock covers the pointer; the rows follow the Clicks rows on a recording (label and value, dropdown, segmented size, switch)."
+  ]
+}

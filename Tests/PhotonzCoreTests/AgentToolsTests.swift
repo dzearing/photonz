@@ -13,7 +13,7 @@ struct AgentToolsTests {
         try AgentJSON.parse(Data(json.utf8))
     }
 
-    @Test("The slices offer the reach, read, see and undo tools, the commands, drawing, video, design, components, brushes, keys, a reel's sound, then music")
+    @Test("The slices offer the reach, read, see and undo tools, the commands, drawing, video, design, components, brushes, keys, a reel's sound, music, then the pointer")
     func theSliceIsComplete() {
         #expect(AgentTools.all.map(\.name) == [
             "list_documents", "list_history", "open_document", "read_document",
@@ -31,6 +31,7 @@ struct AgentToolsTests {
             "set_keys", "remove_keys", "change_keys", "set_timing",
             "set_sound", "add_lens", "set_effect",
             "make_music", "list_music_takes", "place_music",
+            "add_pointer",
         ])
     }
 

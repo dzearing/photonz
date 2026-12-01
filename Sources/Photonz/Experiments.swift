@@ -646,6 +646,9 @@ extension Experiments {
     /// `next-color-grade`: Color Grade in the Effects list.
     var colorGradeEnabled: Bool { isEnabled(FeatureCatalog.colorGradeFlag) }
 
+    /// `next-product-pointer`: Add Pointer Click Here, and the Pointer section.
+    var productPointerEnabled: Bool { isEnabled(FeatureCatalog.productPointerFlag) }
+
     /// `next-title-restyle`: the Title and Part sections for a picked title,
     /// titles laid out again after typing, and Library title tiles that play.
     var titleRestyleEnabled: Bool { isEnabled(FeatureCatalog.titleRestyleFlag) }

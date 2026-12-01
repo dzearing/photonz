@@ -48,6 +48,7 @@ checked.
 | Video | `add_clip` (a recording, or a sound file on a sound track; `untilSeconds` lays a loop end to end), `cut`, `trim`, `move_clip`, `set_transition`, `add_title` / `list_titles`, `recommended_zooms` / `apply_zooms`, `set_playhead`. On a video `add_text`, `add_shape` and `add_lens` take `seconds`, `lengthSeconds` and `track` |
 | Sound | `set_sound` (a sound's or a recording's `volumeDB`, `gainDB`, `fadeInSeconds`, `fadeOutSeconds`, `fadeCurve`, and a `level` line of points on the video's clock) |
 | Music | `make_music` (an original instrumental from the music model on this Mac: `prompt` in words, `seconds` (the edit's length or its In to Out range when left out), `bpm`, `peakSeconds` where its biggest moment lands (or `steady: true` for none), `takes`; the best take lands on a sound track as one undo step, and each take's `bpm` and `beats` come back), `list_music_takes`, `place_music` (another `take` in place of the one there) |
+| Pointer | `add_pointer` (a product-shot pointer that flies in and presses each of its `clicks`, or a recording's own with `fromClip`; `look` glass, white or black; `layer` adds clicks to one already there) |
 | Looks | `add_lens` (a box that changes what is under it: `spotlight` dims and softens everything outside it, or blur, pixelate, greyscale, brightness, colorGrade inside it; `layer` changes one already there), `set_effect` (an added effect's settings: grain `amount`, motion blur `shutter`, a glow's `color`, `size`, `radius`, `opacity`, a blur's `radius` and `behind`) |
 | Everything else | `list_commands` (every menu bar and right-click command, by name, with whether it can run now) and `run_command` |
 | Out | `export` (PNG, SVG, MP4), `preview_web_page`, `undo`, `redo` |
@@ -150,7 +151,13 @@ for these, each a technique that works on any footage:
 2. **Point the eye.** `add_lens` `does: spotlight` round the one control that matters
    (`shape: ellipse`, `dim` 60 to 75, `feather` 30 or more), for just the seconds it
    matters. `run_command punch_in` or `add_zoom` push in on it; `apply_zooms` follows
-   the recorded clicks; `run_command show_click_effects` marks each click.
+   the recorded clicks; `run_command show_click_effects` marks each click. For a
+   product shot (a window turned in space on a set, the way launch films show an
+   app), `add_pointer` puts a big glass pointer over it that flies in turning,
+   presses each spot and sends a ring out: give `clicks` (`seconds`, `x`, `y`, the
+   spot its tip presses on the canvas, at least 0.45 s apart), or `fromClip` to make
+   the clicks a recording kept. On a turned window, aim at where the button lands on
+   screen, not where it sits in the picture.
 3. **Moves that land.** `set_keys` scale, position, opacity, blur or `rotationY` with
    curves that settle: `Ease out expo` for a quick arrival, `Ease out back` for a
    small overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:

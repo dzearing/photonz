@@ -1,0 +1,185 @@
+{
+  "out": "/tmp/photonz-playtest/a-pointer-clicks-where-you-right-click-walk",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording",
+      "comment": "The product-shot pointer at Next defaults (PointerRig.swift): right-click the picture, Add Pointer Click Here, and a big glass pointer flies in and presses that spot at the playhead. A second right-click later adds a second click to the same pointer."
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 1.5
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "rightClick",
+      "at": [
+        900,
+        600
+      ],
+      "choose": "Add Pointer Click Here"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "1-added",
+      "note": "THE TEST: a pointer layer, picked, with its Pointer rows in the panel (look Glass, size Medium, ring on, one click), pressing the spot right-clicked at 1.5 s."
+    },
+    {
+      "do": "panel",
+      "stage": "1-added"
+    },
+    {
+      "do": "expect",
+      "control": "Pointer Ring",
+      "reads": "Pointer Ring, on"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-pressing"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 3.0
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "rightClick",
+      "at": [
+        400,
+        300
+      ],
+      "choose": "Add Pointer Click Here"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "2-second-click",
+      "note": "The second right-click, on the recording at 3 s, adds a click to the same pointer: one Pointer row on the timeline, its keys running on to 3 s."
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 2.4
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "snapshot",
+      "name": "2-between-clicks"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 3.15
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "snapshot",
+      "name": "3-ring-going-out"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Pointer Look",
+      "at": [
+        "centre"
+      ],
+      "choose": "White"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "describe",
+      "stage": "4-white",
+      "note": "Pointer Look set to White: the same pointer, white with a dark edge, its clicks unchanged."
+    },
+    {
+      "do": "snapshot",
+      "name": "4-white"
+    },
+    {
+      "do": "action",
+      "action": "zoomScriptPointerPath",
+      "comment": "The sample recording given a recorded pointer path and clicks, then the recording's own right-click makes them with a pointer."
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 0.5
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "click",
+      "at": [
+        1200,
+        200
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "rightClick",
+      "at": [
+        1200,
+        200
+      ],
+      "choose": "Add Pointer from Clicks"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "5-from-clicks",
+      "note": "A second pointer, picked, making the clicks the recording kept."
+    },
+    {
+      "do": "panel",
+      "stage": "5-from-clicks"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-from-clicks"
+    }
+  ]
+}

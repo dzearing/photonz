@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 7,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T15:48:28.270Z",
-  "updated": "2026-12-01T15:48:28.419Z",
+  "updated": "2026-12-01T19:11:30.609Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-01: 'when i look at the microsoft ads, i see these beautiful cuts of arrows clicking large buttons, things looking like they are physical objects moving, that have materials and feel rendered. How are these things being created? How can we replicate them? does photonz need additional features to build that fidelity of content'.\n\nHow they are made (from the refs, not yet measured): the Designer films are studio 3D work (REFS-designer.md: the 2022 launch film was made by Microsoft's in house design team with the studio NotReal; frames carry 'Screens simulated'), so the UI is rebuilt from design files as layers and rendered in a 3D package with physical lights, materials and camera lens, then finished in a motion tool. They are not screen recordings.\n\nAlready in Photonz (done tasks): layers-can-turn-about-x-and-y-and-move-in-depth (2.5D under a camera), 3d-tilt-and-depth-can-be-keyed-and-tweaked-as-ea, motion-blur-on-titles-that-move-fast, a-recording-remembers-where-the-cursor-went-and (cursor path and clicks are stored), glass surfaces exist in the UI. Not found in Sources: depth of field (grep depthOfField: 0), any styled pointer layer, any lit material on layers, any 3D props; no SceneKit or RealityKit. Trap: do not reach for a full 3D engine first; most of the look may be 2.5D compositing (blur by depth, light and specular as layer effects, a pointer layer), which fits Core Image and Metal and keeps the app light (objectives: light on memory). Decide that from the study. Related: every-reel-lab-ad-shows-its-references-beside-it (wants our own material to fill at least half of each ad, which this enables).",
@@ -29,6 +29,43 @@
     {
       "t": "2026-12-01T15:48:28.409Z",
       "note": "seq 305 -> 7"
+    },
+    {
+      "t": "2026-12-01T18:07:58.976Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T18:42:11.157Z",
+      "note": "Study (queue/audits/2026-12-01-product-shots-study.md): measured the Designer Image Creator beat (10-RZZyQ05w 1.96-8.58 s). Pointer ~90x110 px at 1080 (6% of the window, 10% of frame height), glass blue-violet, turns in space in flight, motion blur, leans into the press, NO ring in that film. Window swung ~15 deg, rolled ~5, camera always moving. DOF: foreground prop ~30 px edge spread, background 4-6 px, window sharp. Found depth of field already in the model and renderer (CameraFocus) but unreachable: folded into a-camera-for-the-whole-edit-drift-push-in-whip-p rather than filing a twin."
+    },
+    {
+      "t": "2026-12-01T18:42:11.233Z",
+      "note": "Adversarial review before building: a Premiere/Screen Studio user expects a big cursor that follows the recording's clicks (Screen Studio) and keys they can retime; an After Effects user would build this from a shape layer with keys. Chose a pointer that is an ordinary path layer with ordinary keys worked out from a record of its clicks (Layer.pointer) over a new layer kind, because keys stay visible and editable on its row and nothing in the renderer changes; the ring is drawn on the drawn document like a recording's click effect, so the timeline keeps one row. Chose the ring ON by default over off (the reference has none) because at product-shot sizes it is what tells a viewer a click happened; the Ring switch turns it off. Chose 'the picked pointer, else the last pointer in the video, else a new one' for Add Pointer Click Here, because right-clicking the screenshot to place the next click picks the screenshot, and a second pointer per click would be wrong far more often than right."
+    },
+    {
+      "t": "2026-12-01T19:10:55.904Z",
+      "note": "owns these walks: a-pointer-clicks-where-you-right-click-walk"
+    },
+    {
+      "t": "2026-12-01T19:11:08.146Z",
+      "note": "Built slice 1, the pointer: PointerRig.swift (Layer.pointer record; keys for position, rotationX/Y about the tip, scale with the tip held, shadow distance, opacity; ring drawn on the drawn document), AgentPointer.swift (add_pointer, with fromClip), EditorState+Pointer.swift and PointerRows.swift (Add Pointer Click Here on the picture's and a layer's right-click, Sequence > Add Pointer Click, Clip > Add Pointer from Clicks, Pointer rows: look, size, ring, clicks), flag next-product-pointer on at Next defaults. 23 core tests. Bar (Scripts/product-pointer-bar.py vs a plate with no pointer): before press 1.58/0.96, ring 2.21/1.48, colour 0.003/0.027, all FAIL; after press 7.32/6.35 (bar 6), ring 5.42/4.91 (bar 3), colour 0.348/0.359 (bar 0.25), all PASS. Scored on the study's list: before 12/45, after 17/45."
+    },
+    {
+      "t": "2026-12-01T19:11:08.224Z",
+      "note": "Pictures looked at before closing: after_press_zoom (12 fps over the 2.75 s press: arrives, settles, smaller and leaning at the press frame, ring grows and fades), after_arrive_zoom (turned and motion-blurred in flight, flat when settled), side-by-side sheet (pointer near the reference; window, set and props still far), walk captures 1 (Pointer rows Glass/Medium/Ring/1 click, six key lanes), 3 (ring out, glass), 4 (white), 5 (second pointer from the recording's clicks)."
+    },
+    {
+      "t": "2026-12-01T19:11:08.301Z",
+      "note": "left rough (did not clear the follow-up bar on its own, written here): the glass body reads paler than the reference and the arrow is broader; a click's spot and moment can only be set by playhead + right-click (dragging a key works until the pointer is changed again, which works the keys out afresh); on a turned window the pointer and ring stay flat on the screen rather than lying on the window; button press (a region of a capture sinking) not built, the reference barely shows one. Walk ran on a probe built before the Clip > Add Pointer from Clicks menu bar row and command were added (unit tests cover the command tables; the right-click path the walk uses is unchanged)."
+    },
+    {
+      "t": "2026-12-01T19:11:30.607Z",
+      "note": "Study measured nine ingredients of the Designer product-shot look (queue/audits/2026-12-01-product-shots-study.md); slice 1, a product-shot pointer that flies in turning, presses (squash, lean, shadow closing) and sends a ring out, landed at Next defaults: picture right-click Add Pointer Click Here, Sequence > Add Pointer Click, Clip > Add Pointer from Clicks, Pointer rows, add_pointer (fromClip). Bar vs a no-pointer plate: before fails press/ring/colour, after passes all three; shot scored 12 -> 17 of 45. Reels: before, after, close-up, private side by side with the reference. Walk a-pointer-clicks-where-you-right-click-walk green with 5 real captures; Scripts/test.sh green. Follow-ups: slab filed, DOF and props folded."
     }
-  ]
+  ],
+  "started": "2026-12-01T18:07:58.975Z",
+  "walks": [
+    "a-pointer-clicks-where-you-right-click-walk"
+  ],
+  "completed": "2026-12-01T19:11:30.608Z"
 }

@@ -546,6 +546,7 @@ struct AgentReachTests {
         "EditorState+RangeClipboard.swift › pasteRangeRow": "A range ▸ Paste",
         "EditorState+RangeSection.swift › rangeSectionMenuRows": "A picked range",
         "EditorState+RangeSection.swift › sectionRow": "A picked range",
+        "EditorState+Pointer.swift › pointerClickMenuRows": "The picture ▸ Add Pointer Click Here",
         "EditorState+Reframe.swift › punchInMenuRows": "A clip ▸ Punch In",
         "EditorState+RulerRange.swift › rulerRangeMenuRows": "A range on the timeline ruler",
         "EditorState+SoundLine.swift › soundPointMenuRows": "A point on a volume line",
@@ -638,6 +639,7 @@ struct AgentReachTests {
         EditorState+RangeSection.swift › sectionRow :: title | command: section
         EditorState+RangeSection.swift › sectionRow :: operation.title | command: section
         EditorState+RangeSection.swift › sectionRow :: String(format: "-%.0f dB", Double(dB)) | command: section
+        EditorState+Pointer.swift › pointerClickMenuRows :: "Add Pointer Click Here" | command: add_pointer_click
         EditorState+Reframe.swift › punchInMenuRows :: "\\(percent)%" | command: punch_in
         EditorState+RulerRange.swift › rulerRangeMenuRows :: "Export Range…" | leftOut: opens the Export sheet for a person; an agent's export writes the whole video to a path as an MP4
         EditorState+SoundLine.swift › soundPointMenuRows :: inHand.count > 1 ? "Delete \\(inHand.count) Points" : "Delete Point" | command: delete

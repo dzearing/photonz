@@ -1258,6 +1258,11 @@ struct EditorCommands: Commands {
     /// Add Color Grade: a grade on a track of its own over every clip, from
     /// the playhead to the end (`EditorState+ColorGradeTrack`). Premiere's
     /// adjustment layer, on no key, as Premiere has it.
+    @ViewBuilder private var addPointerClickRow: some View {
+        Button("Add Pointer Click") { editor?.run(.addPointerClick) }
+            .disabled(!(editor?.canAddPointerClick ?? false))
+    }
+
     @ViewBuilder private var addColorGradeRow: some View {
         Button("Add Color Grade") { editor?.run(.addColorGrade) }
             .disabled(!(editor?.canAddColorGrade ?? false))
@@ -1824,6 +1829,11 @@ struct EditorCommands: Commands {
                 punchInRows
                 Divider()
             }
+            if Experiments.shared.productPointerEnabled {
+                Button("Add Pointer from Clicks") { editor?.run(.addPointerFromClicks) }
+                    .disabled(!(editor?.canRun(.addPointerFromClicks) ?? false))
+                Divider()
+            }
             if Experiments.shared.pictureFadesEnabled {
                 pictureFadeRows
             }
@@ -1897,7 +1907,11 @@ struct EditorCommands: Commands {
             if Experiments.shared.colorGradeEnabled {
                 addColorGradeRow
             }
-            if Experiments.shared.titlePresetsEnabled || Experiments.shared.colorGradeEnabled {
+            if Experiments.shared.productPointerEnabled {
+                addPointerClickRow
+            }
+            if Experiments.shared.titlePresetsEnabled || Experiments.shared.colorGradeEnabled
+                || Experiments.shared.productPointerEnabled {
                 Divider()
             }
             if Experiments.shared.captionsFromTheSoundEnabled {

@@ -219,6 +219,11 @@ extension EditorState {
         case .insertTitle:
             if let preset = titlePreset(call) { insertTitle(preset, onTrack: call.track.flatMap(UUID.init(uuidString:))) }
         case .addColorGrade: addColorGrade(onTrack: call.track.flatMap(UUID.init(uuidString:)))
+        case .addPointerFromClicks:
+            if let clip = pointerClickClip(call) { addPointerFromClicks(clip) }
+        case .addPointerClick:
+            if let x = call.amount("x"), let y = call.amount("y") { addPointerClick(at: CGPoint(x: x, y: y)) }
+            else { addPointerClick() }
         case .saveTitlePreset:
             if let name = call.word("name") { saveTitlePresetInHand(named: name) } else { beginSavingTitlePreset() }
         case .makeMusic: openMakeMusic()
@@ -522,6 +527,8 @@ extension EditorState {
             guard canInsertTitle else { return false }
             return call.options.isEmpty || titlePreset(call) != nil
         case .addColorGrade: return canAddColorGrade
+        case .addPointerClick: return canAddPointerClick
+        case .addPointerFromClicks: return pointerClickClip(call).map(canAddPointerFromClicks) ?? false
         case .saveTitlePreset: return titlePresetLayerInHand != nil && call.word("name").map { !$0.isEmpty } != false
         case .exportSound: return documentHasAudio
         case .makeMusic: return canMakeMusic

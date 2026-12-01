@@ -60,6 +60,10 @@ extension EditorState {
         rows.append(.command("New Layer", Experiments.shared.frontDoorEnabled
                                  ? .commandShift("n") : .command("n")) { self.newEmptyLayer() })
         rows.append(.separator)
+        // A product-shot pointer's click, at the spot right-clicked
+        // (`EditorState+Pointer`).
+        let pointer = pointerClickMenuRows(at: canvasMenuPoint)
+        if !pointer.isEmpty { rows.append(contentsOf: pointer + [.separator]) }
         rows.append(.command("Select All", .command("a")) { self.selectAll() })
         // Only while there IS a marked region to drop, which is the only time
         // it would do anything.

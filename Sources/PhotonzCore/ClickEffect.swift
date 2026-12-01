@@ -190,25 +190,37 @@ extension Layer {
         return [drawn] + marks
     }
 
-    /// One click's effect `progress` of the way through, as a shape over this
-    /// clip, or nil where the click is not in the part of the picture shown.
-    func clickEffectMark(_ effect: ClickEffect, click: PointerClick, movie: MovieRef,
-                         progress t: Double) -> Layer? {
+    /// Where a spot of the recording (its own pixels) is on the canvas, in a
+    /// layer drawn by `drawn(atTimeMS:)`: inside its crop and zoom, or nil
+    /// where that part of the picture is not shown.
+    public func canvasPoint(ofClickAt point: CGPoint, movie: MovieRef) -> CGPoint? {
         let box = frame.standardized
         guard box.width > 0, box.height > 0 else { return nil }
         let picture = movie.pixelSize
+        guard picture.width > 0, picture.height > 0 else { return nil }
         let window = zoomWindow ?? CGRect(x: 0, y: 0, width: 1, height: 1)
         // The part of the recording the clip's picture holds: all of it, or
         // what its crop kept.
         let kept = pictureInRecording
         guard window.width > 0, window.height > 0, kept.width > 0, kept.height > 0 else { return nil }
         // Where the click is in the part of the picture shown, as fractions.
-        let inPicture = CGPoint(x: (click.point.x / picture.width - kept.minX) / kept.width,
-                                y: (click.point.y / picture.height - kept.minY) / kept.height)
+        let inPicture = CGPoint(x: (point.x / picture.width - kept.minX) / kept.width,
+                                y: (point.y / picture.height - kept.minY) / kept.height)
         let shown = CGPoint(x: (inPicture.x - window.minX) / window.width,
                             y: (inPicture.y - window.minY) / window.height)
         guard shown.x >= 0, shown.x <= 1, shown.y >= 0, shown.y <= 1 else { return nil }
-        let centre = CGPoint(x: box.minX + shown.x * box.width, y: box.minY + shown.y * box.height)
+        return CGPoint(x: box.minX + shown.x * box.width, y: box.minY + shown.y * box.height)
+    }
+
+    /// One click's effect `progress` of the way through, as a shape over this
+    /// clip, or nil where the click is not in the part of the picture shown.
+    func clickEffectMark(_ effect: ClickEffect, click: PointerClick, movie: MovieRef,
+                         progress t: Double) -> Layer? {
+        let box = frame.standardized
+        guard let centre = canvasPoint(ofClickAt: click.point, movie: movie) else { return nil }
+        let picture = movie.pixelSize
+        let window = zoomWindow ?? CGRect(x: 0, y: 0, width: 1, height: 1)
+        let kept = pictureInRecording
         // How wide it grows: a share of the recording, in the clip's points,
         // and bigger in a zoom, since it marks the picture.
         let reach = effect.size.share * min(picture.width, picture.height)

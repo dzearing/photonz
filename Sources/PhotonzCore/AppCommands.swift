@@ -109,6 +109,8 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case addMediaAtPlayhead = "add_media_at_playhead"
     case insertTitle = "insert_title"
     case addColorGrade = "add_color_grade"
+    case addPointerClick = "add_pointer_click"
+    case addPointerFromClicks = "add_pointer_from_clicks"
     case saveTitlePreset = "save_title_preset"
     case exportSound = "export_sound"
     case makeMusic = "make_music"
@@ -666,6 +668,12 @@ public enum AppCommandTable {
             // A colour grade on a track of its own, from the playhead to the end
             // (`ColorGradeLayer.swift`): Premiere's adjustment layer.
             make(.addColorGrade, "Add Color Grade", "Sequence", .timeline, needs: aVideo, picks: [.playhead, .track]),
+            // The product-shot pointer (`PointerRig.swift`): a click at the
+            // playhead, on the picked pointer or a new one.
+            make(.addPointerClick, "Add Pointer Click", "Sequence", .timeline, needs: aVideo,
+                 picks: [.playhead, .layers],
+                 options: [.init("x", .amount(minimum: -100_000, maximum: 100_000), "Across, in canvas points. The middle of what is picked when left out.", required: false),
+                           .init("y", .amount(minimum: -100_000, maximum: 100_000), "Down, in canvas points.", required: false)]),
             make(.saveTitlePreset, "Save as Preset\u{2026}", clip, .timeline, needs: "a title page or name card in hand",
                  picks: [.playhead, .layers], options: [nameArgument]),
             make(.exportSound, "Export Sound\u{2026}", "Sequence", .timeline, needs: "a video with sound",
@@ -690,6 +698,9 @@ public enum AppCommandTable {
                  picks: .clipAtPlayhead),
             make(.punchIn, "Punch In", clip, .timeline, needs: "a picture under the playhead",
                  picks: [.playhead, .layers]),
+            // A product-shot pointer making a recording's own clicks (`PointerRig.swift`).
+            make(.addPointerFromClicks, "Add Pointer from Clicks", clip, .timeline,
+                 needs: "a recording with clicks picked", picks: [.layers]),
             make(.pullBackOut, "Pull Back Out", clip, .timeline, needs: "a punch in at the playhead",
                  picks: [.playhead, .layers]),
             make(.resetReframe, "Reset Reframe", clip, .timeline, needs: "a reframed clip in hand",

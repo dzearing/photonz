@@ -1,0 +1,44 @@
+{
+  "before": {
+    "clicks": [
+      {
+        "seconds": 1.25,
+        "press": 1.58,
+        "ring": 2.21,
+        "colour": 0.003
+      },
+      {
+        "seconds": 2.75,
+        "press": 0.96,
+        "ring": 1.48,
+        "colour": 0.027
+      }
+    ],
+    "passes": {
+      "press": false,
+      "ring": false,
+      "colour": false
+    }
+  },
+  "after": {
+    "clicks": [
+      {
+        "seconds": 1.25,
+        "press": 7.32,
+        "ring": 5.42,
+        "colour": 0.348
+      },
+      {
+        "seconds": 2.75,
+        "press": 6.35,
+        "ring": 4.91,
+        "colour": 0.359
+      }
+    ],
+    "passes": {
+      "press": true,
+      "ring": true,
+      "colour": true
+    }
+  }
+}

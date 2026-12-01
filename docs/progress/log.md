@@ -23763,3 +23763,10 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Judge: 5.17 first, 5.83 after one fix round (Spotify 6.5, Airbnb 5, Duolingo 6; originality 5 each). Widest gap now motion (2.67): pushes on page captures too slow to read. Epic and heroic epic songs wander key even with named chords; dance held.
 - Found: screencasts scaled to 1920x1080 non-uniformly carry a pixel-shape tag Photonz honours; re-tagging them square stretched shots 25% (fixed, lesson in the README). Variable fonts draw in-between weights as the lower instance; static instances cut with fontTools.
 - Audit `queue/audits/2026-12-01-reel-lab-6.json`, details `queue/audits/2026-12-01-reel-lab-6/README.md`. Next: `reel-lab-batch-7-three-more-ads-out-of-our-own-c`.
+
+## 2026-12-01 — Product shots: what makes the rendered look, and a pointer that presses
+
+- Studied Microsoft Designer's Image Creator beat and measured nine ingredients (`queue/audits/2026-12-01-product-shots-study.md`). Most of the look is 2.5D, not a 3D engine. Depth of field already exists in the model and renderer (`CameraFocus`) but nothing reaches it: folded into the camera task.
+- Built the first ingredient: a product-shot pointer (`PointerRig.swift`). It is a glass path layer whose keys are worked out from its clicks: a turn in flight, a squash and lean at the press, its shadow closing, and a ring drawn on the drawn document. Reach it from the picture's right-click (Add Pointer Click Here), Sequence > Add Pointer Click, Clip > Add Pointer from Clicks, the Pointer rows, and `add_pointer` (with `fromClip`). It sits behind the `next-product-pointer` flag, on at Next defaults.
+- Bar against a plate with no pointer: before fails press, ring and colour; after passes all three. Scored on the study's list, the shot went from 12 to 17 of 45. Before, after, close-up and a private side by side with the reference are on the Reels page.
+- Filed `a-window-turned-in-space-reads-as-a-lit-glass-sl`; props folded into the backdrop task. Next by gap: depth of field reachable, the slab, props.

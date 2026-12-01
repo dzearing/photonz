@@ -72,6 +72,11 @@ struct PropertyKeysInspector: View {
         if let clip = editorState.clickEffectClip {
             ClickEffectRows(clipID: clip.id)
         }
+        // A product-shot pointer's look and size (`PointerRows`), a setting
+        // of the pointer itself, beside the clip line for the same reason.
+        if let pointer = editorState.pickedPointer {
+            PointerRows(layerID: pointer.id)
+        }
         AnimatingHeader()
         // Nothing under the header while nothing is keyed: its own count
         // already reads "nothing yet", and what can be keyed is the

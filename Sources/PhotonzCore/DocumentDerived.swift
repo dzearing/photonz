@@ -108,6 +108,8 @@ struct DocumentDerived: Hashable, Sendable {
         var pictureFades = false
         var zooms = false
         var clickEffects = false
+        /// A pointer made for product shots (`PointerRig.swift`).
+        var pointers = false
         /// A chart with a later set of numbers.
         var chartSets = false
         /// A clip carrying a transition on the cut it arrives at.
@@ -290,6 +292,7 @@ extension PhotonzDocument {
                 if layer.pictureFade != nil { facts.pictureFades = true }
                 if layer.zooms?.isEmpty == false { facts.zooms = true }
                 if layer.clickEffect?.isOn == true { facts.clickEffects = true }
+                if layer.pointer != nil { facts.pointers = true }
                 if layer.style.motionBlur?.smears == true { facts.motionBlur = true }
                 if layer.isCaption { facts.captions = true }
                 if layer.measure != nil { facts.calipers = true }

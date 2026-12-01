@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-01-product-shot-pointer-close-up-before-left-after-right.mp4",
+    "title": "Product shot pointer, close up: before left, after right",
+    "added": "2026-12-01T19:10:18.188Z",
+    "task": "product-shots-that-look-rendered-ui-as-physical",
+    "madeOn": "0.27.0 + this task's pointer, probe build",
+    "kind": "after",
+    "notes": "The send button close up: the drawn pointer slides and stops (left); the glass pointer arrives turned, presses at 2.75 s and sends its ring out (right)."
+  },
+  {
+    "file": "2026-12-01-product-shot-after-the-glass-pointer-flies-in-and-presses.mp4",
+    "title": "Product shot, after: the glass pointer flies in and presses",
+    "added": "2026-12-01T19:10:18.137Z",
+    "task": "product-shots-that-look-rendered-ui-as-physical",
+    "madeOn": "0.27.0 + this task's pointer, probe build",
+    "kind": "after",
+    "notes": "Same shot, made with add_pointer: watch it turn in space and blur as it flies, settle, squash and lean into each press while its shadow closes, and the ring go out at 1.25 s and 2.75 s."
+  },
+  {
+    "file": "2026-12-01-product-shot-before-a-pointer-drawn-with-the-pen.mp4",
+    "title": "Product shot, before: a pointer drawn with the Pen",
+    "added": "2026-12-01T19:10:18.083Z",
+    "task": "product-shots-that-look-rendered-ui-as-physical",
+    "madeOn": "0.27.0, probe build before this task",
+    "kind": "before",
+    "notes": "Our own capture of Photonz turned on a pastel set, clicking the prompt then send at 1.25 s and 2.75 s. The pointer just slides: flat white, no turn, no press, no ring."
+  },
+  {
     "file": "2026-12-01-tense-epic-and-dubstep-steady-words.mp4",
     "title": "Tense epic and dubstep, steady words",
     "added": "2026-12-01T13:43:18.083Z",

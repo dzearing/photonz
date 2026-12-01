@@ -55,6 +55,10 @@ enum LayerCommandList {
                 rows.append(editorState.freezeFrameMenuRow(layerID: id, piece: piece,
                                                            enabled: time.contains(ms: editorState.documentTimeMS)))
                 rows.append(contentsOf: editorState.punchInMenuRows(layerID: id, around: point))
+                // The recording's own clicks, made by a product-shot pointer.
+                if editorState.canAddPointerFromClicks(id) {
+                    rows.append(.command("Add Pointer from Clicks") { editorState.addPointerFromClicks(id) })
+                }
             }
             rows.append(.separator)
         }
@@ -69,6 +73,14 @@ enum LayerCommandList {
         // from the playhead, on a row of its own (`EmptyTracks.swift`).
         if editorState.canPutOnTimeline(id) {
             rows.append(.command("Put on Timeline") { editorState.putLayerOnTimeline(id) })
+            rows.append(.separator)
+        }
+        // On the canvas of a video: a product-shot pointer's click at the
+        // spot right-clicked, which is usually over the screenshot it presses
+        // (`EditorState+Pointer`). Not in the layers list, which has no spot.
+        let pointerRows = editorState.pointerClickMenuRows(at: point)
+        if !pointerRows.isEmpty {
+            rows.append(contentsOf: pointerRows)
             rows.append(.separator)
         }
 
