@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-01T13:50:31.505Z",
+  "updated": "2026-12-01T20:01:32.109Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -138,6 +138,10 @@
     {
       "t": "2026-12-01T13:50:31.504Z",
       "note": "seq 20 -> 30"
+    },
+    {
+      "t": "2026-12-01T20:01:32.108Z",
+      "note": "Ear signal from the closed round 'A clearer key' (62cc211fe ranks down takes with an unclear key): of the two pairs heard, the user preferred BEFORE on Dark epic, and the real cue over the take on the Electronic anchor (tags Chords on the real, Melody on the take). One pair, so not a regression yet; worth a listen when presets pick takes by key clarity."
     }
   ]
 }
