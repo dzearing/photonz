@@ -175,42 +175,61 @@ function report() {
   for (const round of rounds) tally(round, all.filter((p) => p.round === round), last, scores, si);
 }
 
+// The two sides of a round's compare pairs. Most rounds are old against new;
+// later ones name their own sides (lowpad and today, before and after, now and
+// trips), and on 2026-12-01 the report died on the first of those.
+function sidesOf(pairs) {
+  const seen = [];
+  for (const p of pairs) {
+    if ((p.kind || 'compare') !== 'compare') continue;
+    for (const v of [p.a.version, p.b.version]) if (!seen.includes(v)) seen.push(v);
+  }
+  if (seen.includes('old') && seen.includes('new')) return ['old', 'new', ...seen.filter((v) => v !== 'old' && v !== 'new')];
+  return seen.sort();
+}
+
 function tally(round, pairs, last, scores, si) {
-  let heard = 0, preferNew = 0, preferOld = 0, same = 0, agree = 0, compared = 0;
-  const grades = { old: [], new: [] };
+  const sides = sidesOf(pairs);
+  let heard = 0, same = 0, agree = 0, compared = 0;
+  const prefer = Object.fromEntries(sides.map((s) => [s, 0]));
+  const grades = Object.fromEntries(sides.map((s) => [s, []]));
   const others = [];
   for (const p of pairs) {
     const v = last.get(p.id);
     if (!v) continue;
     const pick = v.prefer === 'same' ? 'same' : p[v.prefer].version;
     const gradeOf = (ver) => v[p.a.version === ver ? 'gradeA' : 'gradeB'] ?? '-';
+    const tagsOf = (ver) => (v[p.a.version === ver ? 'tagsA' : 'tagsB'] || []).join('+');
+    const withTags = (ver) => `${gradeOf(ver)}${tagsOf(ver) ? ' ' + tagsOf(ver) : ''}`;
     if ((p.kind || 'compare') !== 'compare') {
       // An anchor or a genres-apart pair is never a preference win.
       const [x, y] = [p.a.version, p.b.version].sort();
       others.push(p.kind === 'anchor'
-        ? `  anchor ${p.label}: the real cue graded ${gradeOf('real')}, the take ${gradeOf(x === 'real' ? y : x)}; ${pick === 'same' ? 'heard as the same' : pick + ' preferred'}`
-        : `  apart ${p.label}: ${pick === 'same' ? 'heard as the SAME kind of music' : 'heard as different'} (${x} graded ${gradeOf(x)}, ${y} ${gradeOf(y)})`);
+        ? `  anchor ${p.label}: the real cue graded ${withTags('real')}, the take ${withTags(x === 'real' ? y : x)}; ${pick === 'same' ? 'heard as the same' : pick + ' preferred'}`
+        : `  apart ${p.label}: ${pick === 'same' ? 'heard as the SAME kind of music' : 'heard as different'} (${x} graded ${withTags(x)}, ${y} ${withTags(y)})`);
       continue;
     }
     heard++;
-    if (pick === 'new') preferNew++; else if (pick === 'old') preferOld++; else same++;
-    if (v.gradeA) grades[p.a.version].push(v.gradeA);
-    if (v.gradeB) grades[p.b.version].push(v.gradeB);
+    if (pick === 'same') same++; else prefer[pick] = (prefer[pick] || 0) + 1;
+    for (const [g, side] of [[v.gradeA, p.a.version], [v.gradeB, p.b.version]]) if (g) (grades[side] ||= []).push(g);
     const so = scores[`old:${p.file}`], sn = scores[`new:${p.file}`];
     if (so != null && sn != null && pick !== 'same' && so !== sn) {
       compared++;
       if ((sn > so) === (pick === 'new')) agree++;
     }
-    const tagsOf = (ver) => (v[p.a.version === ver ? 'tagsA' : 'tagsB'] || []).join('+');
-    console.log(`  ${p.label.padEnd(28)} prefers ${pick.padEnd(4)}  grade old ${v[p.a.version === 'old' ? 'gradeA' : 'gradeB'] ?? '-'}${tagsOf('old') ? ' ' + tagsOf('old') : ''} new ${v[p.a.version === 'new' ? 'gradeA' : 'gradeB'] ?? '-'}${tagsOf('new') ? ' ' + tagsOf('new') : ''}` +
+    console.log(`  ${p.label.padEnd(28)} prefers ${pick.padEnd(4)}  grade ${[p.a.version, p.b.version].sort((m, n) => sides.indexOf(m) - sides.indexOf(n)).map((s) => `${s} ${withTags(s)}`).join(' ')}` +
       (so != null ? `  score old ${so} new ${sn}` : ''));
   }
   const mean = (a) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(2) : '-');
   const compares = pairs.filter((p) => (p.kind || 'compare') === 'compare').length;
-  console.log(`\n${round}: ${heard} of ${compares} pairs heard. New preferred in ${preferNew}, old in ${preferOld}, same in ${same}.`);
+  const anchors = pairs.length - compares;
+  const answered = pairs.filter((p) => (p.kind || 'compare') !== 'compare' && last.get(p.id)).length;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  console.log(`\n${round}: ${heard} of ${compares} pairs heard${anchors ? `, ${answered} of ${anchors} beside real music` : ''}.` +
+    (compares ? ` ${sides.map((s) => `${cap(s)} preferred in ${prefer[s] || 0}`).join(', ')}, same in ${same}.` : ''));
   if (heard && same * 2 > heard) console.log('Mostly Same: the change was not audible to the ear, so this round is no preference win.');
   for (const o of others) console.log(o);
-  console.log(`Commercial grade (1 to 5): old ${mean(grades.old)}, new ${mean(grades.new)}.`);
+  if (compares) console.log(`Commercial grade (1 to 5): ${sides.map((s) => `${s} ${mean(grades[s] || [])}`).join(', ')}.`);
   if (si > -1) console.log(`The score agrees with the ear on ${agree} of ${compared} pairs where both took a side.`);
 }
 

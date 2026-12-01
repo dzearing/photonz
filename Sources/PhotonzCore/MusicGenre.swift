@@ -97,9 +97,9 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                        + "restrained and polished, builds with risers as the drums arrive, confident, instrumental",
                    bpm: 138),
         MusicGenre(id: "ambient", name: "Ambient",
-                   words: "calm bright spa-like ambient background, soft shimmering synth pads with sparkling high bell tones "
-                       + "and gentle piano over a warm deep low pad, clean modern production, slow and minimal, steady and even, hopeful, major key, "
-                       + "no drums, instrumental",
+                   words: "calm soothing spa-like ambient background, soft warm sustained synth pads and airy textures, "
+                       + "smooth long legato tones with gentle slow attacks, over a warm deep low pad, clean modern production, "
+                       + "slow and minimal, steady and even, hopeful, major key, no drums, instrumental",
                    bpm: nil, builds: false),
         MusicGenre(id: "drum-and-bass", name: "Drum and bass",
                    words: "subtle liquid drum and bass, smooth steady rolling groove, warm sub bass, atmospheric pads, "

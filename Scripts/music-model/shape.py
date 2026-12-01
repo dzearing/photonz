@@ -1244,6 +1244,55 @@ def lra(steps: np.ndarray) -> float:
     return float(np.percentile(st, 95) - np.percentile(st, 10))
 
 
+# Struck against held (the user, 2026-12-01, of Ambient: "piano and bells
+# are not ambient", "Ambient should not have harsh tones like piano notes, it
+# needs to be soothing and soft"). The share of the 500 Hz to 10 kHz band's
+# energy that a harmonic/percussive split (median filters across time and
+# across frequency) puts in the struck part. A soft real ambient cue
+# (Singularity, Audio Network) reads 0.10; eleven Ambient takes with bells
+# and piano in their words read 0.15 to 0.41, median 0.32. A steady take
+# over SOFT_STRUCK is ranked under one that is not (compose.score).
+SOFT_STRUCK = 0.20
+_STRUCK_FFT = 2048
+_STRUCK_HOP = 512
+_STRUCK_KERNEL = 31
+
+
+def _median_along(S: np.ndarray, axis: int, n: int) -> np.ndarray:
+    """A running median of `n` along `axis` (edges held), in row blocks so a
+    minute of music stays a few tens of MB."""
+    h = n // 2
+    out = np.empty_like(S)
+    step = 32
+    if axis == 1:
+        P = np.pad(S, [(0, 0), (h, h)], mode="edge")
+        for r in range(0, S.shape[0], step):
+            out[r:r + step] = np.median(np.lib.stride_tricks.sliding_window_view(P[r:r + step], n, axis=1), axis=-1)
+    else:
+        P = np.pad(S, [(h, h), (0, 0)], mode="edge")
+        for c in range(0, S.shape[1], step * 8):
+            out[:, c:c + step * 8] = np.median(np.lib.stride_tricks.sliding_window_view(P[:, c:c + step * 8], n, axis=0), axis=-1)
+    return out
+
+
+def struck(y: np.ndarray) -> float:
+    """How much of `y`'s upper band is struck notes (attacks that die away:
+    piano, bells, plucks, hits) rather than held tone, 0 to 1."""
+    m = (y.mean(axis=1) if y.ndim == 2 else y).astype(np.float32)
+    if len(m) < _STRUCK_FFT * 4:
+        return 0.0
+    frames = np.lib.stride_tricks.sliding_window_view(m, _STRUCK_FFT)[::_STRUCK_HOP] * np.hanning(_STRUCK_FFT).astype(np.float32)
+    k = np.fft.rfftfreq(_STRUCK_FFT, 1.0 / SR)
+    band = (k >= 500.0) & (k < 10000.0)
+    S = (np.abs(np.fft.rfft(frames, axis=1))[:, band].T ** 2).astype(np.float32)
+    total = float(S.sum())
+    if total <= 0.0:
+        return 0.0
+    held = _median_along(S, 1, _STRUCK_KERNEL)
+    hit = _median_along(S, 0, _STRUCK_KERNEL)
+    return float(np.sum(hit * (hit > held)) / total)
+
+
 def clarity(y: np.ndarray, sections: list[dict] | None = None, steady: bool = False,
             bars: list[float] | None = None) -> dict:
     """Whether `y` is full band in every second and moves without lurching

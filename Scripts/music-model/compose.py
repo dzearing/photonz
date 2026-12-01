@@ -582,6 +582,13 @@ def score(t: dict, seconds: float, asked: str | None = None) -> float:
     if t.get("steady"):
         st = t["steady"]
         s += 2.0 * ((st["fromMedian"] <= 3.0) + (st["most1sRise"] <= 2.0) + (st["lastThirdOverFirst"] <= 0.0))
+    # Soothing and soft, not struck notes, for a take asked to stay even
+    # (only those are measured for it; shape.struck: the user, 2026-12-01,
+    # "piano and bells are not ambient"): 4 off for every tenth of the
+    # upper band struck past SOFT_STRUCK, so a take of plinks loses to a
+    # held one, and two soft takes rank on the rest.
+    if t.get("struck") is not None and not t.get("shape"):
+        s -= 40.0 * max(0.0, t["struck"] - shape.SOFT_STRUCK)
     # Clear (full band, no lurch) as it was arranged: the clearest first.
     if t.get("clear") is not None:
         s += 4.0 if t["clear"] else 0.0
@@ -646,6 +653,13 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             # arriving or leaving part way through a phrase (shape.changes).
             if plan:
                 t["onPhrase"] = not phrase_strays(t["audio"], plan)
+            # Asked to stay even (Ambient, Peak None): soothing held tone,
+            # not struck notes (shape.struck, SOFT_STRUCK), read as the
+            # person will hear it: the master's tonal balance lifts the top
+            # a little, and with it the attacks (0.225 raw, 0.265 mastered).
+            if peak is None:
+                heard_as = mastering.master(t["audio"], None, steady=True, words=prompt)[0] if master else t["audio"]
+                t["struck"] = round(shape.struck(heard_as), 3)
         found.append(t)
         # None yet that holds together in the mode the words ask for (an
         # uplifting request that reads minor got 1 of 5 from the user every
@@ -660,7 +674,9 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
                     and not f["coherence"].get("stumbles")
                     for f in found)
         clear = any(f.get("clear", True) and f.get("onPhrase", True) for f in found)
-        if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear):
+        # And for a take asked to stay even, none yet that is soft.
+        soft = peak is not None or any(f.get("struck", 0.0) <= shape.SOFT_STRUCK for f in found)
+        if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear and soft):
             total += 1
     if master:
         found = [mastered(t, seconds, bpm, steady=peak is None, words=prompt) for t in found]
@@ -697,6 +713,7 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, w
         m["jump"] = r["hit"]["overBefore"]
     elif steady:
         m["steady"] = shape.report(y, steady=True)["steady"]
+        m["struck"] = round(shape.struck(y), 3)
         # Full band, no lurch, a range of at most 4 LU (shape.clarity).
         m["clarity"] = {k: v for k, v in shape.clarity(y, steady=True).items() if k != "perSecond"}
     return m

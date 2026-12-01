@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T10:24:56.577Z",
-  "updated": "2026-12-01T16:00:21.965Z",
+  "updated": "2026-12-01T20:01:31.953Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Carried from generated-music-sounds-commercial-mixed-and-mast (closed 2026-12-01 after its 13 genre bar was met: 10 of 13 inside every score line, 13 of 13 one song, fixed seeds), its acceptance items 15 (1) and 16. Item 16 history: claim 5 (2026-11-30) reproduced the stumble and found the pulse does NOT slip off the grid after 14 s; the fault is a 1.5 beat fill inside the drop out, low hits at 13.25, 13.47, 13.69 s each ~0.18 beat late, so the drums return 0.83 beat after the last one. A detector (three or more strong low hits in a 2 beat window pushed the same way 0.12 to 0.22 beat off the eighth grid) fired on 19 of 26 real cues, so it cannot gate; the grid bar (four beats a sixteenth off, drums back on a downbeat) is met by this take and would not catch it. Item 15 (1): a runner cannot hear cheesiness; claim 7 put a trance under the Copilot ad (private reel) for the user; no verdict yet. Measure: Scripts/music-score/score.sh coherence|report <folder> --prompts Scripts/music-score/prompts.json; sets made by Scripts/music-score/make-set.py with the music tools python.",
@@ -86,8 +86,40 @@
     {
       "t": "2026-12-01T16:00:21.964Z",
       "note": "Items 1 and 2 met (bc92c7531): coherence.stumbles fires on the trance take at 13.28 s (any tempo reading 134 to 141 BPM) and on 2 of 26 real cues, 0 of 31 brand soundtracks; Make Music ranks a take that trips 12 under one that does not (remade Fun request: its tripping take now ranks second), score.sh coherence reports it per take. Item 3 half done: 65 fresh takes, five per genre, beside brand music on the Listen page (round 'Cheesy or not'); waiting on the user's Cheesy marks, after which marked genres get new words or leave the list. Audit queue/audits/2026-12-01-music-never-trips.json."
+    },
+    {
+      "t": "2026-12-01T19:22:00.981Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-01T20:01:31.490Z",
+      "note": "USER NOTE (Listen round 'Ambient with a low end', made by the closed task generated-music-sounds-commercial-mixed-and-mast, so it reached no runner): 'Ambient should not have harsh tones like piano notes, it needs to be soothing and soft.' / 'take out the bells. and the ending is stuttery and weird.' / 'bells are not ambient.' / 'piano and bells are not ambient.' Taken here as a per-genre ear verdict under item 3."
+    },
+    {
+      "t": "2026-12-01T20:01:31.566Z",
+      "note": "Reproduced on the take with the stuttery ending (sets/c8-ambient/today-0.wav): a struck note every 0.67 s to 17.97 s, then the 2 s fade cuts the pattern off. Not a splice (no 0.5 s window of the last 5 s correlates over 0.9 with earlier audio). The words literally asked for 'sparkling high bell tones and gentle piano'."
+    },
+    {
+      "t": "2026-12-01T20:01:31.644Z",
+      "note": "Answered: Ambient's words (MusicGenre.swift, prompts.json) now ask for soft warm sustained pads, airy textures, long legato tones with gentle slow attacks, same low pad; MusicGenreTests forbids piano, bell, sparkl, chime, pluck, glocken, mallet and asks for soothing and soft. shape.struck (HPSS share of 500 Hz to 10 kHz in attacks): soft real ambient cue 0.10; old-word takes on the cheesy-round seeds 0.15 to 0.41, median 0.35; new 0.06/0.08/0.10/0.16/0.27, median 0.10. compose: an even take loses 40 x (struck - 0.20) and up to three more tries while none is soft, read after mastering (master lifts it ~0.04). Ending rises in the last 6 s: old median 10 dB, new 0 to 3 dB on 4 of 5. test_shape.py 35 passed, test.sh green."
+    },
+    {
+      "t": "2026-12-01T20:01:31.721Z",
+      "note": "Chose to fix the cause (struck notes cut by the fade) over adding an ending 'comes back' check: that shape is rare in takes (2 of 21) and common in real cues (07OAywIfqFU 5, olRnDdtA8fE 7, q7bJ3Ainx6w 9, LEUFu7rcm_Y 10 dB), and the take the user called stuttery reads 0.1 dB on it."
+    },
+    {
+      "t": "2026-12-01T20:01:31.798Z",
+      "note": "On the Listen page: round 'Ambient, soothing and soft', 5 pairs (old words vs new, same seeds, sets c14-fresh-k vs c16-ambient-soft-k) and an anchor beside a real ambient cue (Singularity, 5 to 25 s, private). Left rough, in the audit: Ambient 4 still 0.27 (its soft tries had worse faults), Ambient 5 swells back 8 dB at 18.1 s."
+    },
+    {
+      "t": "2026-12-01T20:01:31.875Z",
+      "note": "Fixed on the way: listen.mjs report died on any round whose sides are not old/new (lowpad/today, before/after), so no report since 'Ambient with a low end' went up; it now reads each round's own sides and prints tags on anchor pairs, where Cheesy marks land."
+    },
+    {
+      "t": "2026-12-01T20:01:31.952Z",
+      "note": "Still waiting on item 3's second half: 'Cheesy or not' has 0 of 65 marked (listen.mjs report). Next claim: node queue/bin/listen.mjs report and USER NOTE lines; with no Cheesy marks there is nothing more to do."
     }
   ],
   "walks": [],
-  "started": "2026-12-01T13:51:56.712Z"
+  "started": "2026-12-01T19:22:00.980Z"
 }

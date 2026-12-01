@@ -2,20 +2,37 @@
   "feature": "Generated music passes over a take whose beat trips",
   "epic": "video-sizzle",
   "task": "generated-music-never-stumbles-a-beat-and-never",
-  "summary": "Make Music now hears the extra beat you heard at 13 s in the trance take, and ranks a take like that under one that keeps its beat. A new Listen round puts five fresh takes of every genre beside real brand music, so you can mark the genres that sound cheesy.",
-  "setup": "Photonz Dev, release Next, no switch changed. The change is in the music tools the app ships (commit bc92c7531), so it reaches Make Music on the next build of the app. Measured with Scripts/music-score/score.sh coherence on the trance take, the 26 real sizzle cues, 31 brand ad soundtracks and 121 generated takes; the fresh takes are in ~/Library/Caches/photonz-music-quality/sets/c14-fresh-1 to 5.",
+  "summary": "Make Music now hears the extra beat you heard at 13 s in the trance take, and ranks a take like that under one that keeps its beat. A new Listen round puts five fresh takes of every genre beside real brand music, so you can mark the genres that sound cheesy. Ambient now asks for soft held pads with no piano or bells, as you asked, and Make Music passes over a take full of struck notes; a Listen round puts the new Ambient beside the takes you heard.",
+  "setup": "Photonz Dev, release Next, no switch changed. The change is in the music tools the app ships (commit bc92c7531), so it reaches Make Music on the next build of the app. Measured with Scripts/music-score/score.sh coherence on the trance take, the 26 real sizzle cues, 31 brand ad soundtracks and 121 generated takes; the fresh takes are in ~/Library/Caches/photonz-music-quality/sets/c14-fresh-1 to 5. Ambient: five takes with the new words on the same seeds as the cheesy round, in ~/Library/Caches/photonz-music-quality/sets/c16-ambient-soft-1 to 5.",
   "switched": {},
   "try": [
-    { "do": "Open the dashboard's Listen page and pick the round 'A beat that trips'." },
-    { "do": "Play the first 6 seconds of each side of 'Fun, around 4 s', and note the side that trips and when." },
-    { "do": "Pick the round 'Cheesy or not' and play a genre's five takes, each beside a stretch of real brand music." },
-    { "do": "Tag Cheesy on any take that sounds cheesy, or like a kids or dance compilation, and grade both sides 1 to 5." },
-    { "do": "In Photonz Dev, make music with Genre set to Trance and listen through the drop out before the drums return." }
+    {
+      "do": "Open the dashboard's Listen page and pick the round 'A beat that trips'."
+    },
+    {
+      "do": "Play the first 6 seconds of each side of 'Fun, around 4 s', and note the side that trips and when."
+    },
+    {
+      "do": "Pick the round 'Cheesy or not' and play a genre's five takes, each beside a stretch of real brand music."
+    },
+    {
+      "do": "Tag Cheesy on any take that sounds cheesy, or like a kids or dance compilation, and grade both sides 1 to 5."
+    },
+    {
+      "do": "Pick the round 'Ambient, soothing and soft' and play each pair to the end, ending included."
+    },
+    {
+      "do": "In Photonz Dev, make music with Genre set to Trance and listen through the drop out before the drums return."
+    },
+    {
+      "do": "In Photonz Dev, make music with Genre set to Ambient and listen for any piano, bell or plinky note."
+    }
   ],
   "evaluate": [
     "In 'Fun, around 4 s', which side trips for you, if either? The check says one of them does.",
     "Which genres sound cheesy beside the brand music, in most of their five takes?",
-    "Does any take still have a moment where the beat seems to slip, in any genre?"
+    "Does any take still have a moment where the beat seems to slip, in any genre?",
+    "In 'Ambient, soothing and soft', is the soft side soothing, with no piano or bells, and does its ending fade without stuttering?"
   ],
   "rough": [
     "What the check hears: in the trance take the hats stop, then three low hits play evenly spaced but a fifth of a beat off the grid (13.28, 13.51, 13.72 s) with nothing on the beat between them, and the drums come back on the grid they left. With nothing else keeping time, the ear takes the fill for the beat, so the return lands like an extra beat. The check looks for exactly that: an off-grid fill that is the main thing playing, with the same grid on both sides of it.",
@@ -23,6 +40,11 @@
     "Make Music remade the Fun request: the take that trips at 4.23 s (the one the fixed set shipped this morning) now ranks second, under a take that keeps its beat. None of the 65 fresh takes in the cheesy round trips.",
     "Only your ear can confirm the Fun take really trips. It is the second case the check has found, and the round 'A beat that trips' asks for it.",
     "The cheesy question is the one thing no check here can answer. The round is 65 pairs, 13 genres times 5 fresh takes, each beside a stretch of real brand music cut to the take's length (5 s in, past the ad's opening). The brand music is matched to each genre by tempo, not by style, so read it as the bar for 'sounds like a real brand', not as the genre's twin. Any genre you mark cheesy gets its words changed or leaves the Genre menu.",
-    "One song on the fresh takes, by the measuring check: 61 of 65 hold together (11, 13, 13, 12 and 12 of 13 per set)."
+    "One song on the fresh takes, by the measuring check: 61 of 65 hold together (11, 13, 13, 12 and 12 of 13 per set).",
+    "Your Ambient notes of 2026-12-01 ('piano and bells are not ambient', 'soothing and soft', 'the ending is stuttery and weird') landed on a closed task; they are answered here. The words asked for 'sparkling high bell tones and gentle piano'; they now ask for 'soft warm sustained synth pads and airy textures, smooth long legato tones with gentle slow attacks' over the same low pad.",
+    "What made the ending stutter, measured on the take you heard: a struck note every 0.67 s all the way to 17.97 s, cut off by the 2 s fade, so the end sounds like plinks stopping mid-pattern. Not a splice: no part of the last 5 s is a copy of earlier audio. With held pads the fade is smooth: rises in the last 6 s went from 0 to 20 dB (median 10) over the old takes to 0 to 3 dB on four of the five new ones.",
+    "How struck a take is, measured: the share of its upper band that a harmonic/percussive split puts in attacks. A soft real ambient cue reads 0.10; the five old-word takes on these seeds read 0.15 to 0.41 (median 0.35); the five new ones 0.06, 0.08, 0.10, 0.16 and 0.27 (median 0.10). Make Music now takes points off an even take over 0.20 and makes up to three more tries while none is under it, read after mastering (the master's tone lifts the attacks a little).",
+    "Ambient 4 is still 0.27: its softer tries had worse faults, so it ranks the slightly struck one first. Ambient 5 has one swell coming back up 8 dB at 18.1 s after its fade began; real cues do this too (several by 7 to 10 dB), so nothing penalises it. Both are for your ear in the round.",
+    "The Ambient takes in 'Cheesy or not' were made with the old words; a Cheesy mark on them is about the bells and piano, which are gone."
   ]
 }

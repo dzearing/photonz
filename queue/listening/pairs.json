@@ -1,5 +1,5 @@
 {
- "round": "Reel lab 6, Duolingo",
+ "round": "Ambient, soothing and soft",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -26,10 +26,11 @@
   "A beat that trips": "Two takes of Fun. Does either one trip a beat, as if an extra beat came in?",
   "Reel lab 6, Spotify": "Spotify, 30 s, dance. Two songs under the same cut: which keeps you dancing through the night and lifts into the crowd at 21.3 s?",
   "Reel lab 6, Airbnb": "Airbnb, 30 s, epic, worded warm and open. Two songs under the same cut: which feels wide and warm, and lands the Positano terrace at 21.8 s?",
-  "Reel lab 6, Duolingo": "Duolingo, 30 s, heroic epic with a wink. Two songs under the same cut: which feels like a quest won, and lands Lesson Complete at 22 s?"
+  "Reel lab 6, Duolingo": "Duolingo, 30 s, heroic epic with a wink. Two songs under the same cut: which feels like a quest won, and lands Lesson Complete at 22 s?",
+  "Ambient, soothing and soft": "Ambient asked two ways on the same seed: one with no piano or bells, held soft pads only. Listen for soothing against plinky, and for the ending."
  },
- "task": "reel-lab-batch-6-spotify-airbnb-and-duolingo-ads",
- "made": "2026-12-01T17:59:09.875Z",
+ "task": "generated-music-never-stumbles-a-beat-and-never",
+ "made": "2026-12-01T19:49:56.941Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -2680,12 +2681,12 @@
    }
   },
   {
-   "id": "reel-lab-6-duolingo-reel-lab-6-ad-3",
    "round": "Reel lab 6, Duolingo",
+   "task": "reel-lab-batch-6-spotify-airbnb-and-duolingo-ads",
+   "id": "reel-lab-6-duolingo-reel-lab-6-ad-3",
    "kind": "compare",
    "label": "Ad 6.3: Duolingo",
    "says": "Both at 120 and arranged to hit at 22 s; one has the bigger hit, the other holds its harmony steadier and lands softer.",
-   "task": "reel-lab-batch-6-spotify-airbnb-and-duolingo-ads",
    "private": true,
    "apart": {
     "curveGap": 1,
@@ -2703,6 +2704,145 @@
     "version": "takeA3-2",
     "from": "/Users/dzearing/Library/Application Support/Photonz/Music/music-20261201-093749-2.wav",
     "picture": "/Users/dzearing/Movies/Photonz Sizzle Masters/reel-lab-6/3/ad-takeA.mp4"
+   }
+  },
+  {
+   "id": "ambient-soothing-and-soft-ambient-soft-1",
+   "round": "Ambient, soothing and soft",
+   "kind": "compare",
+   "label": "Ambient 1",
+   "says": null,
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "apart": {
+    "curveGap": 8.6,
+    "bandGap": 11.4
+   },
+   "file": "ambient.wav",
+   "a": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-1-a.m4a",
+    "version": "soft",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c16-ambient-soft-1/ambient.wav"
+   },
+   "b": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-1-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-1/ambient.wav"
+   }
+  },
+  {
+   "id": "ambient-soothing-and-soft-ambient-soft-2",
+   "round": "Ambient, soothing and soft",
+   "kind": "compare",
+   "label": "Ambient 2",
+   "says": null,
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "apart": {
+    "curveGap": 9.7,
+    "bandGap": 22
+   },
+   "file": "ambient.wav",
+   "a": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-2-a.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-2/ambient.wav"
+   },
+   "b": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-2-b.m4a",
+    "version": "soft",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c16-ambient-soft-2/ambient.wav"
+   }
+  },
+  {
+   "id": "ambient-soothing-and-soft-ambient-soft-3",
+   "round": "Ambient, soothing and soft",
+   "kind": "compare",
+   "label": "Ambient 3",
+   "says": null,
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "apart": {
+    "curveGap": 9.2,
+    "bandGap": 6.1
+   },
+   "file": "ambient.wav",
+   "a": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-3-a.m4a",
+    "version": "soft",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c16-ambient-soft-3/ambient.wav"
+   },
+   "b": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-3-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-3/ambient.wav"
+   }
+  },
+  {
+   "id": "ambient-soothing-and-soft-ambient-soft-4",
+   "round": "Ambient, soothing and soft",
+   "kind": "compare",
+   "label": "Ambient 4",
+   "says": null,
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "apart": {
+    "curveGap": 3.9,
+    "bandGap": 31.9
+   },
+   "file": "ambient.wav",
+   "a": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-4-a.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-4/ambient.wav"
+   },
+   "b": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-4-b.m4a",
+    "version": "soft",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c16-ambient-soft-4/ambient.wav"
+   }
+  },
+  {
+   "id": "ambient-soothing-and-soft-ambient-soft-5",
+   "round": "Ambient, soothing and soft",
+   "kind": "compare",
+   "label": "Ambient 5",
+   "says": null,
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "apart": {
+    "curveGap": 7.9,
+    "bandGap": 15
+   },
+   "file": "ambient.wav",
+   "a": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-5-a.m4a",
+    "version": "soft",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c16-ambient-soft-5/ambient.wav"
+   },
+   "b": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-5-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c14-fresh-5/ambient.wav"
+   }
+  },
+  {
+   "id": "ambient-soothing-and-soft-ambient-soft-anchor",
+   "round": "Ambient, soothing and soft",
+   "kind": "anchor",
+   "label": "Ambient 2, beside a real cue",
+   "says": null,
+   "task": "generated-music-never-stumbles-a-beat-and-never",
+   "private": true,
+   "apart": {
+    "curveGap": 9,
+    "bandGap": 42.4
+   },
+   "file": "ambient-real.wav",
+   "a": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-anchor-a.m4a",
+    "version": "soft",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/c16-ambient-soft-2/ambient.wav"
+   },
+   "b": {
+    "audio": "ambient-soothing-and-soft-ambient-soft-anchor-b.m4a",
+    "version": "real",
+    "from": "/tmp/amb/ambient-real.wav"
    }
   }
  ]

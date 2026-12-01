@@ -374,6 +374,34 @@ def test_more_takes_only_while_none_is_full_band_and_steady():
         compose.take, shape.clarity = real_take, real_clarity
 
 
+def test_more_takes_only_while_none_asked_to_stay_even_is_soft():
+    # Ambient (no peak) takes that are all struck notes: up to MORE_FOR_MODE
+    # more, stopping at the first soft one, and it ranks first. A request
+    # with a peak is never held to it.
+    real_take, real_struck = compose.take, shape.struck
+    for peak, hard, want in ((None, [True, True, True, True, False, True], [True, True, True, True, False]),
+                             (10.0, [True, True, True, True, False, True], [True, True, True])):
+        soft = iter(hard)
+        made = []
+
+        def fake(model, prompt, seconds, bpm, pk, seed, steps, stop, arrange=True, told=None):
+            h = next(soft)
+            made.append(h)
+            return {"seed": seed, "told": seconds, "ends": seconds, "realEnding": True, "endsWithinBeat": True,
+                    "jump": None, "peak": pk, "plan": [], "audio": np.zeros((10, 2), dtype=np.float32) + h,
+                    "coherence": {"mode": "major", "keyFit": 0.9, "openingSilence": 0.0, "dropout": 0.0,
+                                  "holes": [], "endInKey": True, "oneSong": True}}
+        try:
+            compose.take = fake
+            shape.struck = lambda y: 0.4 if y.max() > 0 else 0.05
+            out = compose.compose(None, "calm soothing ambient, major key, instrumental", 20.0, peak=peak, takes=3, master=False)
+            assert made == want, (peak, made)
+            if peak is None:
+                assert out[0]["struck"] == 0.05, out[0]
+        finally:
+            compose.take, shape.struck = real_take, real_struck
+
+
 def test_a_short_reel_with_no_room_for_an_open_still_builds():
     # 15 s with its hit at 10 s: the build starts the track and still rises
     # into the hit, full band, with no lurch.
@@ -678,6 +706,66 @@ def test_full_band_is_read_against_the_models_own_take():
     c = shape.clarity(dark, q)
     assert not c["checks"]["fullBand"], c
     assert set(range(1, 9)) <= set(c["dull"]), c["dull"]
+
+
+def pad(seconds=20.0, seed=0):
+    """A held pad: three slow voices that fade in over a second and drift."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    for f, ph in ((220.0, 0.0), (277.2, 1.3), (329.6, 2.1)):
+        y += 0.08 * (1 + 0.2 * np.sin(2 * np.pi * 0.11 * t + ph)) * (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t))
+    y *= np.minimum(1.0, t / 1.0)
+    y += 0.1 * np.sin(2 * np.pi * 55 * t)
+    return y
+
+
+def plucked(seconds=20.0, every=0.667):
+    """Struck notes, the way a piano or a bell sounds: a sharp attack and a
+    ring that dies, with bright partials, one every `every` seconds."""
+    rng = np.random.default_rng(3)
+    n = int(seconds * SR)
+    y = np.zeros(n)
+    k = np.arange(int(0.6 * SR)) / SR
+    notes = (523.3, 659.3, 784.0, 1046.5)
+    for i, b in enumerate(np.arange(0.2, seconds - 0.6, every)):
+        f = notes[i % len(notes)]
+        note = sum(np.sin(2 * np.pi * f * m * k) / m for m in (1, 2, 3, 4.2, 5.4)) * np.exp(-k / 0.18)
+        # The hammer or mallet: a few ms of bright noise on the attack.
+        note += 0.8 * rng.standard_normal(len(k)) * np.exp(-k / 0.004)
+        a = int(b * SR)
+        y[a:a + len(note)] += 0.12 * note[: n - a]
+    return y
+
+
+def test_struck_notes_read_struck_and_a_held_pad_reads_soft():
+    # The user, 2026-12-01, of Ambient: "piano and bells are not ambient",
+    # "it needs to be soothing and soft". A soft real ambient cue reads
+    # about 0.10; the Ambient takes the user heard read 0.16 to 0.41.
+    # Made-up notes, one at a time, read lower than a real piano in a mix
+    # (no room, no overlap), so this checks the split, and the bar
+    # (SOFT_STRUCK) is set on real music.
+    soft = pad()
+    held = shape.struck(np.stack([soft, soft], axis=1).astype(np.float32))
+    assert held < 0.02, held
+    struck = pad() + plucked()
+    v = shape.struck(np.stack([struck, struck], axis=1).astype(np.float32))
+    assert v > 0.12 and v > 6 * held, (v, held)
+    # Too short to judge reads nothing struck.
+    assert shape.struck(np.zeros((1000, 2), np.float32)) == 0.0
+
+
+def test_a_steady_take_with_struck_notes_ranks_under_a_soft_one():
+    base = {"ends": 19.9, "realEnding": True, "endsWithinBeat": True, "jump": None,
+            "steady": {"fromMedian": 2.0, "most1sRise": 1.0, "lastThirdOverFirst": -1.0}}
+    soft = {**base, "struck": 0.08}
+    harsh = {**base, "struck": 0.40}
+    assert compose.score(soft, 20.0) > compose.score(harsh, 20.0)
+    # Under the bar costs nothing: two soft takes rank on everything else.
+    assert compose.score({**base, "struck": 0.05}, 20.0) == compose.score({**base, "struck": 0.15}, 20.0)
+    # A take with a plan (a build to a drop) is never judged on it.
+    planned = {**base, "steady": None, "shape": {"checks": {"hit": True}}}
+    assert compose.score({**planned, "struck": 0.40}, 20.0) == compose.score(planned, 20.0)
 
 
 if __name__ == "__main__":
