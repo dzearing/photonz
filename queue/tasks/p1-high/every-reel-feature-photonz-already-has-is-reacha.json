@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 40,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-12-02T01:37:32.197Z",
+  "updated": "2026-12-02T01:43:51.945Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -227,8 +227,13 @@
     {
       "t": "2026-12-02T01:37:32.196Z",
       "note": "Also: set_effect on now switches a shadow, border or colour grade off and on as its row's switch does (it refused before, the table's one Workaround row), read back as on false in effectSettings. On the table's motion row: a key's start and length move with set_keys and change_keys; the row's repeat and pivot stay as left rough."
+    },
+    {
+      "t": "2026-12-02T01:43:51.943Z",
+      "note": "Slice 4 in 063779a24: set_sound EQ, compressor, noise reduction and segment curves; set_clip (click look, fade curve, ramp blend); set_camera (values, keys at a moment, ease, curve, reset); restyle_title part in/hold/out; set_layer gradient fills boxes and paths; set_mask (masked by, chroma key); set_effect on for shadow, border and grade. All read back in read_document; skill's Making a reel uses them. Every feature the reach audit marked not reachable or a workaround now has a way in. Verified: Scripts/agent-reel-reach-drill.mjs 44 of 44 on the probe, AgentClipReachTests, reach pins 173 -> 133, Scripts/test.sh green; audit queue/audits/2026-12-02-reel-reach-clips-camera.json, sample on the Reels page."
     }
   ],
   "started": "2026-12-02T00:20:06.327Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-02T01:43:51.944Z"
 }
