@@ -23801,3 +23801,8 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Bench (`MusicBeatsBenchTests`, Apple Loops): 98.1% of beats within 20 ms, 97.7% of bars, 45/50 section changes; Hip Hop 80 is the one song under 90%. 3 min AAC in 0.22 s release.
 - Walk `an-agent-cuts-on-the-bar-walk`; agentTool answers are now kept in a walk's log.json.
 - Next: the timeline half (ticks, bar marks, section bands, snapping) in music-drives-the-cut.
+
+## 2026-12-02 — a slow zoom on a screenshot glides
+
+- Reproduced the user's jitter on the export's renderer: a Retina screenshot shrunk to ~0.55 on a 1080p video, Scale 100→120% over 8 s, edge steps from 0.05x to 17x the curve's, stalls at 60 fps. Cause: plain bilinear minification. Fix: half-pixel Gaussian prefilter before the shrink, only where the document plays (`DocumentRenderer.softenedToShrink`). `ZoomGlideTests`, walk `a-slow-zoom-on-a-screenshot-glides-walk`, reels on the Reels page.
+- Open: the walk check `expectPictureMoves` cannot see a playing video (reads the canvas bitmap, not the GPU surface).

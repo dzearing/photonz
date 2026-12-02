@@ -1,0 +1,84 @@
+{
+  "canvasSize" : [
+    1920,
+    1080
+  ],
+  "durationMS" : 8000,
+  "layers" : [
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "59F01DBB-2FF6-433C-B007-FD86BC67B17D",
+            "pixelSize" : [
+              3024,
+              1964
+            ]
+          }
+        }
+      },
+      "frame" : [
+        [
+          128.55397148676172,
+          0
+        ],
+        [
+          1662.8920570264766,
+          1080
+        ]
+      ],
+      "id" : "608FDCBB-3D8C-4407-9058-91C9AE937A31",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "linear" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 100
+            }
+          },
+          "id" : "81880D56-8359-45CE-8269-12628EDA9C03",
+          "isOn" : true,
+          "property" : "scale",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "timing" : {
+            "durationMS" : 8000,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 120
+            }
+          }
+        }
+      ],
+      "name" : "Screenshot",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    }
+  ],
+  "pixelScale" : 1
+}

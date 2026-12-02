@@ -1,0 +1,29 @@
+{
+  "feature": "A slow zoom on a screenshot glides",
+  "epic": "video-sizzle",
+  "summary": "A screenshot shrunk onto a video (a Retina capture on a 1080p video) now grows evenly on a slow push in, in playback and in the export. Before, its edges sat still for a frame and then jumped most of a pixel, which is the jitter you saw.",
+  "setup": "Photonz Dev, release Next, no switch changed. Measured on the export's own renderer with a drawn Retina screenshot and on a real one (ZoomGlideTests, 2026-12-02); walked on the probe with Scripts/playtest/a-slow-zoom-on-a-screenshot-glides-walk.json.",
+  "switched": {},
+  "try": [
+    { "do": "Make a new 1080p video with File > New > Video, and drag a Retina screenshot onto it.", "shot": "2026-12-02-slow-zoom-glides-1-middle-sc.png" },
+    { "do": "With the screenshot picked, at 0:00 click the key diamond beside Scale, then at the end set Scale to 120%." },
+    { "do": "Press space and watch the small type and the screenshot's edges as it pushes in.", "shot": "2026-12-02-slow-zoom-glides-2-playing-sc.png" },
+    { "do": "Export it with File > Export as an MP4 at 30 fps and watch the file in QuickTime.", "shot": "2026-12-02-slow-zoom-glides-3-a-second-later-sc.png" },
+    { "do": "Compare the two reels on the Reels page: Slow zoom on a screenshot, before and after, and the 200% type crop.", "shot": "2026-12-02-slow-zoom-glides-sheet.png" }
+  ],
+  "evaluate": [
+    "Does the push in now read as one smooth glide, with no stutter on the edges or the type?",
+    "Is the screenshot's small type still sharp enough while it is shrunk, or does it read soft?",
+    "Was the jitter you saw in the exported file, the editor, or both? Does each look right now?",
+    "Does a punch in or a zoom on a Retina recording glide the same way?"
+  ],
+  "rough": [
+    "Before and after, measured on 8 s of 100% to 120% at the export's size: an edge's step from one frame to the next went from as little as 0.05 of what the curve asks for to 0.84 to 1.10 of it; edges sit within 0.03 px of the curve instead of 0.2 px; at 60 fps the edge stood still on 6 of 31 frames and now never does; frame to frame flicker in small type is halved (2.9 against 6.4 levels a frame).",
+    "The fix softens a picture by half a pixel wherever a playing document shrinks it below seven eighths of its size, so small type in a shrunk screenshot is a touch softer than before (the contact sheet: top row before, bottom after). That is what stops it creeping and jumping; Core Image's sharper Lanczos and bicubic scalers were tried and made small type flicker about forty times as much.",
+    "A still picture (no time) is drawn exactly as before. A picture at or above its own size is unchanged too.",
+    "Cost: about 2 ms more a frame for a 6 megapixel screenshot shrunk to 1080p (3.0 to 5.4 ms median); render performance suites all within budget.",
+    "The reels were drawn frame by frame by the export's renderer in a test, not written through the export sheet, so they show the pictures without the encoder's own softening.",
+    "The editor on a Retina screen shrinks the screenshot less (about 0.85 of its size), and measured almost glide-clean before the fix; the worst of it was at the export's 1080p size.",
+    "The walk's canvas-moves check cannot see a playing video (it reads the canvas's own bitmap, and a playing video is drawn on a GPU surface), so the walk photographs playback twice instead. No mock covers this: it is how pictures are drawn, not a surface."
+  ]
+}

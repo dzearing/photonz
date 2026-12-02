@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-02-slow-zoom-small-type-at-200-before-after.mp4",
+    "title": "Slow zoom, small type at 200%: before | after",
+    "added": "2026-12-02T05:24:06.264Z",
+    "task": "a-slow-zoom-on-a-screenshot-glides-no-jitter-ste",
+    "madeOn": "0.27.0 main, before (left) and after (right), the export's renderer",
+    "kind": "sample",
+    "notes": "Left is before, right is after. The left creeps and jumps; the right moves evenly."
+  },
+  {
+    "file": "2026-12-02-slow-zoom-on-a-screenshot-after.mp4",
+    "title": "Slow zoom on a screenshot, after",
+    "added": "2026-12-02T05:24:06.211Z",
+    "task": "a-slow-zoom-on-a-screenshot-glides-no-jitter-ste",
+    "madeOn": "0.27.0 main with the fix, the export's renderer drawing each frame",
+    "kind": "after",
+    "notes": "The same zoom: edges and type glide evenly, a touch softer while shrunk."
+  },
+  {
+    "file": "2026-12-02-slow-zoom-on-a-screenshot-before.mp4",
+    "title": "Slow zoom on a screenshot, before",
+    "added": "2026-12-02T05:24:06.148Z",
+    "task": "a-slow-zoom-on-a-screenshot-glides-no-jitter-ste",
+    "madeOn": "0.27.0 main before the fix, the export's renderer drawing each frame",
+    "kind": "before",
+    "notes": "A Retina screenshot on a 1080p video, Scale 100% to 120% over 8 s. Watch the right panel's type and the card edges stutter."
+  },
+  {
     "file": "2026-12-02-cut-by-bar-references-alone.mp4",
     "title": "Cut by bar references alone",
     "added": "2026-12-02T04:25:53.903Z",

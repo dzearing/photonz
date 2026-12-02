@@ -1,0 +1,75 @@
+{
+  "out": "/tmp/photonz-playtest/a-slow-zoom-on-a-screenshot-glides-walk",
+  "seed": "The user's slow push in (2026-12-01): a Retina screenshot as a picture on a 1080p video, Scale keyed 100% to 120% over 8 s, opened at Next defaults with no switch changed. It is paused in the middle of the zoom and photographed, then played and photographed twice a second apart: the screenshot is bigger in the second. (expectPictureMoves reads the canvas's own bitmap, which a playing video does not draw into, so it cannot answer here.) The frame by frame glide itself is measured by ZoomGlideTests on the same renderer.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "open",
+      "file": "fixtures/slow-zoom-on-a-screenshot.photonz",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "expectLayers",
+      "count": 1
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "action",
+      "action": "videoSeekMiddle"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "1-middle",
+      "note": "Paused four seconds in: the screenshot at 110%, its type even and steady."
+    },
+    {
+      "do": "snapshot",
+      "name": "1-middle-of-the-zoom"
+    },
+    {
+      "do": "action",
+      "action": "videoSeekStart"
+    },
+    {
+      "do": "action",
+      "action": "videoPlay"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "snapshot",
+      "name": "2-playing"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "snapshot",
+      "name": "3-playing-a-second-later"
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    }
+  ]
+}

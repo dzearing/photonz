@@ -648,6 +648,45 @@ public final class DocumentRenderer: @unchecked Sendable {
         return stretched(image, to: size)
     }
 
+    /// How soft a photo shrunk by `sx` by `sy` is made before it is shrunk,
+    /// in pixels of the frame it lands in: none at its own size or bigger,
+    /// half a pixel at seven eighths of its size or smaller, and in between
+    /// in step, so a picture drawn at very nearly its own size stays as
+    /// crisp as it was.
+    ///
+    /// The plain resampler reads each pixel of the frame off the two nearest
+    /// of the picture's, so a picture drawn at about half its pixels (a
+    /// Retina screenshot on a 1080p video) puts an edge only where those two
+    /// fall. On a still picture nobody can tell. On a slow push in, the edge sat still
+    /// for a frame and then jumped most of a pixel, and small type flickered
+    /// as it went (the user, 2026-12-01: "totally jittery as if it wasn't
+    /// antialiasing the motion"). Measured on 8 s of 100% to 120%: one
+    /// frame's step was a twentieth of what the curve asked for and the next
+    /// seventeen times the one before it; softened this way every step is
+    /// within a quarter of the curve's and an edge sits within 0.05 of a pixel
+    /// of where the curve puts it (`ZoomGlideTests`).
+    ///
+    /// Core Image's Lanczos and bicubic scalers were measured too: they put
+    /// an edge in the right place, but small type came out heavier on some
+    /// rows than others and changed from frame to frame, about forty times
+    /// the flicker this has.
+    static func shrinkSoftness(_ sx: CGFloat, _ sy: CGFloat) -> CGFloat {
+        let shrink = min(sx, sy)
+        guard shrink > 0, shrink < 1 else { return 0 }
+        return 0.5 * min(1, 8 * (1 - shrink))
+    }
+
+    /// `image` softened by `shrinkSoftness` and shrunk by `sx` by `sy` with
+    /// the plain resampler. The softening is stated in the picture's own
+    /// pixels, so it is the frame's half a pixel divided by how much it is
+    /// shrunk. Clamp the image first where its edge has to stay hard.
+    static func softenedToShrink(_ image: CIImage, sx: CGFloat, sy: CGFloat) -> CIImage {
+        let soft = shrinkSoftness(sx, sy)
+        let scaled = CGAffineTransform(scaleX: sx, y: sy)
+        guard soft > 0 else { return image.transformed(by: scaled) }
+        return image.applyingGaussianBlur(sigma: Double(soft / min(sx, sy))).transformed(by: scaled)
+    }
+
     private func stretched(_ image: CIImage, to size: CGSize) -> CIImage {
         let extent = image.extent
         guard extent.width > 0, extent.height > 0 else { return image }
@@ -2258,14 +2297,19 @@ public final class DocumentRenderer: @unchecked Sendable {
             let sx = target.width / seen.width, sy = target.height / seen.height
             let whole = image.extent
             let onto = CGAffineTransform(a: sx, b: 0, c: 0, d: sy, tx: -seen.minX * sx, ty: -seen.minY * sy)
-            // A little of what is round it, for the resampling to hold on to.
-            let round = seen.insetBy(dx: -8, dy: -8).integral.intersection(whole)
+            // A little of what is round it, for the resampling to hold on to:
+            // more where it is shrunk, which is softened first (below).
+            let margin = max(8, (3 * Self.shrinkSoftness(sx, sy) / max(min(sx, sy), 0.01)).rounded(.up))
+            let round = seen.insetBy(dx: -margin, dy: -margin).integral.intersection(whole)
             image = image.cropped(to: round == .null ? whole : round).clampedToExtent()
             if enlargesPhoto, sx > 1, sy > 0 {
                 image = image.applyingFilter("CILanczosScaleTransform", parameters: [
                     kCIInputScaleKey: sx,
                     kCIInputAspectRatioKey: sy / sx
                 ]).transformed(by: CGAffineTransform(translationX: onto.tx, y: onto.ty))
+            } else if enlargesPhoto, sx > 0, sy > 0, Self.shrinkSoftness(sx, sy) > 0 {
+                image = Self.softenedToShrink(image, sx: sx, sy: sy)
+                    .transformed(by: CGAffineTransform(translationX: onto.tx, y: onto.ty))
             } else {
                 image = image.transformed(by: onto)
             }
@@ -2289,6 +2333,13 @@ public final class DocumentRenderer: @unchecked Sendable {
                 // Scaled above, with the part of it that is shown.
             } else if steadyRoom != .zero, abs(sx - 1) < 1e-6, abs(sy - 1) < 1e-6 {
                 // Drawn at exactly the pixels it lands on: nothing to scale.
+            } else if enlargesPhoto, plays, sx > 0, sy > 0, Self.shrinkSoftness(sx, sy) > 0 {
+                // Shrunk where it plays: softened first, by just enough, so it
+                // glides (`softenedToShrink`). Clamped so the softening does
+                // not fade its edge, and cut back to the picture after.
+                let whole = image.extent
+                image = Self.softenedToShrink(image.clampedToExtent(), sx: sx, sy: sy)
+                    .cropped(to: whole.applying(CGAffineTransform(scaleX: sx, y: sy)))
             } else if enlargesPhoto, sx > 1, sy > 0 {
                 // Clamped first: the resampling kernel reaches past the edge of
                 // the bitmap, and without an edge to hold on to it fades the

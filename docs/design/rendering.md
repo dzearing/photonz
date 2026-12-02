@@ -63,3 +63,18 @@ composite with Lanczos and does not use this yet.
 ## Testing approach
 
 Renderer tests build small solid-color `CGImage`s, composite, and assert pixels at known coordinates (see `DocumentRendererTests`). Every new content rasterizer or style effect needs pixel tests with tolerance bands (GPU rounding varies by device — use >240 / <16 style thresholds, not exact equality).
+
+## A shrunk photo in a document that plays is softened first (2026-12-02)
+
+A bitmap drawn smaller than its pixels in a document that plays (a video, a
+keyed picture) is blurred by half a frame pixel before the plain resample
+(`DocumentRenderer.shrinkSoftness` / `softenedToShrink`, both the whole-picture
+step and the clip-zoom window step). Without it a Retina screenshot shrunk to
+about half on a 1080p video moved in stalls and jumps on a slow zoom: the
+plain resampler's edge is only s pixels wide, so for 1 - s of every pixel of
+travel it does not move at all. Ramps to nothing between 7/8 and full size, so
+a picture at about its own size stays crisp; still pictures are untouched.
+Core Image's Lanczos and bicubic scalers place edges exactly but make small
+type flicker row by row (7 to 11% frame to frame against 0.2 to 0.4%), so they
+are only used to enlarge. Measured by `ZoomGlideTests`; about 2 ms a frame for
+a 6 MP picture shrunk to 1080p.
