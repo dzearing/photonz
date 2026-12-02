@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-02T14:21:00.611Z",
+  "updated": "2026-12-02T16:17:12.442Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-02T14:21:00.610Z",
       "note": "From a-slow-zoom-on-a-screenshot-glides-and-stays-sha: the renderer now shrinks playing photos with a runtime-built Metal CIKernel (DocumentRenderer.areaShrinkKernel, needs MTLDevice.supportsDynamicLibraries); where it cannot build, the old softened path runs and ZoomGlideTests skips the sharpness check with a printed line. fineTypeStaysSteady's jerk bar is now relative (< 1.05x an exact CPU area average) instead of fixed numbers. The CI failures (command buffer errors, garbage frames: shimmer 47-213%) are the runner GPU faulting, not resampling; locally green before and after."
+    },
+    {
+      "t": "2026-12-02T16:17:12.441Z",
+      "note": "Data point 2026-12-02 (watch_video runner): the full local Scripts/test.sh at 4c9533d73 is green twice in a row, ZoomGlideTests included (exit 0, 17,532 tests); the CI failures in run 46893813232 (slices 1 and 2) are the ZoomGlide shimmer/jerk/edge-error expectations only, beside 'command buffer exited with error status' lines from the runner's GPU."
     }
   ]
 }

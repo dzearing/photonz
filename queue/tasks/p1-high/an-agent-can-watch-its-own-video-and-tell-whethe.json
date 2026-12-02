@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.286Z",
-  "updated": "2026-12-02T13:36:40.683Z",
+  "updated": "2026-12-02T16:17:17.349Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.",
@@ -93,6 +93,41 @@
     {
       "t": "2026-12-02T13:36:40.682Z",
       "note": "seq 90 -> 30"
+    },
+    {
+      "t": "2026-12-02T14:28:56.974Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T15:52:47.792Z",
+      "note": "Before building (adversarial): an agent cannot listen or watch motion, so every measure must come back as numbers plus plain sentences it can act on, not pictures to eyeball. Risks: (1) false alarms on design choices (typewriter entrances step on purpose, a dark beat between lines is not a blank, keyed tracking moves letters apart on purpose); (2) ffmpeg cannot see a silent tail because the export's sound stream ends with the last sound; (3) cuts must come from the document's own cut list (the scene detector saw 1 of 18). Built against all three."
+    },
+    {
+      "t": "2026-12-02T15:52:47.873Z",
+      "note": "Built watch_video: VideoWatch (PhotonzCore, pure) measures hitches, blanks and flashes, blink ratio, beat offsets, time to read, type contrast, sound (silences, clipping, BS.1770 loudness, ending, reveal hit and lift); VideoWatchReport.make writes the JSON and its problems sentences; AgentWatchWork (app) draws the span through DocumentFrames and mixes through AudioMixdown.samples. Made-case unit tests, a fault case and a clean case for each measure."
+    },
+    {
+      "t": "2026-12-02T15:52:47.952Z",
+      "note": "Calibrated on a real 30 s kinetic type reel: first run flagged 11 'blank' stretches (the dark backdrop between lines), 14 stutters inside typewriter and per-letter entrances, and letter jitter on lines whose tracking is keyed (16.5 px on 'hits.'). Chose to treat a flat frame as blank only when nothing is drawn or a picture is on screen, to count each line's entrance (titleArrivalMS) as the edit's own step, and to read letter slip only after arrival and never on keyed spacing/weight, over flagging them, because each is the reel's design and an agent told to fix them would undo good work. After: no false alarms; slip 0.002 to 0.013 px on every line."
+    },
+    {
+      "t": "2026-12-02T15:52:48.031Z",
+      "note": "Checked against the outside tools: loudness -14.3 vs ffmpeg ebur128 -14.4 LUFS (drill reel) and -16.3 vs -16.3 (30 s reel); blink ratio 1.09 vs blink.py 1.09 (push), 1.82 vs 1.82 (push between enlarged recordings), 1.52 vs 1.14 (dip to black: exact frames vs the compressed file, both pass). ffprobe shows the faulty export's audio stream ends at 9.0 of 12.0 s, so silencedetect sees nothing; watch_video reports 8.84 to 12.00 s silent. A near-still screen recording read a dialog opening as a jump (8.2 against 0.06): jumps and held frames now need motion of at least 0.1 around them."
+    },
+    {
+      "t": "2026-12-02T15:52:48.111Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-02T16:03:23.743Z",
+      "note": "left rough: (1) every MP4 export's sound stream stops with the last sound (9.0 s of a 12 s file), which is why ffmpeg could not see silent tails; players pad it, so a person does not hear a difference, and watch_video now measures the mix itself, so it did not earn a task. (2) Ask in Photonz does not offer watch_video, only agents over MCP; nobody has asked Ask to judge a reel. (3) Jitter is measured on type only, not on shape edges; arrow and measurement labels have their own task (labels-on-arrows-and-measurements-move-as-one-sm). (4) Time to read is 0.35 s + 0.25 s a word (about 240 wpm): chose a reading pace over a caption standard (about 180 wpm) because reel type is big and short; easy to change in VideoWatch.secondsToRead."
+    },
+    {
+      "t": "2026-12-02T16:17:17.347Z",
+      "note": "Shipped watch_video, an agent tool that watches up to 120 s of a video as export draws and mixes it: held/jumping/blank/flashing frames, blink ratio per transition (bar 3), cuts and lines against the beat, time to read, type contrast over what is behind it (light grounds and photographs included), letter jitter, and the sound (silences, clipping, LUFS against -14, ending, reveal hit and lift), with a problems list and a sheet of the frames that matter (cuts, parts, problems, busiest motion). Pure measures in VideoWatch/VideoWatchReport (PhotonzCore) with fault and clean made cases in VideoWatchTests; Scripts/watch-video-drill.mjs plants one fault per measure in a real reel: 17 of 17 checks pass. Loudness within 0.1 LU of ffmpeg ebur128; blink ratio equals blink.py on two pushes; sees the silent tail ffmpeg cannot. Skill step 8 tells agents to run it after every change and fix what it reports; reel lab briefs and queue/reels/README.md point at it in place of blink.py, kinetic-type-bar-light.py and typebar_white.py. Full suite green (17,532). Audit 2026-12-02-an-agent-can-watch-its-own-video."
     }
-  ]
+  ],
+  "started": "2026-12-02T14:28:56.973Z",
+  "walks": [],
+  "completed": "2026-12-02T16:17:17.348Z"
 }
