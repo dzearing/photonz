@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-01T23:30:17.390Z",
+  "updated": "2026-12-02T09:38:48.141Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -254,9 +254,41 @@
     {
       "t": "2026-12-01T23:30:17.389Z",
       "note": "Claim 3 (e5f668768): Fun and Trance cleared the measured bar and ship (9 of the 12 presets asked for); heroic and dark epic stopped rising three rounds running; rings now end on quiet (44 of 44 fits pass); two Listen rounds up, presets beside real cues and under four reel lab 2 ads, plus three reels. Still open: 12 presets (ambient and emotional epic climbing), the user's grades by ear, longer sources for 45 and 60 s."
+    },
+    {
+      "t": "2026-12-02T09:15:05.457Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T09:38:44.747Z",
+      "note": "Claim 4 climb (rounds 22 to 25, 49 takes, queue/audits/music-presets/rounds.jsonl). Ambient passed in round 24: 20 s source, the genre's words plus 'over one sustained root note drone', seed 74352, F major held 1.0, within 1.4 dB of its median, last third 3.7 dB under the first, struck 0.14 (bar 0.20; a real ambient cue 0.10; bell and piano takes 0.15 to 0.41), fades out over its last 2 s. Exported: 10 presets. Round 22 wrote 'no piano, no bells, no plucked or struck notes' into the words for the user's 2026-12-01 notes ('piano and bells are not ambient'): struck rose from a 0.2 median to 0.43, so the words name what they forbid; dropped. Round 23 (round 20's words, new seeds, 30 s): best 29.8. Round 24 at 20 s: 1 pass, five more one line short."
+    },
+    {
+      "t": "2026-12-02T09:38:44.826Z",
+      "note": "Emotional epic round 25 (D major, the bright top words that cleared dark epic's clarity line): 'clear' still failed all 15 takes and tempoSteady broke on 13. Its best is 51.8 from round 3; rounds 8, 21, 25 did not beat it, so it stops by the task's rule like Heroic and Dark epic. The three are filed with their best scores and the levers left: heroic-epic-dark-epic-and-emotional-epic-join-th (p2, the checklist's 'file the rest with their best scores')."
+    },
+    {
+      "t": "2026-12-02T09:38:44.906Z",
+      "note": "Fits measured as heard: 40 of 40 pass at 15/30/45/60 s (fits-2026-12-02.json); the Ambient fits also hold its own bar at every length (within 1.8 dB of the median, no 1 s rise over 1 dB, the last third under the first). music-presets-on-the-shelf-walk green on a fresh probe: the shelf reads Music 11 (Make Music and ten presets). Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-02T09:38:44.984Z",
+      "note": "Listen: new round 'The Ambient preset beside a real cue' (Singularity, Audio Network, same loudness), its line says to listen for bells, piano or a swell. listen-round.py gained --only, --title and --says so a new preset goes up alone. The user's grades on all three preset rounds are still 0 heard, so the judged lines (4 of 5 against the real cues) are not met and no grade was invented."
+    },
+    {
+      "t": "2026-12-02T09:38:45.061Z",
+      "note": "Main was red at claim start (GPU and Metal failures on the CI runner: ZoomGlide, TurnedDragSprite, an MPS kernel assert); folded run 46843484004's evidence into main-goes-green-again-the-slow-zoom-glide-tests. Nothing here touches the renderer."
+    },
+    {
+      "t": "2026-12-02T09:38:45.140Z",
+      "note": "Still open, so pending: the user's grades on the three Listen rounds (the judged-lines bar), longer sources so 45 and 60 s fits get a second hit instead of a 20 to 35 s open. The 12-preset item is now at its own exit: ten shipped, the rest filed with their best scores. Next claim: read node queue/bin/listen.mjs report; drop or re-climb any preset graded under 4; longer sources."
+    },
+    {
+      "t": "2026-12-02T09:38:48.140Z",
+      "note": "Claim 4 (e0ba1ff91): Ambient cleared the measured bar and ships (ten presets); Emotional epic stopped rising like Heroic and Dark epic, the three filed with their best scores (heroic-epic-dark-epic-and-emotional-epic-join-th). 40 of 40 fits pass. Still open: the user's grades on the three Listen rounds against real cues, longer sources for 45 and 60 s."
     }
   ],
-  "started": "2026-12-01T22:27:06.414Z",
+  "started": "2026-12-02T09:15:05.456Z",
   "walks": [
     "music-presets-on-the-shelf-walk"
   ]

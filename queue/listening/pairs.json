@@ -1,5 +1,5 @@
 {
- "round": "Reel music that builds, again",
+ "round": "The Ambient preset beside a real cue",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -30,10 +30,11 @@
   "Ambient, soothing and soft": "Ambient asked two ways on the same seed: one with no piano or bells, held soft pads only. Listen for soothing against plinky, and for the ending.",
   "Presets beside real cues": "Each shipped music preset at 30 s beside the last 30 s of a real production cue of the same genre, same loudness. Grade both: how close is each to music you would put under an ad?",
   "Presets under the reel lab 2 ads": "Each ad twice under the same picture: the song it was cut to on 29 November, or a ready made preset fitted to its length with its big moment on the bar nearest the reveal.",
-  "Reel music that builds, again": "The same 12 reel requests, made on 29 November and today. Grade each side: would it work under a product feature reel?"
+  "Reel music that builds, again": "The same 12 reel requests, made on 29 November and today. Grade each side: would it work under a product feature reel?",
+  "The Ambient preset beside a real cue": "New: the Ambient preset, held soft pads over a low drone with no build, at 30 s beside the last 30 s of a real ambient cue, same loudness. Listen for bells, piano or a swell."
  },
- "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
- "made": "2026-12-02T09:12:32.207Z",
+ "task": "music-presets-that-build-a-library-of-scored-tra",
+ "made": "2026-12-02T09:27:25.049Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -3169,12 +3170,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-energetic",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-energetic",
    "kind": "compare",
    "label": "Request 1: Energetic",
    "says": "Energetic, 30 s. Listen into 20 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 7.1,
     "bandGap": 1.7
@@ -3192,12 +3193,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-epic",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-epic",
    "kind": "compare",
    "label": "Request 2: Epic",
    "says": "Epic, 60 s. Listen into 40 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 9.4,
     "bandGap": 7.7
@@ -3215,12 +3216,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-dance",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-dance",
    "kind": "compare",
    "label": "Request 3: Dance",
    "says": "Dance, 30 s. Listen into 20 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 2.7,
     "bandGap": 1.6
@@ -3238,12 +3239,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-fun",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-fun",
    "kind": "compare",
    "label": "Request 4: Fun",
    "says": "Fun, 20 s. Listen into 13 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 3.3,
     "bandGap": 2.8
@@ -3261,12 +3262,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-tense-epic",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-tense-epic",
    "kind": "compare",
    "label": "Request 5: Tense epic",
    "says": "Tense epic, 45 s. Listen into 30 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 9.7,
     "bandGap": 6.7
@@ -3284,12 +3285,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-dark-epic",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-dark-epic",
    "kind": "compare",
    "label": "Request 6: Dark epic",
    "says": "Dark epic, 30 s. Listen into 20 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 13.4,
     "bandGap": 13.2
@@ -3307,12 +3308,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-emotional-epic",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-emotional-epic",
    "kind": "compare",
    "label": "Request 7: Emotional epic",
    "says": "Emotional epic, 60 s. Listen into 40 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 7.2,
     "bandGap": 3.1
@@ -3330,12 +3331,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-heroic-epic",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-heroic-epic",
    "kind": "compare",
    "label": "Request 8: Heroic epic",
    "says": "Heroic epic, 45 s. Listen into 30 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 15.1,
     "bandGap": 2
@@ -3353,12 +3354,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-dubstep",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-dubstep",
    "kind": "compare",
    "label": "Request 9: Dubstep",
    "says": "Dubstep, 30 s. Listen into 20 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 4.2,
     "bandGap": 4.2
@@ -3376,12 +3377,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-trance",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-trance",
    "kind": "compare",
    "label": "Request 10: Trance",
    "says": "Trance, 45 s. Listen into 30 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 4.5,
     "bandGap": 2.9
@@ -3399,12 +3400,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-drum-and-bass",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-drum-and-bass",
    "kind": "compare",
    "label": "Request 11: Drum and bass",
    "says": "Drum and bass, 60 s. Listen into 40 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 5.6,
     "bandGap": 3.7
@@ -3422,12 +3423,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-electronic",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-electronic",
    "kind": "compare",
    "label": "Request 12: Electronic",
    "says": "Electronic, 15 s. Listen into 10 s.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 3,
     "bandGap": 3.6
@@ -3445,12 +3446,12 @@
    }
   },
   {
-   "id": "reel-music-that-builds-again-epic-anchor",
    "round": "Reel music that builds, again",
+   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+   "id": "reel-music-that-builds-again-epic-anchor",
    "kind": "anchor",
    "label": "Request 13: Epic, again",
    "says": "Epic once more. Grade each against what you would hear under a real product film.",
-   "task": "music-for-a-product-reel-builds-a-quiet-open-a-r",
    "apart": {
     "curveGap": 13.5,
     "bandGap": 22.9
@@ -3465,6 +3466,30 @@
     "audio": "reel-music-that-builds-again-epic-anchor-b.m4a",
     "version": "real",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/anchors/epic-real.wav"
+   }
+  },
+  {
+   "id": "the-ambient-preset-beside-a-real-cue-ambient-beside-real",
+   "round": "The Ambient preset beside a real cue",
+   "kind": "anchor",
+   "label": "Ambient, beside a real cue",
+   "says": null,
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "private": true,
+   "apart": {
+    "curveGap": 26.1,
+    "bandGap": 17.5
+   },
+   "file": "ambient-30.wav",
+   "a": {
+    "audio": "the-ambient-preset-beside-a-real-cue-ambient-beside-real-a.m4a",
+    "version": "preset",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/presets/listen-2026-12-02/fits/ambient-30.wav"
+   },
+   "b": {
+    "audio": "the-ambient-preset-beside-a-real-cue-ambient-beside-real-b.m4a",
+    "version": "real",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/presets/listen-2026-12-02/ambient-real.wav"
    }
   }
  ]
