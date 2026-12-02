@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.214Z",
-  "updated": "2026-12-02T06:52:44.024Z",
+  "updated": "2026-12-02T08:00:44.767Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nOverlap: motion-that-feels-like-apple-springs-speed-ramps has 'a layer or a whole recording can move in 3D: tilt, perspective, depth and a soft shadow on the ground' for the floating app look; this task owns the backdrop, the inset framing, fit without bars, zoom inside the card and the presets, and uses that task's 3D keys when they exist (or adds keyed tip and swing itself if it lands first; say which in both logs). The 3D transition task (3d-transitions-ease-in-and-out) needs a backdrop to show through its moves: share it. Code: clip framing is ordinary layer frame/corner/shadow (set_layer worked), zooms are in the recording zoom code (grep RecordingZoom / punch_in).",
@@ -130,9 +130,29 @@
     {
       "t": "2026-12-02T06:52:44.023Z",
       "note": "Slice 1 landed in 979015ac9: five Frame looks on a recording (panel row beside Clicks, set_framing for agents), backdrop track with grain, blurred and floating looks, walk a-recording-framed-on-a-backdrop-walk, audit 2026-12-02-recording-framing.json, three reels. Still open: zoom that grows the card to full frame, chrome trim, picture backdrop, tunable inset, perf on the reference edit, references beside the reel, backdrop following the edit's length."
+    },
+    {
+      "t": "2026-12-02T07:12:11.976Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T08:00:38.885Z",
+      "note": "Slice 2 (2026-12-02): Inset row (0 to 25%, kept across looks) and Zooms row (Inside Card / Fill Frame) under Frame; set_framing inset and zoom; read_document framingInset and framingZoom. Fill Frame grows the card to fit the frame on the zoom's curve, corners, shadow and tilt eased away (walk pictures 3c2 mid-ease, 3d held, looked at). Backdrop now spans the whole edit after every edit (EditorState.perform -> keepBackdropSpanningTheEdit): open item 5 fixed. Found and fixed: Floating 3D -> a flat look kept the tilt (walk picture 3b before the fix). Chose per-recording zoom choice over per-zoom because the look is set on the recording and an agent sets it in the same call; chose fit over cover for Fill Frame so no part of the recording is cropped."
+    },
+    {
+      "t": "2026-12-02T08:00:38.964Z",
+      "note": "Perf 2026-12-02, 6 minute reference edit, one minute at 1x from 0:15 (Scripts/perf/walks/framing-play-plain / -deep-dark / -blurred, results in queue/audits/2026-12-02-recording-framing-2/): draw median 6.6 / 6.3 / 7.9 ms, worst 13.5 / 36.7 / 17.3 ms, dropped 0 / 1 / 0 of ~1817. Under the 16 ms bar at the median; open item 3 done."
+    },
+    {
+      "t": "2026-12-02T08:00:39.044Z",
+      "note": "left rough: the reference edit's own Moving Background track sits above the new Backdrop track, so a look's backdrop and Blurred's copies are hidden there (not filed: the reference edit is a test edit with its own background, a person framing their own recording sees the backdrop). Same Look on All Recordings copies the look only, not Inset or Zooms (asked in the audit). Still open on this task: window chrome trim, picture backdrop in one step, the reel beside a Screen Studio or Apple reference."
+    },
+    {
+      "t": "2026-12-02T08:00:44.766Z",
+      "note": "Slice 2 landed in 7f5940d54 (inset, Zooms Fill Frame, backdrop spans the edit, tilt fix, perf measured). Open: window chrome trim, picture backdrop in one step, reel beside a Screen Studio or Apple reference."
     }
   ],
-  "started": "2026-12-02T05:47:50.542Z",
+  "started": "2026-12-02T07:12:11.975Z",
   "walks": [
     "a-recording-framed-on-a-backdrop-walk"
   ]

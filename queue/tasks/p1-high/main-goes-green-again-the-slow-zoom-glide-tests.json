@@ -1,0 +1,27 @@
+{
+  "id": "main-goes-green-again-the-slow-zoom-glide-tests",
+  "title": "Main goes green again: the slow-zoom glide tests pass on CI",
+  "goal": "The checks that prove a slow zoom on a screenshot glides without jitter fail on GitHub's test machines (Test slice 1 of 3), so main has been red since that work landed and nobody can trust CI for anything else. Make them pass there, or make them measure what a person sees the same way on both machines.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 307.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-02T07:12:52.379Z",
+  "updated": "2026-12-02T07:12:52.382Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
+  "acceptance": [
+    "gh run view on the next main run shows Test slice 1 of 3 green",
+    "ZoomGlideTests fineTypeStaysSteady and everyFrameIsALittleBiggerThanTheLast pass locally and on CI, with the same bars as now or a logged reason for any change",
+    "The cause (GPU, colour space, scale factor on the CI runner) is named in the log"
+  ],
+  "log": [
+    {
+      "t": "2026-12-02T07:12:52.381Z",
+      "note": "created (manual)"
+    }
+  ]
+}

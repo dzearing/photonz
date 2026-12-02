@@ -20774,3 +20774,11 @@
 {"t":"2026-12-02T06:52:20.861Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T06:52:20.938Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T06:52:44.025Z","ev":"task_pending","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":"in_progress","note":"Slice 1 landed in 979015ac9: five Frame looks on a recording (panel row beside Clicks, set_framing for agents), backdrop track with grain, blurred and floating looks, walk a-recording-framed-on-a-backdrop-walk, audit 2026-12-02-recording-framing.json, three reels. Still open: zoom that grows the card to full frame, chrome trim, picture backdrop, tunable inset, perf on the reference edit, references beside the reel, backdrop following the edit's length."}
+{"t":"2026-12-02T07:09:55.015Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-02T07:12:11.790Z","ev":"slice_pass","walks":28,"passed":27,"failed":1,"seconds":551,"of":1229,"couldNotRun":0,"timedOut":false,"rotating":true,"from":584,"to":604,"moved":20}
+{"t":"2026-12-02T07:12:11.981Z","ev":"task_started","id":"screen-recordings-sit-on-a-designed-backdrop-no","title":"Screen recordings sit on a designed backdrop: no black bars, framed like a product film","priority":"p1-high"}
+{"t":"2026-12-02T07:12:52.383Z","ev":"task_created","id":"main-goes-green-again-the-slow-zoom-glide-tests","priority":"p1-high","title":"Main goes green again: the slow-zoom glide tests pass on CI"}
+{"t":"2026-12-02T08:00:38.887Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-12-02T08:00:38.966Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-12-02T08:00:39.046Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-12-02T08:00:44.768Z","ev":"task_pending","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":"in_progress","note":"Slice 2 landed in 7f5940d54 (inset, Zooms Fill Frame, backdrop spans the edit, tilt fix, perf measured). Open: window chrome trim, picture backdrop in one step, reel beside a Screen Studio or Apple reference."}
