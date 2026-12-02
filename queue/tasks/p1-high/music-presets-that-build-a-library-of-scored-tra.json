@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-02T09:38:48.141Z",
+  "updated": "2026-12-02T10:10:39.831Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -286,9 +286,37 @@
     {
       "t": "2026-12-02T09:38:48.140Z",
       "note": "Claim 4 (e0ba1ff91): Ambient cleared the measured bar and ships (ten presets); Emotional epic stopped rising like Heroic and Dark epic, the three filed with their best scores (heroic-epic-dark-epic-and-emotional-epic-join-th). 40 of 40 fits pass. Still open: the user's grades on the three Listen rounds against real cues, longer sources for 45 and 60 s."
+    },
+    {
+      "t": "2026-12-02T09:39:24.437Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T10:10:39.442Z",
+      "note": "Claim 5 (010289605): longer sources answered by the fit instead. A 30 s preset under a 45 or 60 s edit now plays its open and build, a first hit of 2 to 4 of the moment's bars, a breakdown from its open, and the build again into the big moment (MusicPresetFit.intoTheMoment; tests aLongEditOfAShortSourceHitsTwiceInsteadOfALongOpen, atItsOwnLengthAShortSourceStillHitsOnce, written first and seen failing). Epic at 60 s: first hit 19.6 s, big moment 43.6 s; before, its open ran to 35 s. Chose rearranging over generating 60 s sources because round 1's 60 s sources passed 1 of 13 genres against 6 at 30 s, and the reel music task measured longer takes with no gain (824558850)."
+    },
+    {
+      "t": "2026-12-02T10:10:39.519Z",
+      "note": "Measured as heard: 40 of 40 fits pass at 15/30/45/60 s (queue/audits/music-presets/fits-2026-12-02b.json); at 45/60 s -13.5 to -14.1 LUFS (0.8 dB louder than before, more of the edit at full energy), jump into the moment unchanged, key held the same or better on all but Epic (0.89 to 0.78 at 45 s), worst join 1.62 of the source's own step (bar 2, Epic 60 s, the first hit into the breakdown). Shelf walk music-presets-on-the-shelf-walk green; Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-02T10:10:39.596Z",
+      "note": "Listen: new round 'Presets at 60 s: a long open or two hits' (Epic, Dance, Tense epic, Trance at 60 s before and after, 5.1 to 9.2 dB apart in loudness curves, plus Dance at 60 s beside a real cue, Keep It Simple, Audio Network). listen.mjs report at claim start: 0 grades on any preset round, so the judged lines (4 of 5 against real cues) are still unmet; nothing invented."
+    },
+    {
+      "t": "2026-12-02T10:10:39.673Z",
+      "note": "Main red at claim start: ZoomGlideTests on CI slice 3 (run 46849056277), folded into main-goes-green-again-the-slow-zoom-glide-tests. Nothing here touches the renderer."
+    },
+    {
+      "t": "2026-12-02T10:10:39.749Z",
+      "note": "Still open, so pending: only the user's grades on the four preset Listen rounds ('Presets beside real cues', 'Presets under the reel lab 2 ads', 'The Ambient preset beside a real cue', 'Presets at 60 s: a long open or two hits'). Next claim: run node queue/bin/listen.mjs report first; if those rounds are still unheard there is nothing for a runner to build here, so set it back to pending at once. With grades: drop or re-climb any preset under 4, and keep or revert the two hit fit by the 60 s round."
+    },
+    {
+      "t": "2026-12-02T10:10:39.830Z",
+      "note": "Claim 5: 30 s presets now hit twice at 45/60 s (40 of 40 fits pass, new 60 s Listen round). Waiting on the user's grades in the four preset Listen rounds."
     }
   ],
-  "started": "2026-12-02T09:15:05.456Z",
+  "started": "2026-12-02T09:39:24.436Z",
   "walks": [
     "music-presets-on-the-shelf-walk"
   ]
