@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-02T10:10:39.831Z",
+  "updated": "2026-12-02T10:12:20.506Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -314,9 +314,21 @@
     {
       "t": "2026-12-02T10:10:39.830Z",
       "note": "Claim 5: 30 s presets now hit twice at 45/60 s (40 of 40 fits pass, new 60 s Listen round). Waiting on the user's grades in the four preset Listen rounds."
+    },
+    {
+      "t": "2026-12-02T10:11:14.595Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T10:12:20.426Z",
+      "note": "Claim 6: node queue/bin/listen.mjs report reads 0 grades on all four preset rounds ('Presets beside real cues' 0 of 9 anchors, 'Presets under the reel lab 2 ads' 0 of 4, 'The Ambient preset beside a real cue' 0 of 1, 'Presets at 60 s: a long open or two hits' 0 of 4); the last vote on any round was 2026-12-01 15:43. Every other item is met or handed to its owner (sound placement shipped by every-reel-feature-photonz-already-has-is-reacha, done; risers and hits in sound-effects-made-from-the-video-s-own-music-a; the three stopped genres in heroic-epic-dark-epic-and-emotional-epic-join-th). Nothing to build, so back to pending; it is at its three claims for today, so it will not be picked up again before tomorrow. Main still red on ZoomGlideTests (run 46853130584), folded into main-goes-green-again-the-slow-zoom-glide-tests."
+    },
+    {
+      "t": "2026-12-02T10:12:20.505Z",
+      "note": "Waiting on your grades in the four preset Listen rounds (Listen page); nothing else left to build here."
     }
   ],
-  "started": "2026-12-02T09:39:24.436Z",
+  "started": "2026-12-02T10:11:14.594Z",
   "walks": [
     "music-presets-on-the-shelf-walk"
   ]
