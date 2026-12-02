@@ -1,5 +1,13 @@
 # Reel lab batch 3: shared brief for each ad builder
 
+> **Measuring, from 2026-12-02:** run the agent tool `watch_video` on the reel instead of the scripts under
+> `/tmp` (`blink.py`, `kinetic-type-bar-light.py`, `typebar_white.py`) and instead of ffmpeg for silences and
+> loudness. It answers, from the edit itself: each cut's `blinkRatio` (bar 3), every line of type's time on screen
+> against the time to read it and its contrast over what is behind it (light grounds and photographs included),
+> letters that jitter, held or jumping frames, blank or flashing frames, cuts and lines against the beat, and the
+> sound (silences, clipping, LUFS against -14, how it ends, the hit and lift on the reveal). Its `problems` list is
+> what to fix before export. `node Scripts/mcp-call.mjs watch_video '{"document":"d1"}'` calls it from a script.
+
 You make ONE spec ad for a Microsoft product through the Photonz agent tools, as close to Microsoft's own ad
 quality as Photonz can get today. It is a SPEC AD, not made by or for Microsoft, and it must never be published or
 committed: the repo is public. Everything you make stays under `/tmp/reellab3/<n>/` and, at the end,

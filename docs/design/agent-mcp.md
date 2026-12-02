@@ -204,6 +204,7 @@ guess.
 | `render_picture` | PNG of the canvas as it is now (a video at its playhead), or of one layer, or of one region | `DocumentRenderer.render`, `render(only:)` (Copy, Export) |
 | `video_frame` | PNG of a video at a time in seconds | `DocumentFrames.frame(atMS:)` (Export Frame, video export) |
 | `contact_sheet` | A grid of frames across a range, each labelled with its time | `DocumentFrames` per frame |
+| `watch_video` | Numbers for how a stretch moves and sounds, and a sheet of the frames that matter | see Watching a video |
 | `undo` / `redo` | Step back or forward, one step or several | `EditorState.undo()` / `redo()` (Edit > Undo, Redo) |
 
 ### Slice 2 (`every-command-in-the-app-s-menus-can-be-run-by-n`): every command
@@ -629,6 +630,31 @@ document: `MusicHearing` holds the last 32 in memory and writes each to the
 caches folder against the file's stamp, so a song is heard once. Three minutes
 of AAC take about 0.2 s in a release build. Accuracy is measured on songs built
 out of Apple Loops (`MusicBeatsBenchTests`), where every beat is known exactly.
+
+### Watching a video (`an-agent-can-watch-its-own-video-and-tell-whethe`)
+
+An agent sees stills; `watch_video` tells it how a stretch of video moves and
+sounds. The app draws every frame of the stretch (at most 120 s) through the
+export's own `DocumentFrames`, small and grey, and mixes the sound through the
+export's own `AudioMixdown` composition (`AudioMixdown.samples`, padded to the
+stretch so a silent tail counts). `VideoWatch` (PhotonzCore) measures, and
+`VideoWatchReport.make` writes the answer: JSON with a `problems` list of plain
+sentences, and one PNG sheet of the frames that matter.
+
+| Measure | How | Bar |
+| --- | --- | --- |
+| Held and jumping frames | change into each frame against the median of the six round it, outside cuts, layer edges and each line's entrance | held under 0.2x with motion either side; jump over 3x and 1 grey level |
+| Blank and flashing frames | a run of flat frames between frames that show something, where nothing is drawn or a picture is on screen; a frame or two far off both sides in brightness | flat: spread under 2 grey levels; flash: 40 levels |
+| Blink per transition | largest frame change inside it against the median of the moving ones (the reel lab's `blink.py`) | 3 |
+| Cuts and lines against the beat | nearest beat and bar of the music Photonz heard (`MusicGrid`), else `beats`/`bars` passed in | 50 ms |
+| Time to read | a third of a second plus a quarter second a word | the line's own time on screen |
+| Type over what is behind it | the letters drawn alone (no plate, no shadow) give the mask; contrast of their colour against the worst tenth of a 3 px ring round them in the frame | 3:1 display type, 4.5:1 small |
+| Letter jitter | `LetterSteadiness` on the line drawn alone at export size, after it has arrived, unless its spacing or weight is keyed | 0.1 px |
+| Sound | silences (-50 dBFS, 0.25 s), clipping (3 samples at full scale), BS.1770 loudness (matches ffmpeg ebur128 within 0.1 LU), ending (stops early, cut off, rings out), hit and lift on the reveal | -14 LUFS within 2 LU; a hit within 80 ms; a 1 LU lift |
+
+`Scripts/watch-video-drill.mjs` builds a reel with a fault planted for each
+measure and a clean twin, and checks the report names every fault and nothing
+in the twin.
 
 ### The skill and the plugin
 

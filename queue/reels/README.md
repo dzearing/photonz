@@ -49,3 +49,15 @@ pages, photos, icons and logos; `ours` is what we captured, made or set in
 Photonz. The picture is measured on a 32 by 18 grid every 0.05 s: each cell is
 the topmost clip's kind, or ours where no clip covers it. The originality gate
 (`queue/audits/2026-11-29-reel-lab-2/RUBRIC.md`) reads these numbers.
+
+## Measuring a reel
+
+Every reel lab ad, and any reel an agent makes, is measured with the agent tool
+`watch_video` on the edit (the whole reel, or 120 s at a time): blink ratio per
+cut (bar 3), type on screen long enough to read and readable over what is behind
+it, letter jitter, held, jumping, blank and flashing frames, cuts and lines
+against the beat, and the sound (silences, clipping, LUFS against -14, how it
+ends, the hit and lift on the reveal). It replaces the scripts earlier batches
+kept under `/tmp` (`blink.py`, `kinetic-type-bar-light.py`, `typebar_white.py`)
+and ffmpeg's silencedetect. `Scripts/watch-video-drill.mjs` shows every measure
+finding a planted fault.

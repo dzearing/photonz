@@ -1,5 +1,13 @@
 # Reel lab batch 6: the builder brief
 
+> **Measuring, from 2026-12-02:** run the agent tool `watch_video` on the reel instead of the scripts under
+> `/tmp` (`blink.py`, `kinetic-type-bar-light.py`, `typebar_white.py`) and instead of ffmpeg for silences and
+> loudness. It answers, from the edit itself: each cut's `blinkRatio` (bar 3), every line of type's time on screen
+> against the time to read it and its contrast over what is behind it (light grounds and photographs included),
+> letters that jitter, held or jumping frames, blank or flashing frames, cuts and lines against the beat, and the
+> sound (silences, clipping, LUFS against -14, how it ends, the hit and lift on the reveal). Its `problems` list is
+> what to fix before export. `node Scripts/mcp-call.mjs watch_video '{"document":"d1"}'` calls it from a script.
+
 You build ONE private spec ad (Spotify, Airbnb or Duolingo) through the Photonz agent tools, to batch 5's finish or
 better, and for the first time out of OUR OWN material. It is a SPEC AD, not made by or for the brand; it must never
 be published or committed (the repo is public). Read, in this order; later files override earlier ones:
@@ -42,7 +50,7 @@ Where older briefs say `/tmp/reellab5`, read `/tmp/reellab6`. Batch 5's whole sc
   bland (sidebars of grey text, empty white, footers). The user rejected "gross and bland" product content twice.
 - **A designed move in the ad.** At least one transition that is not a hard cut (a match cut on shape or colour, a
   colour wash, a whip on the beat, a push between clips, a scale-through) and it must pass the blink bar (no
-  one-frame gap or flash; `tools/blink.py`). Aim for two. Transitions were the widest gap two batches running.
+  one-frame gap or flash; `watch_video`'s `blinkRatio` per cut). Aim for two. Transitions were the widest gap two batches running.
 - **Type.** Every line in the brand's stand-in face, tested in the probe today. Use exactly these `fontName`s
   (each listed weight is checked to draw distinctly; other weights snap to these):
   - Spotify: `Figtree` weights 400, 600, 800, and `Figtree Heavy` (weight 400) for the black hero word.

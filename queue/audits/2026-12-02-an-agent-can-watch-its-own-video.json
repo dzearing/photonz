@@ -1,0 +1,30 @@
+{
+  "feature": "An agent can watch its own video",
+  "epic": "video-sizzle",
+  "summary": "Agents get a new tool, watch_video, that watches a stretch of a reel the way the export draws and mixes it and says in numbers and plain sentences what to fix: stutters and jumps, blank or flashing frames, transitions that blink, cuts and lines off the beat, type too brief or too faint to read, letters that jitter, and the sound (silences, clipping, loudness, how it ends, the hit on the reveal). It also hands back one sheet of the frames that matter.",
+  "setup": "An agent connected to Photonz Dev (PHOTONZ_APP=dev for the Photonz MCP bridge, since the release app has not shipped this yet), release Next, no switch changed. Measured on the probe with Scripts/watch-video-drill.mjs (a 12 s reel with one fault planted per measure, and a clean twin) and on the 30 s kinetic type reel (Scripts/kinetic-type-reel.mjs --no-music, then the Energetic music preset).",
+  "switched": {},
+  "try": [
+    { "do": "Open any video with music in Photonz Dev, or make one with your agent.", "shot": "2026-12-02-watch-video-type-reel-sheet.png" },
+    { "do": "Ask your agent to run watch_video on it and read you its problems list." },
+    { "do": "Move one cut a few frames off a beat on the timeline, and ask it to watch again: that cut is now named, with how far off it is." },
+    { "do": "Make one title last a third of a second, then watch again: it says how long the line is up and how long it needs to be read.", "shot": "2026-12-02-watch-video-faulty-sheet.png" },
+    { "do": "Shorten the music so it stops before the picture, then watch again: it names the silent tail and says the sound stops early." },
+    { "do": "Look at the sheet it hands back: a frame for each cut once the shot has settled, each part of the music, each problem and the busiest motion." }
+  ],
+  "evaluate": [
+    "Does the problems list read like notes an editor would give, and is each one something you would want fixed?",
+    "On a reel you think is good, does it stay quiet, or does it nag about things that are the design?",
+    "Is 0.35 s plus a quarter second a word the right time to read a line of reel type, or too strict for one-word slams?",
+    "Does the sheet put your eye on the frames you would have looked at?"
+  ],
+  "rough": [
+    "Numbers, drill reel (one fault planted per measure): all 17 checks pass; every planted fault is named at its time (jump 2.03 s, held frame 3.03 s, black gap 4.23 to 4.40 s, cut 0.14 s late, a line up 0.30 s of the 1.60 s it needs, white on white at 1.1:1 against a bar of 3:1, music stopping at 8.84 s of 12, no hit on a reveal 0.6 s off the drop) and the clean twin reports nothing. Watching 12 s takes about 2 s; 30 s about 9 s.",
+    "Numbers against outside tools: loudness -14.3 against ffmpeg's -14.4 LUFS and -16.3 against -16.3; blink ratio 1.09 against the reel lab's blink.py 1.09 and 1.82 against 1.82 on two pushes, 1.52 against 1.14 on a dip to black (exact frames against the compressed file, both pass). ffmpeg finds no silence in the faulty export at all, because the file's sound stops at 9.0 of 12 s; watch_video names the 8.84 to 12.00 s silence.",
+    "The first run on the real 30 s type reel raised false alarms: the dark backdrop between lines as blank, typewriter entrances as stutters, keyed letter spacing as jitter. Each is now read as the edit's own design, and that reel reports only what is true: 10 of 11 edit points off the 128 bpm beat (its lines were set on a half-second grid) and a mix at -16.3 LUFS.",
+    "A line meant to flash by, or a cut deliberately off the beat, is still reported; the skill tells agents a finding that is the design may stay if they say why.",
+    "Jitter is measured on type only, not on the edges of shapes; arrow and measurement labels have their own task (labels-on-arrows-and-measurements-move-as-one-sm).",
+    "Ask inside Photonz does not offer this tool yet; only agents connected over MCP have it.",
+    "No mock covers this: it is an agent tool with no window of its own, so there is no screenshot of the app, only the sheets it returns."
+  ]
+}

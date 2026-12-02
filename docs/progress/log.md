@@ -23843,3 +23843,11 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Numbers (`ZoomGlideTests`): sharpness 0.91 to 0.99 of the still, edge error 0.002 px (was 0.03), step vs the curve 0.91 to 1.03, no stalls, jerk equal to an exact CPU area average of the same zoom (bar 1.05x; plain resampler 1.25 to 1.29x). In an exported MP4 0.915 (`ZoomSharpExportTests`).
 - CI's ZoomGlide failures are the runner's GPU faulting (command buffer errors, MPS compile failures), not these numbers: see main-goes-green-again-the-slow-zoom-glide-tests.
 - Reels on the Reels page; audit 2026-12-02-a-slow-zoom-on-a-screenshot-stays-sharp.
+
+## 2026-12-02 — An agent can watch its own video (watch_video)
+
+- New agent tool `watch_video`: a stretch (up to 120 s) drawn through the export's `DocumentFrames` and mixed through `AudioMixdown.samples`, answered as JSON (a `problems` list of sentences, motion, cuts, text, beats, parts, sound) and one sheet of the frames that matter. Measures live in `VideoWatch` (PhotonzCore); `VideoWatchReport.make` writes the report; `AgentWatchWork` is the app side.
+- Calibrated on a 30 s kinetic type reel: a flat frame is blank only with nothing drawn or a picture on screen; each line's entrance (`titleArrivalMS`) is the edit's own step; letter slip is read after arrival and never on keyed spacing; a step needs motion of 0.1 around it (a dialog opening in a still recording is not a jump).
+- Against outside tools: loudness within 0.1 LU of ffmpeg ebur128; blink ratio equal to the reel lab's blink.py on two pushes; it sees the silent tail ffmpeg cannot (the export's sound stream stops with the last sound).
+- `Scripts/watch-video-drill.mjs` plants one fault per measure in a reel and checks every one is named and the clean twin reports nothing (17 checks). The skill tells agents to run it after every change to a reel; reel lab briefs and `queue/reels/README.md` point at it instead of the /tmp scripts.
+- Open: Ask (in-app) does not offer it yet; edges of shapes are not measured for jitter, only type.

@@ -22,7 +22,8 @@ only what the tools hand back, so looking is how you know.
    Its `selected` lists what the person has picked: "this" and "it" mean those layers.
 2. **Do** one thing: draw, place, style, cut, title.
 3. **Look**: `render_picture` (whole canvas, one `layer`, or a `region` to zoom in),
-   `video_frame` at a moment, or `contact_sheet` across a stretch of video.
+   `video_frame` at a moment, or `contact_sheet` across a stretch of video;
+   `watch_video` for how a video moves and sounds, which stills cannot show.
 4. **Judge it against the ask** in plain words: aligned? evenly spaced? legible? the
    same style throughout? Fix with `set_layer`, `set_layout`, `apply_style`, or
    `undo` and redo it differently. Do not move on with something you have not looked at.
@@ -35,7 +36,7 @@ checked.
 | Area | Tools |
 | --- | --- |
 | Documents | `list_documents`, `list_history` (screenshots and recordings, newest first), `open_document` (a path or a History index), `new_picture`, `new_video` |
-| Seeing | `read_document`, `render_picture`, `video_frame`, `contact_sheet` |
+| Seeing | `read_document`, `render_picture`, `video_frame`, `contact_sheet`, `watch_video` |
 | Drawing | `add_photo` (a real photograph of anything, painted by Photonz's picture model and kept as one picture layer filling the canvas or `frame`; `look: painting` for a painted picture), `add_drawing` (anything, a thing or a scene, as editable layers: painted for the request by Photonz's picture model and traced when it is running, else your own SVG; nothing is looked up; `icon` with your own `svg` for an icon, `style` for a look the person named, `scene` for a place with its own sky), `add_shape` (rectangle, ellipse, highlight, line, arrow), `add_path` (the Pen: corner and smooth points), `add_text`, `set_layer` (frame, paint, line, corners, opacity, shadow, words, `flip` to mirror it in place; `run_command mirror_across_center` makes the mirrored second half of a symmetrical drawing) |
 | Painting | `list_brushes` (pencil, charcoal, chalk, crayon, marker, airbrush, oil, watercolour and every setting each has), `set_brush` (the brush in hand), `paint_stroke` (one stroke through `points` or a short `path`, optional pen pressure; its own `medium`, `color` and `settings` for this stroke only; `part` names what it paints; one undo step) |
 | Changing a part | `change_part` (one named part of something already made, in place: a painting's strokes of that `part` as `read_document` lists them, or the layers of that name in a drawing; recolour toward `color` keeping its shading, or shift `hue`, `saturation`, `lightness`, `warmth` (a photo's go through its colour grade); `scale` about its middle; move by `dx`, `dy`; or `remove`; on a drawing traced into colour layers, `at` (a canvas point inside the part) splits that piece out under the part's name; one undo step) |
@@ -236,7 +237,23 @@ for these, each a technique that works on any footage:
    about 5 dB under it, a whoosh about 4 under, the hit about 2 over, never
    more than 3 over and never so low it is lost, and no brighter than the
    music round it (`set_sound` `volumeDB`, then listen to the export).
-8. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
+8. **Watch it, every time.** After every meaningful change to a reel (a cut moved,
+   music placed, titles added or retimed, a transition or a camera move), run
+   `watch_video` on the whole reel, or on the stretch you changed (at most 120 s a
+   call), and fix each line of its `problems` before you export. Stills cannot show
+   what it measures: a frame that stutters or jumps, letters that jitter apart, blank
+   or flashing frames, a transition that blinks (one frame changing more than 3 times
+   its median), cuts and lines of type off the beat, a line gone before it can be read
+   or too faint over what is behind it (3:1 at its worst tenth for display type), and
+   the sound: silent stretches, clipping, loudness against -14 LUFS, whether the
+   music rings out or is cut off at the end, and whether a hit lands and the sound
+   lifts on the reveal (`revealSeconds`, else a marker named Drop or Reveal). Its sheet
+   shows the frames that matter (each cut, each part of the music, every problem and
+   the busiest motion), so look at it. A finding that is the design (a dark beat
+   between two lines, a line meant to flash by) may stay; say why in your notes.
+   Never leave Photonz for ffmpeg to judge a reel: if `watch_video` cannot measure
+   something you need, say so.
+9. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
    hook, the peak and the end card, and `read_document` to confirm each clip's
    `sound`, `fade`, `speeds` and `clicks`, each title's `title` settings and parts,
    the `camera`, and times. Fix what reads wrong, then `export` mp4, and

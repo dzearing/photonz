@@ -136,6 +136,8 @@ enum AgentWork {
             return try await AgentReelWork.answer(request)
         case .makeMusic, .listMusicTakes, .placeMusic, .listMusicPresets, .placeMusicPreset:
             return try await AgentMusicWork.answer(request)
+        case .watchVideo(let id, let call):
+            return try await AgentWatchWork.answer(id, call)
         }
     }
 
@@ -341,7 +343,7 @@ enum AgentWork {
         return picture.cropping(to: pixels)
     }
 
-    private static func png(_ picture: CGImage?, saying words: String) throws -> Answer {
+    static func png(_ picture: CGImage?, saying words: String) throws -> Answer {
         guard let picture, let data = ImageCodec.encode(picture, format: .png) else {
             throw Failure("Photonz could not draw that picture.")
         }
@@ -530,7 +532,7 @@ enum AgentWork {
         return context.makeImage().flatMap { ImageCodec.encode($0, format: .png) }
     }
 
-    private static func draw(_ text: String, in context: CGContext, at point: CGPoint, gray: CGFloat = 0.92) {
+    static func draw(_ text: String, in context: CGContext, at point: CGPoint, gray: CGFloat = 0.92) {
         let font = CTFontCreateUIFontForLanguage(.system, 13, nil)
             ?? CTFontCreateWithName("Helvetica" as CFString, 13, nil)
         let attributes: [NSAttributedString.Key: Any] = [

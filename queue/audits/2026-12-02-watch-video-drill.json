@@ -1,0 +1,132 @@
+{
+ "checks": [
+  {
+   "name": "faulty: the jump is found",
+   "ok": true,
+   "detail": "[{\"around\":0.11,\"atSeconds\":2.03,\"change\":1.04,\"kind\":\"jump\"},{\"around\":0.16,\"atSeconds\":3.03,\"change\":0,\"kind\":\"held\"}]"
+  },
+  {
+   "name": "faulty: the held frame is found",
+   "ok": true,
+   "detail": "[{\"around\":0.11,\"atSeconds\":2.03,\"change\":1.04,\"kind\":\"jump\"},{\"around\":0.16,\"atSeconds\":3.03,\"change\":0,\"kind\":\"held\"}]"
+  },
+  {
+   "name": "faulty: the black gap is found",
+   "ok": true,
+   "detail": "[{\"fromSeconds\":4.23,\"kind\":\"black\",\"toSeconds\":4.4}]"
+  },
+  {
+   "name": "faulty: the cut is off the beat",
+   "ok": true,
+   "detail": "[{\"atSeconds\":8.09,\"offBarSeconds\":0.14,\"offBeatSeconds\":0.14,\"onBeat\":false}]"
+  },
+  {
+   "name": "faulty: the quick line is too brief",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "faulty: the white line on white fails contrast",
+   "ok": true,
+   "detail": "[[\"Ship it in a day\",15.3],[\"Built for teams\",1.1]]"
+  },
+  {
+   "name": "faulty: the music stops early",
+   "ok": true,
+   "detail": "{\"editEndsSeconds\":12,\"soundEndsSeconds\":8.84,\"verdict\":\"stops early\"}"
+  },
+  {
+   "name": "faulty: the silence at the end is found",
+   "ok": true,
+   "detail": "[{\"fromSeconds\":8.84,\"toSeconds\":12}]"
+  },
+  {
+   "name": "faulty: no hit on the late reveal",
+   "ok": true,
+   "detail": "{\"atSeconds\":4.82,\"hitLands\":false,\"hitOffSeconds\":-0.6,\"liftDB\":0.5,\"lifts\":false,\"loudestOffSeconds\":-0.22,\"loudestSeconds\":4.6,\"nearestHitSeconds\":4.22}"
+  },
+  {
+   "name": "clean: the hit lands on the reveal",
+   "ok": true,
+   "detail": "{\"atSeconds\":5.16,\"hitLands\":true,\"hitOffSeconds\":0.02,\"liftDB\":2.1,\"lifts\":true,\"loudestOffSeconds\":0.34,\"loudestSeconds\":5.5,\"nearestHitSeconds\":5.18}"
+  },
+  {
+   "name": "faulty: the sheet has pictures",
+   "ok": true,
+   "detail": "11"
+  },
+  {
+   "name": "clean: no hitches",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "clean: no blanks",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "clean: every cut on the beat",
+   "ok": true,
+   "detail": "[{\"atSeconds\":4.22,\"offBarSeconds\":-0.94,\"offBeatSeconds\":0,\"onBeat\":true},{\"atSeconds\":7.97,\"offBarSeconds\":-0.93,\"offBeatSeconds\":0.01,\"onBeat\":true}]"
+  },
+  {
+   "name": "clean: every line long enough and readable",
+   "ok": true,
+   "detail": "[[\"Ship it in a day\",true,15.3],[\"Built for teams\",true,16.7]]"
+  },
+  {
+   "name": "clean: the music rings out",
+   "ok": true,
+   "detail": "{\"editEndsSeconds\":12,\"lastTenthDB\":-49,\"soundEndsSeconds\":11.85,\"verdict\":\"rings out\"}"
+  },
+  {
+   "name": "clean: no silences",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "timing": {
+  "faulty": 1.636,
+  "clean": 2.167
+ },
+ "faultyProblems": [
+  "Blank black frames from 4.23 s to 4.40 s.",
+  "1 held frame mid-move (a stutter): 3.03 s.",
+  "1 jump mid-move (a hitch): 2.03 s.",
+  "\"Ship it in a day\" is on screen 0.30 s from 0.97 s; it needs 1.60 s to read.",
+  "\"Built for teams\" is hard to read over what is behind it at 5.90 s: 1.1:1 at its worst (bar 3.0:1).",
+  "1 of 1 cut off the beat: 8.09 s (+0.14 s).",
+  "Silent from 8.84 s to 12.00 s.",
+  "The sound stops at 8.84 s, before the picture ends at 12.00 s.",
+  "No hit lands on the reveal at 4.82 s: the nearest hit is -0.60 s off.",
+  "The sound does not lift at the reveal at 4.82 s: the second after it is +0.5 LU against the two before."
+ ],
+ "cleanProblems": [],
+ "loudness": [
+  -14.3,
+  -13.5
+ ],
+ "reveal": [
+  {
+   "atSeconds": 4.82,
+   "hitLands": false,
+   "hitOffSeconds": -0.6,
+   "liftDB": 0.5,
+   "lifts": false,
+   "loudestOffSeconds": -0.22,
+   "loudestSeconds": 4.6,
+   "nearestHitSeconds": 4.22
+  },
+  {
+   "atSeconds": 5.16,
+   "hitLands": true,
+   "hitOffSeconds": 0.02,
+   "liftDB": 2.1,
+   "lifts": true,
+   "loudestOffSeconds": 0.34,
+   "loudestSeconds": 5.5,
+   "nearestHitSeconds": 5.18
+  }
+ ]
+}

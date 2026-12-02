@@ -176,3 +176,52 @@ public enum AudioMixdown {
         CMTime(value: CMTimeValue(max(0, value)), timescale: 1000)
     }
 }
+
+extension AudioMixdown {
+
+    /// The mix as samples: the same composition and volume ramps an export
+    /// writes, read back as 32-bit floats, interleaved stereo at `rate`, and
+    /// padded with silence to `lengthMS`, since the composition ends where its
+    /// last sound ends and a silent tail is part of what is heard
+    /// (`watch_video`, `VideoWatch.Sound`). Nothing to mix is that long a
+    /// silence.
+    public static func samples(of mix: [AudioMixSegment], urls: [UUID: URL], lengthMS: Int,
+                               rate: Double = 48_000) async throws -> VideoWatch.Sound {
+        let frames = Int(Double(max(0, lengthMS)) / 1000 * rate)
+        var samples = [Float]()
+        samples.reserveCapacity(frames * 2)
+        if !mix.isEmpty {
+            let mixed = try await composition(for: mix, urls: urls)
+            let tracks = try await mixed.composition.loadTracks(withMediaType: .audio)
+            if !tracks.isEmpty {
+                let reader = try AVAssetReader(asset: mixed.composition)
+                let output = AVAssetReaderAudioMixOutput(audioTracks: tracks, audioSettings: [
+                    AVFormatIDKey: kAudioFormatLinearPCM,
+                    AVSampleRateKey: rate,
+                    AVNumberOfChannelsKey: 2,
+                    AVLinearPCMBitDepthKey: 32,
+                    AVLinearPCMIsFloatKey: true,
+                    AVLinearPCMIsNonInterleaved: false,
+                    AVLinearPCMIsBigEndianKey: false,
+                ])
+                output.audioMix = mixed.audioMix
+                reader.add(output)
+                guard reader.startReading() else { throw MixError.exportFailed }
+                while samples.count < frames * 2, let buffer = output.copyNextSampleBuffer() {
+                    guard let block = CMSampleBufferGetDataBuffer(buffer) else { continue }
+                    let bytes = CMBlockBufferGetDataLength(block)
+                    var chunk = [Float](repeating: 0, count: bytes / MemoryLayout<Float>.size)
+                    let status = chunk.withUnsafeMutableBytes { raw -> OSStatus in
+                        guard let base = raw.baseAddress else { return -1 }
+                        return CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: bytes, destination: base)
+                    }
+                    if status == kCMBlockBufferNoErr { samples.append(contentsOf: chunk) }
+                }
+                reader.cancelReading()
+            }
+        }
+        if samples.count > frames * 2 { samples.removeLast(samples.count - frames * 2) }
+        if samples.count < frames * 2 { samples.append(contentsOf: [Float](repeating: 0, count: frames * 2 - samples.count)) }
+        return VideoWatch.Sound(samples: samples, channels: 2, rate: rate)
+    }
+}
