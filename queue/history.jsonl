@@ -20819,3 +20819,9 @@
 {"t":"2026-12-02T10:12:20.348Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-02T10:12:20.428Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-12-02T10:12:20.507Z","ev":"task_pending","id":"music-presets-that-build-a-library-of-scored-tra","from":"in_progress","note":"Waiting on your grades in the four preset Listen rounds (Listen page); nothing else left to build here."}
+{"t":"2026-12-02T10:12:38.879Z","ev":"task_started","id":"screen-recordings-sit-on-a-designed-backdrop-no","title":"Screen recordings sit on a designed backdrop: no black bars, framed like a product film","priority":"p1-high"}
+{"t":"2026-12-02T10:47:17.102Z","ev":"task_created","id":"one-window-out-of-a-whole-screen-recording-becom","priority":"p2-normal","title":"One window out of a whole-screen recording becomes the framed card in one step"}
+{"t":"2026-12-02T10:58:45.365Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-12-02T10:58:45.447Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-12-02T10:58:45.526Z","ev":"task_walks","id":"screen-recordings-sit-on-a-designed-backdrop-no","walks":["a-recording-framed-on-a-backdrop-walk"]}
+{"t":"2026-12-02T10:59:19.555Z","ev":"task_done","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":"in_progress","note":"Slice 3 in cb481a197: window rim (Edge row, on by default on dark looks) and a picture backdrop in one step (Backdrop > Choose Picture…, set_framing backdrop), read_document shows both; walk a-recording-framed-on-a-backdrop-walk ok with 12 window captures; reel beside Screen Studio's demo (private) and an Aurora sample on the Reels page; audit 2026-12-02-recording-framing-3.json. Slices 1-2 covered looks, inset, zooms, transitions, fidelity and perf. Region framing filed as one-window-out-of-a-whole-screen-recording-becom (p2)."}
