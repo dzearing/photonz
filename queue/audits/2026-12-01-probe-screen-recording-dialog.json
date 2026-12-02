@@ -1,0 +1,40 @@
+{
+  "feature": "No Screen Recording dialog from the probe while walks run",
+  "epic": "agent-drivable",
+  "summary": "The 'Photonz Probe would like to record this computer's screen and audio' dialog came from rebuilding the probe while a walk was running in it. Rebuilds now swap a fully signed app into place in one step, so a running probe is never judged against a half-built one, and the dialog no longer comes up.",
+  "setup": "Nothing to switch on: the change is in how Scripts/build-app.sh puts a new build in place (it covers the probe, the dev app and the release app alike). Measured on 2026-12-01 18:08 to 18:35 with queue/bin/permission-dialog-watch.sh (the window list every 50 ms plus the TCC log) beside the walks, and re-checkable any time with queue/bin/permission-dialog-drill.sh <walk> ... while you are away from the Mac. The watcher's record of the dialogs it caught is 2026-12-01-probe-dialog-caught.jsonl.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Keep working while the go loop runs its walk checks, as you did on 2026-11-29 when the dialog kept coming up."
+    },
+    {
+      "do": "Watch for a 'Photonz Probe would like to record this computer's screen and audio' dialog with Open System Settings and Deny. It should not appear."
+    },
+    {
+      "do": "Open System Settings > Privacy & Security > Screen & System Audio Recording and check Photonz Probe is still on, with nothing re-asked."
+    },
+    {
+      "do": "Open any walk report on the dashboard: its pictures are still real captures of the window, like this one taken during a rebuild.",
+      "shot": "2026-12-01-probe-dialog-after-redline-sc.png"
+    },
+    {
+      "do": "If the dialog ever comes back, leave it up and tell the intake window the time: the watcher log names the walk and the build that were running then."
+    }
+  ],
+  "evaluate": [
+    "Over the next few days of the loop running, have you seen the probe's Screen Recording dialog at all?",
+    "If a Screen Recording dialog does appear, is its wording the same ('would like to record ... Open System Settings / Deny'), or the different monthly one ('has been accessing your screen')?",
+    "Do walk reports still show real pictures of the window, the way they did before?"
+  ],
+  "rough": [
+    "Cause, with evidence: Scripts/build-app.sh deleted the app and rebuilt it in place, so for about two seconds between copying the new program in and signing it, the app on disk was unsigned. A probe already running a walk from that path kept asking for screen pictures (its own 'is it granted' answer was cached from launch), and macOS judged each ask against the unsigned file on disk: undetermined at 18:09:16.102, denied at 18:09:16.120, and in that same millisecond it asked the system dialog agent (universalAccessAuthWarn) to show the request, which was on screen at 18:09:17.085.",
+    "Before and after at the same load: the old script with 10 rebuilds under 6 walks gave 1 dialog on screen, denied Screen Recording checks and 2 walks failed (one ran out of time with the dialog up, one lost 2 pictures). The swap with 19 rebuilds under 32 walks (32 probe launches) gave 0 dialogs, 0 denials in 730 Screen Recording checks and every walk passed. A single rebuild under a walk with the old script raised the dialog the first time (1 of 1).",
+    "The other suspects are ruled out. No second app poses as the probe: only one Photonz Probe exists on disk. No older capture call exists in the code: no CGWindowListCreateImage, CGDisplayStream capture or AVCaptureScreenInput. The system's monthly re-confirmation was not seen in any run; it has different wording, so if it shows up it is a different problem.",
+    "Your 2026-11-29 08:23 dialog cannot be traced to the second: the system's detailed log for that day has aged out. Its wording and its presenter (universalAccessAuthWarn, which opened System Settings when you clicked at 08:23:17) match the reproduced one exactly, and the probe had been rebuilt at 08:22:26 while the loop was running walks.",
+    "Walk pictures are unchanged: the app and its capture path are untouched. Diffing 12 redline-walk pictures from the old-script run against the new one, 10 are pixel-identical and 2 differ only in a frame caught mid-animation (the tool bar's selection moving; the Effects section sliding in), shown in 2026-12-01-probe-dialog-picture-diff.png. Focus drill on redline-walk: clean, 0 of 157 ticks lost.",
+    "Chose to fix how a build is put in place over having walks draw the probe's own windows without screen capture, as the task suggested. The cause was the half-built app, not capture itself, and walks capture precisely because the app's own drawing gets Liquid Glass, shadows and some colours wrong.",
+    "A replaced app is kept in dist/.replaced while anything still runs from it, and cleared on the next build. Deleting it at once was also measured: no dialog, but one walk capture failed with 'The user declined TCCs', so it is kept.",
+    "Proving it took putting the dialog on screen twice (18:09:17 and 18:27:02, with you away for 10 hours). Both were taken down by stopping the dialog agent, which macOS restarts when it is next needed. No answer was given to either, so nothing about the probe's grant changed."
+  ]
+}

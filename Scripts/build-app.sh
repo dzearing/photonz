@@ -125,7 +125,20 @@ if [[ "$VARIANT" != "release" ]]; then
 fi
 swift build -c release --arch arm64 ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"}
 
-echo "==> Assembling $APP"
+# The bundle is assembled and signed BESIDE the live one and swapped into its
+# place in one atomic rename at the end (publish_bundle), so the path a running
+# copy was launched from never holds a half-built, unsigned app. It used to be
+# rm -rf'd and rebuilt in place, and for the seconds between copying the
+# freshly linked binary and signing it, macOS judged every Screen Recording
+# check for a probe ALREADY RUNNING from that path against the unsigned file
+# on disk: denied, and up came "Photonz Probe would like to record this
+# computer's screen and audio" in front of the person, while the Privacy pane
+# plainly showed the probe allowed (reproduced 2026-12-01 by rebuilding the
+# probe under a walk; task the-probe-never-puts-a-screen-recording-dialog-i).
+FINAL_APP="$APP"
+ASSEMBLY="$DIST/.assembling"
+APP="$ASSEMBLY/$APP_NAME.app"
+echo "==> Assembling $FINAL_APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # The executable carries the variant name too, so `ps`/Activity Monitor make
@@ -512,6 +525,50 @@ if ! /usr/libexec/PlistBuddy -c "Print :UTExportedTypeDeclarations" "$APP/Conten
   echo "    a title tile dragged onto a track would land on nothing." >&2
   exit 1
 fi
+
+# Swap the finished, signed bundle into place in one rename (renamex_np with
+# RENAME_SWAP), so the live path goes straight from the old signed app to the
+# new one. The old bundle is kept under dist/.replaced while anything launched
+# from it still runs: macOS finds a running app's code by the path it was
+# launched from, and deleting it under a running probe is the same unsigned
+# moment by another name. A replaced bundle nothing runs from any more is
+# cleared on the next build.
+# Whether any running process has a file open (its executable, a dylib, a
+# helper) under bundle $1.
+bundle_in_use() { [[ -n "$(lsof -t +D "$1" 2>/dev/null | head -1)" ]]; }
+
+publish_bundle() {
+  local replaced="$DIST/.replaced"
+  mkdir -p "$replaced"
+  local old
+  for old in "$replaced"/*.app; do
+    [[ -d "$old" ]] || continue
+    bundle_in_use "$old" || rm -rf "$old"
+  done
+  if [[ ! -d "$FINAL_APP" ]]; then
+    mv "$APP" "$FINAL_APP"
+  elif /usr/bin/python3 - "$APP" "$FINAL_APP" <<'PY'
+import ctypes, sys
+libc = ctypes.CDLL(None, use_errno=True)
+RENAME_SWAP = 0x00000002
+r = libc.renamex_np(sys.argv[1].encode(), sys.argv[2].encode(), RENAME_SWAP)
+sys.exit(0 if r == 0 else 1)
+PY
+  then
+    # $APP now holds the OLD bundle.
+    if bundle_in_use "$APP"; then
+      mv "$APP" "$replaced/$APP_NAME-$(date +%Y%m%d-%H%M%S)-$$.app"
+    else
+      rm -rf "$APP"
+    fi
+  else
+    echo "==> (atomic swap unavailable; replacing $FINAL_APP with two renames)" >&2
+    local aside="$replaced/$APP_NAME-$(date +%Y%m%d-%H%M%S)-$$.app"
+    mv "$FINAL_APP" "$aside" && mv "$APP" "$FINAL_APP"
+  fi
+  APP="$FINAL_APP"
+}
+publish_bundle
 
 if [[ "${1:-}" == "--dmg" ]]; then
   make_dmg

@@ -23785,3 +23785,11 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - set_layer gradient now fills a box, oval or path; read_document gives the ramp back.
 - AgentReachTests panel not-yet 173 -> 133; drill 44 of 44 on the probe. Skill's Making a reel reaches for all of it.
 - Next: transitions' direction/hold/motion blur for agents rides with transitions-that-feel-expensive; stale tools/list after an update filed (an-agent-sees-the-new-tools-the-first-time-it-st).
+
+## 2026-12-01: the probe's Screen Recording dialog, caught and stopped
+
+- Cause, reproduced: `Scripts/build-app.sh` rm -rf'd the bundle and rebuilt it in place; for ~2 s between copying the freshly linked binary and signing it, TCC judged a probe ALREADY RUNNING from that path against the unsigned file (authValue 0, authReason 5) and tccd asked universalAccessAuthWarn to show "Photonz Probe would like to record this computer's screen and audio". The probe's cached CGPreflight answer let it keep calling ScreenCaptureKit.
+- Fix: assemble and sign in `dist/.assembling`, swap into place with renamex_np(RENAME_SWAP); the old bundle goes to `dist/.replaced` while anything still has files open under it (lsof), cleared next build.
+- Measured: old script, 10 rebuilds under 6 walks: 1 dialog, denials, 2 walks failed. New: 19 rebuilds under 32 walks, 0 dialogs, 0 denials in 730 checks. Pictures unchanged; focus drill clean.
+- New tools: `queue/bin/permission-dialog-watch.sh` (window list every 50 ms + TCC log), `queue/bin/permission-dialog-drill.sh <walk> ...` (rebuilds under walks; exits 1 on any dialog or denial; needs the person away).
+- Open: the system's monthly re-confirmation was never seen; if a differently-worded dialog appears, that is a separate problem.
