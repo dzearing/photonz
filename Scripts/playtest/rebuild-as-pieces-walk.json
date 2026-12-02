@@ -1,0 +1,59 @@
+{
+  "out": "/tmp/photonz-playtest/rebuild-as-pieces",
+  "seed": "A CAPTURE BECOMES PIECES THAT COME APART IN DEPTH. Launch films never show a screenshot: they rebuild the screen as clean pieces and float them apart. The walk opens a settings pane capture at Next defaults, picks its row and asks the Layer menu for Rebuild as Pieces: one command takes it apart AND reads every label into real text, gathered in one set with the repaired capture at the bottom. Then Pull Apart turns the set toward the viewer and lifts every piece off what it sits on, and Put Back Together lays them flat again, both from the Layer menu.",
+  "steps": [
+    {
+      "do": "open",
+      "file": "../../Tests/PhotonzRenderTests/Fixtures/settings-pane-2x.png",
+      "width": 1400,
+      "height": 900
+    },
+    { "do": "wait", "seconds": 1 },
+    { "do": "action", "action": "zoomToFit" },
+    { "do": "action", "action": "hideLibrary" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expectLayers", "count": 1 },
+    { "do": "snapshot", "name": "pieces-0-capture" },
+    { "do": "selectRow", "row": "Background" },
+    {
+      "do": "describe",
+      "stage": "1-one-command",
+      "note": "THE FIRST TEST: the Layer menu (and the picture's row menu) offers Rebuild as Pieces at Next defaults, right under Separate into Layers, and choosing it is the whole job: no second press to read the words."
+    },
+    { "do": "action", "action": "rebuildAsPieces" },
+    { "do": "wait", "seconds": 6 },
+    {
+      "do": "describe",
+      "stage": "2-one-set-of-real-pieces",
+      "note": "THE SECOND TEST: everything landed in one set named after the picture, the repaired capture at its bottom, and the labels are real words: the rows say Save Changes and General rather than Text 9. The canvas looks the same as the capture, because every piece went back exactly where it was."
+    },
+    { "do": "expect", "row": "Background pieces", "present": true },
+    { "do": "panel", "stage": "2-rows" },
+    { "do": "snapshot", "name": "pieces-1-rebuilt" },
+    { "do": "render", "name": "pieces-1-rebuilt-doc" },
+    { "do": "selectRow", "row": "Background pieces" },
+    { "do": "action", "action": "pullApart" },
+    { "do": "wait", "seconds": 1.2 },
+    {
+      "do": "describe",
+      "stage": "3-pulled-apart",
+      "note": "THE THIRD TEST: Pull Apart tips and swings the set toward the viewer and lifts every piece off the thing it sits on by one step, a card's label two steps: an exploded view of the screen, the pieces casting no new shadows yet."
+    },
+    { "do": "snapshot", "name": "pieces-2-apart" },
+    { "do": "render", "name": "pieces-2-apart-doc" },
+    { "do": "action", "action": "putBackTogether" },
+    { "do": "wait", "seconds": 1.2 },
+    {
+      "do": "describe",
+      "stage": "4-back-together",
+      "note": "THE FOURTH TEST: Put Back Together lays every piece flat again and the set faces the viewer, so the canvas matches the capture once more."
+    },
+    { "do": "snapshot", "name": "pieces-3-together" },
+    { "do": "action", "action": "undo" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "snapshot", "name": "pieces-4-undo-back-to-apart" }
+  ],
+  "setup": {
+    "forget": ["groups"]
+  }
+}

@@ -2368,6 +2368,13 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     /// for it here rather than hunting a right click in the layers list. The
     /// sweep runs off the main thread, so a walk waits a beat after it.
     case separateIntoLayers
+    /// Layer ▸ Rebuild as Pieces on the SELECTED layer: Separate and Read the
+    /// Words in one command. Both run off the main thread, so a walk waits.
+    case rebuildAsPieces
+    /// Layer ▸ Pull Apart and Put Back Together on the picked group, or the
+    /// group holding the picked layer, at the playhead.
+    case pullApart
+    case putBackTogether
     /// Layer ▸ Turn into Text on the SELECTED layer (Next,
     /// `next-separate-into-layers`): the picture of a run of text becomes
     /// words. Reads off the main thread like the sweep, so a walk waits a beat

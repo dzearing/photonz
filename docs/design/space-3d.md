@@ -161,3 +161,27 @@ The thin Camera row on the timeline (task
 `show-the-camera-s-keys-on-a-thin-row-at-the-top`). Drag sprites and layer
 thumbnails of a turned layer are drawn about their own small canvas's middle,
 not the frame's.
+
+## A capture rebuilt as pieces, pulled apart
+
+Layer > Rebuild as Pieces (Next, under `next-separate-into-layers`) is Separate
+into Layers plus Read the Words in one command, landed through
+`PhotonzDocument.rebuildAsPieces`: every piece AND the repaired capture go into
+one group, the capture at its bottom, so the set turns as one. In a video the
+group takes over the capture's clip (its time and track).
+
+Layer > Pull Apart / Put Back Together (under `next-turn-in-depth`,
+`PullApart.swift`): the set keeps its contents in space, tips 22 degrees, swings
+16 (right edge away) and moves back a third of the canvas's long side so it
+still fits; every piece comes forward of what holds it by 4 per cent of the long
+side, a group's body (its bottom layer covering 80 per cent of it: a card's
+fill, the capture) staying with the group. In a video both are keys from the
+playhead to a second later.
+
+`PhotonzDocument.depthOrder` orders a stack whose layers are all parallel to
+their holder (depth only, no tip or swing) by how far each stands off, flipped
+when the plane is seen from behind; ordering those by where each middle lands
+hid a label on the far half of a swung capture behind the capture.
+
+Measures: `Scripts/pieces/measure.mjs` (pieces by kind, share of words that are
+real text, edge width at 3x, error at 1x) and `Scripts/pieces/reel.mjs`.

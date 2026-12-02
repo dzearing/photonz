@@ -1,0 +1,33 @@
+{
+  "feature": "Rebuild a capture as pieces, pull them apart in depth",
+  "epic": "video-sizzle",
+  "task": "take-an-app-s-screen-apart-into-clean-pieces-tha",
+  "summary": "One command turns a screenshot of an app into a set of pieces: flat boxes become rounded shapes, lines of words become real text you can retype, the rest come out as cut-outs, all in one group with the repaired capture at the bottom. Pull Apart then tips the set toward you and lifts every piece off what it sits on; Put Back Together lays them flat again, and in a video both are one-second moves from the playhead.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on the loop's probe with Scripts/pieces/measure.mjs (three captures: this app's editor window, its Settings window, and the dashboard web app in Chrome) and walked with Scripts/playtest/rebuild-as-pieces-walk.json. The reel was made with Scripts/pieces/reel.mjs.",
+  "switched": {},
+  "try": [
+    { "do": "Open a screenshot of a settings window or a web page in Photonz Dev.", "shot": "2026-12-02-rebuild-as-pieces-0-capture-sc.png" },
+    { "do": "Right click the Background row in Layers and choose Rebuild as Pieces (also Layer > Rebuild as Pieces).", "shot": "2026-12-02-rebuild-as-pieces-1-rebuilt-sc.png" },
+    { "do": "Open the new \"Background pieces\" group and double click a label to retype it." },
+    { "do": "With the group picked, choose Layer > Pull Apart.", "shot": "2026-12-02-rebuild-as-pieces-2-apart-sc.png" },
+    { "do": "Choose Layer > Put Back Together (or right click the group's row).", "shot": "2026-12-02-rebuild-as-pieces-3-together-sc.png" },
+    { "do": "In a video: drop a screenshot on the timeline, Rebuild as Pieces, move the playhead to 1s and Pull Apart, then to 4s and Put Back Together, and play it." }
+  ],
+  "evaluate": [
+    "Does Pull Apart read as an exploded view of the screen, or does the tilt need to be stronger or gentler?",
+    "Is one second the right length for the move, or should it follow the playhead's selection or a beat?",
+    "Should Rebuild as Pieces land the set already pulled apart, since that is what it is for in a film?",
+    "Is \"Background pieces\" a good name for the set, or should it take the capture's file name?"
+  ],
+  "rough": [
+    "Numbers, before (Separate into Layers alone) on editor / Settings / web app: 54 / 35 / 141 pieces, 0 real text, 1 / 0 / 10 shapes; line edges at 3x 4.4 to 4.7 px; error at 1x 0.31 / 0.30 / 0.76 of 255. With today's second press, Read the Words: 77.0 / 78.7 / 79.5 per cent of visible words real text.",
+    "Numbers, after (Rebuild as Pieces, one command): 55 / 36 / 142 pieces with 29 / 28 / 87 real text and 1 / 0 / 10 shapes; 77.0 / 78.7 / 77.2 per cent of visible words are real text; a line that was read is 1.5 px at 3x against the capture's 4.4 to 4.7; error at 1x 0.60 / 1.25 / 2.00 of 255 (1.1 to 2.3 per cent of pixels off by more than 24 levels).",
+    "Not reached: the 90 per cent real-text bar. About one line in five stays in the capture: the run sweep never lifts some lines (Capture Full Screen, Capture Region, Show History on the Settings capture), and Vision misreads key glyphs like the shift and command signs. When half a line is lifted and half stays, the line splits once pulled apart and the two halves can come back in different weights (Open at login in the reel). Task stays open for this.",
+    "Not reached: cards whose colour is within 3 levels of the window (the dark Settings cards) are not found as boxes, so they stay part of the capture instead of becoming shapes. On the light settings pane fixture every card and button is a shape.",
+    "Not built yet: the accessibility structure of a live window at capture time, and the one-step Simplify (hide chosen pieces, enlarge type). Both are still on this task's checklist.",
+    "Undo is two steps: the pieces land in one, the reading of the words in a second.",
+    "The pulled-apart pieces cast no shadows and get no light; that is photonz-renders-a-lit-scene-one-light-real-shado.",
+    "No mock covers Rebuild as Pieces or Pull Apart. The rows sit in the Layer menu beside Separate into Layers and Bring Nearer, and on the row's right click menu, where those already are.",
+    "The reel is private on the Reels page; its contact sheet is in queue/reels/private, out of git."
+  ]
+}

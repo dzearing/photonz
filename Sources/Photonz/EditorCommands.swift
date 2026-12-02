@@ -2275,6 +2275,10 @@ struct EditorCommands: Commands {
                     editor?.run(.separateIntoLayers)
                 }
                 .disabled(!(editor?.canRun(.separateIntoLayers) ?? false))
+                // Separate and read every word in one go: a capture becomes
+                // shapes, real text and cut-outs, gathered in one set.
+                Button("Rebuild as Pieces") { editor?.run(.rebuildAsPieces) }
+                    .disabled(!(editor?.canRun(.rebuildAsPieces) ?? false))
                 // The step after it, in the same two places, under the same
                 // name: a picture of a run of text becomes words you can
                 // retype.
@@ -2535,6 +2539,11 @@ struct EditorCommands: Commands {
                 Button("Send Further") { editor?.run(.sendFurther) }
                     .keyboardShortcut("[", modifiers: [.command, .option])
                     .disabled(!(editor?.canPushDepth ?? false))
+                // A set of pieces comes apart in depth and goes back together.
+                Button("Pull Apart") { editor?.run(.pullApart) }
+                    .disabled(!(editor?.canRun(.pullApart) ?? false))
+                Button("Put Back Together") { editor?.run(.putBackTogether) }
+                    .disabled(!(editor?.canRun(.putBackTogether) ?? false))
             }
             Divider()
             deleteLayerRow

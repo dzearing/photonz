@@ -374,6 +374,9 @@ extension EditorState {
         case .union: unionSelection()
         case .outlineStroke: outlineSelectionStroke()
         case .separateIntoLayers: if let id = selectedLayerID { separateIntoLayers(id: id) }
+        case .rebuildAsPieces: if let id = selectedLayerID { rebuildAsPieces(id: id) }
+        case .pullApart: pullApart()
+        case .putBackTogether: putBackTogether()
         case .turnIntoText: turnIntoTextForSelection()
         case .arrangeInCollage: arrangeSelectionAsCollage()
         case .newCollageLayer: newEmptyCollageLayer()
@@ -634,6 +637,9 @@ extension EditorState {
         case .union: return canUnionSelection
         case .outlineStroke: return canOutlineSelectionStroke
         case .separateIntoLayers: return selectedLayerID.map { canSeparateIntoLayers(id: $0) } ?? false
+        case .rebuildAsPieces: return selectedLayerID.map { canRebuildAsPieces(id: $0) } ?? false
+        case .pullApart: return canPullApart
+        case .putBackTogether: return canPutBackTogether
         case .turnIntoText: return canTurnIntoTextSelection
         case .arrangeInCollage: return canArrangeCollage
         case .group: return canGroupSelection

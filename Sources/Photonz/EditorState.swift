@@ -479,6 +479,9 @@ final class EditorState {
     /// lands would separate the same picture twice and stack two sets of the
     /// same words (`EditorState+Separate`).
     @ObservationIgnored var separationsInFlight: Set<UUID> = []
+    /// The separations in flight that are Rebuild as Pieces rather than a
+    /// plain Separate into Layers (`EditorState+Pieces`).
+    @ObservationIgnored var rebuildsInFlight: Set<UUID> = []
     /// What each separated picture still has in it, so the count the notice
     /// pill fades away with stays readable on the picture's own row
     /// (`SeparationLeftover`, `next-what-a-separation-left-behind`).

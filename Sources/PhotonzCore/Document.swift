@@ -551,7 +551,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
     /// the stack it always did, so a document with no groups pays nothing for
     /// them. Returns whether the layer was found.
     @discardableResult
-    private mutating func withSiblings(of id: UUID, _ mutate: (inout [Layer], Int) -> Void) -> Bool {
+    mutating func withSiblings(of id: UUID, _ mutate: (inout [Layer], Int) -> Void) -> Bool {
         if let index = layers.firstIndex(where: { $0.id == id }) {
             mutate(&layers, index)
             return true

@@ -216,6 +216,9 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case union = "union"
     case outlineStroke = "outline_stroke"
     case separateIntoLayers = "separate_into_layers"
+    case rebuildAsPieces = "rebuild_as_pieces"
+    case pullApart = "pull_apart"
+    case putBackTogether = "put_back_together"
     case turnIntoText = "turn_into_text"
     case arrangeInCollage = "arrange_in_collage"
     case newCollageLayer = "new_collage_layer"
@@ -839,6 +842,8 @@ public enum AppCommandTable {
                  picks: .layers),
             make(.turnIntoText, "Turn into Text", layer, .layers, needs: "a picture of words picked",
                  picks: .layers),
+            make(.rebuildAsPieces, RebuildAsPieces.title, layer, .layers, needs: "a picture layer picked",
+                 picks: .layers),
             make(.arrangeInCollage, "Arrange in Collage", layer, .layers, needs: "two or more pictures picked",
                  picks: .layers),
             make(.newCollageLayer, "New Collage Layer", layer, .layers, needs: "a document"),
@@ -915,6 +920,10 @@ public enum AppCommandTable {
                  picks: .layers),
             make(.bringNearer, "Bring Nearer", layer, .layers, needs: layersPicked, picks: .layers),
             make(.sendFurther, "Send Further", layer, .layers, needs: layersPicked, picks: .layers),
+            make(.pullApart, RebuildAsPieces.pullApartTitle, layer, .layers, needs: "a group picked",
+                 picks: [.playhead, .layers]),
+            make(.putBackTogether, RebuildAsPieces.putBackTitle, layer, .layers,
+                 needs: "a group pulled apart picked", picks: [.playhead, .layers]),
         ]
     }()
 

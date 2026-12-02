@@ -23851,3 +23851,10 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Against outside tools: loudness within 0.1 LU of ffmpeg ebur128; blink ratio equal to the reel lab's blink.py on two pushes; it sees the silent tail ffmpeg cannot (the export's sound stream stops with the last sound).
 - `Scripts/watch-video-drill.mjs` plants one fault per measure in a reel and checks every one is named and the clean twin reports nothing (17 checks). The skill tells agents to run it after every change to a reel; reel lab briefs and `queue/reels/README.md` point at it instead of the /tmp scripts.
 - Open: Ask (in-app) does not offer it yet; edges of shapes are not measured for jitter, only type.
+
+## 2026-12-02: a capture rebuilt as pieces, pulled apart in depth
+
+- Layer > Rebuild as Pieces (menu, row right-click, agents `rebuild_as_pieces`): Separate plus Read the Words in one command, landed as one set with the repaired capture at its bottom; in a video the set takes over the clip.
+- Layer > Pull Apart / Put Back Together (`pull_apart`, `put_back_together`): exploded view keyed from the playhead to +1s in a video. Core in `PullApart.swift`, tests `PullApartTests`.
+- Depth order of parallel planes in a 3D group now follows their stand-off, not their middles.
+- Measured on three captures (audit `queue/audits/2026-12-02-rebuild-as-pieces.json`): 77 to 79 per cent of words real text, read lines 1.5 px at 3x against 4.4 to 4.7. Open: the 90 per cent bar (lines the sweep leaves in the capture), dark cards close to the window colour, capture-time accessibility structure, a Simplify step.

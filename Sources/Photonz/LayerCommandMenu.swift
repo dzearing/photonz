@@ -203,6 +203,7 @@ enum LayerCommandList {
         // `next-separate-into-layers`).
         if editorState.canSeparateIntoLayers(id: id) {
             rows.append(.command("Separate into Layers") { editorState.separateIntoLayers(id: id) })
+            rows.append(.command("Rebuild as Pieces") { editorState.rebuildAsPieces(id: id) })
             // Directly under it, because it is the next thing you want on the
             // layers Separate just made: the run is on its own layer, and now
             // the words in it become words you can retype.
@@ -270,6 +271,15 @@ enum LayerCommandList {
             rows.append(.command("Send Further", .commandOption("[")) {
                 editorState.pushDepth(nearer: false, ids: turnable)
             })
+            // A set of pieces (a rebuilt capture, any group) comes apart in
+            // depth, or goes back together if it is apart.
+            if let document = editorState.document, document.canPullApart(groupID: id) {
+                if document.isPulledApart(groupID: id, atDocumentTimeMS: editorState.documentTimeMS) {
+                    rows.append(.command("Put Back Together") { editorState.putBackTogether(groupID: id) })
+                } else {
+                    rows.append(.command("Pull Apart") { editorState.pullApart(groupID: id) })
+                }
+            }
         }
         // Only where it IS out of view, which is the only place it would do
         // anything. Same move as the mark on the row, named, for anybody who

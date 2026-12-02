@@ -645,8 +645,29 @@ extension PhotonzDocument {
     /// with layers at the same depth keeping the order the layers list gives
     /// them. `offset` is where the stack's own space starts on the canvas and
     /// `inherited` the move its group makes in space.
+    ///
+    /// When every layer lies parallel to the plane holding it (standing off it
+    /// by depth, turned about neither axis), which is nearer depends only on
+    /// how far each stands off and which side of the plane the viewer sees,
+    /// never on where on the plane it sits: a pulled-apart capture
+    /// (`PullApart.swift`). Ordering those by where each middle lands put a
+    /// label on the far half of a swung capture behind the capture itself.
     public static func depthOrder(of layers: [Layer], offset: CGPoint,
                                   inherited: Affine3D) -> [Int] {
+        let parallel = layers.allSatisfy { layer in
+            (layer.turn3D?.rotationX ?? 0) == 0 && (layer.turn3D?.rotationY ?? 0) == 0
+        }
+        if parallel {
+            // Toward the viewer is +z; a plane turned past side-on is seen
+            // from behind, and then the nearest is the one standing off least.
+            let normal = inherited.m.apply(Point3D(x: 0, y: 0, z: 1)).z
+            let facing: Double = normal >= 0 ? 1 : -1
+            let standOff = layers.map { ($0.turn3D?.depth ?? 0) * facing }
+            return layers.indices.sorted { left, right in
+                if abs(standOff[left] - standOff[right]) > 1e-9 { return standOff[left] < standOff[right] }
+                return left < right
+            }
+        }
         let depths = layers.map { layer -> Double in
             let box = (layer.isGroup ? layer.localBounds : layer.frame)
                 .offsetBy(dx: offset.x, dy: offset.y)

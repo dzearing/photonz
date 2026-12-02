@@ -106,6 +106,7 @@ extension EditorState {
     /// one and the pieces are stacked over it, in a single `perform` and so in
     /// a single undo step, however many layers come out.
     private func applySeparation(id: UUID, result: LayerSeparator.Result?) {
+        let rebuilding = rebuildsInFlight.remove(id) != nil
         guard let document, let layer = document.layer(id: id),
               let ref = layer.imageRef else { return }
         guard let result, !result.pieces.isEmpty else {
@@ -253,6 +254,12 @@ extension EditorState {
         let sourceName = document.layer(id: id).map {
             Experiments.shared.rowSaysItsWordsEnabled ? $0.displayName : $0.name
         } ?? "Background"
+        if rebuilding {
+            landRebuild(id: id, patched: patched, pieces: pieces, sourceName: sourceName)
+            rememberWhatIsLeft(in: patched, runs: runs, boxes: boxes,
+                               skipped: result.skipped, crowded: result.crowded)
+            return
+        }
         let gatheredAs = Experiments.shared.separationArrivesShutEnabled
             && pieces.count >= Self.gathersASeparationOver
             ? String(format: NSLocalizedString("%@ pieces", comment: "name of the group a big separation arrives in"), sourceName)
