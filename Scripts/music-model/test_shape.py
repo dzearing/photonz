@@ -367,7 +367,9 @@ def test_more_takes_only_while_none_is_full_band_and_steady():
                 "dull": [] if ok else [0], "darkSeconds": [] if ok else [0]}
     try:
         compose.take, shape.clarity = fake, fake_clarity
-        out = compose.compose(None, "uplifting pop, major key, instrumental", 20.0, takes=3, master=False)
+        # A request that builds (a peak): a take asked to stay even is never
+        # judged on its dark seconds (heard_clear).
+        out = compose.compose(None, "uplifting pop, major key, instrumental", 20.0, peak=10.0, takes=3, master=False)
         assert made == [False, False, False, False, True], made
         assert out[0]["clear"] is True, out[0]
     finally:
