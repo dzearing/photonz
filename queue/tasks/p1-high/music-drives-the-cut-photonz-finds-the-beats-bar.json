@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 80,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:29.893Z",
-  "updated": "2026-12-01T13:50:31.915Z",
+  "updated": "2026-12-02T12:02:19.232Z",
   "deps": [
     "photonz-hears-the-beats-bars-and-build-of-any-mu"
   ],
@@ -81,6 +81,49 @@
     {
       "t": "2026-12-01T13:50:31.914Z",
       "note": "seq 70 -> 80"
+    },
+    {
+      "t": "2026-12-02T11:03:32.632Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T11:56:35.252Z",
+      "note": "owns these walks: music-drives-the-cut-walk, music-parts-on-the-timeline-walk, cut-on-every-bar-from-the-sequence-menu-walk"
+    },
+    {
+      "t": "2026-12-02T12:02:10.215Z",
+      "note": "Shipped in 4d0f0f777: the music track draws bar lines with numbers, beat ticks and coloured part bands (Intro/Build/Drop/Outro) from what Photonz heard; clip moves and trims, title/file drops, the playhead, the Blade, key drags and In/Out snap to beats and bars (⌘ frees a clip, S toggles); Sequence > Cut on Every Beat / Bar, More > Cut on the Music, and run_command cut_on_every_beat/bar. Verified: MusicSnapTests (9) written first; walks music-drives-the-cut-walk (title lands on bar 3 at 3.750 s, playhead on bar 4, recording cut into 5 pieces), music-parts-on-the-timeline-walk, cut-on-every-bar-from-the-sequence-menu-walk, all at Next defaults with real captures; Scripts/test.sh green. Audit 2026-12-02-music-drives-the-cut.json; two sample reels on the Reels page."
+    },
+    {
+      "t": "2026-12-02T12:02:18.842Z",
+      "note": "Before building (adversarial): a Final Cut editor expects Beat Detection's look (bars, beats, song parts) and snapping that obeys the one magnet switch; a Premiere editor has no beats at all, so nothing new to learn beyond lines on the music. Risk found: the music's own beats would catch the music clip as it moves, so the music in hand never catches its own beats. No mock covers beat marks, so no card: built to Final Cut's model."
+    },
+    {
+      "t": "2026-12-02T12:02:18.921Z",
+      "note": "Chose drawing the marks over the music lane (not inside the painted clip) because a picked or hovered clip is rebuilt as a full bar on top of the painting and would hide them; chose the foot of the lane for bar numbers and part chips because the top holds the clip name and fade grips (first capture showed bars 1 and 3 hidden there)."
+    },
+    {
+      "t": "2026-12-02T12:02:18.998Z",
+      "note": "Chose Cut on Every Beat/Bar to cut the picked clips, else every clip with media except the music, strictly inside In/Out when set, because chopping the music by accident is the costly surprise. Right-click puts it under More since a clip's top level is at its eleven-row limit."
+    },
+    {
+      "t": "2026-12-02T12:02:19.075Z",
+      "note": "Agents: read_document already gives bars/beats/sections, every time field takes 'bar 9 beat 1', sound placement and levels landed with every-reel-feature-photonz-already-has-is-reacha; this adds run_command cut_on_every_beat / cut_on_every_bar and a line in the skill."
+    },
+    {
+      "t": "2026-12-02T12:02:19.154Z",
+      "note": "Looked at the audit pictures: parts capture shows Intro/Drop/Outro chips and bars 2-11; cut capture shows the recording in 5 pieces on the bars, title on bar 3, playhead on bar 4; menu capture shows both rows enabled in Sequence. Reel sheet of 'Cut by snapping alone' shows the recording then the title page from bar 3."
+    },
+    {
+      "t": "2026-12-02T12:02:19.231Z",
+      "note": "Left rough (below the bar, no task): a loop laid as several clips shows a Groove chip per copy and hides bar numbers under them; the part band is 3 pt; clip snap reach is the timeline's existing share-of-length reach; the right-click More > Cut on the Music is not walked by pointer (the menu bar row is, in a front walk). CI red on main is the zoom-glide GPU tests, owned by main-goes-green-again-the-slow-zoom-glide-tests; nothing here touches it."
     }
-  ]
+  ],
+  "started": "2026-12-02T11:03:32.631Z",
+  "walks": [
+    "music-drives-the-cut-walk",
+    "music-parts-on-the-timeline-walk",
+    "cut-on-every-bar-from-the-sequence-menu-walk"
+  ],
+  "completed": "2026-12-02T12:02:10.216Z"
 }
