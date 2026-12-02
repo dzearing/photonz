@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.351Z",
-  "updated": "2026-12-02T18:51:23.145Z",
+  "updated": "2026-12-02T20:58:34.379Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'rather than showing screenshots of the thing, they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc.'\n\nWhat exists (checked, not run): Separate into Layers (Sources/PhotonzCore/AppCommands.swift:838, needs a picture layer) splits a picture; find_elements and the redline code read element boxes off pixels; layers turn about X and Y and sit at a depth under one camera (Space3D.swift, SceneCamera). Not found: no capture of another app's accessibility tree in Sources (grep AXUIElement only hits Photonz's own playtest/catalog code), no rebuild of words as editable text from a capture. Vision text recognition is already used elsewhere in the app (redline, OCR); reuse it.\n\nThe study audit queue/audits/2026-12-01-product-shots-study.md row 9 says the references show 'simplified UI, bigger type, perfectly sharp at any angle' and called it content, not a feature; the user now says it is the feature. Traps: do not fake it by cutting the screenshot into rectangles (still blurry when enlarged, words not editable); do not hard-code any one app's layout; fonts not on the Mac fall back to SF Pro and say so. Accessibility needs the Accessibility grant: ask once per launch at most (memory: no permission prompt loops), and fall back to pixels when denied. Pairs with photonz-renders-a-lit-scene-one-light-real-shado (the pieces are what gets lit) and feeds every-reel-lab-ad-shows-its-references-beside-it (our own material).",
@@ -58,6 +58,10 @@
     {
       "t": "2026-12-02T18:51:23.144Z",
       "note": "Rebuild as Pieces and Pull Apart / Put Back Together shipped (6ac6285f8, walk ok, audit written); still open: 90% real-text bar (at 77-79%), dark cards as shapes, capture-time accessibility structure, Simplify step."
+    },
+    {
+      "t": "2026-12-02T20:58:34.378Z",
+      "note": "2026-12-02 user: wants this native; reference is the user's reference reel ~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4 (made outside Photonz with the kit now in plugin/skills/photonz/demo-reel/). Lessons the user enforced in review: a piece lifted off its screen leaves an EMPTY spot (the plate under it filled with the surface colour), never a clone behind it; a cut piece takes the real control's corner radius (a square crop showed when the @ panel lifted); crops stop exactly at the piece's edge (a menu cut wide carried a sliver of the overlapping submenu)."
     }
   ],
   "started": "2026-12-02T17:48:09.926Z",

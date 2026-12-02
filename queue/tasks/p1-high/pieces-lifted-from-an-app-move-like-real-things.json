@@ -1,0 +1,35 @@
+{
+  "id": "pieces-lifted-from-an-app-move-like-real-things",
+  "title": "Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them",
+  "goal": "A demo reel shows features by moving the app's own pieces the way real objects move: cards dealt from a deck, a drawer sliding out, a window swinging open on a hinge, tiles flipping down, keys pressed, bars rising out of a chart, a name flying into a text box. The pointer clicks a piece on a beat and the piece answers. Let a person or an agent give a lifted piece one of these motions in one step, timed to the music, so a whole feature scene takes a few calls instead of hundreds of keys.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 10,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-02T20:58:43.777Z",
+  "updated": "2026-12-02T20:58:50.676Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Asked for 2026-12-02 after the user called the reference reel 'absolutely beautiful' and asked for the whole lift and mock ability natively. The reference was built as an HTML/CSS 3D page rendered in Chrome (plugin/skills/photonz/demo-reel/reel-example.html has every motion as code, with its timings in beats). Lighting and real shadows are photonz-renders-a-lit-scene-one-light-real-shado; cutting the pieces is take-an-app-s-screen-apart-into-clean-pieces-tha.",
+  "acceptance": [
+    "Reproduce first: rebuild one scene of the user's reference reel (~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4, the Office scene: the card clicked lifts, PowerPoint swings open beside the chat like a door, the slide lifts out) with today's tools and record in the audit how many calls and keys it takes and what cannot be done.",
+    "A set of named motions for a lifted piece, at Next defaults in the inspector and as an agent tool: deal (from a stack to its place), drawer (slides out from behind its panel), hinge (swings open on a chosen edge), flip (tiles down about an edge), press (a key goes down and comes back), extrude (a cell rises into a bar), fly-to (arcs through depth into a target spot), spring-open (a menu grows out of the control that opened it). Each takes a start beat or second and a length.",
+    "Landing rule, measured in the audit: a piece landing on a surface decelerates into it and never passes below it (zero frames where any part sorts behind the surface it lands on); overshoot is only used for moves up off a surface. A hinge or flip turns about the edge that keeps the rest in front of the surface.",
+    "The pointer's click drives the motion: a click at a beat on a piece starts that piece's motion on that beat, with the press ripple.",
+    "Beat timing: with music on the timeline, motions and clicks snap to its beats and half beats, and a scene can be laid as four bars per feature with the headline on the bar line.",
+    "A reel on the Reels page, private: the Office and Keyboard scenes of the reference rebuilt natively, beside the reference, with a contact sheet and an audit with every number.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-02T20:58:43.779Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-02T20:58:50.675Z",
+      "note": "seq 4070 -> 10"
+    }
+  ]
+}

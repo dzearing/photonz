@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.803Z",
-  "updated": "2026-12-02T13:36:41.077Z",
+  "updated": "2026-12-02T20:58:34.525Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #17 and #18; Stripe, Linear, Perplexity, Liquid Glass. Spotlight exists (Lens.swift, LensFilter.swift).",
@@ -55,6 +55,10 @@
     {
       "t": "2026-12-02T13:36:41.076Z",
       "note": "seq 140 -> 80"
+    },
+    {
+      "t": "2026-12-02T20:58:34.524Z",
+      "note": "2026-12-02 user: wants the whole lift-and-mock ability native; reference is the user's reference reel ~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4 (made outside Photonz with the kit now in plugin/skills/photonz/demo-reel/). Same rules as screenshots: the lifted region leaves its hole empty (no clone left on the surface), keeps its real corner radius, and a landing piece never dips through the surface it lands on (a few px under it and it sorts behind and blinks out: the user caught that four times)."
     }
   ]
 }
