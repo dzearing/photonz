@@ -216,6 +216,11 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var effectSettings: [EffectSettings]?
         /// A lens's settings, in the words add_lens takes.
         public var lens: LensRead?
+        /// A title's theme, fonts, energy and background, in the words
+        /// restyle_title takes.
+        public var title: TitleRead?
+        /// A Captions layer's look, in the words set_captions takes.
+        public var captions: CaptionsRead?
     }
 
     /// A key's value: a number, a place or a colour.
@@ -642,6 +647,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         node.keyed = keyed(layer, in: document)
         node.effectSettings = effectSettings(of: layer)
         node.lens = lens(of: layer)
+        node.title = title(of: layer, in: document)
+        node.captions = captions(of: layer)
         if document.hasKeyClock {
             let empty = document.clipKeyMarks(layerID: layer.id).filter(\.isHollow).map { seconds($0.documentMS) }
             node.emptyKeys = empty.isEmpty ? nil : empty

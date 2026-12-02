@@ -20,6 +20,15 @@
 //   run_command add_track_above            answers with the new track's id
 //   run_command save_as with a path        writes the project there
 //
+// and on 2026-12-01:
+//
+//   restyle_title                          theme, fonts, energy, a moving
+//                                          background and its speed, read back
+//                                          as the title's title settings
+//   add_color_grade                        its five values read back
+//   set_captions                           a style and rows, answered in
+//                                          set_captions' words
+//
 // Usage: node Scripts/agent-reel-reach-drill.mjs [recording.mp4] [loop.caf]
 // The probe must be built (Scripts/probe-app.sh); the bridge starts it if needed.
 
@@ -128,7 +137,7 @@ try {
   await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "reel-reach-drill", version: "1" } });
   const listed = await rpc("tools/list", {});
   const names = (listed.result?.tools ?? []).map((t) => t.name);
-  for (const want of ["set_sound", "add_lens", "set_effect"]) check(`tools/list has ${want}`, names.includes(want), "listed");
+  for (const want of ["set_sound", "add_lens", "set_effect", "restyle_title", "set_captions"]) check(`tools/list has ${want}`, names.includes(want), "listed");
 
   const made = await must("new_video", { width: 1920, height: 1080, seconds: 20 });
   const document = made.video.id;
@@ -229,6 +238,33 @@ try {
   const project = path.join(scratch, "reel.photonz");
   const saved = await tool("run_command", { document, command: "save_as", arguments: { path: project } });
   check("save_as writes the project where it is told", !saved.refused && saved.json?.savedTo === project && existsSync(project), saved.text);
+
+  // A title restyled: the Title section's knobs, read back.
+  const titled = await must("add_title", { document, text: "Ship it", seconds: 17 });
+  await oneStep(document, "restyle_title theme, fonts, energy, moving background", "restyle_title",
+    { layer: titled.title, theme: "Aurora", fonts: "Editorial", energy: "punchy", background: "lightRays", backgroundSpeed: 50 },
+    (doc) => {
+      const t = doc.layers.find((l) => l.id === titled.title)?.title;
+      return (t?.theme === "Aurora" && t?.fonts === "Editorial" && t?.energy === "punchy"
+        && t?.background === "lightRays" && t?.backgroundSpeed === 50) || `read back ${JSON.stringify(t)}`;
+    });
+  const lava = await tool("restyle_title", { document, layer: titled.title, theme: "Lava" });
+  check("an unknown theme is answered with the names", lava.refused && lava.text.includes("Daylight"), lava.text);
+  const notTitle = await tool("restyle_title", { document, layer: shot.clip, energy: "calm" });
+  check("restyle_title on a recording is refused", notTitle.refused && notTitle.text.includes("not a title"), notTitle.text);
+
+  // A grade's values read back.
+  await must("run_command", { document, command: "add_color_grade", arguments: { track: shot.trackID } });
+  const graded = (await read(document)).layers.flatMap((l) => (l.effectSettings ?? []).filter((e) => e.kind === "colorGrade"));
+  check("a colour grade reads back its values", graded.length > 0 && typeof graded[0].gradeTemperature === "number"
+    && typeof graded[0].gradeSaturation === "number", JSON.stringify(graded));
+
+  // Captions' look, before any are written: the look they will come out in.
+  const dressed = await tool("set_captions", { document, style: "boldPop", show: "oneWord", color: "#FFD60A", size: 72 });
+  check("set_captions sets the look", !dressed.refused && dressed.json?.captions?.style === "boldPop"
+    && dressed.json?.captions?.show === "oneWord" && dressed.json?.captions?.color === "#FFD60A" && dressed.json?.captions?.size === 72, dressed.text);
+  const inkless = await tool("set_captions", { document, color: "none" });
+  check("set_captions refuses words with no ink", inkless.refused && inkless.text.includes("ink"), inkless.text);
 
   // One layer, one track.
   const narrow = await must("read_document", { document, layer: shot.clip });

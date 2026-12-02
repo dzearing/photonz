@@ -19,6 +19,10 @@ enum AgentReelWork {
             return try addLens(AgentDocuments.editor(id).get(), call)
         case .setEffect(let id, let change):
             return try setEffect(AgentDocuments.editor(id).get(), change)
+        case .restyleTitle(let id, let call):
+            return try await restyleTitle(AgentDocuments.editor(id).get(), call)
+        case .setCaptions(let id, let call):
+            return try setCaptions(AgentDocuments.editor(id).get(), call)
         default:
             throw Failure("That is not a reel tool.")
         }
@@ -97,5 +101,62 @@ enum AgentReelWork {
         guard let layer = editor.document?.layer(id: id) else { throw Failure("set_effect: the layer went away.") }
         return .json(Effected(layer: id.uuidString, effects: layer.style.effects.map(\.kind.rawValue),
                               effectSettings: AgentDocumentRead.effectSettings(of: layer)))
+    }
+
+    struct Restyled: Encodable {
+        let layer: String
+        let name: String
+        let title: AgentDocumentRead.TitleRead?
+    }
+
+    /// The Title section's knobs (`AgentTitleRestyle.swift`). The From
+    /// Recording theme is sampled here, as the panel's swatch does, since
+    /// only the app can read a frame.
+    private static func restyleTitle(_ editor: EditorState, _ call: AgentTitleRestyle) async throws -> Answer {
+        let document = try AgentWork.document(of: editor)
+        var recording: TitleTheme?
+        if call.wantsRecordingTheme, let said = UUID(uuidString: call.layer),
+           let id = document.titleLayerID(containing: said),
+           let frame = await editor.recordingFrame(under: id, in: document) {
+            recording = TitleTheme.sampled(from: EditorState.samples(of: frame))
+        }
+        var probe = try AgentWork.document(of: editor)
+        let id: UUID
+        switch probe.agentRestyleTitle(call, recording: recording) {
+        case .failure(let error): throw Failure(error.message)
+        case .success(let title): id = title
+        }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentRestyleTitle(call, recording: recording) }
+        }
+        guard let document = editor.document, let layer = document.layer(id: id) else {
+            throw Failure("restyle_title: the title went away.")
+        }
+        return .json(Restyled(layer: id.uuidString, name: layer.name,
+                              title: AgentDocumentRead.title(of: layer, in: document)))
+    }
+
+    struct Captioned: Encodable {
+        /// The Captions layer dressed; none when there are no captions yet
+        /// and the look is the one the next captions come out in.
+        let layer: String?
+        let captions: AgentDocumentRead.CaptionsRead
+    }
+
+    /// The Captions and Text sections' rows (`AgentCaptionsLook.swift`).
+    private static func setCaptions(_ editor: EditorState, _ call: AgentCaptionsLook) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        let id: UUID?
+        switch probe.agentSetCaptions(call) {
+        case .failure(let error): throw Failure(error.message)
+        case .success(let dressed): id = dressed
+        }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentSetCaptions(call) }
+            editor.documentMomentChanged()
+        }
+        guard let document = editor.document else { throw Failure("set_captions: the document went away.") }
+        let look = id.flatMap { document.layer(id: $0)?.captionsLook } ?? document.captionLook ?? .standard
+        return .json(Captioned(layer: id?.uuidString, captions: AgentDocumentRead.captionsRead(look)))
     }
 }

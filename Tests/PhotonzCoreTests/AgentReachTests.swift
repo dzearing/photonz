@@ -120,32 +120,32 @@ struct AgentReachTests {
         CanvasInspector.swift › body: Stepper(DocumentUnit.text(CGFloat(c.gutter))) | notYet: a collage's slots, gutter and layout
         CanvasInspector.swift › dimensionField: TextField(label) | command: canvas_size
         CanvasInspector.swift › Layout | notYet: a collage's slots, gutter and layout
-        CaptionsInspector.swift › Align | notYet: how captions look (font, size, colours, placement)
-        CaptionsInspector.swift › Caption background | notYet: how captions look (font, size, colours, placement)
-        CaptionsInspector.swift › Caption colour | notYet: how captions look (font, size, colours, placement)
-        CaptionsInspector.swift › Caption glow | notYet: how captions look (font, size, colours, placement)
-        CaptionsInspector.swift › Caption shadow | notYet: how captions look (font, size, colours, placement)
-        CaptionsInspector.swift › Caption stroke | notYet: how captions look (font, size, colours, placement)
+        CaptionsInspector.swift › Align | set_captions.align
+        CaptionsInspector.swift › Caption background | set_captions.background
+        CaptionsInspector.swift › Caption colour | set_captions.color
+        CaptionsInspector.swift › Caption glow | set_captions.glow
+        CaptionsInspector.swift › Caption shadow | set_captions.shadow
+        CaptionsInspector.swift › Caption stroke | set_captions.stroke
         CaptionsInspector.swift › Captions language | notYet: the language captions are written in
-        CaptionsInspector.swift › Font | notYet: how captions look (font, size, colours, placement)
+        CaptionsInspector.swift › Font | set_captions.font
         CaptionsInspector.swift › Guides | command: caption_safe_areas
         CaptionsInspector.swift › Listening | command: cancel_captions
-        CaptionsInspector.swift › Size | notYet: how captions look (font, size, colours, placement)
-        CaptionsInspector.swift › Weight | notYet: how captions look (font, size, colours, placement)
+        CaptionsInspector.swift › Size | set_captions.size
+        CaptionsInspector.swift › Weight | set_captions.weight
         CaptionsInspector.swift › Write Captions | command: add_captions
-        CaptionStyleInspector.swift › Animation | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Caption \\(control.title.lowercased()) | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Caption style \\(name) | notYet: a saved caption style
-        CaptionStyleInspector.swift › Current word scale | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Current word shadow | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Current word speed | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Lines | notYet: how captions look (font, size, colours, placement)
+        CaptionStyleInspector.swift › Animation | set_captions.animation
+        CaptionStyleInspector.swift › Caption \\(control.title.lowercased()) | set_captions.said
+        CaptionStyleInspector.swift › Caption style \\(name) | set_captions.style
+        CaptionStyleInspector.swift › Current word scale | set_captions.wordScale
+        CaptionStyleInspector.swift › Current word shadow | set_captions.wordShadow
+        CaptionStyleInspector.swift › Current word speed | set_captions.speedSeconds
+        CaptionStyleInspector.swift › Lines | set_captions.lines
         CaptionStyleInspector.swift › Save caption style | notYet: a saved caption style
-        CaptionStyleInspector.swift › Show | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Word colour | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Word glow | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Word pill | notYet: how captions look (font, size, colours, placement)
-        CaptionStyleInspector.swift › Word stroke | notYet: how captions look (font, size, colours, placement)
+        CaptionStyleInspector.swift › Show | set_captions.show
+        CaptionStyleInspector.swift › Word colour | set_captions.wordColor
+        CaptionStyleInspector.swift › Word glow | set_captions.wordGlow
+        CaptionStyleInspector.swift › Word pill | set_captions.wordPill
+        CaptionStyleInspector.swift › Word stroke | set_captions.wordStroke
         ChartInspector.swift › Add Row | notYet: a chart's numbers and look once it is made
         ChartInspector.swift › Add Set | notYet: a chart's numbers and look once it is made
         ChartInspector.swift › body: TextField(prompt) | notYet: a chart's numbers and look once it is made
@@ -449,25 +449,25 @@ struct AgentReachTests {
         TextStylePanel.swift › Save | add_style.name
         TextStylePanel.swift › Select What Uses This | leftOut: pick
         TextStylePanel.swift › Style name | add_style.name
-        TitleBackgroundPicker.swift › tile: Button() | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Background | notYet: restyling a title once it is made
+        TitleBackgroundPicker.swift › tile: Button() | restyle_title.background
+        TitleRestyleInspector.swift › Background | restyle_title.background
         TitleRestyleInspector.swift › Colors | set_layer.colorFlow
         TitleRestyleInspector.swift › Direction | set_layer.colorFlow
-        TitleRestyleInspector.swift › build: CurveRow(current: build.curve) | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Energy | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Intensity | notYet: restyling a title once it is made
+        TitleRestyleInspector.swift › build: CurveRow(current: build.curve) | notYet: one part of a title's own in, hold and out
+        TitleRestyleInspector.swift › Energy | restyle_title.energy
+        TitleRestyleInspector.swift › Intensity | restyle_title.intensity
         TitleRestyleInspector.swift › Part \\(name) | leftOut: pick
-        TitleRestyleInspector.swift › Part \\(row) \\(amount.label) | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Part \\(row) \\(label) | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Part \\(row) Direction | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Part Hold | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Part In By | notYet: restyling a title once it is made
+        TitleRestyleInspector.swift › Part \\(row) \\(amount.label) | notYet: one part of a title's own in, hold and out
+        TitleRestyleInspector.swift › Part \\(row) \\(label) | notYet: one part of a title's own in, hold and out
+        TitleRestyleInspector.swift › Part \\(row) Direction | notYet: one part of a title's own in, hold and out
+        TitleRestyleInspector.swift › Part Hold | notYet: one part of a title's own in, hold and out
+        TitleRestyleInspector.swift › Part In By | notYet: one part of a title's own in, hold and out
         TitleRestyleInspector.swift › Replay | command: replay_title
-        TitleRestyleInspector.swift › Slider | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Sounds | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Theme \\(theme.name) | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Theme From Recording | notYet: restyling a title once it is made
-        TitleRestyleInspector.swift › Title Font Pair | notYet: restyling a title once it is made
+        TitleRestyleInspector.swift › Slider | restyle_title.intensity
+        TitleRestyleInspector.swift › Sounds | restyle_title.sounds
+        TitleRestyleInspector.swift › Theme \\(theme.name) | restyle_title.theme
+        TitleRestyleInspector.swift › Theme From Recording | restyle_title.theme
+        TitleRestyleInspector.swift › Title Font Pair | restyle_title.fonts
         TitleRestyleInspector.swift › Title Part | leftOut: pick
         ToolInspectors.swift › Anti-alias | leftOut: toolInHand
         ToolInspectors.swift › body: Slider(value: Binding(get: { editorState.bucketToleranc) | leftOut: toolInHand
@@ -507,7 +507,7 @@ struct AgentReachTests {
     /// of any kind yet, so a field to retune one would only spend Ask's first
     /// request, which had 14 tokens left (`AskDocumentFitTests`). They come in
     /// with a lens's kind and amount.
-    static let panelNotYetPin = 203
+    static let panelNotYetPin = 173
 
     // MARK: Right-click menus
 

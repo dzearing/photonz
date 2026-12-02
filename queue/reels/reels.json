@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-02-captions-dressed-by-set-captions.mp4",
+    "title": "Captions dressed by set_captions",
+    "added": "2026-12-02T00:09:11.909Z",
+    "task": "every-reel-feature-photonz-already-has-is-reacha",
+    "madeOn": "0.27.0+main, Photonz Probe",
+    "kind": "after",
+    "notes": "Spoken clip, captions written by add_captions, then boldPop, two words, yellow word, size 84 in one call"
+  },
+  {
+    "file": "2026-12-02-same-title-after-restyle-title.mp4",
+    "title": "Same title after restyle_title",
+    "added": "2026-12-02T00:09:11.857Z",
+    "task": "every-reel-feature-photonz-already-has-is-reacha",
+    "madeOn": "0.27.0+main, Photonz Probe",
+    "kind": "after",
+    "notes": "One call: Aurora theme, Editorial fonts, punchy energy, moving light rays at speed 60"
+  },
+  {
+    "file": "2026-12-02-title-page-as-add-title-leaves-it.mp4",
+    "title": "Title page as add_title leaves it",
+    "added": "2026-12-02T00:09:11.801Z",
+    "task": "every-reel-feature-photonz-already-has-is-reacha",
+    "madeOn": "0.27.0+main, Photonz Probe",
+    "kind": "before",
+    "notes": "The style's own black page: all an agent could make until restyle_title"
+  },
+  {
     "file": "2026-12-01-the-26-november-agent-reel-re-scored-with-the-energetic-pres.mp4",
     "title": "The 26 November agent reel re-scored with the Energetic preset",
     "added": "2026-12-01T23:07:27.530Z",

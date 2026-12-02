@@ -574,6 +574,14 @@ extension AgentDocumentRead {
         public var opacity: Double?
         public var behind: Bool?
         public var zoom: Double?
+        /// A colour grade's values, in set_keys' property names and units:
+        /// temperature and tint -100 to 100, exposure in stops, contrast
+        /// -100 to 100, saturation in percent (100 as recorded).
+        public var gradeTemperature: Double?
+        public var gradeTint: Double?
+        public var gradeExposure: Double?
+        public var gradeContrast: Double?
+        public var gradeSaturation: Double?
     }
 
     public static func sound(of layer: PhotonzCore.Layer) -> Sound? {
@@ -608,7 +616,15 @@ extension AgentDocumentRead {
             case .blur(let blur):
                 return EffectSettings(effect: index, kind: "blur", on: blur.isOn ? nil : false, radius: tidy(blur.radius),
                                       behind: blur.kind == .background ? true : nil, zoom: blur.zoom == 100 ? nil : tidy(blur.zoom))
-            case .shadow, .border, .colorGrade:
+            case .colorGrade(let grade):
+                var read = EffectSettings(effect: index, kind: "colorGrade", on: grade.isOn ? nil : false)
+                read.gradeTemperature = tidy(grade.temperature)
+                read.gradeTint = tidy(grade.tint)
+                read.gradeExposure = tidy(grade.exposure)
+                read.gradeContrast = tidy(grade.contrast)
+                read.gradeSaturation = tidy(grade.saturation)
+                return read
+            case .shadow, .border:
                 return nil
             }
         }

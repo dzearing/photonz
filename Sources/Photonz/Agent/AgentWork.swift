@@ -113,7 +113,7 @@ enum AgentWork {
             let answer = try landKeys(editor) { $0.agentAddPointer(call, recorded: recorded) }
             if let made = editor.document?.pointerLayers.last { editor.selectLayer(made.id) }
             return answer
-        case .setSound, .addLens, .setEffect:
+        case .setSound, .addLens, .setEffect, .restyleTitle, .setCaptions:
             return try await AgentReelWork.answer(request)
         case .makeMusic, .listMusicTakes, .placeMusic, .listMusicPresets, .placeMusicPreset:
             return try await AgentMusicWork.answer(request)

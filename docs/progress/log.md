@@ -23770,3 +23770,9 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Built the first ingredient: a product-shot pointer (`PointerRig.swift`). It is a glass path layer whose keys are worked out from its clicks: a turn in flight, a squash and lean at the press, its shadow closing, and a ring drawn on the drawn document. Reach it from the picture's right-click (Add Pointer Click Here), Sequence > Add Pointer Click, Clip > Add Pointer from Clicks, the Pointer rows, and `add_pointer` (with `fromClip`). It sits behind the `next-product-pointer` flag, on at Next defaults.
 - Bar against a plate with no pointer: before fails press, ring and colour; after passes all three. Scored on the study's list, the shot went from 12 to 17 of 45. Before, after, close-up and a private side by side with the reference are on the Reels page.
 - Filed `a-window-turned-in-space-reads-as-a-lit-glass-sl`; props folded into the backdrop task. Next by gap: depth of field reachable, the slab, props.
+
+## 2026-12-01 — Agents restyle titles and dress captions
+
+- `restyle_title` (`AgentTitleRestyle.swift`): the Title section's theme, font pair, energy, intensity, background (the nine moving looks, solid, gradient, glass), the moving look's knobs and the whoosh, on a title or any part of it. `set_captions` (`AgentCaptionsLook.swift`): a style tile then every Captions and Text row, through `CaptionLookControl.set`. `read_document` gives `title`, `captions` and a colour grade's five values back.
+- Panel controls an agent cannot reach: 203 -> 173 (`AgentReachTests`). Drill `Scripts/agent-reel-reach-drill.mjs` 31 of 31 on the probe; skill's Making a reel names both tools.
+- Audit `queue/audits/2026-12-01-reel-reach-titles-captions.json`. Task stays open for: a title part's own in/hold/out, saved caption styles, click style, camera values, gradient fill, ramp blend, fade and level curves, EQ.

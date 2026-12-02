@@ -166,12 +166,19 @@ for these, each a technique that works on any footage:
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,
    heavy, the key word set apart, a different place and entrance each beat. `add_title`
-   with a style from `list_titles` for title pages and the end card.
+   with a style from `list_titles` for title pages and the end card, then make it
+   the reel's own with `restyle_title`: a `theme` in the brand's colours (`recording`
+   takes them from the footage under it), a `fonts` pair, `energy` punchy for a fast
+   reel and calm for a quiet one, and a moving `background` (aurora, lightRays,
+   liquidGradient and the rest) with `backgroundSpeed` slowed to 40 to 70 under a
+   still end card so it breathes rather than busies. Every title of one reel wears the
+   same theme and fonts.
 5. **Time.** `run_command set_speed` and `add_speed_stop` ramp a dull stretch;
    `freeze_frame` holds the reveal. `set_transition` on each cut, one kind for the
    whole reel unless a moment calls for a change.
 6. **Finish.** `run_command add_color_grade` (then `set_keys` gradeContrast,
-   gradeSaturation, gradeTemperature on it) gives one look across every shot;
+   gradeSaturation, gradeTemperature on it; `read_document` gives its values back
+   in the same names) gives one look across every shot;
    `run_command add_effect` grain then `set_effect` `amount` 10 to 20 takes the digital
    edge off; glow on the end card's words; motion blur on anything that moves fast.
 7. **Sound.** `make_music` writes the score to the reel's length: describe the mood,
@@ -189,7 +196,10 @@ for these, each a technique that works on any footage:
    `seconds` 0 and `untilSeconds` the reel's end instead. Then `set_sound`
    `fadeInSeconds`, and a `level` that dips 10 to 14 dB under a voice. Silence a
    recording's own sound with `set_sound` `volumeDB` -96. With captions,
-   `run_command duck_under_speech` lowers the music under the voice.
+   `run_command duck_under_speech` lowers the music under the voice, and
+   `set_captions` dresses them for a reel rather than a lecture: `style` boldPop or
+   karaoke, `show` oneWord or twoWords, a `wordColor` in the brand's accent, `size`
+   60 or more on a 1080 frame.
    **Sound effects belong to the music.** Use few: the reveal, a send, a press
    that matters, a change of scene, never every tap, and at most one a bar
    outside the build into the reveal. Never lay the same sound twice. Make them
@@ -202,7 +212,7 @@ for these, each a technique that works on any footage:
    music round it (`set_sound` `volumeDB`, then listen to the export).
 8. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
    hook, the peak and the end card, and `read_document` to confirm each clip's
-   `sound`, `fade`, `speeds` and times. Fix what reads wrong, then `export` mp4, and
+   `sound`, `fade`, `speeds`, each title's `title` settings and times. Fix what reads wrong, then `export` mp4, and
    `run_command save_as` with a `path` ending in .photonz so the edit itself is kept
    and can be opened and changed later.
 

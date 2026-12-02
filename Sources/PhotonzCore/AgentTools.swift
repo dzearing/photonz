@@ -108,6 +108,10 @@ public enum AgentRequest: Hashable, Sendable {
     case setSound(document: String?, change: AgentSoundChange)
     case addLens(document: String?, lens: AgentLensCall)
     case setEffect(document: String?, change: AgentEffectChange)
+    // A placed title's knobs (`AgentTitleRestyle.swift`)
+    case restyleTitle(document: String?, call: AgentTitleRestyle)
+    // Captions' look (`AgentCaptionsLook.swift`)
+    case setCaptions(document: String?, call: AgentCaptionsLook)
     // Music the model writes for an edit (`MusicMaking.swift`)
     case makeMusic(document: String?, call: AgentMusicCall)
     case listMusicTakes(document: String?)
@@ -332,7 +336,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools
         + musicTools + musicPresetTools + pointerTools
 
     /// Slice 3: build a picture out of real layers and export it.
@@ -679,6 +683,10 @@ public enum AgentTools {
             return keyRequest(name, args, document: document)
         case _ where reelToolNames.contains(name):
             return reelRequest(name, args, document: document)
+        case _ where titleRestyleToolNames.contains(name):
+            return titleRestyleRequest(name, args, document: document)
+        case _ where captionsToolNames.contains(name):
+            return captionsRequest(name, args, document: document)
         case _ where musicToolNames.contains(name):
             return musicRequest(name, args, document: document)
         case _ where pointerToolNames.contains(name):

@@ -1,0 +1,28 @@
+{
+  "feature": "Titles and captions an agent can restyle",
+  "epic": "video-sizzle",
+  "summary": "An agent making a reel can now restyle a title page or name card the way the panel's Title section does (theme, font pair, energy, intensity, a moving background and its knobs, the whoosh), dress captions the way the Captions and Text sections do (a style, how many words show, the word being said, the type), and read back a colour grade's five values. read_document reports each one so the agent can check its work.",
+  "setup": "Any agent session with the Photonz skill and tools, on Photonz Dev once it has today's main. No switch changed from Next's defaults. Proved on the probe by Scripts/agent-reel-reach-drill.mjs (31 of 31) and two one-call before and after pictures made with the tools alone.",
+  "switched": {},
+  "try": [
+    { "do": "Ask your agent: make a 6 second title page that says Ship it today, then make it purple with moving light rays and a serif headline.", "shot": "2026-12-01-reel-reach-title-after.png" },
+    { "do": "Compare it with the page add_title gives on its own.", "shot": "2026-12-01-reel-reach-title-before.png" },
+    { "do": "Open the result in Photonz Dev, click the title and look at the panel's Title section: Theme Aurora, Font Pair Editorial, Energy Punchy, Background Light Rays." },
+    { "do": "Ask your agent to write captions for a recording with talking in it and make them bold, two words at a time, the spoken word in yellow.", "shot": "2026-12-01-reel-reach-captions-after.png" },
+    { "do": "Compare with the captions as they are written.", "shot": "2026-12-01-reel-reach-captions-before.png" },
+    { "do": "Watch the Reels page entries 'Same title after restyle_title' and 'Captions dressed by set_captions'." }
+  ],
+  "evaluate": [
+    "Does a title an agent restyles look like one you would have made with the panel yourself?",
+    "When you ask for a brand's colours, is picking from the seven themes enough, or do you want an agent to set its own theme colours?",
+    "Are bold-pop captions at two words the right default for a reel, or should an agent reach for karaoke more often?",
+    "Is it clear from the panel afterwards what the agent changed?"
+  ],
+  "rough": [
+    "Still not reachable by an agent, so this task stays open: one part of a title's own in, hold and out, a saved caption style, click style, the 3D camera's panel values, a gradient fill, a ramp's blend, a picture fade's curve, a level segment's curve, EQ and compressor.",
+    "A theme is one of the panel's seven, the style's own, or one taken from the recording; a person cannot type a theme's colours either, so an agent cannot.",
+    "run_command add_captions answers at once with changed false while it is still listening; the agent has to read the document again to see the captions land.",
+    "The bold-pop outline leaves a small dark spike off the descender of a y at size 84 (captions after picture, the word today).",
+    "Pictures here are the tools' own frames (video_frame), not screenshots of the window: this work has no window of its own to photograph."
+  ]
+}
