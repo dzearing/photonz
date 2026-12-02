@@ -1,0 +1,487 @@
+import CoreGraphics
+import Foundation
+
+// The last reel settings an agent could not reach
+// (task `every-reel-feature-photonz-already-has-is-reacha`, slice 4): how a
+// recording's clicks look, the curve a picture fades on, how a speed ramp
+// blends between its stops, and the camera every frame is seen through. Each
+// is a typed way in to the edit the panel already makes, read back by
+// read_document in the same words.
+
+// MARK: - A clip's own settings
+
+/// A set_clip call: the Clicks rows on a recording, the Fades curve, and the
+/// Speed section's Between stops. Each field left out stays.
+public struct AgentClipCall: Hashable, Sendable {
+    public var layer: String
+    public var clicks: Bool?
+    public var clickStyle: ClickEffectStyle?
+    public var clickColorHex: String?
+    public var clickSize: ClickEffectSize?
+    public var fadeCurve: EasingCurve?
+    /// Which piece's ramp, counting from 0 in read_document's speeds. The
+    /// first ramped piece when left out.
+    public var piece: Int?
+    public var rampBlend: SpeedRampBlend?
+
+    public init(layer: String, clicks: Bool? = nil, clickStyle: ClickEffectStyle? = nil, clickColorHex: String? = nil,
+                clickSize: ClickEffectSize? = nil, fadeCurve: EasingCurve? = nil, piece: Int? = nil,
+                rampBlend: SpeedRampBlend? = nil) {
+        self.layer = layer
+        self.clicks = clicks
+        self.clickStyle = clickStyle
+        self.clickColorHex = clickColorHex
+        self.clickSize = clickSize
+        self.fadeCurve = fadeCurve
+        self.piece = piece
+        self.rampBlend = rampBlend
+    }
+
+    var touchesClicks: Bool { clicks != nil || clickStyle != nil || clickColorHex != nil || clickSize != nil }
+    var changesNothing: Bool { !touchesClicks && fadeCurve == nil && rampBlend == nil }
+}
+
+extension PhotonzDocument {
+
+    /// A set_clip call made on this document, answering the clip's id, or why
+    /// not in words. `recorded` is the recording's own clicks, which only the
+    /// app can read beside the file.
+    public mutating func agentSetClip(_ call: AgentClipCall, recorded: [PointerClick]?) -> Result<UUID, AgentToolError> {
+        func fail(_ words: String) -> Result<UUID, AgentToolError> { .failure(AgentToolError("set_clip: \(words)")) }
+        guard let id = UUID(uuidString: call.layer), let clip = layer(id: id) else {
+            return fail("there is no layer \(call.layer). read_document lists each track's clips with their ids.")
+        }
+        guard clip.time != nil else { return fail("\(clip.name) is not on the timeline.") }
+        var doc = self
+        if call.touchesClicks {
+            guard clip.movie != nil else { return fail("\(clip.name) is not a recording; clicks belong to a screen recording.") }
+            if call.clicks == true, !clip.hasClicksToShow(recorded: recorded) {
+                return fail("\(clip.name) kept no clicks. run_command add_click adds one at the playhead.")
+            }
+            doc.setClickEffect(onClip: id, recorded: recorded) { effect in
+                if let on = call.clicks { effect.isOn = on }
+                if let style = call.clickStyle { effect.style = style }
+                if let hex = call.clickColorHex { effect.colorHex = hex }
+                if let size = call.clickSize { effect.size = size }
+            }
+        }
+        if let curve = call.fadeCurve {
+            guard clip.canFadePicture, let fade = clip.pictureFade, !fade.isNone else {
+                return fail("\(clip.name) has no fade to shape. run_command set_fade puts one on first.")
+            }
+            doc.setPictureFadeCurve(id, curve)
+        }
+        if let blend = call.rampBlend {
+            let pieces = clip.clipPieces?.pieces ?? []
+            let index = call.piece ?? pieces.firstIndex { $0.speedRamp != nil }
+            guard let index, pieces.indices.contains(index) else {
+                if let asked = call.piece { return fail("\(clip.name) has \(pieces.count) piece\(pieces.count == 1 ? "" : "s"); piece \(asked) is not one.") }
+                return fail("\(clip.name) has no speed ramp. run_command add_speed_stop makes one with the clip picked.")
+            }
+            guard pieces[index].speedRamp != nil else {
+                return fail("piece \(index) of \(clip.name) has no speed ramp. run_command add_speed_stop makes one.")
+            }
+            doc.setRampBlend(id, ofPiece: index, blend)
+        }
+        self = doc
+        return .success(id)
+    }
+}
+
+// MARK: - The camera
+
+/// A set_camera call: the Camera section's four values, as the camera's own
+/// setting or as keys at a moment, and how the camera eases and travels.
+public struct AgentCameraCall: Hashable, Sendable {
+    /// On the video's clock: key each value given at this moment. Left out,
+    /// the values are the camera's own, unkeyed.
+    public var atMS: Int?
+    public var values: [MotionProperty: Double]
+    /// How the keys at `atMS` ease.
+    public var ease: KeyEase?
+    /// The curve the camera travels on through the stretch at `atMS`.
+    public var curve: EasingCurve?
+    /// Put the camera back as it was, keys and all, before anything else.
+    public var reset: Bool
+
+    public init(atMS: Int? = nil, values: [MotionProperty: Double] = [:], ease: KeyEase? = nil,
+                curve: EasingCurve? = nil, reset: Bool = false) {
+        self.atMS = atMS
+        self.values = values
+        self.ease = ease
+        self.curve = curve
+        self.reset = reset
+    }
+
+    /// set_camera's words for the four values, in the panel's order.
+    static let fields: [(field: String, property: MotionProperty)] = [
+        ("perspective", .cameraPerspective), ("depth", .cameraDepth), ("x", .cameraX), ("y", .cameraY),
+    ]
+
+    static func field(of property: MotionProperty) -> String {
+        fields.first { $0.property == property }?.field ?? property.rawValue
+    }
+}
+
+extension PhotonzDocument {
+
+    /// A set_camera call made on this document, or why not in words.
+    public mutating func agentSetCamera(_ call: AgentCameraCall) -> Result<Void, AgentToolError> {
+        func fail(_ words: String) -> Result<Void, AgentToolError> { .failure(AgentToolError("set_camera: \(words)")) }
+        var doc = self
+        if call.reset { doc.resetCamera() }
+        if let at = call.atMS {
+            guard doc.hasKeyClock else { return fail("this picture has no clock to key on; leave seconds out to set the camera itself.") }
+            guard at <= max(doc.documentDurationMS, doc.motionCycleLengthMS) else {
+                return fail("\(AgentDocumentRead.seconds(at)) s is past the end.")
+            }
+        }
+        for (property, value) in call.values.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+            guard value.isFinite else { return fail("\(AgentCameraCall.field(of: property)) needs a number.") }
+            let keyed = doc.cameraKeyCount(property) > 0
+            if let at = call.atMS {
+                if keyed {
+                    doc.setCameraValue(property, value, atDocumentTimeMS: at, ease: call.ease)
+                } else {
+                    var camera = doc.camera ?? .default
+                    let bounded = SceneCamera.default.applying(.number(value), for: property).current(property) ?? .number(value)
+                    camera.motions = (camera.motions ?? []) + [.keyed(property, atMS: at, value: bounded, ease: call.ease)]
+                    doc.camera = camera
+                }
+            } else {
+                guard !keyed else {
+                    return fail("the camera's \(AgentCameraCall.field(of: property)) is keyed; give seconds to set it at a moment, or reset: true to start again.")
+                }
+                doc.setCameraValue(property, value, atDocumentTimeMS: 0)
+            }
+        }
+        if let at = call.atMS, let ease = call.ease, call.values.isEmpty {
+            guard doc.easeCameraKeys(atMS: at, ease) else { return fail("the camera has no key at \(AgentDocumentRead.seconds(at)) s to ease.") }
+        }
+        if let curve = call.curve {
+            guard let at = call.atMS else { return fail("say seconds: the curve shapes the camera's move at that moment.") }
+            guard doc.cameraHasStretch(atDocumentTimeMS: at) else {
+                return fail("the camera does not move at \(AgentDocumentRead.seconds(at)) s; key it at two moments first.")
+            }
+            doc.curveCameraStretch(atDocumentTimeMS: at, curve)
+        }
+        self = doc
+        return .success(())
+    }
+}
+
+// MARK: - The tools
+
+extension AgentTools {
+
+    static let clipReachTools: [AgentTool] = [
+        AgentTool(
+            name: "set_clip",
+            description: "Set what a clip on a video's timeline does, as its panel rows do: a screen recording's click effect (Clicks, Style, Color, Size), the curve its picture fades run on, and how a speed ramp blends between its stops. Every field left out stays. read_document gives each back on the clip. One undo step.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "layer": ["type": "string", "description": "The clip's layer id from read_document's tracks."],
+                "clicks": ["type": "boolean", "description": "A recording: true draws an effect at every click it kept, false stops."],
+                "clickStyle": ["type": "string", "enum": .array(ClickEffectStyle.allCases.map { .string($0.rawValue) }),
+                               "description": "How each click looks: a ring that spreads, a dot that pulses, or a spotlight that dims the rest."],
+                "clickColor": ["type": "string", "description": "The ring's or dot's colour, #RRGGBB."],
+                "clickSize": ["type": "string", "enum": .array(ClickEffectSize.allCases.map { .string($0.rawValue) }),
+                              "description": "How big each click's effect is."],
+                "fadeCurve": ["type": "string", "description": .string("How its fades in and out (run_command set_fade) rise and fall: \(AgentKeyCurve.words).")],
+                "rampBlend": ["type": "string", "enum": .array(SpeedRampBlend.allCases.map { .string($0.rawValue) }),
+                              "description": "A speed ramp (run_command add_speed_stop): ramp eases from one stop's speed to the next, hold jumps."],
+                "piece": ["type": "integer", "minimum": 0, "description": "Which piece's ramp, counting from 0 in read_document's speeds. The first ramped piece when left out."],
+            ], required: ["layer"])),
+        AgentTool(
+            name: "set_camera",
+            description: "Move the one camera every frame is seen through, as the Camera section does: push in (depth), slide across (x, y) and widen the perspective, as the camera's own setting or as keys at a moment so it travels. Layers turned in 3D (set_layer tip, swing, depth) show it most. read_document gives it back under camera. One undo step.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "seconds": ["type": "number", "minimum": 0, "description": "Key each value given at this moment, on the video's clock. Left out, they are the camera's own, unkeyed."],
+                "perspective": ["type": "number", "minimum": 0, "maximum": 150, "description": "The angle of view in degrees: 45 as standard, wider is stronger, 0 none."],
+                "depth": ["type": "number", "description": "How far the camera is pushed in, in points: positive is closer, so everything is bigger."],
+                "x": ["type": "number", "description": "Where the camera has moved across, in points: right moves the picture left."],
+                "y": ["type": "number", "description": "Where the camera has moved down, in points: down moves the picture up."],
+                "ease": ["type": "string", "enum": .array(KeyEase.allCases.filter { $0 != .bezier }.map { .string($0.rawValue) }),
+                         "description": "How the keys at seconds ease, as a key's right-click menu offers."],
+                "curve": ["type": "string", "description": .string("With seconds: the curve the camera travels on through its move there: \(AgentKeyCurve.words).")],
+                "reset": ["type": "boolean", "description": "true puts the camera back as standard, keys and all, before anything else in the call."],
+            ])),
+    ]
+
+    static let clipReachToolNames: Set<String> = Set(clipReachTools.map(\.name))
+
+    static func clipReachRequest(_ name: String, _ args: [String: AgentJSON],
+                                 document: String?) -> Result<AgentRequest, AgentToolError> {
+        func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
+        func curve(_ field: String) -> Result<EasingCurve?, AgentToolError> {
+            guard let word = args[field]?.stringValue else { return .success(nil) }
+            guard let named = AgentKeyCurve.curve(named: word) else {
+                return .failure(AgentToolError("\(name): there is no curve called \(word). The curves are \(AgentKeyCurve.words)."))
+            }
+            return .success(named)
+        }
+        switch name {
+        case "set_clip":
+            guard let layer = args["layer"]?.stringValue else { return fail("say which clip: layer.") }
+            var call = AgentClipCall(layer: layer, clicks: args["clicks"]?.boolValue, piece: args["piece"]?.intValue)
+            if let word = args["clickStyle"]?.stringValue {
+                guard let style = ClickEffectStyle(rawValue: word.lowercased()) else { return fail("clickStyle is ripple, pulse or spotlight.") }
+                call.clickStyle = style
+            }
+            if let said = args["clickColor"]?.stringValue {
+                guard case .hex(let hex)? = AgentInk(said) else { return fail("clickColor is \(said); give a colour as #RRGGBB.") }
+                call.clickColorHex = hex.uppercased()
+            }
+            if let word = args["clickSize"]?.stringValue {
+                guard let size = ClickEffectSize(rawValue: word.lowercased()) else { return fail("clickSize is small, medium or large.") }
+                call.clickSize = size
+            }
+            switch curve("fadeCurve") {
+            case .failure(let error): return .failure(error)
+            case .success(let named): call.fadeCurve = named
+            }
+            if let word = args["rampBlend"]?.stringValue {
+                guard let blend = SpeedRampBlend(rawValue: word.lowercased()) else { return fail("rampBlend is ramp or hold.") }
+                call.rampBlend = blend
+            }
+            guard !call.changesNothing else { return fail("say clicks, clickStyle, clickColor, clickSize, fadeCurve or rampBlend.") }
+            return .success(.setClip(document: document, call: call))
+        case "set_camera":
+            var call = AgentCameraCall(atMS: args["seconds"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
+                                       reset: args["reset"]?.boolValue ?? false)
+            for (field, property) in AgentCameraCall.fields {
+                if let value = args[field]?.doubleValue { call.values[property] = value }
+            }
+            if let word = args["ease"]?.stringValue {
+                guard let ease = KeyEase(rawValue: word), ease != .bezier else {
+                    return fail("ease is linear, easeIn, easeOut, easeInAndOut or hold.")
+                }
+                call.ease = ease
+            }
+            switch curve("curve") {
+            case .failure(let error): return .failure(error)
+            case .success(let named): call.curve = named
+            }
+            guard !call.values.isEmpty || call.ease != nil || call.curve != nil || call.reset else {
+                return fail("say perspective, depth, x, y, ease, curve or reset.")
+            }
+            if call.ease != nil, call.atMS == nil { return fail("say seconds: ease shapes the keys at that moment.") }
+            return .success(.setCamera(document: document, call: call))
+        default:
+            return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
+        }
+    }
+}
+
+// MARK: - Read back
+
+extension AgentDocumentRead {
+
+    /// A recording's click effect, in set_clip's words.
+    public struct ClicksRead: Codable, Hashable, Sendable {
+        public var on: Bool
+        public var style: String
+        public var color: String?
+        public var size: String
+    }
+
+    static func clicks(of layer: PhotonzCore.Layer) -> ClicksRead? {
+        guard layer.movie != nil, let effect = layer.clickEffect else { return nil }
+        return ClicksRead(on: effect.isOn, style: effect.style.rawValue,
+                          color: effect.style.takesAColour ? effect.colorHex : nil, size: effect.size.rawValue)
+    }
+
+    /// The camera, when it is not standard: its values now and its keys.
+    public struct CameraRead: Codable, Hashable, Sendable {
+        public var perspective: Double
+        public var depth: Double
+        public var x: Double
+        public var y: Double
+        /// Each keyed value, in set_camera's words, its keys on the video's clock.
+        public var keyed: [CameraKeyed]?
+    }
+
+    public struct CameraKeyed: Codable, Hashable, Sendable {
+        public var value: String
+        public var keys: [CameraKey]
+    }
+
+    public struct CameraKey: Codable, Hashable, Sendable {
+        public var seconds: Double
+        public var value: Double
+        /// How it eases, where somebody chose.
+        public var ease: String?
+        /// The run leaving this key. The last key has none.
+        public var curve: String?
+    }
+
+    public static func camera(of document: PhotonzDocument, atMS ms: Int) -> CameraRead? {
+        guard document.hasCameraChanges else { return nil }
+        func value(_ property: MotionProperty) -> Double { tidy(document.cameraValue(property, atDocumentTimeMS: ms) ?? 0) }
+        let keyed = (document.camera?.motions ?? []).filter(\.property.isCamera).map { motion in
+            CameraKeyed(value: AgentCameraCall.field(of: motion.property), keys: motion.keyframes.indices.map { index in
+                let frame = motion.keyframes[index]
+                var number: Double = 0
+                if case .number(let n) = frame.value { number = tidy(n) }
+                return CameraKey(seconds: seconds(frame.atMS), value: number, ease: frame.ease?.rawValue,
+                                 curve: motion.stretchCurve(index).map(AgentKeyCurve.word))
+            })
+        }
+        return CameraRead(perspective: value(.cameraPerspective), depth: value(.cameraDepth),
+                          x: value(.cameraX), y: value(.cameraY), keyed: keyed.isEmpty ? nil : keyed)
+    }
+}
+
+extension AgentDocumentRead {
+    /// What set_clip answers with: the clip's clicks, fades and speeds as
+    /// read_document gives them.
+    public static func clipRead(of layer: PhotonzCore.Layer) -> (clicks: ClicksRead?, fade: Fade?, speeds: [Piece]?) {
+        (clicks(of: layer), fade(of: layer), speeds(of: layer))
+    }
+}
+
+extension AgentDocumentRead {
+    /// The camera as set_camera answers it: standard when it has not moved.
+    public static func cameraAnswer(of document: PhotonzDocument, atMS ms: Int) -> CameraRead {
+        camera(of: document, atMS: ms) ?? CameraRead(perspective: SceneCamera.defaultPerspective, depth: 0, x: 0, y: 0)
+    }
+}
+
+// MARK: - Masks and keys
+
+/// A set_mask call: the Compositing section's Masked by and Key rows.
+public struct AgentMaskCall: Hashable, Sendable {
+    public struct Key: Hashable, Sendable {
+        public var colorHex: String?
+        public var tolerance: Double?
+        public var softness: Double?
+        public var spill: Double?
+        public var on: Bool?
+
+        public init(colorHex: String? = nil, tolerance: Double? = nil, softness: Double? = nil,
+                    spill: Double? = nil, on: Bool? = nil) {
+            self.colorHex = colorHex
+            self.tolerance = tolerance
+            self.softness = softness
+            self.spill = spill
+            self.on = on
+        }
+    }
+
+    public var layer: String
+    /// `.some(nil)` takes the mask away.
+    public var maskedBy: LayerMatte??
+    public var key: AgentSoundChange.Row<Key>?
+
+    public init(layer: String, maskedBy: LayerMatte?? = nil, key: AgentSoundChange.Row<Key>? = nil) {
+        self.layer = layer
+        self.maskedBy = maskedBy
+        self.key = key
+    }
+}
+
+extension PhotonzDocument {
+
+    /// A set_mask call made on this document, answering the layer's id, or why not.
+    public mutating func agentSetMask(_ call: AgentMaskCall) -> Result<UUID, AgentToolError> {
+        func fail(_ words: String) -> Result<UUID, AgentToolError> { .failure(AgentToolError("set_mask: \(words)")) }
+        guard let id = UUID(uuidString: call.layer), let layer = layer(id: id) else {
+            return fail("there is no layer \(call.layer). read_document lists the layer ids.")
+        }
+        guard !layer.isLocked else { return fail("\(layer.name) is locked.") }
+        var style = layer.style
+        if let matte = call.maskedBy {
+            if matte != nil, siblings(of: id).map({ $0.index == 0 }) ?? true {
+                return fail("\(layer.name) has nothing under it to be cut to; put the shape or words it should take below it in the same group or track first.")
+            }
+            style.matte = matte
+        }
+        switch call.key {
+        case .remove?: style.key = nil
+        case .set(let asked)?:
+            for (name, value) in [("tolerance", asked.tolerance), ("softness", asked.softness), ("spill", asked.spill)] {
+                if let value, !(0...100).contains(value) { return fail("key \(name) goes from 0 to 100.") }
+            }
+            guard var key = style.key ?? asked.colorHex.map({ ChromaKey(colorHex: $0) }) else {
+                return fail("a new key needs the colour to take out, such as #00B140 for a green screen.")
+            }
+            if let hex = asked.colorHex { key.colorHex = hex }
+            if let value = asked.tolerance { key.tolerance = value / 100 }
+            if let value = asked.softness { key.softness = value / 100 }
+            if let value = asked.spill { key.spill = value / 100 }
+            key.isOn = asked.on ?? true
+            style.key = key
+        case nil: break
+        }
+        updateLayer(id: id) { $0.style = style }
+        return .success(id)
+    }
+}
+
+extension AgentTools {
+
+    static let maskTools: [AgentTool] = [
+        AgentTool(
+            name: "set_mask",
+            description: "Cut a layer to the one under it, as the Compositing section's Masked by does (Photoshop's clipping mask: footage inside big words), or key a colour out of it (a green screen). read_document gives both back on the layer. One undo step.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                "layer": ["type": "string", "description": "The layer's id from read_document."],
+                "maskedBy": ["type": "string", "enum": .array((LayerMatte.allCases.map(\.rawValue) + ["none"]).map { .string($0) }),
+                             "description": "shape shows it only where the layer under it is solid; brightness where that layer is light; none takes the mask away. The layer under it stops drawing on its own."],
+                "key": ["description": "A colour keyed out, false to take the key away.",
+                        "anyOf": [["type": "boolean"], ["type": "object", "properties": [
+                            "color": ["type": "string", "description": "The colour taken out, #RRGGBB. Needed for a new key."],
+                            "tolerance": ["type": "number", "minimum": 0, "maximum": 100, "description": "How much round that colour goes too, in percent: 18 to start."],
+                            "softness": ["type": "number", "minimum": 0, "maximum": 100, "description": "How gently the edge fades, in percent: 10 to start."],
+                            "spill": ["type": "number", "minimum": 0, "maximum": 100, "description": "How much of the colour is pulled back out of what is left (a green rim off a shoulder), in percent: 60 to start."],
+                            "on": ["type": "boolean", "description": "false stops it and keeps its settings."],
+                        ], "additionalProperties": false]]],
+            ], required: ["layer"])),
+    ]
+
+    static let maskToolNames: Set<String> = Set(maskTools.map(\.name))
+
+    static func maskRequest(_ name: String, _ args: [String: AgentJSON],
+                            document: String?) -> Result<AgentRequest, AgentToolError> {
+        func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
+        guard let layer = args["layer"]?.stringValue else { return fail("say which layer: layer.") }
+        var call = AgentMaskCall(layer: layer)
+        if let word = args["maskedBy"]?.stringValue {
+            if word.lowercased() == "none" { call.maskedBy = .some(nil) }
+            else if let matte = LayerMatte(rawValue: word.lowercased()) { call.maskedBy = .some(matte) }
+            else { return fail("maskedBy is shape, brightness or none.") }
+        }
+        if let key = args["key"] {
+            if key.boolValue == false { call.key = .remove } else {
+                var asked = AgentMaskCall.Key(tolerance: key["tolerance"]?.doubleValue, softness: key["softness"]?.doubleValue,
+                                              spill: key["spill"]?.doubleValue, on: key["on"]?.boolValue)
+                if let said = key["color"]?.stringValue {
+                    guard case .hex(let hex)? = AgentInk(said) else { return fail("key color is \(said); give a colour as #RRGGBB.") }
+                    asked.colorHex = hex.uppercased()
+                }
+                call.key = .set(asked)
+            }
+        }
+        guard call.maskedBy != nil || call.key != nil else { return fail("say maskedBy or key.") }
+        return .success(.setMask(document: document, call: call))
+    }
+}
+
+extension AgentDocumentRead {
+
+    public struct KeyRead: Codable, Hashable, Sendable {
+        public var color: String
+        public var tolerance: Double
+        public var softness: Double
+        public var spill: Double
+        public var on: Bool?
+    }
+
+    static func key(of layer: PhotonzCore.Layer) -> KeyRead? {
+        guard let key = layer.style.key else { return nil }
+        return KeyRead(color: key.colorHex, tolerance: tidy(key.tolerance * 100), softness: tidy(key.softness * 100),
+                       spill: tidy(key.spill * 100), on: key.isOn ? nil : false)
+    }
+}

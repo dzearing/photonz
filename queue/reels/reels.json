@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-02-built-with-set-clip-set-camera-restyle-title-part-and-set-so.mp4",
+    "title": "Built with set_clip, set_camera, restyle_title part and set_sound effects",
+    "added": "2026-12-02T00:51:51.217Z",
+    "task": "every-reel-feature-photonz-already-has-is-reacha",
+    "madeOn": "0.27.0 + slice 4 (uncommitted at the time), Photonz Probe",
+    "kind": "sample",
+    "notes": "A test-pattern recording on an Aurora backdrop: the camera pushes in from 0.5 to 6 s on Ease out, yellow pulses at three added clicks (2, 3.5, 5 s), the fade in on Ease out, then the title's headline springs in and slowly pushes while it holds; the bass bed has an EQ, a compressor and a curved dip."
+  },
+  {
     "file": "2026-12-02-captions-dressed-by-set-captions.mp4",
     "title": "Captions dressed by set_captions",
     "added": "2026-12-02T00:09:11.909Z",

@@ -112,6 +112,10 @@ public enum AgentRequest: Hashable, Sendable {
     case restyleTitle(document: String?, call: AgentTitleRestyle)
     // Captions' look (`AgentCaptionsLook.swift`)
     case setCaptions(document: String?, call: AgentCaptionsLook)
+    // A clip's clicks, fade curve and ramp blend, and the camera (`AgentClipReach.swift`)
+    case setClip(document: String?, call: AgentClipCall)
+    case setCamera(document: String?, call: AgentCameraCall)
+    case setMask(document: String?, call: AgentMaskCall)
     // Music the model writes for an edit (`MusicMaking.swift`)
     case makeMusic(document: String?, call: AgentMusicCall)
     case listMusicTakes(document: String?)
@@ -336,7 +340,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + maskTools
         + musicTools + musicPresetTools + pointerTools
 
     /// Slice 3: build a picture out of real layers and export it.
@@ -687,6 +691,10 @@ public enum AgentTools {
             return titleRestyleRequest(name, args, document: document)
         case _ where captionsToolNames.contains(name):
             return captionsRequest(name, args, document: document)
+        case _ where clipReachToolNames.contains(name):
+            return clipReachRequest(name, args, document: document)
+        case _ where maskToolNames.contains(name):
+            return maskRequest(name, args, document: document)
         case _ where musicToolNames.contains(name):
             return musicRequest(name, args, document: document)
         case _ where pointerToolNames.contains(name):

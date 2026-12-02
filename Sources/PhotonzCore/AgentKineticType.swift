@@ -69,7 +69,7 @@ extension AgentTools {
                     "maximum": .number(TextContent.stretchRange.upperBound),
                     "description": "How wide the letters are drawn, percent of the face's own (CSS font-stretch): 75 condensed, 125 expanded, 100 the face's own. Works on the system face and other faces with a width axis; set_keys stretch to animate it."],
         "gradient": ["type": "array", "items": ["type": "string"],
-                     "description": "Two or more #RRGGBB colours run through the letters, first to last. Instead of color."],
+                     "description": "Two or more #RRGGBB colours run through the letters, or across a box's, oval's or path's fill, first to last. Instead of color or fill."],
         "hollow": ["description": "Letters drawn as outlines only, in the colour or gradient: true, or how thick as a share of the type size (0.03 when true; 0.015 fine, 0.06 bold). false fills them again. A loud word hollow beside a filled one.",
                    "anyOf": [["type": "boolean"],
                              ["type": "number", "minimum": 0, "maximum": .number(Double(TextContent.hollowRange.upperBound))]]],

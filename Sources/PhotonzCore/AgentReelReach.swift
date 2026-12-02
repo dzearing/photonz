@@ -168,10 +168,47 @@ public struct AgentSoundChange: Hashable, Sendable {
     public struct Point: Hashable, Sendable {
         public var atMS: Int
         public var dB: Double
-        public init(atMS: Int, dB: Double) {
+        /// How the line runs from this point to the next, as the Segment
+        /// menu on the level line shapes it. Nil runs straight.
+        public var curve: EasingCurve?
+        public init(atMS: Int, dB: Double, curve: EasingCurve? = nil) {
             self.atMS = atMS
             self.dB = dB
+            self.curve = curve
         }
+    }
+
+    /// The EQ row on the sound's Audio Effects list. Given, it is put on at
+    /// its standard settings first when the sound has none.
+    public struct EQ: Hashable, Sendable {
+        public var lowCutHz: Double?
+        public var lowDB: Double?
+        public var highDB: Double?
+        public var on: Bool?
+        public init(lowCutHz: Double? = nil, lowDB: Double? = nil, highDB: Double? = nil, on: Bool? = nil) {
+            self.lowCutHz = lowCutHz
+            self.lowDB = lowDB
+            self.highDB = highDB
+            self.on = on
+        }
+    }
+
+    /// The Compressor row on the sound's Audio Effects list.
+    public struct Compressor: Hashable, Sendable {
+        public var thresholdDB: Double?
+        public var ratio: Double?
+        public var on: Bool?
+        public init(thresholdDB: Double? = nil, ratio: Double? = nil, on: Bool? = nil) {
+            self.thresholdDB = thresholdDB
+            self.ratio = ratio
+            self.on = on
+        }
+    }
+
+    /// One effect row: put on and set, or taken off the list.
+    public enum Row<Settings: Hashable & Sendable>: Hashable, Sendable {
+        case set(Settings)
+        case remove
     }
 
     public var layer: String
@@ -182,9 +219,17 @@ public struct AgentSoundChange: Hashable, Sendable {
     public var fadeCurve: EasingCurve?
     /// Replaces the level line; the fades are laid over it afterwards.
     public var level: [Point]?
+    public var eq: Row<EQ>?
+    public var compressor: Row<Compressor>?
+    /// Noise reduction's strength, or `.remove` to take it off.
+    public var noiseReduction: Row<NoiseReduction>?
 
     public init(layer: String, volumeDB: Double? = nil, gainDB: Double? = nil, fadeInMS: Int? = nil,
-                fadeOutMS: Int? = nil, fadeCurve: EasingCurve? = nil, level: [Point]? = nil) {
+                fadeOutMS: Int? = nil, fadeCurve: EasingCurve? = nil, level: [Point]? = nil,
+                eq: Row<EQ>? = nil, compressor: Row<Compressor>? = nil, noiseReduction: Row<NoiseReduction>? = nil) {
+        self.eq = eq
+        self.compressor = compressor
+        self.noiseReduction = noiseReduction
         self.layer = layer
         self.volumeDB = volumeDB
         self.gainDB = gainDB
@@ -250,7 +295,60 @@ extension PhotonzDocument {
             if let ms = change.fadeOutMS { level.setFadeOut(ms, lengthMS: length) }
         }
         if let curve = change.fadeCurve { level.fadeCurve = curve }
+        // Each point's curve shapes the stretch it starts, once the fades
+        // are on, so a fade's own points do not wipe it.
+        for point in change.level ?? [] {
+            guard let curve = point.curve else { continue }
+            guard level.setSegmentsCurve(curve, startingAt: [point.atMS - time.inMS]) else {
+                return fail("the point at \(AgentDocumentRead.seconds(point.atMS)) s is the last on the line, so no stretch leaves it to curve.")
+            }
+        }
+        if let words = Self.agentSoundEffects(change, on: &level) { return fail(words) }
         return .success((id, level))
+    }
+
+    /// The Audio Effects list's rows laid on `level`: nil when done, or why
+    /// not in words.
+    static func agentSoundEffects(_ change: AgentSoundChange, on level: inout AudioLevel) -> String? {
+        func outside(_ value: Double?, _ range: ClosedRange<Double>) -> Bool { value.map { !range.contains($0) } ?? false }
+        switch change.eq {
+        case .remove?: level.removeEffect(.eq)
+        case .set(let asked)?:
+            if outside(asked.lowCutHz, SoundEQ.lowCutRangeHz) { return "eq lowCutHz goes from 20 to 400." }
+            if outside(asked.lowDB, SoundEQ.shelfRangeDB) || outside(asked.highDB, SoundEQ.shelfRangeDB) {
+                return "eq lowDB and highDB go from -12 to +12."
+            }
+            level.addEffect(.eq)
+            var eq = level.eq ?? .standard
+            if let hz = asked.lowCutHz { eq.lowCutHz = hz }
+            if let dB = asked.lowDB { eq.lowDB = dB }
+            if let dB = asked.highDB { eq.highDB = dB }
+            level.eq = eq
+            if let on = asked.on { level.setEffect(.eq, on: on) }
+        case nil: break
+        }
+        switch change.compressor {
+        case .remove?: level.removeEffect(.compressor)
+        case .set(let asked)?:
+            if outside(asked.thresholdDB, SoundCompressor.thresholdRangeDB) { return "compressor thresholdDB goes from -60 to 0." }
+            if outside(asked.ratio, SoundCompressor.ratioRange) { return "compressor ratio goes from 1 to 20." }
+            level.addEffect(.compressor)
+            var compressor = level.compressor ?? .standard
+            if let dB = asked.thresholdDB { compressor.thresholdDB = dB }
+            if let ratio = asked.ratio { compressor.ratio = ratio }
+            level.compressor = compressor
+            if let on = asked.on { level.setEffect(.compressor, on: on) }
+        case nil: break
+        }
+        switch change.noiseReduction {
+        case .remove?: level.removeEffect(.noiseReduction)
+        case .set(let strength)?:
+            level.addEffect(.noiseReduction)
+            level.noiseReduction = strength
+            level.setEffect(.noiseReduction, on: true)
+        case nil: break
+        }
+        return nil
     }
 }
 
@@ -259,7 +357,7 @@ extension AgentTools {
     static let reelTools: [AgentTool] = [
         AgentTool(
             name: "set_sound",
-            description: "Set how loud a sound or a recording's own sound plays, as the panel's Volume, Gain and Fades do and the level line on the timeline: its volume, a fade in and out, and points the level passes through (a dip under a voice, a fall under the end card). read_document gives it back on each clip. One undo step.",
+            description: "Set how loud a sound or a recording's own sound plays and how it sounds, as the panel's Volume, Gain, Fades and Audio Effects do: its volume, fades, points the level passes through (a dip under a voice, a fall under the end card) with a curve on each stretch, an EQ, a compressor and noise reduction. read_document gives it back on each clip. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The sound's or clip's layer id from read_document's tracks."],
@@ -272,7 +370,23 @@ extension AgentTools {
                           "items": ["type": "object", "properties": [
                               "seconds": ["type": "number", "minimum": 0, "description": "The moment, on the video's clock."],
                               "dB": ["type": "number", "maximum": 6, "description": "The level there: 0 as recorded, -90 or lower silent."],
+                              "curve": ["type": "string", "description": "How the line runs from here to the next point: Hold, Ease in, Ease out, Ease in out and the other fadeCurve names. Straight when left out."],
                           ], "required": ["seconds", "dB"], "additionalProperties": false]],
+                "eq": ["description": "An EQ on the sound, false to take it off. Put on at a low cut of 80 Hz when it has none.",
+                       "anyOf": [["type": "boolean"], ["type": "object", "properties": [
+                           "lowCutHz": ["type": "number", "minimum": 20, "maximum": 400, "description": "Everything under this is cut: 80 takes rumble from under a voice."],
+                           "lowDB": ["type": "number", "minimum": -12, "maximum": 12, "description": "The body, under 150 Hz: up warms, down thins."],
+                           "highDB": ["type": "number", "minimum": -12, "maximum": 12, "description": "The air, over 5 kHz: up brightens, down softens."],
+                           "on": ["type": "boolean", "description": "false stops it and keeps its settings."],
+                       ], "additionalProperties": false]]],
+                "compressor": ["description": "A compressor that evens out loud and quiet, false to take it off. Put on at -18 dB, 3:1 when it has none.",
+                               "anyOf": [["type": "boolean"], ["type": "object", "properties": [
+                                   "thresholdDB": ["type": "number", "minimum": -60, "maximum": 0, "description": "Where turning down starts."],
+                                   "ratio": ["type": "number", "minimum": 1, "maximum": 20, "description": "How hard: 3 is gentle, 8 squashes."],
+                                   "on": ["type": "boolean", "description": "false stops it and keeps its settings."],
+                               ], "additionalProperties": false]]],
+                "noiseReduction": ["type": "string", "enum": .array((NoiseReduction.allCases.map(\.rawValue) + ["off"]).map { .string($0) }),
+                                   "description": "Takes hiss, hum and room tone out from under a voice; off takes it away."],
             ], required: ["layer"])),
         AgentTool(
             name: "add_lens",
@@ -298,7 +412,7 @@ extension AgentTools {
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The layer's id from read_document."],
                 "effect": ["type": "integer", "minimum": 0, "maximum": 99, "description": "Which effect, counting from 0 in the order read_document lists them."],
-                "on": ["type": "boolean", "description": "Switch it on or off; off keeps its settings."],
+                "on": ["type": "boolean", "description": "Switch it on or off; off keeps its settings. Works on a shadow, border or colour grade too."],
                 "amount": ["type": "number", "minimum": 0, "maximum": 100, "description": "Grain: how much, 0 to 100."],
                 "shutter": ["type": "number", "minimum": 0, "maximum": 360, "description": "Motion blur: the shutter angle in degrees, 180 a film camera's, 360 the most smear."],
                 "radius": ["type": "number", "minimum": 0, "maximum": 100, "description": "Blur: how soft, in points. Glow: its softness, 0 to 40."],
@@ -328,16 +442,43 @@ extension AgentTools {
             }
             var points: [AgentSoundChange.Point]?
             if let list = args["level"]?.arrayValue {
-                points = list.compactMap { json in
-                    guard let at = ms(json["seconds"]), let dB = json["dB"]?.doubleValue else { return nil }
-                    return AgentSoundChange.Point(atMS: at, dB: dB)
-                }.sorted { $0.atMS < $1.atMS }
+                var made: [AgentSoundChange.Point] = []
+                for json in list {
+                    guard let at = ms(json["seconds"]), let dB = json["dB"]?.doubleValue else { continue }
+                    var segment: EasingCurve?
+                    if let word = json["curve"]?.stringValue {
+                        guard let named = AgentKeyCurve.curve(named: word) else {
+                            return fail("there is no curve called \(word). The curves are \(AgentKeyCurve.words).")
+                        }
+                        segment = named
+                    }
+                    made.append(AgentSoundChange.Point(atMS: at, dB: dB, curve: segment))
+                }
+                points = made.sorted { $0.atMS < $1.atMS }
             }
-            let change = AgentSoundChange(layer: layer ?? "", volumeDB: args["volumeDB"]?.doubleValue,
+            var change = AgentSoundChange(layer: layer ?? "", volumeDB: args["volumeDB"]?.doubleValue,
                                           gainDB: args["gainDB"]?.doubleValue, fadeInMS: ms(args["fadeInSeconds"]),
                                           fadeOutMS: ms(args["fadeOutSeconds"]), fadeCurve: curve, level: points)
+            if let eq = args["eq"] {
+                if eq.boolValue == false { change.eq = .remove } else {
+                    change.eq = .set(AgentSoundChange.EQ(lowCutHz: eq["lowCutHz"]?.doubleValue, lowDB: eq["lowDB"]?.doubleValue,
+                                                         highDB: eq["highDB"]?.doubleValue, on: eq["on"]?.boolValue))
+                }
+            }
+            if let compressor = args["compressor"] {
+                if compressor.boolValue == false { change.compressor = .remove } else {
+                    change.compressor = .set(AgentSoundChange.Compressor(thresholdDB: compressor["thresholdDB"]?.doubleValue,
+                                                                         ratio: compressor["ratio"]?.doubleValue,
+                                                                         on: compressor["on"]?.boolValue))
+                }
+            }
+            if let word = args["noiseReduction"]?.stringValue {
+                if word.lowercased() == "off" { change.noiseReduction = .remove }
+                else if let strength = NoiseReduction(rawValue: word.lowercased()) { change.noiseReduction = .set(strength) }
+                else { return fail("noiseReduction is light, medium, strong or off.") }
+            }
             guard change != AgentSoundChange(layer: change.layer) else {
-                return fail("say volumeDB, gainDB, fadeInSeconds, fadeOutSeconds, fadeCurve or level.")
+                return fail("say volumeDB, gainDB, fadeInSeconds, fadeOutSeconds, fadeCurve, level, eq, compressor or noiseReduction.")
             }
             return .success(.setSound(document: document, change: change))
         case "add_lens":
@@ -521,7 +662,7 @@ extension LayerStyle {
             if let on = change.on { blur.isOn = on }
             style.effects[change.index] = .blur(blur)
         case .shadow, .border, .colorGrade:
-            guard change.on != nil,
+            guard let on = change.on,
                   refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("radius", change.radius != nil),
                           ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
                           ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) == nil else {
@@ -529,7 +670,8 @@ extension LayerStyle {
                     : "set_layer's shadow and border fields"
                 return fail("\(title)'s settings are set with \(how); set_effect only switches it on or off.")
             }
-            return fail("switching a \(title.lowercased()) on and off is not offered yet; remove it with run_command remove_effect.")
+            // The row's switch: off keeps every setting and stops drawing it.
+            style.updateEffect(at: change.index) { $0.isOn = on }
         }
         return .success(style)
     }
@@ -548,17 +690,38 @@ extension AgentDocumentRead {
         public var fadeCurve: String?
         /// The level line on the video's clock, fades included.
         public var level: [LevelPoint]?
+        public var eq: EQRead?
+        public var compressor: CompressorRead?
+        /// light, medium or strong.
+        public var noiseReduction: String?
+        /// The Audio Effects rows whose switch is off: kept, and not heard.
+        public var effectsOff: [String]?
     }
 
     public struct LevelPoint: Codable, Hashable, Sendable {
         public var seconds: Double
         public var dB: Double
+        /// How the line runs to the next point, where it is not straight.
+        public var curve: String?
+    }
+
+    public struct EQRead: Codable, Hashable, Sendable {
+        public var lowCutHz: Double
+        public var lowDB: Double
+        public var highDB: Double
+    }
+
+    public struct CompressorRead: Codable, Hashable, Sendable {
+        public var thresholdDB: Double
+        public var ratio: Double
     }
 
     /// A clip's picture fades.
     public struct Fade: Codable, Hashable, Sendable {
         public var inSeconds: Double?
         public var outSeconds: Double?
+        /// The curve both fades run on, where it is not straight (set_clip).
+        public var curve: String?
     }
 
     /// An effect's settings, for the effects set_effect changes.
@@ -594,13 +757,19 @@ extension AgentDocumentRead {
                      fadeOutSeconds: fadeOut > 0 ? seconds(fadeOut) : nil,
                      fadeCurve: level.fadeCurve == .linear ? nil : AgentKeyCurve.word(level.fadeCurve),
                      level: level.points.isEmpty ? nil : level.points.map {
-                         LevelPoint(seconds: seconds(time.inMS + $0.atMS), dB: AgentSoundChange.dB($0.gain))
-                     })
+                         LevelPoint(seconds: seconds(time.inMS + $0.atMS), dB: AgentSoundChange.dB($0.gain),
+                                    curve: $0.curve.map(AgentKeyCurve.word))
+                     },
+                     eq: level.eq.map { EQRead(lowCutHz: tidy($0.lowCutHz), lowDB: tidy($0.lowDB), highDB: tidy($0.highDB)) },
+                     compressor: level.compressor.map { CompressorRead(thresholdDB: tidy($0.thresholdDB), ratio: tidy($0.ratio)) },
+                     noiseReduction: level.noiseReduction?.rawValue,
+                     effectsOff: level.effectsOff.isEmpty ? nil : level.effectsOff.map(\.rawValue).sorted())
     }
 
     static func fade(of layer: PhotonzCore.Layer) -> Fade? {
         guard let fade = layer.shownPictureFade, fade.inMS > 0 || fade.outMS > 0 else { return nil }
-        return Fade(inSeconds: fade.inMS > 0 ? seconds(fade.inMS) : nil, outSeconds: fade.outMS > 0 ? seconds(fade.outMS) : nil)
+        return Fade(inSeconds: fade.inMS > 0 ? seconds(fade.inMS) : nil, outSeconds: fade.outMS > 0 ? seconds(fade.outMS) : nil,
+                    curve: fade.curve.map(AgentKeyCurve.word))
     }
 
     public static func effectSettings(of layer: PhotonzCore.Layer) -> [EffectSettings]? {
@@ -624,8 +793,10 @@ extension AgentDocumentRead {
                 read.gradeContrast = tidy(grade.contrast)
                 read.gradeSaturation = tidy(grade.saturation)
                 return read
-            case .shadow, .border:
-                return nil
+            case .shadow(let shadow):
+                return shadow.isOn ? nil : EffectSettings(effect: index, kind: "shadow", on: false)
+            case .border(let border):
+                return border.isOn ? nil : EffectSettings(effect: index, kind: "border", on: false)
             }
         }
         return list.isEmpty ? nil : list

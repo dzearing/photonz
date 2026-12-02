@@ -29,6 +29,20 @@
 //   set_captions                           a style and rows, answered in
 //                                          set_captions' words
 //
+// and on 2026-12-02:
+//
+//   set_sound eq, compressor, noise,       each read back on the clip's sound
+//     a curve on a level stretch
+//   set_clip                               click look, a fade's curve and a
+//                                          ramp's blend, read back on the clip
+//   set_camera                             a push in keyed at two moments on a
+//                                          curve, read back under camera
+//   restyle_title part                     one part's in and hold, read back
+//                                          in the title's parts
+//   set_layer gradient on a box            its fill's ramp, read back on the shape
+//   set_mask                               a key and a shape mask on the footage,
+//                                          read back on its layer
+//
 // Usage: node Scripts/agent-reel-reach-drill.mjs [recording.mp4] [loop.caf]
 // The probe must be built (Scripts/probe-app.sh); the bridge starts it if needed.
 
@@ -137,7 +151,7 @@ try {
   await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "reel-reach-drill", version: "1" } });
   const listed = await rpc("tools/list", {});
   const names = (listed.result?.tools ?? []).map((t) => t.name);
-  for (const want of ["set_sound", "add_lens", "set_effect", "restyle_title", "set_captions"]) check(`tools/list has ${want}`, names.includes(want), "listed");
+  for (const want of ["set_sound", "add_lens", "set_effect", "restyle_title", "set_captions", "set_clip", "set_camera", "set_mask"]) check(`tools/list has ${want}`, names.includes(want), "listed");
 
   const made = await must("new_video", { width: 1920, height: 1080, seconds: 20 });
   const document = made.video.id;
@@ -265,6 +279,70 @@ try {
     && dressed.json?.captions?.show === "oneWord" && dressed.json?.captions?.color === "#FFD60A" && dressed.json?.captions?.size === 72, dressed.text);
   const inkless = await tool("set_captions", { document, color: "none" });
   check("set_captions refuses words with no ink", inkless.refused && inkless.text.includes("ink"), inkless.text);
+
+  // A sound's effects, and a curve on one stretch of its level line.
+  if (bed) {
+    await oneStep(document, "set_sound eq, compressor, noise and a curved dip", "set_sound", {
+      layer: bed.clip, eq: { lowCutHz: 100, highDB: 2 }, compressor: { ratio: 4 }, noiseReduction: "light",
+      level: [{ seconds: 1, dB: 0, curve: "Ease in out" }, { seconds: 2, dB: -12 }],
+    }, (doc) => {
+      const sound = clipsOf(doc).find((c) => c.layer === bed.clip)?.sound;
+      return (sound?.eq?.lowCutHz === 100 && sound?.eq?.highDB === 2 && sound?.compressor?.ratio === 4
+        && sound?.noiseReduction === "light" && sound?.level?.some((p) => p.curve === "Ease in out"))
+        || `read back ${JSON.stringify(sound)}`;
+    });
+  }
+
+  // A clip's clicks, a fade's curve and a ramp's blend.
+  await oneStep(document, "set_clip click style and size", "set_clip", { layer: shot.clip, clickStyle: "pulse", clickColor: "#FF3B30", clickSize: "large" },
+    (doc) => {
+      const clicks = clipsOf(doc).find((c) => c.layer === shot.clip)?.clicks;
+      return (clicks?.style === "pulse" && clicks?.color === "#FF3B30" && clicks?.size === "large") || `read back ${JSON.stringify(clicks)}`;
+    });
+  const clicking = await tool("set_clip", { document, layer: shot.clip, clicks: true });
+  check("set_clip clicks on, or refused by name when the recording kept none",
+    (!clicking.refused && clicking.json?.clicks?.on === true) || clicking.text.includes("kept no clicks"), clicking.text);
+  await must("run_command", { document, command: "set_fade", arguments: { layers: [shot.clip], end: "in", milliseconds: 500 } });
+  await oneStep(document, "set_clip fade curve", "set_clip", { layer: shot.clip, fadeCurve: "Ease out" },
+    (doc) => (clipsOf(doc).find((c) => c.layer === shot.clip)?.fade?.curve === "Ease out")
+      || `read back ${JSON.stringify(clipsOf(doc).find((c) => c.layer === shot.clip)?.fade)}`);
+  const stopped = await tool("run_command", { document, command: "add_speed_stop", arguments: { layers: [shot.clip], seconds: 1 } });
+  if (stopped.refused || stopped.error) check("add_speed_stop for a ramp", stopped.text);
+  await oneStep(document, "set_clip ramp blend", "set_clip", { layer: shot.clip, rampBlend: "hold" },
+    (doc) => (clipsOf(doc).find((c) => c.layer === shot.clip)?.speeds ?? []).some((p) => p.blend === "hold")
+      || `read back ${JSON.stringify(clipsOf(doc).find((c) => c.layer === shot.clip)?.speeds)}`);
+  const wordsClick = await tool("set_clip", { document, layer: one?.layer ?? titled.title, clicks: true });
+  check("set_clip clicks on words are refused", wordsClick.refused && wordsClick.text.includes("not a recording"), wordsClick.text);
+
+  // The camera pushes in over time.
+  await must("set_camera", { document, seconds: 1, depth: 0 });
+  await oneStep(document, "set_camera push in on a curve", "set_camera", { seconds: 4, depth: 300, curve: "Ease out" }, (doc) => {
+    const depth = (doc.camera?.keyed ?? []).find((k) => k.value === "depth");
+    return (depth?.keys?.length === 2 && depth.keys[1].value === 300 && depth.keys[0].curve === "Ease out") || `read back ${JSON.stringify(doc.camera)}`;
+  });
+
+  // One part of a title: its own in and hold.
+  await oneStep(document, "restyle_title one part's in and hold", "restyle_title",
+    { layer: titled.title, part: 0, partIn: { kind: "springPop", lengthSeconds: 0.7 }, partHold: { kind: "push", amount: 3 } },
+    (doc) => {
+      const part = (doc.layers.find((l) => l.id === titled.title)?.title?.parts ?? []).find((p) => p.part === 0);
+      return (part?.in?.kind === "springPop" && part.in.lengthSeconds === 0.7 && part.hold?.kind === "push") || `read back ${JSON.stringify(part)}`;
+    });
+
+  // A gradient fill on a box.
+  const box = await must("add_shape", { document, shape: "rectangle", frame: { x: 0, y: 0, width: 400, height: 200 }, seconds: 18, lengthSeconds: 1 });
+  await oneStep(document, "set_layer gradient fill on a box", "set_layer", { layer: box.layer, gradient: ["#FF3B30", "#5856D6"], gradientAngle: 180 },
+    (doc) => {
+      const shape = doc.layers.find((l) => l.id === box.layer)?.shape;
+      return (shape?.gradient?.join() === "#FF3B30,#5856D6" && shape.gradientAngle === 180) || `read back ${JSON.stringify(shape)}`;
+    });
+
+  // A colour keyed out of the footage, and the footage cut to what is under it.
+  await oneStep(document, "set_mask key and shape mask", "set_mask", { layer: shot.clip, maskedBy: "shape", key: { color: "#00B140", tolerance: 25 } },
+    (doc) => {
+      const layer = doc.layers.find((l) => l.id === shot.clip);
+      return (layer?.maskedBy === "shape" && layer?.key?.color === "#00B140" && layer.key.tolerance === 25) || `read back ${JSON.stringify({ maskedBy: layer?.maskedBy, key: layer?.key })}`;
+    });
 
   // One layer, one track.
   const narrow = await must("read_document", { document, layer: shot.clip });

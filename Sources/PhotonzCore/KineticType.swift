@@ -452,6 +452,22 @@ public struct AgentTypeSetting: Hashable, Sendable {
 
     /// Writes the setting onto `text`, or says which words of the emphasis
     /// are not in it. The reveal is left to the caller, which knows the clock.
+    /// The gradient asked for as a paint: its colours spread evenly, first
+    /// to last, run at `gradientAngle` (90, left to right, when left out).
+    public var onlyGradient: Bool {
+        var bare = AgentTypeSetting()
+        bare.gradient = gradient
+        bare.gradientAngle = gradientAngle
+        return self == bare
+    }
+
+    public var gradientPaint: Paint? {
+        guard let gradient, let first = gradient.first else { return nil }
+        let last = max(1, gradient.count - 1)
+        let stops = gradient.enumerated().map { GradientStop(hex: $1, position: Double($0) / Double(last)) }
+        return Paint(hex: first, kind: .linear, stops: stops, angle: gradientAngle ?? 90)
+    }
+
     public func apply(to text: inout TextContent) -> String? {
         if let weightValue {
             text.setWeight(value: weightValue)
@@ -467,11 +483,9 @@ public struct AgentTypeSetting: Hashable, Sendable {
                 ? min(max(hollow, TextContent.hollowRange.lowerBound), TextContent.hollowRange.upperBound)
                 : nil
         }
-        if let gradient, let first = gradient.first {
-            let last = max(1, gradient.count - 1)
-            let stops = gradient.enumerated().map { GradientStop(hex: $1, position: Double($0) / Double(last)) }
-            text.colorHex = first
-            text.fill = Paint(hex: first, kind: .linear, stops: stops, angle: gradientAngle ?? 90)
+        if let ramp = gradientPaint {
+            text.colorHex = ramp.hex
+            text.fill = ramp
         }
         if !emphasis.isEmpty {
             var set = text

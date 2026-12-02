@@ -25,6 +25,55 @@ public struct AgentTitleRestyle: Hashable, Sendable {
     public var sounds: Bool?
     /// The moving background's knobs.
     public var knobs: [LiveKnob.ID: Double]
+    /// Which part the in, hold and out below change: its number from 0 or
+    /// its name in read_document's parts. Left out, the part `layer` is.
+    public var part: String?
+    public var partIn: Build?
+    public var partHold: Hold?
+    public var partOut: Build?
+
+    /// One part's in or out, as the Part section's rows set it. `kind` nil
+    /// keeps the kind it has; `removes` takes the in or out away.
+    public struct Build: Hashable, Sendable {
+        public var kind: TitleBuildKind?
+        public var removes = false
+        public var lengthMS: Int?
+        public var delayMS: Int?
+        public var amount: Double?
+        public var direction: TitleDirection?
+        public var curve: EasingCurve?
+        public var unit: TextRevealUnit?
+        public var staggerMS: Int?
+
+        public init(kind: TitleBuildKind? = nil, removes: Bool = false, lengthMS: Int? = nil, delayMS: Int? = nil,
+                    amount: Double? = nil, direction: TitleDirection? = nil, curve: EasingCurve? = nil,
+                    unit: TextRevealUnit? = nil, staggerMS: Int? = nil) {
+            self.kind = kind
+            self.removes = removes
+            self.lengthMS = lengthMS
+            self.delayMS = delayMS
+            self.amount = amount
+            self.direction = direction
+            self.curve = curve
+            self.unit = unit
+            self.staggerMS = staggerMS
+        }
+    }
+
+    /// What a part does while the title is up.
+    public struct Hold: Hashable, Sendable {
+        public var kind: TitleHoldKind?
+        public var amount: Double?
+        public var direction: TitleDirection?
+
+        public init(kind: TitleHoldKind? = nil, amount: Double? = nil, direction: TitleDirection? = nil) {
+            self.kind = kind
+            self.amount = amount
+            self.direction = direction
+        }
+    }
+
+    var touchesPart: Bool { partIn != nil || partHold != nil || partOut != nil }
 
     public init(layer: String, theme: String? = nil, fonts: String? = nil, energy: TitleEnergy? = nil,
                 intensity: Double? = nil, background: TitleBackgroundKind? = nil, showBackground: Bool? = nil,
@@ -42,7 +91,60 @@ public struct AgentTitleRestyle: Hashable, Sendable {
 
     var changesNothing: Bool {
         theme == nil && fonts == nil && energy == nil && intensity == nil && background == nil
-            && showBackground == nil && sounds == nil && knobs.isEmpty
+            && showBackground == nil && sounds == nil && knobs.isEmpty && !touchesPart
+    }
+
+    /// What the Part menu calls each part: what it is for, numbered where
+    /// two share a name.
+    public static func partNames(_ design: TitleDesign) -> [String] {
+        let bases = design.parts.map { $0.name ?? TitlePartTiming.name(of: $0.role) }
+        var seen: [String: Int] = [:]
+        return bases.map { base in
+            seen[base, default: 0] += 1
+            return bases.filter { $0 == base }.count > 1 ? "\(base) \(seen[base] ?? 1)" : base
+        }
+    }
+
+    /// The Part section's rule for a new kind: keep the timing and the way
+    /// it moves, and words that came in a piece at a time keep coming in by
+    /// that piece.
+    static func replaced(_ was: TitleBuild?, with kind: TitleBuildKind, arriving: Bool) -> TitleBuild {
+        var fresh = arriving
+            ? TitleBuild(kind, delayMS: was?.delayMS ?? 0, lengthMS: was?.lengthMS ?? 600)
+            : TitleBuild.off(kind, delayMS: was?.delayMS ?? 0, lengthMS: was?.lengthMS ?? 250)
+        fresh.direction = was?.direction ?? (kind == .wipe || kind == .drawOn ? .right : .up)
+        if arriving, kind.goesByPiece, let was, was.kind.goesByPiece {
+            fresh.unit = was.unit
+            fresh.staggerMS = was.staggerMS
+        }
+        return fresh
+    }
+
+    /// `build` with this change laid on it, or why not.
+    static func built(_ build: TitleBuild?, _ change: Build, arriving: Bool, isText: Bool) -> Result<TitleBuild?, AgentToolError> {
+        let end = arriving ? "partIn" : "partOut"
+        if change.removes { return .success(nil) }
+        var made = build
+        if let kind = change.kind {
+            if kind == .countUp, !(arriving && isText) {
+                return .failure(AgentToolError("restyle_title: countUp is a way in for words with a number in them."))
+            }
+            if build?.kind != kind { made = replaced(build, with: kind, arriving: arriving) }
+        }
+        guard var made else {
+            return .failure(AgentToolError("restyle_title: this part has no \(arriving ? "in" : "out") yet; give \(end) a kind."))
+        }
+        if let ms = change.lengthMS { made.lengthMS = max(1, ms) }
+        if let ms = change.delayMS { made.delayMS = max(0, ms) }
+        if let amount = change.amount { made.amount = amount }
+        if let direction = change.direction { made.direction = direction }
+        if let curve = change.curve { made.curve = curve }
+        if let unit = change.unit {
+            guard arriving, isText else { return .failure(AgentToolError("restyle_title: by is for words coming in.")) }
+            made.unit = unit
+        }
+        if let ms = change.staggerMS { made.staggerMS = max(0, ms) }
+        return .success(made)
     }
 
     /// Whether the theme asked for is the one sampled from the recording.
@@ -119,8 +221,58 @@ extension PhotonzDocument {
             return fail("intensity goes from 0 to 200 percent; 100 is the style's own.")
         }
 
+        var partIndex: Int?
+        var partChange: TitlePart?
+        if call.touchesPart {
+            guard let title = layer(id: id) else { return fail("the title went away.") }
+            let names = AgentTitleRestyle.partNames(recipe.design)
+            if let said = call.part {
+                if let number = Int(said), recipe.design.parts.indices.contains(number) {
+                    partIndex = number
+                } else {
+                    partIndex = names.firstIndex { AgentTitleRestyle.key($0) == AgentTitleRestyle.key(said) }
+                        ?? recipe.design.parts.firstIndex { AgentTitleRestyle.key($0.path) == AgentTitleRestyle.key(said) }
+                }
+                guard partIndex != nil else {
+                    return fail("there is no part \(said); the parts are \(names.enumerated().map { "\($0.offset) \($0.element)" }.joined(separator: ", ")).")
+                }
+            } else if said != id {
+                partIndex = recipe.design.parts.firstIndex { TitleDesign.find($0.path, in: title)?.id == said }
+            }
+            guard let index = partIndex else {
+                return fail("say which part: part, a number from 0 or a name: \(names.joined(separator: ", ")).")
+            }
+            let isText = TitleDesign.find(recipe.design.parts[index].path, in: title)?.text != nil
+            var part = recipe.design.parts[index]
+            if let change = call.partIn {
+                switch AgentTitleRestyle.built(part.in, change, arriving: true, isText: isText) {
+                case .failure(let error): return .failure(error)
+                case .success(let made): part.in = made
+                }
+            }
+            if let change = call.partOut {
+                switch AgentTitleRestyle.built(part.out, change, arriving: false, isText: isText) {
+                case .failure(let error): return .failure(error)
+                case .success(let made): part.out = made
+                }
+            }
+            if let hold = call.partHold {
+                if let kind = hold.kind {
+                    part.hold.kind = kind
+                    if part.hold.amount == 0, kind != .blink { part.hold.amount = kind == .drift ? 16 : 3 }
+                }
+                if let amount = hold.amount { part.hold.amount = amount }
+                if let direction = hold.direction { part.hold.direction = direction }
+            }
+            partIndex = index
+            partChange = part
+        }
+
         var doc = self
         doc.restyleTitle(layerID: id) { recipe in
+            if let index = partIndex, let part = partChange, recipe.design.parts.indices.contains(index) {
+                recipe.design.parts[index] = part
+            }
             if let theme { recipe.theme = theme }
             if let fonts { recipe.fonts = fonts }
             if let energy = call.energy { recipe.energy = energy }
@@ -150,7 +302,7 @@ extension AgentTools {
     static let titleRestyleTools: [AgentTool] = [
         AgentTool(
             name: "restyle_title",
-            description: "Restyle a title page or name card as the panel's Title section does: its theme (colours), font pair, energy (how fast and springy it comes in), intensity, background, a moving background's knobs, and its whoosh. Give the title's id or any part of it. Every field left out stays. read_document gives each back under the title's title settings. One undo step.",
+            description: "Restyle a title as the panel's Title and Part sections do: its theme (colours), font pair, energy, intensity, background, a moving background's knobs, its whoosh, and how one part comes in, holds and goes off. Give the title's id or any part of it. Every field left out stays. read_document gives each back under the title's title settings. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The title's id from add_title or read_document, or any part inside it."],
@@ -169,10 +321,59 @@ extension AgentTools {
                 "backgroundScale": ["type": "number", "minimum": 25, "maximum": 400, "description": "A moving background: how big its shapes are, in percent."],
                 "backgroundShape": ["type": "number", "minimum": 0, "maximum": 100,
                                     "description": .string("A moving background's own knob, 0 to 100: \(LiveLook.allCases.map { "\($0.rawValue) \($0.shapeKnob)" }.joined(separator: ", ")).")],
+                "part": ["anyOf": [["type": "string"], ["type": "integer", "minimum": 0]], "description": "Which part partIn, partHold and partOut change: its number from 0 or its name in read_document's parts (Headline, Subtitle). Left out, the part layer names."],
+                "partIn": buildProperty("How the part comes in. kind none takes it away."),
+                "partHold": ["type": "object", "description": "What the part does while the title is up.", "properties": [
+                    "kind": ["type": "string", "enum": .array(TitleHoldKind.allCases.map { .string($0.rawValue) }),
+                             "description": "drift travels slowly, push grows slowly (a Ken Burns push), blink goes on and off like a cursor."],
+                    "amount": ["type": "number", "description": "drift: how far in points; push: how much it grows in percent."],
+                    "direction": ["type": "string", "enum": .array(TitleDirection.allCases.map { .string($0.rawValue) }), "description": "Which way it drifts."],
+                ], "additionalProperties": false],
+                "partOut": buildProperty("How the part goes off. kind none takes it away."),
             ], required: ["layer"])),
     ]
 
     static let titleRestyleToolNames: Set<String> = Set(titleRestyleTools.map(\.name))
+
+    static func buildProperty(_ words: String) -> AgentJSON {
+        ["type": "object", "description": .string(words), "properties": [
+            "kind": ["type": "string", "enum": .array((["none"] + TitleBuildKind.allCases.map(\.rawValue)).map { .string($0) }),
+                     "description": "fade, rise (travels in), blurIn, scaleFrom, wipe, springPop, drawOn (a line draws itself), frost (glass), maskReveal (words slide up from behind their baseline), trackIn (letters close up), typewriter, swingIn, flipUp, flyInFromDepth, tiltSettle, countUp (a number counts up; in only)."],
+            "lengthSeconds": ["type": "number", "minimum": .number(0.001), "maximum": 5, "description": "How long it takes."],
+            "delaySeconds": ["type": "number", "minimum": 0, "maximum": 5, "description": "In: how long after the title starts it begins. Out: how long before the title ends it is gone."],
+            "amount": ["type": "number", "description": "rise: distance in points; blurIn: blur; scaleFrom and springPop: size in percent; trackIn: spread in percent; swingIn, flipUp, tiltSettle: angle; flyInFromDepth: depth."],
+            "direction": ["type": "string", "enum": .array(TitleDirection.allCases.map { .string($0.rawValue) }), "description": "rise, wipe, drawOn, maskReveal, swingIn, flipUp and flyInFromDepth: which way."],
+            "curve": ["type": "string", "description": .string("The curve it moves on: \(AgentKeyCurve.words).")],
+            "by": ["type": "string", "enum": .array(TextRevealUnit.allCases.map { .string($0.rawValue) }), "description": "Words coming in: whole, or a line, word or letter at a time."],
+            "staggerSeconds": ["type": "number", "minimum": 0, "maximum": 1, "description": "Words coming in by a piece: how long after one starts the next does."],
+        ], "additionalProperties": false]
+    }
+
+    static func build(_ json: AgentJSON?, _ field: String) -> Result<AgentTitleRestyle.Build?, AgentToolError> {
+        guard let json else { return .success(nil) }
+        func fail(_ words: String) -> Result<AgentTitleRestyle.Build?, AgentToolError> { .failure(AgentToolError("restyle_title: \(field) \(words)")) }
+        func ms(_ key: String) -> Int? { json[key]?.doubleValue.map { Int(($0 * 1000).rounded()) } }
+        var build = AgentTitleRestyle.Build(lengthMS: ms("lengthSeconds"), delayMS: ms("delaySeconds"),
+                                            amount: json["amount"]?.doubleValue, staggerMS: ms("staggerSeconds"))
+        if let word = json["kind"]?.stringValue {
+            if word.lowercased() == "none" { build.removes = true }
+            else if let kind = TitleBuildKind.allCases.first(where: { AgentTitleRestyle.key($0.rawValue) == AgentTitleRestyle.key(word) }) { build.kind = kind }
+            else { return fail("kind \(word) is not one; the kinds are none, \(TitleBuildKind.allCases.map(\.rawValue).joined(separator: ", ")).") }
+        }
+        if let word = json["direction"]?.stringValue {
+            guard let direction = TitleDirection(rawValue: word.lowercased()) else { return fail("direction is up, down, left or right.") }
+            build.direction = direction
+        }
+        if let word = json["curve"]?.stringValue {
+            guard let curve = AgentKeyCurve.curve(named: word) else { return fail("curve \(word) is not one; the curves are \(AgentKeyCurve.words).") }
+            build.curve = curve
+        }
+        if let word = json["by"]?.stringValue {
+            guard let unit = TextRevealUnit(rawValue: word.lowercased()) else { return fail("by is whole, line, word or letter.") }
+            build.unit = unit
+        }
+        return .success(build)
+    }
 
     static func titleRestyleRequest(_ name: String, _ args: [String: AgentJSON],
                                     document: String?) -> Result<AgentRequest, AgentToolError> {
@@ -194,8 +395,27 @@ extension AgentTools {
         for (field, knob) in AgentTitleRestyle.knobFields {
             if let value = args[field]?.doubleValue { call.knobs[knob] = value }
         }
+        call.part = args["part"]?.stringValue ?? args["part"]?.intValue.map(String.init)
+        switch (build(args["partIn"], "partIn"), build(args["partOut"], "partOut")) {
+        case (.failure(let error), _), (_, .failure(let error)): return .failure(error)
+        case (.success(let partIn), .success(let partOut)):
+            call.partIn = partIn
+            call.partOut = partOut
+        }
+        if let hold = args["partHold"] {
+            var made = AgentTitleRestyle.Hold(amount: hold["amount"]?.doubleValue)
+            if let word = hold["kind"]?.stringValue {
+                guard let kind = TitleHoldKind(rawValue: word.lowercased()) else { return fail("partHold kind is none, drift, push or blink.") }
+                made.kind = kind
+            }
+            if let word = hold["direction"]?.stringValue {
+                guard let direction = TitleDirection(rawValue: word.lowercased()) else { return fail("partHold direction is up, down, left or right.") }
+                made.direction = direction
+            }
+            call.partHold = made
+        }
         guard !call.changesNothing else {
-            return fail("say theme, fonts, energy, intensity, background, showBackground, sounds or a background knob.")
+            return fail("say theme, fonts, energy, intensity, background, showBackground, sounds, a background knob, partIn, partHold or partOut.")
         }
         return .success(.restyleTitle(document: document, call: call))
     }
@@ -221,6 +441,45 @@ extension AgentDocumentRead {
         public var backgroundShape: Double?
         /// What a moving background's own knob does for this look.
         public var backgroundShapeName: String?
+        /// Each part, its number the one restyle_title's part takes.
+        public var parts: [PartRead]?
+    }
+
+    /// One part of a title: how it comes in, holds and goes off.
+    public struct PartRead: Codable, Hashable, Sendable {
+        public var part: Int
+        public var name: String
+        public var `in`: BuildRead?
+        public var hold: HoldRead?
+        public var out: BuildRead?
+    }
+
+    public struct BuildRead: Codable, Hashable, Sendable {
+        public var kind: String
+        public var lengthSeconds: Double
+        public var delaySeconds: Double?
+        public var amount: Double?
+        public var direction: String?
+        public var curve: String
+        public var by: String?
+        public var staggerSeconds: Double?
+
+        init(_ build: TitleBuild) {
+            kind = build.kind.rawValue
+            lengthSeconds = AgentDocumentRead.seconds(build.lengthMS)
+            delaySeconds = build.delayMS > 0 ? AgentDocumentRead.seconds(build.delayMS) : nil
+            amount = TitleBuildKind.takesAmount(build.kind) ? AgentDocumentRead.tidy(build.amount) : nil
+            direction = TitleBuildKind.takesDirection(build.kind) ? build.direction.rawValue : nil
+            curve = AgentKeyCurve.word(build.curve)
+            by = build.unit?.rawValue
+            staggerSeconds = build.staggerMS.map(AgentDocumentRead.seconds)
+        }
+    }
+
+    public struct HoldRead: Codable, Hashable, Sendable {
+        public var kind: String
+        public var amount: Double?
+        public var direction: String?
     }
 
     public static func title(of layer: PhotonzCore.Layer, in document: PhotonzDocument) -> TitleRead? {
@@ -236,6 +495,44 @@ extension AgentDocumentRead {
             read.backgroundShape = tidy(live.shape)
             read.backgroundShapeName = live.look.shapeKnob
         }
+        let names = AgentTitleRestyle.partNames(recipe.design)
+        let parts = recipe.design.parts.enumerated().map { index, part in
+            PartRead(part: index, name: names[index], in: part.in.map(BuildRead.init),
+                     hold: part.hold.kind == .none ? nil : HoldRead(
+                        kind: part.hold.kind.rawValue,
+                        amount: part.hold.kind == .blink ? nil : tidy(part.hold.amount),
+                        direction: part.hold.kind == .drift ? part.hold.direction.rawValue : nil),
+                     out: part.out.map(BuildRead.init))
+        }
+        read.parts = parts.isEmpty ? nil : parts
         return read
+    }
+}
+
+extension TitleBuildKind {
+    /// Whether words coming in this way can come a line, word or letter at a
+    /// time: the Part section's By row.
+    public var goesByPiece: Bool {
+        switch self {
+        case .fade, .rise, .blurIn, .maskReveal, .trackIn, .typewriter: true
+        case .swingIn, .flipUp, .flyInFromDepth, .tiltSettle: true
+        case .scaleFrom, .wipe, .springPop, .drawOn, .frost, .countUp: false
+        }
+    }
+}
+
+extension TitleBuildKind {
+    /// Whether the Part section shows an amount for this kind.
+    static func takesAmount(_ kind: TitleBuildKind) -> Bool {
+        switch kind {
+        case .rise, .blurIn, .scaleFrom, .springPop, .trackIn, .swingIn, .flipUp, .tiltSettle, .flyInFromDepth: true
+        case .fade, .wipe, .drawOn, .frost, .maskReveal, .typewriter, .countUp: false
+        }
+    }
+
+    /// Whether the Part section shows a direction for this kind.
+    static func takesDirection(_ kind: TitleBuildKind) -> Bool {
+        kind == .rise || kind == .wipe || kind == .drawOn || kind == .maskReveal
+            || kind == .swingIn || kind == .flipUp || kind == .flyInFromDepth
     }
 }

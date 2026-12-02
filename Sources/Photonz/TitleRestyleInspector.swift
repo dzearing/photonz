@@ -436,13 +436,7 @@ struct TitlePartInspector: View {
     private var inHandIsText: Bool { editorState.titlePartInHand?.piece.text != nil }
 
     /// Whether a kind of in can bring words in by line, word or letter.
-    static func goesByPiece(_ kind: TitleBuildKind) -> Bool {
-        switch kind {
-        case .fade, .rise, .blurIn, .maskReveal, .trackIn, .typewriter: true
-        case .swingIn, .flipUp, .flyInFromDepth, .tiltSettle: true
-        case .scaleFrom, .wipe, .springPop, .drawOn, .frost, .countUp: false
-        }
-    }
+    static func goesByPiece(_ kind: TitleBuildKind) -> Bool { kind.goesByPiece }
 
     static let staggers = [20, 30, 40, 50, 60, 80, 100, 120, 150, 200]
 

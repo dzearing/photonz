@@ -23776,3 +23776,12 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - `restyle_title` (`AgentTitleRestyle.swift`): the Title section's theme, font pair, energy, intensity, background (the nine moving looks, solid, gradient, glass), the moving look's knobs and the whoosh, on a title or any part of it. `set_captions` (`AgentCaptionsLook.swift`): a style tile then every Captions and Text row, through `CaptionLookControl.set`. `read_document` gives `title`, `captions` and a colour grade's five values back.
 - Panel controls an agent cannot reach: 203 -> 173 (`AgentReachTests`). Drill `Scripts/agent-reel-reach-drill.mjs` 31 of 31 on the probe; skill's Making a reel names both tools.
 - Audit `queue/audits/2026-12-01-reel-reach-titles-captions.json`. Task stays open for: a title part's own in/hold/out, saved caption styles, click style, camera values, gradient fill, ramp blend, fade and level curves, EQ.
+
+## 2026-12-02 — Agents reach the last reel settings (every-reel-feature, slice 4)
+
+- set_sound: EQ, compressor, noise reduction, a curve per level stretch; the cleaned copy starts as the Audio Effects rows start it.
+- New set_clip (click look, a fade's curve, a ramp's blend), set_camera (values or keys at a moment, ease, curve, reset), set_mask (Masked by, chroma key).
+- restyle_title: one part's in, hold and out (part by number, name or the piece itself); title read-back lists parts.
+- set_layer gradient now fills a box, oval or path; read_document gives the ramp back.
+- AgentReachTests panel not-yet 173 -> 133; drill 44 of 44 on the probe. Skill's Making a reel reaches for all of it.
+- Next: transitions' direction/hold/motion blur for agents rides with transitions-that-feel-expensive; stale tools/list after an update filed (an-agent-sees-the-new-tools-the-first-time-it-st).

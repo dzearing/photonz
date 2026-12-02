@@ -137,6 +137,9 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var strokeWidth: Double
         public var fill: String?
         public var caption: String?
+        /// A gradient fill's colours, first to last (set_layer gradient).
+        public var gradient: [String]?
+        public var gradientAngle: Double?
     }
 
     public struct Path: Codable, Hashable, Sendable {
@@ -147,6 +150,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var fill: String?
         /// The medium the line is painted with, when it is brushed.
         public var brush: String?
+        public var gradient: [String]?
+        public var gradientAngle: Double?
     }
 
     /// A paint layer: how many strokes it holds and the media they were
@@ -214,6 +219,10 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         /// The settings of its grain, motion blur, glow and blur, in the
         /// words set_effect takes.
         public var effectSettings: [EffectSettings]?
+        /// Cut to the layer under it: shape or brightness (set_mask).
+        public var maskedBy: String?
+        /// A colour keyed out of it (set_mask).
+        public var key: KeyRead?
         /// A lens's settings, in the words add_lens takes.
         public var lens: LensRead?
         /// A title's theme, fonts, energy and background, in the words
@@ -384,6 +393,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         /// Each piece's speed and where it runs, when any piece is not as
         /// recorded: set_speed, a held frame, a ramp.
         public var speeds: [Piece]?
+        /// A recording's click effect, once anybody set it (set_clip).
+        public var clicks: ClicksRead?
     }
 
     /// One piece of a retimed clip, on the video's clock.
@@ -396,6 +407,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var holdsFrame: Bool?
         /// Its speed ramps between stops (add_speed_stop).
         public var ramped: Bool?
+        /// A ramp's Between stops: ramp or hold (set_clip rampBlend).
+        public var blend: String?
     }
 
     static func speeds(of layer: PhotonzCore.Layer) -> [Piece]? {
@@ -407,7 +420,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
             return Piece(inSeconds: seconds(start), outSeconds: seconds(start + piece.lengthMS),
                          speedPercent: piece.isHeld ? nil : piece.speedPercent,
                          holdsFrame: piece.isHeld ? true : nil,
-                         ramped: piece.speedRamp != nil ? true : nil)
+                         ramped: piece.speedRamp != nil ? true : nil,
+                         blend: piece.speedRamp?.blend.rawValue)
         }
     }
 
@@ -461,6 +475,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
     public var playheadSeconds: Double?
     /// A picture's lap, once it has one.
     public var lap: Lap?
+    /// The camera, when it has been moved (set_camera).
+    public var camera: CameraRead?
     public var canUndo: Bool
     public var canRedo: Bool
     /// Every layer in the document, nested ones included.
@@ -514,6 +530,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         let wanted = Set(context.selected)
         let picked = wanted.isEmpty ? [] : document.allLayers.filter { wanted.contains($0.id) }
         read.selected = picked.isEmpty ? nil : picked.map { Picked(id: $0.id.uuidString, name: cut($0.name)) }
+        read.camera = camera(of: document, atMS: context.playheadMS)
         if !hasTime, let lap = document.keyLap {
             read.lap = Lap(seconds: seconds(document.motionCycleLengthMS), loop: lap.repeats)
         }
@@ -563,7 +580,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
                     sourceInSeconds: time.sourceInMS > 0 ? seconds(time.sourceInMS) : nil,
                     pieces: pieces > 1 ? pieces : nil,
                     zooms: (layer.zooms?.isEmpty ?? true) ? nil : layer.zooms?.count,
-                    sound: sound(of: layer), fade: fade(of: layer), speeds: speeds(of: layer))
+                    sound: sound(of: layer), fade: fade(of: layer), speeds: speeds(of: layer),
+                    clicks: clicks(of: layer))
     }
 
     /// The layers top first, spending `budget` as they are listed.
@@ -623,6 +641,17 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         return Pivot(x: Double(pivot.unit.x), y: Double(pivot.unit.y), artboard: pivot.isOnArtboard ? true : nil)
     }
 
+    /// A fill's ramp, first to last, where it draws one.
+    static func ramp(_ paint: Paint?) -> [String]? {
+        guard let paint, paint.isGradient else { return nil }
+        return paint.orderedStops.map(\.hex)
+    }
+
+    static func rampAngle(_ paint: Paint?) -> Double? {
+        guard let paint, paint.isGradient, paint.kind == .linear || paint.kind == .angular else { return nil }
+        return tidy(paint.angle)
+    }
+
     private static func summarize(_ layer: PhotonzCore.Layer, in document: PhotonzDocument, looks: LookNames,
                                   budget: inout Int) -> Layer {
         let style = layer.style
@@ -646,6 +675,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         if !flips.isEmpty { node.flipped = flips }
         node.keyed = keyed(layer, in: document)
         node.effectSettings = effectSettings(of: layer)
+        node.maskedBy = layer.style.matte?.rawValue
+        node.key = key(of: layer)
         node.lens = lens(of: layer)
         node.title = title(of: layer, in: document)
         node.captions = captions(of: layer)
@@ -688,11 +719,13 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         case .annotation(let shape):
             node.shape = Shape(shape: shape.shape.rawValue, stroke: shape.colorHex,
                                strokeWidth: tidy(shape.strokeWidth), fill: shape.fillColorHex,
-                               caption: shape.caption.map(cut))
+                               caption: shape.caption.map(cut),
+                               gradient: ramp(shape.fill), gradientAngle: rampAngle(shape.fill))
         case .path(let path):
             node.path = Path(anchors: path.anchors.count, closed: path.isClosed, stroke: path.colorHex,
                              strokeWidth: tidy(path.strokeWidth), fill: path.fillColorHex,
-                             brush: path.brush?.medium.rawValue)
+                             brush: path.brush?.medium.rawValue,
+                             gradient: ramp(path.fill), gradientAngle: rampAngle(path.fill))
         case .group(let group):
             node.layout = group.layout.map(Layout.make)
             node.look = looks.look(of: group)

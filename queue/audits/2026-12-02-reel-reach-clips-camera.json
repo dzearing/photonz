@@ -1,0 +1,48 @@
+{
+  "feature": "The last reel settings an agent could not reach",
+  "epic": "video-sizzle",
+  "summary": "An agent making a reel can now set how a recording's clicks look, the curve a picture fade runs on, how a speed ramp blends, the camera (a push in keyed over time on a curve), one part of a title's own in, hold and out, a sound's EQ, compressor and noise reduction with a curve on each stretch of its level line, a gradient fill on a box, a mask or a green screen key on a layer, and a shadow, border or grade switched off and on. read_document gives every one back.",
+  "setup": "Any agent session with the Photonz skill and tools, on Photonz Dev once it has today's main. No switch changed from Next's defaults. Proved on the probe by Scripts/agent-reel-reach-drill.mjs (44 of 44) and a 10 s sample built with the tools alone.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Ask your agent: make a 10 second reel from a screen recording on a moving backdrop, with the camera slowly pushing in, a yellow pulse at each click, and a title at the end whose headline springs in.",
+      "shot": "2026-12-02-reel-reach-clips-camera-sheet.png",
+      "shotNote": "Frames of the exported video at 0.3, 2.1, 4, 6, 7.2 and 9 s, not window captures."
+    },
+    {
+      "do": "Look at a click moment up close: the pulse is the colour you asked for, see-through over the picture.",
+      "shot": "2026-12-02-reel-reach-click-pulse.png"
+    },
+    {
+      "do": "Open the result in Photonz Dev, click the recording and read the panel's Clicks rows: Style Pulse, Size Large."
+    },
+    {
+      "do": "Click the title, pick its Headline in the Part menu: In Spring Pop, Hold Push."
+    },
+    {
+      "do": "Click the frame and read the Camera section, then play: the camera keys on the timeline ease out into the push."
+    },
+    {
+      "do": "Pick the music clip and open Audio Effects: EQ and Compressor are on it, as the agent set them."
+    },
+    {
+      "do": "Watch the Reels page entry 'Built with set_clip, set_camera, restyle_title part and set_sound effects'."
+    }
+  ],
+  "evaluate": [
+    "Does the camera push read as one move of the whole frame, the way a person would key it in the Camera section?",
+    "Is a see-through pulse in the brand's colour enough to mark a click in a reel, or should an agent reach for the ripple first?",
+    "When an agent gives a title's headline its own way in, does the title still feel like one designed piece?",
+    "Should an agent put an EQ and compressor on every voice over by habit, as the skill now says?"
+  ],
+  "rough": [
+    "Pictures here are frames of the video the tools exported, not screenshots of the window: this work is agent tools and has no window of its own to photograph.",
+    "The sample's recording is a test pattern, so it says nothing about how clicks read on a real app screen.",
+    "Part numbers follow the title's own order, so part 0 of a title page is its background; an agent has to read the parts' names first (the sample's first try sprang the background in). Naming a part by its name (Headline, Subtitle) avoids it.",
+    "The camera keeps one key per value where only one was given: x keyed once at 6 s holds 60 the whole reel rather than moving, which is what a person's single key does too.",
+    "A saved caption style is left out on purpose: it keeps a look in the person's own Library for their next video, and set_captions dresses captions in any look directly.",
+    "set_mask needs the key's colour named; the panel's Key It reads the wall's colour off the picture by itself. An agent reads it off a video_frame.",
+    "Panel controls still out of an agent's reach: 133, down from 173 this morning (9 of the drop were text rows set_layer already reached and the table listed wrongly). The reel-adjacent ones left are a transition's direction, hold and motion blur, a zoom's own ease in and out, and a text layer's font and alignment once made; a motion row's start and repeat belong to a picture's own lap, not a video. The rest are pictures and components work (charts, components, measurements, saved styles)."
+  ]
+}

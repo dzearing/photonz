@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-12-02T00:19:32.669Z",
+  "updated": "2026-12-02T01:37:32.197Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -183,8 +183,52 @@
     {
       "t": "2026-12-02T00:19:32.668Z",
       "note": "Slice shipped in 22b3c1aa4: restyle_title, set_captions, title/captions/grade read-back; drill 31 of 31, suite green, audit queue/audits/2026-12-01-reel-reach-titles-captions.json. Item 2 still open: a title part's own in/hold/out, saved caption styles, click style, camera values, gradient fill, ramp blend, fade and level curves, EQ."
+    },
+    {
+      "t": "2026-12-02T00:20:06.328Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T01:35:19.751Z",
+      "note": "Slice 4: set_sound eq, compressor, noiseReduction and a curve on each level point; set_clip (Clicks on, style, colour, size; a picture fade's curve; a ramp's Between stops); set_camera (perspective, depth, x, y as the camera's own or as keys at seconds, ease, the move's curve, reset); restyle_title part, partIn, partHold, partOut (the Part section's In, Hold and Out with length, delay, amount, direction, curve, by, stagger); set_layer gradient and gradientAngle now fill a box, oval or path; set_mask (Masked by shape or brightness, a chroma key's colour, tolerance, softness, spill). read_document gives each back: a clip's clicks, fade curve, ramp blend; the camera; a title's parts; a shape's gradient; a layer's maskedBy and key; a sound's eq, compressor, noise and segment curves."
+    },
+    {
+      "t": "2026-12-02T01:35:19.822Z",
+      "note": "Adversarial pass: a first-time agent finds these from the tool list (each a tool, or a field of the tool it already uses for that thing: set_sound, restyle_title, set_layer) and from the skill's Making a reel. A part named by number hit the title's background in my own sample (part 0), so the skill says to name parts and parts read back with names. Key It reads the wall's colour off the picture for a person; an agent names the colour (read off video_frame)."
+    },
+    {
+      "t": "2026-12-02T01:35:19.894Z",
+      "note": "Chose a new set_clip over more run_command options because clicks, fade curve and ramp blend are settings of one clip with no menu row; chose set_camera over set_keys cameraX because the camera is the document's, not a layer's, and set_keys needs a layer; chose set_layer's existing gradient field for a box's fill over a new fillGradient so words and boxes say it the same way."
+    },
+    {
+      "t": "2026-12-02T01:35:19.964Z",
+      "note": "Chose to leave saved caption styles out (leftOut in AgentReachTests): saving keeps a look in the person's own Library for their next video, and set_captions sets any look directly."
+    },
+    {
+      "t": "2026-12-02T01:35:20.034Z",
+      "note": "Reach table: panel not-yet pin 173 -> 133 (31 reached this slice; 9 text rows set_layer already reached were listed wrongly: Weight, Tracking, Leading and six reveal rows); right-click pin 13 -> 10."
+    },
+    {
+      "t": "2026-12-02T01:35:20.102Z",
+      "note": "Proof: Scripts/agent-reel-reach-drill.mjs 44 of 44 on the probe; a 10 s sample built with the tools alone (Reels page, sample). Looked at queue/audits/2026-12-02-reel-reach-clips-camera-sheet.png (camera push visible 0.3 -> 6 s, title legible white on navy at 7.2 and 9 s) and 2026-12-02-reel-reach-click-pulse.png (yellow pulse, see-through over blue, at the added clicks). Scripts/test.sh green; the run before had only IconPreviewRenderTests' strip budget red under load, folded into the-moving-icon-preview-speed-check-passes-on-a."
+    },
+    {
+      "t": "2026-12-02T01:35:20.174Z",
+      "note": "Filed an-agent-sees-the-new-tools-the-first-time-it-st (p2, reproduced): after a rebuild the MCP helper answers tools/list from the old app's saved handshake until the new app runs. Folded transition Direction, Motion blur, At the cut and Hold for agents into transitions-that-feel-expensive-a-modern-set-wit, which reworks that panel."
+    },
+    {
+      "t": "2026-12-02T01:35:20.243Z",
+      "note": "Left rough (below the bar): a zoom's own Ease In, Ease Out and curves apart (ZoomInspector rows) have no agent field; a text layer's font and alignment after it is made; a motion row's start and repeat (a picture's own lap, not a video). The camera holds a value keyed once at one moment for the whole video, as a person's single key does."
+    },
+    {
+      "t": "2026-12-02T01:35:20.312Z",
+      "note": "Item 2 met: every feature the item 1 table marked Not reachable or Workaround for a reel now has a tool or a field and reads back (level segment curve, EQ, compressor, noise strength, grade values, ramp blend, fade curve, click style/size/colour, live title backgrounds and restyle, caption look, the 3D camera, gradient fill, masks and chroma keys). The table's Turning a shadow, border or grade off and on stays a workaround (remove_effect)."
+    },
+    {
+      "t": "2026-12-02T01:37:32.196Z",
+      "note": "Also: set_effect on now switches a shadow, border or colour grade off and on as its row's switch does (it refused before, the table's one Workaround row), read back as on false in effectSettings. On the table's motion row: a key's start and length move with set_keys and change_keys; the row's repeat and pivot stay as left rough."
     }
   ],
-  "started": "2026-12-01T23:30:43.754Z",
+  "started": "2026-12-02T00:20:06.327Z",
   "walks": []
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.407Z",
-  "updated": "2026-12-01T13:50:32.074Z",
+  "updated": "2026-12-02T01:34:49.155Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nToday's kinds: dissolve, dipToBlack, dipToWhite, push, wipe, blurThrough, flip, cube, swing, doorway, revolve, pushInDepth. set_transition takes a curve through run_command set_transition_curve (Linear to Ease out expo). The 3D kinds' bugs (covering at once, black void, framing lost) are 3d-transitions-ease-in-and-out, filed beside this: fix there, not twice. Motion blur on moving layers is part of motion-that-feels-like-apple-springs-speed-ramps; share the implementation.",
@@ -89,6 +89,10 @@
     {
       "t": "2026-12-01T13:50:32.073Z",
       "note": "seq 90 -> 100"
+    },
+    {
+      "t": "2026-12-02T01:34:49.154Z",
+      "note": "From every-reel-feature-photonz-already-has-is-reacha (2026-12-02): an agent's set_transition takes only kind and lengthSeconds; the panel's Direction, Motion blur, At the cut (which side the overlap sits) and Hold on colour have no way in for an agent (AgentReachTests panel table, TransitionInspector rows still notYet). When this task reworks the set, give set_transition those fields and read them back in read_document's cuts, so agent-made reels get the expensive versions too."
     }
   ]
 }

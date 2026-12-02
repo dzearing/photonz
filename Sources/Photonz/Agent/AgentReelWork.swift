@@ -23,6 +23,23 @@ enum AgentReelWork {
             return try await restyleTitle(AgentDocuments.editor(id).get(), call)
         case .setCaptions(let id, let call):
             return try setCaptions(AgentDocuments.editor(id).get(), call)
+        case .setClip(let id, let call):
+            return try setClip(AgentDocuments.editor(id).get(), call)
+        case .setCamera(let id, let call):
+            return try setCamera(AgentDocuments.editor(id).get(), call)
+        case .setMask(let id, let call):
+            var probe = try AgentWork.document(of: AgentDocuments.editor(id).get())
+            let editor = try AgentDocuments.editor(id).get()
+            let layer: UUID
+            switch probe.agentSetMask(call) {
+            case .failure(let error): throw Failure(error.message)
+            case .success(let done): layer = done
+            }
+            if probe != editor.document {
+                editor.perform { doc in _ = doc.agentSetMask(call) }
+                editor.documentMomentChanged()
+            }
+            return AgentDrawingWork.drawn(layer, in: editor)
         default:
             throw Failure("That is not a reel tool.")
         }
@@ -44,6 +61,11 @@ enum AgentReelWork {
         if editor.isClipLocked(id) { throw Failure("set_sound: it is on a locked track.") }
         editor.setSoundLevels([id: level])
         guard let layer = editor.document?.layer(id: id) else { throw Failure("set_sound: the sound went away.") }
+        // An EQ, a compressor or noise reduction is heard from a copy made
+        // with them, started now as the Audio Effects rows start it.
+        if let played = layer.playedSound, played.cleaning != nil {
+            SoundLibrary.shared.clean(played, waitingFirst: false)
+        }
         return .json(Sounded(layer: id.uuidString, name: layer.name, sound: AgentDocumentRead.sound(of: layer)))
     }
 
@@ -158,5 +180,45 @@ enum AgentReelWork {
         guard let document = editor.document else { throw Failure("set_captions: the document went away.") }
         let look = id.flatMap { document.layer(id: $0)?.captionsLook } ?? document.captionLook ?? .standard
         return .json(Captioned(layer: id?.uuidString, captions: AgentDocumentRead.captionsRead(look)))
+    }
+
+    struct Clipped: Encodable {
+        let layer: String
+        let name: String
+        let clicks: AgentDocumentRead.ClicksRead?
+        let fade: AgentDocumentRead.Fade?
+        let speeds: [AgentDocumentRead.Piece]?
+    }
+
+    /// A clip's Clicks rows, Fades curve and Between stops
+    /// (`AgentClipReach.swift`). The clicks the recording kept are read
+    /// beside its file, as the Clicks switch reads them.
+    private static func setClip(_ editor: EditorState, _ call: AgentClipCall) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        guard let id = UUID(uuidString: call.layer), probe.layer(id: id) != nil else {
+            throw Failure("set_clip: there is no layer \(call.layer). read_document lists each track's clips with their ids.")
+        }
+        if editor.isClipLocked(id) { throw Failure("set_clip: it is on a locked track.") }
+        let recorded = editor.recordedPointerTrack(ofClip: id)?.clicks
+        if case .failure(let error) = probe.agentSetClip(call, recorded: recorded) { throw Failure(error.message) }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentSetClip(call, recorded: recorded) }
+            editor.documentMomentChanged()
+        }
+        guard let layer = editor.document?.layer(id: id) else { throw Failure("set_clip: the clip went away.") }
+        let read = AgentDocumentRead.clipRead(of: layer)
+        return .json(Clipped(layer: id.uuidString, name: layer.name, clicks: read.clicks, fade: read.fade, speeds: read.speeds))
+    }
+
+    /// The Camera section's values, keys and curve.
+    private static func setCamera(_ editor: EditorState, _ call: AgentCameraCall) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        if case .failure(let error) = probe.agentSetCamera(call) { throw Failure(error.message) }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentSetCamera(call) }
+            editor.documentMomentChanged()
+        }
+        guard let document = editor.document else { throw Failure("set_camera: the document went away.") }
+        return .json(AgentDocumentRead.cameraAnswer(of: document, atMS: editor.documentTimeMS))
     }
 }

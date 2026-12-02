@@ -135,7 +135,8 @@ for these, each a technique that works on any footage:
    backdrop first: `add_clip` `background` (Aurora, Light Leaks, Liquid Gradient and
    the rest: a moving one) with `behind: true` and `lengthSeconds` the whole reel lays
    it under every picture track in one call. For a flat or gradient fill instead,
-   `add_shape` a rectangle over the whole frame, then `run_command add_track_below`
+   `add_shape` a rectangle over the whole frame (`set_layer` `gradient` with two or
+   three brand colours and `gradientAngle` makes it a ramp), then `run_command add_track_below`
    V1 (its answer's `addedTracks` gives the id) and `move_clip` it there. Put each
    recording on with `add_clip` `seconds` and
    `lengthSeconds` (it keeps that much of its start and covers nothing after), then
@@ -151,7 +152,9 @@ for these, each a technique that works on any footage:
 2. **Point the eye.** `add_lens` `does: spotlight` round the one control that matters
    (`shape: ellipse`, `dim` 60 to 75, `feather` 30 or more), for just the seconds it
    matters. `run_command punch_in` or `add_zoom` push in on it; `apply_zooms` follows
-   the recorded clicks; `run_command show_click_effects` marks each click. For a
+   the recorded clicks; `set_clip` `clicks: true` marks each click a recording kept,
+   in the brand's accent (`clickColor`), `clickStyle` ripple for a tap, pulse for a
+   press that matters, spotlight to dim the rest round it. For a
    product shot (a window turned in space on a set, the way launch films show an
    app), `add_pointer` puts a big glass pointer over it that flies in turning,
    presses each spot and sends a ring out: give `clicks` (`seconds`, `x`, `y`, the
@@ -161,7 +164,11 @@ for these, each a technique that works on any footage:
 3. **Moves that land.** `set_keys` scale, position, opacity, blur or `rotationY` with
    curves that settle: `Ease out expo` for a quick arrival, `Ease out back` for a
    small overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:
-   a slow push of 100 to 104 percent across a held shot keeps it alive.
+   a slow push of 100 to 104 percent across a held shot keeps it alive. For a move
+   through the whole frame, move the camera instead of every layer: `set_camera`
+   `seconds` 1 `depth` 0, then `seconds` 4 `depth` 300 with `curve` `Ease out`,
+   pushes in on everything at once, and layers turned in 3D (`set_layer` `swing`,
+   `tip`, `depth`) part around it.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,
@@ -172,9 +179,18 @@ for these, each a technique that works on any footage:
    reel and calm for a quiet one, and a moving `background` (aurora, lightRays,
    liquidGradient and the rest) with `backgroundSpeed` slowed to 40 to 70 under a
    still end card so it breathes rather than busies. Every title of one reel wears the
-   same theme and fonts.
-5. **Time.** `run_command set_speed` and `add_speed_stop` ramp a dull stretch;
-   `freeze_frame` holds the reveal. `set_transition` on each cut, one kind for the
+   same theme and fonts. For footage inside big words, put the words on the track
+   under the footage and `set_mask` the footage `maskedBy` shape; a talking head shot
+   on a green screen loses its wall with `set_mask` `key` `color` (the wall's colour,
+   read off a `video_frame`). Give each part its own beat with `restyle_title` `part` (a
+   name or number from the title's `parts` in `read_document`): the headline
+   `partIn` `kind` maskReveal `by` word, the line under it a `delaySeconds` later,
+   and `partHold` `kind` push `amount` 3 on the end card so it keeps moving while
+   it holds.
+5. **Time.** `run_command set_speed` and `add_speed_stop` ramp a dull stretch
+   (`set_clip` `rampBlend` ramp glides between the speeds, hold jumps);
+   `freeze_frame` holds the reveal. A fade from `run_command set_fade` lands softer
+   on `set_clip` `fadeCurve` `Ease out`. `set_transition` on each cut, one kind for the
    whole reel unless a moment calls for a change.
 6. **Finish.** `run_command add_color_grade` (then `set_keys` gradeContrast,
    gradeSaturation, gradeTemperature on it; `read_document` gives its values back
@@ -194,7 +210,10 @@ for these, each a technique that works on any footage:
    cut on the `beats` it answers. Only when the music model is not set up (its
    answer says so; Settings > Music downloads it once), `add_clip` a loop with
    `seconds` 0 and `untilSeconds` the reel's end instead. Then `set_sound`
-   `fadeInSeconds`, and a `level` that dips 10 to 14 dB under a voice. Silence a
+   `fadeInSeconds`, and a `level` that dips 10 to 14 dB under a voice, each point's
+   `curve` `Ease in out` so the dip glides rather than steps. A voice over sounds
+   finished with `set_sound` `eq` (`lowCutHz` 80 to 100), `compressor` (`ratio` 3)
+   and `noiseReduction` light. Silence a
    recording's own sound with `set_sound` `volumeDB` -96. With captions,
    `run_command duck_under_speech` lowers the music under the voice, and
    `set_captions` dresses them for a reel rather than a lecture: `style` boldPop or
@@ -212,7 +231,8 @@ for these, each a technique that works on any footage:
    music round it (`set_sound` `volumeDB`, then listen to the export).
 8. **Check like a viewer.** `contact_sheet` across the whole reel, `video_frame` on the
    hook, the peak and the end card, and `read_document` to confirm each clip's
-   `sound`, `fade`, `speeds`, each title's `title` settings and times. Fix what reads wrong, then `export` mp4, and
+   `sound`, `fade`, `speeds` and `clicks`, each title's `title` settings and parts,
+   the `camera`, and times. Fix what reads wrong, then `export` mp4, and
    `run_command save_as` with a `path` ending in .photonz so the edit itself is kept
    and can be opened and changed later.
 

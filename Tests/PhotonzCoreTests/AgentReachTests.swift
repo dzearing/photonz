@@ -140,7 +140,7 @@ struct AgentReachTests {
         CaptionStyleInspector.swift › Current word shadow | set_captions.wordShadow
         CaptionStyleInspector.swift › Current word speed | set_captions.speedSeconds
         CaptionStyleInspector.swift › Lines | set_captions.lines
-        CaptionStyleInspector.swift › Save caption style | notYet: a saved caption style
+        CaptionStyleInspector.swift › Save caption style | leftOut: keeps a look in the person's own Library for their next video; set_captions dresses captions in any look directly
         CaptionStyleInspector.swift › Show | set_captions.show
         CaptionStyleInspector.swift › Word colour | set_captions.wordColor
         CaptionStyleInspector.swift › Word glow | set_captions.wordGlow
@@ -161,10 +161,10 @@ struct AgentReachTests {
         ChipStyleTiles.swift › Custom | set_layer.stroke
         ChipStyleTiles.swift › Marker \\(marker.title) | set_layer.marker
         ChipStyleTiles.swift › Reset Colors | set_layer.stroke
-        ClickEffectRows.swift › Click Style | notYet: how clicks look on a recording
-        ClickEffectRows.swift › Clicks | notYet: how clicks look on a recording
-        ClickEffectRows.swift › Color | notYet: how clicks look on a recording
-        ClickEffectRows.swift › Size | notYet: how clicks look on a recording
+        ClickEffectRows.swift › Click Style | set_clip.clickStyle
+        ClickEffectRows.swift › Clicks | set_clip.clicks
+        ClickEffectRows.swift › Color | set_clip.clickColor
+        ClickEffectRows.swift › Size | set_clip.clickSize
         ColorGradeEffectRows.swift › Grade \\(grade.label) | notYet: a colour grade's settings
         ColorStylePanel.swift › body: Button() | notYet: changing a saved style itself (its colour, what it is for, its name, removing it)
         ColorStylePanel.swift › body: Toggle(role.title) | notYet: changing a saved style itself (its colour, what it is for, its name, removing it)
@@ -223,12 +223,12 @@ struct AgentReachTests {
         ComponentPanel.swift › Variant name | notYet: renaming a component or a variant
         ComponentPanel.swift › versionRow: SegmentedControl(row.name) | notYet: a placed copy's variant, words, colours and room
         ComponentPanel.swift › versionRow: SegmentedControl(variantName) | notYet: a placed copy's variant, words, colours and room
-        CompositingInspector.swift › choice: Button() | notYet: masks and chroma keys
-        CompositingInspector.swift › Key | notYet: masks and chroma keys
-        CompositingInspector.swift › Key It | notYet: masks and chroma keys
-        CompositingInspector.swift › Key It Again | notYet: masks and chroma keys
-        CompositingInspector.swift › Masked by | notYet: masks and chroma keys
-        CompositingInspector.swift › slider: LayerStyleSlider(layerIDs: selection.layerIDs) | notYet: masks and chroma keys
+        CompositingInspector.swift › choice: Button() | set_mask.maskedBy
+        CompositingInspector.swift › Key | set_mask.key
+        CompositingInspector.swift › Key It | set_mask.key
+        CompositingInspector.swift › Key It Again | set_mask.key
+        CompositingInspector.swift › Masked by | set_mask.maskedBy
+        CompositingInspector.swift › slider: LayerStyleSlider(layerIDs: selection.layerIDs) | set_mask.key
         EffectsListInspector.swift › Amount | set_effect.amount
         EffectsListInspector.swift › Follows | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
         EffectsListInspector.swift › Kind | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
@@ -288,7 +288,7 @@ struct AgentReachTests {
         LensInspector.swift › slider: Slider(value: Binding(get: { Double(value) }, set: { se) | add_lens.dim
         LensInspector.swift › Shape | add_lens.shape
         LibraryCatalogTiles.swift › \\(count) | command: apply_transition_to_every_cut
-        LibraryCatalogTiles.swift › Insert at Playhead | notYet: putting a Library background on the timeline
+        LibraryCatalogTiles.swift › Insert at Playhead | add_clip.background
         LibraryColorDrop.swift › Save | add_style.name
         LibraryColorDrop.swift › Style name | add_style.name
         LibraryPanel.swift › Add at Playhead | command: add_media_at_playhead
@@ -395,49 +395,49 @@ struct AgentReachTests {
         ShapePartSettings.swift › Label size | notYet: the size of an arrow's label
         ShapePartSettings.swift › lookBody: Button(pinned.count > 1 ? "Reset Label Positions" : "Re) | leftOut: hand
         ShapePartSettings.swift › Width | set_layer.strokeWidth
-        SoundEffectsInspector.swift › Add Audio Effect | notYet: a sound's EQ and compressor
-        SoundEffectsInspector.swift › High | notYet: a sound's EQ and compressor
-        SoundEffectsInspector.swift › Low | notYet: a sound's EQ and compressor
-        SoundEffectsInspector.swift › Low cut | notYet: a sound's EQ and compressor
-        SoundEffectsInspector.swift › Ratio | notYet: a sound's EQ and compressor
-        SoundEffectsInspector.swift › Strength | notYet: how strongly noise is cleaned
-        SoundEffectsInspector.swift › Threshold | notYet: a sound's EQ and compressor
+        SoundEffectsInspector.swift › Add Audio Effect | set_sound.eq
+        SoundEffectsInspector.swift › High | set_sound.eq
+        SoundEffectsInspector.swift › Low | set_sound.eq
+        SoundEffectsInspector.swift › Low cut | set_sound.eq
+        SoundEffectsInspector.swift › Ratio | set_sound.compressor
+        SoundEffectsInspector.swift › Strength | set_sound.noiseReduction
+        SoundEffectsInspector.swift › Threshold | set_sound.compressor
         SoundInspector.swift › body: TextField(label) | set_sound.fadeInSeconds
         SoundInspector.swift › Clean noise | command: normalize_cleans_noise
         SoundInspector.swift › curve: CurveRow(current: editorState.soundLevelInHand.fadeCurve) | set_sound.fadeCurve
         SoundInspector.swift › Gain | set_sound.gainDB
         SoundInspector.swift › Mute | command: mute_sound
-        SoundInspector.swift › Segment | notYet: the curve of one stretch of a sound's level line
+        SoundInspector.swift › Segment | set_sound.level
         SoundInspector.swift › Solo | command: solo_sound
         SoundInspector.swift › Volume | set_sound.volumeDB
-        Space3DInspector.swift › \\(title) Value | notYet: the camera's values and keys
-        Space3DInspector.swift › body: Button() | notYet: the camera's values and keys
-        Space3DInspector.swift › body: CurveRow(current: editorState.cameraStretchCurve) | notYet: the camera's values and keys
+        Space3DInspector.swift › \\(title) Value | set_camera.depth
+        Space3DInspector.swift › body: Button() | set_camera.seconds
+        Space3DInspector.swift › body: CurveRow(current: editorState.cameraStretchCurve) | set_camera.curve
         Space3DInspector.swift › body: SpaceValueRow(property: .depth) | set_layer.depth
         Space3DInspector.swift › body: SpaceValueRow(property: .pivotDepth) | notYet: the depth a layer turns about
         Space3DInspector.swift › body: SpaceValueRow(property: .rotationX) | set_layer.tip
         Space3DInspector.swift › body: SpaceValueRow(property: .rotationY) | set_layer.swing
-        SpeedInspector.swift › Between stops | notYet: how a speed ramp blends between its stops
+        SpeedInspector.swift › Between stops | set_clip.rampBlend
         SpeedInspector.swift › Hold | command: freeze_frame
-        SpeedInspector.swift › pictureFades: CurveRow(current: fade.shownCurve) | notYet: a picture fade's curve
+        SpeedInspector.swift › pictureFades: CurveRow(current: fade.shownCurve) | set_clip.fadeCurve
         SpeedInspector.swift › pictureFades: VideoKit.DropdownRow(label: end.title) | command: set_fade
         SpeedInspector.swift › Speed | command: set_speed
         SpeedInspector.swift › Speed stop | leftOut: look
-        TextInspector.swift › Font | notYet: a text layer's font, weight, tracking, leading and alignment once it is made
-        TextInspector.swift › Leading | notYet: a text layer's font, weight, tracking, leading and alignment once it is made
+        TextInspector.swift › Font | notYet: a text layer's font and alignment once it is made
+        TextInspector.swift › Leading | set_layer.lineHeight
         TextInspector.swift › Size | set_layer.fontSize
-        TextInspector.swift › Tracking | notYet: a text layer's font, weight, tracking, leading and alignment once it is made
-        TextInspector.swift › Weight | notYet: a text layer's font, weight, tracking, leading and alignment once it is made
-        TextInspector.swift › Words across the box | notYet: a text layer's font, weight, tracking, leading and alignment once it is made
-        TextInspector.swift › Words down the box | notYet: a text layer's font, weight, tracking, leading and alignment once it is made
+        TextInspector.swift › Tracking | set_layer.tracking
+        TextInspector.swift › Weight | set_layer.weight
+        TextInspector.swift › Words across the box | notYet: a text layer's font and alignment once it is made
+        TextInspector.swift › Words down the box | notYet: a text layer's font and alignment once it is made
         TextOnPathInspector.swift › body: KeyDiamondButton(property: keyed) | command: key_at_playhead
         TextOnPathInspector.swift › Path start Value | notYet: where words start along their path
-        TextRevealInspector.swift › body: CurveRow(current: reveal.curve) | notYet: how a text layer's words come in
-        TextRevealInspector.swift › Reveal By | notYet: how a text layer's words come in
-        TextRevealInspector.swift › Reveal Each | notYet: how a text layer's words come in
-        TextRevealInspector.swift › Reveal Order | notYet: how a text layer's words come in
-        TextRevealInspector.swift › Reveal Preset | notYet: how a text layer's words come in
-        TextRevealInspector.swift › Reveal Stagger | notYet: how a text layer's words come in
+        TextRevealInspector.swift › body: CurveRow(current: reveal.curve) | set_layer.reveal
+        TextRevealInspector.swift › Reveal By | set_layer.reveal
+        TextRevealInspector.swift › Reveal Each | set_layer.reveal
+        TextRevealInspector.swift › Reveal Order | set_layer.reveal
+        TextRevealInspector.swift › Reveal Preset | set_layer.reveal
+        TextRevealInspector.swift › Reveal Stagger | set_layer.reveal
         TextStylePanel.swift › body: Button() | leftOut: shelf
         TextStylePanel.swift › colorRow: Button() | notYet: changing a saved style itself (its colour, what it is for, its name, removing it)
         TextStylePanel.swift › Edit \\(style.name) in the Library | leftOut: inLibrary
@@ -453,15 +453,15 @@ struct AgentReachTests {
         TitleRestyleInspector.swift › Background | restyle_title.background
         TitleRestyleInspector.swift › Colors | set_layer.colorFlow
         TitleRestyleInspector.swift › Direction | set_layer.colorFlow
-        TitleRestyleInspector.swift › build: CurveRow(current: build.curve) | notYet: one part of a title's own in, hold and out
+        TitleRestyleInspector.swift › build: CurveRow(current: build.curve) | restyle_title.partIn
         TitleRestyleInspector.swift › Energy | restyle_title.energy
         TitleRestyleInspector.swift › Intensity | restyle_title.intensity
         TitleRestyleInspector.swift › Part \\(name) | leftOut: pick
-        TitleRestyleInspector.swift › Part \\(row) \\(amount.label) | notYet: one part of a title's own in, hold and out
-        TitleRestyleInspector.swift › Part \\(row) \\(label) | notYet: one part of a title's own in, hold and out
-        TitleRestyleInspector.swift › Part \\(row) Direction | notYet: one part of a title's own in, hold and out
-        TitleRestyleInspector.swift › Part Hold | notYet: one part of a title's own in, hold and out
-        TitleRestyleInspector.swift › Part In By | notYet: one part of a title's own in, hold and out
+        TitleRestyleInspector.swift › Part \\(row) \\(amount.label) | restyle_title.partIn
+        TitleRestyleInspector.swift › Part \\(row) \\(label) | restyle_title.partIn
+        TitleRestyleInspector.swift › Part \\(row) Direction | restyle_title.partIn
+        TitleRestyleInspector.swift › Part Hold | restyle_title.partHold
+        TitleRestyleInspector.swift › Part In By | restyle_title.partIn
         TitleRestyleInspector.swift › Replay | command: replay_title
         TitleRestyleInspector.swift › Slider | restyle_title.intensity
         TitleRestyleInspector.swift › Sounds | restyle_title.sounds
@@ -507,7 +507,7 @@ struct AgentReachTests {
     /// of any kind yet, so a field to retune one would only spend Ask's first
     /// request, which had 14 tokens left (`AskDocumentFitTests`). They come in
     /// with a lens's kind and amount.
-    static let panelNotYetPin = 173
+    static let panelNotYetPin = 133
 
     // MARK: Right-click menus
 
@@ -600,7 +600,7 @@ struct AgentReachTests {
         AskHistoryCard.swift › body (right-click) :: AskCopy.clearHistory | leftOut: ask
         AskViews.swift › waitingRow (right-click) :: AskCopy.cancelWaiting | leftOut: ask
         CanvasSelectionGrips.swift › chipResetMenuRows :: reset.title | command: reset_size, reset_skew_and_distort, reset_3d, reset_all_transforms
-        CaptionStyleInspector.swift › body (right-click) :: "Delete Style" | notYet: a saved caption style
+        CaptionStyleInspector.swift › body (right-click) :: "Delete Style" | leftOut: removes a look from the person's own Library; an agent never saves one there
         ComponentPanel.swift › body (right-click) :: "Remove \\(property.name)" | notYet: renaming or removing a component's property
         ComponentPanel.swift › body (right-click) :: "Place a Copy" | place_component.component
         ComponentPanel.swift › body (right-click) :: OriginalSpaceCopy.menuEdit | command: edit_original
@@ -614,7 +614,7 @@ struct AgentReachTests {
         EditorState+Annotations.swift › chipStyleMenuRows :: marker.title | set_layer.marker
         EditorState+Annotations.swift › chipStyleMenuRows :: MarkSize.menuTitle | notYet: the size of an arrow's label
         EditorState+Annotations.swift › chipStyleMenuRows :: size.name | notYet: the size of an arrow's label
-        EditorState+CameraRow.swift › cameraKeyMenuRows :: ease.title | notYet: the camera's values and keys
+        EditorState+CameraRow.swift › cameraKeyMenuRows :: ease.title | set_camera.ease
         EditorState+CameraRow.swift › cameraKeyMenuRows :: "Show Camera Settings" | leftOut: look
         EditorState+ClipKeys.swift › clipKeyMenuRows :: ease.title | command: set_easing
         EditorState+ClipKeys.swift › clipKeyMenuRows :: refs.count > 1 ? "Copy \\(refs.count) Keys" : "Copy Key" | command: copy
@@ -693,7 +693,7 @@ struct AgentReachTests {
         LayerCommandMenu.swift › rows :: editorState.selectedComponentVariantWording.addCommand | command: add_variant
         LayerCommandMenu.swift › rows :: title | command: apply_to_other_versions
         LayerCommandMenu.swift › rows :: MenuToggleNames.layerVisible | set_layer.visible
-        LibraryCatalogTiles.swift › body (right-click) :: "Insert at Playhead" | notYet: putting a Library background on the timeline
+        LibraryCatalogTiles.swift › body (right-click) :: "Insert at Playhead" | add_clip.background
         LibraryTitleTile.swift › body (right-click) :: "Insert at Playhead" | command: insert_title
         LibraryMusicTile.swift › body (right-click) :: isPlaying ? "Stop" : "Listen" | leftOut: plays a take for a person's ears; list_music_takes answers each take's tempo and beats
         LibraryMusicTile.swift › body (right-click) :: "Use in Edit" | place_music.take
@@ -708,7 +708,7 @@ struct AgentReachTests {
         TimelineTrackRows.swift › TimelineTrackMenu :: layer.name | command: put_on_timeline
         """
 
-    static let rowNotYetPin = 13
+    static let rowNotYetPin = 10
 
     // MARK: Reading the tables
 

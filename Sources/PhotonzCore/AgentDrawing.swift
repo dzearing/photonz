@@ -448,7 +448,20 @@ public enum AgentDrawing {
             if let size = change.fontSize { text.fontSize = size }
             layer.content = .text(text)
         }
-        if !change.type.isEmpty {
+        if !change.type.isEmpty, layer.text == nil, let ramp = change.type.gradientPaint,
+           change.type.onlyGradient {
+            // A gradient on a box, an oval or a closed path is its fill's
+            // ramp, as the colour picker's Linear sets it.
+            if var annotation = layer.annotation, annotation.shape == .rectangle || annotation.shape == .ellipse {
+                annotation.fill = ramp
+                layer.content = .annotation(annotation)
+            } else if var path = layer.path {
+                path.fill = ramp
+                layer.content = .path(path)
+            } else {
+                return .failure(AgentToolError("set_layer: a gradient goes on words, a box, an oval or a path, and \(layer.name) is none of them."))
+            }
+        } else if !change.type.isEmpty {
             guard var text = layer.text else {
                 return .failure(AgentToolError("set_layer: weight, tracking, lineHeight, hollow, gradient, emphasis and reveal only apply to a text layer, and \(layer.name) is not one."))
             }
