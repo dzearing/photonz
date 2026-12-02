@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:22.963Z",
-  "updated": "2026-12-01T22:26:21.905Z",
+  "updated": "2026-12-02T00:19:32.669Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Seen on 2026-11-26: set_fade refuses a sound, add_clip refuses a sound file, no tool names the spotlight or the grade. The reel lab (reel-lab-batch-1-five-different-sample-reels-eac) will keep finding these; this task clears the backlog in one go.",
@@ -147,8 +147,44 @@
     {
       "t": "2026-12-01T22:26:21.904Z",
       "note": "From music-presets-that-build-a-library-of-scored-tra: its checklist item 'a loose sound file can be looped and extended on its own track; set_fade works on sound; ducked under speech' is left to this task, which owns sound placement for agents (manager, 2026-11-28)."
+    },
+    {
+      "t": "2026-12-01T23:30:43.755Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T00:19:14.435Z",
+      "note": "Slice 3: restyle_title (theme by name or original or recording, font pair, energy, intensity, background incl. the nine moving looks and glass, showBackground, sounds, the moving look's speed, strength, scale and own knob); set_captions (a style tile, then every row of the Captions and Text sections, through CaptionLookControl.set so it is the panel's own write); read_document gives a title's title settings, a Captions layer's captions look, and a colour grade's five values in set_keys' names. Panel not-yet pin 203 -> 173."
+    },
+    {
+      "t": "2026-12-02T00:19:14.515Z",
+      "note": "Chose to offer the panel's seven themes, original and recording over free theme colours because a person cannot type a theme's colours either; brand colours per piece stay with set_layer."
+    },
+    {
+      "t": "2026-12-02T00:19:14.596Z",
+      "note": "Chose set_captions with no layer to dress the first Captions layer, or with none yet the look the next captions come out in, because that is what the panel does with nothing picked."
+    },
+    {
+      "t": "2026-12-02T00:19:14.674Z",
+      "note": "Proof: Scripts/agent-reel-reach-drill.mjs 31 of 31 on the probe. Looked at queue/audits/2026-12-01-reel-reach-title-before/after.png (black Keynote page -> Aurora, Editorial serif, light rays, white type legible) and captions-before/after.png (plate caption -> bold pop, yellow said word, size 84). Reels on the Reels page. Scripts/test.sh green (first full run had IconPreviewRenderTests' strip budget read under load, 62.8 ms; it passed alone and the second full run was green)."
+    },
+    {
+      "t": "2026-12-02T00:19:14.754Z",
+      "note": "Folded item from music presets (loop a loose sound file on its own track, fade a sound, duck under speech) is covered: add_clip a sound with untilSeconds, set_sound fades and level, run_command duck_under_speech."
+    },
+    {
+      "t": "2026-12-02T00:19:14.837Z",
+      "note": "Left rough (below the bar): run_command add_captions answers changed false while it is still listening, so an agent must poll read_document; the bold-pop outline leaves a small dark spike off a y's descender at size 84 (captions-after.png); a document's caption look with no captions yet is not in read_document (set_captions' answer gives it)."
+    },
+    {
+      "t": "2026-12-02T00:19:14.936Z",
+      "note": "Item 2 still not met, so this stays pending: one part of a title's own in, hold and out, a saved caption style, click style, the 3D camera's panel values, a gradient fill, a ramp's blend, a picture fade's curve, a level segment's curve, EQ and compressor."
+    },
+    {
+      "t": "2026-12-02T00:19:32.668Z",
+      "note": "Slice shipped in 22b3c1aa4: restyle_title, set_captions, title/captions/grade read-back; drill 31 of 31, suite green, audit queue/audits/2026-12-01-reel-reach-titles-captions.json. Item 2 still open: a title part's own in/hold/out, saved caption styles, click style, camera values, gradient fill, ramp blend, fade and level curves, EQ."
     }
   ],
-  "started": "2026-12-01T07:13:42.891Z",
+  "started": "2026-12-01T23:30:43.754Z",
   "walks": []
 }
