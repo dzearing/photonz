@@ -10,7 +10,9 @@
   "area": "app",
   "created": "2026-12-01T18:44:33.850Z",
   "updated": "2026-12-02T13:36:42.518Z",
-  "deps": [],
+  "deps": [
+    "photonz-renders-a-lit-scene-one-light-real-shado"
+  ],
   "blockedBy": [],
   "notes": "From product-shots-that-look-rendered-ui-as-physical, study ingredients 4 and 5 (queue/audits/2026-12-01-product-shots-study.md): the Designer window shows 15 to 25 px of thickness along its bottom and right edges at 1080, a bright rim on the slab's top and right edges, and a wide soft sheen across the glass; light from the top left. Likely a layer effect drawn in the renderer from the turned quad (Space3D.quad) rather than a 3D engine: an extruded edge strip between the quad and the same quad pushed back by the thickness, lit by the angle of each edge to the light; the sheen a gradient over the face. The product-shot pointer (PointerRig.swift) already throws its shadow down and right to match.",
   "acceptance": [

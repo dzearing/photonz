@@ -1,0 +1,35 @@
+{
+  "id": "photonz-renders-a-lit-scene-one-light-real-shado",
+  "title": "Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props",
+  "goal": "In launch films the pieces of an app float in a lit space: one light makes every piece cast a soft shadow onto whatever is behind it, edges catch the light, panels have thickness like glass or plastic, things far from focus go soft, and rounded props sit on the set. Photonz draws flat cards with drawn-on shadows. Make a video (and a picture) able to render its layers as a lit scene, light and fast enough for playback.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 9,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-02T14:33:54.470Z",
+  "updated": "2026-12-02T14:34:00.823Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-02: 'they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc. ... Should we be adding rendering, or some way to have more realistic commercial grade video production'.\n\nState: product-shots-that-look-rendered-ui-as-physical (done 2026-12-01) shipped slice 1, the glass pointer, and scored the shot 12 -> 17 of 45; light 2, materials 1, depth of field 0, props 1 are the gaps. Its study says most of the look is 2.5D; that was measured on one Designer beat, so confirm it on the Fluent films the user named before deciding. Depth of field: CameraFocus already blurs by distance in the renderer but nothing reaches it (folded into a-camera-for-the-whole-edit-drift-push-in-whip-p, seq 50). The slab look is its own pending task a-window-turned-in-space-reads-as-a-lit-glass-sl (seq 260): this task's study decides whether that lands as its first slice or is replaced by the scene light; I gave it a dep on this task so the two do not build two lighting systems. Traps: one light shared by the scene, not a shadow style per layer; shadows must land on the layers behind (shape of the receiving layer), not a fixed offset; keep PhotonzCore pure (light and material are Codable values, rendering in PhotonzRender); the 16 ms budget for a 12 MP picture with 10 layers still holds.",
+  "acceptance": [
+    "Study first, measured, in the audit: from the cached Designer and Fluent reference frames (private, never committed) and our product shot (Scripts/product-shot-reel.mjs), score what the scene look needs: a scene light (direction, softness, colour) every layer shares; shadows cast by depth (a piece further from what is behind it throws a larger, softer, lighter shadow, landing on the layers behind it, not on a flat floor); contact darkening where pieces nearly touch; thickness and a lit edge on a turned panel; a sheen; depth of field; rounded solid props (pill, tube, ring, sphere, rounded block) with a material (frosted, matte, glossy).",
+    "Decide the engine from a measured spike, written with numbers in the audit: 2.5D compositing in Core Image and Metal (shadows and light worked out from each layer's depth and turn), a small Metal renderer for rounded solids (distance fields), or Apple's RealityKit drawn offscreen. Compare look, frame time on a 1080p scene of 12 layers (playback must keep 30 fps on this Mac), memory, and how it fits the existing camera and layer model. Prefer the lightest that reaches the look; no second camera and no second scene model.",
+    "Measured bars the flat render fails: a piece moved forward in depth makes its shadow on the layer behind grow and soften by a measured amount; a panel turned 20 degrees shows a lit edge band and thickness (the band and sheen measures from a-window-turned-in-space-reads-as-a-lit-glass-sl); depth of field blurs a prop 300 points behind focus by a measured spread; nothing jitters as the camera moves (the jitter bar from a-slow-zoom-on-a-screenshot-glides-no-jitter-ste).",
+    "At Next defaults: a Scene light and the material of a picked layer where a pro editor would look (an inspector section), props from the add menu, depth of field on the Camera row; all reachable through the agent tools and shown by read_document.",
+    "The Designer reference beat rebuilt again with the scene look (pieces from take-an-app-s-screen-apart-into-clean-pieces-tha when it has landed, our own capture otherwise), scored on the nine ingredients of queue/audits/2026-12-01-product-shots-study.md against 17 of 45 today; side by side with the reference and the before on the Reels page, private.",
+    "Scripts/test.sh green; a perf note for the composite path (CLAUDE.md quality bar).",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-02T14:33:54.472Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-02T14:34:00.822Z",
+      "note": "seq 267.5 -> 9"
+    }
+  ]
+}

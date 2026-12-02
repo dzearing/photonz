@@ -1,0 +1,35 @@
+{
+  "id": "take-an-app-s-screen-apart-into-clean-pieces-tha",
+  "title": "Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot",
+  "goal": "Launch films do not show screenshots. They rebuild the app's screen as clean pieces (panels, cards, buttons, words, icons) that can be pulled apart, floated at different depths, enlarged, simplified and put back together. Let a person or an agent turn a capture of an app into those pieces in one step, sharp at any size and angle, ready to animate.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 8,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-02T14:33:54.351Z",
+  "updated": "2026-12-02T14:34:00.755Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-02: 'rather than showing screenshots of the thing, they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc.'\n\nWhat exists (checked, not run): Separate into Layers (Sources/PhotonzCore/AppCommands.swift:838, needs a picture layer) splits a picture; find_elements and the redline code read element boxes off pixels; layers turn about X and Y and sit at a depth under one camera (Space3D.swift, SceneCamera). Not found: no capture of another app's accessibility tree in Sources (grep AXUIElement only hits Photonz's own playtest/catalog code), no rebuild of words as editable text from a capture. Vision text recognition is already used elsewhere in the app (redline, OCR); reuse it.\n\nThe study audit queue/audits/2026-12-01-product-shots-study.md row 9 says the references show 'simplified UI, bigger type, perfectly sharp at any angle' and called it content, not a feature; the user now says it is the feature. Traps: do not fake it by cutting the screenshot into rectangles (still blurry when enlarged, words not editable); do not hard-code any one app's layout; fonts not on the Mac fall back to SF Pro and say so. Accessibility needs the Accessibility grant: ask once per launch at most (memory: no permission prompt loops), and fall back to pixels when denied. Pairs with photonz-renders-a-lit-scene-one-light-real-shado (the pieces are what gets lit) and feeds every-reel-lab-ad-shows-its-references-beside-it (our own material).",
+  "acceptance": [
+    "Reproduce first: take three real captures (Photonz's editor, a Settings window, a web app in a browser) and record what Separate into Layers and find_elements give today: how many pieces, how many are real editable text, how sharp a piece is when it is shown at 3x its captured size. That is the before, in the audit.",
+    "A capture can be rebuilt as pieces at Next defaults (a right-click row on a picture layer and an agent tool): panels and cards as rounded shapes with their own fill, every line of words as real editable text in a matching font, size and colour, controls as shapes plus words, icons and images as cut-outs, grouped the way the screen is (window, sidebar, toolbar, card), each piece at its own place so the rebuild lines up with the capture.",
+    "Where the capture was taken from a live window on this Mac, use that window's accessibility structure (the element frames and labels macOS reports) taken at capture time, as well as the pixels; pixels alone when it is not available. Measure how much better the pieces line up with it than without it.",
+    "Measured bar the screenshot fails: at 3x enlargement the rebuilt words and edges stay sharp (edge width under 1.5 px where the enlarged capture spreads over 4 px); at least 90 percent of visible words are real text; the reassembled pieces at 1x differ from the capture by a small mean pixel error (number set from measurement, written in the audit).",
+    "One step to pull the pieces apart in depth (an exploded view: each group moved forward by its nesting) and put them back, keyed so it animates, and one step to simplify (hide chosen pieces, enlarge type) for a hero shot.",
+    "A reel on the Reels page, private: a capture that comes apart into floating pieces, one piece (a button or card) carried forward into the next shot, and back together; contact sheet and audit with every number.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-02T14:33:54.353Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-02T14:34:00.754Z",
+      "note": "seq 265 -> 8"
+    }
+  ]
+}
