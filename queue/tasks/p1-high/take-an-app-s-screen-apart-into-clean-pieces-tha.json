@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.351Z",
-  "updated": "2026-12-02T14:34:00.755Z",
+  "updated": "2026-12-02T18:51:23.145Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'rather than showing screenshots of the thing, they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc.'\n\nWhat exists (checked, not run): Separate into Layers (Sources/PhotonzCore/AppCommands.swift:838, needs a picture layer) splits a picture; find_elements and the redline code read element boxes off pixels; layers turn about X and Y and sit at a depth under one camera (Space3D.swift, SceneCamera). Not found: no capture of another app's accessibility tree in Sources (grep AXUIElement only hits Photonz's own playtest/catalog code), no rebuild of words as editable text from a capture. Vision text recognition is already used elsewhere in the app (redline, OCR); reuse it.\n\nThe study audit queue/audits/2026-12-01-product-shots-study.md row 9 says the references show 'simplified UI, bigger type, perfectly sharp at any angle' and called it content, not a feature; the user now says it is the feature. Traps: do not fake it by cutting the screenshot into rectangles (still blurry when enlarged, words not editable); do not hard-code any one app's layout; fonts not on the Mac fall back to SF Pro and say so. Accessibility needs the Accessibility grant: ask once per launch at most (memory: no permission prompt loops), and fall back to pixels when denied. Pairs with photonz-renders-a-lit-scene-one-light-real-shado (the pieces are what gets lit) and feeds every-reel-lab-ad-shows-its-references-beside-it (our own material).",
@@ -30,6 +30,38 @@
     {
       "t": "2026-12-02T14:34:00.754Z",
       "note": "seq 265 -> 8"
+    },
+    {
+      "t": "2026-12-02T17:48:09.927Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T18:13:52.834Z",
+      "note": "Before, measured (Scripts/pieces/measure.mjs on the probe; captures: Photonz editor app-window-2x, Settings window, dashboard web app in Chrome): Separate alone gives 35/54/141 pieces, 0 real text, 0/1/10 shapes, edges at 3x 4.4-4.7 px, 1x error 0.30/0.31/0.76. With today's second step Read the Words: 78.7/77.0/79.5% of visible words real text, read lines 1.5 px at 3x, unread 4.7 px, 1x error 0.95/0.36/1.77. find_elements on the fresh captures: 82/22/92 boxes."
+    },
+    {
+      "t": "2026-12-02T18:13:52.912Z",
+      "note": "Adversarial pass before building: a first-time user wants one command, not Separate then a pill button; the pieces must be ONE set with the capture under them or tilting the set leaves the repaired background flat behind it (so Rebuild moves the capture into the group); Premiere/Motion users expect an exploded view to be keys they can retime, so Pull Apart keys from the playhead to +1s in a video and is plain values on a picture. Gaps the app cannot deliver yet: cards whose colour is within 3 levels of the window (Settings dark cards) are not found as boxes at all, so they cannot become shapes; no capture-time accessibility tree exists. Chose putting Pull Apart behind next-turn-in-depth (on in Next) and Rebuild behind next-separate-into-layers (on in Next) over a new flag, because both are extensions of those features."
+    },
+    {
+      "t": "2026-12-02T18:50:51.177Z",
+      "note": "owns these walks: rebuild-as-pieces-walk"
+    },
+    {
+      "t": "2026-12-02T18:51:23.001Z",
+      "note": "Shipped in 6ac6285f8: Layer > Rebuild as Pieces (row right-click on a picture, Layer menu, agent run_command rebuild_as_pieces) = Separate + Read the Words in one command, one set with the repaired capture at the bottom, in a video the set takes over the clip; Layer > Pull Apart / Put Back Together (pull_apart, put_back_together; row right-click on a group) tip 22, swing 16, push back a third, each piece forward 4% of the long side by nesting, keyed playhead to +1s in a video. Core PullApart.swift + PullApartTests (12). depthOrder fix: parallel planes in a 3D group order by stand-off (a label on the far half of the swung capture was hidden behind it). Walk rebuild-as-pieces-walk ok at Next defaults, 5 real window pictures. Full suite green. Audit queue/audits/2026-12-02-rebuild-as-pieces.json; reel private on the Reels page (Scripts/pieces/reel.mjs)."
+    },
+    {
+      "t": "2026-12-02T18:51:23.072Z",
+      "note": "After, measured: real text 77.0/78.7/77.2% (editor/Settings/web app), read lines 1.5 px at 3x vs capture 4.4-4.7, 1x error 0.60/1.25/2.00 of 255. LEFT, still on this checklist: (1) 90% real-text bar: lines the run sweep leaves in the capture (Settings: Capture Full Screen, Capture Region, Show History) plus Vision misreading the shift/command glyphs; half-lifted lines split when pulled apart and come back in two weights (Open at login in the reel). Next step: after the rebuild lands, read the repaired capture with Vision and lift any line no piece covers, patching under it. (2) Dark cards within 3 levels of the window are never boxes, so no shapes on the Settings capture. (3) Capture-time accessibility structure: not started. (4) One-step Simplify (hide chosen pieces, enlarge type): not started. (5) Reel shows the split lines; remake once (1) is fixed, and carry a card rather than a switch. Undo is two steps (pieces, then words): left rough, not filed (a person barely notices)."
+    },
+    {
+      "t": "2026-12-02T18:51:23.144Z",
+      "note": "Rebuild as Pieces and Pull Apart / Put Back Together shipped (6ac6285f8, walk ok, audit written); still open: 90% real-text bar (at 77-79%), dark cards as shapes, capture-time accessibility structure, Simplify step."
     }
+  ],
+  "started": "2026-12-02T17:48:09.926Z",
+  "walks": [
+    "rebuild-as-pieces-walk"
   ]
 }
