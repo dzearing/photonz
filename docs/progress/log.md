@@ -23806,3 +23806,10 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 
 - Reproduced the user's jitter on the export's renderer: a Retina screenshot shrunk to ~0.55 on a 1080p video, Scale 100→120% over 8 s, edge steps from 0.05x to 17x the curve's, stalls at 60 fps. Cause: plain bilinear minification. Fix: half-pixel Gaussian prefilter before the shrink, only where the document plays (`DocumentRenderer.softenedToShrink`). `ZoomGlideTests`, walk `a-slow-zoom-on-a-screenshot-glides-walk`, reels on the Reels page.
 - Open: the walk check `expectPictureMoves` cannot see a playing video (reads the canvas bitmap, not the GPU surface).
+
+## 2026-12-02 — recordings framed on a backdrop, slice 1 (screen-recordings-sit-on-a-designed-backdrop-no)
+
+- Reproduced on today's main: a 3456x2234 recording in a 1920x1080 edit sits 1670.8 wide between black bars. The older report that a zoom grows a framed card past the frame no longer reproduces (ClipZoom keeps the box), and blur-through keeps a framed card's corners.
+- New: `RecordingFraming.swift` (five looks, `frameRecordings`, a Backdrop track and rectangle painted by the look with grain, blurred copies drawn at draw time), `AgentFraming.swift` (`set_framing`), `Layer.framing` / `Layer.backdrop`, Frame row beside Clicks (`FramingRows.swift`, flag `next-recording-framing`, on in Next). Walk `a-recording-framed-on-a-backdrop-walk`; drill `Scripts/framing-drill.mjs`.
+- Perf note: the composite path gains one full-frame rectangle (mesh or live paint, grain) and, for Blurred only, one blurred full-frame copy per framed recording on screen. Not yet timed on the reference edit; that is on the task.
+- Next on the task: zoom that grows the card to full frame, chrome trim, picture backdrop, tunable inset, perf numbers, references beside the reel, backdrop following the edit's length.

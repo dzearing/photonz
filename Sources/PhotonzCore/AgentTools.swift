@@ -120,6 +120,8 @@ public enum AgentRequest: Hashable, Sendable {
     case setClip(document: String?, call: AgentClipCall)
     case setCamera(document: String?, call: AgentCameraCall)
     case setMask(document: String?, call: AgentMaskCall)
+    // A recording framed on a backdrop (`AgentFraming.swift`)
+    case setFraming(document: String?, call: AgentFramingCall)
     // Music the model writes for an edit (`MusicMaking.swift`)
     case makeMusic(document: String?, call: AgentMusicCall)
     case listMusicTakes(document: String?)
@@ -345,7 +347,7 @@ public enum AgentTools {
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
     ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + maskTools
-        + musicTools + musicPresetTools + pointerTools
+        + musicTools + musicPresetTools + pointerTools + framingTools
 
     /// Slice 3: build a picture out of real layers and export it.
     static let drawingTools: [AgentTool] = [
@@ -708,6 +710,8 @@ public enum AgentTools {
             return musicRequest(name, args, document: document)
         case _ where pointerToolNames.contains(name):
             return pointerRequest(name, args, document: document)
+        case _ where framingToolNames.contains(name):
+            return framingRequest(name, args, document: document)
         default:
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
         }

@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-02-floating-3d-at-full-size.mp4",
+    "title": "Floating 3D at full size",
+    "added": "2026-12-02T06:51:30.898Z",
+    "task": "screen-recordings-sit-on-a-designed-backdrop-no",
+    "madeOn": "main 0.27.0+framing, probe",
+    "kind": "sample",
+    "notes": "The card tilts and drifts a few degrees over each clip on a pastel backdrop; look at its edges for any shimmer"
+  },
+  {
+    "file": "2026-12-02-one-recording-in-every-frame-look.mp4",
+    "title": "One recording in every Frame look",
+    "added": "2026-12-02T06:51:30.841Z",
+    "task": "screen-recordings-sit-on-a-designed-backdrop-no",
+    "madeOn": "main 0.27.0+framing, probe",
+    "kind": "after",
+    "notes": "Top: before, Clean Light, Deep Dark. Bottom: Aurora, Blurred, Floating 3D. Watch the zoom at 1.5 s stay inside the card and the blur-through at 4 s"
+  },
+  {
+    "file": "2026-12-02-a-recording-between-black-bars.mp4",
+    "title": "A recording between black bars",
+    "added": "2026-12-02T06:51:30.785Z",
+    "task": "screen-recordings-sit-on-a-designed-backdrop-no",
+    "madeOn": "main 0.27.0+framing, probe",
+    "kind": "before",
+    "notes": "Two reference recordings in a 1920x1080 edit, a zoom at 1.5 s and a blur-through at 4 s: black bars either side"
+  },
+  {
     "file": "2026-12-02-slow-zoom-small-type-at-200-before-after.mp4",
     "title": "Slow zoom, small type at 200%: before | after",
     "added": "2026-12-02T05:24:06.264Z",

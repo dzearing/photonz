@@ -1,0 +1,355 @@
+import CoreGraphics
+import Foundation
+
+// A screen recording framed like a product film (task
+// `screen-recordings-sit-on-a-designed-backdrop-no`).
+//
+// A Mac screen is 16:10 and a video is 16:9, so a recording laid in a video
+// sits between black bars. Launch films never show that: the app sits on a
+// soft gradient or a blurred copy of itself, as a card with rounded corners
+// and a deep shadow, a little smaller than the frame, sometimes tilting and
+// drifting slowly. Screen Studio and FocuSee made that the expected look for a
+// screen recording.
+//
+// It is made of things the app already has, so a person can take any part of
+// it further by hand:
+//
+// * **the card** is the clip's own frame, corners and shadows, and for the
+//   floating look two slow keys on its tip and swing (`LayerMotion`);
+// * **the backdrop** is an ordinary rectangle on a track of its own under the
+//   picture ("Backdrop"), filling the frame for the whole edit, painted with a
+//   drifting mesh or a live look (`Paint`). The blurred look also draws a
+//   soft, dimmed copy of every framed recording over it at the moment, worked
+//   out with the rest of the drawn document (`withBlurredBackdropsShown`), so
+//   trimming or cutting a clip never leaves its copy behind.
+//
+// A zoom on a framed recording (`ClipZoom`) already zooms the picture inside
+// the card with the card staying put, so nothing here touches zooms.
+
+/// One of the ready made ways a recording is framed.
+public enum FramingLook: String, CaseIterable, Hashable, Codable, Sendable {
+    case cleanLight
+    case deepDark
+    case aurora
+    case blurred
+    case floating
+
+    public var title: String {
+        switch self {
+        case .cleanLight: "Clean Light"
+        case .deepDark: "Deep Dark"
+        case .aurora: "Aurora"
+        case .blurred: "Blurred"
+        case .floating: "Floating 3D"
+        }
+    }
+
+    /// A word an agent may say for it: its raw value, its title, or the
+    /// title without spaces, in any case.
+    public static func named(_ word: String) -> FramingLook? {
+        let squeezed = word.lowercased().filter { $0.isLetter || $0.isNumber }
+        return allCases.first {
+            $0.rawValue.lowercased() == squeezed || $0.title.lowercased().filter { $0.isLetter || $0.isNumber } == squeezed
+        }
+    }
+
+    /// A look a later build no longer offers opens as Clean Light rather than
+    /// failing the whole document.
+    public init(from decoder: any Decoder) throws {
+        let word = try decoder.singleValueContainer().decode(String.self)
+        self = FramingLook(rawValue: word) ?? .cleanLight
+    }
+
+    /// How much of the frame is left round the card on each side, as a share
+    /// of the frame's width and height. About a twelfth: the card reads as
+    /// the subject and the backdrop as a setting, not a border.
+    public var inset: CGFloat {
+        switch self {
+        case .cleanLight, .deepDark: 0.08
+        case .aurora: 0.09
+        case .blurred: 0.07
+        // A card that tilts reaches further toward the viewer on one side,
+        // so it starts a little smaller.
+        case .floating: 0.12
+        }
+    }
+
+    /// The shadows the card throws, nearest first: a tight contact shadow
+    /// and a wide soft lift, scaled to the card so a small card is not
+    /// drowned in its own shadow.
+    public func shadows(for card: CGRect) -> [ShadowStyle] {
+        let size = max(1, min(card.width, card.height))
+        let (lift, contact): (Double, Double) = switch self {
+        case .cleanLight: (0.22, 0.14)
+        case .floating: (0.3, 0.16)
+        case .deepDark, .aurora, .blurred: (0.55, 0.35)
+        }
+        return [
+            ShadowStyle(radius: (size * 0.012).rounded(), offset: CGSize(width: 0, height: (size * 0.004).rounded()),
+                        opacity: contact),
+            ShadowStyle(radius: (size * 0.07).rounded(), offset: CGSize(width: 0, height: (size * 0.035).rounded()),
+                        opacity: lift),
+        ]
+    }
+
+    /// What the backdrop is painted. Every one moves slowly, so the frame is
+    /// never a still picture behind a moving one.
+    public var backdropPaint: Paint {
+        switch self {
+        case .cleanLight:
+            Paint(hex: "#EEF1FB", kind: .mesh,
+                  stops: Self.stops(["#F3F1FF", "#DDE9FF", "#FBE4EE", "#E6F6F1"]), angle: 140, drift: 12)
+        case .deepDark:
+            Paint(hex: "#0B0D17", kind: .mesh,
+                  stops: Self.stops(["#0B0D17", "#1C1E4A", "#2A1640", "#0E2233"]), angle: 200, drift: 12)
+        case .aurora:
+            Paint(hex: "#070A18", kind: .live,
+                  stops: Self.stops(["#070A18", "#2EC4B6", "#7B5CFF", "#FF6FB5"]),
+                  live: LiveBackdrop(look: .aurora, speed: 45, strength: 85))
+        case .blurred:
+            // Under the blurred copy: only seen where the copy does not reach.
+            Paint(hex: "#101114")
+        case .floating:
+            Paint(hex: "#E9E4F7", kind: .mesh,
+                  stops: Self.stops(["#E9E4F7", "#CFE0FF", "#FFD9E6", "#D9F1FF"]), angle: 30, drift: 14)
+        }
+    }
+
+    static func stops(_ hexes: [String]) -> [GradientStop] {
+        hexes.enumerated().map { GradientStop(hex: $0.element, position: Double($0.offset) / Double(max(1, hexes.count - 1))) }
+    }
+
+    /// The slow turn a floating card makes over its clip: where its tip and
+    /// swing start and where they end, in degrees. Nil for a flat look.
+    public var drift: (tip: ClosedRange<Double>, swing: ClosedRange<Double>)? {
+        guard self == .floating else { return nil }
+        return (tip: 4...8, swing: -10 ... -4)
+    }
+
+    /// How round the card's corners are: about a Mac window's at the size
+    /// the card is drawn, and never less than a small window's.
+    public static func cornerRadius(for card: CGRect) -> CGFloat {
+        max(8, (card.width * 0.012).rounded())
+    }
+}
+
+/// What makes a layer the edit's backdrop.
+public struct EditBackdrop: Hashable, Codable, Sendable {
+    /// The look it was painted for.
+    public var look: FramingLook
+    /// Whether a soft, dimmed copy of each framed recording is drawn over it.
+    public var blursClips: Bool?
+
+    public init(look: FramingLook, blursClips: Bool? = nil) {
+        self.look = look
+        self.blursClips = blursClips == true ? true : nil
+    }
+
+    /// What the backdrop track is called.
+    public static let trackName = "Backdrop"
+}
+
+extension Layer {
+
+    /// Whether this layer is a recording a look can frame: a moving picture
+    /// on the timeline.
+    public var isFrameableRecording: Bool {
+        movie != nil && time != nil && !isSoundOnly && backdrop == nil
+    }
+
+    /// The ids the framing keys are written under, worked out from the clip's
+    /// own, so framing a clip again replaces them rather than adding more.
+    static func framingDriftID(of id: UUID, _ salt: UInt8) -> UUID {
+        var raw = withUnsafeBytes(of: id.uuid) { Array($0) }
+        raw[5] ^= 0xF7 &+ salt
+        raw[10] ^= 0x2D &+ salt
+        return UUID(uuid: (raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6], raw[7],
+                           raw[8], raw[9], raw[10], raw[11], raw[12], raw[13], raw[14], raw[15]))
+    }
+
+    /// The id the blurred copy of this clip is drawn under.
+    static func blurredBackdropID(of id: UUID) -> UUID { framingDriftID(of: id, 0x51) }
+
+    /// This clip framed as `look` would have it on a frame of `canvas`.
+    mutating func frame(as look: FramingLook, canvas: CGSize) {
+        let aspect = pictureAspect(canvas: canvas)
+        let room = CGRect(origin: .zero, size: canvas).insetBy(dx: canvas.width * look.inset,
+                                                               dy: canvas.height * look.inset)
+        frame = Self.fitted(aspect: aspect, in: room)
+        style.cornerRadius = FramingLook.cornerRadius(for: frame)
+        style.shadows = look.shadows(for: frame)
+        removeFramingDrift()
+        if let drift = look.drift, let time {
+            let timing = MotionTiming(startMS: time.sourceInMS, durationMS: max(1, time.lengthMS))
+            var turn = turn3D ?? LayerTurn3D()
+            turn.rotationX = drift.tip.lowerBound
+            turn.rotationY = drift.swing.lowerBound
+            turn3D = turn
+            var keys = motions ?? []
+            keys.append(LayerMotion(id: Self.framingDriftID(of: id, 1), property: .rotationX,
+                                    from: .number(drift.tip.lowerBound), to: .number(drift.tip.upperBound),
+                                    timing: timing, curve: .easeInOutSine, repeats: .once))
+            keys.append(LayerMotion(id: Self.framingDriftID(of: id, 2), property: .rotationY,
+                                    from: .number(drift.swing.lowerBound), to: .number(drift.swing.upperBound),
+                                    timing: timing, curve: .easeInOutSine, repeats: .once))
+            motions = keys
+        }
+        framing = look
+    }
+
+    /// This clip back to filling the frame as a recording is first laid in:
+    /// as big as fits, square corners, no shadow, flat.
+    mutating func unframe(canvas: CGSize) {
+        frame = Self.fitted(aspect: pictureAspect(canvas: canvas), in: CGRect(origin: .zero, size: canvas),
+                            wholePoints: false)
+        style.cornerRadius = 0
+        style.shadows = []
+        if framing?.drift != nil { turn3D = nil }
+        removeFramingDrift()
+        framing = nil
+    }
+
+    private mutating func removeFramingDrift() {
+        let mine: Set<UUID> = [Self.framingDriftID(of: id, 1), Self.framingDriftID(of: id, 2)]
+        guard let keys = motions, keys.contains(where: { mine.contains($0.id) }) else { return }
+        let kept = keys.filter { !mine.contains($0.id) }
+        motions = kept.isEmpty ? nil : kept
+    }
+
+    /// The biggest box of `aspect` that fits in `room`, centred in it, in
+    /// whole points so its edges sit on pixels.
+    static func fitted(aspect: CGFloat, in room: CGRect, wholePoints: Bool = true) -> CGRect {
+        guard aspect > 0, room.width > 0, room.height > 0 else { return room }
+        var size = CGSize(width: room.width, height: room.width / aspect)
+        if size.height > room.height { size = CGSize(width: room.height * aspect, height: room.height) }
+        guard wholePoints else {
+            return CGRect(x: room.midX - size.width / 2, y: room.midY - size.height / 2,
+                          width: size.width, height: size.height)
+        }
+        size = CGSize(width: size.width.rounded(), height: size.height.rounded())
+        return CGRect(x: (room.midX - size.width / 2).rounded(), y: (room.midY - size.height / 2).rounded(),
+                      width: size.width, height: size.height)
+    }
+
+    /// The shape of the picture this clip shows: its crop's where it is
+    /// cropped, else the recording's own, else its box's.
+    func pictureAspect(canvas: CGSize) -> CGFloat {
+        if let crop, crop.width > 0, crop.height > 0 { return crop.width / crop.height }
+        if let size = movie?.pixelSize, size.width > 0, size.height > 0 { return size.width / size.height }
+        if frame.width > 0, frame.height > 0 { return frame.width / frame.height }
+        return canvas.width / max(1, canvas.height)
+    }
+
+    /// A soft, dimmed copy of this clip as it is drawn now, filling `canvas`:
+    /// what the blurred backdrop shows behind it.
+    func blurredBackdrop(filling canvas: CGSize) -> Layer {
+        let box = CGRect(origin: .zero, size: canvas)
+        let scale = frame.width > 0 && frame.height > 0
+            ? max(box.width / frame.width, box.height / frame.height) : 1
+        let size = CGSize(width: frame.width * scale, height: frame.height * scale)
+        let place = CGRect(x: box.midX - size.width / 2, y: box.midY - size.height / 2,
+                           width: size.width, height: size.height)
+        var copy = Layer(id: Self.blurredBackdropID(of: id), name: "\(name) backdrop", content: content,
+                         frame: place, crop: crop, isLocked: true, placement: placement)
+        copy.movie = movie
+        copy.style.opacity = style.opacity
+        copy.style.blurRadius = max(24, min(canvas.width, canvas.height) * 0.06)
+        copy.darken(byStops: -0.8)
+        return copy
+    }
+}
+
+extension PhotonzDocument {
+
+    /// Every recording a look can frame, bottom of the stack first.
+    public var frameableRecordingIDs: [UUID] {
+        layers.filter(\.isFrameableRecording).map(\.id)
+    }
+
+    /// The edit's backdrop, if it has one.
+    public var backdropLayer: Layer? { layers.first { $0.backdrop != nil } }
+
+    /// Frame these recordings as `look`, or every recording when `clips` is
+    /// nil, and give the edit the look's backdrop under them. Nil `look`
+    /// takes the framing off and, once no recording is framed, the backdrop
+    /// with it. False when there was nothing it could change.
+    @discardableResult
+    public mutating func frameRecordings(_ look: FramingLook?, clips: [UUID]? = nil) -> Bool {
+        let wanted = Set(clips ?? frameableRecordingIDs)
+        let targets = layers.filter { wanted.contains($0.id) && $0.isFrameableRecording }.map(\.id)
+        guard !targets.isEmpty else { return false }
+        let before = self
+        let canvas = canvasSize
+        for id in targets {
+            updateLayer(id: id) { clip in
+                if let look { clip.frame(as: look, canvas: canvas) } else { clip.unframe(canvas: canvas) }
+            }
+        }
+        if let look {
+            setBackdrop(look)
+        } else if !layers.contains(where: { $0.framing != nil }) {
+            removeBackdrop()
+        }
+        return self != before
+    }
+
+    /// The edit's backdrop painted as `look`, made if there is none: a
+    /// rectangle filling the frame for the whole edit, on its own track under
+    /// every picture track.
+    mutating func setBackdrop(_ look: FramingLook) {
+        let box = CGRect(origin: .zero, size: canvasSize)
+        let length = max(LayerTime.shortestMS, documentDurationMS)
+        var shape = AnnotationContent(shape: .rectangle, strokeWidth: 0,
+                                      start: .zero, end: CGPoint(x: box.width, y: box.height))
+        shape.fill = look.backdropPaint
+        let marker = EditBackdrop(look: look, blursClips: look == .blurred)
+        if let existing = backdropLayer {
+            updateLayer(id: existing.id) { layer in
+                layer.content = .annotation(shape)
+                layer.frame = box
+                layer.backdrop = marker
+                if let time = layer.time {
+                    layer.time = LayerTime(inMS: 0, outMS: max(time.outMS, length))
+                } else {
+                    layer.time = LayerTime(inMS: 0, outMS: length)
+                }
+            }
+            return
+        }
+        var layer = Layer(name: EditBackdrop.trackName, content: .annotation(shape), frame: box)
+        // A fine grain, so a soft gradient keeps no bands through an 8-bit
+        // movie encoder (`GrainEffect.startingAmount` was measured for this).
+        layer.style.effects.append(.grain(GrainEffect()))
+        layer.time = LayerTime(inMS: 0, outMS: length)
+        layer.backdrop = marker
+        materializeTracks()
+        let under = (tracks.lastIndex { $0.kind == .video } ?? -1) + 1
+        layer.trackID = addTrack(.video, at: under, named: EditBackdrop.trackName)
+        layers.insert(layer, at: 0)
+        restackByTracks()
+    }
+
+    /// The backdrop and its track taken away.
+    mutating func removeBackdrop() {
+        guard let backdrop = backdropLayer else { return }
+        let track = backdrop.trackID
+        layers.removeAll { $0.id == backdrop.id }
+        if let track, !layers.contains(where: { $0.trackID == track }) { deleteTrack(track) }
+    }
+
+    /// The blurred backdrop's copies drawn over it: one per framed recording
+    /// above it that is on screen now. Run on a drawn moment, never on the
+    /// document a person edits.
+    func withBlurredBackdropsShown(_ drawn: [Layer]) -> [Layer] {
+        guard let base = drawn.firstIndex(where: { $0.backdrop?.blursClips == true && $0.isVisible }) else {
+            return drawn
+        }
+        let copies = drawn[(base + 1)...]
+            .filter { $0.isVisible && $0.framing != nil && $0.movie != nil }
+            .map { $0.blurredBackdrop(filling: canvasSize) }
+        guard !copies.isEmpty else { return drawn }
+        var shown = drawn
+        shown.insert(contentsOf: copies, at: base + 1)
+        return shown
+    }
+}

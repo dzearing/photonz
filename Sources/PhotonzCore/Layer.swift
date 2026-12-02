@@ -2140,6 +2140,17 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// document written before this existed: they leave with the transition.
     public var keepsThroughTransitions: Bool?
 
+    /// Set on a recording framed by a look (`RecordingFraming.swift`): which
+    /// one. Its card is its own frame, corners and shadows; this only says
+    /// which look made them, for the panel and read_document. Nil is every
+    /// other layer, which is every layer written before this existed.
+    public var framing: FramingLook?
+
+    /// Set on the edit's backdrop, the rectangle under every picture track
+    /// a framing look paints (`RecordingFraming.swift`). Nil is every other
+    /// layer.
+    public var backdrop: EditBackdrop?
+
     /// The timeline track this clip sits on (`DocumentTracks.swift`). Nil is a
     /// clip on a track of its own, worked out when the timeline is read, which
     /// is every layer in every document written before tracks existed.
@@ -2267,6 +2278,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.soundLevel = soundLevel
         copy.pictureFade = pictureFade
         copy.keepsThroughTransitions = keepsThroughTransitions
+        copy.framing = framing
         // ...and sits on the same track.
         copy.trackID = trackID
         copy.soundTrackID = soundTrackID

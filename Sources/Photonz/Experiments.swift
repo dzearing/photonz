@@ -629,6 +629,7 @@ extension Experiments {
     var zoomRegionsEnabled: Bool { isEnabled(FeatureCatalog.zoomRegionsFlag) }
     /// An effect at each click of a recording (`ClickEffect.swift`).
     var clickEffectsEnabled: Bool { isEnabled(FeatureCatalog.clickEffectsFlag) }
+    var recordingFramingEnabled: Bool { isEnabled(FeatureCatalog.recordingFramingFlag) }
     var pictureFadesEnabled: Bool { isEnabled(FeatureCatalog.pictureFadesFlag) }
     var titlePresetsEnabled: Bool { isEnabled(FeatureCatalog.titlePresetsFlag) }
     /// `next-title-backgrounds-move`: the Aurora and Behind Glass pages, the

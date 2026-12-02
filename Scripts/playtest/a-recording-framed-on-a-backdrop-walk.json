@@ -1,0 +1,32 @@
+{
+  "out": "/tmp/photonz-playtest/a-recording-framed-on-a-backdrop-walk",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "tool", "tool": "select" },
+    { "do": "clickRuler", "seconds": 1.5 },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "click", "at": [900, 600] },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "snapshot", "name": "0-recording-between-bars" },
+    { "do": "panelMenu", "menu": "Frame", "at": ["centre"], "choose": "Clean Light" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "snapshot", "name": "1-clean-light" },
+    { "do": "panelMenu", "menu": "Frame", "at": ["centre"], "choose": "Deep Dark" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "snapshot", "name": "2-deep-dark" },
+    { "do": "panelMenu", "menu": "Frame", "at": ["centre"], "choose": "Floating 3D" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "snapshot", "name": "3-floating" },
+    { "do": "panelMenu", "menu": "Frame", "at": ["centre"], "choose": "None" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "snapshot", "name": "4-none-again" },
+    { "do": "describe", "stage": "5-done", "note": "Frame on the recording's Properties: Clean Light, Deep Dark and Floating 3D each make it a rounded card with a shadow on a Backdrop track's gradient; None puts it back between the bars and takes the Backdrop track away" },
+    { "do": "panel", "stage": "6-panel" }
+  ]
+}

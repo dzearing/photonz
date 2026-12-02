@@ -232,6 +232,10 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var title: TitleRead?
         /// A Captions layer's look, in the words set_captions takes.
         public var captions: CaptionsRead?
+        /// A recording framed as a card, the look set_framing gave it.
+        public var framing: String?
+        /// Set on the edit's backdrop: the look it is painted for.
+        public var backdrop: String?
     }
 
     /// A key's value: a number, a place or a colour.
@@ -743,6 +747,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         node.lens = lens(of: layer)
         node.title = title(of: layer, in: document)
         node.captions = captions(of: layer)
+        node.framing = layer.framing?.rawValue
+        node.backdrop = layer.backdrop?.look.rawValue
         if document.hasKeyClock {
             let empty = document.clipKeyMarks(layerID: layer.id).filter(\.isHollow).map { seconds($0.documentMS) }
             node.emptyKeys = empty.isEmpty ? nil : empty

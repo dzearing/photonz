@@ -72,6 +72,11 @@ struct PropertyKeysInspector: View {
         if let clip = editorState.clickEffectClip {
             ClickEffectRows(clipID: clip.id)
         }
+        // How the recording sits in the frame: a card on a backdrop
+        // (`FramingRows`), a setting of the clip itself like its clicks.
+        if let clip = editorState.framingClip {
+            FramingRows(clipID: clip.id)
+        }
         // A product-shot pointer's look and size (`PointerRows`), a setting
         // of the pointer itself, beside the clip line for the same reason.
         if let pointer = editorState.pickedPointer {

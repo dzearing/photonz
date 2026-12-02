@@ -27,6 +27,8 @@ enum AgentReelWork {
             return try setClip(AgentDocuments.editor(id).get(), call)
         case .setCamera(let id, let call):
             return try setCamera(AgentDocuments.editor(id).get(), call)
+        case .setFraming(let id, let call):
+            return try setFraming(AgentDocuments.editor(id).get(), call)
         case .setMask(let id, let call):
             var probe = try AgentWork.document(of: AgentDocuments.editor(id).get())
             let editor = try AgentDocuments.editor(id).get()
@@ -208,6 +210,45 @@ enum AgentReelWork {
         guard let layer = editor.document?.layer(id: id) else { throw Failure("set_clip: the clip went away.") }
         let read = AgentDocumentRead.clipRead(of: layer)
         return .json(Clipped(layer: id.uuidString, name: layer.name, clicks: read.clicks, fade: read.fade, speeds: read.speeds))
+    }
+
+    struct Framed: Encodable {
+        let look: String
+        let clips: [Clip]
+        let backdrop: String?
+        struct Clip: Encodable {
+            let layer: String
+            let name: String
+            let frame: AgentDocumentRead.Rect
+            let cornerRadius: Double
+        }
+    }
+
+    /// Recordings framed as cards on a backdrop (`AgentFraming.swift`), as
+    /// the panel's Frame row does.
+    private static func setFraming(_ editor: EditorState, _ call: AgentFramingCall) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        let ids: [UUID]
+        switch probe.agentSetFraming(call) {
+        case .failure(let error): throw Failure(error.message)
+        case .success(let done): ids = done
+        }
+        if let locked = ids.first(where: { editor.isClipLocked($0) }) {
+            throw Failure("set_framing: \(probe.layer(id: locked)?.name ?? "a clip") is on a locked track.")
+        }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentSetFraming(call) }
+            editor.documentMomentChanged()
+        }
+        guard let document = editor.document else { throw Failure("set_framing: the document went away.") }
+        let clips = ids.compactMap { document.layer(id: $0) }.map { layer in
+            Framed.Clip(layer: layer.id.uuidString, name: layer.name,
+                        frame: AgentDocumentRead.Rect(x: layer.frame.minX, y: layer.frame.minY,
+                                                      width: layer.frame.width, height: layer.frame.height),
+                        cornerRadius: layer.style.cornerRadius)
+        }
+        return .json(Framed(look: call.look?.rawValue ?? "none", clips: clips,
+                            backdrop: document.backdropLayer?.backdrop?.look.rawValue))
     }
 
     /// The Camera section's values, keys and curve.

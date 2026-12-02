@@ -1,0 +1,96 @@
+import CoreGraphics
+import Foundation
+
+// set_framing: a recording framed as a card on a designed backdrop, in one
+// call (`RecordingFraming.swift`). Before it an agent framed a clip with four
+// crop keys, a scale, a position, corners and a shadow, worked out by hand,
+// and could only reach a flat rectangle behind it: about nine calls a card
+// (reel lab batches 1 and 2, 2026-11-28 and 29).
+
+/// A set_framing call: which look, and on which recordings.
+public struct AgentFramingCall: Hashable, Sendable {
+    /// Nil takes the framing off.
+    public var look: FramingLook?
+    /// The clips' ids as read_document gives them. Nil is every recording.
+    public var clips: [String]?
+
+    public init(look: FramingLook?, clips: [String]? = nil) {
+        self.look = look
+        self.clips = clips
+    }
+}
+
+extension PhotonzDocument {
+
+    /// A set_framing call made on this document, answering the clips it
+    /// framed, or why not in words.
+    public mutating func agentSetFraming(_ call: AgentFramingCall) -> Result<[UUID], AgentToolError> {
+        func fail(_ words: String) -> Result<[UUID], AgentToolError> { .failure(AgentToolError("set_framing: \(words)")) }
+        guard hasTime else { return fail("this is a picture; framing is for recordings in a video.") }
+        var ids: [UUID]?
+        if let named = call.clips {
+            var found: [UUID] = []
+            for word in named {
+                guard let id = UUID(uuidString: word), let clip = layer(id: id) else {
+                    return fail("there is no layer \(word). read_document lists each track's clips with their ids.")
+                }
+                guard clip.isFrameableRecording else {
+                    return fail("\(clip.name) is not a recording; a look frames a screen recording or a video clip.")
+                }
+                found.append(id)
+            }
+            ids = found
+        }
+        let targets = ids ?? frameableRecordingIDs
+        guard !targets.isEmpty else { return fail("there is no recording on the timeline to frame.") }
+        frameRecordings(call.look, clips: targets)
+        return .success(targets)
+    }
+}
+
+extension AgentTools {
+
+    static let framingTools: [AgentTool] = [
+        AgentTool(
+            name: "set_framing",
+            description: "Frame recordings like a product film: each becomes a card a little smaller than the frame, with rounded corners and a soft shadow, on a moving backdrop under the picture, so no black bars. Every recording when clips is left out; none takes it off. Zooms stay inside the card. read_document gives framing and backdrop back. One undo step.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "look": ["type": "string",
+                         "enum": .array((FramingLook.allCases.map(\.rawValue) + ["none"]).map { .string($0) }),
+                         "description": "cleanLight: pastel gradient. deepDark: navy and violet. aurora: moving light. blurred: a soft dim copy of the recording. floating: pastel, the card tilted and drifting in 3D. none: back to filling the frame."],
+                "clips": ["type": "array", "items": ["type": "string"],
+                          "description": "The recordings' layer ids from read_document's tracks. Every recording when left out."],
+            ], required: ["look"])),
+    ]
+
+    static let framingToolNames: Set<String> = Set(framingTools.map(\.name))
+
+    static func framingRequest(_ name: String, _ args: [String: AgentJSON],
+                               document: String?) -> Result<AgentRequest, AgentToolError> {
+        guard name == "set_framing" else {
+            return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
+        }
+        guard let word = args["look"]?.stringValue else {
+            return .failure(AgentToolError("set_framing: say which look: \(Self.framingWords), or none."))
+        }
+        var look: FramingLook?
+        if word.lowercased() != "none" {
+            guard let named = FramingLook.named(word) else {
+                return .failure(AgentToolError("set_framing: there is no look called \(word). The looks are \(Self.framingWords), or none."))
+            }
+            look = named
+        }
+        var clips: [String]?
+        if let given = args["clips"] {
+            guard case .array(let items) = given else {
+                return .failure(AgentToolError("set_framing: clips is a list of layer ids."))
+            }
+            clips = items.compactMap(\.stringValue)
+            if clips?.isEmpty == true { clips = nil }
+        }
+        return .success(.setFraming(document: document, call: AgentFramingCall(look: look, clips: clips)))
+    }
+
+    static var framingWords: String { FramingLook.allCases.map(\.rawValue).joined(separator: ", ") }
+}

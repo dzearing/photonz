@@ -289,6 +289,14 @@ extension PhotonzDocument {
                                                                         canvas: canvasSize)
             }
         }
+        // ...and a blurred backdrop draws a soft copy of each framed recording
+        // over itself (`RecordingFraming.swift`). After the zooms, which
+        // index the layers as they were (the copy never takes the zoom's
+        // window, so it is the whole picture), and before the transitions,
+        // so a move in depth shows it behind the cards.
+        if shown.layers.contains(where: { $0.backdrop?.blursClips == true }) {
+            shown.layers = withBlurredBackdropsShown(shown.layers)
+        }
         // ...and a clip that shows its clicks draws the effect of each one
         // playing now over itself (`ClickEffect.swift`). After the zoom, so a
         // click lands where it is in the zoomed picture.

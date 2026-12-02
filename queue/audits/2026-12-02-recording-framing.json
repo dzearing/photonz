@@ -1,0 +1,33 @@
+{
+  "feature": "Recordings framed on a backdrop",
+  "epic": "video-sizzle",
+  "summary": "A screen recording in a video no longer has to sit between black bars: one Frame choice makes it a card with rounded corners and a soft shadow on a moving backdrop, in five looks, for one clip or every recording, and agents get the same thing in one set_framing call.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Pictures are real window captures from the walk a-recording-framed-on-a-backdrop-walk and lossless frames from Scripts/framing-drill.mjs on the probe. Reels are on the Reels page: 'A recording between black bars', 'One recording in every Frame look', 'Floating 3D at full size'.",
+  "switched": {},
+  "try": [
+    { "do": "Open a screen recording as a video: File > New Video, then put a recording from the Library's Media shelf on V1.", "shot": "2026-12-02-recording-framing/walk-0-recording-between-bars-sc.png" },
+    { "do": "Click the recording on the canvas, then in Properties open Frame and choose Clean Light.", "shot": "2026-12-02-recording-framing/walk-1-clean-light-sc.png" },
+    { "do": "Open Frame again and choose Floating 3D, then press Space to play.", "shot": "2026-12-02-recording-framing/walk-3-floating-sc.png" },
+    { "do": "With the playhead on the recording, choose Clip > Add Zoom and play through it." },
+    { "do": "Put a second recording on V1, open Frame on either one and choose Same Look on All Recordings." },
+    { "do": "Export the video as a movie and play the file.", "shot": "2026-12-02-recording-framing/framing-contact-sheet.png" },
+    { "do": "Open Frame and choose None: the bars come back and the Backdrop track goes away." }
+  ],
+  "evaluate": [
+    "Does Floating 3D read as a product film, or is the tilt too strong or too weak?",
+    "Is Clean Light's pastel backdrop too quiet, or exactly the calm setting a launch film uses?",
+    "Is the Frame row where you would look for this, beside Clicks on the recording?",
+    "Does the fine grain on the backdrop look like film to you, or like noise?",
+    "Do the shadows read as lift on Deep Dark, where they are hard to see?"
+  ],
+  "rough": [
+    "No mock covers this surface; the Frame row is a dropdown row beside Clicks, the way Screen Studio puts its background picker beside its other recording settings.",
+    "Not built yet, so the task stays open: a choice for a zoom to grow the card to full frame, a window chrome trim, a picture as the backdrop in one step, and the inset as a number you can tune (each look has its own fixed inset).",
+    "Playback cost on the reference edit before and after is not measured yet.",
+    "The reel is not yet shown beside a Screen Studio or Apple film reference.",
+    "Export is still 8-bit H.264. Instead of a 10-bit path, the backdrop carries the app's grain, which took Deep Dark's longest flat band from 156 px to 12 px and Clean Light's from 494 px to 15 px in the export.",
+    "The backdrop runs to the end the edit had when a look was chosen; clips added later past that end sit on black until a look is chosen again.",
+    "Blurred moves only as much as the recording itself does (0.04 levels between frames half a second apart on a still screen; the gradient looks move 0.3 to 2.7).",
+    "The grid reel has no labels on its panes: top row before, Clean Light, Deep Dark; bottom row Aurora, Blurred, Floating 3D."
+  ]
+}

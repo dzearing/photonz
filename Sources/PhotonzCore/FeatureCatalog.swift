@@ -306,6 +306,10 @@ public enum FeatureCatalog {
 
     public static let clickEffectsFlag = "next-click-effects"
 
+    /// A recording framed as a card on a designed backdrop, from a Frame row
+    /// on its Properties (`RecordingFraming.swift`).
+    public static let recordingFramingFlag = "next-recording-framing"
+
     public static let pictureFadesFlag = "next-picture-fades"
 
     public static let titlePresetsFlag = "next-title-pages-and-name-cards"
@@ -1125,6 +1129,16 @@ public enum FeatureCatalog {
                     name: clickEffectsFlag,
                     title: "An effect at each click of a recording",
                     description: "A Clicks row on a recording's Properties draws a ripple, a pulse or a spotlight at every click the recorder took down, and marks each click on the clip's bar. Off means clicks are never drawn.",
+                    area: .motion,
+                    isEnabled: false,
+                    parameters: []),
+                releases: [.next],
+                enabledByDefaultIn: [.next]),
+            Definition(
+                flag: FeatureFlag(
+                    name: recordingFramingFlag,
+                    title: "Recordings framed on a backdrop",
+                    description: "A Frame row on a recording's Properties makes it a rounded card with a soft shadow on a moving backdrop, in one of five looks. Off means a recording fills the frame between black bars.",
                     area: .motion,
                     isEnabled: false,
                     parameters: []),
