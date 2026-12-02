@@ -240,8 +240,14 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         /// "fill" where a zoom grows the framed card to fill the frame
         /// (set_framing zoom); left out where the zoom stays inside the card.
         public var framingZoom: String?
+        /// Whether the framed card wears a window's thin rim, where it was
+        /// chosen away from the look's own (set_framing edge).
+        public var framingEdge: Bool?
         /// Set on the edit's backdrop: the look it is painted for.
         public var backdrop: String?
+        /// "picture" where the backdrop is a picture rather than the look's
+        /// own paint (set_framing backdrop).
+        public var backdropKind: String?
     }
 
     /// A key's value: a number, a place or a colour.
@@ -756,7 +762,9 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         node.framing = layer.framing?.rawValue
         node.framingInset = layer.framingChoices?.inset.map { ($0 * 1000).rounded() / 10 }
         node.framingZoom = layer.framingChoices?.zoomFillsFrame == true ? "fill" : nil
+        node.framingEdge = layer.framingChoices?.edge
         node.backdrop = layer.backdrop?.look.rawValue
+        node.backdropKind = layer.backdrop?.picture != nil ? "picture" : nil
         if document.hasKeyClock {
             let empty = document.clipKeyMarks(layerID: layer.id).filter(\.isHollow).map { seconds($0.documentMS) }
             node.emptyKeys = empty.isEmpty ? nil : empty

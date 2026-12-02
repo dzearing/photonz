@@ -330,4 +330,121 @@ struct RecordingFramingTests {
         let read = try JSONDecoder().decode(Layer.self, from: JSONEncoder().encode(tuned))
         #expect(read.framingChoices == tuned.framingChoices)
     }
+
+    // MARK: The window's rim and a picture behind
+
+    static func rim(of layer: Layer?) -> BorderEffect? {
+        layer?.style.paintedBorders.first { $0.position == .inside && $0.follows == .box }
+    }
+
+    @Test("A framed card wears the thin rim a Mac window has: on by default on the dark looks, a choice on every look")
+    func theWindowRim() throws {
+        var (document, one, two) = Self.edit()
+        document.frameRecordings(.deepDark, clips: [one.id])
+        document.frameRecordings(.cleanLight, clips: [two.id])
+        // Drawn, never written into the clip's own effects, so a person's
+        // Effects list is what they made.
+        #expect(document.layer(id: one.id)?.style.paintedBorders.isEmpty == true)
+        let dark = try #require(Self.rim(of: document.drawn(atTimeMS: 1000).layers.first { $0.id == one.id }))
+        #expect(dark.width >= 1 && dark.width <= 2)
+        let light = try #require(RGBA(hex: dark.colorHex))
+        #expect(light.r > 0.9 && light.a > 0.08 && light.a < 0.3, "a faint light line on a dark card")
+        #expect(Self.rim(of: document.drawn(atTimeMS: 7000).layers.first { $0.id == two.id }) == nil,
+                "a light look has none of its own")
+        // Chosen on the light look, it is a faint dark line instead.
+        let chose = document.setFramingEdge(true, clips: [two.id])
+        #expect(chose)
+        let shaded = try #require(Self.rim(of: document.drawn(atTimeMS: 7000).layers.first { $0.id == two.id }))
+        let shade = try #require(RGBA(hex: shaded.colorHex))
+        #expect(shade.r < 0.1 && shade.a > 0.05 && shade.a < 0.3)
+        // Taken off on the dark look, kept across a change of look.
+        let tookOff = document.setFramingEdge(false, clips: [one.id])
+        #expect(tookOff)
+        #expect(Self.rim(of: document.drawn(atTimeMS: 1000).layers.first { $0.id == one.id }) == nil)
+        document.frameRecordings(.aurora, clips: [one.id])
+        #expect(Self.rim(of: document.drawn(atTimeMS: 1000).layers.first { $0.id == one.id }) == nil)
+        #expect(document.layer(id: one.id)?.framingChoices?.edge == false)
+        // Back to the look's own when it matches it, so nothing is stored.
+        document.setFramingEdge(true, clips: [one.id])
+        #expect(document.layer(id: one.id)?.framingChoices == nil)
+        // Not framed, no rim.
+        document.frameRecordings(nil, clips: [one.id])
+        #expect(Self.rim(of: document.drawn(atTimeMS: 1000).layers.first { $0.id == one.id }) == nil)
+    }
+
+    @Test("A grown card loses its rim with its shadow, so at the top of a zoom it reads as the recording full frame")
+    func theRimGoesWithAGrownCard() throws {
+        var (document, one, _) = Self.edit()
+        document.frameRecordings(.deepDark, clips: [one.id])
+        let card = try #require(document.drawn(atTimeMS: 1000).layers.first { $0.id == one.id })
+        #expect(Self.rim(of: card) != nil)
+        #expect(Self.rim(of: card.cardGrown(0.2, origin: .zero, canvas: Self.canvas)) != nil)
+        #expect(Self.rim(of: card.cardGrown(0.9, origin: .zero, canvas: Self.canvas)) == nil)
+    }
+
+    @Test("A picture can be the backdrop in one step: it covers the frame unstretched and stays through a change of look")
+    func aPictureBackdrop() throws {
+        var (document, _, _) = Self.edit()
+        let picture = ImageRef(pixelSize: CGSize(width: 4000, height: 2000))
+        let early = document.setBackdropPicture(picture)
+        #expect(!early, "no backdrop yet: nothing is framed")
+        document.frameRecordings(.blurred)
+        let put = document.setBackdropPicture(picture)
+        #expect(put)
+        let backdrop = try #require(document.backdropLayer)
+        #expect(backdrop.imageRef == picture)
+        #expect(backdrop.frame == CGRect(origin: .zero, size: Self.canvas))
+        // Cut to the frame's shape out of the middle of the picture.
+        let crop = try #require(backdrop.crop)
+        #expect(abs(crop.width / crop.height - 16.0 / 9) < 0.01)
+        #expect(crop.height == 2000 && abs(crop.midX - 2000) < 1)
+        #expect(backdrop.backdrop?.picture == picture)
+        // The blurred copies would hide it, so they step aside while it is there.
+        #expect(backdrop.backdrop?.blursClips == nil)
+        #expect(document.drawn(atTimeMS: 1000).layers.count == document.layers.count)
+        // A new look keeps the picture and reframes the cards.
+        document.frameRecordings(.floating)
+        #expect(document.backdropLayer?.imageRef == picture)
+        #expect(document.backdropLayer?.backdrop?.look == .floating)
+        // Taken off, the look's own backdrop comes back.
+        let back = document.setBackdropPicture(nil)
+        #expect(back)
+        let painted = try #require(document.backdropLayer)
+        #expect(painted.imageRef == nil && painted.crop == nil && painted.backdrop?.picture == nil)
+        guard case .annotation(let shape) = painted.content else { Issue.record("not painted"); return }
+        #expect(shape.fill == FramingLook.floating.backdropPaint)
+        // Blurred gets its copies back once the picture goes.
+        document.frameRecordings(.blurred)
+        document.setBackdropPicture(picture)
+        document.setBackdropPicture(nil)
+        #expect(document.backdropLayer?.backdrop?.blursClips == true)
+    }
+
+    @Test("A picture backdrop survives saving")
+    func aPictureBackdropSaves() throws {
+        var (document, _, _) = Self.edit()
+        document.frameRecordings(.deepDark)
+        let picture = ImageRef(pixelSize: CGSize(width: 1000, height: 1000))
+        document.setBackdropPicture(picture)
+        let read = try JSONDecoder().decode(PhotonzDocument.self, from: JSONEncoder().encode(document))
+        #expect(read.backdropLayer?.backdrop?.picture == picture)
+        #expect(read.backdropLayer?.imageRef == picture)
+    }
+
+    @Test("set_framing takes the rim and a picture for the backdrop")
+    func agentRimAndPicture() throws {
+        let request = try AgentTools.framingRequest("set_framing", [
+            "look": .string("cleanLight"), "edge": .bool(true), "backdrop": .string("/tmp/wall.jpg"),
+        ], document: nil).get()
+        guard case .setFraming(_, let call) = request else { Issue.record("not set_framing"); return }
+        #expect(call.edge == true && call.backdropPicture == "/tmp/wall.jpg")
+        let look = try AgentTools.framingRequest("set_framing", [
+            "look": .string("cleanLight"), "backdrop": .string("look"),
+        ], document: nil).get()
+        guard case .setFraming(_, let back) = look else { Issue.record("not set_framing"); return }
+        #expect(back.backdropPicture == "look")
+        var (document, one, _) = Self.edit()
+        _ = document.agentSetFraming(call)
+        #expect(document.layer(id: one.id)?.framingChoices?.edge == true)
+    }
 }

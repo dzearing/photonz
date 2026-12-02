@@ -79,6 +79,74 @@
       "name": "2-deep-dark"
     },
     {
+      "do": "describe",
+      "stage": "2-edge-and-picture",
+      "note": "Deep Dark wears the thin window rim by default (Edge: Window Rim); Edge None takes it off; set_framing with a backdrop file puts that picture behind the card, cut to the frame from its middle; Backdrop > Deep Dark brings the look's own back"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Edge",
+      "at": [
+        "centre"
+      ],
+      "choose": "None"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "snapshot",
+      "name": "2b-deep-dark-no-rim"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Edge",
+      "at": [
+        "centre"
+      ],
+      "choose": "Window Rim"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_framing",
+      "arguments": "{\"look\": \"deepDark\", \"backdrop\": \"$walkFolder/fixtures/Wide panorama 3600x900.png\"}",
+      "comment": "A picture of the person's own as the backdrop, in one call"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "2c-picture-backdrop"
+    },
+    {
+      "do": "agentTool",
+      "tool": "read_document",
+      "arguments": "{}"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Backdrop",
+      "at": [
+        "centre"
+      ],
+      "choose": "Deep Dark"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "2d-look-backdrop-again"
+    },
+    {
       "do": "panelMenu",
       "menu": "Frame",
       "at": [

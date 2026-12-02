@@ -3059,7 +3059,11 @@ private final class Run {
             }
         case .agentTool(let tool, let arguments):
             let editor = try requireEditor()
+            // $walkFolder is the folder the walk sits in, so a tool given a
+            // file (set_framing's backdrop) can name one of the walks'
+            // fixtures the way an open step does.
             let filled = arguments.replacingOccurrences(of: "$picked", with: editor.selectedLayerID?.uuidString ?? "")
+                .replacingOccurrences(of: "$walkFolder", with: scriptURL.deletingLastPathComponent().path)
             guard let json = try? AgentJSON.parse(Data(filled.utf8)) else {
                 throw Failure(description: "agentTool \(tool): its arguments are not JSON")
             }

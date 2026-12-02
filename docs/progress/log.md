@@ -23820,3 +23820,10 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Fixed: the backdrop now spans the whole edit after every edit (`keepBackdropSpanningTheEdit`, run in `EditorState.perform`), so clips added later never sit on black and the backdrop never holds an edit open; switching from Floating 3D to a flat look now drops the tilt.
 - Perf (6 minute reference edit, a minute at 1x, Scripts/perf/walks/framing-play-*): draw median 6.6 ms plain, 6.3 Deep Dark, 7.9 Blurred; worst 13.5 / 36.7 (one spike) / 17.3 ms.
 - Still open: window chrome trim, picture backdrop in one step, the reel beside a Screen Studio or Apple reference.
+
+## 2026-12-02 — Framed recordings, slice 3: window rim and picture backdrop
+
+- A framed recording can wear a Mac window's thin rim (Edge row; on by default on Deep Dark, Aurora, Blurred), drawn at draw time only.
+- Any picture can be the backdrop in one step (Backdrop > Choose Picture…, set_framing `backdrop`), cropped to the frame from its middle and kept through a change of look.
+- Walks: `$walkFolder` in agentTool arguments names the walk's own folder (fixtures).
+- Reel beside Screen Studio's demo is private on the Reels page; the remaining gap (framing one window of a whole-screen recording) is a p2 follow-up.

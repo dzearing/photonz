@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import PhotonzCore
 
 // A recording framed as a card on a designed backdrop
@@ -46,5 +47,42 @@ extension EditorState {
         guard !isClipLocked(id) else { return }
         perform { $0.setFramingZoomFillsFrame(on, clips: [id]) }
         documentMomentChanged()
+    }
+
+    /// Whether one framed recording's card wears a window's thin rim.
+    func setFramingEdge(_ on: Bool, onClip id: UUID) {
+        guard !isClipLocked(id) else { return }
+        perform { $0.setFramingEdge(on, clips: [id]) }
+        documentMomentChanged()
+    }
+
+    /// The edit's backdrop showing the picture at `url`, or its look's own
+    /// paint again when nil. False when the file is not a picture this Mac
+    /// can read.
+    @discardableResult
+    func setBackdropPicture(at url: URL?) -> Bool {
+        guard let url else {
+            perform { $0.setBackdropPicture(nil) }
+            documentMomentChanged()
+            return true
+        }
+        guard let image = Self.backdropPicture(at: url) else { return false }
+        let ref = store.register(image)
+        perform { $0.setBackdropPicture(ref) }
+        documentMomentChanged()
+        return true
+    }
+
+    /// A picture file read for a backdrop: turned the way its camera says,
+    /// and no bigger than a 4K frame needs, so a 50 megapixel photo does not
+    /// sit in memory at full size behind a 1080p edit.
+    static func backdropPicture(at url: URL) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 4096,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }

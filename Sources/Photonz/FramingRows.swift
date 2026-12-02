@@ -1,5 +1,7 @@
+import AppKit
 import PhotonzCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// **Frame**: the row on a recording's Properties that frames it as a card
 /// on a designed backdrop (`RecordingFraming.swift`, `EditorState+Framing`).
@@ -41,6 +43,24 @@ struct FramingRows: View {
                     ])
                     .playtestField("Zooms")
                     .panelHelp("Zoom inside the card, or grow it to fill the frame")
+                let rim = clip.wearsFramingRim
+                VideoKit.DropdownRow(
+                    label: "Edge", value: rim ? "Window Rim" : "None",
+                    choices: [
+                        .item("None", isOn: !rim) { editorState.setFramingEdge(false, onClip: clipID) },
+                        .item("Window Rim", isOn: rim) { editorState.setFramingEdge(true, onClip: clipID) },
+                    ])
+                    .playtestField("Edge")
+                    .panelHelp("The thin rim round a Mac window")
+                let picture = editorState.document?.backdropLayer?.backdrop?.picture != nil
+                VideoKit.DropdownRow(
+                    label: "Backdrop", value: picture ? "Picture" : current.title,
+                    choices: [
+                        .item(current.title, isOn: !picture) { editorState.setBackdropPicture(at: nil) },
+                        .item("Choose Picture…", isOn: picture) { chooseBackdropPicture() },
+                    ])
+                    .playtestField("Backdrop")
+                    .panelHelp("The look's own backdrop, or a picture of yours")
             }
             Rectangle()
                 .fill(VideoKit.Palette.line)
@@ -48,6 +68,16 @@ struct FramingRows: View {
                 .padding(.top, 4)
                 .padding(.bottom, 4)
         }
+    }
+
+    /// A picture file for the backdrop, picked in the standard Open panel.
+    private func chooseBackdropPicture() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        if !editorState.setBackdropPicture(at: url) { NSSound.beep() }
     }
 
     /// The insets the row offers, as whole percents of the frame.

@@ -134,6 +134,26 @@ public enum FramingLook: String, CaseIterable, Hashable, Codable, Sendable {
         return (tip: 4...8, swing: -10 ... -4)
     }
 
+    /// Whether a card in this look wears a window's thin rim unless a person
+    /// says otherwise: on the dark looks, where a dark recording's edge would
+    /// otherwise sink into the backdrop, as a Mac window's does in Dark Mode.
+    public var hasRim: Bool {
+        switch self {
+        case .deepDark, .aurora, .blurred: true
+        case .cleanLight, .floating: false
+        }
+    }
+
+    /// The thin rim round a card this big: a faint light line just inside
+    /// the edge on a dark look, a faint dark one on a light look, as a Mac
+    /// window has in Dark and Light Mode. A point wide at the size a card is
+    /// usually drawn.
+    public func rim(for card: CGRect) -> BorderEffect {
+        let width = max(1, (card.width * 0.0008).rounded())
+        return BorderEffect(width: width, colorHex: hasRim ? "#FFFFFF2E" : "#0000001F",
+                            position: .inside, follows: .box)
+    }
+
     /// How round the card's corners are: about a Mac window's at the size
     /// the card is drawn, and never less than a small window's.
     public static func cornerRadius(for card: CGRect) -> CGFloat {
@@ -150,13 +170,17 @@ public struct FramingChoices: Hashable, Codable, Sendable {
     /// Whether a zoom grows the card to fill the frame, eased with the zoom,
     /// rather than zooming the picture inside a card that stays put.
     public var zoomFillsFrame: Bool?
+    /// Whether the card wears a window's thin rim (`FramingLook.rim`). Nil is
+    /// the look's own (`FramingLook.hasRim`).
+    public var edge: Bool?
 
-    public init(inset: Double? = nil, zoomFillsFrame: Bool? = nil) {
+    public init(inset: Double? = nil, zoomFillsFrame: Bool? = nil, edge: Bool? = nil) {
         self.inset = inset
         self.zoomFillsFrame = zoomFillsFrame == true ? true : nil
+        self.edge = edge
     }
 
-    var isEmpty: Bool { inset == nil && zoomFillsFrame != true }
+    var isEmpty: Bool { inset == nil && zoomFillsFrame != true && edge == nil }
 }
 
 /// What makes a layer the edit's backdrop.
@@ -165,10 +189,15 @@ public struct EditBackdrop: Hashable, Codable, Sendable {
     public var look: FramingLook
     /// Whether a soft, dimmed copy of each framed recording is drawn over it.
     public var blursClips: Bool?
+    /// The picture it shows instead of the look's own paint, where a person
+    /// chose one. Nil is the look's paint.
+    public var picture: ImageRef?
 
-    public init(look: FramingLook, blursClips: Bool? = nil) {
+    public init(look: FramingLook, blursClips: Bool? = nil, picture: ImageRef? = nil) {
         self.look = look
-        self.blursClips = blursClips == true ? true : nil
+        self.picture = picture
+        // The blurred copies would cover a chosen picture.
+        self.blursClips = blursClips == true && picture == nil ? true : nil
     }
 
     /// What the backdrop track is called.
@@ -248,6 +277,29 @@ extension Layer {
         framingChoices = choices.isEmpty ? nil : choices
     }
 
+    /// Whether this framed card wears a window's rim now: the person's choice,
+    /// else its look's own. False when it is not framed.
+    public var wearsFramingRim: Bool {
+        guard let look = framing else { return false }
+        return framingChoices?.edge ?? look.hasRim
+    }
+
+    /// The rim this framed card wears, or nil.
+    var framingRim: BorderEffect? {
+        guard wearsFramingRim, let look = framing else { return nil }
+        return look.rim(for: frame)
+    }
+
+    /// This clip as drawn with its window rim on, last in its Effects so it
+    /// sits nearest the eye. Put on the drawn clip only, so a person's
+    /// Effects list holds only what they added.
+    func withFramingRimShown() -> Layer {
+        guard let rim = framingRim, isVisible else { return self }
+        var shown = self
+        shown.style.effects.append(.border(rim))
+        return shown
+    }
+
     /// The card grown `amount` of the way to filling the frame (0 is the
     /// card, 1 as big as fits in the frame): square, unshadowed and flat by
     /// the end, so at the top of a zoom it reads as the recording full frame.
@@ -272,6 +324,11 @@ extension Layer {
             turn.rotationX *= Double(1 - p)
             turn.rotationY *= Double(1 - p)
             grown.turn3D = turn
+        }
+        // The rim goes with the shadow: past half way it is the recording
+        // full frame, which has no window edge drawn round it.
+        if p >= 0.5, let rim = framingRim {
+            grown.style.effects.removeAll { $0 == .border(rim) }
         }
         return grown
     }
@@ -390,6 +447,62 @@ extension PhotonzDocument {
         return self != before
     }
 
+    /// Whether these framed recordings' cards wear a window's thin rim. A
+    /// choice that matches the look's own is stored as the look's own, so a
+    /// later look brings its own. False when nothing changed.
+    @discardableResult
+    public mutating func setFramingEdge(_ on: Bool, clips: [UUID]) -> Bool {
+        let before = self
+        for id in clips {
+            guard let look = layer(id: id)?.framing else { continue }
+            updateLayer(id: id) { clip in clip.changeFramingChoices { $0.edge = on == look.hasRim ? nil : on } }
+        }
+        return self != before
+    }
+
+    /// The edit's backdrop showing `picture`, cut to the frame's shape out of
+    /// its middle so it covers the frame without stretching, or back to its
+    /// look's own paint when nil. False when there is no backdrop (nothing is
+    /// framed) or nothing changed.
+    @discardableResult
+    public mutating func setBackdropPicture(_ picture: ImageRef?) -> Bool {
+        guard let backdrop = backdropLayer, let marker = backdrop.backdrop else { return false }
+        let box = CGRect(origin: .zero, size: canvasSize)
+        let before = self
+        updateLayer(id: backdrop.id) { layer in
+            layer.frame = box
+            if let picture {
+                layer.content = .image(picture)
+                layer.crop = Self.coverCrop(of: picture.pixelSize, toShape: box.size)
+                layer.backdrop = EditBackdrop(look: marker.look, picture: picture)
+            } else {
+                layer.content = .annotation(Self.backdropShape(marker.look, box: box))
+                layer.crop = nil
+                layer.backdrop = EditBackdrop(look: marker.look, blursClips: marker.look == .blurred)
+            }
+        }
+        return self != before
+    }
+
+    /// The middle of a picture `pixels` big cut to the shape of `shape`: the
+    /// part a backdrop shows so it covers the frame unstretched.
+    static func coverCrop(of pixels: CGSize, toShape shape: CGSize) -> CGRect? {
+        guard pixels.width > 0, pixels.height > 0, shape.width > 0, shape.height > 0 else { return nil }
+        let aspect = shape.width / shape.height
+        var size = CGSize(width: pixels.width, height: pixels.width / aspect)
+        if size.height > pixels.height { size = CGSize(width: pixels.height * aspect, height: pixels.height) }
+        return CGRect(x: (pixels.width - size.width) / 2, y: (pixels.height - size.height) / 2,
+                      width: size.width, height: size.height)
+    }
+
+    /// The rectangle a look paints the backdrop with, filling `box`.
+    static func backdropShape(_ look: FramingLook, box: CGRect) -> AnnotationContent {
+        var shape = AnnotationContent(shape: .rectangle, strokeWidth: 0,
+                                      start: .zero, end: CGPoint(x: box.width, y: box.height))
+        shape.fill = look.backdropPaint
+        return shape
+    }
+
     /// The backdrop stretched or shortened to run from the start of the edit
     /// to its end: the written duration where there is one, else where the
     /// last thing other than the backdrop ends. Run after every edit, so a
@@ -412,19 +525,21 @@ extension PhotonzDocument {
     mutating func setBackdrop(_ look: FramingLook) {
         let box = CGRect(origin: .zero, size: canvasSize)
         let length = max(LayerTime.shortestMS, documentDurationMS)
-        var shape = AnnotationContent(shape: .rectangle, strokeWidth: 0,
-                                      start: .zero, end: CGPoint(x: box.width, y: box.height))
-        shape.fill = look.backdropPaint
-        let marker = EditBackdrop(look: look, blursClips: look == .blurred)
+        let shape = Self.backdropShape(look, box: box)
         if let existing = backdropLayer {
+            // A picture a person chose stays through a change of look.
+            let picture = existing.backdrop?.picture
             updateLayer(id: existing.id) { layer in
-                layer.content = .annotation(shape)
-                layer.frame = box
-                layer.backdrop = marker
+                if picture == nil {
+                    layer.content = .annotation(shape)
+                    layer.frame = box
+                }
+                layer.backdrop = EditBackdrop(look: look, blursClips: look == .blurred, picture: picture)
             }
             keepBackdropSpanningTheEdit()
             return
         }
+        let marker = EditBackdrop(look: look, blursClips: look == .blurred)
         var layer = Layer(name: EditBackdrop.trackName, content: .annotation(shape), frame: box)
         // A fine grain, so a soft gradient keeps no bands through an 8-bit
         // movie encoder (`GrainEffect.startingAmount` was measured for this).

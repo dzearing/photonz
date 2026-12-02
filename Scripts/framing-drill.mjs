@@ -9,7 +9,9 @@
 // zoom at 1.5 s on the first and a blur-through on the cut. For "none" and each
 // look in turn: set_framing, then frames at 0.5, 2.5 (inside the zoom), 3.9 (in
 // the transition) and 6 s, written as <look>-<seconds>.png, plus a 1080p export
-// of each look when EXPORT=1 (<look>.mp4).
+// of each look when EXPORT=1 (<look>.mp4). A look written "picture" is Deep
+// Dark with the file PICTURE names as its backdrop (set_framing backdrop); put
+// it last, since the picture stays through later looks.
 //
 // Needs the reference footage (Scripts/perf/reference-edit.sh 6 fetches it) and
 // the probe (Scripts/probe-app.sh); quit the probe after with
@@ -82,7 +84,10 @@ try {
   const moments = [0.5, 2.5, cut !== undefined ? cut - 0.1 : 3.9, cut !== undefined ? cut + 2 : 6];
   const summary = { document: doc, cut, looks: {} };
   for (const look of looks) {
-    const framed = JSON.parse((await must("set_framing", { document: doc, look })).text);
+    const asked = look === "picture"
+      ? { document: doc, look: "deepDark", backdrop: process.env.PICTURE }
+      : { document: doc, look };
+    const framed = JSON.parse((await must("set_framing", asked)).text);
     summary.looks[look] = framed;
     for (const s of moments) {
       const { image } = await must("video_frame", { document: doc, seconds: s, maxSize: 1280 });

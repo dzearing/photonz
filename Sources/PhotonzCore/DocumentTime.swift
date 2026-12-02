@@ -281,6 +281,14 @@ extension PhotonzDocument {
                 shown.layers[index] = shown.layers[index].withPictureFadeShown(atDocumentTimeMS: moment)
             }
         }
+        // ...and a framed card wears a window's thin rim where its look or a
+        // person says so (`RecordingFraming.swift`). Before the zooms, so a
+        // card grown to fill the frame can take it off again.
+        if shown.layers.contains(where: \.wearsFramingRim) {
+            for index in shown.layers.indices where working[index] {
+                shown.layers[index] = shown.layers[index].withFramingRimShown()
+            }
+        }
         // ...and a clip inside a zoom shows the part of its picture the zoom
         // is on (`ClipZoom.swift`): its box stays put, the picture in it moves.
         if hasZooms {

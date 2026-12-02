@@ -17,13 +17,25 @@ public struct AgentFramingCall: Hashable, Sendable {
     public var insetPercent: Double?
     /// Whether a zoom grows the card to fill the frame. Nil leaves it.
     public var zoomFillsFrame: Bool?
+    /// Whether the cards wear a window's thin rim. Nil leaves it.
+    public var edge: Bool?
+    /// A picture file to show as the backdrop, or "look" for the look's own
+    /// paint again. Nil leaves it. The app reads the file
+    /// (`AgentReelWork.setFraming`); the document only ever holds its ref.
+    public var backdropPicture: String?
 
-    public init(look: FramingLook?, clips: [String]? = nil, insetPercent: Double? = nil, zoomFillsFrame: Bool? = nil) {
+    public init(look: FramingLook?, clips: [String]? = nil, insetPercent: Double? = nil, zoomFillsFrame: Bool? = nil,
+                edge: Bool? = nil, backdropPicture: String? = nil) {
         self.look = look
         self.clips = clips
         self.insetPercent = insetPercent
         self.zoomFillsFrame = zoomFillsFrame
+        self.edge = edge
+        self.backdropPicture = backdropPicture
     }
+
+    /// The word backdrop takes for the look's own paint.
+    public static let lookBackdrop = "look"
 }
 
 extension PhotonzDocument {
@@ -53,6 +65,7 @@ extension PhotonzDocument {
         if call.look != nil {
             if let percent = call.insetPercent { setFramingInset(percent / 100, clips: targets) }
             if let fills = call.zoomFillsFrame { setFramingZoomFillsFrame(fills, clips: targets) }
+            if let edge = call.edge { setFramingEdge(edge, clips: targets) }
         }
         return .success(targets)
     }
@@ -63,7 +76,7 @@ extension AgentTools {
     static let framingTools: [AgentTool] = [
         AgentTool(
             name: "set_framing",
-            description: "Frame recordings like a product film: each becomes a card a little smaller than the frame, with rounded corners and a soft shadow, on a moving backdrop under the picture, so no black bars. Every recording when clips is left out; none takes it off. Zooms stay inside the card. read_document gives framing and backdrop back. One undo step.",
+            description: "Frame recordings like a product film: each becomes a card a little smaller than the frame, with rounded corners and a soft shadow, on a moving backdrop under the picture, so no black bars. Every recording when clips is left out; none takes it off. Zooms stay inside the card. A picture file can be the backdrop instead of the look's own. read_document gives framing and backdrop back. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "look": ["type": "string",
@@ -75,6 +88,10 @@ extension AgentTools {
                           "description": "Room left round the card on each side, as a percent of the frame, 0 to 25. Each look has its own (about 8); left out keeps what the clip has."],
                 "zoom": ["type": "string", "enum": ["inside", "fill"],
                          "description": "inside: a zoom zooms the picture inside the card, which stays put (the default). fill: the card grows to fill the frame while a zoom holds, eased with it."],
+                "edge": ["type": "boolean",
+                         "description": "Whether each card wears the thin rim a Mac window has: a faint light line on the dark looks (on by default there), a faint dark one on the light looks. Left out keeps what the clip has."],
+                "backdrop": ["type": "string",
+                             "description": "A picture file (PNG, JPEG, HEIC) to show as the backdrop, cut to the frame's shape from its middle, kept through a change of look; look puts the look's own backdrop back. Left out keeps what the edit has."],
             ], required: ["look"])),
     ]
 
@@ -119,8 +136,26 @@ extension AgentTools {
                 return .failure(AgentToolError("set_framing: zoom is inside (the picture zooms in the card) or fill (the card grows to fill the frame)."))
             }
         }
+        var edge: Bool?
+        if let given = args["edge"] {
+            guard case .bool(let on) = given else {
+                return .failure(AgentToolError("set_framing: edge is true or false."))
+            }
+            edge = on
+        }
+        var picture: String?
+        if let given = args["backdrop"] {
+            guard let word = given.stringValue?.trimmingCharacters(in: .whitespaces), !word.isEmpty else {
+                return .failure(AgentToolError("set_framing: backdrop is a picture file's path, or look for the look's own."))
+            }
+            picture = word.lowercased() == AgentFramingCall.lookBackdrop ? AgentFramingCall.lookBackdrop : word
+            if look == nil {
+                return .failure(AgentToolError("set_framing: a backdrop goes under framed recordings; choose a look as well."))
+            }
+        }
         return .success(.setFraming(document: document, call: AgentFramingCall(look: look, clips: clips,
-                                                                                 insetPercent: inset, zoomFillsFrame: fills)))
+                                                                                 insetPercent: inset, zoomFillsFrame: fills,
+                                                                                 edge: edge, backdropPicture: picture)))
     }
 
     static var framingWords: String { FramingLook.allCases.map(\.rawValue).joined(separator: ", ") }

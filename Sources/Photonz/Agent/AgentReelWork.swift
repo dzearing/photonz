@@ -236,8 +236,29 @@ enum AgentReelWork {
         if let locked = ids.first(where: { editor.isClipLocked($0) }) {
             throw Failure("set_framing: \(probe.layer(id: locked)?.name ?? "a clip") is on a locked track.")
         }
+        // A picture for the backdrop is read before anything changes, so a
+        // file that is not there changes nothing.
+        var picture: ImageRef??
+        if let path = call.backdropPicture {
+            if path == AgentFramingCall.lookBackdrop {
+                picture = .some(nil)
+            } else {
+                let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+                guard FileManager.default.fileExists(atPath: url.path) else {
+                    throw Failure("set_framing: there is no file at \(path).")
+                }
+                guard let image = EditorState.backdropPicture(at: url) else {
+                    throw Failure("set_framing: \(url.lastPathComponent) is not a picture Photonz can read (PNG, JPEG, HEIC, TIFF).")
+                }
+                picture = .some(editor.store.register(image))
+            }
+        }
+        if let picture { _ = probe.setBackdropPicture(picture) }
         if probe != editor.document {
-            editor.perform { doc in _ = doc.agentSetFraming(call) }
+            editor.perform { doc in
+                _ = doc.agentSetFraming(call)
+                if let picture { _ = doc.setBackdropPicture(picture) }
+            }
             editor.documentMomentChanged()
         }
         guard let document = editor.document else { throw Failure("set_framing: the document went away.") }
@@ -247,8 +268,9 @@ enum AgentReelWork {
                                                       width: layer.frame.width, height: layer.frame.height),
                         cornerRadius: layer.style.cornerRadius)
         }
+        let backdrop = document.backdropLayer?.backdrop
         return .json(Framed(look: call.look?.rawValue ?? "none", clips: clips,
-                            backdrop: document.backdropLayer?.backdrop?.look.rawValue))
+                            backdrop: backdrop.map { $0.picture != nil ? "picture" : $0.look.rawValue }))
     }
 
     /// The Camera section's values, keys and curve.

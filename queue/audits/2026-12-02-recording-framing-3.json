@@ -1,0 +1,28 @@
+{
+  "feature": "Recordings framed on a backdrop: a window's rim and a picture of your own behind the card",
+  "epic": "video-sizzle",
+  "summary": "A framed recording can now wear the thin rim a Mac window has (on by default on the dark looks, a choice on every look), and any picture file can be the backdrop in one step, cut to the frame from its middle and kept through a change of look. Agents get both on set_framing (edge, backdrop), and read_document says so.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Pictures are real window captures from the walk a-recording-framed-on-a-backdrop-walk on the probe; the close-up of the rim is from a 1080p export made by Scripts/framing-drill.mjs. The comparison with Screen Studio's own demo is a private reel (it shows their footage and a Mac wallpaper) on the Reels page, this Mac only.",
+  "switched": {},
+  "try": [
+    { "do": "Open a screen recording as a video, click it on the canvas, and in Properties choose Frame > Deep Dark.", "shot": "2026-12-02-recording-framing-3/walk-2-deep-dark-rim-sc.png" },
+    { "do": "Look at the card's edge, then choose Edge > None and look again.", "shot": "2026-12-02-recording-framing-3/rim-deep-dark-vs-clean-light-6x.png" },
+    { "do": "Choose Backdrop > Choose Picture… and pick any photo or wallpaper.", "shot": "2026-12-02-recording-framing-3/walk-2c-picture-backdrop-sc.png" },
+    { "do": "Choose Frame > Floating 3D: the card tilts and your picture stays behind it." },
+    { "do": "Choose Backdrop > Floating 3D to put the look's own backdrop back.", "shot": "2026-12-02-recording-framing-3/walk-2d-look-backdrop-again-sc.png" },
+    { "do": "Press Command Z twice: each change comes back off in one step." }
+  ],
+  "evaluate": [
+    "Is the rim on Deep Dark, Aurora and Blurred the right strength, or should it be fainter?",
+    "Should the light looks (Clean Light, Floating 3D) wear their faint dark rim by default too?",
+    "When you pick a picture, should it drift or push in slowly the way the looks' own backdrops move?",
+    "Beside Screen Studio's demo on the Reels page, does our card read as the same kind of film?"
+  ],
+  "rough": [
+    "No mock covers this surface; Edge and Backdrop are label and value rows under Frame, shown only once a recording is framed (UX-PATTERNS §4).",
+    "Chose a thin rim over drawing a title bar with traffic lights round the card for 'window chrome trim': a Mac window's edge is what a recording of a whole window lacks on a dark backdrop, and a recording of a window already has its own title bar.",
+    "A picture backdrop holds still; the looks' own backdrops all drift. It still reads as a set, as Screen Studio's wallpapers do.",
+    "Beside Screen Studio's demo the backdrop, corners, shadow and rim hold up. What differs is the shot: theirs is cut in close on one window, ours shows a whole desktop recording, so the card reads as a screen in a screen. That is framing one region of a recording, which this task's log already notes from the reel labs.",
+    "The window capture of the rim sits under the canvas's selection outline; the 6x close-up is from the exported movie, where nothing is picked."
+  ]
+}
