@@ -64,17 +64,34 @@ composite with Lanczos and does not use this yet.
 
 Renderer tests build small solid-color `CGImage`s, composite, and assert pixels at known coordinates (see `DocumentRendererTests`). Every new content rasterizer or style effect needs pixel tests with tolerance bands (GPU rounding varies by device — use >240 / <16 style thresholds, not exact equality).
 
-## A shrunk photo in a document that plays is softened first (2026-12-02)
+## A shrunk photo in a document that plays is averaged onto the frame's pixels (2026-12-02)
 
 A bitmap drawn smaller than its pixels in a document that plays (a video, a
-keyed picture) is blurred by half a frame pixel before the plain resample
-(`DocumentRenderer.shrinkSoftness` / `softenedToShrink`, both the whole-picture
-step and the clip-zoom window step). Without it a Retina screenshot shrunk to
-about half on a 1080p video moved in stalls and jumps on a slow zoom: the
-plain resampler's edge is only s pixels wide, so for 1 - s of every pixel of
-travel it does not move at all. Ramps to nothing between 7/8 and full size, so
-a picture at about its own size stays crisp; still pictures are untouched.
-Core Image's Lanczos and bicubic scalers place edges exactly but make small
-type flicker row by row (7 to 11% frame to frame against 0.2 to 0.4%), so they
-are only used to enlarge. Measured by `ZoomGlideTests`; about 2 ms a frame for
-a 6 MP picture shrunk to 1080p.
+keyed picture, a recording) is shrunk by an exact area average: each pixel of
+the frame is the mean of exactly the part of the picture it covers
+(`DocumentRenderer.areaShrunk`, a Metal Core Image kernel built at runtime with
+`CIKernel.kernels(withMetalString:)`; whole-picture step and clip-zoom window
+step). The plain bilinear resample at about half size moved an edge in stalls
+and jumps on a slow zoom; a half-pixel Gaussian before it glided but kept only
+0.69 of a still's edge strength on small type (the user: "REALLY blurry").
+The area average moves an edge exactly with the picture (0.002 px off the
+curve) and keeps 0.91 to 0.99 of the still's sharpness.
+
+It must be drawn straight onto the frame's own pixels: Core Image rasterizes a
+kernel's output on whole pixels and bilinearly resamples any fractional move
+after it, which cost a fifth of the sharpness back. So where nothing turns,
+warps or reshapes the layer, the part of a pixel the placement will land on is
+taken into the kernel and the layer's box moves by it, leaving the placement a
+whole-pixel move (`shrinkShift`, `partOfAPixel`). Turned or warped layers are
+averaged on their own grid and resampled once after.
+
+A device without Metal dynamic libraries cannot build the kernel and falls
+back to the softened way (`softenedToShrink`), which glides and is softer;
+`DocumentRenderer.shrinksByAveraging = false` forces it (reel, fallback test).
+Still pictures are untouched. Core Image's Lanczos and bicubic scalers place
+edges exactly but make small type flicker row by row, so they only enlarge.
+Measured by `ZoomGlideTests` (jerk judged against an exact CPU area average of
+the same zoom, sharpness against the same frame drawn still) and
+`ZoomSharpExportTests` (an MP4 written for real: 0.915 of a still's edge
+strength); 5 to 8 ms a frame for a 6 MP picture shrunk to 1080p, under the
+softened way's 8 to 14.

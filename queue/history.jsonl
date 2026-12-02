@@ -20936,3 +20936,11 @@
 {"t":"2026-12-02T13:37:47.544Z","ev":"task_resequenced","id":"a-look-fix-is-also-measured-for-what-it-could-co","from":4100,"to":690}
 {"t":"2026-12-02T13:38:11.230Z","ev":"triage","summary":"merged 0, dropped 0, moved 0 priorities, reset 0, filed 2 (user blur note on the slow zoom as p1 user, visual guard-measure rule scrub at p2), evidence check on 1 loop-filed p1 bug (main red: reproduced on run 46877153704, stays p1), renumbered 90 of 103 open seqs (user blur ask first, two grade-waiting music tasks to the end of p1), folded 4 findings (sitting walk suspects, region pick shared with lift, grade-waiting tasks, add_clip onto backdrop after delete_empty_tracks)"}
 {"t":"2026-12-02T13:39:16.269Z","ev":"digest","file":"2026-12-02.md"}
+{"t":"2026-12-02T13:39:35.992Z","ev":"task_started","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha","title":"A slow zoom on a screenshot glides and stays sharp: fine type as crisp as a still frame","priority":"p1-high"}
+{"t":"2026-12-02T14:21:00.123Z","ev":"task_walks","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha","walks":["a-slow-zoom-on-a-screenshot-glides-walk"]}
+{"t":"2026-12-02T14:21:00.202Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha"}
+{"t":"2026-12-02T14:21:00.285Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha"}
+{"t":"2026-12-02T14:21:00.369Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha"}
+{"t":"2026-12-02T14:21:00.453Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha"}
+{"t":"2026-12-02T14:21:00.532Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha"}
+{"t":"2026-12-02T14:21:00.612Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}

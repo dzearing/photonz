@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T13:35:06.635Z",
-  "updated": "2026-12-02T13:36:40.522Z",
+  "updated": "2026-12-02T14:21:00.531Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User's own words, on the reel 'Slow zoom, small type at 200%: before | after' (2026-12-02 06:25 UTC): \"smoother, but also more blurry, REALLY blurry.\"\n\nThe shipped fix (91edbfdd4, task a-slow-zoom-on-a-screenshot-glides-no-jitter-ste) softens every shrunk photo in a playing document by half a frame pixel before the shrink (DocumentRenderer.softenedToShrink). The digest pass looked at frame 4 s of queue/reels/2026-12-02-slow-zoom-small-type-at-200-before-after.mp4: the right half (after) is plainly softer than the left (before) on the panel labels.\n\nSuspects, none confirmed: the blur radius is fixed rather than scaled to how much the picture is shrunk; a blur where a proper downsample (Lanczos or a mip step) would remove the shimmer without softening; the softening applies even when the picture is not moving. A naive fix that just removes the softening brings the jitter back: keep the glide numbers as a bar.\n\nRelated: main is red on the same ZoomGlideTests (task main-goes-green-again-the-slow-zoom-glide-tests); whoever takes this first should read that task's log, since a change here likely moves those numbers too.",
@@ -29,6 +29,38 @@
     {
       "t": "2026-12-02T13:36:40.521Z",
       "note": "seq 308.75 -> 10"
+    },
+    {
+      "t": "2026-12-02T13:39:35.987Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T14:21:00.121Z",
+      "note": "owns these walks: a-slow-zoom-on-a-screenshot-glides-walk"
+    },
+    {
+      "t": "2026-12-02T14:21:00.200Z",
+      "note": "Reproduced on the export renderer (ZoomGlideTests, new sharpness = type edge strength while playing / same frame drawn as a still): softened glide 0.685 linear, 0.700 eased, 0.688 window, 0.859 at 1.5x. Fails the 0.9 bar. Real MP4 (ZoomSharpExportTests): 0.67-0.68. CPU simulation agreed (gauss 0.70, box-prefilter+bilinear 0.80, exact area average 0.91)."
+    },
+    {
+      "t": "2026-12-02T14:21:00.283Z",
+      "note": "Cause: a blur of sigma 0.5 frame px on top of the bilinear resample's own tent: ~0.55 px total vs 0.29 for an exact area average. Tried: box prefilter in picture space + bilinear (0.81, glide steps loosened to 0.58), CI highQualityDownsample (no effect, same as plain). Chose an exact area-average Metal CIKernel drawn straight onto the frame's pixel grid over a prefilter, because CI rasterizes a kernel output and resamples any fractional placement after it (tested: a kernel output translated 0.3 px is resampled, not re-evaluated), which cost a fifth of the sharpness."
+    },
+    {
+      "t": "2026-12-02T14:21:00.367Z",
+      "note": "After: sharpness 0.914 linear, 0.924 eased, 0.923 window, 0.989 at 1.5x; MP4 0.915 (softened 0.672). Edge error 0.002 px (was 0.03), step vs curve 0.91-1.03, step vs last within 1.25 linear 30 fps, 0 stalls 30/60 fps. Jerk bars changed: fixed numbers (4.5/10/4.5/4.0) penalised sharpness itself; now jerk < 1.05x an exact CPU area average of the same zoom (ours matches it within 0.2-2%; plain resampler 1.25-1.29x fails). Old softened path kept as fallback where the kernel cannot build (no Metal dynamic libraries); theSoftenedWayStillGlides keeps it gliding."
+    },
+    {
+      "t": "2026-12-02T14:21:00.451Z",
+      "note": "CI (acceptance 4): the GitHub failures are a separate cause, the runner's GPU faulting: 'command buffer exited with error status' x290, MPS 'unable to load function ... Compilation failed', VectorArt/TurnedDrag sprites empty, shimmer 47-213% (garbage frames, not resampling). Locally the same tests pass before and after. Folded into main-goes-green-again-the-slow-zoom-glide-tests; on a runner without dynamic libraries the sharpness checks are skipped with a printed line and the fallback is used."
+    },
+    {
+      "t": "2026-12-02T14:21:00.530Z",
+      "note": "Looked at: type200-4s before|after (right plainly crisper: grid lines and labels), the after contact sheet frames 90-95 (even growth, crisp), probe capture 2-playing-sc and its type crop (crisp; kernel draws on the editor's GPU surface). Walk a-slow-zoom-on-a-screenshot-glides-walk ok at Next defaults, 3 real captures, screen unlocked. Perf: 5-8 ms/frame median vs softened 8-14, plain 4-5; render perf suites green. Rough items in the audit are measurements or covered by main-goes-green-again-the-slow-zoom-glide-tests. Left rough (no task, nobody has hit it): a turned or 3D-warped shrunk photo is averaged then resampled once, a touch softer than a flat one."
     }
+  ],
+  "started": "2026-12-02T13:39:35.986Z",
+  "walks": [
+    "a-slow-zoom-on-a-screenshot-glides-walk"
   ]
 }

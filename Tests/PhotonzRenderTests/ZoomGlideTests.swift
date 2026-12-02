@@ -184,6 +184,53 @@ struct ZoomGlideTests {
         }
     }
 
+    /// The patch `width` by `height` at `corner` of a frame drawn at `k`
+    /// times the document, made on the processor as the exact average of the
+    /// part of the screenshot each pixel covers in `shown`.
+    static func exactAverage(of source: Luma, in shown: PhotonzDocument, k: CGFloat,
+                             corner: (x: Int, y: Int), width: Int, height: Int) -> [Double] {
+        // A frame pixel's edge x lands on the screenshot's pixel x * a + b.
+        let layer = shown.layers[0]
+        let window = layer.zoomWindow ?? CGRect(x: 0, y: 0, width: 1, height: 1)
+        let ax = window.width * shotSize.width / (layer.frame.width * k)
+        let bx = (window.minX - layer.frame.minX / layer.frame.width * window.width) * shotSize.width
+        let ay = window.height * shotSize.height / (layer.frame.height * k)
+        let by = (window.minY - layer.frame.minY / layer.frame.height * window.height) * shotSize.height
+        /// Each frame pixel from `first`, `count` of them, as (screenshot
+        /// pixel, weight) lists.
+        func taps(_ first: Int, _ count: Int, _ a: Double, _ b: Double) -> [[(Int, Double)]] {
+            (first..<(first + count)).map { i in
+                let lo = Double(i) * a + b, hi = Double(i + 1) * a + b
+                var list: [(Int, Double)] = []
+                var j = Int(lo.rounded(.down))
+                while Double(j) < hi {
+                    list.append((j, (min(Double(j + 1), hi) - max(Double(j), lo)) / (hi - lo)))
+                    j += 1
+                }
+                return list
+            }
+        }
+        let across = taps(corner.x, width, ax, bx), down = taps(corner.y, height, ay, by)
+        var rows: [Int: [Double]] = [:]
+        func row(_ y: Int) -> [Double] {
+            if let done = rows[y] { return done }
+            let made = across.map { list in list.reduce(0.0) { $0 + $1.1 * source.at($1.0, y) } }
+            rows[y] = made
+            return made
+        }
+        var out: [Double] = []
+        out.reserveCapacity(width * height)
+        for list in down {
+            var line = [Double](repeating: 0, count: width)
+            for (y, w) in list {
+                let r = row(y)
+                for x in 0..<width { line[x] += w * r[x] }
+            }
+            out.append(contentsOf: line)
+        }
+        return out
+    }
+
     struct Report: CustomStringConvertible {
         /// The furthest an edge sat from where the model puts it, in pixels.
         var worstEdgeError = 0.0
@@ -204,12 +251,23 @@ struct ZoomGlideTests {
         /// How unevenly the type's pixels change, frame to frame: the mean
         /// of each pixel's second difference over time, in levels of 255.
         var jerk = 0.0
+        /// The same jerk on a reference drawn here, on the processor: each
+        /// pixel the exact average of the part of the screenshot it covers,
+        /// where the model puts it. Sharp type moving correctly still changes
+        /// its pixels unevenly from frame to frame, and this is how much: the
+        /// floor for a zoom that glides at that sharpness.
+        var referenceJerk = 0.0
         /// How long a frame took to draw, the median.
         var medianMS = 0.0
+        /// How sharp the type is while it plays, against the same frame drawn
+        /// as a still picture (nothing softened): its mean edge strength over
+        /// the still's, so one is as crisp as a still.
+        var sharpness = 0.0
         var description: String {
             String(format: "edge error worst %.3f px, step vs last %.2f, step vs model %.2f, stalls %d, "
-                   + "shimmer %.2f%%, jerk %.3f, %.1f ms a frame", worstEdgeError, worstNeighbourRatio,
-                   worstStepAgainstModel, stalls, shimmer, jerk, medianMS)
+                   + "shimmer %.2f%%, jerk %.3f (exact average %.3f), sharpness %.3f, %.1f ms a frame", worstEdgeError,
+                   worstNeighbourRatio, worstStepAgainstModel, stalls, shimmer, jerk, referenceJerk, sharpness,
+                   medianMS)
         }
         static func furthest(_ a: Double, _ b: Double) -> Double { max(a, 1 / a) >= max(b, 1 / b) ? a : b }
         static func spread(_ ratio: Double) -> Double { max(ratio, 1 / ratio) }
@@ -234,6 +292,10 @@ struct ZoomGlideTests {
         var times: [Double] = []
         var patches: [[Double]] = []
         var jerks: [Double] = []
+        var sharpPairs: [(Double, Double)] = []
+        let source = try #require(Luma(shot))
+        var references: [[Double]] = []
+        var referenceJerks: [Double] = []
         for index in 0..<frames {
             let ms = startMS + Int((Double(index) * 1000 / fps).rounded(.up))
             let shown = shown(doc, way: way, atMS: ms)
@@ -280,12 +342,32 @@ struct ZoomGlideTests {
                 jerks.append(sum / Double(patch.count))
                 patches.removeFirst()
             }
+            references.append(exactAverage(of: source, in: shown, k: k, corner: (Int(fixed.x), Int(fixed.y)),
+                                           width: 300, height: 200))
+            if references.count >= 3 {
+                let (a, b, c) = (references[0], references[1], references[2])
+                var sum = 0.0
+                for i in c.indices { sum += abs(c[i] - 2 * b[i] + a[i]) }
+                referenceJerks.append(sum / Double(c.count))
+                references.removeFirst()
+            }
             // The type, over the same part of it every frame.
             let a = landing(CGPoint(x: typeArea.minX + 20, y: typeArea.minY + 20), in: shown)
             let b = landing(CGPoint(x: typeArea.minX + 620, y: typeArea.minY + 420), in: shown)
-            details.append(luma.detail(in: CGRect(x: a.x.rounded(), y: a.y.rounded(),
-                                                  width: (b.x - a.x).rounded(), height: (b.y - a.y).rounded())))
+            let typeBox = CGRect(x: a.x.rounded(), y: a.y.rounded(),
+                                 width: (b.x - a.x).rounded(), height: (b.y - a.y).rounded())
+            details.append(luma.detail(in: typeBox))
+            if index % 4 == 0 {
+                var still = shown
+                still.durationMS = nil
+                for i in still.layers.indices { still.layers[i].motions = [] }
+                let stillImage = try #require(k == 1 ? renderer.render(still, store: store)
+                                                     : renderer.render(still, store: store, scale: k))
+                let stillLuma = try #require(Luma(stillImage))
+                sharpPairs.append((luma.detail(in: typeBox), stillLuma.detail(in: typeBox)))
+            }
         }
+        report.sharpness = sharpPairs.map(\.0).reduce(0, +) / max(1e-9, sharpPairs.map(\.1).reduce(0, +))
         // The edge moves left as the picture grows, so a step is last minus next.
         let steps = zip(edges, edges.dropFirst()).map { $0 - $1 }
         let modelSteps = zip(modelled, modelled.dropFirst()).map { $0 - $1 }
@@ -308,6 +390,7 @@ struct ZoomGlideTests {
         report.shimmer = 100 * pulses.reduce(0, +) / Double(max(1, pulses.count)) / max(mean, 1e-9)
         report.medianMS = times.sorted()[times.count / 2]
         report.jerk = jerks.reduce(0, +) / Double(max(1, jerks.count))
+        report.referenceJerk = referenceJerks.reduce(0, +) / Double(max(1, referenceJerks.count))
         return report
     }
 
@@ -317,17 +400,12 @@ struct ZoomGlideTests {
         /// export at the document's size, more for a canvas on a Retina
         /// screen, where the picture is shrunk less.
         var renderScale: CGFloat = 1
-        /// The most the type's pixels may jerk from frame to frame, set
-        /// where the plain resampler failed it: 6.4 linear, 14.9 eased, 6.0
-        /// through a window and 4.4 drawn at 1.5x before the fix, against
-        /// 2.9, 7.3, 2.7 and 3.2 with it (2026-12-02).
-        var jerkBar: Double = 4.5
         var description: String { renderScale == 1 ? "\(way)" : "\(way) drawn at \(renderScale)x" }
     }
 
     static let cases: [Case] = [
-        Case(way: .keyedScale(.linear)), Case(way: .keyedScale(.easeInOut), jerkBar: 10), Case(way: .window),
-        Case(way: .keyedScale(.linear), renderScale: 1.5, jerkBar: 4), Case(way: .deepWindow),
+        Case(way: .keyedScale(.linear)), Case(way: .keyedScale(.easeInOut)), Case(way: .window),
+        Case(way: .keyedScale(.linear), renderScale: 1.5), Case(way: .deepWindow),
     ]
 
     @Test(arguments: cases) func everyFrameIsALittleBiggerThanTheLast(_ c: Case) throws {
@@ -348,22 +426,52 @@ struct ZoomGlideTests {
     }
 
     /// Small type changes evenly from frame to frame while it grows, rather
-    /// than sitting still and then jumping.
+    /// than sitting still and then jumping, and stays as crisp as a still.
     @Test(arguments: cases.filter { if case .deepWindow = $0.way { false } else { true } })
     func fineTypeStaysSteady(_ c: Case) throws {
         let report = try Self.measure(c.way, fps: 30, renderScale: c.renderScale)
         print("ZOOMGLIDE type \(c): shimmer \(String(format: "%.2f", report.shimmer))%, jerk "
-              + String(format: "%.2f", report.jerk))
+              + String(format: "%.2f against %.2f, sharpness %.3f", report.jerk, report.referenceJerk,
+                       report.sharpness))
         // Its sharpness does not pulse either: Core Image's own Lanczos
         // and bicubic scalers measured 7% to 11% here.
         #expect(report.shimmer < 0.6)
-        #expect(report.jerk < c.jerkBar)
+        // Its pixels change no more unevenly than the exact average's of the
+        // same zoom. Sharp type moving right still changes them unevenly, so
+        // a fixed number could not tell sharp from jumpy: the plain
+        // resampler, which stepped, measured 1.29 times the exact average
+        // linear and 1.25 eased, and this shrink 1.00 (2026-12-02).
+        #expect(report.jerk < 1.05 * report.referenceJerk)
+        // And it is as crisp as the same frame drawn still, at least nine
+        // tenths of its edge strength: softening by half a pixel to glide kept
+        // 0.69 of it, which the user called "REALLY blurry" (2026-12-02).
+        // A device that cannot run the average draws the old softened way
+        // (`softenedToShrink`), which glides and is softer: every Mac with
+        // Apple silicon runs it.
+        if DocumentRenderer.areaShrinkKernel != nil {
+            #expect(report.sharpness >= 0.9)
+        } else {
+            print("ZOOMGLIDE this device cannot run the averaging shrink; sharpness not judged")
+        }
+    }
+
+    /// Where the average cannot run, the old way still glides: softened by
+    /// half a frame pixel before the plain shrink.
+    @Test func theSoftenedWayStillGlides() throws {
+        let renderer = DocumentRenderer(compositing: .sRGB)
+        renderer.shrinksByAveraging = false
+        let report = try Self.measure(.keyedScale(.linear), fps: 30, renderer: renderer)
+        print("ZOOMGLIDE softened keyed Scale linear: \(report)")
+        #expect(report.stalls == 0)
+        #expect(report.worstEdgeError < 0.1)
+        #expect(Report.spread(report.worstNeighbourRatio) < 1.25)
     }
 }
 
 /// Writes every frame of the zoom, for the reel the audit shows. Runs only
 /// when `ZOOMGLIDE_REEL` names a folder; `ZOOMGLIDE_REEL_SOURCE` may name a
-/// real Retina screenshot to zoom on instead of the drawn one.
+/// real Retina screenshot to zoom on instead of the drawn one, and
+/// `ZOOMGLIDE_REEL_BEFORE` draws it the softened way the average replaced.
 @Suite("A slow zoom on a screenshot glides: the reel")
 struct ZoomGlideReel {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["ZOOMGLIDE_REEL"] != nil))
@@ -392,6 +500,8 @@ struct ZoomGlideReel {
         var doc = PhotonzDocument(canvasSize: canvas, layers: [layer])
         doc.durationMS = 8000
         let renderer = DocumentRenderer(compositing: .sRGB)
+        // The way it was drawn before the average, for the before half.
+        renderer.shrinksByAveraging = env["ZOOMGLIDE_REEL_BEFORE"] == nil
         let count = Int(8 * fps)
         for index in 0..<count {
             let ms = Int((Double(index) * 1000 / fps).rounded(.up))

@@ -23835,3 +23835,11 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Snapping: clip moves and trims (`clipBarEdges(…, music:)`, readout names "Bar 5" / "Bar 5 beat 3"), the playhead (ruler and lane), the Blade (snaps unless ⌘), key drags on lanes and graphs, title and file drops, In/Out and marker drags all catch on beats. ⌘ frees a clip drag as before; S switches snapping.
 - Sequence > Cut on Every Beat / Cut on Every Bar (`cut_on_every_beat`, `cut_on_every_bar` for agents), and More > Cut on the Music on a clip's right click: the picked clips, else every clip with media but the music, inside In/Out where set, one undo step (`PhotonzDocument.cutOnMusic`, `MusicSnap.swift`).
 - Walks: music-drives-the-cut-walk, music-parts-on-the-timeline-walk, cut-on-every-bar-from-the-sequence-menu-walk (front). No renderer change.
+
+## 2026-12-02 — A slow zoom on a screenshot glides and stays sharp
+
+- The user found the glide fix "REALLY blurry". Reproduced: softened playback kept 0.68 to 0.70 of a still's edge strength on small type at export size (0.85 at 1.5x), 0.67 in a real MP4.
+- `DocumentRenderer.areaShrunk`: an exact area-average shrink as a runtime-built Metal CIKernel, drawn on the frame's own pixel grid (the placement's fraction folded in, box shifted by `shrinkShift`) because CI resamples a kernel's output under any fractional move. Old softening kept as the fallback where the kernel cannot run (`shrinksByAveraging`).
+- Numbers (`ZoomGlideTests`): sharpness 0.91 to 0.99 of the still, edge error 0.002 px (was 0.03), step vs the curve 0.91 to 1.03, no stalls, jerk equal to an exact CPU area average of the same zoom (bar 1.05x; plain resampler 1.25 to 1.29x). In an exported MP4 0.915 (`ZoomSharpExportTests`).
+- CI's ZoomGlide failures are the runner's GPU faulting (command buffer errors, MPS compile failures), not these numbers: see main-goes-green-again-the-slow-zoom-glide-tests.
+- Reels on the Reels page; audit 2026-12-02-a-slow-zoom-on-a-screenshot-stays-sharp.

@@ -1,0 +1,29 @@
+{
+  "feature": "A slow zoom on a screenshot glides and stays sharp",
+  "epic": "video-sizzle",
+  "summary": "A screenshot shrunk onto a video still glides evenly on a slow push in, and its small type is now as crisp as the same picture standing still. Before, the glide came from a blur, and the type was soft.",
+  "setup": "Photonz Dev, release Next, no switch changed. Measured on the export's renderer (ZoomGlideTests), in a real MP4 written by the exporter (ZoomSharpExportTests), and walked on the probe with a-slow-zoom-on-a-screenshot-glides-walk.",
+  "switched": {},
+  "try": [
+    { "do": "Make a new 1080p video with File > New > Video, and drag a Retina screenshot with small type onto it.", "shot": "2026-12-02-slow-zoom-sharp-1-middle-sc.png" },
+    { "do": "With the screenshot picked, at 0:00 click the key diamond beside Scale, then at the end set Scale to 120%." },
+    { "do": "Press space and watch the small type as it pushes in: it should glide and stay crisp.", "shot": "2026-12-02-slow-zoom-sharp-2-playing-sc.png" },
+    { "do": "Pause anywhere and compare the type with how it looked while playing.", "shot": "2026-12-02-slow-zoom-sharp-2-playing-type-crop.png" },
+    { "do": "Export it with File > Export as an MP4 and watch the type in QuickTime." },
+    { "do": "On the Reels page, play 'Slow zoom, small type at 200%: softened (left) | sharp (right)'.", "shot": "2026-12-02-slow-zoom-sharp-type-200-before-after.png" }
+  ],
+  "evaluate": [
+    "Does the small type read as crisp while it zooms as when it stands still?",
+    "Does the push in still glide, with no creeping or jumping on edges or type?",
+    "In the 200% reel, is the right half as sharp as you expect a screenshot to be?",
+    "Does a screen recording zoomed the same way look as good?"
+  ],
+  "rough": [
+    "Sharpness of small type against the same frame drawn still: 0.69 before (the softened glide) and 0.91 to 0.99 now; in an exported MP4, 0.67 before and 0.915 now. The rest of the gap is what any glide costs: a still shrunk the plain way is a touch crisper only because it is aliased, which is what made the old zoom jump.",
+    "The glide is tighter than before: edges sit within 0.002 px of where the curve puts them (was 0.03) and each frame's step is 0.91 to 1.03 of the curve's (was 0.84 to 1.10), no stalls at 30 or 60 fps.",
+    "Small type's frame to frame change now matches an exact average of the same zoom done on the processor, within 1 per cent. The old fixed numbers for that check would have marked any sharp zoom as jittery, so the bar is now 'no more uneven than the exact average' (plain shrink measured 1.25 to 1.29 times it).",
+    "A Mac whose graphics cannot run the new shrink falls back to the softened way, which glides and is softer. Every Mac with Apple silicon runs it. GitHub's test machines still fail these tests because their graphics fault (task main-goes-green-again-the-slow-zoom-glide-tests).",
+    "A screenshot that is turned or warped in 3D while it zooms is averaged and then resampled once, so it is a little softer than a flat one.",
+    "Cost: 5 to 8 ms a frame for a 6 megapixel screenshot shrunk to 1080p, less than the softened way's 8 to 14 ms. No mock covers this: it is how pictures are drawn, not a surface."
+  ]
+}

@@ -4,6 +4,7 @@ import CoreVideo
 import CoreImage.CIFilterBuiltins
 import Foundation
 import IOSurface
+import Metal
 import PhotonzCore
 import VideoToolbox
 
@@ -21,6 +22,13 @@ public final class DocumentRenderer: @unchecked Sendable {
         case own(CIContext)
     }
     private let source: Source
+
+    /// Whether a photo shrunk where it plays is averaged onto the frame's
+    /// pixels (`areaShrunk`). Off, it is softened and shrunk the old way, as on
+    /// a device that cannot run the average: for the reel that shows the
+    /// difference and the test that keeps that way gliding. Set it before the
+    /// renderer is used.
+    var shrinksByAveraging = true
 
     /// Whether this renderer draws finished still pictures (an export, a
     /// copy, the picture an agent looks at) rather than the live canvas
@@ -648,28 +656,111 @@ public final class DocumentRenderer: @unchecked Sendable {
         return stretched(image, to: size)
     }
 
-    /// How soft a photo shrunk by `sx` by `sy` is made before it is shrunk,
-    /// in pixels of the frame it lands in: none at its own size or bigger,
-    /// half a pixel at seven eighths of its size or smaller, and in between
-    /// in step, so a picture drawn at very nearly its own size stays as
-    /// crisp as it was.
+    /// Whether a photo drawn at `sx` by `sy` of its pixels, where it plays, is
+    /// shrunk by averaging (`areaShrunk`): smaller than its own size one way,
+    /// and no bigger the other.
+    static func shrinksByArea(_ sx: CGFloat, _ sy: CGFloat) -> Bool {
+        sx > 0 && sy > 0 && max(sx, sy) <= 1 + 1e-9 && min(sx, sy) < 1 - 1e-6
+    }
+
+    /// A photo shrunk where it plays: each pixel of the frame is the average
+    /// of exactly the part of the picture it covers, drawn straight onto the
+    /// pixels the frame is made of. `image` is the picture in its own pixels,
+    /// a point `x` of it lands on `x * scale + offset`, and nothing outside
+    /// `clip` (in the picture's pixels) is drawn, its edge falling on a part
+    /// of a pixel as cleanly as anything inside it.
     ///
-    /// The plain resampler reads each pixel of the frame off the two nearest
-    /// of the picture's, so a picture drawn at about half its pixels (a
-    /// Retina screenshot on a 1080p video) puts an edge only where those two
-    /// fall. On a still picture nobody can tell. On a slow push in, the edge sat still
-    /// for a frame and then jumped most of a pixel, and small type flickered
-    /// as it went (the user, 2026-12-01: "totally jittery as if it wasn't
-    /// antialiasing the motion"). Measured on 8 s of 100% to 120%: one
-    /// frame's step was a twentieth of what the curve asked for and the next
-    /// seventeen times the one before it; softened this way every step is
-    /// within a quarter of the curve's and an edge sits within 0.05 of a pixel
-    /// of where the curve puts it (`ZoomGlideTests`).
+    /// Why this and nothing simpler. The plain resampler reads each pixel of
+    /// the frame off the four nearest of the picture's, so a picture drawn at
+    /// about half its pixels (a Retina screenshot on a 1080p video) put an
+    /// edge only where those fell. On a still nobody can tell; on a slow push
+    /// in an edge sat still for a frame and then jumped most of a pixel (the
+    /// user, 2026-12-01: "totally jittery as if it wasn't antialiasing the
+    /// motion"). Softening by half a frame pixel before the plain shrink
+    /// glided, and kept only 0.69 of the still's edge strength on small type
+    /// (the user, 2026-12-02: "smoother, but also more blurry, REALLY
+    /// blurry"). An average over each pixel's own footprint is the one shrink
+    /// that moves an edge exactly as far as the picture moves at any part of
+    /// a pixel, and it is the sharpest that does: 0.92 of the still's edge
+    /// strength at that size. It has to land on the frame's own pixels: Core
+    /// Image draws a kernel's picture on whole pixels and resamples any part
+    /// of a pixel it is moved after, which cost a fifth of the sharpness
+    /// back (`ZoomGlideTests`). Core Image's Lanczos and bicubic scalers were
+    /// measured too: small type flickered 7% to 11% a frame on them.
     ///
-    /// Core Image's Lanczos and bicubic scalers were measured too: they put
-    /// an edge in the right place, but small type came out heavier on some
-    /// rows than others and changed from frame to frame, about forty times
-    /// the flicker this has.
+    /// Nil where the device cannot run the kernel; the caller then softens
+    /// and shrinks the old way (`softenedToShrink`).
+    static func areaShrunk(_ image: CIImage, sx: CGFloat, sy: CGFloat, offset: CGPoint, clip: CGRect) -> CIImage? {
+        guard let kernel = areaShrinkKernel, sx > 0, sy > 0, !clip.isNull, !clip.isInfinite,
+              clip.width > 0, clip.height > 0 else { return nil }
+        // Out to whole pixels, past a millionth of one only: a box that
+        // starts on a whole pixel keeps its corner there.
+        let minX = (clip.minX * sx + offset.x + 1e-6).rounded(.down)
+        let minY = (clip.minY * sy + offset.y + 1e-6).rounded(.down)
+        let maxX = (clip.maxX * sx + offset.x - 1e-6).rounded(.up)
+        let maxY = (clip.maxY * sy + offset.y - 1e-6).rounded(.up)
+        let extent = CGRect(x: minX, y: minY, width: max(1, maxX - minX), height: max(1, maxY - minY))
+        let source = image.clampedToExtent()
+        return kernel.apply(extent: extent, roiCallback: { _, rect in
+            let read = CGRect(x: (rect.minX - offset.x) / sx, y: (rect.minY - offset.y) / sy,
+                              width: rect.width / sx, height: rect.height / sy).intersection(clip)
+            return read.isNull ? CGRect(x: clip.minX, y: clip.minY, width: 1, height: 1)
+                : read.insetBy(dx: -1, dy: -1).integral
+        }, arguments: [source, CIVector(x: sx, y: sy, z: offset.x, w: offset.y),
+                       CIVector(x: clip.minX, y: clip.minY, z: clip.maxX, w: clip.maxY)])
+    }
+
+    /// The kernel behind `areaShrunk`, built once from its Metal source; nil
+    /// where Core Image cannot build it (a device without dynamic libraries).
+    static let areaShrinkKernel: CIKernel? = {
+        guard MTLCreateSystemDefaultDevice()?.supportsDynamicLibraries == true else { return nil }
+        let source = """
+        #include <CoreImage/CoreImage.h>
+        using namespace metal;
+        // map: scale x, scale y, offset x, offset y (a picture point p lands
+        // on p * scale + offset). clip: min x, min y, max x, max y of the
+        // picture that is drawn, in its own pixels.
+        [[stitchable]] float4 photonzAreaShrink(coreimage::sampler src, float4 map, float4 clip,
+                                                coreimage::destination dest) {
+            float2 at = dest.coord();
+            float2 scale = map.xy, offset = map.zw;
+            float2 lo = (at - 0.5 - offset) / scale, hi = (at + 0.5 - offset) / scale;
+            float area = (hi.x - lo.x) * (hi.y - lo.y);
+            float2 from = max(lo, clip.xy), to = min(hi, clip.zw);
+            if (to.x <= from.x || to.y <= from.y || area <= 0) { return float4(0); }
+            int x0 = int(floor(from.x)), x1 = int(ceil(to.x));
+            int y0 = int(floor(from.y)), y1 = int(ceil(to.y));
+            float4 sum = float4(0);
+            for (int y = y0; y < y1; y++) {
+                float wy = min(float(y + 1), to.y) - max(float(y), from.y);
+                float4 row = float4(0);
+                for (int x = x0; x < x1; x++) {
+                    float wx = min(float(x + 1), to.x) - max(float(x), from.x);
+                    row += wx * src.sample(src.transform(float2(float(x) + 0.5, float(y) + 0.5)));
+                }
+                sum += wy * row;
+            }
+            return sum / area;
+        }
+        """
+        return (try? CIKernel.kernels(withMetalString: source))?.first
+    }()
+
+    /// The part of a pixel `point` sits past a whole one, each way: nought
+    /// where it is within a ten thousandth of one, the way the placement
+    /// below snaps.
+    static func partOfAPixel(_ point: CGPoint) -> CGPoint {
+        func part(_ v: CGFloat) -> CGFloat {
+            let f = v - v.rounded(.down)
+            return f < 1e-4 || f > 1 - 1e-4 ? 0 : f
+        }
+        return CGPoint(x: part(point.x), y: part(point.y))
+    }
+
+    /// How soft a photo shrunk by `sx` by `sy` is made before it is shrunk
+    /// the plain way, in pixels of the frame it lands in, where `areaShrunk`
+    /// cannot run: none at its own size or bigger, half a pixel at seven
+    /// eighths of its size or smaller, and in between in step.
     static func shrinkSoftness(_ sx: CGFloat, _ sy: CGFloat) -> CGFloat {
         let shrink = min(sx, sy)
         guard shrink > 0, shrink < 1 else { return 0 }
@@ -677,9 +768,9 @@ public final class DocumentRenderer: @unchecked Sendable {
     }
 
     /// `image` softened by `shrinkSoftness` and shrunk by `sx` by `sy` with
-    /// the plain resampler. The softening is stated in the picture's own
-    /// pixels, so it is the frame's half a pixel divided by how much it is
-    /// shrunk. Clamp the image first where its edge has to stay hard.
+    /// the plain resampler: what a device that cannot run `areaShrunk` gets.
+    /// It glides, a little soft. Clamp the image first where its edge has to
+    /// stay hard.
     static func softenedToShrink(_ image: CIImage, sx: CGFloat, sy: CGFloat) -> CIImage {
         let soft = shrinkSoftness(sx, sy)
         let scaled = CGAffineTransform(scaleX: sx, y: sy)
@@ -2289,6 +2380,20 @@ public final class DocumentRenderer: @unchecked Sendable {
         // inside the padding still lands on the frame at its true size.
         let outset = CGSize(width: contentOutset + steadyRoom.width, height: contentOutset + steadyRoom.height)
         let target = outset == .zero ? frame : frame.insetBy(dx: -outset.width, dy: -outset.height)
+        // A photo shrunk where it plays is averaged straight onto the frame's
+        // own pixels (`areaShrunk`): the part of a pixel the placement below
+        // will put its corner on is taken here, and the box moved by it, so
+        // the placement is by whole pixels and nothing resamples it again.
+        // Only where nothing turns, warps or reshapes it after.
+        var shrinkShift = CGPoint.zero
+        let landsOnThePixels = plays && outset == .zero && space == nil
+            && layer.transform.isIdentity && layer.shownReshape == nil
+        func shiftOntoThePixels(corner: CGPoint) -> CGPoint {
+            guard landsOnThePixels else { return .zero }
+            return Self.partOfAPixel(CGPoint(x: frame.midX - (corner.x + target.width / 2),
+                                             y: document.canvasSize.height - frame.midY
+                                                - (corner.y + target.height / 2)))
+        }
         // Only part of the picture, at exactly the part of a pixel it starts
         // and ends on. Cut out first, the cut fell on whole pixels, and what a
         // zoom closing on a recording showed stepped by up to a pixel and a
@@ -2302,18 +2407,29 @@ public final class DocumentRenderer: @unchecked Sendable {
             let margin = max(8, (3 * Self.shrinkSoftness(sx, sy) / max(min(sx, sy), 0.01)).rounded(.up))
             let round = seen.insetBy(dx: -margin, dy: -margin).integral.intersection(whole)
             image = image.cropped(to: round == .null ? whole : round).clampedToExtent()
-            if enlargesPhoto, sx > 1, sy > 0 {
-                image = image.applyingFilter("CILanczosScaleTransform", parameters: [
-                    kCIInputScaleKey: sx,
-                    kCIInputAspectRatioKey: sy / sx
-                ]).transformed(by: CGAffineTransform(translationX: onto.tx, y: onto.ty))
-            } else if enlargesPhoto, sx > 0, sy > 0, Self.shrinkSoftness(sx, sy) > 0 {
-                image = Self.softenedToShrink(image, sx: sx, sy: sy)
-                    .transformed(by: CGAffineTransform(translationX: onto.tx, y: onto.ty))
+            let shift = shiftOntoThePixels(corner: .zero)
+            if enlargesPhoto, shrinksByAveraging, Self.shrinksByArea(sx, sy),
+               let shrunk = Self.areaShrunk(image, sx: sx, sy: sy,
+                                            offset: CGPoint(x: onto.tx + shift.x, y: onto.ty + shift.y),
+                                            clip: seen) {
+                // Cut to the part shown by the average itself, at the part of
+                // a pixel it starts on.
+                image = shrunk
+                shrinkShift = shift
             } else {
-                image = image.transformed(by: onto)
+                if enlargesPhoto, sx > 1, sy > 0 {
+                    image = image.applyingFilter("CILanczosScaleTransform", parameters: [
+                        kCIInputScaleKey: sx,
+                        kCIInputAspectRatioKey: sy / sx
+                    ]).transformed(by: CGAffineTransform(translationX: onto.tx, y: onto.ty))
+                } else if enlargesPhoto, sx > 0, sy > 0, Self.shrinkSoftness(sx, sy) > 0 {
+                    image = Self.softenedToShrink(image, sx: sx, sy: sy)
+                        .transformed(by: CGAffineTransform(translationX: onto.tx, y: onto.ty))
+                } else {
+                    image = image.transformed(by: onto)
+                }
+                image = image.cropped(to: CGRect(origin: .zero, size: target.size))
             }
-            image = image.cropped(to: CGRect(origin: .zero, size: target.size))
         }
         let contentSize = seen.map { _ in target.size } ?? image.extent.size
         // Where the picture's corner is once it is scaled.
@@ -2333,10 +2449,18 @@ public final class DocumentRenderer: @unchecked Sendable {
                 // Scaled above, with the part of it that is shown.
             } else if steadyRoom != .zero, abs(sx - 1) < 1e-6, abs(sy - 1) < 1e-6 {
                 // Drawn at exactly the pixels it lands on: nothing to scale.
+            } else if enlargesPhoto, plays, shrinksByAveraging, Self.shrinksByArea(sx, sy),
+                      case let shift = shiftOntoThePixels(corner: contentCorner),
+                      let shrunk = Self.areaShrunk(image, sx: sx, sy: sy, offset: shift, clip: image.extent) {
+                // Shrunk where it plays: each pixel the average of what it
+                // covers, on the frame's own pixels (`areaShrunk`), so it
+                // glides and stays as crisp as a still.
+                image = shrunk
+                shrinkShift = shift
             } else if enlargesPhoto, plays, sx > 0, sy > 0, Self.shrinkSoftness(sx, sy) > 0 {
-                // Shrunk where it plays: softened first, by just enough, so it
-                // glides (`softenedToShrink`). Clamped so the softening does
-                // not fade its edge, and cut back to the picture after.
+                // Where the average cannot run: softened first, by just
+                // enough, so it glides (`softenedToShrink`). Clamped so the
+                // softening does not fade its edge, and cut back after.
                 let whole = image.extent
                 image = Self.softenedToShrink(image.clampedToExtent(), sx: sx, sy: sy)
                     .cropped(to: whole.applying(CGAffineTransform(scaleX: sx, y: sy)))
@@ -2404,7 +2528,9 @@ public final class DocumentRenderer: @unchecked Sendable {
         // of a pixel and the layer was put down that far off.
         let exact = (plays || steadyRoom != .zero) && contentSize.width > 0 && contentSize.height > 0
             && !image.extent.isInfinite && !image.extent.isNull
-        let drawn = exact ? CGRect(origin: contentCorner, size: target.size) : image.extent
+        let drawn = exact ? CGRect(origin: CGPoint(x: contentCorner.x + shrinkShift.x,
+                                                   y: contentCorner.y + shrinkShift.y),
+                                   size: target.size) : image.extent
         let box = outset == .zero ? drawn
             : drawn.insetBy(dx: outset.width, dy: outset.height).offsetBy(dx: -inkShift.x, dy: -inkShift.y)
         image = rounded(image, box: box, radii: maskRadii, keepingOutside: outset != .zero)

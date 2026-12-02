@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-02-slow-zoom-on-a-screenshot-sharp-and-gliding.mp4",
+    "title": "Slow zoom on a screenshot, sharp and gliding",
+    "added": "2026-12-02T14:15:02.876Z",
+    "task": "a-slow-zoom-on-a-screenshot-glides-and-stays-sha",
+    "madeOn": "main 0.27.0 with the averaging shrink, the export's renderer drawing each frame",
+    "kind": "after",
+    "notes": "A real Retina capture on a 1080p video, Scale 100% to 120% over 8 s. Watch the right panel's small type: steady and crisp."
+  },
+  {
+    "file": "2026-12-02-slow-zoom-small-type-at-200-softened-left-sharp-right.mp4",
+    "title": "Slow zoom, small type at 200%: softened (left) | sharp (right)",
+    "added": "2026-12-02T14:15:02.817Z",
+    "task": "a-slow-zoom-on-a-screenshot-glides-and-stays-sha",
+    "madeOn": "main 0.27.0 with the averaging shrink, the export's renderer drawing each frame",
+    "kind": "sample",
+    "notes": "Left is today's softened glide, right is the new one. Both glide; the right keeps type and grid lines crisp."
+  },
+  {
     "file": "2026-12-02-cut-on-every-bar-energetic-preset.mp4",
     "title": "Cut on Every Bar, Energetic preset",
     "added": "2026-12-02T11:56:13.754Z",
