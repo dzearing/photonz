@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 3,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T03:44:11.239Z",
-  "updated": "2026-12-02T03:44:11.372Z",
+  "updated": "2026-12-02T05:47:21.432Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-01: 'i made a video today that slowly zoomed in on a screenshot and it felt totally jittery as if it wasn't antialiasing the motion.' Made on their other Mac (0.26.0 or 0.27.0), document not available here.\n\nNOT reproduced in the intake window: on /Applications/Photonz.app 0.26.0 via the MCP tools I could not key a scale over time (set_layer changes the base frame and adds no key; animate_property only sets the first key), and add_clip refuses a still (0.26.0; stills landed in d61886a15 after it). So the reproduction is the runner's first job, through the probe and a walk. Also a gap: an agent cannot key Scale or position at a time through MCP in 0.26.0; check whether 0.27.0 can, and file it if not.\n\nThings to rule out: whether the user saw it in the editor or in the export; whether DocumentRenderer places layers on whole pixels anywhere in the video path (grep found integral rounding in crop and patch code, Sources/PhotonzRender/DocumentRenderer.swift:1206, 2889, 3050, none confirmed in the per-frame placement); SteadyType.swift:112 rounds a text baseline's y for steadiness on purpose, which is right for still text but would step on a slow zoom of a title.",
@@ -29,6 +29,47 @@
     {
       "t": "2026-12-02T03:44:11.371Z",
       "note": "seq 307.5 -> 3"
+    },
+    {
+      "t": "2026-12-02T04:49:05.103Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T05:46:49.683Z",
+      "note": "owns these walks: a-slow-zoom-on-a-screenshot-glides-walk"
+    },
+    {
+      "t": "2026-12-02T05:46:49.766Z",
+      "note": "Reproduced on the export's renderer (ZoomGlideTests, drawn 3024x1964 Retina screenshot fitted to 1080p, Scale 100->120% linear over 8 s): edge step 0.05x the curve's then 17x the one before, edge error 0.20 px, 6 of 31 frames stood still at 60 fps; eased the same (0.22x). Clip zoom window path identical. Drawn at 1.5x (editor on Retina, s~0.85) it was already near clean, so the export size is where it shows."
+    },
+    {
+      "t": "2026-12-02T05:46:49.846Z",
+      "note": "Cause: DocumentRenderer shrank a photo with the plain affine (bilinear) resample; at s~0.55 its edge ramp is 0.55 px wide so an edge sits still for 45% of each pixel of travel then moves. Not whole-pixel snapping (playing docs place exactly), not a whole-pixel cache, not SteadyType (text is drawn at size; TextMovesAsOneTests covers it)."
+    },
+    {
+      "t": "2026-12-02T05:46:49.925Z",
+      "note": "Chose a half-frame-pixel Gaussian before the plain shrink (only where the document plays, ramped off between 7/8 and full size) over CILanczosScaleTransform / CIBicubicScaleTransform because both placed edges exactly but made small type flicker row by row (detail pulsing 7-11% frame to frame vs 0.2-0.4%); seen in /tmp crops, heavier rows changing each frame. Cost +2.4 ms/frame for a 6 MP picture shrunk to 1080p; perf suites green."
+    },
+    {
+      "t": "2026-12-02T05:46:50.005Z",
+      "note": "After: step 0.84-1.10 of the curve's, edge error <=0.035 px, no stalls at 30/60 fps, linear/eased/window/1.5x; type jerk 6.4->2.9 (linear), 14.9->7.3 (eased): ~2.2x, not 3x, because a moving glyph has a natural floor on that measure; the edge-step bar is the one the jittery export fails by 17x. Looked at: sheet (after a touch softer, even), probe captures 1-3 (110% at 4 s, Scale lane with two keys, bigger a second later)."
+    },
+    {
+      "t": "2026-12-02T05:46:50.085Z",
+      "note": "MCP: set_keys has keyed Scale/Position at a time since 0.24.0 (intake tried set_layer/animate_property), and add_clip takes a still in 0.27.0 (d61886a15), so no gap to file; not run against /Applications/Photonz.app (0.26.0, the user's live app). Punch In grows the box, which is the keyed-scale path measured here."
+    },
+    {
+      "t": "2026-12-02T05:46:50.163Z",
+      "note": "left rough: the walk step expectPictureMoves reads the canvas's own bitmap, which a playing video never draws into (GPU surface), so it reports 'stood still' while the zoom plainly animates in the window captures. My walk photographs twice instead. Did not file: only this new walk hit it; if another video walk wants it, file then."
+    },
+    {
+      "t": "2026-12-02T05:47:21.430Z",
+      "note": "Shrunk photos in playing documents are softened half a frame pixel before the shrink (DocumentRenderer.softenedToShrink), so a slow zoom on a Retina screenshot glides: edge steps 0.05-17x the curve's -> 0.84-1.10x, 60 fps stalls 6 -> 0, edge error 0.20 -> 0.03 px (ZoomGlideTests, linear/eased/clip-zoom window/1.5x). Walk a-slow-zoom-on-a-screenshot-glides-walk at Next defaults green with 3 real captures; before/after reels + 200% type crop on the Reels page; audit 2026-12-02-a-slow-zoom-on-a-screenshot-glides. +2.4 ms/frame for a 6 MP shrunk picture, perf suites green. Commit 91edbfdd4."
     }
-  ]
+  ],
+  "started": "2026-12-02T04:49:05.102Z",
+  "walks": [
+    "a-slow-zoom-on-a-screenshot-glides-walk"
+  ],
+  "completed": "2026-12-02T05:47:21.431Z"
 }
