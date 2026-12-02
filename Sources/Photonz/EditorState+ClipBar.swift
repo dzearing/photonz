@@ -408,8 +408,10 @@ extension EditorState {
             selectLayer(layerID)
         }
         let drag = ClipBarDrag(grab: grab, pieces: pieces, clipStartMS: time.inMS,
+                               // The music's beats and bars too, Final
+                               // Cut's way (`MusicSnap.swift`).
                                others: document.clipBarEdges(excluding: Set(along.keys).union([layerID]),
-                                                             playheadMS: documentTimeMS),
+                                                             playheadMS: documentTimeMS, music: musicGrid),
                                snapWithinMS: clipSnapMS,
                                startIsFree: layer.startIsFree,
                                alongStartsMS: Array(along.values))
@@ -461,7 +463,8 @@ extension EditorState {
         // catch on them: let go of it just after the clip it came out of and
         // it lands touching it.
         let drag = ClipBarDrag(grab: .body, pieces: pieces, clipStartMS: time.inMS,
-                               others: document.clipBarEdges(excluding: Set<UUID>(), playheadMS: documentTimeMS),
+                               others: document.clipBarEdges(excluding: Set<UUID>(), playheadMS: documentTimeMS,
+                                                             music: musicGrid),
                                snapWithinMS: clipSnapMS, startIsFree: copy.startIsFree,
                                alongStartsMS: Array(along.values))
         clipBarDrag = ClipBarDragSession(layerID: copy.id, grab: .body, drag: drag,

@@ -3215,6 +3215,14 @@ final class EditorState {
     /// fades redraw that one control and not the editor.
     let canvasZoomControl = CanvasZoomControlModel()
 
+    /// The music under the video as Photonz heard it: beats, bars and
+    /// sections for the timeline to draw and every edit to catch on
+    /// (`EditorMusicBeats`).
+    let musicBeats = EditorMusicBeats()
+
+    /// The music bars and beats are counted on, where some has been heard.
+    var musicGrid: MusicGrid? { musicBeats.grid(for: document) }
+
     var document: PhotonzDocument? {
         // A look section reads the document as it is, and is told it changed
         // only when something it could show did (`readingForTheLookRows`).

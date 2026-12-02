@@ -899,6 +899,13 @@ private struct KeyLaneView: View {
                 let landing = key.documentMS + moved
                 if laneWidth * ruler.fraction(spanningMS: Double(abs(landing - playhead))) <= Self.keySnap {
                     moved = playhead - key.documentMS
+                } else if editorState.isTimelineSnapping, !NSEvent.modifierFlags.contains(.command),
+                          let beats = editorState.musicGrid?.snapMoments {
+                    // And on the music's beats, as a clip's edge does
+                    // (`MusicSnap.swift`); ⌘ lets it go anywhere.
+                    let reach = Int(ruler.msSpanning(fraction: Double(Self.keySnap / laneWidth)).rounded())
+                    let caught = KeySnap.snapped(landing, to: beats, withinMS: reach)
+                    if caught != landing { moved = caught - key.documentMS }
                 }
                 editorState.updateKeyDrag(byMS: moved, copying: NSEvent.modifierFlags.contains(.option))
             }

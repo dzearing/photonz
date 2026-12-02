@@ -72,17 +72,18 @@ extension EditorState {
             dragPlayhead(toMS: ms, snappingWithinMS: snapMS)
         case .marker(let id):
             guard moved else { return }
-            let moments = snapMS > 0 ? document.markerSnapMoments(playheadMS: documentTimeMS) : []
+            let moments = snapMS > 0
+                ? document.markerSnapMoments(playheadMS: documentTimeMS) + (musicGrid?.snapMoments ?? []) : []
             rulerMarkerDraft = RulerMarkerDraft(id: id, atMS: RulerRange.markerMoved(
                 toMS: ms, lengthMS: length, snapTo: moments, reachMS: snapMS))
         case .inEdge, .outEdge:
             guard moved, let range = press.range else { return }
-            let moments = snapMS > 0 ? document.rangeSnapMoments() : []
+            let moments = snapMS > 0 ? document.rangeSnapMoments() + (musicGrid?.snapMoments ?? []) : []
             rulerRangeDraft = RulerRange.moving(press.grip, of: range, toMS: ms, lengthMS: length,
                                                 snapTo: moments, reachMS: snapMS)
         case .newRange:
             guard moved else { return }
-            let moments = snapMS > 0 ? document.rangeSnapMoments() : []
+            let moments = snapMS > 0 ? document.rangeSnapMoments() + (musicGrid?.snapMoments ?? []) : []
             rulerRangeDraft = RulerRange.drawn(fromMS: press.atMS, toMS: ms, lengthMS: length,
                                                snapTo: moments, reachMS: snapMS)
         }

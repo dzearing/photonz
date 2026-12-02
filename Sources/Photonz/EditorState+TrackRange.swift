@@ -115,7 +115,7 @@ extension EditorState {
         let length = document.documentDurationMS
         let range: Range<Int>?
         if press.drawsRange {
-            let moments = snapMS > 0 ? document.rangeSnapMoments() : []
+            let moments = snapMS > 0 ? document.rangeSnapMoments() + (musicGrid?.snapMoments ?? []) : []
             range = RulerRange.drawn(fromMS: press.atMS, toMS: ms, lengthMS: length,
                                      snapTo: moments, reachMS: snapMS)
         } else {

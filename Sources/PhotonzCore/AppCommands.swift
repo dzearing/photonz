@@ -44,6 +44,8 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case mergeIntoOneClip = "merge_into_one_clip"
     case addCaptionsForRange = "add_captions_for_range"
     case splitEverythingAtPlayhead = "split_everything_at_playhead"
+    case cutOnEveryBeat = "cut_on_every_beat"
+    case cutOnEveryBar = "cut_on_every_bar"
     case snapInTimeline = "snap_in_timeline"
     case preview = "preview"
     case timecode = "timecode"
@@ -489,6 +491,7 @@ public enum AppCommandTable {
     private static let layersPicked = "one or more layers picked"
     private static let cutInHand = "a cut picked, or the cut at the playhead on the clip in hand"
     private static let marked = "an in and an out set"
+    private static let musicUnderClips = "music with a beat heard in it, under clips to cut"
     private static let trackInHand = "a track picked, or the track of the clip in hand"
     private static let clipSoundInHand = "a track whose clips carry their own sound in hand"
 
@@ -554,6 +557,10 @@ public enum AppCommandTable {
             make(.addCaptionsForRange, "Add Captions for Range", seq, .timeline, needs: "a range over speech"),
             make(.splitEverythingAtPlayhead, "Split Everything at Playhead", seq, .timeline,
                  needs: "clips under the playhead", picks: .playhead),
+            // The music drives the cut (`MusicSnap.swift`): the picked clips,
+            // else every clip but the music, inside the In and Out where set.
+            make(.cutOnEveryBeat, "Cut on Every Beat", seq, .timeline, needs: musicUnderClips, picks: .layers),
+            make(.cutOnEveryBar, "Cut on Every Bar", seq, .timeline, needs: musicUnderClips, picks: .layers),
             make(.snapInTimeline, "Snap in Timeline", seq, .timeline, needs: aVideo, toggle: true),
             make(.addVideoTrack, "Add Video Track", track, .timeline, needs: aVideo),
             make(.addAudioTrack, "Add Audio Track", track, .timeline, needs: aVideo),

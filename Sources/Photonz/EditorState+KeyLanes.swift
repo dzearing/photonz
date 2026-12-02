@@ -513,7 +513,10 @@ extension EditorState {
             dragPlayhead(toMS: ms)
             return
         }
-        dragPlayhead(toMS: KeySnap.snapped(ms, to: document.playheadSnapMoments(keysOf: nil),
+        // The music's beats as well (`MusicSnap.swift`): a playhead put on
+        // a beat is where a cut or a key on the beat goes.
+        dragPlayhead(toMS: KeySnap.snapped(ms, to: document.playheadSnapMoments(keysOf: nil)
+                                               + (musicGrid?.snapMoments ?? []),
                                            withinMS: reachMS))
     }
 

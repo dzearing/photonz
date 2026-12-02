@@ -210,7 +210,11 @@ for these, each a technique that works on any footage:
    and the reveal on the hit. A calm reel with no big moment (ambient under a set
    of screens) passes `steady: true` and stays even. Listen through the takes
    with `list_music_takes` and `place_music` a better one if it fits the cut better;
-   cut on the `beats` it answers. Only when the music model is not set up (its
+   cut on the `beats` it answers. Any music on the timeline is heard: `read_document`
+   gives its `bars`, `beats` and `sections` (intro, build, drop) on the video's clock,
+   every tool that takes seconds also takes `"bar 9 beat 1"`, and `run_command`
+   `cut_on_every_bar` (or `cut_on_every_beat`) cuts the picked clips, else every clip
+   but the music, on the music, inside the In and Out when both are set. Only when the music model is not set up (its
    answer says so; Settings > Music downloads it once), `add_clip` a loop with
    `seconds` 0 and `untilSeconds` the reel's end instead. Then `set_sound`
    `fadeInSeconds`, and a `level` that dips 10 to 14 dB under a voice, each point's

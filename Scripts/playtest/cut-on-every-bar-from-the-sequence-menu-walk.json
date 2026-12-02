@@ -1,0 +1,75 @@
+{
+  "out": "/tmp/photonz-playtest/cut-on-every-bar-from-the-sequence-menu-walk",
+  "seed": "At Next defaults with no switch touched: the 128 bpm drum loop under the sample recording (a bar every 1.875 s); the recording picked by a click and Sequence > Cut on Every Bar chosen from the menu bar, the way a person reaches it, cuts it at 1.875, 3.75, 5.625 and 7.5 s into five pieces, and the music stays whole. Front, because a menu bar row is only there for the app in front. Task music-drives-the-cut-photonz-finds-the-beats-bar.",
+  "setup": {
+    "timelineOpen": true,
+    "front": true,
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_clip",
+      "arguments": "{\"path\": \"/Library/Audio/Apple Loops/Apple/02 Electro House/Four Four Beat.caf\", \"seconds\": 0, \"untilSeconds\": 8}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "read_document"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "dragClip",
+      "clip": "Tutorial Sample",
+      "byMS": 0
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "menuShot",
+      "menu": "Sequence",
+      "name": "1-sequence-menu"
+    },
+    {
+      "do": "menus",
+      "stage": "2-cut",
+      "menu": "Sequence",
+      "choose": "Sequence > Cut on Every Bar"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expectClip",
+      "clip": "Tutorial Sample",
+      "pieces": 5
+    },
+    {
+      "do": "snapshot",
+      "name": "2-cut-on-every-bar"
+    }
+  ]
+}

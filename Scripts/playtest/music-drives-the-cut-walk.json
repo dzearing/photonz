@@ -1,0 +1,36 @@
+{
+  "out": "/tmp/photonz-playtest/music-drives-the-cut-walk",
+  "seed": "At Next defaults with no switch touched: the 26 November reel's drum loop (Four Four Beat, Electro House, 128 bpm, so a bar every 1.875 s from 0) laid end to end under the sample recording. Photonz hears it and the music track shows a line and number at every bar, a tick at every beat and its part as a band. A title dropped at 2 s and dragged 1.7 s later lands on bar 3 (3.75 s), not at 3.7; the playhead dragged along the ruler to 5.58 s lands on bar 4 (5.625 s); the recording picked and Cut on Every Bar (run_command cut_on_every_bar; the menu bar row is proved by cut-on-every-bar-from-the-sequence-menu-walk) cuts it at every bar it runs through. Task music-drives-the-cut-photonz-finds-the-beats-bar.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "add_clip", "arguments": "{\"path\": \"/Library/Audio/Apple Loops/Apple/02 Electro House/Four Four Beat.caf\", \"seconds\": 0, \"untilSeconds\": 8}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "agentTool", "tool": "read_document" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "snapshot", "name": "1-bars-and-beats-on-the-music" },
+    { "do": "agentTool", "tool": "add_title", "arguments": "{\"text\": \"On the bar\", \"seconds\": 2}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "dragClip", "clip": "Title Page", "byMS": 1700 },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expectClip", "clip": "Title Page", "startsAt": 3.75, "within": 0.001 },
+    { "do": "clickRuler", "seconds": 1.0 },
+    { "do": "wait", "seconds": 0.3 },
+    { "do": "dragRuler", "from": 1.0, "to": 5.58 },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "expectTimeline", "playheadMS": 5625, "withinMS": 1 },
+    { "do": "dragClip", "clip": "Tutorial Sample", "byMS": 0 },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"cut_on_every_bar\"}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "3-cut-on-every-bar", "note": "The recording cut at every bar it runs through; the title and the music left whole" },
+    { "do": "expectClip", "clip": "Tutorial Sample", "pieces": 5 },
+    { "do": "snapshot", "name": "2-cut-on-every-bar" },
+    { "do": "writeVideo", "name": "3-cut-on-the-bars", "format": "mp4", "quality": "small", "size": "p720", "seconds": 8.0, "within": 0.5 }
+  ]
+}

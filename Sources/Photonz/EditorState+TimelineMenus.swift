@@ -221,6 +221,8 @@ extension EditorState {
         let drawnOnTheTimeline = Experiments.shared.drawnOnTheTimelineEnabled && !layer.isSoundOnly
         switch row {
         // At the playhead
+        case .cutOnMusic:
+            return cutOnMusicMenuRows(targets.isEmpty ? [layerID] : targets)
         case .split:
             if targets.count > 1 {
                 guard targets.contains(where: { canSplitClip($0) }) else { return [] }

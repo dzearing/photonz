@@ -828,6 +828,12 @@ struct TimelineTrackRow: View {
                     .playtestField("Timing \(clip.layerName) sound")
                     .padding(.top, halves.picture)
             }
+            // The music's bars, beats and parts over the track it plays on
+            // (`TimelineMusicMarks`), under the cuts' grips.
+            if track.kind == .audio, !row.isOff {
+                TimelineMusicMarks(trackID: track.id, ruler: ruler, laneWidth: laneWidth, laneHeight: laneHeight,
+                                   stretch: stretch)
+            }
             if !isBlade, !isTrackSelect {
                 let all = document?.editPoints(onTrack: track.id) ?? []
                 let points = sight.editPoints(all)
@@ -1657,7 +1663,12 @@ struct TimelineBlade: View {
                 let fraction = min(max(0, (x0 + point.x) / laneWidth), 1)
                 let ms = ruler.ms(atFraction: Double(fraction))
                 editorState.selectLayer(group.layerID)
-                editorState.dragPlayhead(toMS: Int(ms.rounded()))
+                // With snapping on the cut lands on a beat of the music, a
+                // key or a marker near the click, as the playhead does; ⌘
+                // cuts exactly where clicked (`MusicSnap.swift`).
+                let free = NSEvent.modifierFlags.contains(.command)
+                editorState.dragPlayhead(toMS: Int(ms.rounded()),
+                                         snappingWithinMS: free ? 0 : editorState.keySnapReachMS(laneWidth: laneWidth))
                 editorState.splitClipAtPlayhead()
             }
             .playtestHover("Blade \(name)") { inside in

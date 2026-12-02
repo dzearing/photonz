@@ -76,6 +76,11 @@ struct EveryCommandIsInTheMenuBarTests {
         "Rename": "Rename Layer…",
         "Edit Words": "Rename…",
         "Add Transition": "Transition at Cut",
+        // A clip's More > Cut on the Music > Every Beat / Every Bar is
+        // Sequence > Cut on Every Beat / Bar on the clip picked.
+        "Cut on the Music": "Cut on Every Bar",
+        "Every Beat": "Cut on Every Beat",
+        "Every Bar": "Cut on Every Bar",
         // A clip's Transition ▸ At the Start… / At the End…: the tiles at the
         // cut, whose kinds the bar's Transition at Cut lists for the cut in hand.
         "Transition": "Transition at Cut",

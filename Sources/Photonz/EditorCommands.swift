@@ -901,6 +901,16 @@ struct EditorCommands: Commands {
             .disabled(!(editor?.canRun(.rippleDelete) ?? false))
     }
 
+    // The music drives the cut: the picked clips, else every clip but the
+    // music, cut on each beat or bar Photonz heard (`EditorState+MusicCut`).
+    // No key: Final Cut and Premiere have none for it to borrow.
+    @ViewBuilder private var musicCutRows: some View {
+        Button("Cut on Every Beat") { editor?.run(.cutOnEveryBeat) }
+            .disabled(!(editor?.canRun(.cutOnEveryBeat) ?? false))
+        Button("Cut on Every Bar") { editor?.run(.cutOnEveryBar) }
+            .disabled(!(editor?.canRun(.cutOnEveryBar) ?? false))
+    }
+
     // Premiere's Add Edit to All Tracks.
     @ViewBuilder private var splitEverythingRow: some View {
         Button("Split Everything at Playhead") {
@@ -1889,6 +1899,7 @@ struct EditorCommands: Commands {
             if Experiments.shared.cutRecordingEnabled {
                 rangeRows
                 splitEverythingRow
+                musicCutRows
                 Divider()
                 snapRow
             }
@@ -1949,6 +1960,7 @@ struct EditorCommands: Commands {
                 if timed {
                     rippleDeleteRow
                     splitEverythingRow
+                    musicCutRows
                     rippleTrimRows
                     nudgeClipRows
                     applyDefaultTransitionRow

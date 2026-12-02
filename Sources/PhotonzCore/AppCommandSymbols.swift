@@ -41,6 +41,8 @@ extension AppCommandID {
         case .mergeIntoOneClip: "arrow.triangle.merge"
         case .addCaptionsForRange: "captions.bubble"
         case .splitEverythingAtPlayhead: "scissors.badge.ellipsis"
+        case .cutOnEveryBeat: "metronome"
+        case .cutOnEveryBar: "music.note.list"
         case .snapInTimeline: "arrow.right.and.line.vertical.and.arrow.left"
         case .preview: "eye"
         case .timecode: "clock"

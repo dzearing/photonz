@@ -119,6 +119,8 @@ extension EditorState {
         case .mergeIntoOneClip: mergeRangeIntoOneClip()
         case .addCaptionsForRange: addCaptionsInRange()
         case .splitEverythingAtPlayhead: splitEverything(atMS: documentTimeMS)
+        case .cutOnEveryBeat: cutOnMusic(every: .beat)
+        case .cutOnEveryBar: cutOnMusic(every: .bar)
         case .snapInTimeline: toggleTimelineSnapping()
         case .timecode: VideoTimeDisplaySetting.shared.setTimecode(!timeDisplay.isTimecode)
         // On the next turn of the main loop. An agent's call and a walk's step
@@ -476,6 +478,8 @@ extension EditorState {
         case .mergeIntoOneClip: return canMergeRange
         case .addCaptionsForRange: return canAddCaptionsInRange
         case .splitEverythingAtPlayhead: return canSplitEverythingAtPlayhead
+        case .cutOnEveryBeat: return canCutOnMusic(every: .beat)
+        case .cutOnEveryBar: return canCutOnMusic(every: .bar)
         case .preview: return showsPreviewButton
         case .timecode: return documentHasTime
         case .snapInTimeline, .addVideoTrack, .addAudioTrack, .addCaptionsTrack: return timed

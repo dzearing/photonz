@@ -1,0 +1,26 @@
+{
+  "out": "/tmp/photonz-playtest/music-parts-on-the-timeline-walk",
+  "seed": "At Next defaults with no switch touched: the Energetic music preset put under the sample recording at 20 s with its moment at 14 s. Photonz hears it and its track shows the song's parts as coloured bands with their names (its quiet open, the build, the drop), a numbered line at each bar and a tick at each beat; Cut on Every Bar on the picked recording then cuts it on those bars. Task music-drives-the-cut-photonz-finds-the-beats-bar.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "add_clip", "arguments": "{\"background\": \"Aurora\", \"seconds\": 6, \"lengthSeconds\": 14}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "agentTool", "tool": "place_music_preset", "arguments": "{\"preset\": \"energetic\", \"seconds\": 20, \"peakSeconds\": 14}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "agentTool", "tool": "read_document" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "snapshot", "name": "1-the-song-s-parts-on-its-track" },
+    { "do": "dragClip", "clip": "Tutorial Sample", "byMS": 0 },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"cut_on_every_bar\"}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "snapshot", "name": "2-the-recording-cut-on-the-bars" },
+    { "do": "writeVideo", "name": "3-cut-on-the-music", "format": "mp4", "quality": "small", "size": "p720", "seconds": 20.0, "within": 0.5 }
+  ]
+}

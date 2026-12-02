@@ -164,7 +164,7 @@ extension EditorState {
         let raw = Int(ruler.ms(atFraction: Double(fraction)).rounded())
         let reach = timelineDropReachMS
         let start = ClipLanding.snapped(startMS: raw, lengthMS: length,
-                                        to: document.timelineEdgesMS + [documentTimeMS],
+                                        to: document.timelineEdgesMS + [documentTimeMS] + (musicGrid?.snapMoments ?? []),
                                         withinMS: isTimelineSnapping ? max(0, reach) : 0)
         return document.clipLanding(kind: inAir.trackKind,
                                     lengthMS: inAir.landingLengthMS(length, atMS: start, in: document),

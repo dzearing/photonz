@@ -23827,3 +23827,11 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Any picture can be the backdrop in one step (Backdrop > Choose Picture…, set_framing `backdrop`), cropped to the frame from its middle and kept through a change of look.
 - Walks: `$walkFolder` in agentTool arguments names the walk's own folder (fixtures).
 - Reel beside Screen Studio's demo is private on the Reels page; the remaining gap (framing one window of a whole-screen recording) is a p2 follow-up.
+
+## 2026-12-02 — Music drives the cut: beats on the timeline, edits snap to them
+
+- The music track shows what Photonz heard: a numbered line at each bar, a tick at each beat, the song's parts as coloured bands with named chips (`TimelineMusicMarks`, drawn over the lane of the track the bars are counted on, no presses taken).
+- `EditorMusicBeats` (on `EditorState.musicBeats`) holds the analyses for the window's sounds and the `MusicGrid`, worked out again only when a sound-only layer changes; it asks `MusicHearing` for any sound not heard yet.
+- Snapping: clip moves and trims (`clipBarEdges(…, music:)`, readout names "Bar 5" / "Bar 5 beat 3"), the playhead (ruler and lane), the Blade (snaps unless ⌘), key drags on lanes and graphs, title and file drops, In/Out and marker drags all catch on beats. ⌘ frees a clip drag as before; S switches snapping.
+- Sequence > Cut on Every Beat / Cut on Every Bar (`cut_on_every_beat`, `cut_on_every_bar` for agents), and More > Cut on the Music on a clip's right click: the picked clips, else every clip with media but the music, inside In/Out where set, one undo step (`PhotonzDocument.cutOnMusic`, `MusicSnap.swift`).
+- Walks: music-drives-the-cut-walk, music-parts-on-the-timeline-walk, cut-on-every-bar-from-the-sequence-menu-walk (front). No renderer change.

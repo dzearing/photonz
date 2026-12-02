@@ -552,6 +552,7 @@ struct AgentReachTests {
         "EditorState+SoundLine.swift › soundPointMenuRows": "A point on a volume line",
         "EditorState+SoundLine.swift › soundSegmentMenuRows": "A stretch of a volume line",
         "EditorState+TimelineGap.swift › timelineSpaceMenuRows": "Empty space on the timeline",
+        "EditorState+MusicCut.swift › cutOnMusicMenuRows": "A clip ▸ More ▸ Cut on the Music",
         "EditorState+TimelineMenus.swift › addCaptionsMenuRow": "A clip ▸ Add Captions",
         "EditorState+TimelineMenus.swift › captionCueMenuRows": "A caption on the captions track",
         "EditorState+TimelineMenus.swift › captionTrackMenuRows": "The captions track",

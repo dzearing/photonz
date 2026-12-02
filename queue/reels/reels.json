@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-02-cut-on-every-bar-energetic-preset.mp4",
+    "title": "Cut on Every Bar, Energetic preset",
+    "added": "2026-12-02T11:56:13.754Z",
+    "task": "music-drives-the-cut-photonz-finds-the-beats-bar",
+    "madeOn": "0.27.0 probe, this task's build",
+    "kind": "sample",
+    "notes": "The recording cut on the bars of the Energetic preset; the cuts fall on its downbeats in the first 8 s"
+  },
+  {
+    "file": "2026-12-02-cut-by-snapping-alone.mp4",
+    "title": "Cut by snapping alone",
+    "added": "2026-12-02T11:56:13.700Z",
+    "task": "music-drives-the-cut-photonz-finds-the-beats-bar",
+    "madeOn": "0.27.0 probe, this task's build",
+    "kind": "sample",
+    "notes": "A 128 bpm drum loop: the title page dragged near bar 3 lands on it at 3.75 s, and the recording is cut on every bar"
+  },
+  {
     "file": "2026-12-02-aurora-with-the-window-rim.mp4",
     "title": "Aurora with the window rim",
     "added": "2026-12-02T10:46:39.535Z",

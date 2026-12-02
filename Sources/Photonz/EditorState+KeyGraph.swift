@@ -73,7 +73,8 @@ extension EditorState {
     /// the playhead, and every other key of the layer.
     func graphKeySnapMoments(layerID: UUID, leaving ref: KeyRef) -> [Int] {
         let keys = keyLanes(layerID: layerID).flatMap(\.keys).filter { $0.ref != ref }.map(\.documentMS)
-        return keys + [documentTimeMS]
+        // And the music's beats (`MusicSnap.swift`).
+        return keys + [documentTimeMS] + (isTimelineSnapping ? musicGrid?.snapMoments ?? [] : [])
     }
 
     // MARK: A segment's curve

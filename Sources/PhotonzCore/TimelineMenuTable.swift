@@ -56,6 +56,9 @@ public enum TimelineMenuRow: String, CaseIterable, Sendable {
     /// or starts on (`TransitionCarry.swift`). Offered only on such a layer.
     case stayThroughTransitions
     case selectForward, duplicate, rename, revealInFinder
+    /// Cut on the Music: the clip cut on every beat or bar of the music
+    /// Photonz heard (`MusicSnap.swift`). Offered only once music is heard.
+    case cutOnMusic
     // A caption
     case editWords, joinWithNextLine, startHere, captionsTrack
     // A zoom
@@ -140,16 +143,16 @@ public enum TimelineMenuTable {
         // that cut, the dips among them; an end that meets nothing fades by
         // its handle on the bar.
         case .videoClip:
-            [[.showPicture, .stayThroughTransitions, .rippleTrimStart, .rippleTrimEnd],
+            [[.showPicture, .stayThroughTransitions, .rippleTrimStart, .rippleTrimEnd, .cutOnMusic],
              [.punchIn, .addZoom, .suggestZooms, .addClick],
              [.animate, .addKey, .pasteKeys],
              [.breakApart, .selectForward, .duplicate, .rename, .revealInFinder]]
         case .linkedSound:
-            [[.rippleTrimStart, .rippleTrimEnd],
+            [[.rippleTrimStart, .rippleTrimEnd, .cutOnMusic],
              [.addCaptions],
              [.breakApart, .selectForward, .duplicate, .rename, .revealInFinder]]
         case .soundClip:
-            [[.rippleTrimStart, .rippleTrimEnd],
+            [[.rippleTrimStart, .rippleTrimEnd, .cutOnMusic],
              [.resetGain, .addCaptions],
              [.breakApart, .selectForward, .duplicate, .rename, .revealInFinder]]
         case .title, .picture:

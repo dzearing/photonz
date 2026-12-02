@@ -1,0 +1,30 @@
+{
+  "feature": "Music drives the cut: beats, bars and parts on the timeline, and edits snap to them",
+  "epic": "video-sizzle",
+  "task": "music-drives-the-cut-photonz-finds-the-beats-bar",
+  "summary": "Put music under a video and its track shows a numbered line at every bar, a tick at every beat and the song's parts (Intro, Build, Drop, Outro) as coloured bands. Clips, trims, titles, the playhead, the Blade, keys and In and Out now catch on those beats and bars, and Sequence > Cut on Every Beat or Cut on Every Bar cuts the picked clips (or every clip but the music) on the music.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Snapping on (the magnet in the timeline bar, or S). Proved by walks music-drives-the-cut-walk, music-parts-on-the-timeline-walk and cut-on-every-bar-from-the-sequence-menu-walk on the probe, screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    { "do": "Open a screen recording, then in Library > Music double click the Energetic preset to put it under the video.", "shot": "2026-12-02-music-drives-the-cut-parts-sc.png" },
+    { "do": "Look at the music track: a numbered line at each bar, small ticks at each beat, and the song's parts named in coloured chips along the foot." },
+    { "do": "Drop a title from the Library onto the timeline and drag its bar along the title track: let go near a bar line and it lands exactly on it." },
+    { "do": "Drag the playhead along the ruler, or click a clip with the Blade (B): both land on the nearest beat. Hold ⌘ while dragging a clip to place it anywhere." },
+    { "do": "Click the recording to pick it, then choose Sequence > Cut on Every Bar.", "shot": "2026-12-02-music-drives-the-cut-menu-sc.png" },
+    { "do": "The recording is now in pieces, one per bar, ready to drop, reorder or give a transition. Edit > Undo takes it back in one step.", "shot": "2026-12-02-music-drives-the-cut-on-the-bars-sc.png" },
+    { "do": "Right click a clip and open More > Cut on the Music for the same two cuts on just that clip." }
+  ],
+  "evaluate": [
+    "Do the bar lines and beat ticks read clearly over the waveform without hiding it?",
+    "Are the part chips (Intro, Drop, Outro) where you would expect the song to change?",
+    "Does a clip catching on a beat feel helpful, or does it grab when you wanted to place it between beats (⌘ frees it)?",
+    "Is Cut on Every Bar something you would reach for in a sizzle reel, and is the Sequence menu where you would look for it?"
+  ],
+  "rough": [
+    "No mock covers beat marks; the look follows Final Cut's Beat Detection (bars, beats, song parts) rather than a page of ours.",
+    "A loop laid end to end as several clips shows a part chip at the start of every copy (Groove, Groove, Groove), so a bar number that falls under a chip is not drawn.",
+    "The part band along the top of the music clip is 3 points tall; it is clear on dark, thinner than Final Cut's.",
+    "Snapping reach for clips is the timeline's existing one (a share of the video's length), so on a long edit zoomed far in a clip can reach for a beat further away than it looks.",
+    "Reels show the edit as made: on the 128 bpm loop the title page is a full-frame card from bar 3, so the second half is the title over black."
+  ]
+}

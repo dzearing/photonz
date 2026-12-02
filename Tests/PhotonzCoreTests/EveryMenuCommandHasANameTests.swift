@@ -393,6 +393,7 @@ struct EveryMenuCommandHasANameTests {
         case .putLayerHere: .command(.putOnTimeline)
         case .zoomToFit: .command(.zoomTimelineToFit)
         case .compactTracks: .command(.compactTracks)
+        case .cutOnMusic: .holds
         }
     }
 
