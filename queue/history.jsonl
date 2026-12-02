@@ -20782,3 +20782,11 @@
 {"t":"2026-12-02T08:00:38.966Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T08:00:39.046Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T08:00:44.768Z","ev":"task_pending","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":"in_progress","note":"Slice 2 landed in 7f5940d54 (inset, Zooms Fill Frame, backdrop spans the edit, tilt fix, perf measured). Open: window chrome trim, picture backdrop in one step, reel beside a Screen Studio or Apple reference."}
+{"t":"2026-12-02T08:05:08.487Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high"}
+{"t":"2026-12-02T08:05:45.110Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-02T08:35:18.723Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-02T08:35:18.804Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-02T08:35:18.884Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-02T08:35:18.963Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-02T08:35:19.043Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-02T08:40:17.268Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 8 (c5bb0a214): four levers measured and dropped, none moved the set: a lighter open per take (best of 5 arrangements: still 4 of 23 cached takes), the ring out in the range (0.1 LU), choosing the phrase line on the cue (only one exists per take), more tries until a take keeps the shape (0 new winners in 24 takes of the 5 failing genres, and it would add 3 takes to nearly every request; reverted). Still 7 of 12. What is left is the model's own playing (range, flat builds); next levers change the generation (audio to audio over the build, or a longer take so the plan can pick its phrase line). Fixed a stale music test."}
