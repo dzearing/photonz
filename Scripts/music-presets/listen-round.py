@@ -1,7 +1,7 @@
 """Puts the shipped music presets in front of the ear: writes the Listen
 page rounds for `node queue/bin/listen.mjs round <file> --append`.
 
-    <music tools python> Scripts/music-presets/listen-round.py <fits dir> <out dir>
+    <music tools python> Scripts/music-presets/listen-round.py <fits dir> <out dir> [--only id,id] [--title "..."] [--says "..."]
 
 <fits dir> is what MusicPresetFitStudyTests wrote (PHOTONZ_PRESET_FITS), with
 the ad fits asked for through PHOTONZ_PRESET_FIT_ASKS. Two rounds:
@@ -37,7 +37,7 @@ AD_FITS = [("1", "epic", 45, 34.0, "Copilot, 45 s, epic"), ("2", "fun", 30, 16.2
            ("4", "drum-and-bass", 15, 9.14, "Office, 15 s, drum and bass"),
            ("5", "electronic", 30, 19.19, "Outlook, 30 s, electronic")]
 NAMES = {"energetic": "Energetic", "epic": "Epic", "dance": "Dance", "fun": "Fun", "tense-epic": "Tense epic",
-         "dubstep": "Dubstep", "trance": "Trance", "drum-and-bass": "Drum and bass", "electronic": "Electronic"}
+         "dubstep": "Dubstep", "trance": "Trance", "drum-and-bass": "Drum and bass", "electronic": "Electronic", "ambient": "Ambient"}
 
 
 def read(path: str) -> np.ndarray:
@@ -70,6 +70,10 @@ def last_seconds(y: np.ndarray, seconds: float) -> np.ndarray:
 
 def main() -> None:
     fits, out = sys.argv[1], sys.argv[2]
+    opt = lambda name: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
+    # A preset added since the last round goes up on its own (--only), so
+    # the presets already on the page are not posted twice.
+    only = set(opt("--only").split(",")) if opt("--only") else None
     os.makedirs(out, exist_ok=True)
     refs = {}
     for line in open(os.path.join(REFS, "list.tsv")):
@@ -77,6 +81,8 @@ def main() -> None:
         refs.setdefault(genre, (vid, title))
     anchors = []
     for pid, name in NAMES.items():
+        if only and pid not in only:
+            continue
         ours = os.path.join(fits, f"{pid}-30.wav")
         if not os.path.exists(ours) or pid not in refs:
             continue
@@ -87,12 +93,15 @@ def main() -> None:
         anchors.append({"id": f"{pid}-beside-real", "label": f"{name}, beside a real cue", "kind": "anchor",
                         "private": True, "sides": {"preset": ours, "real": real_path},
                         "realCue": title})
-    json.dump({"round": "Presets beside real cues",
-               "says": "Each shipped music preset at 30 s beside the last 30 s of a real production cue of the same "
-                       "genre, same loudness. Grade both: how close is each to music you would put under an ad?",
+    json.dump({"round": opt("--title") or "Presets beside real cues",
+               "says": opt("--says") or "Each shipped music preset at 30 s beside the last 30 s of a real production "
+                       "cue of the same genre, same loudness. Grade both: how close is each to music you would put "
+                       "under an ad?",
                "pairs": anchors}, open(os.path.join(out, "anchors.json"), "w"), indent=1)
     under = []
     for ad, pid, seconds, reveal, label in AD_FITS:
+        if only and pid not in only:
+            continue
         fit = os.path.join(fits, f"{pid}-{seconds}-cue{reveal:.2f}.wav")
         picture = os.path.join(ADS, ad, "ad-takeA.mp4")
         if not (os.path.exists(fit) and os.path.exists(picture)):

@@ -1,53 +1,57 @@
 {
-  "feature": "Music presets: ready made tracks fitted to any edit",
-  "epic": "video-sizzle",
-  "summary": "The Library's Music shelf has a Presets header with nine ready made tracks (Energetic, Epic, Dance, Fun, Tense epic, Dubstep, Trance, Drum and bass, Electronic). A double click puts one under the edit as one clip, rearranged from its own bars to the edit's length, building into its big moment and ending on its own final hit at the last frame, with no model and no wait. Two Listen rounds now put them beside real production cues and under the reel lab 2 ads.",
-  "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with a few seconds in it. Measured with Scripts/music-presets/measure-fits.py on every preset at 15, 30, 45 and 60 s plus eight fits to real ads' lengths and reveals (queue/audits/music-presets/fits-2026-12-01c.json, 44 of 44 pass), and the walk music-presets-on-the-shelf-walk (green, shelf reads Music 10). Every take of the climb is in queue/audits/music-presets/rounds.jsonl (21 rounds, 503 takes).",
-  "switched": {},
-  "try": [
-    {
-      "do": "Open a video, then Library > Catalog > Music. Under Make Music there is a Presets header with nine tiles, Fun and Trance new today.",
-      "shot": "2026-12-01-music-presets-claim3-shelf.png"
-    },
-    {
-      "do": "Rest the pointer on Fun and click its play button: a 15 s arrangement plays. Click again to stop."
-    },
-    {
-      "do": "Double click Trance. It lands on a sound track as one clip as long as the edit (or its In to Out range).",
-      "shot": "2026-12-01-music-presets-2-in-use.png"
-    },
-    {
-      "do": "Press Space and listen to the end: the last hit should ring out and be quiet by the last frame, not stop mid note."
-    },
-    {
-      "do": "Put a marker where your reveal is, choose Sequence > Mark as Drop, then double click Tense epic: its big moment lands on that marker's bar."
-    },
-    {
-      "do": "Open Project > Status & progress > Listen and grade the round 'Presets beside real cues': each preset at 30 s beside the last 30 s of a real cue of its genre."
-    },
-    {
-      "do": "In the same page, play the round 'Presets under the reel lab 2 ads': four ads, each with its own song or a preset fitted to its cut."
-    },
-    {
-      "do": "On the Reels page, watch 'One 30 s edit, four music presets' (the Outlook cut under Electronic, Trance, Energetic, Tense epic) and 'The 26 November agent reel re-scored with the Energetic preset'."
-    }
-  ],
-  "evaluate": [
-    "In 'Presets beside real cues', which presets did you grade 4 or 5, close to the real cue beside them?",
-    "Under the ads, did the preset beat the song each ad was cut to, or lose to it?",
-    "Does Trance now stay one song from start to end (the old take changed key at its drop)?",
-    "Does Fun sound modern and confident, or like a kids or toy ad?",
-    "In the four-mood reel, does each mood change what the same cut feels like enough to be worth choosing?"
-  ],
-  "rough": [
-    "Nine of thirteen genres are at the measured bar after 21 rounds (503 takes); four are not. Heroic epic stopped rising (best 54.6 in round 8, then 49.1, 50.3, 48.2: one line short every take, key hold or clarity). Dark epic stopped rising (best 50 in round 9, then 41.8, 40.5, 40.7: heard at 4/3 its tempo and wandering key on nearly every take, with or without a named key or a straight eighth note pulse). Emotional epic: the drop words fixed its jump; every take still fails clarity read before mastering. Ambient is still rising (36.6 from 29.9) with a drone under the pads; its best takes miss one line each (soft or no swell). The last two keep climbing on this task (music-presets-that-build-a-library-of-scored-tra).",
-    "Ambient's clarity line was reading noise: its pads have about 0 per cent of their sound above 4 kHz by their own words, so a second under half of that was called muffled on every take. It is now judged on lurches only (evenness and softness still gate it).",
-    "Nobody has graded these by ear yet: the Listen rounds above are that grading, with a real cue hidden in each pair as the anchor. A grade of 4 or 5 on a preset means close to real; until you answer, the bar is the measured one only (music-presets-that-build-a-library-of-scored-tra).",
-    "Under the ads a preset's big moment lands on its bar nearest the reveal, up to 0.9 s off (Copilot 34.9 s against 34.0, Outlook 20.0 against 19.2), because these ads were cut to other songs. In the app the cut is made to the music, or the Drop marker is put on a bar.",
-    "Sources are 30 s, so a 45 or 60 s fit plays its opening section for 20 to 35 s at an even level before the build (Epic at 45 s: open to 26 s). A longer source per genre stays open on this task (music-presets-that-build-a-library-of-scored-tra).",
-    "A ring that fills its slot to the hundredth (Fun at 15 and 45 s) never got quiet before the edit's end; the fit now fades the last beat of such a ring, already 25 to 35 dB down, so the picture ends on quiet.",
-    "Not built here, owned by other open tasks: risers, impacts, whooshes and hits (sound-effects-made-from-the-video-s-own-music-a); set_fade, loop and level on loose sound clips (every-reel-feature-photonz-already-has-is-reacha).",
-    "No mock covers a presets shelf; it follows the Music shelf's existing tiles under a header of its own, the way More Styles sits under Title Pages.",
-    "The reel lab 2 ads and the real cues are private: the ads re-scored and the four-mood reel play on this Mac only."
-  ]
+ "feature": "Music presets: ready made tracks fitted to any edit",
+ "epic": "video-sizzle",
+ "summary": "The Library's Music shelf has a Presets header with ten ready made tracks (Energetic, Epic, Dance, Fun, Tense epic, Dubstep, Trance, Ambient, Drum and bass, Electronic). A double click puts one under the edit as one clip, rearranged from its own bars to the edit's length, building into its big moment (Ambient stays even, no build) and ending on its own final hit or a soft fade at the last frame, with no model and no wait. Three Listen rounds put them beside real production cues and under the reel lab 2 ads.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with a few seconds in it. Measured with Scripts/music-presets/measure-fits.py on every preset at 15, 30, 45 and 60 s plus eight fits to real ads' lengths and reveals (queue/audits/music-presets/fits-2026-12-01c.json, 44 of 44 pass), and the walk music-presets-on-the-shelf-walk (green, shelf reads Music 10). Every take of the climb is in queue/audits/music-presets/rounds.jsonl (21 rounds, 503 takes).",
+ "switched": {},
+ "try": [
+  {
+   "do": "Open a video, then Library > Catalog > Music. Under Make Music there is a Presets header with ten tiles, Ambient new today (scroll the shelf to reach it).",
+   "shot": "2026-12-02-music-presets-claim4-shelf.png"
+  },
+  {
+   "do": "Double click Ambient under a 60 s edit and play it: soft held pads over a low drone, no drums, no build, no swell, fading out on the last second."
+  },
+  {
+   "do": "Rest the pointer on Fun and click its play button: a 15 s arrangement plays. Click again to stop."
+  },
+  {
+   "do": "Double click Trance. It lands on a sound track as one clip as long as the edit (or its In to Out range).",
+   "shot": "2026-12-01-music-presets-2-in-use.png"
+  },
+  {
+   "do": "Press Space and listen to the end: the last hit should ring out and be quiet by the last frame, not stop mid note."
+  },
+  {
+   "do": "Put a marker where your reveal is, choose Sequence > Mark as Drop, then double click Tense epic: its big moment lands on that marker's bar."
+  },
+  {
+   "do": "Open Project > Status & progress > Listen and grade 'Presets beside real cues' and the new 'The Ambient preset beside a real cue': each preset at 30 s beside the last 30 s of a real cue of its genre."
+  },
+  {
+   "do": "In the same page, play the round 'Presets under the reel lab 2 ads': four ads, each with its own song or a preset fitted to its cut."
+  },
+  {
+   "do": "On the Reels page, watch 'One 30 s edit, four music presets' (the Outlook cut under Electronic, Trance, Energetic, Tense epic) and 'The 26 November agent reel re-scored with the Energetic preset'."
+  }
+ ],
+ "evaluate": [
+  "Does Ambient sound like spa music with no bells or piano, and does it stay calm all the way through?",
+  "In 'Presets beside real cues', which presets did you grade 4 or 5, close to the real cue beside them?",
+  "Under the ads, did the preset beat the song each ad was cut to, or lose to it?",
+  "Does Trance now stay one song from start to end (the old take changed key at its drop)?",
+  "Does Fun sound modern and confident, or like a kids or toy ad?",
+  "In the four-mood reel, does each mood change what the same cut feels like enough to be worth choosing?"
+ ],
+ "rough": [
+  "Ten of thirteen genres are at the measured bar after 25 rounds (552 takes). Ambient passed in round 24 on a 20 s source (seed 74352, F major held in every window, within 1.4 dB of its median, the last third 3.7 dB under the first, struck notes 0.14 against a bar of 0.20 and a real ambient cue's 0.10). Three stopped rising three rounds running and are filed with their best scores and the levers left (heroic-epic-dark-epic-and-emotional-epic-join-th): Heroic epic 54.6 (key hold), Dark epic 50.0 (tempo heard at 4/3, key hold), Emotional epic 51.8 (a dark second before mastering on all 32 takes of rounds 21 and 25).",
+  "Writing 'no piano, no bells' into Ambient's words made it worse: struck notes rose from a 0.2 median to 0.43 (round 22), the words name what they forbid. The passing take came from the genre's own words plus 'over one sustained root note drone', on a 20 s source.",
+  "Nobody has graded these by ear yet: the Listen rounds above are that grading, with a real cue hidden in each pair as the anchor. A grade of 4 or 5 on a preset means close to real; until you answer, the bar is the measured one only (music-presets-that-build-a-library-of-scored-tra).",
+  "Under the ads a preset's big moment lands on its bar nearest the reveal, up to 0.9 s off (Copilot 34.9 s against 34.0, Outlook 20.0 against 19.2), because these ads were cut to other songs. In the app the cut is made to the music, or the Drop marker is put on a bar.",
+  "Sources are 30 s, so a 45 or 60 s fit plays its opening section for 20 to 35 s at an even level before the build (Epic at 45 s: open to 26 s). A longer source per genre stays open on this task (music-presets-that-build-a-library-of-scored-tra).",
+  "A ring that fills its slot to the hundredth (Fun at 15 and 45 s) never got quiet before the edit's end; the fit now fades the last beat of such a ring, already 25 to 35 dB down, so the picture ends on quiet.",
+  "Not built here, owned by other open tasks: risers, impacts, whooshes and hits (sound-effects-made-from-the-video-s-own-music-a); set_fade, loop and level on loose sound clips (every-reel-feature-photonz-already-has-is-reacha).",
+  "No mock covers a presets shelf; it follows the Music shelf's existing tiles under a header of its own, the way More Styles sits under Title Pages.",
+  "The reel lab 2 ads and the real cues are private: the ads re-scored and the four-mood reel play on this Mac only."
+ ]
 }
