@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T13:35:06.635Z",
-  "updated": "2026-12-02T14:21:00.531Z",
+  "updated": "2026-12-02T14:21:32.002Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User's own words, on the reel 'Slow zoom, small type at 200%: before | after' (2026-12-02 06:25 UTC): \"smoother, but also more blurry, REALLY blurry.\"\n\nThe shipped fix (91edbfdd4, task a-slow-zoom-on-a-screenshot-glides-no-jitter-ste) softens every shrunk photo in a playing document by half a frame pixel before the shrink (DocumentRenderer.softenedToShrink). The digest pass looked at frame 4 s of queue/reels/2026-12-02-slow-zoom-small-type-at-200-before-after.mp4: the right half (after) is plainly softer than the left (before) on the panel labels.\n\nSuspects, none confirmed: the blur radius is fixed rather than scaled to how much the picture is shrunk; a blur where a proper downsample (Lanczos or a mip step) would remove the shimmer without softening; the softening applies even when the picture is not moving. A naive fix that just removes the softening brings the jitter back: keep the glide numbers as a bar.\n\nRelated: main is red on the same ZoomGlideTests (task main-goes-green-again-the-slow-zoom-glide-tests); whoever takes this first should read that task's log, since a change here likely moves those numbers too.",
@@ -57,10 +57,15 @@
     {
       "t": "2026-12-02T14:21:00.530Z",
       "note": "Looked at: type200-4s before|after (right plainly crisper: grid lines and labels), the after contact sheet frames 90-95 (even growth, crisp), probe capture 2-playing-sc and its type crop (crisp; kernel draws on the editor's GPU surface). Walk a-slow-zoom-on-a-screenshot-glides-walk ok at Next defaults, 3 real captures, screen unlocked. Perf: 5-8 ms/frame median vs softened 8-14, plain 4-5; render perf suites green. Rough items in the audit are measurements or covered by main-goes-green-again-the-slow-zoom-glide-tests. Left rough (no task, nobody has hit it): a turned or 3D-warped shrunk photo is averaged then resampled once, a touch softer than a flat one."
+    },
+    {
+      "t": "2026-12-02T14:21:32.000Z",
+      "note": "Shrunk photos in playing documents are now an exact area average drawn on the frame's own pixels (DocumentRenderer.areaShrunk, runtime Metal CIKernel; softened way kept as fallback). Small type 0.69 -> 0.91-0.99 of a still's edge strength (MP4: 0.67 -> 0.915), edge error 0.03 -> 0.002 px, steps 0.91-1.03 of the curve, no stalls, jerk equal to an exact CPU average. ZoomGlideTests + ZoomSharpExportTests, walk a-slow-zoom-on-a-screenshot-glides-walk green at Next defaults, full suite green, reels on the Reels page, audit 2026-12-02-a-slow-zoom-on-a-screenshot-stays-sharp. Commit dd32b8eb7."
     }
   ],
   "started": "2026-12-02T13:39:35.986Z",
   "walks": [
     "a-slow-zoom-on-a-screenshot-glides-walk"
-  ]
+  ],
+  "completed": "2026-12-02T14:21:32.001Z"
 }
