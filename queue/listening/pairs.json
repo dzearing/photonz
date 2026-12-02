@@ -1,5 +1,5 @@
 {
- "round": "The Ambient preset beside a real cue",
+ "round": "Presets at 60 s: a long open or two hits",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -31,10 +31,11 @@
   "Presets beside real cues": "Each shipped music preset at 30 s beside the last 30 s of a real production cue of the same genre, same loudness. Grade both: how close is each to music you would put under an ad?",
   "Presets under the reel lab 2 ads": "Each ad twice under the same picture: the song it was cut to on 29 November, or a ready made preset fitted to its length with its big moment on the bar nearest the reveal.",
   "Reel music that builds, again": "The same 12 reel requests, made on 29 November and today. Grade each side: would it work under a product feature reel?",
-  "The Ambient preset beside a real cue": "New: the Ambient preset, held soft pads over a low drone with no build, at 30 s beside the last 30 s of a real ambient cue, same loudness. Listen for bells, piano or a swell."
+  "The Ambient preset beside a real cue": "New: the Ambient preset, held soft pads over a low drone with no build, at 30 s beside the last 30 s of a real ambient cue, same loudness. Listen for bells, piano or a swell.",
+  "Presets at 60 s: a long open or two hits": "Each preset fitted to a 60 s edit two ways: a long quiet open before its one big moment, or a first hit near 20 s, a breakdown and a second build into the big moment. Listen to the first 40 seconds."
  },
  "task": "music-presets-that-build-a-library-of-scored-tra",
- "made": "2026-12-02T09:27:25.049Z",
+ "made": "2026-12-02T09:49:13.350Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -3469,12 +3470,12 @@
    }
   },
   {
-   "id": "the-ambient-preset-beside-a-real-cue-ambient-beside-real",
    "round": "The Ambient preset beside a real cue",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "the-ambient-preset-beside-a-real-cue-ambient-beside-real",
    "kind": "anchor",
    "label": "Ambient, beside a real cue",
    "says": null,
-   "task": "music-presets-that-build-a-library-of-scored-tra",
    "private": true,
    "apart": {
     "curveGap": 26.1,
@@ -3490,6 +3491,122 @@
     "audio": "the-ambient-preset-beside-a-real-cue-ambient-beside-real-b.m4a",
     "version": "real",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/presets/listen-2026-12-02/ambient-real.wav"
+   }
+  },
+  {
+   "id": "presets-at-60-s-a-long-open-or-two-hits-epic-60-two-hits",
+   "round": "Presets at 60 s: a long open or two hits",
+   "kind": "compare",
+   "label": "Epic, fitted to 60 s",
+   "says": null,
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "apart": {
+    "curveGap": 6.3,
+    "bandGap": 0.6
+   },
+   "file": "epic-60.wav",
+   "a": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-epic-60-two-hits-a.m4a",
+    "version": "before",
+    "from": "/tmp/pfits4/epic-60.wav"
+   },
+   "b": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-epic-60-two-hits-b.m4a",
+    "version": "after",
+    "from": "/tmp/pfits5/epic-60.wav"
+   }
+  },
+  {
+   "id": "presets-at-60-s-a-long-open-or-two-hits-dance-60-two-hits",
+   "round": "Presets at 60 s: a long open or two hits",
+   "kind": "compare",
+   "label": "Dance, fitted to 60 s",
+   "says": null,
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "apart": {
+    "curveGap": 5.1,
+    "bandGap": 0.9
+   },
+   "file": "dance-60.wav",
+   "a": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-dance-60-two-hits-a.m4a",
+    "version": "before",
+    "from": "/tmp/pfits4/dance-60.wav"
+   },
+   "b": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-dance-60-two-hits-b.m4a",
+    "version": "after",
+    "from": "/tmp/pfits5/dance-60.wav"
+   }
+  },
+  {
+   "id": "presets-at-60-s-a-long-open-or-two-hits-tense-epic-60-two-hits",
+   "round": "Presets at 60 s: a long open or two hits",
+   "kind": "compare",
+   "label": "Tense epic, fitted to 60 s",
+   "says": null,
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "apart": {
+    "curveGap": 9.2,
+    "bandGap": 0.7
+   },
+   "file": "tense-epic-60.wav",
+   "a": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-tense-epic-60-two-hits-a.m4a",
+    "version": "before",
+    "from": "/tmp/pfits4/tense-epic-60.wav"
+   },
+   "b": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-tense-epic-60-two-hits-b.m4a",
+    "version": "after",
+    "from": "/tmp/pfits5/tense-epic-60.wav"
+   }
+  },
+  {
+   "id": "presets-at-60-s-a-long-open-or-two-hits-trance-60-two-hits",
+   "round": "Presets at 60 s: a long open or two hits",
+   "kind": "compare",
+   "label": "Trance, fitted to 60 s",
+   "says": null,
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "apart": {
+    "curveGap": 6.5,
+    "bandGap": 0.8
+   },
+   "file": "trance-60.wav",
+   "a": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-trance-60-two-hits-a.m4a",
+    "version": "before",
+    "from": "/tmp/pfits4/trance-60.wav"
+   },
+   "b": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-trance-60-two-hits-b.m4a",
+    "version": "after",
+    "from": "/tmp/pfits5/trance-60.wav"
+   }
+  },
+  {
+   "id": "presets-at-60-s-a-long-open-or-two-hits-dance-60-beside-real",
+   "round": "Presets at 60 s: a long open or two hits",
+   "kind": "anchor",
+   "label": "Dance at 60 s, beside a real cue",
+   "says": null,
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "private": true,
+   "apart": {
+    "curveGap": 21.3,
+    "bandGap": 6.4
+   },
+   "file": "dance-60.wav",
+   "a": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-dance-60-beside-real-a.m4a",
+    "version": "preset",
+    "from": "/tmp/pfits5/dance-60.wav"
+   },
+   "b": {
+    "audio": "presets-at-60-s-a-long-open-or-two-hits-dance-60-beside-real-b.m4a",
+    "version": "real",
+    "from": "/tmp/pround/dance-real-60.wav"
    }
   }
  ]

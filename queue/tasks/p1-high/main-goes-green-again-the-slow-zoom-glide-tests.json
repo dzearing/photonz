@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-02T09:15:46.418Z",
+  "updated": "2026-12-02T09:39:52.953Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-02T09:15:46.417Z",
       "note": "Run 46843484004 (6399a5d99, 08:40) slice 3 red too, a different face of the same GPU trouble on the runner: 'Error: command buffer exited with error status' repeated, then TurnedDragSpriteTests.swift:50 'at 90/135 degrees the sprite holds 0.0 of 20000', then the process died in MPSLibrary.mm:639 'MPSKernel MTLComputePipelineStateCache unable to load function F5H. Compilation failed'. Seen from the music presets task, which touches none of it."
+    },
+    {
+      "t": "2026-12-02T09:39:52.952Z",
+      "note": "Still red on run 46849056277 (commit 824558850, slice 3): ZoomGlideTests fineTypeStaysSteady shimmer 88 to 151 (bar 0.6), jerk 34 to 242; everyFrameIsALittleBiggerThanTheLast worstEdgeError 0.92 (bar 0.1) on 'keyed Scale linear drawn at 1.5x'. Seen by the music presets runner, claim 5."
     }
   ]
 }
