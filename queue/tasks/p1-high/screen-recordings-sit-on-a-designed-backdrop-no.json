@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.214Z",
-  "updated": "2026-12-01T18:44:42.800Z",
+  "updated": "2026-12-02T06:52:44.024Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nOverlap: motion-that-feels-like-apple-springs-speed-ramps has 'a layer or a whole recording can move in 3D: tilt, perspective, depth and a soft shadow on the ground' for the floating app look; this task owns the backdrop, the inset framing, fit without bars, zoom inside the card and the presets, and uses that task's 3D keys when they exist (or adds keyed tip and swing itself if it lands first; say which in both logs). The 3D transition task (3d-transitions-ease-in-and-out) needs a backdrop to show through its moves: share it. Code: clip framing is ordinary layer frame/corner/shadow (set_layer worked), zooms are in the recording zoom code (grep RecordingZoom / punch_in).",
@@ -102,6 +102,38 @@
     {
       "t": "2026-12-01T18:44:42.799Z",
       "note": "From product-shots-that-look-rendered-ui-as-physical (2026-12-01, study ingredient 8 in queue/audits/2026-12-01-product-shots-study.md): the Designer product shots put the window on a pastel sweep with floating props in the same space (frosted tubes, rings, pale wood blocks, spheres), the near ones far out of focus (about 30 px edge spread at 1080). A backdrop preset with a few soft rounded props in depth would close much of that gap once depth of field is reachable (a-camera-for-the-whole-edit-drift-push-in-whip-p). Not filed separately: it is the set, which this task owns."
+    },
+    {
+      "t": "2026-12-02T05:47:50.543Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T05:52:48.315Z",
+      "note": "Reproduced 2026-12-02 on today's main in the probe (new_video 1920x1080 from Reference Recordings 1 and 2): the clip sits 1670.8 wide at x 124.6, black bars both sides (frame at 5 s). Framed by set_layer (1400x905, corners 24, shadow, swing -14, tip 6) the card is on black and its shadow cannot be seen. NOT reproduced any more: add_zoom at 10 s on the framed, tilted clip keeps the card exactly where it was (same quad at 5 s and 11.5 s), the picture zooms inside it; a blur-through at 60 s keeps the card's tilt and rounded corners (corner crop at 59.55 s vs 30 s)."
+    },
+    {
+      "t": "2026-12-02T06:52:02.883Z",
+      "note": "owns these walks: a-recording-framed-on-a-backdrop-walk"
+    },
+    {
+      "t": "2026-12-02T06:52:20.781Z",
+      "note": "Slice 1 landed (2026-12-02): FramingLook (Clean Light, Deep Dark, Aurora, Blurred, Floating 3D) in Sources/PhotonzCore/RecordingFraming.swift; frameRecordings(look, clips:) frames one or every recording in one step: card = recording's own aspect fitted inside an inset of 7 to 12% per look, corners max(8, 1.2% of width), two shadows scaled to the card; Floating adds keyed tip 4->8 and swing -10->-4 over the clip (easeInOutSine), written under ids derived from the clip so re-framing replaces them. Backdrop = a full-frame rectangle on its own 'Backdrop' track under every picture track, painted by the look (drifting mesh, live aurora, or dark base), with GrainEffect at 25 so 8-bit exports keep no bands; Blurred draws a soft dimmed copy of each framed recording over it at draw time (PhotonzDocument.drawn, after zooms, before transitions). Layer.framing / Layer.backdrop are new optional fields. App: Frame dropdown row beside Clicks on a recording (FramingRows.swift, flag next-recording-framing on by default in Next) with 'Same Look on All Recordings'. Agent: set_framing (AgentFraming.swift), read_document gives framing and backdrop. Chose this placement over a right-click submenu because a look is a value you tune, not a verb. Reused the motion task's keys for the drift (motion-that-feels-like-apple-springs-speed-ramps has not added its own 3D drift; nothing to share yet)."
+    },
+    {
+      "t": "2026-12-02T06:52:20.859Z",
+      "note": "Measured 2026-12-02 on the probe (Scripts/framing-drill.mjs): zoom inside a framed card keeps the card where it is (unit test + frames at 2.5 s); blur-through at 4 s keeps the card's corners, shadow and tilt (contact sheet row by row). Floating card edge over 40 lossless frames: worst deviation from smooth motion 0.013 px (bar 0.1 px from the text-zoom task), no step backwards. Flat looks: card edge constant to the pixel. Backdrop motion between frames 0.5 s apart in the margin: black 0, Clean Light 0.31-0.42, Deep Dark 0.51-0.66, Aurora 1.7-2.8, Floating 0.34-0.54 levels (bar: above 0.25, which black fails); Blurred 0.04 on a still screen (it moves with the recording). Banding in 8-bit H.264 export, longest flat run down a margin column: Deep Dark 156 -> 12 px, Clean Light 494 -> 15 px after the grain. Pictures looked at: every frame in framing-contact-sheet.png, deepDark-0.5 and floating-0.5 at full size, the grain crop at 1:1 (reads as film), the walk's four window captures."
+    },
+    {
+      "t": "2026-12-02T06:52:20.936Z",
+      "note": "Still open on this task (why it is not done): (1) a zoom choice that grows the card to full frame, eased; (2) window chrome trim, picture backdrop in one step, inset as a tunable percent; (3) playback cost before and after on the reference edit; (4) reel beside a Screen Studio or Apple reference; (5) the backdrop ends where the edit ended when the look was chosen, so a clip added later past that end sits on black until the look is chosen again (fix: draw the backdrop for the whole edit whatever its bar says, or stretch it when the edit grows)."
+    },
+    {
+      "t": "2026-12-02T06:52:44.023Z",
+      "note": "Slice 1 landed in 979015ac9: five Frame looks on a recording (panel row beside Clicks, set_framing for agents), backdrop track with grain, blurred and floating looks, walk a-recording-framed-on-a-backdrop-walk, audit 2026-12-02-recording-framing.json, three reels. Still open: zoom that grows the card to full frame, chrome trim, picture backdrop, tunable inset, perf on the reference edit, references beside the reel, backdrop following the edit's length."
     }
+  ],
+  "started": "2026-12-02T05:47:50.542Z",
+  "walks": [
+    "a-recording-framed-on-a-backdrop-walk"
   ]
 }
