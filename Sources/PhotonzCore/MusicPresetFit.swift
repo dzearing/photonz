@@ -150,7 +150,7 @@ extension MusicPreset {
             let latest = max(1, count - 1)
             let pre = min(latest, max(min(2, latest), Int(((wanted - lead) / bar).rounded())))
             cueAt = lead + Double(pre) * bar
-            slots = Self.fill(pre, from: 0, to: cue, sections: sections, keepStart: true, keepEnd: true)
+            slots = Self.intoTheMoment(pre, cue: cue, endBar: endBar, sections: sections)
                 + Self.fill(count - pre, from: cue, to: endBar, sections: sections, keepStart: true, keepEnd: false)
         } else {
             slots = Self.fill(count, from: 0, to: endBar, sections: sections, keepStart: true, keepEnd: false)
@@ -209,6 +209,30 @@ extension MusicPreset {
         guard let levels = ringDb, !levels.isEmpty else { return (ring - room) / beat }
         let level = levels[min(levels.count - 1, max(0, Int((room * 10).rounded(.down))))]
         return max(0, level + 40) / 6 + (level > -20 ? 20 : 0)
+    }
+
+    /// The `count` bars that lead into the moment on bar `cue`. When they are
+    /// more than the source has before its moment and the source has no hit
+    /// of its own there (a 30 s source under a 45 or 60 s edit), they hit
+    /// twice, as an editor would cut it: the source's own open and build, a
+    /// first hit borrowed from the moment's own bars, a breakdown, and the
+    /// build again into the moment. Otherwise the open is stretched (`fill`).
+    static func intoTheMoment(_ count: Int, cue: Int, endBar: Int, sections: [MusicPreset.Section]) -> [Int] {
+        let straight = fill(count, from: 0, to: cue, sections: sections, keepStart: true, keepEnd: true)
+        let extra = count - cue
+        let hitBefore = sections.contains { $0.startBar < cue && $0.startBar > 0 && ["hit", "lift", "drop"].contains($0.kind) }
+        guard extra > 0, !hitBefore else { return straight }
+        let build = sections.last { $0.endBar == cue && $0.startBar < cue }.map { $0.endBar - $0.startBar } ?? 4
+        let liftBars = endBar - cue
+        // The first hit: a phrase of the moment's bars, at least two, leaving
+        // room for the whole build to come again where there is room, and at
+        // least its last two bars where there is not.
+        let hit = min(liftBars, 4, max(2, extra - build))
+        guard hit >= 2, extra - hit >= 2 else { return straight }
+        // The breakdown and second build: from bar 1 on (never the take's
+        // onset), the build's own bars kept whole into the moment.
+        let again = fill(extra - hit, from: 1, to: cue, sections: sections, keepStart: false, keepEnd: true)
+        return Array(0..<cue) + Array(cue..<(cue + hit)) + again
     }
 
     /// `count` bars from bars `start..<end`, in play order. Shorter than the

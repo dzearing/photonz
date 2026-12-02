@@ -207,6 +207,54 @@ struct MusicPresetFitTests {
         if fit.fadeOut > 0 { #expect(fit.fadeOut >= MusicPreset.quietAfterRing) }
     }
 
+    /// Shaped like the shipped 30 s Epic source: open, build, a three bar
+    /// lift on the cue, the ending.
+    static func epic30() -> MusicPreset {
+        let bar = 4 * 60.0 / 110.0
+        return MusicPreset(id: "epic", genre: "epic", name: "Epic", file: "epic.m4a", seconds: 30, soundEnds: 29.9,
+                           bpm: 110, beatsPerBar: 4, bars: (0..<14).map { 0.363 + Double($0) * bar },
+                           sections: [.init(kind: "open", startBar: 0, endBar: 5), .init(kind: "build", startBar: 5, endBar: 9),
+                                      .init(kind: "lift", startBar: 9, endBar: 12), .init(kind: "end", startBar: 12, endBar: 14)],
+                           cueBar: 9, endBar: 12, joinFade: 0.012)
+    }
+
+    @Test(arguments: [45.0, 60.0])
+    func aLongEditOfAShortSourceHitsTwiceInsteadOfALongOpen(seconds: Double) throws {
+        // A 30 s source under a 45 or 60 s edit with its moment late (the
+        // end card, or its own proportion): the bars before the moment are
+        // more than its open and build. Repeating the open made a 20 to 35 s
+        // quiet start (claims 1 to 4, 2026-12-01); a cue does what an editor
+        // does instead: open, build, a first hit, a breakdown, the build
+        // again into the moment.
+        let p = Self.epic30()
+        let fit = try #require(p.fit(seconds: seconds, cueAt: nil))
+        Self.holds(fit, of: p, seconds: seconds)
+        let cue = try #require(fit.cueAt)
+        let kinds = fit.sections.filter { $0.at < cue - 0.001 }.map(\.kind)
+        #expect(kinds.contains("lift"), "no first hit before the moment at \(cue): \(kinds)")
+        // The first hit is the source's own cue bar, built into from its own build.
+        let firstHit = try #require(fit.sections.first { $0.kind == "lift" && $0.at < cue - 0.001 })
+        #expect(abs((fit.source(at: firstHit.at) ?? -1) - p.bars[9]) < 0.001)
+        #expect(abs((fit.source(at: firstHit.at - 0.01) ?? -1) - (p.bars[9] - 0.01)) < 0.001)
+        // The moment is still built into from the build's last bar.
+        #expect(abs((fit.source(at: cue - 0.01) ?? -1) - (p.bars[9] - 0.01)) < 0.001)
+        // No stretch of open longer than the source's own.
+        var run = 0.0, longest = 0.0
+        for (k, m) in fit.sections.enumerated() {
+            let next = k + 1 < fit.sections.count ? fit.sections[k + 1].at : fit.seconds
+            run = m.kind == "open" ? next - m.at : 0
+            longest = max(longest, run)
+        }
+        #expect(longest <= 5 * p.barSeconds + 0.001, "an open \(longest) s long")
+    }
+
+    @Test func atItsOwnLengthAShortSourceStillHitsOnce() throws {
+        let p = Self.epic30()
+        let fit = try #require(p.fit(seconds: 30, cueAt: nil))
+        let cue = try #require(fit.cueAt)
+        #expect(!fit.sections.contains { $0.kind == "lift" && $0.at < cue - 0.001 })
+    }
+
     @Test func tooShortForAnEndingIsRefused() {
         #expect(Self.epic().fit(seconds: 3, cueAt: nil) == nil)
     }
