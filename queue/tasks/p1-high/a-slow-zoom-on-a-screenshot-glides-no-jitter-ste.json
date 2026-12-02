@@ -1,0 +1,34 @@
+{
+  "id": "a-slow-zoom-on-a-screenshot-glides-no-jitter-ste",
+  "title": "A slow zoom on a screenshot glides: no jitter, steps or shimmer, in playback and in export",
+  "goal": "The user slowly zoomed in on a screenshot in a video and it looked jittery, as if the motion was not smoothed. A slow push in on a still picture must move in one smooth, even glide, every frame a little bigger than the last, with fine text and edges staying steady rather than shimmering, both while playing in the editor and in the exported file.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-02T03:44:11.239Z",
+  "updated": "2026-12-02T03:44:11.372Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-01: 'i made a video today that slowly zoomed in on a screenshot and it felt totally jittery as if it wasn't antialiasing the motion.' Made on their other Mac (0.26.0 or 0.27.0), document not available here.\n\nNOT reproduced in the intake window: on /Applications/Photonz.app 0.26.0 via the MCP tools I could not key a scale over time (set_layer changes the base frame and adds no key; animate_property only sets the first key), and add_clip refuses a still (0.26.0; stills landed in d61886a15 after it). So the reproduction is the runner's first job, through the probe and a walk. Also a gap: an agent cannot key Scale or position at a time through MCP in 0.26.0; check whether 0.27.0 can, and file it if not.\n\nThings to rule out: whether the user saw it in the editor or in the export; whether DocumentRenderer places layers on whole pixels anywhere in the video path (grep found integral rounding in crop and patch code, Sources/PhotonzRender/DocumentRenderer.swift:1206, 2889, 3050, none confirmed in the per-frame placement); SteadyType.swift:112 rounds a text baseline's y for steadiness on purpose, which is right for still text but would step on a slow zoom of a title.",
+  "acceptance": [
+    "Reproduce first, at Next defaults on the probe: a Retina screenshot as a picture layer on a 1080p video, Scale keyed 100% to 120% over 8 s (Linear and Ease in out), and the same through every other way a person zooms a still (Add Zoom, Punch In, a clip zoom on a recording); export each at 30 and 60 fps and record the editor's playback. Say which paths jitter and which do not, with numbers, in the audit.",
+    "Measured bar the jittery version fails: per frame, track the picture's scale and position against the keyed curve (edge positions found to a tenth of a pixel); the error stays under 0.1 px and the frame to frame step never reverses or doubles (step ratio between neighbouring frames within 0.8 to 1.25 on a linear key); fine text shimmer (mean absolute change of a text patch after undoing the known scale) under a threshold the jittery export fails by at least 3x.",
+    "Find the real cause before fixing, and say it in the log; suspects only, none confirmed: the layer's frame or origin snapped to whole pixels each frame; the screenshot sampled without good filtering when shrunk (a 2x Retina source drawn at about half size shimmers without a mip or Lanczos step); a still cached at whole pixel sizes per frame; editor playback pacing (30 fps content on a 60 or 120 Hz display) rather than the render.",
+    "Fixed in the shared render path so titles, backdrops and clips get the same glide; the try path at Next defaults works by hand and by the MCP tools.",
+    "A before and after reel (the same zoom, both exports, plus a crop at 200% of fine text) and contact sheets under queue/audits/, named in the audit; reel posted on the Reels page.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-02T03:44:11.241Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-02T03:44:11.371Z",
+      "note": "seq 307.5 -> 3"
+    }
+  ]
+}
