@@ -4,12 +4,12 @@
   "goal": "The checks that prove a slow zoom on a screenshot glides without jitter fail on GitHub's test machines (Test slice 1 of 3), so main has been red since that work landed and nobody can trust CI for anything else. Make them pass there, or make them measure what a person sees the same way on both machines.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 307.5,
+  "seq": 150,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-02T10:12:20.347Z",
+  "updated": "2026-12-02T13:36:41.627Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -38,6 +38,14 @@
     {
       "t": "2026-12-02T10:12:20.346Z",
       "note": "Still red on run 46853130584 (commit 5b781fce5, slice 3, 09:43 UTC 2026-12-02): ZoomGlideTests fineTypeStaysSteady shimmer 1.94/4.63/142.2 against 0.6, jerk 9.7/19.95/165.8 against 4.5/10/4.0 (linear, easeInOut, linear at 1.5x); everyFrameIsALittleBiggerThanTheLast worstEdgeError 0.61 and 0.87 against 0.1. Seen by the music-presets runner, claim 6."
+    },
+    {
+      "t": "2026-12-02T13:35:12.452Z",
+      "note": "Digest 2026-12-02 evidence check: ran gh run view 46877153704 --log-failed (585497f05, 12:02 UTC, newest main run). Still red on Test slice 3: ZoomGlideTests fineTypeStaysSteady shimmer 46.8/47.7/213/137.9 against 0.6 and jerk 97.1/56.4/27.6/89.3 (linear, easeInOut, zoom window, linear at 1.5x), plus 290 lines of 'command buffer exited with error status'. Reproduced, stays p1. The user's blur report on the same zoom work is a-slow-zoom-on-a-screenshot-glides-and-stays-sha, sequenced just ahead of this: a change there likely moves these numbers, so read its log first."
+    },
+    {
+      "t": "2026-12-02T13:36:41.626Z",
+      "note": "seq 307.5 -> 150"
     }
   ]
 }

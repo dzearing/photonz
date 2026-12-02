@@ -4,12 +4,12 @@
   "goal": "On a hip hop song built from Apple Loops, Photonz hears 82 percent of beats and 79 percent of bars right because its syncopated drum loop pulls part of the song to a tempo four thirds too fast; and songs played by a drummer who drifts off a click have never been measured. Agents cutting on bars in those songs land some cuts off the beat.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 75,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T04:40:45.612Z",
-  "updated": "2026-12-02T04:40:45.615Z",
+  "updated": "2026-12-02T13:36:42.959Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From photonz-hears-the-beats-bars-and-build-of-any-mu (2026-12-02). Measured with Scripts/test.sh --filter MusicBeatsBenchTests. The wander is in MusicBeatTracking.periods: the build section of the Hip Hop 80 song (bars 9-16) reads 91.5 then 105.4 bpm; a tempo change cost of 35 per octave fixes it but pulls the dubstep half of the Hip Hop 90 into Dubstep 140 song to 70, so it needs a cue that is not stickiness (the loop divisor mask fails there; check loopPeriod on those windows). Hip Hop 90 loop Skyline Beat reads its tempo but sits a quarter beat after the catalogued grid when heard alone.",
@@ -21,6 +21,10 @@
     {
       "t": "2026-12-02T04:40:45.614Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-02T13:36:42.958Z",
+      "note": "seq 75 -> 80"
     }
   ]
 }

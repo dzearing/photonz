@@ -4,12 +4,12 @@
   "goal": "When a shot in a reel is zoomed in past the frame or cropped, a Push transition into or out of it should slide the two shots across like any other push. Today the incoming shot slides in beside a black band and the picture jumps, so reels built from pushed-in product shots have to use hard cuts.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 280,
+  "seq": 230,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T20:34:35.311Z",
-  "updated": "2026-12-01T18:02:49.504Z",
+  "updated": "2026-12-02T13:36:42.273Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found in reel lab batch 3, Cowork ad A (reel-lab-batch-3-five-more-microsoft-product-ads), 2026-11-30, probe 0.26.0 at 33617a2ad. Reproduced on clean documents through the agent tools (Scripts/mcp-call.mjs): new_video 1920x1080 6 s; add_clip /tmp/reellab3/cowork/clips/A02-meeting-prompt-typed-sent.mp4 at 0 on V1, trim 1-4; add_clip A11-excel-revenue-charts.mp4 at 3 on V1, trim 1-4; set_transition push 0.5 at 3; export; python3 -I /tmp/reellab3/tools/blink.py <mp4> 3:0.5. Plain clips (d2): ratio 1.6, pass. Same with clip A set_layer x -655 y -91 width 3264 height 1836 plus set_keys cropBottom 50, and clip B x 0 y -356 width 3072 height 1728 (d3): ratio 4.77, FAIL; frames 2.7-3.3 s show the incoming Excel clip sliding in with a black band on its left that shrinks after the push ends, and the outgoing clip cropped short. In the ad itself (8.0 s, cropped composer into a cropped and enlarged checklist) the push measured 59x: the outgoing clip vanished on the first frame and only the words slid. Exports and frame tiles in /tmp/reellab3/repro/ (outside git: Microsoft UI).",
@@ -43,6 +43,10 @@
     {
       "t": "2026-12-01T18:02:49.503Z",
       "note": "Also seen in reel lab batch 6 (2026-12-01, ad 6.3 Duolingo, doc d5 on the probe): set_transition push between cropped cards slid the content inside its crop and hard-cut the ground, so the builder built the slides from keys instead; and a keyed scale push on a cropped, offset layer drifts because it pivots on the layer's centre, so position keys had to be worked out by hand to hold the framing."
+    },
+    {
+      "t": "2026-12-02T13:36:42.272Z",
+      "note": "seq 280 -> 230"
     }
   ]
 }

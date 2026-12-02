@@ -4,12 +4,12 @@
   "goal": "After you change a clip's speed, trimming it should keep that speed and give the clip the length the trim implies. Today a trim on a 50% clip comes out at normal length, and Speed then refuses to set 50% again with a message saying no clip is picked, so an agent (or a person in the panel) cannot make a slow-motion shot of a set length.",
   "epic": "video-cutting",
   "priority": "p1-high",
-  "seq": 320,
+  "seq": 280,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:13:17.306Z",
-  "updated": "2026-12-01T13:50:33.822Z",
+  "updated": "2026-12-02T13:36:42.685Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 through the MCP on the probe (main 0cd452d1c, 0.25.0), clean document d3: add_clip Recording 2026-09-18 at 21.46.28.mp4 at 8 s (3.198 s long, out 11.198); run_command set_speed {layers:[clip], percent:50} -> ran; trim {fromSeconds:0.5,toSeconds:2.5} -> outSeconds 10 (2.0 s, expected 4.0 s); run_command set_speed percent 50 (with and without layers/seconds) -> 'Speed cannot run now: it needs a clip picked, or under the playhead.' while list_commands readyOnly lists set_speed ready:true; set_speed percent 200 -> ran, clip becomes 8 to 8.5 and read_document shows sourceInSeconds 0.25 (half of the 0.5 asked). Same thing happened in the sizzle benchmark reel (d1, Recording 2026-09-18 at 21.46.28 at 7.5 s), where the agent fell back to a freeze frame. Related but not yet isolated: trim {fromSeconds:6.3,toSeconds:7.2375} on an unsped 120 fps 1548x1092 recording (Recording 2026-09-02 at 13.25.33.mp4) landed at sourceIn 5.904 and length 1.334 s; and trim fromSeconds 0.2 landed at 0.15. Check whether trim snaps to the recording's own frame timestamps (variable frame rate) before treating that as the same bug. Found by an-agent-makes-a-sizzle-reel-of-a-real-app-end-t.",
@@ -47,6 +47,10 @@
     {
       "t": "2026-12-01T13:50:33.821Z",
       "note": "seq 310 -> 320"
+    },
+    {
+      "t": "2026-12-02T13:36:42.684Z",
+      "note": "seq 320 -> 280"
     }
   ]
 }

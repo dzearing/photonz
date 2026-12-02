@@ -4,12 +4,12 @@
   "goal": "Premium reels never sit still: the whole picture drifts slowly on every hold, pushes in before a reveal, whips to the next shot with blur, or orbits a tilted window. Photonz has one camera over the frame today (perspective, push and position, keyed on the Camera row) but nothing that makes it drift, push in, whip or orbit in one step. Give that camera those moves, keyed like any other value, for people and agents.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 110,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.172Z",
-  "updated": "2026-12-01T18:40:03.442Z",
+  "updated": "2026-12-02T13:36:40.840Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
@@ -60,6 +60,10 @@
     {
       "t": "2026-12-01T18:40:03.441Z",
       "note": "From product-shots-that-look-rendered-ui-as-physical (2026-12-01): depth of field already exists in the model and renderer (SceneCamera.focus / CameraFocus in Space3D.swift, blur by distance in DocumentRenderer around line 3835) but nothing reaches it: no panel row on the Camera row, no agent tool argument. The Microsoft Designer reference blurs its foreground prop by about 30 px edge spread at 1080 and its background props by 4 to 6 px with the window sharp (queue/audits/2026-12-01-product-shots-study.md, ingredient 3). Making it reachable is the cheapest big step toward that look."
+    },
+    {
+      "t": "2026-12-02T13:36:40.839Z",
+      "note": "seq 110 -> 50"
     }
   ]
 }

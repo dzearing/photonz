@@ -1,0 +1,34 @@
+{
+  "id": "a-slow-zoom-on-a-screenshot-glides-and-stays-sha",
+  "title": "A slow zoom on a screenshot glides and stays sharp: fine type as crisp as a still frame",
+  "goal": "The fix that made a slow zoom on a screenshot glide also made the picture soft. The user watched the before and after and said it is smoother but REALLY blurry. A slow push in must glide and keep small text as crisp as the same picture standing still at that size.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 10,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-02T13:35:06.635Z",
+  "updated": "2026-12-02T13:36:40.522Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User's own words, on the reel 'Slow zoom, small type at 200%: before | after' (2026-12-02 06:25 UTC): \"smoother, but also more blurry, REALLY blurry.\"\n\nThe shipped fix (91edbfdd4, task a-slow-zoom-on-a-screenshot-glides-no-jitter-ste) softens every shrunk photo in a playing document by half a frame pixel before the shrink (DocumentRenderer.softenedToShrink). The digest pass looked at frame 4 s of queue/reels/2026-12-02-slow-zoom-small-type-at-200-before-after.mp4: the right half (after) is plainly softer than the left (before) on the panel labels.\n\nSuspects, none confirmed: the blur radius is fixed rather than scaled to how much the picture is shrunk; a blur where a proper downsample (Lanczos or a mip step) would remove the shimmer without softening; the softening applies even when the picture is not moving. A naive fix that just removes the softening brings the jitter back: keep the glide numbers as a bar.\n\nRelated: main is red on the same ZoomGlideTests (task main-goes-green-again-the-slow-zoom-glide-tests); whoever takes this first should read that task's log, since a change here likely moves those numbers too.",
+  "acceptance": [
+    "Reproduce first on the probe at Next defaults with the same setup as the shipped glide work (a Retina screenshot on a 1080p video, Scale keyed 100% to 120% over 8 s): measure sharpness of a fine type crop (for example the mean edge strength of the text) in today's playback and export against the same frame rendered still with no softening. Today's version must FAIL the bar below; put both numbers in the audit.",
+    "Measured sharpness bar: during the zoom, fine type keeps at least 90% of the edge strength of the unsoftened still at the same scale, in playback and in the exported file.",
+    "The glide stays: the shipped glide numbers still hold (frame to frame step ratio 0.84 to 1.10 on a linear key, edge error under 0.1 px, no 60 fps stalls), measured the same way as before.",
+    "The same slow zoom tests pass on GitHub's test machines too, or this task says in its log why the CI failures are a separate cause (see main-goes-green-again-the-slow-zoom-glide-tests).",
+    "A before and after reel of the 200% type crop (today's soft version beside the new one) on the Reels page, named in an audit under queue/audits/.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-02T13:35:06.637Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-02T13:36:40.521Z",
+      "note": "seq 308.75 -> 10"
+    }
+  ]
+}

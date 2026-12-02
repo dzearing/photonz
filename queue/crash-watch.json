@@ -64,7 +64,8 @@
     "Photonz Probe-2026-11-22-031236.ips": "probe|static PhotonzApp.$main() < Photonz_main < NSApplication.photonz_nextEvent(matching:until:inMode:dequeue:)",
     "Photonz Probe-2026-11-25-202519.ips": "probe|PassSampler.othersNow() < PassSampler.run()",
     "Photonz Probe-2026-11-26-205628.ips": "probe|PassSampler.othersNow() < PassSampler.run()",
-    "Photonz Probe-2026-11-26-210930.ips": "probe|PassSampler.othersNow() < PassSampler.run()"
+    "Photonz Probe-2026-11-26-210930.ips": "probe|PassSampler.othersNow() < PassSampler.run()",
+    "Photonz Probe-2026-12-01-182700.ips": "not-photonz"
   },
   "signatures": {
     "probe|closure #1 in MainThreadMeter.install() < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-closure-1-in-mainthreadmeter",

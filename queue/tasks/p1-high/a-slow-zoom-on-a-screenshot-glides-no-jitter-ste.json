@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T03:44:11.239Z",
-  "updated": "2026-12-02T06:25:00.719Z",
+  "updated": "2026-12-02T13:35:12.373Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-01: 'i made a video today that slowly zoomed in on a screenshot and it felt totally jittery as if it wasn't antialiasing the motion.' Made on their other Mac (0.26.0 or 0.27.0), document not available here.\n\nNOT reproduced in the intake window: on /Applications/Photonz.app 0.26.0 via the MCP tools I could not key a scale over time (set_layer changes the base frame and adds no key; animate_property only sets the first key), and add_clip refuses a still (0.26.0; stills landed in d61886a15 after it). So the reproduction is the runner's first job, through the probe and a walk. Also a gap: an agent cannot key Scale or position at a time through MCP in 0.26.0; check whether 0.27.0 can, and file it if not.\n\nThings to rule out: whether the user saw it in the editor or in the export; whether DocumentRenderer places layers on whole pixels anywhere in the video path (grep found integral rounding in crop and patch code, Sources/PhotonzRender/DocumentRenderer.swift:1206, 2889, 3050, none confirmed in the per-frame placement); SteadyType.swift:112 rounds a text baseline's y for steadiness on purpose, which is right for still text but would step on a slow zoom of a title.",
@@ -69,6 +69,10 @@
     {
       "t": "2026-12-02T06:25:00.718Z",
       "note": "USER NOTE on Reel \"Slow zoom, small type at 200%: before | after\": smoother, but also more blurry, REALLY blurry."
+    },
+    {
+      "t": "2026-12-02T13:35:12.372Z",
+      "note": "Digest 2026-12-02: the user's reel note (smoother but REALLY blurry) is filed as a-slow-zoom-on-a-screenshot-glides-and-stays-sha, p1, source user. The digest pass saw the softer after half at 4 s of the 200% type reel."
     }
   ],
   "started": "2026-12-02T04:49:05.102Z",
