@@ -25,6 +25,10 @@ public enum AgentRequest: Hashable, Sendable {
     }
 
     case listDocuments
+    /// A call that writes a moment as a bar and beat ("bar 9 beat 1"): the
+    /// app turns each into seconds against the document's music
+    /// (`AgentMusicTime.resolve`) and reads the call again.
+    case musicTime(tool: String, arguments: AgentJSON)
     case listHistory(limit: Int)
     case openDocument(OpenTarget)
     /// `picked` stands in for what is picked in the window now: Ask's, for a
@@ -278,7 +282,7 @@ public enum AgentTools {
             ])),
         AgentTool(
             name: "read_document",
-            description: "The document as structured data: canvas, layers top first with frames (a group's is the box it covers; the layers inside a group are measured from the group's top left), text, styles and a group's layout, and on a video the tracks with each clip's times, the cuts with their transitions, markers and the playhead. Times are in seconds." + AskTools.readSaysWhatIsPicked,
+            description: "The document as structured data: canvas, layers top first with frames (a group's is the box it covers; its layers are measured from its top left), text, styles and a group's layout, and on a video the tracks with each clip's times, cuts and transitions, markers, the playhead and music's beats, bars and sections. Times are in seconds." + AskTools.readSaysWhatIsPicked,
             inputSchema: schema([
                 "document": documentProperty,
                 "layer": ["type": "string", "description": "Only this layer and everything inside it, listed in full. Use it for a group or component when the whole read stops listing (past 400 layers)."],
@@ -617,6 +621,11 @@ public enum AgentTools {
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
         }
         let given = arguments ?? .object([:])
+        switch AgentMusicTime.bars(in: name, given) {
+        case .failure(let error): return .failure(error)
+        case .success(true): return .success(.musicTime(tool: name, arguments: given))
+        case .success(false): break
+        }
         if let problem = AgentSchema.problem(with: given, against: tool.inputSchema, at: "") {
             return .failure(AgentToolError("\(name): \(problem)"))
         }

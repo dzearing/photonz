@@ -603,6 +603,33 @@ key slid. A walk can call a tool with the `agentTool` step: `agent-keys-walk`
 is a person changing what a tool set, and `Scripts/agent-keys-drill.mjs` is the
 whole try path over the bridge.
 
+### Music: beats, bars and build (`photonz-hears-the-beats-bars-and-build-of-any-mu`)
+
+Photonz hears the music under a video the first time an agent asks:
+`read_document` gives every sound clip of music a `music` entry on the video's
+clock (after trims, cuts and speed): `bpm`, `beatsPerBar`, every beat, every
+bar line (`bars`, bar 1 the first downbeat heard), `sections` (intro, build,
+drop, breakdown, groove, outro, each with its bars and seconds), each bar's
+`energy` from 0 to 1, and `tempoChanges` where the tempo moves. The clip the
+bars are counted on says `countsBars`: the longest piece of music, with every
+other analysed clip on its track (a loop laid end to end keeps counting).
+
+Wherever `add_clip`, `cut`, `trim`, `move_clip`, `add_title`, `set_keys`,
+`set_transition` and `set_playhead` take seconds they also take a bar, such as
+`"bar 9"` or `"bar 9 beat 3"` (a fraction goes that share of the way to the
+next beat). The call comes back to the app as `musicTime`, the bar is turned
+into seconds against the document's music (`AgentMusicTime.resolve`; a trim's
+bar becomes the moment of its own recording that plays there) and the call is
+read again. A bar past the music is refused with the bars there are.
+
+The hearing itself is `MusicAnalysis` (pure, `MusicBeats.swift`) fed by
+`MusicListener` (PhotonzMedia: decode to 22.05 kHz mono, a 1024 point FFT on
+Accelerate every 256 samples). It is kept beside the file, never in the
+document: `MusicHearing` holds the last 32 in memory and writes each to the
+caches folder against the file's stamp, so a song is heard once. Three minutes
+of AAC take about 0.2 s in a release build. Accuracy is measured on songs built
+out of Apple Loops (`MusicBeatsBenchTests`), where every beat is known exactly.
+
 ### The skill and the plugin
 
 `plugin/` is a Claude Code plugin: the Photonz skill

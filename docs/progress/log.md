@@ -23793,3 +23793,11 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Measured: old script, 10 rebuilds under 6 walks: 1 dialog, denials, 2 walks failed. New: 19 rebuilds under 32 walks, 0 dialogs, 0 denials in 730 checks. Pictures unchanged; focus drill clean.
 - New tools: `queue/bin/permission-dialog-watch.sh` (window list every 50 ms + TCC log), `queue/bin/permission-dialog-drill.sh <walk> ...` (rebuilds under walks; exits 1 on any dialog or denial; needs the person away).
 - Open: the system's monthly re-confirmation was never seen; if a differently-worded dialog appears, that is a separate problem.
+
+## 2026-12-02 — Photonz hears beats, bars and build; agents cut by bar (photonz-hears-the-beats-bars-and-build-of-any-mu)
+
+- New: `MusicAnalysis` (PhotonzCore, `MusicBeats.swift`): log-band onset strength, tempo by autocorrelation limited to periods that divide the music's own bar or loop repeat, Ellis DP beats, one fitted grid per tempo stretch for music played to a click, bars by harmony/timbre change and bar cohesion, sections by a checkerboard on bar features named by energy. `MusicListener` (PhotonzMedia) decodes at 22.05 kHz mono with a vDSP FFT; sounds under 8 s are heard as loops. `MusicHearing` (app) keeps each analysis in the caches folder against the file stamp; bump `MusicAnalysis.currentVersion` whenever the method changes or stale analyses are served (bit me once).
+- Agents: read_document gives each music clip `music` on the video's clock; `MusicTime.swift` counts bars as heard (bar 1 = first heard downbeat, a loop bed counts on across copies) and `AgentMusicTime` turns "bar 9 beat 3" into seconds for add_clip, cut, trim, move_clip, add_title, set_keys, set_transition and set_playhead (request `.musicTime`, resolved in `AgentWork`).
+- Bench (`MusicBeatsBenchTests`, Apple Loops): 98.1% of beats within 20 ms, 97.7% of bars, 45/50 section changes; Hip Hop 80 is the one song under 90%. 3 min AAC in 0.22 s release.
+- Walk `an-agent-cuts-on-the-bar-walk`; agentTool answers are now kept in a walk's log.json.
+- Next: the timeline half (ticks, bar marks, section bands, snapping) in music-drives-the-cut.

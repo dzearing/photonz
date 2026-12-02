@@ -74,6 +74,9 @@ extension AgentTools {
         ["type": "number", "minimum": 0, "description": .string(words)]
     }
 
+    /// Seconds, or a bar and beat of the music (`AgentMusicTime`).
+    private static func momentProperty(_ words: String) -> AgentJSON { AgentMusicTime.property(words) }
+
     private static let clipProperty: AgentJSON = [
         "type": "string", "description": "The clip's layer id, from read_document's tracks.",
     ]
@@ -118,10 +121,10 @@ extension AgentTools {
                                  "description": "An item's index in list_history, 0 the newest: a recording, or a screenshot as a still."],
                 "background": ["type": "string", "description": .string("A Library background to lay over the picture instead of a file: the whole frame, moving. One of " + LiveLook.allCases.map(\.title).joined(separator: ", ") + ". set_layer, set_keys and set_fade work on it like any layer.")],
                 "document": videoDocument,
-                "seconds": secondsProperty("Where it starts. A recording or sound: straight after the last clip on its track when left out. A still or background: the playhead (the end of the track, when one is named)."),
+                "seconds": momentProperty("Where it starts. A recording or sound: straight after the last clip on its track when left out. A still or background: the playhead (the end of the track, when one is named)."),
                 "lengthSeconds": ["type": "number", "minimum": .number(0.05), "description": "How long it lasts: a recording keeps this much of its start (its whole length when left out), so it covers nothing past that; a still or background stays this long (5 s when left out). Not for a sound: see untilSeconds."],
                 "track": ["type": "string", "description": "A track id from read_document. Left out, a recording goes on V1, a sound on the first sound track free there, and a still or background over the footage: on the top row of pictures when it is free then, else a new Gfx track over everything. Named, a still goes into the cut on that track, over what it covers."],
-                "untilSeconds": secondsProperty("A sound only: lay it again end to end until this moment, the last copy cut short there: a loop as a music bed."),
+                "untilSeconds": momentProperty("A sound only: lay it again end to end until this moment, the last copy cut short there: a loop as a music bed."),
                 "behind": ["type": "boolean", "description": "A still or background only: lay it under every picture track instead of over the footage, as a backdrop (a backdrop after it shares that row). Not with track."],
             ]) { $1 })),
         AgentTool(
@@ -129,7 +132,7 @@ extension AgentTools {
             description: "Cut a clip in two at a moment with the blade, as Split at Playhead does. The two pieces stay one clip, so a transition can go on the cut. One undo step.",
             inputSchema: videoSchema([
                 "document": videoDocument,
-                "seconds": secondsProperty("Where to cut, on the video's clock."),
+                "seconds": momentProperty("Where to cut, on the video's clock."),
                 "clip": ["type": "string", "description": "The clip to cut. The clip under that moment on the highest picture track when left out."],
             ], required: ["seconds"])),
         AgentTool(
@@ -138,8 +141,8 @@ extension AgentTools {
             inputSchema: videoSchema([
                 "document": videoDocument,
                 "clip": clipProperty,
-                "fromSeconds": secondsProperty("The first moment of the recording to keep. Unchanged when left out."),
-                "toSeconds": secondsProperty("The last moment to keep. Unchanged when left out."),
+                "fromSeconds": momentProperty("The first moment of the recording to keep. Unchanged when left out. A bar keeps from what the clip plays at that bar."),
+                "toSeconds": momentProperty("The last moment to keep. Unchanged when left out. A bar ends the clip where it plays that bar."),
                 "ripple": ["type": "boolean", "description": "Close or open the gap after the clip on every track. False when left out."],
             ], required: ["clip"])),
         AgentTool(
@@ -148,7 +151,7 @@ extension AgentTools {
             inputSchema: videoSchema([
                 "document": videoDocument,
                 "clip": clipProperty,
-                "seconds": secondsProperty("Where it should start. Where it is when left out."),
+                "seconds": momentProperty("Where it should start. Where it is when left out."),
                 "track": ["type": "string", "description": "A track id from read_document to move it onto."],
             ], required: ["clip"])),
         AgentTool(
@@ -156,7 +159,7 @@ extension AgentTools {
             description: "Put a transition on a cut, as the transition picker does: the cut at seconds (read_document lists every cut with its time), the kind, and how long. A kind that needs frames the cut does not have is refused with the kinds it can take. One undo step.",
             inputSchema: videoSchema([
                 "document": videoDocument,
-                "seconds": secondsProperty("The cut's time from read_document's cuts."),
+                "seconds": momentProperty("The cut's time from read_document's cuts."),
                 "kind": ["type": "string",
                          "enum": .array((ClipTransitionKind.allCases.map(\.rawValue) + ["none"]).map(AgentJSON.string)),
                          "description": "The transition, or none for a plain cut."],
@@ -174,7 +177,7 @@ extension AgentTools {
                 "text": ["type": "string", "description": "The main line: a page's title, a card's name."],
                 "subtitle": ["type": "string", "description": "The second line: a page's subtitle, a card's role. Left out, the style's sample line is taken away."],
                 "clip": ["type": "string", "description": "A clip's or another title page's id: the page goes in front of it on its track. A page before the first clip takes that clip's id too."],
-                "seconds": secondsProperty("Where it goes when no clip is given. Left out with clip, it goes at the playhead, wherever that is, not at the start."),
+                "seconds": momentProperty("Where it goes when no clip is given. Left out with clip, it goes at the playhead, wherever that is, not at the start."),
                 "track": ["type": "string", "description": "With seconds: the track it goes on when that track is free there; otherwise a new track over it, since a title never covers a clip. The answer names the track."],
             ], required: ["text"])),
         AgentTool(
@@ -200,7 +203,7 @@ extension AgentTools {
             description: "Move the playhead to a moment of a video or a keyed picture's lap, as clicking the ruler does. The window shows that frame.",
             inputSchema: videoSchema([
                 "document": videoDocument,
-                "seconds": secondsProperty("The moment, on the video's clock."),
+                "seconds": momentProperty("The moment, on the video's clock."),
             ], required: ["seconds"])),
     ]
 

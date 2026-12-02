@@ -1,0 +1,30 @@
+{
+  "feature": "Photonz hears the beats, bars and build of music, and an agent cuts by bar",
+  "epic": "video-sizzle",
+  "summary": "Put music under a video and an agent can now read its tempo, every beat, the bars, its sections (intro, build, drop, breakdown, outro) and each bar's energy, and can place cuts, clips, titles, keys and transitions by writing \"bar 5\" or \"bar 9 beat 3\" instead of seconds. A loop laid end to end keeps counting bars. Nothing to install; a three minute song is heard in about 0.2 s, once.",
+  "setup": "Photonz Dev once it has today's main, release Next, no switch changed. Drive it from any agent session with the Photonz tools. Proved on the probe by Scripts/playtest/an-agent-cuts-on-the-bar-walk.json (real window captures, screen unlocked) and measured by MusicBeatsBenchTests (songs built from the Apple Loops on this Mac, every beat known from each loop's own file).",
+  "switched": {},
+  "try": [
+    { "do": "Open a screen recording in Photonz Dev and ask your agent: put the Four Four Beat Apple Loop (Electro House) under it as a music bed to 24 seconds." },
+    { "do": "Ask: what tempo is the music, and where do the bars fall? It answers from read_document: 128 bpm, bar 1 at 0, bar 2 at 1.875 s, and so on." },
+    { "do": "Ask: cut the recording at bar 5 and at bar 3, and push through the bar 3 cut.", "shot": "2026-12-02-beats-cut-on-bar-5-sc.png" },
+    { "do": "Ask: put a name card in at bar 2 and a title page at bar 9.", "shot": "2026-12-02-beats-name-card-bar-2-sc.png" },
+    { "do": "Press Space and listen: each change lands on the kick." },
+    { "do": "Watch the reel 'Cut by bar references alone' on the Reels page: every moment in it was written as a bar.", "shot": "2026-12-02-beats-reel-sheet.png" }
+  ],
+  "evaluate": [
+    "Is counting bar 1 from the first downbeat you hear in the video (not the song's own bar 1) how you would want an agent to talk about bars after a trim?",
+    "When an agent cuts on bar lines, does the cut feel like it lands on the beat, or do you want cuts a few milliseconds early, the way editors often nudge them?",
+    "Are intro, build, drop, breakdown, groove and outro the section words you would use, or would you rather see verse and chorus?",
+    "Should a loop laid end to end count as one piece of music for bars, as it does now?"
+  ],
+  "rough": [
+    "Accuracy, on 12 songs built from Apple Loops in 11 genres from 80 to 140 bpm, two with a tempo change and every one with a quiet intro and a drumless breakdown: beats within 20 ms 2071 of 2112 (98.1 percent), bars right 516 of 528 (97.7 percent), section changes found within one bar 45 of 50 with one false change. 11 of the 12 clear 90 percent on their own; Hip Hop 80 does not (82 percent of beats, 79 percent of bars: its syncopated drum loop pulls part of the build to a 4:3 tempo). The table, one row per song: 26 Nov reel loops 100/100, Electro House 128 100/100, Dubstep 140 100/100, Hip Hop 80 82/79, Chillwave 100 100/100, Chillwave 90 100/100, Modern RnB 120 100/100, Indie Disco 120 100/100, Disco Funk 116 100/100, Blues Garage 110 100/100, Chillwave 100 into Electro House 128 98/97, Hip Hop 90 into Dubstep 140 99/100.",
+    "The answers were not marked by ear: they come from each loop's own file (tempo and beat count) and where the arrangement changes, which is exact but is loop music built on a grid. Real songs with a live drummer drifting off a click are not in the bench; the tracker keeps its heard beats there instead of a grid, untested against marked songs.",
+    "A drumless song (off-beat disco bass and stabs, no drums at all) reads 92 percent; it is reported as an extra row, outside the twelve.",
+    "The music presets' own bar lines agree with what is heard on 2 of 9 (energetic, and electronic and dance on beats only); the others' manifests were planned rather than heard, as reel lab 2 already noted. Not used as ground truth.",
+    "Hip hop and dubstep share a drum structure, so their tempo is a convention: hip hop reads 80, dubstep 140, and drum and bass at 172 is read at its own tempo only when its beats are equally strong; otherwise half.",
+    "Speed and memory, release build on this Mac: three minutes of 44.1 kHz stereo AAC decoded and heard in 0.22 s, about 8 MB above the process while it runs, kept as an 11 KB file in the caches folder against the file's stamp; the last 32 are held in memory and the rest let go.",
+    "No mock covers this: it has no UI. Ticks, bar marks, section bands and snapping on the timeline are the second half, music-drives-the-cut-photonz-finds-the-beats-bar."
+  ]
+}

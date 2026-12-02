@@ -1,0 +1,31 @@
+{
+  "out": "/tmp/photonz-playtest/an-agent-cuts-on-the-bar-walk",
+  "seed": "At Next defaults with no switch touched: an agent lays a moving background after the sample recording and the 26 November reel's drum loop (Four Four Beat, Electro House, 128 bpm, two bars, laid end to end) under both, reads its bars with read_document, then cuts at \"bar 3\" and \"bar 5\", pushes through the bar 3 cut, puts a name card at \"bar 2\", a title page at \"bar 9\" and the playhead at \"bar 5\": every moment written as a bar. The loop's own file says 128 bpm from its first sample, so bar 5 is at 7.5 s and bar 3 at 3.75 s. Task photonz-hears-the-beats-bars-and-build-of-any-mu.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "add_clip", "arguments": "{\"background\": \"Aurora\", \"seconds\": 6, \"lengthSeconds\": 18}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "agentTool", "tool": "add_clip", "arguments": "{\"path\": \"/Library/Audio/Apple Loops/Apple/02 Electro House/Four Four Beat.caf\", \"seconds\": 0, \"untilSeconds\": 24}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "agentTool", "tool": "read_document" },
+    { "do": "agentTool", "tool": "cut", "arguments": "{\"seconds\": \"bar 5\"}" },
+    { "do": "agentTool", "tool": "cut", "arguments": "{\"seconds\": \"bar 3\"}" },
+    { "do": "agentTool", "tool": "set_transition", "arguments": "{\"seconds\": \"bar 3\", \"kind\": \"push\", \"lengthSeconds\": 0.5}" },
+    { "do": "agentTool", "tool": "add_title", "arguments": "{\"kind\": \"nameCard\", \"text\": \"Cut on the bar\", \"subtitle\": \"from bar 2\", \"seconds\": \"bar 2\"}" },
+    { "do": "agentTool", "tool": "add_title", "arguments": "{\"text\": \"Bar 9\", \"subtitle\": \"on the downbeat\", \"seconds\": \"bar 9\"}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": \"bar 5\"}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "snapshot", "name": "1-cuts-and-playhead-on-bar-5" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": \"bar 2 beat 3\"}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "snapshot", "name": "2-the-name-card-from-bar-2" },
+    { "do": "writeVideo", "name": "3-cut-on-the-bar", "format": "mp4", "quality": "small", "size": "p720", "seconds": 24.0, "within": 0.5 }
+  ]
+}

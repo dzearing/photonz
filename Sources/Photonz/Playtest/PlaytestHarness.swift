@@ -3074,6 +3074,9 @@ private final class Run {
                 }.joined(separator: " ")
                 if answer.isError { throw Failure(description: "agentTool \(tool): \(said)") }
                 print("    \(tool): \(said.prefix(600))")
+                // Kept in the walk's log too, so what a tool answered (where a
+                // cut landed, what a read said) is on record after the walk.
+                note(number, step.name, "\(tool): \(said.prefix(600))", state: describe())
             }
         case .writeSVG(let name, let background, let frameName, let lacks, let carries):
             let editor = try requireEditor()

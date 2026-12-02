@@ -191,7 +191,7 @@ extension AgentTools {
                 "keys": ["type": "array", "description": "The keys, in any order.", "items": [
                     "type": "object",
                     "properties": [
-                        "seconds": ["type": "number", "minimum": 0, "description": "The moment: from the top of a picture's lap, from the start of a video."],
+                        "seconds": AgentMusicTime.property("The moment: from the top of a picture's lap, from the start of a video."),
                         "value": ["description": "A number; x and y for position; #RRGGBB for a colour.",
                                   "anyOf": [
                                       ["type": "number"],

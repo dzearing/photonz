@@ -47,6 +47,21 @@ enum AgentWork {
         switch request {
         case .listDocuments:
             return .json(AgentDocuments.open.enumerated().map { index, editor in listing(editor, front: index == 0) })
+        case .musicTime(let tool, let arguments):
+            // A moment written as a bar: counted on the music under the
+            // video, then the call is read again with seconds in its place.
+            let editor = try AgentDocuments.editor(arguments["document"]?.stringValue).get()
+            let document = try document(of: editor)
+            let heard = await MusicHearing.shared.analyses(for: document)
+            switch AgentMusicTime.resolve(tool: tool, arguments: arguments, document: document, analyses: heard) {
+            case .failure(let refused): throw Failure(refused.message)
+            case .success(let resolved):
+                switch AgentTools.request(tool: tool, arguments: resolved) {
+                case .failure(let refused): throw Failure(refused.message)
+                case .success(.musicTime): throw Failure("\(tool): a bar could not be turned into seconds.")
+                case .success(let request): return try await answer(request)
+                }
+            }
         case .listHistory(let limit):
             return try listHistory(limit: limit)
         case .openDocument(let target):
@@ -63,6 +78,9 @@ enum AgentWork {
             }
             var context = context(of: editor)
             if let picked { context.selected = picked }
+            // The music in it, heard first where it has not been (once per
+            // song: it is kept beside the file afterwards).
+            if document.hasTime { context.music = await MusicHearing.shared.analyses(for: document) }
             let read = AgentDocumentRead.make(document, context: context, only: only)
             return Answer(content: [.text(String(decoding: try read.encoded(), as: UTF8.self))])
         case .renderPicture(let id, let layer, let region, let maxSize):

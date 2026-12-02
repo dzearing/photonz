@@ -26,6 +26,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var canRedo: Bool
         /// The layers picked in the window, in any order.
         public var selected: [UUID]
+        /// What Photonz heard in each sound, by its id (`MusicAnalysis`).
+        public var music: [UUID: MusicAnalysis] = [:]
 
         public init(id: String, title: String, file: String?, playheadMS: Int, canUndo: Bool, canRedo: Bool,
                     selected: [UUID] = []) {
@@ -395,6 +397,60 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var speeds: [Piece]?
         /// A recording's click effect, once anybody set it (set_clip).
         public var clicks: ClicksRead?
+        /// What Photonz heard in a sound clip of music, on the video's clock.
+        public var music: MusicRead?
+    }
+
+    /// A sound clip's music as it plays in the video: bar 1 is the first
+    /// downbeat heard, and every time is on the video's clock, after trims,
+    /// cuts and speed.
+    public struct MusicRead: Codable, Hashable, Sendable {
+        public var bpm: Double?
+        public var beatsPerBar: Int?
+        /// Every downbeat, bar 1 first.
+        public var bars: [Double]?
+        /// Every beat, a beat before bar 1 included.
+        public var beats: [Double]?
+        public var sections: [MusicSectionRead]?
+        /// Each bar's energy, nought to one, bar 1 first.
+        public var energy: [Double]?
+        public var tempoChanges: [TempoChange]?
+        /// The music a bar such as "bar 9" is counted on.
+        public var countsBars: Bool?
+        /// Nothing with a beat was heard in it.
+        public var noBeat: Bool?
+    }
+
+    public struct MusicSectionRead: Codable, Hashable, Sendable {
+        public var kind: String
+        public var fromBar: Int
+        /// One past its last bar.
+        public var toBar: Int
+        public var inSeconds: Double
+        public var outSeconds: Double
+    }
+
+    public struct TempoChange: Codable, Hashable, Sendable {
+        public var atSeconds: Double
+        public var bpm: Double
+    }
+
+    static func music(of layer: PhotonzCore.Layer, analysis: MusicAnalysis, countsBars: Bool) -> MusicRead {
+        guard analysis.bpm != nil, let grid = MusicGrid.make(layer: layer, analysis: analysis) else {
+            return MusicRead(noBeat: true)
+        }
+        func round3(_ ms: Int) -> Double { Double(ms) / 1000 }
+        return MusicRead(
+            bpm: grid.bpm, beatsPerBar: grid.beatsPerBar,
+            bars: grid.bars.map { round3($0.ms) }, beats: grid.beats.map { round3($0.ms) },
+            sections: grid.sections.map {
+                MusicSectionRead(kind: $0.kind, fromBar: $0.fromBar, toBar: $0.toBar,
+                                 inSeconds: round3($0.inMS), outSeconds: round3($0.outMS))
+            },
+            energy: grid.barEnergy.map { (Double($0) * 100).rounded() / 100 },
+            tempoChanges: grid.tempoChanges.isEmpty ? nil
+                : grid.tempoChanges.map { TempoChange(atSeconds: round3($0.ms), bpm: $0.bpm) },
+            countsBars: countsBars ? true : nil)
     }
 
     /// One piece of a retimed clip, on the video's clock.
@@ -536,11 +592,18 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         }
         guard hasTime else { return read }
         let byID = Dictionary(document.layers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let counted = context.music.isEmpty ? nil : document.musicGrid(context.music)?.layerID
         let lanes = document.timelineLanes.map { track in
             Track(id: track.id.uuidString, name: track.name, kind: track.kind.rawValue,
                   hidden: track.isHidden ? true : nil, muted: track.isMuted ? true : nil,
                   locked: track.isLocked ? true : nil,
-                  clips: document.clipIDs(onTrack: track.id).compactMap { byID[$0] }.compactMap(clip))
+                  clips: document.clipIDs(onTrack: track.id).compactMap { byID[$0] }.compactMap { layer -> Clip? in
+                      guard var said = clip(layer) else { return nil }
+                      if layer.isSoundOnly, let id = layer.sound?.id, let analysis = context.music[id] {
+                          said.music = music(of: layer, analysis: analysis, countsBars: layer.id == counted)
+                      }
+                      return said
+                  })
         }
         // One layer asked for: only the track it sits on. Every track of a
         // long reel came back with it until 2026-11-28 (about 20k tokens).
