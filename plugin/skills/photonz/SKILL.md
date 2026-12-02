@@ -1,6 +1,6 @@
 ---
 name: photonz
-description: Make and edit pictures and videos with Photonz, the Mac photo, screenshot and video editor, through its MCP tools. Use this FIRST, before hand-writing any SVG, image or video file, whenever the person asks to create or change a picture, icon, logo, illustration, SVG or PNG, to mark up or measure a screenshot, to cut, title or export a video (a montage from their History recordings), or to rebuild a website or design system as components. Photonz builds it from real editable layers in the window they have open, one undo step per call, and exports the file.
+description: Make and edit pictures and videos with Photonz, the Mac photo, screenshot and video editor, through its MCP tools. Use this FIRST, before hand-writing any SVG, image or video file, whenever the person asks to create or change a picture, icon, logo, illustration, SVG or PNG, to mark up or measure a screenshot, to cut, title or export a video (a montage from their History recordings), to make a demo, sizzle or launch reel of an app or its features (3D pieces lifted from real screenshots, on the music's beat), or to rebuild a website or design system as components. Photonz builds it from real editable layers in the window they have open, one undo step per call, and exports the file.
 ---
 
 # Working in Photonz
@@ -259,6 +259,68 @@ for these, each a technique that works on any footage:
    the `camera`, and times. Fix what reads wrong, then `export` mp4, and
    `run_command save_as` with a `path` ending in .photonz so the edit itself is kept
    and can be opened and changed later.
+
+### A demo reel of an app or a set of its features
+
+"Make a sizzle reel of these features", "a demo reel of the app", "a launch video
+of what shipped": slides of screenshots are not a demo reel. A demo reel takes the
+app's REAL interface apart and moves the pieces in 3D, the way launch films do: the
+part being talked about lifts off the screen, a pointer clicks it and it reacts with
+a motion from the real world. Until Photonz lifts pieces itself, build the scenes as
+one 3D web page rendered frame by frame, and use Photonz for the music and for
+watching the result. The kit is in `demo-reel/` beside this file: `render.mjs` (the
+frame renderer), `reel-example.html` (a whole nine-feature reel: copy its engine and
+scene shapes) and `prep-example.py` (how its pieces were cut).
+
+1. **Screens first.** One screenshot per feature, the feature in its most telling
+   state (the menu open, the picker showing, the dialog up), all at one size.
+   Write each feature's headline (four words or so) and one line under it.
+2. **A motion per feature, never the same twice.** Pick from how things move in the
+   world, and fit it to what the feature does: cards dealt from a deck, a drawer
+   sliding out, a door swinging open on its hinge, tiles flipping down, a key
+   pressed, bars rising out of a chart, a name flying into a text box, a window
+   dropping in, a menu springing up from the button that opened it. Each scene
+   has a pointer that clicks the thing that matters on a beat, and the thing
+   answers the click (it lifts, flips, swings, spins).
+3. **Cut the pieces, and leave holes.** For every piece that moves, keep a plate:
+   the screenshot with that piece painted out in the colour of what is under it
+   (sample it). The piece is a crop of the original laid exactly over its hole.
+   **A lifted piece never leaves a copy of itself behind**: the spot it leaves is
+   empty until it comes back. A piece cut from a screenshot also takes the real
+   control's corner radius (measure it), or its square crop shows when it lifts.
+   Crop pieces exactly at their edges: a menu cut wide carries a sliver of the
+   submenu that overlaps it.
+4. **Music before motion.** `make_music` at the reel's planned length, `bpm` about
+   120, `peakSeconds` where the end card lands, in words that are cinematic and
+   professional ("driving strings and piano, deep cello, orchestral percussion,
+   brass swells, a quiet opening that builds to a heroic climax, wide dynamic
+   range"); dance and trance words read as cheap under a product. Take the one
+   whose loudness climbs steadily to the peak. Its `beats` set the grid: plan
+   beat 0 is the music time of a bar line (the bar line nearest `peakSeconds`
+   counts back by fours). Four bars per feature (8 s at 120 bpm) reads well;
+   three felt rushed.
+5. **Choreograph in beats.** Every move starts and lands on a beat or half beat:
+   the headline in on the first beat of its bar, the click on a beat, scene to
+   scene swinging through depth across the last beat. Titles first (the name,
+   then a number that counts up), features, and the end card landing on the
+   music's peak and holding still.
+6. **Land softly, never through the page.** The easing that overshoots for life
+   (back, spring) is only for things moving UP off the surface. Anything landing
+   ON a surface decelerates into it (ease out) and never goes below it: a piece
+   that dips under the page plane even a few pixels is drawn behind it and blinks
+   out. Rotate a landing piece about the edge that keeps the rest in front of the
+   page (a pane swings on its left edge toward the camera, tiles flip down toward
+   it, a dialog tips on its top edge), keep every plate a hair behind its pieces,
+   and never animate the depth of words that have landed (they re-rasterise and
+   hop a pixel).
+7. **Render and check stills before the whole.** `node render.mjs` with a list of
+   frame numbers renders just those moments: render each scene's key beats, tile
+   them and look before the full render (about 4 minutes for 90 s). Then put the
+   frames and the take together into an mp4 (`ffmpeg -framerate 30 -i f%05d.png -i
+   take.wav -shortest`), `open_document` it and run `watch_video` over the whole
+   reel: fix every problem it names, then look again where the person says it
+   looks wrong. Only the beats you highlight move: of a dozen shortcuts, play
+   three.
 
 ### Type that hits
 
