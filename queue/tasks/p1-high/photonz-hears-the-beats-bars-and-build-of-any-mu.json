@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 60,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:16:41.904Z",
-  "updated": "2026-12-01T13:50:31.757Z",
+  "updated": "2026-12-02T04:40:57.129Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of music-drives-the-cut-photonz-finds-the-beats-bar (user ask, 2026-11-24) by the manager pass of 2026-11-28 so each half fits one sitting: this is analysis plus agent reach; that task keeps the timeline ticks, bar marks, section bands, snapping and 'cut on every beat or bar', and now waits on this one. Checked 2026-11-28: nothing in Sources analyses tempo or beats (grep for beat, tempo, onset finds only Waveform.swift and unrelated files); the agent tool list (Sources/PhotonzCore/Agent*.swift) has no sound tool. Sound placement for agents (add_clip with a sound file, set_fade on sound) belongs to every-reel-feature-photonz-already-has-is-reacha, which runs first; build on it. Research: queue/audits/2026-11-28-sizzle-research.md section 4 (editors cut on bar lines; Final Cut Pro's Beat Detection gives song parts, bars and beats). Success line 2 of video-sizzle. Music presets (music-presets-that-build-a-library-of-scored-tra) know their own beats and should report them in the same read_document shape.",
@@ -61,6 +61,39 @@
     {
       "t": "2026-12-01T13:50:31.756Z",
       "note": "seq 50 -> 60"
+    },
+    {
+      "t": "2026-12-02T02:46:52.011Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T03:44:22.686Z",
+      "note": "Before building (adversarial): an agent thinks in bars, but a song trimmed or cut must not renumber what read_document already said, so bars are counted as heard; chose bar 1 = first downbeat heard in the video over the song's own bar numbers because read_document and every tool then agree on what bar 5 is, whatever was trimmed. A loop laid end to end as several clips (the 26 Nov reel) must keep counting, so every analysed sound clip on the music's track counts as one bed. A Premiere editor has no bars at all; Final Cut's Beat Detection (song parts, bars, beats) is the bar to meet. No UI in this half: the timeline ticks and snapping wait on this in music-drives-the-cut."
+    },
+    {
+      "t": "2026-12-02T03:44:22.768Z",
+      "note": "Method: log-band spectral flux (40 bands to 11 kHz, so a kick has as much say as a hat); tempo by windowed autocorrelation with a bell at 105 bpm (0.7 octave), keeping only periods that divide the music's own loop or bar repeat (kills the 4:3 tresillo and 2:3 dotted readings syncopated bass and synth loops gave); Ellis dynamic-programming beats; music played to a click is then put on one fitted grid per tempo stretch (fitted on the drummed beats) so quiet intros and drumless breakdowns keep the beat; bars from harmony and timbre change, kick, snare and how well each bar holds together (that cue took Dubstep from 0 to 98 percent); sections by a Foote checkerboard on bar features plus energy steps, named by energy. Pure Swift in PhotonzCore, FFT on vDSP in PhotonzMedia; no model needed."
+    },
+    {
+      "t": "2026-12-02T03:44:22.852Z",
+      "note": "Chose the tempo bell at 105 over 120 because hip hop at 80 and dubstep at 140 have the same drum structure and Apple's loops call them 80 and 140; 105 sits between both conventions. Chose a generic tempo-change cost (15 per octave) over the 35 that made Hip Hop 80 perfect, because 35 pulled the dubstep half of the tempo-change song to 70: that would be tuning to the bench."
+    },
+    {
+      "t": "2026-12-02T04:40:19.669Z",
+      "note": "owns these walks: an-agent-cuts-on-the-bar-walk"
+    },
+    {
+      "t": "2026-12-02T04:40:52.512Z",
+      "note": "Rough items: Hip Hop 80 under 90 percent and untested drifting live drums filed as p2 syncopated-hip-hop-and-played-drums-are-heard-on. Left rough (no task): the music presets' manifest bars disagree with what is heard on 7 of 9 (their grids were planned, reel lab 2 said so); presets are not yet passed through the hearing for list_music_presets. Bench ground truth comes from loop files and arrangement, not marking by ear (said in the audit). Looked at both window captures and the reel's contact sheet: cuts sit on the loop joins at 3.75 s and 7.5 s, the name card from 1.875 s, Bar 9 from 15.0 s; the walk's log carries cutAtSeconds 7.5 and 3.75."
+    },
+    {
+      "t": "2026-12-02T04:40:57.127Z",
+      "note": "Shipped in 806b2a2cd: MusicAnalysis (PhotonzCore) + MusicListener (vDSP, PhotonzMedia) hear tempo, beats, bars, sections and per-bar energy, kept per file stamp in the caches folder; read_document gives each music clip them on the video's clock; add_clip, cut, trim, move_clip, add_title, set_keys, set_transition and set_playhead take 'bar 9 beat 3'. Bench of 12 Apple Loops songs: 98.1% beats within 20 ms, 97.7% bars, 45/50 section changes (Hip Hop 80 the one song under 90%, filed p2). 3 min AAC in 0.22 s release, ~8 MB while running. Walk an-agent-cuts-on-the-bar-walk at Next defaults: bar 5 cut at 7.500 s, bar 3 at 3.750 s, exactly the loop file's own grid. Audit 2026-12-02-beats-bars-and-build.json, reel 'Cut by bar references alone'. Full suite green."
     }
-  ]
+  ],
+  "started": "2026-12-02T02:46:52.010Z",
+  "walks": [
+    "an-agent-cuts-on-the-bar-walk"
+  ],
+  "completed": "2026-12-02T04:40:57.128Z"
 }
