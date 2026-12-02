@@ -1,0 +1,540 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- EXAMPLE: the Copilot Next sizzle reel (Dec 2026), kept whole as a worked example of every scene kind.
+     The whole reel as one 3D page. render.mjs calls render(t) for every frame.
+     URL hash: "#<bpm>,<t0>" where t0 is the music time (s) of plan beat 0.
+     Pieces are cut from the real screenshots (img/, made by prep.py). A piece that lifts leaves
+     an empty spot behind it (its plate has it painted out); nothing is ever cloned. -->
+<style>
+/* The brand's type: put its font file beside this page (or give a file:// URL) and keep one family throughout. */
+@font-face { font-family: 'Segoe Sans'; src: url('brand-font.ttf'); font-weight: 100 900; }
+html, body { margin: 0; width: 1920px; height: 1200px; overflow: hidden; background: #08090a; }
+#view { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 50%; overflow: hidden;
+        background: radial-gradient(120% 90% at 50% 0%, #1c1f26 0%, #0c0d10 60%, #08090a 100%); }
+.scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; visibility: hidden; }
+.cam { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 50%; }
+.world { position: absolute; left: 0; top: 0; width: 2420px; height: 1512px; transform-origin: 0 0; transform-style: preserve-3d; }
+.p { position: absolute; background-repeat: no-repeat; background-size: 2420px 1512px; transform-style: preserve-3d; }
+.cover { position: absolute; }
+.face { position: absolute; }
+.head { position: absolute; left: 96px; top: 80px; font-family: 'Segoe Sans'; color: #fff; transform-origin: 0 50%; }
+.head .t { font-size: 76px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1;
+           background: linear-gradient(180deg, #ffffff 0%, #c9ccd3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.head .s { margin-top: 14px; font-size: 36px; font-weight: 400; color: #aab0ba; }
+.vig { position: absolute; left: 0; top: 0; width: 1920px; height: 420px;
+       background: linear-gradient(180deg, rgba(8,9,10,.85) 0%, rgba(8,9,10,.55) 45%, rgba(8,9,10,0) 100%); }
+.cursor { position: absolute; left: 0; top: 0; width: 44px; height: 56px; transform-origin: 6px 4px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+.ripple { position: absolute; border-radius: 50%; border: 4px solid rgba(255,255,255,.9); opacity: 0; }
+.title { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; font-family: 'Segoe Sans'; text-align: center; transform-style: preserve-3d; }
+.title .t { font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums;
+            background: linear-gradient(180deg, #ffffff 0%, #c9ccd3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.title .s { margin-top: 36px; font-size: 58px; font-weight: 400; color: #9aa1ab; line-height: 1.25; }
+.tile { position: absolute; width: 480px; height: 300px; background-size: cover; border-radius: 14px;
+        box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.08); }
+</style></head>
+<body><div id="view"></div>
+<script>
+const [BPM, T0] = (location.hash.slice(1) || '120,0').split(',').map(Number);
+const BEAT = 60 / BPM;
+const VIEW = document.getElementById('view');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = {
+  lin: p => p,
+  io: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  out: p => 1 - Math.pow(1 - p, 3),
+  inn: p => p * p * p,
+  back: p => { const c = 1.45, c3 = c + 1; return 1 + c3 * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
+  soft: p => { const c = .9, c3 = c + 1; return 1 + c3 * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
+};
+const seg = (b, b0, b1, e = E.io) => e(clamp((b - b0) / (b1 - b0)));
+function kf(b, keys) {
+  if (b <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [b0, v0] = keys[i], [b1, v1, e] = keys[i + 1];
+    if (b <= b1) {
+      const p = (e || E.io)((b - b0) / (b1 - b0));
+      return Array.isArray(v0) ? v0.map((x, j) => lerp(x, v1[j], p)) : lerp(v0, v1, p);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+const lift1 = (b, up, down, upLen = .5, downLen = 1) => seg(b, up, up + upLen, E.back) * (1 - seg(b, down, down + downLen, E.io));
+const pressAt = (b, at) => b < at - .15 ? 0 : b < at ? (b - at + .15) / .15 : 1 - seg(b, at, at + .35, E.out);
+const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; parent.append(e); return e; };
+// a piece of a screenshot: (x, y, w, h) in the 2420x1512 display space; placed at (ox, oy) in its parent
+function P(parent, img, x, y, w, h, ox = x, oy = y, radius = 0) {
+  const e = el('div', 'p', parent);
+  Object.assign(e.style, { left: ox + 'px', top: oy + 'px', width: w + 'px', height: h + 'px',
+    backgroundImage: `url(img/${img}.png)`, backgroundPosition: `${-x}px ${-y}px`, borderRadius: radius + 'px' });
+  return e;
+}
+const CURSOR = '<svg viewBox="0 0 22 28" width="44" height="56"><path d="M2 2 L2 22 L7.2 17.4 L10.6 25.2 L14 23.8 L10.7 16.2 L17.6 16.2 Z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+// One scene: a camera on its own world of pieces, a headline, a cursor. Scenes swing in from the right
+// and out to the left in depth.
+function Scene(title, sub) {
+  const s = { root: el('div', 'scene', VIEW) };
+  s.cam = el('div', 'cam', s.root);
+  s.world = el('div', 'world', s.cam);
+  if (title) {
+    s.vig = el('div', 'vig', s.root);
+    s.head = el('div', 'head', s.root, `<div class="t">${title}</div><div class="s">${sub}</div>`);
+  }
+  s.cameraTo = (fx, fy, sc, rx, ry) => {
+    s.world.style.transform = `translate(960px, 600px) scale(${sc * 1920 / 2420}) rotateX(${rx}deg) rotateY(${ry}deg) translate(${-fx}px, ${-fy}px)`;
+  };
+  s.headline = (b, inB, outB) => {
+    const pin = seg(b, inB, inB + 1.25, E.out), pout = seg(b, outB, outB + 1, E.inn);
+    s.head.style.opacity = pin * (1 - pout);
+    s.head.style.transform = `translateX(${lerp(-60, 0, pin) - 80 * pout}px)`;
+    s.vig.style.opacity = pin * (1 - pout);
+  };
+  s.cursorEl = null; s.rippleEl = null;
+  s.cursor = (x, y, press, z, opacity) => {
+    if (!s.cursorEl) { s.cursorEl = el('div', 'cursor', s.world, CURSOR); s.rippleEl = el('div', 'ripple', s.world); }
+    s.cursorEl.style.transform = `translate3d(${x - 6}px, ${y - 4}px, ${z}px) scale(${1 - .18 * press})`;
+    s.cursorEl.style.opacity = opacity;
+  };
+  s.ripple = (x, y, p, z) => {
+    const r = lerp(10, 120, E.out(clamp(p)));
+    Object.assign(s.rippleEl.style, { left: x - r + 'px', top: y - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px',
+      opacity: p <= 0 || p >= 1 ? 0 : (1 - p) * .9, transform: `translateZ(${z}px)` });
+  };
+  // swing in over the beat before 0, out over the last beat
+  s.place = (b, len, enter = true, leave = true) => {
+    const vis = b >= (enter ? -1 : 0) && b <= len;
+    s.root.style.visibility = vis ? 'visible' : 'hidden';
+    if (!vis) return false;
+    const i = enter ? 1 - seg(b, -1, 0, E.io) : 0, o = leave ? seg(b, len - 1, len, E.io) : 0;
+    s.root.style.transform = `translate3d(${2300 * i - 2300 * o}px, 0, ${-500 * (i + o)}px) rotateY(${-38 * i + 38 * o}deg)`;
+    return true;
+  };
+  return s;
+}
+
+// ======================= Title scenes =======================
+const SHOTS = ['01b-home', '02-whats-new', '03-at-picker', '04-office-side-by-side', '05-automations', '06-copilot-chat', '07-answer-more', '08-shortcuts', '09-usage'];
+function tileField(s, seed) {
+  // the nine screens float in depth behind the words
+  const tiles = SHOTS.map((n, i) => {
+    const t = el('div', 'tile', s.world); t.style.backgroundImage = `url(../shots/${n}.png)`;
+    const a = (i * 2.399 + seed) % (2 * Math.PI), r = 700 + (i % 3) * 260;
+    t.home = { x: 1210 + Math.cos(a) * r * 1.3 - 240, y: 756 + Math.sin(a) * r * .75 - 150, z: -900 - (i % 4) * 350, rz: ((i * 37) % 17) - 8 };
+    return t;
+  });
+  return (b, push = 0, alpha = 1) => tiles.forEach((t, i) => {
+    const h = t.home, z = h.z + push + b * 40;
+    t.style.transform = `translate3d(${h.x}px, ${h.y}px, ${z}px) rotateZ(${h.rz}deg) rotateY(${(h.x - 970) / -60}deg)`;
+    t.style.opacity = alpha * .55;
+  });
+}
+function titleScene(t, sub, size) {
+  const s = Scene();
+  s.field = tileField(s, size);
+  s.text = el('div', 'title', s.cam, `<div class="t" style="font-size:${size}px">${t}</div><div class="s">${sub}</div>`);
+  s.t = s.text.children[0]; s.s = s.text.children[1];
+  return s;
+}
+const OPEN = titleScene('Copilot Next', 'What shipped, Nov 23 to Dec 1', 200);
+function openUpdate(b) {
+  if (!OPEN.place(b, 8, false, false)) return;
+  OPEN.cameraTo(1210, 756, 1, lerp(4, -2, seg(b, 0, 8, E.lin)), lerp(-6, 6, seg(b, 0, 8, E.lin)));
+  OPEN.field(b, 0, seg(b, 0, 3, E.out) * (1 - seg(b, 7, 8)));
+  const pin = seg(b, 0, 3, E.out), out = seg(b, 7, 8, E.inn);
+  OPEN.text.style.transform = `translateZ(${lerp(-1400, 0, pin) + 900 * out}px)`;
+  OPEN.text.style.opacity = pin * (1 - out);
+  OPEN.text.style.filter = `blur(${(1 - pin) * 10}px)`;
+  OPEN.s.style.opacity = seg(b, 3, 4, E.out);
+  OPEN.s.style.transform = `translateY(${lerp(30, 0, seg(b, 3, 4, E.out))}px)`;
+}
+const NUM = titleScene('0', 'changes in 9 days: 246 features, 1,024 fixes', 280);
+function numUpdate(b) {
+  if (!NUM.place(b, 8, false, true)) return;
+  NUM.root.style.visibility = b < -.5 ? 'hidden' : 'visible';
+  NUM.cameraTo(1210, 756, 1, lerp(-2, 2, seg(b, 0, 8, E.lin)), lerp(6, -4, seg(b, 0, 8, E.lin)));
+  NUM.field(b, 300, seg(b, -.5, 1, E.out));
+  const pin = seg(b, -.5, 1, E.out);
+  NUM.text.style.transform = `translateZ(${lerp(-1400, 0, pin)}px)`;
+  NUM.text.style.opacity = pin;
+  NUM.t.textContent = Math.round(1436 * seg(b, .5, 4, E.out)).toLocaleString('en-US');
+  NUM.s.style.opacity = seg(b, 3.5, 4.5, E.out);
+  NUM.s.style.transform = `translateY(${lerp(30, 0, seg(b, 3.5, 4.5, E.out))}px)`;
+}
+const END = titleScene('Try Copilot Next', 'aka.ms/copilot-next', 170);
+function endUpdate(b, len) {
+  if (!END.place(b, len, true, false)) return;
+  END.cameraTo(1210, 756, 1, 2, lerp(-6, 4, seg(b, -1, len, E.lin)));
+  END.field(b, -200, seg(b, -1, 1, E.out) * (1 - seg(b, len - 2, len)));
+  const pin = seg(b, -1.5, 0, E.out);
+  END.text.style.transform = pin < 1 ? `translateZ(${lerp(-1600, 0, pin)}px)` : 'none';
+  END.text.style.opacity = pin * (1 - seg(b, len - 1.5, len, E.lin));
+  END.s.style.opacity = seg(b, .5, 1.5, E.out);
+  END.s.style.transform = `translateY(${lerp(30, 0, seg(b, .5, 1.5, E.out))}px)`;
+}
+
+// ======================= Feature scenes (16 beats each) =======================
+// 1. Home: the composer floats up, the task cards are dealt from a deck, one is picked up
+const HOME = Scene('A welcoming Cowork Home', 'Chat / Cowork switch, task ideas, model picker');
+{
+  const s = HOME, w = s.world;
+  s.base = P(w, 'home-base', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.comp = P(w, 'home', 836, 512, 1286, 192, 836, 512, 46);
+  s.cards = [836, 1273, 1711].map(x => P(w, 'home', x, 886, 412, 346, x, 886, 28));
+}
+function homeUpdate(b) {
+  const s = HOME; if (!s.place(b, 16)) return;
+  s.cameraTo(...kf(b, [[0, [1480, 620, 1.15, 14, -14]], [3, [1480, 820, .95, 12, -6]], [8, [1480, 1000, 1.1, 16, 4]],
+    [11, [1100, 1040, 1.4, 12, 9]], [16, [1250, 900, 1.15, 12, 14]]]));
+  s.base.style.filter = 'brightness(.55)';
+  const cp = seg(b, -.5, 1.5, E.back);
+  s.comp.style.transform = `translateZ(${lerp(-120, 40, cp)}px)`;
+  s.comp.style.boxShadow = `0 ${lerp(4, 40, cp)}px ${lerp(10, 90, cp)}px rgba(0,0,0,.6)`;
+  // the deck rises at the bottom, then each card is dealt to its place on the beat
+  s.cards.forEach((c, i) => {
+    const hx = [836, 1273, 1711][i], sx = 1272 + i * 6, sy = 1330 - i * 8;
+    const rise = seg(b, 2, 3, E.out), p = seg(b, 3 + i, 4.5 + i, E.out);
+    const lift = i === 0 ? lift1(b, 11, 14) : 0;
+    const x = lerp(sx - hx, 0, p), y = lerp(sy - 886 + 200 * (1 - rise), 0, p);
+    const z = lerp(320 + i * 6, 0, p) + Math.sin(Math.PI * p) * 120 + 150 * lift;
+    c.style.opacity = rise;
+    c.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateX(${lerp(48, 0, p) - 8 * lift}deg) rotateZ(${lerp(-10 + i * 6, 0, p)}deg) scale(${1 + .05 * lift})`;
+    c.style.boxShadow = `0 ${30 + 30 * lift}px ${70 + 40 * lift}px rgba(0,0,0,${.35 + .35 * lift})`;
+  });
+  const [cx, cy] = kf(b, [[8.5, [1700, 1520]], [10.75, [1040, 1060]], [12, [1040, 1060]], [13.5, [1500, 1450]]]);
+  const l0 = lift1(b, 11, 14);
+  s.cursor(cx, cy, pressAt(b, 11), 30 + 150 * l0, clamp(seg(b, 8.5, 9, E.lin) - seg(b, 12.5, 13.3, E.lin)));
+  s.ripple(1040, 1060, (b - 11) / .75, 20);
+  s.headline(b, -.5, 14.5);
+}
+
+// 2. What's new: the pane slides in like a drawer, its first card lifts, the card's PRs pop up one by one
+const WN = Scene("What's new, built in", 'Every change, by day and kind, with its PR');
+{
+  const s = WN, w = s.world;
+  s.base = P(w, 'wn-base', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.pane = P(w, 'wn-pane', 1484, 8, 936, 1500);
+  s.pane.style.transformOrigin = '0 50%';
+  s.card = P(s.pane, 'wn-tagless', 1498, 462, 898, 344, 14, 454, 26);
+  s.tags = [[1524, 1594], [1601, 1673], [1682, 1755], [1764, 1836]].map(([x0, x1]) => P(s.card, 'wn', x0, 746, x1 - x0, 34, x0 - 1498, 284, 8));
+}
+function wnUpdate(b) {
+  const s = WN; if (!s.place(b, 16)) return;
+  s.cameraTo(...kf(b, [[0, [1000, 700, 1.1, 10, -16]], [3.5, [1500, 760, .85, 10, -8]], [6, [1950, 640, 1.25, 8, 10]],
+    [11, [1900, 680, 1.4, 10, 14]], [16, [1800, 700, 1.15, 12, 18]]]));
+  const d = seg(b, 1.5, 3.5, E.out);
+  s.pane.style.opacity = clamp(seg(b, 1.5, 1.8, E.lin));
+  s.pane.style.transform = `translate3d(${lerp(900, 0, d)}px, 0, ${lerp(220, 1, d)}px) rotateY(${lerp(-25, 0, d)}deg)`;
+  s.pane.style.boxShadow = `-30px 0 90px rgba(0,0,0,${.6 * (1 - d) + .2})`;
+  const l = lift1(b, 6, 13.5, .6, 1.2);
+  s.card.style.transform = `translateZ(${130 * l}px) scale(${1 + .04 * l})`;
+  s.card.style.boxShadow = `0 ${40 * l}px ${80 * l}px rgba(0,0,0,${.65 * l})`;
+  s.tags.forEach((t, i) => {
+    const p = lift1(b, 8 + .5 * i, 12.5 + .25 * i, .5, .8);
+    t.style.transform = `translate3d(${(i - 1.5) * 46 * p}px, ${-40 * p}px, ${110 * p}px) scale(${1 + .45 * p})`;
+    t.style.boxShadow = `0 ${18 * p}px ${30 * p}px rgba(0,0,0,${.6 * p}), 0 0 ${20 * p}px rgba(120,170,255,${.5 * p})`;
+  });
+  s.headline(b, -.5, 14.5);
+}
+
+// 3. @ picker: the composer floats up, @ is typed, the picker springs open, tabs lift, rows slide out like
+//    drawers, a channel is picked and its name flies into the composer (choreographed on 12 design beats)
+const AT = Scene('Find more with @', 'Channels, Sites and Fabric join people, files and mail');
+{
+  const s = AT, w = s.world;
+  s.base = P(w, 'at-base', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.comp = P(w, 'at-base', 838, 512, 1284, 192, 838, 512, 46);
+  s.text = P(s.comp, 'at', 868, 538, 382, 56, 30, 26);
+  s.panel = P(w, 'at-panel', 838, 714, 1284, 718, 838, 714, 28);
+  s.panel.style.transformOrigin = '50% 0';
+  s.tabs = P(s.panel, 'at', 860, 728, 1244, 80, 22, 14);
+  s.tabCov = []; s.tab = [];
+  for (const [x0, x1] of [[1518, 1672], [1690, 1772], [1798, 1900]]) {
+    const c = el('div', 'cover', s.panel);
+    Object.assign(c.style, { left: x0 - 838 + 'px', top: '14px', width: x1 - x0 + 'px', height: '80px', background: '#242424' });
+    s.tabCov.push(c); s.tab.push(P(s.panel, 'at', x0, 728, x1 - x0, 80, x0 - 838, 14));
+  }
+  s.ROWS = [[822, 918], [918, 1014], [1014, 1110], [1110, 1206], [1206, 1302], [1302, 1352]];
+  s.rows = s.ROWS.map(([y0, y1], i) => P(s.panel, i === 0 ? 'at-row1' : 'at', 851, y0, 1259, y1 - y0, 13, y0 - 714));
+  s.name = P(s.rows[0], 'at', 945, 842, 368, 54, 94, 20);
+  s.fly = P(w, 'at', 945, 842, 368, 54);
+}
+const AT_WARP = [[-2, -2], [0, 0], [2, 3], [5, 6], [8, 11], [10, 14], [12, 16], [14, 18]];
+const unwarp = (knots, m) => { for (let i = 0; i < knots.length - 1; i++) { const [d0, m0] = knots[i], [d1, m1] = knots[i + 1];
+  if (m <= m1 || i === knots.length - 2) return d0 + (d1 - d0) * (m - m0) / (m1 - m0); } };
+function atUpdate(m) {
+  const s = AT; if (!s.place(m, 16)) return;
+  const b = unwarp(AT_WARP, m);
+  s.cameraTo(...kf(b, [[0, [1480, 610, 1.3, 16, -18]], [2, [1480, 630, 1.22, 13, -13]], [3.5, [1480, 880, .96, 10, -6]],
+    [7.5, [1500, 870, .98, 8, 5]], [9.5, [1420, 700, 1.12, 11, 11]], [12, [1420, 720, 1.06, 13, 15]]]));
+  s.base.style.filter = `brightness(${lerp(.42, .5, seg(b, 0, 12))})`;
+  s.base.style.transform = 'translateZ(-80px)';
+  const cp = seg(b, -.5, 1, E.back);
+  s.comp.style.transform = `translateZ(${lerp(-80, 40, cp)}px) scale(${lerp(.94, 1, cp)})`;
+  s.comp.style.boxShadow = `0 ${lerp(4, 40, cp)}px ${lerp(10, 90, cp)}px rgba(0,0,0,${lerp(.2, .65, cp)})`;
+  const WORD_END = [1011, 1059, 1135, 1202, 1250];
+  const n = b >= 8.5 ? 4 : Math.min(5, Math.max(0, Math.floor((b - .5) / .375) + 1));
+  s.text.style.width = (n === 0 ? 0 : WORD_END[n - 1] - 868 + (n === 4 ? 4 : 0)) + 'px';
+  const pp = seg(b, 2, 3, E.back), pc = seg(b, 10, 10.9, E.inn);
+  s.panel.style.opacity = clamp(seg(b, 2, 2.25, E.lin) - pc);
+  s.panel.style.transform = `translateZ(${lerp(-60, 60, pp) - 80 * pc}px) rotateX(${lerp(-28, 0, pp) - 18 * pc}deg) scaleY(${lerp(.35, 1, pp) * (1 - .5 * pc)}) scaleX(${lerp(.92, 1, pp)})`;
+  const tabsIn = seg(b, 2.3, 2.9, E.out);
+  s.tabs.style.opacity = tabsIn;
+  s.tabs.style.transform = `translateY(${lerp(-24, 0, tabsIn)}px)`;
+  for (let i = 0; i < 3; i++) {
+    const at = 3 + i, lift = seg(b, at - .25, at + .15, E.back) * (1 - seg(b, at + .55, at + 1.2, E.io));
+    s.tab[i].style.opacity = tabsIn;
+    s.tab[i].style.transform = `translateZ(${90 * lift}px) translateY(${-10 * lift}px) scale(${1 + .2 * lift})`;
+    s.tab[i].style.filter = `drop-shadow(0 ${30 * lift}px ${36 * lift}px rgba(0,0,0,${.7 * lift}))`;
+    s.tabCov[i].style.opacity = Math.min(1, lift * 3) * tabsIn;
+  }
+  s.rows.forEach((r, i) => {
+    const p = seg(b, 5.75 + i * .25, 6.75 + i * .25, E.out);
+    const lift = i === 0 ? seg(b, 8, 8.3, E.out) * (1 - seg(b, 9.2, 10, E.io)) : 0;
+    r.style.opacity = clamp(p * 2);
+    r.style.transform = `translateZ(${lerp(160, 0, p) + 70 * lift}px) translateY(${lerp(-60, 0, p)}px) rotateX(${lerp(-20, 0, p)}deg) scale(${1 + .02 * lift})`;
+    r.style.filter = lift ? `drop-shadow(0 ${24 * lift}px ${30 * lift}px rgba(0,0,0,.6))` : 'none';
+  });
+  const [cx, cy] = kf(b, [[5.5, [2380, 1560]], [7.75, [1640, 878]], [9, [1640, 878]], [10, [1700, 1000]], [11, [2500, 1300]]]);
+  s.cursor(cx, cy, pressAt(b, 8), 150, clamp(seg(b, 5.5, 6, E.lin) - seg(b, 10.2, 10.8, E.lin)));
+  s.ripple(1640, 878, (b - 8) / .75, 135);
+  const f = seg(b, 8.5, 10, E.io), arc = Math.sin(Math.PI * f);
+  const fz = lerp(130, 41, f) + arc * 380;
+  s.fly.style.opacity = b < 8.5 ? 0 : 1;
+  s.name.style.opacity = b < 8.5 ? 1 : 0;
+  s.fly.style.transform = `translate3d(${lerp(0, 1212 - 945, f)}px, ${lerp(0, 539 - 842, f)}px, ${fz}px) rotateY(${arc * -14}deg) scale(${1 + .25 * arc})`;
+  const glow = seg(b, 10, 10.15, E.out) * (1 - seg(b, 10.15, 11, E.io));
+  s.fly.style.filter = `drop-shadow(0 0 ${18 * glow}px rgba(120,170,255,${.9 * glow})) drop-shadow(0 ${30 * arc}px ${40 * arc}px rgba(0,0,0,.6))`;
+  s.headline(m, -.5, 14.5);
+}
+
+// 4. Office side by side: the deck card is clicked and lifts, PowerPoint swings open like a door, the slide lifts out
+const OF = Scene('Office, side by side', "A task's deck opens in PowerPoint beside the chat");
+{
+  const s = OF, w = s.world;
+  s.base = P(w, 'office-base', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.win = P(w, 'office-win', 786, 8, 1634, 1498, 786, 8, 22);
+  s.win.style.transformOrigin = '0 50%';
+  s.slide = P(s.win, 'office', 848, 278, 1502, 858, 62, 270, 22);
+  s.card = P(w, 'office', 148, 943, 544, 140, 148, 943, 28);
+}
+const OF_WARP = [[-2, -2], [0, 0], [3, 4], [5.5, 8], [7, 10], [12, 16], [14, 18]];
+function ofUpdate(m) {
+  const s = OF; if (!s.place(m, 16)) return;
+  const b = unwarp(OF_WARP, m);
+  s.cameraTo(...kf(b, [[-1, [130, 760, 1.3, 7, 20]], [0, [140, 760, 1.3, 7, 18]], [2.75, [300, 1000, 1.55, 4, 12]],
+    [4.75, [1280, 760, .8, 8, -8]], [7, [1560, 720, .9, 7, -12]], [9.5, [1600, 700, .94, 5, -5]], [12, [1300, 756, .84, 6, 8]]]));
+  const lift = seg(b, 3, 3.4, E.back) * (1 - seg(b, 5, 5.8, E.io));
+  s.card.style.transform = `translateZ(${110 * lift}px) scale(${1 + .07 * lift})`;
+  s.card.style.boxShadow = `0 ${36 * lift}px ${60 * lift}px rgba(0,0,0,${.65 * lift})`;
+  const [cx, cy] = kf(b, [[0.75, [1200, 1560]], [2.75, [574, 1014]], [3.6, [574, 1014]], [5, [1100, 1300]], [6, [1500, 1600]]]);
+  s.cursor(cx, cy, pressAt(b, 3), 130, clamp(seg(b, .75, 1.2, E.lin) - seg(b, 4.8, 5.6, E.lin)));
+  s.ripple(574, 1014, (b - 3) / .75, 115);
+  const d = seg(b, 3.5, 5.5, E.out);
+  s.win.style.opacity = clamp(seg(b, 3.5, 3.7, E.lin));
+  s.win.style.transform = `translateZ(1px) rotateY(${lerp(-85, 0, d)}deg)`;
+  s.win.style.boxShadow = `0 40px 120px rgba(0,0,0,${.7 * (1 - d) + .25})`;
+  const sl = seg(b, 6, 7, E.back) * (1 - seg(b, 9.5, 10.75, E.io));
+  s.slide.style.transform = `translateZ(${200 * sl}px) rotateX(${-5 * sl}deg) rotateY(${4 * sl}deg) scale(${1 + .05 * sl})`;
+  s.slide.style.boxShadow = `0 ${50 * sl}px ${90 * sl}px rgba(0,0,0,${.7 * sl})`;
+  s.headline(m, 0, 14.5);
+}
+
+// 5. Automations: the suggestions flip in like tiles, the active automation lifts and is switched off
+const AU = Scene('Manage automations', 'Schedules and triggers: pause, resume, review runs');
+{
+  const s = AU, w = s.world;
+  s.base = P(w, 'auto-base', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.tiles = [];
+  for (const y of [863, 1077, 1291]) for (const x of [610, 1494]) {
+    const t = P(w, 'auto', x, y, 856, 186, x, y, 28); t.style.transformOrigin = '50% 0'; s.tiles.push(t);
+  }
+  s.row = P(w, 'auto-row', 610, 480, 1732, 84, 610, 480, 16);
+  s.on = P(s.row, 'auto', 2180, 496, 84, 50, 2180 - 610, 16);
+  s.off = P(s.row, 'auto', 2180, 688, 84, 50, 2180 - 610, 16);
+}
+function auUpdate(b) {
+  const s = AU; if (!s.place(b, 16)) return;
+  s.cameraTo(...kf(b, [[0, [1450, 760, .9, 14, -12]], [4, [1450, 900, .95, 16, -4]], [7, [1880, 560, 1.5, 10, 8]],
+    [12, [1900, 560, 1.6, 8, 12]], [16, [1500, 800, 1.0, 12, 14]]]));
+  s.tiles.forEach((t, i) => {
+    const p = seg(b, 1 + .5 * i, 2.5 + .5 * i, E.out);
+    t.style.opacity = clamp(p * 3);
+    t.style.transform = `translateZ(${lerp(120, 0, p)}px) rotateX(${lerp(85, 0, p)}deg)`;
+  });
+  const l = lift1(b, 6.5, 13, .75, 1.25);
+  s.row.style.transform = `translateZ(${110 * l}px) scale(${1 + .03 * l})`;
+  s.row.style.boxShadow = `0 ${40 * l}px ${80 * l}px rgba(0,0,0,${.7 * l}), 0 0 0 ${2 * l}px rgba(255,255,255,${.08 * l})`;
+  const flip = seg(b, 9, 9.3, E.out);
+  s.on.style.opacity = 1 - flip; s.off.style.opacity = flip;
+  const pop = Math.sin(Math.PI * seg(b, 9, 9.6, E.lin));
+  s.on.style.transform = s.off.style.transform = `translateZ(${30 * pop}px) scale(${1 + .15 * pop})`;
+  const [cx, cy] = kf(b, [[7.25, [2400, 1100]], [8.75, [2222, 522]], [10, [2222, 522]], [11.5, [2450, 900]]]);
+  s.cursor(cx, cy, pressAt(b, 9), 40 + 110 * l, clamp(seg(b, 7.25, 7.75, E.lin) - seg(b, 10.5, 11.3, E.lin)));
+  s.ripple(2222, 522, (b - 9) / .75, 30 + 110 * l);
+  s.headline(b, -.5, 14.5);
+}
+
+// 6. Copilot chat: the answer streams in line by line, the action buttons lift off the bar, Try again spins
+const CH = Scene('Full control of a Copilot chat', 'Model picker, Stop, Edit, Try again, Share');
+{
+  const s = CH, w = s.world;
+  s.base = P(w, 'chat-base', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.lines = [[388, 430, 1050], [456, 512, 1930], [528, 580, 1210], [586, 636, 1100], [643, 744, 2070], [762, 816, 2104]]
+    .map(([y0, y1, x1]) => P(w, 'chat', 788, y0, x1 - 788, y1 - y0));
+  s.icons = [[796, 848], [866, 922], [938, 992], [1008, 1064], [1080, 1136]].map(([x0, x1]) => P(w, 'chat', x0, 868, x1 - x0, 60, x0, 868, 12));
+}
+function chUpdate(b) {
+  const s = CH; if (!s.place(b, 16)) return;
+  s.cameraTo(...kf(b, [[0, [1450, 600, 1.05, 12, -12]], [5, [1440, 640, 1.1, 8, -4]], [7, [1000, 880, 1.9, 12, 6]],
+    [12, [1000, 880, 2.0, 14, 10]], [16, [1300, 700, 1.2, 12, 14]]]));
+  s.lines.forEach((l, i) => {
+    const p = seg(b, .75 + .6 * i, 1.6 + .6 * i, E.lin);
+    l.style.clipPath = `inset(0 ${100 - 100 * p}% 0 0)`;
+    l.style.transform = `translateZ(${30 * (1 - seg(b, .75 + .6 * i, 2.5 + .6 * i, E.out))}px)`;
+  });
+  s.icons.forEach((ic, i) => {
+    const up = lift1(b, 7 + .5 * i, 9.75 + .25 * i, .5, .9);
+    const spin = i === 3 ? seg(b, 12, 13.25, E.io) : 0;
+    const l2 = i === 3 ? lift1(b, 11.75, 14, .4, 1) : 0;
+    ic.style.opacity = clamp(seg(b, 4.5 + .1 * i, 5.2 + .1 * i, E.lin));
+    ic.style.transform = `translate3d(0, ${-26 * up}px, ${120 * up + 70 * l2}px) scale(${1 + .5 * up + .25 * l2}) rotateZ(${360 * spin}deg)`;
+    ic.style.boxShadow = `0 ${20 * (up + l2)}px ${34 * (up + l2)}px rgba(0,0,0,${.6 * Math.min(1, up + l2)})`;
+  });
+  const [cx, cy] = kf(b, [[10, [1350, 1250]], [11.6, [1040, 900]], [12.6, [1040, 900]], [14, [1400, 1300]]]);
+  s.cursor(cx, cy, pressAt(b, 12), 120, clamp(seg(b, 10, 10.5, E.lin) - seg(b, 13, 13.8, E.lin)));
+  s.ripple(1036, 898, (b - 12) / .75, 90);
+  s.headline(b, -.5, 14.5);
+}
+
+// 7. Take an answer anywhere: More opens the menu, Export to swings out its submenu, and Word, Excel,
+//    PowerPoint and PDF fly out of it into space
+const AN = Scene('Take an answer anywhere', 'Export to Word, Excel, PowerPoint, PDF; Read aloud; Pages');
+{
+  const s = AN, w = s.world;
+  s.base = P(w, 'chat', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.menu = P(w, 'ans', 933, 430, 333, 435, 933, 430, 22);
+  s.menu.style.transformOrigin = '18% 100%';
+  s.sub = P(w, 'ans-sub', 1266, 333, 348, 352, 1266, 333, 22);
+  s.sub.style.transformOrigin = '0 50%';
+  s.items = [350, 432, 514, 596].map(y => P(s.sub, 'ans', 1282, y, 318, 72, 16, y - 333, 14));
+}
+function anUpdate(b) {
+  const s = AN; if (!s.place(b, 16)) return;
+  s.cameraTo(...kf(b, [[0, [1300, 760, 1.0, 10, -12]], [3, [1150, 720, 1.25, 8, -6]], [6, [1350, 560, 1.3, 8, 4]],
+    [10, [1700, 640, 1.0, 10, 14]], [16, [1650, 640, .95, 12, 18]]]));
+  s.base.style.filter = `brightness(${lerp(1, .6, seg(b, 2, 4))})`;
+  const mp = seg(b, 2, 3, E.back);
+  s.menu.style.opacity = clamp(seg(b, 2, 2.2, E.lin));
+  s.menu.style.transform = `translateZ(${lerp(0, 50, mp)}px) rotateX(${lerp(25, 0, mp)}deg) scale(${lerp(.3, 1, mp)})`;
+  s.menu.style.boxShadow = `0 30px 80px rgba(0,0,0,${.6 * mp})`;
+  const sp = seg(b, 5, 6, E.soft);
+  s.sub.style.opacity = clamp(seg(b, 5, 5.2, E.lin));
+  s.sub.style.transform = `translateZ(${lerp(50, 90, sp)}px) rotateY(${lerp(-90, 0, sp)}deg)`;
+  s.sub.style.boxShadow = `0 30px 80px rgba(0,0,0,${.6 * sp})`;
+  s.items.forEach((it, i) => {
+    const p = seg(b, 8 + .5 * i, 9.25 + .5 * i, E.soft), arc = Math.sin(Math.PI * clamp(p));
+    const tx = 1720 - 1282, ty = 260 + i * 210 - (350 + 82 * i);
+    it.style.transform = `translate3d(${tx * p}px, ${ty * p}px, ${260 * p + 160 * arc}px) rotateY(${-20 * p}deg) rotateZ(${(i - 1.5) * 3 * p}deg) scale(${1 + .7 * p})`;
+    it.style.boxShadow = `0 ${40 * p}px ${70 * p}px rgba(0,0,0,${.7 * p})`;
+    it.style.backgroundColor = p > 0 ? '#2a2a2a' : '';
+  });
+  const [cx, cy] = kf(b, [[0, [1500, 1300]], [1.6, [1108, 900]], [2.6, [1108, 900]], [4.4, [1080, 648]], [5.6, [1080, 648]], [7, [1500, 1100]]]);
+  s.cursor(cx, cy, Math.max(pressAt(b, 2), pressAt(b, 5)), lerp(20, 110, seg(b, 2.5, 4)), clamp(seg(b, 0, .5, E.lin) - seg(b, 6.3, 7, E.lin)));
+  s.ripple(...(b < 4.5 ? [1108, 900, (b - 2) / .75, 20] : [1080, 648, (b - 5) / .75, 100]));
+  s.headline(b, -.5, 14.5);
+}
+
+// 8. Keyboard first: the shortcuts dialog drops in and its keys are played like a keyboard, on the beat
+const SC = Scene('Keyboard first', 'App-wide shortcuts, one key to list them all');
+{
+  const s = SC, w = s.world;
+  s.base = P(w, 'sc-base', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.dlg = P(w, 'sc-dlg', 710, 140, 1000, 1232, 710, 140, 36);
+  s.dlg.style.transformOrigin = '50% 0';
+  const KX = [[1399, 1465], [1492, 1559], [1585, 1652]];
+  const KY = [[435, 486], [524, 575], [613, 664], [702, 753], [791, 842], [963, 1014], [1052, 1103], [1141, 1192], [1312, 1363]];
+  const COUNT = [2, 3, 3, 3, 3, 3, 2, 3, 2];
+  s.keys = KY.map(([y0, y1], r) => (COUNT[r] === 2 ? KX.slice(1) : KX).map(([x0, x1]) =>
+    P(s.dlg, 'sc', x0, y0, x1 - x0, y1 - y0, x0 - 710, y0 - 140, 8)));
+  // when each key goes down: the first row is the "show all" pair, then one chord per beat
+  // only three shortcuts are played: show all (⌘ .), toggle navigation pane, go to all chats; the rest stay flat
+  const PLAY = { 0: 4, 2: 7, 5: 10 };
+  s.at = s.keys.map((row, r) => row.map((_, k) => r in PLAY ? PLAY[r] + (r === 0 ? .5 * k : -(row.length - 1 - k) * .25) : null));
+}
+function scUpdate(b) {
+  const s = SC; if (!s.place(b, 16)) return;
+  s.cameraTo(...kf(b, [[0, [1210, 720, .9, 16, -10]], [3, [1210, 720, .95, 12, -4]], [5, [1460, 560, 1.55, 22, 10]],
+    [8, [1460, 660, 1.5, 24, 13]], [11, [1460, 960, 1.5, 22, 16]], [16, [1300, 800, 1.0, 14, 18]]]));
+  const d = seg(b, .25, 2.25, E.out);
+  s.dlg.style.opacity = clamp(seg(b, .25, .6, E.lin));
+  s.dlg.style.transform = `translateZ(${lerp(900, 0, d)}px) rotateX(${lerp(25, 0, d)}deg)`;
+  s.dlg.style.boxShadow = `0 ${lerp(120, 40, d)}px ${lerp(200, 100, d)}px rgba(0,0,0,.7)`;
+  const raise = seg(b, 2.5, 3.5, E.back);
+  s.keys.forEach((row, r) => row.forEach((k, i) => {
+    const at = s.at[r][i];
+    if (at === null) { k.style.transform = 'none'; k.style.boxShadow = 'none'; k.style.filter = 'none'; return; }
+    const down = b < at - .1 ? 0 : b < at ? (b - at + .1) / .1 : 1 - seg(b, at + .45, at + .9, E.out);
+    const z = 12 * raise * (1 - down);
+    k.style.transform = `translateZ(${z}px)`;
+    k.style.boxShadow = `0 ${z * .8}px ${z * 1.2}px rgba(0,0,0,.6), 0 0 ${24 * down}px rgba(140,180,255,${.8 * down})`;
+    k.style.filter = `brightness(${1 + .9 * down})`;
+  }));
+  s.headline(b, -.5, 14.5);
+}
+
+// 9. Usage: the dialog rises, the camera tips down over the activity grid, and the busy hours rise as bars
+const US = Scene('Usage at a glance', 'Credits left and a weekly activity heatmap');
+{
+  const s = US, w = s.world;
+  s.base = P(w, 'us-base', 0, 0, 2420, 1512); s.base.style.transform = 'translateZ(-2px)';
+  s.dlg = P(w, 'us-dlg', 630, 160, 1160, 1192, 630, 160, 36);
+  const CELLS = [[0, 16, .45, [61, 81, 168]], [1, 8, 1, [154, 176, 249]], [2, 5, .8, [122, 149, 247]], [2, 6, .6, [98, 124, 228]],
+                 [2, 18, .5, [77, 101, 203]], [5, 10, .85, [122, 149, 247]]];
+  s.bars = CELLS.map(([r, c, h, rgb]) => {
+    const x = 789 + c * 39.125, y = 784 + r * 39.3;
+    const box = el('div', 'face', s.dlg); Object.assign(box.style, { left: x - 630 + 'px', top: y - 160 + 'px', width: '35px', height: '35px', transformStyle: 'preserve-3d' });
+    const col = f => `rgb(${rgb.map(v => Math.round(v * f)).join(',')})`;
+    const sides = [['0', '35px', 'top', .55], ['0', '0', 'top', .7], ['0', '0', 'left', .85], ['35px', '0', 'left', .62]].map(([l, t, o, f]) => {
+      const e = el('div', 'face', box); Object.assign(e.style, { left: l, top: t, background: col(f), transformOrigin: o === 'top' ? '0 0' : '0 0' }); e.kind = o; return e;
+    });
+    const top = P(box, 'us', x, y, 35, 35, 0, 0, 4);
+    top.style.boxShadow = `0 0 24px rgba(${rgb.join(',')},.8)`;
+    return { box, sides, top, h };
+  });
+}
+function usUpdate(b) {
+  const s = US; if (!s.place(b, 16)) return;
+  s.cameraTo(...kf(b, [[0, [1210, 760, .95, 10, -8]], [3, [1210, 760, 1.0, 14, -4]], [6, [1250, 930, 1.55, 50, -14]],
+    [12, [1250, 930, 1.6, 54, 16]], [16, [1250, 820, 1.2, 30, 18]]]));
+  const d = seg(b, .25, 2.5, E.out);
+  s.dlg.style.opacity = clamp(seg(b, .25, .6, E.lin));
+  s.dlg.style.transform = `translate3d(0, ${lerp(320, 0, d)}px, ${lerp(260, 0, d)}px)`;
+  s.dlg.style.boxShadow = `0 40px 120px rgba(0,0,0,.7)`;
+  s.bars.forEach((bar, i) => {
+    const H = 240 * bar.h * seg(b, 6 + .5 * i, 7 + .5 * i, E.back) * (1 - seg(b, 14, 15));
+    bar.top.style.transform = `translateZ(${H + .5}px)`;
+    bar.sides.forEach(f => {
+      if (f.kind === 'top') { f.style.width = '35px'; f.style.height = H + 'px'; f.style.transform = 'rotateX(90deg)'; }
+      else { f.style.width = H + 'px'; f.style.height = '35px'; f.style.transform = 'rotateY(-90deg)'; }
+    });
+  });
+  s.headline(b, -.5, 14.5);
+}
+
+// ======================= The reel =======================
+// plan beats: titles 0-16, nine features of 16 beats from 16, end card lands on 160
+const FEATURES = [homeUpdate, wnUpdate, atUpdate, ofUpdate, auUpdate, chUpdate, anUpdate, scUpdate, usUpdate];
+const END_BEAT = 160, TOTAL = Number(new URLSearchParams(location.search).get('total') || 172);
+function render(t) {
+  const b = (t - T0) / BEAT;
+  openUpdate(b);
+  numUpdate(b - 8);
+  FEATURES.forEach((f, k) => f(b - 16 - 16 * k));
+  endUpdate(b - END_BEAT, TOTAL - END_BEAT);
+}
+window.render = render;
+render(0);
+</script>
+</body></html>
