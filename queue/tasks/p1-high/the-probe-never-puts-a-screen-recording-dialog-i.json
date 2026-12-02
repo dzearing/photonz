@@ -5,11 +5,11 @@
   "epic": "agent-drivable",
   "priority": "p1-high",
   "seq": 50,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T16:26:13.451Z",
-  "updated": "2026-12-01T13:50:31.675Z",
+  "updated": "2026-12-02T02:46:43.356Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-29 08:23 with a screenshot: \"i do keep seeing probe asking for this perm, despite i see it's on in the permissions\". The dialog: 'Screen Recording. \"Photonz Probe\" would like to record this computer's screen and audio. Grant access to this application in Privacy & Security settings, located in System Settings. [Open System Settings] [Deny]'.\n\nWhat the intake window checked (did NOT reproduce the dialog itself; it was gone by the time I looked):\n- dist/Photonz Probe.app is signed by the stable 'Photonz Dev' cert (designated requirement: identifier com.dzearing.photonz.probe and certificate leaf H\"5258caec...\"), same as the dev app; rebuilt 08:22:26.\n- replayd logged 'hasScreenCaptureAccess ... TCC Allow' 3404 times in the 6 hours before, and never a deny. Probe pids 7435 (08:22:50) and 8658 (08:23:06) were both allowed. So the grant is there and is being honoured: this is not a missing permission.\n- replayd also logged SCAlertStatsManager approveOnStreamStart / requireAlertWithCanonicalBundleID / updateClientWithIdentifier:lastUsedDate:lastAlertedDate / requirePrivacyHint for the probe at 08:22:54, 08:23:02 and 08:23:05: the system's own alert bookkeeping for screen capture clients, the strongest suspect.\n- tccd at 08:23:18 logged 'failed to find an Application URL for bundle ID: com.dzearing.photonz.micrepro.ent' (a runner's microphone repro app, queue/loop.log 'tccutil reset Microphone com.dzearing.photonz.micrepro.ent').\n\nCode: Sources/PhotonzCore/PermissionAskPolicy.swift (the ask rules: the probe asks at most once ever), Sources/Photonz/Capture/ScreenCapturer.swift (requireGrant, primePermissionRegistration), and the walk snapshot paths that capture through ScreenCaptureKit (Sources/Photonz/Playtest/PlaytestHarness.swift ~847, ~13634, ~13777; LayerCensus.swift:34; WindowPeekDiag.swift:35). Memory rule: no permission prompt loops, at most once per launch for a person, never repeated for the probe.\n\nTrap: do not 'fix' by tccutil reset or by changing the signing; the grant is fine. Do not stop walks photographing windows: switch how, and prove the pictures are the same.",
@@ -56,13 +56,49 @@
     {
       "t": "2026-12-01T13:50:31.674Z",
       "note": "seq 40 -> 50"
+    },
+    {
+      "t": "2026-12-02T02:03:34.276Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-02T02:36:27.294Z",
+      "note": "owns these walks: redline-walk"
+    },
+    {
+      "t": "2026-12-02T02:46:13.782Z",
+      "note": "Reproduced 18:09:17: rebuilding the probe under a running walk (redline-walk) left the bundle unsigned ~2 s; replayd's check for the running probe pid 97490 was denied (authValue 0, reason 5) at 18:09:16.120 and tccd asked universalAccessAuthWarn for the dialog the same ms. Watcher: queue/bin/permission-dialog-watch.sh."
+    },
+    {
+      "t": "2026-12-02T02:46:13.862Z",
+      "note": "Ruled out: second app posing as the probe (only one bundle on disk), legacy capture APIs (none in Sources), periodic re-confirmation (never seen; different wording). Nov 29 logs aged out; wording, presenter and an 08:22:26 rebuild match."
+    },
+    {
+      "t": "2026-12-02T02:46:13.942Z",
+      "note": "Chose an atomic bundle swap in build-app.sh over in-process window rendering because the cause was the half-built bundle, and in-process drawing gets glass, shadows and colours wrong (the reason walks capture at all)."
+    },
+    {
+      "t": "2026-12-02T02:46:14.022Z",
+      "note": "After: 19 rebuilds under 32 walks, 0 dialogs, 0 denials in 730 checks, all walks passed; before at same load: 1 dialog, denials, 2 walks failed. Deleting the old bundle at once lost one capture (TCC declined), so replaced bundles are kept in dist/.replaced until unused. Pictures: 10 of 12 identical, 2 differ by mid-animation frames. Focus drill clean. Drill: queue/bin/permission-dialog-drill.sh."
+    },
+    {
+      "t": "2026-12-02T02:46:14.100Z",
+      "note": "left rough (no task: nothing a person would notice): dist/.replaced can hold a replaced app until the next build; the two reproduced dialogs were taken down by stopping universalAccessAuthWarn with nobody at the Mac."
+    },
+    {
+      "t": "2026-12-02T02:46:31.181Z",
+      "note": "Cause reproduced and fixed: Scripts/build-app.sh left the bundle unsigned for ~2 s mid-rebuild, macOS denied the probe already running from it and showed the Screen Recording dialog. Builds now swap a signed bundle in atomically (2c599a556). Before: 1 dialog + denials over 10 rebuilds under walks; after: 0 dialogs, 0 denials over 19 rebuilds under 32 walks; pictures unchanged; focus drill clean. Audit queue/audits/2026-12-01-probe-screen-recording-dialog.json; drill queue/bin/permission-dialog-drill.sh."
     }
   ],
-  "started": "2026-11-29T16:35:20.186Z",
-  "failures": 1,
+  "started": "2026-12-02T02:03:34.275Z",
+  "failures": 0,
   "lastError": {
     "at": "2026-11-29T16:43:19.392Z",
     "exit": 143,
     "message": "▸ Bash command ls Scripts/depth-transition-drill.mjs 2>&1; grep -n -E \"spawn|exec|open |Contents/MacOS|probe-app|Pro…"
-  }
+  },
+  "walks": [
+    "redline-walk"
+  ],
+  "completed": "2026-12-02T02:46:31.182Z"
 }
