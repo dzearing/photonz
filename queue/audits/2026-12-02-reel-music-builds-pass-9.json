@@ -1,0 +1,24 @@
+{
+  "feature": "Reel music builds, pass 9: the last lever measured, and a round for your ear",
+  "epic": "video-sizzle",
+  "summary": "No change to the music this pass. Telling the model longer so the plan can choose which phrase lands on the hit was measured on 90 takes of the five genres that still miss a check, and it does not help. The twelve request round the task closes on is up on the Listen page for the first time since the muffled round was taken down.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Takes made offline with the app's own generator and arrangement code (90 raw takes, 6 seeds x 5 genres x told 0, 1 and 2 phrases longer), every phrase line start each one allows shaped, mastered and checked. Today's set is ~/Library/Caches/photonz-music-quality/sets/c13-words; 29 November's is sizzle-major.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Listen page (Project > Status & progress > Listen) and find the round 'Reel music that builds, again'.", "shot": "2026-12-02-reel-music-builds-pass-9-curves.png" },
+    { "do": "Play request 2, Epic, and listen into 40 s on both sides." },
+    { "do": "Grade each side 1 to 5 for 'would work under a product feature reel'." },
+    { "do": "Do the same for the other twelve, including request 13, Epic again, where one side is a real trailer cue." }
+  ],
+  "evaluate": [
+    "On the seven genres that meet every check (energetic, dance, fun, tense epic, dubstep, trance, electronic), does the hit land where your ear expects it?",
+    "Do the five that miss a check (the epic family and drum and bass) sound worse to you, or only to the numbers?",
+    "Is today's music closer to the hidden real cue than 29 November's?"
+  ],
+  "rough": [
+    "Seven of twelve build genres meet every check, short of the task's nine. Missing: epic (range 8.3 against 8), dark epic (a jump not set up, a dull stretch, range), emotional epic (range, a part changing mid phrase), heroic epic (no drop back, flat build), drum and bass (flat build).",
+    "A longer take does not help: the best phrase start passed every check in 2 of 30 takes at today's length, 1 of 30 one phrase longer and 0 of 30 two phrases longer. Leaving out the 'part changes mid phrase' check (every real cue fails it too): 4, 4 and 7 of 30.",
+    "Dance's two sides measure only 2.7 dB apart on their curves; it is in the round because they are made two different ways (the 29 November drop steer against today's arrangement).",
+    "On the 30 s genres the shape is mostly one climb with a step at the hit; there is no drop back because a 30 s plan has no room for one."
+  ]
+}

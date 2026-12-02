@@ -1,0 +1,52 @@
+{
+  "id": "music-for-a-product-reel-builds-a-quiet-open-a-r-reel-music-has-stopped-improving",
+  "taskId": "music-for-a-product-reel-builds-a-quiet-open-a-r",
+  "question": "Reel music has stopped improving at seven of twelve genres meeting every build check, and nothing left to try in how it is arranged moves it. How should this finish?",
+  "context": "Picture: today's twelve reel requests (blue) against 29 November (grey). Every take now hits on the cue (red dashed line) and builds by adding parts, not by muffling. The five with a red frame each miss a check: a range too wide, a build that does not climb, a jump that is not set up. Nine passes tried arranging, ranking, wording and longer takes. A new listening round is up: Reel music that builds, again.",
+  "options": [
+    {
+      "id": "a",
+      "label": "Stop here: today's music is the result",
+      "summary": "Work on this ends now. Reel music keeps the build, the hit on the cue and the bigger lift it makes today; seven of twelve genres meet every check, and the epic family and drum and bass sometimes miss one. The round Reel music that builds, again stays on the Listen page, and any note you leave there becomes its own task.",
+      "pros": [
+        "The loop stops spending about three hours a day on checks it can no longer move",
+        "Music work moves on to presets and reels, which use this music already"
+      ],
+      "cons": [
+        "Epic, dark epic, emotional epic, heroic epic and drum and bass can still come out with too wide a range or a flat build"
+      ],
+      "mitigation": "Your notes on the Listen round become tasks, so anything you hear that is wrong still gets fixed.",
+      "declines": true
+    },
+    {
+      "id": "b",
+      "label": "Close it on my grades of the round",
+      "summary": "The task waits, unworked, until you grade the round Reel music that builds, again (twelve requests, 29 November against today, plus one real cue hidden among them). It closes if nine of twelve get a 4 or 5 for would work under a product feature reel, and goes back to work on the ones you mark down if not.",
+      "pros": [
+        "Your ear decides, which is what the task asked for",
+        "Nothing is worked on until you have listened"
+      ],
+      "cons": [
+        "Nothing moves until you grade thirteen pairs, and about 130 other pairs are already waiting"
+      ],
+      "mitigation": "Grade just this round; the others can wait."
+    },
+    {
+      "id": "c",
+      "label": "Keep pushing the numbers",
+      "summary": "The loop keeps working on this until nine of twelve genres meet every check, next by changing how the music is generated (a section at a time, or a different model). Expect several more days of passes with no promise of getting there.",
+      "pros": [
+        "Aims at the full bar on every genre"
+      ],
+      "cons": [
+        "Nine passes have already tried arranging, ranking, wording and longer takes; none moved past seven of twelve",
+        "Other music work waits behind it"
+      ],
+      "mitigation": "Each pass reports what it tried so you can stop it any time."
+    }
+  ],
+  "recommended": "a",
+  "status": "pending",
+  "created": "2026-12-02T09:13:51.208Z",
+  "shot": "2026-12-02-reel-music-builds-pass-9-curves.png"
+}
