@@ -1,0 +1,100 @@
+{
+  "bodiesPerFrame" : {
+
+  },
+  "composites" : {
+    "askedToShownMedianMS" : 7.953208,
+    "askedToShownWorstMS" : 17.354208,
+    "drawMedianMS" : 7.940916,
+    "drawWorstMS" : 17.336375,
+    "pictures" : 1884
+  },
+  "date" : "2026-12-02T07:48:43Z",
+  "edits" : [
+
+  ],
+  "form" : "long",
+  "frameStepMS" : 33,
+  "head" : "unknown",
+  "machine" : "Mac16,5, 16 cores, 64GB",
+  "minutes" : 6,
+  "plays" : [
+    {
+      "dropped" : 0,
+      "firstPictureMS" : 66.57866667956114,
+      "framesDue" : 1817,
+      "framesShown" : 1817,
+      "label" : "whole",
+      "longestPassMS" : 8.966625202447176,
+      "seconds" : 60.00630733324215,
+      "worstGapMS" : 66.57866667956114
+    },
+    {
+      "dropped" : 0,
+      "framesDue" : 13,
+      "framesShown" : 13,
+      "label" : "cross dissolve at 0:21.6",
+      "seconds" : 0.4,
+      "worstGapMS" : 56.426291819661856
+    },
+    {
+      "dropped" : 0,
+      "framesDue" : 12,
+      "framesShown" : 12,
+      "label" : "push at 0:28.0",
+      "seconds" : 0.4,
+      "worstGapMS" : 42.05304151400924
+    },
+    {
+      "dropped" : 0,
+      "framesDue" : 12,
+      "framesShown" : 12,
+      "label" : "cross dissolve at 0:39.0",
+      "seconds" : 0.4,
+      "worstGapMS" : 41.66458314284682
+    },
+    {
+      "dropped" : 0,
+      "framesDue" : 12,
+      "framesShown" : 12,
+      "label" : "cross dissolve at 0:50.1",
+      "seconds" : 0.4,
+      "worstGapMS" : 44.61416695266962
+    },
+    {
+      "dropped" : 0,
+      "framesDue" : 24,
+      "framesShown" : 24,
+      "label" : "cube at 0:59.8",
+      "seconds" : 0.8,
+      "worstGapMS" : 52.68629174679518
+    },
+    {
+      "dropped" : 0,
+      "framesDue" : 12,
+      "framesShown" : 12,
+      "label" : "cross dissolve at 1:08.5",
+      "seconds" : 0.4,
+      "worstGapMS" : 39.50774995610118
+    }
+  ],
+  "scrubs" : [
+
+  ],
+  "sound" : {
+    "looks" : 60,
+    "piecesLeftOut" : 0,
+    "silentLooks" : 0,
+    "sync" : {
+      "earliestBehindMS" : -17.661875745900034,
+      "latestBehindMS" : 8.33674921344209,
+      "looks" : 60,
+      "medianBehindMS" : -1.6590841350480332,
+      "outputLatencyMS" : 1.25
+    }
+  },
+  "timeline" : [
+
+  ],
+  "walkPeakFootprintMB" : 4386.51798248291
+}

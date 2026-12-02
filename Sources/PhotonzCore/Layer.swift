@@ -2146,6 +2146,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// other layer, which is every layer written before this existed.
     public var framing: FramingLook?
 
+    /// What a person tuned on a framed recording over its look's own: the
+    /// inset, and whether a zoom grows the card to fill the frame
+    /// (`RecordingFraming.swift`). Nil is the look's own, and every layer
+    /// written before this existed.
+    public var framingChoices: FramingChoices?
+
     /// Set on the edit's backdrop, the rectangle under every picture track
     /// a framing look paints (`RecordingFraming.swift`). Nil is every other
     /// layer.
@@ -2279,6 +2285,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.pictureFade = pictureFade
         copy.keepsThroughTransitions = keepsThroughTransitions
         copy.framing = framing
+        copy.framingChoices = framingChoices
         // ...and sits on the same track.
         copy.trackID = trackID
         copy.soundTrackID = soundTrackID

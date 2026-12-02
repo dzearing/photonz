@@ -445,6 +445,14 @@ extension Layer {
            let window = zoomWindow(atDocumentTimeMS: ms, on: ZoomStage.of(self, origin: origin, canvas: canvas)) {
             shown.zoomWindow = window
         }
+        // A framed card told to fill the frame for a zoom grows with it, on
+        // the zoom's own curve (`RecordingFraming.swift`).
+        if isVisible, framing != nil, framingChoices?.zoomFillsFrame == true, takesAZoom {
+            let clock = motionClockMS(atDocumentTimeMS: ms)
+            if let zoom = zoom(atSourceMS: clock) {
+                shown = shown.cardGrown(zoom.amount(atMS: clock), origin: origin, canvas: canvas)
+            }
+        }
         if shown.isGroup {
             let inside = CGPoint(x: origin.x + frame.origin.x, y: origin.y + frame.origin.y)
             shown.children = shown.children.map {

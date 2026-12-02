@@ -23,8 +23,11 @@ import Foundation
 //   out with the rest of the drawn document (`withBlurredBackdropsShown`), so
 //   trimming or cutting a clip never leaves its copy behind.
 //
-// A zoom on a framed recording (`ClipZoom`) already zooms the picture inside
-// the card with the card staying put, so nothing here touches zooms.
+// A zoom on a framed recording (`ClipZoom`) zooms the picture inside the card
+// with the card staying put. A person may choose instead to have the card grow
+// to fill the frame while the zoom holds (`FramingChoices.zoomFillsFrame`,
+// `cardGrown`), eased on the zoom's own curve, as Screen Studio's zoom takes
+// the padding away.
 
 /// One of the ready made ways a recording is framed.
 public enum FramingLook: String, CaseIterable, Hashable, Codable, Sendable {
@@ -73,6 +76,11 @@ public enum FramingLook: String, CaseIterable, Hashable, Codable, Sendable {
         case .floating: 0.12
         }
     }
+
+    /// The insets a person may choose: none at all (the card as big as fits)
+    /// to a quarter of the frame each side, past which the card is too small
+    /// to read.
+    public static let insets: ClosedRange<Double> = 0...0.25
 
     /// The shadows the card throws, nearest first: a tight contact shadow
     /// and a wide soft lift, scaled to the card so a small card is not
@@ -133,6 +141,24 @@ public enum FramingLook: String, CaseIterable, Hashable, Codable, Sendable {
     }
 }
 
+/// What a person has tuned on one framed recording, over its look's own.
+/// Nil fields are the look's; a recording with none tuned carries none.
+public struct FramingChoices: Hashable, Codable, Sendable {
+    /// How much of the frame is left round the card on each side, as a
+    /// share of the frame (0.08 is 8%). Nil is the look's own.
+    public var inset: Double?
+    /// Whether a zoom grows the card to fill the frame, eased with the zoom,
+    /// rather than zooming the picture inside a card that stays put.
+    public var zoomFillsFrame: Bool?
+
+    public init(inset: Double? = nil, zoomFillsFrame: Bool? = nil) {
+        self.inset = inset
+        self.zoomFillsFrame = zoomFillsFrame == true ? true : nil
+    }
+
+    var isEmpty: Bool { inset == nil && zoomFillsFrame != true }
+}
+
 /// What makes a layer the edit's backdrop.
 public struct EditBackdrop: Hashable, Codable, Sendable {
     /// The look it was painted for.
@@ -173,11 +199,14 @@ extension Layer {
     /// This clip framed as `look` would have it on a frame of `canvas`.
     mutating func frame(as look: FramingLook, canvas: CGSize) {
         let aspect = pictureAspect(canvas: canvas)
-        let room = CGRect(origin: .zero, size: canvas).insetBy(dx: canvas.width * look.inset,
-                                                               dy: canvas.height * look.inset)
+        let inset = CGFloat(framingChoices?.inset ?? Double(look.inset))
+        let room = CGRect(origin: .zero, size: canvas).insetBy(dx: canvas.width * inset,
+                                                               dy: canvas.height * inset)
         frame = Self.fitted(aspect: aspect, in: room)
         style.cornerRadius = FramingLook.cornerRadius(for: frame)
         style.shadows = look.shadows(for: frame)
+        // A floating look's tilt goes with it when a flat look takes over.
+        if framing?.drift != nil, look.drift == nil { turn3D = nil }
         removeFramingDrift()
         if let drift = look.drift, let time {
             let timing = MotionTiming(startMS: time.sourceInMS, durationMS: max(1, time.lengthMS))
@@ -207,6 +236,44 @@ extension Layer {
         if framing?.drift != nil { turn3D = nil }
         removeFramingDrift()
         framing = nil
+        framingChoices = nil
+    }
+
+    /// This clip's tuned choices changed, with none left behind when every
+    /// one is back to the look's own.
+    mutating func changeFramingChoices(_ change: (inout FramingChoices) -> Void) {
+        var choices = framingChoices ?? FramingChoices()
+        change(&choices)
+        choices.zoomFillsFrame = choices.zoomFillsFrame == true ? true : nil
+        framingChoices = choices.isEmpty ? nil : choices
+    }
+
+    /// The card grown `amount` of the way to filling the frame (0 is the
+    /// card, 1 as big as fits in the frame): square, unshadowed and flat by
+    /// the end, so at the top of a zoom it reads as the recording full frame.
+    /// Put on the drawn clip only, at `origin` on a canvas `canvas` big.
+    func cardGrown(_ amount: Double, origin: CGPoint, canvas: CGSize) -> Layer {
+        let p = CGFloat(min(1, max(0, amount)))
+        guard p > 0, frame.width > 0, frame.height > 0 else { return self }
+        let room = CGRect(x: -origin.x, y: -origin.y, width: canvas.width, height: canvas.height)
+        let full = Self.fitted(aspect: frame.width / frame.height, in: room, wholePoints: false)
+        var grown = self
+        grown.frame = CGRect(x: frame.minX + (full.minX - frame.minX) * p,
+                             y: frame.minY + (full.minY - frame.minY) * p,
+                             width: frame.width + (full.width - frame.width) * p,
+                             height: frame.height + (full.height - frame.height) * p)
+        grown.style.cornerRadius = style.cornerRadius * (1 - p)
+        grown.style.shadows = style.shadows.map { shadow in
+            var faded = shadow
+            faded.opacity = shadow.opacity * Double(1 - p)
+            return faded
+        }
+        if var turn = turn3D {
+            turn.rotationX *= Double(1 - p)
+            turn.rotationY *= Double(1 - p)
+            grown.turn3D = turn
+        }
+        return grown
     }
 
     private mutating func removeFramingDrift() {
@@ -293,6 +360,52 @@ extension PhotonzDocument {
         return self != before
     }
 
+    /// The inset round these framed recordings' cards set to `share` of the
+    /// frame (held to `FramingLook.insets`), or back to each look's own when
+    /// nil. A recording that is not framed is left alone. False when nothing
+    /// changed.
+    @discardableResult
+    public mutating func setFramingInset(_ share: Double?, clips: [UUID]) -> Bool {
+        let before = self
+        let canvas = canvasSize
+        let held = share.map { min(max($0, FramingLook.insets.lowerBound), FramingLook.insets.upperBound) }
+        for id in clips {
+            guard let look = layer(id: id)?.framing else { continue }
+            updateLayer(id: id) { clip in
+                clip.changeFramingChoices { $0.inset = held }
+                clip.frame(as: look, canvas: canvas)
+            }
+        }
+        return self != before
+    }
+
+    /// Whether a zoom on these framed recordings grows the card to fill the
+    /// frame. False when nothing changed.
+    @discardableResult
+    public mutating func setFramingZoomFillsFrame(_ on: Bool, clips: [UUID]) -> Bool {
+        let before = self
+        for id in clips where layer(id: id)?.framing != nil {
+            updateLayer(id: id) { clip in clip.changeFramingChoices { $0.zoomFillsFrame = on } }
+        }
+        return self != before
+    }
+
+    /// The backdrop stretched or shortened to run from the start of the edit
+    /// to its end: the written duration where there is one, else where the
+    /// last thing other than the backdrop ends. Run after every edit, so a
+    /// clip laid in after the look was chosen never sits on black and the
+    /// backdrop never holds an edit open past its last clip. False when it
+    /// already spans it, or there is none.
+    @discardableResult
+    public mutating func keepBackdropSpanningTheEdit() -> Bool {
+        guard let backdrop = backdropLayer else { return false }
+        let end = durationMS ?? (allLayers.filter { $0.backdrop == nil }.compactMap { $0.time?.outMS }.max() ?? 0)
+        let length = max(LayerTime.shortestMS, end)
+        guard backdrop.time?.inMS != 0 || backdrop.time?.outMS != length else { return false }
+        updateLayer(id: backdrop.id) { $0.time = LayerTime(inMS: 0, outMS: length) }
+        return true
+    }
+
     /// The edit's backdrop painted as `look`, made if there is none: a
     /// rectangle filling the frame for the whole edit, on its own track under
     /// every picture track.
@@ -308,12 +421,8 @@ extension PhotonzDocument {
                 layer.content = .annotation(shape)
                 layer.frame = box
                 layer.backdrop = marker
-                if let time = layer.time {
-                    layer.time = LayerTime(inMS: 0, outMS: max(time.outMS, length))
-                } else {
-                    layer.time = LayerTime(inMS: 0, outMS: length)
-                }
             }
+            keepBackdropSpanningTheEdit()
             return
         }
         var layer = Layer(name: EditBackdrop.trackName, content: .annotation(shape), frame: box)
@@ -327,6 +436,7 @@ extension PhotonzDocument {
         layer.trackID = addTrack(.video, at: under, named: EditBackdrop.trackName)
         layers.insert(layer, at: 0)
         restackByTracks()
+        keepBackdropSpanningTheEdit()
     }
 
     /// The backdrop and its track taken away.

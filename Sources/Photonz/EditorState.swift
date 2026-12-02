@@ -6297,6 +6297,10 @@ final class EditorState {
             document.keepAlignmentGuidesMeasured(since: was, picture: guidePicture)
             document.keepMeasureNamesInStep(since: was)
             document.dropTracksEmptied(since: was)
+            // A framing backdrop runs the whole edit however long it has
+            // grown or shrunk, so a clip laid in later never sits on black
+            // (`RecordingFraming.swift`).
+            document.keepBackdropSpanningTheEdit()
         }) {
             report = history?.record(prepared) ?? EditReport()
         }

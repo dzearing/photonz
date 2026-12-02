@@ -121,9 +121,11 @@ struct RecordingFramingTests {
         // Framing it again replaces its drift keys rather than stacking more.
         document.frameRecordings(.floating, clips: [one.id])
         #expect(document.layer(id: one.id)?.motions?.count == 2)
-        // A flat look takes the drift away.
+        // A flat look takes the drift away, and the tilt with it.
         document.frameRecordings(.cleanLight, clips: [one.id])
         #expect(document.layer(id: one.id)?.motions == nil)
+        #expect(document.layer(id: one.id)?.turn3D == nil)
+        #expect(document.drawn(atTimeMS: 3000).layers.first { $0.id == one.id }?.turn3D == nil)
     }
 
     @Test("Blurred draws a soft, dimmed copy of the framed recording filling the frame behind its card")
@@ -164,6 +166,130 @@ struct RecordingFramingTests {
         #expect(blurred.layers.first { $0.id == Layer.blurredBackdropID(of: one.id) }?.zoomWindow == nil)
     }
 
+    @Test("The inset is tunable per recording, kept when the look changes, and held to a sensible range")
+    func tunableInset() throws {
+        var (document, one, two) = Self.edit()
+        document.frameRecordings(.cleanLight)
+        let lookOwn = try #require(document.layer(id: one.id)?.frame)
+        let changed = document.setFramingInset(0.16, clips: [one.id])
+        #expect(changed)
+        let tighter = try #require(document.layer(id: one.id))
+        #expect(tighter.framing == .cleanLight)
+        #expect(tighter.framingChoices?.inset == 0.16)
+        #expect(tighter.frame.height < lookOwn.height)
+        #expect(abs(tighter.frame.height - Self.canvas.height * (1 - 2 * 0.16)) <= 1)
+        #expect(abs(tighter.frame.midX - Self.canvas.width / 2) <= 1)
+        #expect(tighter.style.cornerRadius == FramingLook.cornerRadius(for: tighter.frame))
+        #expect(document.layer(id: two.id)?.frame == lookOwn, "only the clip asked for")
+        // Another look keeps the inset a person chose.
+        document.frameRecordings(.deepDark, clips: [one.id])
+        #expect(document.layer(id: one.id)?.frame == tighter.frame)
+        // Held between nothing and a quarter of the frame.
+        document.setFramingInset(0.9, clips: [one.id])
+        #expect(document.layer(id: one.id)?.framingChoices?.inset == FramingLook.insets.upperBound)
+        document.setFramingInset(-1, clips: [one.id])
+        #expect(document.layer(id: one.id)?.framingChoices?.inset == 0)
+        #expect(document.layer(id: one.id)?.frame.height == 1080)
+        // Nil is the look's own again, and leaves no choices behind.
+        document.setFramingInset(nil, clips: [one.id])
+        #expect(document.layer(id: one.id)?.frame == lookOwn)
+        #expect(document.layer(id: one.id)?.framingChoices == nil)
+        // An unframed recording has no inset to tune.
+        document.frameRecordings(nil, clips: [two.id])
+        let unframedChanged = document.setFramingInset(0.1, clips: [two.id])
+        #expect(!unframedChanged)
+    }
+
+    @Test("A zoom can grow the card to fill the frame, eased with the zoom, then settle back")
+    func zoomFillsTheFrame() throws {
+        var (document, one, _) = Self.edit()
+        document.frameRecordings(.floating, clips: [one.id])
+        document.updateLayer(id: one.id) {
+            // On the recording's clock, which this clip starts 1 s into: the
+            // edit's 2 s to 5 s.
+            $0.zooms = [ClipZoom(startMS: 3000, endMS: 6000, easeInMS: 700, easeOutMS: 700, scale: 2)]
+        }
+        let card = try #require(document.layer(id: one.id))
+        let changed = document.setFramingZoomFillsFrame(true, clips: [one.id])
+        #expect(changed)
+        #expect(document.layer(id: one.id)?.framingChoices?.zoomFillsFrame == true)
+        #expect(document.layer(id: one.id)?.frame == card.frame, "the card itself is untouched")
+
+        func shown(_ ms: Int) throws -> Layer {
+            try #require(document.drawn(atTimeMS: ms).layers.first { $0.id == one.id })
+        }
+        // Before the zoom: the card as framed.
+        #expect(try shown(1000).frame == card.frame)
+        // Held: as big as fits in the frame, square, no shadow, flat, and the
+        // picture still zoomed inside it.
+        let held = try shown(3500)
+        let full = Layer.fitted(aspect: card.frame.width / card.frame.height,
+                                in: CGRect(origin: .zero, size: Self.canvas), wholePoints: false)
+        #expect(abs(held.frame.height - full.height) < 1.5 && abs(held.frame.width - full.width) < 1.5)
+        #expect(abs(held.frame.midX - Self.canvas.width / 2) < 1 && abs(held.frame.midY - Self.canvas.height / 2) < 1)
+        #expect(held.style.cornerRadius < 0.5)
+        #expect(held.style.shadows.allSatisfy { $0.opacity < 0.01 })
+        #expect(abs(held.turn3D?.rotationX ?? 0) < 0.01 && abs(held.turn3D?.rotationY ?? 0) < 0.01)
+        #expect(held.zoomWindow != nil)
+        // On the way in: between the two, growing every step.
+        var last = card.frame.width
+        for ms in stride(from: 2050, through: 2650, by: 100) {
+            let width = try shown(ms).frame.width
+            #expect(width > last && width < full.width + 0.5)
+            last = width
+        }
+        // After: back to the card.
+        #expect(try shown(5500).frame == card.frame)
+        // Off again: the card stays put through the zoom.
+        document.setFramingZoomFillsFrame(false, clips: [one.id])
+        #expect(try shown(3500).frame == card.frame)
+        #expect(document.layer(id: one.id)?.framingChoices == nil)
+    }
+
+    @Test("The backdrop spans the whole edit as it grows and shrinks, so a clip added later never sits on black")
+    func backdropFollowsTheEdit() throws {
+        var (document, _, _) = Self.edit()
+        document.durationMS = nil
+        document.frameRecordings(.deepDark)
+        #expect(document.backdropLayer?.time?.outMS == 12_000)
+        // A clip laid in after the look was chosen.
+        document.layers.append(Self.recording(inMS: 12_000, lengthMS: 6000, name: "Three"))
+        let stretched = document.keepBackdropSpanningTheEdit()
+        #expect(stretched)
+        #expect(document.backdropLayer?.time?.inMS == 0 && document.backdropLayer?.time?.outMS == 18_000)
+        #expect(document.drawn(atTimeMS: 15_000).layers.first { $0.backdrop != nil }?.isVisible == true)
+        // Nothing to do when it already spans it.
+        let again = document.keepBackdropSpanningTheEdit()
+        #expect(!again)
+        // The edit shortened: the backdrop does not hold it open.
+        document.layers.removeAll { $0.name == "Three" || $0.name == "Two" }
+        document.keepBackdropSpanningTheEdit()
+        #expect(document.backdropLayer?.time?.outMS == 6000)
+        #expect(document.documentDurationMS == 6000)
+        // A written duration is the edit's length.
+        document.durationMS = 9000
+        document.keepBackdropSpanningTheEdit()
+        #expect(document.backdropLayer?.time?.outMS == 9000)
+    }
+
+    @Test("set_framing takes an inset and a zoom choice")
+    func agentChoices() throws {
+        var (document, one, _) = Self.edit()
+        let request = try AgentTools.framingRequest("set_framing", [
+            "look": .string("deepDark"), "inset": .number(15), "zoom": .string("fill"),
+        ], document: nil).get()
+        guard case .setFraming(_, let call) = request else { Issue.record("not set_framing"); return }
+        #expect(call.insetPercent == 15 && call.zoomFillsFrame == true)
+        _ = document.agentSetFraming(call)
+        let card = try #require(document.layer(id: one.id))
+        #expect(card.framingChoices?.inset == 0.15 && card.framingChoices?.zoomFillsFrame == true)
+        // Wrong words are refused in words.
+        let bad = AgentTools.framingRequest("set_framing", ["look": .string("deepDark"), "zoom": .string("sideways")],
+                                            document: nil)
+        guard case .failure(let error) = bad else { Issue.record("took a bad zoom word"); return }
+        #expect(error.message.contains("inside") && error.message.contains("fill"))
+    }
+
     @Test("No look takes the framing off: the recording fills the frame again and the backdrop goes with the last one")
     func unframing() throws {
         var (document, one, two) = Self.edit()
@@ -199,5 +325,9 @@ struct RecordingFramingTests {
         let layer = Self.recording()
         let json = String(decoding: try JSONEncoder().encode(layer), as: UTF8.self)
         #expect(!json.contains("framing") && !json.contains("backdrop"))
+        var tuned = layer
+        tuned.framingChoices = FramingChoices(inset: 0.1, zoomFillsFrame: true)
+        let read = try JSONDecoder().decode(Layer.self, from: JSONEncoder().encode(tuned))
+        #expect(read.framingChoices == tuned.framingChoices)
     }
 }

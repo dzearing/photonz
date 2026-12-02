@@ -32,4 +32,19 @@ extension EditorState {
         perform { $0.frameRecordings(look, clips: ids) }
         documentMomentChanged()
     }
+
+    /// The room round one framed recording's card, as a share of the frame,
+    /// or back to its look's own.
+    func setFramingInset(_ share: Double?, onClip id: UUID) {
+        guard !isClipLocked(id) else { return }
+        perform { $0.setFramingInset(share, clips: [id]) }
+        documentMomentChanged()
+    }
+
+    /// Whether a zoom on one framed recording grows its card to fill the frame.
+    func setFramingZoomFillsFrame(_ on: Bool, onClip id: UUID) {
+        guard !isClipLocked(id) else { return }
+        perform { $0.setFramingZoomFillsFrame(on, clips: [id]) }
+        documentMomentChanged()
+    }
 }

@@ -23813,3 +23813,10 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - New: `RecordingFraming.swift` (five looks, `frameRecordings`, a Backdrop track and rectangle painted by the look with grain, blurred copies drawn at draw time), `AgentFraming.swift` (`set_framing`), `Layer.framing` / `Layer.backdrop`, Frame row beside Clicks (`FramingRows.swift`, flag `next-recording-framing`, on in Next). Walk `a-recording-framed-on-a-backdrop-walk`; drill `Scripts/framing-drill.mjs`.
 - Perf note: the composite path gains one full-frame rectangle (mesh or live paint, grain) and, for Blurred only, one blurred full-frame copy per framed recording on screen. Not yet timed on the reference edit; that is on the task.
 - Next on the task: zoom that grows the card to full frame, chrome trim, picture backdrop, tunable inset, perf numbers, references beside the reel, backdrop following the edit's length.
+
+## 2026-12-02 — recordings framed on a backdrop, slice 2 (screen-recordings-sit-on-a-designed-backdrop-no)
+
+- New: `FramingChoices` on a framed recording (`Layer.framingChoices`): a tunable inset (0 to 25% of the frame, kept across looks) and `zoomFillsFrame`, which grows the card to fit the frame while a zoom holds, on the zoom's own curve, easing corners, shadow and tilt away (`Layer.cardGrown`, called from `withZoomShown`). Panel rows Inset and Zooms under Frame; `set_framing` takes `inset` (percent) and `zoom` (inside or fill); read_document gives `framingInset` and `framingZoom`.
+- Fixed: the backdrop now spans the whole edit after every edit (`keepBackdropSpanningTheEdit`, run in `EditorState.perform`), so clips added later never sit on black and the backdrop never holds an edit open; switching from Floating 3D to a flat look now drops the tilt.
+- Perf (6 minute reference edit, a minute at 1x, Scripts/perf/walks/framing-play-*): draw median 6.6 ms plain, 6.3 Deep Dark, 7.9 Blurred; worst 13.5 / 36.7 (one spike) / 17.3 ms.
+- Still open: window chrome trim, picture backdrop in one step, the reel beside a Screen Studio or Apple reference.

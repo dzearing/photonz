@@ -13,10 +13,16 @@ public struct AgentFramingCall: Hashable, Sendable {
     public var look: FramingLook?
     /// The clips' ids as read_document gives them. Nil is every recording.
     public var clips: [String]?
+    /// The card's inset each side as a percent of the frame. Nil leaves it.
+    public var insetPercent: Double?
+    /// Whether a zoom grows the card to fill the frame. Nil leaves it.
+    public var zoomFillsFrame: Bool?
 
-    public init(look: FramingLook?, clips: [String]? = nil) {
+    public init(look: FramingLook?, clips: [String]? = nil, insetPercent: Double? = nil, zoomFillsFrame: Bool? = nil) {
         self.look = look
         self.clips = clips
+        self.insetPercent = insetPercent
+        self.zoomFillsFrame = zoomFillsFrame
     }
 }
 
@@ -44,6 +50,10 @@ extension PhotonzDocument {
         let targets = ids ?? frameableRecordingIDs
         guard !targets.isEmpty else { return fail("there is no recording on the timeline to frame.") }
         frameRecordings(call.look, clips: targets)
+        if call.look != nil {
+            if let percent = call.insetPercent { setFramingInset(percent / 100, clips: targets) }
+            if let fills = call.zoomFillsFrame { setFramingZoomFillsFrame(fills, clips: targets) }
+        }
         return .success(targets)
     }
 }
@@ -61,6 +71,10 @@ extension AgentTools {
                          "description": "cleanLight: pastel gradient. deepDark: navy and violet. aurora: moving light. blurred: a soft dim copy of the recording. floating: pastel, the card tilted and drifting in 3D. none: back to filling the frame."],
                 "clips": ["type": "array", "items": ["type": "string"],
                           "description": "The recordings' layer ids from read_document's tracks. Every recording when left out."],
+                "inset": ["type": "number",
+                          "description": "Room left round the card on each side, as a percent of the frame, 0 to 25. Each look has its own (about 8); left out keeps what the clip has."],
+                "zoom": ["type": "string", "enum": ["inside", "fill"],
+                         "description": "inside: a zoom zooms the picture inside the card, which stays put (the default). fill: the card grows to fill the frame while a zoom holds, eased with it."],
             ], required: ["look"])),
     ]
 
@@ -89,7 +103,24 @@ extension AgentTools {
             clips = items.compactMap(\.stringValue)
             if clips?.isEmpty == true { clips = nil }
         }
-        return .success(.setFraming(document: document, call: AgentFramingCall(look: look, clips: clips)))
+        var inset: Double?
+        if let given = args["inset"] {
+            guard case .number(let percent) = given, percent.isFinite else {
+                return .failure(AgentToolError("set_framing: inset is a percent of the frame, 0 to 25."))
+            }
+            inset = percent
+        }
+        var fills: Bool?
+        if let given = args["zoom"] {
+            switch given.stringValue?.lowercased() {
+            case "inside": fills = false
+            case "fill": fills = true
+            default:
+                return .failure(AgentToolError("set_framing: zoom is inside (the picture zooms in the card) or fill (the card grows to fill the frame)."))
+            }
+        }
+        return .success(.setFraming(document: document, call: AgentFramingCall(look: look, clips: clips,
+                                                                                 insetPercent: inset, zoomFillsFrame: fills)))
     }
 
     static var framingWords: String { FramingLook.allCases.map(\.rawValue).joined(separator: ", ") }

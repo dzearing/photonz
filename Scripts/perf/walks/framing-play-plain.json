@@ -1,0 +1,24 @@
+{
+  "out": "/tmp/photonz-playtest/framing-play-plain",
+  "clock": 300,
+  "seed": "Playback cost of framing, the before: the 6 minute reference edit as it opens, played a minute from 0:15 at 1x at Next defaults, frames due against frames shown. Its pair framing-play-deep-dark and framing-play-blurred frame every recording first. Run by hand (Scripts/playtest.sh), never in the walk set.",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "referenceEdit": 6
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "speed",
+      "measure": "play",
+      "fromMS": 15000,
+      "seconds": 60,
+      "form": "long"
+    }
+  ]
+}

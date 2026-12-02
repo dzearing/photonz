@@ -2,31 +2,238 @@
   "out": "/tmp/photonz-playtest/a-recording-framed-on-a-backdrop-walk",
   "setup": {
     "timelineOpen": true,
-    "forget": ["all"]
+    "forget": [
+      "all"
+    ]
   },
   "steps": [
-    { "do": "action", "action": "openSampleRecording" },
-    { "do": "wait", "seconds": 2.0 },
-    { "do": "action", "action": "videoPause" },
-    { "do": "tool", "tool": "select" },
-    { "do": "clickRuler", "seconds": 1.5 },
-    { "do": "wait", "seconds": 0.4 },
-    { "do": "click", "at": [900, 600] },
-    { "do": "wait", "seconds": 0.4 },
-    { "do": "snapshot", "name": "0-recording-between-bars" },
-    { "do": "panelMenu", "menu": "Frame", "at": ["centre"], "choose": "Clean Light" },
-    { "do": "wait", "seconds": 0.6 },
-    { "do": "snapshot", "name": "1-clean-light" },
-    { "do": "panelMenu", "menu": "Frame", "at": ["centre"], "choose": "Deep Dark" },
-    { "do": "wait", "seconds": 0.6 },
-    { "do": "snapshot", "name": "2-deep-dark" },
-    { "do": "panelMenu", "menu": "Frame", "at": ["centre"], "choose": "Floating 3D" },
-    { "do": "wait", "seconds": 0.6 },
-    { "do": "snapshot", "name": "3-floating" },
-    { "do": "panelMenu", "menu": "Frame", "at": ["centre"], "choose": "None" },
-    { "do": "wait", "seconds": 0.6 },
-    { "do": "snapshot", "name": "4-none-again" },
-    { "do": "describe", "stage": "5-done", "note": "Frame on the recording's Properties: Clean Light, Deep Dark and Floating 3D each make it a rounded card with a shadow on a Backdrop track's gradient; None puts it back between the bars and takes the Backdrop track away" },
-    { "do": "panel", "stage": "6-panel" }
+    {
+      "do": "action",
+      "action": "openSampleRecording"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 1.5
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "click",
+      "at": [
+        900,
+        600
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "snapshot",
+      "name": "0-recording-between-bars"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Frame",
+      "at": [
+        "centre"
+      ],
+      "choose": "Clean Light"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "1-clean-light"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Frame",
+      "at": [
+        "centre"
+      ],
+      "choose": "Deep Dark"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "2-deep-dark"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Frame",
+      "at": [
+        "centre"
+      ],
+      "choose": "Floating 3D"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "3-floating"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Frame",
+      "at": [
+        "centre"
+      ],
+      "choose": "Deep Dark"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Inset",
+      "at": [
+        "centre"
+      ],
+      "choose": "15%"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "3b-inset-15"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Zooms",
+      "at": [
+        "centre"
+      ],
+      "choose": "Fill Frame"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "action",
+      "action": "zoomAddAtPlayhead"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 1.2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "3c-before-the-zoom"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 1.85
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "3c2-card-growing"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 3.0
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "3d-zoom-fills-the-frame"
+    },
+    {
+      "do": "describe",
+      "stage": "3e-zoom-fills",
+      "note": "Deep Dark with Inset 15% leaves a wider margin round the card; with Zooms set to Fill Frame, a zoom added at 1.5 s grows the card to fill the frame while it holds (3 s), square and without its shadow, and it is the card again before it (1.2 s)"
+    },
+    {
+      "do": "key",
+      "key": "escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 1.5
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "click",
+      "at": [
+        900,
+        600
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Frame",
+      "at": [
+        "centre"
+      ],
+      "choose": "None"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "4-none-again"
+    },
+    {
+      "do": "describe",
+      "stage": "5-done",
+      "note": "Frame on the recording's Properties: Clean Light, Deep Dark and Floating 3D each make it a rounded card with a shadow on a Backdrop track's gradient; None puts it back between the bars and takes the Backdrop track away"
+    },
+    {
+      "do": "panel",
+      "stage": "6-panel"
+    }
   ]
 }

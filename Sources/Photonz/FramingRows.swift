@@ -6,7 +6,8 @@ import SwiftUI
 ///
 /// One dropdown: None, then the five looks, then the same look on every
 /// recording in the edit. Screen Studio's background picker, as a label and
-/// value row.
+/// value row. Once framed, two more: how much room is left round the card
+/// (Inset), and whether a zoom grows the card to fill the frame (Zooms).
 struct FramingRows: View {
     @Environment(EditorState.self) private var editorState
     let clipID: UUID
@@ -18,6 +19,29 @@ struct FramingRows: View {
             VideoKit.DropdownRow(label: "Frame", value: current?.title ?? "None", choices: choices(current, everyCount))
                 .playtestField("Frame")
                 .panelHelp("Show the recording as a card on a backdrop, with no black bars")
+            if let current, let clip = editorState.document?.layer(id: clipID) {
+                let percent = Self.percent(clip.framingChoices?.inset ?? Double(current.inset))
+                let lookOwn = Self.percent(Double(current.inset))
+                VideoKit.DropdownRow(
+                    label: "Inset", value: "\(percent)%",
+                    choices: .picking(Array(Set(Self.insetStops + [percent, lookOwn])).sorted(), current: percent,
+                                      title: { "\($0)%" }) { picked in
+                        // The look's own percent is the look's own again,
+                        // so a later look brings its own inset.
+                        editorState.setFramingInset(picked == lookOwn ? nil : Double(picked) / 100, onClip: clipID)
+                    })
+                    .playtestField("Inset")
+                    .panelHelp("Room round the card on each side")
+                let fills = clip.framingChoices?.zoomFillsFrame == true
+                VideoKit.DropdownRow(
+                    label: "Zooms", value: fills ? "Fill Frame" : "Inside Card",
+                    choices: [
+                        .item("Inside Card", isOn: !fills) { editorState.setFramingZoomFillsFrame(false, onClip: clipID) },
+                        .item("Fill Frame", isOn: fills) { editorState.setFramingZoomFillsFrame(true, onClip: clipID) },
+                    ])
+                    .playtestField("Zooms")
+                    .panelHelp("Zoom inside the card, or grow it to fill the frame")
+            }
             Rectangle()
                 .fill(VideoKit.Palette.line)
                 .frame(height: 1)
@@ -25,6 +49,11 @@ struct FramingRows: View {
                 .padding(.bottom, 4)
         }
     }
+
+    /// The insets the row offers, as whole percents of the frame.
+    static let insetStops = [0, 4, 6, 8, 10, 12, 15, 20, 25]
+
+    static func percent(_ share: Double) -> Int { Int((share * 100).rounded()) }
 
     private func choices(_ current: FramingLook?, _ everyCount: Int) -> [VideoKit.Choice] {
         var rows: [VideoKit.Choice] = [

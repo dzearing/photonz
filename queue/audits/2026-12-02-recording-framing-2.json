@@ -1,0 +1,29 @@
+{
+  "feature": "Recordings framed on a backdrop: inset, zooms that fill the frame, a backdrop that follows the edit",
+  "epic": "video-sizzle",
+  "summary": "A framed recording now has an Inset you can choose (0 to 25 percent of the frame) and a Zooms choice: Inside Card keeps the card still and zooms the picture, Fill Frame grows the card to fill the frame while a zoom holds, easing its corners, shadow and tilt away. The backdrop now always runs the whole edit, so a clip added later never sits on black. Switching from Floating 3D to a flat look no longer leaves the card tilted.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Pictures are real window captures from the walk a-recording-framed-on-a-backdrop-walk on the probe. Playback cost was measured with the walks Scripts/perf/walks/framing-play-plain, -deep-dark and -blurred on the 6 minute reference edit (results in queue/audits/2026-12-02-recording-framing-2/).",
+  "switched": {},
+  "try": [
+    { "do": "Open a screen recording as a video, click it on the canvas, and in Properties choose Frame > Deep Dark." },
+    { "do": "Open Inset and choose 15%.", "shot": "2026-12-02-recording-framing-2/walk-3b-inset-15-sc.png" },
+    { "do": "Open Zooms and choose Fill Frame." },
+    { "do": "With the playhead on the recording, choose Clip > Add Zoom, then drag the playhead slowly into the zoom.", "shot": "2026-12-02-recording-framing-2/walk-3c2-card-growing-sc.png" },
+    { "do": "Stop the playhead in the middle of the zoom: the recording fills the frame.", "shot": "2026-12-02-recording-framing-2/walk-3d-zoom-fills-the-frame-sc.png" },
+    { "do": "Put another recording after the last clip on V1 and play into it: the backdrop is under it too." },
+    { "do": "Choose Frame > Floating 3D, then Frame > Clean Light: the card lies flat again." }
+  ],
+  "evaluate": [
+    "Does Fill Frame feel like Screen Studio's zoom, the padding going away as the camera leans in?",
+    "Is 0 to 25 percent the right range for Inset, and are the steps in the list the ones you would pick?",
+    "Should Same Look on All Recordings also copy the Inset and Zooms choices, or only the look?",
+    "Is Zooms the right word for the row, beside the Zoom section's own Zoom amount row?"
+  ],
+  "rough": [
+    "No mock covers this surface; Inset and Zooms are label and value rows under Frame, shown only once a recording is framed (UX-PATTERNS §4).",
+    "Playback cost on the 6 minute reference edit, one minute at 1x from 0:15: draw median 6.6 ms plain, 6.3 ms Deep Dark, 7.9 ms Blurred; worst 13.5, 36.7 and 17.3 ms; frames dropped 0, 1 and 0 of about 1817. One run each, so the Deep Dark worst is one spike, not a trend.",
+    "The reference edit has its own Moving Background track above the new Backdrop, so a look's backdrop and Blurred's copies are hidden under it there. On a plain recording they show as intended.",
+    "Fill Frame grows the card to as big as fits, not to cover: a recording of another shape than the video still shows a margin of backdrop at two edges at the top of the zoom.",
+    "Still not built, so the task stays open: a window chrome trim, a picture as the backdrop in one step, and the reel beside a Screen Studio or Apple film reference."
+  ]
+}

@@ -234,6 +234,12 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var captions: CaptionsRead?
         /// A recording framed as a card, the look set_framing gave it.
         public var framing: String?
+        /// The framed card's inset each side, as a percent of the frame,
+        /// where it was tuned away from the look's own (set_framing inset).
+        public var framingInset: Double?
+        /// "fill" where a zoom grows the framed card to fill the frame
+        /// (set_framing zoom); left out where the zoom stays inside the card.
+        public var framingZoom: String?
         /// Set on the edit's backdrop: the look it is painted for.
         public var backdrop: String?
     }
@@ -748,6 +754,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         node.title = title(of: layer, in: document)
         node.captions = captions(of: layer)
         node.framing = layer.framing?.rawValue
+        node.framingInset = layer.framingChoices?.inset.map { ($0 * 1000).rounded() / 10 }
+        node.framingZoom = layer.framingChoices?.zoomFillsFrame == true ? "fill" : nil
         node.backdrop = layer.backdrop?.look.rawValue
         if document.hasKeyClock {
             let empty = document.clipKeyMarks(layerID: layer.id).filter(\.isHollow).map { seconds($0.documentMS) }
