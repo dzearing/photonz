@@ -1,0 +1,41 @@
+{
+  "product": "Excalidraw",
+  "lengthSeconds": 30,
+  "music": "make_music take 1: playful pizzicato, marimba, ukulele, snaps; 120 bpm; bars at 1.954 + 2n; peak asked at 21.75, hit found at 21.46",
+  "brief": {
+    "for": "Anyone who thinks with a pen: developers, PMs and designers who whiteboard an idea before they build it.",
+    "feel": "I could sketch my idea right now, in seconds, and it would look charming rather than corporate.",
+    "shotList": [
+      {"shot": "Diagram built live: box, label, circle, arrow (recording 5-11 s)", "change": 3, "unique": 2, "real": 3, "glance": 3, "total": 11, "role": "hero"},
+      {"shot": "Finished diagram Idea -> Sketch -> Ship it, then the whole canvas flips dark (s03 then s05)", "change": 3, "unique": 2, "real": 3, "glance": 3, "total": 11, "role": "reveal (number one hero, withheld)"},
+      {"shot": "The hand-drawn line itself, close up (s02 at 4K)", "change": 1, "unique": 3, "real": 3, "glance": 3, "total": 10, "role": "hero"},
+      {"shot": "Typing a label straight onto a shape (recording 11-14 s)", "change": 2, "unique": 1, "real": 3, "glance": 3, "total": 9, "role": "build"},
+      {"shot": "One style panel for everything picked (s04)", "change": 1, "unique": 2, "real": 3, "glance": 1, "total": 7, "role": "build"},
+      {"shot": "Welcome screen, Pick a tool and start drawing (s01)", "change": 1, "unique": 1, "real": 3, "glance": 2, "total": 7, "role": "cut (logo kept for the end card only)"},
+      {"shot": "Toolbar row of tools", "change": 0, "unique": 1, "real": 3, "glance": 1, "total": 5, "role": "cut"}
+    ],
+    "ideas": {
+      "picked": "Idea -> Sketch -> Ship it: the reel is the diagram's own three words. It opens on the word Idea being typed into a box and the whole film builds the very diagram it ends on, so the reveal is the finished drawing.",
+      "turnedDown": [
+        "One arrow that travels through every scene, pointing from shot to shot: the product's arrow is a thin 1 px line at reel size and carries no meaning on its own.",
+        "The old way failing (a stiff vector diagram) then the sketchy one: needs a mock of another tool, which fails the 'real' test and the captures have nothing of it."
+      ]
+    }
+  },
+  "idea": "Idea -> Sketch -> Ship it: the film draws the diagram it ends on.",
+  "opening": "Frame 1 is the first box being dragged out, 2.4x full frame, then 'Idea' typed into it.",
+  "endCard": "White Excalidraw canvas, the violet Excalidraw mark (cut from the capture) springing in, 'Sketch it in seconds.' and 'excalidraw.com', on the final bars; camera creeps in.",
+  "beats": [
+    {"seconds": [0, 2.5], "bar": "0-1", "section": "hook", "shows": "recording: the first box being drawn, zoomed 2.4x on it, 'Idea' typed", "moves": "the box grows out of nothing, the cursor types", "camera": "clip pushes 100 to 115 percent", "words": "", "handover": "cutOnAction", "why": "cut the moment the label lands; the next shot is the next stroke (the circle)"},
+    {"seconds": [2.5, 5.0], "bar": "1-2", "section": "build", "shows": "'Sketchy on purpose.' left on the drafting-paper set; the circle being drawn and 'Sketch' typed, cropped to a floating card on the right", "moves": "card slides in from the right (ease out expo), words mask up line by line", "camera": "still; type breathes 100-104", "words": "Sketchy on purpose.", "handover": "carry", "why": "the card does not cut: its crop opens out until it is the whole canvas of the next shot"},
+    {"seconds": [5.0, 6.9], "bar": "2", "section": "build", "shows": "the same recording opening to full width: the arrow is drawn from Idea to Sketch", "moves": "crop opens to full frame, slow drift left", "camera": "clip drift", "words": "Connect anything.", "handover": "assemble", "why": "the flat canvas becomes the real screenshot of the same canvas, which then comes apart in depth"},
+    {"seconds": [6.9, 11.5], "bar": "3-5", "section": "build", "shows": "s04 rebuilt as pieces: style panel lifted as one lit card, toolbar and corner controls in depth, the diagram plate blurred out of focus (withheld)", "moves": "set tilts and parts (pull_apart), glass pointer flies in and presses the blue stroke swatch at 9.93, the swatch pops to 140 percent", "camera": "pushes in and across onto the panel, drifts", "words": "One panel. Every style.", "handover": "cut", "why": "the camera snaps back with the cut on the beat; a press then a new shape being drawn (action carries on)"},
+    {"seconds": [11.5, 14.5], "bar": "5-6", "section": "build", "shows": "recording tight on the third box: drawn, 'Ship it' typed, arrow arriving from the circle (diagram still only partly in frame)", "moves": "the box drawn, letters typed", "camera": "clip pushes 100-106", "words": "Type right on it.", "handover": "match", "why": "close-up of the drawn line to an even closer one: the same hand-drawn stroke at 4K"},
+    {"seconds": [14.5, 17.0], "bar": "6-7", "section": "build", "shows": "s02 at 4K, 3x on the sketchy circle and arrow so the wobble of the line shows", "moves": "slow push and a 4 degree turn", "camera": "clip push", "words": "Feels like paper.", "handover": "wordStays", "why": "type takes over: the words become the picture for the peak"},
+    {"seconds": [17.0, 20.93], "bar": "8-10", "section": "peak", "shows": "one word a second on the drafting set, lit glossy violet ring and pill props drifting", "moves": "each word slams in on the beat in a new place, props spring in", "camera": "still set, props move", "words": "Sketch. Connect. Label. Style.", "handover": "cut", "why": "the run ends, the set empties into the dip"},
+    {"seconds": [20.93, 21.45], "bar": "10", "section": "dip", "shows": "the empty drafting set", "moves": "music dips 8 dB", "camera": "", "words": "", "handover": "assemble", "why": "the reveal lands on the music's hit at 21.46"},
+    {"seconds": [21.45, 23.45], "bar": "10-11", "section": "reveal", "shows": "s03, the whole Idea -> Sketch -> Ship it diagram for the first time, as pieces hanging apart in depth on a lit set", "moves": "pieces put back together, the light fades as the set lands flat", "camera": "starts pushed in (380) and pulls back to 170, ease out expo", "words": "", "handover": "light", "why": "same frame, same diagram: the lights go out and the canvas is dark mode"},
+    {"seconds": [23.45, 25.95], "bar": "11-12", "section": "reveal", "shows": "s05, the same diagram in dark mode, matched framing", "moves": "", "camera": "slow push 170 to 280", "words": "", "handover": "cut", "why": "the end card lands on the bar line 25.95 with the music falling"},
+    {"seconds": [25.95, 30], "bar": "12-14", "section": "endCard", "shows": "Excalidraw mark (cropped from the capture) on its own white canvas", "moves": "mark springs 88 to 100 percent and fades up, the line masks up, the URL tracks in", "camera": "slow push 0 to 70", "words": "Sketch it in seconds. / excalidraw.com", "handover": "", "why": "music rings out to 29.8 s"}
+  ]
+}

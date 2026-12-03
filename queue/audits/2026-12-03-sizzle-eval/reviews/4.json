@@ -1,0 +1,15 @@
+{
+  "first": {"Pointer": 2, "Tilt and camera": 2, "Depth of field": 0, "Light": 2, "Materials": 1, "Button press": 2, "Spring timing": 3, "Props and set": 1, "Clean UI": 1, "Pacing": 3, "Type": 3},
+  "fixed": [
+    "Lifted text pieces doubled over the plate's own words after simplify enlarged them: deleted every text piece in the three sets (plate words stay painted out, so chips and track rows read empty but clean)",
+    "Backdrop: Liquid Gradient behind everything at 0.3 opacity so the sets sit on a dark moving set instead of black",
+    "Blank black first frames of three scroll recordings (watch_video): trimmed 0.35 s off their starts",
+    "Three lines off the beat by 0.12 to 0.17 s: moved onto the beat",
+    "Pointer missed the play button on the tilted set: re-aimed three times by eye from video_frame",
+    "Play button given a squash and pop (scale keys) under the press",
+    "Dip gap (blank backdrop 21.67 to 22.1): re-trimmed the search clip to run to the hit",
+    "Tried depth of field: any blur softened the whole reveal set, taken back off"
+  ],
+  "final": {"Pointer": 3, "Tilt and camera": 2, "Depth of field": 0, "Light": 2, "Materials": 1, "Button press": 3, "Spring timing": 3, "Props and set": 2, "Clean UI": 2, "Pacing": 4, "Type": 3},
+  "notes": "Under the bar (average about 2.3, five lines under 3). Shipped only because the 60 minute budget ran out, not because it passes. Remaining watch_video findings: held frames at 5.97 s and 16.5 s and a jump at 5.93 s that are in the source scroll recordings. Missing to move the low lines: depth of field that keeps a pulled-apart set sharp while softening only what is far (every blur value I tried softened the whole set); materials on pieces would need add_effect material per piece (not tried for time); recordings (half the reel) are flat full-frame screens with the site's chrome, no camera, because pieces only work on stills and I did not crop the chrome away; the zoom-through at 5.6 s does not fill the frame with the Mood tile, so it scores as a plain cut; the end mark is the word Spotify typed in green, not the real logo."
+}

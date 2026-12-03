@@ -1,0 +1,19 @@
+{
+ "first": {"Pointer": 3, "Tilt and camera": 3, "Depth of field": 1, "Light": 3, "Materials": 1, "Button press": 2.5, "Spring timing": 3, "Props and set": 1.5, "Clean UI": 3, "Pacing": 2.5, "Type": 2.5},
+ "fixed": [
+  "Hit not on the reveal (it landed at 44): moved the make_music impact hit to 45.0; watch_video now reports hitLands true, lift +6.3 dB.",
+  "Mix -17.6 LUFS: raised the music level and gain to -15.4 LUFS (peak -0.8 dBFS, so no more without clipping).",
+  "Four build cuts 0.08 to 0.10 s off the bar: re-timed clips to 18.1, 24.08, 30.09, 33.09 and re-keyed the camera to match.",
+  "Type covered or illegible: 'Light.' sat behind the white card, 'Press anything.' over it, the hook line over the buttons, the reveal line over the panel; all moved into free dark or white space; end name moved onto the bar (54.04).",
+  "Depth of field: camera focus/blur cannot be keyed, so softened the plates (light-keys canvas, General plate) and the aurora behind the lifted pieces from the lift onward.",
+  "Materials: material effect on the Copying card (matte) and Reset and Save Changes (glossy).",
+  "Button press: Copying card and Save Changes now glow on each press as well as dipping in depth.",
+  "Props: a lit sphere rises in beside the reveal set, a lit white pill settles on the end card.",
+  "Button labels drifted off their buttons after pull_apart: re-keyed the label pieces to sit 6 pt above their buttons.",
+  "Pacing: camera cut-ins at 21.08, 27.09, 36.09 so the 6 s build shots change framing every 3 s.",
+  "Zoom-through into the type left 0.27 s of black after the cut (a camera key collapsed): re-keyed so the reset lands on the cut frame.",
+  "Hook opened blurry at 3x on a 2x capture: pulled the opening zoom back to 2x."
+ ],
+ "final": {"Pointer": 3.5, "Tilt and camera": 3.5, "Depth of field": 3, "Light": 3.5, "Materials": 3, "Button press": 3.5, "Spring timing": 3.5, "Props and set": 3, "Clean UI": 3, "Pacing": 3, "Type": 4},
+ "notes": "Final average 3.27 over 11 lines, no line under 3: it does NOT reach the 3.5 bar. What holds it down: (1) Depth of field is faked with layer blur because set_camera focus/blur cannot be keyed per moment (the last call wins for the whole video). (2) Materials read only subtly on flat picture pieces (no visible thickness or lit edge at reel size). (3) Clean UI: only two captures are rebuilt as pieces; the kinetic-type capture still shows its grey text-selection boxes and blue selection frame baked into the picture, and the gradient and music captures are cropped stills with a selection frame's corner dots. (4) Pacing: the build is 6 s shots carried by the camera with cut-ins every 3 s; a hard-cut build would be busier but there are only nine captures. Watch findings kept as design: 'jump mid-move' at 13.47 (the press squash), 21.10 and 36.10 (deliberate camera cut-ins on a held still); the last 0.97 s is quiet after the music's final hit, as the recipe asks; 14 contrast warnings on the rebuilt pieces' own words (dark labels on a white panel, 'Save' white on blue) read 1.0:1 although they are plainly legible in every frame looked at, so they look like the checker measuring a lifted word against its own copy on the plate."
+}

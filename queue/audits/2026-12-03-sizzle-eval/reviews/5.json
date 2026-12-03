@@ -1,0 +1,16 @@
+{
+  "first": {"Pointer": 3, "Tilt and camera": 2, "Depth of field": 1, "Light": 2, "Materials": 1, "Button press": 2, "Spring timing": 3, "Props and set": 2, "Clean UI": 2, "Pacing": 3, "Type": 2},
+  "fixed": [
+    "Depth of field: backdrop pushed back to depth -250 and scaled 200%, camera focus 0 blur 4, so the set and words stay sharp and the backdrop goes soft (focus cannot be keyed, so the set had to come back to depth 0 and be rescaled)",
+    "Tilt and camera: camera keyed through the whole reel (push in on the hook, drift and slide on the set, one pull back at the peak, push on the end card)",
+    "Light: one light at 120 degrees, altitude 40, hard enough to see (softness 0.3, strength 0.9), navy shadow, angle swinging 150 to 60 across the reel; the set and the badge cast onto the backdrop",
+    "Materials: glossy material on the reveal badge; a lit pink sphere prop",
+    "Props and set: Squoosh-pink sphere drops in beside the badge at the reveal; the home page's pink blob is the end card's set",
+    "Type: pink emphasis darkened to #A50E55 for contrast on the light picture; 'Tiny.' lengthened to 1 s so it can be read",
+    "Pointer re-aimed and retimed to press the codec picker at 6.36 so the cut at 6.51 is a cut on the action",
+    "Music gain +2.8 dB (-16.9 to -15.7 LUFS)",
+    "Tried a brightness lens to light the picker under the press: it could not line up with the tilted, camera-moved picker and read as a grey box, so it was taken out"
+  ],
+  "final": {"Pointer": 3, "Tilt and camera": 3, "Depth of field": 3, "Light": 3, "Materials": 2, "Button press": 2, "Spring timing": 3, "Props and set": 3, "Clean UI": 2, "Pacing": 4, "Type": 3},
+  "notes": "Final average 2.82 over 11 lines: UNDER THE BAR (three lines at 2: Materials, Button press, Clean UI). Shipped only because the 60-minute budget ran out, not because it passed. Clean UI is stuck at 2 because rebuild_as_pieces on the Squoosh captures returned only the text runs (18 pieces) and the screenshot plate, no panels, cards or badge, so pull_apart floated words off their panels and was undone; the set is shown as one tilted screenshot whose panel words are small. Button press is stuck because no tool makes a piece of a screenshot give or light under a press when it is not a piece (a lens is screen-aligned). watch_video findings left on purpose: held frames and jumps at 1.1-3.3 s and 9.2-9.9 s are in the capture itself (the browser's divider drag and Squoosh's stepped zoom); the 1.0:1 contrast lines on Compress, Edit, MozJPEG and the rest at 5.03 s are the rebuilt text pieces measured against their own copy in the plate under them; the 'Spot the difference?' 2.0:1 worst is where the navy divider line crosses the navy words, which is the idea."
+}

@@ -231,14 +231,38 @@ below; this is the order and the craft.
    (dissolve, push, slide and the rest) are tools for when the content gives one a
    reason, never a default laid on every cut. Never use the same designed handover
    twice in a row, and give the reveal a handover of its own.
+   **The habit to break.** Left alone, reels fall into one order: cut on the action
+   out of the hook, a zoom through early in the build, a word that stays into the
+   peak, then a match or the light at the reveal. Seven reels made from this
+   recipe on 2026-12-03 shared up to four fifths of their handovers in that order.
+   Once the storyboard is written, read its handovers top to bottom: if three of
+   them run in that order, redesign two from the frames. Every reel carries at
+   least one piece forward or assembles one screen into the next (the pieces from
+   step 3 make that possible), because those can only come from this product's own
+   screens.
 5. **Vary by choosing, never by habit.** Two reels from you should not share an
    opening, an end card layout or an order of handovers. Build the opening from
    this product's own strongest frame and the end card from its own mark and
    colours, not from a lockup you have used before. When you are asked again for
    the same reel (another version, a second take), or an earlier storyboard file is
-   beside the export, read it first and change the idea, the opening, the end card
-   and at least half the handovers; a second take that only changes the music is
-   the same reel.
+   beside the export, read it first and change the idea, the opening, the end card,
+   the hero that is withheld for the reveal, the order the features come in, the
+   words, and at least half the handovers; a second take that only changes the
+   music, or tells the same features in the same order, is the same reel.
+   A judge who watched seven reels made from this recipe found the same devices
+   in nearly all of them, so treat each of these as a choice to make once in a
+   while, never a default:
+   - **The end card** grows out of the reel's last beat and idea: where the last
+     shot lands, a piece that becomes the mark, the mark set beside the hero
+     rather than centred with a line under it. The centred lockup is one layout
+     among many; use it when the idea calls for stillness, not every time.
+   - **Props** come from the product's own shapes (its pins, tiles, flame, cards,
+     icons), lit as solids. A sphere, a pill and a ring dropped into every set is
+     decoration that says nothing about this product.
+   - **One device per reel**: a run of one-word cards, a word in a second colour,
+     a press with a ring. Pick the one that serves the idea and leave the rest.
+   - **The story agrees with itself.** What is typed is what is found; the place
+     searched is the place shown; a number that changes changes for a reason.
 6. **Music sets the energy, the cuts follow it.** `make_music` at the length with
    `peakSeconds` at the reveal's start (or `place_music_preset` with the same), then
    read its `sections` and `beats` and put each storyboard beat on them. Cut density
@@ -282,7 +306,7 @@ below; this is the order and the craft.
    | Materials | cards with thickness and a lit edge, glass that is frosted, not flat stickers |
    | Button press | a control that gives or lights under the press |
    | Spring timing | moves that arrive fast and settle, nothing linear, nothing that stops dead |
-   | Props and set | a set with depth (a sweep, soft props) rather than a flat colour |
+   | Props and set | a set with depth (a sweep, soft props made from the product's own shapes) rather than a flat colour |
    | Clean UI | the product rebuilt as clean pieces, clutter hidden, words big enough to read |
    | Pacing | the shape above: busiest in the build, the reveal on the hit, a long quiet end |
    | Type | four words at most, readable over what is behind it, placed and moving with the picture |

@@ -1,0 +1,41 @@
+{
+ "name": "Photonz, 60 s sizzle, second take: Flat no more",
+ "brief": {
+  "for": "Mac designers, PMs and makers who ship screenshots, redlines and product videos.",
+  "feel": "My flat screenshots can become a lit, moving product film, and I can do it on my own Mac.",
+  "shotList": [
+   {"feature": "Rebuild a screenshot as pieces, pulled apart in depth and lit", "changes": 3, "only": 3, "real": 3, "glance": 3, "total": 12, "role": "hero, reveal"},
+   {"feature": "Real light: a lifted card casts a shadow that sweeps", "changes": 3, "only": 2, "real": 3, "glance": 3, "total": 11, "role": "hero"},
+   {"feature": "Big glass pointer that presses and the control answers", "changes": 3, "only": 2, "real": 3, "glance": 3, "total": 11, "role": "hero"},
+   {"feature": "Measure and redline a screenshot (121 pt chip)", "changes": 2, "only": 2, "real": 3, "glance": 2, "total": 9, "role": "build (hook)"},
+   {"feature": "Kinetic type reveals", "changes": 2, "only": 1, "real": 3, "glance": 3, "total": 9, "role": "build"},
+   {"feature": "Gradient title that flows", "changes": 2, "only": 1, "real": 3, "glance": 3, "total": 9, "role": "build"},
+   {"feature": "Music that drives the cut on the bars", "changes": 2, "only": 2, "real": 3, "glance": 2, "total": 9, "role": "build"},
+   {"feature": "Make music under the edit", "changes": 1, "only": 2, "real": 3, "glance": 1, "total": 7, "role": "cut"},
+   {"feature": "50-track reference edit, title marks", "changes": 1, "only": 1, "real": 3, "glance": 1, "total": 6, "role": "cut"}
+  ],
+  "reveal": "The General settings screen, held dead flat in the dip, tips in space on the music's hit, comes apart into lit pieces and a glass pointer presses Save Changes, which glows.",
+  "ideas": [
+   {"idea": "Flat to deep: the film starts dead flat and every beat adds one dimension (a measured line, a lifted card's shadow, a pointer above it, motion, time) until the screen tips and comes apart at the reveal.", "picked": true, "why": "The reveal is the first time the set turns in space, so withholding it is the structure itself, and it is a different shape from the earlier take's one travelling screenshot."},
+   {"idea": "One travelling screenshot (the earlier take's idea).", "picked": false, "why": "Asked for a second take: the idea has to change."},
+   {"idea": "A question answered at the reveal: 'What is inside a screenshot?' teased beat by beat.", "picked": false, "why": "A question needs words carrying the film; with four words a card it reads as a quiz, and the captures cannot tease pieces without spending the reveal."}
+  ]
+ },
+ "idea": "Flat to deep: every beat adds one dimension to a flat screen until it tips and comes apart on the hit.",
+ "opening": "Full-frame close-up on the 121 pt redline chip, pulling back to the whole measured General panel (earlier take opened on a tilted card pushing in).",
+ "endCard": "The camera zooms through the pressed Save Changes button into its own blue, Photonz in white weighing in letter by letter, 'Flat no more.' under it, a lit white pill prop settling, held 6 s as the music falls (earlier take: blue to violet ramp over aurora).",
+ "music": "make_music take 1 of 7, 80 bpm asked (heard as 160, bars every 1.5 s), trimmed 0.31 s at its head so a bar line lands at 0; drop at 45.04; level dips to -9 dB 44.1 to 45, back up on the hit; a separate make_music impact hit at 45.0; +2.5 dB gain, fade out 1.2 s, ends 59.69 then quiet.",
+ "beats": [
+  {"seconds": "0-6", "bar": "1-4", "section": "hook", "shows": "Redline capture cropped to its canvas: the General panel with the 121 pt measurement chip", "moves": "nothing moves on the panel; the chip is the subject", "camera": "starts pushed in 2x on the chip, eases back to the full panel by 4.2, then drifts right", "words": "Every point, measured.", "handover": "continue", "why": "The camera's sideways drift carries straight through the cut into the light set."},
+  {"seconds": "6-12", "bar": "5-8", "section": "build", "shows": "Light-keys capture rebuilt as pieces: only the Copying card kept as a piece, the dark canvas as plate", "moves": "the card lifts 110 pt off the plate (Ease out back); the light swings from 175 to 45 degrees so its shadow sweeps; the plate softens behind it", "camera": "pushes in and slides toward the card", "words": "Real light.", "handover": "continue (no cut)", "why": "The same set carries on: the pointer arrives into the lifted card rather than a new shot."},
+  {"seconds": "12-18.1", "bar": "9-12", "section": "build", "shows": "The lifted Copying card", "moves": "glass pointer flies in, presses '60' at 13.5 and the progress bar at 15.0; the card dips and springs back and glows under each press", "camera": "slow push toward the card", "words": "Press anything.", "handover": "cutOnAction", "why": "The second press lands, the next bar cuts to type: the press here, the answer there."},
+  {"seconds": "18.1-24.08", "bar": "13-16", "section": "build", "shows": "Kinetic type capture: 'Ship it faster than ever' on particles", "moves": "the capture's own type", "camera": "drift, a cut-in closer at 21.08, then a push through the dark gap after 'ever'", "words": "", "handover": "zoomThrough", "why": "The push into the dark between the words makes the frame black, and the next shot is type on black."},
+  {"seconds": "24.08-30.09", "bar": "17-20", "section": "build", "shows": "Gradient title capture: 'Now it moves.'", "moves": "the capture's own gradient title", "camera": "push, a cut-in at 27.09, easing back out to the match framing", "words": "", "handover": "match", "why": "Centred big type on black becomes centred big type on black in the same place and size."},
+  {"seconds": "30.09-33.09", "bar": "21-22", "section": "build", "shows": "Music capture's canvas: 'On the bar'", "moves": "none", "camera": "slow push", "words": "", "handover": "cut", "why": "The line says 'on the bar'; the cut lands on the bar and shows the timeline cut on bars."},
+  {"seconds": "33.09-39", "bar": "23-26", "section": "build", "shows": "Music capture's timeline: clips cut on every bar over the waveform", "moves": "none", "camera": "pans across the timeline, cut-in closer at 36.09", "words": "Cut to the music.", "handover": "cut", "why": "Into the peak on the bar line."},
+  {"seconds": "39-43.5", "bar": "27-29", "section": "peak", "shows": "Three captures, 1.5 s each: redline, light-keys, kinetic type", "moves": "one big word each, slamIn landing on the beat", "camera": "one pull back across the peak, 260 to -60", "words": "Measure. / Light. / Move.", "handover": "cut", "why": "Busiest stretch, a one-word run on the bars."},
+  {"seconds": "43.5-45", "bar": "30", "section": "dip", "shows": "The General settings screen, dead flat, front-on", "moves": "nothing; the music dips 9 dB", "camera": "still", "words": "", "handover": "light", "why": "On the hit the light comes round and the flat screen turns in space: the scene changes under the light."},
+  {"seconds": "45-54", "bar": "31-36", "section": "reveal", "shows": "The General screen rebuilt as pieces, chrome deleted, pulled apart in depth, lit, plate and backdrop softened; a lit sphere prop", "moves": "the set tips 24 degrees and parts card by card on the hit; the Save Changes button rises; glass pointer presses it at 50.25, it dips and glows", "camera": "slow push, then a fast push into Save Changes from 52", "words": "Now, in depth.", "handover": "zoomThrough", "why": "The pressed button fills the frame and its blue becomes the end card."},
+  {"seconds": "54-60", "bar": "37-40", "section": "end card", "shows": "Photonz name on Save Changes blue, a lit white pill prop", "moves": "name weighs in letter by letter landing on 55.54, line rises in, name grows 100 to 104, line tracks out", "camera": "still", "words": "Photonz / Flat no more.", "handover": "end", "why": "Lands on the bar, music falls under it, about a second of quiet at the end."}
+ ]
+}

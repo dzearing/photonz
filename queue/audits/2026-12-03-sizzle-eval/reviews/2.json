@@ -1,0 +1,19 @@
+{
+  "first": {"Pointer": 4, "Tilt and camera": 2, "Depth of field": 1, "Light": 1, "Materials": 1, "Button press": 3, "Spring timing": 3, "Props and set": 1, "Clean UI": 3, "Pacing": 4, "Type": 4},
+  "fixed": [
+    "Tilt and camera: hook and dates recordings swung 8 and 10 degrees, the map tipped 22 degrees, the result cards set as a floating tilted card, the photo tour turned 7 degrees, and one camera pull back at the peak (depth 220 to 0 over 7.29 to 10.0).",
+    "Depth of field: set_camera focus 0, blur 8, so the far side of each turned screen, the far end of the tipped map and the end card props go soft while the subject stays sharp.",
+    "Light: set_light on with a warm shadow colour; the picked pin and the props cast shadows; the light angle swings 150 to 70 through the dip.",
+    "Materials: the picked $719 pin is a matte lit solid (add_effect material, roundness 24) in Rausch; props are glossy solids.",
+    "Props and set: Rausch sphere and blush pill rising beside 'Yours.', soft Rausch sphere and ring behind the end card, pastel floating set under the card beat, a light backdrop under everything so moves never show black.",
+    "Button press: the pin now answers the press by turning Rausch and lifting with an overshoot, on the beat (moved from 4.40 to 4.542, watch_video had it 0.17 s off).",
+    "Type: 'Pools.', 'Home.', 'Light.' moved and recoloured to dark where watch_video measured 1.1 to 1.6:1; words re-matched to the pictures under them; 'Yours.' lengthened to 0.92 s (it was 0.47 s, under the 0.6 s it needs).",
+    "Flash at 5.40: the black picked pin zooming into the white card read as a brightness flash; the pin is Rausch now and the flash is gone.",
+    "Hook: frame 1 was a blank loading list; trimmed to start on 'Lake' with suggestions showing.",
+    "Peak: a scroll jump in the photo tour capture at 8.0 s removed by trimming past it.",
+    "Reveal: a ghost of STAY showed through the fade to the end card; the masked layer now ends at 12.1.",
+    "Sound: gain +0.6 dB to -14.6 LUFS, peak -0.7 dB, rings out, the hit lands on the reveal at 10.95."
+  ],
+  "final": {"Pointer": 4, "Tilt and camera": 3, "Depth of field": 3, "Light": 3, "Materials": 3, "Button press": 4, "Spring timing": 3, "Props and set": 3, "Clean UI": 3, "Pacing": 4, "Type": 4},
+  "notes": "Final average 3.36 over 11 lines, no line under 3: it misses the 3.5 average bar, so by the skill's rule it is not a finished reel. What holds it down is that four of the eight shots are screen recordings that play as flat planes (turned, but not lit or rebuilt as pieces): rebuild_as_pieces only takes still pictures, and on the one still I used (the map) it lifted only the price words and left their white pills behind on the plate, so pull_apart split each price from its pill. Remaining watch_video findings kept by design: hitches at 1.17 s and 2.97 s are the website's own list re-sorting and date cell filling inside the recordings; the $663/$760/$991/$1,416 contrast readings of 1.0:1 are wrong (visually they are dark on white pills; the map is tipped 22 degrees and the reading seems taken at the untipped place); $719 at 3.5:1 is white on Rausch at 48 pt bold, Airbnb's own button colours; STAY at 1.2:1 is the moment it dissolves into the photo."
+}

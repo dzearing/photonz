@@ -1,0 +1,14 @@
+{
+  "first": {"Pointer": 3, "Tilt and camera": 3, "Depth of field": 3, "Light": 2, "Materials": 2, "Button press": 3, "Spring timing": 3, "Props and set": 2, "Clean UI": 2, "Pacing": 2, "Type": 4},
+  "fixed": [
+    "Clean UI: pull_apart scattered the 38 controls inside the style panel to different depths so the panel read as confetti; took their keys off so the panel lifts as one lit card",
+    "Pacing: the reveal at 21.95 missed the music's hit by 0.49 s and the sound did not lift; moved the reveal onto the hit at 21.45 and dipped the music 8 dB under the 0.5 s before it (watch_video: hit lands, lifts +2 dB)",
+    "Light: the lit set greyed the whole plate as the pieces flattened, then popped white at 23.1 (an 81x jump); keyed the light's strength down to 0 as the set lands",
+    "Frame 1 was a blank white canvas; moved the hook's in point to 5.2 s so frame 1 is the box being drawn",
+    "Words and pointer were outside the camera's push in beat 4; re-placed them in pre-camera coordinates so they land beside the panel",
+    "Feels like paper overlapped the first peak word; trimmed it to end on the beat",
+    "Props and set + Materials: added a glossy lit ring and pill (new_prop) in the brand violet that spring in and drift through the peak"
+  ],
+  "final": {"Pointer": 3, "Tilt and camera": 3, "Depth of field": 3, "Light": 3, "Materials": 3, "Button press": 3, "Spring timing": 3, "Props and set": 3, "Clean UI": 3, "Pacing": 4, "Type": 4},
+  "notes": "Final average 3.18 over 11 lines, no line under 3: passes 'no line under 3' but misses the 3.5 average bar. The lines that would need to move are Pointer/Button press (the diagram does not answer the swatch press: the captures have no 'after' of a colour change and the shapes are pixels in the plate, not pieces), Depth of field (done by blurring the plate, not camera focus), and Materials. watch_video findings left on purpose: held frames 11.6-12.0 and jumps at 0.4, 3.5, 12.1 are the recording itself (Excalidraw snaps shapes in, and pauses between strokes); the 1.0:1 contrast on 'Stroke', 'Stroke width', 'Arrow type' at 9.2 s is measured on the rebuilt panel's own small labels, which read fine in the frame; the cut at 6.9 is 0.05 s before the beat; a small jump at 22.93 as the rebuilt pieces swap back to the plate. Loudness -14 LUFS, music rings out at 29.8 s."
+}

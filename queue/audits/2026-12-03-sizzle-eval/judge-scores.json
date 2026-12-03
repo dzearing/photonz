@@ -1,0 +1,192 @@
+{
+ "A": {
+  "scores": {
+   "Pointer": 3,
+   "Tilt and camera": 3,
+   "Depth of field": 1.5,
+   "Light": 1.5,
+   "Materials": 1,
+   "Button press": 2,
+   "Spring timing": 2.5,
+   "Props and set": 2,
+   "Clean UI": 2,
+   "Pacing": 3.5,
+   "Type": 2.5,
+   "Sound": 2.5,
+   "Not a slideshow": 3
+  },
+  "average": 2.31,
+  "best": [
+   "45-50 s: streak flame counts 0 to 1, 'Day one.', on the hit at 75%: an idea that belongs to this product",
+   "0-3 s: mascot hook, 'Hi there! I'm Duo!' to '5 minutes a day.'"
+  ],
+  "worst": [
+   "21-23 s: tilted card almost empty white, a ghost mascot mid-animation",
+   "10-11 s: 'Build real sentences.' laid over the UI's word tiles; 14-17 s 'Level up.'/'Finish quests.' jammed against the frame edge",
+   "1 s: 'minutes' and '5' overlap in a garbled morph ('m5nutes'); the end card stays loud until 56.5 s with no silent tail"
+  ]
+ },
+ "B": {
+  "scores": {
+   "Pointer": 3,
+   "Tilt and camera": 2.5,
+   "Depth of field": 3,
+   "Light": 2.5,
+   "Materials": 2.5,
+   "Button press": 3,
+   "Spring timing": 2.5,
+   "Props and set": 2,
+   "Clean UI": 2.5,
+   "Pacing": 3.5,
+   "Type": 3,
+   "Sound": 3.5,
+   "Not a slideshow": 2.5
+  },
+  "average": 2.77,
+  "best": [
+   "45-47 s: 'Now, in depth.' The flat panel tips into a lit slab on a +15 dB hit after a dip (75%)",
+   "52-54 s: macro on Save Changes with real focus falloff and a lit button"
+  ],
+  "worst": [
+   "21-35 s: flat black 'Now it moves.' / 'On the bar' cards held about 6 s each: a slideshow stretch",
+   "54.0-54.4 s: flat blue blank frames before the end card",
+   "8-20 s: 'Copying' card with blank white placeholder slabs, and an editor selection box left around 'Ship it faster than ever'"
+  ]
+ },
+ "C": {
+  "scores": {
+   "Pointer": 2,
+   "Tilt and camera": 2.5,
+   "Depth of field": 1,
+   "Light": 1,
+   "Materials": 1,
+   "Button press": 1.5,
+   "Spring timing": 2,
+   "Props and set": 1,
+   "Clean UI": 1,
+   "Pacing": 3,
+   "Type": 2.5,
+   "Sound": 3.5,
+   "Not a slideshow": 2
+  },
+  "average": 1.85,
+  "best": [
+   "3-5 s: the playlist grid swung into a tilted wall, 'Every mood.'",
+   "0-2 s: hook typed into search, 'dance all night'"
+  ],
+  "worst": [
+   "6-20 s: flat full-page web captures with footer legal links, 'Create your first playlist' and Log in chrome",
+   "21-22 s: the hit lands on a near-empty black frame with only the search bar",
+   "9-10 s: 'Every party.' printed over album covers and titles"
+  ]
+ },
+ "D": {
+  "scores": {
+   "Pointer": 3.5,
+   "Tilt and camera": 3,
+   "Depth of field": 2,
+   "Light": 1.5,
+   "Materials": 1.5,
+   "Button press": 3.5,
+   "Spring timing": 3,
+   "Props and set": 2.5,
+   "Clean UI": 3,
+   "Pacing": 3.5,
+   "Type": 3.5,
+   "Sound": 3.5,
+   "Not a slideshow": 3
+  },
+  "average": 2.85,
+  "best": [
+   "4.5-5.5 s: pointer presses the $719 map pin, which pops red and grows",
+   "11 s: 'STAY' filled with the coast, on the hit at 73%"
+  ],
+  "worst": [
+   "5.5-10 s: the search is Lake Como, then every listing is Santorini, which breaks the story",
+   "7.0 s: smeared, blurred listing card as a transition",
+   "12-13 s: reveal photo washes out to near white before the end card"
+  ]
+ },
+ "E": {
+  "scores": {
+   "Pointer": 3,
+   "Tilt and camera": 3,
+   "Depth of field": 3,
+   "Light": 2,
+   "Materials": 1.5,
+   "Button press": 2,
+   "Spring timing": 2.5,
+   "Props and set": 3.5,
+   "Clean UI": 3,
+   "Pacing": 3,
+   "Type": 3.5,
+   "Sound": 3.5,
+   "Not a slideshow": 3
+  },
+  "average": 2.81,
+  "best": [
+   "0-3 s: hand-drawn box typed 'Idea', arrow drawn to 'Sketch': each handover grows from the drawing",
+   "9-10 s: rack focus onto the style panel in a peach grid room; pointer picks a stroke colour"
+  ],
+  "worst": [
+   "18-21 s: 'Connect. / Label. / Style.' on an empty set with no product",
+   "21-22 s: the reveal is a small, soft tilted canvas with little payoff for the hit",
+   "23-25 s: flat dark-mode diagram reads as a static screenshot"
+  ]
+ },
+ "F": {
+  "scores": {
+   "Pointer": 2.5,
+   "Tilt and camera": 3,
+   "Depth of field": 2,
+   "Light": 2,
+   "Materials": 2,
+   "Button press": 2.5,
+   "Spring timing": 2.5,
+   "Props and set": 1.5,
+   "Clean UI": 1,
+   "Pacing": 2,
+   "Type": 2.5,
+   "Sound": 2,
+   "Not a slideshow": 1.5
+  },
+  "average": 2.08,
+  "best": [
+   "38-42 s: frosted recap 'Measure. Light. Point. Move.' over the blurred editor",
+   "45-50 s: 'Take it apart.' The panel lifts off the window with thickness; pointer presses Save"
+  ],
+  "worst": [
+   "0-13 s: near-silent hook (about -29 dB) on a static editor window",
+   "9-37 s: the whole editor with inspector and timeline, text too small to read, same framing for about 30 s with only the words changing",
+   "20 s: 'Type that hits.' garbled in its entrance ('Typethatits'); 45 s reveal brings no lift in loudness, and the loudest moment is the end card (55 s)"
+  ]
+ },
+ "G": {
+  "scores": {
+   "Pointer": 3,
+   "Tilt and camera": 3,
+   "Depth of field": 2.5,
+   "Light": 1.5,
+   "Materials": 1.5,
+   "Button press": 2.5,
+   "Spring timing": 3,
+   "Props and set": 2.5,
+   "Clean UI": 3.5,
+   "Pacing": 3.5,
+   "Type": 3.5,
+   "Sound": 3.5,
+   "Not a slideshow": 3.5
+  },
+  "average": 2.85,
+  "best": [
+   "0-3 s: macro on the before/after slider sweeping across: a hook only this product could have",
+   "10.5-12 s: '↓97% 20.1 kB / Same picture.' as a clean rebuilt badge, on a +13 dB hit after a dip"
+  ],
+  "worst": [
+   "9-10 s: 'Tiny.' on an empty blurred background",
+   "5-11 s: '80% lighter' then '↓97%': the numbers contradict each other",
+   "12-15 s: end card's pink blob fills the lower half, heavier than the logo"
+  ]
+ },
+ "shared": "B and F are the same film in two cuts: the same aurora set, the same content (General settings panel with a 121 pt measurement, 'Copying 60' card, 'Ship it faster than ever', 'Now it moves.', 'On the bar'), the same order (panel, light card, pointer, title, motion, beat edit, word recap, tilted General panel with pointer pressing Save at 45 s, 'Photonz' end card). C, D and E share an opening: a close crop of a cursor typing into a field ('dance all night', 'Lake Co', 'Idea'). Every reel ends on the same card layout: wordmark centred, one small line under it (B, C and F on dark; A on green; D, E and G on white). D, E, G and B also put a glossy sphere or capsule on it. D's 'Yours.' and E's 'Label.' are the same frame: a big black bold word with a glossy capsule and a ring or sphere on a pale set. A, B, D, E, F and G share one transition order: tilted UI card with a glass pointer, then a run of one-word bold cards ('Level up./Earn gems.', 'Measure./Light./Move.', 'Pools./Home./Light.', 'Connect./Label./Style.', 'Sharp./Clean./Tiny.'), then a dip, the reveal on the hit at 72-75%, then the centred wordmark. All seven also use the same two-tone headline device (one word coloured)."
+}

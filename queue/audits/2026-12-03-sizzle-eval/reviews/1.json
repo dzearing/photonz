@@ -1,0 +1,37 @@
+{
+ "first": {
+  "Pointer": 3,
+  "Tilt and camera": 3,
+  "Depth of field": 0,
+  "Light": 3,
+  "Materials": 1,
+  "Button press": 1,
+  "Spring timing": 3,
+  "Props and set": 2,
+  "Clean UI": 2,
+  "Pacing": 3,
+  "Type": 2
+ },
+ "fixed": [
+  "Build cuts at 21, 26 and 31 s were a quarter beat off the bar: pointer still trimmed to 15-20, the next three stills moved to 20, 25, 30 (their keys moved with them), words re-timed to the bars.",
+  "Type failed contrast (1.4 to 2.6:1): a deep shadow under every line, the hook card made smaller so its line sits on the dark set, the four peak plates dimmed to 40 percent under the one-word cards.",
+  "Mix was -10.5 LUFS: music down 3.5 dB, now -14.",
+  "watch_video took the first drop at 15 s for the reveal: added a marker at 45 s and marked it Drop.",
+  "Music grid started 0.606 s late: trimmed the take's head so bars land on 0, 2.5, 5 ... and the reveal on bar 19 (45 s).",
+  "End card theme set to Night to match the set; the line under the name centred."
+ ],
+ "final": {
+  "Pointer": 3,
+  "Tilt and camera": 3,
+  "Depth of field": 0,
+  "Light": 3,
+  "Materials": 1,
+  "Button press": 1,
+  "Spring timing": 3,
+  "Props and set": 2,
+  "Clean UI": 2,
+  "Pacing": 3,
+  "Type": 3
+ },
+ "notes": "Average 2.09 first, 2.18 final over 11 lines (Depth of field scored 0, not n/a: the idea had room for it and I never set focus/blur). Does NOT reach the bar (no line under 3, avg 3.5). Lowest lines and why: Depth of field (not tried for time), Materials (no material effect on the cards), Button press (pointer presses Save Changes but nothing in the pieces gives or lights: no tool makes a piece react to a pointer click, would need hand keys on the Box 14 piece), Props (no new_prop set built), Clean UI (captures are whole editor windows; simplify_pieces not run; build beats show small UI). Remaining watch_video findings left: the reveal hit does not land at 45 s (the take's lift is +0.5 LU; its loudest bar is 54.8, the music's own drop is at 40 s), the music stops 0.8 s before the end (designed quiet), 'Made on your Mac.' and the title are a quarter beat off, and every text piece of the rebuilt screenshot reads 1.0:1 at 49.5 s, which looks like a false positive (they read fine in the frame). Ran at the 60 minute limit."
+}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-03T09:00:08.695Z",
+  "updated": "2026-12-03T12:17:41.746Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -78,6 +78,10 @@
     {
       "t": "2026-12-03T09:00:08.694Z",
       "note": "2026-12-03, seen by rebuild-as-pieces pass 4: run 47059660664 (319e98c7a) slice 2 still fails ZoomGlideTests (everyFrameIsALittleBigger zoom window edge 0.198 and 1.5x 0.884 vs 0.1; theSoftenedWayStillGlides neighbour ratio 1.333 vs 1.25; fineTypeStaysSteady shimmer 53/213/106 vs 0.6) and also VectorArtTests anSVGFillingA4KFrameIsAsSharpAsOneDrawnThere softRamp 0 >= 8 (a blank 4K frame, reads like the runner's Metal failing again). Not touched by this task."
+    },
+    {
+      "t": "2026-12-03T12:17:41.745Z",
+      "note": "2026-12-03, seen by sizzle-reel-skill: run 47088121691 (ff32e9456) slice 2 fails ZoomGlideTests again (everyFrameIsALittleBigger 1.5x edge 0.92 vs 0.1; fineTypeStaysSteady linear shimmer 157.5 / jerk 178.8, zoom window shimmer 133 / jerk 34.5) and TextMovesAsOneTests stillWordsAreAsSharpAsThePictures size 14 sharp ratio nan, right after a burst of 'Error: command buffer exited with error status' at 11:01:10 (the runner's GPU failing, which may explain the nan)."
     }
   ]
 }

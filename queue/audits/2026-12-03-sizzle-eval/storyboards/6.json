@@ -1,0 +1,280 @@
+{
+ "name": "Duolingo: one lesson, start to finish",
+ "length": 60,
+ "music": "make_music take 1 of 6, 128 bpm, bars every 1.875 s from 0.006; sections intro 0-7.5, breakdown 7.5-22.5, groove 22.5-30, build 30-45, drop 45-54.4 (bar 25), outro 54.4-60; hit lands at 45.01 (+1.7 dB)",
+ "brief": {
+  "audience": "Adults who have meant to learn a language and never stuck with it.",
+  "feel": "I could do one of these today, and it would be fun.",
+  "shotList": [
+   {
+    "feature": "Streak flame lights, 0 to 1 day streak (v09)",
+    "change": 3,
+    "unique": 3,
+    "real": 3,
+    "glance": 3,
+    "total": 12,
+    "role": "hero 1, the reveal"
+   },
+   {
+    "feature": "Lesson Complete stack and score cards (v07)",
+    "change": 3,
+    "unique": 3,
+    "real": 3,
+    "glance": 2,
+    "total": 11,
+    "role": "hero 2, the peak"
+   },
+   {
+    "feature": "Pick the right picture: cat card turns green, Good job (s05, v03)",
+    "change": 3,
+    "unique": 2,
+    "real": 3,
+    "glance": 3,
+    "total": 11,
+    "role": "hero 3"
+   },
+   {
+    "feature": "Chest opens, 5 gems (v12)",
+    "change": 3,
+    "unique": 2,
+    "real": 3,
+    "glance": 3,
+    "total": 11,
+    "role": "build"
+   },
+   {
+    "feature": "Tap words to build a sentence, Amazing (v06)",
+    "change": 3,
+    "unique": 2,
+    "real": 3,
+    "glance": 2,
+    "total": 10,
+    "role": "build"
+   },
+   {
+    "feature": "Duo says hi (v02)",
+    "change": 2,
+    "unique": 3,
+    "real": 3,
+    "glance": 2,
+    "total": 10,
+    "role": "hook"
+   },
+   {
+    "feature": "Duo leaps to the score (v08)",
+    "change": 3,
+    "unique": 3,
+    "real": 3,
+    "glance": 1,
+    "total": 10,
+    "role": "build"
+   },
+   {
+    "feature": "Daily quests complete (v11)",
+    "change": 2,
+    "unique": 2,
+    "real": 3,
+    "glance": 2,
+    "total": 9,
+    "role": "build"
+   },
+   {
+    "feature": "Pick a course grid (s04)",
+    "change": 1,
+    "unique": 1,
+    "real": 3,
+    "glance": 2,
+    "total": 7,
+    "role": "build, as pieces"
+   },
+   {
+    "feature": "Match pairs (v04)",
+    "change": 2,
+    "unique": 1,
+    "real": 3,
+    "glance": 1,
+    "total": 7,
+    "role": "peak bed"
+   },
+   {
+    "feature": "Path scroll (v14), come back tomorrow (v13), home hero (s01)",
+    "total": "8, 8, 4",
+    "role": "cut"
+   }
+  ],
+  "ideas": {
+   "chosen": "One lesson, start to finish: Duo says hi, you pick a language, answer, build a sentence, win, and the flame lights on day one. The product's promise is a short daily lesson, so showing one whole lesson in a minute is the product itself, and it ends on the habit (the streak) rather than a feature.",
+   "turnedDown": [
+    "Green means right: the green correct-answer bar travels from scene to scene. Turned down: only three captures carry the green bar, so the object could not travel through every scene.",
+    "Count it up: 1 word, 10 in a row, 15 XP, 5 gems, 1 day. Turned down: the numbers are small in the captures and the film would read as stats, not joy."
+   ]
+  }
+ },
+ "idea": "One whole lesson in a minute, ending on the flame of day one.",
+ "opening": "Duo fills the frame on the white lesson page and says hi; '5 minutes a day.' slams in under him on bar 2.",
+ "endCard": "The white owl-and-wordmark lockup on Duolingo green, growing slowly, 'duolingo.com' rising under it, held 5.6 s on the outro.",
+ "beats": [
+  {
+   "seconds": "0-3.88",
+   "section": "hook",
+   "shows": "v02 Duo hi, unframed, filling the frame (source 0.9-4.0, then its first 0.78 s again, so the capture's blank reload frames never show)",
+   "moves": "Duo blinks, the bubble comes up; 'Hook line' slamIn by word landing 1.88 (bar 2)",
+   "camera": "slow pull out 330 to 282 percent, then a fast pull back 3.1-3.88",
+   "words": "5 minutes a day.",
+   "handover": "continue",
+   "why": "the pull back carries on into the next set, which is already small and tilted; 0.12 s of the green set shows between"
+  },
+  {
+   "seconds": "4-8.5",
+   "section": "build",
+   "shows": "s04 course grid rebuilt as pieces, tilted on the green set",
+   "moves": "Spanish card lifts (depth 140, scale 115) at 4.7; glass pointer presses it at 6.6 and it gives; 7.6-8.5 it grows to fill the frame",
+   "camera": "set scales 72 to 80 percent",
+   "words": "Pick a language.",
+   "handover": "zoomThrough",
+   "why": "the Spanish card's white face becomes the white lesson page"
+  },
+  {
+   "seconds": "8.5-11",
+   "section": "build",
+   "shows": "s05 'Which one of these is cat?' as pieces, tilted the other way",
+   "moves": "cat card lifts at 9.3; pointer presses it at 10.8",
+   "camera": "set lands from 96 to 84 percent then pushes",
+   "words": "",
+   "handover": "cutOnAction",
+   "why": "the press here, the green Good job in the next shot"
+  },
+  {
+   "seconds": "11-13.9",
+   "section": "build",
+   "shows": "v03 from its press: cat card green, Good job bar",
+   "moves": "recording, floating card",
+   "camera": "floating framing drift",
+   "words": "Learn by playing.",
+   "handover": "cut",
+   "why": "the action carries on: next question"
+  },
+  {
+   "seconds": "13.9-18.1",
+   "section": "build",
+   "shows": "v06 tap words: my suitcase, Amazing",
+   "moves": "word tiles fly into the answer line",
+   "camera": "floating drift",
+   "words": "Build real sentences.",
+   "handover": "cut",
+   "why": "next exercise, same lesson"
+  },
+  {
+   "seconds": "18.1-22",
+   "section": "build",
+   "shows": "s08 '10 in a row!' as pieces: Duo and his speech bubble",
+   "moves": "the set lands at 110 then pushes to 155 percent onto Duo; the bubble lifts (depth 60, scale 118) at 19.2",
+   "camera": "set tilted -8/4 degrees",
+   "words": "",
+   "handover": "cut",
+   "why": "the reward carries on"
+  },
+  {
+   "seconds": "22-27",
+   "section": "build",
+   "shows": "v08 Duo leaps from platform to platform to the score",
+   "moves": "recording",
+   "camera": "floating drift",
+   "words": "Level up.",
+   "handover": "cut",
+   "why": "the rewards stack up"
+  },
+  {
+   "seconds": "27-31",
+   "section": "build",
+   "shows": "v12 chest opens to 5 gems",
+   "moves": "recording",
+   "camera": "floating drift",
+   "words": "Earn gems.",
+   "handover": "cut",
+   "why": "rewards keep coming"
+  },
+  {
+   "seconds": "31-34.4",
+   "section": "build",
+   "shows": "v11 daily quests complete",
+   "moves": "recording",
+   "camera": "floating drift",
+   "words": "Finish quests.",
+   "handover": "cut",
+   "why": "rewards keep coming"
+  },
+  {
+   "seconds": "34.4-38",
+   "section": "build",
+   "shows": "v05 'mom' question, Nice job, gold bar",
+   "moves": "recording",
+   "camera": "floating drift",
+   "words": "",
+   "handover": "cut",
+   "why": "the gold progress bar fills into the lesson's end"
+  },
+  {
+   "seconds": "38-41.5",
+   "section": "peak",
+   "shows": "v07 Lesson Complete: characters stack, XP and 100 percent cards",
+   "moves": "recording",
+   "camera": "floating drift",
+   "words": "",
+   "handover": "wordStays",
+   "why": "the one-word chant takes over on the green set"
+  },
+  {
+   "seconds": "41.5-44.06",
+   "section": "peak",
+   "shows": "v04 match pairs as a small card on the right, one-word cards on the left",
+   "moves": "'Learn.' 'Play.' 'Repeat.' slamIn, one per beat pair, landing 41.72, 42.66, 43.6",
+   "camera": "card drifts left",
+   "words": "Learn. / Play. / Repeat.",
+   "handover": "cut",
+   "why": "a beat of empty green before the hit"
+  },
+  {
+   "seconds": "44.06-45",
+   "section": "dip",
+   "shows": "green set only",
+   "moves": "'Tomorrow?' tracks in",
+   "camera": "none",
+   "words": "Tomorrow?",
+   "handover": "cut",
+   "why": "the question is answered by the flame on the hit (45.01)"
+  },
+  {
+   "seconds": "45-52.72",
+   "section": "reveal",
+   "shows": "v09 streak flame lights, 0 turns to 1, day streak, Tu checked; at half speed, unframed, flame filling the frame",
+   "moves": "flame lights on the hit; 'Day one.' weightIn lands 49.69",
+   "camera": "push 175 to 215 percent, then 50.4-52.2 a pull back to the whole page",
+   "words": "Day one.",
+   "handover": "match",
+   "why": "the same page as a still, matched in size and place, so the hold carries on"
+  },
+  {
+   "seconds": "52.72-54.38",
+   "section": "reveal",
+   "shows": "s10 day streak still, rounded card on green",
+   "moves": "slow push 93 to 96 percent",
+   "camera": "none",
+   "words": "",
+   "handover": "cut",
+   "why": "music falls into the outro; the mark arrives on the bar"
+  },
+  {
+   "seconds": "54.38-60",
+   "section": "endCard",
+   "shows": "Duolingo owl and wordmark lockup, white on green",
+   "moves": "lockup pops 420 to 560 percent (Ease out back) then grows slowly; URL rises at 56.25",
+   "camera": "none",
+   "words": "duolingo.com",
+   "handover": "cut",
+   "why": "end"
+  }
+ ],
+ "camera": "One camera keyed through the reel: still to 11 s, a slow push (depth 0 to 110, x -30 to 30) through the build to 37.5, a pull back to -90 on the peak (39.4), push back in from 45 to 52.6 under the reveal, a slow push on the end card. Focus at depth 60 (the lifted pieces), blur 1.5 per 100 points.",
+ "set": "Duolingo-green gradient sweep (exported from a Photonz picture) at 140 percent, with three lit glossy props (blue sphere, yellow ring, purple sphere) at depth -150, drifting; one light at 135 degrees swinging from 150 to 60 across the drop."
+}

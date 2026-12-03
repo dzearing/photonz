@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 10,
+  "seq": 12,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-02T14:34:00.893Z",
+  "updated": "2026-12-03T13:28:40.271Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nLands last: it depends on the beats, capture, review, motion and type tasks; until they land it writes the parts that do not depend on them and logs the rest. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.",
@@ -95,7 +95,53 @@
     {
       "t": "2026-12-02T14:34:11.852Z",
       "note": "USER NOTE 2026-12-02: \"When I say make a sizzle reel of features of Y product, i don't just mean show a slideshow with text and nice transitions and music, I mean much more, usually. Deconstruct the elements, find what the critical things are to emphasize, create transitions that feel tailored and unique to the situation so that things don't feel cookie cutter every single time. There must be a high bar of polish, finesse, craft into every production.\" Four acceptance items added (brief and storyboard, designed transitions, a measured variety bar, a craft review). Tools it leans on: take-an-app-s-screen-apart-into-clean-pieces-tha (seq 8), photonz-renders-a-lit-scene-one-light-real-shado (seq 9), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 11). Write the craft part now; the held-out eval uses whatever of those has landed and says what was missing."
+    },
+    {
+      "t": "2026-12-03T12:12:45.287Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T12:17:51.990Z",
+      "note": "Recipe written (a9c2b386f): 'A sizzle reel: the brief, the storyboard, the build, the review' in plugin/skills/photonz/SKILL.md (the app bundles that folder as its agent skill, build-app.sh line 199). Verified first on the probe that rebuild_as_pieces, pull_apart (seconds) and put_back_together work on a still in a video doc through run_command, so the recipe and the demo reel section now point there before the web page kit. Next: the held-out eval."
+    },
+    {
+      "t": "2026-12-03T13:28:17.676Z",
+      "note": "seq 10 -> 12"
+    },
+    {
+      "t": "2026-12-03T13:28:17.754Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-03T13:28:34.817Z",
+      "note": "Adversarial pass before building (as a first-time agent): the old recipe had no step before tool calls, so agents went straight to titles and transitions (a slideshow); it said 'set_transition one kind for the whole reel', which is the cookie cutter the user named; and 'until Photonz lifts pieces itself' sent agents to a web page kit though rebuild_as_pieces/pull_apart now work on a video still (checked on the probe, contact sheet looked at). The brief, storyboard, designed handovers and craft review are the answer; nothing in it names an app, a song or a feature."
+    },
+    {
+      "t": "2026-12-03T13:28:34.893Z",
+      "note": "Held-out eval run (queue/audits/2026-12-03-sizzle-eval/README.md): 6 briefs on 6 products the skill was not written against (Photonz 60, Airbnb 15, Excalidraw 30, Spotify 30, Squoosh 15, Duolingo 60; six kinds of music) plus the Photonz brief made again; each by a fresh agent with only the skill on the probe; judged blind (letters) against the board, the nine ingredients and reference sheets. Judge averages 2.08 / 2.77 (remake) / 2.85 / 2.81 / 1.85 / 2.85 / 2.31; builders' own finals 2.18 to 3.36 after one rework each. Bar 3.5: not reached by any reel. All seven on the Reels page (five private)."
+    },
+    {
+      "t": "2026-12-03T13:28:34.971Z",
+      "note": "Variety (node queue/bin/reel-variety.mjs, new): designed handovers in order, worst pair 0.80, 6 of 21 pairs over the 0.5 bar; openings and end cards differ by tone (0.12, 0.33) but the judge saw by eye one end card layout in all seven, the same sphere/pill props in four, a two-tone word in all seven, and the remake telling the same features in the same order. Skill changed after each wave: wave 1 lessons (only pictures rebuild, chrome, pull_apart levels, camera carries words, check the hit with revealSeconds, set_layer x/y/width/height); the habit order named and one carried or assembled piece required; props from the product's own shapes, end card grown from the last beat, one device per reel, remakes change order and hero, the story agrees with itself."
+    },
+    {
+      "t": "2026-12-03T13:28:35.048Z",
+      "note": "Pictures looked at: the rebuild/pull-apart probe sheet (/tmp/sz-sheet.png), all seven reels' 8-frame sheets (/tmp/sizzle-eval/all-sheets.png: 1 shows whole editor windows with captions bottom left three beats running; 4 is mostly flat web pages; 2 and 6 the strongest product moments), the contrast false alarm frame and the Simplify collision frame (both copied to queue/audits/2026-12-03-sizzle-eval-*.png). Filed: a-rebuilt-screen-stays-whole-and-readable-when-i (p1, reproduced), watching-a-reel-judges-a-rebuilt-word-against-th (p1, reproduced). Folded: camera (depth of field keys, keys merging, pointer aim under camera), music (hit off peakSeconds, bar 1 offset, late take mid-undo), slab (materials lowest line), trim (reproduced: trim after add_clip lengthSeconds keeps 2.467 to 7.4; checklist line added). Main's red CI folded into main-goes-green-again-the-slow-zoom-glide-tests."
+    },
+    {
+      "t": "2026-12-03T13:28:35.126Z",
+      "note": "Left rough, logged not filed (builder reports, not reproduced, each smaller than the filed ones): set_effect counts the glow as effect 1 where set_keys wants 0 (1b); set_framing with only inset refuses without look (6); list_titles has no document argument and answered about another builder's document (4); new_prop takes no time, place or colour (3, 5, 6); set_keys opacity 0 to 100 against set_layer 0 to 1 (4); a preview/export mismatch on a clip resized to a different aspect (2, worked round by keeping the clip's aspect); scale keys have no pivot (2); watch_video on a stretch judges its end as the reel's end (5). The variety measure under-reads layout (edge likeness 0.54 where the judge saw one layout); a judge's eye is the honest check until it is better."
+    },
+    {
+      "t": "2026-12-03T13:28:35.204Z",
+      "note": "Chose to keep this task open over closing on the recipe: the variety bar (0.80 against 0.5) and the craft bar (no reel at 3.5) are numbers not reached. Chose seq 12, after the camera (11), and moved the two new tool tasks to 9 and 9.5 and the slab task to 11.5, because re-running the eval before those land would measure the same gaps. Next pass: re-run the six briefs (and the remake) with the current skill once pieces, contrast, camera and slab have landed; read the variety table and a judge again."
+    },
+    {
+      "t": "2026-12-03T13:28:40.270Z",
+      "note": "Recipe shipped in the Photonz skill (3 commits) and the held-out eval run: 7 reels on 6 products, judged blind 1.85 to 2.85 against a bar of 3.5, variety 0.80 against 0.5. Open until a second eval after the pieces, contrast, camera and slab tools land (seq 12)."
     }
   ],
-  "source": "user"
+  "source": "user",
+  "started": "2026-12-03T12:12:45.286Z",
+  "walks": []
 }

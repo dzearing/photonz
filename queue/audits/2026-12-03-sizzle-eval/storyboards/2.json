@@ -1,0 +1,39 @@
+{
+  "reel": "Airbnb, book a stay anywhere",
+  "length": 15,
+  "music": "make_music take 1 of 3, 131 bpm, warm bright acoustic guitar with handclaps and stomps, peakSeconds 11 (hit lands 10.95); bars at 1.794, 3.626, 5.458, 7.29, 9.122, 10.954, 12.786, 14.618",
+  "brief": {
+    "for": "People planning a trip who have a place in mind but no stay yet.",
+    "feel": "I could be on that terrace next week, and it took four taps.",
+    "shotList": [
+      {"shot": "Map of stays with price pins (s11 Lake Como pins)", "change": 2, "onlyThis": 3, "real": 3, "glance": 3, "total": 11, "role": "hero 2"},
+      {"shot": "Listing photo grid, the terrace view (s10 Positano)", "change": 2, "onlyThis": 2, "real": 3, "glance": 3, "total": 10, "role": "hero 1, the reveal (withheld)"},
+      {"shot": "Card photos swiping on result cards (v06)", "change": 3, "onlyThis": 2, "real": 3, "glance": 3, "total": 11, "role": "hero 3"},
+      {"shot": "Pick dates in the calendar (v04)", "change": 3, "onlyThis": 1, "real": 3, "glance": 2, "total": 9, "role": "build"},
+      {"shot": "Photo tour scroll (v02)", "change": 3, "onlyThis": 1, "real": 3, "glance": 2, "total": 9, "role": "build / peak"},
+      {"shot": "Type a place, suggestions appear (v03)", "change": 3, "onlyThis": 1, "real": 3, "glance": 2, "total": 9, "role": "hook"},
+      {"shot": "Results list scroll beside map (v01)", "change": 3, "onlyThis": 2, "real": 3, "glance": 1, "total": 9, "role": "cut"},
+      {"shot": "Add guests stepper (v05)", "change": 2, "onlyThis": 1, "real": 3, "glance": 1, "total": 7, "role": "cut"},
+      {"shot": "Experiences page (s06)", "change": 1, "onlyThis": 2, "real": 3, "glance": 1, "total": 7, "role": "cut"},
+      {"shot": "Home destinations rail (s01)", "change": 1, "onlyThis": 1, "real": 3, "glance": 1, "total": 6, "role": "cut"}
+    ],
+    "ideas": [
+      {"idea": "One trip from an empty search box to standing on the terrace: type a place, pick dates, pick a pin, look inside, and then you are there.", "picked": true, "why": "Airbnb's whole product is that path, the captures are exactly its steps, and it ends on the one thing a viewer wants: the view itself."},
+      {"idea": "One object travels through every scene: the price pin flies from the map into the listing and becomes the end mark.", "picked": false, "why": "Only the map and the card have a pin; it would force a fake object into the search and photo shots."},
+      {"idea": "A question answered at the reveal: 'Where to?' on frame one, the terrace as the answer.", "picked": false, "why": "Leans on words over pictures in a 15 s reel with no voice, and overlaps idea one without its momentum."}
+    ]
+  },
+  "idea": "One trip from an empty search box to standing on a Positano terrace, in four taps and fifteen seconds.",
+  "opening": "Frame one is the search field itself, pushed in and tilted, with 'Lake' already typing and real suggestions filling the frame.",
+  "endCard": "The Airbnb Belo wordmark in Rausch on white, soft out-of-focus Rausch props drifting behind it, one line 'Book a stay anywhere', landing on bar 12.786 and ringing out to 15.",
+  "beats": [
+    {"seconds": "0 to 1.794", "bar": "pickup to bar 1", "section": "hook", "shows": "The Where field and its suggestion list (v03), cropped to the field and three rows, tilted 8 degrees", "moves": "'Lake Como, Italy' types itself, the suggestions re-sort as it types", "camera": "slow drift up and left (position keys), depth of field softens the far right", "words": "", "handover": "cut", "why": "The action carries on: Where is answered, When opens."},
+    {"seconds": "1.794 to 3.626", "bar": "bar 1", "section": "build", "shows": "December calendar with 18 picked (v04), tilted 10 degrees so December is near and large", "moves": "Glass pointer flies in, presses 23 at 2.88 (the range fills), then presses Search at 3.40", "camera": "drift", "words": "", "handover": "cutOnAction", "why": "The press on Search, the map of results in the next shot."},
+    {"seconds": "3.626 to 5.458", "bar": "bar 2", "section": "build", "shows": "Lake Como map rebuilt as pieces (rebuild_as_pieces), tipped 22 degrees like a table, price pins on it", "moves": "Pointer presses the $719 pin on the beat 4.542; it answers by turning Rausch, lifting as a lit solid and growing 135 percent with an overshoot", "camera": "push in from 3.626, accelerating into the pin until it fills the frame at 5.40", "words": "", "handover": "zoomThrough", "why": "The pin the viewer chose is the door into its listing."},
+    {"seconds": "5.458 to 7.29", "bar": "bar 3", "section": "build", "shows": "Two result cards with photos swiping (v06), framed as a floating tilted card on a pastel set", "moves": "Card photos swipe through; at 6.95 the card whips off to the left with motion blur", "camera": "floating framing drift, scale 100 to 106", "words": "", "handover": "continue", "why": "The whip left carries straight into the photo tour arriving from the right at the same speed."},
+    {"seconds": "7.29 to 10.038", "bar": "bars 4 and 5", "section": "peak", "shows": "The listing's photo tour (v02) cropped to just the photos, set turned 7 degrees", "moves": "Photos scroll; one word a beat-pair: 'Pools.' (7.29), 'Home.' (8.206), 'Light.' (9.122), each in a new place and entrance", "camera": "the one pull back of the reel: pushed in 220 at 7.29, easing out to 0 by 10.0", "words": "Pools. / Home. / Light.", "handover": "wordStays", "why": "The run of one-word cards ends on the word the reel is about, held alone on white."},
+    {"seconds": "10.038 to 10.954", "bar": "half bar before the hit", "section": "dip", "shows": "'Yours.' alone on white, a Rausch sphere and a blush pill rising beside it", "moves": "Letters track in, props float up and settle; the light swings from 150 to 70 degrees so their shadows sweep", "camera": "still", "words": "Yours.", "handover": "revealInside", "why": "The reveal appears inside the word STAY on the hit, then fills the frame."},
+    {"seconds": "10.954 to 12.786", "bar": "bar 6, the hit", "section": "reveal", "shows": "STAY in black weight with the Positano terrace photo inside it (set_mask maskedBy shape), then the whole terrace", "moves": "STAY slams from 130 to 100 percent on the hit, grows as the full terrace dissolves in over it (11.6 to 12.05), terrace drifts", "camera": "still", "words": "STAY", "handover": "light", "why": "The view whites out into the clean white page the mark sits on."},
+    {"seconds": "12.786 to 15", "bar": "bar 7 to the end", "section": "end card", "shows": "Airbnb Belo wordmark, 'Book a stay anywhere', two soft Rausch props far behind", "moves": "Mark settles from 84 percent (Ease out quint) and keeps growing to 104; line rises in word by word on 13.244 and tracks open; props drift", "camera": "still, depth of field keeps the props soft", "words": "Book a stay anywhere", "handover": "cut", "why": "End of film; the music rings out under it."}
+  ]
+}

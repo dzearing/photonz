@@ -1,0 +1,46 @@
+{
+ "first": {
+  "Pointer": 3,
+  "Tilt and camera": 2,
+  "Depth of field": 1,
+  "Light": 2,
+  "Materials": 2,
+  "Button press": 3,
+  "Spring timing": 3,
+  "Props and set": 2,
+  "Clean UI": 2,
+  "Pacing": 2,
+  "Type": 1
+ },
+ "fixed": [
+  "Every added line recoloured from white or brand green to a deep green #1F5200 (orange #B85C00 for 'Day one.', #3E8F00 for the hook's key word): watch_video had every line between 1.0:1 and 2.3:1; now none of my lines is flagged",
+  "Dip line cut from 'Same time tomorrow?' (needed 1.1 s, had 0.93) to 'Tomorrow?'",
+  "Hook re-centred: Duo sat at the top of the frame at 330 percent; keyed position so he fills the middle",
+  "Course grid: resizing the pieces group truncated every rebuilt word ('Spa...', 'I w...t to lea...'); went back to full size and scaled it with scale keys instead",
+  "Spanish card drew behind its neighbours as it zoomed through; brought to front",
+  "Reveal: freeze_frame left the flame clip blank for its hold; replaced the hold with the matching still, aligned in size and place to the last frame of the clip",
+  "Streak pieces: the Tu check rebuilt as a blue square; dropped the pieces for that beat and used the clip and the plain still",
+  "Hook: the v02 capture reloads at 0.80-0.87 s (blank white frames, a hitch); played it from 0.9 s and laid its first 0.78 s after, so no blank frame shows",
+  "Camera: keyed a push through the build, a pull back on the peak, a push in under the reveal (set_camera depth and x); backdrops scaled to 140 percent so no edge shows",
+  "Depth of field: camera focus 60, blur 1.5, and the lifted cards keyed to depth 60, so the lifted card is sharp, its page and the props soft",
+  "Set: three lit glossy props (new_prop sphere, ring, sphere) in Duolingo blue, yellow and purple at depth -150, drifting under the cards",
+  "Light: strength 0.7, angle keyed 150 to 60 across the drop so every shadow swings on the reveal",
+  "Materials: matte material on every framed card, glossy material on the end lockup",
+  "Clean UI: framed cards grown (inset 3) so the recordings read bigger; the '10 in a row' beat pushed in on Duo and the lifted bubble instead of a dead full-page still",
+  "Build moves on the beat: each framed recording punches in 100 to 110 percent on a bar or beat (15.94, 23.44, 28.13, 31.88, 35.63, 39.38)"
+ ],
+ "final": {
+  "Pointer": 3,
+  "Tilt and camera": 3,
+  "Depth of field": 3,
+  "Light": 3,
+  "Materials": 2,
+  "Button press": 3,
+  "Spring timing": 3,
+  "Props and set": 3,
+  "Clean UI": 3,
+  "Pacing": 2,
+  "Type": 3
+ },
+ "notes": "Below the bar: average 2.82 over 11 lines, two lines at 2 (Materials, Pacing). Materials: the matte material on the cards gives only a faint lit edge, no thickness; nothing here gives a card a visible slab edge. Pacing: the reveal lands on the music's hit (45.01, +1.7 dB) and the end card holds 5.6 s on the outro, but the build is seven shots of 3 to 5 s (one recording each, the captures are 3.3 to 6.4 s actions) rather than a shot every 1 to 1.5 s, and 9 of 12 cuts are 0.06 to 0.22 s off the beat; moving them meant re-laying every clip after each cut because move_clip will not land over a neighbour and trim cannot lengthen a capture past its end. Remaining watch_video findings: 19 held frames at 45.2-45.9 are the 50 percent slow motion of the flame lighting (by design: the reveal held); hitches at 22.43, 35.27 and 36.20 are inside the captures (Duo's leap, the gold bar); 32 'hard to read' findings on rebuilt words ('Spanish', 'gato', 'learners', '10 in a row') at 1.0 to 4:1 are the checker measuring a rebuilt word against the plate's own copy of it underneath, they read cleanly on every frame I looked at; 40 lines of type off the beat are those same rebuilt words arriving with their off-beat cut."
+}

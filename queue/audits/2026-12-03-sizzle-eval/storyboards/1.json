@@ -1,0 +1,235 @@
+{
+ "name": "Photonz, 60 s sizzle",
+ "brief": {
+  "for": "Mac designers, PMs and makers who ship screenshots and product videos.",
+  "feel": "I can make a launch film myself, on my own Mac, today.",
+  "shotList": [
+   {
+    "feature": "Rebuild a screenshot as pieces and pull it apart in depth",
+    "changes": 3,
+    "only": 3,
+    "real": 3,
+    "glance": 3,
+    "total": 12,
+    "role": "hero, reveal"
+   },
+   {
+    "feature": "Big glass pointer pressing a product shot",
+    "changes": 3,
+    "only": 2,
+    "real": 3,
+    "glance": 3,
+    "total": 11,
+    "role": "hero"
+   },
+   {
+    "feature": "Real light, shadows that sweep",
+    "changes": 3,
+    "only": 2,
+    "real": 3,
+    "glance": 2,
+    "total": 10,
+    "role": "hero"
+   },
+   {
+    "feature": "Kinetic type reveals",
+    "changes": 3,
+    "only": 1,
+    "real": 3,
+    "glance": 3,
+    "total": 10,
+    "role": "build"
+   },
+   {
+    "feature": "Measure and redline a screenshot",
+    "changes": 2,
+    "only": 2,
+    "real": 3,
+    "glance": 2,
+    "total": 9,
+    "role": "build"
+   },
+   {
+    "feature": "Gradient title that moves",
+    "changes": 2,
+    "only": 1,
+    "real": 3,
+    "glance": 3,
+    "total": 9,
+    "role": "build"
+   },
+   {
+    "feature": "Music that drives the cut on the bars",
+    "changes": 2,
+    "only": 2,
+    "real": 3,
+    "glance": 1,
+    "total": 8,
+    "role": "build"
+   },
+   {
+    "feature": "Make music under the edit",
+    "changes": 1,
+    "only": 2,
+    "real": 3,
+    "glance": 1,
+    "total": 7,
+    "role": "cut"
+   },
+   {
+    "feature": "50-track reference edit, title marks",
+    "changes": 1,
+    "only": 1,
+    "real": 3,
+    "glance": 1,
+    "total": 6,
+    "role": "cut"
+   }
+  ],
+  "reveal": "The plain General settings screenshot comes apart into lit pieces in depth and a glass pointer presses Save Changes.",
+  "ideas": [
+   {
+    "idea": "One screenshot travels: the same flat General settings screen is measured, lit, pointed at, set to music, and finally taken apart.",
+    "picked": true,
+    "why": "The reveal is the payoff of the object the viewer has seen flat all along, so it is withheld by design and every build beat feeds it."
+   },
+   {
+    "idea": "The old way failing, then this way.",
+    "picked": false,
+    "why": "No captures of an old way; faking one would be a mock, and it spends a third of the reel on another product."
+   },
+   {
+    "idea": "The editor assembles itself from pieces.",
+    "picked": false,
+    "why": "It spends the reveal (pieces) in the first second."
+   }
+  ]
+ },
+ "idea": "One screenshot travels through Photonz and finally comes apart in your hands.",
+ "opening": "The General settings screen, turned in space under a light, the camera pushing in.",
+ "endCard": "The Photonz name in a blue to violet ramp, one line under it, held over a slow aurora as the music rings out.",
+ "music": "make_music take 1 of 6, 96 bpm (bar 2.5 s), trimmed 0.606 s at its head so bar 1 lands at 0; drops at 15 and 40, Drop marker at 45, -3.5 dB to sit at -14 LUFS, dips 8 dB at 44.2",
+ "beats": [
+  {
+   "seconds": "0-5",
+   "bar": "1-2",
+   "section": "hook",
+   "shows": "General settings screenshot (rebuild-as-pieces-0) as a tilted card on a dark set",
+   "moves": "card swings from 24 to 10 degrees",
+   "camera": "push in from depth -250 to 0",
+   "words": "One screenshot.",
+   "handover": "match",
+   "why": "The same General panel opens the redline shot; the panel sits in the same place across the cut."
+  },
+  {
+   "seconds": "5-10",
+   "bar": "3-4",
+   "section": "build",
+   "shows": "the General panel with a 121 pt redline (probe-dialog-after-redline)",
+   "moves": "spotlight lens on the measurement chip",
+   "camera": "slow drift right",
+   "words": "Measure every point.",
+   "handover": "cut",
+   "why": "The action carries on: from measuring to lighting, a fast build."
+  },
+  {
+   "seconds": "10-15",
+   "bar": "5-6",
+   "section": "build",
+   "shows": "the light-keys window: the lit Copying card and the light panel",
+   "moves": "card tipped, real light keyed angle 150 to 40 so its shadow sweeps",
+   "camera": "push in",
+   "words": "Real light.",
+   "handover": "light",
+   "why": "The light sweeps round and the scene changes under it."
+  },
+  {
+   "seconds": "15-20",
+   "bar": "7-8 + half",
+   "section": "build",
+   "shows": "the product-shot pointer window",
+   "moves": "our glass pointer flies in and presses the Copying card twice",
+   "camera": "drift",
+   "words": "Point like a pro.",
+   "handover": "cutOnAction",
+   "why": "Cut on the second press: the press here, the type in the next shot."
+  },
+  {
+   "seconds": "20-25",
+   "bar": "9-10",
+   "section": "build",
+   "shows": "kinetic type panel: Ship it faster than ever",
+   "moves": "card enters moving left",
+   "camera": "pans left",
+   "words": "Type that hits.",
+   "handover": "continue",
+   "why": "The leftward move carries on into the gradient title."
+  },
+  {
+   "seconds": "25-30",
+   "bar": "11-12",
+   "section": "build",
+   "shows": "gradient title window: Now it moves.",
+   "moves": "card continues left and settles",
+   "camera": "drift",
+   "words": "",
+   "handover": "cut",
+   "why": "Plain cut on the bar: the next shot is about the bar."
+  },
+  {
+   "seconds": "30-37.5",
+   "bar": "13-15",
+   "section": "build",
+   "shows": "music drives the cut window: On the bar, cuts on every bar",
+   "moves": "card tilted, pushes 100 to 106",
+   "camera": "push",
+   "words": "Cut on the bar.",
+   "handover": "cut",
+   "why": "Into the peak, hard cuts."
+  },
+  {
+   "seconds": "37.5-42.5",
+   "bar": "16-17",
+   "section": "peak",
+   "shows": "four captures, 1.25 s each",
+   "moves": "one big word each, slamIn",
+   "camera": "pull back at the peak",
+   "words": "Measure. Light. Point. Move.",
+   "handover": "cut",
+   "why": "Busiest part, a one-word run on the half bar."
+  },
+  {
+   "seconds": "42.5-45",
+   "bar": "18",
+   "section": "dip",
+   "shows": "the General screenshot again, flat, small, alone",
+   "moves": "slow push",
+   "camera": "still-ish",
+   "words": "Now watch.",
+   "handover": "assemble",
+   "why": "The same flat screen comes apart: the reveal is the dip's own object."
+  },
+  {
+   "seconds": "45-54",
+   "bar": "19-22",
+   "section": "reveal",
+   "shows": "the General screenshot rebuilt as pieces, pulled apart in depth, lit",
+   "moves": "pieces part card by card on the hit, pointer presses Save Changes",
+   "camera": "push in then hold",
+   "words": "Take it apart.",
+   "handover": "dissolve",
+   "why": "The pieces settle and fade into the end card's dark set."
+  },
+  {
+   "seconds": "54-60",
+   "bar": "23-24",
+   "section": "end card",
+   "shows": "Photonz name and one line",
+   "moves": "maskReveal, slow push",
+   "camera": "none",
+   "words": "Photonz / Made on your Mac.",
+   "handover": "end",
+   "why": "Lands on the final hit, then a second of quiet."
+  }
+ ]
+}
