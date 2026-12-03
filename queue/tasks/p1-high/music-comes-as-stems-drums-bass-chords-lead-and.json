@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 3,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-03T18:18:54.824Z",
+  "updated": "2026-12-03T19:11:28.556Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -51,6 +51,35 @@
     {
       "t": "2026-12-03T18:18:54.823Z",
       "note": "USER NOTE 2026-12-03: 'still haven't seen or heard examples exercising stem mixing'. Moved to seq 3 (the mastering task at seq 10 already waits on this one). Deliver something to hear EARLY: by the end of the first pass, a Listen round (newest first) with, for four takes of different genres, each stem soloed, the full mix rebuilt from the stems, a mix with the drums dropped for 8 bars and brought back on the bar, and a 30 s cue stretched to 45 s by repeating bars; plus one reel on the Reels page whose music uses stem moves on its cuts. Then the timeline lanes."
+    },
+    {
+      "t": "2026-12-03T18:47:46.862Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T19:11:28.158Z",
+      "note": "Study done (4 genres, same takes; audit queue/audits/2026-12-03-music-comes-as-stems.json). htdemucs drums carry pitched sound at -13.7 dB against today's median split -5.6 dB; stems sum back within -30 dB (exact with the remainder folded into 'other'); 1.3 s per 30 s take on MPS, 1.3 GB peak (1.6 GB for 60 s). htdemucs_6s worse on every count, its piano empty on electronic takes. Per-part generation: the mlx Stable Audio 3 port has no encoder (no audio to audio); words+seed 'drums only'/'bass only' keep tempo, phase and key but are not parts (chords at -1.9 to -10 dB inside 'drums only') and are different music (corr 0.22 to 0.79), so they cannot sum to the take."
+    },
+    {
+      "t": "2026-12-03T19:11:28.236Z",
+      "note": "Chose separation (htdemucs, MIT, LICENSE-Demucs.md) over per-part generation because only separation gives parts of the ONE take that add back to it; chose 4 stems over 6 because the 6-stem model's extra stems are empty on this music and it sums worse."
+    },
+    {
+      "t": "2026-12-03T19:11:28.317Z",
+      "note": "Delivered to hear (the user's 2026-12-03 note): Listen round 'Stems: each part alone, drums dropped on the bar, a cue stretched' (20 pairs, top of the page): per take each stem alone ('hear' pairs, sides named, new kind in listen.mjs), the stems added back, drums out for 8 bars by today's split vs by stems (blind), 30 s stretched to 44-45 s on 3 takes, and the 60 s sizzle under its picture one stream vs stems (blind). Reels page: before (one stream) and after (stems) of Sizzle eval 1. Bar lines snap to the downbeat the drums really play (the grid was 28 ms late on the reel take); stems score lands the reveal's downbeat at 0.0 ms, one stream at -28 ms. Every stretch join reads 0 dB or under against the take (a grid hard cut read +5.2 dB)."
+    },
+    {
+      "t": "2026-12-03T19:11:28.397Z",
+      "note": "Code: Scripts/music-model/stems.py (pure numpy: read/write, exact, median_split, bleed, bars_of, snap_bars/onset_near, levels, mix, splice/repeat_bars, stretch_plan, seam_db), separate.py (Demucs runner), stems_study.py, stems_parts.py, stems_demo.py, stems_reel.py, stems.sh (pinned uv env with torch 2.15 + demucs 4.0.1), test_stems.py (9 checks, music tools python). Trap: master.integrated reads (channels, samples); passing (samples, 2) grew to 34 GB in 6 s and memory-guard killed it twice (11:00:49, 11:00:55). Run anything new under a watchdog."
+    },
+    {
+      "t": "2026-12-03T19:11:28.474Z",
+      "note": "Adversarial review for the lanes still to build: Final Cut has exactly this (Expand Audio Components: a clip opens into one lane per role/channel, each with its own level and mute, still one clip); Premiere's nearest is a multichannel clip or a nested sequence with a track per stem. Build to Final Cut's shape: the music clip stays one clip (moves, trims and bar cuts move every stem together), opens into lanes under it, mute/solo on each lane header, level keyed on the lane. A silent stem (lead and voices on 3 of 4 instrumental takes) gets no lane."
+    },
+    {
+      "t": "2026-12-03T19:11:28.555Z",
+      "note": "Left for the next pass, in order: (1) separation inside the app's own music tools (an MLX port of htdemucs, or Demucs added to the Settings download), loaded only while splitting, measured against the light-on-memory rule; (2) compose writes the stems beside every take and produce.py finishes each stem before the sum (acceptance 2, blind pairs against today's chain); (3) the timeline lanes at Next defaults (acceptance 3); (4) read_document lists stems and sections, a tool mutes, levels, repeats or drops (acceptance 4); (5) the reel cut to 20, 30 and 45 s from one take (acceptance 5); (6) drum peaks shaped before the sum for the four stage master's loudness (acceptance 8). Rough items in the audit all belong to this task's own open items; nothing filed separately."
     }
-  ]
+  ],
+  "started": "2026-12-03T18:47:46.861Z"
 }

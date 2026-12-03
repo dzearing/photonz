@@ -16,8 +16,12 @@
 //       round (what changed, so the user knows what to listen for, never which
 //       side is which). `kind` is "compare" (old against new, the only kind
 //       that counts as a preference), "anchor" (a real commercial cue against
-//       a take: a grade of 4 or 5 reads as close to the real thing) or
-//       "apart" (two genres side by side: Same means they sound alike).
+//       a take: a grade of 4 or 5 reads as close to the real thing),
+//       "apart" (two genres side by side: Same means they sound alike) or
+//       "hear" (two things to hear, not a contest: the pair's `says` names
+//       which is A and which is B, the sides are never shuffled and never
+//       refused for being close, and nothing counts as a preference; stems
+//       soloed, a take beside its stems added back, 2026-12-03).
 //       Every pair is measured first (Scripts/music-score/score.sh prep
 //       apart) and a pair whose sides are too close to hear is refused
 //       unless it says "made": "two ways". The rounds already up are moved
@@ -109,12 +113,13 @@ function round() {
     const versions = Object.keys(p.sides);
     if (versions.length !== 2) throw new Error(`${p.id}: a pair has two sides`);
     const m = measured[i];
-    if (m.subtle && p.made !== 'two ways') {
+    if (m.subtle && p.made !== 'two ways' && p.kind !== 'hear') {
       console.log(`  refused ${p.id}: the sides never part by 3 dB (curves ${m.curveGap} dB, bands ${m.bandGap} dB), too close to hear`);
       return;
     }
     const id = `${slug}-${p.id}`;
-    const flip = sideFor(`${spec.round}:${p.id}`);
+    // A "hear" pair says which side is which, so its order is kept.
+    const flip = p.kind === 'hear' ? false : sideFor(`${spec.round}:${p.id}`);
     const [va, vb] = flip ? [versions[1], versions[0]] : versions;
     const enc = (v, tag) => {
       if (p.picture) {
@@ -204,6 +209,7 @@ function tally(round, pairs, last, scores, si) {
     if ((p.kind || 'compare') !== 'compare') {
       // An anchor or a genres-apart pair is never a preference win.
       const [x, y] = [p.a.version, p.b.version].sort();
+      if (p.kind === 'hear') { others.push(`  heard ${p.label}${v.prefer === 'same' ? ': heard as the same' : `: ${p[v.prefer].version} preferred`}`); continue; }
       others.push(p.kind === 'anchor'
         ? `  anchor ${p.label}: the real cue graded ${withTags('real')}, the take ${withTags(x === 'real' ? y : x)}; ${pick === 'same' ? 'heard as the same' : pick + ' preferred'}`
         : `  apart ${p.label}: ${pick === 'same' ? 'heard as the SAME kind of music' : 'heard as different'} (${x} graded ${withTags(x)}, ${y} ${withTags(y)})`);

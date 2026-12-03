@@ -23946,3 +23946,28 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
   report, correctly.
 - CI red: slice 3's two AVFoundation export failures folded into
   main-goes-green-again-the-slow-zoom-glide-tests.
+
+## 2026-12-03 — Music as stems, first pass: the study and something to hear
+
+- Study (audit `queue/audits/2026-12-03-music-comes-as-stems.json`): Demucs
+  htdemucs (MIT) splits a take into drums, bass, chords and pads, and lead in
+  1.3 s per 30 s on the GPU at 1.3 GB, its drums 8 dB cleaner of pitched sound
+  than today's median split, summing back within -30 dB (exactly, with the
+  remainder folded into chords and pads). The 6-stem model is worse here.
+  Generating parts from words is not possible as parts: the mlx Stable Audio 3
+  port has no encoder, and "drums only" takes still carry the chords and are
+  different music.
+- Listen page: a 20-pair round (each stem alone, stems added back, drums out
+  for 8 bars today vs stems, 30 s stretched to 45 s, the 60 s sizzle reel one
+  stream vs stems). Reels page: the sizzle reel scored both ways.
+- Bar lines snap to the downbeat the drums really play (`stems.snap_bars`):
+  the beat grid sat 28 ms late on the reel take; the stems score lands the
+  reveal on 0.0 ms. Joins crossfade 12 ms ending before the downbeat and read
+  0 dB or under against the take.
+- New: `Scripts/music-model/stems.py` and its `stems.sh` (pinned Torch and
+  Demucs env), `test_stems.py`, a "hear" pair kind in `queue/bin/listen.mjs`.
+- Trap: `master.integrated` reads (channels, samples); (samples, 2) reached
+  34 GB in 6 s before memory-guard killed it.
+- Next: separation inside the app's own music tools, stems kept with every
+  take and finished per stem, then the timeline lanes (Final Cut's Expand
+  Audio Components is the shape) and the agent tool.

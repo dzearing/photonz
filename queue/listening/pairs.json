@@ -1,5 +1,5 @@
 {
- "round": "Mastering: four stages matched to each genre's references",
+ "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -33,10 +33,11 @@
   "Reel music that builds, again": "The same 12 reel requests, made on 29 November and today. Grade each side: would it work under a product feature reel?",
   "The Ambient preset beside a real cue": "New: the Ambient preset, held soft pads over a low drone with no build, at 30 s beside the last 30 s of a real ambient cue, same loudness. Listen for bells, piano or a swell.",
   "Presets at 60 s: a long open or two hits": "Each preset fitted to a 60 s edit two ways: a long quiet open before its one big moment, or a first hit near 20 s, a breakdown and a second build into the big moment. Listen to the first 40 seconds.",
-  "Mastering: four stages matched to each genre's references": "Two masters of the same take: today's long chain, and four stages matched to the genre's real cues. Which sounds finished?"
+  "Mastering: four stages matched to each genre's references": "Two masters of the same take: today's long chain, and four stages matched to the genre's real cues. Which sounds finished?",
+  "Stems: each part alone, drums dropped on the bar, a cue stretched": "Each take split into stems (drums, bass, chords and pads, lead): each part alone, the parts added back, the drums dropped for 8 bars and brought back on the bar, and a 30 s take stretched to 45 s by repeating a phrase."
  },
- "task": "mastering-matched-to-the-genre-s-references-one",
- "made": "2026-12-03T05:02:02.208Z",
+ "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+ "made": "2026-12-03T19:09:40.418Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -3611,12 +3612,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-energetic",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-energetic",
    "kind": "compare",
    "label": "Energetic",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 0.4,
     "bandGap": 0.4
@@ -3634,12 +3635,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-dance",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-dance",
    "kind": "compare",
    "label": "Dance",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 0.4,
     "bandGap": 0.1
@@ -3657,12 +3658,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-fun",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-fun",
    "kind": "compare",
    "label": "Fun",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 0.8,
     "bandGap": 0.6
@@ -3680,12 +3681,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-electronic",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-electronic",
    "kind": "compare",
    "label": "Electronic",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 0.9,
     "bandGap": 0.6
@@ -3703,12 +3704,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-trance",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-trance",
    "kind": "compare",
    "label": "Trance",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 0.7,
     "bandGap": 1.3
@@ -3726,12 +3727,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-dubstep",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-dubstep",
    "kind": "compare",
    "label": "Dubstep",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 1.1,
     "bandGap": 0.3
@@ -3749,12 +3750,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-drum-and-bass",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-drum-and-bass",
    "kind": "compare",
    "label": "Drum and bass",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 1.9,
     "bandGap": 0.1
@@ -3772,12 +3773,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-epic",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-epic",
    "kind": "compare",
    "label": "Epic",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 1.6,
     "bandGap": 0.6
@@ -3795,12 +3796,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-dark-epic",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-dark-epic",
    "kind": "compare",
    "label": "Dark epic",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 0.9,
     "bandGap": 0.5
@@ -3818,12 +3819,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-tense-epic",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-tense-epic",
    "kind": "compare",
    "label": "Tense epic",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 0.7,
     "bandGap": 0.1
@@ -3841,12 +3842,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-emotional-epic",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-emotional-epic",
    "kind": "compare",
    "label": "Emotional epic",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 3.8,
     "bandGap": 0.7
@@ -3864,12 +3865,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-heroic-epic",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-heroic-epic",
    "kind": "compare",
    "label": "Heroic epic",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 2.9,
     "bandGap": 0.6
@@ -3887,12 +3888,12 @@
    }
   },
   {
-   "id": "mastering-four-stages-matched-to-each-ge-ambient",
    "round": "Mastering: four stages matched to each genre's references",
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "id": "mastering-four-stages-matched-to-each-ge-ambient",
    "kind": "compare",
    "label": "Ambient",
    "says": null,
-   "task": "mastering-matched-to-the-genre-s-references-one",
    "apart": {
     "curveGap": 6.1,
     "bandGap": 2.3
@@ -3907,6 +3908,468 @@
     "audio": "mastering-four-stages-matched-to-each-ge-ambient-b.m4a",
     "version": "new",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/ambient.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dark-epic-solo1",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Dark epic: Drums and Bass",
+   "says": "A is Drums alone, B is Bass alone, at their level in the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 25.4,
+    "bandGap": 22.9
+   },
+   "file": "solo-drums.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-solo1-a.m4a",
+    "version": "drums",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/solo-drums.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-solo1-b.m4a",
+    "version": "bass",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/solo-bass.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dark-epic-solo2",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Dark epic: Chords and pads and Lead and voices",
+   "says": "A is Chords and pads alone, B is Lead and voices alone, at their level in the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 41.1,
+    "bandGap": 26.3
+   },
+   "file": "solo-other.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-solo2-a.m4a",
+    "version": "other",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/solo-other.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-solo2-b.m4a",
+    "version": "vocals",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/solo-vocals.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dark-epic-sum",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Dark epic: the stems added back",
+   "says": "A is the take, B is its 4 stems added back together (they should sound the same)",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.4,
+    "bandGap": 0.5
+   },
+   "file": "take.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-sum-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/take.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-sum-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/added-back.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dark-epic-drop",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "compare",
+   "label": "Dark epic: drums out for 8 bars",
+   "says": "The drums drop out at 12.7 s and come back on the bar at 31.9 s. Which keeps the rest of the music whole?",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 12.2,
+    "bandGap": 3.4
+   },
+   "file": "drums-dropped-today.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-drop-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/drums-dropped-stems.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-drop-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/drums-dropped-today.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dark-epic-stretch",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Dark epic: 30 s stretched to 44 s",
+   "says": "A is the 30 s take, B plays a phrase again to run 44 s (joins at 12.6, 22.2, 27.0 s). Can you hear the joins?",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 4.4,
+    "bandGap": 0.5
+   },
+   "file": "take.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-stretch-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/take.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dark-epic-stretch-b.m4a",
+    "version": "stretched",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dark-epic/stretched-45.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dubstep-solo1",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Dubstep: Drums and Bass",
+   "says": "A is Drums alone, B is Bass alone, at their level in the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 8.5,
+    "bandGap": 32.3
+   },
+   "file": "solo-drums.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-solo1-a.m4a",
+    "version": "drums",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/solo-drums.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-solo1-b.m4a",
+    "version": "bass",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/solo-bass.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dubstep-solo2",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Dubstep: Chords and pads and the take",
+   "says": "A is Chords and pads alone, B is the whole take, at their level in the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 3.4,
+    "bandGap": 35.7
+   },
+   "file": "solo-other.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-solo2-a.m4a",
+    "version": "other",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/solo-other.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-solo2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/take.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dubstep-sum",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Dubstep: the stems added back",
+   "says": "A is the take, B is its 4 stems added back together (they should sound the same); Lead and voices near silent in this take",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.1,
+    "bandGap": 0.5
+   },
+   "file": "take.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-sum-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/take.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-sum-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/added-back.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dubstep-drop",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "compare",
+   "label": "Dubstep: drums out for 8 bars",
+   "says": "The drums drop out at 13.2 s and come back on the bar at 26.9 s. Which keeps the rest of the music whole?",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.8,
+    "bandGap": 1.3
+   },
+   "file": "drums-dropped-today.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-drop-a.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/drums-dropped-today.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-drop-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/drums-dropped-stems.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-dubstep-stretch",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Dubstep: 30 s stretched to 44 s",
+   "says": "A is the 30 s take, B plays a phrase again to run 44 s (joins at 20.0, 26.9, 33.7 s). Can you hear the joins?",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.5,
+    "bandGap": 0.8
+   },
+   "file": "take.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-stretch-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/take.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-dubstep-stretch-b.m4a",
+    "version": "stretched",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/dubstep/stretched-45.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-solo1",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Emotional epic: Drums and Bass",
+   "says": "A is Drums alone, B is Bass alone, at their level in the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 50.5,
+    "bandGap": 38.2
+   },
+   "file": "solo-drums.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-solo1-a.m4a",
+    "version": "drums",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/emotional-epic/solo-drums.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-solo1-b.m4a",
+    "version": "bass",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/emotional-epic/solo-bass.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-solo2",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Emotional epic: Chords and pads and the take",
+   "says": "A is Chords and pads alone, B is the whole take, at their level in the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 2,
+    "bandGap": 21.5
+   },
+   "file": "solo-other.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-solo2-a.m4a",
+    "version": "other",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/emotional-epic/solo-other.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-solo2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/emotional-epic/take.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-sum",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Emotional epic: the stems added back",
+   "says": "A is the take, B is its 4 stems added back together (they should sound the same); Lead and voices near silent in this take",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.1,
+    "bandGap": 0.3
+   },
+   "file": "take.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-sum-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/emotional-epic/take.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-sum-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/emotional-epic/added-back.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-drop",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "compare",
+   "label": "Emotional epic: drums out for 8 bars",
+   "says": "The drums drop out at 22.8 s and come back on the bar at 38.8 s. Which keeps the rest of the music whole?",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 1.3,
+    "bandGap": 0.8
+   },
+   "file": "drums-dropped-today.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-drop-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/emotional-epic/drums-dropped-stems.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-emotional-epic-drop-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/emotional-epic/drums-dropped-today.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-energetic-solo1",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Energetic: Drums and Bass",
+   "says": "A is Drums alone, B is Bass alone, at their level in the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 5.8,
+    "bandGap": 39.9
+   },
+   "file": "solo-drums.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-solo1-a.m4a",
+    "version": "drums",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/solo-drums.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-solo1-b.m4a",
+    "version": "bass",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/solo-bass.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-energetic-solo2",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Energetic: Chords and pads and the take",
+   "says": "A is Chords and pads alone, B is the whole take, at their level in the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 3.1,
+    "bandGap": 27.7
+   },
+   "file": "solo-other.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-solo2-a.m4a",
+    "version": "other",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/solo-other.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-solo2-b.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/take.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-energetic-sum",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Energetic: the stems added back",
+   "says": "A is the take, B is its 4 stems added back together (they should sound the same); Lead and voices near silent in this take",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.1,
+    "bandGap": 0.3
+   },
+   "file": "take.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-sum-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/take.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-sum-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/added-back.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-energetic-drop",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "compare",
+   "label": "Energetic: drums out for 8 bars",
+   "says": "The drums drop out at 12.5 s and come back on the bar at 27.5 s. Which keeps the rest of the music whole?",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 2.9,
+    "bandGap": 2.2
+   },
+   "file": "drums-dropped-today.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-drop-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/drums-dropped-stems.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-drop-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/drums-dropped-today.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-energetic-stretch",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "hear",
+   "label": "Energetic: 30 s stretched to 45 s",
+   "says": "A is the 30 s take, B plays a phrase again to run 45 s (joins at 20.0, 27.5, 35.0 s). Can you hear the joins?",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 2.6,
+    "bandGap": 0.6
+   },
+   "file": "take.wav",
+   "a": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-stretch-a.m4a",
+    "version": "take",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/take.wav"
+   },
+   "b": {
+    "audio": "stems-each-part-alone-drums-dropped-on-t-energetic-stretch-b.m4a",
+    "version": "stretched",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/demo/energetic/stretched-45.wav"
+   }
+  },
+  {
+   "id": "stems-each-part-alone-drums-dropped-on-t-reel-sizzle",
+   "round": "Stems: each part alone, drums dropped on the bar, a cue stretched",
+   "kind": "compare",
+   "label": "Sizzle reel, 60 s: one stream or stems",
+   "says": "The same take under the same picture, arranged two ways: the open, build and hit made by filtering one stream, or by bringing parts in and out on the cuts. The reveal is at 45 s.",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 8.9,
+    "bandGap": 4.6
+   },
+   "file": "stream-14.wav",
+   "a": {
+    "video": "stems-each-part-alone-drums-dropped-on-t-reel-sizzle-a.mp4",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/reel/stems-14.wav",
+    "picture": "/Users/dzearing/git/photonz/queue/reels/2026-12-03-sizzle-eval-1-photonz-60-s-from-the-skill-alone.mp4"
+   },
+   "b": {
+    "video": "stems-each-part-alone-drums-dropped-on-t-reel-sizzle-b.mp4",
+    "version": "stream",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-1/reel/stream-14.wav",
+    "picture": "/Users/dzearing/git/photonz/queue/reels/2026-12-03-sizzle-eval-1-photonz-60-s-from-the-skill-alone.mp4"
    }
   }
  ]

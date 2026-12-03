@@ -1,0 +1,45 @@
+{
+  "feature": "Music as stems, first pass: hear it",
+  "epic": "video-sizzle",
+  "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+  "summary": "A generated track can now be split into drums, bass, chords and pads, and lead, which stay in time to the sample and add back up to the track. You can hear each part alone, the drums dropped for 8 bars and brought back on the bar, a 30 s track stretched to 45 s by playing a phrase again, and a 60 s reel whose music brings parts in on its cuts. Nothing in the app uses stems yet.",
+  "setup": "The dashboard's Listen and Reels pages. No app build and no flag: this pass is the study and the sound. Made with Scripts/music-model/stems.sh (separate, study, demo, reel) on four takes made with Scripts/music-score/make-set.py --raw --no-arrange (energetic, dark epic, dubstep, emotional epic) and one 60 s epic take for the reel; sets under ~/Library/Caches/photonz-music-quality/sets/stems-1.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Listen page (Project > Status & progress > Listen). The Stems round is at the top." },
+    { "do": "Play Energetic: Drums and Bass, side A then side B. A is the drums alone, B the bass alone, each at its level in the mix." },
+    { "do": "Play Energetic: the stems added back. A is the take, B its four stems summed." },
+    { "do": "Play each Drums out for 8 bars pair and pick the side that keeps the rest of the music whole. One side is today's split, one the stems; the page does not say which." },
+    { "do": "Play Energetic: 30 s stretched to 45 s and listen for the joins at 20.0, 27.5 and 35.0 s." },
+    { "do": "On the Reels page, watch Sizzle reel scored with stems, then Sizzle reel scored as one stream. The reveal is at 45 s." },
+    { "do": "Back on the Listen page, play Sizzle reel, 60 s: one stream or stems and pick one." }
+  ],
+  "evaluate": [
+    "Do the drums alone sound like drums only, without the synths' notes in them?",
+    "Can you tell the take from its stems added back?",
+    "In the drums-out pairs, does one side keep the chords and bass whole while the drums are gone?",
+    "Can you hear any of the joins in the 45 s versions?",
+    "Does the stems-scored reel's open, build and hit feel better on the picture than the one-stream version?"
+  ],
+  "study": {
+    "takes": "4 genres, 30 s (emotional epic 60 s), the same takes for every way",
+    "ways": {
+      "today": "median filter split into percussive, sustained under 150 Hz and the rest (shape.py, produce.py): sums back exactly by construction; pitched sound inside the drums at -5.6 dB (median of 4 takes); dropping its drums leaves the kick's low body (kick-band onsets inside the drop unchanged on all 4 takes) and takes the synths' attacks out of the top.",
+      "htdemucs (MIT)": "drums, bass, other, vocals: pitched sound inside the drums at -13.7 dB, 8 dB cleaner than today; stems sum back within -30 dB (median; -23 to -33), exact when the remainder is folded into the chords and pads stem; 1.3 s a 30 s take on the GPU (2.1 s for 60 s), 1.3 GB peak (1.6 GB for 60 s), weights 80 MB.",
+      "htdemucs_6s (MIT)": "adds guitar and piano: piano near silent (-60 to -62 dB) on the 3 electronic takes and guitar on 2 (-39 and -50 dB), drums at -11.8 dB pitched, sums within -19 dB (median; -18.5 to -22.9), 1.9 s, 1.5 to 2.0 GB. Worse on every count for this music.",
+      "per part generation": "Stable Audio 3 as the app runs it has a decoder and no encoder, so audio to audio is impossible; the same words and seed with drums only or bass only added kept the tempo, beats and key, but the parts were not parts (the drums only takes carried the chords at -1.9 to -10 dB, the bass only takes carried drums at -2.2 to -8.1 dB) and were different music from the full take (waveform correlation 0.22 to 0.79), so they can never add back to it."
+    },
+    "winner": "Separation with htdemucs: cleanest drums, sums back, quickest, least memory, MIT licence (Scripts/music-model/LICENSE-Demucs.md).",
+    "seams": "Joins are crossfaded over 12 ms ending just before the downbeat the drums really play. Each join's loudest 1.5 ms of high frequency against the louder of the two moments of the take it joins: every join of the three 45 s stretches reads 0 dB or under (bar: 1 dB). A hard cut on the beat grid's line instead read +5.2 dB on dubstep.",
+    "reel": "Sizzle eval 1 (60 s, cuts at 5, 10, 20, 37.5, 42.5, 45 and 54 s, reveal at 45). The beat grid put the bar line 28 ms after the downbeat the drums play; the stems score moves every change onto the played downbeat and lands it on the reveal at 0.0 ms; the one-stream score's downbeat is 28 ms early. Stem levels as played (dB under the take): open drums -47 (the edge of its ramp only), bass -41, chords -7.6; build drums -16.5, bass -7.2; the bar before the hit drums -46, bass -25; hit drums -6.2, bass -7.5, chords -2.8, lead -14.3."
+  },
+  "rough": [
+    "Nothing in the app uses stems yet: a music clip does not open into lanes, and no agent tool mutes, levels or repeats a stem. This task stays open for both (music-comes-as-stems-drums-bass-chords-lead-and).",
+    "The separation runs with Torch in its own pinned environment; the app's music tools have none, so the app cannot split a take yet. The next step of this task is to run it inside the app's own music tools (an MLX port of htdemucs, or Demucs added to what Settings downloads), measured against the light-on-memory rule (music-comes-as-stems-drums-bass-chords-lead-and).",
+    "The production chain does not yet finish each stem; every take in this round is unmastered and brought to -14 LUFS, so it sounds rawer than a finished track (music-comes-as-stems-drums-bass-chords-lead-and).",
+    "The lead and voices stem is near silent on 3 of the 4 instrumental takes; lanes should leave out a stem that is silent.",
+    "The stems-scored reel's take has no ending of its own (it was made unarranged), so it fades over its last two seconds instead of ringing out on a final hit.",
+    "The reel at 20, 30 and 45 s cut from one take is not made yet (music-comes-as-stems-drums-bass-chords-lead-and).",
+    "No mock covers stems on the timeline; the lanes will follow the way a layer's track opens into lanes today."
+  ]
+}

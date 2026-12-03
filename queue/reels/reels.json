@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-03-sizzle-reel-scored-with-stems-parts-come-in-on-the-cuts.mp4",
+    "title": "Sizzle reel scored with stems: parts come in on the cuts",
+    "added": "2026-12-03T19:09:49.619Z",
+    "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+    "madeOn": "0.27.0 main, music scripts; picture from Sizzle eval 1",
+    "kind": "after",
+    "notes": "Same take: chords alone to the 20 s cut, bass and soft drums on it, drums up at 37.5, a one bar gap, everything on the reveal at 45, drums out for a bar at 54"
+  },
+  {
+    "file": "2026-12-03-sizzle-reel-scored-as-one-stream-today-s-arrangement.mp4",
+    "title": "Sizzle reel scored as one stream (today's arrangement)",
+    "added": "2026-12-03T19:09:49.559Z",
+    "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+    "madeOn": "0.27.0 main, music scripts; picture from Sizzle eval 1",
+    "kind": "before",
+    "notes": "One take arranged by filtering the whole mix; the drums' downbeat sits 28 ms before the reveal at 45 s"
+  },
+  {
     "file": "2026-12-03-rebuild-on-a-web-app-over-a-photo-after.mp4",
     "title": "Rebuild on a web app over a photo, after",
     "added": "2026-12-03T17:42:29.188Z",
