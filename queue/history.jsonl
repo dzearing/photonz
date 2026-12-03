@@ -21288,3 +21288,12 @@
 {"t":"2026-12-03T20:51:51.611Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
 {"t":"2026-12-03T20:51:51.689Z","ev":"task_pending","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":"in_progress","note":"Pass 2 shipped (43212f2ea, e34ef2f45): stems made inside the app, played and exported per stem, lanes with mute, solo and level, set_sound stem for agents. Acceptance 2, 5, 6 and 8 and part of 3 and 4 still open."}
 {"t":"2026-12-03T20:52:10.197Z","ev":"task_created","id":"find-out-whether-a-video-export-with-music-under","priority":"p2-normal","title":"Find out whether a video export with music under a recording drops the recording's own voice"}
+{"t":"2026-12-03T21:05:46.631Z","ev":"slice_pass","walks":37,"passed":37,"failed":0,"seconds":650,"of":1238,"couldNotRun":0,"timedOut":false,"rotating":true,"from":703,"to":734,"moved":31}
+{"t":"2026-12-03T21:05:46.826Z","ev":"task_started","id":"music-comes-as-stems-drums-bass-chords-lead-and","title":"Music comes as stems: drums, bass, chords, lead and more on their own lanes, so parts can be dropped, brought in, reused and mixed to fit the cut","priority":"p1-high"}
+{"t":"2026-12-03T21:13:49.968Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T22:05:29.428Z","ev":"task_walks","id":"music-comes-as-stems-drums-bass-chords-lead-and","walks":["music-comes-in-stems-walk","a-bar-played-again-walk"]}
+{"t":"2026-12-03T22:05:50.891Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T22:05:50.968Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T22:05:51.047Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T22:05:51.125Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T22:05:51.201Z","ev":"task_pending","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":"in_progress","note":"Pass 3 shipped (65470f80b): bars repeat and drop with no click, every stem together; export dip after a fade fixed. Acceptance 2, 5, 6 and 8 still open."}

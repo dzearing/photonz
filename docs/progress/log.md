@@ -23997,3 +23997,10 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
   `queue/audits/2026-12-03-music-stems-in-the-app.json`.
 - Next: keying a stem's level by hand on its lane, the production chain per
   stem, the 20/30/45 s reel, drum peaks for the master.
+
+## 2026-12-03 (stems, pass 3)
+
+- Music clips: bars repeated, dropped or reordered never click; every stem follows the clip's pieces. 12 ms crossing ending on the bar line (`MusicJoinSeam`). Clip > Repeat Piece (menu bar, More on a sound clip's right-click, `repeat_piece`).
+- Fixed: an export dipped ~20 dB after any piece that faded out into a piece at full on the same AVComposition track (`AudioMixdown`).
+- Measured, not shipped: drum-stem peak shaping before the four-stage master closes the loudness gap on 2 of 6 short genres only.
+- Next on the stems task: per-stem production before the sum, the 20/30/45 s reel cut by bars, master loudness from stems.

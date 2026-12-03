@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-03T20:51:51.688Z",
+  "updated": "2026-12-03T22:05:51.200Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -107,10 +107,43 @@
     {
       "t": "2026-12-03T20:51:51.687Z",
       "note": "Pass 2 shipped (43212f2ea, e34ef2f45): stems made inside the app, played and exported per stem, lanes with mute, solo and level, set_sound stem for agents. Acceptance 2, 5, 6 and 8 and part of 3 and 4 still open."
+    },
+    {
+      "t": "2026-12-03T21:05:46.817Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T21:13:49.966Z",
+      "note": "Pass 3, acceptance 8 measured, not shipped (prod-raw set, htdemucs-mlx stems, master_four as shipped): the six short genres' hits are DENSER than their builds, not peakier (energetic hit crest 14.2 dB vs build 18.5; mix peaks in the hit: drums 88% on energetic, but bass 47% and chords 32% on epic). Drum stem limited to its top peak minus 9 dB (30 ms release): energetic short 4.0 -> 2.0 LU, epic 3.3 -> 3.4, fun 1.6 -> 1.5. Drum stem soft clipped (4x oversampled tanh knee) at 4 dB over its own 0.4 s RMS: energetic 4.0 -> 1.6, emotional 1.0 -> 0.0 (inside), epic 3.3 -> 3.1, electronic 2.1 -> 2.0, dark epic 1.5 -> 1.6, fun 1.6 -> 1.3, and dance's punch falls out of its bar (micro -0.4 -> -2.5). Every stem soft clipped at 4 dB: energetic 1.3, epic 1.7, fun 1.2 (rises kept) but that is heavy clipping on chords and bass. So drum peaks explain energetic and emotional only; the rest is the 80 ms release limiter on a dense hit. Scripts: /tmp/stemexp/exp2.py (not kept). Acceptance 8 stays open; next try is per-stem clipping only as deep as each genre's gap needs, judged by a blind pair, or a program-dependent limiter release in master_four."
+    },
+    {
+      "t": "2026-12-03T22:05:29.426Z",
+      "note": "walks music-comes-in-stems-walk -> music-comes-in-stems-walk, a-bar-played-again-walk"
+    },
+    {
+      "t": "2026-12-03T22:05:50.889Z",
+      "note": "Pass 3 (65470f80b): bars repeated, dropped or reordered in a music clip never click and keep every stem together. MusicJoinSeam: wherever a sound-only clip skips or repeats a stretch, 12 ms straight-line crossing ENDING at the join (the study's splice shape), incoming reads the music that led into it, outgoing stays in its own time; a recording's own cuts are left alone; a drawn transition wins. Clip > Repeat Piece (menu bar, More > Repeat Piece on a sound clip's right-click, run_command repeat_piece): copy after itself, own track pushed along (pushHeldTime .thisTrack). Reproduced first: sine export butted join +7.7 dB, crossed -0.6 dB (MusicJoinSeamExportTests). Walk a-bar-played-again-walk green at Next defaults (agent repeat 3.75 -> 5.63 s, right-click repeat -> 7.5 s, 4 pieces); neighbours an-agent-cuts-on-the-bar, cut-on-every-bar-from-the-sequence-menu, music-parts-on-the-timeline, a-clip-s-sound-is-inside-the-clip green; full Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-03T22:05:50.966Z",
+      "note": "Found on the way and fixed in the same commit: exporting a repeated bar dipped ~20 dB at each join and crept back over 1-2 s (walk export vs the loop, per 0.5 s). Cause, reproduced in MusicJoinSeamExportTests: a segment starting where a faded-out one ended on the same AVComposition track; AVFoundation glides between two meeting volume ramps instead of jumping. AudioMixdown now deals such a segment onto another track. After: the walk's export reads a steady -6.0 dB under the loop every 0.5 s (the same constant offset a control export with no repeat has), joins -0.7/-0.8 dB by Scripts/music-model/join_seams.py. Pictures looked at: 2-bar-1-played-again (piece 2 of 3 picked), 3-the-clip-s-menu (top level, Repeat Piece under More), 4-and-again (4 pieces, 3 of 4 picked)."
+    },
+    {
+      "t": "2026-12-03T22:05:51.045Z",
+      "note": "Chose Repeat Piece (Logic's word) over Play Again because a music editor knows it; no key (⌘R is Photoshop's Rulers / Premiere's Speed/Duration, UX-PATTERNS §7); under More because the sound clip's top level is at the table's 11-row cap. Chose a crossing that ends at the bar line over one centred on it because a centred one halves the incoming downbeat's attack. Left rough, not filed: a whole export reads a constant 6.0 dB under the loop with or without repeats (not stems-related, constant, not reproduced as a defect); Clean noise shows ticked on an Apple loop added by an agent (switching it off changed nothing measured)."
+    },
+    {
+      "t": "2026-12-03T22:05:51.123Z",
+      "note": "Still open, in order: (1) the production chain finishing each stem before the sum with blind pairs (acceptance 2); (2) the reel cut to 20, 30 and 45 s from one take by repeating/dropping bars, with its Listen pairs (acceptance 5, 6); (3) the four stage master's loudness from stems: drum-stem soft clip closes energetic/emotional only, next try per-stem clip depth by genre or a program-dependent limiter release (acceptance 8); (4) adding level points by hand on a stem lane. Acceptance 3 and 4 now met (bar cuts keep stems together with a seam measure; read_document lists stems and sections, set_sound stem levels/mutes, cut + repeat_piece + delete repeat or drop a section over the whole band)."
+    },
+    {
+      "t": "2026-12-03T22:05:51.199Z",
+      "note": "Pass 3 shipped (65470f80b): bars repeat and drop with no click, every stem together; export dip after a fade fixed. Acceptance 2, 5, 6 and 8 still open."
     }
   ],
-  "started": "2026-12-03T19:23:20.132Z",
+  "started": "2026-12-03T21:05:46.816Z",
   "walks": [
-    "music-comes-in-stems-walk"
+    "music-comes-in-stems-walk",
+    "a-bar-played-again-walk"
   ]
 }
