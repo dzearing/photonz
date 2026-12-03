@@ -23898,3 +23898,10 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - A pointer stood forward in depth now draws its click ring at its depth.
 - `Scripts/product-shot-reel.mjs --lit`: the Designer beat in the lit look, 24/45 vs 17.
 - Next: the turned window as a lit slab (`a-window-turned-in-space-reads-as-a-lit-glass-sl`).
+
+## 2026-12-03: sizzle reel skill (recipe, held-out eval, habits found)
+
+- `plugin/skills/photonz/SKILL.md` gains "A sizzle reel: the brief, the storyboard, the build, the review": a ranked shot list and one idea before any tool call, a storyboard mapped onto measured section shares (15/30/60 s) with a named handover and reason per beat (`reel.storyboard.json`), screens rebuilt as pieces (`rebuild_as_pieces`, `pull_apart`, `put_back_together`, `simplify_pieces`, checked on a video still), handovers designed from what two shots share, the music's hit checked with `watch_video revealSeconds`, and an eleven-line craft review with a bar (no line under 3, mean 3.5).
+- Held-out eval (`queue/audits/2026-12-03-sizzle-eval/`): 7 reels on 6 products by fresh agents with only the skill, judged blind 1.85 to 2.85; designed handovers shared in order up to 0.80 (`queue/bin/reel-variety.mjs`, bar 0.5). The skill now names the habits the judge saw (one handover order, centred end card, sphere and pill props, a two-tone word, remakes in the same order).
+- Filed: `a-rebuilt-screen-stays-whole-and-readable-when-i`, `watching-a-reel-judges-a-rebuilt-word-against-th` (both reproduced); camera, music, slab and trim findings folded into their tasks.
+- Next: the task re-runs the eval at seq 12, after the pieces, contrast, camera and slab tools land.
