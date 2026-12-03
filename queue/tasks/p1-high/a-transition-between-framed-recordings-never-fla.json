@@ -1,0 +1,37 @@
+{
+  "id": "a-transition-between-framed-recordings-never-fla",
+  "title": "A transition between framed recordings never flashes the previous card",
+  "goal": "In a video where screen recordings sit framed on a backdrop (the Floating 3D look), the move from one clip to the next shows, for a moment, a piece of the previous clip's card at a different tilt behind the new one, and then it vanishes with a jolt. The handover between two framed clips should be clean: each card is either fully there or gone, never a stray leftover.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 20,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T13:37:11.926Z",
+  "updated": "2026-12-03T13:37:18.410Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User note 2026-12-03 02:03Z on the reel 'Floating 3D at full size' (queue/reels/2026-12-02-floating-3d-at-full-size.mp4, made by screen-recordings-sit-on-a-designed-backdrop-no, done): 'there is a huge glitch around 4s where the transition momentarily shows some part of the previous content which then jarringly disappears.' Their screenshot: /Users/dzearing/Pictures/Screenshots/Screenshot 2026-12-02 at 18.03.09.png (at 0:04 of 0:08: a blurred framed card, and behind it a second card edge, blue on the left and olive on the right, at a different tilt from the front card). The note was logged on the closed framing task at 02:03Z and nobody read it; the daily digest found it on 2026-12-03. Not reproduced by triage. Suspects to check first: the framing card (Frame look with Floating 3D) drawn per clip while a transition draws both clips, so the outgoing clip's card keeps its own turn; the backdrop spanning the edit drawn once vs per clip. Related, different fault: a-push-between-enlarged-or-cropped-clips-slides (black band on a push between zoomed clips).",
+  "acceptance": [
+    "Reproduce first: remake the Floating 3D reel's edit (or open its document) and photograph every frame from 3.5 s to 4.5 s; the audit shows the frame where the previous card shows behind the new one, matching the user's screenshot",
+    "Measured bar today's version fails: over every transition between two framed clips in that edit, at every frame, no pixels of a card outline other than the outgoing and incoming cards' own drawn positions (count the card edges per frame; today one frame carries a third edge), and no frame where a card's area changes by more than its neighbours' step (no jolt)",
+    "The same holds for each Frame look (all five) and for a cut, a cross dissolve and a push between framed clips, in playback and in an exported file",
+    "The reel is remade and put beside the old one on the Reels page, and the user's note on it is answered in this task's log",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T13:37:11.928Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-03T13:37:18.324Z",
+      "note": "seq 315 -> 15"
+    },
+    {
+      "t": "2026-12-03T13:37:18.409Z",
+      "note": "seq 15 -> 20"
+    }
+  ]
+}

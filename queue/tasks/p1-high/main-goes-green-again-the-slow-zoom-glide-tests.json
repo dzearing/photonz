@@ -4,18 +4,19 @@
   "goal": "The checks that prove a slow zoom on a screenshot glides without jitter fail on GitHub's test machines (Test slice 1 of 3), so main has been red since that work landed and nobody can trust CI for anything else. Make them pass there, or make them measure what a person sees the same way on both machines.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 150,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-03T12:17:41.746Z",
+  "updated": "2026-12-03T13:37:18.539Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
   "acceptance": [
-    "gh run view on the next main run shows Test slice 1 of 3 green",
+    "gh run view on the next main run shows every test slice green (the failures moved between slices 1 and 2 as the suite was re-dealt)",
     "ZoomGlideTests fineTypeStaysSteady and everyFrameIsALittleBiggerThanTheLast pass locally and on CI, with the same bars as now or a logged reason for any change",
+    "SceneLightGlideTests \"A push in: the shadow grows with its piece\" passes on CI too (it failed there from its first run on 2026-12-03 with the same GPU errors in the log), or the shared cause is named and fixed for both suites",
     "The cause (GPU, colour space, scale factor on the CI runner) is named in the log"
   ],
   "log": [
@@ -82,6 +83,22 @@
     {
       "t": "2026-12-03T12:17:41.745Z",
       "note": "2026-12-03, seen by sizzle-reel-skill: run 47088121691 (ff32e9456) slice 2 fails ZoomGlideTests again (everyFrameIsALittleBigger 1.5x edge 0.92 vs 0.1; fineTypeStaysSteady linear shimmer 157.5 / jerk 178.8, zoom window shimmer 133 / jerk 34.5) and TextMovesAsOneTests stillWordsAreAsSharpAsThePictures size 14 sharp ratio nan, right after a burst of 'Error: command buffer exited with error status' at 11:01:10 (the runner's GPU failing, which may explain the nan)."
+    },
+    {
+      "t": "2026-12-03T13:34:33.249Z",
+      "note": "Triage 2026-12-03: ran gh run view 47102659489 --log-failed (634fe9f0f, 12:08Z, the newest finished main run). Slice 2 fails ZoomGlideTests (fineTypeStaysSteady shimmer 71 to 213 against 0.6, jerk 27 to 82 against 4.4 to 12.5; everyFrameIsALittleBigger edge error 0.92 and 1.19 against 0.1) and now also SceneLightGlideTests 'A push in: the shadow grows with its piece' (worstJerk 428 against 0.4, 41 reversals, worstBreath 247565 against 0.005), a suite added by 5148dc023 last night. 333 'command buffer exited with error status' lines in the same log. Main has been red since 2026-12-02 05:47Z, 21 red runs (queue/ci-main.json). Four runners in a row logged it here and moved on. The Release workflow tests the tag in the same three slices and publishes only when they pass, so no release can ship until this is fixed. Moved ahead of the feature asks for that reason."
+    },
+    {
+      "t": "2026-12-03T13:34:47.842Z",
+      "note": "triage 2026-12-03: checklist widened to every slice and to SceneLightGlideTests"
+    },
+    {
+      "t": "2026-12-03T13:34:48.051Z",
+      "note": "seq 150 -> 40"
+    },
+    {
+      "t": "2026-12-03T13:37:18.538Z",
+      "note": "seq 40 -> 50"
     }
   ]
 }

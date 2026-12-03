@@ -4,12 +4,12 @@
   "goal": "In a reel, a screenshot rebuilt as pieces should come apart and back together looking like the app: words whole and on their own buttons, enlarged words that do not run into their neighbours, and panels and cards that lift as pieces rather than only the words. Today agents making reels give up on the pieces at the very moments the reel is about.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 9,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:09:51.897Z",
-  "updated": "2026-12-03T13:28:17.444Z",
+  "updated": "2026-12-03T13:37:18.452Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on the probe (main 634fe9f0f): d1 as in watching-a-reel-judges-a-rebuilt-word-against-th (Settings capture rebuilt, pulled apart at 1 s, back at 5 s), then run_command simplify_pieces {layers:[one image piece]} at 7.5 s; video_frame 7.5 -> queue/audits/2026-12-03-sizzle-eval-simplify-words-collide.png: 'Capture Full Screen' overprints itself (the rebuild split it into two runs that grow into each other), 'Record Screen / Video...' collides, every 'Another Photonz answers' overprints. Reported by builders, not reproduced by me: pull_apart truncated words ('Spa...', 'Fre...') and scattered a logo's letters on the Duolingo course grid (reel 6); labels left their buttons after pull_apart (1b); resizing a rebuilt group with set_layer width/height re-lays its words with ellipses (6); rebuild on Squoosh stills gave 18 text pieces and the plate, no panels (5), on the Airbnb map 4 of 8 price words and their white pills stayed on the plate (2); simplify_pieces refused a list of 9 ids that it took one at a time (4); with the light on, rebuilt shapes filled grey and the plate darkened then popped white as put_back_together landed (3). Eval folders /tmp/sizzle-eval/<n>/ on this Mac. Found by a-sizzle-reel-skill-how-an-agent-plans-paces-and.",
@@ -28,6 +28,18 @@
     {
       "t": "2026-12-03T13:28:17.443Z",
       "note": "seq 267.5 -> 9"
+    },
+    {
+      "t": "2026-12-03T13:34:33.637Z",
+      "note": "Triage 2026-12-03 evidence check: did not re-run the MCP steps on the probe; opened queue/audits/2026-12-03-sizzle-eval-simplify-words-collide.png. It shows what the notes say: 'Capture Full Screen' and 'Record Screen / Video...' overprint themselves and every 'Another Photonz answers' runs into itself. Stays p1, ahead of the feature asks because the user's sizzle skill task waits on it."
+    },
+    {
+      "t": "2026-12-03T13:34:47.969Z",
+      "note": "seq 9 -> 20"
+    },
+    {
+      "t": "2026-12-03T13:37:18.451Z",
+      "note": "seq 20 -> 30"
     }
   ],
   "walks": []

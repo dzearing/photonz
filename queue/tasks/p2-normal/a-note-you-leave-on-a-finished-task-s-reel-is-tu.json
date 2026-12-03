@@ -1,0 +1,29 @@
+{
+  "id": "a-note-you-leave-on-a-finished-task-s-reel-is-tu",
+  "title": "A note you leave on a finished task's reel is turned into work the same hour",
+  "goal": "When the person leaves a note on a reel or picture whose task has already closed, nothing in the loop reads it: it is written onto the closed task, where no runner looks, until the daily digest happens across it. Two days running a real fault report waited 7 to 11 hours that way. A note on a closed task should either reopen work or be filed as a task from the person, straight away.",
+  "epic": "unmanned-loop",
+  "priority": "p2-normal",
+  "seq": 4100,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T13:37:35.032Z",
+  "updated": "2026-12-03T13:37:35.035Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen twice: 2026-12-02, the 'REALLY blurry' note on the slow zoom reel landed 38 minutes after its task closed and was found by the digest 7 hours later; 2026-12-03, the 'huge glitch around 4s' note on 'Floating 3D at full size' (task screen-recordings-sit-on-a-designed-backdrop-no, closed) at 02:03Z was found by the digest at 13:35Z and filed as a-transition-between-framed-recordings-never-fla. Notes come in through queue/listening/notes.jsonl with taskOpen false; the dashboard writes a USER NOTE line on the task's log. The intake skill says closed tasks' notes are read at the start of a session, and there may be no session. Options: the go loop, between tasks, files each new taskOpen:false note as a p1 task from the user with the note and its attachment in the notes (the intake contract), or the manager pass does it; either way the note is marked handled so it is filed once.",
+  "acceptance": [
+    "A note added on a reel or picture whose task is done or dropped becomes, within one loop cycle and without any session open, an open p1 task marked as from the user, carrying the note's words, the reel and any attached picture, or a log line on an open task that already covers it",
+    "Each note is handled exactly once: running the step twice files nothing new",
+    "A note on an open task is left to that task as today",
+    "A drill replays the two real notes of 2026-12-02 and 2026-12-03 against a copy of the queue and shows each one filed",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T13:37:35.034Z",
+      "note": "created (manual)"
+    }
+  ]
+}

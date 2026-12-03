@@ -65,7 +65,12 @@
     "Photonz Probe-2026-11-25-202519.ips": "probe|PassSampler.othersNow() < PassSampler.run()",
     "Photonz Probe-2026-11-26-205628.ips": "probe|PassSampler.othersNow() < PassSampler.run()",
     "Photonz Probe-2026-11-26-210930.ips": "probe|PassSampler.othersNow() < PassSampler.run()",
-    "Photonz Probe-2026-12-01-182700.ips": "not-photonz"
+    "Photonz Probe-2026-12-01-182700.ips": "not-photonz",
+    "Photonz Probe-2026-12-02-183736.ips": "probe|static PhotonzApp.$main() < Photonz_main",
+    "Photonz Probe-2026-12-02-183757.ips": "probe|static PhotonzApp.$main() < Photonz_main",
+    "Photonz Probe-2026-12-02-190234.ips": "probe|specialized static ScreenStructureReader.words(of:role:) < specialized walk #1 (_:depth:clip:) in static ScreenStructureReader.ownWindow(_:) < static ScreenStructureReader.ownWindow(_:)",
+    "Photonz Probe-2026-12-02-191142.ips": "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)",
+    "Photonz Probe-2026-12-02-191230.ips": "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)"
   },
   "signatures": {
     "probe|closure #1 in MainThreadMeter.install() < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-closure-1-in-mainthreadmeter",
@@ -76,7 +81,10 @@
     "probe|NSApplication.photonz_nextEvent(matching:until:inMode:dequeue:) < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-nsapplication-photonz-nexteve",
     "probe|DocumentAudioEngine.play(_:playhead:speed:) < closure #4 in DocumentAudioPlayer.play(_:fromMS:speed:playhead:) < closure #1 in DocumentAudioEngine.run(_:)": "the-app-crashed-in-documentaudioengine-play-2",
     "probe|static PhotonzApp.$main() < Photonz_main < NSApplication.photonz_nextEvent(matching:until:inMode:dequeue:)": "the-app-crashed-in-static-photonzapp-main",
-    "probe|PassSampler.othersNow() < PassSampler.run()": "the-app-crashed-in-passsampler-othersnow"
+    "probe|PassSampler.othersNow() < PassSampler.run()": "the-app-crashed-in-passsampler-othersnow",
+    "probe|static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-static-photonzapp-main-2",
+    "probe|specialized static ScreenStructureReader.words(of:role:) < specialized walk #1 (_:depth:clip:) in static ScreenStructureReader.ownWindow(_:) < static ScreenStructureReader.ownWindow(_:)": "the-app-crashed-in-specialized-static-screenstru",
+    "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)": "the-app-crashed-in-closure-3-in-static-screenstr"
   },
   "faults": {
     "probe|macos-ax-notify": {

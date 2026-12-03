@@ -4,12 +4,12 @@
   "goal": "When an agent watches a reel that has a screenshot rebuilt as pieces, every word is reported as unreadable (1.0:1) even when it is plainly white on a dark panel. The review an agent relies on before export should only warn about words a viewer cannot read.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 9.5,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:09:41.516Z",
-  "updated": "2026-12-03T13:28:17.523Z",
+  "updated": "2026-12-03T13:37:18.496Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on the probe (main 634fe9f0f): new_video d1 8 s; add_clip queue/audits/2026-12-02-rebuild-live-0-settings-shot.png seconds 0 lengthSeconds 8; run_command rebuild_as_pieces {layers:[clip]}; run_command pull_apart {layers:[group], seconds:1}; put_back_together seconds 5; set_light on; watch_video {document:d1} -> 33 problems like '\"Capture Shortcuts\" is hard to read over what is behind it at 4.00 s: 1.0:1 at its worst (bar 4.5:1).' The frame at 4 s (queue/audits/2026-12-03-sizzle-eval-contrast-false-alarm-4s.png) shows Capture Shortcuts white on the dark panel. Six of seven builders in the sizzle eval hit the same lines and had to judge by eye; their guess was that each lifted word is measured against its own copy on the plate underneath. Found by a-sizzle-reel-skill-how-an-agent-plans-paces-and.",
@@ -27,6 +27,18 @@
     {
       "t": "2026-12-03T13:28:17.522Z",
       "note": "seq 265 -> 9.5"
+    },
+    {
+      "t": "2026-12-03T13:34:33.717Z",
+      "note": "Triage 2026-12-03 evidence check: did not re-run watch_video; opened queue/audits/2026-12-03-sizzle-eval-contrast-false-alarm-4s.png. 'Capture Shortcuts' and the row labels are white on the dark panel and plainly readable, so a 1.0:1 report on them is wrong. Stays p1, ahead of the feature asks because the user's sizzle skill task waits on it."
+    },
+    {
+      "t": "2026-12-03T13:34:48.010Z",
+      "note": "seq 9.5 -> 30"
+    },
+    {
+      "t": "2026-12-03T13:37:18.495Z",
+      "note": "seq 30 -> 40"
     }
   ],
   "walks": []

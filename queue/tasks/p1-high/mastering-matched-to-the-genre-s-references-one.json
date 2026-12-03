@@ -4,12 +4,12 @@
   "goal": "Master every generated track the way an engineer masters to a reference: for its genre, match the references' tonal balance, how compressed they are, how wide they are and how loud they are, with four stages that do not overlap. Today's chain has grown to more than a dozen stages, several of which do the same job, and its loudness is one number for every genre.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 4,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:43:36.848Z",
-  "updated": "2026-12-03T05:14:14.143Z",
+  "updated": "2026-12-03T13:34:47.928Z",
   "deps": [
     "music-comes-as-stems-drums-bass-chords-lead-and"
   ],
@@ -67,6 +67,10 @@
     {
       "t": "2026-12-03T05:14:14.142Z",
       "note": "Four stage master shipped (016666d2f): all four reference numbers 7/13 genres vs 0/13 before. Waiting on: loudness on 6 loud genres (fix belongs to the stems task, now a dep) and the user's votes on the 13 pair Listen round."
+    },
+    {
+      "t": "2026-12-03T13:34:47.927Z",
+      "note": "seq 4 -> 10"
     }
   ],
   "started": "2026-12-03T04:10:22.938Z",

@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 4070,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T04:10:08.912Z",
-  "updated": "2026-12-03T04:10:09.029Z",
+  "updated": "2026-12-03T13:34:14.655Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-02-183736.ips\nException: EXC_BREAKPOINT SIGTRAP\nMessages: \nStack (app frames):\nstatic PhotonzApp.$main() (PhotonzApp.swift)\nPhotonz_main (PhotonzApp.swift)",
@@ -26,6 +26,14 @@
     {
       "t": "2026-12-03T04:10:09.028Z",
       "note": "crash watch: it happened again in the probe app at 2026-12-02 18:37:57.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-02-183757.ips"
+    },
+    {
+      "t": "2026-12-03T13:34:14.575Z",
+      "note": "Triage 2026-12-03: not in landed code. All five reports (18:37:36 to 19:12:30 local, 2026-12-02) fall inside pass 3 of take-an-app-s-screen-apart-into-clean-pieces-tha (claimed 17:59, committed deff4118a at 20:09). queue/runner-feed.jsonl shows that runner reading the 18:37:36 report at 02:37:42Z and bisecting an in-process NSAccessibility reader by hand edits to PlaytestHarness.swift and ScreenStructureReader.swift. The functions in these stacks (ScreenStructureReader.words(of:role:), words(of:_:role:), ask<A>) do not exist in the committed reader, which walks the window out of process through AXUIElement. No probe crash report since 19:12:30 local across passes 4 and 5 of that task and the 10:48Z rotating check (ls ~/Library/Logs/DiagnosticReports | grep Probe)."
+    },
+    {
+      "t": "2026-12-03T13:34:14.654Z",
+      "note": "crash in a runner's half-built probe during screen-apart pass 3; the crashing functions never landed (see log). Logged on a-crash-in-a-runner-s-own-half-built-probe-is-lo"
     }
   ]
 }

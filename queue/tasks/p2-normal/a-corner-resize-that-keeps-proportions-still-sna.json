@@ -4,12 +4,12 @@
   "goal": "Since corners keep a layer's proportions by default (the user, 2026-11-01), a corner drag no longer lines its edge up with guides, the grid or nearby layers, because snapping only ever ran on free resizes. A redline user resizing a box to meet a neighbour loses the yellow guide. The dragged corner should still catch, with the other side following the proportions.",
   "epic": "measure-redline",
   "priority": "p2-normal",
-  "seq": 460,
+  "seq": 480,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-01T16:35:27.500Z",
-  "updated": "2026-12-02T13:36:45.981Z",
+  "updated": "2026-12-03T13:34:50.957Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced by reading and by the walk numbers: CanvasPointerDrags.swift resize branch, snapping = !aspect && !held.isFree && !centred, and aspect is now SelectionDrag.keepsProportions(handle, shift:) which is true for every corner without Shift. selection-grips-walk step 12 corner drag reports no guide. Before next-transform-modes only Shift-corner drags (rare) skipped snapping. Found by the-reworked-selection-ships-cleaner-grips-a-tag.",
@@ -139,6 +139,10 @@
     {
       "t": "2026-12-02T13:36:45.980Z",
       "note": "seq 430 -> 460"
+    },
+    {
+      "t": "2026-12-03T13:34:50.956Z",
+      "note": "seq 460 -> 480"
     }
   ]
 }

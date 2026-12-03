@@ -4,12 +4,12 @@
   "goal": "An agent making a reel trusts each tool's answer to know what it just did. Several tools answer success while changing nothing, or less than asked, so agents build on a change that never happened and throw shots away. Every change tool should say plainly when what landed differs from what was asked.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 190,
+  "seq": 260,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T14:48:27.794Z",
-  "updated": "2026-12-02T13:37:06.825Z",
+  "updated": "2026-12-03T13:37:19.457Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Design review 2026-11-29. Reel lab batch 1 (queue/audits/2026-11-28-reel-lab-1.json): three of five builders hid the End Card and hand-set type because recolouring a title part answered success; two lost a planned shot to keys collapsing in a freeze, answered keys:1 with no warning. The sizzle benchmark agent fell back to a freeze frame when set_speed refused after a trim. Reproduced by the triage on 2026-11-29 on main cc3163283 with node Scripts/mcp-call.mjs: set_layer {layer:<End Card Background>, fill:#0B1A3A} -> {canUndo:true,name:Background}, read_document still fill #FFFFFF; set_keys scale two keys at 2.0 and 5.8 inside a freeze -> {keys:1}, read_document [{seconds:1.899,value:100}]. The specific causes are fixed in recolouring-a-part-of-a-title-page-changes-it-in, a-held-frame-can-still-move-keys-inside-a-freeze and trimming-a-slowed-or-sped-up-clip-keeps-its-spee; this task is the guard so the next one is caught by the tool instead of by a reel.",
@@ -47,6 +47,18 @@
     {
       "t": "2026-12-02T13:37:06.824Z",
       "note": "Digest 2026-12-02, a fourth face of the same pattern, from the reach task's proof agent: run_command delete_empty_tracks on a fresh video removes the empty V1, and the next add_clip with no track lands on the lowest picture track, which is the backdrop's. 1 December's fix put a trackless clip on V1; with no V1 left it falls back to the backdrop row again. The answer's replaced list says so, which is better than silence, but a clip should make a new V1 rather than join a backdrop. Not reproduced by the digest; reproduce before fixing."
+    },
+    {
+      "t": "2026-12-03T13:34:48.913Z",
+      "note": "seq 190 -> 250"
+    },
+    {
+      "t": "2026-12-03T13:35:27.349Z",
+      "note": "Triage 2026-12-03, from the sizzle eval's rough list (a-sizzle-reel-skill-how-an-agent-plans-paces-and log, builder reports, not reproduced): the tools count and scale things differently, so an agent that uses one tool's answer in another changes the wrong thing without being told. set_effect counts a glow as effect 1 where set_keys wants 0; set_keys takes opacity 0 to 100 where set_layer takes 0 to 1; list_titles has no document argument and answered about another builder's document. Same family as this task: a call that answers done when it changed something other than what was asked. Fifth day running this pattern has turned up."
+    },
+    {
+      "t": "2026-12-03T13:37:19.456Z",
+      "note": "seq 250 -> 260"
     }
   ]
 }

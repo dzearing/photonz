@@ -4,13 +4,18 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 12,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-03T13:28:40.271Z",
-  "deps": [],
+  "updated": "2026-12-03T13:37:18.705Z",
+  "deps": [
+    "a-rebuilt-screen-stays-whole-and-readable-when-i",
+    "watching-a-reel-judges-a-rebuilt-word-against-th",
+    "a-camera-for-the-whole-edit-drift-push-in-whip-p",
+    "a-window-turned-in-space-reads-as-a-lit-glass-sl"
+  ],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nLands last: it depends on the beats, capture, review, motion and type tasks; until they land it writes the parts that do not depend on them and logs the rest. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.",
   "acceptance": [
@@ -139,6 +144,18 @@
     {
       "t": "2026-12-03T13:28:40.270Z",
       "note": "Recipe shipped in the Photonz skill (3 commits) and the held-out eval run: 7 reels on 6 products, judged blind 1.85 to 2.85 against a bar of 3.5, variety 0.80 against 0.5. Open until a second eval after the pieces, contrast, camera and slab tools land (seq 12)."
+    },
+    {
+      "t": "2026-12-03T13:34:21.695Z",
+      "note": "triage 2026-12-03: the second eval waits on pieces, contrast, camera and slab (the runner's own next step), so those four are now its deps and the loop will not claim it again until they are done. Without them it would be claimed next and measure the same gaps."
+    },
+    {
+      "t": "2026-12-03T13:34:48.216Z",
+      "note": "seq 12 -> 80"
+    },
+    {
+      "t": "2026-12-03T13:37:18.704Z",
+      "note": "seq 80 -> 90"
     }
   ],
   "source": "user",

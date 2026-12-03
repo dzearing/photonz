@@ -4,12 +4,12 @@
   "goal": "Product films put real 3D objects on the set: a laptop or phone whose screen plays the app, a logo or a headline extruded into a solid, abstract shapes that turn and catch the light. Let a person or an agent bring a 3D model into a picture or video as a layer, turn and move it in space like any other layer, light it with the scene light, and put a picture or a recording on one of its surfaces.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 14,
+  "seq": 120,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.088Z",
-  "updated": "2026-12-03T13:11:40.461Z",
+  "updated": "2026-12-03T13:37:18.827Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): no mesh support anywhere in Sources (no USDZ, glTF, ModelIO, SceneKit, RealityKit). The lit scene shipped 2026-12-03 as 2.5D in Core Image: a scene light keyed on the Camera row, cast shadows by depth, Material effect (MaterialShading.swift) that lights a flat layer as a rounded solid from its own coverage; props are flat shapes lit that way; its study planned a distance-field kernel for props. Traps: one camera and one light (Space3D.swift SceneCamera and the scene light) drive the model render, never a second scene; PhotonzCore stays pure (the model layer holds a file ref and settings; meshes and textures live in PhotonzRender like ImageStore); no Apple hardware models bundled (trademark and licence); memory: load a model's meshes only while its layer is visible. Related: photonz-renders-a-lit-scene-one-light-real-shado (done), a-window-turned-in-space-reads-as-a-lit-glass-sl.",
@@ -32,6 +32,18 @@
     {
       "t": "2026-12-03T13:11:40.460Z",
       "note": "seq 268.75 -> 14"
+    },
+    {
+      "t": "2026-12-03T13:34:33.482Z",
+      "note": "Triage 2026-12-03: device-frames-show-a-recording-inside-a-macbook wants the same thing for devices (a recording on a turned device screen, lit, keyed). One 3D draw path: if this lands first, device frames should be model layers with a screen surface rather than a second renderer, and its no-stock-art rule is the same as this task's no-bundled-device-models rule."
+    },
+    {
+      "t": "2026-12-03T13:34:48.339Z",
+      "note": "seq 14 -> 110"
+    },
+    {
+      "t": "2026-12-03T13:37:18.826Z",
+      "note": "seq 110 -> 120"
     }
   ]
 }

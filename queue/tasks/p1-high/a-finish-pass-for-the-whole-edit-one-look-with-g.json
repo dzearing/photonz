@@ -4,12 +4,12 @@
   "goal": "Premium reels share one finish: a consistent grade with one accent, fine grain, bloom on highlights, a soft vignette, and sometimes light sweeps or a touch of chromatic aberration at transitions. Photonz has some of these as per-layer effects but no one-step look over the whole edit.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 60,
+  "seq": 150,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.385Z",
-  "updated": "2026-12-02T13:36:40.919Z",
+  "updated": "2026-12-03T13:37:18.953Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #21 to #23. Existing: LayerEffects grain, glow, colorGrade, motionBlur (Sources/PhotonzCore/LayerEffects.swift) and the colour grade track; reuse them.",
@@ -52,6 +52,18 @@
     {
       "t": "2026-12-02T13:36:40.918Z",
       "note": "seq 120 -> 60"
+    },
+    {
+      "t": "2026-12-03T13:34:33.404Z",
+      "note": "Triage 2026-12-03: light-shafts-and-lens-effects-drawn-per-pixel-go (p1, user, filed 2026-12-03) also adds bloom and colour fringing as per-pixel effects. One kernel each: whichever lands first owns it and the finish looks reuse it."
+    },
+    {
+      "t": "2026-12-03T13:34:48.460Z",
+      "note": "seq 60 -> 140"
+    },
+    {
+      "t": "2026-12-03T13:37:18.952Z",
+      "note": "seq 140 -> 150"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "Premium reels never sit still: the whole picture drifts slowly on every hold, pushes in before a reveal, whips to the next shot with blur, or orbits a tilted window. Photonz has one camera over the frame today (perspective, push and position, keyed on the Camera row) but nothing that makes it drift, push in, whip or orbit in one step. Give that camera those moves, keyed like any other value, for people and agents.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 11,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.172Z",
-  "updated": "2026-12-03T13:09:29.942Z",
+  "updated": "2026-12-03T13:37:18.623Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
@@ -76,6 +76,18 @@
     {
       "t": "2026-12-03T13:09:29.941Z",
       "note": "2026-12-03, seen by the sizzle skill's held-out eval (7 reels, /tmp/sizzle-eval/<n>/ on this Mac; builder reports, not reproduced by me): (1) set_camera focus and blur with seconds answer OK but set one value for the whole video and make no key, so depth of field cannot change per beat (reels 1b, 5, 6; your 'depth of field keyed' item). (2) Two camera keys under about a frame apart merge and the earlier time keeps the later value, which scrambles hold-then-jump cuts (1b: set_camera at 23.98 depth 1150, then 24 depth 0, read the keys; also 2, 3, 4). (3) set_camera's curve shapes the move arriving at a key while set_keys' curve shapes the run leaving it (4, 5). (4) One camera for the whole edit means every 3D beat needs hold keys to snap back; builders asked for a camera per clip or per stretch. (5) add_pointer clicks are canvas points but the pointer is drawn through the camera, so aiming at a turned, lifted card took three rounds by eye (1b, 4, 5)."
+    },
+    {
+      "t": "2026-12-03T13:34:48.134Z",
+      "note": "seq 11 -> 60"
+    },
+    {
+      "t": "2026-12-03T13:35:27.271Z",
+      "note": "Triage 2026-12-03, from the light keys audit (queue/audits/2026-12-03-light-keys-and-glide.json, rough list): the light's keys sit on the Camera row and share its one Curve control, so reshaping the camera's ease between two keys also reshapes the light's when both move over the same stretch. A person easing a push-in would not expect the shadow's swing to change with it. Whoever reworks the camera's keys here should give the light its own curve or say on the row that the two share one."
+    },
+    {
+      "t": "2026-12-03T13:37:18.622Z",
+      "note": "seq 60 -> 70"
     }
   ]
 }

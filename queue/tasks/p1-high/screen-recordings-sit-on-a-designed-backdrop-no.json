@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.214Z",
-  "updated": "2026-12-03T02:03:13.906Z",
+  "updated": "2026-12-03T13:37:18.244Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nOverlap: motion-that-feels-like-apple-springs-speed-ramps has 'a layer or a whole recording can move in 3D: tilt, perspective, depth and a soft shadow on the ground' for the floating app look; this task owns the backdrop, the inset framing, fit without bars, zoom inside the card and the presets, and uses that task's 3D keys when they exist (or adds keyed tip and swing itself if it lands first; say which in both logs). The 3D transition task (3d-transitions-ease-in-and-out) needs a backdrop to show through its moves: share it. Code: clip framing is ordinary layer frame/corner/shadow (set_layer worked), zooms are in the recording zoom code (grep RecordingZoom / punch_in).",
@@ -174,6 +174,10 @@
     {
       "t": "2026-12-03T02:03:13.905Z",
       "note": "USER NOTE on Reel \"Floating 3D at full size\": there is a huge glitch around 4s where the transition momentarily shows some part of the previous content which then jarringly disappears.  /Users/dzearing/Pictures/Screenshots/Screenshot 2026-12-02 at 18.03.09.png"
+    },
+    {
+      "t": "2026-12-03T13:37:18.243Z",
+      "note": "Triage 2026-12-03: the user's note above (glitch at 4 s in 'Floating 3D at full size') is filed as a-transition-between-framed-recordings-never-fla, p1 from the user. The reel was made on slice 1, so the runner checks today's build first."
     }
   ],
   "started": "2026-12-02T10:12:38.873Z",
