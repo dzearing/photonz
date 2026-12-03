@@ -20990,3 +20990,8 @@
 {"t":"2026-12-03T04:09:34.729Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T04:09:34.809Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T04:09:52.551Z","ev":"task_pending","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","from":"in_progress","note":"Pass 3 shipped capture-time accessibility structure (deff4118a): Settings live shot 100% real text vs 86% without, dark cards lifted. Still open: editor capture to 90% real text (85.1%), reel remake carrying a card, light-on-dark weight."}
+{"t":"2026-12-03T04:10:08.916Z","ev":"task_created","id":"the-app-crashed-in-static-photonzapp-main-2","priority":"p1-high","title":"The app crashed in static PhotonzApp.$main"}
+{"t":"2026-12-03T04:10:09.030Z","ev":"task_note","id":"the-app-crashed-in-static-photonzapp-main-2"}
+{"t":"2026-12-03T04:10:09.115Z","ev":"task_created","id":"the-app-crashed-in-specialized-static-screenstru","priority":"p1-high","title":"The app crashed in specialized static ScreenStructureReader.words"}
+{"t":"2026-12-03T04:10:09.240Z","ev":"task_created","id":"the-app-crashed-in-closure-3-in-static-screenstr","priority":"p1-high","title":"The app crashed in closure #3 in static ScreenStructureReader.words"}
+{"t":"2026-12-03T04:10:09.353Z","ev":"task_note","id":"the-app-crashed-in-closure-3-in-static-screenstr"}

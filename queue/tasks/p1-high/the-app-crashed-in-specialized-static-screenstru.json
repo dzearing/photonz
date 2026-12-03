@@ -1,0 +1,27 @@
+{
+  "id": "the-app-crashed-in-specialized-static-screenstru",
+  "title": "The app crashed in specialized static ScreenStructureReader.words",
+  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-02 19:02:34.00 -0800: EXC_CRASH (SIGABRT) in specialized static ScreenStructureReader.words(of:role:) < specialized walk #1 (_:depth:clip:) in static ScreenStructu… < static ScreenStructureReader.ownWindow(_:). Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 4080,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T04:10:09.111Z",
+  "updated": "2026-12-03T04:10:09.114Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-02-190234.ips\nException: EXC_CRASH SIGABRT\nMessages: \nStack (app frames):\nspecialized static ScreenStructureReader.words(of:role:) (ScreenStructureReader.swift:98)\nspecialized walk #1 (_:depth:clip:) in static ScreenStructureReader.ownWindow(_:) (ScreenStructureReader.swift:72)\nstatic ScreenStructureReader.ownWindow(_:) (ScreenStructureReader.swift:88)\nclosure #1 in closure #1 in closure #2 in static ScreenStructureReader.read(_:pixelScale:) (ScreenStructureReader.swift:35)\nclosure #1 in closure #2 in static ScreenStructureReader.read(_:pixelScale:) (ScreenStructureReader.swift:35)\nNSApplication.photonz_nextEvent(matching:until:inMode:dequeue:) (HeldDragKeys.swift:111)",
+  "acceptance": [
+    "Reproduced (or the exact conditions shown from the report) before the fix",
+    "The cause fixed in Photonz code, with a test or walk that fails before and passes after",
+    "crash-watch shows no new report with this signature for a week of walks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T04:10:09.113Z",
+      "note": "created (crash-watch)"
+    }
+  ]
+}

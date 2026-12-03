@@ -1,0 +1,31 @@
+{
+  "id": "the-app-crashed-in-closure-3-in-static-screenstr",
+  "title": "The app crashed in closure #3 in static ScreenStructureReader.words",
+  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-02 19:11:42.00 -0800: EXC_CRASH (SIGABRT) in closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:). Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 4090,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T04:10:09.236Z",
+  "updated": "2026-12-03T04:10:09.352Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-02-191142.ips\nException: EXC_CRASH SIGABRT\nMessages: \nStack (app frames):\nclosure #3 in static ScreenStructureReader.words(of:_:role:) (ScreenStructureReader.swift:110)\nspecialized static ScreenStructureReader.ask<A>(_:_:_:) (ScreenStructureReader.swift:101)\nspecialized static ScreenStructureReader.words(of:_:role:) (ScreenStructureReader.swift:110)\nspecialized walk #1 (_:depth:clip:) in static ScreenStructureReader.ownWindow(_:) (ScreenStructureReader.swift:74)\nstatic ScreenStructureReader.ownWindow(_:) (ScreenStructureReader.swift:93)\nclosure #1 in closure #1 in closure #2 in static ScreenStructureReader.read(_:pixelScale:) (ScreenStructureReader.swift:35)",
+  "acceptance": [
+    "Reproduced (or the exact conditions shown from the report) before the fix",
+    "The cause fixed in Photonz code, with a test or walk that fails before and passes after",
+    "crash-watch shows no new report with this signature for a week of walks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T04:10:09.238Z",
+      "note": "created (crash-watch)"
+    },
+    {
+      "t": "2026-12-03T04:10:09.351Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-02 19:12:30.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-02-191230.ips"
+    }
+  ]
+}
