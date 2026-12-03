@@ -23862,4 +23862,5 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 ## 2026-12-02 (evening) — Rebuild as Pieces, second pass
 
 - Real text on the three study captures 77/79/77 -> 85/94/95 per cent: runs step off their own letters, icons split off labels, Retina captures saved at 72 dots are read as 2x when that reads clearly more, one line comes back in one weight, spaced capitals keep their spacing. Detail in `docs/design/separate-reads-the-words.md`.
-- Still open on the task: the editor's 90 per cent (bold headings, labels on thumbnails), dark cards, capture-time accessibility structure, Simplify, a reel remake.
+- Layer > Simplify (`simplify_pieces`): picked pieces hidden, every line of words in the set a quarter bigger, one undo step; walk `rebuild-as-pieces-walk` ends on it.
+- Still open on the task: the editor's 90 per cent (bold headings, labels on thumbnails), dark cards, capture-time accessibility structure, a reel remake, weight read heavy on light-on-dark captures.
