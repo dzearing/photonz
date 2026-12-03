@@ -216,6 +216,7 @@ extension AppCommandID {
         case .rebuildAsPieces: "rectangle.3.offgrid"
         case .pullApart: "square.stack.3d.forward.dottedline"
         case .putBackTogether: "square.stack.3d.down.forward"
+        case .simplifyPieces: "textformat.size.larger"
         case .turnIntoText: "character.textbox"
         case .arrangeInCollage: "rectangle.3.group.fill"
         case .newCollageLayer: "square.grid.2x2"

@@ -8921,6 +8921,7 @@ private final class Run {
                 if let id = editor.selectedLayerID { editor.rebuildAsPieces(id: id) }
             case .pullApart: editor.pullApart()
             case .putBackTogether: editor.putBackTogether()
+            case .simplifyPieces: editor.simplifyPieces()
             case .turnIntoText:
                 editor.turnIntoTextForSelection()
             case .fillWithForeground: editor.fillSelectedLayer(useBackground: false)

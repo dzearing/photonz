@@ -2,7 +2,7 @@
   "feature": "Rebuild a capture as pieces, pull them apart in depth",
   "epic": "video-sizzle",
   "task": "take-an-app-s-screen-apart-into-clean-pieces-tha",
-  "summary": "One command turns a screenshot of an app into a set of pieces: flat boxes become rounded shapes, lines of words become real text you can retype, the rest come out as cut-outs, all in one group with the repaired capture at the bottom. Pull Apart then tips the set toward you and lifts every piece off what it sits on; Put Back Together lays them flat again, and in a video both are one-second moves from the playhead.",
+  "summary": "One command turns a screenshot of an app into a set of pieces: flat boxes become rounded shapes, lines of words become real text you can retype, the rest come out as cut-outs, all in one group with the repaired capture at the bottom. Pull Apart then tips the set toward you and lifts every piece off what it sits on; Put Back Together lays them flat again, and in a video both are one-second moves from the playhead. Simplify then makes every label in the set a quarter bigger and hides any piece you picked inside it, for a hero shot.",
   "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on the loop's probe with Scripts/pieces/measure.mjs (three captures: this app's editor window, its Settings window, and the dashboard web app in Chrome) and walked with Scripts/playtest/rebuild-as-pieces-walk.json. The reel was made with Scripts/pieces/reel.mjs.",
   "switched": {},
   "try": [
@@ -26,6 +26,10 @@
       "shot": "2026-12-02-rebuild-as-pieces-3-together-sc.png"
     },
     {
+      "do": "Pick the set (or the pieces in it you want gone) and choose Layer > Simplify (also on the set's right click menu).",
+      "shot": "2026-12-02-rebuild-as-pieces-5-simplified-sc.png"
+    },
+    {
       "do": "In a video: drop a screenshot on the timeline, Rebuild as Pieces, move the playhead to 1s and Pull Apart, then to 4s and Put Back Together, and play it."
     }
   ],
@@ -33,15 +37,17 @@
     "Does Pull Apart read as an exploded view of the screen, or does the tilt need to be stronger or gentler?",
     "Is one second the right length for the move, or should it follow the playhead's selection or a beat?",
     "Should Rebuild as Pieces land the set already pulled apart, since that is what it is for in a film?",
-    "Is \"Background pieces\" a good name for the set, or should it take the capture's file name?"
+    "Is \"Background pieces\" a good name for the set, or should it take the capture's file name?",
+    "Is a quarter bigger the right step for Simplify, and should the buttons and cards grow with their words?"
   ],
   "rough": [
     "Numbers, before (Separate into Layers alone) on editor / Settings / web app: 54 / 35 / 141 pieces, 0 real text, 1 / 0 / 10 shapes; line edges at 3x 4.4 to 4.7 px; error at 1x 0.31 / 0.30 / 0.76 of 255. With today's second press, Read the Words: 77.0 / 78.7 / 79.5 per cent of visible words real text.",
     "Numbers, after the first pass (one command): 77.0 / 78.7 / 77.2 per cent of visible words real text on editor / Settings / web app; a line that was read is 1.5 px at 3x against the capture's 4.4 to 4.7; error at 1x 0.60 / 1.25 / 2.00 of 255.",
     "Numbers, after the second pass (2026-12-02 evening): 85.1 / 93.6 / 95.4 per cent of visible words are real text (63 of 74, 44 of 47, 331 of 347); every sample line 1.5 px at 3x; error at 1x 0.59 / 1.90 / 4.71 of 255. Three changes: a label whose margin grazed its own letters steps off them and comes out (Capture Full Screen, Capture Region, Show History); a picture saved at 72 dots that reads clearly better as a Retina capture is read as one (the web app, 101 to 136 of 145 labels); an icon or chevron in front of a label comes off on its own so the words can be read. The editor is still under the 90 per cent bar: a bold heading whose first letters the ink sweep misses, and labels glued to a thumbnail or slider, stay pictures (task stays open).",
     "Words of one line now come back in one weight where their ink allows it. Weight is still off on dark captures: light words drawn on dark come out heavier than the face, so Settings' row labels read Semibold where the window uses Regular, and the web app's body text a weight heavy. The web app's error at 1x rose from 2.0 to 4.7 because 35 more of its labels are now retyped words rather than the capture's own pixels.",
+    "Not built yet: the accessibility structure of a live window at capture time. Still on this task's checklist.",
+    "Simplify grows the words and not the boxes they sit in: on the settings pane, Save Changes fills its button edge to edge. Hidden pieces leave the capture's own pixels under them, so hiding a piece that was never lifted off the capture does nothing visible.",
     "Not reached: cards whose colour is within 3 levels of the window (the dark Settings cards) are not found as boxes, so they stay part of the capture instead of becoming shapes. On the light settings pane fixture every card and button is a shape.",
-    "Not built yet: the accessibility structure of a live window at capture time, and the one-step Simplify (hide chosen pieces, enlarge type). Both are still on this task's checklist.",
     "Undo is two steps: the pieces land in one, the reading of the words in a second.",
     "The pulled-apart pieces cast no shadows and get no light; that is photonz-renders-a-lit-scene-one-light-real-shado.",
     "No mock covers Rebuild as Pieces or Pull Apart. The rows sit in the Layer menu beside Separate into Layers and Bring Nearer, and on the row's right click menu, where those already are.",

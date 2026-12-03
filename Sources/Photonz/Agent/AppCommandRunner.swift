@@ -377,6 +377,7 @@ extension EditorState {
         case .rebuildAsPieces: if let id = selectedLayerID { rebuildAsPieces(id: id) }
         case .pullApart: pullApart()
         case .putBackTogether: putBackTogether()
+        case .simplifyPieces: simplifyPieces()
         case .turnIntoText: turnIntoTextForSelection()
         case .arrangeInCollage: arrangeSelectionAsCollage()
         case .newCollageLayer: newEmptyCollageLayer()
@@ -640,6 +641,7 @@ extension EditorState {
         case .rebuildAsPieces: return selectedLayerID.map { canRebuildAsPieces(id: $0) } ?? false
         case .pullApart: return canPullApart
         case .putBackTogether: return canPutBackTogether
+        case .simplifyPieces: return canSimplifyPieces
         case .turnIntoText: return canTurnIntoTextSelection
         case .arrangeInCollage: return canArrangeCollage
         case .group: return canGroupSelection

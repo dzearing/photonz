@@ -19,6 +19,17 @@ public enum RebuildAsPieces {
     public static let title = "Rebuild as Pieces"
     public static let pullApartTitle = "Pull Apart"
     public static let putBackTitle = "Put Back Together"
+    public static let simplifyTitle = "Simplify"
+}
+
+/// Simplify, for a hero shot: launch films show a screen with less on it and
+/// bigger type than the real one. The pieces somebody picks go out of sight
+/// and every line of words left in the set grows by `typeScale`, from its own
+/// left edge and on its own line, in one step.
+public enum Simplify {
+    /// A quarter bigger: enough to read on a phone in a film, little enough
+    /// that a row of labels still fits the row it came from.
+    public static let typeScale: Double = 1.25
 }
 
 public enum PullApart {
@@ -151,6 +162,39 @@ extension PhotonzDocument {
             guard var group = layer.group, group.keeps3D != true else { return }
             group.keeps3D = true
             layer.content = .group(group)
+        }
+    }
+
+    /// Whether Simplify applies: a group with something in it.
+    public func canSimplify(groupID: UUID) -> Bool { canPullApart(groupID: groupID) }
+
+    /// Simplify: every piece in `hiding` that sits inside the set goes out of
+    /// sight (never the set itself or the capture at its bottom), and every
+    /// line of words still showing grows by `typeScale` from its left edge,
+    /// keeping the line it sits on.
+    public mutating func simplify(groupID: UUID, hiding: Set<UUID>,
+                                  typeScale: Double = Simplify.typeScale) {
+        guard canSimplify(groupID: groupID), let group = layer(id: groupID),
+              let children = group.group?.children else { return }
+        let body = children.first.flatMap {
+            PullApart.isBody($0, at: 0, among: children) ? $0.id : nil
+        }
+        let inside = group.selfAndDescendants.dropFirst()
+        var hidden = Set<UUID>()
+        for piece in inside where hiding.contains(piece.id) && piece.id != body {
+            hidden.formUnion(piece.selfAndDescendants.map(\.id))
+            updateLayer(id: piece.id) { $0.isVisible = false }
+        }
+        let scale = CGFloat(typeScale)
+        for piece in inside where piece.text != nil && !hidden.contains(piece.id) && piece.isVisible {
+            updateLayer(id: piece.id) { layer in
+                guard var text = layer.text else { return }
+                text.fontSize *= scale
+                layer.content = .text(text)
+                let old = layer.frame
+                layer.frame = CGRect(x: old.minX, y: old.midY - old.height * scale / 2,
+                                     width: old.width * scale, height: old.height * scale)
+            }
         }
     }
 

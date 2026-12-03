@@ -185,3 +185,13 @@ hid a label on the far half of a swung capture behind the capture.
 
 Measures: `Scripts/pieces/measure.mjs` (pieces by kind, share of words that are
 real text, edge width at 3x, error at 1x) and `Scripts/pieces/reel.mjs`.
+
+### Simplify (2026-12-02)
+
+Layer > Simplify (agents: `simplify_pieces`; on the set's row right click) acts
+on the outermost group holding what is picked: every piece picked inside it
+goes out of sight (never the set or the capture at its bottom), and every line
+of words still showing grows by `Simplify.typeScale` (1.25) from its own left
+edge, keeping its line. One undo step, plain values, not keys. Core:
+`PhotonzDocument.simplify(groupID:hiding:typeScale:)` in `PullApart.swift`,
+tests `SimplifyPiecesTests`. Boxes do not grow with their words yet.

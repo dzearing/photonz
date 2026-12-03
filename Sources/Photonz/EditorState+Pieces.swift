@@ -83,6 +83,35 @@ extension EditorState {
         perform { $0.pullApart(groupID: id, atDocumentTimeMS: time) }
     }
 
+    // MARK: Simplify
+
+    /// The set Simplify acts on: the outermost group holding what is picked,
+    /// or the picked group itself, and the pieces picked inside it.
+    var simplifyTarget: (set: UUID, hiding: Set<UUID>)? {
+        guard Experiments.shared.separateIntoLayersEnabled, let document,
+              let id = selectedLayerID else { return nil }
+        var root = id
+        while let parent = document.parentID(of: root) { root = parent }
+        guard document.canSimplify(groupID: root) else { return nil }
+        var picked = multiSelectedLayerIDs
+        picked.insert(id)
+        picked.remove(root)
+        return (root, picked)
+    }
+
+    var canSimplifyPieces: Bool { simplifyTarget != nil }
+
+    /// Layer > Simplify: the picked pieces go out of sight and every line of
+    /// words left in the set grows a quarter, in one undo step. The set ends
+    /// up picked, so pressing it again grows the words again and hides
+    /// nothing more.
+    func simplifyPieces() {
+        guard let target = simplifyTarget else { return }
+        perform { $0.simplify(groupID: target.set, hiding: target.hiding) }
+        multiSelectedLayerIDs = []
+        selectedLayerID = target.set
+    }
+
     /// Layer > Put Back Together: every piece flat again, the set facing the
     /// viewer. In a video, a one second move from the playhead.
     func putBackTogether(groupID given: UUID? = nil) {

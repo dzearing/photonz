@@ -280,6 +280,9 @@ enum LayerCommandList {
                     rows.append(.command("Pull Apart") { editorState.pullApart(groupID: id) })
                 }
             }
+            if editorState.canSimplifyPieces {
+                rows.append(.command("Simplify") { editorState.simplifyPieces() })
+            }
         }
         // Only where it IS out of view, which is the only place it would do
         // anything. Same move as the mark on the row, named, for anybody who

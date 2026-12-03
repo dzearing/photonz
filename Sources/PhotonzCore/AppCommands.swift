@@ -219,6 +219,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case rebuildAsPieces = "rebuild_as_pieces"
     case pullApart = "pull_apart"
     case putBackTogether = "put_back_together"
+    case simplifyPieces = "simplify_pieces"
     case turnIntoText = "turn_into_text"
     case arrangeInCollage = "arrange_in_collage"
     case newCollageLayer = "new_collage_layer"
@@ -924,6 +925,8 @@ public enum AppCommandTable {
                  picks: [.playhead, .layers]),
             make(.putBackTogether, RebuildAsPieces.putBackTitle, layer, .layers,
                  needs: "a group pulled apart picked", picks: [.playhead, .layers]),
+            make(.simplifyPieces, RebuildAsPieces.simplifyTitle, layer, .layers,
+                 needs: "a set of pieces, or pieces in one, picked", picks: .layers),
         ]
     }()
 

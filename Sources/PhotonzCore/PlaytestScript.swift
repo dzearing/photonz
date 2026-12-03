@@ -2375,6 +2375,8 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     /// group holding the picked layer, at the playhead.
     case pullApart
     case putBackTogether
+    /// Layer ▸ Simplify: the picked pieces hidden, the set's words a quarter bigger.
+    case simplifyPieces
     /// Layer ▸ Turn into Text on the SELECTED layer (Next,
     /// `next-separate-into-layers`): the picture of a run of text becomes
     /// words. Reads off the main thread like the sweep, so a walk waits a beat

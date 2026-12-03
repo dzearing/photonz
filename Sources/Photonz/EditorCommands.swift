@@ -2544,6 +2544,9 @@ struct EditorCommands: Commands {
                     .disabled(!(editor?.canRun(.pullApart) ?? false))
                 Button("Put Back Together") { editor?.run(.putBackTogether) }
                     .disabled(!(editor?.canRun(.putBackTogether) ?? false))
+                // Fewer pieces and bigger words, for a hero shot.
+                Button("Simplify") { editor?.run(.simplifyPieces) }
+                    .disabled(!(editor?.canRun(.simplifyPieces) ?? false))
             }
             Divider()
             deleteLayerRow
