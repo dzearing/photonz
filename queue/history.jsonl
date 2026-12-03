@@ -21050,3 +21050,30 @@
 {"t":"2026-12-03T12:07:52.225Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T12:07:52.327Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T12:08:03.047Z","ev":"task_done","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","from":"in_progress","note":"Pass 5 (00c6bbf34): Rebuild as Pieces reads the whole page and uses each line read to add, grow or free runs. Real text editor/Settings/web 95.9/93.6/95.7% (bar 90), edges at 3x about 1.5 px vs capture 4.4-4.7, 1x error 0.65/1.9/4.73; live Settings 100%. Walks rebuild-as-pieces-walk and rebuild-a-live-window-walk ok at Next defaults; full suite green. Audit queue/audits/2026-12-03-rebuild-reads-every-line.json. Weight matching left as p2 rebuilt-words-come-back-in-the-weight-the-window."}
+{"t":"2026-12-03T12:12:45.289Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high"}
+{"t":"2026-12-03T12:17:41.747Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T12:17:51.992Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-03T13:09:29.943Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-03T13:09:30.023Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
+{"t":"2026-12-03T13:09:30.100Z","ev":"task_note","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl"}
+{"t":"2026-12-03T13:09:30.182Z","ev":"task_note","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee"}
+{"t":"2026-12-03T13:09:41.520Z","ev":"task_created","id":"watching-a-reel-judges-a-rebuilt-word-against-th","priority":"p1-high","title":"Watching a reel judges a rebuilt word against the word itself, not what is behind it"}
+{"t":"2026-12-03T13:09:51.901Z","ev":"task_created","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","priority":"p1-high","title":"A rebuilt screen stays whole and readable when it is pulled apart or simplified"}
+{"t":"2026-12-03T13:11:35.092Z","ev":"task_created","id":"3d-models-as-layers-a-real-object-in-the-scene-l","priority":"p1-high","title":"3D models as layers: a real object in the scene, lit by the scene light, under the one camera, with a screen that plays your recording"}
+{"t":"2026-12-03T13:11:35.235Z","ev":"task_created","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","priority":"p1-high","title":"Light shafts and lens effects drawn per pixel: god rays that pieces block, bloom, halation, colour fringing and light through glass"}
+{"t":"2026-12-03T13:11:40.384Z","ev":"task_resequenced","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":269.375,"to":13}
+{"t":"2026-12-03T13:11:40.462Z","ev":"task_resequenced","id":"3d-models-as-layers-a-real-object-in-the-scene-l","from":268.75,"to":14}
+{"t":"2026-12-03T13:28:12.990Z","ev":"task_started","id":"pieces-lifted-from-an-app-move-like-real-things","title":"Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them","priority":"p1-high"}
+{"t":"2026-12-03T13:28:17.445Z","ev":"task_resequenced","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","from":267.5,"to":9}
+{"t":"2026-12-03T13:28:17.524Z","ev":"task_resequenced","id":"watching-a-reel-judges-a-rebuilt-word-against-th","from":265,"to":9.5}
+{"t":"2026-12-03T13:28:17.600Z","ev":"task_resequenced","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl","from":260,"to":11.5}
+{"t":"2026-12-03T13:28:17.678Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":10,"to":12}
+{"t":"2026-12-03T13:28:17.756Z","ev":"task_walks","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","walks":[]}
+{"t":"2026-12-03T13:28:34.819Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-03T13:28:34.895Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-03T13:28:34.973Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-03T13:28:35.050Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-03T13:28:35.128Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-03T13:28:35.206Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-03T13:28:40.272Z","ev":"task_pending","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":"in_progress","note":"Recipe shipped in the Photonz skill (3 commits) and the held-out eval run: 7 reels on 6 products, judged blind 1.85 to 2.85 against a bar of 3.5, variety 0.80 against 0.5. Open until a second eval after the pieces, contrast, camera and slab tools land (seq 12)."}
+{"t":"2026-12-03T13:30:08.454Z","ev":"task_reset","id":"pieces-lifted-from-an-app-move-like-real-things","attempt":1}
