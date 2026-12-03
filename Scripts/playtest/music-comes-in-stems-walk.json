@@ -22,15 +22,28 @@
     { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "endsAt": 30.0, "count": 1 },
     { "do": "snapshot", "name": "1-music-under-the-edit" },
 
+    { "do": "action", "action": "timelineZoomIn", "comment": "Open the timeline out around 0:00 so the 30 s of music reads" },
+    { "do": "action", "action": "timelineZoomIn" },
+    { "do": "action", "action": "timelineZoomIn" },
+    { "do": "wait", "seconds": 0.4 },
     { "do": "dragClip", "clip": "Music, take 1", "byMS": 0, "comment": "Pick the music clip" },
     { "do": "wait", "seconds": 0.4 },
     { "do": "agentTool", "tool": "set_sound", "arguments": "{\"layer\": \"$picked\", \"stem\": \"drums\", \"level\": [{\"seconds\": 0, \"dB\": -90}, {\"seconds\": 7.95, \"dB\": -90}, {\"seconds\": 8.0, \"dB\": 0}]}",
       "comment": "THE TEST: the drums alone out for the first 8 s, in on the bar; refused unless the clip carries stems" },
     { "do": "agentTool", "tool": "set_sound", "arguments": "{\"layer\": \"$picked\", \"stem\": \"bass\", \"muted\": true}" },
     { "do": "agentTool", "tool": "read_document", "arguments": "{\"layer\": \"$picked\"}" },
-    { "do": "describe", "stage": "2-stems-set", "note": "the clip is still one clip, 0:00 to 0:30; read_document lists its stems with the drums' level line and the bass muted" },
+    { "do": "describe", "stage": "2-stems-set", "note": "the clip is still one clip, 0:00 to 0:30, and under it a lane per stem (Drums, Bass, Chords and pads), each with its mute and solo; the drums' level line sits at the floor to 0:08 and the bass lane reads muted and faint" },
     { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "endsAt": 30.0, "count": 1 },
+    { "do": "expect", "control": "Stem Drums Mute", "present": true },
+    { "do": "expect", "control": "Stem Chords and pads Solo", "present": true },
     { "do": "snapshot", "name": "2-stems-set" },
-    { "do": "writeVideo", "name": "3-scored-with-stems", "format": "mp4", "quality": "small", "size": "p720", "seconds": 30.0, "within": 0.5 }
+    { "do": "press", "control": "Stem Chords and pads Solo", "comment": "Solo the chords and pads by the hand, at a point on the switch" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{\"layer\": \"$picked\"}" },
+    { "do": "describe", "stage": "3-chords-soloed", "note": "the chords and pads lane's S is lit and the drums lane goes faint: only the chords and pads are heard" },
+    { "do": "snapshot", "name": "3-chords-soloed" },
+    { "do": "press", "control": "Stem Chords and pads Solo" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "writeVideo", "name": "4-scored-with-stems", "format": "mp4", "quality": "small", "size": "p720", "seconds": 30.0, "within": 0.5 }
   ]
 }

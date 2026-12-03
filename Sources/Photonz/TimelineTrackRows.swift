@@ -140,6 +140,11 @@ struct TimelineTrackRow: View {
                 SpeedCurveLane(layerID: clip.layerID, layerName: clip.layerName, laneWidth: laneWidth,
                                indent: indent, isLocked: track.isLocked, isLifted: isLifted)
             }
+            // A music clip's stems, a lane each under it, with the track's arrow.
+            ForEach(row.clips.filter { row.stemClips.contains($0.layerID) }) { clip in
+                StemLanes(layerID: clip.layerID, laneWidth: laneWidth, indent: indent,
+                          isLocked: track.isLocked, isOff: row.isOff)
+            }
             ForEach(row.inner) { group in
                 TimelineInnerRow(group: group, laneWidth: laneWidth, isBlade: isBlade,
                                  isLocked: track.isLocked, rows: rows,
@@ -344,6 +349,7 @@ struct TimelineTrackRow: View {
     private var hasKeyLanes: Bool {
         editorState.trackHasKeyLanes(row.clips.map(\.layerID))
             || editorState.trackHasSpeedCurves(row.clips.map(\.layerID))
+            || editorState.trackHasStems(row.clips.map(\.layerID))
     }
 
     /// A track holding anything made of parts (a title page, a logo, a
@@ -1371,7 +1377,7 @@ struct TrackKeyDiamond: View {
     }
 }
 
-private struct TrackSwitch: View {
+struct TrackSwitch: View {
     var symbol: String?
     var letter: String?
     let isOn: Bool

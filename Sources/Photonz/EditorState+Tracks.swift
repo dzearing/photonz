@@ -93,6 +93,11 @@ struct TimelineTrackRowModel: Identifiable, Equatable {
     /// The cut opened into its two clips is on this track: two rows of them
     /// under its lane (`ExpandedCutRows`).
     var expandsCut = false
+    /// The music clips on it that come in stems, each opening into a lane
+    /// per stem under it with the track's arrow (`StemLanes`), and how many
+    /// lanes that is in all; empty while it is closed.
+    var stemClips: [UUID] = []
+    var stemLanes = 0
     /// How each row in `inner` sits: how far in, and whether it wears an
     /// arrow (`TimelineChildRows.swift`).
     var nesting: [UUID: TimelineRowNesting] = [:]
@@ -278,6 +283,14 @@ extension EditorState {
             if isKeyTrackOpen(track.id) {
                 row.rampedClips = clips.map(\.layerID).filter {
                     document.clip($0) { $0.clipPieces?.pieces.contains { $0.speedRamp != nil } == true }
+                }
+                for id in clips.map(\.layerID) {
+                    guard document.clip(id, is: { $0.soundStems?.isEmpty == false }) else { continue }
+                    let count = document.layer(id: id)?.soundStems?.count ?? 0
+                    if count > 0 {
+                        row.stemClips.append(id)
+                        row.stemLanes += count
+                    }
                 }
             }
             row.expandsCut = trackHasExpandedCut(track.id)

@@ -68,6 +68,9 @@ extension EditorState {
 
     /// The arrow on a track's header.
     func toggleKeyTrack(_ trackID: UUID) {
+        // The rows a track's arrow opens (speed curves, stems) are kept with
+        // the rows, so they are worked out again.
+        timelineTrackRowsMemo = nil
         if closedKeyTracks.contains(trackID) {
             closedKeyTracks.remove(trackID)
         } else {

@@ -206,6 +206,7 @@ struct SoundStemsTests {
         #expect(SoundStemPart.bass.name == "Bass")
         #expect(SoundStemPart.chords.name == "Chords and pads")
         #expect(SoundStemPart.lead.name == "Lead and voices")
+        #expect(SoundStemPart.allCases.map(\.shortName) == ["Drums", "Bass", "Chords", "Lead"])
         #expect(SoundStemPart(word: "vocals") == .lead)
         #expect(SoundStemPart(word: "other") == .chords)
         #expect(SoundStemPart(word: "Drums") == .drums)

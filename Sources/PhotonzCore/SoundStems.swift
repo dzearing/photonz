@@ -29,6 +29,16 @@ public enum SoundStemPart: String, Codable, Sendable, CaseIterable, Hashable {
         }
     }
 
+    /// The word on its lane, where the gutter has room for one.
+    public var shortName: String {
+        switch self {
+        case .drums: "Drums"
+        case .bass: "Bass"
+        case .chords: "Chords"
+        case .lead: "Lead"
+        }
+    }
+
     /// A part from the separation's own word for it (Demucs: drums, bass,
     /// other, vocals) or from a person's or an agent's.
     public init?(word: String) {

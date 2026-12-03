@@ -1,0 +1,50 @@
+{
+  "feature": "Music in stems, in the app: every take comes in parts, and the clip opens into a lane per part",
+  "epic": "video-sizzle",
+  "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+  "summary": "Music made with Make Music now comes in parts: drums, bass, chords and pads, and lead and voices when there is a lead. It is still one clip on the timeline, and its track's arrow opens it into a lane per part. Each lane has its own mute, solo and level, and that is what plays and what exports. An agent can do the same: drop the drums for a stretch, mute the bass, solo the chords.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default; the music model set up in Settings > Music. A Mac set up before stems fetches them (about 170 MB) the first time music is made, while that music is being made. Proved with Scripts/playtest/music-comes-in-stems-walk.json on the probe, and the export measured against the stem files.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open a video, mark an Out at 0:30 with O, and choose Sequence > Make Music. Ask for something with drums and bass and press Make."
+    },
+    {
+      "do": "When the clip lands, look under it: a lane each for Drums, Bass and Chords and pads. If they are closed, click the arrow on the Audio track's header.",
+      "shot": "2026-12-03-music-stems-lanes-1-sc.png"
+    },
+    {
+      "do": "Press the speaker on the Bass lane, then play: the bass is gone and nothing else changed."
+    },
+    {
+      "do": "Press S on the Chords and pads lane and play: only the chords and pads are heard. Press it again to bring the rest back.",
+      "shot": "2026-12-03-music-stems-lanes-2-soloed-sc.png"
+    },
+    {
+      "do": "Drag up or down on the Drums lane to set the drums' level, then play."
+    },
+    {
+      "do": "Choose File > Export and play the file: it sounds the way the lanes are set."
+    }
+  ],
+  "evaluate": [
+    "Does the clip opening into a lane per part read the way Final Cut's audio components do?",
+    "Is muting or soloing one part as quick as you expected, and does it sound clean, with nothing else moving?",
+    "With every lane untouched, can you tell the music apart from how it sounded before stems?",
+    "Is the lane tall enough to read the part's waveform, or should it be taller?"
+  ],
+  "measured": {
+    "separation": "demucs-mlx (MIT, Meta's htdemucs ported to MLX, no Torch) inside the music tools: against Demucs on Torch on the four study takes, the leak of other parts into each stem matches within 0.8 dB on every stem (drums' pitched share -15.5 vs -15.5, -15.1 vs -15.9, -10.2 vs -10.2, -12.1 vs -11.8 dB); two runs of the port differ from each other as much as from Torch.",
+    "speed and memory": "0.42 s to split a 30 s take once warm; the music server peaked at 6.4 GB with it, the music model's own; the splitter is loaded only while splitting.",
+    "adds back": "On four real 30 s takes the stem files add back to the take's file with no difference on any sample.",
+    "export": "Two runs of the walk, each export fit against its own stem files: drums 0.00 before 0:08 and 0.62 to 0.66 after, bass 0.00 throughout, chords and pads 0.63 to 0.67. A preset with no stems under the same talk exports at 0.62 of its file, so stems are not quieter. A media test proves stems whose own peaks add past full scale export as loud as their take, and fails when the stem share reading is switched off."
+  },
+  "rough": [
+    "Keyed points on a stem's level show on its lane, but only an agent can add them yet (set_sound with a stem); a hand can set the whole lane's level and mute or solo it. Adding points by hand on a stem lane is left in this task (music-comes-as-stems-drums-bass-chords-lead-and).",
+    "The production chain does not yet finish each stem before the sum: the stems are of the finished take (music-comes-as-stems-drums-bass-chords-lead-and).",
+    "The 20, 30 and 45 s reel cut from one take, and the drum peaks shaped for the master's loudness, are still open in this task (music-comes-as-stems-drums-bass-chords-lead-and).",
+    "The stem lanes are open by default, the way a track's speed curve and keyed values open; Final Cut keeps components closed until asked. Chose open because stems you cannot see are stems nobody uses.",
+    "No mock covers stems on the timeline; the lanes follow the speed curve and key lanes under a track."
+  ],
+  "reel": "queue/reels/2026-12-03-music-made-in-the-app-played-as-stems-drums-in-at-0-08-bass-.mp4 (Reels page): the walk's export, drums in on the bar at 0:08, bass muted."
+}

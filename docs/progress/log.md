@@ -23971,3 +23971,29 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Next: separation inside the app's own music tools, stems kept with every
   take and finished per stem, then the timeline lanes (Final Cut's Expand
   Audio Components is the shape) and the agent tool.
+
+## 2026-12-03 — Music comes in stems inside the app, and opens into lanes
+
+- Separation runs in the app's own music tools: demucs-mlx 1.6.1 (MIT, Meta's
+  htdemucs ported to MLX, no Torch), as an add-on with its own stamp beside
+  the shared tools (`MusicModelPlan.stems`, `stemsPackages`,
+  `stems-installed.txt`), so builds from before stems keep working. Bleed
+  matches Demucs on Torch within 0.8 dB; 0.42 s per 30 s take; server peak
+  6.4 GB unchanged. `Scripts/music-model/split.py` writes
+  `music-<stamp>-<n>-<part>.wav` beside each take; a part 30 dB under goes
+  into chords and pads; files add back to the take with 0 sample difference.
+- `Layer.soundStems` (`SoundStems.swift`): the one mix plan plays the heard
+  stems in place of the take (player and export agree), each on its own
+  voice, with the clip's EQ/compressor/cleaning applied per stem. Headroom
+  reads a stem as its share of its take's peak (`AudioHeadroom.stemPeak`,
+  `StemsMixdownTests`).
+- Timeline: `StemLanes` under a stemmed clip, opened by the track's arrow
+  (open by default, like speed curves): name, mute, solo, waveform, level
+  line, drag for the stem's fader. Toggling the arrow now clears the row memo
+  (speed curves had the same staleness).
+- Agent: `set_sound` takes `stem`, `muted`, `soloed`; `read_document` lists
+  stems.
+- Walk `music-comes-in-stems-walk`; audit
+  `queue/audits/2026-12-03-music-stems-in-the-app.json`.
+- Next: keying a stem's level by hand on its lane, the production chain per
+  stem, the 20/30/45 s reel, drum peaks for the master.

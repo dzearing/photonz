@@ -831,8 +831,9 @@ struct TimelineDock: View, Equatable {
         let zooms = track.zoomedClips.isEmpty ? 0 : ZoomLane.height + 3
         let curves = CGFloat(track.rampedClips.count) * (SpeedCurveLane.height + 3)
         let expanded = track.expandsCut ? ExpandedCutRows.height + 3 : 0
+        let stems = CGFloat(track.stemLanes) * (StemLanes.laneHeight + 3)
         return lane + CGFloat(motionLanes) * (MotionStripView.laneHeight + 3) + inner + words + zooms + curves
-            + expanded
+            + expanded + stems
     }
 
     /// One track's lane and its words, without the rows that open inside its
@@ -850,6 +851,7 @@ struct TimelineDock: View, Equatable {
     /// stands is known without building it.
     static func isOneLane(_ track: TimelineTrackRowModel, _ editor: EditorState) -> Bool {
         track.inner.isEmpty && track.zoomedClips.isEmpty && track.rampedClips.isEmpty && !track.expandsCut
+            && track.stemClips.isEmpty
             && !track.isCaptions && track.clips.allSatisfy(\.lanes.isEmpty)
             && !(editor.isKeyTrackOpen(track.id) && editor.trackHasKeyLanes(track.clips.map(\.layerID)))
             && editor.renamingTrackID != track.id && editor.trackRowDrag.grabbedID != track.id
