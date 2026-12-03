@@ -1056,5 +1056,987 @@
    "seconds": 135.5,
    "genre": "heroic-epic"
   }
+ },
+ "match": {
+  "made": "Scripts/music-score/production.py refs4, 2026-12-02",
+  "genres": {
+   "ambient": {
+    "crest": 14.6,
+    "peak": -0.2,
+    "lra": 5.9,
+    "lra30": 2.4,
+    "lra60": 5.7,
+    "micro": 4.0,
+    "lufs": -12.6,
+    "truePeak": -0.2,
+    "width": {
+     "low": -5.7,
+     "lowMid": -4.2,
+     "mid": -3.0,
+     "high": -2.7,
+     "air": -2.4
+    },
+    "tracks": [
+     "NVJhYnQBDTs.wav",
+     "YxLc5Uj17s8.wav"
+    ]
+   },
+   "dance": {
+    "crest": 14.6,
+    "peak": -1.5,
+    "lra": 5.7,
+    "lra30": 2.9,
+    "lra60": 5.4,
+    "micro": 6.8,
+    "lufs": -14.1,
+    "truePeak": -0.8,
+    "width": {
+     "low": -30.4,
+     "lowMid": -10.9,
+     "mid": -4.1,
+     "high": -5.0,
+     "air": -7.0
+    },
+    "tracks": [
+     "BAGJC-sUw8M.wav",
+     "UbshyP60xrE.wav"
+    ]
+   },
+   "dark-epic": {
+    "crest": 14.2,
+    "peak": 0.0,
+    "lra": 13.4,
+    "lra30": 3.8,
+    "lra60": 6.7,
+    "micro": 5.3,
+    "lufs": -12.1,
+    "truePeak": 0.2,
+    "width": {
+     "low": -7.4,
+     "lowMid": -1.2,
+     "mid": -1.8,
+     "high": -1.6,
+     "air": -0.9
+    },
+    "tracks": [
+     "PxSA0LiKX40.wav",
+     "olRnDdtA8fE.wav"
+    ]
+   },
+   "drum-and-bass": {
+    "crest": 15.2,
+    "peak": 0.0,
+    "lra": 4.2,
+    "lra30": 3.0,
+    "lra60": 3.5,
+    "micro": 5.7,
+    "lufs": -13.2,
+    "truePeak": 0.1,
+    "width": {
+     "low": -18.8,
+     "lowMid": -3.6,
+     "mid": -3.4,
+     "high": -2.4,
+     "air": -6.0
+    },
+    "tracks": [
+     "MKT3k7AEfYE.wav",
+     "a1wB6H1G5zU.wav"
+    ]
+   },
+   "dubstep": {
+    "crest": 13.9,
+    "peak": 0.0,
+    "lra": 8.1,
+    "lra30": 3.5,
+    "lra60": 4.8,
+    "micro": 5.3,
+    "lufs": -12.4,
+    "truePeak": 0.2,
+    "width": {
+     "low": -18.9,
+     "lowMid": -4.3,
+     "mid": -2.8,
+     "high": -4.2,
+     "air": -8.6
+    },
+    "tracks": [
+     "jG3s-4N6qb4.wav",
+     "wVOmhjSHjg8.wav"
+    ]
+   },
+   "electronic": {
+    "crest": 12.3,
+    "peak": 0.0,
+    "lra": 3.8,
+    "lra30": 1.9,
+    "lra60": 3.7,
+    "micro": 5.2,
+    "lufs": -10.3,
+    "truePeak": 0.3,
+    "width": {
+     "low": -27.7,
+     "lowMid": -9.3,
+     "mid": -5.7,
+     "high": -5.9,
+     "air": -14.1
+    },
+    "tracks": [
+     "TCfgkF8fkys.wav",
+     "q7bJ3Ainx6w.wav"
+    ]
+   },
+   "emotional-epic": {
+    "crest": 13.5,
+    "peak": 0.0,
+    "lra": 15.4,
+    "lra30": 5.3,
+    "lra60": 7.9,
+    "micro": 4.0,
+    "lufs": -10.4,
+    "truePeak": 0.4,
+    "width": {
+     "low": -6.2,
+     "lowMid": -1.4,
+     "mid": -2.0,
+     "high": -1.4,
+     "air": -1.4
+    },
+    "tracks": [
+     "JV5TcwmmXgU.wav",
+     "Trn1cSsY2t8.wav"
+    ]
+   },
+   "energetic": {
+    "crest": 12.4,
+    "peak": 0.0,
+    "lra": 3.9,
+    "lra30": 2.6,
+    "lra60": 4.9,
+    "micro": 5.7,
+    "lufs": -10.1,
+    "truePeak": 0.8,
+    "width": {
+     "low": -22.1,
+     "lowMid": -6.7,
+     "mid": -4.2,
+     "high": -4.8,
+     "air": -3.8
+    },
+    "tracks": [
+     "LEUFu7rcm_Y.wav",
+     "WM3c2SBbbMo.wav"
+    ]
+   },
+   "epic": {
+    "crest": 10.1,
+    "peak": 0.0,
+    "lra": 10.4,
+    "lra30": 5.3,
+    "lra60": 5.2,
+    "micro": 4.2,
+    "lufs": -7.9,
+    "truePeak": 0.3,
+    "width": {
+     "low": -7.5,
+     "lowMid": -2.6,
+     "mid": -2.5,
+     "high": -1.8,
+     "air": -2.0
+    },
+    "tracks": [
+     "07OAywIfqFU.wav",
+     "rXwdkPvo5uA.wav"
+    ]
+   },
+   "fun": {
+    "crest": 12.5,
+    "peak": 0.0,
+    "lra": 3.6,
+    "lra30": 3.2,
+    "lra60": 3.4,
+    "micro": 6.3,
+    "lufs": -9.8,
+    "truePeak": 0.2,
+    "width": {
+     "low": -27.9,
+     "lowMid": -9.6,
+     "mid": -4.9,
+     "high": -5.1,
+     "air": -6.7
+    },
+    "tracks": [
+     "GHKt-NjearA.wav",
+     "bkJs9AeHJt0.wav"
+    ]
+   },
+   "heroic-epic": {
+    "crest": 13.3,
+    "peak": 0.0,
+    "lra": 14.6,
+    "lra30": 4.2,
+    "lra60": 6.7,
+    "micro": 4.0,
+    "lufs": -9.8,
+    "truePeak": 0.5,
+    "width": {
+     "low": -5.6,
+     "lowMid": -1.8,
+     "mid": -1.7,
+     "high": -1.6,
+     "air": -1.4
+    },
+    "tracks": [
+     "uYcIkwOv1tE.wav",
+     "zu93FnHm90g.wav"
+    ]
+   },
+   "tense-epic": {
+    "crest": 14.6,
+    "peak": -1.1,
+    "lra": 15.3,
+    "lra30": 5.3,
+    "lra60": 6.6,
+    "micro": 5.0,
+    "lufs": -13.2,
+    "truePeak": -0.8,
+    "width": {
+     "low": -8.7,
+     "lowMid": -1.1,
+     "mid": -0.8,
+     "high": -0.8,
+     "air": 0.8
+    },
+    "tracks": [
+     "i7nHc1wIWhY.wav",
+     "w-9HMOz4TPc.wav"
+    ]
+   },
+   "trance": {
+    "crest": 14.4,
+    "peak": 0.0,
+    "lra": 6.3,
+    "lra30": 2.9,
+    "lra60": 4.5,
+    "micro": 5.9,
+    "lufs": -12.2,
+    "truePeak": 0.7,
+    "width": {
+     "low": -21.0,
+     "lowMid": -8.6,
+     "mid": -4.3,
+     "high": -9.3,
+     "air": -13.7
+    },
+    "tracks": [
+     "6OF80eE1XPE.wav",
+     "cq3R5KwFvu8.wav"
+    ]
+   }
+  },
+  "tracks": {
+   "07OAywIfqFU.wav": {
+    "bands": {
+     "sub": -5.2,
+     "bass": -4.6,
+     "lowMid": -5.5,
+     "mid": -12.2,
+     "presence": -26.1,
+     "air": -34.2
+    },
+    "crest": 11.2,
+    "peak": 0.0,
+    "lra": 11.9,
+    "micro": 4.2,
+    "width": {
+     "low": -8.1,
+     "lowMid": -1.8,
+     "mid": -2.8,
+     "high": -1.6,
+     "air": -1.5
+    },
+    "lufs": -9.2,
+    "truePeak": 0.2,
+    "seconds": 176.7,
+    "lra30": 5.8,
+    "lra60": 5.6,
+    "genre": "epic"
+   },
+   "6OF80eE1XPE.wav": {
+    "bands": {
+     "sub": -12.7,
+     "bass": -1.9,
+     "lowMid": -8.1,
+     "mid": -12.4,
+     "presence": -11.3,
+     "air": -17.0
+    },
+    "crest": 16.4,
+    "peak": 0.0,
+    "lra": 5.7,
+    "micro": 6.1,
+    "width": {
+     "low": -16.3,
+     "lowMid": -7.8,
+     "mid": -3.7,
+     "high": -9.3,
+     "air": -10.9
+    },
+    "lufs": -13.9,
+    "truePeak": 0.3,
+    "seconds": 224.0,
+    "lra30": 2.0,
+    "lra60": 2.3,
+    "genre": "trance"
+   },
+   "BAGJC-sUw8M.wav": {
+    "bands": {
+     "sub": -6.3,
+     "bass": -3.6,
+     "lowMid": -7.2,
+     "mid": -11.2,
+     "presence": -14.5,
+     "air": -16.7
+    },
+    "crest": 12.0,
+    "peak": 0.0,
+    "lra": 6.1,
+    "micro": 5.3,
+    "width": {
+     "low": -25.8,
+     "lowMid": -8.9,
+     "mid": -3.3,
+     "high": -2.9,
+     "air": -3.6
+    },
+    "lufs": -9.4,
+    "truePeak": 1.4,
+    "seconds": 175.2,
+    "lra30": 2.1,
+    "lra60": 6.8,
+    "genre": "dance"
+   },
+   "GHKt-NjearA.wav": {
+    "bands": {
+     "sub": -8.4,
+     "bass": -4.2,
+     "lowMid": -4.8,
+     "mid": -9.1,
+     "presence": -17.6,
+     "air": -21.5
+    },
+    "crest": 11.3,
+    "peak": 0.0,
+    "lra": 2.5,
+    "micro": 5.0,
+    "width": {
+     "low": -23.3,
+     "lowMid": -8.1,
+     "mid": -5.7,
+     "high": -4.3,
+     "air": -5.7
+    },
+    "lufs": -8.5,
+    "truePeak": 0.2,
+    "seconds": 67.1,
+    "lra30": 2.4,
+    "lra60": 2.4,
+    "genre": "fun"
+   },
+   "JV5TcwmmXgU.wav": {
+    "bands": {
+     "sub": -9.2,
+     "bass": -3.8,
+     "lowMid": -5.2,
+     "mid": -8.3,
+     "presence": -20.2,
+     "air": -28.1
+    },
+    "crest": 14.1,
+    "peak": 0.0,
+    "lra": 18.6,
+    "micro": 4.6,
+    "width": {
+     "low": -4.4,
+     "lowMid": -1.1,
+     "mid": -1.7,
+     "high": -1.4,
+     "air": -2.8
+    },
+    "lufs": -10.4,
+    "truePeak": 0.4,
+    "seconds": 212.3,
+    "lra30": 6.0,
+    "lra60": 9.4,
+    "genre": "emotional-epic"
+   },
+   "LEUFu7rcm_Y.wav": {
+    "bands": {
+     "sub": -4.5,
+     "bass": -5.5,
+     "lowMid": -6.5,
+     "mid": -10.6,
+     "presence": -15.3,
+     "air": -17.2
+    },
+    "crest": 10.9,
+    "peak": 0.0,
+    "lra": 4.3,
+    "micro": 5.0,
+    "width": {
+     "low": -27.5,
+     "lowMid": -4.2,
+     "mid": -2.8,
+     "high": -2.7,
+     "air": -3.8
+    },
+    "lufs": -8.7,
+    "truePeak": 1.3,
+    "seconds": 173.9,
+    "lra30": 2.2,
+    "lra60": 6.3,
+    "genre": "energetic"
+   },
+   "MKT3k7AEfYE.wav": {
+    "bands": {
+     "sub": -10.1,
+     "bass": -4.9,
+     "lowMid": -3.1,
+     "mid": -11.0,
+     "presence": -21.2,
+     "air": -24.2
+    },
+    "crest": 13.7,
+    "peak": 0.0,
+    "lra": 4.1,
+    "micro": 4.4,
+    "width": {
+     "low": -16.8,
+     "lowMid": -1.9,
+     "mid": -1.2,
+     "high": -2.6,
+     "air": -9.5
+    },
+    "lufs": -11.3,
+    "truePeak": 0.0,
+    "seconds": 221.9,
+    "lra30": 3.0,
+    "lra60": 3.5,
+    "genre": "drum-and-bass"
+   },
+   "NVJhYnQBDTs.wav": {
+    "bands": {
+     "sub": -3.9,
+     "bass": -5.3,
+     "lowMid": -5.9,
+     "mid": -14.0,
+     "presence": -29.4,
+     "air": -42.2
+    },
+    "crest": 10.9,
+    "peak": 0.0,
+    "lra": 6.3,
+    "micro": 3.9,
+    "width": {
+     "low": -9.7,
+     "lowMid": -5.2,
+     "mid": -4.3,
+     "high": -3.1,
+     "air": -4.1
+    },
+    "lufs": -9.1,
+    "truePeak": 0.0,
+    "seconds": 67.1,
+    "lra30": 1.6,
+    "lra60": 6.3,
+    "genre": "ambient"
+   },
+   "PxSA0LiKX40.wav": {
+    "bands": {
+     "sub": -5.2,
+     "bass": -5.3,
+     "lowMid": -5.6,
+     "mid": -9.1,
+     "presence": -24.3,
+     "air": -32.9
+    },
+    "crest": 14.0,
+    "peak": 0.0,
+    "lra": 13.1,
+    "micro": 4.9,
+    "width": {
+     "low": -5.2,
+     "lowMid": -0.4,
+     "mid": -0.9,
+     "high": -1.0,
+     "air": -0.7
+    },
+    "lufs": -11.3,
+    "truePeak": 0.2,
+    "seconds": 200.2,
+    "lra30": 4.1,
+    "lra60": 8.4,
+    "genre": "dark-epic"
+   },
+   "TCfgkF8fkys.wav": {
+    "bands": {
+     "sub": -8.0,
+     "bass": -2.7,
+     "lowMid": -7.8,
+     "mid": -9.5,
+     "presence": -18.1,
+     "air": -24.3
+    },
+    "crest": 15.0,
+    "peak": 0.0,
+    "lra": 2.7,
+    "micro": 7.3,
+    "width": {
+     "low": -32.8,
+     "lowMid": -14.6,
+     "mid": -9.5,
+     "high": -10.4,
+     "air": -23.9
+    },
+    "lufs": -12.7,
+    "truePeak": 0.0,
+    "seconds": 192.4,
+    "lra30": 1.6,
+    "lra60": 2.1,
+    "genre": "electronic"
+   },
+   "Trn1cSsY2t8.wav": {
+    "bands": {
+     "sub": -5.1,
+     "bass": -5.4,
+     "lowMid": -5.8,
+     "mid": -8.9,
+     "presence": -21.1,
+     "air": -27.9
+    },
+    "crest": 12.9,
+    "peak": 0.0,
+    "lra": 12.1,
+    "micro": 3.4,
+    "width": {
+     "low": -8.1,
+     "lowMid": -1.6,
+     "mid": -2.2,
+     "high": -1.4,
+     "air": -0.1
+    },
+    "lufs": -10.5,
+    "truePeak": 0.4,
+    "seconds": 186.6,
+    "lra30": 4.7,
+    "lra60": 6.4,
+    "genre": "emotional-epic"
+   },
+   "UbshyP60xrE.wav": {
+    "bands": {
+     "sub": -4.4,
+     "bass": -4.5,
+     "lowMid": -7.0,
+     "mid": -11.6,
+     "presence": -20.0,
+     "air": -26.0
+    },
+    "crest": 17.1,
+    "peak": -3.0,
+    "lra": 5.2,
+    "micro": 8.4,
+    "width": {
+     "low": -34.9,
+     "lowMid": -13.0,
+     "mid": -4.9,
+     "high": -7.1,
+     "air": -10.4
+    },
+    "lufs": -18.7,
+    "truePeak": -2.9,
+    "seconds": 176.4,
+    "lra30": 3.6,
+    "lra60": 4.1,
+    "genre": "dance"
+   },
+   "WM3c2SBbbMo.wav": {
+    "bands": {
+     "sub": -8.8,
+     "bass": -2.5,
+     "lowMid": -7.7,
+     "mid": -9.8,
+     "presence": -16.7,
+     "air": -21.6
+    },
+    "crest": 13.8,
+    "peak": 0.0,
+    "lra": 3.5,
+    "micro": 6.4,
+    "width": {
+     "low": -16.7,
+     "lowMid": -9.1,
+     "mid": -5.6,
+     "high": -7.0,
+     "air": -3.7
+    },
+    "lufs": -11.5,
+    "truePeak": 0.2,
+    "seconds": 145.6,
+    "lra30": 3.0,
+    "lra60": 3.5,
+    "genre": "energetic"
+   },
+   "YxLc5Uj17s8.wav": {
+    "bands": {
+     "sub": -23.3,
+     "bass": -6.4,
+     "lowMid": -1.6,
+     "mid": -11.3,
+     "presence": -31.4,
+     "air": -35.8
+    },
+    "crest": 18.2,
+    "peak": -0.4,
+    "lra": 5.5,
+    "micro": 4.2,
+    "width": {
+     "low": -1.7,
+     "lowMid": -3.1,
+     "mid": -1.8,
+     "high": -2.3,
+     "air": -0.7
+    },
+    "lufs": -16.2,
+    "truePeak": -0.4,
+    "seconds": 263.0,
+    "lra30": 3.2,
+    "lra60": 5.0,
+    "genre": "ambient"
+   },
+   "a1wB6H1G5zU.wav": {
+    "bands": {
+     "sub": -7.0,
+     "bass": -2.0,
+     "lowMid": -10.9,
+     "mid": -12.8,
+     "presence": -18.4,
+     "air": -18.7
+    },
+    "crest": 16.8,
+    "peak": -0.0,
+    "lra": 4.3,
+    "micro": 6.9,
+    "width": {
+     "low": -20.7,
+     "lowMid": -5.3,
+     "mid": -5.5,
+     "high": -2.2,
+     "air": -2.5
+    },
+    "lufs": -15.1,
+    "truePeak": 0.2,
+    "seconds": 184.0,
+    "lra30": 3.1,
+    "lra60": 3.4,
+    "genre": "drum-and-bass"
+   },
+   "bkJs9AeHJt0.wav": {
+    "bands": {
+     "sub": -6.9,
+     "bass": -2.9,
+     "lowMid": -7.5,
+     "mid": -12.3,
+     "presence": -16.5,
+     "air": -15.8
+    },
+    "crest": 13.7,
+    "peak": 0.0,
+    "lra": 4.8,
+    "micro": 7.6,
+    "width": {
+     "low": -32.4,
+     "lowMid": -11.0,
+     "mid": -4.1,
+     "high": -5.9,
+     "air": -7.6
+    },
+    "lufs": -11.1,
+    "truePeak": 0.3,
+    "seconds": 67.1,
+    "lra30": 4.0,
+    "lra60": 4.4,
+    "genre": "fun"
+   },
+   "cq3R5KwFvu8.wav": {
+    "bands": {
+     "sub": -5.7,
+     "bass": -3.2,
+     "lowMid": -9.9,
+     "mid": -10.5,
+     "presence": -14.4,
+     "air": -15.7
+    },
+    "crest": 12.4,
+    "peak": 0.0,
+    "lra": 7.0,
+    "micro": 5.7,
+    "width": {
+     "low": -25.7,
+     "lowMid": -9.4,
+     "mid": -5.0,
+     "high": -9.3,
+     "air": -16.5
+    },
+    "lufs": -10.4,
+    "truePeak": 1.0,
+    "seconds": 255.0,
+    "lra30": 3.7,
+    "lra60": 6.7,
+    "genre": "trance"
+   },
+   "i7nHc1wIWhY.wav": {
+    "bands": {
+     "sub": -5.6,
+     "bass": -3.4,
+     "lowMid": -7.4,
+     "mid": -11.0,
+     "presence": -20.8,
+     "air": -29.0
+    },
+    "crest": 16.1,
+    "peak": -2.3,
+    "lra": 17.0,
+    "micro": 5.0,
+    "width": {
+     "low": -10.4,
+     "lowMid": -1.0,
+     "mid": 0.6,
+     "high": 0.1,
+     "air": 1.3
+    },
+    "lufs": -15.1,
+    "truePeak": -2.2,
+    "seconds": 177.4,
+    "lra30": 4.8,
+    "lra60": 6.5,
+    "genre": "tense-epic"
+   },
+   "jG3s-4N6qb4.wav": {
+    "bands": {
+     "sub": -4.2,
+     "bass": -3.9,
+     "lowMid": -7.8,
+     "mid": -15.5,
+     "presence": -20.3,
+     "air": -18.5
+    },
+    "crest": 15.1,
+    "peak": -0.0,
+    "lra": 5.3,
+    "micro": 6.1,
+    "width": {
+     "low": -19.5,
+     "lowMid": -2.8,
+     "mid": -2.8,
+     "high": -5.7,
+     "air": -13.5
+    },
+    "lufs": -13.7,
+    "truePeak": 0.1,
+    "seconds": 151.2,
+    "lra30": 3.2,
+    "lra60": 5.8,
+    "genre": "dubstep"
+   },
+   "olRnDdtA8fE.wav": {
+    "bands": {
+     "sub": -2.9,
+     "bass": -6.4,
+     "lowMid": -7.3,
+     "mid": -11.7,
+     "presence": -27.5,
+     "air": -34.7
+    },
+    "crest": 14.3,
+    "peak": 0.0,
+    "lra": 13.8,
+    "micro": 5.8,
+    "width": {
+     "low": -9.6,
+     "lowMid": -2.1,
+     "mid": -2.7,
+     "high": -2.3,
+     "air": -1.1
+    },
+    "lufs": -12.8,
+    "truePeak": 0.2,
+    "seconds": 251.7,
+    "lra30": 3.5,
+    "lra60": 5.0,
+    "genre": "dark-epic"
+   },
+   "q7bJ3Ainx6w.wav": {
+    "bands": {
+     "sub": -4.2,
+     "bass": -5.3,
+     "lowMid": -6.2,
+     "mid": -12.0,
+     "presence": -18.7,
+     "air": -19.9
+    },
+    "crest": 9.7,
+    "peak": 0.0,
+    "lra": 4.8,
+    "micro": 3.1,
+    "width": {
+     "low": -22.6,
+     "lowMid": -4.1,
+     "mid": -1.9,
+     "high": -1.3,
+     "air": -4.3
+    },
+    "lufs": -8.0,
+    "truePeak": 0.7,
+    "seconds": 161.8,
+    "lra30": 2.2,
+    "lra60": 5.3,
+    "genre": "electronic"
+   },
+   "rXwdkPvo5uA.wav": {
+    "bands": {
+     "sub": -5.8,
+     "bass": -2.5,
+     "lowMid": -10.5,
+     "mid": -11.4,
+     "presence": -21.8,
+     "air": -31.1
+    },
+    "crest": 8.9,
+    "peak": 0.0,
+    "lra": 8.8,
+    "micro": 4.1,
+    "width": {
+     "low": -6.9,
+     "lowMid": -3.4,
+     "mid": -2.1,
+     "high": -1.9,
+     "air": -2.5
+    },
+    "lufs": -6.6,
+    "truePeak": 0.5,
+    "seconds": 131.0,
+    "lra30": 4.8,
+    "lra60": 4.7,
+    "genre": "epic"
+   },
+   "uYcIkwOv1tE.wav": {
+    "bands": {
+     "sub": -7.8,
+     "bass": -3.8,
+     "lowMid": -5.7,
+     "mid": -8.8,
+     "presence": -19.6,
+     "air": -26.5
+    },
+    "crest": 13.7,
+    "peak": 0.0,
+    "lra": 16.1,
+    "micro": 4.0,
+    "width": {
+     "low": -8.3,
+     "lowMid": -1.8,
+     "mid": -2.2,
+     "high": -1.6,
+     "air": -0.9
+    },
+    "lufs": -10.2,
+    "truePeak": 0.5,
+    "seconds": 195.6,
+    "lra30": 5.4,
+    "lra60": 9.3,
+    "genre": "heroic-epic"
+   },
+   "w-9HMOz4TPc.wav": {
+    "bands": {
+     "sub": -4.1,
+     "bass": -4.5,
+     "lowMid": -7.8,
+     "mid": -11.0,
+     "presence": -20.1,
+     "air": -25.7
+    },
+    "crest": 13.1,
+    "peak": 0.0,
+    "lra": 13.7,
+    "micro": 4.9,
+    "width": {
+     "low": -6.9,
+     "lowMid": -1.3,
+     "mid": -2.1,
+     "high": -1.8,
+     "air": 0.2
+    },
+    "lufs": -11.3,
+    "truePeak": 0.7,
+    "seconds": 169.2,
+    "lra30": 5.8,
+    "lra60": 6.7,
+    "genre": "tense-epic"
+   },
+   "wVOmhjSHjg8.wav": {
+    "bands": {
+     "sub": -3.4,
+     "bass": -5.0,
+     "lowMid": -7.9,
+     "mid": -12.8,
+     "presence": -19.4,
+     "air": -24.1
+    },
+    "crest": 12.7,
+    "peak": 0.0,
+    "lra": 10.8,
+    "micro": 4.6,
+    "width": {
+     "low": -18.2,
+     "lowMid": -5.9,
+     "mid": -2.8,
+     "high": -2.8,
+     "air": -3.7
+    },
+    "lufs": -11.1,
+    "truePeak": 0.3,
+    "seconds": 184.2,
+    "lra30": 3.8,
+    "lra60": 3.9,
+    "genre": "dubstep"
+   },
+   "zu93FnHm90g.wav": {
+    "bands": {
+     "sub": -12.9,
+     "bass": -4.7,
+     "lowMid": -3.7,
+     "mid": -7.7,
+     "presence": -18.5,
+     "air": -25.0
+    },
+    "crest": 12.9,
+    "peak": 0.0,
+    "lra": 13.0,
+    "micro": 4.1,
+    "width": {
+     "low": -2.9,
+     "lowMid": -1.8,
+     "mid": -1.1,
+     "high": -1.5,
+     "air": -2.0
+    },
+    "lufs": -9.5,
+    "truePeak": 0.4,
+    "seconds": 135.5,
+    "lra30": 3.0,
+    "lra60": 4.0,
+    "genre": "heroic-epic"
+   }
+  }
  }
 }

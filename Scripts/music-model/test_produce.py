@@ -130,11 +130,12 @@ def main():
     results.append(check("the room adds a tail", P._rms(r[:, beat + 6000:beat + 8000] - d[:, beat + 6000:beat + 8000]) > 0,
                          "") and check("no room where none is asked", np.array_equal(P.room(d, None, 0.0), d), ""))
 
-    # The whole chain, mastered: on the level, under the ceiling, the same
+    # The whole chain (kept beside the four stage master for the Listen
+    # page's pairs), mastered: on the level, under the ceiling, the same
     # shape out, deterministic, and a mono sum losing no more than 1.5 LU.
     wide = made_up(30.0, wide=True, seed=2).T.astype(np.float32)
     started = time.time()
-    out, done = M.master(wide, peak=None, words="energetic upbeat electronic pop, instrumental")
+    out, done = M.master(wide, peak=None, words="energetic upbeat electronic pop, instrumental", chain="produced")
     took = time.time() - started
     o = out.T.astype(np.float64)
     results.append(check("mastered with the chain lands on -14 LUFS", abs(M.integrated(o) - M.TARGET_LUFS) <= 0.2,
@@ -143,7 +144,7 @@ def main():
     loss = M.integrated(np.stack([o.mean(axis=0)] * 2)) - M.integrated(o)
     results.append(check("a mono sum loses no more than 1.5 LU", loss >= -1.5, f"{loss:.2f} LU"))
     results.append(check("same shape out as in", out.shape == wide.shape and out.dtype == np.float32, str(out.shape)))
-    again, _ = M.master(wide, peak=None, words="energetic upbeat electronic pop, instrumental")
+    again, _ = M.master(wide, peak=None, words="energetic upbeat electronic pop, instrumental", chain="produced")
     results.append(check("deterministic", np.array_equal(again, out), "two runs identical"))
     results.append(check("30 s of music finishes in under 3 s", took < 3.0, f"{took:.2f} s"))
     plain, pd = M.master(wide, peak=None, chain=False)

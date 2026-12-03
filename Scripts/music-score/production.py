@@ -7,11 +7,12 @@ measures the production chain (Scripts/music-model/produce.py) is judged by.
         writes production-refs.json beside this file: each genre's median
         tonal balance and the references' range of every other measure.
     <music tools python> Scripts/music-score/production.py master <raw set> <out>
-        masters a set made by make-set.py --raw three ways, the way the app
+        masters a set made by make-set.py --raw four ways, the way the app
         would (plan, peak, steady from its made.json): <out>/raw (as made,
         only brought to -14 LUFS so it can be heard beside the others),
-        <out>/today (master.py without the chain) and <out>/chain (with it),
-        and times each.
+        <out>/today (master.py without the chain), <out>/chain (the produced
+        chain, 2026-11-30 to 12-02) and <out>/four (the four stage master
+        matched to the genre's references), and times each.
     <music tools python> Scripts/music-score/production.py bars <raw set> <folder> [<folder> ...] [--json out.json]
         reads the bars every take already meets (one song, a real ending,
         never muffled, never lurching, the plan's shape, on the phrase) on
@@ -274,7 +275,7 @@ def master_set(src: str, dst: str) -> None:
     import produce
     made = {t["id"]: t for t in json.load(open(os.path.join(src, "made.json")))}
     prompts = {p["id"]: p for p in json.load(open(os.path.join(HERE, "prompts.json")))}
-    for tag in ("raw", "today", "chain"):
+    for tag in ("raw", "today", "chain", "four"):
         os.makedirs(os.path.join(dst, tag), exist_ok=True)
     timing = {}
     for take_id, t in made.items():
@@ -294,13 +295,17 @@ def master_set(src: str, dst: str) -> None:
         t0 = time.time()
         a, da = master.master(y, chain=False, **kw)
         t1 = time.time()
-        b, db = master.master(y, words=p.get("prompt", ""), **kw)
+        b, db = master.master(y, words=p.get("prompt", ""), chain="produced", **kw)
         t2 = time.time()
+        c, dc = master.master(y, words=p.get("prompt", ""), chain="four", **kw)
+        t3 = time.time()
         compose.write_wav(os.path.join(dst, "today", f"{take_id}.wav"), a)
         compose.write_wav(os.path.join(dst, "chain", f"{take_id}.wav"), b)
+        compose.write_wav(os.path.join(dst, "four", f"{take_id}.wav"), c)
         secs = y.shape[0] / SR
         timing[take_id] = {"seconds": round(secs, 1), "today": round(t1 - t0, 2), "chain": round(t2 - t1, 2),
-                           "style": produce.style_of(p.get("prompt", "")), "todayDone": da, "chainDone": db}
+                           "four": round(t3 - t2, 2), "style": produce.style_of(p.get("prompt", "")),
+                           "todayDone": da, "chainDone": db, "fourDone": dc}
         print(take_id, json.dumps(timing[take_id]), flush=True)
     json.dump(timing, open(os.path.join(dst, "timing.json"), "w"), indent=1)
 
@@ -360,16 +365,203 @@ def bars(src: str, folders: list[str], out: str | None) -> dict:
     return res
 
 
+# ---------------------------------------------------------------- the four numbers a master is matched on
+
+# How near a take must land to its genre's references on each of the four
+# numbers the master matches (the mastering-matched-to-the-genre's-references
+# task, 2026-12-02): every band it plays within BAND_BAR of the balance; crest
+# (at the same ceiling) within CREST_BAR of the references' mean, punch within
+# MICRO_BAR and the 3 s loudness range at the take's length within LRA_BAR of
+# theirs; every band's width within WIDTH_BAR of theirs (the lows
+# mono: side at least LOW_MONO under mid); integrated loudness within LUFS_BAR
+# and the true peak within PEAK_BAR under their ceiling, never over it.
+CREST_BAR = 1.5
+MICRO_BAR = 1.5
+LRA_BAR = 2.0
+WIDTH_BAR = 2.0
+LOW_MONO = -20.0
+LUFS_BAR = 0.5
+PEAK_BAR = 0.5
+
+
+def four(y: np.ndarray) -> dict:
+    """The four numbers: tonal balance, dynamics, width and loudness."""
+    x = y.astype(np.float64)
+    # Crest per channel (the peak over both channels' RMS), not of the mono
+    # sum as `measure` reads it: summed to mono, a cue with wide lows (the
+    # epic references) loses level that a mono low end keeps, and reads up
+    # to 2 dB punchier for its width alone.
+    rms = math.sqrt(float((x ** 2).mean()))
+    crest = 20 * math.log10(max(float(np.abs(x).max()), 1e-9) / max(rms, 1e-9))
+    return {"bands": {k: round(v, 1) for k, v in master.band_levels(x).items()},
+            "crest": round(crest, 1), "peak": round(20 * math.log10(max(float(np.abs(x).max()), 1e-9)), 1),
+            "lra": round(_lra(x), 1), "lraBody": round(_lra(x[:, SR:max(SR + 1, x.shape[1] - 4 * SR)]), 1),
+            "micro": round(_micro(x), 1),
+            "width": {k: round(v, 1) for k, v in master.width_levels(x).items()},
+            "lufs": round(master.integrated(x), 1), "truePeak": round(master.true_peak(x), 1),
+            "seconds": round(x.shape[1] / SR, 1)}
+
+
+def lra_at(x: np.ndarray) -> dict:
+    """A cue's loudness range the way a take of 30 or 60 s could have it:
+    the median over every 30 (60) s stretch of the cue, 5 s apart. A whole
+    four minute cue's range (a long quiet intro, the full arc) is no number
+    a 30 s take could or should land on."""
+    st = master.short_term(x, 3.0)
+    out = {}
+    for L in (30, 60):
+        vals = []
+        for a in range(0, max(1, len(st) - L * 10), 50):
+            s = st[a:a + L * 10]
+            s = s[s > -70]
+            if len(s) < 2:
+                continue
+            rel = 10 * np.log10(np.mean(10 ** (s / 10))) - 20
+            s = s[s > rel]
+            if len(s) > 1:
+                vals.append(float(np.percentile(s, 95) - np.percentile(s, 10)))
+        out[f"lra{L}"] = round(float(np.median(vals)), 1) if vals else 0.0
+    return out
+
+
+def lra_for(t: dict, seconds: float) -> float:
+    """The references' range at a take's own length (30 s and 60 s read,
+    joined between)."""
+    return float(np.interp(seconds, [30.0, 60.0], [t["lra30"], t["lra60"]]))
+
+
+def refs4() -> dict:
+    """The four numbers of every reference cue, and each genre's target: the
+    mean of its two cues (the balance is the median production-refs.json
+    already holds). Written into production-refs.json under "match"."""
+    ref = json.load(open(REF_JSON))
+    per = {}
+    known = ref.get("match", {}).get("tracks", {})
+    for name, m0 in sorted(ref["tracks"].items()):
+        t0 = time.time()
+        # Measured already (the cue files do not change): read again only
+        # with --again.
+        m = dict(known[name]) if name in known and "--again" not in sys.argv else four(load(os.path.join(REFS, name)))
+        if "lra30" not in m:
+            m.update(lra_at(load(os.path.join(REFS, name)).astype(np.float64)))
+        m["genre"] = m0["genre"]
+        per[name] = m
+        print(f"{name} {m['genre']:15s} {time.time() - t0:5.1f}s crest {m['crest']} lra {m['lra']} "
+              f"lufs {m['lufs']} tp {m['truePeak']} width {m['width']}", flush=True)
+    out = {"made": "Scripts/music-score/production.py refs4, " + time.strftime("%Y-%m-%d"), "genres": {}}
+    for g in sorted(ref["genres"]):
+        mine = [m for m in per.values() if m["genre"] == g]
+        mean = lambda k: round(float(np.mean([m[k] for m in mine])), 1)  # noqa: E731
+        out["genres"][g] = {
+            "crest": mean("crest"), "peak": mean("peak"), "lra": mean("lra"), "lra30": mean("lra30"), "lra60": mean("lra60"),
+            "micro": mean("micro"),
+            # Loudness in LU, like every other level here: two cues 9 LU
+            # apart (dance) land between them, not at the louder.
+            "lufs": mean("lufs"),
+            "truePeak": mean("truePeak"),
+            "width": {b: round(float(np.mean([m["width"][b] for m in mine])), 1) for b, _, _ in master.WIDTH_BANDS},
+            "tracks": sorted(n for n, m in per.items() if m["genre"] == g)}
+    out["tracks"] = per
+    ref["match"] = out
+    json.dump(ref, open(REF_JSON, "w"), indent=1)
+    return out
+
+
+def gap(m: dict, g: str, ref: dict, steady: bool = False) -> dict:
+    """How far a take's four numbers are from its genre's references, and
+    whether each is inside its bar."""
+    t = ref["match"]["genres"][g]
+    j = judge({**m, "air": m["bands"]["air"], "micro": m["micro"], "topFlat": 0.1, "topCorr": 1.0, "monoLoss": 0.0},
+              g, ref)
+    played = {b: v for b, v in j["bandsOff"].items() if v > -master.ABSENT_DB}
+    width = {b: round(m["width"][b] - t["width"][b], 1) for b in t["width"] if b != "low"}
+    out = {
+        "tonal": round(max(abs(v) for v in played.values()), 1),
+        # Crest at the same ceiling: the references peak at about 0 dBFS
+        # and a master here at -1 dBTP (master.FOUR_CEILING), so at the same
+        # loudness every take would read a dB under them for the ceiling
+        # alone; that dB is the ceiling's, not the compressor's.
+        "crest": round((m["crest"] - m["peak"]) - (t["crest"] - t["peak"]), 1),
+        "micro": round(m["micro"] - t["micro"], 1), "lra": round(m["lraBody"] - lra_for(t, m["seconds"]), 1),
+        "width": width, "widthWorst": round(max(abs(v) for v in width.values()), 1),
+        "low": m["width"]["low"],
+        "lufs": round(m["lufs"] - t["lufs"], 1),
+        # The references' own true peaks read over 0 dBTP as decoded from a
+        # stream; the ceiling a master is held to is theirs or -1 dBTP,
+        # whichever is lower (master.FOUR_CEILING).
+        "truePeak": round(m["truePeak"] - min(t["truePeak"], master.CEILING_DBTP), 1)}
+    out["inside"] = {
+        "eq": out["tonal"] <= BAND_BAR,
+        # The range (on the take's body: its first second and its ring-out
+        # left out, as a stretch from inside a cue has neither): never
+        # flatter than the references over the same length.
+        # More is the take's own plan (an open, a build and a hit in 30 s,
+        # where a 30 s stretch of a four minute cue rarely holds all three);
+        # a take with no plan and no peak (asked to stay even) is held to
+        # theirs both ways.
+        "dynamics": abs(out["crest"]) <= CREST_BAR and abs(out["micro"]) <= MICRO_BAR and (-LRA_BAR <= out["lra"] <= (LRA_BAR if steady else 99.0)),
+        "width": out["widthWorst"] <= WIDTH_BAR and m["width"]["low"] <= LOW_MONO,
+        "loudness": abs(out["lufs"]) <= LUFS_BAR and -PEAK_BAR <= out["truePeak"] <= 0.05}
+    return out
+
+
+def match(folders: list[str], out: str | None, made: str | None = None) -> dict:
+    ref = json.load(open(REF_JSON))
+    res: dict = {}
+    # Which takes were asked to stay even (no plan, no peak), from the set's
+    # made.json when there is one.
+    steady = set()
+    if made and os.path.exists(made):
+        steady = {t["id"] for t in json.load(open(made)) if not t.get("plan") and t.get("peak") is None}
+    for folder in folders:
+        tag = os.path.basename(os.path.normpath(folder))
+        for name in sorted(os.listdir(folder)):
+            g = genre_of(name, ref) if name.endswith(".wav") else None
+            if g is None:
+                continue
+            m = four(load(os.path.join(folder, name)))
+            m["gap"] = gap(m, g, ref, steady=name[:-4] in steady)
+            res.setdefault(name[:-4], {})[tag] = m
+    for take, by in res.items():
+        g = genre_of(take + ".wav", ref)
+        t = ref["match"]["genres"][g]
+        print(f"\n{take}  (refs crest {t['crest']} lra {lra_for(t, next(iter(by.values()))['seconds']):.1f} lufs {t['lufs']} tp {t['truePeak']} "
+              f"width {' '.join(f'{b} {v:+.1f}' for b, v in t['width'].items())})")
+        for tag, m in by.items():
+            d = m["gap"]
+            miss = [k for k, v in d["inside"].items() if not v]
+            print(f"  {tag:10s} eq {d['tonal']:4.1f}  crest {d['crest']:+5.1f} punch {d['micro']:+5.1f} lra {d['lra']:+5.1f}  width "
+                  f"{' '.join(f'{v:+.1f}' for v in d['width'].values())} low {d['low']:6.1f}  lufs {d['lufs']:+5.1f} "
+                  f"tp {d['truePeak']:+5.1f}  {'all four' if not miss else 'misses ' + ','.join(miss)}")
+    tags = sorted({t for by in res.values() for t in by})
+    print()
+    for tag in tags:
+        ms = [by[tag] for by in res.values() if tag in by]
+        n = len(ms)
+        print(f"{tag:10s} {n} takes, inside: " + ", ".join(
+            f"{k} {sum(1 for m in ms if m['gap']['inside'][k])}/{n}" for k in ("eq", "dynamics", "width", "loudness"))
+            + f", all four {sum(1 for m in ms if all(m['gap']['inside'].values()))}/{n}")
+    if out:
+        json.dump(res, open(out, "w"), indent=1)
+    return res
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["refs", "compare", "master", "bars"])
+    ap.add_argument("what", choices=["refs", "refs4", "compare", "match", "master", "bars"])
     ap.add_argument("paths", nargs="*")
     ap.add_argument("--json")
+    ap.add_argument("--again", action="store_true", help="refs4: measure the cues again")
+    ap.add_argument("--made", help="match: the set's made.json (which takes are steady)")
     a = ap.parse_args()
     if a.what == "refs":
         refs()
+    elif a.what == "refs4":
+        refs4()
     elif a.what == "compare":
         compare(a.paths, a.json)
+    elif a.what == "match":
+        match(a.paths, a.json, a.made)
     elif a.what == "bars":
         bars(a.paths[0], a.paths[1:], a.json)
     else:

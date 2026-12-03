@@ -306,6 +306,42 @@ after the drop, the range lift, LUFS, true peak, rise and how far the loudest
 2 s sit over the drop. Checks: `Scripts/music-model/test_master.py`, run with
 the music tools' Python (plain asserts, numpy only).
 
+## Mastered to the genre's references: four stages (2026-12-02)
+
+Since 2026-12-02 `master.master` masters every take in four stages, each with
+one job, matched to the two library cues of the genre its words ask for (the
+user, passing on a producer's advice: match the reference's EQ, compression,
+stereo width and loudness, and "do not complicate the chain"). The production
+chain below and the master above stay in the code as `chain="produced"` and
+`chain=False` for the Listen page's pairs.
+
+1. **EQ** all the way to the genre's balance (`produce.CURVES`), cuts to
+   -12 dB (-18 presence, -20 air: generated tops are hiss), lifts to +8
+   (+6 sub).
+2. **One compressor**, solved from the gap: the gentlest ratio (soft knee,
+   5 ms attack, 150 ms release, threshold at the take's loud level) that
+   leaves the limiter at most 3 dB to take at the genre's loudness, held so
+   it moves the EQ's balance at most 0.9 dB and a planned hit's rise at most
+   0.5 LU. A take asked to stay even gets a slow leveller instead (0.3 s /
+   1.5 s, threshold at its median), set from its loudness range against the
+   references' at its length.
+3. **Width per band** (side against mid: 120 to 500 Hz, to 2 kHz, to 8 kHz,
+   to 16 kHz) brought to the references', solved against the widths it makes;
+   mono under 160 Hz.
+4. **True peak limiter** to the genre's integrated loudness (-14.1 dance to
+   -7.9 epic, `produce.MATCH`) under -1 dBTP (the references' own true peaks
+   read over 0 as decoded from a stream; a file over -1 dBTP clips once
+   encoded to AAC). It stops short where going further would take more than
+   1 LU off a planned hit's rise (`done["short"]`).
+
+Measured on the 13 request set (`Scripts/music-score/production.py match`, the
+references by `refs4`): every band within 2 dB 13/13, width per band within
+2 dB 13/13, dynamics (crest at the same ceiling, punch, the 3 s range at the
+take's length) 10/13, loudness within 0.5 LU 7/13, all four 7/13; the chain
+before it 0/13. Where loudness falls short (energetic 4 LU, epic 3.3, fun,
+electronic, dark and emotional epic) the generated hit's peaks stand too far
+over its body to be pushed further without flattening the hit.
+
 ## The production chain (`Scripts/music-model/produce.py`)
 
 Asked for on 2026-11-30 ("a processing chain ... so that it sounds

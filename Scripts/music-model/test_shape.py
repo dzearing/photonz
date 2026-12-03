@@ -137,10 +137,9 @@ def test_one_steady_take_arranged_and_mastered_has_the_shape():
     out = shape.arrange(y, p, bpm, seed=3)
     assert out.shape == y.shape and np.isfinite(out).all()
     m, done = master.master(out, None, plan=p)
-    # Within 0.4 LU here: this made-up kick starts on a full cycle, which the
-    # true peak guard catches by lowering the whole track a few tenths (real
-    # takes land within 0.1, measured on the 13 request set).
-    assert abs(done["lufs"] - master.TARGET_LUFS) <= 0.4, done
+    # On the genre's loudness, or short of it only to keep the hit's rise
+    # (master.master_four), and by exactly what it says.
+    assert done["lufs"] <= done["target"] + 0.2 and abs(done["target"] - done["short"] - done["lufs"]) <= 0.2, done
     assert done["truePeak"] <= master.CEILING_DBTP, done
     r = shape.report(m, bpm, sections=p)
     assert r["checks"]["hit"], r["hit"]

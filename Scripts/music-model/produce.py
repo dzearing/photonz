@@ -63,6 +63,45 @@ CURVES = {
     "general": {"sub": -5.5, "bass": -4.3, "lowMid": -7.3, "mid": -12.3, "presence": -20.1, "air": -24.8},
 }
 
+# What each kind of music's references measure on the other three numbers a
+# master is matched on (Scripts/music-score/production.py refs4, 2026-12-02,
+# the mean of its two library cues): integrated loudness (LUFS), crest (sample
+# peak over the RMS of both channels, dB), punch (the loudest 10 ms of a second
+# over that second's mean, dB), the 3 s loudness range at a take's length (the
+# median over the cues' 30 and 60 s stretches, LU) and each band's width (side
+# against mid, dB; the lows are made mono whatever the references do).
+MATCH = {
+    "ambient": dict(lufs=-12.6, crest=14.6, micro=4.0, lra30=2.4, lra60=5.7,
+                width={"low": -5.7, "lowMid": -4.2, "mid": -3.0, "high": -2.7, "air": -2.4}),
+    "dance": dict(lufs=-14.1, crest=14.6, micro=6.8, lra30=2.9, lra60=5.4,
+                width={"low": -30.4, "lowMid": -10.9, "mid": -4.1, "high": -5.0, "air": -7.0}),
+    "dark-epic": dict(lufs=-12.1, crest=14.2, micro=5.3, lra30=3.8, lra60=6.7,
+                width={"low": -7.4, "lowMid": -1.2, "mid": -1.8, "high": -1.6, "air": -0.9}),
+    "drum-and-bass": dict(lufs=-13.2, crest=15.2, micro=5.7, lra30=3.0, lra60=3.5,
+                width={"low": -18.8, "lowMid": -3.6, "mid": -3.4, "high": -2.4, "air": -6.0}),
+    "dubstep": dict(lufs=-12.4, crest=13.9, micro=5.3, lra30=3.5, lra60=4.8,
+                width={"low": -18.9, "lowMid": -4.3, "mid": -2.8, "high": -4.2, "air": -8.6}),
+    "electronic": dict(lufs=-10.3, crest=12.3, micro=5.2, lra30=1.9, lra60=3.7,
+                width={"low": -27.7, "lowMid": -9.3, "mid": -5.7, "high": -5.9, "air": -14.1}),
+    "emotional-epic": dict(lufs=-10.4, crest=13.5, micro=4.0, lra30=5.3, lra60=7.9,
+                width={"low": -6.2, "lowMid": -1.4, "mid": -2.0, "high": -1.4, "air": -1.4}),
+    "energetic": dict(lufs=-10.1, crest=12.4, micro=5.7, lra30=2.6, lra60=4.9,
+                width={"low": -22.1, "lowMid": -6.7, "mid": -4.2, "high": -4.8, "air": -3.8}),
+    "epic": dict(lufs=-7.9, crest=10.1, micro=4.2, lra30=5.3, lra60=5.2,
+                width={"low": -7.5, "lowMid": -2.6, "mid": -2.5, "high": -1.8, "air": -2.0}),
+    "fun": dict(lufs=-9.8, crest=12.5, micro=6.3, lra30=3.2, lra60=3.4,
+                width={"low": -27.9, "lowMid": -9.6, "mid": -4.9, "high": -5.1, "air": -6.7}),
+    "heroic-epic": dict(lufs=-9.8, crest=13.3, micro=4.0, lra30=4.2, lra60=6.7,
+                width={"low": -5.6, "lowMid": -1.8, "mid": -1.7, "high": -1.6, "air": -1.4}),
+    "tense-epic": dict(lufs=-13.2, crest=14.6, micro=5.0, lra30=5.3, lra60=6.6,
+                width={"low": -8.7, "lowMid": -1.1, "mid": -0.8, "high": -0.8, "air": 0.8}),
+    "trance": dict(lufs=-12.2, crest=14.4, micro=5.9, lra30=2.9, lra60=4.5,
+                width={"low": -21.0, "lowMid": -8.6, "mid": -4.3, "high": -9.3, "air": -13.7}),
+    # Anything else: the median of the 13.
+    "general": dict(lufs=-12.1, crest=13.9, micro=5.3, lra30=3.2, lra60=5.2,
+                width={"low": -18.8, "lowMid": -4.2, "mid": -3.0, "high": -2.7, "air": -3.8}),
+}
+
 # How each family of music is finished. clean: most the hiss floor above
 # 5 kHz is lowered (dB). snap: most a drum hit's attack is raised (dB).
 # punch: the parallel compressed drums' share. drive: bass saturation's

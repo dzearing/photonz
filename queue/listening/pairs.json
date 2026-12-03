@@ -1,5 +1,5 @@
 {
- "round": "Presets at 60 s: a long open or two hits",
+ "round": "Mastering: four stages matched to each genre's references",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -32,10 +32,11 @@
   "Presets under the reel lab 2 ads": "Each ad twice under the same picture: the song it was cut to on 29 November, or a ready made preset fitted to its length with its big moment on the bar nearest the reveal.",
   "Reel music that builds, again": "The same 12 reel requests, made on 29 November and today. Grade each side: would it work under a product feature reel?",
   "The Ambient preset beside a real cue": "New: the Ambient preset, held soft pads over a low drone with no build, at 30 s beside the last 30 s of a real ambient cue, same loudness. Listen for bells, piano or a swell.",
-  "Presets at 60 s: a long open or two hits": "Each preset fitted to a 60 s edit two ways: a long quiet open before its one big moment, or a first hit near 20 s, a breakdown and a second build into the big moment. Listen to the first 40 seconds."
+  "Presets at 60 s: a long open or two hits": "Each preset fitted to a 60 s edit two ways: a long quiet open before its one big moment, or a first hit near 20 s, a breakdown and a second build into the big moment. Listen to the first 40 seconds.",
+  "Mastering: four stages matched to each genre's references": "Two masters of the same take: today's long chain, and four stages matched to the genre's real cues. Which sounds finished?"
  },
- "task": "music-presets-that-build-a-library-of-scored-tra",
- "made": "2026-12-02T09:49:13.350Z",
+ "task": "mastering-matched-to-the-genre-s-references-one",
+ "made": "2026-12-03T05:02:02.208Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -3494,12 +3495,12 @@
    }
   },
   {
-   "id": "presets-at-60-s-a-long-open-or-two-hits-epic-60-two-hits",
    "round": "Presets at 60 s: a long open or two hits",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-at-60-s-a-long-open-or-two-hits-epic-60-two-hits",
    "kind": "compare",
    "label": "Epic, fitted to 60 s",
    "says": null,
-   "task": "music-presets-that-build-a-library-of-scored-tra",
    "apart": {
     "curveGap": 6.3,
     "bandGap": 0.6
@@ -3517,12 +3518,12 @@
    }
   },
   {
-   "id": "presets-at-60-s-a-long-open-or-two-hits-dance-60-two-hits",
    "round": "Presets at 60 s: a long open or two hits",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-at-60-s-a-long-open-or-two-hits-dance-60-two-hits",
    "kind": "compare",
    "label": "Dance, fitted to 60 s",
    "says": null,
-   "task": "music-presets-that-build-a-library-of-scored-tra",
    "apart": {
     "curveGap": 5.1,
     "bandGap": 0.9
@@ -3540,12 +3541,12 @@
    }
   },
   {
-   "id": "presets-at-60-s-a-long-open-or-two-hits-tense-epic-60-two-hits",
    "round": "Presets at 60 s: a long open or two hits",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-at-60-s-a-long-open-or-two-hits-tense-epic-60-two-hits",
    "kind": "compare",
    "label": "Tense epic, fitted to 60 s",
    "says": null,
-   "task": "music-presets-that-build-a-library-of-scored-tra",
    "apart": {
     "curveGap": 9.2,
     "bandGap": 0.7
@@ -3563,12 +3564,12 @@
    }
   },
   {
-   "id": "presets-at-60-s-a-long-open-or-two-hits-trance-60-two-hits",
    "round": "Presets at 60 s: a long open or two hits",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-at-60-s-a-long-open-or-two-hits-trance-60-two-hits",
    "kind": "compare",
    "label": "Trance, fitted to 60 s",
    "says": null,
-   "task": "music-presets-that-build-a-library-of-scored-tra",
    "apart": {
     "curveGap": 6.5,
     "bandGap": 0.8
@@ -3586,12 +3587,12 @@
    }
   },
   {
-   "id": "presets-at-60-s-a-long-open-or-two-hits-dance-60-beside-real",
    "round": "Presets at 60 s: a long open or two hits",
+   "task": "music-presets-that-build-a-library-of-scored-tra",
+   "id": "presets-at-60-s-a-long-open-or-two-hits-dance-60-beside-real",
    "kind": "anchor",
    "label": "Dance at 60 s, beside a real cue",
    "says": null,
-   "task": "music-presets-that-build-a-library-of-scored-tra",
    "private": true,
    "apart": {
     "curveGap": 21.3,
@@ -3607,6 +3608,305 @@
     "audio": "presets-at-60-s-a-long-open-or-two-hits-dance-60-beside-real-b.m4a",
     "version": "real",
     "from": "/tmp/pround/dance-real-60.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-energetic",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Energetic",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 0.4,
+    "bandGap": 0.4
+   },
+   "file": "energetic.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-energetic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/energetic.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-energetic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/energetic.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-dance",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Dance",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 0.4,
+    "bandGap": 0.1
+   },
+   "file": "dance.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-dance-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/dance.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-dance-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/dance.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-fun",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Fun",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 0.8,
+    "bandGap": 0.6
+   },
+   "file": "fun.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-fun-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/fun.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-fun-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/fun.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-electronic",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Electronic",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 0.9,
+    "bandGap": 0.6
+   },
+   "file": "electronic.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-electronic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/electronic.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-electronic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/electronic.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-trance",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Trance",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 0.7,
+    "bandGap": 1.3
+   },
+   "file": "trance.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-trance-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/trance.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-trance-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/trance.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-dubstep",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Dubstep",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 1.1,
+    "bandGap": 0.3
+   },
+   "file": "dubstep.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-dubstep-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/dubstep.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-dubstep-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/dubstep.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-drum-and-bass",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Drum and bass",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 1.9,
+    "bandGap": 0.1
+   },
+   "file": "drum-and-bass.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-drum-and-bass-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/drum-and-bass.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-drum-and-bass-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/drum-and-bass.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-epic",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Epic",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 1.6,
+    "bandGap": 0.6
+   },
+   "file": "epic.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-epic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/epic.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-epic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/epic.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-dark-epic",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Dark epic",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 0.9,
+    "bandGap": 0.5
+   },
+   "file": "dark-epic.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-dark-epic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/dark-epic.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-dark-epic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/dark-epic.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-tense-epic",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Tense epic",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 0.7,
+    "bandGap": 0.1
+   },
+   "file": "tense-epic.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-tense-epic-a.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/tense-epic.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-tense-epic-b.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/tense-epic.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-emotional-epic",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Emotional epic",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 3.8,
+    "bandGap": 0.7
+   },
+   "file": "emotional-epic.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-emotional-epic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/emotional-epic.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-emotional-epic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/emotional-epic.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-heroic-epic",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Heroic epic",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 2.9,
+    "bandGap": 0.6
+   },
+   "file": "heroic-epic.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-heroic-epic-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/heroic-epic.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-heroic-epic-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/heroic-epic.wav"
+   }
+  },
+  {
+   "id": "mastering-four-stages-matched-to-each-ge-ambient",
+   "round": "Mastering: four stages matched to each genre's references",
+   "kind": "compare",
+   "label": "Ambient",
+   "says": null,
+   "task": "mastering-matched-to-the-genre-s-references-one",
+   "apart": {
+    "curveGap": 6.1,
+    "bandGap": 2.3
+   },
+   "file": "ambient.wav",
+   "a": {
+    "audio": "mastering-four-stages-matched-to-each-ge-ambient-a.m4a",
+    "version": "old",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/chain/ambient.wav"
+   },
+   "b": {
+    "audio": "mastering-four-stages-matched-to-each-ge-ambient-b.m4a",
+    "version": "new",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/four-1/four/ambient.wav"
    }
   }
  ]

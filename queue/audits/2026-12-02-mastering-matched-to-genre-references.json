@@ -1,0 +1,31 @@
+{
+  "feature": "Mastering matched to the genre's references, in four stages",
+  "epic": "video-sizzle",
+  "summary": "Every take Make Music writes is now mastered the way an engineer masters to a reference track: EQ, one compressor, stereo width and a limiter, each set from how far the take is from its genre's two library cues. On the 13 genre set, 7 takes land on all four of their references' numbers; today's master lands 0.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default; the four stage master runs for every take. Measured on the 13 request set (one raw take per sizzle genre, ~/Library/Caches/photonz-music-quality/sets/prod-raw, mastered both ways into sets/four-1) against the 26 reference cues with Scripts/music-score/production.py refs4, master, match and bars. No picture: this is sound only, and the numbers below are the evidence.",
+  "switched": {},
+  "try": [
+    { "do": "On the dashboard's Listen page, play the round \"Mastering: four stages matched to each genre's references\": 13 genres, each take mastered by today's chain and by the four stages, sides hidden." },
+    { "do": "Start with Trance, Drum and bass and Dubstep: today's chain made their tops 4 to 8 dB wider than the references; listen for width and focus." },
+    { "do": "Then Energetic, Fun and Electronic: the four stage side plays 1.6 to 2.1 LU louder (toward their references), with the hit kept." },
+    { "do": "Then Ambient: the four stage side levels its swell with one slow compressor instead of a level ride." },
+    { "do": "In Photonz Dev, Sequence > Make Music, Genre Energetic, 30 s, Make, and listen to the build into the hit." }
+  ],
+  "evaluate": [
+    "On each pair, which side sounds finished? A side that sounds worse on a genre tells me which of today's extra stages (hiss clean up, drum snap, bass overtones, sheen, room) earns its place back.",
+    "Can you hear hiss above the cymbals on the four stage side that today's side did not have?",
+    "Does any four stage side sound squashed, or does a hit land smaller than today's?",
+    "Is the louder Energetic and Fun level right next to a real cue of that genre, or too loud under a video?"
+  ],
+  "rough": [
+    "Before, per genre (today's chain against the two reference cues): loudness was -14 LUFS for every genre, so it missed its references by 0.8 to 6.1 LU on 12 of 13 (epic -6.1, fun -4.2, heroic -4.2, energetic -3.9, electronic -3.7, emotional -3.6); width missed by 2.1 to 8.0 dB in some band on 12 of 13 (trance's top 8 dB too wide); dynamics (crest at the same ceiling, punch, range) missed on 8 of 13, crest 2.4 to 5.1 dB too high; tonal balance was within 2 dB on 13 of 13 already. All four inside: 0 of 13.",
+    "After (four stages): balance 13 of 13, width 13 of 13, dynamics 10 of 13, loudness 7 of 13, all four 7 of 13. The bars: every band it plays within 2 dB; crest within 1.5 dB at the same ceiling, punch within 1.5 dB, the 3 s range not under the references' at the take's length (and within 2 LU both ways for a take asked to stay even); each band's width within 2 dB, under 120 Hz at least 20 dB mono; loudness within 0.5 LU, true peak at or under -1 dBTP.",
+    "Loudness falls short on 6 genres, by choice: energetic 4.0 LU, epic 3.3, electronic 2.1, fun 1.6, dark epic 1.5, emotional epic 1.0. Pushing further flattens the hit (measured: energetic's hit over its build fell from 4.4 to 0.5 LU at its references' -10.1 LUFS, and the shape checks lost hit, ending and density on three genres). The generated hits' drum peaks stand too far over their body; the limiter now stops where it would take more than 1 LU off a planned hit. Matching per section would not fix this; shaping the drum peaks before the sum would, which belongs with music-comes-as-stems-drums-bass-chords-lead-and.",
+    "Two measures were changed from what the task named so they compare like with like: crest is read per channel at the same ceiling (the references peak at 0 dBFS, we master to -1 dBTP, so every take reads a dB under them for the ceiling alone), and the loudness range is the references' over 30 or 60 s stretches, not whole four minute cues (13 to 15 LU whole, 4 to 8 LU at a take's length).",
+    "The ceiling stays at -1 dBTP rather than the references' own: their true peaks read +0.1 to +1.4 dBTP as decoded from a stream, and a file over -1 dBTP clips once encoded to AAC with the video.",
+    "The lows are mono under 160 Hz as the task asked, though the epic references carry wide lows (side 5 to 9 dB under mid).",
+    "No stage undoes another: the compressor moved the EQ's balance at most 0.7 dB on the set (held to 0.9 by its own settings); everything after the EQ, the limiter included, at most 2.0 dB (energetic).",
+    "Shape checks met 127 against today's 131: tense epic's hit lands 1.3 LU over its build (bar 1.5) because widening its low mids to the references' lifts its build; full band (never muffled) 4 of 13 against 6, likely the dark passages today's chain brightened per part; never lurching 9 of 13 against 11 (dark epic, ambient). Each is a reason a per part stage may come back, and the Listen round decides it.",
+    "Speed: about 4.5 s per minute of music against today's 3.6 s (the limiter's search for the loudest level that keeps the hit)."
+  ]
+}

@@ -13,6 +13,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import master as M  # noqa: E402
+import produce as P  # noqa: E402
 
 SR = M.SR
 
@@ -50,8 +51,30 @@ def check(name, ok, detail):
     return ok
 
 
+def planned_hit(seconds=30.0, cue=16.0, bpm=120.0, seed=5):
+    """A build and a hit on a plan's line: noise and a kick, the hit 5 dB
+    over the 4 bars before it, its kicks peaky (generated music's hits)."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    body = rng.standard_normal((2, n)) * 0.05
+    kick = np.zeros(n)
+    for b in np.arange(0, seconds, 60.0 / bpm):
+        i = int(b * SR)
+        k = min(n - i, int(0.12 * SR))
+        kick[i:i + k] += np.sin(2 * np.pi * 55 * np.arange(k) / SR) * np.exp(-np.arange(k) / (0.03 * SR))
+    level = np.where(t < cue, 10 ** (-5 / 20), 1.0)
+    y = (body + 0.5 * kick[None, :]) * level[None, :]
+    plan = [{"kind": "build", "start": 0.0, "end": cue, "tempo": bpm},
+            {"kind": "hit", "start": cue, "end": seconds - 3.0},
+            {"kind": "end", "start": seconds - 3.0, "end": seconds}]
+    return (y / np.abs(y).max() * 0.9).T.astype(np.float32), plan
+
+
 def main():
     results = []
+    general = M.target_of("general")
+    # The four stage master (every take since 2026-12-02).
     y = made_up()
     started = time.time()
     out, done = M.master(y, peak=40.0)
@@ -63,34 +86,84 @@ def main():
     bands_in = M.band_levels(y.T.astype(np.float64))
     bands_out = M.band_levels(x)
     print("done:", done)
-    results.append(check("loudness lands on -14 LUFS", abs(lufs - M.TARGET_LUFS) <= 0.2, f"{lufs:.2f} LUFS"))
+    results.append(check("four stages by default", done.get("chain") == "four" and done["style"] == "general", ""))
+    results.append(check("loudness lands on the genre's", abs(lufs - general["lufs"]) <= 0.2,
+                         f"{lufs:.2f} LUFS, wanted {general['lufs']}"))
     results.append(check("true peak at or under -1 dBTP", tp <= M.CEILING_DBTP, f"{tp:.2f} dBTP"))
     results.append(check("the drop still rises 3 dB or more", r >= 3.0, f"{r:.1f} dB"))
-    results.append(check("the drop is the loudest moment (within half a dB)", gap <= 0.5, f"{gap:.1f} dB"))
     results.append(check("a dull track gets air back", bands_out["air"] - bands_in["air"] >= 3.0,
                          f"air {bands_in['air']:.1f} -> {bands_out['air']:.1f} dB"))
     results.append(check("a minute of music masters in under 4 s", took < 4.0, f"{took:.2f} s"))
     results.append(check("same shape out as in", out.shape == y.shape and out.dtype == np.float32, str(out.shape)))
     again, _ = M.master(y, peak=40.0)
     results.append(check("deterministic", np.array_equal(again, out), "two runs identical"))
-    # Low end mono, side kept under mid.
-    lo = M._filter(x, 1.0 / np.sqrt(1.0 + (M._freqs(M._nfft(x.shape[1])) / 120.0) ** 8), M._nfft(x.shape[1]))
-    side_lo = float(((lo[0] - lo[1]) ** 2).mean()) / max(float(((lo[0] + lo[1]) ** 2).mean()), 1e-12)
-    results.append(check("below 120 Hz is mono", side_lo < 0.01, f"side/mid {10 * math.log10(max(side_lo, 1e-12)):.1f} dB"))
-    # Different moods at different levels all land within a LU of each other.
+    w = M.width_levels(x)
+    results.append(check("the lows are mono", w["low"] <= -20.0, f"side/mid under 120 Hz {w['low']:.1f} dB"))
+    # Different levels in, one level out.
     levels = []
-    for k, (gain, drop) in enumerate([(0.1, 20.0), (1.0, 20.0), (0.3, 20.0)]):
-        z = made_up(30.0, drop, later_louder=False, dull=bool(k % 2), seed=k) * gain
-        o, _ = M.master(z, peak=drop)
+    for k, gain in enumerate((0.1, 1.0, 0.3)):
+        z = made_up(30.0, 20.0, later_louder=False, dull=bool(k % 2), seed=k) * gain
+        o, _ = M.master(z, peak=20.0)
         levels.append(M.integrated(o.T.astype(np.float64)))
     results.append(check("tracks at any level land within 1 LU of each other", max(levels) - min(levels) <= 1.0,
                          " ".join(f"{v:.2f}" for v in levels)))
-    # No peak asked: still mastered, nothing ridden.
-    o, d = M.master(made_up(30.0, 20.0, later_louder=False), peak=None)
-    results.append(check("no peak asked: mastered, no ride", d["buildCut"] == 0 and abs(d["lufs"] - M.TARGET_LUFS) <= 0.2, str(d)))
-    # A steady request (no build, the Ambient genre) with a quiet patch of
-    # the model's own: held within 3 dB of its median, and never pushed up
-    # at its end (the user, 2026-11-29: "simple background tones").
+    # Each genre's own loudness: a loud one and a quiet one land on theirs.
+    flat = made_up(30.0, 20.0, later_louder=False, seed=7)
+    for words, style in (("energetic upbeat", "energetic"), ("dance house", "dance")):
+        o, d = M.master(flat, peak=None, words=words)
+        results.append(check(f"{style} lands on its references' loudness",
+                             abs(M.integrated(o.T.astype(np.float64)) - M.target_of(style)["lufs"]) <= 0.2,
+                             f"{d['lufs']} wanted {M.target_of(style)['lufs']}"))
+    # EQ: all the way to the genre's balance on the bands it plays.
+    # A take a few dB off the genre's balance in every band, either way.
+    rng = np.random.default_rng(11)
+    n = 30 * SR
+    X = np.fft.rfft(rng.standard_normal((2, n)), axis=1)
+    fr = np.fft.rfftfreq(n, 1 / SR)
+    off = dict(zip(P.CURVES["drum-and-bass"], (4.0, -3.0, 5.0, -4.0, 6.0, -5.0)))
+    g = np.zeros_like(fr)
+    for name, lo, hi in M.BANDS:
+        m = (fr >= lo) & (fr < hi)
+        share = 10 ** ((P.CURVES["drum-and-bass"][name] + off[name]) / 10)
+        g[m] = math.sqrt(share / max(m.sum(), 1))
+    tilted = np.fft.irfft(X * g[None, :], n=n, axis=1)
+    tilted = (tilted / np.abs(tilted).max() * 0.5).T.astype(np.float32)
+    o, d = M.master(tilted, peak=None, words="drum and bass")
+    got = M.band_levels(o.T.astype(np.float64))
+    curve = P.CURVES["drum-and-bass"]
+    played = [b for b in curve if got[b] > curve[b] - M.ABSENT_DB]
+    scale = 10 * math.log10(sum(10 ** (got[b] / 10) for b in played) / sum(10 ** (curve[b] / 10) for b in played))
+    worst = max(abs(got[b] - curve[b] - scale) for b in played)
+    results.append(check("the EQ lands every band it plays within 2 dB of the genre's", worst <= 2.0, f"{worst:.1f} dB"))
+    # Width per band: the side brought to the asked width.
+    rng = np.random.default_rng(3)
+    wide = np.stack([rng.standard_normal(30 * SR), rng.standard_normal(30 * SR)]) * 0.1
+    nfft = M._nfft(wide.shape[1])
+    want = {"lowMid": -8.0, "mid": -4.0, "high": -2.0, "air": -6.0}
+    wo, _ = M.width_to(wide, M._freqs(nfft), nfft, want)
+    wl = M.width_levels(wo)
+    off = max(abs(wl[b] - want[b]) for b in want)
+    results.append(check("width lands each band within 0.5 dB of the asked", off <= 0.5 and wl["low"] <= -20.0,
+                         " ".join(f"{b} {wl[b]:.1f}" for b in wl)))
+    # The compressor: set from the gap, never past what the balance allows.
+    loud = made_up(30.0, 20.0, later_louder=False, seed=9).T.astype(np.float64)
+    c = M.compressor_for(loud, -8.0)
+    cq = M.compressor_for(loud, -20.0)
+    results.append(check("a loud genre asks the compressor for more than a quiet one",
+                         c["ratio"] > 1.0 and cq["ratio"] == 1.0, f"{c} / {cq}"))
+    _, ld = M.master(loud.T.astype(np.float32), peak=None, words="epic trailer")
+    results.append(check("the compressor moves the EQ's balance no more than 0.9 dB",
+                         ld["compressor"]["ratio"] > 1.0 and ld["compressor"]["eqMoved"] <= M.TONE_MOST + 0.1,
+                         str(ld["compressor"])))
+    # A planned hit is never flattened: the limiter stops short instead.
+    hy, plan = planned_hit()
+    o, d = M.master(hy, plan=plan, words="energetic upbeat")
+    print("planned:", d.get("rises"), d.get("short"))
+    before, into, after = d["rises"]["hit"]
+    results.append(check("a planned hit keeps its rise within 1 LU over the limiter", after >= into - M.RISE_KEEP - 0.1,
+                         f"{d['rises']}, {d['short']} LU short"))
+    # A steady request (no build, the Ambient genre) with a swell of the
+    # model's own: levelled toward its references' range.
     calm = made_up(20.0, 30.0, later_louder=False, seed=4).astype(np.float64)
     tt = np.arange(calm.shape[0]) / SR
     calm *= np.where((tt > 7.0) & (tt < 10.0), 10 ** (-6 / 20), 1.0)[:, None]
@@ -101,12 +174,15 @@ def main():
         body = st[50:len(st) - 20]
         return float(np.abs(body - np.median(body)).max())
 
-    plain, _ = M.master(calm, peak=None)
-    held, hd = M.master(calm, peak=None, steady=True)
-    results.append(check("a steady request is held within 3 dB of its median",
-                         spread(held) <= 3.0 < spread(plain),
-                         f"{spread(plain):.1f} -> {spread(held):.1f} dB, {hd}"))
-    results.append(check("a steady request still lands on -14 LUFS", abs(hd["lufs"] - M.TARGET_LUFS) <= 0.2, str(hd["lufs"])))
+    plain, _ = M.master(calm, peak=None, words="ambient")
+    held, hd = M.master(calm, peak=None, steady=True, words="ambient")
+    results.append(check("a steady request is levelled (and only it)",
+                         spread(held) < spread(plain) and hd["compressor"]["block"] == M.STEADY_BLOCK,
+                         f"{spread(plain):.1f} -> {spread(held):.1f} dB, {hd['compressor']}"))
+    # The masters before it stay reachable, for the Listen page's pairs.
+    _, od = M.master(y, peak=40.0, chain=False)
+    results.append(check("the master before the chain still lands on -14 LUFS", abs(od["lufs"] - M.TARGET_LUFS) <= 0.2,
+                         str(od["lufs"])))
     if not all(results):
         sys.exit(1)
     print("all", len(results), "checks pass")
