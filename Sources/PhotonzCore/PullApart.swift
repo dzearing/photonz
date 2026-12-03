@@ -34,18 +34,25 @@ public enum Simplify {
 
 public enum PullApart {
     /// How far the set tips (top edge away), in degrees, so depth reads.
-    public static let tip: Double = 22
-    /// And swings (right edge away), in degrees: enough to see the pieces'
-    /// sides stack up, not so much the near edge runs at the camera.
-    public static let swing: Double = 16
+    /// Kept small: tipped further, every piece standing forward rides up the
+    /// screen over the one above it (22 put each card's first row on top of
+    /// the heading over the card).
+    public static let tip: Double = 10
+    /// And swings (right edge away), in degrees: the turn that shows the
+    /// layers stacking up, since a sideways turn slides a forward piece
+    /// along its own row rather than onto the next one.
+    public static let swing: Double = 26
     /// How long the move takes in a video.
     public static let durationMS = 1000
 
-    /// The step between one level and the next, in points: four per cent of
+    /// The step between one level and the next, in points: eight per cent of
     /// the canvas's long side, so a 2x capture comes apart as far as a 1x one
-    /// looks, and never under twelve points.
+    /// looks, and never under twelve points. Four per cent (the first build)
+    /// moved a piece about fifteen pixels against the screen behind it once
+    /// the set was turned and pushed back: on a 1080p reel the set read as
+    /// one tilted sheet with nothing coming off it.
     public static func spacing(for canvas: CGSize) -> Double {
-        max(12, (0.04 * Double(max(canvas.width, canvas.height))).rounded())
+        max(12, (0.08 * Double(max(canvas.width, canvas.height))).rounded())
     }
 
     /// How far the whole set moves back while it is apart, in points: a
@@ -67,24 +74,98 @@ public enum PullApart {
         return whole > 0 && covered / whole >= 0.8
     }
 
+    /// How long one piece takes to come off (or go home) in a video.
+    public static let pieceMS = 700
+    /// How much later each level starts than the one it sits on: the card
+    /// comes off, then the row on it, then the row's words.
+    public static let levelDelayMS = 150
+    /// How much later the bottom of the screen starts than the top, so a
+    /// level comes off as a wave down the screen rather than as one slab.
+    public static let sweepMS = 300
+    /// The most levels that wait on one another; deeper ones keep the last
+    /// one's start so the move never outgrows `wholeMoveMS`.
+    static let staggeredLevels = 4
+    /// From the playhead to the last piece settling, in a video.
+    public static let wholeMoveMS = pieceMS + sweepMS + levelDelayMS * (staggeredLevels - 1)
+
+    /// One piece in the plan: where it stands off what holds it, how deep it
+    /// sits in the screen (1 for a piece on the screen itself), and how far
+    /// down the screen its middle is, 0 at the top to 1 at the bottom.
+    struct Step {
+        let id: UUID
+        let depth: Double
+        let level: Int
+        let down: Double
+
+        /// When this piece starts coming off, after the playhead.
+        var outDelayMS: Int {
+            PullApart.levelDelayMS * min(max(level - 1, 0), PullApart.staggeredLevels - 1)
+                + Int((down * Double(PullApart.sweepMS)).rounded())
+        }
+        /// When it starts going home: the deepest first, so it is the
+        /// reverse of coming off and a card never lands over its own words.
+        func backDelayMS(deepest: Int) -> Int {
+            let levels = min(max(deepest - 1, 0), PullApart.staggeredLevels - 1)
+            return PullApart.levelDelayMS * (levels - min(max(level - 1, 0), levels))
+                + Int((down * Double(PullApart.sweepMS)).rounded())
+        }
+    }
+
+    /// How many of `siblings` (other than the body) this child lies on: a
+    /// sibling whose box holds its box and is bigger. In a set rebuilt from
+    /// pixels alone every piece is a sibling of every other, so this is the
+    /// only way the words on a row on a card can know they sit three deep.
+    static func restsOn(_ index: Int, among siblings: [Layer], body: Int?) -> Int {
+        let box = siblings[index].localBounds.standardized
+        let area = box.width * box.height
+        guard area > 0 else { return 0 }
+        var count = 0
+        for (other, sibling) in siblings.enumerated() where other != index && other != body && sibling.isVisible {
+            let holder = sibling.localBounds.standardized.insetBy(dx: -1, dy: -1)
+            guard holder.width * holder.height > area * 1.05 || holder.width * holder.height > area + 4 else { continue }
+            if holder.contains(box) { count += 1 }
+        }
+        return count
+    }
+
     /// Every layer inside `group` with the depth it takes when pulled apart,
     /// measured from the layer holding it, and every group inside that has to
-    /// keep its pieces in space for the nesting to show.
-    static func plan(_ group: Layer, spacing: Double) -> (depths: [(UUID, Double)], groups: [UUID]) {
-        var depths: [(UUID, Double)] = []
+    /// keep its pieces in space for the nesting to show (only one that draws
+    /// straight through can; any other comes forward whole). A piece stands one
+    /// step forward of the piece it lies on, whether that piece holds it (a
+    /// card that is a group) or only lies under it (a flat set).
+    static func plan(_ group: Layer, spacing: Double, canvas: CGSize) -> (steps: [Step], groups: [UUID]) {
+        var steps: [Step] = []
         var groups: [UUID] = [group.id]
-        func walk(_ holder: Layer) {
+        let height = max(Double(canvas.height), 1)
+        func walk(_ holder: Layer, level: Int, origin: CGPoint) {
             guard let children = holder.group?.children else { return }
+            let body = children.indices.first { isBody(children[$0], at: $0, among: children) }
+            let inside = CGPoint(x: origin.x + holder.frame.minX, y: origin.y + holder.frame.minY)
             for (index, child) in children.enumerated() {
-                depths.append((child.id, isBody(child, at: index, among: children) ? 0 : spacing))
-                if child.isGroup {
-                    groups.append(child.id)
-                    walk(child)
+                let rests = index == body ? 0 : 1 + restsOn(index, among: children, body: body)
+                let midY = Double(child.localBounds.midY + inside.y)
+                steps.append(Step(id: child.id, depth: Double(rests) * spacing, level: level + rests,
+                                  down: min(max(midY / height, 0), 1)))
+                guard child.isGroup else { continue }
+                // A card with a look of its own (a shadow, a corner, an edge)
+                // is drawn as ONE flat picture before it is turned, so what it
+                // holds cannot stand off it: pushed forward inside it, its
+                // words came out enlarged and cut off at its edge. It comes
+                // forward whole, everything on it riding along flat.
+                guard child.drawsStraightThrough else {
+                    for piece in child.selfAndDescendants.dropFirst() {
+                        steps.append(Step(id: piece.id, depth: 0, level: level + rests,
+                                          down: min(max(midY / height, 0), 1)))
+                    }
+                    continue
                 }
+                groups.append(child.id)
+                walk(child, level: level + rests, origin: inside)
             }
         }
-        walk(group)
-        return (depths, groups)
+        walk(group, level: 0, origin: .zero)
+        return (steps, groups)
     }
 }
 
@@ -116,13 +197,15 @@ extension PhotonzDocument {
     public mutating func pullApart(groupID: UUID, atDocumentTimeMS ms: Int, spacing: Double? = nil) {
         guard canPullApart(groupID: groupID), let group = layer(id: groupID) else { return }
         let step = spacing ?? PullApart.spacing(for: canvasSize)
-        let plan = PullApart.plan(group, spacing: step)
+        let plan = PullApart.plan(group, spacing: step, canvas: canvasSize)
         for id in plan.groups { keepInSpace(groupID: id) }
-        var targets: [(UUID, MotionProperty, Double)] = [
-            (groupID, .rotationX, PullApart.tip), (groupID, .rotationY, PullApart.swing),
-            (groupID, .depth, PullApart.pushBack(for: canvasSize)),
+        var targets: [Target] = [
+            Target(groupID, .rotationX, PullApart.tip), Target(groupID, .rotationY, PullApart.swing),
+            Target(groupID, .depth, PullApart.pushBack(for: canvasSize)),
         ]
-        targets += plan.depths.map { ($0.0, .depth, $0.1) }
+        targets += plan.steps.map {
+            Target($0.id, .depth, $0.depth, delayMS: $0.outDelayMS, lastsMS: PullApart.pieceMS)
+        }
         move(targets, atDocumentTimeMS: ms)
     }
 
@@ -130,28 +213,54 @@ extension PhotonzDocument {
     /// facing the viewer. Keyed from `ms` to a second later with time.
     public mutating func putBackTogether(groupID: UUID, atDocumentTimeMS ms: Int) {
         guard let group = layer(id: groupID), group.isGroup else { return }
-        var targets: [(UUID, MotionProperty, Double)] = [
-            (groupID, .rotationX, 0), (groupID, .rotationY, 0), (groupID, .depth, 0),
+        // The set turns back to face the viewer as the last pieces land.
+        let turnStart = PullApart.wholeMoveMS - PullApart.durationMS
+        var targets: [Target] = [
+            Target(groupID, .rotationX, 0, delayMS: turnStart), Target(groupID, .rotationY, 0, delayMS: turnStart),
+            Target(groupID, .depth, 0, delayMS: turnStart),
         ]
-        targets += group.selfAndDescendants.dropFirst().map { ($0.id, .depth, 0) }
+        let plan = PullApart.plan(group, spacing: 1, canvas: canvasSize)
+        let deepest = plan.steps.map(\.level).max() ?? 1
+        targets += plan.steps.map {
+            Target($0.id, .depth, 0, delayMS: $0.backDelayMS(deepest: deepest), lastsMS: PullApart.pieceMS)
+        }
         move(targets, atDocumentTimeMS: ms)
     }
 
+    /// One value Pull Apart or Put Back Together moves: from `delayMS` after
+    /// the playhead, over `lastsMS`, in a video.
+    private struct Target {
+        let id: UUID
+        let property: MotionProperty
+        let value: Double
+        var delayMS = 0
+        var lastsMS = PullApart.durationMS
+
+        init(_ id: UUID, _ property: MotionProperty, _ value: Double,
+             delayMS: Int = 0, lastsMS: Int = PullApart.durationMS) {
+            self.id = id; self.property = property; self.value = value
+            self.delayMS = delayMS; self.lastsMS = lastsMS
+        }
+    }
+
     /// Writes each value: its own value on a picture, a move from what it
-    /// shows at `ms` to the value a second later where there is time.
-    private mutating func move(_ targets: [(UUID, MotionProperty, Double)], atDocumentTimeMS ms: Int) {
-        for (id, property, value) in targets {
-            guard let now = spaceValue(property, layerID: id, atDocumentTimeMS: ms) else { continue }
+    /// shows when it starts to the value at its end where there is time.
+    private mutating func move(_ targets: [Target], atDocumentTimeMS ms: Int) {
+        for target in targets {
+            let (id, property, value) = (target.id, target.property, target.value)
             guard hasTime else {
+                guard let now = spaceValue(property, layerID: id, atDocumentTimeMS: ms) else { continue }
                 if abs(now - value) > 1e-9 { setSpaceValue(property, value, layerIDs: [id], atDocumentTimeMS: ms) }
                 continue
             }
-            let later = ms + PullApart.durationMS
+            let start = ms + target.delayMS
+            let later = start + target.lastsMS
+            guard let now = spaceValue(property, layerID: id, atDocumentTimeMS: start) else { continue }
             let after = spaceValue(property, layerID: id, atDocumentTimeMS: later) ?? now
             guard abs(now - value) > 1e-9 || abs(after - value) > 1e-9 else { continue }
             let keyed = KeyedProperty.motion(property)
-            if !startKeying(layerID: id, keyed, atDocumentTimeMS: ms, ease: .easeInAndOut) {
-                setKeyedValue(.number(now), layerID: id, keyed, atDocumentTimeMS: ms, ease: .easeInAndOut)
+            if !startKeying(layerID: id, keyed, atDocumentTimeMS: start, ease: .easeInAndOut) {
+                setKeyedValue(.number(now), layerID: id, keyed, atDocumentTimeMS: start, ease: .easeInAndOut)
             }
             setKeyedValue(.number(value), layerID: id, keyed, atDocumentTimeMS: later, ease: .easeInAndOut)
         }

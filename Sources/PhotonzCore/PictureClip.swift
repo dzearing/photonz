@@ -30,11 +30,17 @@ extension PhotonzDocument {
     ///
     /// Nil, and nothing changed, where the landing is refused.
     @discardableResult
+    ///
+    /// `structure` is the captured window's own structure, when the picture
+    /// is a clicked window's capture that kept one (`ScreenStructure.kept`):
+    /// the clip keeps it, so Rebuild as Pieces reads the window's cards and
+    /// words in a video exactly as it does in a picture.
     public mutating func landPicture(_ image: ImageRef, named name: String,
-                                     at landing: ClipLanding) -> UUID? {
+                                     at landing: ClipLanding, structure: ScreenStructure? = nil) -> UUID? {
         let start = max(0, landing.startMS)
         var layer = Layer(name: name, content: .image(image),
                           frame: placementForIncomingImage(size: image.pixelSize, at: nil))
+        if let structure, structure.fits(pixelSize: image.pixelSize) { layer.screenStructure = structure }
         layer.time = LayerTime(inMS: start, outMS: start + max(LayerTime.shortestMS, landing.lengthMS))
         return land(layer, at: landing)
     }

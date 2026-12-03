@@ -4662,6 +4662,20 @@ final class EditorState {
         openImage(at: url)
     }
 
+    /// The window structure a clicked window's capture kept beside its file
+    /// (in its layered sidecar), for the picture `ref` read from it. Nil when
+    /// there is no sidecar, it is stale, or it kept none for a picture this
+    /// size. Only the document is read, never its bitmaps.
+    func keptStructure(besidePicture url: URL, ref: ImageRef) -> ScreenStructure? {
+        let sidecar = Self.sidecarURL(for: url)
+        guard url.pathExtension.lowercased() != "photonz",
+              let sidecarDate = Self.modificationDate(sidecar),
+              let mediaDate = Self.modificationDate(url),
+              sidecarDate >= mediaDate.addingTimeInterval(-2),
+              let saved = try? PackageIO.readDocument(from: sidecar) else { return nil }
+        return ScreenStructure.kept(in: saved, forPixelSize: ref.pixelSize)
+    }
+
     /// Auto-saves the layered document next to a flattened capture file, so
     /// reopening that capture recalls the layers instead of baked pixels.
     private func writeCaptureSidecar(nextTo mediaURL: URL) {

@@ -69,10 +69,16 @@ public struct ScreenStructure: Codable, Sendable, Equatable, Hashable {
     /// The app the window belonged to.
     public var app: String
     public var elements: [Element]
+    /// The picture the frames are measured in, when the window does not fill
+    /// it: a capture saved with its shadow round it is a bigger picture with
+    /// the window inset by the margin (`kept(in:forPixelSize:)`). Nil, the
+    /// usual case, means the window fills the picture exactly.
+    public var pictureSize: CGSize?
 
-    public init(app: String, elements: [Element]) {
+    public init(app: String, elements: [Element], pictureSize: CGSize? = nil) {
         self.app = app
         self.elements = elements
+        self.pictureSize = pictureSize
     }
 
     /// The most elements a structure keeps. A window with more than this is a
@@ -131,6 +137,42 @@ public struct ScreenStructure: Codable, Sendable, Equatable, Hashable {
         }
     }
 
+    /// The structure a saved layered copy of a capture kept for a picture of
+    /// `pixelSize`: the first layer in it carrying one that fits. Nil when the
+    /// copy kept none, or kept one for a picture of another size (cropped or
+    /// resized since, so its frames point at the wrong pixels).
+    ///
+    /// A clicked window is saved with its shadow round it: the file is a
+    /// bigger picture with the window's own picture inset by the margin. Its
+    /// structure then comes back moved in by that margin (and scaled, should
+    /// the copy be at another scale than the file), marked as measured in the
+    /// whole file so it fits that file and no other.
+    public static func kept(in document: PhotonzDocument, forPixelSize pixelSize: CGSize) -> ScreenStructure? {
+        for layer in document.layers {
+            guard let structure = layer.screenStructure, let ref = layer.imageRef,
+                  structure.fits(pixelSize: ref.pixelSize) else { continue }
+            if structure.fits(pixelSize: pixelSize) { return structure }
+            // Only a plain upright picture lying in the canvas can be mapped.
+            let canvas = document.canvasSize
+            guard layer.turn3D == nil, layer.transform == .identity, canvas.width > 0, canvas.height > 0,
+                  ref.pixelSize.width > 0, ref.pixelSize.height > 0 else { continue }
+            let sx = pixelSize.width / canvas.width, sy = pixelSize.height / canvas.height
+            guard abs(sx - sy) <= 0.01 * max(sx, sy) else { continue }
+            let box = CGRect(x: layer.frame.minX * sx, y: layer.frame.minY * sy,
+                             width: layer.frame.width * sx, height: layer.frame.height * sy)
+            let kx = box.width / ref.pixelSize.width, ky = box.height / ref.pixelSize.height
+            let moved = structure.elements.map { element -> Element in
+                var out = element
+                out.frame = CGRect(x: box.minX + element.frame.minX * kx, y: box.minY + element.frame.minY * ky,
+                                   width: element.frame.width * kx, height: element.frame.height * ky)
+                return out
+            }
+            let mapped = ScreenStructure(app: structure.app, elements: moved, pictureSize: pixelSize)
+            if mapped.fits(pixelSize: pixelSize) { return mapped }
+        }
+        return nil
+    }
+
     /// Whether this structure was taken for a picture of this size: the
     /// window it describes fills it exactly. A picture resized or cropped
     /// since has pixels the frames no longer point at.
@@ -138,6 +180,10 @@ public struct ScreenStructure: Codable, Sendable, Equatable, Hashable {
         let outer = elements.first { $0.kind == .window }?.frame
             ?? elements.reduce(CGRect.null) { $0.union($1.frame) }
         guard !outer.isNull else { return false }
+        if let pictureSize {
+            return abs(pictureSize.width - pixelSize.width) <= 1 && abs(pictureSize.height - pixelSize.height) <= 1
+                && CGRect(origin: .zero, size: pixelSize).insetBy(dx: -1, dy: -1).contains(outer)
+        }
         return abs(outer.minX) <= 1 && abs(outer.minY) <= 1
             && abs(outer.width - pixelSize.width) <= 1 && abs(outer.height - pixelSize.height) <= 1
     }
@@ -227,7 +273,12 @@ public struct ScreenStructure: Codable, Sendable, Equatable, Hashable {
     /// the window (a layout that fills it is not a card), one per frame,
     /// biggest first.
     public func cardsToLookFor(in size: CGSize, notAlready found: [CGRect]) -> [CGRect] {
-        let area = size.width * size.height
+        // Measured against the window, not the picture: a capture saved with
+        // its shadow round it is bigger than the window, and the window's own
+        // content area must still read as the window, never as a card.
+        let window = elements.first { $0.kind == .window }?.frame
+        let whole = window.map { $0.size } ?? size
+        let area = whole.width * whole.height
         guard area > 0 else { return [] }
         let side = max(24, 0.03 * min(size.width, size.height))
         var out: [CGRect] = []

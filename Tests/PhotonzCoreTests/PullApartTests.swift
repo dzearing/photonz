@@ -93,16 +93,19 @@ struct PullApartTests {
     func keyedInAVideo() {
         var r = Self.rebuilt(seconds: 10)
         r.doc.pullApart(groupID: r.group, atDocumentTimeMS: 2000, spacing: 50)
+        let done = 2000 + PullApart.wholeMoveMS
         #expect(r.doc.spaceValue(.depth, layerID: r.label, atDocumentTimeMS: 2000) == 0)
-        #expect(r.doc.spaceValue(.depth, layerID: r.label, atDocumentTimeMS: 3000) == 50)
+        #expect(r.doc.spaceValue(.depth, layerID: r.label, atDocumentTimeMS: done) == 50)
         #expect(r.doc.spaceValue(.rotationY, layerID: r.group, atDocumentTimeMS: 2000) == 0)
         #expect(r.doc.spaceValue(.rotationY, layerID: r.group, atDocumentTimeMS: 3000) == PullApart.swing)
-        let midway = r.doc.spaceValue(.depth, layerID: r.card, atDocumentTimeMS: 2500) ?? 0
-        #expect(midway > 0 && midway < 50)
+        let along = stride(from: 2000, through: done, by: 50).map {
+            r.doc.spaceValue(.depth, layerID: r.card, atDocumentTimeMS: $0) ?? 0
+        }
+        #expect(along.contains { $0 > 0 && $0 < 50 })
         // Holds apart after the move.
         #expect(r.doc.spaceValue(.depth, layerID: r.card, atDocumentTimeMS: 6000) == 50)
         #expect(!r.doc.isPulledApart(groupID: r.group, atDocumentTimeMS: 2000))
-        #expect(r.doc.isPulledApart(groupID: r.group, atDocumentTimeMS: 3000))
+        #expect(r.doc.isPulledApart(groupID: r.group, atDocumentTimeMS: done))
     }
 
     @Test("Put back together later in the video keys the way back, and the pieces land flat")
@@ -112,15 +115,110 @@ struct PullApartTests {
         r.doc.putBackTogether(groupID: r.group, atDocumentTimeMS: 5000)
         #expect(r.doc.spaceValue(.depth, layerID: r.label, atDocumentTimeMS: 4000) == 50)
         #expect(r.doc.spaceValue(.depth, layerID: r.label, atDocumentTimeMS: 5000) == 50)
-        #expect(r.doc.spaceValue(.depth, layerID: r.label, atDocumentTimeMS: 6000) == 0)
-        #expect(r.doc.spaceValue(.rotationX, layerID: r.group, atDocumentTimeMS: 6000) == 0)
+        let done = 5000 + PullApart.wholeMoveMS
+        #expect(r.doc.spaceValue(.depth, layerID: r.label, atDocumentTimeMS: done) == 0)
+        #expect(r.doc.spaceValue(.rotationX, layerID: r.group, atDocumentTimeMS: done) == 0)
         #expect(!r.doc.isPulledApart(groupID: r.group, atDocumentTimeMS: 7000))
+    }
+
+    /// What Rebuild as Pieces leaves on a screen read from pixels alone: one
+    /// flat set, every piece a sibling of every other. A card, a row on the
+    /// card, the words on the row and a heading beside the card.
+    struct FlatSet {
+        var doc: PhotonzDocument
+        let group: UUID, base: UUID, card: UUID, row: UUID, words: UUID, heading: UUID, low: UUID
+    }
+
+    static func flatSet(seconds: Int? = nil) -> FlatSet {
+        var doc = PhotonzDocument(canvasSize: CGSize(width: 1000, height: 800))
+        func box(_ name: String, _ frame: CGRect) -> Layer {
+            Layer(name: name, content: .annotation(AnnotationContent(shape: .rectangle, colorHex: "#333333")),
+                  frame: frame)
+        }
+        func words(_ string: String, _ frame: CGRect) -> Layer {
+            Layer(name: string, content: .text(TextContent(string: string, fontSize: 20)), frame: frame)
+        }
+        let base = Layer(name: "Background", content: .image(ImageRef(pixelSize: CGSize(width: 1000, height: 800))),
+                         frame: CGRect(x: 0, y: 0, width: 1000, height: 800))
+        let card = box("Box 1", CGRect(x: 40, y: 200, width: 600, height: 300))
+        let row = box("Box 2", CGRect(x: 60, y: 220, width: 560, height: 60))
+        let label = words("Open at login", CGRect(x: 80, y: 235, width: 200, height: 30))
+        let heading = words("General", CGRect(x: 40, y: 120, width: 140, height: 30))
+        let low = words("Quality", CGRect(x: 80, y: 700, width: 140, height: 30))
+        var group = Layer(name: "Settings Pieces",
+                          content: .group(GroupContent(children: [base, card, row, label, heading, low])),
+                          frame: CGRect(x: 0, y: 0, width: 0, height: 0))
+        if let seconds {
+            group.time = LayerTime(inMS: 0, outMS: seconds * 1000)
+            doc.durationMS = seconds * 1000
+        }
+        doc.layers = [group]
+        return FlatSet(doc: doc, group: group.id, base: base.id, card: card.id, row: row.id,
+                       words: label.id, heading: heading.id, low: low.id)
+    }
+
+    @Test("In a flat set each piece stands one step forward of whatever it sits on, so a card, its row and the row's words come apart in three planes")
+    func flatSetStacksByWhatItSitsOn() {
+        var f = Self.flatSet()
+        f.doc.pullApart(groupID: f.group, atDocumentTimeMS: 0, spacing: 50)
+        #expect(f.doc.layer(id: f.base)?.turn3D == nil)
+        #expect(f.doc.layer(id: f.card)?.turn3D?.depth == 50)
+        #expect(f.doc.layer(id: f.row)?.turn3D?.depth == 100)
+        #expect(f.doc.layer(id: f.words)?.turn3D?.depth == 150)
+        // Sitting on nothing but the screen: one step.
+        #expect(f.doc.layer(id: f.heading)?.turn3D?.depth == 50)
+    }
+
+    @Test("In a video the pieces peel off one after another, not all in the same instant")
+    func peelsOffInTurn() {
+        var f = Self.flatSet(seconds: 10)
+        f.doc.pullApart(groupID: f.group, atDocumentTimeMS: 1000, spacing: 50)
+        func depth(_ id: UUID, _ ms: Int) -> Double { f.doc.spaceValue(.depth, layerID: id, atDocumentTimeMS: ms) ?? 0 }
+        func starts(_ id: UUID) -> Int? {
+            stride(from: 1000, through: 1000 + PullApart.wholeMoveMS, by: 10).first { depth(id, $0) > 0.01 }
+        }
+        // The card is on its way before the row on it, and the row before its words.
+        let card = starts(f.card) ?? .max, row = starts(f.row) ?? .max, words = starts(f.words) ?? .max
+        #expect(card < row && row < words)
+        // A piece near the top of the screen leads one near the bottom.
+        #expect((starts(f.heading) ?? .max) < (starts(f.low) ?? .max))
+        // Everyone is home by the end of the move, and holds.
+        let done = 1000 + PullApart.wholeMoveMS
+        #expect(depth(f.card, done) == 50)
+        #expect(depth(f.words, done) == 150)
+        #expect(depth(f.low, done) == 50)
+        #expect(depth(f.low, 8000) == 50)
+    }
+
+    @Test("Put back together in a video, the words land first and the card last, and all are flat by the end")
+    func goesBackInTurn() {
+        var f = Self.flatSet(seconds: 10)
+        f.doc.pullApart(groupID: f.group, atDocumentTimeMS: 1000, spacing: 50)
+        f.doc.putBackTogether(groupID: f.group, atDocumentTimeMS: 5000)
+        func depth(_ id: UUID, _ ms: Int) -> Double { f.doc.spaceValue(.depth, layerID: id, atDocumentTimeMS: ms) ?? 0 }
+        func leaves(_ id: UUID, from: Double) -> Int? {
+            stride(from: 5000, through: 5000 + PullApart.wholeMoveMS, by: 10).first { depth(id, $0) < from - 0.01 }
+        }
+        #expect((leaves(f.words, from: 150) ?? .max) < (leaves(f.card, from: 50) ?? .max))
+        let done = 5000 + PullApart.wholeMoveMS
+        for id in [f.card, f.row, f.words, f.heading, f.low] { #expect(depth(id, done) == 0) }
+        #expect(f.doc.spaceValue(.rotationX, layerID: f.group, atDocumentTimeMS: done) == 0)
+    }
+
+    @Test("A card with its own shadow is drawn as one flat picture, so it comes forward whole: its words ride on it rather than being pushed off inside it")
+    func aShadowedCardComesForwardWhole() {
+        var r = Self.rebuilt()
+        r.doc.updateLayer(id: r.card) { $0.style.shadows = [ShadowStyle(radius: 10, offset: CGSize(width: 0, height: 4))] }
+        r.doc.pullApart(groupID: r.group, atDocumentTimeMS: 0, spacing: 50)
+        #expect(r.doc.layer(id: r.card)?.turn3D?.depth == 50)
+        #expect(r.doc.layer(id: r.label)?.turn3D == nil)
+        #expect(r.doc.layer(id: r.card)?.group?.keeps3D != true)
     }
 
     @Test("The step between levels grows with the canvas, so a big capture comes apart as far as a small one looks")
     func spacingFollowsTheCanvas() {
-        #expect(PullApart.spacing(for: CGSize(width: 1000, height: 800)) == 40)
-        #expect(PullApart.spacing(for: CGSize(width: 2000, height: 1600)) == 80)
+        #expect(PullApart.spacing(for: CGSize(width: 1000, height: 800)) == 80)
+        #expect(PullApart.spacing(for: CGSize(width: 2000, height: 1600)) == 160)
         #expect(PullApart.spacing(for: CGSize(width: 100, height: 100)) >= 12)
     }
 

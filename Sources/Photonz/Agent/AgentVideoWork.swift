@@ -299,9 +299,10 @@ enum AgentVideoWork {
             let name = PlacedImageNaming.layerName(named: PlacedImageNaming.layerName(fileName: url.lastPathComponent),
                                                    taken: Set(document.allLayers.map(\.name)))
             let source = DocumentMediaSource(media: .picture(ref), name: url.lastPathComponent)
+            let structure = editor.keptStructure(besidePicture: url, ref: ref)
             editor.perform {
                 $0.bringIntoLibrary([source])
-                landed = $0.landPicture(ref, named: name, at: landing)
+                landed = $0.landPicture(ref, named: name, at: landing, structure: structure)
             }
         case .background(let look):
             editor.perform { landed = $0.landBackground(look, at: landing) }

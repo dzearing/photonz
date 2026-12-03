@@ -112,11 +112,12 @@ extension EditorState {
         let name = PlacedImageNaming.layerName(named: PlacedImageNaming.layerName(fileName: url.lastPathComponent),
                                                taken: Set(document.allLayers.map(\.name)))
         let source = DocumentMediaSource(media: .picture(ref), name: url.lastPathComponent)
+        let structure = keptStructure(besidePicture: url, ref: ref)
         pauseDocument()
         var landed: UUID?
         perform {
             $0.bringIntoLibrary([source])
-            landed = $0.landPicture(ref, named: name, at: landing)
+            landed = $0.landPicture(ref, named: name, at: landing, structure: structure)
         }
         guard let landed else { return false }
         selectLayer(landed)

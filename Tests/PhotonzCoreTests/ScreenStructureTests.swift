@@ -234,3 +234,78 @@ struct KnownWordsTests {
         #expect(!TextReading.prefersKnownWords(knownBest: 0.30, readBest: nil))
     }
 }
+
+/// A clicked window's capture keeps the window's structure beside its picture
+/// (in the layered copy saved next to the file). Put on a video's timeline it
+/// keeps it, so Rebuild as Pieces finds the same cards there as in a picture.
+@Suite("A captured window's structure goes with its picture onto a timeline")
+struct StructureTravelsWithAPictureTests {
+
+    static let window = ScreenStructure(app: "A", elements: [
+        .init(kind: .window, role: "AXWindow", words: nil, frame: CGRect(x: 0, y: 0, width: 1000, height: 800), depth: 0),
+        .init(kind: .group, role: "AXGroup", words: nil, frame: CGRect(x: 40, y: 100, width: 400, height: 200), depth: 2),
+    ])
+
+    static func saved(structure: ScreenStructure?, pixels: CGSize) -> PhotonzDocument {
+        var doc = PhotonzDocument(canvasSize: pixels)
+        var picture = Layer(name: "Background", content: .image(ImageRef(pixelSize: pixels)),
+                            frame: CGRect(origin: .zero, size: pixels))
+        picture.screenStructure = structure
+        doc.layers = [picture]
+        return doc
+    }
+
+    @Test("The saved copy's structure is found for a picture of the same size")
+    func foundForTheSamePicture() {
+        let doc = Self.saved(structure: Self.window, pixels: CGSize(width: 1000, height: 800))
+        #expect(ScreenStructure.kept(in: doc, forPixelSize: CGSize(width: 1000, height: 800)) == Self.window)
+    }
+
+    @Test("A picture of another size, or a saved copy with no structure, finds none")
+    func noneOtherwise() {
+        let doc = Self.saved(structure: Self.window, pixels: CGSize(width: 1000, height: 800))
+        #expect(ScreenStructure.kept(in: doc, forPixelSize: CGSize(width: 900, height: 800)) == nil)
+        let plain = Self.saved(structure: nil, pixels: CGSize(width: 1000, height: 800))
+        #expect(ScreenStructure.kept(in: plain, forPixelSize: CGSize(width: 1000, height: 800)) == nil)
+    }
+
+    @Test("A capture saved with its shadow round it still finds its window, moved in by the margin")
+    func foundAcrossTheShadowMargin() throws {
+        // What a clicked window saves: the window's picture inset in a bigger
+        // canvas, its shadow drawn in the margin, flattened to the file.
+        var doc = PhotonzDocument(canvasSize: CGSize(width: 1184, height: 1328))
+        var picture = Layer(name: "Window", content: .image(ImageRef(pixelSize: CGSize(width: 1040, height: 1184))),
+                            frame: CGRect(x: 72, y: 56, width: 1040, height: 1184))
+        picture.screenStructure = ScreenStructure(app: "A", elements: [
+            .init(kind: .window, role: "AXWindow", words: nil, frame: CGRect(x: 0, y: 0, width: 1040, height: 1184), depth: 0),
+            .init(kind: .group, role: "AXGroup", words: nil, frame: CGRect(x: 40, y: 100, width: 400, height: 200), depth: 2),
+        ])
+        doc.layers = [picture]
+        let file = CGSize(width: 1184, height: 1328)
+        let kept = try #require(ScreenStructure.kept(in: doc, forPixelSize: file))
+        #expect(kept.elements[0].frame == CGRect(x: 72, y: 56, width: 1040, height: 1184))
+        #expect(kept.elements[1].frame == CGRect(x: 112, y: 156, width: 400, height: 200))
+        #expect(kept.fits(pixelSize: file))
+        // Still only for the file it was saved as.
+        #expect(!kept.fits(pixelSize: CGSize(width: 1040, height: 1184)))
+        #expect(!kept.fits(pixelSize: CGSize(width: 1000, height: 1328)))
+        // The window's whole content area is the window, not a card, margin or not.
+        let content = ScreenStructure(app: "A", elements: kept.elements + [
+            .init(kind: .group, role: "AXGroup", words: nil, frame: CGRect(x: 72, y: 100, width: 1040, height: 1130), depth: 1),
+        ], pictureSize: file)
+        #expect(content.cardsToLookFor(in: file, notAlready: []) == [CGRect(x: 112, y: 156, width: 400, height: 200)])
+    }
+
+    @Test("A picture landed on the timeline with a structure carries it on its clip")
+    func landsWithIt() throws {
+        var doc = PhotonzDocument(canvasSize: CGSize(width: 1920, height: 1080))
+        doc.durationMS = 6000
+        doc.addTrack(.video)
+        let landing = ClipLanding(target: .newTrack(at: 0), startMS: 0, lengthMS: 4000,
+                                  edit: .overwrite, trackName: "Added", allowed: true)
+        let landed = doc.landPicture(ImageRef(pixelSize: CGSize(width: 1000, height: 800)), named: "Shot",
+                                     at: landing, structure: Self.window)
+        let id = try #require(landed)
+        #expect(doc.layer(id: id)?.screenStructure == Self.window)
+    }
+}

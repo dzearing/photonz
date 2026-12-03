@@ -84,6 +84,14 @@ public enum PackageIO {
         }
     }
 
+    /// The document alone, with none of its bitmaps read: for asking what a
+    /// saved copy says (the window structure a capture kept) without paying
+    /// to decode its pictures.
+    public static func readDocument(from url: URL) throws -> PhotonzDocument {
+        let data = try Data(contentsOf: url.appendingPathComponent(documentFile))
+        return try JSONDecoder().decode(PhotonzDocument.self, from: data)
+    }
+
     /// Loads the document and registers its bitmaps in `store` under their
     /// original ref ids, so the document's ImageRefs resolve unchanged.
     public static func read(from url: URL, into store: ImageStore) throws -> PhotonzDocument {

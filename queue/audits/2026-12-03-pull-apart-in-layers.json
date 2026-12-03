@@ -1,0 +1,30 @@
+{
+  "feature": "Pull Apart comes apart in layers, not as one sheet",
+  "epic": "video-sizzle",
+  "task": "take-an-app-s-screen-apart-into-clean-pieces-tha",
+  "summary": "Pull Apart now stacks a rebuilt screen the way it is built: a card stands a step off the window and the rows and words on it a step further, so many pieces visibly leave the screen instead of one. In a video they peel off in turn, top to bottom, and Put Back Together lands the words first and the cards last. A clicked window's capture also keeps its structure when it is put on a video's timeline, so its dark cards come apart there too.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Reels made on the loop's probe with Scripts/pieces/reel.mjs (it prints how many depth planes the set ends in); walks rebuild-as-pieces-walk and rebuild-a-live-window-walk.",
+  "switched": {},
+  "try": [
+    { "do": "Open a screenshot of a settings window in Photonz Dev, right click its row in Layers and choose Rebuild as Pieces." },
+    { "do": "With the new pieces group picked, choose Layer > Pull Apart.", "shot": "2026-12-03-pull-apart-in-layers-apart-sc.png" },
+    { "do": "In a video: drop a screenshot of a window you clicked with the capture tool on the timeline, choose Rebuild as Pieces, put the playhead at 1s and choose Layer > Pull Apart.", "shot": "2026-12-03-pull-apart-in-layers-settings-sheet.png" },
+    { "do": "Play from 1s: the cards come off first, then their rows, as a wave down the screen." },
+    { "do": "Move the playhead to 5s, choose Layer > Put Back Together and play it back.", "shot": "2026-12-03-pull-apart-in-layers-editor-sheet.png" },
+    { "do": "Watch the two reels on the Reels page: Settings pulled apart in layers, and the editor window pulled apart in layers." }
+  ],
+  "evaluate": [
+    "Does it now read as many pieces coming off the screen, the thing your reel note said was missing?",
+    "Is the peel (about two and a half seconds from first piece to last) the right pace, or should it be quicker?",
+    "Is the sideways swing (26 degrees, tipped back 10) the right angle, or do you want more of a look from above?",
+    "Should a card with its own shadow lift its rows off itself too, even though that means drawing the shadow differently?"
+  ],
+  "rough": [
+    "Measured bar (the weak version fails it): depth planes once apart, counted by Scripts/pieces/reel.mjs. Before, every capture came apart into 2 (the capture and one sheet of everything else 77 pt off it). Now: live Settings shot 3 planes (9 pieces at 154 pt, 35 at 308 pt), editor window 3 (72 at 154, 9 at 308). A Settings shot read from pixels alone stays at 2: its dark cards are not found from pixels, so its words have nothing to stand on but the window (this task's open item on dark cards).",
+    "The step between layers doubled to 8 per cent of the frame's long side: at 4 a piece moved about fifteen pixels against the window once the set was turned and pushed back, and the set read as one tilted sheet.",
+    "A card with a shadow of its own comes forward whole, its words riding flat on it: such a card is drawn as one flat picture before it is turned, and words pushed forward inside it came out enlarged and cut off at its left edge (seen in the walk's picture at the bigger step, fixed before shipping).",
+    "Perspective still lifts a forward row onto the heading just above its card (Capture Full Screen runs into Capture Shortcuts, Open at login into General in the Settings reel). Less tip helped (22 down to 10); left rough in the task log, not filed.",
+    "A clicked window saved with its shadow round it is a bigger picture than the window it describes; its structure now comes with it, moved in by the margin. Only a capture with its layered copy beside it carries one (a capture from history does; a plain PNG does not).",
+    "Reels are private on the Reels page, as this task asks, though they show only this app."
+  ]
+}
