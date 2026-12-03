@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:09:51.897Z",
-  "updated": "2026-12-03T13:37:18.452Z",
+  "updated": "2026-12-03T16:16:23.994Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on the probe (main 634fe9f0f): d1 as in watching-a-reel-judges-a-rebuilt-word-against-th (Settings capture rebuilt, pulled apart at 1 s, back at 5 s), then run_command simplify_pieces {layers:[one image piece]} at 7.5 s; video_frame 7.5 -> queue/audits/2026-12-03-sizzle-eval-simplify-words-collide.png: 'Capture Full Screen' overprints itself (the rebuild split it into two runs that grow into each other), 'Record Screen / Video...' collides, every 'Another Photonz answers' overprints. Reported by builders, not reproduced by me: pull_apart truncated words ('Spa...', 'Fre...') and scattered a logo's letters on the Duolingo course grid (reel 6); labels left their buttons after pull_apart (1b); resizing a rebuilt group with set_layer width/height re-lays its words with ellipses (6); rebuild on Squoosh stills gave 18 text pieces and the plate, no panels (5), on the Airbnb map 4 of 8 price words and their white pills stayed on the plate (2); simplify_pieces refused a list of 9 ids that it took one at a time (4); with the light on, rebuilt shapes filled grey and the plate darkened then popped white as put_back_together landed (3). Eval folders /tmp/sizzle-eval/<n>/ on this Mac. Found by a-sizzle-reel-skill-how-an-agent-plans-paces-and.",
@@ -40,7 +40,38 @@
     {
       "t": "2026-12-03T13:37:18.451Z",
       "note": "seq 20 -> 30"
+    },
+    {
+      "t": "2026-12-03T14:30:27.113Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T16:16:23.649Z",
+      "note": "walks none -> rebuild-as-pieces-walk"
+    },
+    {
+      "t": "2026-12-03T16:16:23.718Z",
+      "note": "Reproduced on the probe (this build's base): Simplify on the Settings capture ran Another into Photonz and Capture Full into Screen, Record over the unlifted 'Screen /', and 'Ask' cut to 'A…'; set_layer shrinking the rebuilt set cut every word with an ellipsis; rebuild on Squoosh s02 gave 7 runs + 11 texts and no panels, on the Airbnb lake pins still 4 price words and 2 tiny boxes, pills on the plate."
+    },
+    {
+      "t": "2026-12-03T16:16:23.785Z",
+      "note": "Shipped: (1) Simplify lays words out by block: runs on one line a word's gap apart and lines a line's gap apart grow as one, capped so nothing grows into a piece it was clear of, out of the piece it sits on, or over ink still painted on the capture (read off the capture's luma); a block that cannot grow 10% stays as it was; grown boxes are as wide as the face measures. (2) Pull Apart: words ride the box they lie on (same depth and timing); words on no box stand level with the panels only when panels cover a fifth of the screen, else stay on it. (3) Layer > Pull Out (pull_out, right-click on a piece): the piece and everything on it come forward two steps as one. (4) One-line words in a scaling group scale with it, keeping the text margin and never narrower than they measure. Tests: SimplifyKeepsWordsApartTests, PullApartTests, OneLineWordsScaleWithTheirGroupTests; full Scripts/test.sh green. Walk rebuild-as-pieces-walk extended with Pull Out, ok, 8 real captures."
+    },
+    {
+      "t": "2026-12-03T16:16:23.855Z",
+      "note": "Chose words riding their holder over a step of their own because a label a step forward of its button is seen off it once the set turns (1b) and words lifted off panels that stayed in the capture float (5); chose Pull Out as its own command over changing Pull Apart on a picked piece because Pull Apart on a picked piece already means its set in walks and agent use."
+    },
+    {
+      "t": "2026-12-03T16:16:23.922Z",
+      "note": "NOT DONE, task stays open: acceptance 4 (rebuild gives panels and pills on light web captures: Squoosh compare, Airbnb map) is the separator's box sweep (LayerSeparator/BoxSweep), untouched here. Also open under it: the rebuild drops spaces between runs ('Capture FullScreen') and skips some runs ('Screen /' on the Settings capture: TextRunSweep found no run there; reproduce with separate_into_layers on queue/audits/2026-12-02-rebuild-live-0-settings-shot.png, Record row y≈959 px). Not reproduced this run: simplify_pieces refusing a list of 9 ids (builder 4), the light-on grey/pop on put_back_together (builder 3)."
+    },
+    {
+      "t": "2026-12-03T16:16:23.993Z",
+      "note": "Reels: before and after on the Reels page; audit queue/audits/2026-12-03-rebuilt-screen-stays-whole.json. Looked at the before and after sheets and the after reel sheet: before shows overprint, labels off cards, ellipses; after shows none, labels on cards, card out whole. Left rough (in audit): a pulled-out top card covers the heading above it."
     }
   ],
-  "walks": []
+  "walks": [
+    "rebuild-as-pieces-walk"
+  ],
+  "started": "2026-12-03T14:30:27.112Z"
 }

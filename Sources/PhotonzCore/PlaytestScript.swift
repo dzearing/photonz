@@ -2382,6 +2382,8 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     /// group holding the picked layer, at the playhead.
     case pullApart
     case putBackTogether
+    /// Layer ▸ Pull Out: the picked piece of a set comes forward whole.
+    case pullOut
     /// Layer ▸ Simplify: the picked pieces hidden, the set's words a quarter bigger.
     case simplifyPieces
     /// Layer ▸ Turn into Text on the SELECTED layer (Next,

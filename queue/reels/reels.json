@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-03-rebuilt-screen-after-words-whole-labels-ride-their-cards-pul.mp4",
+    "title": "Rebuilt screen after: words whole, labels ride their cards, Pull Out",
+    "added": "2026-12-03T16:15:51.711Z",
+    "task": "a-rebuilt-screen-stays-whole-and-readable-when-i",
+    "madeOn": "0.27.0 with this change, probe",
+    "kind": "after",
+    "notes": "Watch the labels stay on their cards as the set comes apart, the top card come out whole at 5.6 s, and the stills: Simplify with no overprint, a resized set with no ellipsis"
+  },
+  {
+    "file": "2026-12-03-rebuilt-screen-before-words-overprint-labels-stand-off-resiz.mp4",
+    "title": "Rebuilt screen before: words overprint, labels stand off, resize cuts words",
+    "added": "2026-12-03T16:15:51.667Z",
+    "task": "a-rebuilt-screen-stays-whole-and-readable-when-i",
+    "madeOn": "main before this change (stills from 634fe9f0f and 2026-12-02 builds), probe",
+    "kind": "before",
+    "notes": "Simplify runs Another into Photonz; Pull Apart lifts labels a step off their cards; resizing the set cuts every word with an ellipsis"
+  },
+  {
     "file": "2026-12-03-floating-3d-handover-before-left-and-after-right.mp4",
     "title": "Floating 3D handover, before (left) and after (right)",
     "added": "2026-12-03T14:12:34.838Z",

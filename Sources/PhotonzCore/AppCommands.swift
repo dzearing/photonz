@@ -219,6 +219,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case separateIntoLayers = "separate_into_layers"
     case rebuildAsPieces = "rebuild_as_pieces"
     case pullApart = "pull_apart"
+    case pullOut = "pull_out"
     case putBackTogether = "put_back_together"
     case simplifyPieces = "simplify_pieces"
     case turnIntoText = "turn_into_text"
@@ -928,6 +929,8 @@ public enum AppCommandTable {
             make(.sendFurther, "Send Further", layer, .layers, needs: layersPicked, picks: .layers),
             make(.pullApart, RebuildAsPieces.pullApartTitle, layer, .layers, needs: "a group picked",
                  picks: [.playhead, .layers]),
+            make(.pullOut, RebuildAsPieces.pullOutTitle, layer, .layers,
+                 needs: "a piece of a set picked (a card, a panel, a button)", picks: [.playhead, .layers]),
             make(.putBackTogether, RebuildAsPieces.putBackTitle, layer, .layers,
                  needs: "a group pulled apart picked", picks: [.playhead, .layers]),
             make(.simplifyPieces, RebuildAsPieces.simplifyTitle, layer, .layers,

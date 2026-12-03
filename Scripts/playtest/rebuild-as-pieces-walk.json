@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/rebuild-as-pieces",
-  "seed": "A CAPTURE BECOMES PIECES THAT COME APART IN DEPTH. Launch films never show a screenshot: they rebuild the screen as clean pieces and float them apart. The walk opens a settings pane capture at Next defaults, picks its row and asks the Layer menu for Rebuild as Pieces: one command takes it apart AND reads every label into real text, gathered in one set with the repaired capture at the bottom. Then Pull Apart turns the set toward the viewer and lifts every piece off what it sits on, and Put Back Together lays them flat again, both from the Layer menu. Last, Simplify (Layer menu) makes every label in the set a quarter bigger for a hero shot, in one undo step.",
+  "seed": "A CAPTURE BECOMES PIECES THAT COME APART IN DEPTH. Launch films never show a screenshot: they rebuild the screen as clean pieces and float them apart. The walk opens a settings pane capture at Next defaults, picks its row and asks the Layer menu for Rebuild as Pieces: one command takes it apart AND reads every label into real text, gathered in one set with the repaired capture at the bottom. Then Pull Apart turns the set toward the viewer and lifts every piece off what it sits on, and Put Back Together lays them flat again, both from the Layer menu. Last, Simplify (Layer menu) makes every label in the set a quarter bigger for a hero shot, in one undo step, and Pull Out brings one card forward whole with everything on it.",
   "steps": [
     {
       "do": "open",
@@ -86,7 +86,7 @@
     {
       "do": "describe",
       "stage": "3-pulled-apart",
-      "note": "THE THIRD TEST: Pull Apart tips and swings the set toward the viewer and lifts every piece off the thing it sits on by one step, a card's label two steps: an exploded view of the screen, the pieces casting no new shadows yet."
+      "note": "THE THIRD TEST: Pull Apart tips and swings the set toward the viewer and lifts every card and row off the thing it sits on by one step. Every label rides on the card, row or button it sits on, so no word drifts off its button once the set is turned, and words on the bare capture stay on it."
     },
     {
       "do": "snapshot",
@@ -148,7 +148,7 @@
     {
       "do": "describe",
       "stage": "5-simplified",
-      "note": "THE FIFTH TEST: Simplify grows every label in the set a quarter, each from its own left edge on its own line, for a hero shot; a piece picked inside the set would go out of sight."
+      "note": "THE FIFTH TEST: Simplify grows the labels in the set a quarter for a hero shot, a label split into two runs growing as one phrase, and no label growing into its neighbour or over words still painted on the capture; a piece picked inside the set would go out of sight."
     },
     {
       "do": "snapshot",
@@ -157,6 +157,47 @@
     {
       "do": "render",
       "name": "pieces-5-simplified-doc"
+    },
+    {
+      "do": "selectRow",
+      "row": "Box 1"
+    },
+    {
+      "do": "action",
+      "action": "pullOut"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "6-card-out",
+      "note": "THE SIXTH TEST: Pull Out (Layer menu) on one card brings it forward whole, its rows, switches and labels riding on it, while the rest of the screen stays where it is and the set turns so the card reads as standing off it."
+    },
+    {
+      "do": "snapshot",
+      "name": "pieces-6-card-out"
+    },
+    {
+      "do": "render",
+      "name": "pieces-6-card-out-doc"
+    },
+    {
+      "do": "selectRow",
+      "row": "Background pieces"
+    },
+    {
+      "do": "action",
+      "action": "putBackTogether"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "snapshot",
+      "name": "pieces-7-card-home"
     }
   ],
   "setup": {

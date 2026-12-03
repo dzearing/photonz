@@ -280,6 +280,13 @@ enum LayerCommandList {
                     rows.append(.command("Pull Apart") { editorState.pullApart(groupID: id) })
                 }
             }
+            // One piece of a set (a card, a panel) comes forward whole.
+            if let document = editorState.document, Experiments.shared.turnInDepthEnabled,
+               let piece = document.pullOutPiece(for: id),
+               !document.isPulledApart(groupID: document.parentID(of: piece) ?? piece,
+                                        atDocumentTimeMS: editorState.documentTimeMS) {
+                rows.append(.command("Pull Out") { editorState.pullOut(pieceID: id) })
+            }
             if editorState.canSimplifyPieces {
                 rows.append(.command("Simplify") { editorState.simplifyPieces() })
             }

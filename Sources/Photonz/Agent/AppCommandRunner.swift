@@ -377,6 +377,7 @@ extension EditorState {
         case .separateIntoLayers: if let id = selectedLayerID { separateIntoLayers(id: id) }
         case .rebuildAsPieces: if let id = selectedLayerID { rebuildAsPieces(id: id) }
         case .pullApart: pullApart()
+        case .pullOut: pullOut()
         case .putBackTogether: putBackTogether()
         case .simplifyPieces: simplifyPieces()
         case .turnIntoText: turnIntoTextForSelection()
@@ -641,6 +642,7 @@ extension EditorState {
         case .separateIntoLayers: return selectedLayerID.map { canSeparateIntoLayers(id: $0) } ?? false
         case .rebuildAsPieces: return selectedLayerID.map { canRebuildAsPieces(id: $0) } ?? false
         case .pullApart: return canPullApart
+        case .pullOut: return canPullOut
         case .putBackTogether: return canPutBackTogether
         case .simplifyPieces: return canSimplifyPieces
         case .turnIntoText: return canTurnIntoTextSelection

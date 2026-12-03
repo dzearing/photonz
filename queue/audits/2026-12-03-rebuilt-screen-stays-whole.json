@@ -1,0 +1,29 @@
+{
+  "feature": "A rebuilt screen stays whole and readable",
+  "epic": "video-sizzle",
+  "summary": "A screenshot rebuilt as pieces now keeps its words readable through Simplify, Pull Apart and resizing: no lines overprint, every label rides the card or button it sits on, and a resized set never cuts its words short. Layer > Pull Out brings one card forward whole with everything on it.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Checked on the loop's probe with Scripts/playtest/rebuild-as-pieces-walk.json (the settings pane capture) and through the agent tools on the dark Settings capture from the sizzle eval (queue/audits/2026-12-02-rebuild-live-0-settings-shot.png).",
+  "switched": {},
+  "try": [
+    { "do": "Open a screenshot of a settings window and pick Layer > Rebuild as Pieces.", "shot": "2026-12-03-rebuilt-screen-whole-pieces-2-apart-sc.png" },
+    { "do": "With the set picked, pick Layer > Pull Apart. Watch every label stay on its card and each button keep its words." },
+    { "do": "Pick one card in the Layers list and pick Layer > Pull Out (also on its right-click menu).", "shot": "2026-12-03-rebuilt-screen-whole-pieces-6-card-out-sc.png" },
+    { "do": "Pick Layer > Put Back Together, then Layer > Simplify.", "shot": "2026-12-03-rebuilt-screen-whole-pieces-5-simplified-sc.png" },
+    { "do": "Rebuild a dark screenshot with labels side by side (two lines in one row) and pick Layer > Simplify.", "shot": "2026-12-03-rebuilt-screen-whole-simplify-dark.png" },
+    { "do": "Drag a corner of the rebuilt set to make it smaller and read the words.", "shot": "2026-12-03-rebuilt-screen-whole-resized.png" }
+  ],
+  "evaluate": [
+    "Does a pulled apart screen read as cards lifting off it, now that words ride their cards instead of standing a step in front?",
+    "Is Pull Out on one card the shot you would reach for in a launch film, and is two steps forward the right distance?",
+    "After Simplify, is it all right that a label hemmed in by its neighbour (Record, beside words left on the capture) stays its old size rather than growing?",
+    "When only words came off a screen (no panels), is it right that Pull Apart just turns the screen and lifts nothing?"
+  ],
+  "rough": [
+    "Rebuild still finds no panels or pills on web app captures with light panels (Squoosh compare view: 18 words and the capture; Airbnb map: price words without their white pills). That acceptance item is not done and the task stays open for it.",
+    "The rebuild splits some lines into runs and drops the space between them ('Capture FullScreen', 'AnotherPhotonz' at rest and when resized) and leaves some words painted on the capture ('Screen /' between Record and Video...). Simplify now grows nothing over those, but the gap is the rebuild's; it stays open on this task with the panels.",
+    "Pulled out, a card at the top of the screen rides up over the heading above it as the set tips: it is in front, so it covers it.",
+    "Words on no panel stand level with the panels only when panels cover at least a fifth of the screen; otherwise they stay on the capture. On a screen with a couple of small boxes and no panels, Pull Apart lifts nothing but the boxes.",
+    "No mock covers rebuilt pieces, Pull Apart or Pull Out; Pull Out sits in the Layer menu beside Pull Apart and on a piece's right-click menu, as the placement contract puts verbs (UX-PATTERNS placement contract).",
+    "The before reel is stills from builds without this change (main 634fe9f0f and the 2026-12-02 rebuild audit), not a new recording."
+  ]
+}

@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import PhotonzCore
+import PhotonzRender
 
 /// Rebuild as Pieces, Pull Apart and Put Back Together (Next): a capture of an
 /// app's screen becomes clean pieces in one step (boxes as shapes, words as
@@ -108,6 +109,26 @@ extension EditorState {
         perform { $0.pullApart(groupID: id, atDocumentTimeMS: time) }
     }
 
+    // MARK: Pull Out
+
+    /// The piece Pull Out brings forward: the card, panel or button holding
+    /// what is picked.
+    var pullOutTarget: UUID? {
+        guard Experiments.shared.turnInDepthEnabled, let document, let id = selectedLayerID else { return nil }
+        return document.pullOutPiece(for: id)
+    }
+
+    var canPullOut: Bool { pullOutTarget != nil }
+
+    /// Layer > Pull Out: one piece of a set comes forward whole, what lies on
+    /// it riding along, and the set turns so it reads as standing off the
+    /// screen. In a video, a move from the playhead.
+    func pullOut(pieceID given: UUID? = nil) {
+        guard let id = given ?? selectedLayerID, let document, document.canPullOut(pieceID: id) else { return }
+        let time = documentTimeMS
+        perform { $0.pullOut(pieceID: id, atDocumentTimeMS: time) }
+    }
+
     // MARK: Simplify
 
     /// The set Simplify acts on: the outermost group holding what is picked,
@@ -132,7 +153,19 @@ extension EditorState {
     /// nothing more.
     func simplifyPieces() {
         guard let target = simplifyTarget else { return }
-        perform { $0.simplify(groupID: target.set, hiding: target.hiding) }
+        // Measured with the face itself, so a grown label is as wide as its
+        // words and one that stays on one line is never cut with an ellipsis.
+        // And never over words the rebuild left painted on the capture, read
+        // off the capture at the bottom of the set.
+        let plate = document.flatMap { document -> LumaField? in
+            guard let base = document.layer(id: target.set)?.group?.children.first,
+                  let ref = base.imageRef else { return nil }
+            return edgeMapCache.lumaField(for: ref, store: store)
+        }
+        perform {
+            $0.simplify(groupID: target.set, hiding: target.hiding,
+                        measure: { TextRasterizer.naturalSize($0).width }, plate: plate)
+        }
         multiSelectedLayerIDs = []
         selectedLayerID = target.set
     }

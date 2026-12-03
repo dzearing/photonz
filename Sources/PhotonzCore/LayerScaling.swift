@@ -135,6 +135,34 @@ enum LayerScaling {
             // child STRETCHED down the container says so: the height in
             // `target` is the container's answer, not a guess.
             guard child.isGroup else {
+                // Words that stay on one line (a label, a word rebuilt off a
+                // capture) cannot re-wrap into a smaller box, so in a group
+                // that scales they scale too, by the less of the two ways, and
+                // are never cut short with an ellipsis.
+                if var text = child.text, text.staysOnOneLine == true, text.onPath == nil,
+                   placement.horizontal == .scale, placement.vertical == .scale,
+                   before.width > 0, before.height > 0 {
+                    let by = min(sx, sy)
+                    if by.isFinite, by > 0, abs(by - 1) > 1e-6 {
+                        text.fontSize *= by
+                        var out = child
+                        out.content = .text(text)
+                        // The room the words are drawn in is the box less a
+                        // margin that is the same at every size, so only the
+                        // letters' share of the box scales: a box that hugged
+                        // its words still hugs them, and nothing is cut.
+                        let slack = TextMeasurement.slack
+                        // And never narrower than the words measure at their
+                        // new size: a face spaces small type a little looser,
+                        // so straight scaling lands a hair short of them.
+                        let width = max(max(0, child.frame.width - slack) * by + slack,
+                                        TextMeasurement.size(of: text).width)
+                        let height = max(0, child.frame.height - slack) * by + slack
+                        out.frame = CGRect(x: target.minX, y: target.midY - height / 2,
+                                           width: width, height: height)
+                        return out
+                    }
+                }
                 return child.resized(to: target,
                                      fillingHeight: before.height > 0
                                          && placement.vertical == .stretch)

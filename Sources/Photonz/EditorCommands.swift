@@ -2549,6 +2549,8 @@ struct EditorCommands: Commands {
                 // A set of pieces comes apart in depth and goes back together.
                 Button("Pull Apart") { editor?.run(.pullApart) }
                     .disabled(!(editor?.canRun(.pullApart) ?? false))
+                Button("Pull Out") { editor?.run(.pullOut) }
+                    .disabled(!(editor?.canRun(.pullOut) ?? false))
                 Button("Put Back Together") { editor?.run(.putBackTogether) }
                     .disabled(!(editor?.canRun(.putBackTogether) ?? false))
                 // Fewer pieces and bigger words, for a hero shot.

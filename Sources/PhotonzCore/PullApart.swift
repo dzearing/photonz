@@ -20,6 +20,7 @@ public enum RebuildAsPieces {
     public static let pullApartTitle = "Pull Apart"
     public static let putBackTitle = "Put Back Together"
     public static let simplifyTitle = "Simplify"
+    public static let pullOutTitle = "Pull Out"
 }
 
 /// Simplify, for a hero shot: launch films show a screen with less on it and
@@ -30,6 +31,186 @@ public enum Simplify {
     /// A quarter bigger: enough to read on a phone in a film, little enough
     /// that a row of labels still fits the row it came from.
     public static let typeScale: Double = 1.25
+
+    /// Runs on one line that are this close, in heights of the shorter one,
+    /// are one phrase: a rebuild splits "Capture Full Screen" into two runs
+    /// wherever the gap between words is a little wider than the rest.
+    static let phraseGap: CGFloat = 0.6
+    /// Lines stacked this close, in heights, are one block of words (a label
+    /// that wraps onto a second line).
+    static let lineGap: CGFloat = 0.5
+    /// The least a block grows, or it is left as it was: a label hemmed in
+    /// by its neighbours a few per cent bigger reads no better and only risks
+    /// its words no longer fitting their box.
+    static let leastGrowth: CGFloat = 1.1
+
+    /// One piece Simplify grows: its new box and how much its type grows.
+    struct Grown: Equatable {
+        let frame: CGRect
+        let scale: CGFloat
+    }
+
+    /// How every line of words among `siblings` grows (`ids` the ones that
+    /// do), each block of them as one: a phrase split into runs and a label
+    /// wrapped onto two lines grow like one piece of type, so the space
+    /// between their parts grows with them and they never run into each other.
+    /// A block grows by `scale` from its left edge, about its middle line, as
+    /// far as it can up to `scale` without running into anything beside it
+    /// that it was clear of, or out of the piece it sits on.
+    ///
+    /// `measure` is how wide a line of words is set at a size, where the
+    /// caller can say (the app measures with the face itself): a grown line
+    /// that stays on one line is never narrower than its words, so it is never
+    /// cut short, and the runs after it on its line move along to make room.
+    ///
+    /// `isPlain` says whether the capture under a box is plain page, nothing
+    /// lifted from it counted (`excluding`): a line never grows over words or
+    /// edges the rebuild left painted on the capture.
+    static func layout(_ siblings: [Layer], growing ids: Set<UUID>, ignoring: Set<UUID>,
+                       scale: CGFloat, measure: ((TextContent) -> CGFloat)? = nil,
+                       isPlain: ((CGRect, [CGRect]) -> Bool)? = nil) -> [UUID: Grown] {
+        let words = siblings.filter { ids.contains($0.id) }
+        guard !words.isEmpty else { return [:] }
+        let blocks = Self.blocks(words.map(\.frame))
+        let others = siblings.filter { !ids.contains($0.id) && !ignoring.contains($0.id) && $0.isVisible }
+        func grown(_ block: [Int], _ s: CGFloat) -> [CGRect] {
+            let union = block.reduce(CGRect.null) { $0.union(words[$1].frame) }
+            let (ax, ay) = (union.minX, union.midY)
+            var out = block.map { index -> CGRect in
+                let f = words[index].frame
+                let midY = ay + (f.midY - ay) * s
+                var width = f.width * s
+                if let measure, var text = words[index].text {
+                    text.fontSize *= s
+                    width = max(width, measure(text))
+                }
+                return CGRect(x: ax + (f.minX - ax) * s, y: midY - f.height * s / 2,
+                              width: width, height: f.height * s)
+            }
+            // A run that came out wider than it scaled pushes the runs after
+            // it on its line along, keeping the gap between them.
+            let order = block.indices.sorted { words[block[$0]].frame.minX < words[block[$1]].frame.minX }
+            for (place, b) in order.enumerated() {
+                let next = words[block[b]].frame
+                for a in order[..<place] {
+                    let was = words[block[a]].frame
+                    let rise = min(was.maxY, next.maxY) - max(was.minY, next.minY)
+                    guard rise >= min(was.height, next.height) * 0.5 else { continue }
+                    let gap = (next.minX - was.maxX) * s
+                    out[b].origin.x = max(out[b].minX, out[a].maxX + gap)
+                }
+            }
+            return out
+        }
+        func area(_ a: CGRect, _ b: CGRect) -> CGFloat {
+            let i = a.intersection(b)
+            return i.isNull ? 0 : i.width * i.height
+        }
+        // Where pieces were lifted, the capture is patched plain already.
+        let lifted = siblings.filter { !ignoring.contains($0.id) }.map(\.frame)
+        var out: [UUID: Grown] = [:]
+        for (number, block) in blocks.enumerated() {
+            let before = block.reduce(CGRect.null) { $0.union(words[$1].frame) }
+            // The pieces it sits on: it stays on them.
+            let holders = others.filter { $0.frame.insetBy(dx: -1, dy: -1).contains(before) }.map(\.frame)
+            let obstacles = others.filter { other in
+                !other.frame.insetBy(dx: -1, dy: -1).contains(before)
+            }.map(\.frame)
+            let otherBlocks = blocks.enumerated().filter { $0.offset != number }.map(\.element)
+            func fits(_ s: CGFloat) -> Bool {
+                let mine = grown(block, s)
+                let box = mine.reduce(CGRect.null) { $0.union($1) }
+                for holder in holders where !holder.insetBy(dx: -1, dy: -1).contains(box) { return false }
+                for obstacle in obstacles where area(box, obstacle) > area(before, obstacle) + 0.5 { return false }
+                for other in otherBlocks {
+                    let theirs = grown(other, s).reduce(CGRect.null) { $0.union($1) }
+                    let was = other.reduce(CGRect.null) { $0.union(words[$1].frame) }
+                    if area(box, theirs) > area(before, was) * s * s + 0.5 { return false }
+                }
+                // Last, as it is the one that reads pixels.
+                if let isPlain, !mine.allSatisfy({ isPlain($0, lifted) }) { return false }
+                return true
+            }
+            var s = scale
+            while s >= leastGrowth, !fits(s) { s -= 0.01 }
+            guard s >= leastGrowth else { continue }
+            for (index, frame) in zip(block, grown(block, s)) {
+                out[words[index].id] = Grown(frame: frame, scale: s)
+            }
+        }
+        return out
+    }
+
+    /// Whether the capture `plate`, drawn at `frame`, is plain page inside
+    /// `rect` (both in the set's points), leaving out what lies in `excluding`:
+    /// no more than a few pixels standing out from the rest, where a letter
+    /// or a control still painted there is a crowd of them.
+    static func isPlain(_ plate: LumaField, drawnAt frame: CGRect, inside rect: CGRect,
+                        excluding: [CGRect]) -> Bool {
+        guard plate.width > 0, frame.width > 0, frame.height > 0 else { return true }
+        let sx = CGFloat(plate.width) / frame.width, sy = CGFloat(plate.height) / frame.height
+        let area = rect.intersection(frame)
+        guard !area.isNull, area.width > 0, area.height > 0 else { return true }
+        let x0 = max(0, Int(((area.minX - frame.minX) * sx).rounded(.down)))
+        let x1 = min(plate.width, Int(((area.maxX - frame.minX) * sx).rounded(.up)))
+        let y0 = max(0, Int(((area.minY - frame.minY) * sy).rounded(.down)))
+        let y1 = min(plate.height, Int(((area.maxY - frame.minY) * sy).rounded(.up)))
+        guard x1 > x0, y1 > y0 else { return true }
+        let excluding = excluding.filter { $0.intersects(area) }
+        var values: [UInt8] = []
+        values.reserveCapacity((x1 - x0) * (y1 - y0))
+        for y in y0..<y1 {
+            let py = frame.minY + (CGFloat(y) + 0.5) / sy
+            for x in x0..<x1 {
+                let point = CGPoint(x: frame.minX + (CGFloat(x) + 0.5) / sx, y: py)
+                if excluding.contains(where: { $0.contains(point) }) { continue }
+                values.append(plate.samples[y * plate.width + x])
+            }
+        }
+        guard values.count > 8 else { return true }
+        var counts = [Int](repeating: 0, count: 256)
+        for value in values { counts[Int(value)] += 1 }
+        var seen = 0, median = 0
+        for (value, count) in counts.enumerated() {
+            seen += count
+            if seen * 2 >= values.count { median = value; break }
+        }
+        let standing = values.reduce(0) { $0 + (abs(Int($1) - median) > plainSpread ? 1 : 0) }
+        return standing <= max(3, values.count / 100)
+    }
+
+    /// How far a pixel's brightness may stand from the page's before it is
+    /// something painted there: well over the step between a panel and the
+    /// page behind it, well under any word.
+    static let plainSpread = 48
+
+    /// `frames` gathered into blocks of words that read as one: runs on one
+    /// line with a word's gap between them, and lines stacked a line's gap
+    /// apart that start together or overlap.
+    static func blocks(_ frames: [CGRect]) -> [[Int]] {
+        var parent = Array(frames.indices)
+        func root(_ i: Int) -> Int {
+            var i = i
+            while parent[i] != i { parent[i] = parent[parent[i]]; i = parent[i] }
+            return i
+        }
+        for i in frames.indices {
+            for j in frames.indices where j > i {
+                let (a, b) = (frames[i], frames[j])
+                let height = min(a.height, b.height)
+                guard height > 0 else { continue }
+                let rise = min(a.maxY, b.maxY) - max(a.minY, b.minY)
+                let span = min(a.maxX, b.maxX) - max(a.minX, b.minX)
+                let oneLine = rise >= height * 0.5 && -span <= height * phraseGap
+                let stacked = span >= min(a.width, b.width) * 0.5 && -rise <= height * lineGap
+                    && rise < height * 0.5
+                if oneLine || stacked { parent[root(j)] = root(i) }
+            }
+        }
+        var groups: [Int: [Int]] = [:]
+        for i in frames.indices { groups[root(i), default: []].append(i) }
+        return groups.keys.sorted().compactMap { groups[$0] }
+    }
 }
 
 public enum PullApart {
@@ -120,7 +301,8 @@ public enum PullApart {
         let area = box.width * box.height
         guard area > 0 else { return 0 }
         var count = 0
-        for (other, sibling) in siblings.enumerated() where other != index && other != body && sibling.isVisible {
+        for (other, sibling) in siblings.enumerated() where other != index && other != body && sibling.isVisible
+            && !sibling.isWords {
             let holder = sibling.localBounds.standardized.insetBy(dx: -1, dy: -1)
             guard holder.width * holder.height > area * 1.05 || holder.width * holder.height > area + 4 else { continue }
             if holder.contains(box) { count += 1 }
@@ -142,11 +324,40 @@ public enum PullApart {
             guard let children = holder.group?.children else { return }
             let body = children.indices.first { isBody(children[$0], at: $0, among: children) }
             let inside = CGPoint(x: origin.x + holder.frame.minX, y: origin.y + holder.frame.minY)
-            for (index, child) in children.enumerated() {
-                let rests = index == body ? 0 : 1 + restsOn(index, among: children, body: body)
+            var stepAt: [Int: Step] = [:]
+            // When the screen came apart into panels, words on none of them
+            // (a heading on the window itself) stand level with the panels:
+            // left on the screen, the panels riding up as the set tips cover
+            // them. When only words came off, they stay on the screen.
+            let standsWithThePanels = Self.cameApartIntoPanels(children, body: body)
+            // Boxes first, so a line of words can take the step of the box it
+            // lies on, whichever order the two were stacked in.
+            let order = children.indices.filter { !children[$0].isWords } + children.indices.filter { children[$0].isWords }
+            for index in order {
+                let child = children[index]
                 let midY = Double(child.localBounds.midY + inside.y)
-                steps.append(Step(id: child.id, depth: Double(rests) * spacing, level: level + rests,
-                                  down: min(max(midY / height, 0), 1)))
+                let step: Step
+                if child.isWords {
+                    // Words ride the piece they lie on: same depth, same moment.
+                    // A label a step forward of its button is seen beside it
+                    // once the set is turned, and words lifted off a panel that
+                    // stayed in the capture float off a row still painted there.
+                    let rider = wordsHolder(index, among: children, body: body).flatMap { stepAt[$0] }
+                    let own = min(max(midY / height, 0), 1)
+                    if let rider {
+                        step = Step(id: child.id, depth: rider.depth, level: rider.level, down: rider.down)
+                    } else if standsWithThePanels {
+                        step = Step(id: child.id, depth: spacing, level: level + 1, down: own)
+                    } else {
+                        step = Step(id: child.id, depth: 0, level: level, down: own)
+                    }
+                } else {
+                    let rests = index == body ? 0 : 1 + restsOn(index, among: children, body: body)
+                    step = Step(id: child.id, depth: Double(rests) * spacing, level: level + rests,
+                                down: min(max(midY / height, 0), 1))
+                }
+                stepAt[index] = step
+                steps.append(step)
                 guard child.isGroup else { continue }
                 // A card with a look of its own (a shadow, a corner, an edge)
                 // is drawn as ONE flat picture before it is turned, so what it
@@ -155,18 +366,58 @@ public enum PullApart {
                 // forward whole, everything on it riding along flat.
                 guard child.drawsStraightThrough else {
                     for piece in child.selfAndDescendants.dropFirst() {
-                        steps.append(Step(id: piece.id, depth: 0, level: level + rests,
-                                          down: min(max(midY / height, 0), 1)))
+                        steps.append(Step(id: piece.id, depth: 0, level: step.level, down: step.down))
                     }
                     continue
                 }
                 groups.append(child.id)
-                walk(child, level: level + rests, origin: inside)
+                walk(child, level: step.level, origin: inside)
             }
         }
         walk(group, level: 0, origin: .zero)
         return (steps, groups)
     }
+
+    /// Whether `siblings` came apart into panels: the boxes lying on nothing
+    /// but the body cover at least `panelShare` of it (of the group, with no
+    /// body).
+    static func cameApartIntoPanels(_ siblings: [Layer], body: Int?) -> Bool {
+        let whole: CGRect = body.map { siblings[$0].localBounds.standardized }
+            ?? siblings.reduce(CGRect.null) { $0.union($1.localBounds) }
+        let area = whole.width * whole.height
+        guard area > 0 else { return false }
+        var covered: CGFloat = 0
+        for (index, sibling) in siblings.enumerated() where index != body && sibling.isVisible && !sibling.isWords
+            && restsOn(index, among: siblings, body: body) == 0 {
+            let box = sibling.localBounds.standardized.intersection(whole)
+            if !box.isNull { covered += box.width * box.height }
+        }
+        return covered / area >= panelShare
+    }
+
+    /// How much of a screen its panels cover for it to count as having come
+    /// apart into panels.
+    static let panelShare: CGFloat = 0.2
+
+    /// The box a line of words lies on among its siblings: the smallest one,
+    /// other than the body, whose box holds its box. Nil for words on nothing
+    /// but the body.
+    static func wordsHolder(_ index: Int, among siblings: [Layer], body: Int?) -> Int? {
+        let box = siblings[index].localBounds.standardized
+        var best: (index: Int, area: CGFloat)?
+        for (other, sibling) in siblings.enumerated() where other != index && other != body
+            && sibling.isVisible && !sibling.isWords {
+            let holder = sibling.localBounds.standardized
+            guard holder.insetBy(dx: -1, dy: -1).contains(box) else { continue }
+            let area = holder.width * holder.height
+            if area < (best?.area ?? .infinity) { best = (other, area) }
+        }
+        return best?.index
+    }
+
+    /// How many steps a pulled out piece stands forward of its screen: two,
+    /// so it reads as lifted clear rather than as one more level of the set.
+    public static let pullOutSteps = 2
 }
 
 extension PhotonzDocument {
@@ -274,6 +525,55 @@ extension PhotonzDocument {
         }
     }
 
+    /// The piece Pull Out brings forward for the layer `id`: the piece of its
+    /// set that holds it (a card, for a row inside a card), or, for a line of
+    /// words lying on a box, that box, since words standing out alone are
+    /// what Pull Apart stopped doing. Nil for a set, the capture at the bottom
+    /// of one, or a layer in no group.
+    public func pullOutPiece(for id: UUID) -> UUID? {
+        var piece = id
+        guard var parent = parentID(of: id) else { return nil }
+        while let up = parentID(of: parent) { piece = parent; parent = up }
+        guard let set = layer(id: parent), let children = set.group?.children,
+              let index = children.firstIndex(where: { $0.id == piece }) else { return nil }
+        let body = children.indices.first { PullApart.isBody(children[$0], at: $0, among: children) }
+        guard index != body else { return nil }
+        if children[index].isWords, let holder = PullApart.wordsHolder(index, among: children, body: body) {
+            return children[holder].id
+        }
+        return piece
+    }
+
+    /// Whether Pull Out applies to `pieceID`.
+    public func canPullOut(pieceID: UUID) -> Bool { pullOutPiece(for: pieceID) != nil }
+
+    /// Pull Out: one piece of the set (a card, a panel, a button) comes
+    /// forward whole, everything lying on it riding along at the same depth,
+    /// while the rest of the screen stays where it is; the set turns as Pull
+    /// Apart turns it so the piece reads as standing off it. Keyed from `ms`
+    /// to a second later in a document with time.
+    public mutating func pullOut(pieceID: UUID, atDocumentTimeMS ms: Int, spacing: Double? = nil) {
+        guard let piece = pullOutPiece(for: pieceID), let setID = parentID(of: piece),
+              let set = layer(id: setID), let children = set.group?.children,
+              let index = children.firstIndex(where: { $0.id == piece }) else { return }
+        var root = setID
+        while let up = parentID(of: root) { root = up }
+        let step = spacing ?? PullApart.spacing(for: canvasSize)
+        let depth = step * Double(PullApart.pullOutSteps)
+        let box = children[index].localBounds.standardized.insetBy(dx: -1, dy: -1)
+        let riding = children.enumerated().filter { other, sibling in
+            other > index && sibling.isVisible && box.contains(sibling.localBounds.standardized)
+        }.map(\.element.id)
+        keepInSpace(groupID: root)
+        if setID != root { keepInSpace(groupID: setID) }
+        var targets: [Target] = [
+            Target(root, .rotationX, PullApart.tip), Target(root, .rotationY, PullApart.swing),
+            Target(root, .depth, PullApart.pushBack(for: canvasSize)),
+        ]
+        targets += ([piece] + riding).map { Target($0, .depth, depth, lastsMS: PullApart.pieceMS) }
+        move(targets, atDocumentTimeMS: ms)
+    }
+
     /// Whether Simplify applies: a group with something in it.
     public func canSimplify(groupID: UUID) -> Bool { canPullApart(groupID: groupID) }
 
@@ -282,7 +582,9 @@ extension PhotonzDocument {
     /// line of words still showing grows by `typeScale` from its left edge,
     /// keeping the line it sits on.
     public mutating func simplify(groupID: UUID, hiding: Set<UUID>,
-                                  typeScale: Double = Simplify.typeScale) {
+                                  typeScale: Double = Simplify.typeScale,
+                                  measure: ((TextContent) -> CGFloat)? = nil,
+                                  plate: LumaField? = nil) {
         guard canSimplify(groupID: groupID), let group = layer(id: groupID),
               let children = group.group?.children else { return }
         let body = children.first.flatMap {
@@ -294,15 +596,41 @@ extension PhotonzDocument {
             hidden.formUnion(piece.selfAndDescendants.map(\.id))
             updateLayer(id: piece.id) { $0.isVisible = false }
         }
+        // Every group of siblings in the set, the set's own included, lays
+        // its words out together, so no line grows into the one beside it.
+        guard let now = layer(id: groupID) else { return }
+        let holders = [now] + now.selfAndDescendants.dropFirst().filter(\.isGroup)
         let scale = CGFloat(typeScale)
-        for piece in inside where piece.text != nil && !hidden.contains(piece.id) && piece.isVisible {
-            updateLayer(id: piece.id) { layer in
-                guard var text = layer.text else { return }
-                text.fontSize *= scale
-                layer.content = .text(text)
-                let old = layer.frame
-                layer.frame = CGRect(x: old.minX, y: old.midY - old.height * scale / 2,
-                                     width: old.width * scale, height: old.height * scale)
+        let capture = body.flatMap { id in children.first { $0.id == id } }?.frame
+        for holder in holders {
+            // The capture is read in the set's own points; a group inside the
+            // set has its pieces' frames measured from its own corner.
+            var corner = CGPoint.zero
+            var up: UUID? = holder.id
+            while let id = up, id != groupID, let layer = layer(id: id) {
+                corner.x += layer.frame.minX; corner.y += layer.frame.minY
+                up = parentID(of: id)
+            }
+            let plain: ((CGRect, [CGRect]) -> Bool)? = plate.flatMap { plate in
+                capture.map { frame in
+                    { rect, lifted in
+                        Simplify.isPlain(plate, drawnAt: frame, inside: rect.offsetBy(dx: corner.x, dy: corner.y),
+                                         excluding: lifted.map { $0.offsetBy(dx: corner.x, dy: corner.y) })
+                    }
+                }
+            }
+            guard let siblings = layer(id: holder.id)?.group?.children else { continue }
+            let growing = Set(siblings.filter { $0.text != nil && $0.isVisible }.map(\.id))
+            let ignoring: Set<UUID> = holder.id == groupID ? Set(body.map { [$0] } ?? []) : []
+            let plan = Simplify.layout(siblings, growing: growing, ignoring: ignoring, scale: scale,
+                                       measure: measure, isPlain: plain)
+            for (id, grown) in plan {
+                updateLayer(id: id) { layer in
+                    guard var text = layer.text else { return }
+                    text.fontSize *= grown.scale
+                    layer.content = .text(text)
+                    layer.frame = grown.frame
+                }
             }
         }
     }
@@ -336,4 +664,11 @@ extension PhotonzDocument {
         }
         return (groupID, made)
     }
+}
+
+extension Layer {
+    /// Whether this piece is a line of words: real text, or a run of text a
+    /// rebuild lifted and has not read yet. Words ride the box they lie on
+    /// when a set comes apart, rather than standing off it.
+    var isWords: Bool { text != nil || isARunOfText == true }
 }

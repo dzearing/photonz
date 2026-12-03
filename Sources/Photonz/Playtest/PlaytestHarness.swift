@@ -8956,6 +8956,7 @@ private final class Run {
             case .rebuildAsPieces:
                 if let id = editor.selectedLayerID { editor.rebuildAsPieces(id: id) }
             case .pullApart: editor.pullApart()
+            case .pullOut: editor.pullOut()
             case .putBackTogether: editor.putBackTogether()
             case .simplifyPieces: editor.simplifyPieces()
             case .turnIntoText:
