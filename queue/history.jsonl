@@ -20306,7 +20306,7 @@
 {"t":"2026-11-30T21:36:34.563Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-11-30T21:38:17.437Z","ev":"task_note","id":"reel-lab-batch-3-five-more-microsoft-product-ads"}
 {"t":"2026-11-30T21:38:25.886Z","ev":"task_done","id":"reel-lab-batch-3-five-more-microsoft-product-ads","from":"in_progress","note":"Eight private spec ads on the Reels page, graded by one judge against Microsoft's own films: Copilot Cowork A 4, B 3.5, C 4.5 (built first, one at a time, each posted as it passed, then revised on a first judge's notes); re-cuts Copilot 5 (batch 2 4.5), Teams 5 (3.5), OneDrive 4.5 (ties 4.5, reported), Office 5 (3.5), Outlook 4.5 (3); batch 4.5 of 10 vs 3.8. Each re-cut's music answers the user's note (Teams jingle motif in 0.86 of phrases, OneDrive G major from bar one, Office steady 124 groove, Outlook shaped warm trance). Every ad passes the blink and type bars; music one generation each with the hit on the reveal; six Listen rounds under the picture (Office's takes too close to pair). Filed the push-blink bug (p1, reproduced), a vanished-documents question (p2) and batch 4; gaps folded into their tasks. Audit: queue/audits/2026-11-30-reel-lab-3/README.md and 2026-11-30-reel-lab-3.json (3df097b88)."}
-{"t":"2026-11-30T21:38:45.874Z","ev":"task_started","id":"gradient-word-s-colours-keep-flowing-for-as-long","title":"Gradient Word's colours keep flowing for as long as the title is up, with speed and direction you can set","priority":"p1-high"}
+{"t":"2026-11-30T21:38:45.874Z","ev":"task_started","id":"gradient-word-s-colours-keep-flowing-for-as-long","title":"Gradient Word's colours keep flowing for as long as the title is up, with speed and direction you can set","priority":"p1-high","repeats":1,"until":"2026-11-30T21:38:45.874Z","rolledUp":true}
 {"t":"2026-11-30T23:38:31.398Z","ev":"task_walks","id":"gradient-word-s-colours-keep-flowing-for-as-long","walks":["gradient-word-colours-keep-flowing-walk"]}
 {"t":"2026-11-30T23:38:42.331Z","ev":"task_note","id":"gradient-word-s-colours-keep-flowing-for-as-long"}
 {"t":"2026-11-30T23:38:42.408Z","ev":"task_note","id":"gradient-word-s-colours-keep-flowing-for-as-long"}
@@ -20961,3 +20961,15 @@
 {"t":"2026-12-02T20:58:34.637Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
 {"t":"2026-12-02T20:58:43.781Z","ev":"task_created","id":"pieces-lifted-from-an-app-move-like-real-things","priority":"p1-high","title":"Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them"}
 {"t":"2026-12-02T20:58:50.677Z","ev":"task_resequenced","id":"pieces-lifted-from-an-app-move-like-real-things","from":4070,"to":10}
+{"t":"2026-12-02T18:59:14.553Z","ev":"loop_reloaded","from":"006c47e1505e","to":"d55944a9bf3d"}
+{"t":"2026-12-02T18:59:14.675Z","ev":"loop_started","pid":8405}
+{"t":"2026-12-02T18:59:14.723Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
+{"t":"2026-12-02T23:12:27.812Z","ev":"sweep_pass","walks":949,"seconds":15192,"resumed":true,"answered":1233,"parts":4,"passed":1204,"failed":29,"complete":true,"total":1233}
+{"t":"2026-12-02T23:12:28.025Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high"}
+{"t":"2026-12-02T23:12:58.584Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T01:49:02.342Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
+{"t":"2026-12-03T01:49:02.411Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
+{"t":"2026-12-03T01:49:02.481Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
+{"t":"2026-12-03T01:49:02.550Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
+{"t":"2026-12-03T01:49:02.619Z","ev":"task_walks","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","walks":["rebuild-as-pieces-walk"]}
+{"t":"2026-12-03T01:49:02.689Z","ev":"task_pending","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","from":"in_progress","note":"Pass 2: real text 85.1/93.6/95.4% (bar 90; editor short), Simplify shipped (97993cedf, walk ok at Next defaults). Still open: editor to 90% (bold headings, labels on thumbnails/sliders), dark cards within 3 levels as shapes, capture-time accessibility structure, reel remake carrying a card, weight on light-on-dark captures."}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.351Z",
-  "updated": "2026-12-02T20:58:34.379Z",
+  "updated": "2026-12-03T01:49:02.688Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'rather than showing screenshots of the thing, they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc.'\n\nWhat exists (checked, not run): Separate into Layers (Sources/PhotonzCore/AppCommands.swift:838, needs a picture layer) splits a picture; find_elements and the redline code read element boxes off pixels; layers turn about X and Y and sit at a depth under one camera (Space3D.swift, SceneCamera). Not found: no capture of another app's accessibility tree in Sources (grep AXUIElement only hits Photonz's own playtest/catalog code), no rebuild of words as editable text from a capture. Vision text recognition is already used elsewhere in the app (redline, OCR); reuse it.\n\nThe study audit queue/audits/2026-12-01-product-shots-study.md row 9 says the references show 'simplified UI, bigger type, perfectly sharp at any angle' and called it content, not a feature; the user now says it is the feature. Traps: do not fake it by cutting the screenshot into rectangles (still blurry when enlarged, words not editable); do not hard-code any one app's layout; fonts not on the Mac fall back to SF Pro and say so. Accessibility needs the Accessibility grant: ask once per launch at most (memory: no permission prompt loops), and fall back to pixels when denied. Pairs with photonz-renders-a-lit-scene-one-light-real-shado (the pieces are what gets lit) and feeds every-reel-lab-ad-shows-its-references-beside-it (our own material).",
@@ -62,9 +62,37 @@
     {
       "t": "2026-12-02T20:58:34.378Z",
       "note": "2026-12-02 user: wants this native; reference is the user's reference reel ~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4 (made outside Photonz with the kit now in plugin/skills/photonz/demo-reel/). Lessons the user enforced in review: a piece lifted off its screen leaves an EMPTY spot (the plate under it filled with the surface colour), never a clone behind it; a cut piece takes the real control's corner radius (a square crop showed when the @ panel lifted); crops stop exactly at the piece's edge (a menu cut wide carried a sliver of the overlapping submenu)."
+    },
+    {
+      "t": "2026-12-02T23:12:28.020Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T01:49:02.340Z",
+      "note": "Pass 2 shipped 9b9e2344a + 97993cedf. Real text editor / Settings / web app 77.0/78.7/77.2% -> 85.1/93.6/95.4% (63/74, 44/47, 331/347 words; Scripts/pieces/measure.mjs, captures in .build/pieces-captures). Read lines 1.5 px at 3x vs capture 4.4-4.7 on all nine samples. 1x error 0.59/1.90/4.71 of 255 (web rose from 2.0: 35 more labels are retyped words, not the capture's pixels). Changes: runs step off their own letters (LayerSeparator.stepOut, 11 of 39 Settings labels used to stay in the capture); icon/chevron split off labels (TextRunSweep.splittingOffALeadingIcon); 72-dpi Retina captures read as 2x when 2x reads clearly more (TextReader.readPage checkingForRetina); one line one weight (holdEachLineToOneWeight); spaced capitals keep their spacing (trackingToFill). Layer > Simplify shipped (simplify_pieces, SimplifyPiecesTests, walk rebuild-as-pieces-walk ok at Next defaults, 6 real pictures). Full suite green twice."
+    },
+    {
+      "t": "2026-12-03T01:49:02.409Z",
+      "note": "Chose count-only for the Retina check over also switching when the 1x type reads 20 pt or more, because on Settings 2x read the same count and came back worse against the capture (error 1.9 -> 3.3, rows narrower, headings a weight light). Chose NOT to hold a whole kind of label to its weight at the lower bar (tried, reverted): on Settings it dragged row labels up to the headings' Semibold."
+    },
+    {
+      "t": "2026-12-03T01:49:02.479Z",
+      "note": "On the user's 2026-12-02 review notes: (1) a lifted piece leaves an empty spot: yes, every lifted run and box leaves the capture patched with its surface colour or ramp, never a clone; a piece that stays in the capture is the one exception (it was never lifted). (2) corner radius: boxes come out as rounded shapes or cut along their own island, so a card keeps its corners; not re-checked on a menu this pass. (3) crops stop at the edge: a run's cut can now step up to 4 px past its margin when the band against it is not one colour; it never steps into another run, but a hairline that is not a run could ride along. Not seen on the three captures."
+    },
+    {
+      "t": "2026-12-03T01:49:02.548Z",
+      "note": "left rough (part of this task's 'matching font' item, no new task): light-on-dark captures read a weight heavy (Settings row labels Semibold where the window draws Regular; the capture's text is drawn with font smoothing, the reader's faces without). Simplify grows words but not their boxes (Save Changes fills its button). Editor still under 90%: bold heading Position & Size never comes out (the ink sweep misses its first letters, so its band is always on letters), labels on a thumbnail or slider (Background, Width, Fill) are never runs."
+    },
+    {
+      "t": "2026-12-03T01:49:02.617Z",
+      "note": "walks rebuild-as-pieces-walk -> rebuild-as-pieces-walk"
+    },
+    {
+      "t": "2026-12-03T01:49:02.687Z",
+      "note": "Pass 2: real text 85.1/93.6/95.4% (bar 90; editor short), Simplify shipped (97993cedf, walk ok at Next defaults). Still open: editor to 90% (bold headings, labels on thumbnails/sliders), dark cards within 3 levels as shapes, capture-time accessibility structure, reel remake carrying a card, weight on light-on-dark captures."
     }
   ],
-  "started": "2026-12-02T17:48:09.926Z",
+  "started": "2026-12-02T23:12:28.019Z",
   "walks": [
     "rebuild-as-pieces-walk"
   ]
