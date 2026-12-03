@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-03T08:58:56.122Z",
+  "updated": "2026-12-03T09:00:08.695Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -74,6 +74,10 @@
     {
       "t": "2026-12-03T08:58:56.121Z",
       "note": "2026-12-03, seen by lit-scene pass 3: run 47049334063 (c0f6ffa66) slice 1 still fails ZoomGlideTests fineTypeStaysSteady (keyed Scale easeInOut shimmer 8.0 vs 0.6; linear at 1.5x shimmer 111, jerk 138 vs 4.35) and everyFrameIsALittleBiggerThanTheLast (1.5x edge error 0.92 vs 0.1); the same suite passes locally in Scripts/test.sh. My commit touches SceneLighting only (lit documents), not this path."
+    },
+    {
+      "t": "2026-12-03T09:00:08.694Z",
+      "note": "2026-12-03, seen by rebuild-as-pieces pass 4: run 47059660664 (319e98c7a) slice 2 still fails ZoomGlideTests (everyFrameIsALittleBigger zoom window edge 0.198 and 1.5x 0.884 vs 0.1; theSoftenedWayStillGlides neighbour ratio 1.333 vs 1.25; fineTypeStaysSteady shimmer 53/213/106 vs 0.6) and also VectorArtTests anSVGFillingA4KFrameIsAsSharpAsOneDrawnThere softRamp 0 >= 8 (a blank 4K frame, reads like the runner's Metal failing again). Not touched by this task."
     }
   ]
 }

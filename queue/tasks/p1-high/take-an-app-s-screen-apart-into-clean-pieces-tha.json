@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 8,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.351Z",
-  "updated": "2026-12-03T04:09:52.550Z",
+  "updated": "2026-12-03T09:41:22.281Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'rather than showing screenshots of the thing, they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc.'\n\nWhat exists (checked, not run): Separate into Layers (Sources/PhotonzCore/AppCommands.swift:838, needs a picture layer) splits a picture; find_elements and the redline code read element boxes off pixels; layers turn about X and Y and sit at a depth under one camera (Space3D.swift, SceneCamera). Not found: no capture of another app's accessibility tree in Sources (grep AXUIElement only hits Photonz's own playtest/catalog code), no rebuild of words as editable text from a capture. Vision text recognition is already used elsewhere in the app (redline, OCR); reuse it.\n\nThe study audit queue/audits/2026-12-01-product-shots-study.md row 9 says the references show 'simplified UI, bigger type, perfectly sharp at any angle' and called it content, not a feature; the user now says it is the feature. Traps: do not fake it by cutting the screenshot into rectangles (still blurry when enlarged, words not editable); do not hard-code any one app's layout; fonts not on the Mac fall back to SF Pro and say so. Accessibility needs the Accessibility grant: ask once per launch at most (memory: no permission prompt loops), and fall back to pixels when denied. Pairs with photonz-renders-a-lit-scene-one-light-real-shado (the pieces are what gets lit) and feeds every-reel-lab-ad-shows-its-references-beside-it (our own material).",
@@ -118,9 +118,17 @@
     {
       "t": "2026-12-03T04:09:52.549Z",
       "note": "Pass 3 shipped capture-time accessibility structure (deff4118a): Settings live shot 100% real text vs 86% without, dark cards lifted. Still open: editor capture to 90% real text (85.1%), reel remake carrying a card, light-on-dark weight."
+    },
+    {
+      "t": "2026-12-03T08:59:40.229Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T09:41:22.280Z",
+      "note": "Pass 4, on the USER NOTE (one element pulled off the dialog): reproduced on the shipped reel. Cause: Rebuild leaves a FLAT set, Pull Apart moved every piece forward by one 4% step, so words, switch and keys stayed one sheet a hair off the capture and only the carried switch visibly left. Fix: a piece stands one step forward of every sibling whose box holds it (card, row on card, words on row = three planes), the step is 8% of the long side, and in a video the pieces peel off in turn (each level 150 ms after the one it sits on, a 300 ms wave top to bottom, 700 ms each, 2.45 s whole); Put Back reverses it (words land first, the set turns flat last). Also a clicked window's capture now keeps its structure when it lands on a video's timeline (sidecar read, ScreenStructure.kept), so the dark Settings cards come out in a video too."
     }
   ],
-  "started": "2026-12-03T01:59:53.603Z",
+  "started": "2026-12-03T08:59:40.228Z",
   "walks": [
     "rebuild-as-pieces-walk",
     "rebuild-a-live-window-walk"
