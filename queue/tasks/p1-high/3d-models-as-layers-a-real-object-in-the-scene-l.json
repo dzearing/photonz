@@ -1,0 +1,37 @@
+{
+  "id": "3d-models-as-layers-a-real-object-in-the-scene-l",
+  "title": "3D models as layers: a real object in the scene, lit by the scene light, under the one camera, with a screen that plays your recording",
+  "goal": "Product films put real 3D objects on the set: a laptop or phone whose screen plays the app, a logo or a headline extruded into a solid, abstract shapes that turn and catch the light. Let a person or an agent bring a 3D model into a picture or video as a layer, turn and move it in space like any other layer, light it with the scene light, and put a picture or a recording on one of its surfaces.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 14,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T13:11:35.088Z",
+  "updated": "2026-12-03T13:11:40.461Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): no mesh support anywhere in Sources (no USDZ, glTF, ModelIO, SceneKit, RealityKit). The lit scene shipped 2026-12-03 as 2.5D in Core Image: a scene light keyed on the Camera row, cast shadows by depth, Material effect (MaterialShading.swift) that lights a flat layer as a rounded solid from its own coverage; props are flat shapes lit that way; its study planned a distance-field kernel for props. Traps: one camera and one light (Space3D.swift SceneCamera and the scene light) drive the model render, never a second scene; PhotonzCore stays pure (the model layer holds a file ref and settings; meshes and textures live in PhotonzRender like ImageStore); no Apple hardware models bundled (trademark and licence); memory: load a model's meshes only while its layer is visible. Related: photonz-renders-a-lit-scene-one-light-real-shado (done), a-window-turned-in-space-reads-as-a-lit-glass-sl.",
+  "acceptance": [
+    "Study first, measured, in the audit: which file kinds a person will bring (USDZ, glTF and GLB, OBJ), and which way to draw them inside the existing scene: Apple's RealityKit or SceneKit drawn offscreen per model layer into a picture that composites like any other layer, or Metal directly. The lit scene study (queue/audits/2026-12-03-lit-scene-study.md) ruled RealityKit out for the UI because it would need a second scene model and camera; a model layer is different, since only the model is drawn there, from the one camera's position and the one scene light passed in each frame. Measure frame time for a 1080p shot with one textured model of about 100k triangles plus twelve picture layers (playback keeps 30 fps), memory, and how a model's own lights and materials (PBR) are kept or replaced.",
+    "Reproduce the gap first: the Designer reference beat and our lit product shot (24 of 45 today) have no object with real geometry; score them on the nine ingredients before and after.",
+    "A model layer at Next defaults: Add from the add menu or by dropping a file; it sits at a depth, turns about every axis with the same handles and keys as any 3D-turned layer, is lit by the scene light with its shadow landing on the layers behind it, blurs by depth of field, and carries the layer effects that make sense (opacity, motion blur, colour grade).",
+    "Any surface of a model can show a picture or a video clip (a laptop's screen plays a recording, frame accurate in playback and export), picked from a list of the model's materials.",
+    "Words and shapes can be extruded into a solid (depth, bevel, material), drawn by the same model renderer, so a title or logo can be a 3D object.",
+    "An agent reaches it: add a model from a file, set its turn, depth, material and screen content, extrude a text or shape layer; read_document lists it.",
+    "Nothing is bundled that we do not have the rights to: no stored device models in the app, and the audit names the licence of any model used in a reel. A model made from words is only in scope if a local model can make one with a licence that allows it; otherwise filed as its own task.",
+    "A reel on the Reels page, private: a model turning on the lit set with a recording on its screen, an extruded headline, contact sheet and audit with every number. Scripts/test.sh green and a perf note for the composite path.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T13:11:35.090Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-03T13:11:40.460Z",
+      "note": "seq 268.75 -> 14"
+    }
+  ]
+}
