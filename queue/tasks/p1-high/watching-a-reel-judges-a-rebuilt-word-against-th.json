@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:09:41.516Z",
-  "updated": "2026-12-03T13:37:18.496Z",
+  "updated": "2026-12-03T18:47:12.808Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on the probe (main 634fe9f0f): new_video d1 8 s; add_clip queue/audits/2026-12-02-rebuild-live-0-settings-shot.png seconds 0 lengthSeconds 8; run_command rebuild_as_pieces {layers:[clip]}; run_command pull_apart {layers:[group], seconds:1}; put_back_together seconds 5; set_light on; watch_video {document:d1} -> 33 problems like '\"Capture Shortcuts\" is hard to read over what is behind it at 4.00 s: 1.0:1 at its worst (bar 4.5:1).' The frame at 4 s (queue/audits/2026-12-03-sizzle-eval-contrast-false-alarm-4s.png) shows Capture Shortcuts white on the dark panel. Six of seven builders in the sizzle eval hit the same lines and had to judge by eye; their guess was that each lifted word is measured against its own copy on the plate underneath. Found by a-sizzle-reel-skill-how-an-agent-plans-paces-and.",
@@ -39,7 +39,37 @@
     {
       "t": "2026-12-03T13:37:18.495Z",
       "note": "seq 30 -> 40"
+    },
+    {
+      "t": "2026-12-03T17:44:25.073Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T18:07:58.370Z",
+      "note": "Reproduced on the probe (main cfd18cc7c): the repro gives 40 problems, 39 'hard to read' at 4.00 s, most at 1.0:1. Cause is NOT the copy on the plate: watch_video draws each word alone with the old 'only:' render, which takes the layer out of its group (detachedLayer moves only its origin), so the set's Pull Apart turn (rotationX 10, rotationY 26, depth -640) is lost and the word's letters land where the frame has none. Same scene in a unit test: old path worst 1.02 typical 1.02; in-place path passes. Watching 0 to 0.9 s (set still flat) gave no 1.0 readings, which agrees."
+    },
+    {
+      "t": "2026-12-03T18:07:58.453Z",
+      "note": "Fix: VideoWatch.lettersAlone keeps the word in place inside its groups (others hidden, groups' own background and shadows off, light off), used by AgentWatchWork.letters; one frame per read moment is reused. Off the beat: VideoWatch.arrivesWithItsPicture marks a word with no time of its own that comes on within a frame of its timed group when that group holds a picture; Measured.withTheirPicture skips its beat judgement. Chose 'the group holds a picture' over 'any group' because a title is a timed group of lines with no picture, and its beat must still be judged."
+    },
+    {
+      "t": "2026-12-03T18:47:12.580Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-03T18:47:12.652Z",
+      "note": "Verified on the probe (commit 8dcea41de): repro (rebuild, pull apart 1 s, put back 5 s, light on) went from 40 problems with 33+ at 1.0:1 to 21; every white label reads 10 to 12:1 (Capture Shortcuts 1.0 -> 11.1). Still reported, honestly: the 'Another Photonz answers' grey labels (#A3A2A0) read 3.2 to 3.7 because the scene light darkens them in the frame (5.2 with the light off; frame pixels peak at L 0.28 vs the colour's 0.36), and 'Window' at 2.4 because at 4 s it has drifted over a light lilac button piece. Second fix found on the way: small type was read at 640 px wide, where strokes blend with the ground (light grey 19 pt read 3.0 to 3.8 vs a true 5.2); now read at export size or twice it, only in the box round the letters."
+    },
+    {
+      "t": "2026-12-03T18:47:12.723Z",
+      "note": "Acceptance: (1) white words that read clearly no longer reported, see above; (2) white on white still reported: unit test 'A white word on a white set turned in space is still hard to read' plus 'Window' over lilac in the app; (3) a set added at 1.13 s with beats every 0.5 s: 0 of 42 words judged against the beat (unit tests arrivesWithItsPicture, withItsPictureIsNotOffTheBeat); (4) TypeContrastInPlaceTests covers a lifted word over its own copy on the plate, flat and turned. The task note's guess (word over its copy offset by parallax) does not occur in a real rebuild, which fills the plate behind lifted words; a word beside a visible copy of itself would still read as doubled, and that is left reported. Full Scripts/test.sh green. No audit: an agent tool reading, no surface a person tries. left rough: the set's own arrival over nothing (not a cut) is judged nowhere against the beat; nobody has asked for it, so no task."
+    },
+    {
+      "t": "2026-12-03T18:47:12.806Z",
+      "note": "watch_video now reads each rebuilt word in place inside its turned set (VideoWatch.lettersAlone), reads small type at export size or 2x in the box round its letters, and no longer judges words that arrive with their picture against the beat. Repro on the probe: white labels 1.0 -> 10 to 12:1; what stays flagged is real (light-dimmed grey, a label over a lilac button). Unit tests in VideoWatchTests and TypeContrastInPlaceTests; full suite green; commit 8dcea41de."
     }
   ],
-  "walks": []
+  "walks": [],
+  "started": "2026-12-03T17:44:25.072Z",
+  "completed": "2026-12-03T18:47:12.807Z"
 }

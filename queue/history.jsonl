@@ -21256,3 +21256,18 @@
 {"t":"2026-12-03T17:43:21.938Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
 {"t":"2026-12-03T17:43:22.017Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
 {"t":"2026-12-03T17:43:30.438Z","ev":"task_done","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","from":"in_progress","note":"All 5 checks met. This pass: Rebuild lifts panels and pills off photo and map captures (BusyGroundBoxes + MembraneFill, Rebuild only): Squoosh compare view 0 -> 11 boxes with the Edit panel whole, Airbnb map 0 -> all 6 price pills carrying their prices, plate filled smoothly behind; 0.75 s / 0.3 s on the release probe. Unit + render tests, full Scripts/test.sh green, rebuild-as-pieces-walk ok; before/after reels on the Reels page (map ones private)."}
+{"t":"2026-12-03T17:44:25.078Z","ev":"task_started","id":"watching-a-reel-judges-a-rebuilt-word-against-th","title":"Watching a reel judges a rebuilt word against the word itself, not what is behind it","priority":"p1-high"}
+{"t":"2026-12-03T18:03:24.726Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T18:07:58.372Z","ev":"task_note","id":"watching-a-reel-judges-a-rebuilt-word-against-th"}
+{"t":"2026-12-03T18:07:58.455Z","ev":"task_note","id":"watching-a-reel-judges-a-rebuilt-word-against-th"}
+{"t":"2026-12-03T18:16:25.863Z","ev":"task_note","id":"3d-models-as-layers-a-real-object-in-the-scene-l"}
+{"t":"2026-12-03T18:16:25.948Z","ev":"task_resequenced","id":"3d-models-as-layers-a-real-object-in-the-scene-l","from":120,"to":5}
+{"t":"2026-12-03T18:16:26.029Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-03T18:18:54.526Z","ev":"task_created","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","priority":"p1-high","title":"Music and sound in depth: dozens of sub-genres and soundscapes (abstract piano, low drones, wind, a quiet beach), each one heard and checked"}
+{"t":"2026-12-03T18:18:54.650Z","ev":"task_resequenced","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":100,"to":3}
+{"t":"2026-12-03T18:18:54.741Z","ev":"task_resequenced","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","from":325,"to":8}
+{"t":"2026-12-03T18:18:54.825Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T18:47:12.582Z","ev":"task_walks","id":"watching-a-reel-judges-a-rebuilt-word-against-th","walks":[]}
+{"t":"2026-12-03T18:47:12.654Z","ev":"task_note","id":"watching-a-reel-judges-a-rebuilt-word-against-th"}
+{"t":"2026-12-03T18:47:12.725Z","ev":"task_note","id":"watching-a-reel-judges-a-rebuilt-word-against-th"}
+{"t":"2026-12-03T18:47:12.809Z","ev":"task_done","id":"watching-a-reel-judges-a-rebuilt-word-against-th","from":"in_progress","note":"watch_video now reads each rebuilt word in place inside its turned set (VideoWatch.lettersAlone), reads small type at export size or 2x in the box round its letters, and no longer judges words that arrive with their picture against the beat. Repro on the probe: white labels 1.0 -> 10 to 12:1; what stays flagged is real (light-dimmed grey, a label over a lilac button). Unit tests in VideoWatchTests and TypeContrastInPlaceTests; full suite green; commit 8dcea41de."}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-03T14:24:34.510Z",
+  "updated": "2026-12-03T18:03:24.725Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -103,6 +103,10 @@
     {
       "t": "2026-12-03T14:24:34.509Z",
       "note": "still red on run 47102659489 (commit 634fe9f0f, 2026-12-03 12:30Z, slice 2): ZoomGlideTests everyFrameIsALittleBiggerThanTheLast (worstEdgeError 0.92 and 1.19 vs 0.1) and fineTypeStaysSteady (shimmer 71 to 213 vs 0.6), plus SceneLightGlideTests push-in shadow worstJerk 427.7 vs 0.4; all pass locally on this Mac (Scripts/test.sh green 2026-12-03 06:30 local)"
+    },
+    {
+      "t": "2026-12-03T18:03:24.724Z",
+      "note": "run 47148836801 (commit 3b2fa9502, 2026-12-03 ~17:00Z): slice 2 still the ZoomGlideTests shimmer/edge failures; slice 3 now ALSO fails two export tests with AVFoundation -11800 / OSStatus -19092 on the runner: VideoExportBudgetTests.swift:484 'A recording with sound on it exports all the way through, sound and all' and RecordingFileWriterTests.swift:322 'Its export keeps the colours a sRGB file can hold' (both .didNotFinish). Slice 2's log also shows 'Error: command buffer exited with error status' repeatedly, so a GPU fault on the runner may be the shared cause. Seen by watching-a-reel-judges-a-rebuilt-word-against-th, which touches neither."
     }
   ]
 }
