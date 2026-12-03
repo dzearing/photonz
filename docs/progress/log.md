@@ -23920,3 +23920,14 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - New Layer > Pull Out (pull_out): one card forward whole with everything on it.
 - One-line words in a scaling group scale with it (no ellipsis after resizing a rebuilt set).
 - Next: the same task stays open for panels and pills on light web captures (LayerSeparator box sweep), and the rebuild's dropped spaces / skipped runs.
+
+## 2026-12-03 — Rebuild lifts panels and pills off photos and maps
+
+- Rebuild as Pieces on a capture with no flat page (Squoosh's compare view over
+  a photo, an Airbnb map) found no boxes, so prices lifted off blank pills.
+  New Rebuild-only pass: `BusyGroundBoxes` (flat patches shaped like things,
+  stacked rows as one panel) and `MembraneFill` (smooth fill behind them).
+  Squoosh 0 -> 11 boxes, map 0 -> 8; 0.75 s / 0.3 s on the release probe.
+- Closes a-rebuilt-screen-stays-whole-and-readable-when-i. Follow-up filed:
+  rebuild-lifts-every-word-of-a-line-so-no-part-of (p2).
+- Open: translucent pills over a photo are still not one paint and stay.
