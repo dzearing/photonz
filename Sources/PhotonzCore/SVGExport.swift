@@ -548,6 +548,8 @@ public enum SVGExport {
                 return .beyondSVG("it wears a glow")
             case .grain:
                 return .beyondSVG("it wears grain")
+            case .material:
+                return .beyondSVG("it is lit as a solid")
             case .colorGrade(let grade):
                 guard grade.paints else { continue }
                 return .beyondSVG("it wears a color grade")

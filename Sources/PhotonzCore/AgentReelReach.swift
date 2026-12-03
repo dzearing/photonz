@@ -407,7 +407,7 @@ extension AgentTools {
             ]) { $1 })),
         AgentTool(
             name: "set_effect",
-            description: "Change an effect added with run_command add_effect, as its row in the panel does: grain's amount, motion blur's shutter, a glow's colour, size, softness and strength, a blur's radius and whether it blurs the layer or what is behind it. effect counts from 0 in read_document's effects. One undo step.",
+            description: "Change an effect added with run_command add_effect, as its row in the panel does: a material's finish and roundness, grain's amount, motion blur's shutter, a glow's colour, size, softness and strength, a blur's radius and whether it blurs the layer or what is behind it. effect counts from 0 in read_document's effects. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The layer's id from read_document."],
@@ -421,6 +421,10 @@ extension AgentTools {
                 "opacity": ["type": "number", "minimum": 0, "maximum": 100, "description": "Glow: how strong, in percent."],
                 "behind": ["type": "boolean", "description": "Blur: true blurs what is behind the layer (frosted glass), false the layer itself."],
                 "zoom": ["type": "number", "minimum": 100, "maximum": 150, "description": "Blur behind: how much bigger what is behind is drawn, in percent."],
+                "finish": ["type": "string", "enum": .array(MaterialFinish.allCases.map { .string($0.rawValue) }),
+                           "description": "Material: what the solid is made of, lit by the scene light (set_light)."],
+                "roundness": ["type": "number", "minimum": -1, "maximum": 400,
+                              "description": "Material: how far in from the edge the surface curves, in points; -1 curves the whole shorter half (a circle becomes a sphere)."],
             ], required: ["layer", "effect"])),
     ]
 
@@ -504,13 +508,20 @@ extension AgentTools {
                 guard case .hex(let hex)? = AgentInk(said) else { return fail("color is \(said); give a colour as #RRGGBB.") }
                 color = hex
             }
-            let change = AgentEffectChange(
+            var change = AgentEffectChange(
                 layer: layer ?? "", index: args["effect"]?.intValue ?? 0, on: args["on"]?.boolValue,
                 amount: args["amount"]?.doubleValue, shutter: args["shutter"]?.doubleValue,
                 radius: args["radius"]?.doubleValue, size: args["size"]?.doubleValue, colorHex: color,
                 opacity: args["opacity"]?.doubleValue.map { $0 / 100 }, behind: args["behind"]?.boolValue,
                 zoom: args["zoom"]?.doubleValue)
-            guard !change.changesNothing else { return fail("say what changes: on, amount, shutter, radius, size, color, opacity, behind or zoom.") }
+            if let word = args["finish"]?.stringValue {
+                guard let finish = MaterialFinish(rawValue: word) else {
+                    return fail("there is no finish called \(word). The finishes are \(MaterialFinish.allCases.map(\.rawValue).joined(separator: ", ")).")
+                }
+                change.finish = finish
+            }
+            change.roundness = args["roundness"]?.doubleValue
+            guard !change.changesNothing else { return fail("say what changes: on, amount, shutter, radius, size, color, opacity, behind, zoom, finish or roundness.") }
             return .success(.setEffect(document: document, change: change))
         default:
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
@@ -586,6 +597,10 @@ public struct AgentEffectChange: Hashable, Sendable {
     public var opacity: Double?
     public var behind: Bool?
     public var zoom: Double?
+    /// Material: what it is made of.
+    public var finish: MaterialFinish?
+    /// Material: how far in from the edge it curves, in points.
+    public var roundness: Double?
 
     public init(layer: String, index: Int, on: Bool? = nil, amount: Double? = nil, shutter: Double? = nil,
                 radius: Double? = nil, size: Double? = nil, colorHex: String? = nil, opacity: Double? = nil,
@@ -605,7 +620,7 @@ public struct AgentEffectChange: Hashable, Sendable {
 
     var changesNothing: Bool {
         on == nil && amount == nil && shutter == nil && radius == nil && size == nil && colorHex == nil
-            && opacity == nil && behind == nil && zoom == nil
+            && opacity == nil && behind == nil && zoom == nil && finish == nil && roundness == nil
     }
 }
 
@@ -625,7 +640,19 @@ extension LayerStyle {
         func refuse(_ fields: [(String, Bool)]) -> String? {
             fields.first { $0.1 }.map { "\(title) has no \($0.0)." }
         }
+        if effect.kind != .material,
+           let words = refuse([("finish", change.finish != nil), ("roundness", change.roundness != nil)]) { return fail(words) }
         switch effect {
+        case .material(var material):
+            if let words = refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("radius", change.radius != nil),
+                                   ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                                   ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
+            if let finish = change.finish { material.finish = finish }
+            if let roundness = change.roundness {
+                material = MaterialEffect(finish: material.finish, roundness: roundness < 0 ? nil : roundness, isOn: material.isOn)
+            }
+            if let on = change.on { material.isOn = on }
+            style.effects[change.index] = .material(material)
         case .grain(var grain):
             if let words = refuse([("shutter", change.shutter != nil), ("radius", change.radius != nil), ("size", change.size != nil),
                                    ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
@@ -745,6 +772,10 @@ extension AgentDocumentRead {
         public var gradeExposure: Double?
         public var gradeContrast: Double?
         public var gradeSaturation: Double?
+        /// A material's finish (matte, glossy, frosted) and its curve in
+        /// points, nil where it curves the whole of its shorter half.
+        public var finish: String?
+        public var roundness: Double?
     }
 
     public static func sound(of layer: PhotonzCore.Layer) -> Sound? {
@@ -775,6 +806,11 @@ extension AgentDocumentRead {
     public static func effectSettings(of layer: PhotonzCore.Layer) -> [EffectSettings]? {
         let list: [EffectSettings] = layer.style.effects.enumerated().compactMap { index, effect in
             switch effect {
+            case .material(let material):
+                var read = EffectSettings(effect: index, kind: "material", on: material.isOn ? nil : false)
+                read.finish = material.finish.rawValue
+                read.roundness = material.roundness.map(tidy)
+                return read
             case .grain(let grain):
                 return EffectSettings(effect: index, kind: "grain", on: grain.isOn ? nil : false, amount: tidy(grain.amount))
             case .motionBlur(let blur):

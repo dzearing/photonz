@@ -560,6 +560,22 @@ extension EditorState {
         selectedLayerID = layer.id
     }
 
+    /// Layer > New Prop: a rounded solid in the middle of the canvas, lifted a
+    /// little off the set and picked (`PropKind`). A solid with no shadow
+    /// reads as a sticker, so a document with no light gets the standard one
+    /// in the same step: pieces lying flat cast nothing, so nothing else on
+    /// the canvas changes.
+    func newProp(_ kind: PropKind) {
+        guard let document else { return }
+        let middle = CGPoint(x: document.canvasSize.width / 2, y: document.canvasSize.height / 2)
+        let layer = placedInTimeIfDrawnOnVideo(kind.layer(centeredAt: middle))
+        perform {
+            if $0.light == nil { $0.light = SceneLight() }
+            $0.addLayer(layer)
+        }
+        selectedLayerID = layer.id
+    }
+
     /// ⌫ with the (locked) Background selected: reset it to the background
     /// color — "clear it / make the background default".
     func clearBackgroundLayer() {

@@ -219,6 +219,11 @@ public struct LayerStyleSelection: Hashable, Sendable {
     /// what one Glow row's settings speak for. A place holding a shadow on one
     /// of them simply leaves that layer out, so a Softness drag can never turn
     /// somebody's shadow into a halo.
+    public func materials(at index: Int) -> LayerStyleSelection {
+        LayerStyleSelection(members: members.filter { $0.style.materialEffect(at: index) != nil },
+                            selectionCount: selectionCount)
+    }
+
     public func glows(at index: Int) -> LayerStyleSelection {
         LayerStyleSelection(members: members.filter { $0.style.glowEffect(at: index) != nil },
                             selectionCount: selectionCount)

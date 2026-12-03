@@ -2085,6 +2085,13 @@ struct EditorCommands: Commands {
             Button("New Layer") { editor?.run(.newLayer) }
                 .keyboardShortcut(EditorCommands.newLayerKey)
                 .disabled(!(editor?.canRun(.newLayer) ?? false))
+            // Rounded solids for a lit set, each a shape wearing a Material.
+            Menu("New Prop") {
+                ForEach(PropKind.allCases, id: \.self) { kind in
+                    Button(kind.title) { editor?.run(.newProp, ["kind": .string(kind.rawValue)]) }
+                        .disabled(!(editor?.canRun(.newProp) ?? false))
+                }
+            }
             // Photoshop ⌘J: copy the marquee selection to a new layer, or —
             // with no marquee — duplicate the selected layer. Which pixels the
             // marquee takes follows the copy rule (`newLayerViaCopy`): the

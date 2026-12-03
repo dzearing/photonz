@@ -261,6 +261,11 @@ private struct EffectRowView: View {
             MotionBlurEffectRow(row: row)
         case .colorGrade:
             ColorGradeEffectRows(row: row)
+        case .material:
+            // What it is made of, then how round: the finish is what a person
+            // reaches for, the curve is the fine tuning.
+            MaterialFinishRow(row: row)
+            MaterialRoundnessRow(row: row)
         }
     }
 }
@@ -696,6 +701,48 @@ private struct MotionBlurEffectRow: View {
                 $0.shutterAngle = min(max(Double(v), range.lowerBound), range.upperBound)
                 if v > 0 { $0.isOn = true }
             }
+        }
+    }
+}
+
+/// What a material is made of: three finishes, each lit by the scene light.
+private struct MaterialFinishRow: View {
+    @Environment(EditorState.self) private var editorState
+    let row: LayerEffectRow
+
+    var body: some View {
+        let materials = editorState.layerStyleSelection.materials(at: row.index)
+        let ids = materials.layerIDs
+        EffectChoiceRow(
+            name: "Finish",
+            reading: materials.reading { $0.materialEffect(at: row.index)?.finish ?? .glossy },
+            otherwise: .glossy,
+            options: [.init(.matte, MaterialFinish.matte.title, help: "Shaded by the light, no shine"),
+                      .init(.glossy, MaterialFinish.glossy.title, help: "Shaded, with a bright highlight"),
+                      .init(.frosted, MaterialFinish.frosted.title, help: "Milky glass with a lit rim")],
+            isEnabled: !ids.isEmpty) { new in
+                editorState.setMaterialFinish(at: row.index, ids: ids, to: new)
+            }
+    }
+}
+
+/// How far in from the edge the surface curves. Left alone it curves the
+/// whole of the shorter half, which reads as the top of the slider: past
+/// half the short side a curve has nowhere further to go.
+private struct MaterialRoundnessRow: View {
+    @Environment(EditorState.self) private var editorState
+    let row: LayerEffectRow
+    static let range: ClosedRange<Double> = 0...200
+
+    var body: some View {
+        let materials = editorState.layerStyleSelection.materials(at: row.index)
+        let index = row.index
+        LayerStyleSlider(layerIDs: materials.layerIDs, label: "Roundness",
+                         reading: materials.number {
+                             min($0.materialEffect(at: index)?.roundness ?? Self.range.upperBound, Self.range.upperBound)
+                         },
+                         range: Self.range) { style, v in
+            style.updateMaterialEffect(at: index) { $0.roundness = min(max(v, 0), Self.range.upperBound) }
         }
     }
 }

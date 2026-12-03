@@ -46,6 +46,10 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
     /// layer's own picture graded (`ColorGradeEffect`), the video mock's Warm
     /// grade.
     case colorGrade
+    /// The layer lit as a rounded solid by the scene light, in a finish
+    /// (`MaterialEffect`): how a shape becomes a pill, a sphere or a ring on
+    /// the set.
+    case material
 
     /// What the row is called on screen.
     public var title: String {
@@ -57,6 +61,7 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
         case .grain: return "Grain"
         case .motionBlur: return "Motion Blur"
         case .colorGrade: return "Color Grade"
+        case .material: return "Material"
         }
     }
 
@@ -77,7 +82,8 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
         // One grain, like one softness: two would be one answer twice.
         // ...and one shutter: two would be one question asked twice.
         // ...and one grade: five values already say everything about it.
-        case .blur, .grain, .motionBlur, .colorGrade: return false
+        // ...and one material: a surface is made of one thing.
+        case .blur, .grain, .motionBlur, .colorGrade, .material: return false
         // A card wants a dark hairline tight to its edge AND a pale halo
         // outside it, so a border is countable too. A glow likewise: a tight
         // bright core and a wide soft bloom are two of them.
@@ -101,7 +107,9 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
         // A grade is done to the layer's own picture before anything is laid
         // over or thrown behind it, wherever it is listed, so it holds its
         // place at the top too: the video mock lists its Warm grade first.
-        case .blur, .grain, .motionBlur, .colorGrade: return true
+        // A material lights what the layer paints, its rings included,
+        // wherever it is listed, so it holds its place at the top too.
+        case .blur, .grain, .motionBlur, .colorGrade, .material: return true
         case .shadow, .border, .glow: return false
         }
     }
@@ -115,7 +123,7 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
     /// at all, which brings no colour row rather than a blank one.
     public var colorSlot: ColorSlot? {
         switch self {
-        case .blur, .grain, .motionBlur, .colorGrade: return nil
+        case .blur, .grain, .motionBlur, .colorGrade, .material: return nil
         case .shadow: return .shadow
         case .border: return .border
         case .glow: return .glow
@@ -549,6 +557,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
     case grain(GrainEffect)
     case motionBlur(MotionBlurEffect)
     case colorGrade(ColorGradeEffect)
+    case material(MaterialEffect)
 
     public var kind: EffectKind {
         switch self {
@@ -559,6 +568,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         case .grain: return .grain
         case .motionBlur: return .motionBlur
         case .colorGrade: return .colorGrade
+        case .material: return .material
         }
     }
 
@@ -574,6 +584,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
             case .grain(let grain): return grain.isOn
             case .motionBlur(let blur): return blur.isOn
             case .colorGrade(let grade): return grade.isOn
+            case .material(let material): return material.isOn
             }
         }
         set {
@@ -585,6 +596,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
             case .grain(var grain): grain.isOn = newValue; self = .grain(grain)
             case .motionBlur(var blur): blur.isOn = newValue; self = .motionBlur(blur)
             case .colorGrade(var grade): grade.isOn = newValue; self = .colorGrade(grade)
+            case .material(var material): material.isOn = newValue; self = .material(material)
             }
         }
     }
@@ -600,7 +612,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
     public var colorHex: String? {
         get {
             switch self {
-            case .blur, .grain, .motionBlur, .colorGrade: return nil
+            case .blur, .grain, .motionBlur, .colorGrade, .material: return nil
             case .shadow(let shadow): return shadow.colorHex
             case .border(let border): return border.colorHex
             case .glow(let glow): return glow.colorHex
@@ -609,7 +621,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         set {
             guard let newValue else { return }
             switch self {
-            case .blur, .grain, .motionBlur, .colorGrade: return
+            case .blur, .grain, .motionBlur, .colorGrade, .material: return
             case .shadow(var shadow): shadow.colorHex = newValue; self = .shadow(shadow)
             case .border(var border): border.colorHex = newValue; self = .border(border)
             case .glow(var glow): glow.colorHex = newValue; self = .glow(glow)
@@ -659,10 +671,16 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         set { if let newValue, case .colorGrade = self { self = .colorGrade(newValue) } }
     }
 
+    /// The material this entry holds, or nil when it is something else.
+    public var material: MaterialEffect? {
+        get { if case .material(let material) = self { return material } else { return nil } }
+        set { if let newValue, case .material = self { self = .material(newValue) } }
+    }
+
     // Written by hand rather than synthesized, so the saved file reads
     // `{"kind":"shadow","shadow":{…}}` instead of Swift's `{"shadow":{"_0":…}}`.
     // A file is a thing people open, and a new kind should be legible in it.
-    private enum CodingKeys: String, CodingKey { case kind, blur, shadow, border, glow, grain, motionBlur, colorGrade }
+    private enum CodingKeys: String, CodingKey { case kind, blur, shadow, border, glow, grain, motionBlur, colorGrade, material }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -675,6 +693,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         case .grain: self = .grain(try c.decode(GrainEffect.self, forKey: .grain))
         case .motionBlur: self = .motionBlur(try c.decode(MotionBlurEffect.self, forKey: .motionBlur))
         case .colorGrade: self = .colorGrade(try c.decode(ColorGradeEffect.self, forKey: .colorGrade))
+        case .material: self = .material(try c.decode(MaterialEffect.self, forKey: .material))
         }
     }
 
@@ -689,6 +708,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         case .grain(let grain): try c.encode(grain, forKey: .grain)
         case .motionBlur(let blur): try c.encode(blur, forKey: .motionBlur)
         case .colorGrade(let grade): try c.encode(grade, forKey: .colorGrade)
+        case .material(let material): try c.encode(material, forKey: .material)
         }
     }
 }
@@ -720,6 +740,9 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
     case grain
     /// About time rather than the picture, and only on video.
     case motionBlur
+    /// Last: it changes what the layer is made of rather than adding to it,
+    /// and it is for pieces set on a lit scene.
+    case material
 
     public var id: String { rawValue }
 
@@ -748,6 +771,7 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         case .grain: return .grain
         case .motionBlur: return .motionBlur
         case .colorGrade: return .colorGrade
+        case .material: return .material
         }
     }
 
@@ -761,6 +785,7 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         case .grain: return "Fine film grain that moves on video"
         case .motionBlur: return "Smooths fast moves on video"
         case .colorGrade: return "Warms, cools, brightens or saturates the picture"
+        case .material: return "Lights the layer as a rounded solid"
         }
     }
 
@@ -782,6 +807,9 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         // Warm, as the mock's row is: a grade that arrived at its middles
         // would look like a press that did nothing.
         case .colorGrade: return .colorGrade(.starting)
+        // Glossy, because its highlight is the clearest sign that the light
+        // has caught a solid.
+        case .material: return .material(MaterialEffect())
         }
     }
 }
@@ -1271,6 +1299,18 @@ extension PhotonzDocument {
     /// that place. A layer with a shadow there is left alone rather than
     /// having its shadow quietly turned into a halo.
     @discardableResult
+    public mutating func updateMaterialEffect(layerIDs: [UUID], at index: Int,
+                                              _ mutate: (inout MaterialEffect) -> Void) -> Int {
+        var changed = 0
+        for id in layerIDs {
+            guard let layer = layer(id: id), !layer.isLocked,
+                  layer.style.materialEffect(at: index) != nil else { continue }
+            updateLayer(id: id) { $0.style.updateMaterialEffect(at: index, mutate) }
+            changed += 1
+        }
+        return changed
+    }
+
     public mutating func updateGlowEffect(layerIDs: [UUID], at index: Int,
                                           _ mutate: (inout GlowEffect) -> Void) -> Int {
         var changed = 0

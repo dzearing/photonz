@@ -82,4 +82,28 @@ struct SceneLightPerfTests {
                      + "median %.1fms lit over 30 frames; the same frames unlit: median %.1fms",
                      median, unlit[unlit.count / 2]))
     }
+
+    @Test("The same frame with its eight cards and two words lit as solids (Material) stays inside the playback budget")
+    func solidsAreInsideAFrame() throws {
+        let store = ImageStore()
+        var base = try Self.scene(store: store)
+        for index in base.layers.indices where base.layers[index].name.hasPrefix("Card") || base.layers[index].name.hasPrefix("Words") {
+            base.layers[index].style.effects.append(.material(MaterialEffect(finish: index % 2 == 0 ? .glossy : .frosted)))
+        }
+        func at(_ step: Int) -> PhotonzDocument {
+            var document = base
+            document.camera = SceneCamera(depth: Double(step), x: Double(step) * 2)
+            return document
+        }
+        let renderer = MachineSpeed.timedRenderer()
+        _ = renderer.renderInteractive(at(0), store: store)
+        _ = renderer.renderInteractive(at(1), store: store)
+        let frames = (1...31).map { at($0) }
+        // Calibration machine, 2026-12-03: 17.5ms, against 16.6ms for the same lit frame with no solids: ten materials cost about a millisecond.
+        let median = MachineSpeed.checkFrames("Lit 1080p frame, 10 of 12 pieces as solids", baselineMS: 18,
+                                              frames: 30) { step in
+            _ = renderer.renderInteractive(frames[step], store: store)
+        }
+        print(String(format: "[perf] lit scene with ten solids, 1920x1080, camera moving: median %.1fms", median))
+    }
 }

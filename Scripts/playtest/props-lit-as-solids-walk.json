@@ -1,0 +1,38 @@
+{
+  "out": "/tmp/photonz-playtest/props-lit-as-solids-walk",
+  "seed": "Rounded props on a lit set, at Next defaults with no flag changed (task photonz-renders-a-lit-scene-one-light-real-shado, pass 2). On a warm grey set, Layer > New Prop makes a pill, a tube, a ring and a block, each moved aside, and last a sphere, the Layer menu read first to show the New Prop rows a person picks these from. Each is a shape wearing a Material and lifted a little off the set, and New Prop switched the scene light on, so every prop is lit on its upper left, darker on its lower right, and throws a soft shadow down and right onto the set. The sphere stays picked: its Effects list carries one Material row, Finish Glossy, with a near-white highlight on the canvas. Pressing Matte in that row takes the highlight away and leaves the shading.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    { "do": "blank", "canvasWidth": 1200, "canvasHeight": 800, "width": 1440, "height": 920 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1200, \"height\": 800}, \"fill\": \"#EEEAE4\", \"name\": \"Set\"}" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"new_prop\", \"arguments\": {\"kind\": \"pill\"}}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"x\": 120, \"y\": 120}" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"new_prop\", \"arguments\": {\"kind\": \"tube\"}}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"x\": 980, \"y\": 360}" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"new_prop\", \"arguments\": {\"kind\": \"ring\"}}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"x\": 820, \"y\": 80}" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"new_prop\", \"arguments\": {\"kind\": \"block\"}}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"x\": 160, \"y\": 500}" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "menus", "stage": "1-layer-menu", "menu": "Layer" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"new_prop\", \"arguments\": {\"kind\": \"sphere\"}}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "expectLayers", "count": 7 },
+    { "do": "reveal", "control": "Finish" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "expect", "control": "Finish", "reads": "Glossy", "in": "Material" },
+    { "do": "describe", "stage": "2-props", "note": "five props on the set under one light from the top left: each lit on its upper left, darker on its lower right, each throwing a soft shadow down and right onto the set; the sphere in the middle is picked and its Effects list shows Material, Finish Glossy, Roundness" },
+    { "do": "panel", "stage": "2-props" },
+    { "do": "snapshot", "name": "2-props" },
+    { "do": "panelMenu", "menu": "Material", "choose": "Matte" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "control": "Finish", "reads": "Matte", "in": "Material" },
+    { "do": "describe", "stage": "3-matte", "note": "Matte pressed on the sphere: its highlight is gone, the shading from the light stays" },
+    { "do": "snapshot", "name": "3-matte" }
+  ]
+}

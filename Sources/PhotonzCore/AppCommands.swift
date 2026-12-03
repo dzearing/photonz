@@ -201,6 +201,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case resetAllTransforms = "reset_all_transforms"
     // Layer
     case newLayer = "new_layer"
+    case newProp = "new_prop"
     case newLayerViaCopy = "new_layer_via_copy"
     case newLayerViaCut = "new_layer_via_cut"
     case blurBehindSelection = "blur_behind_selection"
@@ -815,6 +816,10 @@ public enum AppCommandTable {
         let layer = "Layer"
         return [
             make(.newLayer, "New Layer", layer, .layers, needs: "a document"),
+            make(.newProp, "New Prop", "Layer > New Prop", .layers, needs: "a document",
+                 options: [.init("kind", .choice(PropKind.allCases.map(\.rawValue)),
+                                 "The solid: pill, tube, ring, sphere or block, lit by the scene light.",
+                                 required: true)]),
             make(.newLayerViaCopy, "New Layer via Copy", layer, .layers, needs: "a selection or layers picked",
                  picks: .layers),
             make(.newLayerViaCut, "New Layer via Cut", layer, .layers, needs: "a selection on a picture"),

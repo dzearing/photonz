@@ -738,6 +738,14 @@ extension EditorState {
         rememberStyleDefault(of: ids)
     }
 
+    func setMaterialFinish(at index: Int, ids: [UUID], to finish: MaterialFinish) {
+        guard !ids.isEmpty else { return }
+        stylePreview = nil
+        discardDragPreview()
+        perform { _ = $0.updateMaterialEffect(layerIDs: ids, at: index) { $0.finish = finish } }
+        rememberStyleDefault(of: ids)
+    }
+
     func setGlowKind(at index: Int, ids: [UUID], to kind: GlowKind) {
         guard !ids.isEmpty else { return }
         stylePreview = nil

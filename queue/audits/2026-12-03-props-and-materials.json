@@ -1,0 +1,46 @@
+{
+  "feature": "Props and materials: shapes lit as rounded solids by the scene light",
+  "epic": "video-sizzle",
+  "task": "photonz-renders-a-lit-scene-one-light-real-shado",
+  "summary": "Any layer can now be made of something: a Material effect (Matte, Glossy or Frosted) lights it as a rounded solid from the scene's one light. Layer > New Prop puts a pill, tube, ring, sphere or block on the set, lifted so it casts its shadow.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any picture or video. The walk is Scripts/playtest/props-lit-as-solids-walk.json; the numbers are in queue/audits/2026-12-03-lit-scene-study.md under Pass 2.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Make a new picture and draw a big rectangle across it as the set."
+    },
+    {
+      "do": "Choose Layer > New Prop > Sphere, then the Pill, Ring, Tube and Block from the same menu, dragging each aside.",
+      "shot": "2026-12-03-props-1-glossy-sphere.png"
+    },
+    {
+      "do": "With the sphere picked, open Material in the Effects list and set Finish to Matte.",
+      "shot": "2026-12-03-props-2-matte-sphere.png"
+    },
+    {
+      "do": "Drag the sphere's Roundness down towards 20 and watch the ball become a cushion with a flat top."
+    },
+    {
+      "do": "Pick a word or a screenshot, press the plus on Effects and choose Material."
+    },
+    {
+      "do": "Click Canvas at the bottom of the Layers list and change the Light's Angle to 30: every highlight and every shadow swings round together."
+    }
+  ],
+  "evaluate": [
+    "Do the five props look like objects sitting on the set rather than stickers on it?",
+    "Is Glossy's highlight the right size, or does it read as a white blob on a small prop?",
+    "Is Layer > New Prop where you would look for these, or would you expect them in the Library?",
+    "Does a Frosted word or screenshot look like glass, or just paler?",
+    "Is Roundness the word you would reach for, and does its top end (fully round) make sense?"
+  ],
+  "rough": [
+    "No mock covers props or materials; the placement follows the table: the material is an Effects row, the props are menu bar commands beside New Layer.",
+    "The surface is worked out in the layer's own plane, so a layer turned in 3D is lit as if it still faced the camera. The slab look on a turned window (thickness, a lit edge that follows the turn, a sheen) is task a-window-turned-in-space-reads-as-a-lit-glass-sl, which now builds on this light and this material.",
+    "Roundness left alone means fully round and reads as 200, the slider's top: on a prop wider than 400 points dragging the slider to its top is slightly less round than leaving it alone.",
+    "A Block's far edge reads quite dark (77 against a top of 128 on mid grey); it is the light falling away, but it may want a little more ambient.",
+    "The walk proves the five New Prop rows are in the Layer menu by reading it and runs the same command, because a walk in the background cannot click the menu bar (it is frozen until the probe is in front).",
+    "The depth of field bar is met (a prop 300 points behind focus spreads its edge 38 px against 0 in focus); the jitter bar with the light on, the light keyable, and the Designer beat rescored are still open on this task.",
+    "The before and after of the five props drawn by the renderer (not the app window) are 2026-12-03-props-0-flat-render.png and 2026-12-03-props-3-all-five-render.png, stacked in 2026-12-03-props-4-contact-flat-vs-lit.png; both reels are on the Reels page."
+  ]
+}

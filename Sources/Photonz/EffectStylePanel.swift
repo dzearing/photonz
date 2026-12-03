@@ -386,6 +386,12 @@ struct EffectSample: View {
                     .scaledToFit()
                     .padding(8)
                     .foregroundStyle(.white.opacity(0.45)))
+        case .material:
+            base.overlay(
+                Circle()
+                    .fill(RadialGradient(colors: [.white.opacity(0.9), .white.opacity(0.15), .black.opacity(0.35)],
+                                         center: UnitPoint(x: 0.35, y: 0.3), startRadius: 1, endRadius: side * 0.45))
+                    .padding(8))
         case .motionBlur:
             base.overlay(
                 Image(systemName: "wind")
@@ -547,6 +553,12 @@ struct LibraryEffectStyleInspector: View {
         case .grain(let grain):
             slider(style, "Amount", CGFloat(grain.amount / 100), 0...1, .percent) {
                 $0.grain?.amount = Double($1) * 100
+            }
+        case .material(let material):
+            picker(style, "Finish", MaterialFinish.allCases, current: material.finish,
+                   title: \.title) { $0.material?.finish = $1 }
+            slider(style, "Roundness", CGFloat(min(material.roundness ?? 200, 200)), 0...200, .points) {
+                $0.material?.roundness = Double($1)
             }
         case .motionBlur(let blur):
             slider(style, "Shutter", CGFloat(blur.shutterAngle), 0...360, .degrees) {

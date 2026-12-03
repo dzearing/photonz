@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-03-props-in-the-app-glossy-sphere-then-matte.mp4",
+    "title": "Props in the app: Glossy sphere, then Matte",
+    "added": "2026-12-03T07:37:26.704Z",
+    "task": "photonz-renders-a-lit-scene-one-light-real-shado",
+    "madeOn": "Photonz Probe, main after pass 2",
+    "kind": "after",
+    "notes": "Layer > New Prop's five props at Next defaults; the sphere's Finish switched from Glossy to Matte takes the highlight away"
+  },
+  {
+    "file": "2026-12-03-props-on-a-set-drawn-flat-then-lit-as-solids.mp4",
+    "title": "Props on a set: drawn flat, then lit as solids",
+    "added": "2026-12-03T07:37:26.649Z",
+    "task": "photonz-renders-a-lit-scene-one-light-real-shado",
+    "madeOn": "main after pass 2 (uncommitted at filming), renderer",
+    "kind": "before",
+    "notes": "the same five shapes with Material off, then on: highlight up and left, dark side down and right, shadows on the set"
+  },
+  {
     "file": "2026-12-03-pulled-apart-product-shot-lit-by-one-scene-light.mp4",
     "title": "Pulled-apart product shot, lit by one scene light",
     "added": "2026-12-03T06:02:13.220Z",

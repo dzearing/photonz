@@ -1702,6 +1702,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                               outline: followedOutline(of: layer, contentScale: contentScale,
                                                        store: store),
                               scale: contentScale, borders: layer.ringedBorders)
+        image = materialShaded(image, layer: layer, in: document)
         // Blurring a group blurs the card it makes — surface, corner and ring
         // as one — and its halo escapes the group's box the way its shadow
         // does. A group is always a drawn thing, never a photograph.
@@ -2561,6 +2562,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                               outline: followedOutline(of: layer, contentScale: contentScale,
                                                        store: store),
                               scale: contentScale, borders: layer.ringedBorders)
+        image = materialShaded(image, layer: layer, in: document)
 
         // Style: blur, after the paint rather than before it, so the softness
         // takes the whole layer — what it draws, its rounded corner and its
@@ -4335,5 +4337,28 @@ public final class DocumentRenderer: @unchecked Sendable {
     private func ciColor(hex: String, alpha: Double = 1) -> CIColor {
         let c = RGBA(hex: hex) ?? RGBA(r: 0, g: 0, b: 0)
         return CIColor(red: c.r, green: c.g, blue: c.b, alpha: c.a * alpha)
+    }
+}
+
+
+extension DocumentRenderer {
+
+    /// A layer wearing a Material, lit as a solid by the document's light
+    /// (`MaterialShading`), or the picture untouched when it wears none.
+    ///
+    /// Taken after the corner and the rings, so a ring round a shape is part
+    /// of the solid (that is how a ring prop is a tube bent round), and
+    /// before the blur, the turn and the shadow, so the solid turns and casts
+    /// as one. The document reaching here is already magnified to the pixels
+    /// it draws at, so its frame and the material's curve are in pixels. A
+    /// document with no light lights its solids from the light's starting
+    /// place, the top left, and casts nothing.
+    func materialShaded(_ image: CIImage, layer: Layer, in document: PhotonzDocument) -> CIImage {
+        guard let material = layer.style.material else { return image }
+        return MaterialShading.shaded(image, material: material, light: document.light ?? .standard,
+                                      boxPoints: layer.frame.size, pixelsPerPoint: 1,
+                                      rotation: layer.transform.rotation,
+                                      flipHorizontal: layer.transform.flipHorizontal,
+                                      flipVertical: layer.transform.flipVertical)
     }
 }

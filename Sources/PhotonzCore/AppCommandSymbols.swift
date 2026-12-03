@@ -198,6 +198,7 @@ extension AppCommandID {
         case .resetAllTransforms: "arrow.counterclockwise.square"
         // Layer
         case .newLayer: "plus.square"
+        case .newProp: "capsule.fill"
         case .newLayerViaCopy: "plus.square.fill.on.square.fill"
         case .newLayerViaCut: "square.on.square.dashed"
         case .blurBehindSelection: "drop.halffull"

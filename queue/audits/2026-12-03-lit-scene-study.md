@@ -40,7 +40,7 @@ The props split: simple rounded solids are in reach; organic modelled props
 | Thickness and a lit edge on a turned panel | 0 | 0 | Next slice; the slab task (`a-window-turned-in-space-reads-as-a-lit-glass-sl`) builds it on this light's direction. |
 | A sheen across glass | 0 | 0 | Same slab slice. |
 | Depth of field | 0 (unreachable) | 3 | The renderer already blurred by distance; now on the Camera section (Focus, Blur Level) and set_camera (focus, blur). Not keyable. |
-| Rounded solid props with a material | 0 | 0 | Later slice: a distance-field kernel (below). |
+| Rounded solid props with a material | 0 | 4 | Pass 2: Material (Matte, Glossy, Frosted) on any layer, lit by the scene light from a surface worked out of the layer's own outline; Layer > New Prop makes a pill, tube, ring, sphere or block. |
 
 ## The engine, from a measured spike
 
@@ -93,3 +93,33 @@ and a distance-field kernel for props when they land. No RealityKit.
 * Still open: the lit edge and sheen bars (slab slice), the prop blur bar
   (props slice), the jitter bar under a moving camera, and the Designer beat
   rebuilt and scored.
+
+## Pass 2: props and materials (2026-12-03)
+
+The props were planned as an analytic distance-field kernel per prop kind. They
+landed as something more general: one Core Image kernel that works out a
+rounded surface from ANY layer's coverage (blurred by half the curve, read as
+a quarter circle rising from the outline) and lights it with the scene light.
+A circle comes out a sphere, a fully rounded box a pill, a ring's border a
+bent tube, a box with a small curve a block with a flat top, and a word or a
+screenshot a lit slab. No prop is drawn by its own code; New Prop only picks
+a shape, a colour and a finish.
+
+* **Measured bars** (`MaterialRenderTests`, a 200 pt mid-grey disc, light at
+  120 / 60): flat, both halves read 128 and 128. Glossy: 147 on the lit side
+  against 97 away, a highlight reading 255 up and to the left. Matte: 127
+  against 92 with nothing over 134. Frosted: a rim reading 249 against 158 in
+  the middle. The outline moves by at most 2 levels of coverage. A block's
+  flat top reads 128, its lit top edge 127 and its far edge 77.
+* **Depth of field on a prop:** a 160 pt glossy sphere in focus has 0 px of
+  edge between 10 and 90 percent coverage across its middle; 300 points
+  behind focus (Blur 4) it has 38 px.
+* **Cost:** the lit 1080p frame of twelve pieces at four depths with ten of
+  them wearing a Material, camera moving, 17.5 ms median against 16.6 ms for
+  the same lit frame without (`SceneLightPerfTests`): about a tenth of a
+  millisecond a solid, the blur worked a step down in size for a wide curve.
+* **Still open:** the jitter bar under a moving camera with the light on; the
+  slab's thickness and sheen on a TURNED panel (a Frosted material gives a
+  flat window a lit rim, but its surface is shaded in the layer's own plane,
+  not turned with it); the light keyable; the Designer beat rebuilt and
+  rescored.

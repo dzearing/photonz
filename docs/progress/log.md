@@ -23882,3 +23882,11 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - One light on the document (`SceneLight`, PhotonzCore) casts every piece's shadow onto the pieces behind it by depth gap (`SceneLighting`, PhotonzRender). Light section under Camera; Focus and Blur Level on Camera; `set_light`, `set_camera` focus/blur, read_document light.
 - Perf (composite path): 1080p, 12 pieces at 4 depths, camera moving: about 17 ms lit vs 5 ms unlit (`SceneLightPerfTests`); 30 ms before half-size coverage and one cut per depth. Unlit documents draw exactly as before.
 - Next: slab thickness/edge/sheen on this light, rounded props, keyable light, Designer beat rescored.
+
+## 2026-12-03 — Lit scene, pass 2: props and materials
+
+- **Material effect** (`Sources/PhotonzCore/MaterialEffect.swift`, `Sources/PhotonzRender/MaterialShading.swift`): Matte, Glossy, Frosted with a Roundness, on any layer. One Metal CI kernel works out a rounded surface from the layer's own coverage (blurred by half the curve, read as a quarter circle) and lights it with `document.light` (the standard light when none). Applied after rings, before blur and turn, never baked.
+- **Layer > New Prop** (pill, tube, ring, sphere, block; `PropKind`), agent `run_command new_prop`, `set_effect finish/roundness`, read_document effects.
+- Bars: `MaterialRenderTests` (glossy 147 vs 97 with a 255 highlight; matte 127 vs 92; frosted rim 249 vs 158; outline unchanged; DOF 300 pt behind: 38 px edge vs 0). Perf: ten solids add about 1 ms to the lit 1080p frame (17.5 vs 16.6 ms).
+- Walk `props-lit-as-solids-walk` green at Next defaults, two real captures.
+- Next on this task: jitter bar with the light on, light keyable, Designer beat rebuilt and rescored; turned-panel slab is folded into `a-window-turned-in-space-reads-as-a-lit-glass-sl`.

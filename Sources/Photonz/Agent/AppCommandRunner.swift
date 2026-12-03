@@ -356,6 +356,7 @@ extension EditorState {
         case .resetAllTransforms: resetTransform(.all)
         // Layer
         case .newLayer: newEmptyLayer()
+        case .newProp: if let kind = call.word("kind").flatMap(PropKind.init(rawValue:)) { newProp(kind) }
         case .newLayerViaCopy: newLayerViaCopy()
         case .newLayerViaCut: newLayerViaCut()
         case .blurBehindSelection: blurBehindSelection()
@@ -613,7 +614,7 @@ extension EditorState {
         case .copySVG: return canCopySVG(around: pickedLayerID)
         case .previewWebPage: return canPreviewWebPage(around: pickedLayerID)
         case .copyVideo, .copyAsGIF: return canCopyVideo
-        case .selectAll, .newLayer, .newCollageLayer: return hasDocument
+        case .selectAll, .newLayer, .newCollageLayer, .newProp: return hasDocument
         case .swapFillColors: return true
         case .flipHorizontal, .flipVertical: return canFlipSelection
         case .skew, .distort, .keystone: return canReshapePicked

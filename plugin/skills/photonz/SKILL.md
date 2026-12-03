@@ -177,7 +177,12 @@ for these, each a technique that works on any footage:
    `softness`, `strength` and a deep `shadowColor` of the set's own tone) gives
    every piece a shadow cast onto whatever is behind it, further off and softer
    the further forward it stands, so leave the pieces' own drop shadows off.
-   `set_camera` `focus` (a depth) and `blur` soften what is far from it.
+   `set_camera` `focus` (a depth) and `blur` soften what is far from it. Rounded
+   props for the set (pill, tube, ring, sphere, block) are `run_command` `new_prop`
+   with `kind`: a shape lit as a solid, lifted 40 points, light switched on. Any
+   shape, word or picture becomes a lit solid with `run_command` `add_effect` `kind`
+   `material`, then `set_effect` `finish` (matte, glossy, frosted) and `roundness`
+   in points (-1 curves the whole shorter half: a circle becomes a sphere).
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,
