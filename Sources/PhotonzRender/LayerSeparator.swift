@@ -138,6 +138,63 @@ public enum LayerSeparator {
     /// it would be left behind in the picture as a faint grey ghost of the word.
     public static let haloRatio = 1.0 / 8
 
+    /// How far past its margin a run may step to find a clean band around it:
+    /// twice the margin, and never less than three pixels, which is the
+    /// widest antialiased rim a letter has at 2x.
+    static func maxRunStep(halo: Int) -> Int { max(3, 2 * halo) }
+
+    /// `box` (a run's margin) with any margin it shares with a neighbouring
+    /// run split down the middle, so two runs a pixel or two apart never both
+    /// cut the same column and their letters are never in two pieces at once.
+    /// Both runs split at the same rounded-down line, so the column in the
+    /// middle goes to exactly one of them.
+    static func splittingSharedMargins(_ box: CGRect, of run: CGRect, with others: [CGRect],
+                                       halo: Int) -> CGRect {
+        guard !box.isNull else { return box }
+        var minX = box.minX, maxX = box.maxX, minY = box.minY, maxY = box.maxY
+        for other in others {
+            // The neighbour's own margin, which is what it will cut.
+            let theirs = other.insetBy(dx: CGFloat(-halo), dy: CGFloat(-halo)).integral
+            guard theirs.intersects(box) else { continue }
+            let overlapsRows = other.minY < box.maxY && other.maxY > box.minY
+            let overlapsColumns = other.minX < box.maxX && other.maxX > box.minX
+            if overlapsRows, other.minX >= run.maxX {
+                maxX = min(maxX, ((run.maxX + other.minX) / 2).rounded(.down))
+            } else if overlapsRows, other.maxX <= run.minX {
+                minX = max(minX, ((other.maxX + run.minX) / 2).rounded(.down))
+            } else if overlapsColumns, other.minY >= run.maxY {
+                maxY = min(maxY, ((run.maxY + other.minY) / 2).rounded(.down))
+            } else if overlapsColumns, other.maxY <= run.minY {
+                minY = max(minY, ((other.maxY + run.minY) / 2).rounded(.down))
+            }
+        }
+        return CGRect(x: minX, y: minY, width: max(0, maxX - minX), height: max(0, maxY - minY))
+    }
+
+    /// `box` one pixel bigger on every side that can grow without touching a
+    /// neighbour or leaving the picture. Nil when no side can.
+    static func stepOut(_ box: CGRect, avoiding neighbours: [CGRect], within bounds: CGRect) -> CGRect? {
+        var out = box
+        let sides: [CGRect] = [
+            CGRect(x: box.minX - 1, y: box.minY, width: 1, height: box.height),
+            CGRect(x: box.maxX, y: box.minY, width: 1, height: box.height),
+            CGRect(x: box.minX, y: box.minY - 1, width: box.width, height: 1),
+            CGRect(x: box.minX, y: box.maxY, width: box.width, height: 1),
+        ]
+        var grew = false
+        for (index, strip) in sides.enumerated() {
+            guard bounds.contains(strip), !neighbours.contains(where: { $0.intersects(strip) }) else { continue }
+            switch index {
+            case 0: out.origin.x -= 1; out.size.width += 1
+            case 1: out.size.width += 1
+            case 2: out.origin.y -= 1; out.size.height += 1
+            default: out.size.height += 1
+            }
+            grew = true
+        }
+        return grew ? out : nil
+    }
+
     /// How wide the ring around a piece is, in pixels. Wide enough for a real
     /// reading, narrow enough that it is still the background right THERE.
     public static let ringWidth = 3
@@ -206,13 +263,47 @@ public enum LayerSeparator {
         // Every reading comes off the ORIGINAL pixels: a run is cut and its
         // ring is sampled before a single hole is filled, so one patch can
         // never become another run's idea of what the background was.
-        for run in chosen.kept.map({ sweep.runs[$0] }) {
-            let box = run.insetBy(dx: CGFloat(-halo), dy: CGFloat(-halo))
-                .integral.intersection(bounds)
-            guard !box.isNull, box.width >= 1, box.height >= 1 else { skipped += 1; continue }
-            guard let ring = ring(around: box, in: pixels, width: w, height: h,
-                                  keeping: { !sweep.ink.isInk($0, $1) }),
-                  let fill = PatchDecision.decide(ring) else { skipped += 1; continue }
+        let notInk: (Int, Int) -> Bool = { !sweep.ink.isInk($0, $1) }
+        for (index, run) in chosen.kept.map({ ($0, sweep.runs[$0]) }) {
+            // The band just outside the margin can graze the soft edge of a
+            // letter the ink mask did not claim (a 2x capture read with a 1x
+            // margin does it on one run in four), and a band that is not one
+            // colour refuses the patch. So, as a box does, step off a pixel at
+            // a time and ask again, up to `maxRunStep`, never reaching a
+            // neighbouring run: the cut grows with the band, so the repair
+            // still covers everything the ring was read around.
+            //
+            // Each side steps on its own: a side that would take in a
+            // neighbour's words stays where it is, and the band on that side
+            // leaves the neighbour's own margin out, since those pixels are the
+            // neighbour's letters and not what is behind this run.
+            let others = sweep.runs.enumerated().filter { $0.offset != index }.map(\.element)
+            let neighbours = others.map { $0.insetBy(dx: CGFloat(-halo), dy: CGFloat(-halo)) }
+            let start = Self.splittingSharedMargins(
+                run.insetBy(dx: CGFloat(-halo), dy: CGFloat(-halo)).integral.intersection(bounds),
+                of: run, with: others, halo: halo)
+            guard !start.isNull, start.width >= 1, start.height >= 1 else { skipped += 1; continue }
+            let near = neighbours.filter {
+                $0.intersects(start.insetBy(dx: CGFloat(-Self.maxRunStep(halo: halo) - Self.ringWidth),
+                                            dy: CGFloat(-Self.maxRunStep(halo: halo) - Self.ringWidth)))
+            }
+            let clear: (Int, Int) -> Bool = { x, y in
+                notInk(x, y) && !near.contains { $0.contains(CGPoint(x: Double(x) + 0.5, y: Double(y) + 0.5)) }
+            }
+            var reading: (box: CGRect, fill: PatchFill)?
+            var box = start
+            for step in 0...Self.maxRunStep(halo: halo) {
+                if step > 0 {
+                    guard let grown = Self.stepOut(box, avoiding: near, within: bounds) else { break }
+                    box = grown
+                }
+                guard let ring = ring(around: box, in: pixels, width: w, height: h,
+                                      keeping: step == 0 ? notInk : clear),
+                      let fill = PatchDecision.decide(ring) else { continue }
+                reading = (box, fill)
+                break
+            }
+            guard let (box, fill) = reading else { skipped += 1; continue }
             guard let cut = cut(box, from: pixels, width: w, over: fill) else {
                 skipped += 1
                 continue

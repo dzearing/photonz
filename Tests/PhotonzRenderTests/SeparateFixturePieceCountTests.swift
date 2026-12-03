@@ -151,7 +151,9 @@ struct SeparateFixturePieceCountTests {
 
     @Test func theDensePageStopsAtTheCeilingRatherThanHandingBackAWall() throws {
         let taken = try Self.densePage.get()
-        #expect(taken.result.runs.count == 142)
+        // 147 since 2026-12-02 (142 before): a run whose band grazed its own
+        // letters now steps off them and comes out (`SeparateRunStepsOffTests`).
+        #expect(taken.result.runs.count == 147)
         // The box pass is the one that hits its limit on a page this dense.
         #expect(taken.result.boxes.count == SeparateBudget.maxBoxes)
         #expect(taken.result.boxes.count == 30)
@@ -167,17 +169,20 @@ struct SeparateFixturePieceCountTests {
         // order is now reading order and the answer is one number; 355 is what
         // the picture actually holds, and it is what the seed-pinned run
         // (SWIFT_DETERMINISTIC_HASHING=1) gave before the fix as well.
-        #expect(taken.result.skipped == 8)
-        #expect(taken.result.crowded == 355)
+        #expect(taken.result.skipped == 3)
+        // 357 since 2026-12-02: an icon in front of its words comes off as a
+        // run of its own (`RunSplitsOffItsIconTests`), so the page offers two
+        // more runs than the ceiling takes.
+        #expect(taken.result.crowded == 357)
     }
 
-    @Test func theDensePageLandsAsOneHundredAndSeventyThreeLayers() throws {
+    @Test func theDensePageLandsAsOneHundredAndSeventyEightLayers() throws {
         let taken = try Self.densePage.get()
         // This is the number `separate-whole-screenshot-walk` sees. It is well
         // under the 500 runs the page offers, which is the claim the walk makes
         // in words, and it is under the ceiling the budget allows at all:
         // 1 background + 150 runs + 30 boxes + a body row per group.
-        #expect(taken.document.allLayers.count == 173)
+        #expect(taken.document.allLayers.count == 178)
         #expect(taken.document.allLayers.count
             <= 1 + SeparateBudget.maxTextRuns + SeparateBudget.maxBoxes * 2)
     }

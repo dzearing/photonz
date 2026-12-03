@@ -201,10 +201,12 @@ public enum TextReader {
     /// the page has settled.
     static func settle(_ run: Measured, layerScale: CGFloat = 1,
                        preferring family: String? = nil,
-                       at weight: TextWeight? = nil) -> Read {
+                       at weight: TextWeight? = nil,
+                       bar: Double = TextReading.agreementBar) -> Read {
         let layerScale = max(layerScale, 0.01)
         let identified = TextReading.decide(string: run.string, scores: run.scores,
-                                            color: run.color, preferring: family, at: weight)
+                                            color: run.color, preferring: family, at: weight,
+                                            bar: bar)
         guard let reading = identified.reading else {
             return Read(outcome: identified, inkRect: run.inkRect, scores: run.scores)
         }
@@ -260,10 +262,15 @@ public enum TextReader {
         public let image: CGImage
         /// How many of the picture's pixels fit in a document point.
         public let layerScale: CGFloat
+        /// Where the run sits, in any one space all the page's runs share.
+        /// Given, it lets the words of one line come back in one weight
+        /// (`holdEachLineToOneWeight`); nil leaves each run to its kind.
+        public let frame: CGRect?
 
-        public init(image: CGImage, layerScale: CGFloat = 1) {
+        public init(image: CGImage, layerScale: CGFloat = 1, frame: CGRect? = nil) {
             self.image = image
             self.layerScale = layerScale
+            self.frame = frame
         }
     }
 
@@ -273,11 +280,31 @@ public enum TextReader {
     /// anything is read: a screenshot whose family has been voted on once must
     /// not be voted on again and come back with a different answer, or one
     /// label read on its own and the same label read in a batch would disagree.
+    ///
+    /// `checkingForRetina` is for a page the picture says is 1x: every run is
+    /// also scored as if the capture were 2x, and when that reads clearly more
+    /// of the page (`TextReading.looksLikeRetina`), the page is read as the
+    /// Retina capture it is. Nothing is recognised twice: the
+    /// characters and the ink are the same at either scale, and only the
+    /// faces are laid over them again.
     public static func readPage(_ runs: [PageRun], captureScale: CGFloat = 1,
                                 preferring family: String? = nil,
-                                spreadingOverTheCores: Bool = false) -> [Read] {
-        let measured = measureEachOf(runs, captureScale: captureScale,
+                                spreadingOverTheCores: Bool = false,
+                                checkingForRetina: Bool = false) -> [Read] {
+        var measured = measureEachOf(runs, captureScale: captureScale,
                                      spreading: spreadingOverTheCores)
+        if checkingForRetina, captureScale == 1, runs.count > 1 {
+            let at2x = rescoreEachOf(measured, at: 2, spreading: spreadingOverTheCores)
+            let read = { (page: [Measurement]) in
+                settleEachOf(page, runs: runs, preferring: family, at: nil,
+                             spreading: spreadingOverTheCores)
+            }
+            let at1x = read(measured).filter { $0.outcome.reading != nil }.count
+            let at2xCount = read(at2x).filter { $0.outcome.reading != nil }.count
+            if TextReading.looksLikeRetina(readAt1x: at1x, readAt2x: at2xCount, runs: runs.count) {
+                measured = at2x
+            }
+        }
         // Read free first, so the page has something to vote with. Nothing
         // expensive happens twice here: the characters, the ink and the scores
         // were taken once above, and settling a run again is one face laid
@@ -319,9 +346,53 @@ public enum TextReader {
         // 27.6, 28.0, 28.5, 28.0, 28.5 and 28.4 points while every one of them
         // is 13 points on screen, so picking all six reads Mixed and anybody
         // who then sets a size is tidying up after the app.
-        return holdEachToItsCohortsSize(held, runs: runs, measured: measured,
-                                        ballots: ballots, weights: weights,
-                                        spreading: spreadingOverTheCores)
+        let sized = holdEachToItsCohortsSize(held, runs: runs, measured: measured,
+                                             ballots: ballots, weights: weights,
+                                             spreading: spreadingOverTheCores)
+        return holdEachLineToOneWeight(sized, runs: runs, measured: measured, family: voted)
+    }
+
+    /// The words of one line set in one weight.
+    ///
+    /// A 1x reading of a Retina capture takes a line apart word by word, each
+    /// word fits its own size a hair off the next, lands in a cohort of its
+    /// own, and "Two captures picked" came back Regular, Medium, Medium. A
+    /// line is one weight on screen, so it takes the weight its words agree
+    /// with best between them (each word counted by its letters), and every
+    /// word is held to it if its ink can be accounted for at `landedBar`. A
+    /// word that cannot be keeps its own reading: it is never dropped back to
+    /// a picture for this.
+    private static func holdEachLineToOneWeight(_ reads: [Read], runs: [PageRun],
+                                                measured: [Measurement],
+                                                family: String) -> [Read] {
+        let members: [TextReading.LineMember?] = reads.indices.map { index in
+            guard let reading = reads[index].outcome.reading, let frame = runs[index].frame
+            else { return nil }
+            return TextReading.LineMember(frame: frame, colorHex: reading.colorHex)
+        }
+        var out = reads
+        for line in TextReading.lines(of: members) {
+            let weights = Set(line.compactMap { reads[$0].outcome.reading?.face.weight })
+            guard weights.count > 1 else { continue }
+            var total: [TextWeight: Double] = [:]
+            for index in line {
+                guard case .measured(let run) = measured[index] else { continue }
+                for scored in run.scores where scored.face.fontName == family {
+                    total[scored.face.weight, default: 0] += scored.agreement * Double(run.string.count)
+                }
+            }
+            guard let weight = total.max(by: { $0.value < $1.value || ($0.value == $1.value
+                && $0.key.rawValue > $1.key.rawValue) })?.key else { continue }
+            let held: [Read?] = line.map { index in
+                if reads[index].outcome.reading?.face.weight == weight { return reads[index] }
+                guard case .measured(let run) = measured[index] else { return nil }
+                let read = settle(run, layerScale: runs[index].layerScale, preferring: family,
+                                  at: weight, bar: TextReading.landedBar)
+                return read.outcome.reading == nil ? nil : read
+            }
+            for (nth, index) in line.enumerated() { out[index] = held[nth] ?? out[index] }
+        }
+        return out
     }
 
     /// Sets every run at the size its KIND of label settled on.
@@ -431,6 +502,30 @@ public enum TextReader {
         return landed.map {
             $0 ?? .refused(Read(outcome: .refused(.noWords), inkRect: nil, scores: []))
         }
+    }
+
+    /// The same runs with every face scored again as if the type were set at
+    /// `scale` pixels per point. No recognising: the characters, the ink and
+    /// its colour are what they were.
+    private static func rescoreEachOf(_ measured: [Measurement], at scale: CGFloat,
+                                      spreading: Bool) -> [Measurement] {
+        @Sendable func one(_ index: Int) -> Measurement {
+            guard case .measured(let run) = measured[index] else { return measured[index] }
+            return .measured(Measured(
+                mask: run.mask, inkRect: run.inkRect, string: run.string, color: run.color,
+                scores: score(run.string, against: run.mask, inkHeight: run.inkRect.height,
+                              scale: scale),
+                captureScale: scale))
+        }
+        guard spreading, measured.count > 1 else { return measured.indices.map(one) }
+        var landed = [Measurement?](repeating: nil, count: measured.count)
+        landed.withUnsafeMutableBufferPointer { buffer in
+            guard let raw = buffer.baseAddress else { return }
+            DispatchQueue.concurrentPerform(iterations: measured.count) { index in
+                (raw + index).pointee = one(index)
+            }
+        }
+        return landed.indices.map { landed[$0] ?? measured[$0] }
     }
 
     /// And one pass of the DECIDING over the same runs, holding each to what
@@ -895,6 +990,31 @@ public enum TextReader {
         var coverage = [Double](repeating: 0, count: w * h)
         for p in 0..<(w * h) { coverage[p] = Double(bytes[p * 4 + 3]) / 255 }
         return TextReading.Mask(width: w, height: h, coverage: coverage)
+    }
+
+    /// The letter spacing, in ems, that makes `text`'s ink as wide as
+    /// `inkWidth` (document points), or nil when it needs none.
+    ///
+    /// Small capitals on a web page or a dashboard are usually set spaced out,
+    /// and a reading that matches the letters without the spacing puts the
+    /// word back bunched up at the left of where it stood. Only a word ten per
+    /// cent or more narrower than its ink is given spacing: the system font's
+    /// optical size leaves plain retyped words up to about eight per cent
+    /// short, which the user chose to keep on 2026-09-20 and is not spacing.
+    public static func trackingToFill(_ text: TextContent, inkWidth: CGFloat,
+                                      scale: CGFloat = 1) -> CGFloat? {
+        let glyphs = text.string.count
+        guard glyphs >= 2, text.fontSize > 0, inkWidth > 0, scale > 0,
+              let mask = render(text.string,
+                                in: TextReading.Face(fontName: text.fontName, weight: text.weight),
+                                size: text.fontSize, scale: scale),
+              let bounds = mask.inkBounds()
+        else { return nil }
+        let set = bounds.width / scale
+        guard set > 0, inkWidth >= set * 1.10 else { return nil }
+        let tracking = (inkWidth - set) / CGFloat(glyphs - 1) / text.fontSize
+        return min(max(tracking, TextContent.trackingRange.lowerBound),
+                   TextContent.trackingRange.upperBound)
     }
 
     // MARK: - Where the words go

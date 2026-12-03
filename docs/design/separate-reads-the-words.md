@@ -358,6 +358,41 @@ and far less than anybody can see.
 - **The dense page refuses 60 of 142 outright** (`noFaceMatches`). That is the
   feature working: it is a web page in a family the app cannot set.
 
+## Rebuild as Pieces, second pass (2026-12-02)
+
+Measured with `Scripts/pieces/measure.mjs` on three captures (this app's editor
+at 2x, its dark Settings window and the dashboard in Chrome, both Retina
+captures saved at 72 dots): real text went from 77 / 79 / 77 per cent of visible
+words to 85 / 94 / 95.
+
+- **A run steps off its own letters** (`LayerSeparator`, `maxRunStep`,
+  `stepOut`, `splittingSharedMargins`). Read with a 1x margin, the band just
+  outside a 2x capture's label catches the soft rim of a letter, the band is not
+  one colour and the label stayed in the picture: 11 of 39 runs on the Settings
+  capture. Each side now steps out a pixel at a time, never into a neighbour,
+  and two runs a pixel apart split their shared margin down the middle so no
+  column is cut twice. Guard: `SeparateRunStepsOffTests`.
+- **An icon in front of its words comes off on its own**
+  (`TextRunSweep.splittingOffALeadingIcon`): a first blob no wider than 1.3
+  heights standing 0.4 heights or more off the words. Guard:
+  `RunSplitsOffItsIconTests`.
+- **A page that reads clearly better as 2x is read as 2x**
+  (`TextReader.readPage(checkingForRetina:)`, `TextReading.looksLikeRetina`):
+  the faces are scored again at 2x without recognising anything twice. A tie
+  stays 1x: on the Settings capture 2x read the same count and came back worse
+  against the capture (error 1.9 to 3.3). Guard:
+  `ReadingFindsTheCaptureScaleTests`, `CaptureScaleGuessTests`.
+- **One line, one weight** (`holdEachLineToOneWeight`, `TextReading.lines`):
+  words cut apart on one line are held to the weight they agree on best, at
+  `landedBar`. Holding a whole KIND of label at the lower bar was tried and
+  reverted: on Settings it dragged the row labels up to their headings' weight.
+- **Spaced capitals keep their spacing** (`TextReader.trackingToFill`): a word
+  ten per cent or more narrower than its ink gets letter spacing.
+
+Left: weight reads heavy on light-on-dark captures (the capture's text is drawn
+with smoothing, the reader's faces without); a bold heading whose first letters
+the ink sweep misses never comes out (Position & Size on the editor).
+
 ## See also
 
 - `docs/design/separate-into-layers.md` — the feature this is about

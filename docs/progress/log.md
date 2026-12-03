@@ -23858,3 +23858,8 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Layer > Pull Apart / Put Back Together (`pull_apart`, `put_back_together`): exploded view keyed from the playhead to +1s in a video. Core in `PullApart.swift`, tests `PullApartTests`.
 - Depth order of parallel planes in a 3D group now follows their stand-off, not their middles.
 - Measured on three captures (audit `queue/audits/2026-12-02-rebuild-as-pieces.json`): 77 to 79 per cent of words real text, read lines 1.5 px at 3x against 4.4 to 4.7. Open: the 90 per cent bar (lines the sweep leaves in the capture), dark cards close to the window colour, capture-time accessibility structure, a Simplify step.
+
+## 2026-12-02 (evening) — Rebuild as Pieces, second pass
+
+- Real text on the three study captures 77/79/77 -> 85/94/95 per cent: runs step off their own letters, icons split off labels, Retina captures saved at 72 dots are read as 2x when that reads clearly more, one line comes back in one weight, spaced capitals keep their spacing. Detail in `docs/design/separate-reads-the-words.md`.
+- Still open on the task: the editor's 90 per cent (bold headings, labels on thumbnails), dark cards, capture-time accessibility structure, Simplify, a reel remake.

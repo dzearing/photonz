@@ -246,6 +246,8 @@ extension EditorState {
         // button.
         text.staysOnOneLine = true
         let layerScale = sx > 0 ? 1 / sx : 1
+        // Spaced-out capitals come back as wide as they stood.
+        text.tracking = TextReader.trackingToFill(text, inkWidth: inkFrame.width, scale: layerScale)
         return (text, TextReader.frame(for: text, placingInkAt: inkFrame, scale: layerScale))
     }
 
@@ -325,14 +327,21 @@ extension EditorState {
         // back in two different families on one screenshot.
         let pages = Set(work.map { document.parentID(of: $0.id) })
         let known = familyAlreadySettled(for: pages)
-        let runs = work.map { TextReader.PageRun(image: $0.image, layerScale: $0.layerScale) }
+        let runs = work.map { run in
+            TextReader.PageRun(image: run.image, layerScale: run.layerScale,
+                               frame: document.canvasBounds(of: run.id))
+        }
         // Two seconds on the densest capture measured, and pressing the button
         // took the pill that offered it off screen. Without this the press
         // looks like it did nothing at all.
         raiseCanvasNotice(.readingTheWords(labels: work.count))
         Task.detached(priority: .userInitiated) { [weak self] in
+            // A picture that says 1x may be a Retina capture saved without its
+            // resolution; the page is asked both ways and read the way that
+            // reads clearly more of it.
             let reads = TextReader.readPage(runs, captureScale: captureScale,
-                                            preferring: known, spreadingOverTheCores: true)
+                                            preferring: known, spreadingOverTheCores: true,
+                                            checkingForRetina: true)
             // What the page turned out to be set in. Every reading that came
             // back is in it, so asking them is asking the page.
             let family = TextReading.pageFamily(of: reads.compactMap(\.outcome.reading)) ?? known

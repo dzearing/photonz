@@ -195,7 +195,11 @@ public enum TextRunSweep {
             let rect = CGRect(x: box.x0, y: box.y0,
                               width: box.width, height: box.height)
             if accepted.contains(where: { $0.intersects(rect) }) { continue }
-            accepted.append(rect)
+            // An icon in front of the words comes off as a run of its own, so
+            // the words can be read back as text and the icon stays a picture.
+            for part in splittingOffALeadingIcon(box, ink: candidate.mask, width: w) {
+                accepted.append(CGRect(x: part.x0, y: part.y0, width: part.width, height: part.height))
+            }
         }
         // The ceiling is applied at the END rather than as an early exit, so
         // the ones past it are counted instead of vanishing. They are the
@@ -204,6 +208,57 @@ public enum TextRunSweep {
         accepted = Array(accepted.prefix(limit))
 
         return Sweep(runs: readingOrder(accepted), ink: mask, beyondLimit: beyondLimit)
+    }
+
+    /// How far an icon must stand off the words after it, as a share of the
+    /// run's height, to come off on its own: more than a word space (about a
+    /// third of the height) and less than the half a chevron or a dot is
+    /// usually set at.
+    static let iconGapRatio = 0.4
+
+    /// `box` as it is, or split into the icon at its front and the words after
+    /// it.
+    ///
+    /// An icon is the first blob of ink, no wider than 1.3 times the run's
+    /// height, standing off the next ink by `iconGapRatio` of the height or
+    /// more, with at least one and a half heights of words after it. Each part
+    /// keeps only the rows its own ink is in. Measured on this app's editor
+    /// window at 2x: the chevrons before Layers, Appearance and Effects stand
+    /// 11 to 12 px off a 24 px run, and the letters inside a word 1 to 3 px.
+    static func splittingOffALeadingIcon(_ box: Box, ink: [UInt8], width w: Int) -> [Box] {
+        let h = box.height
+        guard h > 2, box.width > h else { return [box] }
+        func inkIn(_ x: Int) -> Bool {
+            for y in box.y0...box.y1 where ink[y * w + x] != 0 { return true }
+            return false
+        }
+        // The first blob: from the first inked column to the first empty one.
+        var x = box.x0
+        while x <= box.x1, !inkIn(x) { x += 1 }
+        let iconStart = x
+        while x <= box.x1, inkIn(x) { x += 1 }
+        let iconEnd = x - 1
+        while x <= box.x1, !inkIn(x) { x += 1 }
+        let wordsStart = x
+        guard wordsStart <= box.x1, iconEnd >= iconStart else { return [box] }
+        let iconWidth = iconEnd - iconStart + 1
+        let gap = wordsStart - iconEnd - 1
+        let words = box.x1 - wordsStart + 1
+        guard Double(iconWidth) <= 1.3 * Double(h),
+              Double(gap) >= iconGapRatio * Double(h), gap >= 3,
+              Double(words) >= 1.5 * Double(h)
+        else { return [box] }
+        func rows(_ x0: Int, _ x1: Int) -> Box? {
+            var top: Int?, bottom = 0
+            for y in box.y0...box.y1 {
+                var any = false
+                for x in x0...x1 where ink[y * w + x] != 0 { any = true; break }
+                if any { top = top ?? y; bottom = y }
+            }
+            return top.map { Box(x0: x0, y0: $0, x1: x1, y1: bottom) }
+        }
+        guard let icon = rows(iconStart, iconEnd), let rest = rows(wordsStart, box.x1) else { return [box] }
+        return [icon, rest]
     }
 
     /// The runs sorted the way an eye reads them: banded by row, then left to

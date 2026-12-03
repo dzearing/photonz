@@ -234,6 +234,28 @@ public enum TextReading {
     /// type was set at, which is the same question the face was chosen by.
     public static let landedBar = 0.55
 
+    /// Whether a page the picture says is 1x is a Retina capture saved
+    /// without its resolution (a browser's own capture, a picture passed
+    /// through a tool that drops it): it reads clearly better taken as 2x,
+    /// three runs more and a tenth more of the page at least.
+    ///
+    /// Read at 1x, a Retina capture's type is asked about at twice the size it
+    /// was set at, where the system font is a different drawing, and a third
+    /// of a dense page's labels fall under `agreementBar`. Measured on the
+    /// dashboard capture: 101 of 145 runs read at 1x, 136 at 2x. A real 1x
+    /// page reads no better at 2x, so the margin only has to keep a coin toss
+    /// from overruling what the picture says.
+    ///
+    /// Reading as many either way is NOT enough. The Settings capture (a
+    /// Retina window at 72 dots) reads 33 of 34 both ways; at 2x its rows come
+    /// back a weight lighter but narrower than the capture and its headings a
+    /// weight too light, and the rebuild's error against the capture went
+    /// from 1.9 to 3.3 of 255. Measured 2026-12-02 and left at 1x.
+    public static func looksLikeRetina(readAt1x: Int, readAt2x: Int, runs: Int) -> Bool {
+        let gained = readAt2x - readAt1x
+        return gained >= 3 && Double(gained) >= 0.1 * Double(max(runs, 1))
+    }
+
     /// How far ahead of the next family the winner has to be before the app
     /// will say it IDENTIFIED the face rather than fell back on the closest
     /// thing.
@@ -407,14 +429,15 @@ public enum TextReading {
     /// beside an identical label that came back Regular.
     public static func decide(string: String, scores: [Scored], color: RGBA?,
                               preferring family: String? = nil,
-                              at weight: TextWeight? = nil) -> Outcome {
+                              at weight: TextWeight? = nil,
+                              bar: Double = agreementBar) -> Outcome {
         let string = string.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !string.isEmpty else { return .refused(.noWords) }
         guard let color else { return .refused(.tooFaint) }
         var pool = family.map { name in scores.filter { $0.face.fontName == name } } ?? scores
         if let weight { pool = pool.filter { $0.face.weight == weight } }
         guard let best = pool.max(by: { $0.agreement < $1.agreement }),
-              best.agreement >= agreementBar
+              best.agreement >= bar
         else { return .refused(.noFaceMatches) }
         // Between FAMILIES, not between weights: SF Pro Medium beating SF Pro
         // Semibold by a hair is one family answering, not two candidates
@@ -438,6 +461,55 @@ public enum TextReading {
         return .read(Reading(string: string, face: chosen.face, fontSize: chosen.fontSize,
                              colorHex: color.hexString, agreement: chosen.agreement,
                              provenance: provenance))
+    }
+
+    // MARK: - Words on one line
+
+    /// One read-back run, as far as finding its line goes: where its words
+    /// landed and what colour they are.
+    public struct LineMember: Sendable, Hashable {
+        public let frame: CGRect
+        public let colorHex: String
+
+        public init(frame: CGRect, colorHex: String) {
+            self.frame = frame
+            self.colorHex = colorHex
+        }
+    }
+
+    /// The runs that sit on one line of the picture, each line as indexes
+    /// into `members` in left-to-right order, and only lines of two or more.
+    ///
+    /// One line is one colour, the same band (their middles within a third of
+    /// the height of each other), and each run no further from the one before
+    /// it than the line is tall: a word space is about a third of that, the
+    /// value at the far side of a settings row is many times it. A 1x reading
+    /// of a Retina capture takes most lines apart word by word, and each word
+    /// then settles its weight alone; this is what puts them back as one line.
+    public static func lines(of members: [LineMember?]) -> [[Int]] {
+        let order = members.indices.filter { members[$0] != nil }
+            .sorted { (members[$0]?.frame.minX ?? 0) < (members[$1]?.frame.minX ?? 0) }
+        var lines: [[Int]] = []
+        var taken = Set<Int>()
+        for start in order where !taken.contains(start) {
+            guard let first = members[start] else { continue }
+            var line = [start]
+            var last = first.frame
+            for next in order where !taken.contains(next) && next != start {
+                guard let candidate = members[next], candidate.colorHex == first.colorHex else { continue }
+                let frame = candidate.frame
+                let height = min(last.height, frame.height)
+                guard frame.minX >= last.minX, abs(frame.midY - last.midY) <= height / 3,
+                      frame.minX - last.maxX <= max(last.height, frame.height)
+                else { continue }
+                line.append(next)
+                last = frame
+            }
+            guard line.count > 1 else { continue }
+            taken.formUnion(line)
+            lines.append(line)
+        }
+        return lines
     }
 
     // MARK: - The weight a page sets one KIND of label in
