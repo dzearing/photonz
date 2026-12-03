@@ -4,12 +4,12 @@
   "goal": "Product films put real 3D objects on the set: a laptop or phone whose screen plays the app, a logo or a headline extruded into a solid, abstract shapes that turn and catch the light. Let a person or an agent bring a 3D model into a picture or video as a layer, turn and move it in space like any other layer, light it with the scene light, and put a picture or a recording on one of its surfaces.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 120,
+  "seq": 5,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.088Z",
-  "updated": "2026-12-03T13:37:18.827Z",
+  "updated": "2026-12-03T18:16:25.947Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): no mesh support anywhere in Sources (no USDZ, glTF, ModelIO, SceneKit, RealityKit). The lit scene shipped 2026-12-03 as 2.5D in Core Image: a scene light keyed on the Camera row, cast shadows by depth, Material effect (MaterialShading.swift) that lights a flat layer as a rounded solid from its own coverage; props are flat shapes lit that way; its study planned a distance-field kernel for props. Traps: one camera and one light (Space3D.swift SceneCamera and the scene light) drive the model render, never a second scene; PhotonzCore stays pure (the model layer holds a file ref and settings; meshes and textures live in PhotonzRender like ImageStore); no Apple hardware models bundled (trademark and licence); memory: load a model's meshes only while its layer is visible. Related: photonz-renders-a-lit-scene-one-light-real-shado (done), a-window-turned-in-space-reads-as-a-lit-glass-sl.",
@@ -44,6 +44,14 @@
     {
       "t": "2026-12-03T13:37:18.826Z",
       "note": "seq 110 -> 120"
+    },
+    {
+      "t": "2026-12-03T18:16:25.861Z",
+      "note": "USER NOTE 2026-12-03: \"the shapes like the sphere and the ring? pretty useless imo. real models would help, real geometry with texturing, lighting, god rays, etc, epic\". So: real meshes with their textures (PBR: base colour, normal, roughness, metal maps) are the core of this task, not an extra; the flat lit props (sphere, ring, pill drawn from a shape's coverage by MaterialShading) are not the answer to props and no further work goes into them or into the planned distance-field props. Once a model layer lands, the sizzle recipe and the product shot reach for models for anything on the set. Models must sit in the light shafts (light-shafts-and-lens-effects-drawn-per-pixel-go): a model blocks shafts like any layer. Moved ahead of the shafts task: seq 13 -> 5."
+    },
+    {
+      "t": "2026-12-03T18:16:25.946Z",
+      "note": "seq 120 -> 5"
     }
   ]
 }
