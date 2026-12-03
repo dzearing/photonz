@@ -28,13 +28,13 @@ struct LightInspector: View {
             .frame(minHeight: 24)
             .playtestField("Light")
             if let light {
-                LightValueRow(title: "Angle", value: light.angle, suffix: "°", path: \.angle,
+                LightValueRow(title: "Angle", property: .lightAngle, suffix: "°",
                               floor: nil, ceiling: nil, step: 5)
-                LightValueRow(title: "Altitude", value: light.altitude, suffix: "°", path: \.altitude,
+                LightValueRow(title: "Altitude", property: .lightAltitude, suffix: "°",
                               floor: CGFloat(SceneLight.lowestAltitude), ceiling: 90, step: 5)
-                LightValueRow(title: "Softness", value: light.softness * 100, suffix: "%", path: \.softness,
+                LightValueRow(title: "Softness", property: .lightSoftness, suffix: "%",
                               floor: 0, ceiling: 100, step: 5, percent: true)
-                LightValueRow(title: "Strength", value: light.strength * 100, suffix: "%", path: \.strength,
+                LightValueRow(title: "Strength", property: .lightStrength, suffix: "%",
                               floor: 0, ceiling: 100, step: 5, percent: true)
                 HStack(spacing: 4) {
                     Color.clear.frame(width: 18, height: 18)
@@ -53,26 +53,49 @@ struct LightInspector: View {
     }
 }
 
-/// One of the light's numbers: name, value, arrows to step it.
+/// One of the light's numbers: a key diamond in a video (the light keys the
+/// way the camera does, its keys on the Camera row), name, value at the
+/// playhead, arrows to step it.
 private struct LightValueRow: View {
     @Environment(EditorState.self) private var editorState
     let title: String
-    /// As the box shows it: degrees, or a percentage.
-    let value: Double
+    let property: MotionProperty
     let suffix: String
-    let path: WritableKeyPath<SceneLight, Double>
     let floor: CGFloat?
     let ceiling: CGFloat?
     let step: Double
     var percent = false
+    @State private var isHovering = false
+
+    /// As the box shows it: degrees, or a percentage.
+    private var value: Double {
+        let raw = editorState.sceneLightValue(property) ?? 0
+        return percent ? raw * 100 : raw
+    }
 
     private func set(_ shown: Double) {
-        editorState.setSceneLightValue(path, percent ? shown / 100 : shown)
+        editorState.setSceneLightValue(property, percent ? shown / 100 : shown)
     }
 
     var body: some View {
         HStack(spacing: 4) {
-            Color.clear.frame(width: 18, height: 18)
+            if editorState.documentHasTime {
+                let state = editorState.sceneLightKeyDiamond(property)
+                Button {
+                    editorState.toggleSceneLightKey(property)
+                } label: {
+                    VideoKit.KeyDiamond(state: kitState(state), isHovering: isHovering)
+                        .frame(width: 18, height: 18)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .playtestHover("Key Light \(title)") { isHovering = $0 }
+                .panelHelp(help(state))
+                .accessibilityLabel(help(state))
+                .playtestControl("Key", detail: "Light \(title)")
+            } else {
+                Color.clear.frame(width: 18, height: 18)
+            }
             PanelNumberField(
                 showing: .number(SpaceRowText.text(value)),
                 label: title,
@@ -96,6 +119,23 @@ private struct LightValueRow: View {
         }
         .frame(minHeight: 24)
         .playtestField("Light \(title)")
+    }
+
+    private func kitState(_ state: KeyDiamond) -> VideoKit.KeyState {
+        switch state {
+        case .dormant: .dormant
+        case .betweenKeys: .armed
+        case .onKey: .onKey
+        }
+    }
+
+    private func help(_ state: KeyDiamond) -> String {
+        let name = "light \(title.lowercased())"
+        return switch state {
+        case .dormant: "Animate \(name) from here"
+        case .betweenKeys: "Add a \(name) key here"
+        case .onKey: "Remove this \(name) key"
+        }
     }
 }
 
@@ -147,9 +187,30 @@ extension EditorState {
         perform { $0.turnLight(on: on) }
     }
 
-    func setSceneLightValue(_ path: WritableKeyPath<SceneLight, Double>, _ value: Double) {
+    /// One of the light's four numbers at the playhead, where its keys have
+    /// it.
+    func sceneLightValue(_ property: MotionProperty) -> Double? {
+        document?.lightValue(property, atDocumentTimeMS: documentTimeMS)
+    }
+
+    /// A light number typed or stepped: a key at the playhead where it is
+    /// keyed, the light's own value otherwise.
+    func setSceneLightValue(_ property: MotionProperty, _ value: Double) {
         guard value.isFinite else { return }
-        perform { $0.setLightValue(path, value) }
+        let time = documentTimeMS
+        let ease = newKeyEaseToWrite
+        perform { $0.setLightValue(property, value, atDocumentTimeMS: time, ease: ease) }
+    }
+
+    func sceneLightKeyDiamond(_ property: MotionProperty) -> KeyDiamond {
+        document?.lightKeyDiamond(property, atDocumentTimeMS: documentTimeMS) ?? .dormant
+    }
+
+    func toggleSceneLightKey(_ property: MotionProperty) {
+        guard documentHasTime else { return }
+        let time = documentTimeMS
+        let ease = newKeyEaseToWrite
+        perform { $0.toggleLightKey(property, atDocumentTimeMS: time, ease: ease) }
     }
 
     func setSceneLightShadowColor(_ hex: String) {

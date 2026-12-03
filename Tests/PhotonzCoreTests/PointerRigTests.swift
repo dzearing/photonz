@@ -150,6 +150,15 @@ struct PointerRigTests {
         #expect(later.style.opacity < ring.style.opacity)
     }
 
+    @Test func aPointerStoodForwardInDepthDrawsItsRingAtTheSameDepth() throws {
+        var (document, id) = Self.rigged()
+        document.updateLayer(id: id) { $0.turn3D = LayerTurn3D(depth: 140) }
+        let ring = try #require(document.drawn(atTimeMS: Self.create.atMS + 150).layers
+            .first { $0.name == "Pointer click" })
+        #expect(ring.turn3D?.depth == 140, "the ring lands where the pointer's tip is seen, on its plane")
+        #expect((ring.turn3D?.rotationX ?? 0) == 0, "it takes the depth, not the pointer's lean")
+    }
+
     @Test func thereIsNoRingBeforeTheClickOrLongAfter() {
         let (document, _) = Self.rigged()
         for ms in [Self.create.atMS - 50, Self.create.atMS + 700] {

@@ -34,17 +34,71 @@ public struct SceneLight: Hashable, Codable, Sendable {
     public var strength: Double
     /// The colour shadows are tinted, #RRGGBB.
     public var shadowColorHex: String
+    /// The light's keys, read with the same machinery as the camera's: the
+    /// properties are its four numbers (`MotionProperty.lightProperties`), on
+    /// the document's own clock, in the light's own units (degrees, and 0 to
+    /// 1 for softness and strength). Nil is a light that holds still.
+    public var motions: [LayerMotion]?
 
     public static let standard = SceneLight()
     public static let lowestAltitude: Double = 10
 
     public init(angle: Double = 120, altitude: Double = 60, softness: Double = 0.5,
-                strength: Double = 0.5, shadowColorHex: String = "#000000") {
+                strength: Double = 0.5, shadowColorHex: String = "#000000", motions: [LayerMotion]? = nil) {
         self.angle = angle
         self.altitude = altitude
         self.softness = softness
         self.strength = strength
         self.shadowColorHex = shadowColorHex
+        self.motions = motions
+    }
+
+    // MARK: Keys
+
+    /// The light's value of one of its four properties, or nil for a
+    /// property that is not the light's.
+    public func current(_ property: MotionProperty) -> MotionValue? {
+        switch property {
+        case .lightAngle: .number(angle)
+        case .lightAltitude: .number(altitude)
+        case .lightSoftness: .number(softness)
+        case .lightStrength: .number(strength)
+        default: nil
+        }
+    }
+
+    /// The light wearing `value` for `property`, held to its range.
+    public func applying(_ value: MotionValue, for property: MotionProperty) -> SceneLight {
+        guard case let .number(number) = value, number.isFinite else { return self }
+        var lit = self
+        switch property {
+        case .lightAngle: lit.angle = number
+        case .lightAltitude: lit.altitude = number
+        case .lightSoftness: lit.softness = number
+        case .lightStrength: lit.strength = number
+        default: return self
+        }
+        return lit.bounded
+    }
+
+    /// The light as it is `ms` along a clock whose lap is `cycleMS`: every
+    /// key sampled, nothing stored. The keys stay on what comes back, so it
+    /// can be asked again.
+    public func shown(atMS ms: Int, cycleMS: Int) -> SceneLight {
+        guard let motions, motions.contains(where: \.isOn) else { return self }
+        var lit = self
+        for motion in motions where motion.isOn && motion.property.isLight {
+            lit = lit.applying(motion.value(atMS: ms, cycleMS: cycleMS), for: motion.property)
+        }
+        return lit
+    }
+
+    /// A value as the light keeps it: held to its range, the way the light's
+    /// own value would be.
+    static func held(_ property: MotionProperty, _ value: Double) -> Double {
+        guard case let .number(number)? = SceneLight.standard.applying(.number(value), for: property)
+            .current(property) else { return value }
+        return number
     }
 
     /// This light with every value held to its range: the angle brought
@@ -105,7 +159,17 @@ public struct SceneLight: Hashable, Codable, Sendable {
     // MARK: Codable: every key optional
 
     private enum CodingKeys: String, CodingKey {
-        case angle, altitude, softness, strength, shadowColorHex
+        case angle, altitude, softness, strength, shadowColorHex, motions
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(angle, forKey: .angle)
+        try c.encode(altitude, forKey: .altitude)
+        try c.encode(softness, forKey: .softness)
+        try c.encode(strength, forKey: .strength)
+        try c.encode(shadowColorHex, forKey: .shadowColorHex)
+        if let motions, !motions.isEmpty { try c.encode(motions, forKey: .motions) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -116,6 +180,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
         softness = try c.decodeIfPresent(Double.self, forKey: .softness) ?? standard.softness
         strength = try c.decodeIfPresent(Double.self, forKey: .strength) ?? standard.strength
         shadowColorHex = try c.decodeIfPresent(String.self, forKey: .shadowColorHex) ?? standard.shadowColorHex
+        motions = try c.decodeIfPresent([LayerMotion].self, forKey: .motions)
     }
 }
 
@@ -159,5 +224,94 @@ extension PhotonzDocument {
         if let blur, blur.isFinite { focus.amount = max(blur, 0) }
         camera.focus = focus.amount > 0 ? focus : nil
         self.camera = camera == .default ? nil : camera
+    }
+}
+
+// MARK: - The light's keys, on the document's own clock
+
+extension PhotonzDocument {
+
+    /// The light's value of one of its four properties at `ms`, nil with no
+    /// light on.
+    public func lightValue(_ property: MotionProperty, atDocumentTimeMS ms: Int) -> Double? {
+        guard property.isLight, let light else { return nil }
+        if let keyed = light.motions?.first(where: { $0.property == property }),
+           case let .number(number) = keyed.value(atMS: ms, cycleMS: max(1, documentDurationMS)) {
+            return SceneLight.held(property, number)
+        }
+        if case let .number(number)? = light.bounded.current(property) { return number }
+        return nil
+    }
+
+    /// How many keys a light value has.
+    public func lightKeyCount(_ property: MotionProperty) -> Int {
+        light?.motions?.first { $0.property == property }?.keyframes.count ?? 0
+    }
+
+    /// What the diamond beside a light value shows with the playhead at `ms`.
+    public func lightKeyDiamond(_ property: MotionProperty, atDocumentTimeMS ms: Int) -> KeyDiamond {
+        guard let keyed = light?.motions?.first(where: { $0.property == property }) else { return .dormant }
+        return keyed.keyframes.contains { abs($0.atMS - ms) <= PropertyKeys.nearMS } ? .onKey : .betweenKeys
+    }
+
+    /// A light value set at `ms`: a key there where it is keyed, the light's
+    /// own value otherwise. Switches the standard light on where there was
+    /// none, as the panel's rows do.
+    public mutating func setLightValue(_ property: MotionProperty, _ value: Double,
+                                       atDocumentTimeMS ms: Int, ease: KeyEase? = nil) {
+        guard property.isLight, value.isFinite else { return }
+        var light = self.light ?? .standard
+        if let keyed = light.motions?.first(where: { $0.property == property }) {
+            let next = keyed.settingKey(atMS: max(0, ms), value: .number(SceneLight.held(property, value)), ease: ease)
+            light.motions = light.motions?.map { $0.id == keyed.id ? next : $0 }
+        } else {
+            light = light.applying(.number(value), for: property)
+        }
+        self.light = light
+    }
+
+    /// A light value keyed at `ms`, starting its keys if it had none: what
+    /// set_light does with seconds.
+    public mutating func keyLightValue(_ property: MotionProperty, _ value: Double,
+                                       atDocumentTimeMS ms: Int, ease: KeyEase? = nil) {
+        guard property.isLight, value.isFinite else { return }
+        var light = self.light ?? .standard
+        let held = MotionValue.number(SceneLight.held(property, value))
+        if let keyed = light.motions?.first(where: { $0.property == property }) {
+            let next = keyed.settingKey(atMS: max(0, ms), value: held, ease: ease)
+            light.motions = light.motions?.map { $0.id == keyed.id ? next : $0 }
+        } else {
+            light.motions = (light.motions ?? []) + [.keyed(property, atMS: max(0, ms), value: held, ease: ease)]
+        }
+        self.light = light
+    }
+
+    /// The light value's diamond, clicked: not keyed, it starts keying with
+    /// one key at `ms` holding what it shows; on a key, that key goes (the
+    /// last one going leaves the value it held); between keys, a key is
+    /// added. Nothing with the light off.
+    public mutating func toggleLightKey(_ property: MotionProperty, atDocumentTimeMS ms: Int,
+                                        ease: KeyEase? = nil) {
+        guard property.isLight, var light, let value = lightValue(property, atDocumentTimeMS: ms) else { return }
+        var motions = light.motions ?? []
+        switch lightKeyDiamond(property, atDocumentTimeMS: ms) {
+        case .dormant:
+            motions.append(.keyed(property, atMS: max(0, ms), value: .number(value), ease: ease))
+        case .betweenKeys:
+            motions = motions.map {
+                $0.property == property ? $0.settingKey(atMS: max(0, ms), value: .number(value), ease: ease) : $0
+            }
+        case .onKey:
+            motions = motions.compactMap { motion in
+                guard motion.property == property else { return motion }
+                guard let next = motion.removingKey(atMS: ms) else {
+                    light = light.applying(.number(value), for: property)
+                    return nil
+                }
+                return next
+            }
+        }
+        light.motions = motions.isEmpty ? nil : motions
+        self.light = light
     }
 }

@@ -768,7 +768,9 @@ enum MotionEntry {
     /// its own.
     static func suffix(_ property: MotionProperty) -> String? {
         switch property {
-        case .rotation, .shadowDirection, .rotationX, .rotationY, .cameraPerspective: "°"
+        case .rotation, .shadowDirection, .rotationX, .rotationY, .cameraPerspective,
+             .lightAngle, .lightAltitude: "°"
+        case .lightSoftness, .lightStrength: "%"
         case .scale, .opacity, .shadowOpacity, .glowOpacity,
              .cropLeft, .cropTop, .cropRight, .cropBottom,
              .backgroundZoom, .trimStart, .trimEnd, .gradeSaturation, .gradientShift, .pathStart: "%"

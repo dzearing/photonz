@@ -9,6 +9,9 @@
 //   node Scripts/product-shot-reel.mjs <out-folder> --after    add_pointer: the product-shot pointer
 //   node Scripts/product-shot-reel.mjs <out-folder> --plate    no pointer, for the bar to subtract
 //   node Scripts/product-shot-reel.mjs <out-folder> --after --capture <png>
+//   node Scripts/product-shot-reel.mjs <out-folder> --lit      --after in the scene look: one light the
+//                                                          window and props cast from, rounded props,
+//                                                          depth of field, the light swinging a little
 //
 // Writes <out>/<before|after>.mp4 and <out>/<before|after>.json (where the
 // clicks are, in canvas points and seconds, for the bar to measure).
@@ -22,14 +25,17 @@ import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const after = args.includes("--after");
+const lit = args.includes("--lit");
+// Lit, the window stands this far in front of the set, so the light has a gap to cast across.
+const windowDepth = lit ? 140 : 0;
+const after = args.includes("--after") || lit;
 const plate = args.includes("--plate");
 const captureAt = args.indexOf("--capture");
 const capture = captureAt >= 0 ? args[captureAt + 1]
   : path.join(os.homedir(), "Movies/Photonz Sizzle Masters/product-shots/ours/photonz-ask.png");
 const out = path.resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--capture") ?? "/tmp/product-shot");
 mkdirSync(out, { recursive: true });
-const label = plate ? "plate" : after ? "after" : "before";
+const label = plate ? "plate" : lit ? "lit" : after ? "after" : "before";
 
 const bridge = spawn(path.join(repo, "Scripts/photonz-mcp.sh"), [], {
   env: { ...process.env, PHOTONZ_APP: "probe" },
@@ -68,8 +74,9 @@ const idOf = (made) => made?.layer ?? made?.id ?? made?.clip ?? made?.layers?.[0
 
 // The frame, the set and the window.
 const W = 1920, H = 1080, LENGTH = 4.2;
-// The capture is 2560 x 1680; drawn 1400 wide.
-const capW = 2560, capH = 1680, drawnW = 1400, k = drawnW / capW, drawnH = capH * k;
+// The capture is 2560 x 1680; drawn 1400 wide. Lit, it stands forward and
+// the camera sees it bigger, so it is drawn smaller to fill the same frame.
+const capW = 2560, capH = 1680, drawnW = lit ? 1240 : 1400, k = drawnW / capW, drawnH = capH * k;
 const box = { x: (W - drawnW) / 2, y: (H - drawnH) / 2 + 10, width: drawnW, height: drawnH };
 // The window drifts a little as the shot plays, the way the reference's camera does.
 const swingFrom = 22, swingTo = 14, tip = 12;
@@ -95,7 +102,7 @@ function projected(spot) {
   let x = px - cx, y = py - cy, z = 0;
   const y1 = Math.cos(a) * y - Math.sin(a) * z, z1 = Math.sin(a) * y + Math.cos(a) * z;
   const x2 = Math.cos(b) * x + Math.sin(b) * z1, z2 = -Math.sin(b) * x + Math.cos(b) * z1;
-  x = x2 + cx; y = y1 + cy; z = z2;
+  x = x2 + cx; y = y1 + cy; z = z2 + windowDepth;
   const eye = H / 2 / Math.tan(22.5 * Math.PI / 180);
   const f = eye / (eye - z);
   return { x: W / 2 + (x - W / 2) * f, y: H / 2 + (y - H / 2) * f };
@@ -121,11 +128,46 @@ try {
     await must("set_effect", on({ layer: idOf(g), effect: 0, radius: 100 }));
   }
 
+  // The scene look: one light from the top left, its shadows a deep tone
+  // of the set, swinging a little as the shot plays; rounded props standing
+  // in the set behind and in front of the window, each lit as a solid.
+  const props = [
+    { kind: "sphere", frame: { x: 30, y: 40, width: 220, height: 220 }, fill: "#B9A6FF", depth: 60, finish: "glossy" },
+    { kind: "pill", frame: { x: 1480, y: 860, width: 380, height: 124 }, fill: "#FFC8E4", depth: 260, finish: "matte" },
+    // A ring's colour is its band, its stroke.
+    { kind: "ring", frame: { x: 1620, y: 70, width: 230, height: 230 }, stroke: "#9FB4FF", depth: 40, finish: "frosted" },
+    { kind: "tube", frame: { x: 40, y: 600, width: 96, height: 380 }, fill: "#FFD9A8", depth: 30, finish: "matte" },
+  ];
+  async function addProps(nearer) {
+    for (const prop of props.filter((p) => (p.depth > 150) === nearer)) {
+      await must("run_command", on({ command: "new_prop", arguments: { kind: prop.kind } }));
+      const read = await must("read_document", on({}));
+      const id = read.selected?.[0]?.id;
+      if (!id) throw new Error(`new_prop ${prop.kind} picked nothing`);
+      const paint = prop.stroke ? { stroke: prop.stroke } : { fill: prop.fill };
+      await must("set_layer", on({ layer: id, ...prop.frame, ...paint, depth: prop.depth, name: prop.kind }));
+      await must("set_effect", on({ layer: id, effect: 0, finish: prop.finish }));
+    }
+  }
+  if (lit) {
+    await must("set_light", on({ on: true, altitude: 50, softness: 0.5, strength: 0.85, shadowColor: "#3B2380" }));
+    await must("set_light", on({ seconds: 0, angle: 128 }));
+    await must("set_light", on({ seconds: LENGTH, angle: 112, ease: "easeInAndOut" }));
+    await addProps(false);
+  }
+
   // The window: our capture, rounded, lifted on a soft coloured shadow, turned.
+  // Lit, the scene light throws its shadow instead and it stands in depth.
   const shot = await must("add_clip", on({ path: capture, seconds: 0, lengthSeconds: LENGTH }));
   const win = idOf(shot);
   await must("set_layer", on({ layer: win, ...box, cornerRadius: 22,
-    shadow: { radius: 46, x: 0, y: 34, color: "#4B2C9A", opacity: 0.28 }, tip, swing: swingFrom, name: "Window" }));
+    ...(lit ? { depth: windowDepth } : { shadow: { radius: 46, x: 0, y: 34, color: "#4B2C9A", opacity: 0.28 } }),
+    tip, swing: swingFrom, name: "Window" }));
+  if (lit) {
+    await addProps(true);
+    // Sharp on the window, the props behind and in front of it softer.
+    await must("set_camera", on({ focus: 140, blur: 3 }));
+  }
   await must("set_keys", on({ layer: win, property: "rotationY", keys: [
     { seconds: 0, value: swingFrom, curve: "Ease in out" }, { seconds: LENGTH, value: swingTo }] }));
 
@@ -133,6 +175,15 @@ try {
   let pointer;
   if (plate) {
     // The same shot with no pointer: what the bar subtracts to see the pointer alone.
+  } else if (lit) {
+    // The pointer works on the window, so it stands at the window's depth,
+    // where the focus is: sharp, and its shadow lands on the window. Its
+    // click spots are given where they land on that plane before the camera
+    // sees them bigger.
+    const eye = H / 2 / Math.tan(22.5 * Math.PI / 180), f = eye / (eye - windowDepth);
+    const onWindow = clicks.map((c) => ({ seconds: c.seconds, x: W / 2 + (c.x - W / 2) / f, y: H / 2 + (c.y - H / 2) / f }));
+    pointer = await must("add_pointer", on({ clicks: onWindow }));
+    await must("set_layer", on({ layer: idOf(pointer), depth: windowDepth + 2 }));
   } else if (after) {
     pointer = await must("add_pointer", on({ clicks }));
   } else {

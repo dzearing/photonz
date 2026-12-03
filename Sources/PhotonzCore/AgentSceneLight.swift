@@ -12,10 +12,18 @@ public struct AgentLightCall: Hashable, Sendable {
     public var softness: Double?
     public var strength: Double?
     public var shadowColorHex: String?
+    /// On the video's clock: key each number given at this moment. Left out,
+    /// they are the light's own, unkeyed.
+    public var atMS: Int?
+    /// How the keys at `atMS` ease.
+    public var ease: KeyEase?
 
-    public init(on: Bool? = nil, angle: Double? = nil, altitude: Double? = nil, softness: Double? = nil,
-                strength: Double? = nil, shadowColorHex: String? = nil) {
+    public init(on: Bool? = nil, atMS: Int? = nil, angle: Double? = nil, altitude: Double? = nil,
+                softness: Double? = nil, strength: Double? = nil, shadowColorHex: String? = nil,
+                ease: KeyEase? = nil) {
         self.on = on
+        self.atMS = atMS
+        self.ease = ease
         self.angle = angle
         self.altitude = altitude
         self.softness = softness
@@ -25,6 +33,15 @@ public struct AgentLightCall: Hashable, Sendable {
 
     var changesAValue: Bool {
         angle != nil || altitude != nil || softness != nil || strength != nil || shadowColorHex != nil
+    }
+
+    /// set_light's words for the four numbers, in the panel's order.
+    static let fields: [(field: String, property: MotionProperty)] = [
+        ("angle", .lightAngle), ("altitude", .lightAltitude), ("softness", .lightSoftness), ("strength", .lightStrength),
+    ]
+
+    static func field(of property: MotionProperty) -> String {
+        fields.first { $0.property == property }?.field ?? property.rawValue
     }
 }
 
@@ -41,12 +58,33 @@ extension PhotonzDocument {
             return .success(())
         }
         if call.on == true { doc.turnLight(on: true) }
-        let values: [(WritableKeyPath<SceneLight, Double>, Double?)] = [
-            (\.angle, call.angle), (\.altitude, call.altitude), (\.softness, call.softness), (\.strength, call.strength),
+        if let at = call.atMS {
+            guard doc.hasKeyClock else {
+                return .failure(AgentToolError("set_light: this picture has no clock to key on; leave seconds out to set the light itself."))
+            }
+            guard at <= max(doc.documentDurationMS, doc.motionCycleLengthMS) else {
+                return .failure(AgentToolError("set_light: \(AgentDocumentRead.seconds(at)) s is past the end."))
+            }
+        }
+        let values: [(MotionProperty, Double?)] = [
+            (.lightAngle, call.angle), (.lightAltitude, call.altitude), (.lightSoftness, call.softness),
+            (.lightStrength, call.strength),
         ]
-        for case let (path, number?) in values {
+        for case let (property, number?) in values {
             guard number.isFinite else { return .failure(AgentToolError("set_light: every value is a number.")) }
-            doc.setLightValue(path, number)
+            if let at = call.atMS {
+                doc.keyLightValue(property, number, atDocumentTimeMS: at, ease: call.ease)
+            } else {
+                guard doc.lightKeyCount(property) == 0 else {
+                    return .failure(AgentToolError("set_light: the light's \(AgentLightCall.field(of: property)) is keyed; give seconds to set it at a moment."))
+                }
+                doc.setLightValue(property, number, atDocumentTimeMS: 0)
+            }
+        }
+        if let at = call.atMS, let ease = call.ease, values.allSatisfy({ $0.1 == nil }) {
+            guard doc.easeCameraKeys(atMS: at, ease) else {
+                return .failure(AgentToolError("set_light: nothing is keyed at \(AgentDocumentRead.seconds(at)) s to ease."))
+            }
         }
         if let hex = call.shadowColorHex { doc.setLightShadowColor(hex) }
         self = doc
@@ -62,6 +100,9 @@ extension AgentTools {
             description: "Light the scene with one light, as the Light section does: a layer moved forward (set_layer depth) casts a soft shadow onto the layers behind it, shaped by them, larger, softer and lighter the further in front it is. Layers at the same depth cast nothing on each other. Angle and altitude are Photoshop's Global Light. read_document gives it back under light. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "seconds": ["type": "number", "minimum": 0, "description": "Key each number given (angle, altitude, softness, strength) at this moment, on the video's clock, so the light travels: a light swinging round the set. Left out, they are the light's own, unkeyed. The keys sit on the timeline's Camera row."],
+                "ease": ["type": "string", "enum": .array(KeyEase.allCases.filter { $0 != .bezier }.map { .string($0.rawValue) }),
+                         "description": "How the keys at seconds ease, as a key's right-click menu offers."],
                 "on": ["type": "boolean", "description": "true switches the standard light on (the top left, 60 degrees high); false takes the light away."],
                 "angle": ["type": "number", "description": "Where the light comes from around the picture, in degrees: 0 right, 90 top, 120 top left (standard), 180 left."],
                 "altitude": ["type": "number", "minimum": 10, "maximum": 90, "description": "How high the light stands, in degrees: 90 is overhead (shadows straight under), lower throws longer shadows. 60 as standard."],
@@ -76,14 +117,23 @@ extension AgentTools {
     static func lightRequest(_ name: String, _ args: [String: AgentJSON],
                              document: String?) -> Result<AgentRequest, AgentToolError> {
         func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
-        var call = AgentLightCall(on: args["on"]?.boolValue, angle: args["angle"]?.doubleValue,
+        var call = AgentLightCall(on: args["on"]?.boolValue,
+                                  atMS: args["seconds"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
+                                  angle: args["angle"]?.doubleValue,
                                   altitude: args["altitude"]?.doubleValue, softness: args["softness"]?.doubleValue,
                                   strength: args["strength"]?.doubleValue)
+        if let word = args["ease"]?.stringValue {
+            guard let ease = KeyEase(rawValue: word), ease != .bezier else {
+                return fail("ease is linear, easeIn, easeOut, easeInAndOut or hold.")
+            }
+            guard call.atMS != nil else { return fail("say seconds: ease shapes the keys at that moment.") }
+            call.ease = ease
+        }
         if let said = args["shadowColor"]?.stringValue {
             guard case .hex(let hex)? = AgentInk(said) else { return fail("shadowColor is \(said); give a colour as #RRGGBB.") }
             call.shadowColorHex = hex.uppercased()
         }
-        guard call.on != nil || call.changesAValue else {
+        guard call.on != nil || call.changesAValue || call.ease != nil else {
             return fail("say on, angle, altitude, softness, strength or shadowColor.")
         }
         return .success(.setLight(document: document, call: call))
@@ -100,11 +150,27 @@ extension AgentDocumentRead {
         public var softness: Double
         public var strength: Double
         public var shadowColor: String
+        /// Each keyed number, in set_light's words, its keys on the video's
+        /// clock. The four numbers above are the light at the playhead.
+        public var keyed: [CameraKeyed]?
     }
 
-    public static func light(of document: PhotonzDocument) -> LightRead? {
+    public static func light(of document: PhotonzDocument, atMS ms: Int = 0) -> LightRead? {
         guard let light = document.light?.bounded else { return nil }
-        return LightRead(angle: tidy(light.angle), altitude: tidy(light.altitude), softness: tidy(light.softness),
-                         strength: tidy(light.strength), shadowColor: light.shadowColorHex.uppercased())
+        func value(_ property: MotionProperty) -> Double {
+            tidy(document.lightValue(property, atDocumentTimeMS: ms) ?? 0)
+        }
+        let keyed = (light.motions ?? []).filter(\.property.isLight).map { motion in
+            CameraKeyed(value: AgentLightCall.field(of: motion.property), keys: motion.keyframes.indices.map { index in
+                let frame = motion.keyframes[index]
+                var number: Double = 0
+                if case .number(let n) = frame.value { number = tidy(n) }
+                return CameraKey(seconds: seconds(frame.atMS), value: number, ease: frame.ease?.rawValue,
+                                 curve: motion.stretchCurve(index).map(AgentKeyCurve.word))
+            })
+        }
+        return LightRead(angle: value(.lightAngle), altitude: value(.lightAltitude), softness: value(.lightSoftness),
+                         strength: value(.lightStrength), shadowColor: light.shadowColorHex.uppercased(),
+                         keyed: keyed.isEmpty ? nil : keyed)
     }
 }

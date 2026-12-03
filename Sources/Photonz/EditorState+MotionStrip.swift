@@ -212,7 +212,7 @@ extension EditorState {
     /// does (`MotionTurnReading.replacesTheLap`).
     var motionStripTurnReplacesTheLap: Bool {
         guard motionStripTurnReading != nil, let document else { return false }
-        let motions = document.allLayers.flatMap { $0.motions ?? [] } + (document.camera?.motions ?? [])
+        let motions = document.allLayers.flatMap { $0.motions ?? [] } + document.frameMotions
         return MotionTurnReading.replacesTheLap(motions: motions,
                                                 lapIsAutomatic: motionCycleIsAutomatic)
     }

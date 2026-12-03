@@ -750,7 +750,7 @@ extension PhotonzDocument {
     public func posedForCanvas(atTimeMS ms: Int) -> PhotonzDocument {
         let posing: Set<MotionProperty> = [.position, .scale, .rotation, .rotationX, .rotationY,
                                            .depth, .pivotDepth]
-        let cameraMoves = !(camera?.motions ?? []).isEmpty
+        let cameraMoves = !(camera?.motions ?? []).isEmpty || !(light?.motions ?? []).isEmpty
         // A keyed picture's layers are as often inside a frame as not: an
         // icon's always are (`PictureKeys.swift`).
         if isKeyedPicture { return posedPicture(atTimeMS: ms, posing: posing) }
@@ -761,7 +761,10 @@ extension PhotonzDocument {
         guard hasKeyClock, cameraMoves || !posedLayers.isEmpty else { return self }
         let cycle = max(1, timelineLengthMS)
         var posed = self
-        if cameraMoves { posed.camera = camera?.shown(atMS: ms, cycleMS: cycle) }
+        if cameraMoves {
+            posed.camera = camera?.shown(atMS: ms, cycleMS: cycle)
+            posed.light = light?.shown(atMS: ms, cycleMS: cycle)
+        }
         guard !posedLayers.isEmpty else { return posed }
         var list = layers
         for index in posedLayers {

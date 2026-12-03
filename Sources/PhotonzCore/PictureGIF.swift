@@ -71,7 +71,7 @@ public enum PictureGIF {
             return (lap.repeats, cycle)
         }
         let motions = (document.lappingKeys.allLayers.flatMap { $0.motions ?? [] }
-            + (document.camera?.motions ?? [])).filter(\.isOn)
+            + document.frameMotions).filter(\.isOn)
         let finite = motions.compactMap(\.repeats.cycles)
         guard finite.count < motions.count else {
             // Everything stops: play until the last one has, then hold.

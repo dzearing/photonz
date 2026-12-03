@@ -39,10 +39,21 @@ final class SceneLighting {
     static let widestBlurAtASize: Double = 4
     /// How far down a blur steps at most: an eighth of the picture.
     static let smallestScale: CGFloat = 0.125
+    /// How soft a piece's coverage is made before a blur shrinks it, in
+    /// pixels of the smallest copy a blur runs on: enough that what lands on
+    /// its pixels no longer depends on where a sharp edge fell between them.
+    static let antiAlias: Double = 0.35
+    /// That softening in working pixels, made once per piece for every wide
+    /// shadow it throws (`Piece.softened`).
+    static var softening: Double { antiAlias * Double(workingScale / smallestScale) }
 
     struct Piece {
         var depth: Double
         var coverage: CIImage
+        /// The coverage softened by `softening`, for every shadow wide enough
+        /// to be blurred on a smaller copy: made once for the frame, however
+        /// many shadows read it.
+        var softened: CIImage
     }
 
     struct Tier {
@@ -84,7 +95,8 @@ final class SceneLighting {
             ])
             .transformed(by: CGAffineTransform(scaleX: scale, y: scale))
             .insertingIntermediate(cache: false)
-        pieces.append(Piece(depth: depth, coverage: coverage))
+        let softened = coverage.applyingGaussianBlur(sigma: Self.softening).insertingIntermediate(cache: false)
+        pieces.append(Piece(depth: depth, coverage: coverage, softened: softened))
         for index in tiers.indices {
             tiers[index].shows = tiers[index].shows
                 .applyingFilter("CISourceOutCompositing", parameters: [kCIInputBackgroundImageKey: coverage])
@@ -115,8 +127,13 @@ final class SceneLighting {
                         .offsetBy(dx: shadow.offset.width * scale, dy: -shadow.offset.height * scale)
                         .insetBy(dx: -reach, dy: -reach)
                     guard tier.reaches(falls) else { continue }
-                    let thrown = blurred(tint(piece.coverage, light.shadowColorHex, shadow.opacity),
-                                         sigma: shadow.blur * Double(scale))
+                    let sigma = shadow.blur * Double(scale)
+                    // A wide shadow is blurred on a smaller copy, so it starts
+                    // from the softened coverage (`blurred`).
+                    let wide = sigma > Self.widestBlurAtASize
+                    let thrown = blurred(tint(wide ? piece.softened : piece.coverage, light.shadowColorHex,
+                                              shadow.opacity),
+                                         sigma: sigma, softenedBy: wide ? Self.softening : 0)
                         .transformed(by: CGAffineTransform(translationX: shadow.offset.width * scale,
                                                            y: -shadow.offset.height * scale))
                     onTier = onTier.map {
@@ -133,19 +150,29 @@ final class SceneLighting {
     }
 
     /// A blur of `sigma` working pixels, run on a smaller copy where it is
-    /// wide, and brought back to working size.
-    private func blurred(_ image: CIImage, sigma: Double) -> CIImage {
-        guard sigma > 0.3 else { return image }
+    /// wide, and brought back to working size. `image` has already been
+    /// blurred by `softenedBy`, which is taken out of what runs here, so the
+    /// whole is still `sigma` (Gaussians add in quadrature).
+    ///
+    /// A copy is only ever shrunk from a softened picture. Shrunk hard, a
+    /// piece's sharp edge lands on the small copy's pixels differently as the
+    /// piece creeps over a fraction of a pixel, and its shadow stepped and
+    /// breathed under a slow camera drift: steps of 0.23 to 0.99 px where the
+    /// piece moved 0.6, its darkness wobbling 1.3 percent a frame
+    /// (`SceneLightGlideTests`).
+    private func blurred(_ image: CIImage, sigma: Double, softenedBy: Double) -> CIImage {
+        let owed = (max(0, sigma * sigma - softenedBy * softenedBy)).squareRoot()
+        guard owed > 0.3 else { return image }
         var step: CGFloat = 1
         var rest = sigma
         while rest > Self.widestBlurAtASize, step * 0.5 >= Self.smallestScale / Self.workingScale {
             step *= 0.5
             rest *= 0.5
         }
-        guard step < 1 else { return image.applyingGaussianBlur(sigma: rest) }
+        guard step < 1, softenedBy > 0 else { return image.applyingGaussianBlur(sigma: owed) }
         return image
             .transformed(by: CGAffineTransform(scaleX: step, y: step))
-            .applyingGaussianBlur(sigma: rest)
+            .applyingGaussianBlur(sigma: owed * Double(step))
             .transformed(by: CGAffineTransform(scaleX: 1 / step, y: 1 / step))
     }
 }

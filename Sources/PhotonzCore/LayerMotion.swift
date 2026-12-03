@@ -140,6 +140,13 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// Where the camera has moved across and down the canvas, in points.
     case cameraX
     case cameraY
+    /// The scene light's four numbers (`SceneLight`): where it comes from
+    /// and how high, in degrees, and how soft and how dark, 0 to 1. Keyed on
+    /// the light, never on a layer, and shown on the Camera row.
+    case lightAngle
+    case lightAltitude
+    case lightSoftness
+    case lightStrength
     /// The five values of its colour grade (`ColorGradeEffect`): warmer or
     /// cooler, greener or more magenta, brighter in stops, punchier, and how
     /// colourful as a percent. Saturation is offered on every picture, the
@@ -195,6 +202,10 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .cameraDepth: "Camera depth"
         case .cameraX: "Camera X"
         case .cameraY: "Camera Y"
+        case .lightAngle: "Light angle"
+        case .lightAltitude: "Light altitude"
+        case .lightSoftness: "Light softness"
+        case .lightStrength: "Light strength"
         case .gradeTemperature: "Temperature"
         case .gradeTint: "Tint"
         case .gradeExposure: "Exposure"
@@ -254,6 +265,17 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// One of the camera's values, which a layer never carries.
     public var isCamera: Bool { Self.cameraProperties.contains(self) }
 
+    /// The four values the scene light keys, in the order its section lists
+    /// them.
+    public static let lightProperties: [MotionProperty] = [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength]
+
+    /// One of the scene light's values, which a layer never carries either.
+    public var isLight: Bool { Self.lightProperties.contains(self) }
+
+    /// A value of the frame rather than of a layer: the camera's or the
+    /// light's. These are the keys on the timeline's Camera row.
+    public var isFrame: Bool { isCamera || isLight }
+
     /// A distance in document points, which the panel writes in the app's one
     /// word for a length (`DocumentUnit`).
     public var isLength: Bool {
@@ -305,6 +327,7 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
          .gradientShift, .pathStart,
          .cropLeft, .cropTop, .cropRight, .cropBottom,
          .cameraPerspective, .cameraDepth, .cameraX, .cameraY]
+        + MotionProperty.lightProperties
         // A grade changes the picture's colours, which nothing else here
         // touches, so where it nests changes nothing; innermost with the crop.
         + MotionProperty.gradeProperties
@@ -458,6 +481,9 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .cameraPerspective, .cameraDepth, .cameraX, .cameraY:
             // The camera's, never a layer's (`SceneCamera.current`).
             return nil
+        case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength:
+            // The scene light's (`SceneLight.current`).
+            return nil
         case .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation:
             // The layer's grade, on or off. A picture with none is still
             // offered Saturation at its middle (`keyStill`), as the video
@@ -499,8 +525,11 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
              let (.glowOpacity, .number(percent)):
             return "\(MotionNumber.text(percent))%"
         case let (.shadowDirection, .number(degrees)), let (.rotationX, .number(degrees)),
-             let (.rotationY, .number(degrees)), let (.cameraPerspective, .number(degrees)):
+             let (.rotationY, .number(degrees)), let (.cameraPerspective, .number(degrees)),
+             let (.lightAngle, .number(degrees)), let (.lightAltitude, .number(degrees)):
             return "\(MotionNumber.text(degrees))°"
+        case let (.lightSoftness, .number(share)), let (.lightStrength, .number(share)):
+            return "\(MotionNumber.text(share * 100))%"
         case let (.cropLeft, .number(percent)), let (.cropTop, .number(percent)),
              let (.cropRight, .number(percent)), let (.cropBottom, .number(percent)),
              let (.gradeSaturation, .number(percent)), let (.gradientShift, .number(percent)),
@@ -1649,6 +1678,18 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             return LayerMotion(property: property, from: .number(now), to: .number(to),
                                timing: MotionTiming(startMS: 0, durationMS: 4000),
                                curve: .easeInOut, repeats: plays)
+        case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength:
+            // The light swinging slowly round the set: a quarter turn of
+            // angle, or a little higher, softer or darker.
+            let now = if case let .number(number) = current ?? .number(0) { number } else { 0.0 }
+            let to: Double = switch property {
+            case .lightAngle: now - 90
+            case .lightAltitude: min(now + 20, 90)
+            default: min(now + 0.3, 1)
+            }
+            return LayerMotion(property: property, from: .number(now), to: .number(to),
+                               timing: MotionTiming(startMS: 0, durationMS: 4000),
+                               curve: .easeInOut, repeats: plays)
         }
     }
 }
@@ -2026,14 +2067,14 @@ extension PhotonzDocument {
     /// Whether anything in this document moves at all. Asked before a clock is
     /// started, so a still document costs nothing.
     public var hasMotion: Bool {
-        allLayers.contains { $0.hasMotion } || !(camera?.motions ?? []).isEmpty
+        allLayers.contains { $0.hasMotion } || !frameMotions.isEmpty
     }
 
     /// Whether the picture is ever drawn at more than one moment: it has time
     /// in it, or something on it moves. What such a picture draws is put down
     /// on exactly the part of a pixel it belongs on, so it never jitters.
     public var isDrawnOverTime: Bool {
-        hasTime || layers.contains { $0.hasMotionInside } || !(camera?.motions ?? []).isEmpty
+        hasTime || layers.contains { $0.hasMotionInside } || !frameMotions.isEmpty
     }
 
     /// How long one cycle of the loop is, in milliseconds: whatever has been
@@ -2057,7 +2098,7 @@ extension PhotonzDocument {
     public var automaticMotionCycleLengthMS: Int {
         var longest = 0
         forEachLayer { longest = max(longest, $0.motionEndMS) }
-        for motion in camera?.motions ?? [] where motion.isOn {
+        for motion in frameMotions where motion.isOn {
             longest = max(longest, motion.timing.endMS)
         }
         return longest
@@ -2088,6 +2129,7 @@ extension PhotonzDocument {
         var moved = self
         moved.layers = lappingKeys.layers.map { $0.movedTree(toMotionTimeMS: ms, cycleMS: cycle) }
         moved.camera = camera?.shown(atMS: ms, cycleMS: cycle)
+        moved.light = light?.shown(atMS: ms, cycleMS: cycle)
         return moved
     }
 
@@ -2119,7 +2161,7 @@ extension PhotonzDocument {
         if isKeyedPicture, let keyLap { return !keyLap.repeats && ms >= cycle }
         return allLayers.allSatisfy { layer in
             (layer.motions ?? []).allSatisfy { $0.hasSettled(atMS: ms, cycleMS: cycle) }
-        } && (camera?.motions ?? []).allSatisfy { $0.hasSettled(atMS: ms, cycleMS: cycle) }
+        } && frameMotions.allSatisfy { $0.hasSettled(atMS: ms, cycleMS: cycle) }
     }
 }
 

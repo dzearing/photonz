@@ -28,18 +28,56 @@ public struct CameraKeyMoment: Hashable, Sendable {
 
 extension PhotonzDocument {
 
-    /// Whether any camera value is keyed: what earns the timeline its Camera
-    /// row.
+    /// Every motion the frame itself carries: the camera's and the scene
+    /// light's. Both are settings of the frame, so their keys share the
+    /// Camera row (`SceneLight.motions`).
+    public var frameMotions: [LayerMotion] {
+        (camera?.motions ?? []) + (light?.motions ?? [])
+    }
+
+    /// The keys on the Camera row: the camera's values and the light's.
+    private var rowMotions: [LayerMotion] {
+        (camera?.motions ?? []).filter(\.property.isCamera) + (light?.motions ?? []).filter(\.property.isLight)
+    }
+
+    /// Every motion on the Camera row passed through `change`, each written
+    /// back where it lives (camera or light). A motion `change` drops is
+    /// handed to `dropped` first, so its value can be kept.
+    private mutating func rewriteRowMotions(_ change: (LayerMotion) -> LayerMotion?,
+                                            dropped: (LayerMotion) -> Void = { _ in }) {
+        if var moved = camera, let motions = moved.motions {
+            let kept = motions.compactMap { motion -> LayerMotion? in
+                guard motion.property.isCamera else { return motion }
+                guard let next = change(motion) else { dropped(motion); return nil }
+                return next
+            }
+            moved.motions = kept.isEmpty ? nil : kept
+            camera = moved
+        }
+        if var lit = light, let motions = lit.motions {
+            let kept = motions.compactMap { motion -> LayerMotion? in
+                guard motion.property.isLight else { return motion }
+                guard let next = change(motion) else { dropped(motion); return nil }
+                return next
+            }
+            lit.motions = kept.isEmpty ? nil : kept
+            light = lit
+        }
+    }
+
+    /// Whether any camera or light value is keyed: what earns the timeline
+    /// its Camera row.
     public var hasCameraKeys: Bool {
-        camera?.motions?.contains { $0.property.isCamera && !$0.keyframes.isEmpty } ?? false
+        rowMotions.contains { !$0.keyframes.isEmpty }
     }
 
     /// The Camera row's diamonds, first to last. Keys on different values
     /// within `PropertyKeys.nearMS` of each other are one diamond.
     public var cameraKeyMoments: [CameraKeyMoment] {
-        guard let motions = camera?.motions else { return [] }
-        let order = MotionProperty.cameraProperties
-        let keys = motions.filter(\.property.isCamera).flatMap { motion in
+        let motions = rowMotions
+        guard !motions.isEmpty else { return [] }
+        let order = MotionProperty.cameraProperties + MotionProperty.lightProperties
+        let keys = motions.flatMap { motion in
             motion.keyframes.map { (ms: $0.atMS, property: motion.property, value: $0.value) }
         }.sorted { $0.ms < $1.ms }
         var groups: [[(ms: Int, property: MotionProperty, value: MotionValue)]] = []
@@ -65,7 +103,9 @@ extension PhotonzDocument {
     /// A camera value in the panel's words: its lengths say px, as the
     /// Camera section's fields do.
     static func cameraReading(_ property: MotionProperty, _ value: MotionValue) -> String {
-        guard property != .cameraPerspective, case let .number(points) = value else { return property.format(value) }
+        guard property.isCamera, property != .cameraPerspective, case let .number(points) = value else {
+            return property.format(value)
+        }
         return "\(MotionNumber.text(points)) px"
     }
 
@@ -75,12 +115,10 @@ extension PhotonzDocument {
     /// Returns where they landed, or nil when nothing was keyed there.
     @discardableResult
     public mutating func moveCameraKeys(atMS from: Int, toMS to: Int) -> Int? {
-        guard var moved = camera, let motions = moved.motions,
-              motions.contains(where: { $0.property.isCamera && $0.keyIndex(near: from) != nil })
-        else { return nil }
+        guard rowMotions.contains(where: { $0.keyIndex(near: from) != nil }) else { return nil }
         let landing = min(max(0, to), max(0, documentDurationMS))
-        moved.motions = motions.map { motion in
-            guard motion.property.isCamera, let index = motion.keyIndex(near: from) else { return motion }
+        rewriteRowMotions { motion in
+            guard let index = motion.keyIndex(near: from) else { return motion }
             var list = motion.keyframes
             var carried = list.remove(at: index)
             carried.atMS = landing
@@ -88,7 +126,6 @@ extension PhotonzDocument {
             list.append(carried)
             return motion.rebuilt(from: list)
         }
-        camera = moved
         return landing
     }
 
@@ -97,23 +134,21 @@ extension PhotonzDocument {
     /// Returns whether anything was keyed there.
     @discardableResult
     public mutating func removeCameraKeys(atMS ms: Int) -> Bool {
-        guard var moved = camera, let motions = moved.motions,
-              motions.contains(where: { $0.property.isCamera && $0.keyIndex(near: ms) != nil })
-        else { return false }
-        var kept: [LayerMotion] = []
-        for motion in motions {
-            guard motion.property.isCamera, let index = motion.keyIndex(near: ms) else {
-                kept.append(motion)
-                continue
-            }
-            if let next = motion.removingKey(atMS: ms) {
-                kept.append(next)
-            } else {
-                moved = moved.applying(motion.keyframes[index].value, for: motion.property)
+        guard rowMotions.contains(where: { $0.keyIndex(near: ms) != nil }) else { return false }
+        var held: [(MotionProperty, MotionValue)] = []
+        rewriteRowMotions({ motion in
+            guard motion.keyIndex(near: ms) != nil else { return motion }
+            return motion.removingKey(atMS: ms)
+        }, dropped: { motion in
+            if let index = motion.keyIndex(near: ms) { held.append((motion.property, motion.keyframes[index].value)) }
+        })
+        for (property, value) in held {
+            if property.isCamera, let camera {
+                self.camera = camera.applying(value, for: property)
+            } else if property.isLight, let light {
+                self.light = light.applying(value, for: property)
             }
         }
-        moved.motions = kept.isEmpty ? nil : kept
-        camera = moved
         return true
     }
 
@@ -121,8 +156,8 @@ extension PhotonzDocument {
 
     /// Every camera value keyed near `ms`, with the index of its key there.
     private func cameraKeys(near ms: Int) -> [(motion: LayerMotion, index: Int)] {
-        (camera?.motions ?? []).compactMap { motion in
-            guard motion.property.isCamera, let index = motion.keyIndex(near: ms) else { return nil }
+        rowMotions.compactMap { motion in
+            guard let index = motion.keyIndex(near: ms) else { return nil }
             return (motion, index)
         }
     }
@@ -145,12 +180,11 @@ extension PhotonzDocument {
     @discardableResult
     public mutating func easeCameraKeys(atMS ms: Int, _ ease: KeyEase) -> Bool {
         let hits = cameraKeys(near: ms)
-        guard var eased = camera, !hits.isEmpty else { return false }
-        eased.motions = eased.motions?.map { motion in
+        guard !hits.isEmpty else { return false }
+        rewriteRowMotions { motion in
             guard let hit = hits.first(where: { $0.motion.id == motion.id }) else { return motion }
             return motion.easing(key: hit.index, ease)
         }
-        camera = eased
         return true
     }
 
@@ -159,7 +193,7 @@ extension PhotonzDocument {
     /// (the playhead before, after or between moves), every value with two
     /// keys, each on its nearest stretch, as a layer's Between the keys reads.
     private func cameraStretches(atDocumentTimeMS ms: Int) -> [(motion: LayerMotion, stretch: Int)] {
-        let moving = (camera?.motions ?? []).filter { $0.property.isCamera && $0.keyframes.count > 1 }
+        let moving = rowMotions.filter { $0.keyframes.count > 1 }
         let spanning = moving.filter { motion in
             guard let first = motion.keyframes.first, let last = motion.keyframes.last else { return false }
             return first.atMS <= ms && ms <= last.atMS
@@ -187,11 +221,10 @@ extension PhotonzDocument {
     /// (`LayerMotion.curvingStretch`).
     public mutating func curveCameraStretch(atDocumentTimeMS ms: Int, _ curve: EasingCurve) {
         let hits = cameraStretches(atDocumentTimeMS: ms)
-        guard var curved = camera, !hits.isEmpty else { return }
-        curved.motions = curved.motions?.map { motion in
+        guard !hits.isEmpty else { return }
+        rewriteRowMotions { motion in
             guard let hit = hits.first(where: { $0.motion.id == motion.id }) else { return motion }
             return motion.curvingStretch(hit.stretch, curve)
         }
-        camera = curved
     }
 }

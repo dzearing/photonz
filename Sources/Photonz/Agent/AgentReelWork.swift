@@ -283,7 +283,7 @@ enum AgentReelWork {
             editor.perform { doc in _ = doc.agentSetLight(call) }
         }
         guard let document = editor.document else { throw Failure("set_light: the document went away.") }
-        return .json(AgentLightAnswer(light: AgentDocumentRead.light(of: document)))
+        return .json(AgentLightAnswer(light: AgentDocumentRead.light(of: document, atMS: editor.documentTimeMS)))
     }
 
     /// What set_light answers: the light now, or none.

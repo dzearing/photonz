@@ -23890,3 +23890,11 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Bars: `MaterialRenderTests` (glossy 147 vs 97 with a 255 highlight; matte 127 vs 92; frosted rim 249 vs 158; outline unchanged; DOF 300 pt behind: 38 px edge vs 0). Perf: ten solids add about 1 ms to the lit 1080p frame (17.5 vs 16.6 ms).
 - Walk `props-lit-as-solids-walk` green at Next defaults, two real captures.
 - Next on this task: jitter bar with the light on, light keyable, Designer beat rebuilt and rescored; turned-panel slab is folded into `a-window-turned-in-space-reads-as-a-lit-glass-sl`.
+
+## 2026-12-03: lit scene pass 3 (keyed light, shadows that glide, Designer beat rescored)
+
+- The scene light's Angle, Altitude, Softness and Strength key like the camera's values (`SceneLight.motions`, `MotionProperty.light*`), sampled wherever the camera is; their keys share the timeline's Camera row (`CameraRow.swift` `frameMotions`). Light section diamonds; `set_light` `seconds`/`ease`; read_document `light.keyed`.
+- Shadows no longer step under a slow camera move: `SceneLighting` softens each piece's coverage once before a blur shrinks it (`SceneLightGlideTests`: drift jerk 0.95 -> 0.11 px, darkness wobble 1.3 -> 0.2 percent). Perf: lit 12-piece 1080p about 17 -> 20.5 ms.
+- A pointer stood forward in depth now draws its click ring at its depth.
+- `Scripts/product-shot-reel.mjs --lit`: the Designer beat in the lit look, 24/45 vs 17.
+- Next: the turned window as a lit slab (`a-window-turned-in-space-reads-as-a-lit-glass-sl`).

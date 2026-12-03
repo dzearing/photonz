@@ -605,7 +605,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         let picked = wanted.isEmpty ? [] : document.allLayers.filter { wanted.contains($0.id) }
         read.selected = picked.isEmpty ? nil : picked.map { Picked(id: $0.id.uuidString, name: cut($0.name)) }
         read.camera = camera(of: document, atMS: context.playheadMS)
-        read.light = light(of: document)
+        read.light = light(of: document, atMS: context.playheadMS)
         if !hasTime, let lap = document.keyLap {
             read.lap = Lap(seconds: seconds(document.motionCycleLengthMS), loop: lap.repeats)
         }

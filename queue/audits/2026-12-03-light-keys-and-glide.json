@@ -1,0 +1,31 @@
+{
+  "feature": "The scene light moves over time, and its shadows glide",
+  "epic": "video-sizzle",
+  "summary": "In a video the light's Angle, Altitude, Softness and Strength now take keys from the diamonds beside them, like the camera's values, and the keys sit on the timeline's Camera row. Shadows no longer step and breathe when the camera drifts or pushes in.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with one layer moved forward in depth (Depth in its 3D section) so it throws a shadow.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video, pick a layer and set its Depth to 160 in the 3D section.", "shot": "2026-12-03-light-keys-1-at-1s-sc.png" },
+    { "do": "Click empty canvas, switch Light on in the Light section, move the playhead to 0:01 and click the diamond beside Angle." },
+    { "do": "Move the playhead to 0:03 and type 30 into Angle: a second diamond appears on the Camera row at the top of the timeline.", "shot": "2026-12-03-light-keys-2-at-3s-sc.png" },
+    { "do": "Press Space and watch the shadow swing from down-right to down-left.", "shot": "2026-12-03-light-keys-3-at-2s-sc.png" },
+    { "do": "Drag the light's diamond on the Camera row to 0:04, then right-click it and pick an ease: the light's keys move and ease with the camera's." },
+    { "do": "Key Camera X from 0 to 30 over two seconds and play it: the shadow travels with its layer without shimmering." }
+  ],
+  "evaluate": [
+    "Is it right that the light's keys share the Camera row rather than getting a Light row of their own?",
+    "Does a light swinging round a lit set read as a deliberate move, or does it feel like a gimmick you would rarely key?",
+    "Watching the lit product shot, does the window look like it stands in front of the set now, or still like a card with a drawn shadow?",
+    "With focus on the window, do the soft props in front and behind make the shot feel shot rather than assembled?"
+  ],
+  "rough": [
+    "No mock covers the Light section or the light's keys; they follow the Camera section beside them (same diamonds, same row).",
+    "The Camera section's Curve row shapes the light's stretch too when both move at the playhead, since they share the row. Chose that over a second Curve row in the Light section because one row of diamonds should have one curve control.",
+    "New keys ease as the camera's do on the default ease in and out, which is not symmetric between toggled keys: halfway in time the angle is 78 percent of the way (the camera does the same). Left as it is; it is shared key behaviour, not the light's.",
+    "Shadow jitter, measured frame by frame at 30 fps against the shadow's own piece (SceneLightGlideTests): camera drift 0.95 px jerk and 1.3 percent darkness wobble before, 0.11 px and 0.2 percent after; push in 0.58 px and 1.5 percent before (and it stepped back twice), 0.26 px and 0.3 percent after. What is left is the same few hundredths of a pixel the layer itself moves unevenly by when it stands in depth, before any light.",
+    "Cost: a lit 1080p frame of twelve pieces at four depths went from 15.7 to 17.5 ms to about 20.5 ms (unlit 5 ms); still well inside 30 fps playback.",
+    "The Designer reference beat rebuilt lit (Scripts/product-shot-reel.mjs --lit, private side by side on the Reels page) scores 24 of 45 against 17: depth of field 0 to 3, light 2 to 3, materials 1 to 2, props and set 1 to 3. The window is still a flat card with no lit edge, thickness or sheen; that bar belongs to a-window-turned-in-space-reads-as-a-lit-glass-sl, which already measures exactly that.",
+    "A pointer stood forward in depth drew its click ring flat, 50 px from its tip; fixed in this pass (the ring now stands at the pointer's depth).",
+    "The walk presses the light's diamond by name rather than clicking it with the pointer; it is the same diamond control the Camera rows use, which camera-keys-row-walk clicks with the pointer."
+  ]
+}

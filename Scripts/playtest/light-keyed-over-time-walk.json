@@ -1,0 +1,53 @@
+{
+  "out": "/tmp/photonz-playtest/light-keyed-over-time-walk",
+  "seed": "The scene light keyed over time, at Next defaults with no flag changed (task photonz-renders-a-lit-scene-one-light-real-shado, pass 3). On the sample recording a white card is lifted 160 points in front of it, the frame is picked and the Light switched on. At one second the diamond beside Angle starts keying it at 120 (the top left); at three seconds 30 is typed into Angle, which keys it there (the top right). The timeline's Camera row appears with a diamond at each moment, because the light is a setting of the frame like the camera. At two seconds the angle reads 50.2, on its way (new keys ease as the camera's do), and the card's shadow falls down and a little left; at one second down and right; at three down and left.",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "timelineOpen": true
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "tool", "tool": "select" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 560, \"y\": 300, \"width\": 520, \"height\": 300}, \"fill\": \"#FFFFFF\", \"name\": \"Card\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"depth\": 160, \"cornerRadius\": 28}" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "action", "action": "videoSeekStart" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "action", "action": "selectCanvas" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "reveal", "control": "Light section" },
+    { "do": "press", "control": "Scene Light" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "field": "Light Angle Value", "reads": "120" },
+    { "do": "expect", "control": "Camera row", "present": false },
+    { "do": "press", "control": "Key", "in": "Light Angle" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expect", "control": "Camera row", "present": true },
+    { "do": "expect", "control": "Camera key 1", "present": true },
+    { "do": "describe", "stage": "1-keyed-at-1s", "note": "one second in: the Light section's Angle carries a key (its diamond filled), the timeline has grown a thin Camera row with one diamond at one second, and the card throws its shadow down and to the right" },
+    { "do": "panel", "stage": "1-keyed-at-1s" },
+    { "do": "snapshot", "name": "1-light-keyed-at-1s" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "focus", "field": "Angle" },
+    { "do": "key", "key": "a", "modifiers": ["command"] },
+    { "do": "type", "text": "30" },
+    { "do": "key", "key": "return" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "field": "Light Angle Value", "reads": "30" },
+    { "do": "expect", "control": "Camera key 2", "present": true },
+    { "do": "describe", "stage": "2-keyed-at-3s", "note": "three seconds in: 30 typed into Angle keyed it there, a second diamond on the Camera row; the light comes from the top right now and the shadow falls down and to the left" },
+    { "do": "snapshot", "name": "2-light-keyed-at-3s" },
+    { "do": "action", "action": "videoStepBackOneSecond" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "field": "Light Angle Value", "reads": "50.2" },
+    { "do": "describe", "stage": "3-halfway", "note": "two seconds in, between the keys: Angle reads 50.2, the light high and to the right of straight up, the shadow falling down and a little left" },
+    { "do": "snapshot", "name": "3-light-halfway-at-2s" }
+  ]
+}

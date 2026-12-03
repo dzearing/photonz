@@ -177,6 +177,8 @@ for these, each a technique that works on any footage:
    `softness`, `strength` and a deep `shadowColor` of the set's own tone) gives
    every piece a shadow cast onto whatever is behind it, further off and softer
    the further forward it stands, so leave the pieces' own drop shadows off.
+   The light keys like the camera: `set_light` `seconds` 0 `angle` 150, then
+   `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps.
    `set_camera` `focus` (a depth) and `blur` soften what is far from it. Rounded
    props for the set (pill, tube, ring, sphere, block) are `run_command` `new_prop`
    with `kind`: a shape lit as a solid, lifted 40 points, light switched on. Any

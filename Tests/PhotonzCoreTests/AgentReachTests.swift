@@ -306,6 +306,7 @@ struct AgentReachTests {
         LightInspector.swift › \\(title) Value | set_camera.focus
         LightInspector.swift › Light \\(title) Value | set_light.angle
         LightInspector.swift › Scene Light | set_light.on
+        LightInspector.swift › body: Button() | set_light.seconds
         LightInspector.swift › Shadow | set_light.shadowColor
         MeasureInspector.swift › body: Slider(value: Binding( get: { Double(px) }, set: { edit) | notYet: how a measurement looks (role, unit, line, label)
         MeasureInspector.swift › Details | leftOut: look

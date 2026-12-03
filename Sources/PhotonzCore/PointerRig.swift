@@ -413,7 +413,12 @@ extension Layer {
         var rings: [Layer] = []
         for (index, click) in rig.clicks.enumerated() {
             let id = Self.pointerRingID(of: self.id, index: index)
-            if let ring = rig.ring(for: click, elapsedMS: ms - click.atMS, id: id) { rings.append(ring) }
+            guard var ring = rig.ring(for: click, elapsedMS: ms - click.atMS, id: id) else { continue }
+            // A pointer stood forward in depth is seen bigger and further out
+            // from the middle; its ring stands on the same plane, so it opens
+            // where the tip is seen (its lean and turn are the pointer's own).
+            if let depth = turn3D?.depth, depth != 0 { ring.turn3D = LayerTurn3D(depth: depth) }
+            rings.append(ring)
         }
         return rings + [self]
     }

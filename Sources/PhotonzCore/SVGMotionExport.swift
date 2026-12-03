@@ -218,7 +218,8 @@ enum MotionSVG {
              .backgroundBlur, .backgroundZoom,
              .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation,
              .depth, .pivotDepth,
-             .cameraPerspective, .cameraDepth, .cameraX, .cameraY:
+             .cameraPerspective, .cameraDepth, .cameraX, .cameraY,
+             .lightAngle, .lightAltitude, .lightSoftness, .lightStrength:
                 // An animated SVG has no way to say this yet: a blur in the
                 // file is a filter, and animating its softness means writing a
                 // filter and animating the number inside it. Said out loud in
@@ -384,7 +385,8 @@ enum MotionSVG {
              .backgroundBlur, .backgroundZoom,
              .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation,
              .depth, .pivotDepth,
-             .cameraPerspective, .cameraDepth, .cameraX, .cameraY:
+             .cameraPerspective, .cameraDepth, .cameraX, .cameraY,
+             .lightAngle, .lightAltitude, .lightSoftness, .lightStrength:
             // Never reached: these are dropped before a track is asked for.
             return nil
         }
@@ -701,7 +703,8 @@ private extension MotionProperty {
              .backgroundBlur, .backgroundZoom, .trimStart, .trimEnd,
              .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation,
              .rotationX, .rotationY, .depth, .pivotDepth,
-             .cameraPerspective, .cameraDepth, .cameraX, .cameraY: false
+             .cameraPerspective, .cameraDepth, .cameraX, .cameraY,
+             .lightAngle, .lightAltitude, .lightSoftness, .lightStrength: false
         }
     }
 }
