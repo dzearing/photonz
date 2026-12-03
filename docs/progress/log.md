@@ -23912,3 +23912,11 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - `Layer.oneCard` (`ClipTransitions.swift`): two shots in one box turned differently wear one tilt, blended across the transition (flat kinds; depth kinds keep their own). The shortcut now also needs equal turns. `recordingsDriftingBack` (`RecordingFraming.swift`): every other recording on a track drifts back, so a hard cut keeps the tilt.
 - Bar (`FramedCardHandoverTests`): Floating 3D went from 2 outlines and a 55 pt corner jolt to 1 outline and no jolt, for all five looks and cut, dissolve, blur through, push, wipe. Drill: `Scripts/framed-handover-drill.mjs`. Audit `queue/audits/2026-12-03-framed-transition.json`; reels remade on the Reels page.
 - Push windows still cut a tilted card's corners (folded into `a-push-between-enlarged-or-cropped-clips-slides`). Main's CI red is the zoom glide tests (`main-goes-green-again-the-slow-zoom-glide-tests`), unrelated.
+
+## 2026-12-03 — A rebuilt screen keeps its words whole (task a-rebuilt-screen-stays-whole-and-readable-when-i)
+
+- Simplify lays rebuilt words out by block (phrase runs and wrapped lines grow as one), capped against neighbours, holders and ink left on the capture; grown boxes measured with the face.
+- Pull Apart: words ride the box they lie on; words on no box stand with the panels only when panels cover a fifth of the screen.
+- New Layer > Pull Out (pull_out): one card forward whole with everything on it.
+- One-line words in a scaling group scale with it (no ellipsis after resizing a rebuilt set).
+- Next: the same task stays open for panels and pills on light web captures (LayerSeparator box sweep), and the rebuild's dropped spaces / skipped runs.
