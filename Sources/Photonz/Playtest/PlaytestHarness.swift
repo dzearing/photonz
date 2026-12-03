@@ -5514,6 +5514,42 @@ private final class Run {
             note(number, step.name, "copied \(newest.url.lastPathComponent) the way its tile's Copy does; "
                  + "the clipboard \(NSPasteboard.general.changeCount == before ? "did not move" : "moved")")
 
+        case .action(.shootThisWindow), .action(.shootSettingsWindow):
+            let settings = step == .action(.shootSettingsWindow)
+            let target = settings
+                ? NSApp.windows.first { $0.title == SettingsWindowModel.windowTitle && $0.isVisible }
+                : window
+            guard let target else {
+                throw Failure(description: settings ? "no Settings window is open; show it first"
+                                                    : "the walk has no window to shoot")
+            }
+            let top = NSScreen.screens.first?.frame.maxY ?? 0
+            let cocoa = target.frame
+            let picked = ScreenWindow(id: target.windowNumber,
+                                      frame: CGRect(x: cocoa.minX, y: top - cocoa.maxY,
+                                                    width: cocoa.width, height: cocoa.height),
+                                      layer: 0, alpha: 1)
+            let scale = target.backingScaleFactor
+            guard let shot = await RectSelectionController.windowShot(of: picked, style: .withShadow, scale: scale),
+                  let layers = shot.layers else {
+                throw Failure(description: "the window could not be shot as a click shoots it "
+                    + "(it needs the probe's Screen Recording grant)")
+            }
+            let structure = await ScreenStructureReader.read(picked, pixelScale: scale)
+            let kept = URL(fileURLWithPath: "/tmp/photonz-structure-shot-\(settings ? "settings" : "editor").png")
+            let built = layers.carrying(structure)
+            guard let png = ImageCodec.encode(shot.image, format: .png) else {
+                throw Failure(description: "the shot could not be written")
+            }
+            try png.write(to: kept)
+            let sidecar = EditorState.sidecarURL(for: kept)
+            try? FileManager.default.removeItem(at: sidecar)
+            try PackageIO.write(built.document, store: built.store, to: sidecar)
+            let elements = structure?.elements ?? []
+            note(number, step.name, "shot \(settings ? "Settings" : "this window") as a click does, into "
+                 + "\(kept.path): \(elements.count) elements, \(structure?.textLines.count ?? 0) lines of words, "
+                 + "\(elements.filter { $0.kind == .group }.count) groups")
+
         case .action(.captureLands), .action(.captureLandsAndStays):
             let stays = step == .action(.captureLandsAndStays)
             guard let newest = coordinator.capture.store.entries.first(where: { $0.kind == .image }),
@@ -9051,7 +9087,7 @@ private final class Run {
                  .putFirstRecordingBack, .expectRecordingChanged, .expectRecordingAsFirst,
                  .expectOpenRecordingReloaded,
                  .hotkeyCaptureFullScreen, .hotkeyCaptureRegion, .hotkeyRecord,
-                 .hotkeyEditLastCapture, .showCaptureToast, .copyNewestCapture, .captureLands, .captureLandsAndStays, .captureTwoDisplays, .captureLandsCopyFails, .clickCopyAgain, .shortcutsHeldByMacOS, .beginHeldSave, .finishHeldSave,
+                 .hotkeyEditLastCapture, .showCaptureToast, .copyNewestCapture, .shootThisWindow, .shootSettingsWindow, .captureLands, .captureLandsAndStays, .captureTwoDisplays, .captureLandsCopyFails, .clickCopyAgain, .shortcutsHeldByMacOS, .beginHeldSave, .finishHeldSave,
                  .recordScriptedClicks, .recordAndOpenAtStop, .expectRecordingLandedInPlace,
                  .recordingControlDrill, .stopThenOpenDrill:
                 break  // handled above, in the branch that asks for a recording

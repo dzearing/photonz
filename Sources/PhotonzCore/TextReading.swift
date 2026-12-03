@@ -224,6 +224,18 @@ public enum TextReading {
     /// a face that is not the one in it.
     public static let agreementBar = 0.62
 
+    /// Whether the words a live window reported for a run (`ScreenStructure`)
+    /// replace the words recognised off its pixels: when they fit the ink at
+    /// least as well, give or take two hundredths, since the window knows its
+    /// own words and recognition misreads glyphs (a command key read as a
+    /// letter). Words the ink does not say lose, so an accessibility label
+    /// that is not what is drawn never lands. With nothing recognised, they
+    /// stand in only if the ink agrees with them to the bar.
+    public static func prefersKnownWords(knownBest: Double, readBest: Double?) -> Bool {
+        guard let readBest else { return knownBest >= agreementBar }
+        return knownBest >= readBest - 0.02
+    }
+
     /// And how closely a run held to its cohort's size still has to agree
     /// with its own ink before it takes that size.
     ///

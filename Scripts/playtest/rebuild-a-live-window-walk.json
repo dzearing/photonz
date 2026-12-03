@@ -1,0 +1,110 @@
+{
+  "out": "/tmp/photonz-playtest/rebuild-a-live-window",
+  "seed": "A CLICKED WINDOW KEEPS ITS OWN STRUCTURE FOR REBUILD AS PIECES. A click on a live window in the capture overlay takes the window's own structure (the element frames and labels macOS reports) along with its picture. The walk shoots its own editor window and the Settings window the way that click does, opens the Settings shot at Next defaults and rebuilds it: the dark cards a few levels off the window come out as cards with their rows on them, and the shortcut keys read as the window's own key glyphs.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "open",
+      "file": "../../Tests/PhotonzRenderTests/Fixtures/settings-pane-2x.png",
+      "width": 1400,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "action",
+      "action": "zoomToFit"
+    },
+    {
+      "do": "selectRow",
+      "row": "Background"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "action",
+      "action": "shootThisWindow"
+    },
+    {
+      "do": "action",
+      "action": "showSettings"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "action",
+      "action": "shootSettingsWindow"
+    },
+    {
+      "do": "action",
+      "action": "closeSettings"
+    },
+    {
+      "do": "open",
+      "file": "/tmp/photonz-structure-shot-settings.png",
+      "width": 1400,
+      "height": 1000
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "action",
+      "action": "zoomToFit"
+    },
+    {
+      "do": "action",
+      "action": "hideLibrary"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "live-0-settings-shot"
+    },
+    {
+      "do": "selectRow",
+      "row": "Window"
+    },
+    {
+      "do": "describe",
+      "stage": "1-rebuild-with-the-window",
+      "note": "The Settings shot opened with its window layer, which kept the window's structure. Rebuild as Pieces from the Layer menu reads it beside the pixels."
+    },
+    {
+      "do": "action",
+      "action": "rebuildAsPieces"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "snapshot",
+      "name": "live-1-rebuilt"
+    },
+    {
+      "do": "describe",
+      "stage": "2-cards-and-keys",
+      "note": "THE TEST: the dark cards came out as boxes holding their rows (Box rows with Text rows inside), the keys read as their glyphs, and the canvas still looks like the window."
+    },
+    {
+      "do": "expect",
+      "row": "Window pieces",
+      "present": true
+    }
+  ]
+}

@@ -167,7 +167,12 @@ final class RectSelectionController {
         let style = WindowShot.style(includeShadow: windowShadow, optionHeld: optionHeld)
         Task {
             let shot = await Self.windowShot(of: picked, style: style, scale: scale)
-            onComplete(screen, rect, shot?.image ?? cropped(), shot?.layers)
+            // The window's own structure, read while it is still the window
+            // that was shot, kept on the capture's window layer for Rebuild as
+            // Pieces. A bare shot keeps no layers, so it has nowhere to go.
+            let structure = shot?.layers == nil ? nil
+                : await ScreenStructureReader.read(picked, pixelScale: scale)
+            onComplete(screen, rect, shot?.image ?? cropped(), shot?.layers?.carrying(structure))
         }
     }
 

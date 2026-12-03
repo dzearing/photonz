@@ -176,7 +176,12 @@ public enum TextReader {
         case refused(Read)
     }
 
-    static func measure(_ image: CGImage, captureScale: CGFloat = 1) -> Measurement {
+    /// `knownWords` are what a live window said this run says
+    /// (`ScreenStructure.words(forRun:among:)`). They are laid over the ink
+    /// like any reading and replace the recognised words only when they fit
+    /// it at least as well (`TextReading.prefersKnownWords`).
+    static func measure(_ image: CGImage, captureScale: CGFloat = 1,
+                        knownWords: String? = nil) -> Measurement {
         let captureScale = max(captureScale, 0.01)
         guard let ink = ink(image), let inkRect = ink.mask.inkBounds() else {
             return .refused(Read(outcome: .refused(.tooFaint), inkRect: nil, scores: []))
@@ -184,15 +189,26 @@ public enum TextReader {
         guard let color = TextReading.inkColor(ink.samples) else {
             return .refused(Read(outcome: .refused(.tooFaint), inkRect: inkRect, scores: []))
         }
-        let string: String
+        var string: String
+        var scores: [TextReading.Scored]
+        let known = knownWords.map {
+            (string: $0, scores: score($0, against: ink.mask, inkHeight: inkRect.height, scale: captureScale))
+        }
         switch recognize(ink.mask, inkHeight: inkRect.height) {
         case .failure(let refusal):
-            return .refused(Read(outcome: .refused(refusal), inkRect: inkRect, scores: []))
+            guard let known,
+                  TextReading.prefersKnownWords(knownBest: known.scores.first?.agreement ?? 0, readBest: nil)
+            else { return .refused(Read(outcome: .refused(refusal), inkRect: inkRect, scores: [])) }
+            (string, scores) = known
         case .success(let read):
             string = read
+            scores = score(string, against: ink.mask, inkHeight: inkRect.height, scale: captureScale)
+            if let known, known.string != read,
+               TextReading.prefersKnownWords(knownBest: known.scores.first?.agreement ?? 0,
+                                             readBest: scores.first?.agreement ?? 0) {
+                (string, scores) = known
+            }
         }
-        let scores = score(string, against: ink.mask, inkHeight: inkRect.height,
-                           scale: captureScale)
         return .measured(Measured(mask: ink.mask, inkRect: inkRect, string: string,
                                   color: color, scores: scores, captureScale: captureScale))
     }
@@ -266,11 +282,16 @@ public enum TextReader {
         /// Given, it lets the words of one line come back in one weight
         /// (`holdEachLineToOneWeight`); nil leaves each run to its kind.
         public let frame: CGRect?
+        /// What the live window said this run says, when the capture kept the
+        /// window's structure. Used only where it fits the ink.
+        public let knownWords: String?
 
-        public init(image: CGImage, layerScale: CGFloat = 1, frame: CGRect? = nil) {
+        public init(image: CGImage, layerScale: CGFloat = 1, frame: CGRect? = nil,
+                    knownWords: String? = nil) {
             self.image = image
             self.layerScale = layerScale
             self.frame = frame
+            self.knownWords = knownWords
         }
     }
 
@@ -488,13 +509,14 @@ public enum TextReader {
     private static func measureEachOf(_ runs: [PageRun], captureScale: CGFloat,
                                       spreading: Bool) -> [Measurement] {
         guard spreading, runs.count > 1 else {
-            return runs.map { measure($0.image, captureScale: captureScale) }
+            return runs.map { measure($0.image, captureScale: captureScale, knownWords: $0.knownWords) }
         }
         var landed = [Measurement?](repeating: nil, count: runs.count)
         landed.withUnsafeMutableBufferPointer { buffer in
             guard let raw = buffer.baseAddress else { return }
             DispatchQueue.concurrentPerform(iterations: runs.count) { index in
-                (raw + index).pointee = measure(runs[index].image, captureScale: captureScale)
+                (raw + index).pointee = measure(runs[index].image, captureScale: captureScale,
+                                                knownWords: runs[index].knownWords)
             }
         }
         // Every slot is written by the loop above. The fallback is unreachable

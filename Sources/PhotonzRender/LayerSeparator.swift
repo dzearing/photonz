@@ -231,6 +231,7 @@ public enum LayerSeparator {
                                 gap: Double = TextLineBounds.defaultGap,
                                 minElement: Double = ElementBounds.defaultMinElement,
                                 boxes: Bool = true,
+                                structure: ScreenStructure? = nil,
                                 compositing: CompositingSpace = CompositingSetting.shared.space)
         -> Result? {
         let w = image.width, h = image.height
@@ -246,25 +247,33 @@ public enum LayerSeparator {
 
         // MARK: The runs of text
         let sweep = TextRunSweep.sweep(in: luma, gap: gap, minElement: minElement)
+        // A window captured live said where its lines of words are. A line the
+        // sweep missed is added, and one it cut apart (or whose first letters
+        // it missed) becomes one run (`ScreenStructure.runs(_:withLines:)`).
+        var sweepRuns = sweep.runs
+        if let structure {
+            let lines = structure.textLines.compactMap { inkBox(in: $0.frame, ink: sweep.ink, bounds: bounds) }
+            sweepRuns = ScreenStructure.runs(sweepRuns, withLines: lines)
+        }
         // A whole screen is not a settings pane: a dense web page offers
         // hundreds of runs, and a layers list with hundreds of rows in it is a
         // wall rather than a list. The biggest ones come out, the rest stay in
         // the picture and are counted, and the next run takes them.
-        let chosen = SeparateBudget.choose(sweep.runs, limit: SeparateBudget.maxTextRuns)
+        let chosen = SeparateBudget.choose(sweepRuns, limit: SeparateBudget.maxTextRuns)
         // Plus whatever the sweep itself had to stop short of, which is still
         // sitting in the picture and still has to be counted.
         crowded += chosen.crowdedOut + sweep.beyondLimit
         // Everything the text sweep found, taken or not. A word left in the
         // picture must not come back round as a box, so the box pass is told
         // about the ones that stayed as well as the ones that came out.
-        let spokenFor = sweep.runs
+        let spokenFor = sweepRuns
         let halo = max(1, Int((haloRatio * gap).rounded()))
         var fills: [(rect: CGRect, fill: PatchFill)] = []
         // Every reading comes off the ORIGINAL pixels: a run is cut and its
         // ring is sampled before a single hole is filled, so one patch can
         // never become another run's idea of what the background was.
         let notInk: (Int, Int) -> Bool = { !sweep.ink.isInk($0, $1) }
-        for (index, run) in chosen.kept.map({ ($0, sweep.runs[$0]) }) {
+        for (index, run) in chosen.kept.map({ ($0, sweepRuns[$0]) }) {
             // The band just outside the margin can graze the soft edge of a
             // letter the ink mask did not claim (a 2x capture read with a 1x
             // margin does it on one run in four), and a band that is not one
@@ -277,7 +286,7 @@ public enum LayerSeparator {
             // neighbour's words stays where it is, and the band on that side
             // leaves the neighbour's own margin out, since those pixels are the
             // neighbour's letters and not what is behind this run.
-            let others = sweep.runs.enumerated().filter { $0.offset != index }.map(\.element)
+            let others = sweepRuns.enumerated().filter { $0.offset != index }.map(\.element)
             let neighbours = others.map { $0.insetBy(dx: CGFloat(-halo), dy: CGFloat(-halo)) }
             let start = Self.splittingSharedMargins(
                 run.insetBy(dx: CGFloat(-halo), dy: CGFloat(-halo)).integral.intersection(bounds),
@@ -495,6 +504,29 @@ public enum LayerSeparator {
             }
         }
 
+        // MARK: The cards only the window could see
+        // A card a few levels off its page never comes out of the box sweep.
+        // Where the window said a group was, look for one: smallest first, so
+        // a card on a card is lifted before the card it sits on is read.
+        if boxes, let structure {
+            let taken = boxPieces.map(\.rect) + runs.map(\.rect)
+            var cards: [Piece] = []
+            for frame in structure.cardsToLookFor(in: CGSize(width: w, height: h),
+                                                  notAlready: boxPieces.map(\.rect)).reversed() {
+                guard let card = card(at: frame, in: pixels, width: w, height: h) else { continue }
+                let rect = card.rect
+                // Never through the middle of something already lifted or filled.
+                guard !(taken + cards.map(\.rect) + patched).contains(where: {
+                    $0.intersects(rect) && !rect.contains($0)
+                }) else { continue }
+                cards.append(Piece(rect: rect, kind: .box, body: card.body))
+                paint(card.page, into: &pixels, width: w, rect: rect)
+                patched.removeAll { rect.contains($0) }
+                patched.append(rect)
+            }
+            boxPieces = cards.reversed() + boxPieces
+        }
+
         guard !patched.isEmpty else {
             return Result(background: image, pieces: [], skipped: skipped, crowded: crowded)
         }
@@ -704,7 +736,7 @@ public enum LayerSeparator {
     // MARK: - Reading and writing one pixel
 
     /// One pixel of a premultiplied buffer, with the alpha divided back out.
-    private static func color(_ pixels: [UInt8], _ w: Int, _ x: Int, _ y: Int) -> RGBA {
+    static func color(_ pixels: [UInt8], _ w: Int, _ x: Int, _ y: Int) -> RGBA {
         let i = (y * w + x) * 4
         let a = Double(pixels[i + 3]) / 255
         let scale = a > 0 ? 1 / a : 0
@@ -713,7 +745,7 @@ public enum LayerSeparator {
     }
 
     /// The largest single-channel difference between two colours.
-    private static func apart(_ a: RGBA, _ b: RGBA) -> Double {
+    static func apart(_ a: RGBA, _ b: RGBA) -> Double {
         max(max(abs(a.r - b.r), abs(a.g - b.g)), max(abs(a.b - b.b), abs(a.a - b.a)))
     }
 

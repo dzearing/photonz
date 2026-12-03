@@ -17,6 +17,18 @@ public enum WindowCaptureShadow {
         public let document: PhotonzDocument
         /// Holds the bare window the document's layer points at.
         public let store: ImageStore
+
+        /// The same capture with the live window's own structure kept on its
+        /// window layer, so taking it apart later can read it
+        /// (`ScreenStructure`). Unchanged when there is none.
+        public func carrying(_ structure: ScreenStructure?) -> Built {
+            guard let structure else { return self }
+            var document = document
+            for index in document.layers.indices where document.layers[index].imageRef != nil {
+                document.layers[index].screenStructure = structure
+            }
+            return Built(image: image, document: document, store: store)
+        }
     }
 
     /// `bare` is the window as the window server drew it without a shadow,

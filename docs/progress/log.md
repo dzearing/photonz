@@ -23864,3 +23864,15 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Real text on the three study captures 77/79/77 -> 85/94/95 per cent: runs step off their own letters, icons split off labels, Retina captures saved at 72 dots are read as 2x when that reads clearly more, one line comes back in one weight, spaced capitals keep their spacing. Detail in `docs/design/separate-reads-the-words.md`.
 - Layer > Simplify (`simplify_pieces`): picked pieces hidden, every line of words in the set a quarter bigger, one undo step; walk `rebuild-as-pieces-walk` ends on it.
 - Still open on the task: the editor's 90 per cent (bold headings, labels on thumbnails), dark cards, capture-time accessibility structure, a reel remake, weight read heavy on light-on-dark captures.
+
+## 2026-12-02 (late) — Rebuild as Pieces reads a clicked window's own structure
+
+- A clicked window's capture keeps the window's accessibility structure on its
+  layer; Rebuild as Pieces uses it for lines of words, cards and known words.
+  Settings shot: 100% real text (86% without), three dark cards lifted.
+- Found: SwiftUI exposes nothing to an in-process accessibility walk; the
+  system AX API on our own pid works without a grant. Some SwiftUI objects
+  return non-string titles that crash Swift bridging; the reader never asks
+  them in process any more.
+- Open on the task: editor capture under 90% real text, reel remake, structure
+  for dragged regions and full screens.

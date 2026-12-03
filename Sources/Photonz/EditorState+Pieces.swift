@@ -49,7 +49,30 @@ extension EditorState {
         expandedGroupIDs.insert(made.group)
         let runs = document.layer(id: made.group)?.selfAndDescendants
             .filter(\.holdsWordsToRead).map(\.id) ?? []
-        if !runs.isEmpty { turnIntoTextForLayers(ids: Set(runs)) }
+        if !runs.isEmpty { turnIntoTextForLayers(ids: Set(runs), knownWords: knownWords(for: runs, on: id)) }
+    }
+
+    /// What the captured window said each run says, when the capture kept its
+    /// structure: each run's place on the canvas carried into the capture's
+    /// own pixels and asked of the structure (`ScreenStructure.words`).
+    private func knownWords(for runs: [UUID], on captureID: UUID) -> [UUID: String] {
+        guard let document, let capture = document.layer(id: captureID),
+              let structure = capture.screenStructure, let ref = capture.imageRef,
+              structure.fits(pixelSize: ref.pixelSize) else { return [:] }
+        guard let bounds = document.canvasBounds(of: captureID), bounds.width > 0, bounds.height > 0
+        else { return [:] }
+        let sx = ref.pixelSize.width / bounds.width, sy = ref.pixelSize.height / bounds.height
+        let rects = runs.map { id -> CGRect in
+            guard let b = document.canvasBounds(of: id) else { return .null }
+            let x: CGFloat = (b.minX - bounds.minX) * sx
+            let y: CGFloat = (b.minY - bounds.minY) * sy
+            return CGRect(x: x, y: y, width: b.width * sx, height: b.height * sy)
+        }
+        var out: [UUID: String] = [:]
+        for (id, rect) in zip(runs, rects) {
+            if let words = structure.words(forRun: rect, among: rects) { out[id] = words }
+        }
+        return out
     }
 
     // MARK: Pull Apart, Put Back Together

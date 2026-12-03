@@ -2371,6 +2371,13 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     /// Layer ▸ Rebuild as Pieces on the SELECTED layer: Separate and Read the
     /// Words in one command. Both run off the main thread, so a walk waits.
     case rebuildAsPieces
+    /// Shoots the walk's own window (`shootThisWindow`) or the open Settings
+    /// window (`shootSettingsWindow`) the way a click in the capture overlay
+    /// does, the window's own structure kept on its layer, and writes the
+    /// capture and its layers to `/tmp/photonz-structure-shot-<editor|settings>.png`
+    /// for a later `open` step and for `Scripts/pieces/measure.mjs`.
+    case shootThisWindow
+    case shootSettingsWindow
     /// Layer ▸ Pull Apart and Put Back Together on the picked group, or the
     /// group holding the picked layer, at the playhead.
     case pullApart

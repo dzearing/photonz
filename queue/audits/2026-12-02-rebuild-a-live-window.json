@@ -1,0 +1,29 @@
+{
+  "feature": "Rebuild as Pieces reads a clicked window's own structure",
+  "epic": "video-sizzle",
+  "summary": "A window you click to capture now keeps what macOS knows about it (where each card, label and control is, and what each label says), and Rebuild as Pieces uses that beside the pixels: dark cards a few shades off the window come out as cards holding their rows, and every label reads as the window's own words, key glyphs included.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on the probe with Scripts/pieces/measure.mjs --layers (and --no-structure for the comparison) on two live shots taken by the walk rebuild-a-live-window-walk. Photonz's own windows need no permission; another app's windows need Photonz Dev ticked under Privacy & Security > Accessibility, and without it the capture is taken apart from its pixels as before.",
+  "switched": {},
+  "try": [
+    { "do": "Open Photonz Dev's Settings window (Photonz menu > Settings).", "shot": "2026-12-02-rebuild-live-0-settings-shot.png" },
+    { "do": "Press Shift-Command-4 and click the Settings window to capture it." },
+    { "do": "Press Shift-Command-6 to edit that capture." },
+    { "do": "Right-click the Window row in Layers and choose Rebuild as Pieces.", "shot": "2026-12-02-rebuild-live-1-rebuilt.png" },
+    { "do": "Open Window pieces in Layers: each dark card is a Box with its rows inside; click one of the shortcut keys and look at its words." },
+    { "do": "Choose Layer > Pull Apart and watch the cards lift off the window with their rows on them." }
+  ],
+  "evaluate": [
+    "Do the three Settings cards come out as cards you can pick up whole, rows and all?",
+    "Do the shortcut keys read as the same symbols the window shows (the shift and command glyphs)?",
+    "Does the rebuilt window still look exactly like the capture before you move anything?",
+    "Is it fine that nothing asks for the Accessibility permission, so another app's window only gets this once you tick Photonz Dev yourself?"
+  ],
+  "rough": [
+    "Numbers, Settings shot (39 elements reported): real text 49 of 49 words (100%) with the structure against 42 of 49 (86%) without; pieces line up with the window's own labels and controls at a mean overlap of 0.64 against 0.59 (25 of 30 matched against 24); three cards lifted against none; the Stop Recording key edge at 3x 1.54 px against 4.49 px; mean error at 1x 2.4 of 255 against 2.1 (the cards' own edges are re-drawn). Rebuild 5.1 s either way.",
+    "Editor shot (55 elements): no gain, 33 of 46 words (72%) both ways. Most of its words are in the screenshot on the canvas, which the window cannot describe, and the four it misses in its own chrome (Image, Ask, Sections, a glyph) sit on gradients or beside icons. The editor is still under the 90% bar on the pixel capture too (85.1%), so that item stays open on this task.",
+    "Only a clicked window keeps a structure: a dragged region, a full screen and an Option-click bare window shot are taken apart from pixels alone. Logged on this task.",
+    "A card with something on it that did not come off (a divider, the Open at login switch) comes out as pixels in its own rounded corners rather than a real rectangle. Logged on this task.",
+    "The reel was not remade in this pass; it still shows the split lines from the first pass. Still on this task's checklist.",
+    "No mock covers this surface: it adds no control, only better pieces from the existing Rebuild as Pieces command."
+  ]
+}

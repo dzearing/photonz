@@ -1,0 +1,283 @@
+import CoreGraphics
+import Foundation
+
+/// A captured window's own structure: the element frames and labels macOS
+/// reported for it at the moment it was captured, mapped into the capture's
+/// pixels (top-left origin), kept on the picture layer the capture opens as.
+///
+/// Pixels alone cannot tell a dark card from the window when the two are three
+/// levels apart, cannot see the first letters of a bold heading the ink sweep
+/// missed, and cannot tell a command glyph from a letter. The window itself
+/// knows all three. So a click on a live window takes its structure along with
+/// its picture, and Rebuild as Pieces asks it three things:
+///
+/// - where the lines of words are (`textLines`, `runs(_:withLines:)`), so a
+///   line the sweep cut apart or missed comes out as one run;
+/// - what each run says (`words(forRun:among:)`), which the reader uses only
+///   when those words fit the ink at least as well as what it read itself;
+/// - where the cards are (`cardsToLookFor`), so a card the box sweep could not
+///   see is looked for at the frame the window gave.
+///
+/// Pixels alone when there is no structure: a capture of another app without
+/// the Accessibility grant, a dragged region, a file opened from disk.
+///
+/// Task: take-an-app-s-screen-apart-into-clean-pieces-tha.
+public struct ScreenStructure: Codable, Sendable, Equatable, Hashable {
+
+    /// What an element is, as far as taking a screen apart cares.
+    public enum Kind: String, Codable, Sendable {
+        case window, group, text, control, image, other
+    }
+
+    public struct Element: Codable, Sendable, Equatable {
+        public var kind: Kind
+        /// The role macOS reported (`AXStaticText`, `AXButton`, ...).
+        public var role: String
+        /// What the element says: a label's value, a button's title. Nil when
+        /// it says nothing.
+        public var words: String?
+        /// In the capture's pixels, top-left origin.
+        public var frame: CGRect
+        /// How deep in the window's tree it sat; the window is 0.
+        public var depth: Int
+
+        public init(kind: Kind, role: String, words: String?, frame: CGRect, depth: Int) {
+            self.kind = kind
+            self.role = role
+            self.words = words
+            self.frame = frame
+            self.depth = depth
+        }
+    }
+
+    /// An element as it was read off the window, in global points with a
+    /// top-left origin (the window server's space).
+    public struct Seen: Sendable {
+        public let role: String
+        public let words: String?
+        public let frame: CGRect
+        public let depth: Int
+
+        public init(role: String, words: String?, frame: CGRect, depth: Int) {
+            self.role = role
+            self.words = words
+            self.frame = frame
+            self.depth = depth
+        }
+    }
+
+    /// The app the window belonged to.
+    public var app: String
+    public var elements: [Element]
+
+    public init(app: String, elements: [Element]) {
+        self.app = app
+        self.elements = elements
+    }
+
+    /// The most elements a structure keeps. A window with more than this is a
+    /// table or a web page with thousands of rows, and the first few thousand
+    /// in tree order are the ones on screen.
+    public static let maxElements = 4000
+
+    // Hashing reads the app and the count only: a layer is hashed far more
+    // often than it changes, and equal structures always agree on both.
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(app)
+        hasher.combine(elements.count)
+    }
+
+    // MARK: - Mapping
+
+    /// Maps what was read off a window into the pixels of its capture.
+    /// `window` is the window's frame in the same space as every `Seen` frame;
+    /// `pixelScale` is the capture's pixels per point. Anything clipped to
+    /// nothing by the window's edge is dropped.
+    public static func mapping(_ seen: [Seen], app: String, window: CGRect,
+                               pixelScale: CGFloat) -> ScreenStructure {
+        let scale = max(pixelScale, 0.01)
+        let bounds = CGRect(x: 0, y: 0, width: window.width * scale, height: window.height * scale)
+        var out: [Element] = []
+        for item in seen {
+            guard out.count < maxElements else { break }
+            let local = CGRect(x: (item.frame.minX - window.minX) * scale,
+                               y: (item.frame.minY - window.minY) * scale,
+                               width: item.frame.width * scale, height: item.frame.height * scale)
+            let clipped = local.intersection(bounds)
+            guard !clipped.isNull, clipped.width >= 1, clipped.height >= 1 else { continue }
+            let words = item.words?.trimmingCharacters(in: .whitespacesAndNewlines)
+            out.append(Element(kind: kind(ofRole: item.role), role: item.role,
+                               words: (words?.isEmpty ?? true) ? nil : words,
+                               frame: clipped, depth: item.depth))
+        }
+        return ScreenStructure(app: app, elements: out)
+    }
+
+    public static func kind(ofRole role: String) -> Kind {
+        switch role {
+        case "AXWindow", "AXSheet", "AXDrawer": return .window
+        case "AXStaticText", "AXHeading": return .text
+        case "AXButton", "AXCheckBox", "AXRadioButton", "AXPopUpButton", "AXMenuButton",
+             "AXSlider", "AXTextField", "AXTextArea", "AXComboBox", "AXIncrementor",
+             "AXDisclosureTriangle", "AXLink", "AXSegmentedControl", "AXSwitch",
+             "AXToggle", "AXColorWell", "AXSearchField":
+            return .control
+        case "AXGroup", "AXScrollArea", "AXSplitGroup", "AXToolbar", "AXTabGroup",
+             "AXList", "AXTable", "AXOutline", "AXRow", "AXCell", "AXLayoutArea",
+             "AXWebArea", "AXRadioGroup", "AXBrowser", "AXGrid", "AXLayoutItem":
+            return .group
+        case "AXImage": return .image
+        default: return .other
+        }
+    }
+
+    /// Whether this structure was taken for a picture of this size: the
+    /// window it describes fills it exactly. A picture resized or cropped
+    /// since has pixels the frames no longer point at.
+    public func fits(pixelSize: CGSize) -> Bool {
+        let outer = elements.first { $0.kind == .window }?.frame
+            ?? elements.reduce(CGRect.null) { $0.union($1.frame) }
+        guard !outer.isNull else { return false }
+        return abs(outer.minX) <= 1 && abs(outer.minY) <= 1
+            && abs(outer.width - pixelSize.width) <= 1 && abs(outer.height - pixelSize.height) <= 1
+    }
+
+    // MARK: - Lines of words
+
+    /// Every label that is one line of words: a text element that says
+    /// something, on one line, and no taller than about one line of the labels
+    /// around it (a paragraph's frame is several lines tall, and a run is one).
+    public var textLines: [Element] {
+        let said = elements.filter { $0.kind == .text && isOneLine($0.words) }
+        guard !said.isEmpty else { return [] }
+        let heights = said.map(\.frame.height).sorted()
+        let typical = heights[(heights.count - 1) / 2]
+        return said.filter { $0.frame.height <= typical * 1.9 }
+    }
+
+    private func isOneLine(_ words: String?) -> Bool {
+        guard let words, !words.isEmpty else { return false }
+        return !words.contains(where: \.isNewline)
+    }
+
+    /// The sweep's runs, corrected by the window's lines of words.
+    ///
+    /// `lines` are the ink boxes of the window's one-line labels, found in the
+    /// capture's pixels. A line no run touches is added as a run. A line whose
+    /// runs all sit inside it becomes ONE run spanning them and its ink, which
+    /// is how a heading whose first letters the sweep missed, or a label it
+    /// cut in two, comes out whole. A line whose run reaches well past it is
+    /// left as the sweep had it, and so is any merge that would take in part
+    /// of a run that is not the line's.
+    public static func runs(_ runs: [CGRect], withLines lines: [CGRect]) -> [CGRect] {
+        var out = runs
+        for line in lines where line.width >= 1 && line.height >= 1 {
+            let reach = line.insetBy(dx: -2, dy: -2)
+            let members = out.indices.filter { out[$0].intersects(line) }
+            if members.isEmpty {
+                guard !out.contains(where: { $0.intersects(reach) }) else { continue }
+                out.append(line)
+                continue
+            }
+            let inside = members.allSatisfy { index in
+                let run = out[index]
+                let shared = run.intersection(reach)
+                return !shared.isNull && shared.width * shared.height >= 0.8 * run.width * run.height
+            }
+            guard inside else { continue }
+            let merged = members.reduce(line) { $0.union(out[$1]) }
+            let others = out.indices.filter { !members.contains($0) }
+            guard !others.contains(where: { out[$0].intersects(merged) }) else { continue }
+            guard members.count > 1 || merged != out[members[0]] else { continue }
+            out = others.map { out[$0] } + [merged]
+        }
+        return out
+    }
+
+    /// The words the window said for this run, or nil when it said nothing
+    /// that is plainly this run's.
+    ///
+    /// A run takes a label's words when its middle is inside the label, no
+    /// other run's middle is, and (for a label, whose frame hugs its words) it
+    /// is at least six tenths of the label's width. A control's title goes to
+    /// the one run inside the control. The reader still checks the words
+    /// against the ink before using them.
+    public func words(forRun run: CGRect, among runs: [CGRect]) -> String? {
+        let middle = CGPoint(x: run.midX, y: run.midY)
+        var best: (area: CGFloat, words: String)?
+        for element in elements where element.kind == .text || element.kind == .control {
+            guard let words = element.words, isOneLine(words) else { continue }
+            let reach = element.frame.insetBy(dx: -2, dy: -2)
+            guard reach.contains(middle) else { continue }
+            let alone = !runs.contains { other in
+                other != run && reach.contains(CGPoint(x: other.midX, y: other.midY))
+            }
+            guard alone else { continue }
+            if element.kind == .text, run.width < 0.6 * element.frame.width { continue }
+            let area = element.frame.width * element.frame.height
+            if best == nil || area < (best?.area ?? .infinity) { best = (area, words) }
+        }
+        return best?.words
+    }
+
+    // MARK: - Cards
+
+    /// Groups the window reported that no box the sweep found stands for:
+    /// places to look for a card. Big enough to be one, smaller than most of
+    /// the window (a layout that fills it is not a card), one per frame,
+    /// biggest first.
+    public func cardsToLookFor(in size: CGSize, notAlready found: [CGRect]) -> [CGRect] {
+        let area = size.width * size.height
+        guard area > 0 else { return [] }
+        let side = max(24, 0.03 * min(size.width, size.height))
+        var out: [CGRect] = []
+        let groups = elements.filter { $0.kind == .group }.map(\.frame)
+            .sorted { $0.width * $0.height > $1.width * $1.height }
+        for frame in groups {
+            let own = frame.width * frame.height
+            guard frame.width >= side, frame.height >= side,
+                  own >= 0.004 * area, own <= 0.85 * area else { continue }
+            guard !found.contains(where: { Self.overlap($0, frame) >= 0.8 }),
+                  !out.contains(where: { Self.overlap($0, frame) >= 0.9 }) else { continue }
+            out.append(frame)
+        }
+        return out
+    }
+
+    // MARK: - How well pieces line up with it
+
+    public struct LineUp: Sendable, Equatable {
+        /// Labels, controls and images the structure holds.
+        public let leaves: Int
+        /// Their mean best overlap (intersection over union) with any piece.
+        public let meanOverlap: Double
+        /// How many of them a piece overlaps by at least half.
+        public let matched: Int
+    }
+
+    /// How closely a set of pieces lines up with the window's own elements.
+    public static func lineUp(of pieces: [CGRect], against structure: ScreenStructure) -> LineUp {
+        let leaves = structure.elements.filter {
+            ($0.kind == .text || $0.kind == .control || $0.kind == .image)
+                && $0.frame.width * $0.frame.height >= 16
+        }
+        guard !leaves.isEmpty else { return LineUp(leaves: 0, meanOverlap: 0, matched: 0) }
+        var total = 0.0
+        var matched = 0
+        for leaf in leaves {
+            let best = pieces.map { overlap($0, leaf.frame) }.max() ?? 0
+            total += best
+            if best >= 0.5 { matched += 1 }
+        }
+        return LineUp(leaves: leaves.count, meanOverlap: total / Double(leaves.count), matched: matched)
+    }
+
+    /// Intersection over union.
+    public static func overlap(_ a: CGRect, _ b: CGRect) -> Double {
+        let shared = a.intersection(b)
+        guard !shared.isNull else { return 0 }
+        let inter = Double(shared.width * shared.height)
+        let union = Double(a.width * a.height + b.width * b.height) - inter
+        return union > 0 ? inter / union : 0
+    }
+}

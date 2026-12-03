@@ -91,10 +91,16 @@ extension EditorState {
         let minElement = Double(max(10, 10 * scale))
         let cache = edgeMapCache
         let store = store
+        // A clicked window's capture keeps the window's own structure; it is
+        // read beside the pixels as long as the picture is still the one it
+        // was taken for (`ScreenStructure`).
+        let structure = document.layer(id: id)?.screenStructure.flatMap {
+            $0.fits(pixelSize: CGSize(width: image.width, height: image.height)) ? $0 : nil
+        }
         Task.detached(priority: .userInitiated) { [weak self] in
             let luma = cache.lumaField(for: ref, store: store)
             let result = LayerSeparator.separate(image, luma: luma, gap: gap,
-                                                 minElement: minElement)
+                                                 minElement: minElement, structure: structure)
             await MainActor.run {
                 self?.separationsInFlight.remove(id)
                 self?.applySeparation(id: id, result: result)

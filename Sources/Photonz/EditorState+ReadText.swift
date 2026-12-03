@@ -296,7 +296,11 @@ extension EditorState {
     /// One target is not a batch: it falls through to `turnIntoText(id:)`, so
     /// the singular pill still names the words and the face that came back, and
     /// a refusal still says why in a sentence.
-    func turnIntoTextForLayers(ids: Set<UUID>) {
+    ///
+    /// `knownWords` are what a live window said some of these runs say
+    /// (Rebuild as Pieces on a clicked window's capture); the reader uses each
+    /// only where it fits that run's ink.
+    func turnIntoTextForLayers(ids: Set<UUID>, knownWords: [UUID: String] = [:]) {
         guard let document else { return }
         let targets = runsToRead(ids).filter { !separationsInFlight.contains($0) }
         // Asked to read something a reading has already answered for: say what
@@ -329,7 +333,8 @@ extension EditorState {
         let known = familyAlreadySettled(for: pages)
         let runs = work.map { run in
             TextReader.PageRun(image: run.image, layerScale: run.layerScale,
-                               frame: document.canvasBounds(of: run.id))
+                               frame: document.canvasBounds(of: run.id),
+                               knownWords: knownWords[run.id])
         }
         // Two seconds on the densest capture measured, and pressing the button
         // took the pill that offered it off screen. Without this the press

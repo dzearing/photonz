@@ -2202,6 +2202,13 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// arrives.
     public var labelledBy: ImageRef?
 
+    /// The window this picture was captured from, as macOS described it at
+    /// capture time: element frames and labels in the picture's own pixels
+    /// (`ScreenStructure`). Set on a clicked window's capture; Rebuild as
+    /// Pieces reads it beside the pixels. Nil is every other picture, and
+    /// every layer written before this existed.
+    public var screenStructure: ScreenStructure?
+
     /// Whether a double click on this layer means "read these words": a run of
     /// text the separation lifted off a screenshot that nobody has read yet.
     ///
@@ -2298,6 +2305,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.isARunOfText = isARunOfText
         // And a copy of a named box is still named after the same words.
         copy.labelledBy = labelledBy
+        copy.screenStructure = screenStructure
         // A copy of a caption says the same words at the same moments, so a
         // copied Captions layer is a second transcript, not a pile of titles.
         copy.captionWordsStorage = captionWordsStorage
@@ -2337,6 +2345,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.pointer = pointer
         copy.isARunOfText = isARunOfText
         copy.labelledBy = labelledBy
+        copy.screenStructure = screenStructure
         copy.captionWordsStorage = captionWordsStorage
         map[id] = copy.id
         return copy

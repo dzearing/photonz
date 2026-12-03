@@ -398,3 +398,22 @@ the ink sweep misses never comes out (Position & Size on the editor).
 - `docs/design/separate-into-layers.md` — the feature this is about
 - `Sources/PhotonzCore/TextReading.swift` — the bar, the margin, the fallback
 - `queue/audits/2026-09-16-separate-reads-the-words.json` — the audit
+
+## A clicked window's own structure (2026-12-02)
+
+A click on a live window in the capture overlay now also reads the window the
+way VoiceOver does (`ScreenStructureReader`, through the system accessibility
+API off the main thread) and keeps it on the capture's window layer
+(`Layer.screenStructure`, `ScreenStructure` in PhotonzCore). This app's own
+windows need no grant for that; another app's need the Accessibility grant and
+are never asked for it. Walking this app's own accessibility objects in process
+reaches nothing inside a SwiftUI window (6 elements against 39 through the API).
+
+Rebuild as Pieces and Separate into Layers use it beside the pixels, and only
+where the pixels agree: lines of words the window reports join or add runs
+(`ScreenStructure.runs(_:withLines:)`), groups become cards where the picture
+shows one colour inside an edge and another outside
+(`LayerSeparator.card(at:)`), and the window's own words for a run replace the
+recognised ones when they fit the ink at least as well
+(`TextReading.prefersKnownWords`). On the dark Settings window: 100% of words
+real text against 86% without, three cards lifted against none.
