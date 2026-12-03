@@ -1,0 +1,34 @@
+{
+  "id": "mastering-matched-to-the-genre-s-references-one",
+  "title": "Mastering matched to the genre's references: one short chain of EQ, compression, stereo width and limiter",
+  "goal": "Master every generated track the way an engineer masters to a reference: for its genre, match the references' tonal balance, how compressed they are, how wide they are and how loud they are, with four stages that do not overlap. Today's chain has grown to more than a dozen stages, several of which do the same job, and its loudness is one number for every genre.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T02:43:36.848Z",
+  "updated": "2026-12-03T02:43:36.983Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-02, passing on a producer's advice: 'the secret is use a reference track based off of your song's genre. Match the EQ. Match the LUFS level ... Start with just overall average. You might wanna get into more fine tune ... Do EQ, compression and limiting and stereo width, and then you're good. Do not complicate the chain. You wanna make sure that the EQ and the compression interact smoothly and that you are not duplicating ... you wanna have a really minimal small chain of adjustment. Otherwise, it'll end up with tweaking a bunch of parameters and spending a bunch of tokens and wasting time.' And: 'for each Genre match the equalization, the compression, the stereo width, and the limiter.'\n\nToday (read, not run): Scripts/music-model/master.py master() runs produce.parts (per part: clean, brighten, snap, parallel drums, bass harmonics, sheen, room), then corrective EQ, multiband compression, warmth, widths, then master's own EQ toward CURVE, low_end compressor, glue, level_range, hold_steady, narrow, mono_guard, even_steps, ride, and the limiter. EQ matches the genre already (produce.CURVES, measured per genre from refs on 2026-11-30); the rest does not: loudness is TARGET_LUFS -14 for every genre, compression and width are hand-set per family of genres (produce.FAMILY squeeze, air), not measured against the refs. Several stages overlap (two EQs, five or more compressors). Traps: the references are local library cues; nothing from them goes in the repo beyond measured numbers. Keep the hiss clean-up in view: it was added because raw takes measured hissier than every reference (generated-music-goes-through-a-real-production-c), so it may be one stage that earns its place. Works alongside music-comes-as-stems-drums-bass-chords-lead-and (stems are mixed first, then this chain masters the sum).",
+  "acceptance": [
+    "Measure first, per genre, from the production references already measured (Scripts/music-score/production-refs.json, two library cues per genre): the tonal balance per band (already there), the dynamics (crest factor and short-term loudness range), the stereo width per band (side against mid), and the integrated loudness and true peak. Then the same four numbers for today's masters of the same takes. That is the before, in the audit, with how far each genre misses on each.",
+    "A new chain of exactly four stages, in this order, each one doing one job: EQ toward the genre's reference balance; one compressor whose settings are chosen so the result lands on the genre's reference dynamics; stereo width per band set to the reference's (lows kept mono); a true peak limiter to the reference's integrated loudness and ceiling. Settings are worked out from the measured gap in one pass, not tuned step by step by trial.",
+    "Start from the whole-track average for every number. Matching per section (an EDM drop louder than its build) is a later step and only if the average leaves a measured miss; the section plan already sets the drop's rise, and the limiter must not flatten it (the drop still at least 3.5 LU over the build).",
+    "Measured bar: per genre, every one of the four numbers within a set distance of its references (written in the audit), where today's chain misses on at least one; no stage left in the chain that a later stage undoes (the EQ change after compression stays within 1 dB of what the EQ set).",
+    "What today's per-part stages add (hiss clean-up, drum snap, bass harmonics, sheen, room, the second EQ, the glue, range and level-steadying compressors) is kept only where a blind pair on the Listen page, newest first, shows the four-stage chain is worse without it. Pairs for at least six genres: today's master against the four-stage master.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T02:43:36.850Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-03T02:43:36.982Z",
+      "note": "seq 265 -> 4"
+    }
+  ]
+}
