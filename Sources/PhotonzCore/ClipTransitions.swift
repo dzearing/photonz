@@ -820,6 +820,11 @@ extension Layer {
                                 outgoing: Layer, incoming: Layer, direction: TitleDirection = .left,
                                 canvas: CGSize? = nil) -> [Layer] {
         let p = min(max(p, 0), 1)
+        // Two shots in the same box turned differently are one card turning
+        // from the first's tilt to the second's, so nothing of the outgoing
+        // one stands out past the incoming one (`oneCard`).
+        var outgoing = outgoing, incoming = incoming
+        if !kind.isInDepth { (outgoing, incoming) = oneCard(outgoing, incoming, progress: p) }
         switch kind {
         case .flip, .cube, .swing, .doorway, .revolve, .pushInDepth:
             return depthTransitionDrawn(kind, direction: direction, progress: p,
@@ -843,6 +848,42 @@ extension Layer {
         case .wipe:
             return wiped(outgoing, into: incoming, progress: p)
         }
+    }
+
+    /// **Two framed cards in one box are one card.** Two shots drawn in the
+    /// same box, the same way up, but tilted differently (each framed clip
+    /// on Floating 3D drifts on its own keys) come back wearing ONE tilt,
+    /// `p` of the way from the outgoing one's to the incoming one's, so the
+    /// card turns smoothly through the transition from where the first shot
+    /// left it to where the second takes it up.
+    ///
+    /// Until 2026-12-03 each kept its own: a dissolve between them took its
+    /// shortcut for two shots in one box and kept the outgoing card whole
+    /// under the incoming one, and the outgoing card's edges stood out past
+    /// the incoming card's for the whole transition, then vanished in one
+    /// frame when it ended (the user, on the reel "Floating 3D at full size":
+    /// "a huge glitch ... momentarily shows some part of the previous
+    /// content which then jarringly disappears").
+    ///
+    /// Left alone when the boxes differ (two cards in different places are
+    /// two cards), when neither is turned, or when they turn about different
+    /// hinges or treat their backs differently.
+    static func oneCard(_ outgoing: Layer, _ incoming: Layer, progress p: Double) -> (Layer, Layer) {
+        guard outgoing.sitsLike(incoming), outgoing.spaceTurn != incoming.spaceTurn else {
+            return (outgoing, incoming)
+        }
+        let from = outgoing.turn3D ?? LayerTurn3D(), to = incoming.turn3D ?? LayerTurn3D()
+        guard from.hinge == to.hinge, from.drawsBackFace == to.drawsBackFace else { return (outgoing, incoming) }
+        func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * p }
+        var turn = to
+        turn.rotationX = mix(from.rotationX, to.rotationX)
+        turn.rotationY = mix(from.rotationY, to.rotationY)
+        turn.depth = mix(from.depth, to.depth)
+        turn.pivotDepth = mix(from.pivotDepth, to.pivotDepth)
+        var out = outgoing, into = incoming
+        out.turn3D = turn
+        into.turn3D = turn
+        return (out, into)
     }
 
     /// **A dissolve, drawn so that nothing is left behind**: the outgoing shot
@@ -875,7 +916,10 @@ extension Layer {
         // the outgoing one as it comes up, so laying it over at its share is
         // already exact, and costs the renderer no card. Every cut inside one
         // recording, and every cut between two full frame clips, is this.
-        if outgoing.sitsLike(incoming), outgoing.style.key == nil, incoming.style.key == nil {
+        // Not when they are turned differently: the outgoing one would stand
+        // out past the incoming one whole, and go in one frame at the end.
+        if outgoing.sitsLike(incoming), outgoing.spaceTurn == incoming.spaceTurn,
+           outgoing.style.key == nil, incoming.style.key == nil {
             into.style.opacity = incoming.style.opacity * p
             return [outgoing, into]
         }

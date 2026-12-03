@@ -226,7 +226,13 @@ extension Layer {
     static func blurredBackdropID(of id: UUID) -> UUID { framingDriftID(of: id, 0x51) }
 
     /// This clip framed as `look` would have it on a frame of `canvas`.
-    mutating func frame(as look: FramingLook, canvas: CGSize) {
+    ///
+    /// `driftsBack` runs a floating look's drift the other way, from where it
+    /// usually ends to where it starts: every other clip on a track does, so
+    /// each one takes the card up where the clip before it left it and a hard
+    /// cut between them changes the picture, never the card's tilt
+    /// (`frameRecordings`).
+    mutating func frame(as look: FramingLook, canvas: CGSize, driftsBack: Bool = false) {
         let aspect = pictureAspect(canvas: canvas)
         let inset = CGFloat(framingChoices?.inset ?? Double(look.inset))
         let room = CGRect(origin: .zero, size: canvas).insetBy(dx: canvas.width * inset,
@@ -239,16 +245,19 @@ extension Layer {
         removeFramingDrift()
         if let drift = look.drift, let time {
             let timing = MotionTiming(startMS: time.sourceInMS, durationMS: max(1, time.lengthMS))
+            let tip = driftsBack ? (drift.tip.upperBound, drift.tip.lowerBound) : (drift.tip.lowerBound, drift.tip.upperBound)
+            let swing = driftsBack ? (drift.swing.upperBound, drift.swing.lowerBound)
+                : (drift.swing.lowerBound, drift.swing.upperBound)
             var turn = turn3D ?? LayerTurn3D()
-            turn.rotationX = drift.tip.lowerBound
-            turn.rotationY = drift.swing.lowerBound
+            turn.rotationX = tip.0
+            turn.rotationY = swing.0
             turn3D = turn
             var keys = motions ?? []
             keys.append(LayerMotion(id: Self.framingDriftID(of: id, 1), property: .rotationX,
-                                    from: .number(drift.tip.lowerBound), to: .number(drift.tip.upperBound),
+                                    from: .number(tip.0), to: .number(tip.1),
                                     timing: timing, curve: .easeInOutSine, repeats: .once))
             keys.append(LayerMotion(id: Self.framingDriftID(of: id, 2), property: .rotationY,
-                                    from: .number(drift.swing.lowerBound), to: .number(drift.swing.upperBound),
+                                    from: .number(swing.0), to: .number(swing.1),
                                     timing: timing, curve: .easeInOutSine, repeats: .once))
             motions = keys
         }
@@ -404,9 +413,14 @@ extension PhotonzDocument {
         guard !targets.isEmpty else { return false }
         let before = self
         let canvas = canvasSize
+        let back = recordingsDriftingBack()
         for id in targets {
             updateLayer(id: id) { clip in
-                if let look { clip.frame(as: look, canvas: canvas) } else { clip.unframe(canvas: canvas) }
+                if let look {
+                    clip.frame(as: look, canvas: canvas, driftsBack: back.contains(id))
+                } else {
+                    clip.unframe(canvas: canvas)
+                }
             }
         }
         if let look {
@@ -415,6 +429,23 @@ extension PhotonzDocument {
             removeBackdrop()
         }
         return self != before
+    }
+
+    /// Every other recording on each track, counted in the order they play:
+    /// the ones whose floating drift runs back, so the card's tilt carries
+    /// straight on over each cut (`frame(as:canvas:driftsBack:)`). Counted
+    /// over every recording a look can frame, framed now or not, so framing
+    /// one clip on its own gives it the direction it has among the rest.
+    func recordingsDriftingBack() -> Set<UUID> {
+        let recordings = layers.filter(\.isFrameableRecording)
+        let home = Dictionary(uniqueKeysWithValues: recordings.map { ($0.id, trackID(ofClip: $0.id)) })
+        var back = Set<UUID>()
+        for track in Set(home.values) {
+            let inOrder = recordings.filter { home[$0.id] == track }
+                .sorted { ($0.time?.inMS ?? 0) < ($1.time?.inMS ?? 0) }
+            for (index, clip) in inOrder.enumerated() where index % 2 == 1 { back.insert(clip.id) }
+        }
+        return back
     }
 
     /// The inset round these framed recordings' cards set to `share` of the
@@ -426,11 +457,12 @@ extension PhotonzDocument {
         let before = self
         let canvas = canvasSize
         let held = share.map { min(max($0, FramingLook.insets.lowerBound), FramingLook.insets.upperBound) }
+        let back = recordingsDriftingBack()
         for id in clips {
             guard let look = layer(id: id)?.framing else { continue }
             updateLayer(id: id) { clip in
                 clip.changeFramingChoices { $0.inset = held }
-                clip.frame(as: look, canvas: canvas)
+                clip.frame(as: look, canvas: canvas, driftsBack: back.contains(id))
             }
         }
         return self != before

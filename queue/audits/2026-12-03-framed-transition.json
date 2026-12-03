@@ -1,0 +1,27 @@
+{
+  "feature": "Framed recordings hand over cleanly",
+  "epic": "video-sizzle",
+  "summary": "A transition between two screen recordings framed as cards (Floating 3D especially) now hands over one card: no piece of the previous card stands behind the new one, and nothing vanishes with a jolt when the transition ends. A hard cut between two Floating 3D clips keeps the card's tilt too, so only the picture changes.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. The edit is the one the reel 'Floating 3D at full size' was made from: two reference recordings, four seconds each, a zoom at 1.5 s, a 0.8 s blur through on the cut at 4 s, every recording framed Floating 3D. Frame sheets are the app's own frame renders through the agent bridge (Scripts/framed-handover-drill.mjs), the same drawing the canvas and export use; the window capture is from the walk a-recording-framed-on-a-backdrop-walk. Numbers: FramedCardHandoverTests, saved in 2026-12-03-framed-transition/measured-bar.txt.",
+  "switched": {},
+  "try": [
+    { "do": "Make a video of two screen recordings: File > New Video, then put two recordings from the Library's Media shelf on V1, one after the other.", "shot": "2026-12-03-framed-transition/walk-3-floating-sc.png" },
+    { "do": "Click the first recording, open Frame in Properties and choose Floating 3D, then Same Look on All Recordings." },
+    { "do": "Right-click the first clip's bar on the timeline, choose Transition…, and pick Blur through." },
+    { "do": "Put the playhead a second before the cut and press Space: watch the card's edges as the blur goes through.", "shot": "2026-12-03-framed-transition/before-after-at-4.0-and-4.37s.jpg" },
+    { "do": "Through the same Transition… row, change it to Cross dissolve, then take it off for a plain cut, and play through the cut each time.", "shot": "2026-12-03-framed-transition/after-cut-3.4-to-4.6s.jpg" },
+    { "do": "Export the video as a movie and play the file through the cut.", "shot": "2026-12-03-framed-transition/after-export-3.4-to-4.6s.jpg" }
+  ],
+  "evaluate": [
+    "Through the blur at 4 s, do you see one card the whole way, with no second edge behind it?",
+    "Does the card carry on drifting across the cut without a snap, on the plain cut as well as the blur?",
+    "On a plain cut, does it read well that the card stays put and only the picture inside it changes, the way a launch film does?",
+    "Does the card's slow tilt through a transition feel like one object moving, rather than two cards swapping?"
+  ],
+  "rough": [
+    "No mock covers this surface: it is how framed cards are drawn through a transition.",
+    "A push between two Floating 3D cards slides both at one tilt now, but each card is cut off by a window the size of its flat box, so a tilted corner that reaches past that box shows a straight vertical edge while it slides; folded into a-push-between-enlarged-or-cropped-clips-slides, which owns push windows.",
+    "Every other recording on a track now drifts back the other way so the tilt meets at each cut. The direction is set when the look is chosen; a clip moved to a different place in the order afterwards keeps its old direction until a look is chosen again.",
+    "The pictures through the transition are the app's own frame renders and the exported movie, not window captures: a walk cannot yet build a two-clip edit with a transition on it (the agent tools it would call need clip ids a walk cannot read back)."
+  ]
+}

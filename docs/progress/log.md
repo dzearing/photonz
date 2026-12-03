@@ -23905,3 +23905,10 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Held-out eval (`queue/audits/2026-12-03-sizzle-eval/`): 7 reels on 6 products by fresh agents with only the skill, judged blind 1.85 to 2.85; designed handovers shared in order up to 0.80 (`queue/bin/reel-variety.mjs`, bar 0.5). The skill now names the habits the judge saw (one handover order, centred end card, sphere and pill props, a two-tone word, remakes in the same order).
 - Filed: `a-rebuilt-screen-stays-whole-and-readable-when-i`, `watching-a-reel-judges-a-rebuilt-word-against-th` (both reproduced); camera, music, slab and trim findings folded into their tasks.
 - Next: the task re-runs the eval at seq 12, after the pieces, contrast, camera and slab tools land.
+
+## 2026-12-03: framed recordings hand over as one card
+
+- The user's glitch at 4 s in the reel "Floating 3D at full size" reproduced on today's main: two framed clips share one box, so a dissolve or blur through kept the outgoing card whole under the incoming one (`Layer.crossFaded`'s same-box shortcut ignored the 3D tilt), and each Floating 3D clip has its own tilt, so the old card's edges showed behind the new one and vanished in one frame.
+- `Layer.oneCard` (`ClipTransitions.swift`): two shots in one box turned differently wear one tilt, blended across the transition (flat kinds; depth kinds keep their own). The shortcut now also needs equal turns. `recordingsDriftingBack` (`RecordingFraming.swift`): every other recording on a track drifts back, so a hard cut keeps the tilt.
+- Bar (`FramedCardHandoverTests`): Floating 3D went from 2 outlines and a 55 pt corner jolt to 1 outline and no jolt, for all five looks and cut, dissolve, blur through, push, wipe. Drill: `Scripts/framed-handover-drill.mjs`. Audit `queue/audits/2026-12-03-framed-transition.json`; reels remade on the Reels page.
+- Push windows still cut a tilted card's corners (folded into `a-push-between-enlarged-or-cropped-clips-slides`). Main's CI red is the zoom glide tests (`main-goes-green-again-the-slow-zoom-glide-tests`), unrelated.

@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-03-floating-3d-handover-before-left-and-after-right.mp4",
+    "title": "Floating 3D handover, before (left) and after (right)",
+    "added": "2026-12-03T14:12:34.838Z",
+    "task": "a-transition-between-framed-recordings-never-fla",
+    "madeOn": "main v0.27.0 + framed handover fix, probe",
+    "kind": "after",
+    "notes": "Watch 3.6 to 4.4 s: on the left a second card edge stands behind the blurred card and snaps away; on the right there is one card"
+  },
+  {
+    "file": "2026-12-03-floating-3d-at-full-size-remade.mp4",
+    "title": "Floating 3D at full size, remade",
+    "added": "2026-12-03T14:12:34.782Z",
+    "task": "a-transition-between-framed-recordings-never-fla",
+    "madeOn": "main v0.27.0 + framed handover fix, probe",
+    "kind": "after",
+    "notes": "At 3.6 to 4.4 s the blur through now hands one card over: no second card edge behind it and nothing vanishing at the end"
+  },
+  {
     "file": "2026-12-03-sizzle-eval-1b-photonz-60-s-the-same-brief-made-again.mp4",
     "title": "Sizzle eval 1b: Photonz, 60 s, the same brief made again",
     "added": "2026-12-03T13:10:16.615Z",
