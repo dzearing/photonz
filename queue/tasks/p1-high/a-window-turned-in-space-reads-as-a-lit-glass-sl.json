@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-01T18:44:33.850Z",
-  "updated": "2026-12-02T13:36:42.518Z",
+  "updated": "2026-12-03T06:20:00.278Z",
   "deps": [
     "photonz-renders-a-lit-scene-one-light-real-shado"
   ],
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-02T13:36:42.517Z",
       "note": "seq 305 -> 260"
+    },
+    {
+      "t": "2026-12-03T06:20:00.277Z",
+      "note": "The scene light landed (2026-12-03, photonz-renders-a-lit-scene-one-light-real-shado pass 1): document.light (SceneLight: angle, altitude, softness, strength, shadow colour) is the one light; the slab's lit edge and sheen should read its direction from there, not add a second light."
     }
   ]
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.470Z",
-  "updated": "2026-12-02T20:58:34.636Z",
+  "updated": "2026-12-03T06:20:31.453Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc. ... Should we be adding rendering, or some way to have more realistic commercial grade video production'.\n\nState: product-shots-that-look-rendered-ui-as-physical (done 2026-12-01) shipped slice 1, the glass pointer, and scored the shot 12 -> 17 of 45; light 2, materials 1, depth of field 0, props 1 are the gaps. Its study says most of the look is 2.5D; that was measured on one Designer beat, so confirm it on the Fluent films the user named before deciding. Depth of field: CameraFocus already blurs by distance in the renderer but nothing reaches it (folded into a-camera-for-the-whole-edit-drift-push-in-whip-p, seq 50). The slab look is its own pending task a-window-turned-in-space-reads-as-a-lit-glass-sl (seq 260): this task's study decides whether that lands as its first slice or is replaced by the scene light; I gave it a dep on this task so the two do not build two lighting systems. Traps: one light shared by the scene, not a shadow style per layer; shadows must land on the layers behind (shape of the receiving layer), not a fixed offset; keep PhotonzCore pure (light and material are Codable values, rendering in PhotonzRender); the 16 ms budget for a 12 MP picture with 10 layers still holds.",
@@ -34,6 +34,38 @@
     {
       "t": "2026-12-02T20:58:34.635Z",
       "note": "2026-12-02 user, reviewing the user's reference reel ~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4 (made outside Photonz with the kit now in plugin/skills/photonz/demo-reel/): 'we also need more physically rendered capabilities like light sources and shadowing so that it feels more realistic and natural'. That reel fakes it with CSS box shadows that do not follow a light; lifted cards, keycaps and 3D bars are where real cast shadows and lit edges would read most."
+    },
+    {
+      "t": "2026-12-03T05:14:54.310Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T06:19:45.171Z",
+      "note": "owns these walks: scene-light-walk"
+    },
+    {
+      "t": "2026-12-03T06:19:59.955Z",
+      "note": "Pass 1 (2026-12-03). Study, in queue/audits/2026-12-03-lit-scene-study.md: confirmed 2.5D on the Windows/Fluent films (flat glass UI cards over footage) and Designer 2022 (flat screens under one key light; organic props are modelled 3D, simple rounded props are in reach). Engine chosen: 2.5D Core Image for light and shadow (built), a distance-field kernel for props later, no RealityKit (second scene model and camera, against the task's own rule). Spike numbers: first version 30.0ms lit vs 4.7 unlit at 1080p/12 pieces/4 depths; half-size coverage intermediates, stepped-down blurs, skipping unreachable depths and one cut per depth after all pieces are down brought it to 16.7-17.5ms (20.6 inside the full suite) vs 5.0 unlit."
+    },
+    {
+      "t": "2026-12-03T06:20:00.037Z",
+      "note": "Built: SceneLight (PhotonzCore/SceneLight.swift, Codable on the document beside the camera, Photoshop Global Light angle/altitude, softness, strength, shadow colour; cast(gap:unit:) gives contact + cast shadow); SceneLighting (PhotonzRender) records each piece's half-size coverage by depth during the composite and lays every shadow over the finished picture, cut per depth to where that depth shows, MaximumCompositing so overlapping shadows do not stack; set_light tool + read_document light; set_camera focus/blur + Camera section Focus and Blur Level rows (depth of field reachable); Light section under Camera with the canvas picked. Bars met (SceneLightRenderTests): 30pt vs 160pt in front, shadow reach 22 -> 108 px, fade 17 -> 72 px, peak 37 -> 23 levels; nothing lands where nothing is behind; nearer pieces never shaded. Walk scene-light-walk green at Next defaults, 3 real captures. Reels before/after on the Reels page."
+    },
+    {
+      "t": "2026-12-03T06:20:00.119Z",
+      "note": "Chose one light on the frame (beside Camera) over a per-layer light style because the task's trap says one light shared by the scene; chose to keep a layer's own drop shadow drawing under the light's (no restyle) and say so in the skill and audit. Chose depth from each layer's middle (a turned card throws one shadow from its centre depth) for this slice."
+    },
+    {
+      "t": "2026-12-03T06:20:00.198Z",
+      "note": "STILL OPEN (task stays pending): (1) thickness, lit edge and sheen on a turned panel driven by this light (fold with a-window-turned-in-space-reads-as-a-lit-glass-sl, which now has a light to read); (2) rounded props (pill, tube, ring, sphere, block) as a distance-field kernel with a material, in the add menu; (3) a material for a picked layer in the inspector; (4) light values keyable on the Camera row; (5) the DOF prop bar (300pt behind focus, measured spread) and the jitter bar under a moving camera with the light on; (6) the Designer beat rebuilt with the scene look and scored against 17/45. Left rough, not filed: Light/Shadow row labels sit a few points left of the well labels in the Light section; with the light on a layer's own drop shadow is also cast from (shadow of a shadow is faint)."
+    },
+    {
+      "t": "2026-12-03T06:20:31.452Z",
+      "note": "Pass 1 shipped (b7d30dd37): scene light with depth-cast shadows, Light section, DOF rows, set_light, study + engine decision. Open: slab edge/sheen, props, layer material, keyable light, DOF and jitter bars, Designer beat rescored."
     }
+  ],
+  "started": "2026-12-03T05:14:54.309Z",
+  "walks": [
+    "scene-light-walk"
   ]
 }

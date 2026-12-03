@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-03T05:14:04.551Z",
+  "updated": "2026-12-03T05:15:26.329Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -66,6 +66,10 @@
     {
       "t": "2026-12-03T05:14:04.550Z",
       "note": "Still red on run 47022031208 (commit 803d5246b, slice 2): 'Error: command buffer exited with error status' right after the ZOOMGLIDE softened keyed Scale linear line."
+    },
+    {
+      "t": "2026-12-03T05:15:26.328Z",
+      "note": "run 47033207993 (slice 2, commit 1727a6610) also failed beyond ZoomGlide: TitleBackgroundsRenderTests 'Glass zooms what is behind it' (worst 255) and 'A trimmed line draws only the part it keeps' (no ink), RecordingFileWriterTests 'Smaller files writes the same kind of file' (biggestJump 0), RecordingSmoothingTests 'Smoothed into 8 bits' (1 level, worst 255). The log shows 'Error: command buffer exited with error status' repeated just before, so these read as the CI runner's Metal device failing (blank frames), not the code; seen by the lit-scene runner 2026-12-03."
     }
   ]
 }

@@ -21006,3 +21006,13 @@
 {"t":"2026-12-03T05:14:04.474Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
 {"t":"2026-12-03T05:14:04.552Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T05:14:14.144Z","ev":"task_pending","id":"mastering-matched-to-the-genre-s-references-one","from":"in_progress","note":"Four stage master shipped (016666d2f): all four reference numbers 7/13 genres vs 0/13 before. Waiting on: loudness on 6 loud genres (fix belongs to the stems task, now a dep) and the user's votes on the 13 pair Listen round."}
+{"t":"2026-12-03T05:14:54.312Z","ev":"task_started","id":"photonz-renders-a-lit-scene-one-light-real-shado","title":"Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props","priority":"p1-high"}
+{"t":"2026-12-03T05:15:26.330Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T06:19:45.173Z","ev":"task_walks","id":"photonz-renders-a-lit-scene-one-light-real-shado","walks":["scene-light-walk"]}
+{"t":"2026-12-03T06:19:59.957Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T06:20:00.039Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T06:20:00.121Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T06:20:00.200Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T06:20:00.279Z","ev":"task_note","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl"}
+{"t":"2026-12-03T06:20:00.362Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-03T06:20:31.454Z","ev":"task_pending","id":"photonz-renders-a-lit-scene-one-light-real-shado","from":"in_progress","note":"Pass 1 shipped (b7d30dd37): scene light with depth-cast shadows, Light section, DOF rows, set_light, study + engine decision. Open: slab edge/sheen, props, layer material, keyable light, DOF and jitter bars, Designer beat rescored."}
