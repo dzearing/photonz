@@ -21240,3 +21240,11 @@
 {"t":"2026-12-03T14:25:41.174Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
 {"t":"2026-12-03T14:25:41.252Z","ev":"task_walks","id":"a-transition-between-framed-recordings-never-fla","walks":["a-recording-framed-on-a-backdrop-walk"]}
 {"t":"2026-12-03T14:26:17.925Z","ev":"task_done","id":"a-transition-between-framed-recordings-never-fla","from":"in_progress","note":"Shipped in c391140d0: framed cards in one box share one tilt through a transition (Layer.oneCard), the dissolve shortcut needs equal turns, and Floating 3D drift alternates per clip so a cut keeps the tilt. Reproduced first on main (2 card outlines and a 55 pt jolt at the cut); after: 1 outline, no jolt, all five looks x cut/dissolve/blur through/push/wipe (FramedCardHandoverTests), checked in probe frames and an exported file. Reels remade beside the old one; user's note answered in the log. Scripts/test.sh green; walk a-recording-framed-on-a-backdrop-walk ok."}
+{"t":"2026-12-03T14:30:27.118Z","ev":"task_started","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","title":"A rebuilt screen stays whole and readable when it is pulled apart or simplified","priority":"p1-high"}
+{"t":"2026-12-03T16:16:23.651Z","ev":"task_walks","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","walks":["rebuild-as-pieces-walk"]}
+{"t":"2026-12-03T16:16:23.720Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T16:16:23.787Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T16:16:23.857Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T16:16:23.924Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T16:16:23.995Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T16:17:09.759Z","ev":"task_pending","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","from":"in_progress","note":"4 of 5 checks met and pushed in 1f73b2798 (Simplify no overprint, words whole and on their controls, Pull Out, before/after reels). Left: Rebuild gives panels and pills on light web captures (Squoosh, Airbnb), the separator's box sweep; see log."}
