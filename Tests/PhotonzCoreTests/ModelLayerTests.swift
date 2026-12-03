@@ -155,3 +155,33 @@ struct ModelLayerTests {
         #expect(layer.modelRoom == 200)
     }
 }
+
+@Suite("Model screens play")
+struct ModelScreenPlaysTests {
+
+    @Test("A clip shown on a model's screen plays there even with its own layer hidden")
+    func hiddenClipStillPlaysOnTheScreen() throws {
+        let movie = MovieRef(pixelSize: CGSize(width: 1280, height: 800), durationMS: 8000)
+        var clip = PhotonzDocument.recording(movie, name: "Recording").layers[0]
+        clip.isVisible = false
+        var model = Layer.model(ModelContent(asset: ModelRef(fileExtension: "usdz"), materials: ["Screen"]),
+                                poster: ImageRef(pixelSize: CGSize(width: 10, height: 10)),
+                                name: "Laptop", frame: CGRect(x: 0, y: 0, width: 400, height: 300))
+        model.time = clip.time
+        model.model?.setScreen(material: "Screen", source: clip.id)
+        var doc = PhotonzDocument(canvasSize: movie.pixelSize, layers: [clip, model])
+        doc.durationMS = 8000
+        let early = try #require(doc.drawn(atTimeMS: 500).layer(id: clip.id))
+        let late = try #require(doc.drawn(atTimeMS: 6000).layer(id: clip.id))
+        #expect(!late.isVisible, "still hidden: it is drawn only on the screen")
+        #expect(early.content != late.content, "the screen shows the frame the moment lands on")
+        #expect(doc.movieFrames(atTimeMS: 6000).contains { $0.layerID == clip.id && $0.sourceMS > 5000 },
+                "and its frame is fetched")
+        #expect(doc.movieFramesSeen(atTimeMS: 6000).contains { $0.layerID == clip.id }, "while playing too")
+
+        // A hidden clip nothing shows stays as it was: not worth a frame.
+        doc.layers[1].model?.screens = nil
+        let unshown = try #require(doc.drawn(atTimeMS: 6000).layer(id: clip.id))
+        #expect(unshown.content == clip.content)
+    }
+}

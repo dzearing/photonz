@@ -200,3 +200,46 @@ public struct ModelView: Hashable, Sendable {
                 top: (Double(eye.y) - Double(region.minY)) * k)
     }
 }
+
+extension PhotonzDocument {
+
+    /// Every clip a model shows on a surface, at the top of the layers list,
+    /// showing the frame `ms` lands on even where its own layer is hidden
+    /// (hidden, it is not otherwise moved on, since nobody sees it). It stays
+    /// hidden: it is drawn only on the screen. `source` is the document as
+    /// stored, whose clips still hold their own stretch.
+    mutating func playScreenSources(of source: PhotonzDocument, atTimeMS ms: Int,
+                                    framesInHand: MovieFramesInHand?) {
+        let shownOnScreens = source.screenSourceIDs
+        guard !shownOnScreens.isEmpty else { return }
+        for index in layers.indices where shownOnScreens.contains(layers[index].id) {
+            let stored = source.layers[index]
+            guard stored.movie != nil, !layers[index].isVisible, stored.isOnScreen(atTimeMS: ms) else { continue }
+            var lit = stored
+            lit.isVisible = true
+            layers[index].content = lit.playing(atTimeMS: ms, framesInHand: framesInHand).content
+        }
+    }
+
+    /// The ids of the clips a model shows on a surface, at the top of the list.
+    var screenSourceIDs: Set<UUID> {
+        var ids = Set<UUID>()
+        for layer in layers {
+            for screen in layer.model?.screens ?? [] { ids.insert(screen.source) }
+        }
+        return ids
+    }
+
+    /// The frames hidden clips shown on a model's screen need at `ms`: a
+    /// hidden clip asks for none of its own, since nobody sees it.
+    func screenSourceFrameRequests(atTimeMS ms: Int) -> [MovieFrameRequest] {
+        let ids = screenSourceIDs
+        guard !ids.isEmpty else { return [] }
+        return layers.filter { ids.contains($0.id) && !$0.isVisible && $0.movie != nil && $0.isOnScreen(atTimeMS: ms) }
+            .flatMap { layer -> [MovieFrameRequest] in
+                var lit = layer
+                lit.isVisible = true
+                return lit.movieFrameRequests(atTimeMS: ms)
+            }
+    }
+}

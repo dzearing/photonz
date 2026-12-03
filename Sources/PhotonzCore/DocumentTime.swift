@@ -243,6 +243,10 @@ extension PhotonzDocument {
                 shown.layers[index].isVisible = false
             }
         }
+        // A clip shown on a 3D model's screen plays there even when its own
+        // layer is hidden, which is how it is usually set up: the recording
+        // is seen only on the laptop (`ModelLayer.swift`).
+        shown.playScreenSources(of: self, atTimeMS: moment, framesInHand: framesInHand)
         // A track switched off, or outsoloed, takes its clips off screen the
         // way their own stretch ending does (`DocumentTracks.swift`).
         let offTrack = layersOffScreenByTrack()

@@ -306,6 +306,8 @@ extension PhotonzDocument {
         for play in plan.plays where play.inMS <= moment && moment <= play.outMS {
             Self.movieFrameRequests(of: layers[play.index], atTimeMS: moment, into: &own)
         }
+        // A hidden clip shown on a model's screen still plays there.
+        own += screenSourceFrameRequests(atTimeMS: moment)
         // Clips merged into one fetch what the clips they hold need
         // (`MergedClip.swift`).
         for index in plan.merged {
