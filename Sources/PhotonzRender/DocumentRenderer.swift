@@ -607,6 +607,30 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// the drawing, what the whole would be at that size. Drawn at a step at or
     /// past that (`VectorArt.drawingSize`) and kept, so holding still costs
     /// nothing and growing redraws it a handful of times.
+    /// A model layer's picture: its box grown by the room it turns in, drawn
+    /// from the document's camera, lit by the scene light, with each screen
+    /// showing the picture its source layer shows now. `frame` is the layer's
+    /// box in the units of this render.
+    private func modelImage(_ model: ModelContent, layer: Layer, frame: CGRect, in document: PhotonzDocument,
+                            store: ImageStore, projection: Projection3D?) -> CIImage? {
+        guard let data = store.modelData(for: model.asset) else { return nil }
+        let room = layer.modelRoom
+        let region = frame.insetBy(dx: -room, dy: -room)
+        var screens: [String: CGImage] = [:]
+        for screen in model.screens ?? [] {
+            guard let source = document.layer(id: screen.source),
+                  case .image(let ref) = source.content, source.model == nil,
+                  let picture = store.image(for: ref) else { continue }
+            screens[screen.material] = picture
+        }
+        let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
+        let shot = ModelRenderer.Shot(region: region, box: frame,
+                                      pixelSize: CGSize(width: region.width.rounded(), height: region.height.rounded()),
+                                      pose: layer.modelPose, view: view, light: document.light ?? .standard,
+                                      screens: screens)
+        return ModelRenderer.shared.draw(model.asset, data: data, shot: shot)
+    }
+
     private func vectorImage(_ art: VectorArt, ref: ImageRef, layer: Layer,
                              contentScale: CGFloat) -> CIImage? {
         var whole = layer.frame.size
@@ -2032,6 +2056,16 @@ public final class DocumentRenderer: @unchecked Sendable {
         case .sound:
             return nil
         case .image(let ref):
+            // A 3D model is drawn afresh every frame from the one camera and
+            // the one light, with room round its box to turn in; its poster
+            // under `ref` is only the fallback (`ModelRenderer`).
+            if let model = layer.model,
+               let drawn = modelImage(model, layer: layer, frame: frame, in: document, store: store,
+                                      projection: projection) {
+                image = drawn
+                contentOutset = layer.modelRoom
+                break
+            }
             // A drawing (an SVG) is drawn afresh at the pixels its frame is
             // about to be seen at, so a logo blown up on a 4K frame keeps its
             // edges; the picture of it at its own size is only the fallback

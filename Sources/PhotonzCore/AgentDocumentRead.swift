@@ -184,8 +184,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
     public struct Layer: Codable, Hashable, Sendable {
         public var id: String
         public var name: String
-        /// image, clip, text, shape, path, group, frame, component, zoom-callout,
-        /// lens, measurement, collage or sound.
+        /// image, clip, model, text, shape, path, group, frame, component,
+        /// zoom-callout, lens, measurement, collage or sound.
         public var kind: String
         public var frame: Rect
         public var hidden: Bool?
@@ -232,6 +232,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var title: TitleRead?
         /// A Captions layer's look, in the words set_captions takes.
         public var captions: CaptionsRead?
+        /// A 3D model's surfaces, screens and turn (add_model, set_model).
+        public var model: ModelRead?
         /// A recording framed as a card, the look set_framing gave it.
         public var framing: String?
         /// The framed card's inset each side, as a percent of the frame,
@@ -792,6 +794,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         node.lens = lens(of: layer)
         node.title = title(of: layer, in: document)
         node.captions = captions(of: layer)
+        node.model = model(of: layer)
         node.framing = layer.framing?.rawValue
         node.framingInset = layer.framingChoices?.inset.map { ($0 * 1000).rounded() / 10 }
         node.framingZoom = layer.framingChoices?.zoomFillsFrame == true ? "fill" : nil
@@ -867,7 +870,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
 
     static func kind(of layer: PhotonzCore.Layer) -> String {
         switch layer.content {
-        case .image: layer.movie != nil ? "clip" : "image"
+        case .image: layer.movie != nil ? "clip" : layer.model != nil ? "model" : "image"
         case .text: "text"
         case .annotation: "shape"
         case .path: "path"

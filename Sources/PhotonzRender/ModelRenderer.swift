@@ -1,0 +1,444 @@
+import CoreGraphics
+import CoreImage
+import Foundation
+import Metal
+import PhotonzCore
+import SceneKit
+import simd
+
+/// Draws a model layer (`ModelLayer.swift`): the model's file, read into a
+/// mesh, seen from the document's one camera and lit from where the scene
+/// light stands, into a picture that composites like any other layer's.
+///
+/// Why SceneKit offscreen and not a renderer of our own or RealityKit
+/// (`queue/audits/2026-12-03-3d-models-study.md`): it reads USD and OBJ with
+/// their physically based materials, takes a projection matrix as given (so
+/// the camera is ours, `ModelView`), draws into a texture we hand it, and a
+/// textured model of 100,000 triangles at 1080p costs it about a third of a
+/// millisecond on this Mac. Nothing in the document mirrors its scene: each
+/// draw sets the one node's turn, the camera and the light from the document
+/// and asks for one picture.
+///
+/// What a file brings that is not ours is dropped: its own lights and
+/// cameras, so one light and one camera decide every frame. Its materials are
+/// kept as the file made them.
+public final class ModelRenderer: @unchecked Sendable {
+
+    public static let shared = ModelRenderer()
+
+    /// Longest side of a model's picture, in pixels.
+    static let largestSide = 4096
+    /// How many models stay read between frames. A model nobody is drawing
+    /// is let go after that, so a document with many models only holds the
+    /// meshes it is showing (the task's memory rule).
+    static let keptModels = 6
+
+    private let lock = NSLock()
+    private let device: MTLDevice?
+    private let queue: MTLCommandQueue?
+    private var loaded: [UUID: Loaded] = [:]
+    private var drawCount = 0
+
+    private final class Loaded {
+        let scene: SCNScene
+        /// Turned for the layer's turn; holds the model.
+        let holder: SCNNode
+        /// The model, centred on the holder and scaled to one unit across its
+        /// widest side.
+        let model: SCNNode
+        /// Its size once scaled, width by height by depth, widest side one.
+        let size: SIMD3<Float>
+        let camera: SCNNode
+        let key: SCNNode
+        let renderer: SCNRenderer
+        /// Every material by the name the file gives it, with the picture it
+        /// had before a screen was put on it.
+        let materials: [String: [SCNMaterial]]
+        var lastDrawn: Int
+
+        init(scene: SCNScene, holder: SCNNode, model: SCNNode, size: SIMD3<Float>, camera: SCNNode,
+             key: SCNNode, renderer: SCNRenderer, materials: [String: [SCNMaterial]], lastDrawn: Int) {
+            self.scene = scene
+            self.holder = holder
+            self.model = model
+            self.size = size
+            self.camera = camera
+            self.key = key
+            self.renderer = renderer
+            self.materials = materials
+            self.lastDrawn = lastDrawn
+        }
+    }
+
+    init() {
+        device = MTLCreateSystemDefaultDevice()
+        queue = device?.makeCommandQueue()
+    }
+
+    // MARK: Bringing a file in
+
+    /// What a model file brings: the bytes to keep (USDZ, whatever it came
+    /// as, so its textures travel inside it) and the names of its surfaces.
+    public struct Imported: Sendable {
+        public var data: Data
+        public var fileExtension: String
+        public var materials: [String]
+        /// Its width over its height, front on, at rest.
+        public var aspect: CGFloat
+    }
+
+    /// Reads a model file a person dropped or picked. Nil where the Mac cannot
+    /// read it or it holds nothing to draw.
+    public static func importFile(at url: URL) -> Imported? {
+        let kind = url.pathExtension.lowercased()
+        guard ModelFileKind.opens(kind), let scene = try? SCNScene(url: url, options: nil) else { return nil }
+        let names = materialNames(in: scene)
+        guard hasGeometry(scene) else { return nil }
+        let (low, high) = scene.rootNode.boundingBox
+        let aspect = high.y > low.y ? CGFloat(high.x - low.x) / CGFloat(high.y - low.y) : 1
+        // USDZ is kept as it came. Anything else is written out as USDZ, so a
+        // file that leans on files beside it (an OBJ's .mtl and its textures)
+        // is whole inside the document.
+        if kind == "usdz", let data = try? Data(contentsOf: url) {
+            return Imported(data: data, fileExtension: "usdz", materials: names, aspect: aspect)
+        }
+        let staging = FileManager.default.temporaryDirectory
+            .appendingPathComponent("photonz-model-\(UUID().uuidString).usdz")
+        defer { try? FileManager.default.removeItem(at: staging) }
+        guard scene.write(to: staging, options: nil, delegate: nil, progressHandler: nil),
+              let data = try? Data(contentsOf: staging) else { return nil }
+        return Imported(data: data, fileExtension: "usdz", materials: names, aspect: aspect)
+    }
+
+    /// The names of a scene's surfaces, each once, in the order the file
+    /// lists them.
+    static func materialNames(in scene: SCNScene) -> [String] {
+        var names: [String] = []
+        scene.rootNode.enumerateHierarchy { node, _ in
+            for material in node.geometry?.materials ?? [] {
+                if let name = material.name, !name.isEmpty, !names.contains(name) { names.append(name) }
+            }
+        }
+        return names
+    }
+
+    private static func hasGeometry(_ scene: SCNScene) -> Bool {
+        var found = false
+        scene.rootNode.enumerateHierarchy { node, stop in
+            if node.geometry != nil { found = true; stop.pointee = true }
+        }
+        return found
+    }
+
+    // MARK: Drawing
+
+    /// Everything one picture of a model depends on.
+    public struct Shot {
+        /// The part of the box's plane the picture covers, in the document's
+        /// space (top-left origin), already in output units.
+        public var region: CGRect
+        /// The box the model fits in, same space.
+        public var box: CGRect
+        /// The picture's size in pixels.
+        public var pixelSize: CGSize
+        public var pose: ModelPose
+        public var view: ModelView
+        public var light: SceneLight
+        /// The picture on each surface that shows one, by material name.
+        public var screens: [String: CGImage]
+
+        public init(region: CGRect, box: CGRect, pixelSize: CGSize, pose: ModelPose, view: ModelView,
+                    light: SceneLight, screens: [String: CGImage]) {
+            self.region = region
+            self.box = box
+            self.pixelSize = pixelSize
+            self.pose = pose
+            self.view = view
+            self.light = light
+            self.screens = screens
+        }
+    }
+
+    /// A picture of the model in `shot`, as Core Image's y-up picture of
+    /// `shot.pixelSize`, or nil where it cannot be drawn.
+    public func draw(_ ref: ModelRef, data: Data, shot: Shot) -> CIImage? {
+        guard let device, let queue else { return nil }
+        let width = Int(shot.pixelSize.width.rounded()), height = Int(shot.pixelSize.height.rounded())
+        guard width >= 1, height >= 1, width <= Self.largestSide, height <= Self.largestSide,
+              shot.region.width > 0, shot.region.height > 0 else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        guard let model = loadedModel(ref, data: data, device: device) else { return nil }
+        drawCount += 1
+        model.lastDrawn = drawCount
+        letGoOfIdleModels()
+
+        // Every change goes in one explicit transaction, flushed before the
+        // draw: SceneKit otherwise applies them when a run loop turns, and a
+        // render thread has none, so the frame would draw last frame's pose
+        // or, the first time, nothing at all.
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        pose(model, shot: shot)
+        light(model, shot.light)
+        dress(model, screens: shot.screens)
+        SCNTransaction.commit()
+        SCNTransaction.flush()
+
+        // Four samples a pixel, resolved into the picture handed back: a
+        // model's silhouette is as smooth as a shape's edge.
+        let samples = 4
+        let colourDescriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .bgra8Unorm_srgb, width: width, height: height, mipmapped: false)
+        colourDescriptor.usage = [.renderTarget, .shaderRead]
+        colourDescriptor.storageMode = .private
+        let msDescriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .bgra8Unorm_srgb, width: width, height: height, mipmapped: false)
+        msDescriptor.textureType = .type2DMultisample
+        msDescriptor.sampleCount = samples
+        msDescriptor.usage = [.renderTarget]
+        msDescriptor.storageMode = .memoryless
+        let depthDescriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .depth32Float, width: width, height: height, mipmapped: false)
+        depthDescriptor.textureType = .type2DMultisample
+        depthDescriptor.sampleCount = samples
+        depthDescriptor.usage = [.renderTarget]
+        depthDescriptor.storageMode = .memoryless
+        guard let resolved = device.makeTexture(descriptor: colourDescriptor),
+              let multisampled = device.makeTexture(descriptor: msDescriptor),
+              let depth = device.makeTexture(descriptor: depthDescriptor),
+              let buffer = queue.makeCommandBuffer() else { return nil }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = multisampled
+        pass.colorAttachments[0].resolveTexture = resolved
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        pass.colorAttachments[0].storeAction = .multisampleResolve
+        pass.depthAttachment.texture = depth
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.clearDepth = 1
+        pass.depthAttachment.storeAction = .dontCare
+        model.renderer.render(atTime: 0, viewport: CGRect(x: 0, y: 0, width: width, height: height),
+                              commandBuffer: buffer, passDescriptor: pass)
+        buffer.commit()
+        // Core Image reads the texture on a queue of its own, so the picture
+        // is finished before it is handed over.
+        buffer.waitUntilCompleted()
+        guard buffer.status == .completed,
+              let image = CIImage(mtlTexture: resolved, options: [
+                  .colorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any,
+              ]) else { return nil }
+        // The texture's first row is its top; Core Image counts from the
+        // bottom.
+        return image.transformed(by: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(height)))
+    }
+
+    /// Lets go of every read model: a closed window, or a test that wants to
+    /// count from nothing.
+    public func letGoOfEverything() {
+        lock.lock()
+        loaded.removeAll()
+        lock.unlock()
+    }
+
+    /// How many models are read right now.
+    public var loadedCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return loaded.count
+    }
+
+    private func letGoOfIdleModels() {
+        guard loaded.count > Self.keptModels else { return }
+        let oldest = loaded.sorted { $0.value.lastDrawn < $1.value.lastDrawn }
+            .prefix(loaded.count - Self.keptModels).map(\.key)
+        for id in oldest { loaded[id] = nil }
+    }
+
+    private func loadedModel(_ ref: ModelRef, data: Data, device: MTLDevice) -> Loaded? {
+        if let hit = loaded[ref.id] { return hit }
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("photonz-model-\(ref.id.uuidString).\(ref.fileExtension)")
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard (try? data.write(to: file)) != nil,
+              let source = try? SCNScene(url: file, options: nil) else { return nil }
+
+        let scene = SCNScene()
+        let holder = SCNNode()
+        let model = SCNNode()
+        for child in source.rootNode.childNodes { model.addChildNode(child) }
+        // The file's own lights and cameras go: one light and one camera.
+        var strays: [SCNNode] = []
+        model.enumerateHierarchy { node, _ in
+            if node.light != nil || node.camera != nil, node.geometry == nil { strays.append(node) }
+            node.light = nil
+            node.camera = nil
+        }
+        strays.forEach { $0.removeFromParentNode() }
+        let (low, high) = model.boundingBox
+        let extent = SIMD3<Float>(Float(high.x - low.x), Float(high.y - low.y), Float(high.z - low.z))
+        let widest = max(extent.x, extent.y, extent.z)
+        guard widest > 0, widest.isFinite else { return nil }
+        let middle = SIMD3<Float>(Float(low.x + high.x) / 2, Float(low.y + high.y) / 2, Float(low.z + high.z) / 2)
+        // Centred on the holder, one unit across its widest side.
+        let inner = SCNNode()
+        inner.addChildNode(model)
+        model.simdPosition = -middle
+        inner.simdScale = SIMD3<Float>(repeating: 1 / widest)
+        holder.addChildNode(inner)
+        scene.rootNode.addChildNode(holder)
+
+        let camera = SCNNode()
+        camera.camera = SCNCamera()
+        scene.rootNode.addChildNode(camera)
+
+        let key = SCNNode()
+        key.light = SCNLight()
+        key.light?.type = .directional
+        key.light?.castsShadow = true
+        key.light?.shadowSampleCount = 8
+        scene.rootNode.addChildNode(key)
+        scene.lightingEnvironment.contents = Self.studio
+        scene.lightingEnvironment.intensity = 1
+
+        var materials: [String: [SCNMaterial]] = [:]
+        model.enumerateHierarchy { node, _ in
+            for material in node.geometry?.materials ?? [] {
+                guard let name = material.name, !name.isEmpty else { continue }
+                materials[name, default: []].append(material)
+            }
+        }
+
+        let renderer = SCNRenderer(device: device, options: nil)
+        renderer.scene = scene
+        renderer.pointOfView = camera
+        renderer.autoenablesDefaultLighting = false
+        let entry = Loaded(scene: scene, holder: holder, model: inner, size: extent / widest, camera: camera,
+                           key: key, renderer: renderer, materials: materials, lastDrawn: drawCount)
+        loaded[ref.id] = entry
+        return entry
+    }
+
+    /// Fits the model in its box, turns it, and points the camera at it.
+    /// SceneKit's space is the document's with y turned up: (x, -y, z).
+    private func pose(_ model: Loaded, shot: Shot) {
+        let box = shot.box
+        // As big as fits the box across and down, at rest.
+        let fit = Float(min(box.width / CGFloat(max(model.size.x, 1e-6)),
+                            box.height / CGFloat(max(model.size.y, 1e-6))))
+        model.holder.simdScale = SIMD3<Float>(repeating: fit)
+        model.holder.simdPosition = SIMD3<Float>(Float(box.midX), Float(-box.midY), 0)
+        // Tip first, then swing, the order a turned card takes them: positive
+        // X tips the top away (a negative turn about x, y up), positive Y
+        // swings the right side away (a positive turn about y).
+        let tip = simd_quatf(angle: Float(-shot.pose.rotationX * .pi / 180), axis: SIMD3<Float>(1, 0, 0))
+        let swing = simd_quatf(angle: Float(shot.pose.rotationY * .pi / 180), axis: SIMD3<Float>(0, 1, 0))
+        model.holder.simdOrientation = swing * tip
+
+        let reach = Double(fit) * Double(max(model.size.x, model.size.y, model.size.z))
+        guard let camera = model.camera.camera else { return }
+        if let distance = shot.view.eyeDistance {
+            model.camera.simdPosition = SIMD3<Float>(Float(shot.view.eye.x), Float(-shot.view.eye.y),
+                                                     Float(distance))
+            model.camera.simdOrientation = simd_quatf(angle: 0, axis: SIMD3<Float>(0, 0, 1))
+            let near = max(1, distance - reach * 2)
+            let far = distance + reach * 2 + 1
+            if let f = shot.view.frustum(region: shot.region, near: near) {
+                camera.usesOrthographicProjection = false
+                camera.projectionTransform = Self.frustumMatrix(f, near: near, far: far)
+            }
+        } else {
+            camera.usesOrthographicProjection = true
+            model.camera.simdPosition = SIMD3<Float>(Float(shot.region.midX), Float(-shot.region.midY),
+                                                     Float(reach * 4 + 10))
+            camera.orthographicScale = Double(shot.region.height / 2)
+            camera.zNear = 1
+            camera.zFar = reach * 8 + 20
+            camera.projectionTransform = Self.orthographicMatrix(region: shot.region, near: 1,
+                                                                 far: reach * 8 + 20)
+        }
+    }
+
+    /// The scene light, as a key light shining from where it stands. Its
+    /// strength sets how much the key outshines the room's soft light, its
+    /// softness how soft the model's shadows on itself are.
+    private func light(_ model: Loaded, _ light: SceneLight) {
+        let toward = light.towardLight
+        let direction = SIMD3<Float>(Float(-toward.x), Float(toward.y), Float(-toward.z))
+        model.key.simdOrientation = simd_quatf(from: SIMD3<Float>(0, 0, -1), to: simd_normalize(direction))
+        guard let key = model.key.light else { return }
+        key.intensity = 600 + 1200 * CGFloat(min(max(light.strength, 0), 1))
+        key.shadowRadius = 1 + 12 * CGFloat(min(max(light.softness, 0), 1))
+        key.shadowColor = CGColor(gray: 0, alpha: 0.35 + 0.5 * CGFloat(min(max(light.strength, 0), 1)))
+        key.automaticallyAdjustsShadowProjection = true
+    }
+
+    /// Puts each screen's picture on its surface, glowing as a screen does,
+    /// and gives every other surface back what the file gave it.
+    private func dress(_ model: Loaded, screens: [String: CGImage]) {
+        for (name, materials) in model.materials {
+            for material in materials {
+                if let picture = screens[name] {
+                    material.lightingModel = .physicallyBased
+                    material.diffuse.contents = CGColor(gray: 0, alpha: 1)
+                    material.emission.contents = picture
+                    material.emission.intensity = 1
+                    material.roughness.contents = 0.2
+                    material.metalness.contents = 0
+                    material.setValue(true, forKey: "photonzScreen")
+                } else if material.value(forKey: "photonzScreen") as? Bool == true {
+                    // A screen taken off goes dark, the way a screen switched off is.
+                    material.emission.contents = CGColor(gray: 0, alpha: 1)
+                    material.setValue(false, forKey: "photonzScreen")
+                }
+            }
+        }
+    }
+
+    /// An OpenGL-style off-axis perspective matrix, the convention SceneKit
+    /// reads a camera's projection in (checked by `ModelRenderTests`).
+    static func frustumMatrix(_ f: (left: Double, right: Double, bottom: Double, top: Double),
+                              near: Double, far: Double) -> SCNMatrix4 {
+        var m = SCNMatrix4()
+        m.m11 = CGFloat(2 * near / (f.right - f.left))
+        m.m22 = CGFloat(2 * near / (f.top - f.bottom))
+        m.m31 = CGFloat((f.right + f.left) / (f.right - f.left))
+        m.m32 = CGFloat((f.top + f.bottom) / (f.top - f.bottom))
+        m.m33 = CGFloat(-(far + near) / (far - near))
+        m.m34 = -1
+        m.m43 = CGFloat(-2 * far * near / (far - near))
+        return m
+    }
+
+    /// The same for no perspective, centred on the camera, which stands over
+    /// the middle of `region`.
+    static func orthographicMatrix(region: CGRect, near: Double, far: Double) -> SCNMatrix4 {
+        let halfWidth = Double(region.width) / 2, halfHeight = Double(region.height) / 2
+        var m = SCNMatrix4()
+        m.m11 = CGFloat(1 / halfWidth)
+        m.m22 = CGFloat(1 / halfHeight)
+        m.m33 = CGFloat(-2 / (far - near))
+        m.m43 = CGFloat(-(far + near) / (far - near))
+        m.m44 = 1
+        return m
+    }
+
+    /// The room a model's reflections come from: a soft studio, light above,
+    /// a mid grey horizon, darker floor. A tool, not content: every model is
+    /// lit by the same room, and the key light does the shaping.
+    static let studio: CGImage? = {
+        let width = 256, height = 128
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let colours = [CGColor(gray: 0.95, alpha: 1), CGColor(gray: 0.62, alpha: 1),
+                       CGColor(gray: 0.32, alpha: 1), CGColor(gray: 0.12, alpha: 1)] as CFArray
+        guard let gradient = CGGradient(colorsSpace: space, colors: colours, locations: [0, 0.45, 0.55, 1]) else {
+            return nil
+        }
+        // Core Graphics counts up from the bottom: the top row is the sky.
+        context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: height), end: CGPoint(x: 0, y: 0), options: [])
+        return context.makeImage()
+    }()
+}

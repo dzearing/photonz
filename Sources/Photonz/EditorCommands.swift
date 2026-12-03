@@ -2098,6 +2098,10 @@ struct EditorCommands: Commands {
                         .disabled(!(editor?.canRun(.newProp) ?? false))
                 }
             }
+            // Photoshop's 3D > New 3D Layer from File: a real model, lit by
+            // the scene light and seen through the one camera.
+            Button("New 3D Layer from File…") { editor?.run(.new3DLayerFromFile) }
+                .disabled(!(editor?.canRun(.new3DLayerFromFile) ?? false))
             // Photoshop ⌘J: copy the marquee selection to a new layer, or —
             // with no marquee — duplicate the selected layer. Which pixels the
             // marquee takes follows the copy rule (`newLayerViaCopy`): the

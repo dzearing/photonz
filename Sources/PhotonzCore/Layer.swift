@@ -2077,6 +2077,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// clip stylable, maskable and effectable like anything else.
     public var movie: MovieRef?
 
+    /// The 3D model this layer draws, for a model layer (`ModelLayer.swift`).
+    /// Its content is then the picture of the model at rest. Nil is every
+    /// other layer, which is every layer in every document written before
+    /// models existed.
+    public var model: ModelContent?
+
     /// Clicks added to this clip by hand (`PointerTrack.swift`), in its
     /// recording's own time and pixels, for a recording made before clicks
     /// were kept or one the pointer missed. The clicks the recorder took down
@@ -2283,6 +2289,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         // along with the stretch they are pieces of.
         copy.cuts = cuts
         copy.movie = movie
+        copy.model = model
         copy.addedClicks = addedClicks
         copy.zooms = zooms
         copy.clickEffect = clickEffect

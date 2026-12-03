@@ -200,6 +200,7 @@ extension AppCommandID {
         // Layer
         case .newLayer: "plus.square"
         case .newProp: "capsule.fill"
+        case .new3DLayerFromFile: "cube"
         case .newLayerViaCopy: "plus.square.fill.on.square.fill"
         case .newLayerViaCut: "square.on.square.dashed"
         case .blurBehindSelection: "drop.halffull"

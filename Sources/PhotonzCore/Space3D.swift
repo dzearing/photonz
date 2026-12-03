@@ -589,7 +589,12 @@ extension Layer {
     /// the layer stored `offset` from the canvas's corner (its group's corner
     /// for a child). Nil for a flat layer.
     public func spaceAffine(offset: CGPoint = .zero) -> Affine3D? {
-        guard let turn = spaceTurn else { return nil }
+        guard var turn = spaceTurn else { return nil }
+        // A model turns inside its own picture (`ModelLayer.swift`): its card
+        // only ever moves toward or away from the camera.
+        if model != nil {
+            turn = LayerTurn3D(depth: turn.depth)
+        }
         let pivot = spacePivot
         return turn.affine(pivot: CGPoint(x: pivot.x + offset.x, y: pivot.y + offset.y))
     }

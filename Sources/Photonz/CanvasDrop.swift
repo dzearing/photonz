@@ -115,7 +115,7 @@ extension CanvasNSView {
             return true
         }
         // A collage slot holds pixels, so a drawing lands as a layer of its own.
-        if file != .package, !MediaFiles.isVector(url), let target = dropTarget(for: sender) {
+        if file != .package, file != .model, !MediaFiles.isVector(url), let target = dropTarget(for: sender) {
             onDropImageURLIntoCollage(url, target.collageID, target.index)
         } else if let viewport {
             onDropImageURL(url, viewport.documentPoint(fromView: convert(sender.draggingLocation, from: nil)))

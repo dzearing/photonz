@@ -19,6 +19,8 @@ public enum PackageIO {
         case missingImage(UUID)
         case encodingFailed(UUID)
         case decodingFailed(UUID)
+        /// A model layer's file is not in the store (write) or the package (read).
+        case missingModel(UUID)
     }
 
     private static let documentFile = "document.json"
@@ -26,6 +28,7 @@ public enum PackageIO {
     private static let mediaFile = "media.json"
     private static let previewFile = "preview.png"
     private static let vectorExtension = "svg"
+    private static let modelsDirectory = "models"
 
     /// The longest side of a package's preview, in pixels: enough for a card
     /// on a Retina screen, small enough to read without a pause.
@@ -77,6 +80,18 @@ public enum PackageIO {
             }
         }
 
+        // A model's file rides in the package whole, as the bytes it was
+        // brought in as: `models/<ref-uuid>.<kind>`.
+        let models = modelRefs(in: document)
+        if !models.isEmpty {
+            let folder = staging.appendingPathComponent(modelsDirectory)
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            for ref in models {
+                guard let data = store.modelData(for: ref) else { throw PackageError.missingModel(ref.id) }
+                try data.write(to: folder.appendingPathComponent("\(ref.id.uuidString).\(ref.fileExtension)"))
+            }
+        }
+
         if fm.fileExists(atPath: url.path) {
             _ = try fm.replaceItemAt(url, withItemAt: staging)
         } else {
@@ -110,6 +125,12 @@ public enum PackageIO {
             let drawingURL = url.appendingPathComponent(imagesDirectory)
                 .appendingPathComponent("\(ref.id.uuidString).\(vectorExtension)")
             if let art = VectorArt.read(contentsOf: drawingURL) { store.attach(art, to: ref) }
+        }
+        for ref in modelRefs(in: document) {
+            let modelURL = url.appendingPathComponent(modelsDirectory)
+                .appendingPathComponent("\(ref.id.uuidString).\(ref.fileExtension)")
+            guard let data = try? Data(contentsOf: modelURL) else { throw PackageError.missingModel(ref.id) }
+            store.register(model: data, as: ref)
         }
         return document
     }
@@ -145,6 +166,15 @@ public enum PackageIO {
         context.interpolationQuality = .high
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
         return context.makeImage()
+    }
+
+    /// The model files the document's layers draw, each once.
+    private static func modelRefs(in document: PhotonzDocument) -> [ModelRef] {
+        var seen = Set<UUID>()
+        return document.flattenedLayers.compactMap { layer in
+            guard let ref = layer.model?.asset, seen.insert(ref.id).inserted else { return nil }
+            return ref
+        }
     }
 
     /// Unique image refs across all layers (blur-behind layers share one),

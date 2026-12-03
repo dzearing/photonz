@@ -20,6 +20,9 @@ public enum CanvasFileDrop: Equatable, Sendable {
     /// answers that, and the drag says the answer out loud rather than drawing
     /// a box, because neither of these has a box to draw.
     case media(MediaDrop.Kind)
+    /// A 3D model (USDZ, OBJ and the rest `ModelFileKind` reads): it lands
+    /// as a model layer in the middle of where it was let go.
+    case model
     /// A CSV or tab separated file: a chart of its numbers on a video, which
     /// `MediaDrop.tableAnswer` decides and says, like a sound.
     case table
@@ -39,6 +42,7 @@ public enum CanvasFileDrop: Equatable, Sendable {
         // back as a still picture would land as one.
         if takingMedia, let media = MediaFiles.kind(of: url) { return .media(media) }
         if takingMedia, MediaFiles.isTable(url) { return .table }
+        if takingMedia, ModelFileKind.opens(url: url) { return .model }
         // An SVG is a picture where media comes in (a video, Next), drawn at
         // whatever size it lands at (`VectorArt`); its size is the one it says.
         if MediaFiles.isVector(url) {

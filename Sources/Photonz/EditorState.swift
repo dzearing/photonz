@@ -3381,6 +3381,11 @@ final class EditorState {
             openImage(at: url)
             return
         }
+        // A 3D model lands as a model layer where it was let go (Next).
+        if Experiments.shared.droppingMedia, ModelFileKind.opens(url: url) {
+            if let placed = addModel(from: url, centredAt: point) { handOverPointer(placed: placed, held: activeTool, carrying: pasteToolReturn) }
+            return
+        }
         // An SVG lands as the drawing it is, sharp at whatever size it is
         // shown (`VectorArt`), where media comes in at all (Next).
         let vector = Experiments.shared.droppingMedia && MediaFiles.isVector(url)

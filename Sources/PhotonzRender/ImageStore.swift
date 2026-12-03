@@ -16,6 +16,10 @@ public final class ImageStore: @unchecked Sendable {
     /// kept with the picture it stands for and only answers while that very
     /// picture is still the one held.
     private var surfaces: [UUID: (image: CGImage, buffer: CVPixelBuffer)] = [:]
+    /// The 3D model files the document's model layers draw (`ModelLayer.swift`),
+    /// as the bytes of the file: a mesh is only read from them while its layer
+    /// is being drawn (`ModelRenderer`).
+    private var models: [UUID: Data] = [:]
     private let lock = NSLock()
 
     public init() {}
@@ -91,6 +95,20 @@ public final class ImageStore: @unchecked Sendable {
         return vectors[ref.id]
     }
 
+    /// Keeps a model file's bytes under its ref.
+    public func register(model data: Data, as ref: ModelRef) {
+        lock.lock()
+        models[ref.id] = data
+        lock.unlock()
+    }
+
+    /// The bytes of a model file, or nil where the store does not hold it.
+    public func modelData(for ref: ModelRef) -> Data? {
+        lock.lock()
+        defer { lock.unlock() }
+        return models[ref.id]
+    }
+
     public func image(for ref: ImageRef) -> CGImage? {
         lock.lock()
         defer { lock.unlock() }
@@ -108,6 +126,7 @@ public final class ImageStore: @unchecked Sendable {
         copy.images = images
         copy.vectors = vectors
         copy.surfaces = surfaces
+        copy.models = models
         lock.unlock()
         return copy
     }
@@ -135,6 +154,7 @@ public final class ImageStore: @unchecked Sendable {
         images.removeAll()
         vectors.removeAll()
         surfaces.removeAll()
+        models.removeAll()
         lock.unlock()
     }
 

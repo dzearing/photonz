@@ -3062,8 +3062,19 @@ private final class Run {
             // $walkFolder is the folder the walk sits in, so a tool given a
             // file (set_framing's backdrop) can name one of the walks'
             // fixtures the way an open step does.
-            let filled = arguments.replacingOccurrences(of: "$picked", with: editor.selectedLayerID?.uuidString ?? "")
+            var filled = arguments.replacingOccurrences(of: "$picked", with: editor.selectedLayerID?.uuidString ?? "")
                 .replacingOccurrences(of: "$walkFolder", with: scriptURL.deletingLastPathComponent().path)
+            filled = filled.replacingOccurrences(
+                of: "$firstClip",
+                with: editor.document?.flattenedLayers.first { $0.movie != nil }?.id.uuidString ?? "")
+            // $layer(Name) is the first layer of that name, so a walk can hand
+            // one tool a layer another made (a clip to show on a model).
+            while let open = filled.range(of: "$layer("),
+                  let close = filled.range(of: ")", range: open.upperBound..<filled.endIndex) {
+                let name = String(filled[open.upperBound..<close.lowerBound])
+                let id = editor.document?.flattenedLayers.first { $0.name == name }?.id.uuidString ?? ""
+                filled.replaceSubrange(open.lowerBound..<close.upperBound, with: id)
+            }
             guard let json = try? AgentJSON.parse(Data(filled.utf8)) else {
                 throw Failure(description: "agentTool \(tool): its arguments are not JSON")
             }

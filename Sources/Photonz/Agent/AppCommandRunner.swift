@@ -358,6 +358,8 @@ extension EditorState {
         // Layer
         case .newLayer: newEmptyLayer()
         case .newProp: if let kind = call.word("kind").flatMap(PropKind.init(rawValue:)) { newProp(kind) }
+        case .new3DLayerFromFile:
+            if let path = call.word("path") { addModel(from: URL(fileURLWithPath: path)) } else { addModelFromPanel() }
         case .newLayerViaCopy: newLayerViaCopy()
         case .newLayerViaCut: newLayerViaCut()
         case .blurBehindSelection: blurBehindSelection()
@@ -618,6 +620,7 @@ extension EditorState {
         case .previewWebPage: return canPreviewWebPage(around: pickedLayerID)
         case .copyVideo, .copyAsGIF: return canCopyVideo
         case .selectAll, .newLayer, .newCollageLayer, .newProp: return hasDocument
+        case .new3DLayerFromFile: return hasDocument && Experiments.shared.droppingMedia
         case .swapFillColors: return true
         case .flipHorizontal, .flipVertical: return canFlipSelection
         case .skew, .distort, .keystone: return canReshapePicked

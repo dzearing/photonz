@@ -379,6 +379,12 @@ for these, each a technique that works on any footage:
    shape, word or picture becomes a lit solid with `run_command` `add_effect` `kind`
    `material`, then `set_effect` `finish` (matte, glossy, frosted) and `roundness`
    in points (-1 curves the whole shorter half: a circle becomes a sphere).
+   A real object on the set (a laptop, a phone, a product) is a 3D model:
+   `add_model` with the `path` of a USDZ, USD, OBJ, PLY or STL file on this Mac
+   brings it in, lit by the scene light, its shadow on what is behind it; turn
+   it with `set_layer` `swing`, `tip` and `depth` like any layer; `set_model`
+   `surface` (from read_document's `model.surfaces`) and `show` (a clip's id)
+   plays a recording on its screen. Only use models the person has the right to.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,

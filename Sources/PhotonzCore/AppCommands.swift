@@ -203,6 +203,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     // Layer
     case newLayer = "new_layer"
     case newProp = "new_prop"
+    case new3DLayerFromFile = "new_3d_layer_from_file"
     case newLayerViaCopy = "new_layer_via_copy"
     case newLayerViaCut = "new_layer_via_cut"
     case blurBehindSelection = "blur_behind_selection"
@@ -824,6 +825,9 @@ public enum AppCommandTable {
                  options: [.init("kind", .choice(PropKind.allCases.map(\.rawValue)),
                                  "The solid: pill, tube, ring, sphere or block, lit by the scene light.",
                                  required: true)]),
+            make(.new3DLayerFromFile, "New 3D Layer from File…", layer, .layers, needs: "a document",
+                 options: [.init("path", .text,
+                                 "The model file's full path (USDZ, USD, OBJ, PLY, STL). Left out, an Open panel asks.")]),
             make(.newLayerViaCopy, "New Layer via Copy", layer, .layers, needs: "a selection or layers picked",
                  picks: .layers),
             make(.newLayerViaCut, "New Layer via Cut", layer, .layers, needs: "a selection on a picture"),

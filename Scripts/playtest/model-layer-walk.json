@@ -1,0 +1,30 @@
+{
+  "out": "/tmp/photonz-playtest/model-layer-walk",
+  "seed": "A 3D model as a layer, at Next defaults with no flag changed (task 3d-models-as-layers-a-real-object-in-the-scene-l). On the sample recording a plain laptop model (made by Scripts/models/make-plain-laptop.swift, ours) is dropped from the Finder onto the middle of the frame: it lands as a picked layer, lit by the standard scene light that arrives with it. set_model puts the recording on its Screen surface; set_layer swings it 30 degrees, tips it 12 and brings it 120 points toward the camera, so it turns inside its picture and grows. A second later the screen shows a later frame of the recording.",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "timelineOpen": true
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "action", "action": "videoSeekStart" },
+    { "do": "tool", "tool": "select" },
+    { "do": "dropImage", "file": "fixtures/models/plain-laptop.usdz", "at": [960, 600] },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "1-landed", "note": "the laptop lands in the middle of the frame, picked, lid open toward the camera, its shell lit from the top left; the screen is dark" },
+    { "do": "snapshot", "name": "1-laptop-landed" },
+    { "do": "agentTool", "tool": "set_model", "arguments": "{\"layer\": \"$picked\", \"surface\": \"Screen\", \"show\": \"$firstClip\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"swing\": -30, \"tip\": 12, \"depth\": 120}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "2-turned", "note": "the recording plays on the laptop's screen; the laptop has swung to show its right side, tipped back a little, and come nearer, so it is bigger; its shadow falls on the recording behind it" },
+    { "do": "snapshot", "name": "2-laptop-turned-screen-on" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "snapshot", "name": "3-a-second-later" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" }
+  ]
+}
