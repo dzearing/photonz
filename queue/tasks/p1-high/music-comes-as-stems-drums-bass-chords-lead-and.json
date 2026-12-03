@@ -4,12 +4,12 @@
   "goal": "A generated track is one stereo stream today, so the only way to fit it to a video is to arrange that one stream. Give each track its parts as separate stems (drums, bass, chords and pads, melody, vocals or effects when there are any) that stay in time with each other, so a person or an agent can drop the drums under a quiet shot, bring the bass in on a reveal, repeat a bar to stretch a section, reuse the chorus at the end, and set each part's level, all on the timeline.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 3,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-03T13:37:18.746Z",
+  "updated": "2026-12-03T18:18:54.824Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -43,6 +43,14 @@
     {
       "t": "2026-12-03T13:37:18.745Z",
       "note": "seq 90 -> 100"
+    },
+    {
+      "t": "2026-12-03T18:18:54.648Z",
+      "note": "seq 100 -> 3"
+    },
+    {
+      "t": "2026-12-03T18:18:54.823Z",
+      "note": "USER NOTE 2026-12-03: 'still haven't seen or heard examples exercising stem mixing'. Moved to seq 3 (the mastering task at seq 10 already waits on this one). Deliver something to hear EARLY: by the end of the first pass, a Listen round (newest first) with, for four takes of different genres, each stem soloed, the full mix rebuilt from the stems, a mix with the drums dropped for 8 bars and brought back on the bar, and a 30 s cue stretched to 45 s by repeating bars; plus one reel on the Reels page whose music uses stem moves on its cuts. Then the timeline lanes."
     }
   ]
 }
