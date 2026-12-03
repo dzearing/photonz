@@ -399,6 +399,13 @@ extension EditorState {
                                  ? TimelineMenuKeys.breakApart : nil) {
                 self.breakApartClip(layerID)
             }]
+        case .repeatPiece:
+            // The piece right-clicked, or the whole clip when it is one piece.
+            guard document?.layer(id: layerID)?.clipPieces?.piece(at: index)?.isHeld == false,
+                  !isClipLocked(layerID) else { return [] }
+            return [.command(TimelineMenuTable.title(.repeatPiece, playheadMS: at) ?? "Repeat Piece") {
+                self.repeatPiece(layerID: layerID, piece: index)
+            }]
         case .replayTitle:
             return titlePresetSaveMenuRows(layerID: layerID).filter { $0.title == "Replay Title" }
         case .saveAsPreset:

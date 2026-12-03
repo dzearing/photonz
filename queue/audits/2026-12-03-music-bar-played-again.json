@@ -1,0 +1,33 @@
+{
+  "feature": "Music stretched or shortened by whole bars, with no click and every stem together",
+  "epic": "video-sizzle",
+  "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+  "summary": "A bar of music can be played again (Clip > Repeat Piece, or More > Repeat Piece on the clip's right-click) and bars can be cut out, and the joins no longer click: wherever a music clip skips or repeats a stretch, the two sides cross for 12 ms ending on the bar line. Every stem follows the clip's pieces, so drums, bass and chords stay together to the sample.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured with the walk a-bar-played-again-walk (Apple loop Four Four Beat, 128 bpm, under the sample recording) and the export tests MusicJoinSeamExportTests.",
+  "switched": {},
+  "try": [
+    { "do": "Open any video and drag a piece of music (or an Apple Loop from /Library/Audio/Apple Loops) onto the timeline under it.", "shot": "2026-12-03-bar-played-again-1-cut-on-bar-2-sc.png" },
+    { "do": "Put the playhead on a bar line of the music and press ⌘B to split the music there." },
+    { "do": "Click the first piece, then choose Clip > Repeat Piece: the bar plays twice and the music grows by a bar.", "shot": "2026-12-03-bar-played-again-2-bar-1-played-again-sc.png" },
+    { "do": "Right-click a piece of the music and choose More > Repeat Piece.", "shot": "2026-12-03-bar-played-again-3-the-clip-s-menu-sc.png" },
+    { "do": "Press space and listen across each join: the beat carries on with no click or dip.", "shot": "2026-12-03-bar-played-again-4-and-again-from-its-menu-sc.png" },
+    { "do": "Click a piece and press ⌫ to throw that bar away; listen across the join it closes." },
+    { "do": "On music made with Make Music (it comes in stems), do the same and solo the drums lane: the drums repeat and drop with the rest." }
+  ],
+  "evaluate": [
+    "Do the joins sound like the music carries on, with no click, no dip and no doubled hit?",
+    "Is More > Repeat Piece where you would look for it, or should it sit at the top of the clip's menu?",
+    "When you repeat a bar, is it right that whatever comes after the music on its own track moves along, and nothing on other tracks does?",
+    "Would you want a key for Repeat Piece (Logic uses ⌘R, which Photonz already gives to other things)?"
+  ],
+  "rough": [
+    "Measured, sine test (MusicJoinSeamExportTests): a join butted together reads +7.7 dB in its top against the music either side, the crossed join -0.6 dB (0 or under is a join the ear cannot find).",
+    "Measured, real export of the walk (Scripts/music-model/join_seams.py): both repeat joins read -0.7 and -0.8 dB against the loop. A drum loop is weak proof on its own, because the joins land on kick hits: the same joins butted read -0.2 and -0.3, so the sine test is what shows the click going away.",
+    "Found and fixed on the way: in an export, a piece that faded out followed straight away by a piece at full level on the same audio track came in 10 dB down and crept back up over a second, because AVFoundation glides between two volume ramps that meet. Every repeated bar did this. The export now puts such a piece on its own track; the walk's export reads a steady 6.0 dB under the loop in every half second, the same constant as an export with no repeat.",
+    "Repeat Piece is one level down under More on a music clip: its top level is already at the eleven rows the right-click table allows.",
+    "No key for Repeat Piece: Logic's ⌘R is Photoshop's Rulers and Premiere's Speed/Duration (UX-PATTERNS §7).",
+    "A recording's own sound is not crossed at its cuts: its cuts are the picture's, and a jump there is what a person asked for.",
+    "No mock covers this surface: it is the clip's existing right-click menu and the Clip menu.",
+    "Still open on this task: the production chain finishing each stem before the sum, the reel cut to 20, 30 and 45 s from one take, and the master's loudness from stems (the drum stem alone closes it on 2 of the 6 short genres, measured in the task log)."
+  ]
+}

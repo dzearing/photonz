@@ -93,6 +93,7 @@ extension AppCommandID {
         case .nudgeEarlier: "chevron.left"
         case .nudgeLater: "chevron.right"
         case .breakApart: "square.split.2x1"
+        case .repeatPiece: "repeat"
         // Clip: the clip itself
         case .selectForward: "arrow.forward.circle"
         case .hideClickAtPlayhead: "cursorarrow.slash"

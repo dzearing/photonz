@@ -572,10 +572,13 @@ extension PhotonzDocument {
                     ramps: Self.ramps(for: level, startMS: start, lengthMS: piece.lengthMS,
                                       layerInMS: time.inMS)))
             }
-            // ...and eases in and out of it (`SectionCleaningSeam`).
-            if pieces.hasAnyTransition || !cleanedPieces.isEmpty {
+            // ...and eases in and out of it (`SectionCleaningSeam`). A clip
+            // that is only sound crosses over wherever it skips or repeats a
+            // stretch, so a bar thrown away never clicks (`MusicJoinSeam`).
+            let musicJoins = layer.isSoundOnly && pieces.count > 1
+            if pieces.hasAnyTransition || !cleanedPieces.isEmpty || musicJoins {
                 crossings += Self.soundCrossings(inClip: layer.id, pieces: pieces, inMS: time.inMS,
-                                                 seams: !cleanedPieces.isEmpty)
+                                                 seams: !cleanedPieces.isEmpty, musicJoins: musicJoins)
             }
         }
         guard !heard.isEmpty else { return Self.playingStems(of: stemmed, in: mix) }

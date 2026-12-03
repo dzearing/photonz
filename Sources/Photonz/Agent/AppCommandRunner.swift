@@ -189,6 +189,7 @@ extension EditorState {
         case .nudgeEarlier: nudgeClips(byFrames: -1)
         case .nudgeLater: nudgeClips(byFrames: 1)
         case .breakApart: breakApartInHand()
+        case .repeatPiece: repeatPieceInHand()
         // Clip: the clip itself
         case .selectForward: if let clip = clipInHandID { selectClipsForward(from: clip, onItsTrackOnly: false) }
         case .hideClickAtPlayhead:
@@ -522,6 +523,7 @@ extension EditorState {
         case .rippleTrimEnd: return canRippleTrimToPlayhead(.end)
         case .nudgeEarlier, .nudgeLater: return canNudgeClips
         case .breakApart: return canBreakApartInHand
+        case .repeatPiece: return pieceToRepeat != nil
         case .selectForward: return clipInHandID != nil
         case .hideClickAtPlayhead: return clickAtPlayhead != nil
         case .nextClick: return nextClickMS != nil

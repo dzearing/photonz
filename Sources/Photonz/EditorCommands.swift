@@ -1002,6 +1002,12 @@ struct EditorCommands: Commands {
         Button("Break Apart") { editor?.run(.breakApart) }
             .keyboardShortcut(breaks ? KeyboardShortcut("g", modifiers: [.command, .shift]) : nil)
             .disabled(!breaks)
+        // Logic's Repeat for a region, for a piece: a bar of music played
+        // again straight after itself, the rest of its track moved along.
+        // No key: Logic's ⌘R is Photoshop's Rulers and Premiere's
+        // Speed/Duration (UX-PATTERNS §7).
+        Button("Repeat Piece") { editor?.run(.repeatPiece) }
+            .disabled(!(editor?.canRun(.repeatPiece) ?? false))
     }
 
     // A freeze is not a special object: it is a piece whose in and

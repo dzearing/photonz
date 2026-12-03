@@ -499,8 +499,28 @@ stream"); task `music-comes-as-stems-drums-bass-chords-lead-and`, study in
 * **For an agent.** `read_document` lists a clip's stems; `set_sound` with a
   `stem` sets that part's volume and level line (the drums out for a stretch
   with points at -90 dB), or mutes or solos it.
-* **Not yet:** the lanes on the timeline, and the production chain finishing
-  each stem before the sum (the stems are of the finished take).
+* **On the timeline.** A stemmed clip opens into a lane per stem under its
+  track's arrow (name, mute, solo, waveform, level line).
+* **Bars thrown away, played again or put in another order** never click and
+  never split the stems apart (`MusicJoinSeam`, `TransitionSound.swift`).
+  Every stem plays the clip's own pieces, so a cut, a removed piece or Clip >
+  Repeat Piece (also on the clip's right-click More, and `repeat_piece` for an
+  agent) moves them all to the sample. Wherever a clip that is only sound
+  skips or repeats a stretch, the two sides cross in 12 ms that END at the
+  join: the piece going out fades over its last moments while the next fades
+  up over the music that led into it in the file, so its downbeat lands whole
+  on the bar line. The same crossing the Python study measured at 0 dB or
+  under against the take (`stems.py splice`); read back from a real mix, a
+  butted join reads +7.7 dB in its top and the crossed one -0.6
+  (`MusicJoinSeamExportTests`). A recording's own sound is left as it was: its
+  cuts are the picture's. Repeat Piece moves whatever follows on the clip's
+  own track along, the way a held frame of this track does.
+* **Not yet:** the production chain finishing each stem before the sum (the
+  stems are of the finished take), and the four stage master's loudness from
+  stems. Measured 2026-12-03 on the 13 genre set: drum peaks explain the
+  shortfall on energetic and emotional epic only (a soft clip of the drum stem
+  at 4 dB over its own body: energetic 4.0 to 1.6 LU short, emotional inside);
+  the rest is the limiter holding a dense hit's rise.
 
 ## Not built yet
 

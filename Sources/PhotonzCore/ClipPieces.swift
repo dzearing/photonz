@@ -746,6 +746,22 @@ public struct ClipPieces: Hashable, Codable, Sendable {
         return true
     }
 
+    /// Play a piece again: a copy of it straight after itself, everything
+    /// after it pushed along by its length. What music does to stretch a
+    /// section by a bar, and what an editor does to hold a moment twice.
+    /// Refused for a held frame, which already holds as long as you like.
+    @discardableResult
+    public mutating func repeatPiece(at index: Int) -> Bool {
+        guard let piece = piece(at: index), !piece.isHeld else { return false }
+        // The copy arrives with nothing on its cut: a transition belongs to
+        // the cut it was put on.
+        var copy = piece
+        copy.transitionIn = nil
+        pieces.insert(copy, at: index + 1)
+        settleFirstArrival()
+        return true
+    }
+
     /// Join a through edit: the two pieces either side of a cut that still
     /// read straight on from each other become the one they were
     /// (`ThroughEdit.swift`). The earlier piece's marks win, and whatever was
@@ -1115,6 +1131,20 @@ extension PhotonzDocument {
     public mutating func removeClipPiece(_ id: UUID, at index: Int) -> Bool {
         guard !isClipOnLockedTrack(id) else { return false }
         return editClip(id) { pieces, _ in pieces.remove(at: index) }
+    }
+
+    /// Play a piece of a clip again, straight after itself (`repeatPiece`).
+    /// The clip grows by the piece's length and whatever comes after it on
+    /// its own track moves along with it, the way a held frame of this track
+    /// does, so nothing ends up under it. Refused on a locked track.
+    @discardableResult
+    public mutating func repeatClipPiece(_ id: UUID, at index: Int) -> Bool {
+        guard !isClipOnLockedTrack(id), let was = layer(id: id)?.time?.outMS,
+              let length = layer(id: id)?.clipPieces?.piece(at: index)?.lengthMS,
+              editClip(id, { pieces, _ in pieces.repeatPiece(at: index) }) else { return false }
+        pushHeldTime(id, .thisTrack, atMS: was, byMS: length)
+        refreshDuration()
+        return true
     }
 
     /// Put a piece of a clip somewhere else in the order.

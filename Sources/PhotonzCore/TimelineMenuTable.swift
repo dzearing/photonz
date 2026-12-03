@@ -56,6 +56,9 @@ public enum TimelineMenuRow: String, CaseIterable, Sendable {
     /// or starts on (`TransitionCarry.swift`). Offered only on such a layer.
     case stayThroughTransitions
     case selectForward, duplicate, rename, revealInFinder
+    /// Repeat Piece: the piece played again straight after itself
+    /// (`ClipPieces.repeatPiece`), what stretches music by a bar.
+    case repeatPiece
     /// Cut on the Music: the clip cut on every beat or bar of the music
     /// Photonz heard (`MusicSnap.swift`). Offered only once music is heard.
     case cutOnMusic
@@ -152,7 +155,7 @@ public enum TimelineMenuTable {
              [.addCaptions],
              [.breakApart, .selectForward, .duplicate, .rename, .revealInFinder]]
         case .soundClip:
-            [[.rippleTrimStart, .rippleTrimEnd, .cutOnMusic],
+            [[.repeatPiece, .rippleTrimStart, .rippleTrimEnd, .cutOnMusic],
              [.resetGain, .addCaptions],
              [.breakApart, .selectForward, .duplicate, .rename, .revealInFinder]]
         case .title, .picture:
@@ -197,6 +200,7 @@ public enum TimelineMenuTable {
         case .transition: "Transition\u{2026}"
         case .cut: "Cut"
         case .copy: "Copy"
+        case .repeatPiece: "Repeat Piece"
         case .more: "More"
         case .track: "Track"
         default: nil

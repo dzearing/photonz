@@ -366,6 +366,7 @@ struct EveryMenuCommandHasANameTests {
         case .animate: .command(.animateProperty)
         case .addKey: .command(.keyAtPlayhead)
         case .breakApart: .command(.breakApart)
+        case .repeatPiece: .command(.repeatPiece)
         case .replayTitle: .command(.replayTitle)
         case .saveAsPreset: .command(.saveTitlePreset)
         case .addCaptions: .command(.addCaptions)

@@ -100,11 +100,49 @@ public enum SectionCleaningSeam {
     }
 }
 
-/// What shapes the sound over one cut: a transition somebody put on it, or the
-/// seam either side of a stretch cleaned on its own.
+/// The join where a clip that is only sound (music, its stems, an effect)
+/// skips or repeats a stretch: bars thrown away, a bar played again, pieces
+/// put in another order.
+///
+/// Two stretches butted together that were never next to each other in the
+/// file make the speaker jump wherever the wave is not at nought on both
+/// sides: a click. So the two cross over for a few milliseconds that END at
+/// the join: the piece going out fades over its last moments while the one
+/// coming in fades up over the music that led into it in the file, the way it
+/// is reached in the take, so its downbeat lands whole and the bar line stays
+/// exactly where it was. Straight lines that add up to one, because at this
+/// length the two sides are the same instruments on the same beat. Measured
+/// on four genres with every stem (`Scripts/music-model/stems.py`, `splice`
+/// and `seam_db`, 2026-12-03): every join of a cue stretched by repeating bars
+/// read 0 dB or under against the take, where a hard cut read up to +5.2 dB.
+public enum MusicJoinSeam {
+
+    /// How long the two cross, ending at the join.
+    public static let lengthMS = 12
+
+    /// The crossing at a join between `outgoing` and `incoming`: never more
+    /// than half of either piece, so a short piece fades over no more than
+    /// itself.
+    static func lengthMS(outgoing: ClipPiece, incoming: ClipPiece) -> Int {
+        min(lengthMS, outgoing.lengthMS / 2, incoming.lengthMS / 2)
+    }
+
+    /// How loud one side is at a moment of a crossing of `lengthMS` that ends
+    /// at `cutAtMS`, nought to one.
+    static func gain(atMS ms: Int, cutAtMS: Int, lengthMS: Int, side: TransitionSoundSide) -> Double {
+        let through = lengthMS <= 0 ? (ms < cutAtMS ? 0.0 : 1.0)
+            : min(1, max(0, Double(ms - (cutAtMS - lengthMS)) / Double(lengthMS)))
+        return side == .outgoing ? 1 - through : through
+    }
+}
+
+/// What shapes the sound over one cut: a transition somebody put on it, the
+/// seam either side of a stretch cleaned on its own, or the crossing where a
+/// clip of sound skips or repeats a stretch.
 enum SoundCrossingShape {
     case transition(ClipTransition)
     case cleaningSeam(halfMS: Int)
+    case musicJoin(lengthMS: Int)
 
     /// How far the outgoing side runs on past the cut and the incoming one
     /// starts before it, where both sound at once; nil where each stays
@@ -114,6 +152,9 @@ enum SoundCrossingShape {
         case .transition(let transition):
             transition.kind.needsOverlap ? (transition.beforeMS, transition.afterMS) : nil
         case .cleaningSeam(let half): (half, half)
+        // The piece coming in starts early; the one going out stays inside
+        // its own time.
+        case .musicJoin(let length): (length, 0)
         }
     }
 
@@ -122,6 +163,8 @@ enum SoundCrossingShape {
         case .transition(let transition): transition.soundGain(atMS: ms, cutAtMS: cutAtMS, side: side)
         case .cleaningSeam(let half):
             SectionCleaningSeam.gain(atMS: ms, cutAtMS: cutAtMS, halfMS: half, side: side)
+        case .musicJoin(let length):
+            MusicJoinSeam.gain(atMS: ms, cutAtMS: cutAtMS, lengthMS: length, side: side)
         }
     }
 
@@ -130,6 +173,7 @@ enum SoundCrossingShape {
         switch self {
         case .transition(let transition): transition.soundMoments(cutAtMS: cutAtMS)
         case .cleaningSeam(let half): [cutAtMS - half, cutAtMS + half]
+        case .musicJoin(let length): [cutAtMS - length, cutAtMS]
         }
     }
 }
@@ -166,7 +210,8 @@ extension PhotonzDocument {
     /// them, and, where `seams` says the stretches cleaned on their own are
     /// heard, the seam either side of each.
     static func soundCrossings(inClip id: UUID, pieces: ClipPieces,
-                               inMS: Int, seams: Bool = false) -> [TransitionSoundCrossing] {
+                               inMS: Int, seams: Bool = false,
+                               musicJoins: Bool = false) -> [TransitionSoundCrossing] {
         pieces.cuts.compactMap { cut in
             let shape: SoundCrossingShape
             if let drawn = cut.drawnTransition, !(drawn.kind.needsOverlap && cut.isContinuous) {
@@ -175,6 +220,9 @@ extension PhotonzDocument {
                       cut.outgoing.noiseReduction != cut.incoming.noiseReduction {
                 shape = .cleaningSeam(halfMS: SectionCleaningSeam.halfMS(outgoing: cut.outgoing,
                                                                           incoming: cut.incoming))
+            } else if musicJoins, !cut.isContinuous, cut.outgoing.playsSound, cut.incoming.playsSound {
+                shape = .musicJoin(lengthMS: MusicJoinSeam.lengthMS(outgoing: cut.outgoing,
+                                                                    incoming: cut.incoming))
             } else {
                 return nil
             }

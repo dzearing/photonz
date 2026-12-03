@@ -96,6 +96,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case nudgeEarlier = "nudge_earlier"
     case nudgeLater = "nudge_later"
     case breakApart = "break_apart"
+    case repeatPiece = "repeat_piece"
     // Clip: the clip itself
     case selectForward = "select_forward"
     case hideClickAtPlayhead = "hide_click_at_playhead"
@@ -648,6 +649,8 @@ public enum AppCommandTable {
             make(.nudgeEarlier, "Nudge Earlier", clip, .timeline, needs: "clips picked", picks: .layers),
             make(.nudgeLater, "Nudge Later", clip, .timeline, needs: "clips picked", picks: .layers),
             make(.breakApart, "Break Apart", clip, .timeline, needs: "a merged clip in hand", picks: .layers),
+            make(.repeatPiece, "Repeat Piece", clip, .timeline,
+                 needs: "a piece picked, or the clip in hand under the playhead", picks: [.playhead, .layers, .piece]),
             make(.selectForward, "Select Forward", clip, .timeline, needs: clipInHand, picks: [.playhead, .layers]),
             make(.hideClickAtPlayhead, "Hide Click at Playhead", clip, .timeline,
                  needs: "a recorded click at the playhead", picks: .playhead, also: ["Show Click at Playhead"]),

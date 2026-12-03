@@ -63,6 +63,8 @@ public enum AudioMixdown {
         /// Where each track has been filled up to, so a segment can be dealt
         /// onto the first one that is free when it starts.
         var filledToMS: [Int] = []
+        /// The level each track's last segment ended at.
+        var endedAtGain: [Double] = []
         var parameters: [AVMutableAudioMixInputParameters] = []
         var durationMS = 0
 
@@ -72,13 +74,25 @@ public enum AudioMixdown {
             guard let source = try? await asset.loadTracks(withMediaType: .audio).first
             else { continue }
 
-            let index = tracks.indices.first { filledToMS[$0] <= segment.startMS } ?? tracks.count
+            // A segment that starts the moment the last one on a track ends
+            // goes on that track only where the two meet at the same level.
+            // AVFoundation does not jump from one ramp's end to the next
+            // ramp's start at the same instant: it glides there over the
+            // whole of the next ramp, so a bar played again after a piece
+            // that faded out came in 10 dB down and crept back up over a
+            // second (`MusicJoinSeam`, 2026-12-03).
+            let firstGain = segment.ramps.first?.fromGain ?? 1
+            let index = tracks.indices.first {
+                filledToMS[$0] < segment.startMS
+                    || (filledToMS[$0] == segment.startMS && abs(endedAtGain[$0] - firstGain) < 0.001)
+            } ?? tracks.count
             if index == tracks.count {
                 guard let track = composition.addMutableTrack(
                     withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
                 else { continue }
                 tracks.append(track)
                 filledToMS.append(0)
+                endedAtGain.append(1)
                 parameters.append(AVMutableAudioMixInputParameters(track: track))
             }
             let track = tracks[index]
@@ -117,6 +131,7 @@ public enum AudioMixdown {
                 parameters[index].setVolume(Float(first.fromGain), at: ms(filledToMS[index]))
             }
             filledToMS[index] = segment.endMS
+            endedAtGain[index] = segment.ramps.last?.toGain ?? 1
             durationMS = max(durationMS, segment.endMS)
 
             for ramp in segment.ramps where ramp.toMS > ramp.fromMS {

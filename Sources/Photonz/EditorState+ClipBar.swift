@@ -203,6 +203,33 @@ extension EditorState {
         documentMomentChanged()
     }
 
+    /// Clip ▸ Repeat Piece: the picked piece of the clip in hand, else the
+    /// one under the playhead. Nil for a held frame, which holds as long as
+    /// you like already, and on a locked track.
+    var pieceToRepeat: (layerID: UUID, piece: Int)? {
+        guard documentHasTime, let id = clipInHandID, !isClipLocked(id),
+              let layer = document?.layer(id: id), let time = layer.time, let pieces = layer.clipPieces,
+              let index = selectedClipPieceIndex ?? pieces.pieceIndex(atMS: documentTimeMS - time.inMS),
+              pieces.piece(at: index)?.isHeld == false else { return nil }
+        return (id, index)
+    }
+
+    func repeatPieceInHand() {
+        guard let found = pieceToRepeat else { return }
+        repeatPiece(layerID: found.layerID, piece: found.piece)
+    }
+
+    /// A piece played again straight after itself, every stem with it, the
+    /// rest of its track moved along (`repeatClipPiece`). One undo step; the
+    /// copy is left in hand, so pressing again plays it a third time.
+    func repeatPiece(layerID: UUID, piece index: Int) {
+        endTrimBeforeCutting()
+        pauseDocument()
+        perform { _ = $0.repeatClipPiece(layerID, at: index) }
+        selectClipPiece(layerID: layerID, index: index + 1)
+        documentMomentChanged()
+    }
+
     var canHoldFrameAtPlayhead: Bool {
         guard Experiments.shared.cutRecordingEnabled, documentHasTime,
               let id = clipInHandID, let time = document?.layer(id: id)?.time else { return false }

@@ -1,0 +1,38 @@
+{
+  "out": "/tmp/photonz-playtest/a-bar-played-again-walk",
+  "seed": "At Next defaults with no switch touched: music stretched by playing a bar again. The 26 November reel's drum loop (Four Four Beat, Electro House, 128 bpm, two bars, 3.75 s) goes under the sample recording as one sound clip and is cut on bar 2. An agent repeats its first bar (run_command repeat_piece, piece 0): the clip grows by a bar to 5.63 s. Then a person right-clicks the copy and picks More > Repeat Piece: it grows by another bar. The recording's own voice is pulled down and the edit is written out, and the task's audit measures every join in its sound for a click against the loop itself. Task music-comes-as-stems-drums-bass-chords-lead-and.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "add_clip", "arguments": "{\"path\": \"/Library/Audio/Apple Loops/Apple/02 Electro House/Four Four Beat.caf\", \"seconds\": 0}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "expectClip", "clip": "Four Four Beat", "startsAt": 0.0, "endsAt": 3.75, "within": 0.05, "count": 1 },
+    { "do": "dragClip", "clip": "Four Four Beat", "byMS": 0, "comment": "Pick the loop" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "agentTool", "tool": "cut", "arguments": "{\"seconds\": \"bar 2\", \"clip\": \"$picked\"}" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "snapshot", "name": "1-cut-on-bar-2" },
+
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"repeat_piece\", \"arguments\": {\"layers\": [\"$picked\"], \"piece\": 0}}",
+      "comment": "THE TEST: the first bar played again straight after itself" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expectClip", "clip": "Four Four Beat", "startsAt": 0.0, "endsAt": 5.63, "within": 0.05, "count": 1, "pieces": 3 },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{\"layer\": \"$picked\"}" },
+    { "do": "snapshot", "name": "2-bar-1-played-again" },
+
+    { "do": "rightClick", "on": "Four Four Beat piece 2", "shot": "3-the-clip-s-menu", "choose": "More > Repeat Piece",
+      "comment": "A person's way: the piece right-clicked (the copy of bar 1) played again" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expectClip", "clip": "Four Four Beat", "startsAt": 0.0, "endsAt": 7.5, "within": 0.05, "count": 1, "pieces": 4 },
+    { "do": "snapshot", "name": "4-and-again-from-its-menu" },
+    { "do": "dragClip", "clip": "Tutorial Sample", "byMS": 0, "comment": "The recording's own voice pulled out of the export, so its sound is the loop alone and every join can be measured" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "agentTool", "tool": "set_sound", "arguments": "{\"layer\": \"$picked\", \"volumeDB\": -90}" },
+    { "do": "writeVideo", "name": "5-a-bar-played-again", "format": "mp4", "quality": "small", "size": "p720", "seconds": 8.0, "within": 0.5 }
+  ]
+}
