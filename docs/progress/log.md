@@ -23931,3 +23931,18 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Closes a-rebuilt-screen-stays-whole-and-readable-when-i. Follow-up filed:
   rebuild-lifts-every-word-of-a-line-so-no-part-of (p2).
 - Open: translucent pills over a photo are still not one paint and stay.
+
+## 2026-12-03 — watch_video reads a rebuilt word where the frame draws it (task watching-a-reel-judges-a-rebuilt-word-against-th)
+
+- Cause was not the word's copy on the plate: the word was drawn alone
+  outside its group, losing a pulled-apart set's 3D turn, so its letters
+  landed where the frame had none (1.0:1 on every word).
+  `VideoWatch.lettersAlone` keeps it in place.
+- Small type is read where its letters are solid pixels (`typeReadScale`,
+  `inkBox`, `DocumentRenderer.render(_:store:scale:region:)`).
+- Words that come on with their rebuilt picture are not judged against the beat.
+- Repro: white labels 1.0 -> 10 to 12:1. Grey labels the scene light dims
+  (3.3 to 3.7, 5.2 unlit) and a label drifted onto a lilac button still
+  report, correctly.
+- CI red: slice 3's two AVFoundation export failures folded into
+  main-goes-green-again-the-slow-zoom-glide-tests.
