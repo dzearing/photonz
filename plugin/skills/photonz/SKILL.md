@@ -275,6 +275,12 @@ scene shapes) and `prep-example.py` (how its pieces were cut).
 1. **Screens first.** One screenshot per feature, the feature in its most telling
    state (the menu open, the picker showing, the dialog up), all at one size.
    Write each feature's headline (four words or so) and one line under it.
+   **Remaking someone's video?** Take its frames apart first (`contact_sheet`, then
+   the key frames close up), list every element and what it says, and rebuild each
+   one as a real piece; keep their words and their order, change only how it moves.
+   A video that belongs to a series keeps the series' opening and closing lines word
+   for word, each on its own slide, and each logo gets a slide of its own after
+   them: never two of these on one slide.
 2. **A motion per feature, never the same twice.** Pick from how things move in the
    world, and fit it to what the feature does: cards dealt from a deck, a drawer
    sliding out, a door swinging open on its hinge, tiles flipping down, a key
@@ -299,6 +305,19 @@ scene shapes) and `prep-example.py` (how its pieces were cut).
    beat 0 is the music time of a bar line (the bar line nearest `peakSeconds`
    counts back by fours). Four bars per feature (8 s at 120 bpm) reads well;
    three felt rushed.
+   **The ending is the music's last word, so get it right without changing the
+   music.** Once the person likes a take, never swap it for another to fix the
+   ending; ask first. A take keeps playing after its peak when it has room, so
+   end it on the hit: find the song's key and its root from the audio (the notes
+   of each bar and the bass under it), find the take's own big hit on that root,
+   and play the bar before it (its leading chord) into it, joined on bar lines.
+   Cut the hit at its exact note, ending just before the song's next note, so
+   nothing of the song plays on, then let a reverb of that hit alone ring out over
+   the last card. The reverb has to sound like the music: full range (no muffling
+   low-pass), stereo, a hall a few seconds long, starting a few dB under the hit.
+   Set the hit itself a few dB softer than it plays in the song. Never splice in
+   a chord from elsewhere in the take without checking it is the root chord, and
+   never use a fade that lets the next bar play underneath.
 5. **Choreograph in beats.** Every move starts and lands on a beat or half beat:
    the headline in on the first beat of its bar, the click on a beat, scene to
    scene swinging through depth across the last beat. Titles first (the name,
@@ -313,6 +332,21 @@ scene shapes) and `prep-example.py` (how its pieces were cut).
    it, a dialog tips on its top edge), keep every plate a hair behind its pieces,
    and never animate the depth of words that have landed (they re-rasterise and
    hop a pixel).
+   **What flattens or leaks on the 3D page.** `overflow: hidden` or an opacity
+   under 1 on a parent flattens its children's depth: clip with `clip-path`
+   instead, and fade the pieces, not their parent. A chip set inline with
+   `overflow: hidden` loses its text baseline, so its words sit off the line; clip
+   it with `clip-path` as well. Never set `visibility: visible` on a piece: it shows
+   through a hidden scene (set `''`). A shadow is a blurred dark shape just behind
+   its piece, never in front of it, or it greys the card. The line between steps
+   in a stepper runs in the gaps between the icons, never over them, and a spinner
+   turns in a fixed square box about its own centre, or it wobbles.
+   **Brand marks and typed lines.** Draw a logo from the brand's own artwork in its
+   current colours (never redraw it, and never a one-colour version of a colour
+   mark) and bring it in the way the brand's own films do; tracing its outline
+   reads as wrong. A line that types in has every letter laid out unseen from the
+   start, so a centred line never shifts as it grows; its I-beam cursor stays solid
+   while typing, blinks when idle, and waits a beat or two before a second line.
 7. **Render and check stills before the whole.** `node render.mjs` with a list of
    frame numbers renders just those moments: render each scene's key beats, tile
    them and look before the full render (about 4 minutes for 90 s). Then put the
