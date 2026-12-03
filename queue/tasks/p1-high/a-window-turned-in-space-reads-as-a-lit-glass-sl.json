@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-01T18:44:33.850Z",
-  "updated": "2026-12-03T06:20:00.278Z",
+  "updated": "2026-12-03T07:37:58.377Z",
   "deps": [
     "photonz-renders-a-lit-scene-one-light-real-shado"
   ],
@@ -33,6 +33,10 @@
     {
       "t": "2026-12-03T06:20:00.277Z",
       "note": "The scene light landed (2026-12-03, photonz-renders-a-lit-scene-one-light-real-shado pass 1): document.light (SceneLight: angle, altitude, softness, strength, shadow colour) is the one light; the slab's lit edge and sheen should read its direction from there, not add a second light."
+    },
+    {
+      "t": "2026-12-03T07:37:58.376Z",
+      "note": "2026-12-03, lit-scene pass 2: a Material effect now exists (Effects > Material: Matte, Glossy, Frosted; MaterialShading.swift) that lights any layer as a rounded solid from document.light. Frosted on a screenshot already gives a lit rim and milky face in the layer's plane. What this task still has to add: the surface turned with turn3D (normals rotated by the layer's tip and swing), an extruded edge for thickness, and a sheen across the face. Build it as part of Material rather than a second effect."
     }
   ]
 }

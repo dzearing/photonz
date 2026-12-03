@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.470Z",
-  "updated": "2026-12-03T06:20:31.453Z",
+  "updated": "2026-12-03T07:38:37.043Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc. ... Should we be adding rendering, or some way to have more realistic commercial grade video production'.\n\nState: product-shots-that-look-rendered-ui-as-physical (done 2026-12-01) shipped slice 1, the glass pointer, and scored the shot 12 -> 17 of 45; light 2, materials 1, depth of field 0, props 1 are the gaps. Its study says most of the look is 2.5D; that was measured on one Designer beat, so confirm it on the Fluent films the user named before deciding. Depth of field: CameraFocus already blurs by distance in the renderer but nothing reaches it (folded into a-camera-for-the-whole-edit-drift-push-in-whip-p, seq 50). The slab look is its own pending task a-window-turned-in-space-reads-as-a-lit-glass-sl (seq 260): this task's study decides whether that lands as its first slice or is replaced by the scene light; I gave it a dep on this task so the two do not build two lighting systems. Traps: one light shared by the scene, not a shadow style per layer; shadows must land on the layers behind (shape of the receiving layer), not a fixed offset; keep PhotonzCore pure (light and material are Codable values, rendering in PhotonzRender); the 16 ms budget for a 12 MP picture with 10 layers still holds.",
@@ -62,10 +62,39 @@
     {
       "t": "2026-12-03T06:20:31.452Z",
       "note": "Pass 1 shipped (b7d30dd37): scene light with depth-cast shadows, Light section, DOF rows, set_light, study + engine decision. Open: slab edge/sheen, props, layer material, keyable light, DOF and jitter bars, Designer beat rescored."
+    },
+    {
+      "t": "2026-12-03T06:33:13.021Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T07:17:01.318Z",
+      "note": "Pass 2 (2026-12-03). Slice: props and materials. Review before building: a pro (Photoshop/Keynote) expects a material to be a layer style, not a new layer kind, so it is an Effects entry (Material: Finish, Roundness) on any layer, added from the Effects plus or Layer > Add Effect; props are plain shapes wearing it, so resize, colour, keys, turn all already work. Trap avoided: the material reads the document's ONE light (or the standard light when none is set), never a light of its own. Risk found: shading is worked in the layer's plane, so a layer turned in 3D is lit as if facing the camera; noted, not this slice."
+    },
+    {
+      "t": "2026-12-03T07:17:01.398Z",
+      "note": "Chose a general surface-from-coverage kernel over one analytic distance field per prop kind because it lights anything (a word, a screenshot, a ring) and no prop needs its own drawing code (hard rule: tools, not content). Chose Layer > New Prop (menu bar, beside New Layer) over a Library tile because the placement table puts new-layer commands in the menu bar and the Library + is for getting things onto the shelf. Chose New Prop to switch the scene light on when the document has none, because a solid with no shadow reads as a sticker and flat layers cast nothing, so nothing else changes. Chose Roundness as points with 'left alone = whole shorter half' (the slider's top end, 200) over a percent because a ring's curve is half its band, not half its box."
+    },
+    {
+      "t": "2026-12-03T07:37:48.314Z",
+      "note": "walks scene-light-walk -> scene-light-walk, props-lit-as-solids-walk"
+    },
+    {
+      "t": "2026-12-03T07:38:36.884Z",
+      "note": "Pass 2 shipped (35c209417): Material effect (Matte/Glossy/Frosted + Roundness) on any layer, lit by the scene light (MaterialShading.swift, one stitchable Metal CI kernel, surface from the layer's own coverage); Layer > New Prop (pill, tube, ring, sphere, block; switches the light on, lifts 40 pt); set_effect finish/roundness, run_command new_prop, read_document. Bars (MaterialRenderTests): glossy lit 147 vs away 97 with a 255 highlight up-left; matte 127 vs 92, nothing over 134; frosted rim 249 vs middle 158; outline moved <=2 levels; block flat top 128. DOF bar MET: prop 300 pt behind focus spreads its edge 38 px vs 0 in focus. Perf: ten solids 17.5 ms vs 16.6 lit 1080p. Walk props-lit-as-solids-walk green at Next defaults, 2 real captures (looked at both: lit solids, Glossy highlight on the sphere, Matte removes it). Audit queue/audits/2026-12-03-props-and-materials.json; two reels on the Reels page. Full Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-03T07:38:36.962Z",
+      "note": "STILL OPEN (stays pending): (1) jitter bar under a moving camera with the light on; (2) light values keyable on the Camera row; (3) the Designer beat rebuilt with the scene look (props now exist) and scored against 17/45; (4) thickness/lit edge/sheen on a TURNED panel: folded into a-window-turned-in-space-reads-as-a-lit-glass-sl, which should extend Material rather than add a second effect. Left rough, not filed: Roundness 'fully round' reads as the slider's top (200), so on props over 400 pt the top is a little less round than leaving it alone; a Block's far edge reads dark (77 on mid grey), may want more ambient; the Finish dropdown carries no hover tip. A background walk cannot click the menu bar (frozen until the probe is in front), so the walk reads Layer > New Prop's rows and runs the same command."
+    },
+    {
+      "t": "2026-12-03T07:38:37.042Z",
+      "note": "Pass 2 shipped props and materials (35c209417): Material effect lit by the scene light, Layer > New Prop, agent reach, DOF bar met. Still open: jitter bar with the light on, keyable light, Designer beat rescored; turned-panel slab folded into a-window-turned-in-space-reads-as-a-lit-glass-sl."
     }
   ],
-  "started": "2026-12-03T05:14:54.309Z",
+  "started": "2026-12-03T06:33:13.020Z",
   "walks": [
-    "scene-light-walk"
+    "scene-light-walk",
+    "props-lit-as-solids-walk"
   ]
 }
