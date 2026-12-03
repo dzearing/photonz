@@ -104,7 +104,50 @@ public enum MusicModelPlan {
     public static let toolsBytes: Int64 = 100_000_000
 
     public static func downloadBytes(_ choice: Choice) -> Int64 {
-        choice.files.reduce(toolsBytes) { $0 + $1.bytes }
+        choice.files.reduce(toolsBytes + stemsBytes) { $0 + $1.bytes }
+    }
+
+    // MARK: Stems
+
+    /// The separation that splits every take into drums, bass, chords and
+    /// pads, and lead and voices (`Scripts/music-model/split.py`): Demucs
+    /// (htdemucs, MIT, Meta) ported to MLX by demucs-mlx (MIT), so no Torch.
+    /// Measured 2026-12-03 against Demucs on Torch on four genres: the same
+    /// leak of other parts into each stem within 0.8 dB, about half a second
+    /// a 30 s take, 1.5 GB at its peak, loaded only while it splits.
+    public struct Stems: Sendable, Equatable {
+        public let repo: String
+        public let revision: String
+        public let files: [AskBuiltInModels.File]
+    }
+
+    public static let stemsFolderName = "music-stems"
+
+    public static let stems: Stems = {
+        let repo = "ssmall256/demucs-mlx", revision = "35ecb1a906ec420b1a28069db575ad070d35860e"
+        let files: [(String, Int64)] = [("htdemucs.safetensors", 168_005_865), ("htdemucs_config.json", 4215)]
+        return Stems(repo: repo, revision: revision,
+                     files: files.map { file(stemsFolderName, repo, revision, $0.0, $0.1) })
+    }()
+
+    /// Added to the music tools' environment beside `packages`, with a stamp
+    /// of their own, so the tools a build from before stems installed stay
+    /// whole for it, and a Mac set up before stems fetches only these.
+    public static let stemsPackages: [String] = [
+        "demucs-mlx==1.6.1", "mlx-audio-io==1.3.24", "mlx-spectro==0.9.10", "packaging==26.4",
+    ]
+
+    /// The weights and the packages' wheels (under 1 MB).
+    public static var stemsBytes: Int64 { stems.files.reduce(Int64(1_000_000)) { $0 + $1.bytes } }
+
+    public static func stemsFolder(in folder: URL) -> URL { folder.appending(path: stemsFolderName) }
+    public static func stemsStampFile(in folder: URL) -> URL { toolsFolder(in: folder).appending(path: "stems-installed.txt") }
+    public static var stemsStamp: String { (["stems", pythonVersion] + stemsPackages).joined(separator: "\n") }
+    public static func stemsMatch(stamp: String?) -> Bool { stamp == stemsStamp }
+
+    /// The `uv` run that adds the stems' packages to the tools.
+    public static func stemsInstallCommand(in folder: URL) -> [String] {
+        ["pip", "install", "--python", python(in: folder).path, "--no-deps", "--only-binary", ":all:"] + stemsPackages
     }
 
     /// What Settings says it is for.
@@ -180,6 +223,9 @@ public enum MusicModelPlan {
         return [
             "PHOTONZ_MUSIC_PORT": String(port),
             "PHOTONZ_MUSIC_MODEL": modelFolder(choice, in: folder).path,
+            // The server splits takes only where these weights and the
+            // stems' packages are both on the Mac (`split.available`).
+            "PHOTONZ_STEMS_MODEL": stemsFolder(in: folder).path,
             "HF_HUB_OFFLINE": "1",
             "HF_HUB_DISABLE_TELEMETRY": "1",
             "HF_HOME": tools + "/hf",
@@ -265,6 +311,16 @@ public struct MusicTake: Codable, Sendable, Equatable {
     public let bpm: Double?
     /// Beat times in seconds, for cutting on the beat.
     public let beats: [Double]
+    /// Its parts, each a file beside it adding back to it to the sample, by
+    /// the server's name for the part (drums, bass, chords, lead): nil where
+    /// the Mac cannot split yet (`Scripts/music-model/split.py`).
+    public let stems: [String: String]?
+
+    /// The stems as parts, in the order lanes show them.
+    public var stemFiles: [(part: SoundStemPart, path: String)] {
+        guard let stems else { return [] }
+        return SoundStemPart.allCases.compactMap { part in stems[part.rawValue].map { (part, $0) } }
+    }
 }
 
 /// What the server answers: every take, best first, and how long it took.

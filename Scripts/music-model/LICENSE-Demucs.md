@@ -1,9 +1,15 @@
 # Demucs (stems)
 
-Scripts/music-model/separate.py splits a finished take into stems with Demucs
-(htdemucs, Meta), run from its own pinned environment by stems.sh. The code and
-the released pretrained weights are under the MIT License below, copied from the
-demucs 4.0.1 package (dist-info/licenses/LICENSE). Source:
+Photonz splits every take it makes into stems with Demucs (htdemucs, Meta):
+in the app through Scripts/music-model/split.py and demucs-mlx 1.6.1 (MIT,
+Copyright (c) 2026 ssmall256, https://github.com/ssmall256/demucs-mlx), its MLX
+port, with the weights it publishes at https://huggingface.co/ssmall256/demucs-mlx
+(converted from Meta's, byte for byte); in studies through
+Scripts/music-model/separate.py and Demucs itself, run by stems.sh. Demucs's
+code and released pretrained weights are under the MIT License below, copied
+from the demucs 4.0.1 package (dist-info/licenses/LICENSE); demucs-mlx carries
+the same licence with its own copyright line added, and so do mlx-audio-io and
+mlx-spectro, which it reads and transforms sound with. Source:
 https://github.com/facebookresearch/demucs
 
 ```

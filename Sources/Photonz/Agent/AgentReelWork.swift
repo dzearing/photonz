@@ -53,10 +53,27 @@ enum AgentReelWork {
         let layer: String
         let name: String
         let sound: AgentDocumentRead.Sound?
+        var stems: [AgentDocumentRead.StemRead]?
     }
 
     private static func setSound(_ editor: EditorState, _ change: AgentSoundChange) throws -> Answer {
         let document = try AgentWork.document(of: editor)
+        // One part of a piece of music (`SoundStems.swift`).
+        if change.stem != nil {
+            let stem: SoundStem
+            switch document.agentStemChange(change) {
+            case .failure(let error): throw Failure(error.message)
+            case .success(let done): stem = done
+            }
+            guard let id = UUID(uuidString: change.layer) else { throw Failure("set_sound: the sound went away.") }
+            if editor.isClipLocked(id) { throw Failure("set_sound: it is on a locked track.") }
+            editor.perform { $0.updateLayer(id: id) { $0.replaceStem(stem) } }
+            guard let layer = editor.document?.layer(id: id), let time = layer.time else {
+                throw Failure("set_sound: the sound went away.")
+            }
+            return .json(Sounded(layer: id.uuidString, name: layer.name, sound: AgentDocumentRead.sound(of: layer),
+                                 stems: AgentDocumentRead.stems(of: layer, inMS: time.inMS)))
+        }
         let (id, level): (UUID, AudioLevel)
         switch document.agentSoundLevel(change) {
         case .failure(let error): throw Failure(error.message)

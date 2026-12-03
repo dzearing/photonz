@@ -415,6 +415,22 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var clicks: ClicksRead?
         /// What Photonz heard in a sound clip of music, on the video's clock.
         public var music: MusicRead?
+        /// Music's parts, each muted, soloed and levelled on its own
+        /// (set_sound with a stem), where the clip has them.
+        public var stems: [StemRead]?
+    }
+
+    /// One part of a clip of music (`SoundStems.swift`).
+    public struct StemRead: Codable, Hashable, Sendable {
+        /// What set_sound's stem takes: drums, bass, chords, lead.
+        public var stem: String
+        public var name: String
+        public var muted: Bool?
+        public var soloed: Bool?
+        /// Its own fader, where it is not as separated.
+        public var volumeDB: Double?
+        /// Its own level line on the video's clock.
+        public var level: [LevelPoint]?
     }
 
     /// A sound clip's music as it plays in the video: bar 1 is the first
@@ -663,7 +679,21 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
                     pieces: pieces > 1 ? pieces : nil,
                     zooms: (layer.zooms?.isEmpty ?? true) ? nil : layer.zooms?.count,
                     sound: sound(of: layer), fade: fade(of: layer), speeds: speeds(of: layer),
-                    clicks: clicks(of: layer))
+                    clicks: clicks(of: layer), stems: stems(of: layer, inMS: time.inMS))
+    }
+
+    public static func stems(of layer: PhotonzCore.Layer, inMS: Int) -> [StemRead]? {
+        guard let stems = layer.soundStems, !stems.isEmpty else { return nil }
+        return stems.map { stem in
+            let level = stem.level
+            return StemRead(stem: stem.part.rawValue, name: stem.part.name,
+                            muted: stem.isMuted ? true : nil, soloed: stem.isSoloed ? true : nil,
+                            volumeDB: level.flatMap { $0.gain == AudioLevel.unityGain ? nil : AgentSoundChange.dB($0.gain) },
+                            level: level.flatMap { $0.points.isEmpty ? nil : $0.points.map {
+                                LevelPoint(seconds: seconds(inMS + $0.atMS), dB: AgentSoundChange.dB($0.gain),
+                                           curve: $0.curve.map(AgentKeyCurve.word))
+                            } })
+        }
     }
 
     /// The layers top first, spending `budget` as they are listed.

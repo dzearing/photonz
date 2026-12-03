@@ -269,6 +269,16 @@ public enum MusicTakesFolder {
         name.hasPrefix("music-") && name.hasSuffix(".wav")
     }
 
+    /// The take a stem was split from (`music-<stamp>-<n>-drums.wav` is
+    /// part of `music-<stamp>-<n>.wav`), so a kept take keeps its stems; any
+    /// other name is its own.
+    public static func takeName(of name: String) -> String {
+        for part in SoundStemPart.allCases where name.hasSuffix("-\(part.rawValue).wav") {
+            return String(name.dropLast(part.rawValue.count + 5)) + ".wav"
+        }
+        return name
+    }
+
     /// The names to remove, oldest first, until the folder fits `budgetBytes`.
     public static func toRemove(_ files: [File], kept: Set<String>, budgetBytes: Int = budgetBytes,
                                 now: Date, youngest: TimeInterval = youngest) -> [String] {
@@ -277,7 +287,7 @@ public enum MusicTakesFolder {
         var gone: [String] = []
         for file in files.sorted(by: { $0.modified < $1.modified }) {
             guard total > budgetBytes else { break }
-            guard isTake(file.name), !kept.contains(file.name),
+            guard isTake(file.name), !kept.contains(file.name), !kept.contains(takeName(of: file.name)),
                   now.timeIntervalSince(file.modified) >= youngest else { continue }
             gone.append(file.name)
             total -= file.bytes

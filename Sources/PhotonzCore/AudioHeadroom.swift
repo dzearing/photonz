@@ -128,7 +128,7 @@ public struct AudioHeadroom: Hashable, Sendable {
                              atMS ms: Int) -> Double {
         var total: Double = 0
         for segment in mix where segment.contains(ms: ms) {
-            total += level(of: segment, shape: shape(of: segment, in: peaks), atMS: ms)
+            total += level(of: segment, shape: shape(of: segment, in: peaks), peaks: peaks, atMS: ms)
         }
         return total
     }
@@ -143,17 +143,38 @@ public struct AudioHeadroom: Hashable, Sendable {
 
     /// One piece at one moment: how loud its file is where it is being read
     /// from, times how loud its level says it should play.
-    private static func level(of segment: AudioMixSegment, shape: Waveform?,
+    private static func level(of segment: AudioMixSegment, shape: Waveform?, peaks: [UUID: Waveform],
                               atMS ms: Int) -> Double {
         let gain = segment.gain(atMS: ms)
         guard gain > 0 else { return 0 }
-        guard let shape else { return gain }
         // A piece sped up reads further into its file than it has been playing
         // for, which is exactly what makes its waveform draw the part it plays.
         let into = max(0, ms - segment.startMS)
         let speed = Double(max(1, segment.speedPercent)) / 100
         let sourceMS = segment.sourceInMS + Int(Double(into) * speed)
+        if segment.stems != nil, let share = stemPeak(segment, shapes: peaks, sourceMS: sourceMS) {
+            return gain * share
+        }
+        guard let shape else { return gain }
         return gain * Double(shape.peak(atSourceMS: sourceMS))
+    }
+
+    /// A stem's loudness at a point of its file, as its share of its take's
+    /// there: the take's peak times this stem's peak over all its stems'.
+    /// Stems that add up to the take at one level then read as loud as the
+    /// take, where their own peaks added would read up to four times louder
+    /// (`SoundStems.swift`). Nil until the take and every stem have been read.
+    static func stemPeak(_ segment: AudioMixSegment, shapes: [UUID: Waveform], sourceMS: Int) -> Double? {
+        guard let stems = segment.stems, let whole = shapes[stems.whole.id], !whole.isEmpty else { return nil }
+        var total = 0.0, own = 0.0
+        for part in stems.parts {
+            guard let shape = shapes[part.id], !shape.isEmpty else { return nil }
+            let peak = Double(shape.peak(atSourceMS: sourceMS))
+            total += peak
+            if part.id == segment.sound.id { own = peak }
+        }
+        guard total > 0 else { return 0 }
+        return Double(whole.peak(atSourceMS: sourceMS)) * own / total
     }
 
     // MARK: - Holding it down
@@ -183,7 +204,7 @@ public struct AudioHeadroom: Hashable, Sendable {
                     AudioGainRamp(fromMS: $0.fromMS, toMS: $0.toMS,
                                   fromGain: $0.fromGain * trim, toGain: $0.toGain * trim)
                 },
-                voice: segment.voice)
+                voice: segment.voice, stems: segment.stems)
         }
     }
 

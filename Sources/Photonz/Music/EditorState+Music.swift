@@ -225,12 +225,34 @@ extension EditorState {
             // Named for its take as it lands, so the line on the canvas says
             // "Music, take 2" rather than the file's name.
             landed = await placeTimelineFile(file, atMS: start, onTrack: track, named: Self.musicClipName(index))
+            if let landed { await giveStems(of: music.takes[index], to: landed) }
         }
         guard let landed else { return nil }
         MusicServer.keep(file.path)
         music.placed(index, as: landed)
         selectedTrackIDs = self.document?.trackID(ofClip: landed).map { [$0] } ?? []
         return landed
+    }
+
+    /// Hands a placed take's parts to its clip, so it plays as its stems
+    /// (`SoundStems.swift`): each file put on record with the sound library
+    /// and the document's media. Called inside the placing's undo step.
+    /// A take with no stems, or one whose files are gone, stays one sound.
+    func giveStems(of take: MusicTake, to clip: UUID) async {
+        var stems: [SoundStem] = []
+        for (part, path) in take.stemFiles {
+            let url = URL(fileURLWithPath: path)
+            guard FileManager.default.fileExists(atPath: path),
+                  let sound = await SoundLibrary.shared.sound(at: url) else { return }
+            stems.append(SoundStem(part: part, sound: sound))
+        }
+        guard !stems.isEmpty, document?.layer(id: clip) != nil else { return }
+        perform(announcing: false) {
+            $0.updateLayer(id: clip) { $0.soundStems = stems }
+            for (stem, (_, path)) in zip(stems, take.stemFiles) {
+                $0.rememberMedia(.sound(stem.sound), named: (path as NSString).lastPathComponent)
+            }
+        }
     }
 
     /// Where the music peaks when nobody says, for music `seconds` long from

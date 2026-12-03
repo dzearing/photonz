@@ -9,6 +9,9 @@ POST /compose {"prompt": "...", "seconds": 30, "bpm": 120, "peak": 20, "takes": 
                  "jump": 3.9, "mixedDb": 1.6, "ends": 29.95, "realEnding": true,
                  "endsWithinBeat": true, "bpm": 120, "beats": [0.25, ...]}, ...],
       "seconds": 12.4}
+  Each take also carries "stems": {"drums": "/tmp/...-drums.wav", "bass": ..., "chords": ...,
+  "lead": ...} when the separation is installed (split.py): its parts, adding
+  back to it to the sample; a part too quiet for a lane is in the chords.
 POST /cancel -> {"cancelled": true}   (the take being made stops at its next step)
 GET /health -> {"model": "...", "ready": true}
 
@@ -28,8 +31,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compose  # noqa: E402
+import split  # noqa: E402
 
 MODEL = os.environ.get("PHOTONZ_MUSIC_MODEL", "")
+# The separation's weights (split.py), when Settings downloaded them.
+STEMS = os.environ.get("PHOTONZ_STEMS_MODEL", "")
 PORT = int(os.environ.get("PHOTONZ_MUSIC_PORT", "19800"))
 # Where the server says how far through it is ("take 2/3"), one line,
 # overwritten: the app reads it while it waits, to show progress and time left.
@@ -81,10 +87,25 @@ def make(request: dict) -> dict:
         mx.clear_cache()
     stamp = time.strftime("%Y%m%d-%H%M%S")
     out = []
+    audio = []
     for i, t in enumerate(found):
         path = os.path.join(OUT, f"music-{stamp}-{i + 1}.wav")
-        compose.write_wav(path, t.pop("audio"))
+        y = t.pop("audio")
+        compose.write_wav(path, y)
+        audio.append(y)
         out.append({"path": path, "bpm": bpm, **t})
+    # Each take's parts beside it, the separation loaded only for this.
+    if split.available(STEMS):
+        say("stems")
+        for take, y in zip(out, audio):
+            if cancelled.is_set():
+                break
+            try:
+                stems, took = split.separate(y, STEMS)
+                take["stems"] = split.write_stems(y, stems, take["path"][:-4])
+                take["stemsSeconds"] = took["runS"]
+            except Exception as error:  # the take still lands, as one piece
+                take["stemsError"] = str(error)
     say("done")
     return {"takes": out, "seconds": round(time.time() - started, 1)}
 

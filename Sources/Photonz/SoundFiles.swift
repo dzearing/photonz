@@ -115,8 +115,12 @@ final class SoundLibrary {
     /// needs and the only thing it needs from the app.
     func urls(for mix: [AudioMixSegment]) -> [UUID: URL] {
         var found: [UUID: URL] = [:]
-        for segment in mix where found[segment.sound.id] == nil {
-            found[segment.sound.id] = url(for: segment.sound)
+        // A stem's take and its siblings too: the export measures a stem as
+        // its share of the take (`AudioHeadroom.stemPeak`).
+        for segment in mix {
+            for sound in segment.soundsToMeasure where found[sound.id] == nil {
+                found[sound.id] = url(for: sound)
+            }
         }
         return found.compactMapValues { $0 }
     }
@@ -152,8 +156,10 @@ final class SoundLibrary {
     /// silence, so the guess is always the safe way round.
     func waveforms(for mix: [AudioMixSegment]) -> [UUID: Waveform] {
         var found: [UUID: Waveform] = [:]
-        for segment in mix where found[segment.sound.id] == nil {
-            found[segment.sound.id] = waveforms[segment.sound.id]
+        for segment in mix {
+            for sound in segment.soundsToMeasure where found[sound.id] == nil {
+                found[sound.id] = waveforms[sound.id]
+            }
         }
         return found.compactMapValues { $0 }
     }
@@ -165,9 +171,11 @@ final class SoundLibrary {
     /// nothing has scrolled the timeline into view.
     func loadWaveforms(for mix: [AudioMixSegment]) {
         var asked: Set<UUID> = []
-        for segment in mix where !asked.contains(segment.sound.id) {
-            asked.insert(segment.sound.id)
-            loadWaveform(for: segment.sound)
+        for segment in mix {
+            for sound in segment.soundsToMeasure where !asked.contains(sound.id) {
+                asked.insert(sound.id)
+                loadWaveform(for: sound)
+            }
         }
     }
 

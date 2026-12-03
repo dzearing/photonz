@@ -49,4 +49,15 @@ struct MusicTakesFolderTests {
         #expect(MusicTakesFolder.keptNames(list) == ["music-1.wav", "music-2.wav"])
         #expect(MusicTakesFolder.keptList(adding: "/x/Music/music-2.wav", to: list) == list)
     }
+
+    @Test("A kept take keeps its stems, and a stem of a take nobody kept goes like the take")
+    func stemsGoWithTheirTake() {
+        #expect(MusicTakesFolder.takeName(of: "music-20261203-1-drums.wav") == "music-20261203-1.wav")
+        #expect(MusicTakesFolder.takeName(of: "music-20261203-1-chords.wav") == "music-20261203-1.wav")
+        #expect(MusicTakesFolder.takeName(of: "music-20261203-1.wav") == "music-20261203-1.wav")
+        let files = ["music-1.wav", "music-1-drums.wav", "music-1-bass.wav", "music-2.wav", "music-2-drums.wav"]
+            .map { file($0, daysOld: 30) }
+        let gone = MusicTakesFolder.toRemove(files, kept: ["music-1.wav"], budgetBytes: 1 * mb, now: now)
+        #expect(Set(gone) == ["music-2.wav", "music-2-drums.wav"])
+    }
 }

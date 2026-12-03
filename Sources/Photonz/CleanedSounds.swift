@@ -137,6 +137,10 @@ extension SoundLibrary {
             } else {
                 found[segment.sound.id] = url(for: segment.sound)
             }
+            // A stem is measured against its take (`AudioHeadroom.stemPeak`).
+            for sound in segment.soundsToMeasure.dropFirst() where found[sound.id] == nil {
+                found[sound.id] = url(for: sound)
+            }
         }
         return found
     }

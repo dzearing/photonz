@@ -2128,6 +2128,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// thing: at the level it was recorded at, the whole way through.
     public var soundLevel: AudioLevel?
 
+    /// A piece of music's parts, each its own file adding back up to the
+    /// sound this layer plays (`SoundStems.swift`). When set, the stems play
+    /// in its place. Nil for every layer in every document written before
+    /// stems existed, and for every sound that is not music.
+    public var soundStems: [SoundStem]?
+
     /// How this layer's PICTURE rises out of black at the start of its bar and
     /// sinks back into it at the end (`PictureFade.swift`). Nil is the
     /// ordinary case: it cuts on and cuts off, which is every layer in every
@@ -2289,6 +2295,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         // was set to.
         copy.soundDetached = soundDetached
         copy.soundLevel = soundLevel
+        copy.soundStems = soundStems
         copy.pictureFade = pictureFade
         copy.keepsThroughTransitions = keepsThroughTransitions
         copy.framing = framing

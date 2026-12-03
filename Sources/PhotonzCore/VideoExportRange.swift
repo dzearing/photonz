@@ -100,7 +100,7 @@ extension AudioMixSegment {
         return AudioMixSegment(layerID: layerID, sound: sound,
                                startMS: from - shift, lengthMS: to - from,
                                sourceInMS: readIn, sourceLengthMS: readLength,
-                               speedPercent: speedPercent, ramps: cut, voice: voice)
+                               speedPercent: speedPercent, ramps: cut, voice: voice, stems: stems)
     }
 }
 

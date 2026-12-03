@@ -143,7 +143,7 @@ extension AudioMixSegment {
                             AudioGainRamp(fromMS: $0.fromMS + delta, toMS: $0.toMS + delta,
                                           fromGain: $0.fromGain, toGain: $0.toGain)
                         },
-                        voice: voice)
+                        voice: voice, stems: stems)
     }
 }
 

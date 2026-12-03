@@ -457,6 +457,51 @@ are not yet a measure of the "random progression" a listener hears. The
 user's blind votes on the dashboard's Listen page (`queue/bin/listen.mjs`)
 are the judge there.
 
+## Stems (2026-12-03)
+
+Every take comes in parts: drums, bass, chords and pads, and lead and voices,
+each a WAV beside the take (`music-<stamp>-<n>-drums.wav` and so on) that
+adds back to it to the sample. Asked for by the user on 2026-12-02 ("generate
+the stems of the song to add/remove elements ... rather than a single audio
+stream"); task `music-comes-as-stems-drums-bass-chords-lead-and`, study in
+`queue/audits/2026-12-03-music-comes-as-stems.json`.
+
+* **How the parts are made.** The ONE take is separated, never generated part
+  by part: separation is the only way to get parts of the same music that add
+  back to it (per-part generation kept the tempo and key but made different
+  music, correlation 0.22 to 0.79). The separation is Demucs (htdemucs, MIT)
+  as ported to MLX by demucs-mlx (MIT), so no Torch: against Demucs on Torch
+  it leaks the same amount of other parts into each stem within 0.8 dB on
+  four genres, splits a 30 s take in about 0.4 s once warm, and the server's
+  peak stayed at 6.4 GB with it (the music model's own). `split.py` loads it
+  only while splitting and lets it go. A part more than 30 dB under the take
+  gets no file of its own and goes into the chords and pads, and so does what
+  the separation left out, so the files add up exactly.
+* **How it is installed.** Its weights (168 MB, `MusicModelPlan.stems`,
+  pinned revision) and four small MIT packages (`stemsPackages`) are added to
+  the music tools with a stamp of their own (`stems-installed.txt`), so a
+  build from before stems still finds its tools whole in the folder every
+  build shares. A new download brings them with the model; a Mac set up
+  before stems fetches them in the background the first time music is made
+  (`MusicServer.fetchStemsIfMissing`), and the takes after that come in parts.
+* **In the document.** A music clip stays ONE clip, like Final Cut's audio
+  components: `Layer.soundStems` lists its parts, each with its own level line
+  (measured from the clip's start, as the clip's is), mute and solo. The one
+  mix plan (`audioMix()`) plays the heard stems IN PLACE of the take, one
+  segment each on a voice of its own, at the clip's level times the stem's,
+  with the clip's EQ, compressor and noise cleaning on each stem's own copy;
+  so the player and the export hear it the same way, and a clip whose stems
+  are untouched sounds exactly as the take. A move, trim or cut takes every
+  stem with it. The export's headroom reads a stem as its share of the take's
+  peak (`AudioHeadroom.stemPeak`): counted one by one, stems whose peaks meet
+  with opposite signs read up to twice as loud as the take and held the whole
+  mix down for nothing (`StemsMixdownTests`).
+* **For an agent.** `read_document` lists a clip's stems; `set_sound` with a
+  `stem` sets that part's volume and level line (the drums out for a stretch
+  with points at -90 dB), or mutes or solos it.
+* **Not yet:** the lanes on the timeline, and the production chain finishing
+  each stem before the sum (the stems are of the finished take).
+
 ## Not built yet
 
 * Any marker name but Drop from a person's hand: the model takes any name

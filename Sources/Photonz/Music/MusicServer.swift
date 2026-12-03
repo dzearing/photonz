@@ -54,6 +54,7 @@ final class MusicServer {
     static func keep(_ path: String) {
         let list = takesFolder.appending(path: MusicTakesFolder.keptFile)
         let was = (try? String(contentsOf: list, encoding: .utf8)) ?? ""
+        // A take's stems are kept with it (`MusicTakesFolder.takeName`).
         let now = MusicTakesFolder.keptList(adding: path, to: was)
         if now != was { try? now.write(to: list, atomically: true, encoding: .utf8) }
     }
@@ -119,13 +120,57 @@ final class MusicServer {
     }
 
     static func item(_ choice: MusicModelPlan.Choice) -> AskModelDownload.Item {
-        AskModelDownload.Item(id: choice.id, name: choice.name, files: choice.files,
+        AskModelDownload.Item(id: choice.id, name: choice.name, files: choice.files + MusicModelPlan.stems.files,
                               totalBytes: MusicModelPlan.downloadBytes(choice))
     }
 
-    /// The download Settings > Music starts: the weights, then the tools.
+    /// The download Settings > Music starts: the weights and the stems'
+    /// weights, then the tools and the stems' packages.
     static func download(_ choice: MusicModelPlan.Choice) {
-        AskModelDownload.music.start(item(choice)) { try await installTools() }
+        AskModelDownload.music.start(item(choice)) {
+            try await installTools()
+            try await installStems()
+        }
+    }
+
+    // MARK: Stems
+
+    /// Whether takes are split into stems on this Mac: the separation's
+    /// weights and packages are both here (`MusicModelPlan.stems`).
+    static var stemsAreInstalled: Bool {
+        let stamp = try? String(contentsOf: MusicModelPlan.stemsStampFile(in: folder), encoding: .utf8)
+        return MusicModelPlan.stemsMatch(stamp: stamp)
+            && MusicModelPlan.stems.files.allSatisfy { AskModelDownload.isWhole($0, in: folder) }
+    }
+
+    /// Adds the stems' packages to the tools, once.
+    static func installStems() async throws {
+        let stamp = try? String(contentsOf: MusicModelPlan.stemsStampFile(in: folder), encoding: .utf8)
+        if MusicModelPlan.stemsMatch(stamp: stamp) { return }
+        guard let uv else { throw Failure.notSetUp }
+        let tools = MusicModelPlan.toolsFolder(in: folder)
+        var environment = MusicModelPlan.setupEnvironment(in: folder)
+        environment["HOME"] = NSHomeDirectory()
+        environment["PATH"] = "/usr/bin:/bin"
+        environment["TMPDIR"] = FileManager.default.temporaryDirectory.path
+        try await AskPictureServer.run(uv, MusicModelPlan.stemsInstallCommand(in: folder), environment: environment,
+                                       log: shared.server.logFile)
+        try? FileManager.default.removeItem(at: tools.appending(path: "cache"))
+        try MusicModelPlan.stemsStamp.write(to: MusicModelPlan.stemsStampFile(in: folder), atomically: true, encoding: .utf8)
+    }
+
+    /// A Mac whose music model was set up before stems existed fetches them
+    /// (about 170 MB) the first time music is made, in the background, so the
+    /// takes after that come in parts. Chose this over a second button in
+    /// Settings because the person already asked for the music model, and
+    /// stems are part of what it makes now.
+    static func fetchStemsIfMissing() {
+        guard isInstalled, !stemsAreInstalled, !AskModelDownload.music.active, walkFolder == nil else { return }
+        let bytes = MusicModelPlan.stemsBytes
+        AskModelDownload.music.start(AskModelDownload.Item(id: MusicModelPlan.stemsFolderName, name: "Music stems",
+                                                           files: MusicModelPlan.stems.files, totalBytes: bytes)) {
+            try await installStems()
+        }
     }
 
     /// Builds the tools with the `uv` this app ships: Python and exactly the
@@ -156,6 +201,7 @@ final class MusicServer {
             try? FileManager.default.removeItem(at: MusicModelPlan.modelFolder(choice, in: folder))
         }
         try? FileManager.default.removeItem(at: MusicModelPlan.toolsFolder(in: folder))
+        try? FileManager.default.removeItem(at: MusicModelPlan.stemsFolder(in: folder))
     }
 
     // MARK: Running
@@ -224,6 +270,7 @@ final class MusicServer {
             busy -= 1
             lastUsed = Date()
         }
+        Self.fetchStemsIfMissing()
         let port = try await ready()
         guard let url = MusicModelPlan.base(port: port)?.appending(path: "compose") else { throw Failure.wouldNotStart }
         if AskPictureServer.shared.isAnswering, let choice = Self.installed,

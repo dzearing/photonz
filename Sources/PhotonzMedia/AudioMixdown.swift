@@ -141,11 +141,11 @@ public enum AudioMixdown {
     /// a headless export takes.
     static func shapes(of mix: [AudioMixSegment], urls: [UUID: URL]) async -> [UUID: Waveform] {
         var found: [UUID: Waveform] = [:]
-        for segment in mix where found[segment.sound.id] == nil {
-            guard let url = urls[segment.sound.id],
+        for sound in mix.flatMap(\.soundsToMeasure) where found[sound.id] == nil {
+            guard let url = urls[sound.id],
                   let reading = await SoundFile.read(at: url), !reading.waveform.isEmpty
             else { continue }
-            found[segment.sound.id] = reading.waveform
+            found[sound.id] = reading.waveform
         }
         return found
     }

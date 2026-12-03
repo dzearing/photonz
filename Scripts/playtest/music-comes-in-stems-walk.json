@@ -1,0 +1,36 @@
+{
+  "out": "/tmp/photonz-playtest/music-comes-in-stems-walk",
+  "seed": "At Next defaults with no switch touched: music made for an edit comes in stems. The five minute talk with its Out at 0:30; make_music lands ONE clip, Music, take 1, whose parts (drums, bass, chords and pads) play in place of the take. Picked, an agent takes the drums out for its first 8 s with level points on the drums stem and mutes the bass: each set_sound with a stem is refused on a clip with no stems, so a green step is the clip carrying them. The edit is written out as a video, whose sound the task's audit measures: no drums before 0:08 and no bass at all. Needs the music model set up (Settings > Music); a Mac set up before stems fetches them on its first make_music. Task music-comes-as-stems-drums-bass-chords-lead-and.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openLongTalk" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 30}" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "o", "comment": "Mark Out at 0:30, Premiere's O" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "key", "key": "home" },
+    { "do": "wait", "seconds": 0.4 },
+
+    { "do": "agentTool", "tool": "make_music", "arguments": "{\"prompt\": \"energetic electronic product reveal, punchy drums, driving bass, bright synth chords\", \"takes\": 1}",
+      "comment": "One take, split into its parts by the music model's own tools, placed under the edit as one undo step" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "endsAt": 30.0, "count": 1 },
+    { "do": "snapshot", "name": "1-music-under-the-edit" },
+
+    { "do": "dragClip", "clip": "Music, take 1", "byMS": 0, "comment": "Pick the music clip" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "agentTool", "tool": "set_sound", "arguments": "{\"layer\": \"$picked\", \"stem\": \"drums\", \"level\": [{\"seconds\": 0, \"dB\": -90}, {\"seconds\": 7.95, \"dB\": -90}, {\"seconds\": 8.0, \"dB\": 0}]}",
+      "comment": "THE TEST: the drums alone out for the first 8 s, in on the bar; refused unless the clip carries stems" },
+    { "do": "agentTool", "tool": "set_sound", "arguments": "{\"layer\": \"$picked\", \"stem\": \"bass\", \"muted\": true}" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{\"layer\": \"$picked\"}" },
+    { "do": "describe", "stage": "2-stems-set", "note": "the clip is still one clip, 0:00 to 0:30; read_document lists its stems with the drums' level line and the bass muted" },
+    { "do": "expectClip", "clip": "Music, take 1", "startsAt": 0.0, "endsAt": 30.0, "count": 1 },
+    { "do": "snapshot", "name": "2-stems-set" },
+    { "do": "writeVideo", "name": "3-scored-with-stems", "format": "mp4", "quality": "small", "size": "p720", "seconds": 30.0, "within": 0.5 }
+  ]
+}

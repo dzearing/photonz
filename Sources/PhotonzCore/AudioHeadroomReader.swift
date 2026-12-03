@@ -67,7 +67,7 @@ public struct AudioHeadroomReader: Sendable {
         var ranges = count.compactMap { $0.value == 0 ? nil : Self.buckets(of: $0.key) }
         if peaks != shapes {
             let moved = Set(peaks.keys).union(shapes.keys).filter { peaks[$0] != shapes[$0] }
-            for segment in mix where moved.contains(segment.sound.id) {
+            for segment in mix where segment.soundsToMeasure.contains(where: { moved.contains($0.id) }) {
                 if let range = Self.buckets(of: segment) { ranges.append(range) }
             }
         }
@@ -138,11 +138,16 @@ public struct AudioHeadroomReader: Sendable {
                     }
                 }
                 guard gain > 0 else { continue }
+                let sourceMS = segment.sourceInMS + Int(Double(max(0, ms - segment.startMS)) * speed)
+                // A stem is its share of its take, not a sound on top of it.
+                if segment.stems != nil, let share = AudioHeadroom.stemPeak(segment, shapes: shapes, sourceMS: sourceMS) {
+                    if share > 0 { sums[bucket] += gain * share }
+                    continue
+                }
                 guard let shape else {
                     sums[bucket] += gain
                     continue
                 }
-                let sourceMS = segment.sourceInMS + Int(Double(max(0, ms - segment.startMS)) * speed)
                 let level = gain * Double(shape.peak(atSourceMS: sourceMS))
                 if level > 0 { sums[bucket] += level }
             }

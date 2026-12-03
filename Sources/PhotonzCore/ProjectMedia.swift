@@ -68,6 +68,7 @@ public enum ProjectMedia {
         document.forEachLayer { layer in
             if let movie = layer.movie { meet(.recording(movie)) }
             if case .sound(let sound) = layer.content { meet(.sound(sound)) }
+            for stem in layer.soundStems ?? [] { meet(.sound(stem.sound)) }
         }
         // ...and what clips merged into one hold (`MergedClip.swift`).
         for layer in document.layersInsideMergedClips {

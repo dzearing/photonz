@@ -36,9 +36,10 @@ struct MusicModelPlanTests {
             #expect(!names.contains("README.md") && !names.contains(".gitattributes"))
         }
         let medium = try #require(MusicModelPlan.choice(id: "stable-audio-3-medium"))
-        #expect(AskBuiltInModels.sizeWords(MusicModelPlan.downloadBytes(medium)) == "5.9 GB")
+        // With the stems' 170 MB (`stemsBytes`).
+        #expect(AskBuiltInModels.sizeWords(MusicModelPlan.downloadBytes(medium)) == "6.1 GB")
         let small = try #require(MusicModelPlan.choice(id: "stable-audio-3-small-music"))
-        #expect(AskBuiltInModels.sizeWords(MusicModelPlan.downloadBytes(small)) == "3.6 GB")
+        #expect(AskBuiltInModels.sizeWords(MusicModelPlan.downloadBytes(small)) == "3.8 GB")
         #expect(MusicModelPlan.choice(id: "musicgen") == nil)
     }
 
@@ -134,6 +135,47 @@ struct MusicModelPlanTests {
         #expect(base.host() == "127.0.0.1" && base.port == 19_800)
     }
 
+    @Test("Stems come with it: pinned MIT weights and packages, no torch, a stamp of their own")
+    func stemsArePinned() {
+        let stems = MusicModelPlan.stems
+        #expect(stems.revision.count == 40)
+        #expect(stems.repo == "ssmall256/demucs-mlx")
+        #expect(stems.files.map(\.name) == ["music-stems/htdemucs.safetensors", "music-stems/htdemucs_config.json"])
+        for file in stems.files {
+            #expect(file.bytes > 0)
+            #expect(file.url.host() == "huggingface.co")
+            #expect(file.url.path().hasPrefix("/\(stems.repo)/resolve/\(stems.revision)/"))
+        }
+        #expect(MusicModelPlan.stemsFolder(in: folder).path == folder.path + "/music-stems")
+        let names = MusicModelPlan.stemsPackages.map { String($0.prefix { $0 != "=" }) }
+        #expect(names.contains("demucs-mlx"))
+        for package in MusicModelPlan.stemsPackages { #expect(package.contains("=="), "\(package)") }
+        #expect(!names.contains("torch") && !names.contains("demucs"))
+        // Added to the same environment, never changing what it already holds,
+        // so a build from before stems still finds its tools whole.
+        #expect(Set(names).isDisjoint(with: MusicModelPlan.packages.map { String($0.prefix { $0 != "=" }) }))
+        #expect(!MusicModelPlan.toolsStamp.contains("demucs"))
+        let command = MusicModelPlan.stemsInstallCommand(in: folder)
+        #expect(command.prefix(2) == ["pip", "install"])
+        #expect(command.contains("--no-deps"))
+        #expect(command.contains(MusicModelPlan.python(in: folder).path))
+        #expect(Array(command.suffix(MusicModelPlan.stemsPackages.count)) == MusicModelPlan.stemsPackages)
+        #expect(MusicModelPlan.stemsStampFile(in: folder).path.hasPrefix(MusicModelPlan.toolsFolder(in: folder).path))
+        #expect(MusicModelPlan.stemsStampFile(in: folder) != MusicModelPlan.stampFile(in: folder))
+        #expect(MusicModelPlan.stemsMatch(stamp: MusicModelPlan.stemsStamp))
+        #expect(!MusicModelPlan.stemsMatch(stamp: nil))
+        #expect(!MusicModelPlan.stemsMatch(stamp: MusicModelPlan.toolsStamp))
+        // About 170 MB, and part of what a new download says it brings down.
+        #expect(MusicModelPlan.stemsBytes > 160_000_000 && MusicModelPlan.stemsBytes < 180_000_000)
+    }
+
+    @Test("The server is told where the stems' weights are")
+    func serverFindsStems() throws {
+        let medium = try #require(MusicModelPlan.choice(id: "stable-audio-3-medium"))
+        let environment = MusicModelPlan.serverEnvironment(medium, in: folder, port: 19_800)
+        #expect(environment["PHOTONZ_STEMS_MODEL"] == MusicModelPlan.stemsFolder(in: folder).path)
+    }
+
     @Test("Settings credits the model the way its licence asks")
     func attribution() {
         #expect(MusicModelPlan.attribution == "Powered by Stability AI")
@@ -222,5 +264,20 @@ struct MusicRequestTests {
         #expect(take.beats == [0.25, 0.75, 1.25])
         #expect(take.bpm == 120)
         #expect(made.seconds == 12.4)
+        #expect(take.stems == nil && take.stemFiles.isEmpty)
+    }
+
+    @Test("A take split into stems reads back with each part's file, in lane order")
+    func takeWithStems() throws {
+        let json = #"""
+        {"takes": [{"path": "/tmp/a.wav", "seed": 9, "told": 31.6, "ends": 29.95, "mixedDb": 0,
+                    "realEnding": true, "endsWithinBeat": true, "beats": [],
+                    "stems": {"chords": "/tmp/a-chords.wav", "drums": "/tmp/a-drums.wav", "bass": "/tmp/a-bass.wav"},
+                    "stemsSeconds": 0.4}],
+         "seconds": 3}
+        """#
+        let take = try #require(try JSONDecoder().decode(MusicMade.self, from: Data(json.utf8)).takes.first)
+        #expect(take.stemFiles.map(\.part) == [.drums, .bass, .chords])
+        #expect(take.stemFiles.first?.path == "/tmp/a-drums.wav")
     }
 }

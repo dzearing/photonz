@@ -223,10 +223,19 @@ public struct AgentSoundChange: Hashable, Sendable {
     public var compressor: Row<Compressor>?
     /// Noise reduction's strength, or `.remove` to take it off.
     public var noiseReduction: Row<NoiseReduction>?
+    /// One stem of a piece of music (`SoundStems.swift`): the volume and
+    /// level line above go on that stem, and it can be muted or soloed.
+    public var stem: SoundStemPart?
+    public var muted: Bool?
+    public var soloed: Bool?
 
     public init(layer: String, volumeDB: Double? = nil, gainDB: Double? = nil, fadeInMS: Int? = nil,
                 fadeOutMS: Int? = nil, fadeCurve: EasingCurve? = nil, level: [Point]? = nil,
-                eq: Row<EQ>? = nil, compressor: Row<Compressor>? = nil, noiseReduction: Row<NoiseReduction>? = nil) {
+                eq: Row<EQ>? = nil, compressor: Row<Compressor>? = nil, noiseReduction: Row<NoiseReduction>? = nil,
+                stem: SoundStemPart? = nil, muted: Bool? = nil, soloed: Bool? = nil) {
+        self.stem = stem
+        self.muted = muted
+        self.soloed = soloed
         self.eq = eq
         self.compressor = compressor
         self.noiseReduction = noiseReduction
@@ -262,8 +271,52 @@ extension PhotonzDocument {
         guard layer.sound != nil, let time = layer.time else {
             return fail("\(layer.name) makes no sound. A sound file, or a recording with its sound still on, does.")
         }
+        switch Self.agentLevel(change, of: layer, time: time, from: layer.soundLevel ?? AudioLevel()) {
+        case .failure(let error): return .failure(error)
+        case .success(let level): return .success((id, level))
+        }
+    }
+
+    /// A set_sound call with a stem: the stem it leaves, or why it cannot.
+    /// The volume and level line go on the stem's own level, measured from
+    /// the clip's start as the clip's are; an EQ, a compressor, noise
+    /// reduction, gain and fades are the whole clip's.
+    public func agentStemChange(_ change: AgentSoundChange) -> Result<SoundStem, AgentToolError> {
+        func fail(_ words: String) -> Result<SoundStem, AgentToolError> { .failure(AgentToolError("set_sound: \(words)")) }
+        guard let part = change.stem else { return fail("say which stem.") }
+        guard let id = UUID(uuidString: change.layer), let layer = layer(id: id), let time = layer.time else {
+            return fail("there is no layer \(change.layer). read_document lists each track's clips with their ids.")
+        }
+        guard let stems = layer.soundStems else {
+            return fail("\(layer.name) has no stems. Music made with make_music on a Mac that splits takes has them.")
+        }
+        guard var stem = stems.first(where: { $0.part == part }) else {
+            return fail("\(layer.name) has no \(part.rawValue) stem; it has \(stems.map(\.part.rawValue).joined(separator: ", ")).")
+        }
+        guard change.eq == nil, change.compressor == nil, change.noiseReduction == nil, change.gainDB == nil,
+              change.fadeInMS == nil, change.fadeOutMS == nil, change.fadeCurve == nil else {
+            return fail("a stem takes volumeDB, level, muted and soloed; gain, fades and effects are the whole clip's, so leave stem out for them.")
+        }
+        if change.volumeDB != nil || change.level != nil {
+            var asked = change
+            asked.stem = nil
+            switch Self.agentLevel(asked, of: layer, time: time, from: stem.level ?? AudioLevel()) {
+            case .failure(let error): return .failure(error)
+            case .success(let level): stem.level = level == AudioLevel() ? nil : level
+            }
+        }
+        if let muted = change.muted { stem.muted = muted ? true : nil }
+        if let soloed = change.soloed { stem.soloed = soloed ? true : nil }
+        return .success(stem)
+    }
+
+    /// `level` with a set_sound call's volume, gain, fades, points and
+    /// effects laid on it, for `layer`.
+    static func agentLevel(_ change: AgentSoundChange, of layer: Layer, time: LayerTime,
+                           from start: AudioLevel) -> Result<AudioLevel, AgentToolError> {
+        func fail(_ words: String) -> Result<AudioLevel, AgentToolError> { .failure(AgentToolError("set_sound: \(words)")) }
         let length = layer.clipPieces?.totalLengthMS ?? time.lengthMS
-        var level = layer.soundLevel ?? AudioLevel()
+        var level = start
         if let dB = change.volumeDB {
             if dB > 6 { return fail("volumeDB goes up to +6; louder than that is gainDB.") }
             level.gain = AgentSoundChange.gain(dB)
@@ -304,7 +357,7 @@ extension PhotonzDocument {
             }
         }
         if let words = Self.agentSoundEffects(change, on: &level) { return fail(words) }
-        return .success((id, level))
+        return .success(level)
     }
 
     /// The Audio Effects list's rows laid on `level`: nil when done, or why
@@ -357,7 +410,7 @@ extension AgentTools {
     static let reelTools: [AgentTool] = [
         AgentTool(
             name: "set_sound",
-            description: "Set how loud a sound or a recording's own sound plays and how it sounds, as the panel's Volume, Gain, Fades and Audio Effects do: its volume, fades, points the level passes through (a dip under a voice, a fall under the end card) with a curve on each stretch, an EQ, a compressor and noise reduction. read_document gives it back on each clip. One undo step.",
+            description: "Set how loud a sound plays and how it sounds, as the panel's Volume, Gain, Fades and Audio Effects do: volume, fades, level points with a curve on each stretch, an EQ, a compressor, noise reduction. With stem, one part of music with stems: its volume, level points (drums out for a stretch at -90 dB), muted, soloed. read_document gives it back on each clip, stems too. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The sound's or clip's layer id from read_document's tracks."],
@@ -387,6 +440,10 @@ extension AgentTools {
                                ], "additionalProperties": false]]],
                 "noiseReduction": ["type": "string", "enum": .array((NoiseReduction.allCases.map(\.rawValue) + ["off"]).map { .string($0) }),
                                    "description": "Takes hiss, hum and room tone out from under a voice; off takes it away."],
+                "stem": ["type": "string",
+                         "description": "One part of music with stems, as read_document lists them: drums, bass, chords or lead. volumeDB, level, muted and soloed then go on that part alone."],
+                "muted": ["type": "boolean", "description": "With stem: true silences that part, false brings it back."],
+                "soloed": ["type": "boolean", "description": "With stem: true plays only the soloed parts of the clip."],
             ], required: ["layer"])),
         AgentTool(
             name: "add_lens",
@@ -481,8 +538,21 @@ extension AgentTools {
                 else if let strength = NoiseReduction(rawValue: word.lowercased()) { change.noiseReduction = .set(strength) }
                 else { return fail("noiseReduction is light, medium, strong or off.") }
             }
-            guard change != AgentSoundChange(layer: change.layer) else {
-                return fail("say volumeDB, gainDB, fadeInSeconds, fadeOutSeconds, fadeCurve, level, eq, compressor or noiseReduction.")
+            if let word = args["stem"]?.stringValue {
+                guard let part = SoundStemPart(word: word) else {
+                    return fail("there is no stem called \(word). The stems are \(SoundStemPart.allCases.map(\.rawValue).joined(separator: ", ")).")
+                }
+                change.stem = part
+            }
+            change.muted = args["muted"]?.boolValue
+            change.soloed = args["soloed"]?.boolValue
+            if change.stem == nil, change.muted != nil || change.soloed != nil {
+                return fail("muted and soloed are a stem's: say which stem (drums, bass, chords or lead). A whole track is muted from its header.")
+            }
+            var bare = AgentSoundChange(layer: change.layer)
+            bare.stem = change.stem
+            guard change != bare else {
+                return fail("say volumeDB, gainDB, fadeInSeconds, fadeOutSeconds, fadeCurve, level, eq, compressor, noiseReduction, muted or soloed.")
             }
             return .success(.setSound(document: document, change: change))
         case "add_lens":

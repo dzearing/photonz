@@ -481,11 +481,16 @@ public struct AudioMixSegment: Hashable, Sendable {
     /// (`TransitionSound.swift`): the second is on the other voice, so each
     /// can follow its own level where a player keeps one fader per voice.
     public let voice: Int
+    /// Set on a stem of a piece of music (`SoundStems.swift`): its take and
+    /// every stem of it, so its loudness is read as its share of the take
+    /// rather than added on top of the others. Nil on everything else.
+    public let stems: SoundStemShare?
 
     public init(layerID: UUID, sound: SoundRef, startMS: Int, lengthMS: Int,
                 sourceInMS: Int, sourceLengthMS: Int, speedPercent: Int,
-                ramps: [AudioGainRamp], voice: Int = 0) {
+                ramps: [AudioGainRamp], voice: Int = 0, stems: SoundStemShare? = nil) {
         self.voice = voice
+        self.stems = stems
         self.layerID = layerID
         self.sound = sound
         self.startMS = startMS
@@ -534,6 +539,8 @@ extension PhotonzDocument {
         // re-shaped by a transition on either side of it.
         var heard: [TransitionSoundPiece: HeardPiece] = [:]
         var crossings: [TransitionSoundCrossing] = []
+        // Clips that play as their stems, and where each starts.
+        var stemmed: [UUID: (layer: Layer, inMS: Int)] = [:]
         forEachLayer { layer in
             // Clips merged into one are heard as what they hold
             // (`MergedClip.swift`).
@@ -549,6 +556,7 @@ extension PhotonzDocument {
             else { return }
             let level = layer.soundLevel ?? AudioLevel()
             guard !level.isSilent else { return }
+            if layer.soundStems != nil { stemmed[layer.id] = (layer, time.inMS) }
             // A stretch cleaned on its own plays the copy cleaned for it.
             let cleanedPieces = level.activeNoiseReduction == nil
                 ? layer.sectionCleanedSounds(pieces) : [:]
@@ -570,9 +578,10 @@ extension PhotonzDocument {
                                                  seams: !cleanedPieces.isEmpty)
             }
         }
-        guard !heard.isEmpty else { return mix }
+        guard !heard.isEmpty else { return Self.playingStems(of: stemmed, in: mix) }
         crossings += editPointSoundCrossings()
-        return crossings.isEmpty ? mix : Self.carryingTransitions(crossings, over: mix, heard: heard)
+        let shaped = crossings.isEmpty ? mix : Self.carryingTransitions(crossings, over: mix, heard: heard)
+        return Self.playingStems(of: stemmed, in: shaped)
     }
 
     /// What can be heard at a moment: everything laid over it, which is what a
