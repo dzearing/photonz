@@ -37,7 +37,7 @@ checked.
 | --- | --- |
 | Documents | `list_documents`, `list_history` (screenshots and recordings, newest first), `open_document` (a path or a History index), `new_picture`, `new_video` |
 | Seeing | `read_document`, `render_picture`, `video_frame`, `contact_sheet`, `watch_video` |
-| Drawing | `add_photo` (a real photograph of anything, painted by Photonz's picture model and kept as one picture layer filling the canvas or `frame`; `look: painting` for a painted picture), `add_drawing` (anything, a thing or a scene, as editable layers: painted for the request by Photonz's picture model and traced when it is running, else your own SVG; nothing is looked up; `icon` with your own `svg` for an icon, `style` for a look the person named, `scene` for a place with its own sky), `add_shape` (rectangle, ellipse, highlight, line, arrow), `add_path` (the Pen: corner and smooth points), `add_text`, `set_layer` (frame, paint, line, corners, opacity, shadow, words, `flip` to mirror it in place; `run_command mirror_across_center` makes the mirrored second half of a symmetrical drawing) |
+| Drawing | `add_photo` (a real photograph of anything, painted by Photonz's picture model and kept as one picture layer filling the canvas or `frame`; `look: painting` for a painted picture), `add_drawing` (anything, a thing or a scene, as editable layers: painted for the request by Photonz's picture model and traced when it is running, else your own SVG; nothing is looked up; `icon` with your own `svg` for an icon, `style` for a look the person named, `scene` for a place with its own sky), `add_shape` (rectangle, ellipse, highlight, line, arrow), `add_path` (the Pen: corner and smooth points), `add_text`, `set_layer` (its frame as `x`, `y`, `width`, `height`; paint, line, corners, opacity, shadow, words, `flip` to mirror it in place; `run_command mirror_across_center` makes the mirrored second half of a symmetrical drawing) |
 | Painting | `list_brushes` (pencil, charcoal, chalk, crayon, marker, airbrush, oil, watercolour and every setting each has), `set_brush` (the brush in hand), `paint_stroke` (one stroke through `points` or a short `path`, optional pen pressure; its own `medium`, `color` and `settings` for this stroke only; `part` names what it paints; one undo step) |
 | Changing a part | `change_part` (one named part of something already made, in place: a painting's strokes of that `part` as `read_document` lists them, or the layers of that name in a drawing; recolour toward `color` keeping its shading, or shift `hue`, `saturation`, `lightness`, `warmth` (a photo's go through its colour grade); `scale` about its middle; move by `dx`, `dy`; or `remove`; on a drawing traced into colour layers, `at` (a canvas point inside the part) splits that piece out under the part's name; one undo step) |
 | Restyling an icon | `restyle_icon` (a whole icon in place, every part alike: `look` outline or filled, `weight` thicker or thinner, `color`). One undo step. |
@@ -169,9 +169,11 @@ below; this is the order and the craft.
    screenshot"), **what moves** (the pieces, the pointer, the type), **what the
    camera does**, the words (four at most), and **the handover into the next beat
    with its reason** (step 4). Keep it as `<reel name>.storyboard.json` beside
-   the export (`beats`: each with `seconds`, `section`, `shows`, `moves`,
-   `camera`, `words`, `handover`, `why`), so the reel can be reviewed and changed
-   against it.
+   the export (`idea`, `opening` and `endCard` in a line each, and `beats`: each
+   with `seconds`, `section`, `shows`, `moves`, `camera`, `words`, `handover` (the
+   kind from step 4: `match`, `carry`, `continue`, `zoomThrough`, `revealInside`,
+   `assemble`, `cutOnAction`, `light`, `wordStays`, `cut`, or a `set_transition`
+   kind) and `why`), so the reel can be reviewed and changed against it.
 3. **Show the product as pieces, not screenshots.** A launch film rebuilds the app
    as clean pieces and moves them in space. Put each hero screen on with `add_clip`
    `path`, then `run_command rebuild_as_pieces` with `layers` [that clip]: a moment
@@ -184,7 +186,22 @@ below; this is the order and the craft.
    own with `set_keys` (scale, position, depth) to lift the thing the beat is
    about. Light the set (`set_light` `on`) so pieces cast shadows on what is behind
    them, and keep the camera moving (`set_camera`). A recording plays the feature
-   working; a piece shows what matters in it. Use both.
+   working; a piece shows what matters in it. Use both. What to know first:
+   - Only a picture is rebuilt, never a recording: for a pieces beat use a still
+     of the same screen, and let the recording play the beat where it works.
+   - A capture of a whole window comes back with its chrome as pieces too (tool
+     bars, zoom readouts, side panels). Pick what does not serve the beat and
+     `simplify_pieces` it away, or crop the capture to the part that matters
+     before you rebuild. Look at a frame before you go on: a piece left on the
+     plate under its lifted copy, or a control that did not lift, is fixed or
+     the beat is reframed so it does not show.
+   - `pull_apart` parts every level, so a panel's rows leave their panel. To lift
+     one card whole, leave it out of the pull and key that card's `depth` (and
+     `scale`) yourself.
+   - The camera sees everything: words, the pointer and the backdrop move with
+     it. Place words where the camera will show them, check them on a frame, and
+     scale a moving backdrop up (130 to 150 percent) so a push or pull never
+     shows its edges. `set_camera` takes a `curve` only once two moments are keyed.
 4. **Design every handover from the content.** A handover is how one beat becomes
    the next, and it comes from what is on screen at both ends, never from a list.
    For each one, look at the last frame of the beat and the first of the next and
@@ -233,6 +250,13 @@ below; this is the order and the craft.
    card holds. Sync the big moments, not every cut: the cut into the reveal lands on
    the music's biggest hit, a dip of about a second goes before it (lower, never
    silent), and the music is already falling under the end card.
+   **Check the hit before you build on it.** A take does not always hit where you
+   asked, and its first bar may not start at 0. As soon as the music is in, run
+   `watch_video` with `revealSeconds` at your planned reveal and read whether the
+   sound lifts there. If it does not, `list_music_takes` and `place_music` a take
+   that does, or move the reveal to the take's own hit, and replan the beats from
+   the take's `beats` (not from 0) before you place anything. Pass the same
+   `revealSeconds` every time you watch the reel.
 7. **Type is part of the picture.** At most four words a card, one line. A line's
    capitals are about 4 to 7 percent of the frame's height and big type is kept for
    single words (a run of one-word cards, about one a second, is a strong peak).
@@ -264,7 +288,8 @@ below; this is the order and the craft.
    | Type | four words at most, readable over what is behind it, placed and moving with the picture |
 
    Score a line n/a only when the idea leaves no place for it (a reel with no
-   clicks has no pointer); say so. **The bar: no line under 3, and an average of at
+   clicks has no pointer); say so. Score what is on screen, not what was planned:
+   a match cut whose shapes do not line up on the frame is a plain cut. **The bar: no line under 3, and an average of at
    least 3.5 over the lines that apply.** Write down the first scores, what you
    changed because of them and the scores after. A reel under the bar is reworked,
    never shipped: rework the lowest lines first, and if a line cannot move with the
