@@ -126,6 +126,151 @@ Photonz work should look designed, not assembled.
 6. `contact_sheet` across the whole video and `video_frame` on each page: same layout,
    right words, nothing flashing, zooms where the clicks are. Fix, then `export` mp4.
 
+### A sizzle reel: the brief, the storyboard, the build, the review
+
+"Make a sizzle reel of X", "a launch video", "a hype reel of these features": a
+person asking for one wants something that makes a viewer want the product, not
+screenshots with words, music and nice transitions. That is a slideshow, and a
+slideshow is a failed reel however polished each slide is. Every reel is designed
+for its product, so two reels never come out the same. Do the first two steps in
+writing, before any tool call. The tools are in "Making a reel" and "A demo reel"
+below; this is the order and the craft.
+
+1. **The brief: what matters and why.** Look at what you have (`list_history`,
+   the screenshots and recordings the person gave you, the product's own site if
+   they named one), then write a short brief:
+   - **Who it is for and what they should feel at the end**, in one line each.
+   - **The shot list, ranked.** Every feature you could show, each scored 0 to 3
+     on four things: the screen visibly changes in under two seconds (a before and
+     an after you can see), only this product does it, it is real (the product
+     doing a real thing, not a mock), and it reads at a glance at reel size. Keep
+     the top two or three as heroes and the next three to five as the build. Cut
+     the rest, however proud the person is of them: of a dozen features, show three.
+   - **The reveal is the number one hero**, and it is withheld: never shown in full
+     before its moment. Everything before builds the want for it.
+   - **The one idea the reel is built on**, in a sentence: a shape the whole film
+     follows, like one task from blank page to finished, the old way failing then
+     this way, a single object that travels through every scene, a question
+     answered at the reveal, the product assembling itself. Write three that fit
+     this product and pick one, saying why it fits better than the other two.
+2. **The storyboard: every beat, before you build.** Set the length (15, 30 or 60 s,
+   or what was asked) and map the sections onto it. The shape is measured from
+   sixteen launch films (the reveal starts at about three quarters, the end card
+   is long and quiet):
+
+   | Length | Hook | Build | Peak | Dip (optional) | Reveal | End card |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | 15 s | 0 to 1.5 | 1.5 to 8 | 8 to 10.5 | 10.5 to 11 | 11 to 12.5 | 12.5 to 15 |
+   | 30 s | 0 to 2.5 | 2.5 to 17 | 17 to 21 | 21 to 21.75 | 21.75 to 25.5 | 25.5 to 30 |
+   | 60 s | 0 to 5 | 5 to 38 | 38 to 44 | 44 to 45 | 45 to 54 | 54 to 60 |
+
+   Then write one row per beat: the time (and bar, once the music is in), the
+   section, **what is shown** (which pieces of which screen, never just "the
+   screenshot"), **what moves** (the pieces, the pointer, the type), **what the
+   camera does**, the words (four at most), and **the handover into the next beat
+   with its reason** (step 4). Keep it as `<reel name>.storyboard.json` beside
+   the export (`beats`: each with `seconds`, `section`, `shows`, `moves`,
+   `camera`, `words`, `handover`, `why`), so the reel can be reviewed and changed
+   against it.
+3. **Show the product as pieces, not screenshots.** A launch film rebuilds the app
+   as clean pieces and moves them in space. Put each hero screen on with `add_clip`
+   `path`, then `run_command rebuild_as_pieces` with `layers` [that clip]: a moment
+   later it is a group of panels, cards, controls and real text lined up with the
+   capture (`read_document` names them). From there:
+   `run_command pull_apart` (`layers` [the group], `seconds`) parts the set in depth
+   over the next second, card by card; `put_back_together` (`seconds`) brings it
+   back flat; `simplify_pieces` with the pieces to hide picked takes the clutter out
+   and enlarges the words that are left, for a hero frame. Move one piece on its
+   own with `set_keys` (scale, position, depth) to lift the thing the beat is
+   about. Light the set (`set_light` `on`) so pieces cast shadows on what is behind
+   them, and keep the camera moving (`set_camera`). A recording plays the feature
+   working; a piece shows what matters in it. Use both.
+4. **Design every handover from the content.** A handover is how one beat becomes
+   the next, and it comes from what is on screen at both ends, never from a list.
+   For each one, look at the last frame of the beat and the first of the next and
+   find what they share:
+   - **A shape they share: match cut.** A round avatar becomes a round button, a
+     card becomes a window of the same size: key both so the shapes sit in the same
+     place and size at the cut, then cut (or dissolve a few frames).
+   - **A piece that carries forward.** A card lifted off this screen stays, grows
+     and becomes the frame or the backdrop of the next one while the rest falls
+     away; a chip flies from one screen into its slot in the next.
+   - **A move that continues across the cut.** This beat pushes left at a speed,
+     the next enters moving left at the same speed and eases out; a camera push-in
+     that carries on through the cut; a whip pan with motion blur on both sides.
+   - **Zoom through.** Push into the control the beat is about until it fills the
+     frame; its colour or its content is the next shot.
+   - **Reveal inside.** The next shot appears inside a shape from this one (a
+     window, a word, a card) with `set_mask` `maskedBy`, then grows to fill.
+   - **Assemble or come apart.** A set pulled apart puts itself back together as
+     the next screen, or this one comes apart to show what is behind it.
+   - **Cut on the action.** The press in this shot, the result in the next: cut on
+     the click.
+   - **Light or colour.** The light sweeps round (`set_light` keyed `angle`) or the
+     grade turns on the hit, and the scene changes under it.
+   - **A word that stays.** A line holds while the picture changes under it.
+   A plain cut is a fine handover when its reason is written ("the action carries
+   on"), and most cuts in a fast build are plain. `set_transition`'s kinds
+   (dissolve, push, slide and the rest) are tools for when the content gives one a
+   reason, never a default laid on every cut. Never use the same designed handover
+   twice in a row, and give the reveal a handover of its own.
+5. **Vary by choosing, never by habit.** Two reels from you should not share an
+   opening, an end card layout or an order of handovers. Build the opening from
+   this product's own strongest frame and the end card from its own mark and
+   colours, not from a lockup you have used before. When you are asked again for
+   the same reel (another version, a second take), or an earlier storyboard file is
+   beside the export, read it first and change the idea, the opening, the end card
+   and at least half the handovers; a second take that only changes the music is
+   the same reel.
+6. **Music sets the energy, the cuts follow it.** `make_music` at the length with
+   `peakSeconds` at the reveal's start (or `place_music_preset` with the same), then
+   read its `sections` and `beats` and put each storyboard beat on them. Cut density
+   follows the music's energy: the hook is one or two shots (the first cut at about
+   3 s on a 30 s reel or longer), the build is the busiest part (a shot every 1 to
+   1.5 s in a hard-cut reel; in a one-camera reel the camera moves instead and
+   barely cuts), the peak is as busy with at most one burst of up to four cuts a
+   second for two seconds, the reveal slows to two or three held shots, and the end
+   card holds. Sync the big moments, not every cut: the cut into the reveal lands on
+   the music's biggest hit, a dip of about a second goes before it (lower, never
+   silent), and the music is already falling under the end card.
+7. **Type is part of the picture.** At most four words a card, one line. A line's
+   capitals are about 4 to 7 percent of the frame's height and big type is kept for
+   single words (a run of one-word cards, about one a second, is a strong peak).
+   Every line is placed against what moves, comes in on its own beat and keeps
+   moving while it holds ("Type that hits" below). Still cards never fill the back
+   of a reel: no card holds still over 3 s, and still cards are under a fifth of it.
+8. **The opening and the end.** Frame 1 is one full-frame moving subject, never a
+   small strip, a blank page or a wall of words. The end card is the product's mark,
+   then at most two short lines (a promise, a URL or a date), held 4 to 5 s (2.5 s on
+   a 15 s reel) and landing on the music's final hit, then about a second of quiet.
+   Show the mark once, there.
+9. **Watch, score, rework, then export.** `watch_video` the whole reel and fix
+   every line of its `problems` (step 8 of "Making a reel"). Then score it like a
+   critic, 0 to 5 a line, against the launch films this is measured from (5 is as
+   good as theirs):
+
+   | Line | A 5 looks like |
+   | --- | --- |
+   | Pointer | a big glass pointer that flies in, presses the thing that matters and the thing answers |
+   | Tilt and camera | the set turned in space and the camera never stopped: drift, push, one pull back at the peak |
+   | Depth of field | what is far from the subject soft, the subject sharp |
+   | Light | one light, shadows falling one way, pieces casting on what is behind them |
+   | Materials | cards with thickness and a lit edge, glass that is frosted, not flat stickers |
+   | Button press | a control that gives or lights under the press |
+   | Spring timing | moves that arrive fast and settle, nothing linear, nothing that stops dead |
+   | Props and set | a set with depth (a sweep, soft props) rather than a flat colour |
+   | Clean UI | the product rebuilt as clean pieces, clutter hidden, words big enough to read |
+   | Pacing | the shape above: busiest in the build, the reveal on the hit, a long quiet end |
+   | Type | four words at most, readable over what is behind it, placed and moving with the picture |
+
+   Score a line n/a only when the idea leaves no place for it (a reel with no
+   clicks has no pointer); say so. **The bar: no line under 3, and an average of at
+   least 3.5 over the lines that apply.** Write down the first scores, what you
+   changed because of them and the scores after. A reel under the bar is reworked,
+   never shipped: rework the lowest lines first, and if a line cannot move with the
+   tools here, say which tool is missing instead of calling it done. Then
+   `export` and `run_command save_as` the `.photonz` beside it, with the storyboard.
+
 ### Making a reel
 
 A launch reel is short, fast and finished. Plan it by the second before the first
@@ -206,8 +351,9 @@ for these, each a technique that works on any footage:
 5. **Time.** `run_command set_speed` and `add_speed_stop` ramp a dull stretch
    (`set_clip` `rampBlend` ramp glides between the speeds, hold jumps);
    `freeze_frame` holds the reveal. A fade from `run_command set_fade` lands softer
-   on `set_clip` `fadeCurve` `Ease out`. `set_transition` on each cut, one kind for the
-   whole reel unless a moment calls for a change.
+   on `set_clip` `fadeCurve` `Ease out`. A reel's handovers are designed from what
+   the two shots share (step 4 of "A sizzle reel" above); a montage of recordings
+   can use `set_transition` one kind on every cut.
 6. **Finish.** `run_command add_color_grade` (then `set_keys` gradeContrast,
    gradeSaturation, gradeTemperature on it; `read_document` gives its values back
    in the same names) gives one look across every shot;
@@ -278,11 +424,14 @@ for these, each a technique that works on any footage:
 of what shipped": slides of screenshots are not a demo reel. A demo reel takes the
 app's REAL interface apart and moves the pieces in 3D, the way launch films do: the
 part being talked about lifts off the screen, a pointer clicks it and it reacts with
-a motion from the real world. Until Photonz lifts pieces itself, build the scenes as
-one 3D web page rendered frame by frame, and use Photonz for the music and for
-watching the result. The kit is in `demo-reel/` beside this file: `render.mjs` (the
-frame renderer), `reel-example.html` (a whole nine-feature reel: copy its engine and
-scene shapes) and `prep-example.py` (how its pieces were cut).
+a motion from the real world. Photonz lifts the pieces itself: `rebuild_as_pieces`,
+`pull_apart`, `put_back_together` and `simplify_pieces` (step 3 of "A sizzle reel"
+above), lit by `set_light` under `set_camera`. Build there first. Only for a motion
+those cannot make, build the scenes as one 3D web page rendered frame by frame, and
+use Photonz for the music and for watching the result. That kit is in `demo-reel/`
+beside this file: `render.mjs` (the frame renderer), `reel-example.html` (a whole
+nine-feature reel: copy its engine and scene shapes) and `prep-example.py` (how its
+pieces were cut). The rules below hold either way.
 
 1. **Screens first.** One screenshot per feature, the feature in its most telling
    state (the menu open, the picker showing, the dialog up), all at one size.
