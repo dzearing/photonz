@@ -21016,3 +21016,13 @@
 {"t":"2026-12-03T06:20:00.279Z","ev":"task_note","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl"}
 {"t":"2026-12-03T06:20:00.362Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
 {"t":"2026-12-03T06:20:31.454Z","ev":"task_pending","id":"photonz-renders-a-lit-scene-one-light-real-shado","from":"in_progress","note":"Pass 1 shipped (b7d30dd37): scene light with depth-cast shadows, Light section, DOF rows, set_light, study + engine decision. Open: slab edge/sheen, props, layer material, keyable light, DOF and jitter bars, Designer beat rescored."}
+{"t":"2026-12-03T06:30:57.527Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-03T06:33:12.829Z","ev":"slice_pass","walks":35,"passed":34,"failed":1,"seconds":596,"of":1235,"couldNotRun":0,"timedOut":false,"rotating":true,"from":622,"to":650,"moved":28}
+{"t":"2026-12-03T06:33:13.026Z","ev":"task_started","id":"photonz-renders-a-lit-scene-one-light-real-shado","title":"Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props","priority":"p1-high"}
+{"t":"2026-12-03T07:17:01.320Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T07:17:01.400Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T07:37:48.316Z","ev":"task_walks","id":"photonz-renders-a-lit-scene-one-light-real-shado","walks":["scene-light-walk","props-lit-as-solids-walk"]}
+{"t":"2026-12-03T07:37:58.378Z","ev":"task_note","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl"}
+{"t":"2026-12-03T07:38:36.886Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T07:38:36.964Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T07:38:37.044Z","ev":"task_pending","id":"photonz-renders-a-lit-scene-one-light-real-shado","from":"in_progress","note":"Pass 2 shipped props and materials (35c209417): Material effect lit by the scene light, Layer > New Prop, agent reach, DOF bar met. Still open: jitter bar with the light on, keyable light, Designer beat rescored; turned-panel slab folded into a-window-turned-in-space-reads-as-a-lit-glass-sl."}
