@@ -21271,3 +21271,12 @@
 {"t":"2026-12-03T18:47:12.654Z","ev":"task_note","id":"watching-a-reel-judges-a-rebuilt-word-against-th"}
 {"t":"2026-12-03T18:47:12.725Z","ev":"task_note","id":"watching-a-reel-judges-a-rebuilt-word-against-th"}
 {"t":"2026-12-03T18:47:12.809Z","ev":"task_done","id":"watching-a-reel-judges-a-rebuilt-word-against-th","from":"in_progress","note":"watch_video now reads each rebuilt word in place inside its turned set (VideoWatch.lettersAlone), reads small type at export size or 2x in the box round its letters, and no longer judges words that arrive with their picture against the beat. Repro on the probe: white labels 1.0 -> 10 to 12:1; what stays flagged is real (light-dimmed grey, a label over a lilac button). Unit tests in VideoWatchTests and TypeContrastInPlaceTests; full suite green; commit 8dcea41de."}
+{"t":"2026-12-03T18:47:46.871Z","ev":"task_started","id":"music-comes-as-stems-drums-bass-chords-lead-and","title":"Music comes as stems: drums, bass, chords, lead and more on their own lanes, so parts can be dropped, brought in, reused and mixed to fit the cut","priority":"p1-high"}
+{"t":"2026-12-03T19:10:17.228Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T19:11:28.160Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T19:11:28.238Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T19:11:28.319Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T19:11:28.399Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T19:11:28.476Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T19:11:28.557Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T19:22:52.152Z","ev":"task_pending","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":"in_progress","note":"First pass shipped (c452427ab): study measured (htdemucs wins), Listen round of 20 pairs and two reels up for the user. Still open: separation inside the app's music tools, stems kept and finished per stem, timeline lanes, agent tool, 20/30/45 s reel, drum peaks for the master (acceptance 2 to 5 and 8)."}

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 3,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-03T19:11:28.556Z",
+  "updated": "2026-12-03T19:22:52.151Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -79,6 +79,10 @@
     {
       "t": "2026-12-03T19:11:28.555Z",
       "note": "Left for the next pass, in order: (1) separation inside the app's own music tools (an MLX port of htdemucs, or Demucs added to the Settings download), loaded only while splitting, measured against the light-on-memory rule; (2) compose writes the stems beside every take and produce.py finishes each stem before the sum (acceptance 2, blind pairs against today's chain); (3) the timeline lanes at Next defaults (acceptance 3); (4) read_document lists stems and sections, a tool mutes, levels, repeats or drops (acceptance 4); (5) the reel cut to 20, 30 and 45 s from one take (acceptance 5); (6) drum peaks shaped before the sum for the four stage master's loudness (acceptance 8). Rough items in the audit all belong to this task's own open items; nothing filed separately."
+    },
+    {
+      "t": "2026-12-03T19:22:52.150Z",
+      "note": "First pass shipped (c452427ab): study measured (htdemucs wins), Listen round of 20 pairs and two reels up for the user. Still open: separation inside the app's music tools, stems kept and finished per stem, timeline lanes, agent tool, 20/30/45 s reel, drum peaks for the master (acceptance 2 to 5 and 8)."
     }
   ],
   "started": "2026-12-03T18:47:46.861Z"
