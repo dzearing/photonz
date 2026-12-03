@@ -93,14 +93,23 @@ enum AgentWatchWork {
                 meant.append((entrance.lowerBound - frameMS)...(entrance.upperBound + frameMS))
             }
         }
+        // Words of a rebuilt picture come on with it, not on a beat of their own.
+        let withTheirPicture = Set(lines.compactMap { line in
+            UUID(uuidString: line.layer).flatMap {
+                VideoWatch.arrivesWithItsPicture($0, in: document, atMS: line.inMS, frameMS: frameMS) ? line.layer : nil
+            }
+        })
         var contrast: [String: (read: VideoWatch.TypeContrast, atMS: Int)] = [:]
         var slip: [String: Double] = [:]
+        // Lines that come on together are read at the same moment: one frame.
+        var typeFrames: [String: CGImage] = [:]
         let exportScale = plan.size.width / max(1, canvas.width)
         for (index, line) in lines.enumerated() {
             guard let id = UUID(uuidString: line.layer) else { continue }
             let middle = (line.inMS + line.outMS) / 2
             if contrast[line.layer] == nil,
-               let read = await typeContrast(of: id, in: document, store: editor.store, atMS: middle) {
+               let read = await typeContrast(of: id, in: document, store: editor.store, atMS: middle,
+                                             exportWidth: plan.size.width, frames: &typeFrames) {
                 contrast[line.layer] = (read, middle)
             }
             if index < mostSteadyLines, slip[line.layer] == nil,
@@ -125,7 +134,7 @@ enum AgentWatchWork {
         }?.atMS
         let drop = sections.first { $0.kind.lowercased().contains("drop") }?.inMS
 
-        let (report, moments) = VideoWatchReport.make(.init(
+        var measured = VideoWatchReport.Measured(
             fromMS: from, toMS: to, fps: plan.fps, frameMS: frameMS, timesMS: times, changes: changes, tones: tones,
             meant: meant,
             cuts: cuts.map { .init(atMS: $0.atMS, transition: $0.cut.transition?.kind.rawValue,
@@ -139,7 +148,9 @@ enum AgentWatchWork {
             cutPicturesMS: cuts.map { cut in
                 VideoWatchReport.settledMS(cutMS: cut.atMS, transitionMS: cut.cut.transition?.lengthMS ?? 0,
                                            frameMS: frameMS, entrances: entrances)
-            }))
+            })
+        measured.withTheirPicture = withTheirPicture
+        let (report, moments) = VideoWatchReport.make(measured)
         sound = nil
         let json = String(decoding: try report.encoded(), as: UTF8.self)
         guard call.pictures, !moments.isEmpty else { return Answer(content: [.text(json)]) }
@@ -180,21 +191,13 @@ enum AgentWatchWork {
     }
 
     /// A line of type drawn alone with nothing round it (no plate, no
-    /// highlight, no shadow): where its letters are.
+    /// highlight, no shadow): where its letters are. It is drawn in place,
+    /// inside its groups, so a set turned in space carries it to where the
+    /// frame draws it (`VideoWatch.lettersAlone`).
     private static func letters(of id: UUID, in document: PhotonzDocument, store: ImageStore, atMS ms: Int,
                                 scale: CGFloat) -> CGImage? {
-        var bare = document
-        bare.updateLayer(id: id) { layer in
-            layer.style.shadows = []
-            if case .text(var words) = layer.content {
-                words.plateHex = nil
-                words.plateEndHex = nil
-                words.plateGradient = nil
-                words.highlight = nil
-                layer.content = .text(words)
-            }
-        }
-        return DocumentRenderer(forStills: true).render(bare.drawn(atTimeMS: ms), store: store, only: id, scale: scale)
+        guard let alone = VideoWatch.lettersAlone(id, in: document.drawn(atTimeMS: ms)) else { return nil }
+        return DocumentRenderer(forStills: true).render(alone, store: store, scale: scale)
     }
 
     /// The coverage of each pixel of a picture drawn on clear.
@@ -203,21 +206,46 @@ enum AgentWatchWork {
         return (0..<(width * height)).map { bytes[$0 * 4 + 3] }
     }
 
+    /// How well one line reads over what the frame draws round it, read
+    /// where its letters are solid pixels (`VideoWatch.typeReadScale`): the
+    /// frame at that scale, kept for the lines read at the same moment, and
+    /// the line alone drawn only in the box round its letters.
     private static func typeContrast(of id: UUID, in document: PhotonzDocument, store: ImageStore,
-                                     atMS ms: Int) async -> VideoWatch.TypeContrast? {
-        let scale = typeWidth / max(1, document.canvasSize.width)
-        guard let frame = await AgentWork.frame(of: document, store: store, atMS: ms, scale: scale),
-              let alone = letters(of: id, in: document, store: store, atMS: ms, scale: scale) else { return nil }
+                                     atMS ms: Int, exportWidth: CGFloat,
+                                     frames: inout [String: CGImage]) async -> VideoWatch.TypeContrast? {
+        guard case .text(let words)? = document.layer(id: id)?.content else { return nil }
+        let canvas = document.canvasSize
+        let small = typeWidth / max(1, canvas.width)
+        let scale = VideoWatch.typeReadScale(fontSize: words.fontSize, canvasWidth: canvas.width,
+                                             exportWidth: exportWidth)
+        // Where the letters are, found on the small picture.
+        guard let found = letters(of: id, in: document, store: store, atMS: ms, scale: small) else { return nil }
+        let foundInk = coverage(found, width: found.width, height: found.height)
+        guard let box = VideoWatch.inkBox(foundInk, width: found.width, height: found.height, padding: 1) else {
+            return nil
+        }
+        let grow = scale / small
+        let region = CGRect(x: box.minX * grow, y: box.minY * grow, width: box.width * grow, height: box.height * grow)
+            .insetBy(dx: -8, dy: -8).integral
+        let key = "\(ms)@\(scale)"
+        if frames[key] == nil {
+            if frames.count >= 3 { frames.removeAll() }
+            frames[key] = await AgentWork.frame(of: document, store: store, atMS: ms, scale: scale)
+        }
+        guard let whole = frames[key] else { return nil }
+        let within = region.intersection(CGRect(x: 0, y: 0, width: whole.width, height: whole.height))
+        guard !within.isNull, within.width >= 1, within.height >= 1,
+              let frame = whole.cropping(to: within),
+              let bare = VideoWatch.lettersAlone(id, in: document.drawn(atTimeMS: ms)),
+              let alone = DocumentRenderer(forStills: true).render(bare, store: store, scale: scale, region: within)
+        else { return nil }
         let width = frame.width, height = frame.height
         guard alone.width == width, alone.height == height else { return nil }
         // Small type: a cap height under 3% of the picture's height.
-        var small = false
-        if case .text(let words)? = document.layer(id: id)?.content {
-            small = words.fontSize * 0.7 < document.canvasSize.height * 0.03
-        }
+        let smallType = words.fontSize * 0.7 < canvas.height * 0.03
         return VideoWatch.typeContrast(frame: rgba(frame, width: width, height: height),
                                        ink: coverage(alone, width: width, height: height),
-                                       width: width, height: height, small: small)
+                                       width: width, height: height, small: smallType)
     }
 
     /// How far the letters of a line slip against one another while it holds

@@ -261,6 +261,47 @@ struct VideoWatchTests {
         #expect(VideoWatch.textShown(in: doc).map(\.id) == [shown.id])
     }
 
+    @Test("Words of a rebuilt picture come on with it; a title's own line, or a word keyed in later, comes on by itself")
+    func arrivesWithItsPicture() throws {
+        let words = TextContent(string: "Capture Shortcuts", fontName: "SF Pro", fontSize: 13, colorHex: "#FFFFFF")
+        let box = CGRect(x: 20, y: 20, width: 140, height: 20)
+        let word = Layer(name: "Word", content: .text(words), frame: box)
+        var later = Layer(name: "Later", content: .text(words), frame: box.offsetBy(dx: 0, dy: 40))
+        later.time = LayerTime(inMS: 2400, outMS: 4000)
+        let plate = Layer(name: "Plate", content: .image(ImageRef(pixelSize: CGSize(width: 400, height: 300))),
+                          frame: CGRect(x: 0, y: 0, width: 400, height: 300))
+        var set = Layer(name: "Pieces", content: .group(GroupContent(children: [plate, word, later])),
+                        frame: CGRect(x: 100, y: 0, width: 0, height: 0))
+        set.time = LayerTime(inMS: 1200, outMS: 4000)
+        var headline = Layer(name: "Headline", content: .text(words), frame: box)
+        headline.time = LayerTime(inMS: 1200, outMS: 4000)
+        var titleLine = Layer(name: "Title line", content: .text(words), frame: box)
+        var title = Layer(name: "Title", content: .group(GroupContent(children: [titleLine])),
+                          frame: CGRect(x: 0, y: 400, width: 0, height: 0))
+        title.time = LayerTime(inMS: 1200, outMS: 4000)
+        titleLine = title.children[0]
+        let doc = PhotonzDocument(canvasSize: CGSize(width: 800, height: 600), layers: [set, headline, title])
+        #expect(VideoWatch.arrivesWithItsPicture(word.id, in: doc, atMS: 1200, frameMS: 33))
+        #expect(VideoWatch.arrivesWithItsPicture(word.id, in: doc, atMS: 1230, frameMS: 33))
+        #expect(!VideoWatch.arrivesWithItsPicture(later.id, in: doc, atMS: 2400, frameMS: 33))
+        #expect(!VideoWatch.arrivesWithItsPicture(headline.id, in: doc, atMS: 1200, frameMS: 33))
+        #expect(!VideoWatch.arrivesWithItsPicture(titleLine.id, in: doc, atMS: 1200, frameMS: 33))
+        // A word of the set that fades in on its own, a second in, is placed.
+        #expect(!VideoWatch.arrivesWithItsPicture(word.id, in: doc, atMS: 2200, frameMS: 33))
+    }
+
+    @Test("A line that comes on with its picture is never off the beat; the same line placed by itself is")
+    func withItsPictureIsNotOffTheBeat() {
+        var m = AgentWatchTests.measured(faults: false)
+        m.lines[0].inMS = 1120
+        let placed = VideoWatchReport.make(m).report
+        #expect(placed.problems.joined().contains("off the beat"))
+        m.withTheirPicture = [m.lines[0].layer]
+        let withSet = VideoWatchReport.make(m).report
+        #expect(!withSet.problems.joined().contains("off the beat"), "\(withSet.problems.joined(separator: " | "))")
+        #expect(withSet.text[0].onBeat == nil)
+    }
+
     // MARK: Type against what is behind it
 
     /// A 40x20 frame of `ground`, with white type (a block of ink) in the
@@ -297,6 +338,29 @@ struct VideoWatchTests {
         #expect(onPhoto.typical > 3)
         #expect(!onPhoto.passes)
         #expect(VideoWatch.contrast(1, 0) == 21)
+    }
+
+    @Test("Where the ink is: its box, padded and kept on the picture; none for a blank picture")
+    func inkBox() throws {
+        var ink = [UInt8](repeating: 0, count: 40 * 20)
+        for y in 6..<10 { for x in 12..<20 { ink[y * 40 + x] = 255 } }
+        ink[2 * 40 + 3] = 40
+        #expect(VideoWatch.inkBox(ink, width: 40, height: 20) == CGRect(x: 12, y: 6, width: 8, height: 4))
+        #expect(VideoWatch.inkBox(ink, width: 40, height: 20, padding: 4) == CGRect(x: 8, y: 2, width: 16, height: 12))
+        #expect(VideoWatch.inkBox(ink, width: 40, height: 20, padding: 30) == CGRect(x: 0, y: 0, width: 40, height: 20))
+        #expect(VideoWatch.inkBox([UInt8](repeating: 0, count: 800), width: 40, height: 20) == nil)
+    }
+
+    @Test("Type is read where its letters are solid pixels: big type at the small size, small type larger, never past twice the export")
+    func typeReadScale() {
+        // A 1920 wide video, exported at 1920.
+        #expect(VideoWatch.typeReadScale(fontSize: 120, canvasWidth: 1920, exportWidth: 1920) == 640.0 / 1920)
+        #expect(VideoWatch.typeReadScale(fontSize: 40, canvasWidth: 1920, exportWidth: 1920) == 1)
+        #expect(VideoWatch.typeReadScale(fontSize: 19, canvasWidth: 1920, exportWidth: 1920) == 2)
+        #expect(VideoWatch.typeReadScale(fontSize: 11, canvasWidth: 1920, exportWidth: 1920) == 2)
+        #expect(VideoWatch.typeReadScale(fontSize: 2, canvasWidth: 1920, exportWidth: 1920) == 2)
+        // A 4K canvas exported at 1920 reads at the export's own scale and twice it.
+        #expect(VideoWatch.typeReadScale(fontSize: 30, canvasWidth: 3840, exportWidth: 1920) == 1)
     }
 
     @Test("Black type on white passes, and a plate behind white type on white rescues it")

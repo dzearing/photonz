@@ -348,6 +348,25 @@ public enum VideoWatch {
         return time.inMS...(time.inMS + max(0, document.titleArrivalMS(layerID: timed)))
     }
 
+    /// Whether a line of type comes on at `inMS` only because the picture it
+    /// is part of does: a word of a screenshot rebuilt as pieces, which has
+    /// no time of its own and arrives, within a frame, with the group holding
+    /// it and the picture in it. That arrival is the picture's, so it is
+    /// never a line of type placed off the beat. A line with its own time, a
+    /// title's line (its group holds no picture), or a word of the set that
+    /// comes on later by its own key is placed, and is judged.
+    public static func arrivesWithItsPicture(_ id: UUID, in document: PhotonzDocument, atMS inMS: Int,
+                                             frameMS: Int) -> Bool {
+        guard let line = document.layer(id: id), line.time == nil,
+              let carrierID = document.ancestorIDs(of: id).first(where: { document.layer(id: $0)?.time != nil }),
+              let carrier = document.layer(id: carrierID), let time = carrier.time,
+              abs(inMS - time.inMS) <= frameMS else { return false }
+        return carrier.selfAndDescendants.contains { piece in
+            if case .image = piece.content { return true }
+            return false
+        }
+    }
+
     /// Whether a line's letters are keyed to move against one another (its
     /// spacing, weight, width or line height), so their slipping is the
     /// design rather than jitter.
@@ -409,6 +428,89 @@ public enum VideoWatch {
             self.typical = typical
             self.bar = bar
         }
+    }
+
+    /// A moment of the document (`drawn(atTimeMS:)`) with one line of type
+    /// left to draw and nothing round it (no plate, no highlight, no shadow,
+    /// no light): what says where its letters are in the frame.
+    ///
+    /// The line stays IN PLACE, inside every group it sits in, and only what
+    /// those groups draw of their own is taken away (a background, a shadow),
+    /// so a group turned in space still carries it. A screenshot rebuilt as
+    /// pieces and pulled apart is a set swung round with every word lifted off
+    /// it; drawn on its own, a word lost the swing and landed where the frame
+    /// has none of its letters, and every word read 1.0:1. Nil for a layer
+    /// not in the document.
+    public static func lettersAlone(_ id: UUID, in shown: PhotonzDocument) -> PhotonzDocument? {
+        var found = false
+        func keep(_ layers: [Layer]) -> [Layer] {
+            layers.map { original in
+                var layer = original
+                if layer.id == id {
+                    found = true
+                    layer.isVisible = true
+                    layer.style.shadows = []
+                    if case .text(var words) = layer.content {
+                        words.plateHex = nil
+                        words.plateEndHex = nil
+                        words.plateGradient = nil
+                        words.highlight = nil
+                        layer.content = .text(words)
+                    }
+                    return layer
+                }
+                let before = found
+                if layer.isGroup { layer.children = keep(layer.children) }
+                if found && !before, case .group(var group) = layer.content {
+                    // Round the line: it carries it, and draws nothing itself.
+                    group.background = nil
+                    layer.content = .group(group)
+                    layer.style.shadows = []
+                } else {
+                    layer.isVisible = false
+                }
+                return layer
+            }
+        }
+        var alone = shown
+        alone.layers = keep(shown.layers)
+        alone.light = nil
+        return found ? alone : nil
+    }
+
+    /// The tallest a capital needs to be, in pixels, for a line's letters to
+    /// have solid pixels in them: read smaller, a stroke is thinner than a
+    /// pixel, every letter pixel is partly ground, and light type on a dark
+    /// panel read 3:1 where the file shows 5.5:1.
+    public static let readCapPixels: CGFloat = 16
+
+    /// The scale a line of type is read at: the small size the frames are
+    /// watched at when its capitals are big enough there, else the export's
+    /// own size, else twice it (no larger, so a line of tiny type is read
+    /// as the file can show it, sharpened once).
+    public static func typeReadScale(fontSize: CGFloat, canvasWidth: CGFloat, exportWidth: CGFloat) -> CGFloat {
+        let width = max(1, canvasWidth)
+        let export = exportWidth / width
+        let ladder = [min(640 / width, export), export, export * 2]
+        return ladder.first { fontSize * 0.7 * $0 >= readCapPixels } ?? export * 2
+    }
+
+    /// The box round the ink in a picture of one line drawn alone (one value
+    /// a pixel, its coverage), `padding` pixels bigger on every side and
+    /// kept on the picture, in pixels from the top left. Nil when nothing is
+    /// drawn.
+    public static func inkBox(_ ink: [UInt8], width: Int, height: Int, padding: Int = 0) -> CGRect? {
+        var minX = width, minY = height, maxX = -1, maxY = -1
+        for y in 0..<height {
+            for x in 0..<width where ink[y * width + x] >= 128 {
+                minX = min(minX, x); maxX = max(maxX, x)
+                minY = min(minY, y); maxY = max(maxY, y)
+            }
+        }
+        guard maxX >= 0 else { return nil }
+        let left = max(0, minX - padding), top = max(0, minY - padding)
+        let right = min(width, maxX + 1 + padding), bottom = min(height, maxY + 1 + padding)
+        return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 
     /// Display type (a title, a headline) reads at 3 to 1; small type needs 4.5 (WCAG).

@@ -1258,6 +1258,34 @@ public final class DocumentRenderer: @unchecked Sendable {
         return context.createCGImage(output.cropped(to: extent), from: extent)
     }
 
+    /// One region of the composite at `scale`: the pixels `region` covers
+    /// (output pixels, from the top left) of the picture
+    /// `render(_:store:scale:)` makes, and only those drawn. Reading a line
+    /// of type at twice the export's size needs a few hundred pixels round
+    /// its letters, not the whole frame at that size. Nil for a region off
+    /// the picture or of no size.
+    public func render(_ document: PhotonzDocument, store: ImageStore, scale: CGFloat,
+                       region: CGRect) -> CGImage? {
+        guard scale > 0, scale.isFinite else { return nil }
+        let extent = CGRect(x: 0, y: 0,
+                            width: (document.canvasSize.width * scale).rounded(),
+                            height: (document.canvasSize.height * scale).rounded())
+        let wanted = region.integral.intersection(extent)
+        guard !wanted.isNull, wanted.width >= 1, wanted.height >= 1 else { return nil }
+        let output: CIImage?
+        if scale == 1 {
+            output = compositeImage(document, store: store)
+        } else {
+            var magnified = document.magnified(by: scale)
+            magnified.canvasSize = extent.size
+            output = compositeImage(magnified, store: store, contentScale: scale)
+        }
+        guard let output else { return nil }
+        // Core Image counts up from the bottom.
+        let flipped = CGRect(x: wanted.minX, y: extent.height - wanted.maxY, width: wanted.width, height: wanted.height)
+        return context.createCGImage(output.cropped(to: flipped), from: flipped)
+    }
+
     /// The composite at `scale` drawn straight into `buffer`, over black and
     /// in sRGB: one frame of a video file, written where the encoder reads it.
     ///

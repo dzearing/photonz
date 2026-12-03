@@ -351,6 +351,10 @@ extension VideoWatchReport {
         /// By layer id: the line's contrast and the moment it was read at.
         public var contrast: [String: (read: VideoWatch.TypeContrast, atMS: Int)]
         public var slip: [String: Double]
+        /// Lines that come on only because the picture they are part of does
+        /// (`VideoWatch.arrivesWithItsPicture`): their arrival is not judged
+        /// against the beat.
+        public var withTheirPicture: Set<String> = []
         /// The mix over the stretch, its clock starting at `fromMS`.
         public var sound: VideoWatch.Sound?
         /// Where the reveal is on the document's clock, if anywhere.
@@ -407,7 +411,7 @@ extension VideoWatchReport {
         }
         let lines: [Line] = m.lines.map { line in
             let contrast = m.contrast[line.layer]
-            let beat = line.inMS > m.fromMS ? judge(line.inMS) : nil
+            let beat = line.inMS > m.fromMS && !m.withTheirPicture.contains(line.layer) ? judge(line.inMS) : nil
             return Line(layer: line.layer, text: line.text, inSeconds: s(line.inMS), outSeconds: s(line.outMS),
                         onScreenSeconds: tidy(line.seconds), needsSeconds: tidy(line.secondsToRead),
                         // A line cut by either end of the stretch may be up long enough.
