@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 8,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.351Z",
-  "updated": "2026-12-03T10:38:22.502Z",
+  "updated": "2026-12-03T12:08:03.046Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'rather than showing screenshots of the thing, they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc.'\n\nWhat exists (checked, not run): Separate into Layers (Sources/PhotonzCore/AppCommands.swift:838, needs a picture layer) splits a picture; find_elements and the redline code read element boxes off pixels; layers turn about X and Y and sit at a depth under one camera (Space3D.swift, SceneCamera). Not found: no capture of another app's accessibility tree in Sources (grep AXUIElement only hits Photonz's own playtest/catalog code), no rebuild of words as editable text from a capture. Vision text recognition is already used elsewhere in the app (redline, OCR); reuse it.\n\nThe study audit queue/audits/2026-12-01-product-shots-study.md row 9 says the references show 'simplified UI, bigger type, perfectly sharp at any angle' and called it content, not a feature; the user now says it is the feature. Traps: do not fake it by cutting the screenshot into rectangles (still blurry when enlarged, words not editable); do not hard-code any one app's layout; fonts not on the Mac fall back to SF Pro and say so. Accessibility needs the Accessibility grant: ask once per launch at most (memory: no permission prompt loops), and fall back to pixels when denied. Pairs with photonz-renders-a-lit-scene-one-light-real-shado (the pieces are what gets lit) and feeds every-reel-lab-ad-shows-its-references-beside-it (our own material).",
@@ -142,11 +142,28 @@
     {
       "t": "2026-12-03T10:38:22.501Z",
       "note": "Pass 4 shipped b7219c2a3: Pull Apart in layers (answers the user's reel note), live-window structure kept on a video timeline, reel remade carrying a whole card. Still open on the checklist: editor capture to 90% real text (85.1%), light-on-dark weight."
+    },
+    {
+      "t": "2026-12-03T10:50:24.721Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T12:07:52.223Z",
+      "note": "Pass 5: Rebuild as Pieces reads the whole capture once (TextReader.readLines, Vision, retried like a run read) and each line read acts as a weaker witness than a window's labels (ScreenStructure.read / addingReadLines / runs(_:withReadLines:)): adds a line no run touches (Fill beside its checkbox), grows the ONE run inside it sideways only (Position & Size's missed P; growing down took in the slider under 100%), takes a label off the taller thumbnail the sweep joined it to (Background), and gives a run its words when it is too small to read alone (0°). A leading dot or bullet is cut off the line by the recogniser's own character box, a chevron by the icon split, before it touches a run (a first try that let lines join runs dropped the web app to 32.6% and swallowed status dots). Real text editor/Settings/web 85.1/93.6/95.4% -> 95.9/93.6/95.7% (71/74, 44/47, 332/347); live Settings unchanged 49/49, line-up 0.638; edges at 3x 1.48-1.55 px on 8 of 9 samples (the 9th is toolbar glyphs, an icon); 1x error 0.65/1.9/4.73. Rebuild +0.5 s. Tests: ScreenStructureTests (+7), AppWindowSeparateFixtureTests linesThePageReadsBringOutTheLabelsTheSweepMissed. Walks rebuild-as-pieces-walk and rebuild-a-live-window-walk ok at Next defaults. Full suite green. Audit queue/audits/2026-12-03-rebuild-reads-every-line.json."
+    },
+    {
+      "t": "2026-12-03T12:07:52.325Z",
+      "note": "Chose to read the page only in Rebuild as Pieces over also in Separate into Layers, because Rebuild is the command that promises words as text and Separate is the quick one. Chose closing this task over another pass for weight: every number on the checklist is met; the weight remainder (headings come back Medium/Regular where the window draws Semibold, grey hints on dark come back Bold) is filed as ONE p2, rebuilt-words-come-back-in-the-weight-the-window. Left rough, logged not filed: Border 2's Width loses the page font vote; Settings shortcut glyphs and dotted spaced-capital section labels on the web app stay pictures. Main's red CI (ZoomGlideTests, slice 3) is owned by main-goes-green-again-the-slow-zoom-glide-tests, untouched here."
+    },
+    {
+      "t": "2026-12-03T12:08:03.044Z",
+      "note": "Pass 5 (00c6bbf34): Rebuild as Pieces reads the whole page and uses each line read to add, grow or free runs. Real text editor/Settings/web 95.9/93.6/95.7% (bar 90), edges at 3x about 1.5 px vs capture 4.4-4.7, 1x error 0.65/1.9/4.73; live Settings 100%. Walks rebuild-as-pieces-walk and rebuild-a-live-window-walk ok at Next defaults; full suite green. Audit queue/audits/2026-12-03-rebuild-reads-every-line.json. Weight matching left as p2 rebuilt-words-come-back-in-the-weight-the-window."
     }
   ],
-  "started": "2026-12-03T08:59:40.228Z",
+  "started": "2026-12-03T10:50:24.720Z",
   "walks": [
     "rebuild-as-pieces-walk",
     "rebuild-a-live-window-walk"
-  ]
+  ],
+  "completed": "2026-12-03T12:08:03.045Z"
 }
