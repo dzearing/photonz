@@ -21228,3 +21228,15 @@
 {"t":"2026-12-03T13:37:19.868Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":350,"to":360}
 {"t":"2026-12-03T13:37:35.036Z","ev":"task_created","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu","priority":"p2-normal","title":"A note you leave on a finished task's reel is turned into work the same hour"}
 {"t":"2026-12-03T13:37:56.743Z","ev":"triage","summary":"addendum: filed 2 (the user reel note on the closed framing task as p1 user, a loop task so notes on closed tasks are filed automatically), p1 renumbered again"}
+{"t":"2026-12-03T13:38:13.551Z","ev":"task_started","id":"a-transition-between-framed-recordings-never-fla","title":"A transition between framed recordings never flashes the previous card","priority":"p1-high"}
+{"t":"2026-12-03T14:10:22.069Z","ev":"task_note","id":"a-push-between-enlarged-or-cropped-clips-slides"}
+{"t":"2026-12-03T14:24:34.511Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T14:25:40.704Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
+{"t":"2026-12-03T14:25:40.784Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
+{"t":"2026-12-03T14:25:40.862Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
+{"t":"2026-12-03T14:25:40.940Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
+{"t":"2026-12-03T14:25:41.017Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
+{"t":"2026-12-03T14:25:41.095Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
+{"t":"2026-12-03T14:25:41.174Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
+{"t":"2026-12-03T14:25:41.252Z","ev":"task_walks","id":"a-transition-between-framed-recordings-never-fla","walks":["a-recording-framed-on-a-backdrop-walk"]}
+{"t":"2026-12-03T14:26:17.925Z","ev":"task_done","id":"a-transition-between-framed-recordings-never-fla","from":"in_progress","note":"Shipped in c391140d0: framed cards in one box share one tilt through a transition (Layer.oneCard), the dissolve shortcut needs equal turns, and Floating 3D drift alternates per clip so a cut keeps the tilt. Reproduced first on main (2 card outlines and a 55 pt jolt at the cut); after: 1 outline, no jolt, all five looks x cut/dissolve/blur through/push/wipe (FramedCardHandoverTests), checked in probe frames and an exported file. Reels remade beside the old one; user's note answered in the log. Scripts/test.sh green; walk a-recording-framed-on-a-backdrop-walk ok."}

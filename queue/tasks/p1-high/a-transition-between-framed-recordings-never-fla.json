@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:37:11.926Z",
-  "updated": "2026-12-03T13:37:18.410Z",
+  "updated": "2026-12-03T14:26:17.924Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User note 2026-12-03 02:03Z on the reel 'Floating 3D at full size' (queue/reels/2026-12-02-floating-3d-at-full-size.mp4, made by screen-recordings-sit-on-a-designed-backdrop-no, done): 'there is a huge glitch around 4s where the transition momentarily shows some part of the previous content which then jarringly disappears.' Their screenshot: /Users/dzearing/Pictures/Screenshots/Screenshot 2026-12-02 at 18.03.09.png (at 0:04 of 0:08: a blurred framed card, and behind it a second card edge, blue on the left and olive on the right, at a different tilt from the front card). The note was logged on the closed framing task at 02:03Z and nobody read it; the daily digest found it on 2026-12-03. Not reproduced by triage. Suspects to check first: the framing card (Frame look with Floating 3D) drawn per clip while a transition draws both clips, so the outgoing clip's card keeps its own turn; the backdrop spanning the edit drawn once vs per clip. Related, different fault: a-push-between-enlarged-or-cropped-clips-slides (black band on a push between zoomed clips).",
@@ -32,6 +32,51 @@
     {
       "t": "2026-12-03T13:37:18.409Z",
       "note": "seq 15 -> 20"
+    },
+    {
+      "t": "2026-12-03T13:38:13.546Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T14:25:40.702Z",
+      "note": "Reproduced 2026-12-03 on today's main in the probe (Scripts/framed-handover-drill.mjs, the reel's own edit): through the 0.8 s blur through at 4 s two card outlines stand at once, the incoming card at tilt 4/-10 and the outgoing at 8/-4 behind it at full strength, and the outgoing one vanishes in one frame at 4.4 s. Sheets: queue/audits/2026-12-03-framed-transition/before-reel-3.4-to-4.6s.jpg (the old reel) and before-probe-blur-through-3.4-to-4.6s.jpg (today's build), matching the user's screenshot."
+    },
+    {
+      "t": "2026-12-03T14:25:40.782Z",
+      "note": "Cause: two framed clips sit in the same box, so Layer.crossFaded took its shortcut for two shots in one box (outgoing kept whole, incoming laid over at its share). That shortcut only compared box and 2D transform, not the 3D tilt, and Floating 3D gives each clip its own drift keys, so the outgoing card's edges showed past the incoming one until it was dropped at the end. A hard cut also jumped the tilt from 8/-4 to 4/-10 (every clip drifted the same way)."
+    },
+    {
+      "t": "2026-12-03T14:25:40.860Z",
+      "note": "Fix (PhotonzCore): Layer.oneCard gives two shots in one box that are turned differently ONE tilt, blended outgoing to incoming over the transition (dissolve, blur through, push, wipe; depth kinds keep their own); crossFaded's shortcut now also needs equal turns; every other recording on a track drifts back the other way (recordingsDriftingBack, used by frameRecordings and setFramingInset) so the tilt meets at each cut. Tests first: FramedCardHandoverTests (failed 80 ways before, green after)."
+    },
+    {
+      "t": "2026-12-03T14:25:40.938Z",
+      "note": "Measured bar (FramedCardHandoverTests.measuredBar, 30 fps, 3.4 to 4.6 s, card corners as drawn): before, Floating 3D dissolve/blur through/wipe 2 outlines at once and a 55.1 pt corner jolt, hard cut a 56.6 pt jolt; after, 1 outline and 0.0 pt jolt for every look (all five) and cut, dissolve, blur through, push, wipe; biggest corner step 0.3 pt a frame (push 4.6 pt, its perspective while sliding, smooth). Numbers in queue/audits/2026-12-03-framed-transition/measured-bar.txt. Looked at the pictures: after-probe-blur-through, after-dissolve, after-cut, after-push sheets and the export sheet each show one card through the cut, no edge behind it, no snap; before-after-at-4.0-and-4.37s.jpg shows the stray olive/blue edge on the left (before) and none on the right (after)."
+    },
+    {
+      "t": "2026-12-03T14:25:41.015Z",
+      "note": "Answer to the USER NOTE on 'Floating 3D at full size' (glitch at ~4 s): reproduced, it was the previous clip's card kept whole behind the new one at a different tilt, then dropped in one frame. Fixed; remade reel 'Floating 3D at full size, remade' and 'Floating 3D handover, before (left) and after (right)' are on the Reels page beside the old one."
+    },
+    {
+      "t": "2026-12-03T14:25:41.093Z",
+      "note": "Chose sharing one blended tilt over letting each card keep its own and fading both, because two framed cards in one box are one card to the eye: fading both would show the backdrop through the card mid-transition and still put two outlines on screen. Chose alternating drift direction per clip over one drift for the whole edit because the drift lives as keys on each clip (read_document shows them) and alternating keeps that model."
+    },
+    {
+      "t": "2026-12-03T14:25:41.172Z",
+      "note": "left rough (folded, not filed): push windows cut tilted corners with a straight edge, logged on a-push-between-enlarged-or-cropped-clips-slides; drift direction is set when the look is chosen, so a clip reordered later keeps its old direction until a look is chosen again (logged here, did not clear the bar: a person sees it only after reordering framed clips and re-choosing fixes it); main's CI red is ZoomGlideTests/SceneLightGlideTests, logged on main-goes-green-again-the-slow-zoom-glide-tests."
+    },
+    {
+      "t": "2026-12-03T14:25:41.250Z",
+      "note": "owns these walks: a-recording-framed-on-a-backdrop-walk"
+    },
+    {
+      "t": "2026-12-03T14:26:17.922Z",
+      "note": "Shipped in c391140d0: framed cards in one box share one tilt through a transition (Layer.oneCard), the dissolve shortcut needs equal turns, and Floating 3D drift alternates per clip so a cut keeps the tilt. Reproduced first on main (2 card outlines and a 55 pt jolt at the cut); after: 1 outline, no jolt, all five looks x cut/dissolve/blur through/push/wipe (FramedCardHandoverTests), checked in probe frames and an exported file. Reels remade beside the old one; user's note answered in the log. Scripts/test.sh green; walk a-recording-framed-on-a-backdrop-walk ok."
     }
-  ]
+  ],
+  "started": "2026-12-03T13:38:13.545Z",
+  "walks": [
+    "a-recording-framed-on-a-backdrop-walk"
+  ],
+  "completed": "2026-12-03T14:26:17.923Z"
 }
