@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 8,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.351Z",
-  "updated": "2026-12-03T04:09:34.808Z",
+  "updated": "2026-12-03T04:09:52.550Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'rather than showing screenshots of the thing, they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc.'\n\nWhat exists (checked, not run): Separate into Layers (Sources/PhotonzCore/AppCommands.swift:838, needs a picture layer) splits a picture; find_elements and the redline code read element boxes off pixels; layers turn about X and Y and sit at a depth under one camera (Space3D.swift, SceneCamera). Not found: no capture of another app's accessibility tree in Sources (grep AXUIElement only hits Photonz's own playtest/catalog code), no rebuild of words as editable text from a capture. Vision text recognition is already used elsewhere in the app (redline, OCR); reuse it.\n\nThe study audit queue/audits/2026-12-01-product-shots-study.md row 9 says the references show 'simplified UI, bigger type, perfectly sharp at any angle' and called it content, not a feature; the user now says it is the feature. Traps: do not fake it by cutting the screenshot into rectangles (still blurry when enlarged, words not editable); do not hard-code any one app's layout; fonts not on the Mac fall back to SF Pro and say so. Accessibility needs the Accessibility grant: ask once per launch at most (memory: no permission prompt loops), and fall back to pixels when denied. Pairs with photonz-renders-a-lit-scene-one-light-real-shado (the pieces are what gets lit) and feeds every-reel-lab-ad-shows-its-references-beside-it (our own material).",
@@ -114,6 +114,10 @@
     {
       "t": "2026-12-03T04:09:34.807Z",
       "note": "STILL OPEN (task stays pending): (1) editor capture to 90% real text (85.1% pixel capture; misses are a bold heading, labels on thumbnails/sliders, chrome on gradients); (2) reel remake carrying a card; (3) light-on-dark weight. Left rough, not filed (logged here): only a clicked window keeps a structure (dragged region, full screen and Option bare shot do not); a card with an unlifted divider or switch comes out as pixels in its own corners rather than a shape."
+    },
+    {
+      "t": "2026-12-03T04:09:52.549Z",
+      "note": "Pass 3 shipped capture-time accessibility structure (deff4118a): Settings live shot 100% real text vs 86% without, dark cards lifted. Still open: editor capture to 90% real text (85.1%), reel remake carrying a card, light-on-dark weight."
     }
   ],
   "started": "2026-12-03T01:59:53.603Z",
