@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-03T19:22:52.151Z",
+  "updated": "2026-12-03T20:51:51.688Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -83,7 +83,34 @@
     {
       "t": "2026-12-03T19:22:52.150Z",
       "note": "First pass shipped (c452427ab): study measured (htdemucs wins), Listen round of 20 pairs and two reels up for the user. Still open: separation inside the app's music tools, stems kept and finished per stem, timeline lanes, agent tool, 20/30/45 s reel, drum peaks for the master (acceptance 2 to 5 and 8)."
+    },
+    {
+      "t": "2026-12-03T19:23:20.133Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T20:03:04.615Z",
+      "note": "owns these walks: music-comes-in-stems-walk"
+    },
+    {
+      "t": "2026-12-03T20:13:48.587Z",
+      "note": "Pass 2 (43212f2ea): separation inside the app's music tools with demucs-mlx (MIT, htdemucs ported to MLX, no Torch): bleed vs Torch within 0.8 dB on the 4 study takes, 0.42 s per 30 s take, server peak 6.4 GB unchanged; stem files sum to the take's file with 0 sample difference on 4 real takes. Installed as an add-on with its own stamp (old builds keep working); an existing install fetches it on its first make_music (did so here inside the 48 s make). Layer.soundStems plays in place of the take in the one mix plan (player and export agree); export headroom reads stems as their share of the take (StemsMixdownTests fails without it). set_sound stem/muted/soloed; read_document lists stems. Walk music-comes-in-stems-walk green: exported sound fit to the stem files reads drums 0.00 before 0:08 and 0.63 to 0.66 after, bass 0.00, chords 0.67; a preset with no stems under the same talk exports at 0.62 of its file, so stems are not quieter."
+    },
+    {
+      "t": "2026-12-03T20:51:51.530Z",
+      "note": "Pass 2, lanes (e34ef2f45): a stemmed music clip opens into a lane per stem under its track's arrow, open by default. Chose open over Final Cut's closed-until-asked because stems you cannot see do not get used, and the speed curve and key lanes already open this way. Each lane: name, mute, solo (pressed by the hand in the walk), waveform, level line with agent-keyed points, drag for the stem fader. Walk music-comes-in-stems-walk green twice; neighbours make-music-for-an-edit, the-speed-curve-shows-under-a-clip and music-parts-on-the-timeline green; full suite green. Audit queue/audits/2026-12-03-music-stems-in-the-app.json, reel on the Reels page. Pictures looked at: lanes-1 (drums line at the floor to 0:08, bass faint and muted, chords full) and lanes-2 (chords S lit, drums and bass faint)."
+    },
+    {
+      "t": "2026-12-03T20:51:51.609Z",
+      "note": "Still open, in order: (1) adding and moving level points by hand on a stem lane (only the fader and the agent key them now); (2) the production chain finishing each stem before the sum, with blind pairs against today's chain (acceptance 2); (3) repeating, removing or moving bars and sections keeping every stem together, with a seam measure (rest of acceptance 3); (4) a tool that repeats or drops a section (rest of acceptance 4); (5) the reel cut to 20, 30 and 45 s from one take (acceptance 5) and its Listen pairs (acceptance 6); (6) drum peaks shaped before the sum for the four stage master (acceptance 8). Left rough, not filed: the export of the long talk with music carries almost none of the talk's own sound (fit coefficient 0.02); seen with a preset and no stems too, so it is not stems; not reproduced as a bug beyond that one fit, so recorded here only."
+    },
+    {
+      "t": "2026-12-03T20:51:51.687Z",
+      "note": "Pass 2 shipped (43212f2ea, e34ef2f45): stems made inside the app, played and exported per stem, lanes with mute, solo and level, set_sound stem for agents. Acceptance 2, 5, 6 and 8 and part of 3 and 4 still open."
     }
   ],
-  "started": "2026-12-03T18:47:46.861Z"
+  "started": "2026-12-03T19:23:20.132Z",
+  "walks": [
+    "music-comes-in-stems-walk"
+  ]
 }

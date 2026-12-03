@@ -21280,3 +21280,11 @@
 {"t":"2026-12-03T19:11:28.476Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
 {"t":"2026-12-03T19:11:28.557Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
 {"t":"2026-12-03T19:22:52.152Z","ev":"task_pending","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":"in_progress","note":"First pass shipped (c452427ab): study measured (htdemucs wins), Listen round of 20 pairs and two reels up for the user. Still open: separation inside the app's music tools, stems kept and finished per stem, timeline lanes, agent tool, 20/30/45 s reel, drum peaks for the master (acceptance 2 to 5 and 8)."}
+{"t":"2026-12-03T19:23:20.137Z","ev":"task_started","id":"music-comes-as-stems-drums-bass-chords-lead-and","title":"Music comes as stems: drums, bass, chords, lead and more on their own lanes, so parts can be dropped, brought in, reused and mixed to fit the cut","priority":"p1-high"}
+{"t":"2026-12-03T19:23:45.265Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T20:03:04.618Z","ev":"task_walks","id":"music-comes-as-stems-drums-bass-chords-lead-and","walks":["music-comes-in-stems-walk"]}
+{"t":"2026-12-03T20:13:48.589Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T20:51:51.532Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T20:51:51.611Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T20:51:51.689Z","ev":"task_pending","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":"in_progress","note":"Pass 2 shipped (43212f2ea, e34ef2f45): stems made inside the app, played and exported per stem, lanes with mute, solo and level, set_sound stem for agents. Acceptance 2, 5, 6 and 8 and part of 3 and 4 still open."}
+{"t":"2026-12-03T20:52:10.197Z","ev":"task_created","id":"find-out-whether-a-video-export-with-music-under","priority":"p2-normal","title":"Find out whether a video export with music under a recording drops the recording's own voice"}
