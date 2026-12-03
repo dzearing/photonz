@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-03T02:09:18.566Z",
+  "updated": "2026-12-03T05:14:04.473Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -20,7 +20,8 @@
     "An agent reaches it: read_document lists a track's stems and sections, and a tool mutes, levels, repeats or drops a stem over a stretch or a section over the whole band.",
     "The reel's arrangement uses it: the energy plan (open, build, hit, breakdown, lift) is played by bringing stems in and out instead of filtering one stream, and a cue re-cut to a different length by repeating or dropping whole bars. Measured bar today's track fails: on a reel cut to 20, 30 and 45 s from one take, the hit lands on the reveal within 20 ms, nothing jumps (reel-music-is-never-muffled-and-never-jumps), and the open has no drums in its stem levels while the hit has every stem.",
     "A reel on the Reels page and pairs on the Listen page: the same edit scored as one stream and as stems, plus a 30 s cue stretched to 45 s by reusing bars.",
-    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
+    "The drum stem's peaks are shaped before the sum so the four stage master reaches every genre's reference loudness (production.py match: loudness inside 0.5 LU on the 13 request set, 7/13 on 2026-12-02) with every planned hit's rise kept within 1 LU."
   ],
   "log": [
     {
@@ -30,6 +31,10 @@
     {
       "t": "2026-12-03T02:09:18.565Z",
       "note": "seq 265 -> 12"
+    },
+    {
+      "t": "2026-12-03T05:14:04.472Z",
+      "note": "From mastering-matched-to-the-genre-s-references-one (2026-12-02): the four stage master stops short of its genre's reference loudness on 6 genres (energetic 4.0 LU, epic 3.3, electronic 2.1, fun 1.6, dark epic 1.5, emotional 1.0) because the generated hits' drum peaks stand too far over their body: limiting further flattens the hit (energetic hit over build 4.4 -> 0.5 LU at -10.1 LUFS). With drums on their own stem, their peaks can be shaped before the sum. Measure: Scripts/music-score/production.py master <raw set> <out>; match <out>/four --made <raw set>/made.json."
     }
   ]
 }

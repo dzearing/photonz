@@ -9,8 +9,10 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:43:36.848Z",
-  "updated": "2026-12-03T02:43:36.983Z",
-  "deps": [],
+  "updated": "2026-12-03T05:14:14.143Z",
+  "deps": [
+    "music-comes-as-stems-drums-bass-chords-lead-and"
+  ],
   "blockedBy": [],
   "notes": "User, 2026-12-02, passing on a producer's advice: 'the secret is use a reference track based off of your song's genre. Match the EQ. Match the LUFS level ... Start with just overall average. You might wanna get into more fine tune ... Do EQ, compression and limiting and stereo width, and then you're good. Do not complicate the chain. You wanna make sure that the EQ and the compression interact smoothly and that you are not duplicating ... you wanna have a really minimal small chain of adjustment. Otherwise, it'll end up with tweaking a bunch of parameters and spending a bunch of tokens and wasting time.' And: 'for each Genre match the equalization, the compression, the stereo width, and the limiter.'\n\nToday (read, not run): Scripts/music-model/master.py master() runs produce.parts (per part: clean, brighten, snap, parallel drums, bass harmonics, sheen, room), then corrective EQ, multiband compression, warmth, widths, then master's own EQ toward CURVE, low_end compressor, glue, level_range, hold_steady, narrow, mono_guard, even_steps, ride, and the limiter. EQ matches the genre already (produce.CURVES, measured per genre from refs on 2026-11-30); the rest does not: loudness is TARGET_LUFS -14 for every genre, compression and width are hand-set per family of genres (produce.FAMILY squeeze, air), not measured against the refs. Several stages overlap (two EQs, five or more compressors). Traps: the references are local library cues; nothing from them goes in the repo beyond measured numbers. Keep the hiss clean-up in view: it was added because raw takes measured hissier than every reference (generated-music-goes-through-a-real-production-c), so it may be one stage that earns its place. Works alongside music-comes-as-stems-drums-bass-chords-lead-and (stems are mixed first, then this chain masters the sum).",
   "acceptance": [
@@ -29,6 +31,44 @@
     {
       "t": "2026-12-03T02:43:36.982Z",
       "note": "seq 265 -> 4"
+    },
+    {
+      "t": "2026-12-03T04:10:22.939Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T05:14:03.933Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-03T05:14:04.011Z",
+      "note": "Before (measured, production.py match on sets/four-1/chain = today's shipping chain, 13 genres vs 26 refs): balance within 2 dB 13/13; loudness -14 LUFS for all, off its refs by 0.8 to 6.1 LU on 12/13; width off by 2.1 to 8.0 dB in some band on 12/13 (trance top +8); dynamics off on 8/13 (crest +2.4 to +5.1 at same ceiling). All four inside 0/13."
+    },
+    {
+      "t": "2026-12-03T05:14:04.087Z",
+      "note": "Built: master.master chain='four' (default) = EQ all the way to produce.CURVES (cuts to -12/-18/-20, lifts to +8) -> one compressor solved on its own gain curve (gentlest ratio leaving the limiter <=3 dB at the genre's loudness, capped so it moves the EQ's balance <=0.9 dB and a planned hit's rise <=0.5 LU; steady takes get a 0.3/1.5 s leveller set from LRA at length) -> width per band to refs (solved against itself, mono <160 Hz) -> true peak limiter to genre LUFS under -1 dBTP, stopping short where it would take >1 LU off a planned hit (done['short']). Targets: produce.MATCH from production.py refs4 (per track crest/peak/lra30/lra60/width/lufs/truePeak in production-refs.json 'match'). chain='produced' and chain=False kept for the Listen pairs."
+    },
+    {
+      "t": "2026-12-03T05:14:04.165Z",
+      "note": "After: balance 13/13, width 13/13, dynamics 10/13, loudness 7/13, all four 7/13 (today 0/13). Compressor moved the EQ's balance at most 0.7 dB. Shape checks met 127 vs 131 (tense epic hit 1.3 < 1.5 from the low-mid widening; fullBand 4 vs 6; noLurch 9 vs 11). ~4.5 s per minute of music vs 3.6. Python checks: test_master 19, test_produce 17, test_shape 35, test_coherence pass; Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-03T05:14:04.241Z",
+      "note": "Chose to stop the limiter short of the genre's LUFS over flattening hits because at the refs' level energetic's hit over its build fell 4.4 -> 0.5 LU and shape checks lost hit/ending/density on 3 genres (measured). Chose -1 dBTP over the refs' ceiling because their true peaks read +0.1 to +1.4 as decoded from a stream and AAC export would clip. Chose crest per channel at the same ceiling and LRA at the take's length (refs' 30/60 s stretches) over whole-cue numbers because a whole 4 min cue's LRA (13-15 LU epic) and a 0 dBFS ceiling are nothing a 30 s take at -1 dBTP can or should land on."
+    },
+    {
+      "t": "2026-12-03T05:14:04.320Z",
+      "note": "Not done (left pending): loudness short on 6 genres (energetic 4.0, epic 3.3, electronic 2.1, fun 1.6, dark epic 1.5, emotional 1.0 LU): the generated hits' drum peaks stand too far over their body; per-section matching would not fix it, shaping drum peaks on the drum stem before the sum would. Folded into music-comes-as-stems-drums-bass-chords-lead-and and set as this task's dep. Also open: the Listen round 'Mastering: four stages matched to each genre's references' (13 pairs, today's chain vs four, all marked made two ways: prep reads only level curves and bands, which both chains match; the sides differ in width up to 8 dB, loudness up to 4 LU and hiss). Its votes decide which per-part stage (hiss clean-up, brighten, snap...) comes back. Next pass: read the votes (listen.mjs report), bring back any stage a genre's pair says is missed, re-run production.py master/match/bars on sets/prod-raw."
+    },
+    {
+      "t": "2026-12-03T05:14:04.396Z",
+      "note": "left rough (no task): speed +0.9 s per minute of music; tense epic's hit 0.2 LU under the shape bar from the width stage (the Listen verdict covers it). CI main red is the zoom glide GPU test, owned by main-goes-green-again-the-slow-zoom-glide-tests."
+    },
+    {
+      "t": "2026-12-03T05:14:14.142Z",
+      "note": "Four stage master shipped (016666d2f): all four reference numbers 7/13 genres vs 0/13 before. Waiting on: loudness on 6 loud genres (fix belongs to the stems task, now a dep) and the user's votes on the 13 pair Listen round."
     }
-  ]
+  ],
+  "started": "2026-12-03T04:10:22.938Z",
+  "walks": []
 }

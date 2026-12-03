@@ -20995,3 +20995,14 @@
 {"t":"2026-12-03T04:10:09.115Z","ev":"task_created","id":"the-app-crashed-in-specialized-static-screenstru","priority":"p1-high","title":"The app crashed in specialized static ScreenStructureReader.words"}
 {"t":"2026-12-03T04:10:09.240Z","ev":"task_created","id":"the-app-crashed-in-closure-3-in-static-screenstr","priority":"p1-high","title":"The app crashed in closure #3 in static ScreenStructureReader.words"}
 {"t":"2026-12-03T04:10:09.353Z","ev":"task_note","id":"the-app-crashed-in-closure-3-in-static-screenstr"}
+{"t":"2026-12-03T04:10:22.945Z","ev":"task_started","id":"mastering-matched-to-the-genre-s-references-one","title":"Mastering matched to the genre's references: one short chain of EQ, compression, stereo width and limiter","priority":"p1-high"}
+{"t":"2026-12-03T05:14:03.935Z","ev":"task_walks","id":"mastering-matched-to-the-genre-s-references-one","walks":[]}
+{"t":"2026-12-03T05:14:04.013Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
+{"t":"2026-12-03T05:14:04.089Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
+{"t":"2026-12-03T05:14:04.167Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
+{"t":"2026-12-03T05:14:04.243Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
+{"t":"2026-12-03T05:14:04.322Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
+{"t":"2026-12-03T05:14:04.398Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
+{"t":"2026-12-03T05:14:04.474Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-03T05:14:04.552Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T05:14:14.144Z","ev":"task_pending","id":"mastering-matched-to-the-genre-s-references-one","from":"in_progress","note":"Four stage master shipped (016666d2f): all four reference numbers 7/13 genres vs 0/13 before. Waiting on: loudness on 6 loud genres (fix belongs to the stems task, now a dep) and the user's votes on the 13 pair Listen round."}
