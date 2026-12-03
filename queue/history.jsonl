@@ -21026,3 +21026,13 @@
 {"t":"2026-12-03T07:38:36.886Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
 {"t":"2026-12-03T07:38:36.964Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
 {"t":"2026-12-03T07:38:37.044Z","ev":"task_pending","id":"photonz-renders-a-lit-scene-one-light-real-shado","from":"in_progress","note":"Pass 2 shipped props and materials (35c209417): Material effect lit by the scene light, Layer > New Prop, agent reach, DOF bar met. Still open: jitter bar with the light on, keyable light, Designer beat rescored; turned-panel slab folded into a-window-turned-in-space-reads-as-a-lit-glass-sl."}
+{"t":"2026-12-03T07:39:08.410Z","ev":"task_started","id":"photonz-renders-a-lit-scene-one-light-real-shado","title":"Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props","priority":"p1-high"}
+{"t":"2026-12-03T08:58:38.767Z","ev":"task_walks","id":"photonz-renders-a-lit-scene-one-light-real-shado","walks":["scene-light-walk","props-lit-as-solids-walk","light-keyed-over-time-walk"]}
+{"t":"2026-12-03T08:58:38.845Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T08:58:38.922Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T08:58:38.999Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T08:58:39.076Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T08:58:39.152Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
+{"t":"2026-12-03T08:58:39.230Z","ev":"task_note","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl"}
+{"t":"2026-12-03T08:58:56.123Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T08:59:13.522Z","ev":"task_done","id":"photonz-renders-a-lit-scene-one-light-real-shado","from":"in_progress","note":"Pass 3 (5148dc023): the scene light keys like the camera (Light section diamonds, keys on the Camera row, set_light seconds/ease, read_document keyed), walk light-keyed-over-time-walk green at Next defaults with 3 real captures. Jitter bar met: the light was adding jitter (blur shrank hard coverage); softened before shrinking, drift jerk 0.95->0.11 px, darkness wobble 1.3->0.2 percent (SceneLightGlideTests). Designer beat rebuilt lit, 24/45 vs 17 (private reel). Pointer ring now at the pointer's depth. Perf lit 12-piece 1080p ~17->20.5 ms. Full Scripts/test.sh green. Turned-panel slab bar is owned by a-window-turned-in-space-reads-as-a-lit-glass-sl."}
