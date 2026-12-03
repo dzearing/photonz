@@ -20973,3 +20973,19 @@
 {"t":"2026-12-03T01:49:02.550Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T01:49:02.619Z","ev":"task_walks","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","walks":["rebuild-as-pieces-walk"]}
 {"t":"2026-12-03T01:49:02.689Z","ev":"task_pending","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","from":"in_progress","note":"Pass 2: real text 85.1/93.6/95.4% (bar 90; editor short), Simplify shipped (97993cedf, walk ok at Next defaults). Still open: editor to 90% (bold headings, labels on thumbnails/sliders), dark cards within 3 levels as shapes, capture-time accessibility structure, reel remake carrying a card, weight on light-on-dark captures."}
+{"t":"2026-12-03T01:58:53.423Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-03T01:59:53.414Z","ev":"slice_pass","walks":28,"passed":27,"failed":1,"seconds":548,"of":1233,"couldNotRun":0,"timedOut":false,"rotating":true,"from":604,"to":622,"moved":18}
+{"t":"2026-12-03T01:59:53.606Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high"}
+{"t":"2026-12-03T02:00:17.535Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-03T02:00:54.892Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
+{"t":"2026-12-03T02:03:13.907Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
+{"t":"2026-12-03T02:09:11.840Z","ev":"task_created","id":"music-comes-as-stems-drums-bass-chords-lead-and","priority":"p1-high","title":"Music comes as stems: drums, bass, chords, lead and more on their own lanes, so parts can be dropped, brought in, reused and mixed to fit the cut"}
+{"t":"2026-12-03T02:09:14.701Z","ev":"task_created","id":"music-comes-as-stems-drums-bass-chords-lead-and-2","priority":"p1-high","title":"Music comes as stems: drums, bass, chords, lead and more on their own lanes, so parts can be dropped, brought in, reused and mixed to fit the cut"}
+{"t":"2026-12-03T02:09:18.486Z","ev":"task_dropped","id":"music-comes-as-stems-drums-bass-chords-lead-and-2","from":"pending","note":"duplicate filed by mistake; music-comes-as-stems-drums-bass-chords-lead-and is the task"}
+{"t":"2026-12-03T02:09:18.567Z","ev":"task_resequenced","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":265,"to":12}
+{"t":"2026-12-03T02:43:36.852Z","ev":"task_created","id":"mastering-matched-to-the-genre-s-references-one","priority":"p1-high","title":"Mastering matched to the genre's references: one short chain of EQ, compression, stereo width and limiter"}
+{"t":"2026-12-03T02:43:36.984Z","ev":"task_resequenced","id":"mastering-matched-to-the-genre-s-references-one","from":265,"to":4}
+{"t":"2026-12-03T04:08:30.111Z","ev":"task_walks","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","walks":["rebuild-as-pieces-walk","rebuild-a-live-window-walk"]}
+{"t":"2026-12-03T04:09:34.650Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
+{"t":"2026-12-03T04:09:34.729Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
+{"t":"2026-12-03T04:09:34.809Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 8,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T14:33:54.351Z",
-  "updated": "2026-12-03T01:49:02.688Z",
+  "updated": "2026-12-03T04:09:34.808Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'rather than showing screenshots of the thing, they deconstruct it into mock elements they can move around in 3d space and manipulate. I think they're rendered as well to create ambient lighting, depth, real shadows, etc.'\n\nWhat exists (checked, not run): Separate into Layers (Sources/PhotonzCore/AppCommands.swift:838, needs a picture layer) splits a picture; find_elements and the redline code read element boxes off pixels; layers turn about X and Y and sit at a depth under one camera (Space3D.swift, SceneCamera). Not found: no capture of another app's accessibility tree in Sources (grep AXUIElement only hits Photonz's own playtest/catalog code), no rebuild of words as editable text from a capture. Vision text recognition is already used elsewhere in the app (redline, OCR); reuse it.\n\nThe study audit queue/audits/2026-12-01-product-shots-study.md row 9 says the references show 'simplified UI, bigger type, perfectly sharp at any angle' and called it content, not a feature; the user now says it is the feature. Traps: do not fake it by cutting the screenshot into rectangles (still blurry when enlarged, words not editable); do not hard-code any one app's layout; fonts not on the Mac fall back to SF Pro and say so. Accessibility needs the Accessibility grant: ask once per launch at most (memory: no permission prompt loops), and fall back to pixels when denied. Pairs with photonz-renders-a-lit-scene-one-light-real-shado (the pieces are what gets lit) and feeds every-reel-lab-ad-shows-its-references-beside-it (our own material).",
@@ -90,10 +90,35 @@
     {
       "t": "2026-12-03T01:49:02.687Z",
       "note": "Pass 2: real text 85.1/93.6/95.4% (bar 90; editor short), Simplify shipped (97993cedf, walk ok at Next defaults). Still open: editor to 90% (bold headings, labels on thumbnails/sliders), dark cards within 3 levels as shapes, capture-time accessibility structure, reel remake carrying a card, weight on light-on-dark captures."
+    },
+    {
+      "t": "2026-12-03T01:59:53.604Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T02:00:54.890Z",
+      "note": "USER NOTE on Reel \"A Settings capture rebuilt as pieces, pulled apart and put back\": uhhh a single element was pulled off the dialog. despite it having many elements and layers."
+    },
+    {
+      "t": "2026-12-03T04:08:30.109Z",
+      "note": "walks rebuild-as-pieces-walk -> rebuild-as-pieces-walk, rebuild-a-live-window-walk"
+    },
+    {
+      "t": "2026-12-03T04:09:34.648Z",
+      "note": "Pass 3 shipped deff4118a: capture-time accessibility structure. A clicked window keeps its element frames/roles/words on its window layer (ScreenStructure, ScreenStructureReader via AX API off the main thread; own windows need no grant, other apps need Accessibility, never prompted). Rebuild/Separate use it beside pixels: line joins/adds, cards at reported groups (dark Settings cards lifted, blank ones as rounded shapes), known words where they fit the ink. Settings live shot: real text 49/49 (100%) vs 42/49 without; line-up 0.638 vs 0.589 mean IoU (25 vs 24 of 30 matched); 3 cards vs 0; key ⌃⇧F5 edge 1.54 vs 4.49 px at 3x; 1x error 2.4 vs 2.1. Editor live shot: no change (72% both, words mostly in the canvas screenshot). Pixel-only captures unchanged 85.1/93.6/95.4%. Walk rebuild-a-live-window-walk ok at Next defaults, 2 real pictures. Full suite green. Audit queue/audits/2026-12-02-rebuild-a-live-window.json."
+    },
+    {
+      "t": "2026-12-03T04:09:34.727Z",
+      "note": "Found: SwiftUI exposes nothing to an in-process NSAccessibility walk (6 elements: window, scroll area, scroll bar), while AXUIElement on our own pid works untrusted (39). Some SwiftUI accessibility objects return a non-string title, which aborts when bridged to String: never call them in process. Chose not to prompt for Accessibility at capture over prompting once per launch, because a capture is not the moment for a permission dialog and pixels still work."
+    },
+    {
+      "t": "2026-12-03T04:09:34.807Z",
+      "note": "STILL OPEN (task stays pending): (1) editor capture to 90% real text (85.1% pixel capture; misses are a bold heading, labels on thumbnails/sliders, chrome on gradients); (2) reel remake carrying a card; (3) light-on-dark weight. Left rough, not filed (logged here): only a clicked window keeps a structure (dragged region, full screen and Option bare shot do not); a card with an unlifted divider or switch comes out as pixels in its own corners rather than a shape."
     }
   ],
-  "started": "2026-12-02T23:12:28.019Z",
+  "started": "2026-12-03T01:59:53.603Z",
   "walks": [
-    "rebuild-as-pieces-walk"
+    "rebuild-as-pieces-walk",
+    "rebuild-a-live-window-walk"
   ]
 }
