@@ -1,0 +1,35 @@
+{
+  "id": "music-comes-as-stems-drums-bass-chords-lead-and",
+  "title": "Music comes as stems: drums, bass, chords, lead and more on their own lanes, so parts can be dropped, brought in, reused and mixed to fit the cut",
+  "goal": "A generated track is one stereo stream today, so the only way to fit it to a video is to arrange that one stream. Give each track its parts as separate stems (drums, bass, chords and pads, melody, vocals or effects when there are any) that stay in time with each other, so a person or an agent can drop the drums under a quiet shot, bring the bass in on a reveal, repeat a bar to stretch a section, reuse the chorus at the end, and set each part's level, all on the timeline.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 12,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T02:09:11.836Z",
+  "updated": "2026-12-03T02:09:18.566Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
+  "acceptance": [
+    "Study first, measured, in the audit: two ways to get stems, compared on the same takes of at least four genres. (a) Separate the finished take with an open source separation model that runs on this Mac (for example Demucs, MIT, 4 or 6 stems), measured for bleed between stems (how loud the drums are inside the bass stem and so on) and for whether the stems summed back equal the take. (b) Generate per part, if the music model can be steered that way (audio to audio from the full take with a part's description), measured for staying in key and on the grid with the full take. Say which wins on sound, time per take on this Mac, memory and licence. Today's split (a median filter into percussive and sustained sound plus a low band, shape.py and produce.py) is the before.",
+    "Each generated track carries its stems from then on, kept in time to the sample, and the production chain finishes each stem the way it finishes its part today (drums, bass, the rest) before the mix, so a track made of stems sounds at least as good as one made today (blind pairs on the Listen page, newest first).",
+    "On the timeline at Next defaults a music clip opens into one lane per stem, the way a layer's track opens into lanes: each stem can be muted, soloed, have its level keyed, and be cut on the bar lines the music already finds (music-drives-the-cut). Repeating, removing or moving a bar or a section keeps every stem together and leaves no click at the joins (a seam measure in the audit, set from measuring a real cut).",
+    "An agent reaches it: read_document lists a track's stems and sections, and a tool mutes, levels, repeats or drops a stem over a stretch or a section over the whole band.",
+    "The reel's arrangement uses it: the energy plan (open, build, hit, breakdown, lift) is played by bringing stems in and out instead of filtering one stream, and a cue re-cut to a different length by repeating or dropping whole bars. Measured bar today's track fails: on a reel cut to 20, 30 and 45 s from one take, the hit lands on the reveal within 20 ms, nothing jumps (reel-music-is-never-muffled-and-never-jumps), and the open has no drums in its stem levels while the hit has every stem.",
+    "A reel on the Reels page and pairs on the Listen page: the same edit scored as one stream and as stems, plus a 30 s cue stretched to 45 s by reusing bars.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T02:09:11.838Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-03T02:09:18.565Z",
+      "note": "seq 265 -> 12"
+    }
+  ]
+}
