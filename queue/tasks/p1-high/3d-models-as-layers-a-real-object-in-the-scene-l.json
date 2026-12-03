@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.088Z",
-  "updated": "2026-12-03T18:16:25.947Z",
+  "updated": "2026-12-03T23:45:39.825Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): no mesh support anywhere in Sources (no USDZ, glTF, ModelIO, SceneKit, RealityKit). The lit scene shipped 2026-12-03 as 2.5D in Core Image: a scene light keyed on the Camera row, cast shadows by depth, Material effect (MaterialShading.swift) that lights a flat layer as a rounded solid from its own coverage; props are flat shapes lit that way; its study planned a distance-field kernel for props. Traps: one camera and one light (Space3D.swift SceneCamera and the scene light) drive the model render, never a second scene; PhotonzCore stays pure (the model layer holds a file ref and settings; meshes and textures live in PhotonzRender like ImageStore); no Apple hardware models bundled (trademark and licence); memory: load a model's meshes only while its layer is visible. Related: photonz-renders-a-lit-scene-one-light-real-shado (done), a-window-turned-in-space-reads-as-a-lit-glass-sl.",
@@ -52,6 +52,51 @@
     {
       "t": "2026-12-03T18:16:25.946Z",
       "note": "seq 120 -> 5"
+    },
+    {
+      "t": "2026-12-03T22:06:36.711Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T22:26:51.045Z",
+      "note": "Pass 1 study (measured, /tmp spike): macOS reads USDZ/USD/OBJ/PLY/STL/Alembic (MDLAsset), NOT glTF/GLB/FBX. SceneKit offscreen into our own Metal texture, 100k-triangle model at 1080p: 0.23-0.31 ms median, p95 1.1-1.2 ms; OBJ load 290 ms; process RSS 98-121 MB. Chose SceneKit offscreen per model layer over RealityKit (RealityRenderer has no off-axis projection we can hand it) and over our own Metal renderer (SceneKit reads USD PBR materials as they are). Gotcha: SceneKit applies node changes only at a transaction commit, so every frame's pose/light is set inside SCNTransaction.begin/commit + flush or it draws nothing on a render thread."
+    },
+    {
+      "t": "2026-12-03T23:45:05.372Z",
+      "note": "owns these walks: model-layer-walk, model-layer-reel-walk"
+    },
+    {
+      "t": "2026-12-03T23:45:39.361Z",
+      "note": "Adversarial review before building: a first-time user has a .usdz from a store or a .glb from Sketchfab; the Mac reads the first and not the second, so glTF is refused by name (filed gltf-and-glb-models-open-in-photonz-without-conv, p2). A Photoshop user looks for 3D > New 3D Layer from File; we have no 3D menu, so the row sits in the Layer menu under New Prop with Photoshop's own words. A Premiere/AE user expects a model to obey the comp camera and light: it does, through the one camera (ModelView, an off-axis view of SceneCamera) and the scene light as key light; the file's own lights and cameras are dropped. No mock covers models (video-depth.html lists imported models out of scope), so placement follows the contract: verb in the menu bar and drop, values (Surface, Shows) in a Model panel section."
+    },
+    {
+      "t": "2026-12-03T23:45:39.437Z",
+      "note": "Chose SceneKit offscreen per model over RealityKit (RealityRenderer takes no off-axis projection, so the model would sit under a second camera) and over a Metal renderer of our own (SceneKit reads USD PBR materials as they are, at ~0.3 ms). Chose a model layer as a picture layer with layer.model on it (like a clip's layer.movie) over a new LayerContent case, so opacity, effects, grade, motion blur, depth of field, masks and the cast shadow all work unchanged. Chose to turn the model inside its picture (spaceAffine keeps only depth for a model) over warping a flat picture of it. Chose to rewrite every non-USDZ file as USDZ on import so an OBJ's .mtl and textures travel inside the document."
+    },
+    {
+      "t": "2026-12-03T23:45:39.514Z",
+      "note": "Pass 1 shipped (c62fd4212, 7b5b45f1f, 68b005880): ModelLayer.swift (core: ModelRef, ModelContent with materials and screens, ModelFileKind, ModelView, towardLight, hidden screen clips still play), ModelRenderer.swift (render: import, offscreen SceneKit draw, 6 models kept, studio room), DocumentRenderer model branch, ImageStore/PackageIO models folder, Layer > New 3D Layer from File… (new_3d_layer_from_file), canvas drop, Model panel section (Surface, Shows), add_model/set_model + read_document kind model, skill text. Tests: ModelLayerTests, ModelScreenPlaysTests, AgentModelTests, ModelRenderTests (drawn not poster, file's green light ignored, lit side, turn narrows, depth grows, screen shows red, shadow cast, package round trip, OBJ import, memory), ModelPerfTests. Walks green at Next defaults with no flags: model-layer-walk (drop, both dropdowns clicked on their faces, clip hidden, turned) and model-layer-reel-walk (exports the reel). Full Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-03T23:45:39.591Z",
+      "note": "Measured (acceptance 1): 1080p, 12 lit pieces + 100k-triangle textured model turning, camera moving: 24.0 ms median vs 19.2 ms without the model (30 fps keeps). Model alone 0.23-0.31 ms GPU; OBJ read 290 ms; spike RSS 98-121 MB. Study: queue/audits/2026-12-03-3d-models-study.md. Reel (private, Reels page): 2026-12-03 A 3D laptop turning on a lit set; contact sheet queue/audits/2026-12-03-3d-models-reel-sheet.png. Looked at every audit picture: 1-landed (laptop lit, dark screen), 2-turned (Model section Screen/Tutorial Sample, recording on the screen, clip hidden), reel sheet (shadow moves on the set, screen goes 0 -> 120 copying -> 240 finished across 8 s)."
+    },
+    {
+      "t": "2026-12-03T23:45:39.668Z",
+      "note": "Review after building, on the real app: found and fixed the screen freezing on its first frame when the recording's own layer is hidden (a hidden clip asked for no frames); found SceneKit drawing nothing on a render thread (fixed with explicit transactions). Still clumsy: the selection box is the model's box at rest, not its turned outline; the Model section sits under Time, below the fold; an unreadable file only beeps; hinge and pivot depth do not move a model; the screen picture always fills the surface (no fit). These stay in this task's log rather than new tasks: they are polish of the feature still open here."
+    },
+    {
+      "t": "2026-12-03T23:45:39.745Z",
+      "note": "Left for the next pass (task stays pending): words and shapes extruded into solids (acceptance 5); the Designer beat and lit product shot rebuilt with a model and scored on the nine ingredients before/after (acceptance 2); the reel's extruded headline (acceptance 8); models in the light shafts once that task lands. Asked for nothing from the sweep: committing the code is the ask."
+    },
+    {
+      "t": "2026-12-03T23:45:39.824Z",
+      "note": "Pass 1 shipped: model layers from USDZ/OBJ/USD/PLY/STL, drawn from the one camera and lit by the scene light, a screen surface playing a clip (panel Model section and set_model), add_model, measured 24.0 vs 19.2 ms at 1080p. Still to do: extruded words and shapes, and the Designer beat and product shot rescored with a model."
     }
+  ],
+  "started": "2026-12-03T22:06:36.710Z",
+  "walks": [
+    "model-layer-walk",
+    "model-layer-reel-walk"
   ]
 }

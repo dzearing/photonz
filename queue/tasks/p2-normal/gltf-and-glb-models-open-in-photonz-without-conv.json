@@ -1,0 +1,27 @@
+{
+  "id": "gltf-and-glb-models-open-in-photonz-without-conv",
+  "title": "glTF and GLB models open in Photonz without converting them first",
+  "goal": "Many free models (Sketchfab, Poly Pizza, the web) come as glTF or GLB, which the Mac cannot read, so today a person has to turn them into USDZ in another app before Photonz takes them. Let those files be added or dropped like a USDZ.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 118.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T23:45:14.492Z",
+  "updated": "2026-12-03T23:45:14.495Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From 3d-models-as-layers-a-real-object-in-the-scene-l pass 1 (2026-12-03). MDLAsset.canImportFileExtension says no to glb, gltf, fbx on macOS 26 (measured). Today ModelFileKind.converted names them and add_model refuses with \"turn it into USDZ first\". Options: a small vendored glTF reader that builds an SCNScene (GLB is a JSON chunk plus a binary buffer; PBR maps map onto SCNMaterial), then write it out as USDZ through ModelRenderer.importFile so the document stores one kind.",
+  "acceptance": [
+    "A .glb and a .gltf with textures can be added with Layer > New 3D Layer from File… and by dropping, and look the same as the same model as USDZ",
+    "add_model takes a .glb path",
+    "Any code that reads glTF is vendored source with its licence named, built with nothing installed on the machine"
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T23:45:14.494Z",
+      "note": "created (manual)"
+    }
+  ]
+}

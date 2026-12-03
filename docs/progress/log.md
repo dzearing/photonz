@@ -24004,3 +24004,30 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
 - Fixed: an export dipped ~20 dB after any piece that faded out into a piece at full on the same AVComposition track (`AudioMixdown`).
 - Measured, not shipped: drum-stem peak shaping before the four-stage master closes the loudness gap on 2 of 6 short genres only.
 - Next on the stems task: per-stem production before the sum, the 20/30/45 s reel cut by bars, master loudness from stems.
+
+## 2026-12-03 (3D models as layers, pass 1)
+
+Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
+
+- A 3D model (USDZ, USD, OBJ, PLY, STL) is a layer: Layer > New 3D Layer from
+  File…, a dropped file, or `add_model`. It is a picture layer with
+  `layer.model` on it (like a clip's `layer.movie`), so every effect, mask,
+  fade and the cast shadow work unchanged. The package keeps the file under
+  `models/`; anything not USDZ is rewritten as USDZ on the way in.
+- Drawn by SceneKit offscreen into our own Metal texture, from an off-axis
+  view of the document's one camera (`ModelView`), lit by the scene light as
+  key light plus a soft studio room. The file's own lights and cameras are
+  dropped. Its tip and swing turn it inside its picture; its card only moves
+  in depth.
+- A surface can show a picture or a clip (panel Model section: Surface and
+  Shows; `set_model`). A hidden clip shown on a screen still asks for and
+  shows its frames, so the recording plays only on the laptop.
+- Measured: 1080p, 12 lit pieces + 100k-triangle textured model: 24.0 ms vs
+  19.2 ms without (`ModelPerfTests`). Study:
+  `queue/audits/2026-12-03-3d-models-study.md`. Reel on the Reels page
+  (private). Walks: `model-layer-walk`, `model-layer-reel-walk`.
+- Gotcha: SceneKit applies node changes only when a transaction commits; on
+  a render thread with no run loop that never happens, so every frame's
+  changes go inside `SCNTransaction.begin/commit` + `flush`.
+- Next: extruded words and shapes; the Designer beat and product shot
+  rescored with a model. Follow-up filed: glTF/GLB without converting (p2).

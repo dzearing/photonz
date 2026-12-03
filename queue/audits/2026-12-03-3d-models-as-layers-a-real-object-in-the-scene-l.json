@@ -1,0 +1,32 @@
+{
+  "feature": "3D models as layers",
+  "epic": "video-sizzle",
+  "summary": "A real 3D model (USDZ, OBJ, USD, PLY, STL) can be added to a picture or a video as a layer. It is lit by the scene light, casts its shadow on what is behind it, turns with the same 3D handles as any layer, and can play a picture or a recording on one of its surfaces, like a laptop screen.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. A model to try with: the plain laptop at Scripts/playtest/fixtures/models/plain-laptop.usdz in the repo (made of boxes by Scripts/models/make-plain-laptop.swift, ours). Measured with model-layer-walk and model-layer-reel-walk; the study and its numbers are queue/audits/2026-12-03-3d-models-study.md.",
+  "switched": {},
+  "try": [
+    { "do": "Open any recording, then choose Layer > New 3D Layer from File… and pick plain-laptop.usdz (or drop the file on the canvas).", "shot": "2026-12-03-3d-models-1-landed-sc.png" },
+    { "do": "With the laptop picked, scroll the panel to Model and set Shows to your recording." },
+    { "do": "Hide the recording's own layer: it keeps playing on the laptop's screen." },
+    { "do": "Turn the laptop with the cube handle above it, or bring it nearer in the 3D values.", "shot": "2026-12-03-3d-models-2-turned-screen-sc.png" },
+    { "do": "Press Space to play, and watch the screen and the shadow on what is behind.", "shot": "2026-12-03-3d-models-reel-sheet.png" },
+    { "do": "Watch the reel \"A 3D laptop turning on a lit set\" on the Reels page.", "shot": "2026-12-03-3d-models-3-reel-start-sc.png" }
+  ],
+  "evaluate": [
+    "Does the model read as a real object sitting in your scene, lit from the same side as the other layers' shadows?",
+    "Is Layer > New 3D Layer from File… where you would look for it, and is dropping a file just as natural?",
+    "Is Model > Surface and Shows enough to put a recording on a screen, or do you want it on the model's right-click menu too?",
+    "Does the screen look like a screen (glowing, a little gloss), or should it be flatter and brighter?"
+  ],
+  "rough": [
+    "No mock covers 3D models: the depth mock (video-depth.html) lists imported models as out of scope, so the Model section and the menu row follow the placement contract rather than a drawn page.",
+    "The selection box is the model's box at rest, not the outline of the turned model, so a swung laptop pokes out of its box.",
+    "Words and shapes extruded into solids are not built yet; that is still part of this task.",
+    "glTF, GLB and FBX are refused: macOS cannot read them, and Photonz has no converter of its own. Reality Converter turns them into USDZ.",
+    "A file the Mac cannot read only beeps; it does not say why.",
+    "The Model section sits under Time, below the fold on a laptop-sized window.",
+    "A recording shown on a screen fills the whole surface as the model's file maps it; there is no fit or fill choice.",
+    "The 3D section's hinge and pivot depth do not move a model: it always turns about its own middle.",
+    "The Designer beat and the lit product shot have not been rebuilt with a model and rescored yet; that is still part of this task."
+  ]
+}
