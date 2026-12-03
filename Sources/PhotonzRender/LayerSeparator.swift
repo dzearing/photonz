@@ -252,8 +252,18 @@ public enum LayerSeparator {
         // it missed) becomes one run (`ScreenStructure.runs(_:withLines:)`).
         var sweepRuns = sweep.runs
         if let structure {
-            let lines = structure.textLines.compactMap { inkBox(in: $0.frame, ink: sweep.ink, bounds: bounds) }
+            let lines = structure.windowTextLines.compactMap { inkBox(in: $0.frame, ink: sweep.ink, bounds: bounds) }
             sweepRuns = ScreenStructure.runs(sweepRuns, withLines: lines)
+            // Lines the recogniser read off the pixels, a weaker witness: they
+            // add, grow one run or take a label off a picture
+            // (`runs(_:withReadLines:)`). The recogniser reads the chevron or
+            // status dot in front of a label as part of its line, so that
+            // comes off the line first and stays whatever it was.
+            let read = structure.readTextLines.compactMap { line -> CGRect? in
+                inkBox(in: line.frame, ink: sweep.ink, bounds: bounds)
+                    .flatMap { TextRunSweep.splittingOffALeadingIcon($0, ink: sweep.ink).last }
+            }
+            sweepRuns = ScreenStructure.runs(sweepRuns, withReadLines: read)
         }
         // A whole screen is not a settings pane: a dense web page offers
         // hundreds of runs, and a layers list with hundreds of rows in it is a

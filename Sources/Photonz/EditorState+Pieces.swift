@@ -35,7 +35,7 @@ extension EditorState {
     /// Lands a rebuild: the pieces and the repaired capture in one set, then
     /// the words in every run read into real text.
     func landRebuild(id: UUID, patched: ImageRef, pieces: [PhotonzDocument.SeparatedPiece],
-                     sourceName: String) {
+                     sourceName: String, structure: ScreenStructure? = nil) {
         let name = String(format: NSLocalizedString("%@ pieces", comment: "name of the group a rebuilt capture lands in"),
                           sourceName)
         var made: (group: UUID, pieces: [UUID])?
@@ -49,15 +49,17 @@ extension EditorState {
         expandedGroupIDs.insert(made.group)
         let runs = document.layer(id: made.group)?.selfAndDescendants
             .filter(\.holdsWordsToRead).map(\.id) ?? []
-        if !runs.isEmpty { turnIntoTextForLayers(ids: Set(runs), knownWords: knownWords(for: runs, on: id)) }
+        if !runs.isEmpty { turnIntoTextForLayers(ids: Set(runs), knownWords: knownWords(for: runs, on: id, structure: structure)) }
     }
 
     /// What the captured window said each run says, when the capture kept its
-    /// structure: each run's place on the canvas carried into the capture's
-    /// own pixels and asked of the structure (`ScreenStructure.words`).
-    private func knownWords(for runs: [UUID], on captureID: UUID) -> [UUID: String] {
+    /// structure, and what the page reads where it did not (`structure`, the
+    /// one the rebuild used): each run's place on the canvas carried into the
+    /// capture's own pixels and asked of the structure (`ScreenStructure.words`).
+    private func knownWords(for runs: [UUID], on captureID: UUID,
+                            structure used: ScreenStructure?) -> [UUID: String] {
         guard let document, let capture = document.layer(id: captureID),
-              let structure = capture.screenStructure, let ref = capture.imageRef,
+              let structure = used ?? capture.screenStructure, let ref = capture.imageRef,
               structure.fits(pixelSize: ref.pixelSize) else { return [:] }
         guard let bounds = document.canvasBounds(of: captureID), bounds.width > 0, bounds.height > 0
         else { return [:] }

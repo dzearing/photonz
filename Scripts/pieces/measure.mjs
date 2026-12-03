@@ -211,7 +211,12 @@ try {
   result.pieces = t;
   const texts = absolute(after.layers).filter((l) => l.kind === "text");
   let realWords = 0;
-  for (const l of lines) if (texts.some((t) => overlap(l, t.box) >= 0.5 || overlap(t.box, l) >= 0.5)) realWords += l.words;
+  const missed = [];
+  for (const l of lines) {
+    if (texts.some((t) => overlap(l, t.box) >= 0.5 || overlap(t.box, l) >= 0.5)) realWords += l.words;
+    else missed.push(`${l.text} @${Math.round(l.x)},${Math.round(l.y)}`);
+  }
+  result.missed = missed;
   result.realTextWords = realWords;
   result.realTextShare = result.visibleWords ? +(realWords / result.visibleWords).toFixed(3) : 0;
 

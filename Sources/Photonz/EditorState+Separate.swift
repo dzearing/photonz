@@ -97,13 +97,29 @@ extension EditorState {
         let structure = document.layer(id: id)?.screenStructure.flatMap {
             $0.fits(pixelSize: CGSize(width: image.width, height: image.height)) ? $0 : nil
         }
+        // Rebuild as Pieces promises words as text, so it also reads the
+        // whole picture once and treats each line read like a label a window
+        // reported (`ScreenStructure.read`): a label the sweep missed, or
+        // joined to the thumbnail beside it, comes out as a line of its own,
+        // and a run too small to read alone knows what it says. A window's
+        // own labels win where it said something. Separate alone stays the
+        // quick one.
+        let readsThePage = rebuildsInFlight.contains(id)
         Task.detached(priority: .userInitiated) { [weak self] in
             let luma = cache.lumaField(for: ref, store: store)
+            var used = structure
+            if readsThePage {
+                let lines = TextReader.readLines(in: image)
+                if !lines.isEmpty {
+                    used = structure?.addingReadLines(lines)
+                        ?? ScreenStructure.read(lines, pictureSize: CGSize(width: image.width, height: image.height))
+                }
+            }
             let result = LayerSeparator.separate(image, luma: luma, gap: gap,
-                                                 minElement: minElement, structure: structure)
+                                                 minElement: minElement, structure: used)
             await MainActor.run {
                 self?.separationsInFlight.remove(id)
-                self?.applySeparation(id: id, result: result)
+                self?.applySeparation(id: id, result: result, structure: used)
             }
         }
     }
@@ -111,7 +127,8 @@ extension EditorState {
     /// Lands what the sweep found: the picture's own bitmap becomes the patched
     /// one and the pieces are stacked over it, in a single `perform` and so in
     /// a single undo step, however many layers come out.
-    private func applySeparation(id: UUID, result: LayerSeparator.Result?) {
+    private func applySeparation(id: UUID, result: LayerSeparator.Result?,
+                                 structure: ScreenStructure? = nil) {
         let rebuilding = rebuildsInFlight.remove(id) != nil
         guard let document, let layer = document.layer(id: id),
               let ref = layer.imageRef else { return }
@@ -261,7 +278,8 @@ extension EditorState {
             Experiments.shared.rowSaysItsWordsEnabled ? $0.displayName : $0.name
         } ?? "Background"
         if rebuilding {
-            landRebuild(id: id, patched: patched, pieces: pieces, sourceName: sourceName)
+            landRebuild(id: id, patched: patched, pieces: pieces, sourceName: sourceName,
+                        structure: structure)
             rememberWhatIsLeft(in: patched, runs: runs, boxes: boxes,
                                skipped: result.skipped, crowded: result.crowded)
             return

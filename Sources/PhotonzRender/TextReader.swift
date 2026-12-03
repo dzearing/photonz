@@ -891,6 +891,64 @@ public enum TextReader {
         return .refused(refusal)
     }
 
+    /// Every line of words the recogniser reads on a whole picture, where it
+    /// sits in the picture's pixels (top-left origin). Rebuild as Pieces asks
+    /// this of a capture no window described, so a label the ink sweep missed
+    /// or joined to the picture beside it still comes out as a line of its
+    /// own, and a run too small for the recogniser to read alone ("0°" in a
+    /// field) still knows what it says (`ScreenStructure.read`). Empty when
+    /// the recogniser refuses: pixels alone, as before.
+    public static func readLines(in image: CGImage) -> [ScreenStructure.ReadLine] {
+        guard !recogniserAlwaysRefuses, image.width > 0, image.height > 0 else { return [] }
+        let w = CGFloat(image.width), h = CGFloat(image.height)
+        // A busy Mac makes the recogniser refuse now and then; it is asked
+        // again the way a run's reading is, and pixels alone only when it
+        // keeps refusing.
+        for attempt in 0...recogniserRetries {
+            if let lines = readLinesOnce(in: image, width: w, height: h) { return lines }
+            if attempt < recogniserRetries { Thread.sleep(forTimeInterval: 0.1 * Double(attempt + 1)) }
+        }
+        return []
+    }
+
+    private static func readLinesOnce(in image: CGImage, width w: CGFloat,
+                                      height h: CGFloat) -> [ScreenStructure.ReadLine]? {
+        let read = RecogniserLane.run { () -> Result<[ScreenStructure.ReadLine], any Error> in
+            let request = VNRecognizeTextRequest()
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = false
+            request.recognitionLanguages = ["en-US"]
+            do {
+                try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+            } catch {
+                return .failure(error)
+            }
+            return .success((request.results ?? []).compactMap { observation in
+                guard let best = observation.topCandidates(1).first, best.confidence >= 0.3 else { return nil }
+                var words = best.string.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !words.isEmpty else { return nil }
+                var b = observation.boundingBox
+                // A status dot, a bullet or a tick in front of a label is read
+                // as part of its line ("• Healthy"); it is not a word, so the
+                // line starts at the first word after it, measured by the
+                // recogniser's own box for those characters.
+                if let lead = words.split(separator: " ", maxSplits: 1).first,
+                   !lead.contains(where: { $0.isLetter || $0.isNumber }),
+                   let start = words.range(of: lead)?.upperBound,
+                   let first = words[start...].firstIndex(where: { !$0.isWhitespace }),
+                   let range = best.string.range(of: String(words[first...])),
+                   let rest = try? best.boundingBox(for: range)?.boundingBox {
+                    words = String(words[first...])
+                    b = rest
+                }
+                return ScreenStructure.ReadLine(
+                    frame: CGRect(x: b.minX * w, y: (1 - b.maxY) * h, width: b.width * w, height: b.height * h),
+                    words: words)
+            })
+        }
+        return try? read.get()
+    }
+
     /// One go of the recogniser over a page, every line it found top down.
     /// Always run through `RecogniserLane`, never straight from the caller.
     private static func recognise(_ page: CGImage) -> Result<[String], any Error> {

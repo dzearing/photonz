@@ -115,6 +115,107 @@ struct ScreenStructureTests {
         #expect(ScreenStructure.runs(runs, withLines: [line]) == runs)
     }
 
+    @Test func aLabelTheSweepJoinedToATallerPictureBesideItComesOffOnItsOwn() {
+        // A layer row: a 60 px thumbnail and the 25 px label "Background"
+        // after it, found as ONE run. The line becomes its own run and the
+        // thumbnail is left a run of its own, so nothing goes unclaimed.
+        let runs = [CGRect(x: 0, y: 0, width: 190, height: 60)]
+        let line = CGRect(x: 100, y: 18, width: 90, height: 25)
+        let out = ScreenStructure.runs(runs, withLines: [line])
+        #expect(out.count == 2)
+        #expect(out.contains(line))
+        #expect(out.contains(CGRect(x: 0, y: 0, width: 97, height: 60)))
+    }
+
+    @Test func aTallRunALineSpansIsLeftAlone() {
+        // Nothing beside the line: the run is not a label joined to a
+        // picture, so this pass has nothing to take off it.
+        let runs = [CGRect(x: 0, y: 0, width: 100, height: 60)]
+        let out = ScreenStructure.runs(runs, withLines: [CGRect(x: 2, y: 18, width: 96, height: 25)])
+        #expect(out == runs)
+    }
+
+    // MARK: Lines the page reads
+
+    @Test func linesReadOffThePixelsActLikeAWindowsLabels() {
+        let size = CGSize(width: 400, height: 300)
+        let s = ScreenStructure.read([.init(frame: CGRect(x: 10, y: 10, width: 60, height: 16), words: "Fill"),
+                                      .init(frame: CGRect(x: 10, y: 40, width: 30, height: 16), words: "0°")],
+                                     pictureSize: size)
+        #expect(s.fits(pixelSize: size))
+        #expect(!s.fits(pixelSize: CGSize(width: 420, height: 300)))
+        #expect(s.textLines.map(\.words) == ["Fill", "0°"])
+        let runs = [CGRect(x: 12, y: 12, width: 56, height: 12), CGRect(x: 12, y: 42, width: 26, height: 12)]
+        #expect(s.words(forRun: runs[1], among: runs) == "0°")
+        // A page read gives no groups, so it never sends anybody looking for
+        // a card.
+        #expect(s.cardsToLookFor(in: size, notAlready: []).isEmpty)
+    }
+
+    @Test func aReadLineNeverJoinsRunsTheSweepKeptApart() {
+        // The recogniser reads "• Summary live • updated just now" as one
+        // line; the sweep's runs either side of the bullet stay as they are.
+        let runs = [CGRect(x: 0, y: 0, width: 50, height: 12), CGRect(x: 70, y: 0, width: 40, height: 12)]
+        let line = CGRect(x: 0, y: 0, width: 110, height: 12)
+        #expect(ScreenStructure.runs(runs, withReadLines: [line]) == runs)
+    }
+
+    @Test func aReadLineAddsTheLineNoRunTouchedAndGrowsARunThatMissedLetters() {
+        let runs = [CGRect(x: 14, y: 0, width: 96, height: 12), CGRect(x: 0, y: 40, width: 30, height: 12)]
+        let out = ScreenStructure.runs(runs, withReadLines: [CGRect(x: 4, y: 0, width: 106, height: 12),
+                                                             CGRect(x: 0, y: 80, width: 25, height: 12)])
+        #expect(out.count == 3)
+        #expect(out.contains(CGRect(x: 4, y: 0, width: 106, height: 12)))
+        #expect(out.contains(CGRect(x: 0, y: 80, width: 25, height: 12)))
+    }
+
+    @Test func aReadLineTakesALabelOffTheTallerPictureBesideIt() {
+        let runs = [CGRect(x: 0, y: 0, width: 190, height: 60)]
+        let out = ScreenStructure.runs(runs, withReadLines: [CGRect(x: 100, y: 18, width: 90, height: 25)])
+        #expect(out.count == 2)
+    }
+
+    @Test func aReadLineGrowsARunSidewaysAndNeverOntoWhatIsBelowIt() {
+        // "100%" over a slider: the line's ink box reaches down onto the
+        // track; the run keeps its own rows.
+        let runs = [CGRect(x: 10, y: 0, width: 54, height: 15)]
+        let out = ScreenStructure.runs(runs, withReadLines: [CGRect(x: 8, y: 0, width: 56, height: 21)])
+        #expect(out == [CGRect(x: 8, y: 0, width: 56, height: 15)])
+    }
+
+    @Test func aLabelReachingPastTheRunItWasJoinedToStillComesOff() {
+        // The sweep's run stops short of the label's last letters.
+        let runs = [CGRect(x: 0, y: 0, width: 150, height: 60)]
+        let line = CGRect(x: 100, y: 18, width: 139, height: 25)
+        let out = ScreenStructure.runs(runs, withReadLines: [line])
+        #expect(out.contains(line))
+        #expect(out.contains(CGRect(x: 0, y: 0, width: 97, height: 60)))
+    }
+
+    @Test func onlyTheLinesThePageReadAreReadLines() {
+        var s = ScreenStructure.read([.init(frame: CGRect(x: 0, y: 0, width: 40, height: 12), words: "Fill")],
+                                     pictureSize: CGSize(width: 100, height: 100))
+        s.elements.append(.init(kind: .text, role: "AXStaticText", words: "Width",
+                                frame: CGRect(x: 0, y: 30, width: 40, height: 12), depth: 2))
+        #expect(s.textLines.count == 2)
+        #expect(s.readTextLines.compactMap(\.words) == ["Fill"])
+        #expect(s.windowTextLines.compactMap(\.words) == ["Width"])
+    }
+
+    @Test func aWindowsOwnLabelsWinOverWhatThePageReads() {
+        let size = CGSize(width: 400, height: 300)
+        var live = structure([("Corner Radius", CGRect(x: 10, y: 10, width: 100, height: 20))])
+        live.elements.insert(.init(kind: .window, role: "AXWindow", words: nil,
+                                   frame: CGRect(origin: .zero, size: size), depth: 0), at: 0)
+        let merged = live.addingReadLines([
+            .init(frame: CGRect(x: 12, y: 12, width: 96, height: 16), words: "Comer Radius"),
+            .init(frame: CGRect(x: 10, y: 60, width: 40, height: 16), words: "Width"),
+        ])
+        #expect(merged.textLines.compactMap(\.words).sorted() == ["Corner Radius", "Width"])
+        #expect(merged.fits(pixelSize: size))
+        #expect(merged.app == live.app)
+    }
+
     // MARK: Known words for a run
 
     @Test func aRunInsideOneLabelTakesItsWords() {

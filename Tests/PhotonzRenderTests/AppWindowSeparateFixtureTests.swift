@@ -114,4 +114,44 @@ struct AppWindowSeparateFixtureTests {
             for b in result.patched[(i + 1)...] { #expect(!a.intersects(b)) }
         }
     }
+
+    // MARK: - Lines the page reads (Rebuild as Pieces)
+
+    /// Rebuild as Pieces reads the whole capture once and lets each line it
+    /// reads add, grow or free a run (`ScreenStructure.read`). On this window
+    /// that is what brings a label beside a checkbox, a bold heading whose
+    /// first letter the sweep missed, and a layer name joined to its
+    /// thumbnail out as lines of their own. Measured 85 to 96 per cent of the
+    /// window's words as real text (Scripts/pieces/measure.mjs).
+    @Test func linesThePageReadsBringOutTheLabelsTheSweepMissed() throws {
+        // The panel down the right side, where every one of these labels is:
+        // a quarter of the window, so the recogniser has a quarter to read.
+        let panel = CGRect(x: 2000, y: 200, width: 549, height: 1350)
+        let capture = try #require(Self.capture?.cropping(to: panel))
+        let luma = EdgeMapAnalyzer.analyzeFully(capture).luma
+        let lines = TextReader.readLines(in: capture)
+        #expect(lines.count >= 15)
+        let structure = ScreenStructure.read(lines, pictureSize: CGSize(width: capture.width, height: capture.height))
+        let read = try #require(LayerSeparator.separate(capture, luma: luma, gap: Self.gap,
+                                                        minElement: Self.minElement, structure: structure))
+        let plain = try #require(LayerSeparator.separate(capture, luma: luma, gap: Self.gap,
+                                                         minElement: Self.minElement))
+        // Back into the whole window's pixels.
+        func runs(_ r: LayerSeparator.Result) -> [CGRect] {
+            r.pieces.filter { $0.kind == .text }.map { $0.rect.offsetBy(dx: panel.minX, dy: panel.minY) }
+        }
+        func holds(_ rs: [CGRect], _ ink: CGRect) -> Bool { rs.contains { $0.insetBy(dx: -1, dy: -1).contains(ink) } }
+        // "Fill", beside its checkbox: no run without the read lines.
+        let fill = CGRect(x: 2080, y: 601, width: 25, height: 15)
+        #expect(!holds(runs(plain), fill))
+        #expect(holds(runs(read), fill))
+        // "Position & Size": the run starts at its P and leaves the chevron.
+        let heading = try #require(runs(read).first { $0.intersects(CGRect(x: 2100, y: 1500, width: 40, height: 15)) })
+        #expect(heading.minX <= 2062)
+        #expect(heading.minX >= 2050)
+        // "Background", which the sweep joined to the white thumbnail.
+        let name = try #require(runs(read).first { $0.intersects(CGRect(x: 2150, y: 255, width: 40, height: 10)) })
+        #expect(name.minX >= 2110)
+        #expect(name.maxX >= 2255)
+    }
 }

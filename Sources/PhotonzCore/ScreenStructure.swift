@@ -201,6 +201,14 @@ public struct ScreenStructure: Codable, Sendable, Equatable, Hashable {
         return said.filter { $0.frame.height <= typical * 1.9 }
     }
 
+    /// The lines a window reported, without any the page read.
+    public var windowTextLines: [Element] { textLines.filter { $0.role != Self.readRole } }
+
+    /// The lines the page read (`read`, `addingReadLines`), which only ever
+    /// add a line, grow one run or take a label off a picture
+    /// (`runs(_:withReadLines:)`).
+    public var readTextLines: [Element] { textLines.filter { $0.role == Self.readRole } }
+
     private func isOneLine(_ words: String?) -> Bool {
         guard let words, !words.isEmpty else { return false }
         return !words.contains(where: \.isNewline)
@@ -230,7 +238,12 @@ public struct ScreenStructure: Codable, Sendable, Equatable, Hashable {
                 let shared = run.intersection(reach)
                 return !shared.isNull && shared.width * shared.height >= 0.8 * run.width * run.height
             }
-            guard inside else { continue }
+            guard inside else {
+                if members.count == 1, let parts = labelBeside(out[members[0]], line: line) {
+                    out = out.indices.filter { $0 != members[0] }.map { out[$0] } + parts
+                }
+                continue
+            }
             let merged = members.reduce(line) { $0.union(out[$1]) }
             let others = out.indices.filter { !members.contains($0) }
             guard !others.contains(where: { out[$0].intersects(merged) }) else { continue }
@@ -238,6 +251,125 @@ public struct ScreenStructure: Codable, Sendable, Equatable, Hashable {
             out = others.map { out[$0] } + [merged]
         }
         return out
+    }
+
+    /// The sweep's runs, corrected by lines the text recogniser read off the
+    /// pixels, which are a weaker witness than a window's own labels: the
+    /// recogniser reads a bullet, a chevron and the words after it as one
+    /// line, and on a web page whole rows of separate things. So a read line
+    /// is added where no run touches it, grows the ONE run inside it (a
+    /// heading whose first letters the sweep missed), or takes a label off the
+    /// taller picture the sweep joined it to; it never joins two runs.
+    public static func runs(_ runs: [CGRect], withReadLines lines: [CGRect]) -> [CGRect] {
+        var out = runs
+        for line in lines where line.width >= 1 && line.height >= 1 {
+            let reach = line.insetBy(dx: -2, dy: -2)
+            let members = out.indices.filter { out[$0].intersects(line) }
+            if members.isEmpty {
+                guard !out.contains(where: { $0.intersects(reach) }) else { continue }
+                out.append(line)
+                continue
+            }
+            guard members.count == 1 else { continue }
+            let index = members[0]
+            let run = out[index]
+            let shared = run.intersection(reach)
+            if !shared.isNull, shared.width * shared.height >= 0.8 * run.width * run.height {
+                // Sideways only: a read line's box can reach down onto the
+                // slider or field edge under a label, and those rows are not
+                // its words.
+                let merged = CGRect(x: min(line.minX, run.minX), y: run.minY,
+                                    width: max(line.maxX, run.maxX) - min(line.minX, run.minX),
+                                    height: run.height)
+                guard merged != run,
+                      !out.indices.contains(where: { $0 != index && out[$0].intersects(merged) }) else { continue }
+                out[index] = merged
+            } else if let parts = labelBeside(run, line: line) {
+                out = out.indices.filter { $0 != index }.map { out[$0] } + parts
+            }
+        }
+        return out
+    }
+
+    /// A run the sweep made of a label and the taller picture beside it (a
+    /// layer row's thumbnail and its name), taken apart: the line on its own,
+    /// and whatever the run held to either side of it as a run of its own, so
+    /// nothing it claimed goes unclaimed. Nil when the run is not that: the
+    /// line is not inside it, the run is not clearly taller than the line, or
+    /// nothing of the run sits beside the line.
+    static func labelBeside(_ run: CGRect, line: CGRect) -> [CGRect]? {
+        // The line lies in the run's rows and starts inside it; it may run
+        // on past the run's right edge, where the sweep stopped short of its
+        // last letters (the caller has made sure nothing else is there).
+        guard line.minY >= run.minY - 2, line.maxY <= run.maxY + 2,
+              line.minX >= run.minX - 2, line.minX < run.maxX,
+              run.height >= 1.6 * line.height else { return nil }
+        let space = max(2, (line.height / 8).rounded())
+        let enough = line.height / 2
+        var parts = [line]
+        let left = line.minX - space - run.minX
+        if left >= enough {
+            parts.append(CGRect(x: run.minX, y: run.minY, width: left, height: run.height))
+        }
+        let right = run.maxX - (line.maxX + space)
+        // Only a run that reaches PAST the line on the right has anything
+        // there to keep.
+        if right >= enough {
+            parts.append(CGRect(x: line.maxX + space, y: run.minY, width: right, height: run.height))
+        }
+        return parts.count > 1 ? parts : nil
+    }
+
+    // MARK: - Lines the page reads
+
+    /// A line of words the text recogniser read off a picture, in its pixels
+    /// with a top-left origin.
+    public struct ReadLine: Sendable, Equatable {
+        public var frame: CGRect
+        public var words: String
+
+        public init(frame: CGRect, words: String) {
+            self.frame = frame
+            self.words = words
+        }
+    }
+
+    /// The role a line read off the pixels carries, so it is never mistaken
+    /// for something a window said.
+    public static let readRole = "PhotonzReadLine"
+
+    /// A structure made of what the page reads, for a picture no window
+    /// described: a window filling the picture and one label per line read.
+    /// It answers the same two questions a window's own labels do (where the
+    /// lines are, what a run says) and sends nobody looking for a card.
+    public static func read(_ lines: [ReadLine], pictureSize: CGSize) -> ScreenStructure {
+        var elements = [Element(kind: .window, role: readRole, words: nil,
+                                frame: CGRect(origin: .zero, size: pictureSize), depth: 0)]
+        elements += lines.map(readElement)
+        return ScreenStructure(app: "", elements: elements)
+    }
+
+    /// This structure with the lines the page reads added where the window
+    /// said nothing: a read line on top of a label (or a titled control) the
+    /// window reported is dropped, since the window's own words are the
+    /// better answer.
+    public func addingReadLines(_ lines: [ReadLine]) -> ScreenStructure {
+        let said = elements.filter { $0.kind == .text || ($0.kind == .control && $0.words != nil) }.map(\.frame)
+        var out = self
+        for line in lines {
+            let area = line.frame.width * line.frame.height
+            guard area > 0 else { continue }
+            let covered = said.contains { frame in
+                let shared = frame.intersection(line.frame)
+                return !shared.isNull && shared.width * shared.height >= 0.5 * area
+            }
+            if !covered { out.elements.append(Self.readElement(line)) }
+        }
+        return out
+    }
+
+    private static func readElement(_ line: ReadLine) -> Element {
+        Element(kind: .text, role: readRole, words: line.words, frame: line.frame, depth: 1)
     }
 
     /// The words the window said for this run, or nil when it said nothing

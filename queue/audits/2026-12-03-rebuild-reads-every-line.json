@@ -1,0 +1,45 @@
+{
+  "feature": "Rebuild as Pieces reads every line of words",
+  "epic": "video-sizzle",
+  "task": "take-an-app-s-screen-apart-into-clean-pieces-tha",
+  "summary": "Rebuild as Pieces now reads the whole capture once and uses each line it reads, so labels the pixels alone missed come out as real text: a layer name beside its thumbnail, a label beside a checkbox, a bold heading, a value in a small field. On this app's editor window 96 per cent of the words are now real text, up from 85.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured with Scripts/pieces/measure.mjs on the probe against the three study captures, and the walks rebuild-as-pieces-walk and rebuild-a-live-window-walk (both ok at Next defaults).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Take a screenshot of the Photonz editor window with a shape picked, so its panel shows Appearance, Effects and Position & Size, and open it in Photonz Dev."
+    },
+    {
+      "do": "Right-click the picture's row in the layers list and choose Rebuild as Pieces (pictured on a light settings window: the labels and buttons come back as text and shapes).",
+      "shot": "2026-12-03-rebuild-reads-every-line-rebuilt-sc.png"
+    },
+    {
+      "do": "Open the new pieces group and click the Background, Fill, Position & Size and 0° rows: each is a text layer now.",
+      "shot": "2026-12-03-rebuild-reads-every-line-3x.png"
+    },
+    {
+      "do": "Double-click the Position & Size text on the canvas and type a new heading."
+    },
+    {
+      "do": "Zoom the canvas to 300% on the panel and compare the words with the capture under them (hide the pieces group to see the capture)."
+    },
+    {
+      "do": "Choose Layer > Pull Apart with the group picked, and watch the headings and labels come forward with their rows."
+    }
+  ],
+  "evaluate": [
+    "Does every label in the panel you would want to retype come out as text you can edit?",
+    "At 300%, do the rebuilt words look as crisp as you expect from a launch film?",
+    "Does the status dot or chevron in front of a label stay where it was, rather than being swallowed into the words?",
+    "Is a rebuild of about six seconds on a whole window acceptable for one command?"
+  ],
+  "rough": [
+    "Real text, words Vision sees in the capture that came back as text layers: editor 63/74 (85.1%) before, 71/74 (95.9%) now; Settings 44/47 (93.6%) both; web app in a browser 331/347 (95.4%) before, 332/347 (95.7%) now. Live window shots unchanged: Settings 49/49, line-up 0.638 mean overlap; the editor live shot 72% (its misses are words inside the screenshot on its own canvas).",
+    "Sharpness at 3x, median edge width of the three tallest lines: capture 4.4 to 4.7 px, rebuild 1.48 to 1.55 px on eight of nine samples (the ninth, the editor's toolbar glyphs read as 'AI Q', is an icon and stays a cut-out at 4.6 px).",
+    "Mean error of the rebuild at 1x against the capture, of 255: editor 0.65 (was 0.59), Settings 1.9, web app 4.73 (was 4.71). The small rise is more retyped words in place of the capture's own pixels.",
+    "Weight is still off on the editor: Layers, Appearance and Effects come back Medium and Position & Size Regular where the window draws Semibold, and the grey hint line comes back Bold. Filed as rebuilt-words-come-back-in-the-weight-the-window (p2).",
+    "Still pictures, not text: Border 2's Width label (it reads alone but loses the page's font vote), the keyboard shortcut glyphs in Settings, and section labels in spaced capitals on the web app joined by a dot (PROJECT • LIVE).",
+    "Rebuild takes about 0.5 s longer than before on a whole window (5.6 s editor, 8.1 s web app) for the one extra read of the page. Separate into Layers alone does not read the page and is unchanged.",
+    "No mock covers this surface: it is a command on the Layer menu and the layer row's right-click menu."
+  ]
+}

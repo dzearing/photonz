@@ -225,6 +225,20 @@ public enum TextRunSweep {
     /// keeps only the rows its own ink is in. Measured on this app's editor
     /// window at 2x: the chevrons before Layers, Appearance and Effects stand
     /// 11 to 12 px off a 24 px run, and the letters inside a word 1 to 3 px.
+    /// `rect` as it is, or split into the icon at its front and the words
+    /// after it, read against `ink` (the sweep's own mask). For a run that
+    /// came from somewhere other than the sweep, such as a line the text
+    /// recogniser read with the chevron in front of it.
+    public static func splittingOffALeadingIcon(_ rect: CGRect, ink: InkMask) -> [CGRect] {
+        let clipped = rect.integral.intersection(CGRect(x: 0, y: 0, width: ink.width, height: ink.height))
+        guard !clipped.isNull, clipped.width >= 1, clipped.height >= 1 else { return [rect] }
+        let box = Box(x0: Int(clipped.minX), y0: Int(clipped.minY),
+                      x1: Int(clipped.maxX) - 1, y1: Int(clipped.maxY) - 1)
+        let parts = splittingOffALeadingIcon(box, ink: ink.samples, width: ink.width)
+        guard parts.count > 1 else { return [rect] }
+        return parts.map { CGRect(x: $0.x0, y: $0.y0, width: $0.width, height: $0.height) }
+    }
+
     static func splittingOffALeadingIcon(_ box: Box, ink: [UInt8], width w: Int) -> [Box] {
         let h = box.height
         guard h > 2, box.width > h else { return [box] }
