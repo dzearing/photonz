@@ -1,0 +1,30 @@
+{
+  "id": "rebuild-lifts-every-word-of-a-line-so-no-part-of",
+  "title": "Rebuild lifts every word of a line, so no part of a label stays painted on the capture",
+  "goal": "When a screenshot is rebuilt as pieces, some words in the middle of a line are left painted on the picture while the words either side become text, so after Simplify or a resize the line reads in two sizes (Record Screen / Video... on the Settings capture). Every word of a line should come out together.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 115,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T17:42:51.649Z",
+  "updated": "2026-12-03T17:42:51.652Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen 2026-12-03 by the runner on a-rebuilt-screen-stays-whole-and-readable-when-i: queue/audits/2026-12-03-rebuilt-screen-whole-simplify-dark.png shows Record and Screen / small (left on the capture) beside Video... grown. Reproduce: separate_into_layers / rebuild_as_pieces on queue/audits/2026-12-02-rebuild-live-0-settings-shot.png, Record row y about 959 px: TextRunSweep found no run over Screen /. The same runner saw Capture FullScreen (space dropped between two runs) at rest and when resized. Not the busy-page box pass (LayerSeparator+BusyGround), which only runs after the text.",
+  "acceptance": [
+    "Rebuild on the dark Settings capture lifts Record Screen / Video... as words with nothing of it left on the capture",
+    "After Simplify that row reads at one size, like its neighbours",
+    "No line on that capture loses the space between two of its words"
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T17:42:51.651Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": [
+    "rebuild-as-pieces-walk"
+  ]
+}

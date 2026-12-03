@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-03-rebuild-on-a-web-app-over-a-photo-after.mp4",
+    "title": "Rebuild on a web app over a photo, after",
+    "added": "2026-12-03T17:42:29.188Z",
+    "task": "a-rebuilt-screen-stays-whole-and-readable-when-i",
+    "madeOn": "0.27.0 probe, this change",
+    "kind": "after",
+    "notes": "At 3.4 s the whole Edit panel rides forward with its rows; where it sat is plain photo."
+  },
+  {
+    "file": "2026-12-03-rebuild-on-a-web-app-over-a-photo-before.mp4",
+    "title": "Rebuild on a web app over a photo, before",
+    "added": "2026-12-03T17:42:29.131Z",
+    "task": "a-rebuilt-screen-stays-whole-and-readable-when-i",
+    "madeOn": "0.27.0 probe, main 3b2fa95",
+    "kind": "before",
+    "notes": "Only the words come apart; the Edit panel, toolbar and buttons stay flat on the screen."
+  },
+  {
     "file": "2026-12-03-rebuilt-screen-after-words-whole-labels-ride-their-cards-pul.mp4",
     "title": "Rebuilt screen after: words whole, labels ride their cards, Pull Out",
     "added": "2026-12-03T16:15:51.711Z",

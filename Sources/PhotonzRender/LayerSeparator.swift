@@ -232,6 +232,7 @@ public enum LayerSeparator {
                                 minElement: Double = ElementBounds.defaultMinElement,
                                 boxes: Bool = true,
                                 structure: ScreenStructure? = nil,
+                                busyGround: Bool = false,
                                 compositing: CompositingSpace = CompositingSetting.shared.space)
         -> Result? {
         let w = image.width, h = image.height
@@ -535,6 +536,39 @@ public enum LayerSeparator {
                 patched.append(rect)
             }
             boxPieces = cards.reversed() + boxPieces
+        }
+
+        // MARK: The boxes on a busy page
+        // Rebuild only: on a map or a photo there is no flat page for the box
+        // sweep to read, so the flat patches shaped like things are lifted and
+        // the plate behind them filled smoothly from the page around them
+        // (`liftBusyGroundBoxes`). Plain Separate never guesses a fill.
+        if boxes, busyGround {
+            let runRects = runs.map(\.rect)
+            // What a box may never cut through: the words that came out, and
+            // the ones left in the picture that the page reader read as words.
+            // A run nobody read (the tail of a speech bubble, an icon taken
+            // for ink) is not a word to keep whole.
+            let readLines = (structure?.readTextLines ?? []).map(\.frame)
+                + (structure?.windowTextLines ?? []).map(\.frame)
+            let wordsLeft = structure == nil ? sweepRuns
+                : sweepRuns.filter { run in
+                    readLines.contains {
+                        let shared = $0.intersection(run)
+                        return !shared.isNull && shared.width * shared.height >= run.width * run.height / 2
+                    }
+                }
+            let lifted = liftBusyGroundBoxes(
+                from: &pixels, width: w, height: h, gap: gap, minElement: minElement,
+                avoiding: boxPieces.map(\.rect) + patched.filter { !runRects.contains($0) },
+                keepingWhole: runRects + wordsLeft,
+                room: SeparateBudget.maxBoxes - boxPieces.count)
+            boxPieces += lifted.pieces
+            crowded += lifted.crowded
+            for rect in lifted.painted {
+                patched.removeAll { rect.contains($0) }
+                patched.append(rect)
+            }
         }
 
         guard !patched.isEmpty else {

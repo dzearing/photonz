@@ -21248,3 +21248,11 @@
 {"t":"2026-12-03T16:16:23.924Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
 {"t":"2026-12-03T16:16:23.995Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
 {"t":"2026-12-03T16:17:09.759Z","ev":"task_pending","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","from":"in_progress","note":"4 of 5 checks met and pushed in 1f73b2798 (Simplify no overprint, words whole and on their controls, Pull Out, before/after reels). Left: Rebuild gives panels and pills on light web captures (Squoosh, Airbnb), the separator's box sweep; see log."}
+{"t":"2026-12-03T16:29:48.241Z","ev":"slice_pass","walks":28,"passed":28,"failed":0,"seconds":590,"of":1237,"couldNotRun":0,"timedOut":false,"rotating":true,"from":681,"to":703,"moved":22}
+{"t":"2026-12-03T16:29:48.443Z","ev":"task_started","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","title":"A rebuilt screen stays whole and readable when it is pulled apart or simplified","priority":"p1-high"}
+{"t":"2026-12-03T17:42:51.653Z","ev":"task_created","id":"rebuild-lifts-every-word-of-a-line-so-no-part-of","priority":"p2-normal","title":"Rebuild lifts every word of a line, so no part of a label stays painted on the capture"}
+{"t":"2026-12-03T17:43:21.777Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T17:43:21.857Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T17:43:21.938Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T17:43:22.017Z","ev":"task_note","id":"a-rebuilt-screen-stays-whole-and-readable-when-i"}
+{"t":"2026-12-03T17:43:30.438Z","ev":"task_done","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","from":"in_progress","note":"All 5 checks met. This pass: Rebuild lifts panels and pills off photo and map captures (BusyGroundBoxes + MembraneFill, Rebuild only): Squoosh compare view 0 -> 11 boxes with the Edit panel whole, Airbnb map 0 -> all 6 price pills carrying their prices, plate filled smoothly behind; 0.75 s / 0.3 s on the release probe. Unit + render tests, full Scripts/test.sh green, rebuild-as-pieces-walk ok; before/after reels on the Reels page (map ones private)."}

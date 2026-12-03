@@ -115,8 +115,12 @@ extension EditorState {
                         ?? ScreenStructure.read(lines, pictureSize: CGSize(width: image.width, height: image.height))
                 }
             }
+            // Rebuild also lifts the pills and panels off a page that is a
+            // map or a photo, filling smoothly behind them; Separate alone
+            // leaves what it cannot fill exactly (`liftBusyGroundBoxes`).
             let result = LayerSeparator.separate(image, luma: luma, gap: gap,
-                                                 minElement: minElement, structure: used)
+                                                 minElement: minElement, structure: used,
+                                                 busyGround: readsThePage)
             await MainActor.run {
                 self?.separationsInFlight.remove(id)
                 self?.applySeparation(id: id, result: result, structure: used)

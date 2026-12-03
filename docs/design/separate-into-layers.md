@@ -340,6 +340,41 @@ and those are right to refuse: lifting the word would erase part of the line
 somebody drew. Pinned by `Fixtures/dark-fields-2x.png` and
 `SeparatedDarkFieldsTests`.
 
+## Rebuild on a busy page
+
+The box sweep finds a thing by the flat page it sits on. A map, or a web app's
+panels laid over a photograph, has no flat page, so on those it found nothing:
+on the Airbnb map (2026-12-03) Rebuild lifted four price words and left their
+white pills behind on the plate, and on the Squoosh compare view it lifted
+nineteen words and not one panel. A reel then split every price from its pill.
+
+So **Rebuild as Pieces** (never plain Separate) runs one more pass after the
+boxes, `BusyGroundBoxes` in PhotonzCore, which asks the opposite question:
+which flat patches of colour are SHAPED like a thing, whatever is around them.
+A patch is a box when three quarters of it is within six levels of its own
+mean colour, it and what sits inside it fill three quarters of its bounds (a
+pill does, a lake does not), at least half of what it encloses is flat paint
+(so a frame round a photo is not a card full of photo), and the capture's edge
+cuts it on one side at most, and then only a near rectangle (a docked panel).
+Rows stacked edge to edge come out as one panel, and two paints that interlock
+into one shape (Squoosh's arrow-shaped size readout) as one box. A box never
+cuts through a lifted run or a line the page reader read as words; a run only
+grazed by its edge, or one nobody read, does not stop it.
+
+What goes under it is a guess, which is why only Rebuild makes it: the box and
+a margin of half the reading gap round it (its rim and soft shadow) are filled
+with the page carried smoothly across (`MembraneFill`, a push-pull pyramid and
+thirty passes of relaxation). It invents no detail: a road that ran under a
+pill does not come back, the colours either side of it are blended across. A
+soft patch of map under a pill that has moved is the honest cost; a blank pill
+left on the plate was worse. Rule 3 still holds for plain Separate.
+
+Measured on the release probe: the 3840x2160 Squoosh compare view rebuilds in
+0.75 s (11 boxes, every panel), the 1600x900 map in 0.3 s (all six price pills
+and two blank ones). Left in the picture: a pill painted translucent over the
+photo (Squoosh's left size readout reads 55% on its own paint), and a toolbar
+segment the divider line runs through.
+
 ## Cutting a box out
 
 A box is not unmixed the way a run of text is. The sweep already said which

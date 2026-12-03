@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:09:51.897Z",
-  "updated": "2026-12-03T16:17:09.758Z",
+  "updated": "2026-12-03T17:43:30.437Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on the probe (main 634fe9f0f): d1 as in watching-a-reel-judges-a-rebuilt-word-against-th (Settings capture rebuilt, pulled apart at 1 s, back at 5 s), then run_command simplify_pieces {layers:[one image piece]} at 7.5 s; video_frame 7.5 -> queue/audits/2026-12-03-sizzle-eval-simplify-words-collide.png: 'Capture Full Screen' overprints itself (the rebuild split it into two runs that grow into each other), 'Record Screen / Video...' collides, every 'Another Photonz answers' overprints. Reported by builders, not reproduced by me: pull_apart truncated words ('Spa...', 'Fre...') and scattered a logo's letters on the Duolingo course grid (reel 6); labels left their buttons after pull_apart (1b); resizing a rebuilt group with set_layer width/height re-lays its words with ellipses (6); rebuild on Squoosh stills gave 18 text pieces and the plate, no panels (5), on the Airbnb map 4 of 8 price words and their white pills stayed on the plate (2); simplify_pieces refused a list of 9 ids that it took one at a time (4); with the light on, rebuilt shapes filled grey and the plate darkened then popped white as put_back_together landed (3). Eval folders /tmp/sizzle-eval/<n>/ on this Mac. Found by a-sizzle-reel-skill-how-an-agent-plans-paces-and.",
@@ -72,10 +72,35 @@
     {
       "t": "2026-12-03T16:17:09.757Z",
       "note": "4 of 5 checks met and pushed in 1f73b2798 (Simplify no overprint, words whole and on their controls, Pull Out, before/after reels). Left: Rebuild gives panels and pills on light web captures (Squoosh, Airbnb), the separator's box sweep; see log."
+    },
+    {
+      "t": "2026-12-03T16:29:48.438Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-03T17:43:21.775Z",
+      "note": "Reproduced acceptance 4 on this build's base with a scratch harness running Rebuild's separation (TextReader read + LayerSeparator.separate) on /tmp/sizzle-eval stills: Squoosh s02 19 runs, 0 boxes; Airbnb Lake Como map 4 runs, 0 boxes, pills left on the plate. Cause: BoxSweep needs a flat page (paints holding 10% of the border); on a photo the paints are gradient chains and every panel joins the cut divider or the frame, on a map nothing is isolated from the map regions."
+    },
+    {
+      "t": "2026-12-03T17:43:21.855Z",
+      "note": "Shipped: Rebuild only (separate(busyGround:), passed from EditorState+Separate when rebuilding) runs BusyGroundBoxes (PhotonzCore): flat patches shaped like things (75% within 6 levels of their mean, fill 75% of bounds, half of what they enclose flat paint, frame edge on one side at most at 90%); stacked rows merge into a panel, interlocking paints into one box; never cuts a lifted run or a read line, grazes and unread runs do not count. Plate under box + half-gap margin filled by MembraneFill (push-pull + 30 relax passes); rim cut by projection. After: Squoosh 11 boxes (Edit panel 601x704 whole, Compress panel, toolbar groups, handle, close, both download buttons, merged size pill), map 8 (all 6 price pills + 2 blank). Release probe: 0.75 s on the 4K Squoosh view, 0.3 s on the map. Tests: BusyGroundBoxesTests, MembraneFillTests, RebuildOnABusyPageTests; full Scripts/test.sh green; rebuild-as-pieces-walk ok (8 real captures, same 25 layers as before)."
+    },
+    {
+      "t": "2026-12-03T17:43:21.936Z",
+      "note": "Chose a smooth fill under a lifted pill over leaving pill and price on the plate because a reel moves the pieces and a blank pill left behind is the piece's copy; kept it Rebuild-only so plain Separate keeps rule 3 (no guessed fills). Looked at: before/after Squoosh sheets (before: only words lift; after: panel rides forward whole, plate plain photo), after map sheet and a before/after zoom (pills lift with prices, soft map patches behind), the plate picture, the cut Edit panel and pill pieces. Reels: 2 public (Squoosh), 2 private (map)."
+    },
+    {
+      "t": "2026-12-03T17:43:22.015Z",
+      "note": "Left rough (in audit, not filed: below the bar or covered): Squoosh's translucent size readout stays with its '0 %' lifted; the '+' zoom segment the divider runs through stays; a panel a round button overlaps carries the button's top too. Filed rebuild-lifts-every-word-of-a-line-so-no-part-of (p2) for 'Screen /' left on the capture, reproduced in queue/audits/2026-12-03-rebuilt-screen-whole-simplify-dark.png. Not reproduced, still unconfirmed: simplify_pieces refusing a list of 9 ids, light-on grey/pop on put_back_together. Main CI red is ZoomGlideTests, owned by main-goes-green-again-the-slow-zoom-glide-tests."
+    },
+    {
+      "t": "2026-12-03T17:43:30.435Z",
+      "note": "All 5 checks met. This pass: Rebuild lifts panels and pills off photo and map captures (BusyGroundBoxes + MembraneFill, Rebuild only): Squoosh compare view 0 -> 11 boxes with the Edit panel whole, Airbnb map 0 -> all 6 price pills carrying their prices, plate filled smoothly behind; 0.75 s / 0.3 s on the release probe. Unit + render tests, full Scripts/test.sh green, rebuild-as-pieces-walk ok; before/after reels on the Reels page (map ones private)."
     }
   ],
   "walks": [
     "rebuild-as-pieces-walk"
   ],
-  "started": "2026-12-03T14:30:27.112Z"
+  "started": "2026-12-03T16:29:48.437Z",
+  "completed": "2026-12-03T17:43:30.436Z"
 }
