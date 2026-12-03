@@ -27,6 +27,8 @@ enum AgentReelWork {
             return try setClip(AgentDocuments.editor(id).get(), call)
         case .setCamera(let id, let call):
             return try setCamera(AgentDocuments.editor(id).get(), call)
+        case .setLight(let id, let call):
+            return try setLight(AgentDocuments.editor(id).get(), call)
         case .setFraming(let id, let call):
             return try setFraming(AgentDocuments.editor(id).get(), call)
         case .setMask(let id, let call):
@@ -271,6 +273,22 @@ enum AgentReelWork {
         let backdrop = document.backdropLayer?.backdrop
         return .json(Framed(look: call.look?.rawValue ?? "none", clips: clips,
                             backdrop: backdrop.map { $0.picture != nil ? "picture" : $0.look.rawValue }))
+    }
+
+    /// The Light section's values.
+    private static func setLight(_ editor: EditorState, _ call: AgentLightCall) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        if case .failure(let error) = probe.agentSetLight(call) { throw Failure(error.message) }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentSetLight(call) }
+        }
+        guard let document = editor.document else { throw Failure("set_light: the document went away.") }
+        return .json(AgentLightAnswer(light: AgentDocumentRead.light(of: document)))
+    }
+
+    /// What set_light answers: the light now, or none.
+    private struct AgentLightAnswer: Encodable {
+        var light: AgentDocumentRead.LightRead?
     }
 
     /// The Camera section's values, keys and curve.

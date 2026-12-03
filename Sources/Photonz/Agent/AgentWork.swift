@@ -132,7 +132,7 @@ enum AgentWork {
             if let made = editor.document?.pointerLayers.last { editor.selectLayer(made.id) }
             return answer
         case .setSound, .addLens, .setEffect, .restyleTitle, .setCaptions, .setClip, .setCamera, .setMask,
-             .setFraming:
+             .setFraming, .setLight:
             return try await AgentReelWork.answer(request)
         case .makeMusic, .listMusicTakes, .placeMusic, .listMusicPresets, .placeMusicPreset:
             return try await AgentMusicWork.answer(request)

@@ -301,6 +301,10 @@ struct AgentReachTests {
         LibraryPanel.swift › searchField: Button() | leftOut: shelf
         LibraryPanel.swift › Shelf | leftOut: shelf
         LibraryTitleTile.swift › body: Button(label) | command: insert_title
+        LightInspector.swift › \\(title) Value | set_camera.focus
+        LightInspector.swift › Light \\(title) Value | set_light.angle
+        LightInspector.swift › Scene Light | set_light.on
+        LightInspector.swift › Shadow | set_light.shadowColor
         MeasureInspector.swift › body: Slider(value: Binding( get: { Double(px) }, set: { edit) | notYet: how a measurement looks (role, unit, line, label)
         MeasureInspector.swift › Details | leftOut: look
         MeasureInspector.swift › Measurement name | set_layer.name

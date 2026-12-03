@@ -141,6 +141,10 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
     /// nobody has turned in 3D looking exactly as it does, and is every
     /// document written before this existed.
     public var camera: SceneCamera?
+    /// The one light the scene is lit by (`SceneLight.swift`): every piece
+    /// casts its shadow from it onto what is behind it. Nil is no light, which
+    /// is every document written before the light existed.
+    public var light: SceneLight?
     /// What has been worked out from the layers, the tracks and the component
     /// library, kept until one of them changes (`DocumentDerived.swift`). Not content: never compared, hashed
     /// or saved.
@@ -164,7 +168,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         case canvasSize, layers, pixelScale, colorStyles, textStyles, effectStyles, savedStrokes, guides
         case gridOriginX, gridOriginY, motionCycleMS, keyLap, readWords, durationMS
         case tracks, trackGroups, media, markers, markInMS, markOutMS
-        case captionLook, captionsListenedTo, componentOriginals, camera, madeAsIcon, iconPictureGrid
+        case captionLook, captionsListenedTo, componentOriginals, camera, light, madeAsIcon, iconPictureGrid
         case svgPlayback, chosenLengthMS
     }
 
@@ -220,6 +224,8 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         // A document nobody set a camera on writes none, so every file saved
         // before the camera existed is byte for byte what it was.
         try c.encodeIfPresent(camera, forKey: .camera)
+        // ...and the same for the light.
+        try c.encodeIfPresent(light, forKey: .light)
         // Only a picture made as an icon says so, so every other file is byte
         // for byte what it was.
         if madeAsIcon { try c.encode(madeAsIcon, forKey: .madeAsIcon) }
@@ -278,6 +284,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         componentOriginals = try c.decodeIfPresent([Layer].self, forKey: .componentOriginals)?
             .map { $0.retiringItsOutline() } ?? []
         camera = try c.decodeIfPresent(SceneCamera.self, forKey: .camera)
+        light = try c.decodeIfPresent(SceneLight.self, forKey: .light)
         madeAsIcon = try c.decodeIfPresent(Bool.self, forKey: .madeAsIcon) ?? false
         iconPictureGrid = try c.decodeIfPresent(CGFloat.self, forKey: .iconPictureGrid)
         svgPlayback = try c.decodeIfPresent(SVGPlayback.self, forKey: .svgPlayback) ?? .standard

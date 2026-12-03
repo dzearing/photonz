@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-03-pulled-apart-product-shot-lit-by-one-scene-light.mp4",
+    "title": "Pulled-apart product shot, lit by one scene light",
+    "added": "2026-12-03T06:02:13.220Z",
+    "task": "photonz-renders-a-lit-scene-one-light-real-shado",
+    "madeOn": "main d13a68b00 + this task's working tree, Photonz Probe",
+    "kind": "after",
+    "notes": "Look at the pink chip and the violet pill: shadows land on what is behind them, further off the further forward"
+  },
+  {
+    "file": "2026-12-03-pulled-apart-product-shot-drawn-shadows-before-the-scene-lig.mp4",
+    "title": "Pulled-apart product shot, drawn shadows (before the scene light)",
+    "added": "2026-12-03T06:02:13.159Z",
+    "task": "photonz-renders-a-lit-scene-one-light-real-shado",
+    "madeOn": "main d13a68b00 + this task's working tree, Photonz Probe",
+    "kind": "before",
+    "notes": "Each piece wears the same drawn drop shadow whatever it floats over"
+  },
+  {
     "file": "2026-12-02-slow-zoom-on-a-screenshot-sharp-and-gliding.mp4",
     "title": "Slow zoom on a screenshot, sharp and gliding",
     "added": "2026-12-02T14:15:02.876Z",

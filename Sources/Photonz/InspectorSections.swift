@@ -91,6 +91,9 @@ enum InspectorSectionID: String, CaseIterable {
     // the canvas picked, under the canvas's own settings (decision card
     // `...-where-does-the-camera-live`, option A).
     case camera
+    // The one light the scene is lit by, a setting of the frame like the
+    // camera, straight under it (`SceneLight`).
+    case light
     case geometry
     case frame
     // The column layout a selected screen is designed to (Next, `next-frames`).
@@ -265,6 +268,7 @@ enum InspectorSectionID: String, CaseIterable {
         case .keys: "Properties"
         case .space3D: "3D"
         case .camera: "Camera"
+        case .light: "Light"
         case .motion: "Motion"
         case .reframe: "Reframe"
         case .editPoint: "Edit point"

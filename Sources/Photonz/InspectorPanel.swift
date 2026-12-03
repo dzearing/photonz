@@ -1486,7 +1486,10 @@ struct InspectorPanel: View {
         if editorState.showsSpaceSection, !Experiments.shared.transformBarEnabled {
             set.insert(.space3D)
         }
-        if editorState.showsCameraSection { set.insert(.camera) }
+        if editorState.showsCameraSection {
+            set.insert(.camera)
+            set.insert(.light)
+        }
         // The picked shapes' own settings: thickness, corners, an arrow's head
         // and caption — for EVERYTHING picked, like the rows above. Present
         // whenever the picked shapes share at least one setting, so two arrows
@@ -1868,6 +1871,7 @@ struct InspectorPanel: View {
         case .keys: PropertyKeysInspector.sectionHelp
         case .space3D: Space3DInspector.sectionHelp
         case .camera: CameraInspector.sectionHelp
+        case .light: LightInspector.sectionHelp
         case .reveal: TextRevealInspector.sectionHelp
         case .chart: ChartInspector.sectionHelp
         case .title: TitleRestyleInspector.sectionHelp
@@ -2237,6 +2241,8 @@ struct InspectorPanel: View {
             Space3DInspector()
         case .camera:
             CameraInspector()
+        case .light:
+            LightInspector()
         case .reframe:
             // Never offered (see `availableSections`); kept for saved orders.
             EmptyView()

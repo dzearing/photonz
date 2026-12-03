@@ -1,0 +1,31 @@
+{
+  "feature": "One light for the scene: shadows cast by depth onto what is behind",
+  "epic": "video-sizzle",
+  "task": "photonz-renders-a-lit-scene-one-light-real-shado",
+  "summary": "A picture or video can now be lit by one light. Every layer moved forward in depth casts a soft shadow from it onto the layers behind it, shaped by them, and the further forward it stands the further off, softer and lighter its shadow falls. Depth of field is on the Camera section too.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any picture or video with a layer moved forward in depth (the Depth row of 3D, or Layer > Bring Nearer). The walk is Scripts/playtest/scene-light-walk.json; the study and the engine numbers are in queue/audits/2026-12-03-lit-scene-study.md.",
+  "switched": {},
+  "try": [
+    { "do": "Make a new picture, draw a big rectangle as a set, a smaller one on it, and give the smaller one Depth 120 in its 3D row.", "shot": "2026-12-03-scene-light-1-unlit.png" },
+    { "do": "Click Canvas at the bottom of the Layers list, and click the Light switch in the Light section under Camera.", "shot": "2026-12-03-scene-light-2-lit.png" },
+    { "do": "Draw a third shape over the second and give it Depth 220: its shadow lands on the card where the card is behind it, and further off on the set past the card's edge." },
+    { "do": "Type 30 into Angle: the light comes from the top right and every shadow falls down and to the left.", "shot": "2026-12-03-scene-light-3-angle-30.png" },
+    { "do": "Raise Altitude toward 90 to shorten every shadow, and drag Softness and Strength to taste." },
+    { "do": "On the Camera section type a Focus depth and a Blur Level of 4: layers far from that depth go soft." },
+    { "do": "Watch the before and after reel on the Reels page: the same pulled-apart product shot with drawn shadows, then lit." }
+  ],
+  "evaluate": [
+    "Does a piece standing further forward read as further forward because of its shadow alone?",
+    "Is the Light section where you would look for it, under Camera with the canvas picked, or would you expect it somewhere else (View menu, a right-click on the canvas)?",
+    "Are the standard values (top left, 60 degrees high, half soft, half strength) a good place to start, or too dark or too soft?",
+    "With the light on, do you miss a layer's own drop shadow, or is one light for everything what you wanted?"
+  ],
+  "rough": [
+    "No mock covers this surface: the Light section is placed beside Camera as a setting of the frame, the way the user's answer on the camera card placed Camera (option A).",
+    "The light's values are not keyable yet; a light that swings during a shot needs Angle on the Camera row's keys.",
+    "A turned panel has no thickness, lit edge or sheen yet, and there are no rounded props: those are the next slices of this task, which stays open.",
+    "A layer's own drop shadow still draws under the light's; with the light on, layers are best left without one.",
+    "Speed: a 1080p frame of twelve pieces all in depth draws in about 17 ms lit against 5 ms unlit, inside 30 fps playback and about a millisecond over a 60 Hz canvas in that worst case.",
+    "Shadows are worked at half size, so a contact shadow under a piece that nearly touches is very slightly softer than its numbers say."
+  ]
+}

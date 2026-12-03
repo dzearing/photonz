@@ -122,6 +122,9 @@ struct CameraInspector: View {
             ForEach(MotionProperty.cameraProperties, id: \.self) { property in
                 CameraValueRow(property: property)
             }
+            // Depth of field: the depth that stays sharp and how much the
+            // rest blurs (`CameraFocus`).
+            CameraFocusRows()
             // How it travels between two keys: the one Curve row a layer's
             // Between the keys has (`CurveRow`), for every camera value moving
             // at the playhead (`camera-keys-ease-in-and-out-like-every-other-key`).

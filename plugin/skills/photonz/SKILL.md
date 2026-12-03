@@ -172,7 +172,12 @@ for these, each a technique that works on any footage:
    through the whole frame, move the camera instead of every layer: `set_camera`
    `seconds` 1 `depth` 0, then `seconds` 4 `depth` 300 with `curve` `Ease out`,
    pushes in on everything at once, and layers turned in 3D (`set_layer` `swing`,
-   `tip`, `depth`) part around it.
+   `tip`, `depth`) part around it. Pieces pulled apart in depth read as a real
+   set once they are lit: `set_light` `on` true (or an `angle`, `altitude`,
+   `softness`, `strength` and a deep `shadowColor` of the set's own tone) gives
+   every piece a shadow cast onto whatever is behind it, further off and softer
+   the further forward it stands, so leave the pieces' own drop shadows off.
+   `set_camera` `focus` (a depth) and `blur` soften what is far from it.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,

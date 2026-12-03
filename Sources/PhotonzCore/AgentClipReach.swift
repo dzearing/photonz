@@ -103,14 +103,22 @@ public struct AgentCameraCall: Hashable, Sendable {
     public var curve: EasingCurve?
     /// Put the camera back as it was, keys and all, before anything else.
     public var reset: Bool
+    /// Depth of field: the depth that stays sharp, in points.
+    public var focusDepth: Double?
+    /// Depth of field: how much it blurs per hundred points away from the
+    /// focus. Nought takes depth of field away.
+    public var focusBlur: Double?
 
     public init(atMS: Int? = nil, values: [MotionProperty: Double] = [:], ease: KeyEase? = nil,
-                curve: EasingCurve? = nil, reset: Bool = false) {
+                curve: EasingCurve? = nil, reset: Bool = false, focusDepth: Double? = nil,
+                focusBlur: Double? = nil) {
         self.atMS = atMS
         self.values = values
         self.ease = ease
         self.curve = curve
         self.reset = reset
+        self.focusDepth = focusDepth
+        self.focusBlur = focusBlur
     }
 
     /// set_camera's words for the four values, in the panel's order.
@@ -157,6 +165,13 @@ extension PhotonzDocument {
         }
         if let at = call.atMS, let ease = call.ease, call.values.isEmpty {
             guard doc.easeCameraKeys(atMS: at, ease) else { return fail("the camera has no key at \(AgentDocumentRead.seconds(at)) s to ease.") }
+        }
+        if call.focusDepth != nil || call.focusBlur != nil {
+            guard call.focusDepth?.isFinite ?? true, call.focusBlur?.isFinite ?? true else {
+                return fail("focus and blur are numbers.")
+            }
+            guard (call.focusBlur ?? 0) >= 0 else { return fail("blur is 0 or more: 0 takes depth of field away.") }
+            doc.setCameraFocus(depth: call.focusDepth, blur: call.focusBlur)
         }
         if let curve = call.curve {
             guard let at = call.atMS else { return fail("say seconds: the curve shapes the camera's move at that moment.") }
@@ -206,6 +221,8 @@ extension AgentTools {
                          "description": "How the keys at seconds ease, as a key's right-click menu offers."],
                 "curve": ["type": "string", "description": .string("With seconds: the curve the camera travels on through its move there: \(AgentKeyCurve.words).")],
                 "reset": ["type": "boolean", "description": "true puts the camera back as standard, keys and all, before anything else in the call."],
+                "focus": ["type": "number", "description": "Depth of field: the depth that stays sharp, in points (a layer's set_layer depth). Things further from it blur."],
+                "blur": ["type": "number", "minimum": 0, "description": "Depth of field: how much things blur per 100 points away from the focus, in points. 0 takes depth of field away."],
             ])),
     ]
 
@@ -249,7 +266,9 @@ extension AgentTools {
             return .success(.setClip(document: document, call: call))
         case "set_camera":
             var call = AgentCameraCall(atMS: args["seconds"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
-                                       reset: args["reset"]?.boolValue ?? false)
+                                       reset: args["reset"]?.boolValue ?? false,
+                                       focusDepth: args["focus"]?.doubleValue, focusBlur: args["blur"]?.doubleValue)
+            if let blur = call.focusBlur, !(blur >= 0) { return fail("blur is 0 or more: 0 takes depth of field away.") }
             for (field, property) in AgentCameraCall.fields {
                 if let value = args[field]?.doubleValue { call.values[property] = value }
             }
@@ -263,8 +282,9 @@ extension AgentTools {
             case .failure(let error): return .failure(error)
             case .success(let named): call.curve = named
             }
-            guard !call.values.isEmpty || call.ease != nil || call.curve != nil || call.reset else {
-                return fail("say perspective, depth, x, y, ease, curve or reset.")
+            guard !call.values.isEmpty || call.ease != nil || call.curve != nil || call.reset
+                    || call.focusDepth != nil || call.focusBlur != nil else {
+                return fail("say perspective, depth, x, y, focus, blur, ease, curve or reset.")
             }
             if call.ease != nil, call.atMS == nil { return fail("say seconds: ease shapes the keys at that moment.") }
             return .success(.setCamera(document: document, call: call))
@@ -298,6 +318,10 @@ extension AgentDocumentRead {
         public var depth: Double
         public var x: Double
         public var y: Double
+        /// Depth of field: the depth that stays sharp, where it is on.
+        public var focus: Double?
+        /// Depth of field: blur per hundred points from the focus.
+        public var blur: Double?
         /// Each keyed value, in set_camera's words, its keys on the video's clock.
         public var keyed: [CameraKeyed]?
     }
@@ -328,8 +352,11 @@ extension AgentDocumentRead {
                                  curve: motion.stretchCurve(index).map(AgentKeyCurve.word))
             })
         }
+        let focus = document.camera?.focus
         return CameraRead(perspective: value(.cameraPerspective), depth: value(.cameraDepth),
-                          x: value(.cameraX), y: value(.cameraY), keyed: keyed.isEmpty ? nil : keyed)
+                          x: value(.cameraX), y: value(.cameraY),
+                          focus: focus.map { tidy($0.depth) }, blur: focus.map { tidy($0.amount) },
+                          keyed: keyed.isEmpty ? nil : keyed)
     }
 }
 

@@ -23876,3 +23876,9 @@ Released 0.27.0 from main at 5d63dec3e: music that sounds produced (never muffle
   them in process any more.
 - Open on the task: editor capture under 90% real text, reel remake, structure
   for dragged regions and full screens.
+
+## 2026-12-03 — Scene light, pass 1 (photonz-renders-a-lit-scene-one-light-real-shado)
+
+- One light on the document (`SceneLight`, PhotonzCore) casts every piece's shadow onto the pieces behind it by depth gap (`SceneLighting`, PhotonzRender). Light section under Camera; Focus and Blur Level on Camera; `set_light`, `set_camera` focus/blur, read_document light.
+- Perf (composite path): 1080p, 12 pieces at 4 depths, camera moving: about 17 ms lit vs 5 ms unlit (`SceneLightPerfTests`); 30 ms before half-size coverage and one cut per depth. Unlit documents draw exactly as before.
+- Next: slab thickness/edge/sheen on this light, rounded props, keyable light, Designer beat rescored.

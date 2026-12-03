@@ -1387,14 +1387,25 @@ public final class DocumentRenderer: @unchecked Sendable {
         // A document with anything turned in space, or a camera that has
         // moved, is seen through the camera; every other document never
         // reaches any of it and draws exactly as it did (`Space3D.swift`).
-        let output = compositeLayers(document.drawingOrder, origin: .zero,
+        // The scene light, where there is one and anything stands in depth
+        // to throw a shadow from it (`SceneLighting`).
+        let lighting = document.light.flatMap { light in
+            document.isSeenInSpace ? SceneLighting(light: light, unit: contentScale) : nil
+        }
+        var output = compositeLayers(document.drawingOrder, origin: .zero,
                                      onto: CIImage(color: .clear).cropped(to: extent),
                                      underlay: nil, in: document, store: store, clip: extent,
                                      onDesignedSurface: false,
                                      contentScale: contentScale, magnifyNearest: magnifyNearest,
                                      projection: document.isSeenInSpace ? document.projection : nil,
-                                     playing: document.isDrawnOverTime ? playing(document, inPassing: inPassing) : nil)
+                                     playing: document.isDrawnOverTime ? playing(document, inPassing: inPassing) : nil,
+                                     lighting: lighting)
 
+        // Every piece down, the light throws their shadows over the picture,
+        // each cut to the pieces it lands on.
+        if let lighting, let thrown = lighting.shadows(tint: { sceneShadowTint($0, colorHex: $1, opacity: $2) }) {
+            output = thrown.composited(over: output)
+        }
         // The canvas defines the document's bounds: layers hanging outside it
         // (e.g. after a canvas-size change) must not grow the rendered frame.
         return output.cropped(to: extent)
@@ -1463,7 +1474,8 @@ public final class DocumentRenderer: @unchecked Sendable {
                                  onDesignedSurface: Bool,
                                  contentScale: CGFloat, magnifyNearest: Bool,
                                  projection: Projection3D? = nil, inherited: Affine3D? = nil,
-                                 order: [Int]? = nil, playing: Playing?) -> CIImage {
+                                 order: [Int]? = nil, playing: Playing?,
+                                 lighting: SceneLighting? = nil) -> CIImage {
         var output = base
         for index in order ?? Array(layers.indices) {
             let layer = layers[index]
@@ -1509,7 +1521,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                                          onDesignedSurface: holdsInside,
                                          contentScale: contentScale, magnifyNearest: magnifyNearest,
                                          projection: projection, inherited: move, order: depthOrder,
-                                         playing: playing?.into(layer))
+                                         playing: playing?.into(layer), lighting: lighting)
                 continue
             }
 
@@ -1537,14 +1549,14 @@ public final class DocumentRenderer: @unchecked Sendable {
             if layer.readsBackdrop, let underlay {
                 backdrop = output.composited(over: underlay)
             }
+            let space = placement(of: layer, origin: origin, in: document,
+                                  projection: projection, inherited: inherited)
             guard let layerImage = ciImage(for: layer, origin: origin, in: document, store: store,
                                            backdrop: backdrop,
                                            onDesignedSurface: onDesignedSurface,
                                            contentScale: contentScale,
                                            magnifyNearest: magnifyNearest,
-                                           space: placement(of: layer, origin: origin, in: document,
-                                                            projection: projection,
-                                                            inherited: inherited),
+                                           space: space,
                                            projection: projection, playing: playing) else { continue }
             // Zoom callouts carry canvas-space chrome (source outline, leader
             // lines and the tinted band between them) that lives outside the
@@ -1608,6 +1620,12 @@ public final class DocumentRenderer: @unchecked Sendable {
                     drawn = ChromaKeyFilter.matted(drawn, by: mask, kind: matte, extent: clip,
                                                    space: compositing)
                 }
+            }
+            // Lit, it is a piece the light sees: one that throws its shadow on
+            // what ends up behind it, and one the pieces in front throw on.
+            if let lighting {
+                lighting.add(drawn.cropped(to: clip),
+                             atDepth: space.map { Space3D.depth(of: $0.box, through: $0.turn) } ?? 0)
             }
             output = composite(drawn, over: output, mode: layer.effectiveBlendMode, extent: clip)
         }
@@ -3878,6 +3896,19 @@ public final class DocumentRenderer: @unchecked Sendable {
             result = result.composited(over: cast(caster, shadow: shadow))
         }
         return result
+    }
+
+    /// A coverage picture painted in a scene shadow's colour at its opacity,
+    /// exactly as `cast` paints a layer's shadow before it blurs it.
+    private func sceneShadowTint(_ coverage: CIImage, colorHex: String, opacity: Double) -> CIImage {
+        let color = ciColor(hex: colorHex, alpha: opacity)
+        let tint = compositing == .sRGB ? 1 : color.alpha
+        return coverage.applyingFilter("CIColorMatrix", parameters: [
+            "inputRVector": CIVector(x: 0, y: 0, z: 0, w: color.red * tint),
+            "inputGVector": CIVector(x: 0, y: 0, z: 0, w: color.green * tint),
+            "inputBVector": CIVector(x: 0, y: 0, z: 0, w: color.blue * tint),
+            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: color.alpha)
+        ])
     }
 
     /// The layer's silhouette tinted, spread, blurred and offset (model y-down

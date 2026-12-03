@@ -119,6 +119,8 @@ public enum AgentRequest: Hashable, Sendable {
     // A clip's clicks, fade curve and ramp blend, and the camera (`AgentClipReach.swift`)
     case setClip(document: String?, call: AgentClipCall)
     case setCamera(document: String?, call: AgentCameraCall)
+    // The scene light (`AgentSceneLight.swift`)
+    case setLight(document: String?, call: AgentLightCall)
     case setMask(document: String?, call: AgentMaskCall)
     // A recording framed on a backdrop (`AgentFraming.swift`)
     case setFraming(document: String?, call: AgentFramingCall)
@@ -348,7 +350,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + maskTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + lightTools + maskTools
         + musicTools + musicPresetTools + pointerTools + framingTools + watchTools
 
     /// Slice 3: build a picture out of real layers and export it.
@@ -706,6 +708,8 @@ public enum AgentTools {
             return captionsRequest(name, args, document: document)
         case _ where clipReachToolNames.contains(name):
             return clipReachRequest(name, args, document: document)
+        case _ where lightToolNames.contains(name):
+            return lightRequest(name, args, document: document)
         case _ where maskToolNames.contains(name):
             return maskRequest(name, args, document: document)
         case _ where musicToolNames.contains(name):

@@ -549,6 +549,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
     public var lap: Lap?
     /// The camera, when it has been moved (set_camera).
     public var camera: CameraRead?
+    /// The scene light, when there is one (set_light).
+    public var light: LightRead?
     public var canUndo: Bool
     public var canRedo: Bool
     /// Every layer in the document, nested ones included.
@@ -603,6 +605,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         let picked = wanted.isEmpty ? [] : document.allLayers.filter { wanted.contains($0.id) }
         read.selected = picked.isEmpty ? nil : picked.map { Picked(id: $0.id.uuidString, name: cut($0.name)) }
         read.camera = camera(of: document, atMS: context.playheadMS)
+        read.light = light(of: document)
         if !hasTime, let lap = document.keyLap {
             read.lap = Lap(seconds: seconds(document.motionCycleLengthMS), loop: lap.repeats)
         }

@@ -1,0 +1,85 @@
+import CoreGraphics
+import Foundation
+import PhotonzCore
+import PhotonzRender
+import Testing
+
+/// What the scene light costs (`photonz-renders-a-lit-scene-one-light-real-
+/// shado`, PERF): a 1080p frame of twelve pieces pulled apart into four
+/// depths, every one throwing its shadow on the ones behind it, with the
+/// camera moving so every frame is drawn whole. Playback has to keep 30 fps,
+/// and the canvas wants 60.
+@Suite("Scene light: a lit 1080p frame of twelve pieces draws inside a frame", .serialized)
+struct SceneLightPerfTests {
+
+    static let canvas = CGSize(width: 1920, height: 1080)
+
+    /// Twelve pieces: a full-frame set, a window, and ten cards and words in
+    /// front of it, at four depths, under the standard light.
+    static func scene(store: ImageStore) throws -> PhotonzDocument {
+        var layers: [Layer] = []
+        let ground = try #require(Space3DPerfTests.picture(canvas, seed: 3))
+        layers.append(Layer(name: "Set", content: .image(store.register(ground)),
+                            frame: CGRect(origin: .zero, size: canvas)))
+        let window = try #require(Space3DPerfTests.picture(CGSize(width: 1200, height: 760), seed: 17))
+        var shot = Layer(name: "Window", content: .image(store.register(window)),
+                         frame: CGRect(x: 360, y: 160, width: 1200, height: 760))
+        shot.turn3D = LayerTurn3D(rotationY: -12, depth: 40)
+        layers.append(shot)
+        for i in 0..<8 {
+            var card = Layer(name: "Card \(i)", content: .annotation(AnnotationContent(
+                shape: .rectangle, strokeWidth: 0, colorHex: "#FFFFFF", start: .zero,
+                end: CGPoint(x: 260, y: 140), fillColorHex: "#F4F0FF")),
+                frame: CGRect(x: 300 + (i % 4) * 340, y: 240 + (i / 4) * 360, width: 260, height: 140))
+            card.style.cornerRadii = CornerRadii(18)
+            card.turn3D = LayerTurn3D(depth: [80, 140, 220][i % 3])
+            layers.append(card)
+        }
+        for i in 0..<2 {
+            var title = Layer(name: "Words \(i)",
+                              content: .text(TextContent(string: "Ship it faster.", fontSize: 72,
+                                                         colorHex: "#1A1033")),
+                              frame: CGRect(x: 400 + i * 600, y: 900, width: 640, height: 100))
+            title.turn3D = LayerTurn3D(depth: 160)
+            layers.append(title)
+        }
+        var document = PhotonzDocument(canvasSize: canvas, layers: layers)
+        document.light = SceneLight()
+        return document
+    }
+
+    @Test("1080p, twelve pieces at four depths, lit, camera moving: a frame inside the playback budget")
+    func litFrameIsInsideAFrame() throws {
+        let store = ImageStore()
+        let base = try Self.scene(store: store)
+        func at(_ step: Int, lit: Bool = true) -> PhotonzDocument {
+            var document = base
+            if !lit { document.light = nil }
+            document.camera = SceneCamera(depth: Double(step), x: Double(step) * 2)
+            return document
+        }
+        let renderer = MachineSpeed.timedRenderer()
+        _ = renderer.renderInteractive(at(0), store: store)
+        _ = renderer.renderInteractive(at(1), store: store)
+        let frames = (1...31).map { at($0) }
+        // Calibration machine, 2026-12-03: 16.7 to 17.5ms lit, 5.0ms unlit (30ms before the light worked at half size and cut once per depth).
+        let median = MachineSpeed.checkFrames("Lit 1080p frame, 12 pieces at 4 depths", baselineMS: 17,
+                                              frames: 30) { step in
+            _ = renderer.renderInteractive(frames[step], store: store)
+        }
+        // The same frames unlit, for the cost of the light alone.
+        let unlitFrames = (1...31).map { at($0, lit: false) }
+        _ = renderer.renderInteractive(unlitFrames[0], store: store)
+        var unlit: [Double] = []
+        for step in 1...30 {
+            let began = ContinuousClock.now
+            _ = renderer.renderInteractive(unlitFrames[step], store: store)
+            let took = ContinuousClock.now - began
+            unlit.append(Double(took.components.seconds) * 1000 + Double(took.components.attoseconds) / 1e15)
+        }
+        unlit.sort()
+        print(String(format: "[perf] lit scene, 1920x1080, 12 pieces at 4 depths, camera moving: "
+                     + "median %.1fms lit over 30 frames; the same frames unlit: median %.1fms",
+                     median, unlit[unlit.count / 2]))
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "out": "/tmp/photonz-playtest/scene-light-walk",
+  "seed": "One light for the scene, at Next defaults with no flag changed (task photonz-renders-a-lit-scene-one-light-real-shado). A lavender set with a white card lifted 120 points in front of it and a violet chip lifted 220. With the canvas picked the panel shows a Light section under Camera, off. Clicking its switch lights the scene: the card and the chip each cast a soft shadow down and to the right onto what is behind them, the chip's further off and softer because it stands further forward, and the chip's shadow lands on the card where the card is behind it. Typing 30 into Angle swings the light round so the shadows fall the other way.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    { "do": "blank", "canvasWidth": 1200, "canvasHeight": 800, "width": 1440, "height": 920 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1200, \"height\": 800}, \"fill\": \"#E9E3FB\", \"name\": \"Set\"}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 330, \"y\": 230, \"width\": 480, \"height\": 300}, \"fill\": \"#FFFFFF\", \"name\": \"Card\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"depth\": 120, \"cornerRadius\": 24}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 600, \"y\": 300, \"width\": 220, \"height\": 90}, \"fill\": \"#7C5CFF\", \"name\": \"Chip\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"depth\": 220, \"cornerRadius\": 45}" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "action", "action": "selectCanvas" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "reveal", "control": "Light section" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "describe", "stage": "1-unlit", "note": "the canvas picked: Camera and, under it, Light, switched off. The card and the chip stand in front of the set with nothing tying them to it" },
+    { "do": "panel", "stage": "1-unlit" },
+    { "do": "snapshot", "name": "1-unlit" },
+    { "do": "press", "control": "Scene Light" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "field": "Light Angle Value", "reads": "120" },
+    { "do": "expect", "field": "Light Altitude Value", "reads": "60" },
+    { "do": "describe", "stage": "2-lit", "note": "the switch clicked: one light from the top left lights the scene. The card throws a soft shadow down and right onto the set; the chip, further forward, throws a larger, softer one, onto the card where the card is behind it and onto the set past the card's edge" },
+    { "do": "panel", "stage": "2-lit" },
+    { "do": "snapshot", "name": "2-lit" },
+    { "do": "focus", "field": "Angle" },
+    { "do": "key", "key": "a", "modifiers": ["command"] },
+    { "do": "type", "text": "30" },
+    { "do": "key", "key": "return" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "field": "Light Angle Value", "reads": "30" },
+    { "do": "describe", "stage": "3-light-swung-round", "note": "Angle 30: the light comes from the top right now, so every shadow falls down and to the left" },
+    { "do": "snapshot", "name": "3-light-swung-round" }
+  ]
+}
