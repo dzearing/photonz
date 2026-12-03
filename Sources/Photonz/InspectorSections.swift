@@ -151,6 +151,9 @@ enum InspectorSectionID: String, CaseIterable {
     // Under Properties, as the mock stacks it under Position & Size: where it
     // is, then how it is turned in space, then how it looks.
     case space3D
+    // What a 3D model layer shows on its surfaces (`ModelInspector`), under
+    // the 3D section that turns it.
+    case model
     case reframe
     case motion
     // What happens at the CUT you have picked (Next,
@@ -267,6 +270,7 @@ enum InspectorSectionID: String, CaseIterable {
         case .effects: "Effects"
         case .keys: "Properties"
         case .space3D: "3D"
+        case .model: "Model"
         case .camera: "Camera"
         case .light: "Light"
         case .motion: "Motion"

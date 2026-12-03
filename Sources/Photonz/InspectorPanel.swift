@@ -1486,6 +1486,7 @@ struct InspectorPanel: View {
         if editorState.showsSpaceSection, !Experiments.shared.transformBarEnabled {
             set.insert(.space3D)
         }
+        if editorState.selectedLayerID.flatMap { editorState.document?.layer(id: $0) }?.isModel == true { set.insert(.model) }
         if editorState.showsCameraSection {
             set.insert(.camera)
             set.insert(.light)
@@ -1870,6 +1871,7 @@ struct InspectorPanel: View {
         case .fades: SoundFadesInspector.headerHelp
         case .keys: PropertyKeysInspector.sectionHelp
         case .space3D: Space3DInspector.sectionHelp
+        case .model: ModelInspector.sectionHelp
         case .camera: CameraInspector.sectionHelp
         case .light: LightInspector.sectionHelp
         case .reveal: TextRevealInspector.sectionHelp
@@ -2239,6 +2241,8 @@ struct InspectorPanel: View {
             }
         case .space3D:
             Space3DInspector()
+        case .model:
+            ModelInspector()
         case .camera:
             CameraInspector()
         case .light:
