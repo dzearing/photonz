@@ -1748,8 +1748,12 @@ extension Layer {
     /// inside the growth, where a browser multiplies them without being asked
     /// (`MotionProperty.nestingOrder`). One is passed in rather than read off
     /// the layer because a layer cannot see what contains it.
+    ///
+    /// `home` is where this layer was drawn, when what is handed in is a copy
+    /// something containing it has already grown (`movedTree`): a position
+    /// key is measured from there.
     public func moved(toMotionTimeMS ms: Int, cycleMS: Int,
-                      magnification: CGFloat = 1) -> Layer {
+                      magnification: CGFloat = 1, home: CGPoint? = nil) -> Layer {
         var moved = self
         // From the INSIDE out, so the picture does not depend on which order
         // somebody happened to add the rows in and matches the way an exported
@@ -1762,7 +1766,8 @@ extension Layer {
         }) {
             moved = motion.property.applied(motion.value(atMS: ms, cycleMS: cycleMS),
                                             to: moved, authored: self,
-                                            magnification: magnification, effect: motion.effectOrdinal, passing: true)
+                                            magnification: magnification, effect: motion.effectOrdinal, passing: true,
+                                            home: home)
         }
         // ...and text whose words come in a piece at a time says how far in
         // it is, on the same clock (`TextReveal.swift`).
@@ -1789,8 +1794,13 @@ extension MotionProperty {
     ///
     /// `passing` is a value a motion has for one frame, rather than one the
     /// layer is being given to keep (`Layer.drawnLarger`).
+    ///
+    /// `home` is where the layer was drawn before anything containing it grew
+    /// it, which is what a position key is measured from; `authored`'s own
+    /// origin when nothing did.
     func applied(_ value: MotionValue, to layer: Layer, authored: Layer,
-                 magnification: CGFloat = 1, effect: Int = 0, passing: Bool = false) -> Layer {
+                 magnification: CGFloat = 1, effect: Int = 0, passing: Bool = false,
+                 home: CGPoint? = nil) -> Layer {
         var moved = layer
         // A growth of nought leaves nothing to draw and a growth that is not a
         // number is not one, so neither is allowed to eat the distance.
@@ -1808,9 +1818,15 @@ extension MotionProperty {
             // drawn at twice the size travels 40pt, because that is what the
             // same file does in a browser, where the translate is written
             // inside the scale.
+            //
+            // The key is measured from where the layer was DRAWN: inside a
+            // group that has grown, the copy handed in already sits where the
+            // growth put it, and measuring from there sent the layer off by
+            // the growth's own distance.
+            let drawn = home ?? authored.frame.origin
             moved.frame.origin = CGPoint(
-                x: moved.frame.origin.x + (point.x - authored.frame.origin.x) * grown,
-                y: moved.frame.origin.y + (point.y - authored.frame.origin.y) * grown)
+                x: moved.frame.origin.x + (point.x - drawn.x) * grown,
+                y: moved.frame.origin.y + (point.y - drawn.y) * grown)
         case let (.scale, .number(percent)):
             // A real magnification about the middle of the box, so the drawing
             // grows and not just the box round it: anchors, endpoints, line
@@ -2175,17 +2191,33 @@ extension Layer {
     /// is already drawn bigger, and the distances its own motions state in
     /// points have to be read at that size or the app and an exported file
     /// part company on the first nested slide.
+    ///
+    /// `drawn` is this layer as it was drawn, when what is handed in is a copy
+    /// something containing it has already grown: its position keys, and its
+    /// children's, are measured from there.
     func movedTree(toMotionTimeMS ms: Int, cycleMS: Int,
-                   magnification: CGFloat = 1) -> Layer {
-        var moved = moved(toMotionTimeMS: ms, cycleMS: cycleMS, magnification: magnification)
+                   magnification: CGFloat = 1, drawn: Layer? = nil) -> Layer {
+        var moved = moved(toMotionTimeMS: ms, cycleMS: cycleMS, magnification: magnification,
+                          home: drawn?.frame.origin)
         if var group = moved.group {
             let inside = magnification * motionMagnification(atMS: ms, cycleMS: cycleMS)
-            group.children = group.children.map {
-                $0.movedTree(toMotionTimeMS: ms, cycleMS: cycleMS, magnification: inside)
+            let asDrawn = (drawn ?? self).group?.children ?? []
+            group.children = group.children.enumerated().map { index, child in
+                child.movedTree(toMotionTimeMS: ms, cycleMS: cycleMS, magnification: inside,
+                                drawn: Layer.drawnChild(index, child, in: asDrawn))
             }
             moved.content = .group(group)
         }
         return moved
+    }
+
+    /// The child at `index` among `drawn` (a group's children as they were
+    /// drawn, before anything moved or grew them) when it is `child`: what
+    /// its position keys are measured from. Growing a group keeps its
+    /// children in order, so this is a lookup by place, checked by id.
+    static func drawnChild(_ index: Int, _ child: Layer, in drawn: [Layer]) -> Layer? {
+        guard drawn.indices.contains(index), drawn[index].id == child.id else { return nil }
+        return drawn[index]
     }
 
     /// How much this layer's own growth magnifies what is drawn inside it at

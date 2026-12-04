@@ -68,14 +68,37 @@ has, never a layout stored for one app:
   90 ms, then the camera moves for 3 s: about 4.4 s a shot. A second Compose
   Shot later on the same set goes on from wherever the first left it.
 
+## Choosing the subject
+
+When nobody names the piece, a shot takes the card a designer would: the one
+with words and controls on it, filled with them, in the middle of the screen.
+Words and controls count with diminishing returns (log2), and a card is counted
+down when it covers most of the screen, runs along the screen's edge (a
+sidebar, an inspector), sits far from the middle, or is mostly empty. Chips
+(under 1.5 per cent of the screen) and strips (longer than 6 times their width)
+are left out of the automatic choice and of Stack, Fan and Line Up while real
+cards remain. A panel whose contents fill under 40 per cent of the frame at its
+fitted size is framed on its contents instead, its empty rest running off the
+frame. Picking words inside a card makes Macro frame those words. Macro comes no
+closer than four times.
+
+## Cutting on motion
+
+Given the shot's length (`lasting` for an agent), the set moves straight from
+the restage into the camera move and is still moving at the cut, as films cut
+on motion; without it, the shot settles and the camera eases in and out over
+3 s.
+
 ## Variety
 
 Unit tested: no two compositions share an angle (within 10 degrees) and a
-framing (within 20 per cent). Measured on film as the mean grey-level step between frames half a
-second apart, at 64 by 36 (see the task log): the Photonz reel
-take 1 held one look for 17 frames in a row (8.5 s) at a mean step of 2 grey
-levels; the Compose Shot reel never held one for more than 3 at 3 levels.
+framing (within 20 per cent). Measured on film with
+`Scripts/pieces/variety.mjs`: the mean grey-level step between frames half a
+second apart, at 64 by 36, and the longest run of steps under 2 (a look-alike
+run). The bar is a run under 4 frames.
 
-That comparison flatters the new reel: it sits on a moving Liquid Gradient
-backdrop, which adds to every step. A fair rerun films both on the same still
-backdrop.
+- The Photonz reel take 1: a run of 17 (the held end card), 6 in its feature
+  shots alone (18.5 to 30.5 s), median step 0.99. Fails.
+- The Compose Shot recut (2026-12-04, 40 s, nine shots from the same three
+  captures, on a still backdrop so the backdrop adds nothing): longest run 2,
+  median step 5.95. Passes.

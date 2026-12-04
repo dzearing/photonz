@@ -384,7 +384,9 @@ extension EditorState {
         case .pullApart: pullApart()
         case .pullOut: pullOut()
         case .composeShot:
-            if let kind = call.word("composition").flatMap(ShotComposition.init(rawValue:)) { composeShot(kind) }
+            if let kind = call.word("composition").flatMap(ShotComposition.init(rawValue:)) {
+                composeShot(kind, lastingMS: call.amount("lasting").map { Int(($0 * 1000).rounded()) })
+            }
         case .putBackTogether: putBackTogether()
         case .simplifyPieces: simplifyPieces()
         case .turnIntoText: turnIntoTextForSelection()

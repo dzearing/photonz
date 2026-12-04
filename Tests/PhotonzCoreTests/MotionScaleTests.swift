@@ -270,4 +270,55 @@ struct MotionScaleTests {
                     "3pt of line on a shape drawn at twice the size is 6pt of line")
         }
     }
+
+    // MARK: A piece moving inside a group that grows
+
+    /// A piece inside a group grown to twice the size, keyed to stay exactly
+    /// where it was drawn, stays where the growth put it. Its key is measured
+    /// from where it was drawn, never from where the growth already moved it:
+    /// reading it off the grown copy sent the piece off across the canvas by
+    /// the growth's own distance (a Compose Shot after another shot lost its
+    /// panel this way, 2026-12-04).
+    @Test func aPieceKeyedToStayPutInsideAGrownGroupStaysWithTheGroup() throws {
+        let still = LayerMotion(property: .position, from: .point(CGPoint(x: 30, y: 30)), to: .point(CGPoint(x: 30, y: 30)),
+                                timing: MotionTiming(startMS: 0, durationMS: 1000), curve: .linear, repeats: .forever)
+        let slide = LayerMotion(property: .position, from: .point(CGPoint(x: 40, y: 30)), to: .point(CGPoint(x: 40, y: 30)),
+                                timing: MotionTiming(startMS: 0, durationMS: 1000), curve: .linear, repeats: .forever)
+        for (motion, dx) in [(still, CGFloat(0)), (slide, 10)] {
+            var child = box()
+            let plain = Layer(name: "Group", content: .group(GroupContent(children: [box()])), frame: CGRect(x: 100, y: 100, width: 0, height: 0))
+            child.motions = [motion]
+            var group = Layer(name: "Group", content: .group(GroupContent(children: [child])), frame: CGRect(x: 100, y: 100, width: 0, height: 0))
+            group.motions = [LayerMotion(property: .scale, from: .number(200), to: .number(200),
+                                         timing: MotionTiming(startMS: 0, durationMS: 1000), curve: .linear, repeats: .forever)]
+            var plainGrown = plain
+            plainGrown.motions = group.motions
+            let expected = try #require(plainGrown.movedTree(toMotionTimeMS: 0, cycleMS: 1000).group?.children.first?.frame)
+            let got = try #require(group.movedTree(toMotionTimeMS: 0, cycleMS: 1000).group?.children.first?.frame)
+            // Inside a group grown to twice the size, a 10 point slide is 20.
+            #expect(abs(got.minX - (expected.minX + dx * 2)) < 0.01, "\(got) against \(expected)")
+            #expect(abs(got.minY - expected.minY) < 0.01, "\(got) against \(expected)")
+            #expect(abs(got.width - expected.width) < 0.01)
+        }
+    }
+
+    /// The same two groups down: a piece in a card in a grown set.
+    @Test func aPieceTwoGroupsDownInAGrownGroupStaysWithIt() throws {
+        var piece = box()
+        piece.motions = [LayerMotion(property: .position, from: .point(CGPoint(x: 30, y: 30)), to: .point(CGPoint(x: 30, y: 30)),
+                                     timing: MotionTiming(startMS: 0, durationMS: 1000), curve: .linear, repeats: .forever)]
+        let grow = [LayerMotion(property: .scale, from: .number(200), to: .number(200),
+                                timing: MotionTiming(startMS: 0, durationMS: 1000), curve: .linear, repeats: .forever)]
+        func set(_ inner: Layer) -> Layer {
+            let card = Layer(name: "Card", content: .group(GroupContent(children: [inner])), frame: CGRect(x: 20, y: 20, width: 0, height: 0))
+            var outer = Layer(name: "Set", content: .group(GroupContent(children: [card])), frame: CGRect(x: 100, y: 100, width: 0, height: 0))
+            outer.motions = grow
+            return outer
+        }
+        let expected = try #require(set(box()).movedTree(toMotionTimeMS: 0, cycleMS: 1000)
+            .group?.children.first?.group?.children.first?.frame)
+        let got = try #require(set(piece).movedTree(toMotionTimeMS: 0, cycleMS: 1000)
+            .group?.children.first?.group?.children.first?.frame)
+        #expect(abs(got.minX - expected.minX) < 0.01 && abs(got.minY - expected.minY) < 0.01, "\(got) against \(expected)")
+    }
 }

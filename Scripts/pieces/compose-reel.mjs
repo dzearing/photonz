@@ -11,8 +11,14 @@
 // into place, then the camera moves). Compositions are the names
 // `run_command compose_shot` takes (hero, spotlight, macro, stack, fan,
 // line_up, flat_lay, title_room, turntable). A composition may carry the name
-// of the piece it is about after a colon (hero:Box 12); left out, the shot
-// picks the screen's biggest card.
+// of the piece it is about after a colon (hero:Box 12), or the words it is
+// about after a colon and an at sign (macro:@Theme frames the word "Theme"
+// on whatever holds it); left out, the shot picks the card with the most on
+// it in the middle of the screen.
+//
+// COMPOSE_REEL_BACKDROP sets what is behind: a live backdrop's name (Liquid
+// Gradient when left out), a picture's path (a still backdrop, so measuring
+// how much the frames change measures the shots, not the backdrop), or none.
 
 import { spawn } from "node:child_process";
 import path from "node:path";
@@ -70,7 +76,13 @@ let code = 0;
 try {
   await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "compose-reel", version: "1" } });
   const video = (await call("new_video", { width, height, seconds })).video.id;
-  await call("add_clip", { document: video, background: "Liquid Gradient", behind: true, lengthSeconds: seconds });
+  const backdrop = process.env.COMPOSE_REEL_BACKDROP ?? "Liquid Gradient";
+  if (backdrop !== "none") {
+    const still = /\.(png|jpe?g|heic)$/i.test(backdrop);
+    await call("add_clip", still
+      ? { document: video, path: path.resolve(backdrop), seconds: 0, lengthSeconds: seconds, behind: true }
+      : { document: video, background: backdrop, behind: true, lengthSeconds: seconds });
+  }
   const share = seconds / shots.length;
   for (const [n, shot] of shots.entries()) {
     const start = n * share;
@@ -94,10 +106,16 @@ try {
     const each = share / shot.comps.length;
     for (const [k, spec] of shot.comps.entries()) {
       const [composition, pieceName] = spec.split(":");
-      const about = pieceName ? pieces.find((l) => l.name === pieceName)?.id ?? set.id : set.id;
+      const byWords = pieceName?.startsWith("@") ? pieceName.slice(1) : undefined;
+      const found = byWords
+        ? pieces.find((l) => l.kind === "text" && l.text?.string === byWords)
+        : pieces.find((l) => l.name === pieceName);
+      if (pieceName && !found) console.log(`  (no piece ${pieceName}: the shot chooses)`);
+      const about = found?.id ?? set.id;
       await call("set_playhead", { document: video, seconds: Math.round((start + k * each + 0.05) * 100) / 100 });
       const r = await call("run_command", {
-        document: video, command: "compose_shot", arguments: { layers: [about], composition },
+        document: video, command: "compose_shot",
+        arguments: { layers: [about], composition, lasting: Math.round((each - 0.05) * 100) / 100 },
       });
       console.log(`  ${(start + k * each).toFixed(1)}s ${composition}${pieceName ? ` about ${pieceName}` : ""}: ${r.changed ? "composed" : "NOT composed"}`);
     }

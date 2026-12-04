@@ -149,7 +149,9 @@ struct ShotCompositionTests {
         for composition in [ShotComposition.hero, .titleRoom, .stack, .lineUp] {
             var r = Self.rebuilt()
             r.doc.composeShot(composition, for: r.cardB, atDocumentTimeMS: 0)
-            let card = try #require(Self.shown(r.doc, set: r.set, at: Self.settled)[r.cardB])
+            // Where the pieces land, before the camera picks up.
+            let landed = composition.needsCards ? Self.settled : ShotComposition.restageMS
+            let card = try #require(Self.shown(r.doc, set: r.set, at: landed)[r.cardB])
             #expect(abs(card.box.minX.remainder(dividingBy: 8)) < 0.01, "\(composition.title) x \(card.box.minX)")
             #expect(abs(card.box.minY.remainder(dividingBy: 8)) < 0.01, "\(composition.title) y \(card.box.minY)")
         }
@@ -224,6 +226,131 @@ struct ShotCompositionTests {
         #expect((shown[empty.id]?.opacity ?? 1) < 0.01)
         let kept = [r.cardA, r.cardB].filter { (shown[$0]?.opacity ?? 0) > 0.99 }
         #expect(kept.count == 1)
+    }
+
+    /// The rebuilt screen with `extra` laid on it, top of the set.
+    static func rebuilt(adding extra: [Layer]) -> Rebuilt {
+        var r = rebuilt()
+        r.doc.updateLayer(id: r.set) { layer in
+            guard var group = layer.group else { return }
+            group.children.append(contentsOf: extra)
+            layer.content = .group(group)
+        }
+        return r
+    }
+
+    /// A card that is a group: its fill, and words at `words` inside it.
+    static func groupCard(_ name: String, at frame: CGRect, words: [CGRect]) -> Layer {
+        let fill = Layer(name: "Fill", content: .annotation(AnnotationContent(shape: .rectangle, colorHex: "#2A2A2A")),
+                         frame: CGRect(origin: .zero, size: frame.size))
+        let labels = words.enumerated().map { k, box in
+            Layer(name: "Row \(k)", content: .text(TextContent(string: "Row \(k)", fontSize: 14)), frame: box)
+        }
+        return Layer(name: name, content: .group(GroupContent(children: [fill] + labels)),
+                     frame: CGRect(origin: frame.origin, size: .zero))
+    }
+
+    /// A panel down the screen's right edge, its six rows all in its top
+    /// quarter and the rest of it empty: an inspector with little picked.
+    static func edgePanel() -> Layer {
+        groupCard("Box 8", at: CGRect(x: 900, y: 0, width: 100, height: 800),
+                  words: (0..<6).map { CGRect(x: 10, y: 20 + CGFloat($0) * 30, width: 80, height: 20) })
+    }
+
+    @Test("With the set picked, a panel along the screen's edge with more words but mostly empty loses to the cards in the middle")
+    func edgePanelIsNotTheSubject() throws {
+        let panel = Self.edgePanel()
+        var r = Self.rebuilt(adding: [panel])
+        r.doc.composeShot(.hero, for: r.set, atDocumentTimeMS: 0)
+        let shown = Self.shown(r.doc, set: r.set, at: Self.settled)
+        #expect((shown[panel.id]?.opacity ?? 1) < 0.01)
+        #expect([r.cardA, r.cardB].contains { (shown[$0]?.opacity ?? 0) > 0.99 })
+    }
+
+    @Test("Hero on a tall panel with little on it frames what is on it, large and in the middle, not the empty panel")
+    func heroFramesTheInk() throws {
+        let panel = Self.edgePanel()
+        var r = Self.rebuilt(adding: [panel])
+        r.doc.composeShot(.hero, for: panel.id, atDocumentTimeMS: 0)
+        let shown = Self.shown(r.doc, set: r.set, at: Self.settled)
+        let rows = try #require(shown[panel.id]?.layer.group?.children.dropFirst().map(\.id))
+        let ink = rows.compactMap { shown[$0]?.box }.reduce(CGRect.null) { $0.union($1) }
+        #expect(max(ink.width / 1000, ink.height / 800) >= 0.5, "\(ink)")
+        #expect(abs(ink.midX - 500) <= 100 && abs(ink.midY - 400) <= 80, "\(ink)")
+    }
+
+    @Test("Macro frames the words inside a card, wherever on the card they are")
+    func macroFindsWordsInsideACard() throws {
+        let card = Self.groupCard("Box 7", at: CGRect(x: 420, y: 540, width: 500, height: 240),
+                                  words: [CGRect(x: 370, y: 200, width: 120, height: 24)])
+        var r = Self.rebuilt(adding: [card])
+        r.doc.composeShot(.macro, for: card.id, atDocumentTimeMS: 0)
+        let shown = Self.shown(r.doc, set: r.set, at: Self.settled)
+        let wordsID = try #require(card.group?.children.last?.id)
+        let words = try #require(shown[wordsID]?.box)
+        #expect(CGRect(x: 0, y: 0, width: 1000, height: 800).contains(words), "\(words)")
+        #expect(abs(words.midY - 400) <= 160, "\(words)")
+    }
+
+    @Test("With the set picked, a shot about one piece takes the one real card over a busier chip")
+    func oneRealCardBeatsAChip() throws {
+        let chip = Self.groupCard("Box 11", at: CGRect(x: 600, y: 620, width: 60, height: 40),
+                                  words: (0..<3).map { CGRect(x: 2, y: 2 + CGFloat($0) * 12, width: 50, height: 10) })
+        var r = Self.rebuilt(adding: [chip])
+        let gone: Set<UUID> = [r.cardB, r.cardC, r.rowB, r.wordsB]
+        r.doc.updateLayer(id: r.set) { layer in
+            guard var group = layer.group else { return }
+            group.children.removeAll { gone.contains($0.id) || $0.name == "Copy to clipboard" }
+            layer.content = .group(group)
+        }
+        r.doc.composeShot(.hero, for: r.set, atDocumentTimeMS: 0)
+        let shown = Self.shown(r.doc, set: r.set, at: Self.settled)
+        #expect((shown[r.cardA]?.opacity ?? 0) > 0.99)
+        #expect((shown[chip.id]?.opacity ?? 1) < 0.01)
+    }
+
+    @Test("Macro on words picked inside a card frames those words, not the card's first ones")
+    func macroFramesThePickedWords() throws {
+        let card = Self.groupCard("Box 7", at: CGRect(x: 420, y: 520, width: 500, height: 260),
+                                  words: (0..<6).map { CGRect(x: 16, y: 12 + CGFloat($0) * 40, width: 120, height: 24) })
+        var r = Self.rebuilt(adding: [card])
+        let last = try #require(card.group?.children.last?.id)
+        let first = try #require(card.group?.children.dropFirst().first?.id)
+        r.doc.composeShot(.macro, for: last, atDocumentTimeMS: 0)
+        let shown = Self.shown(r.doc, set: r.set, at: Self.settled)
+        let picked = try #require(shown[last]?.box)
+        #expect(CGRect(x: 0, y: 0, width: 1000, height: 800).contains(picked), "\(picked)")
+        #expect(abs(picked.midY - 400) <= 40, "\(picked)")
+        // The card's first words are off the top of the frame.
+        let top = try #require(shown[first]?.box)
+        #expect(top.maxY < 0, "\(top)")
+    }
+
+    @Test("Macro on a single word comes no closer than four times, so the word is in the frame and the screen soft round it")
+    func macroOnAWordStaysInFrame() throws {
+        var r = Self.rebuilt()
+        r.doc.composeShot(.macro, for: r.heading, atDocumentTimeMS: 0)
+        let shown = Self.shown(r.doc, set: r.set, at: Self.settled)
+        let words = try #require(shown[r.heading])
+        #expect(words.growth <= CGFloat(ShotComposition.mostMacro) + 0.01)
+        #expect(CGRect(x: 0, y: 0, width: 1000, height: 800).contains(words.box), "\(words.box)")
+        #expect(shown[r.cardB]?.soft == true)
+    }
+
+    @Test("Stack, fan and line up leave out tool bar strips and button chips while there are real cards to show")
+    func chipsAndStripsAreNotCards() throws {
+        let strip = Self.groupCard("Box 10", at: CGRect(x: 200, y: 700, width: 600, height: 28),
+                                   words: (0..<4).map { CGRect(x: 10 + CGFloat($0) * 140, y: 4, width: 60, height: 20) })
+        let chip = Self.groupCard("Box 11", at: CGRect(x: 900, y: 620, width: 48, height: 24),
+                                  words: [CGRect(x: 4, y: 2, width: 40, height: 20)])
+        for composition in [ShotComposition.stack, .fan, .lineUp] {
+            var r = Self.rebuilt(adding: [strip, chip])
+            r.doc.composeShot(composition, for: r.set, atDocumentTimeMS: 0)
+            let shown = Self.shown(r.doc, set: r.set, at: Self.settled)
+            #expect((shown[strip.id]?.opacity ?? 1) < 0.01, "\(composition.title) shows the strip")
+            #expect((shown[chip.id]?.opacity ?? 1) < 0.01, "\(composition.title) shows the chip")
+            #expect([r.cardA, r.cardB, r.cardC].allSatisfy { (shown[$0]?.opacity ?? 0) > 0.99 })
+        }
     }
 
     @Test("Picking the words on a card makes the box they lie on the subject")
@@ -318,6 +445,37 @@ struct ShotCompositionTests {
         }
     }
 
+    @Test("A shot told how long it lasts moves its camera right up to the cut, never holding still before it")
+    func theCameraFillsTheShot() throws {
+        for (composition, lasting) in [(ShotComposition.hero, 4500), (.macro, 6000), (.stack, 3000)] {
+            var r = Self.rebuilt()
+            r.doc.composeShot(composition, for: r.cardB, atDocumentTimeMS: 1000, lastingMS: lasting)
+            let near = try #require(Self.shown(r.doc, set: r.set, at: 1000 + lasting - 200)[r.set])
+            let end = try #require(Self.shown(r.doc, set: r.set, at: 1000 + lasting)[r.set])
+            let after = try #require(Self.shown(r.doc, set: r.set, at: 1000 + lasting + 500)[r.set])
+            // Still moving just before the cut, and settled by it.
+            let moving = abs(near.box.midX - end.box.midX) + abs(near.box.width - end.box.width)
+                + abs(near.tip - end.tip) + abs(near.swing - end.swing)
+            #expect(moving > 0.05, "\(composition.title) holds still before the cut")
+            // Cut on motion: the last half second carries a real share of the
+            // camera's whole move, not the tail of an ease to a stop.
+            let landed = 1000 + ShotComposition.restageMS
+                + (composition.needsCards ? ShotComposition.staggerMS * (ShotComposition.mostCards - 1) : 0)
+            let start = try #require(Self.shown(r.doc, set: r.set, at: landed)[r.set])
+            let late = try #require(Self.shown(r.doc, set: r.set, at: 1000 + lasting - 500)[r.set])
+            func travel(_ a: Shown, _ b: Shown) -> CGFloat {
+                abs(a.box.midX - b.box.midX) + abs(a.box.midY - b.box.midY) + abs(a.box.width - b.box.width)
+                    + CGFloat(abs(a.tip - b.tip) + abs(a.swing - b.swing)) * 10
+            }
+            // A steady move covers 500 / hold of itself in its last half
+            // second; an ease to a stop covers a small part of that.
+            let steadyShare = 500 / CGFloat(1000 + lasting - landed)
+            #expect(travel(late, end) >= 0.8 * steadyShare * travel(start, end),
+                    "\(composition.title) eases to a stop before the cut")
+            #expect(abs(after.box.midX - end.box.midX) < 0.01 && abs(after.box.width - end.box.width) < 0.01)
+        }
+    }
+
     /// What a shot looks like for the variety rule: its angle and its framing.
     struct Look {
         let tip: Double, swing: Double, turn: Double
@@ -365,6 +523,25 @@ struct ShotCompositionTests {
         // ...while the hero still plays before it.
         let before = Self.shown(r.doc, set: r.set, at: Self.settled)
         #expect((before[r.cardC]?.opacity ?? 1) < 0.01)
+    }
+
+    @Test("A shot after a shot puts every piece where the second shot alone would, even when the set has grown")
+    func aSecondShotLandsLikeTheFirst() throws {
+        for first in [ShotComposition.turntable, .hero, .stack] {
+            var alone = Self.rebuilt()
+            alone.doc.composeShot(.macro, for: alone.cardA, atDocumentTimeMS: 5000)
+            var chain = Self.rebuilt()
+            chain.doc.composeShot(first, for: chain.cardA, atDocumentTimeMS: 0)
+            chain.doc.composeShot(.macro, for: chain.cardA, atDocumentTimeMS: 5000)
+            let ms = 5000 + Self.settled
+            let a = Self.shown(alone.doc, set: alone.set, at: ms)
+            let c = Self.shown(chain.doc, set: chain.set, at: ms)
+            for (id, other) in [(alone.cardA, chain.cardA), (alone.cardB, chain.cardB), (alone.labelA, chain.labelA)] {
+                let x = try #require(a[id]?.box), y = try #require(c[other]?.box)
+                #expect(abs(x.minX - y.minX) < 1 && abs(x.minY - y.minY) < 1 && abs(x.width - y.width) < 1,
+                        "after \(first.title): \(y) where macro alone has \(x)")
+            }
+        }
     }
 
     @Test("Nothing outside the set is moved")

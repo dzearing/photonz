@@ -200,9 +200,12 @@ below; this is the order and the craft.
      `scale`) yourself.
    - **Re-compose the screen for each shot; never pull it apart the same way
      twice.** `run_command compose_shot` (`layers` [the piece the shot is about,
-     or the group], `composition`, at the playhead) keeps only what the shot
-     needs, enlarges it as far as its pictures stay sharp, puts it on the 8 grid,
-     then keys a camera move of its own after it settles (about 4.4 s in all).
+     or the group], `composition`, `lasting` [the shot's length in seconds], at
+     the playhead) keeps only what the shot needs, enlarges it as far as its
+     pictures stay sharp, puts it on the 8 grid, then keys a camera move of its
+     own that runs right up to the cut (without `lasting` it moves for 3 s after
+     the pieces land and settles). Always pass `lasting`: a camera that stops
+     before the cut reads as a still.
      Choose one per feature and write the reason in the storyboard's `why`:
      `hero` for one control or field, `spotlight` for a feature living in one
      panel, `macro` for a detail or type, `stack` for several panels or steps,
@@ -210,8 +213,12 @@ below; this is the order and the craft.
      `flat_lay` for the overview or a long timeline, `title_room` when the words
      carry the beat, `turntable` for an object-like control or the end. Pick the
      piece yourself (`read_document` names them): left to choose, a shot takes
-     the card with the most words and controls on it, which is not always the
-     one the feature lives in. Two shots in a row never share a composition, and
+     the card with the most on it in the middle of the screen, never a sidebar
+     or a chip, which is not always the one the feature lives in. To frame one
+     row of a tall panel (a section of an inspector, a lane name), pass the
+     words themselves as `layers`: `macro` frames those words with the rest soft
+     round them. A tall narrow panel never fills a wide frame, so give it
+     `macro` or `spotlight`, not `hero`. Two shots in a row never share a composition, and
      a later `compose_shot` on the same set goes on from the last one, so one
      rebuilt screen can carry several beats.
    - The camera sees everything: words, the pointer and the backdrop move with

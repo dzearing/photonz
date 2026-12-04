@@ -148,11 +148,13 @@ extension EditorState {
     /// Layer > Compose Shot: the set re-composed for one shot about the
     /// picked piece, in one undo step. In a video the pieces move into place
     /// from the playhead and the camera moves after them, every value keyed.
-    func composeShot(_ composition: ShotComposition, for given: UUID? = nil) {
+    /// `lastingMS` is how long the shot runs before the cut, when an agent
+    /// says: the camera moves right up to it.
+    func composeShot(_ composition: ShotComposition, for given: UUID? = nil, lastingMS: Int? = nil) {
         guard let id = given ?? composeShotTarget, let document,
               document.canComposeShot(composition, for: id) else { return }
         let time = documentTimeMS
-        perform { $0.composeShot(composition, for: id, atDocumentTimeMS: time) }
+        perform { $0.composeShot(composition, for: id, atDocumentTimeMS: time, lastingMS: lastingMS) }
     }
 
     // MARK: Simplify

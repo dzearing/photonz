@@ -1,33 +1,53 @@
 {
   "feature": "Compose Shot: a rebuilt screen re-composed for each shot",
   "epic": "video-sizzle",
-  "summary": "A rebuilt screen can now be re-composed for one shot of a film in one step, nine different ways (Hero, Spotlight, Macro, Stack, Fan, Line Up, Flat Lay, Room for a Title, Turntable), each keeping only what the shot needs and moving its own camera afterwards. Before, every shot was the same pulled-apart, tilted window.",
-  "setup": "Photonz Dev, release Next, no switch changed from its default. Start from any screenshot: Layer > Rebuild as Pieces. The walk is Scripts/playtest/compose-shot-walk.json; the reel was filmed on the probe with Scripts/pieces/compose-reel.mjs from the Photonz reel's own three captures.",
+  "summary": "A rebuilt screen can be re-composed for each shot of a film in one step, nine ways (Hero, Spotlight, Macro, Stack, Fan, Line Up, Flat Lay, Room for a Title, Turntable). Each now frames the content in the middle of the screen rather than a sidebar or a chip, and an agent's shot moves right up to the cut. The Photonz reel's three features recut this way is on the Reels page beside take 1.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Start from any screenshot: Layer > Rebuild as Pieces. The walk is Scripts/playtest/compose-shot-walk.json. The recut was filmed on the probe with Scripts/pieces/compose-reel.mjs from take 1's three captures on a still backdrop and measured with Scripts/pieces/variety.mjs.",
   "switched": {},
   "try": [
-    { "do": "Open a screenshot of an app and choose Layer > Rebuild as Pieces.", "shot": "2026-12-04-compose-shot-0-rebuilt-sc.png" },
-    { "do": "Pick one card in the Layers list, then choose Layer > Compose Shot > Hero.", "shot": "2026-12-04-compose-shot-1-hero-sc.png" },
-    { "do": "Undo, then right-click the same card and choose Compose Shot > Spotlight.", "shot": "2026-12-04-compose-shot-2-spotlight-sc.png" },
-    { "do": "Undo and try Compose Shot > Stack, then Fan.", "shot": "2026-12-04-compose-shot-4-stack-sc.png" },
-    { "do": "Undo and try Compose Shot > Flat Lay.", "shot": "2026-12-04-compose-shot-7-flat-lay-sc.png" },
-    { "do": "In a video, put the playhead where a shot starts and choose a composition: press Space to watch the pieces move into place and the camera move after them." },
-    { "do": "Watch the Compose Shot reel on the Reels page: nine shots in 40 seconds from the Photonz reel's three captures.", "shot": "2026-12-04-compose-shot-reel-sheet.png" }
+    {
+      "do": "Open a screenshot of an app and choose Layer > Rebuild as Pieces.",
+      "shot": "2026-12-04-compose-shot-0-rebuilt-sc.png"
+    },
+    {
+      "do": "Pick the rebuilt group in the Layers list and choose Layer > Compose Shot > Hero: the card in the middle of the screen fills the frame.",
+      "shot": "2026-12-04-compose-shot-1-hero-sc.png"
+    },
+    {
+      "do": "Undo, then right-click one card and choose Compose Shot > Macro.",
+      "shot": "2026-12-04-compose-shot-3-macro-sc.png"
+    },
+    {
+      "do": "Undo and try Compose Shot > Stack, then Flat Lay.",
+      "shot": "2026-12-04-compose-shot-7-flat-lay-sc.png"
+    },
+    {
+      "do": "In a video, put the playhead where a shot starts, choose a composition, then press Space: the pieces move into place and the camera moves after them."
+    },
+    {
+      "do": "On the Reels page, play 'Compose Shot recut' and then take 1 from 18.5 s.",
+      "shot": "2026-12-04-compose-shot-before-after.png"
+    },
+    {
+      "do": "Scan the recut's frames at two a second.",
+      "shot": "2026-12-04-compose-shot-recut-sheet.png"
+    }
   ],
   "evaluate": [
-    "Does each of the nine look like a shot a designer composed, rather than a variation of one move?",
-    "Flat Lay (0 to 4 s) and Room for a Title (18 to 22 s) on the reel: is that the bar the others should reach?",
-    "Is Compose Shot under the Layer menu and the right-click menu where you would look for it, or would you rather pick a composition per clip on the timeline?",
-    "Is about 4.4 seconds a shot (0.9 s to restage, 3 s of camera) the right pace for a launch film?",
+    "In the recut, does each of the nine shots look composed for its feature, and different from the one before it?",
+    "Measure as a close-up of the form (0 to 4.4 s) and then turned to leave room for a title (4.4 to 8.9 s): is that the pair you would cut for redlining?",
+    "Music as 'Drums' up close with the lanes soft behind it (26.7 s), then the timeline laid flat: does that read as stems?",
+    "The camera is still moving at every cut. Does that feel like a film, or would you rather each shot settled?",
     "Are the names clear: Hero, Spotlight, Macro, Stack, Fan, Line Up, Flat Lay, Room for a Title, Turntable?"
   ],
   "rough": [
-    "Macro on a real rebuilt clip framed an empty stretch of the redline panel: the 16 s frame is a solid dark mass (2026-12-04-compose-shot-reel-macro-and-hero.png). The same shot on a synthetic screen frames the words, so it is something about a rebuilt clip in a video; it is open on this task.",
-    "Hero and Turntable on the stems capture chose the tall inspector column: it holds the most words and controls, so the automatic choice took it, and a tall narrow panel makes a small hero. An agent should name the piece; the skill now says so. Open on this task.",
-    "Fan and Line Up on whole-window captures fan out tool bar strips and button chips that read as clutter: small cards count as cards. Open on this task.",
-    "Stacking order cannot be keyed, so in Stack a small card drawn later in the screen (the Reset button) lands on top of a bigger card in front of it (2026-12-04-compose-shot-4-stack-sc.png).",
-    "The variety measure compares the Photonz reel take 1 (17 look-alike frames in a row at 2 grey levels) with this reel (at most 3 at 3 levels), but this reel's moving backdrop adds to every frame difference, so the gap is flattered. A fair rerun on a still backdrop is open on this task.",
-    "The Photonz reel itself is not recut with these yet: this reel uses its three captures but not its edit, music or end card. Open on this task.",
-    "Not built from the study (docs/design/shot-compositions.md): wall of states, split screen, before and after wipe, cursor-led journey, reveal from dark. Wall of states and the cursor-led journey are the strongest next ones.",
+    "The two title shots (13.3 and 17.8 s) both show the same tall inspector at a similar size: a 3200 pixel capture in a 1080p film lets a piece grow only 1.67 times before its pictures soften, so Macro cannot get much closer than Spotlight there. Logged on this task.",
+    "Stack (8.9 s) and the closing Line Up (35.6 s) are small in the frame: the cards each capture rebuilds into are small. Logged on this task.",
+    "The recut is the shots only: no titles, music or end card, so it is not yet a finished reel. Take 1's words and music would sit on top of it; the reel itself is the-photonz-reel-the-app-builds-itself-out-of-fl.",
+    "The editor capture rebuilds into an inspector and strips with no card for its canvas, so a shot left to choose on it takes the inspector. Naming the piece or the words fixes it; logged on this task.",
+    "Stacking order cannot be keyed, so in Stack a small card drawn later in the screen can land on top of a bigger card in front of it.",
+    "Not built from the study (docs/design/shot-compositions.md): wall of states, split screen, before and after wipe, cursor-led journey, reveal from dark.",
+    "Found and fixed on the way: a position key on a piece inside a group that had grown sent the piece away by the growth's own distance, so a second Compose Shot after a first one lost its panel (and any keyed piece in a grown group could drift).",
     "No mock covers Compose Shot; it sits beside Pull Apart in the Layer menu and right-click menu by the placement contract's verbs-where-you-click rule (UX-PATTERNS placement contract)."
   ]
 }

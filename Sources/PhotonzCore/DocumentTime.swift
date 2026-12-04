@@ -550,7 +550,7 @@ extension Layer {
     /// that has a stretch of its own answers for itself instead.
     func movedTree(atDocumentTimeMS ms: Int, documentCycleMS: Int,
                    inheritedClockMS: Int? = nil, inheritedCycleMS: Int? = nil,
-                   magnification: CGFloat = 1) -> Layer {
+                   magnification: CGFloat = 1, drawn: Layer? = nil) -> Layer {
         // A part with a stretch of its own runs its clock behind its parent's
         // by as far as its bar was slid (`LayerPartTime.shiftMS`).
         let clock = time == nil
@@ -559,13 +559,17 @@ extension Layer {
         let cycle = time == nil
             ? (inheritedCycleMS ?? documentCycleMS)
             : motionCycleMS(documentCycleMS: documentCycleMS)
-        var moved = moved(toMotionTimeMS: clock, cycleMS: cycle, magnification: magnification)
+        var moved = moved(toMotionTimeMS: clock, cycleMS: cycle, magnification: magnification,
+                          home: drawn?.frame.origin)
         if var group = moved.group {
             let inside = magnification * motionMagnification(atMS: clock, cycleMS: cycle)
-            group.children = group.children.map {
-                $0.movedTree(atDocumentTimeMS: ms, documentCycleMS: documentCycleMS,
-                             inheritedClockMS: clock, inheritedCycleMS: cycle,
-                             magnification: inside)
+            // Each child's position keys are measured from where it was drawn,
+            // not from where this group's growth has already put it.
+            let asDrawn = (drawn ?? self).group?.children ?? []
+            group.children = group.children.enumerated().map { index, child in
+                child.movedTree(atDocumentTimeMS: ms, documentCycleMS: documentCycleMS,
+                                inheritedClockMS: clock, inheritedCycleMS: cycle,
+                                magnification: inside, drawn: Layer.drawnChild(index, child, in: asDrawn))
             }
             moved.content = .group(group)
         }

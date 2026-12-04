@@ -24060,3 +24060,11 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - New `ShotComposition.swift` (PhotonzCore) + 16 tests: nine compositions (Hero, Spotlight, Macro, Stack, Fan, Line Up, Flat Lay, Room for a Title, Turntable) over any rebuilt set, each with its own camera move keyed on the set. Pictures never enlarged past their pixels, kept pieces on the 8 grid, no two compositions alike.
 - Reached from Layer > Compose Shot, a piece's right-click menu, and `run_command compose_shot`. Walk `compose-shot-walk`; reel script `Scripts/pieces/compose-reel.mjs`; study in `docs/design/shot-compositions.md`; skill step 3 updated.
 - Next on the task: Macro framing on real rebuilt clips, card choice on whole-window captures, a fair variety measure, and the Photonz reel recut with these.
+
+## 2026-12-04 — Compose Shot, second pass (re-mocking-the-app-for-an-ad-hero-compositions-t)
+
+- Changed: a shot left to choose its subject now takes the content in the middle of the screen (diminishing returns on word count; sidebars, far-off, mostly empty panels, chips and strips counted down or left out). A mostly empty panel is framed on its contents. Macro frames picked words inside a card and comes no closer than 4x. Picked-word subjects reach the plan (`detail`).
+- Changed: `compose_shot` takes `lasting` (seconds); the set runs from the restage straight into a camera move that is still moving at the cut. Bigger camera moves (hero/fan push 1.12, spotlight push 1.1, macro slide 16%, title room drift 8% and turn, stack orbit and push, line up drift 12%). Multi-card shots move the set until the last card lands.
+- Fixed (core, LayerMotion/DocumentTime movedTree): a position key on a piece inside a grown group was measured from the grown copy, so the piece jumped by the growth's distance. Found as a Macro after a Turntable losing its panel. Tests in MotionScaleTests and ShotCompositionTests.
+- Measured: `Scripts/pieces/variety.mjs`. Take 1: longest look-alike run 17 (6 in its features), median step 0.99. 40 s recut on a still backdrop: run 2, median 5.95.
+- Next: the reel itself (titles, music, end card over these shots) is the-photonz-reel-the-app-builds-itself-out-of-fl.

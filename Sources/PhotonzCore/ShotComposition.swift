@@ -113,6 +113,14 @@ public enum ShotComposition: String, CaseIterable, Codable, Sendable {
     public static let staggerMS = 90
     /// How long the camera moves once everything is in place.
     public static let holdMS = 3000
+    /// The shortest camera move, however short the shot: under this a move
+    /// reads as a jolt.
+    public static let shortestHoldMS = 600
+    /// How far a hero's and a fan's camera pushes in, and a spotlight's:
+    /// enough that the frame visibly changes every half second of the hold,
+    /// which a 5 per cent push did not (a reel of them read as stills).
+    static let heroPush = 1.12
+    static let spotlightPush = 1.1
     /// The grid every kept piece lands on, in points.
     public static let grid: CGFloat = 8
     /// The most cards a stack, fan or line up shows.
@@ -124,6 +132,8 @@ public enum ShotComposition: String, CaseIterable, Codable, Sendable {
     /// How soft the rest of the screen goes behind a macro, at its sharpest
     /// piece's own size: out of focus, still there.
     static let macroBlur: Double = 14
+    /// The closest a macro comes: the set drawn this many times larger.
+    static let mostMacro: Double = 4
 }
 
 // MARK: - The pieces of a set, as a shot sees them
@@ -162,11 +172,16 @@ struct ShotPieces {
     }
 
     /// How much a card has to show, for choosing what a shot is about when
-    /// nobody picked: the words and controls on it, with a card that is most
-    /// of the screen (a canvas, a sidebar holding nothing yet) counted down
-    /// hard. A designer frames the card with something on it, not the
-    /// biggest empty panel.
-    func interest(of card: Int, children: [Layer], screen: CGFloat) -> Double {
+    /// nobody picked. A designer frames the content of a screen, not its
+    /// chrome: the card with words and controls on it, filled with them, in
+    /// the middle of the screen. So the words and controls on it count (with
+    /// diminishing returns: an inspector with forty rows is not ten times the
+    /// subject a card with four is), and it is counted down when it is most of
+    /// the screen (a canvas), when it runs along the screen's edge (a
+    /// sidebar, an inspector), the further it sits from the middle, when what
+    /// is on it fills little of it (a tall panel with three rows at the top),
+    /// and when it is a chip or a strip rather than a card.
+    func interest(of card: Int, children: [Layer], screen: CGRect) -> Double {
         guard let entry = cards.first(where: { $0.card == card }) else { return 0 }
         var words = 0.0, controls = 0.0
         for piece in [children[card]] + entry.riders.map({ children[$0] }) {
@@ -175,14 +190,96 @@ struct ShotPieces {
             }
         }
         let box = children[card].localBounds.standardized
-        let share = screen > 0 ? Double(box.width * box.height / screen) : 0
+        let screenArea = screen.width * screen.height
+        let share = screenArea > 0 ? Double(box.width * box.height / screenArea) : 0
         let size = share > ShotPieces.mostOfTheScreen ? 0.15 : 1
-        return (words + 0.5 * controls) * size + share * 0.01
+        let edge = ShotPieces.runsAlongTheEdge(box, of: screen) ? 0.3 : 1
+        let halfDiagonal = max(hypot(screen.width, screen.height) / 2, 1)
+        let away = Double(hypot(box.midX - screen.midX, box.midY - screen.midY) / halfDiagonal)
+        let centred = 1 - 0.6 * min(1, away)
+        let fill = ShotPieces.ink(of: [card] + entry.riders, children: children)
+            .map { min(1, Double($0.box.width * $0.box.height / max(box.width * box.height, 1))) } ?? 0
+        let minor = isMinor(card, children: children, screen: screen) ? 0.3 : 1
+        return log2(1 + words + 0.5 * controls) * size * edge * centred * (0.5 + 0.5 * fill) * minor + share * 0.01
     }
 
     /// A card covering more than this share of the screen is a backdrop to
     /// the shot rather than its subject.
     static let mostOfTheScreen = 0.3
+    /// A card smaller than this share of the screen is a chip (a button, a
+    /// badge), not a card to show on its own.
+    static let chipShare = 0.015
+    /// A card longer than this many times its width is a strip (a tool bar,
+    /// a search field), not a card to show on its own.
+    static let stripAspect: CGFloat = 6
+
+    /// Whether `card` is a chip or a strip rather than a card a shot shows.
+    func isMinor(_ card: Int, children: [Layer], screen: CGRect) -> Bool {
+        let box = children[card].localBounds.standardized
+        let screenArea = screen.width * screen.height
+        let share = screenArea > 0 ? Double(box.width * box.height / screenArea) : 1
+        let long = max(box.width, box.height), short = max(min(box.width, box.height), 1)
+        return share < ShotPieces.chipShare || long / short > ShotPieces.stripAspect
+    }
+
+    /// The cards a shot may choose from: chips and strips left out while
+    /// `least` real cards are left (one for a shot about one piece, two for a
+    /// shot about several).
+    func showable(children: [Layer], screen: CGRect, least: Int = 2) -> [Int] {
+        let all = cards.map(\.card)
+        let real = all.filter { !isMinor($0, children: children, screen: screen) }
+        return real.count >= least ? real : all
+    }
+
+    /// Whether `box` lies along an edge of `screen`, within 2 per cent of it:
+    /// where a screen keeps its chrome.
+    static func runsAlongTheEdge(_ box: CGRect, of screen: CGRect) -> Bool {
+        guard screen.width > 0, screen.height > 0 else { return false }
+        let dx = screen.width * 0.02, dy = screen.height * 0.02
+        return box.minX - screen.minX <= dx || screen.maxX - box.maxX <= dx
+            || box.minY - screen.minY <= dy || screen.maxY - box.maxY <= dy
+    }
+
+    /// Where the layer `id` is drawn, in the set's own points, when it is one
+    /// of the pieces `members` or lies anywhere inside one.
+    static func box(of id: UUID, in members: [Int], children: [Layer]) -> CGRect? {
+        func find(_ layer: Layer, offset: CGPoint) -> CGRect? {
+            if layer.id == id { return layer.localBounds.standardized.offsetBy(dx: offset.x, dy: offset.y) }
+            guard let inside = layer.group?.children else { return nil }
+            let corner = CGPoint(x: offset.x + layer.frame.minX, y: offset.y + layer.frame.minY)
+            for child in inside { if let found = find(child, offset: corner) { return found } }
+            return nil
+        }
+        for i in members { if let found = find(children[i], offset: .zero) { return found } }
+        return nil
+    }
+
+    /// What is drawn on the pieces `members` (indices among `children`): the
+    /// box round every visible word, control and picture on them, in the
+    /// set's own points, and each run of words' box. A card's own fill (the
+    /// lead piece when it is not a group, a group's body) is not ink.
+    static func ink(of members: [Int], children: [Layer]) -> (box: CGRect, words: [CGRect])? {
+        var box = CGRect.null
+        var words: [CGRect] = []
+        func walk(_ layer: Layer, offset: CGPoint) {
+            guard layer.isVisible else { return }
+            guard let inside = layer.group?.children else {
+                let drawn = layer.frame.standardized.offsetBy(dx: offset.x, dy: offset.y)
+                box = box.union(drawn)
+                if layer.isWords { words.append(drawn) }
+                return
+            }
+            let corner = CGPoint(x: offset.x + layer.frame.minX, y: offset.y + layer.frame.minY)
+            for (k, child) in inside.enumerated() where !PullApart.isBody(child, at: k, among: inside) {
+                walk(child, offset: corner)
+            }
+        }
+        for (k, i) in members.enumerated() {
+            if k == 0, !children[i].isGroup { continue }
+            walk(children[i], offset: .zero)
+        }
+        return box.isNull || box.width < 1 || box.height < 1 ? nil : (box, words)
+    }
 
     /// The card holding `index`, or nil for the body or a loose piece.
     func card(holding index: Int) -> Int? {
@@ -260,13 +357,16 @@ extension ShotComposition {
     /// `frame` in the set's own points. `moving` says the camera will move
     /// (a video); a still keeps everything it shows inside the frame. Nil
     /// where it does not apply.
-    func plan(set: Layer, subjectIndex picked: Int?, frame: CGRect, moving: Bool = true) -> ShotPlan? {
+    /// `detail` is the layer somebody actually picked when it lies inside
+    /// the subject (words on an inspector): a macro frames it.
+    func plan(set: Layer, subjectIndex picked: Int?, frame: CGRect, moving: Bool = true,
+              detail: UUID? = nil) -> ShotPlan? {
         guard let children = set.group?.children, !children.isEmpty else { return nil }
         let pieces = ShotPieces(children)
         func box(_ i: Int) -> CGRect { children[i].localBounds.standardized }
         func area(_ i: Int) -> CGFloat { box(i).width * box(i).height }
-        let screen = pieces.body.map { area($0) } ?? (frame.width * frame.height)
-        let richestCard = pieces.cards.map(\.card).max {
+        let screen = pieces.body.map { box($0) } ?? frame
+        let richestCard = pieces.showable(children: children, screen: screen, least: 1).max {
             pieces.interest(of: $0, children: children, screen: screen)
                 < pieces.interest(of: $1, children: children, screen: screen)
         }
@@ -324,6 +424,27 @@ extension ShotComposition {
             return max(0.05, min(want, cap / camera))
         }
 
+        /// The box a shot about `kept` (led by its card) frames: the card, or
+        /// what is drawn on it when the card fitted to `fit` of the frame
+        /// would leave that under 40 per cent of the frame (a tall panel with
+        /// a few rows at its top): then the rows are the shot, the panel's
+        /// empty rest runs off the frame.
+        func framing(_ kept: [Int], fit: CGSize) -> CGRect {
+            let b = box(kept[0])
+            guard let ink = ShotPieces.ink(of: kept, children: children)?.box else { return b }
+            let cardFit = min(fit.width * W / max(b.width, 1), fit.height * H / max(b.height, 1))
+            guard max(ink.width * cardFit / W, ink.height * cardFit / H) < 0.4 else { return b }
+            return ink.insetBy(dx: -ShotComposition.grid, dy: -ShotComposition.grid).intersection(b)
+        }
+        /// Where the lead of `kept` goes for its framing box `f`, grown by
+        /// `scale`, to land with the framing's middle at `at` on the grid.
+        func leadCentre(_ kept: [Int], framing f: CGRect, scale: Double, at: CGPoint) -> CGPoint {
+            let b = box(kept[0])
+            let landed = ShotComposition.gridCentre(at, size: f.size, scale: scale)
+            let s = CGFloat(scale)
+            return CGPoint(x: landed.x + (b.midX - f.midX) * s, y: landed.y + (b.midY - f.midY) * s)
+        }
+
         // The subject: the picked piece (words stand for the box they lie
         // on), or the card with the most on it.
         var subject = picked.flatMap { $0 == pieces.body ? nil : $0 }
@@ -339,24 +460,25 @@ extension ShotComposition {
             guard let s = subject else { return nil }
             let kept = unit(s)
             for i in children.indices where !kept.contains(i) { hide(i) }
-            let b = box(s)
-            let push = self == .hero ? 1.05 : 1
+            let push = self == .hero ? ShotComposition.heroPush : 1
             let fill: (w: CGFloat, h: CGFloat, at: CGPoint) = switch self {
             case .titleRoom: (0.52, 0.6, CGPoint(x: frame.minX + W * 0.64, y: mid.y))
             case .turntable: (0.56, 0.56, mid)
             default: (0.72, 0.62, mid)
             }
-            let want = Double(min(fill.w * W / max(b.width, 1), fill.h * H / max(b.height, 1)))
+            let f = framing(kept, fit: CGSize(width: fill.w, height: fill.h))
+            let want = Double(min(fill.w * W / max(f.width, 1), fill.h * H / max(f.height, 1)))
             let scale = sharp(want, kept, camera: push)
-            place(kept, centre: ShotComposition.gridCentre(fill.at, size: b.size, scale: scale), scale: scale)
+            place(kept, centre: leadCentre(kept, framing: f, scale: scale, at: fill.at), scale: scale)
             switch self {
             case .hero:
                 camera.scale = push
             case .titleRoom:
-                // Turned to face the empty third: its right edge nearer.
+                // Turned to face the empty third: its right edge nearer, the
+                // camera coming round toward the title as it drifts.
                 rig.swing = -30
-                camera.swing = -30
-                camera.offset = CGPoint(x: ShotComposition.onGrid(-0.03 * W), y: 0)
+                camera.swing = -18
+                camera.offset = CGPoint(x: ShotComposition.onGrid(-0.08 * W), y: 0)
             default:
                 // A half turn from one side to the other.
                 rig.tip = 6
@@ -370,15 +492,18 @@ extension ShotComposition {
             for i in children.indices where !kept.contains(i) { soften(i) }
             let b = box(s)
             // Lifted and a little bigger, in its own place on the screen, the
-            // screen moved so it sits in the middle of the frame.
-            let scale = sharp(1.12, kept, camera: 1.1)
+            // screen moved so what is on it sits in the middle of the frame.
+            let f = framing(kept, fit: CGSize(width: 0.72, height: 0.62))
+            let scale = sharp(1.12, kept, camera: ShotComposition.spotlightPush)
             place(kept, centre: CGPoint(x: b.midX, y: b.midY), scale: scale,
                   depth: Double(max(W, H)) * 0.12)
-            rig.offset = CGPoint(x: ShotComposition.onGrid(mid.x - b.midX), y: ShotComposition.onGrid(mid.y - b.midY))
+            let seen = CGPoint(x: b.midX + (f.midX - b.midX) * CGFloat(scale), y: b.midY + (f.midY - b.midY) * CGFloat(scale))
+            rig.offset = CGPoint(x: ShotComposition.onGrid(mid.x - seen.x), y: ShotComposition.onGrid(mid.y - seen.y))
             // Seen from above, the camera tilting down over it as it holds.
             rig.tip = 18
             camera = rig
-            camera.tip = 10
+            camera.tip = 8
+            camera.scale = ShotComposition.spotlightPush
         case .macro:
             guard let s = subject else { return nil }
             let kept = unit(s)
@@ -389,17 +514,30 @@ extension ShotComposition {
             let b = box(s)
             // The whole set comes up round the piece, so it overruns the
             // frame: as close as its pictures allow.
-            let want = Double(1.35 * W / max(b.width, 1))
+            // No closer than `mostMacro`: a macro on a word or a chip is the
+            // piece large with its screen soft round it, not one letter.
+            let want = min(Double(1.35 * W / max(b.width, 1)), ShotComposition.mostMacro)
             let scale = sharp(want, kept, camera: 1)
-            // Framed on where its words start, the place an eye reads first.
-            let words = kept.filter { children[$0].isWords }.min { box($0).minY < box($1).minY }
-            let focus = words.map { CGPoint(x: box($0).minX + W * 0.18 / scale, y: box($0).midY) }
-                ?? CGPoint(x: b.midX, y: b.midY)
+            // Framed on where its words start, the place an eye reads first:
+            // the first run of words in reading order, wherever on the card
+            // (or inside it) they lie; failing words, the middle of what is
+            // drawn on it; failing that, its middle.
+            // Picked words (or any piece picked inside the card) are framed
+            // in their place.
+            let ink = ShotPieces.ink(of: kept, children: children)
+            let pickedBox = detail.flatMap { picked in
+                picked == children[s].id ? nil : ShotPieces.box(of: picked, in: kept, children: children)
+            }
+            let first = pickedBox ?? ink?.words.min {
+                abs($0.minY - $1.minY) > 4 ? $0.minY < $1.minY : $0.minX < $1.minX
+            }
+            let focus = first.map { CGPoint(x: $0.minX + min(W * 0.18 / CGFloat(scale), $0.width / 2), y: $0.midY) }
+                ?? ink.map { CGPoint(x: $0.box.midX, y: $0.box.midY) } ?? CGPoint(x: b.midX, y: b.midY)
             rig.scale = scale
             rig.offset = rigOffset(for: focus, to: mid, scale: scale, set: set)
             rig.swing = 8
             camera = rig
-            camera.offset.x -= 0.06 * W
+            camera.offset.x -= ShotComposition.onGrid(0.16 * W)
         case .stack, .fan, .lineUp:
             let cards = Self.cardsInOrder(pieces, children: children, front: subject, screen: screen)
             guard cards.count >= 2 else { return nil }
@@ -423,11 +561,13 @@ extension ShotComposition {
                 rig.tip = 12
                 rig.swing = -28
                 rig.depth = -Double(max(W, H)) * 0.1
+                // Orbits round to nearly face the stack as it pushes in.
                 camera = rig
-                camera.swing = -14
+                camera.swing = -6
+                camera.depth = 0
             case .fan:
                 let want = Double(min(0.5 * W / widest, 0.42 * H / tallest))
-                let scale = sharp(want, kept, camera: 1.05)
+                let scale = sharp(want, kept, camera: ShotComposition.heroPush)
                 let spread = min(14.0, 56 / Double(max(n - 1, 1)))
                 let radius = tallest * CGFloat(scale) * 1.6
                 let pivot = CGPoint(x: mid.x, y: mid.y + radius)
@@ -438,7 +578,7 @@ extension ShotComposition {
                     place(unit(card), centre: at, scale: scale, degrees: degrees,
                           delayMS: ShotComposition.staggerMS * k)
                 }
-                camera.scale = 1.05
+                camera.scale = ShotComposition.heroPush
             default:
                 // A row the camera tracks along may run past the frame; a
                 // still one fits inside it.
@@ -456,8 +596,8 @@ extension ShotComposition {
                     x += widths[k] + gap
                 }
                 // The camera starts on the first card and tracks to the last,
-                // or drifts a little where the row fits the frame.
-                let travel = moving ? ShotComposition.onGrid(max(0.05 * W, (row - 0.84 * W) / 2)) : 0
+                // or drifts an eighth of the frame where the row fits it.
+                let travel = moving ? ShotComposition.onGrid(max(0.12 * W, (row - 0.84 * W) / 2)) : 0
                 rig.offset = CGPoint(x: travel, y: 0)
                 rig.swing = -14
                 camera = rig
@@ -489,12 +629,14 @@ extension ShotComposition {
 
     /// The cards a stack, fan or line up shows, in reading order, the one
     /// holding the subject last (in front, or in the middle of a fan).
-    static func cardsInOrder(_ pieces: ShotPieces, children: [Layer], front subject: Int?, screen: CGFloat) -> [Int] {
+    static func cardsInOrder(_ pieces: ShotPieces, children: [Layer], front subject: Int?, screen: CGRect) -> [Int] {
         func box(_ i: Int) -> CGRect { children[i].localBounds.standardized }
         // The cards with the most on them, never one with nothing on it while
         // two with something are left.
-        let scored = pieces.cards.map(\.card).map { ($0, pieces.interest(of: $0, children: children, screen: screen)) }
-        let full = scored.filter { $0.1 >= 1 }
+        // Chips and strips stay out while two real cards are left.
+        let scored = pieces.showable(children: children, screen: screen)
+            .map { ($0, pieces.interest(of: $0, children: children, screen: screen)) }
+        let full = scored.filter { $0.1 >= 0.05 }
         let byArea = (full.count >= 2 ? full : scored).sorted { $0.1 > $1.1 }.map(\.0)
         let front = subject.flatMap { s in pieces.card(holding: s) ?? (byArea.contains(s) ? s : nil) }
         var chosen = Array(byArea.prefix(mostCards))
@@ -543,7 +685,9 @@ extension PhotonzDocument {
               let children = set.group?.children else { return nil }
         let index = target.piece.flatMap { piece in children.firstIndex { $0.id == piece } }
         let frame = CGRect(x: -set.frame.minX, y: -set.frame.minY, width: canvasSize.width, height: canvasSize.height)
-        guard let plan = composition.plan(set: set, subjectIndex: index, frame: frame, moving: hasTime) else {
+        let detail = id == target.set ? nil : id
+        guard let plan = composition.plan(set: set, subjectIndex: index, frame: frame, moving: hasTime,
+                                          detail: detail) else {
             return nil
         }
         return (set, plan)
@@ -555,7 +699,12 @@ extension PhotonzDocument {
     /// the camera moves over `holdMS` after that, every value keyed; on a
     /// picture they take the composed values. Any composition from another
     /// one goes from wherever the pieces are at `ms`.
-    public mutating func composeShot(_ composition: ShotComposition, for id: UUID, atDocumentTimeMS ms: Int) {
+    ///
+    /// `lastingMS` is how long the shot runs before the cut, when it is
+    /// known: the camera then moves right up to the cut instead of for
+    /// `holdMS`, so the shot never holds still at its end.
+    public mutating func composeShot(_ composition: ShotComposition, for id: UUID, atDocumentTimeMS ms: Int,
+                                     lastingMS: Int? = nil) {
         guard let (set, plan) = shotPlan(composition, for: id), let children = set.group?.children else { return }
         let restage = ShotComposition.restageMS
         for child in children {
@@ -574,20 +723,34 @@ extension PhotonzDocument {
         if needsSpace { keepSetInSpace(set.id) }
         let bounds = set.localBounds.standardized
         let middle = CGPoint(x: bounds.midX, y: bounds.midY)
-        writeRig(set.id, plan.rig, about: middle, from: ms, over: restage)
+        // The set moves until the last piece lands, so the frame never stops
+        // between the restage and the camera.
+        let landing = restage + (composition.needsCards ? ShotComposition.staggerMS * (ShotComposition.mostCards - 1) : 0)
+        // Told where the cut is, the set does not stop as the pieces land:
+        // the restage runs straight on into the camera move, which is still
+        // moving at the cut, the way a film cuts on motion. Left to itself
+        // the shot settles, then the camera eases in and out.
+        let onMotion = lastingMS != nil
+        writeRig(set.id, plan.rig, about: middle, from: ms, over: landing,
+                 arriving: onMotion ? .linear : .easeInAndOut)
         // The camera: only where there is time to move it in.
+        // It picks up as the pieces land, never after a still beat: a shot
+        // about several cards waits for the last of them.
         if hasTime {
-            let settled = ms + restage + ShotComposition.staggerMS * (ShotComposition.mostCards - 1)
-            writeRig(set.id, plan.camera, about: middle, from: settled, over: ShotComposition.holdMS)
+            let settled = ms + landing
+            let hold = lastingMS.map { max(ShotComposition.shortestHoldMS, ms + $0 - settled) } ?? ShotComposition.holdMS
+            writeRig(set.id, plan.camera, about: middle, from: settled, over: hold,
+                     leaving: onMotion ? .linear : .easeInAndOut, arriving: onMotion ? .easeOut : .easeInAndOut)
         }
     }
 
-    private mutating func writeRig(_ id: UUID, _ rig: ShotRig, about middle: CGPoint, from start: Int, over lasts: Int) {
-        writePlace(id, by: rig.offset, scale: rig.scale, about: middle, from: start, over: lasts)
-        writeValue(id, .rotation, rig.rotation, from: start, over: lasts)
-        writeValue(id, .rotationX, rig.tip, from: start, over: lasts)
-        writeValue(id, .rotationY, rig.swing, from: start, over: lasts)
-        writeValue(id, .depth, rig.depth, from: start, over: lasts)
+    private mutating func writeRig(_ id: UUID, _ rig: ShotRig, about middle: CGPoint, from start: Int, over lasts: Int,
+                                   leaving: KeyEase = .easeInAndOut, arriving: KeyEase = .easeInAndOut) {
+        writePlace(id, by: rig.offset, scale: rig.scale, about: middle, from: start, over: lasts, leaving: leaving, arriving: arriving)
+        writeValue(id, .rotation, rig.rotation, from: start, over: lasts, leaving: leaving, arriving: arriving)
+        writeValue(id, .rotationX, rig.tip, from: start, over: lasts, leaving: leaving, arriving: arriving)
+        writeValue(id, .rotationY, rig.swing, from: start, over: lasts, leaving: leaving, arriving: arriving)
+        writeValue(id, .depth, rig.depth, from: start, over: lasts, leaving: leaving, arriving: arriving)
     }
 
     private mutating func keepSetInSpace(_ id: UUID) {
@@ -601,7 +764,8 @@ extension PhotonzDocument {
     /// Moves a layer `offset` from where it was drawn and draws it `scale`
     /// times larger about its middle: keyed in a video, written on a picture.
     private mutating func writePlace(_ id: UUID, by offset: CGPoint, scale: Double, about middle: CGPoint,
-                                     from start: Int, over lasts: Int) {
+                                     from start: Int, over lasts: Int,
+                                     leaving: KeyEase = .easeInAndOut, arriving: KeyEase = .easeInAndOut) {
         guard let layer = layer(id: id) else { return }
         let origin = layer.frame.origin
         let home = CGPoint(x: origin.x + offset.x, y: origin.y + offset.y)
@@ -616,12 +780,13 @@ extension PhotonzDocument {
             }
             return
         }
-        writeKeyed(id, .position, .point(home), from: start, over: lasts)
-        writeKeyed(id, .scale, .number(scale * 100), from: start, over: lasts)
+        writeKeyed(id, .position, .point(home), from: start, over: lasts, leaving: leaving, arriving: arriving)
+        writeKeyed(id, .scale, .number(scale * 100), from: start, over: lasts, leaving: leaving, arriving: arriving)
     }
 
     private mutating func writeValue(_ id: UUID, _ property: MotionProperty, _ value: Double,
-                                     from start: Int, over lasts: Int) {
+                                     from start: Int, over lasts: Int,
+                                     leaving: KeyEase = .easeInAndOut, arriving: KeyEase = .easeInAndOut) {
         guard hasTime else {
             if property.isSpace {
                 guard let now = spaceValue(property, layerID: id, atDocumentTimeMS: start),
@@ -634,22 +799,25 @@ extension PhotonzDocument {
             updateLayer(id: id) { $0.setKeyStill(property, .number(value)) }
             return
         }
-        writeKeyed(id, property, .number(value), from: start, over: lasts)
+        writeKeyed(id, property, .number(value), from: start, over: lasts, leaving: leaving, arriving: arriving)
     }
 
     /// A move from what the value shows at `start` to `value` at `start +
     /// lasts`, eased in and out; nothing where it already is and stays there.
     private mutating func writeKeyed(_ id: UUID, _ property: MotionProperty, _ value: MotionValue,
-                                     from start: Int, over lasts: Int) {
+                                     from start: Int, over lasts: Int,
+                                     leaving: KeyEase = .easeInAndOut, arriving: KeyEase = .easeInAndOut) {
         let keyed = KeyedProperty.motion(property)
         let later = start + lasts
         guard let now = keyedValue(layerID: id, keyed, atDocumentTimeMS: start) else { return }
         let after = keyedValue(layerID: id, keyed, atDocumentTimeMS: later) ?? now
         guard !now.isNear(value) || !after.isNear(value) else { return }
-        if !startKeying(layerID: id, keyed, atDocumentTimeMS: start, ease: .easeInAndOut) {
-            setKeyedValue(now, layerID: id, keyed, atDocumentTimeMS: start, ease: .easeInAndOut)
+        if !startKeying(layerID: id, keyed, atDocumentTimeMS: start, ease: leaving) {
+            setKeyedValue(now, layerID: id, keyed, atDocumentTimeMS: start, ease: leaving)
         }
-        setKeyedValue(value, layerID: id, keyed, atDocumentTimeMS: later, ease: .easeInAndOut)
+        // How the move arrives: slowing into the key (the default), or, for
+        // a camera cut on motion, still at speed when it gets there.
+        setKeyedValue(value, layerID: id, keyed, atDocumentTimeMS: later, ease: arriving)
     }
 }
 

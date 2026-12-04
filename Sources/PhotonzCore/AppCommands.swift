@@ -952,7 +952,10 @@ public enum AppCommandTable {
                                  "How the shot re-composes the screen: "
                                      + ShotComposition.allCases.map { "\($0.rawValue), \($0.summary)" }
                                      .joined(separator: "; "),
-                                 required: true)]),
+                                 required: true),
+                           .init("lasting", .amount(minimum: 1, maximum: 60),
+                                 "How long the shot lasts before the next one, in seconds: the camera moves right up to the cut. "
+                                     + "Left out, it moves for 3 seconds once the pieces land.")]),
             make(.putBackTogether, RebuildAsPieces.putBackTitle, layer, .layers,
                  needs: "a group pulled apart picked", picks: [.playhead, .layers]),
             make(.simplifyPieces, RebuildAsPieces.simplifyTitle, layer, .layers,
