@@ -2,6 +2,7 @@ import CoreGraphics
 import CoreText
 import Foundation
 import ImageIO
+import Metal
 import PhotonzCore
 import Testing
 @testable import PhotonzRender
@@ -259,24 +260,54 @@ struct ZoomGlideTests {
         var referenceJerk = 0.0
         /// How long a frame took to draw, the median.
         var medianMS = 0.0
+        /// The most graphics memory the whole test process held while this
+        /// drew, in megabytes.
+        var graphicsMB = 0
         /// How sharp the type is while it plays, against the same frame drawn
         /// as a still picture (nothing softened): its mean edge strength over
         /// the still's, so one is as crisp as a still.
         var sharpness = 0.0
         var description: String {
             String(format: "edge error worst %.3f px, step vs last %.2f, step vs model %.2f, stalls %d, "
-                   + "shimmer %.2f%%, jerk %.3f (exact average %.3f), sharpness %.3f, %.1f ms a frame", worstEdgeError,
+                   + "shimmer %.2f%%, jerk %.3f (exact average %.3f), sharpness %.3f, %.1f ms a frame, process held %d MB", worstEdgeError,
                    worstNeighbourRatio, worstStepAgainstModel, stalls, shimmer, jerk, referenceJerk, sharpness,
-                   medianMS)
+                   medianMS, graphicsMB)
         }
         static func furthest(_ a: Double, _ b: Double) -> Double { max(a, 1 / a) >= max(b, 1 / b) ? a : b }
         static func spread(_ ratio: Double) -> Double { max(ratio, 1 / ratio) }
     }
 
+    /// How many frames one context draws before a new one takes over.
+    ///
+    /// Each frame here is a different size of the screenshot, and a context
+    /// keeps the graphics memory of every size it has drawn until it is let
+    /// go (`DocumentRenderer.makeContext(for:)`): about 84 MB a frame on the
+    /// softened way, so the suite took the shared context to 6 GB on this
+    /// Mac and 10 GB the softened way. GitHub's check machine has a stand-in
+    /// graphics chip that holds 4778 MB, and from the day this suite landed
+    /// (2026-12-02) its slice ran that chip out of memory ("Insufficient
+    /// Memory ... kIOGPUCommandBufferCallbackErrorOutOfMemory", 327 times in
+    /// run 47333383214): the frames it failed came back blank or half drawn
+    /// and read as shimmer and jumps, and every suite drawing after it in the
+    /// same process failed the same way (the lit scene's shadows, the 4K SVG,
+    /// the glass title). Eight frames to a context holds the suite to well
+    /// under a gigabyte and gives it all back when it ends. The pictures are
+    /// the same: a context's options decide them, not its age.
+    static let framesPerContext = 8
+
+    /// A renderer that mixes the way these tests always have (plain sRGB),
+    /// on a context of its own.
+    static func freshRenderer(averaging: Bool) -> DocumentRenderer {
+        let renderer = DocumentRenderer(privateContext: DocumentRenderer.makeContext(for: .sRGB), compositing: .sRGB)
+        renderer.shrinksByAveraging = averaging
+        return renderer
+    }
+
     /// Draws `frames` frames at `fps` from `startMS` and reads them.
+    /// `averaging` off draws the softened way (`softenedToShrink`), as a
+    /// device that cannot run the average does.
     static func measure(_ way: Way, fps: Double = 30, frames: Int = 32, startMS: Int = 3000,
-                        renderScale k: CGFloat = 1,
-                        renderer: DocumentRenderer = DocumentRenderer(compositing: .sRGB)) throws -> Report {
+                        renderScale k: CGFloat = 1, averaging: Bool = true) throws -> Report {
         func landing(_ point: CGPoint, in shown: PhotonzDocument) -> CGPoint {
             let at = Self.landing(point, in: shown)
             return CGPoint(x: at.x * k, y: at.y * k)
@@ -296,13 +327,17 @@ struct ZoomGlideTests {
         let source = try #require(Luma(shot))
         var references: [[Double]] = []
         var referenceJerks: [Double] = []
+        let device = MTLCreateSystemDefaultDevice()
+        var renderer = freshRenderer(averaging: averaging)
         for index in 0..<frames {
+            if index > 0, index % framesPerContext == 0 { renderer = freshRenderer(averaging: averaging) }
             let ms = startMS + Int((Double(index) * 1000 / fps).rounded(.up))
             let shown = shown(doc, way: way, atMS: ms)
             let began = DispatchTime.now().uptimeNanoseconds
             let image = try #require(k == 1 ? renderer.render(shown, store: store)
                                             : renderer.render(shown, store: store, scale: k))
             times.append(Double(DispatchTime.now().uptimeNanoseconds - began) / 1e6)
+            report.graphicsMB = max(report.graphicsMB, (device?.currentAllocatedSize ?? 0) >> 20)
             let luma = try #require(Luma(image))
             if let folder = ProcessInfo.processInfo.environment["ZOOMGLIDE_FRAMES"], index < 6 {
                 let url = URL(fileURLWithPath: folder).appendingPathComponent("\(way)-\(Int(fps))-x\(k)-\(index).png")
@@ -431,8 +466,8 @@ struct ZoomGlideTests {
     func fineTypeStaysSteady(_ c: Case) throws {
         let report = try Self.measure(c.way, fps: 30, renderScale: c.renderScale)
         print("ZOOMGLIDE type \(c): shimmer \(String(format: "%.2f", report.shimmer))%, jerk "
-              + String(format: "%.2f against %.2f, sharpness %.3f", report.jerk, report.referenceJerk,
-                       report.sharpness))
+              + String(format: "%.2f against %.2f, sharpness %.3f, process held %d MB", report.jerk,
+                       report.referenceJerk, report.sharpness, report.graphicsMB))
         // Its sharpness does not pulse either: Core Image's own Lanczos
         // and bicubic scalers measured 7% to 11% here.
         #expect(report.shimmer < 0.6)
@@ -458,9 +493,7 @@ struct ZoomGlideTests {
     /// Where the average cannot run, the old way still glides: softened by
     /// half a frame pixel before the plain shrink.
     @Test func theSoftenedWayStillGlides() throws {
-        let renderer = DocumentRenderer(compositing: .sRGB)
-        renderer.shrinksByAveraging = false
-        let report = try Self.measure(.keyedScale(.linear), fps: 30, renderer: renderer)
+        let report = try Self.measure(.keyedScale(.linear), fps: 30, averaging: false)
         print("ZOOMGLIDE softened keyed Scale linear: \(report)")
         #expect(report.stalls == 0)
         #expect(report.worstEdgeError < 0.1)

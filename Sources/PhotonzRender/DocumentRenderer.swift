@@ -19,7 +19,7 @@ public final class DocumentRenderer: @unchecked Sendable {
     private enum Source {
         case pinned(CompositingSpace)
         case following(CompositingSetting)
-        case own(CIContext)
+        case own(CIContext, CompositingSpace)
     }
     private let source: Source
 
@@ -54,13 +54,13 @@ public final class DocumentRenderer: @unchecked Sendable {
         switch source {
         case .pinned(let space): return space
         case .following(let setting): return setting.space
-        case .own: return .standard
+        case .own(_, let space): return space
         }
     }
 
     private var context: CIContext {
         switch source {
-        case .own(let context): return context
+        case .own(let context, _): return context
         default: return Self.context(for: compositing, forStills: forStills)
         }
     }
@@ -251,11 +251,8 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// turned into light on the way in, so a fraction applies to the stored
     /// numbers, and extended so a Display P3 screenshot's colours outside sRGB
     /// survive the trip exactly as they do in light.
-    private static let lightContext = CIContext(options: [.cacheIntermediates: true])
-    private static let webContext = CIContext(options: [
-        .cacheIntermediates: true,
-        .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedSRGB) as Any
-    ])
+    private static let lightContext = makeContext(for: .linearLight)
+    private static let webContext = makeContext(for: .sRGB)
 
     /// Mixing the web's way for a finished still picture, with Core Image's
     /// in-between pictures kept in full floats rather than its default half
@@ -274,11 +271,29 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// picture made once can afford and the live canvas, at a step a person
     /// cannot see, cannot. Mixing in light rounds the same loss away on the
     /// way back to sRGB, and is left as it was.
-    private static let stillWebContext = CIContext(options: [
-        .cacheIntermediates: true,
-        .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedSRGB) as Any,
-        .workingFormat: CIFormat.RGBAf.rawValue as NSNumber
-    ])
+    private static let stillWebContext = makeContext(for: .sRGB, forStills: true)
+
+    /// A new context made the way the shared one for `space` is. A shared
+    /// context keeps the graphics memory of what it has drawn for as long as
+    /// the process lives, up to a bound Core Image picks for itself (about 8
+    /// GB on a 64 GB Mac), and nothing short of letting the context go gives
+    /// it back: `clearCaches()` does not. A test that draws hundreds of big
+    /// frames at sizes that never repeat draws on one of these instead
+    /// (`init(privateContext:compositing:)`), so what it piled up goes when
+    /// it does.
+    static func makeContext(for space: CompositingSpace, forStills: Bool = false) -> CIContext {
+        switch space {
+        case .linearLight:
+            return CIContext(options: [.cacheIntermediates: true])
+        case .sRGB:
+            var options: [CIContextOption: Any] = [
+                .cacheIntermediates: true,
+                .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedSRGB) as Any
+            ]
+            if forStills { options[.workingFormat] = CIFormat.RGBAf.rawValue as NSNumber }
+            return CIContext(options: options)
+        }
+    }
 
     static func context(for space: CompositingSpace, forStills: Bool = false) -> CIContext {
         switch space {
@@ -319,8 +334,11 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// suite every other render suite is drawing through the shared contexts at
     /// the same moment, and a 48 point icon strip that costs 6ms read 360ms
     /// waiting behind them while its yardstick, on its own context, read 8ms.
-    init(privateContext context: CIContext) {
-        self.source = .own(context)
+    ///
+    /// `space` is how it mixes: give it a context made for that space
+    /// (`makeContext(for:)`).
+    init(privateContext context: CIContext, compositing space: CompositingSpace = .standard) {
+        self.source = .own(context, space)
         self.forStills = false
     }
 
