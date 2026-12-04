@@ -325,7 +325,7 @@ def test_more_takes_only_while_none_is_in_the_asked_mode():
     modes = iter(["minor", "minor", "minor", "minor", "major", "minor", "minor"])
     made = []
 
-    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None):
+    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None, split=None):
         mode = next(modes)
         made.append(mode)
         return {"seed": seed, "told": seconds, "ends": seconds, "realEnding": True, "endsWithinBeat": True,
@@ -352,7 +352,7 @@ def test_more_takes_only_while_none_is_full_band_and_steady():
     clear = iter([False, False, False, False, True, False])
     made = []
 
-    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None):
+    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None, split=None):
         ok = next(clear)
         made.append(ok)
         return {"seed": seed, "told": seconds, "ends": seconds, "realEnding": True, "endsWithinBeat": True,
@@ -385,7 +385,7 @@ def test_more_takes_only_while_none_asked_to_stay_even_is_soft():
         soft = iter(hard)
         made = []
 
-        def fake(model, prompt, seconds, bpm, pk, seed, steps, stop, arrange=True, told=None):
+        def fake(model, prompt, seconds, bpm, pk, seed, steps, stop, arrange=True, told=None, split=None):
             h = next(soft)
             made.append(h)
             return {"seed": seed, "told": seconds, "ends": seconds, "realEnding": True, "endsWithinBeat": True,
@@ -767,6 +767,116 @@ def test_a_steady_take_with_struck_notes_ranks_under_a_soft_one():
     # A take with a plan (a build to a drop) is never judged on it.
     planned = {**base, "steady": None, "shape": {"checks": {"hit": True}}}
     assert compose.score({**planned, "struck": 0.40}, 20.0) == compose.score(planned, 20.0)
+
+
+def made_up_parts(seconds=40.0, bpm=120.0, seed=0):
+    """Music whose parts are known, each its own stem: the drums (a kick on
+    every beat and a cymbal's steady wash above 8 kHz, which a median split
+    reads as sustained music), a 55 Hz bass, and chords plucked on every
+    beat at 440 and 660 Hz (struck notes, whose attacks a median split reads
+    as drums). Answers the take and its stems, (samples, 2) each."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    beat = 60.0 / bpm
+    bass = 0.15 * np.sin(2 * np.pi * 55 * t)
+    chords = np.zeros(n)
+    drums = np.zeros(n)
+    k = np.arange(int(0.25 * SR)) / SR
+    kick = 0.9 * np.sin(2 * np.pi * (50 + 80 * np.exp(-k / 0.03)) * k) * np.exp(-k / 0.08)
+    p = np.arange(int(beat * SR)) / SR
+    pluck = 0.08 * (np.sin(2 * np.pi * 440 * p) + np.sin(2 * np.pi * 660 * p)) * np.exp(-p / 0.08)
+    for b in np.arange(0.0, seconds - 0.6, beat):
+        a = int(b * SR)
+        drums[a:a + len(kick)] += kick[: n - a]
+        chords[a:a + len(pluck)] += pluck[: n - a]
+    W = np.fft.rfft(rng.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1.0 / SR)
+    drums += 0.02 * np.fft.irfft(W * ((f > 8000) & (f < 12000)), n=n) / 0.3
+    stems = {name: (np.stack([v, v], axis=1) * 0.5) for name, v in
+             (("drums", drums), ("bass", bass), ("chords", chords))}
+    y = sum(stems.values()).astype(np.float32)
+    return y, stems
+
+
+def _tone_db(x, a, b, hz):
+    """The level of the tone at `hz` in x[a s:b s] (dB, mono)."""
+    seg = shape._mono(x[int(a * SR):int(b * SR)])
+    P = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))) ** 2
+    f = np.fft.rfftfreq(len(seg), 1.0 / SR)
+    m = (f > hz * 0.98) & (f < hz * 1.02)
+    return 10 * np.log10(P[m].sum() + 1e-20)
+
+
+def _band_db(x, a, b, lo, hi):
+    seg = shape._mono(x[int(a * SR):int(b * SR)])
+    P = np.abs(np.fft.rfft(seg)) ** 2
+    f = np.fft.rfftfreq(len(seg), 1.0 / SR)
+    return 10 * np.log10(P[(f > lo) & (f < hi)].sum() / len(seg) + 1e-20)
+
+
+def test_the_drum_stem_plays_the_plan_and_the_music_stays_as_written():
+    """With the take's stems, the drums held back in the open are the drum
+    stem: its cymbal wash is held back with it (a median split keeps a
+    steady wash as music), the plucked chords play as written (a median
+    split holds their attacks back as drums), the bass is held by its low
+    band as before, and in the hit every part plays full."""
+    bpm = 120.0
+    y, stems = made_up_parts(40.0, bpm)
+    p = shape.plan(40.0, 14.0, bars_of(40.0, bpm, 0.0))
+    assert p[0]["kind"] == "open" and p[0]["end"] >= 4.0, p
+    out = shape.arrange(y, p, bpm, seed=3, stems=stems)
+    masked = shape.arrange(y, p, bpm, seed=3)
+    assert out.shape == y.shape and np.isfinite(out).all()
+    a, b = 0.5, p[0]["end"] - 2.5  # inside the open, clear of the bar before the build
+    wash = lambda x: _band_db(x, a, b, 8500, 11500)
+    # Measured 2026-12-04: the stems hold the wash 4.5 dB back (TOP_HELD),
+    # the median split 2.0.
+    assert wash(y) - wash(out) > -shape.TOP_HELD - 0.5, (wash(y), wash(out))
+    assert wash(y) - wash(masked) < 2.5, (wash(y), wash(masked))
+
+    def attacks(x):
+        # The chords' band in the first 12 ms of every beat.
+        X = np.fft.rfft(shape._mono(x))
+        f = np.fft.rfftfreq(len(x), 1.0 / SR)
+        band = np.fft.irfft(X * ((f > 400) & (f < 700)), n=len(x))
+        on = [band[int(s * SR):int(s * SR) + int(0.012 * SR)] for s in np.arange(a, b, 60.0 / bpm)]
+        return 10 * np.log10(np.mean(np.concatenate(on) ** 2))
+
+    # Measured: the stems leave the attacks within 0.03 dB, the median
+    # split takes 1.0 dB off them.
+    assert abs(attacks(y) - attacks(out)) < 0.3, (attacks(y), attacks(out))
+    assert attacks(y) - attacks(masked) > 0.7, (attacks(y), attacks(masked))
+    for hz in (440, 660):
+        assert abs(_tone_db(y, a, b, hz) - _tone_db(out, a, b, hz)) < 0.5, hz
+    assert _tone_db(y, a, b, 55) - _tone_db(out, a, b, 55) > 12.0
+    # In the hit, past its impact, every part at full: the take itself.
+    hit = next(s for s in p if s.get("cue"))
+    i, j = int((hit["start"] + 2.0) * SR), int((hit["end"] - 0.5) * SR)
+    err = out[i:j].astype(np.float64) - y[i:j]
+    assert 10 * np.log10(np.mean(err ** 2) / np.mean(y[i:j].astype(np.float64) ** 2)) < -30.0
+
+
+def test_stems_ring_out_with_no_drums():
+    """The final hit played on stems rings out on the music, never the
+    drums: the cymbal's band (above 8 kHz, only the drums live there) falls
+    far under what it was in the hit."""
+    bpm = 120.0
+    y, stems = made_up_parts(30.0, bpm)
+    sections = [{"kind": "lift", "start": 0.0, "end": 24.0}, {"kind": "end", "start": 24.0, "end": 30.0}]
+    out = shape.arrange(y, sections, bpm, seed=3, stems=stems, end_impact=False).astype(np.float64)
+
+    def top_db(x, a, b):
+        seg = shape._mono(x[int(a * SR):int(b * SR)])
+        P = np.abs(np.fft.rfft(seg)) ** 2
+        f = np.fft.rfftfreq(len(seg), 1.0 / SR)
+        return 10 * np.log10(P[f > 8000].sum() / len(seg) + 1e-20)
+
+    assert top_db(out, 20.0, 23.0) - top_db(out, 25.5, 27.0) > 30.0
+    # The chord rings on as loud as it does held from one stream (a held
+    # spectrum spreads a tone, so both read well under the hit).
+    masked = shape.arrange(y, sections, bpm, seed=3, end_impact=False).astype(np.float64)
+    assert _tone_db(out, 25.5, 27.0, 440) > _tone_db(masked, 25.5, 27.0, 440) - 1.0
 
 
 if __name__ == "__main__":

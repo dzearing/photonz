@@ -1,0 +1,27 @@
+{
+  "feature": "Reel music brings its drums in as their own part",
+  "epic": "video-sizzle",
+  "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+  "summary": "Music made for an edit with a big moment now holds its drums back in the open and lets them in over the build using the take's own drum part, instead of filtering one stream. The music's own struck notes no longer dip with the drums, and the drums sit 3 to 8 dB further back in the open.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default, music set up in Settings > Music. Measured on five takes (energetic, dance, dark epic, dubstep, emotional epic) arranged both ways from the same take and mastered, with Scripts/music-model/stems_arrange.py; the app path checked with the music-comes-in-stems-walk walk and the server's own make.",
+  "switched": {},
+  "try": [
+    { "do": "Open any video in Photonz Dev, move the playhead to 0:30 and press O to mark the Out." },
+    { "do": "Choose Sequence > Make Music, pick Energetic, and make it." },
+    { "do": "Press Home, then Space, and listen to the first 20 seconds: the open has no kick and quiet drums, they arrive bar by bar, and the hit lands full.", "shot": "2026-12-04-reel-plan-on-the-drum-stem-lanes.png" },
+    { "do": "Click S on the Drums lane under the music clip to hear the drums alone through the build, then click it again." },
+    { "do": "On the dashboard's Listen page, play the round \"Reel music: drums brought in as their own part\": five blind pairs, the same take arranged both ways." }
+  ],
+  "evaluate": [
+    "In the blind pairs, which side's open sounds cleaner, and does either one sound thin or muffled?",
+    "Does the build feel like it is rising toward the hit as much as before?",
+    "On dark epic, does the hit land bigger on one side?"
+  ],
+  "rough": [
+    "The bass is still held back by its low band, not as its own part: muting the whole bass took its overtones out of the open too and pushed a dance take's open past the loudness range limit, with three takes failing checks the old way passed. With only the drums from their part the checks held within one (8 failed against 7 over five takes).",
+    "The new failed check is energetic's build, which rises 0.4 dB over its last bars against a bar of 0.5.",
+    "The arrangement is still baked into the take before the master, so the Drums lane shows an open that is already quiet rather than level points on the lane; a reel cut to 20, 30 and 45 s by repeating bars, played by stem levels on the timeline, is still to build on this task.",
+    "A music request peaks at about 11.8 GB on this Mac (11.5 before: the drum split is held between takes for 0.26 GB more); the rest is the music model itself.",
+    "No mock covers how the music is arranged; nothing on screen changed in this pass."
+  ]
+}

@@ -100,23 +100,68 @@ def write_stems(take: np.ndarray, stems: dict[str, np.ndarray], stem_path: str) 
     return paths
 
 
+def _separator(weights: str):
+    os.environ["DEMUCS_MLX_CACHE_DIR"] = weights
+    os.environ["DEMUCS_MLX_NO_DOWNLOAD"] = "1"
+    from demucs_mlx.api import Separator
+
+    # The same seed every time, so one take always splits the same way.
+    return Separator(STEMS_MODEL, seed=1)
+
+
+def _run(separator, take: np.ndarray) -> dict[str, np.ndarray]:
+    import mlx.core as mx
+
+    _, parts = separator.separate_tensor(mx.array(np.ascontiguousarray(np.asarray(take).T).astype(np.float32)))
+    parts = {k: np.asarray(v).T.astype(np.float64) for k, v in parts.items()}
+    return tidy(np.asarray(take, dtype=np.float64), parts)
+
+
 def separate(take: np.ndarray, weights: str) -> tuple[dict[str, np.ndarray], dict]:
     """The take (samples, 2) at 44.1 kHz split by htdemucs on the GPU, then
     let go. Answers the tidied stems and what it took."""
-    os.environ["DEMUCS_MLX_CACHE_DIR"] = weights
-    os.environ["DEMUCS_MLX_NO_DOWNLOAD"] = "1"
     import mlx.core as mx
-    from demucs_mlx.api import Separator
 
     started = time.time()
-    # The same seed every time, so one take always splits the same way.
-    separator = Separator(STEMS_MODEL, seed=1)
+    separator = _separator(weights)
     loaded = time.time() - started
-    _, parts = separator.separate_tensor(mx.array(np.ascontiguousarray(take.T).astype(np.float32)))
-    parts = {k: np.asarray(v).T.astype(np.float64) for k, v in parts.items()}
+    stems = _run(separator, take)
     del separator
     mx.clear_cache()
-    return tidy(take, parts), {"loadS": round(loaded, 2), "runS": round(time.time() - started - loaded, 2)}
+    return stems, {"loadS": round(loaded, 2), "runS": round(time.time() - started - loaded, 2)}
+
+
+class Splitter:
+    """The separation held for one request: loaded on the first take it
+    splits, used for every take after (the arrangement plays each take's
+    plan on its stems, compose.shaped, and the finished takes are split for
+    the timeline), and let go by `close`. Calling it answers the tidied
+    stems of a take (samples, channels), each shaped as the take."""
+
+    def __init__(self, weights: str):
+        self.weights = weights
+        self._sep = None
+        self.runs = 0
+        self.seconds = 0.0
+
+    def __call__(self, take: np.ndarray) -> dict[str, np.ndarray]:
+        take = np.asarray(take)
+        if take.ndim == 1:
+            take = np.stack([take, take], axis=1)
+        started = time.time()
+        if self._sep is None:
+            self._sep = _separator(self.weights)
+        stems = _run(self._sep, take)
+        self.runs += 1
+        self.seconds += time.time() - started
+        return stems
+
+    def close(self) -> None:
+        if self._sep is not None:
+            import mlx.core as mx
+
+            self._sep = None
+            mx.clear_cache()
 
 
 def available(weights: str | None) -> bool:

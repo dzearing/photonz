@@ -602,11 +602,20 @@ def _tracks(sections: list[dict], times: np.ndarray, bar: float) -> dict:
     return out
 
 
-def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1, end_impact: bool = True) -> np.ndarray:
+def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1, end_impact: bool = True,
+            stems: dict[str, np.ndarray] | None = None) -> np.ndarray:
     """`y` (samples, channels) played to the plan `sections`: the kick, the
     bass and the drums' top held back and let in per section at full
     bandwidth, the rest of the music as generated, a riser into every hit
-    and lift and an impact on it. Same shape out."""
+    and lift and an impact on it. Same shape out.
+
+    With `stems` (the take's parts, split.py, each shaped like `y`), the
+    drums are the drum stem (`_arrange_stems`): its kick and top held back
+    and let in, and the rest of the music, its pitched attacks included,
+    plays as written. Without them the drums are the harmonic and
+    percussive median split, which carries the music's pitched attacks with
+    the drums and the cymbals' wash with the music (measured 2026-12-03: 8 dB
+    more pitched sound in its drums than the drum stem's)."""
     if not sections:
         return y
     stereo = y.ndim == 2
@@ -614,25 +623,76 @@ def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1, end_
     n = x.shape[1]
     beat = 60.0 / bpm
     bar = 4 * beat
+    f = np.fft.rfftfreq(N_FFT, 1.0 / SR).astype(np.float32)
+    if stems and "drums" in stems:
+        return _arrange_stems(x, stems, sections, beat, seed, end_impact, f, stereo)
     specs = [_stft(c) for c in x]
     mid = np.abs(sum(specs) / len(specs))
     pm = percussive_mask(mid)
     times = np.arange(len(mid)) * HOP / SR
     tr = _tracks(sections, times, bar)
-    f = np.fft.rfftfreq(N_FFT, 1.0 / SR).astype(np.float32)
-
-    def below(lo: float, hi: float) -> np.ndarray:
-        return np.clip((np.log(hi) - np.log(np.maximum(f, 1.0))) / (np.log(hi) - np.log(lo)), 0, 1)[None, :]
-
-    kick_band, bass_band = below(150.0, 300.0), below(110.0, 180.0)
-    # The hats and cymbals: the drums above HATS_HZ, held on their own when
-    # the model brings them in off the phrase (`holds`).
-    hats_band = 1 - below(HATS_HZ * 0.75, HATS_HZ)
+    bass_band = _below(f, 110.0, 180.0)
+    perc = _drum_gain(tr, f)
     g = lambda part: (10 ** (tr[part] / 20))[:, None].astype(np.float32)
-    perc = kick_band * g("kick") + (1 - kick_band) * g("top") * (1 + hats_band * (g("hats") - 1))
     harm = bass_band * g("bass") + (1 - bass_band)
     G = (pm * perc + (1 - pm) * harm).astype(np.float32)
     out = np.stack([_istft(S * G, n) for S in specs])
+    return _finish(out, sections, beat, seed, end_impact, (specs, G, pm), stereo)
+
+
+def _below(f: np.ndarray, lo: float, hi: float) -> np.ndarray:
+    """1 under `lo`, 0 over `hi`, a straight line in log frequency between."""
+    return np.clip((np.log(hi) - np.log(np.maximum(f, 1.0))) / (np.log(hi) - np.log(lo)), 0, 1)[None, :]
+
+
+def _drum_gain(tr: dict, f: np.ndarray) -> np.ndarray:
+    """The drums' gain per frame and bin: the kick (under 150 to 300 Hz) and
+    the top each at its part's level, the hats and cymbals (above HATS_HZ)
+    held on their own when the model brings them in off the phrase (`holds`)."""
+    kick_band = _below(f, 150.0, 300.0)
+    hats_band = 1 - _below(f, HATS_HZ * 0.75, HATS_HZ)
+    g = lambda part: (10 ** (tr[part] / 20))[:, None].astype(np.float32)
+    return (kick_band * g("kick") + (1 - kick_band) * g("top") * (1 + hats_band * (g("hats") - 1))).astype(np.float32)
+
+
+def _arrange_stems(x: np.ndarray, stems: dict[str, np.ndarray], sections: list[dict], beat: float, seed: int,
+                   end_impact: bool, f: np.ndarray, stereo: bool) -> np.ndarray:
+    """`arrange` with the drums as their own part (`x` channels first;
+    `stems["drums"]` shaped as the take): the drum stem through the kick and
+    top gains, and everything else (the take less the drums) with its bass
+    held by its low band, as from one stream.
+
+    The bass is held by its low band rather than as a whole stem: muting
+    the whole bass part took its overtones out of the open too, and on five
+    takes of 2026-12-04 that left the open of a dance take 1.1 LU deeper
+    than the loudness range allows (LRA_MOST) and three takes failing
+    checks one stream passed; with only the drums from their stem the
+    checks held (one 0.1 dB short of a build's rise) and every open's drums
+    sat 4 to 8 dB further back (Scripts/music-model/stems_arrange.py)."""
+    n = x.shape[1]
+    drums = (np.asarray(stems["drums"], dtype=np.float64).T if stereo
+             else np.asarray(stems["drums"], dtype=np.float64)[None, :])[:, :n]
+    music = x - drums
+    dspecs = [_stft(c) for c in drums]
+    times = np.arange(len(dspecs[0])) * HOP / SR
+    tr = _tracks(sections, times, 4 * beat)
+    Gd = _drum_gain(tr, f)
+    played = np.stack([_istft(S * Gd, n) for S in dspecs])
+    del dspecs
+    bass_band = _below(f, 110.0, 180.0)
+    Gm = (bass_band * (10 ** (tr["bass"] / 20))[:, None] + (1 - bass_band)).astype(np.float32)
+    mspecs = [_stft(c) for c in music]
+    out = played + np.stack([_istft(S * Gm, n) for S in mspecs])
+    # The ending holds the music, never the drums.
+    ring = (mspecs, Gm, np.zeros((len(times), 1), np.float32))
+    return _finish(out, sections, beat, seed, end_impact, ring, stereo)
+
+
+def _finish(out: np.ndarray, sections: list[dict], beat: float, seed: int, end_impact: bool, ring,
+            stereo: bool) -> np.ndarray:
+    """The arranged music `out` (channels, samples) with a riser into every
+    hit and lift, an impact on it, and the ending rung out from `ring`
+    (the spectra, gains and drum share `ring_out` holds the chord from)."""
     full = [s for s in sections if s["kind"] in ("hit", "lift")]
     # Risers and impacts against the music at full, as the hits play it.
     hits = np.concatenate([out[:, int(s["start"] * SR):int(s["end"] * SR)] for s in full], axis=1) if full else out
@@ -647,7 +707,8 @@ def arrange(y: np.ndarray, sections: list[dict], bpm: float, seed: int = 1, end_
         if s["kind"] in ("hit", "lift") and s["start"] > 0:
             _mix(out, impact(rng, beat) * level * 10 ** (IMPACT_DB / 20), int(round(s["start"] * SR)))
     end = next((s for s in sections if s["kind"] == "end"), None)
-    if end is not None:
+    if end is not None and ring is not None:
+        specs, G, pm = ring
         out = ring_out(out, specs, G, pm, end["start"], beat, level, rng, end_impact)
     out = out.astype(np.float32)
     return out.T if stereo else out[0]

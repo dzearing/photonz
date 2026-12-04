@@ -515,9 +515,29 @@ stream"); task `music-comes-as-stems-drums-bass-chords-lead-and`, study in
   (`MusicJoinSeamExportTests`). A recording's own sound is left as it was: its
   cuts are the picture's. Repeat Piece moves whatever follows on the clip's
   own track along, the way a held frame of this track does.
-* **Not yet:** the production chain finishing each stem before the sum (the
-  stems are of the finished take), and the four stage master's loudness from
-  stems. Measured 2026-12-03 on the 13 genre set: drum peaks explain the
+* **The reel plan is played with the drums as their own part (2026-12-04).**
+  The server holds the separation for the whole request (`split.Splitter`),
+  splits each take before it is arranged, and `shape.arrange(stems=...)`
+  holds the drum stem's kick and top back and lets them in, where until then
+  the drums were the harmonic and percussive median split, which held the
+  music's own struck notes back with them and left the cymbals' wash in the
+  music. The rest of the music plays as written, its bass held by its low
+  band as before: muting the whole bass stem took its overtones out of the
+  open too, and on five takes that left a dance open 1.1 LU over the loudness
+  range limit and three takes failing checks one stream passed. Measured on
+  energetic, dance, dark epic, dubstep and emotional epic, the same takes
+  arranged both ways and mastered (`stems_arrange.py`, re-splitting the
+  result): the drums in the open sit 3 to 8 dB further back than the split
+  left them (energetic -19.9 dB under the hit against -15.1, dance -17.7
+  against -12.3, dubstep -22.1 against -13.8), the shape checks within one of
+  the split's (8 failed checks against 7, the new one a build 0.1 dB short of
+  its rise), the same time per request, and 0.26 GB more at the server's peak
+  (the split held between takes). Five blind pairs on the Listen page ("Reel
+  music: drums brought in as their own part") are the judge. A take that
+  cannot be split is arranged from one stream as before (`playedOn` in the
+  plan says which). The stems the timeline gets are still split from the
+  finished take, so they add back to what is heard.
+* **Not yet:** the four stage master's loudness from stems. Measured 2026-12-03 on the 13 genre set: drum peaks explain the
   shortfall on energetic and emotional epic only (a soft clip of the drum stem
   at 4 dB over its own body: energetic 4.0 to 1.6 LU short, emotional inside);
   the rest is the limiter holding a dense hit's rise.

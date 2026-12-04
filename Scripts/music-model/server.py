@@ -78,11 +78,21 @@ def make(request: dict) -> dict:
     takes = int(request.get("takes", 3))
     seed = int(request.get("seed", 1))
     cancelled.clear()
+    # The separation, held for this request only: each take's plan is played
+    # on its stems (compose.shaped), and the finished takes are split again
+    # below for the timeline. A soundscape is sound, not parts to split.
+    splitter = split.Splitter(STEMS) if split.available(STEMS) \
+        and compose.produce.kind_of(str(request["prompt"])) != "soundscape" else None
     with making:
         m = load()
-        found = compose.compose(m, str(request["prompt"]), seconds, bpm, peak, seed, takes,
-                                stop=cancelled.is_set,
-                                progress=lambda i, n: say(f"take {i + 1}/{n}"))
+        try:
+            found = compose.compose(m, str(request["prompt"]), seconds, bpm, peak, seed, takes,
+                                    stop=cancelled.is_set,
+                                    progress=lambda i, n: say(f"take {i + 1}/{n}"), split=splitter)
+        except BaseException:
+            if splitter is not None:
+                splitter.close()
+            raise
         import mlx.core as mx
         mx.clear_cache()
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -96,17 +106,20 @@ def make(request: dict) -> dict:
         out.append({"path": path, "bpm": bpm, **t})
     # Each take's parts beside it, the separation loaded only for this.
     # A soundscape is sound, not parts to split (compose_loop).
-    if split.available(STEMS) and not all(t.get("loops") for t in out):
+    if splitter is not None and not all(t.get("loops") for t in out):
         say("stems")
         for take, y in zip(out, audio):
             if cancelled.is_set():
                 break
             try:
-                stems, took = split.separate(y, STEMS)
+                split_from = time.time()
+                stems = splitter(y)
                 take["stems"] = split.write_stems(y, stems, take["path"][:-4])
-                take["stemsSeconds"] = took["runS"]
+                take["stemsSeconds"] = round(time.time() - split_from, 2)
             except Exception as error:  # the take still lands, as one piece
                 take["stemsError"] = str(error)
+    if splitter is not None:
+        splitter.close()
     say("done")
     return {"takes": out, "seconds": round(time.time() - started, 1)}
 

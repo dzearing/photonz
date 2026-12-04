@@ -1,5 +1,5 @@
 {
- "round": "Music in depth, 2026-12-03",
+ "round": "Reel music: drums brought in as their own part",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -35,10 +35,11 @@
   "Presets at 60 s: a long open or two hits": "Each preset fitted to a 60 s edit two ways: a long quiet open before its one big moment, or a first hit near 20 s, a breakdown and a second build into the big moment. Listen to the first 40 seconds.",
   "Mastering: four stages matched to each genre's references": "Two masters of the same take: today's long chain, and four stages matched to the genre's real cues. Which sounds finished?",
   "Stems: each part alone, drums dropped on the bar, a cue stretched": "Each take split into stems (drums, bass, chords and pads, lead): each part alone, the parts added back, the drums dropped for 8 bars and brought back on the bar, and a 30 s take stretched to 45 s by repeating a phrase.",
-  "Music in depth, 2026-12-03": "48 genres and soundscapes from the new Genre picker, each beside a real cue of its kind; last, four requests typed in words, before and after the change."
+  "Music in depth, 2026-12-03": "48 genres and soundscapes from the new Genre picker, each beside a real cue of its kind; last, four requests typed in words, before and after the change.",
+  "Reel music: drums brought in as their own part": "The same take arranged to a reel's build and hit two ways: parts held back and let in by filtering the one stream, or by bringing its separated parts in and out."
  },
- "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
- "made": "2026-12-04T02:28:49.541Z",
+ "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+ "made": "2026-12-04T11:05:57.346Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -4374,12 +4375,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-abstract-piano",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-abstract-piano",
    "kind": "anchor",
    "label": "Abstract piano (Art, reflection, titles)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like abstract piano?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 24.2,
     "bandGap": 44.8
@@ -4397,12 +4398,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-felt-piano",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-felt-piano",
    "kind": "anchor",
    "label": "Warm felt piano (Calm tutorial, wellness)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like warm felt piano?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 14.2,
     "bandGap": 6.4
@@ -4420,12 +4421,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-minimal-piano",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-minimal-piano",
    "kind": "anchor",
    "label": "Minimal piano (Product detail, voice over)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like minimal piano?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 3.1,
     "bandGap": 18.4
@@ -4443,12 +4444,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-neo-classical-piano",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-neo-classical-piano",
    "kind": "anchor",
    "label": "Neo-classical piano (Brand story, portrait)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like neo-classical piano?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 9.2,
     "bandGap": 24.1
@@ -4466,12 +4467,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-piano-and-strings",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-piano-and-strings",
    "kind": "anchor",
    "label": "Piano and strings (Thank you, story, charity)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like piano and strings?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 9.9,
     "bandGap": 14.8
@@ -4489,12 +4490,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-ambient",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-ambient",
    "kind": "anchor",
    "label": "Ambient (Spa, wellness, screens)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like ambient?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 18.3,
     "bandGap": 11
@@ -4512,12 +4513,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-dark-ambient",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-dark-ambient",
    "kind": "anchor",
    "label": "Dark ambient (Mystery, security, night)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like dark ambient?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 17,
     "bandGap": 11.5
@@ -4535,12 +4536,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-low-drones",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-low-drones",
    "kind": "anchor",
    "label": "Low drones (Under a voice, tension bed)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like low drones?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 24,
     "bandGap": 26.3
@@ -4558,12 +4559,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-space-ambient",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-space-ambient",
    "kind": "anchor",
    "label": "Space ambient (Science, space, data)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like space ambient?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 8.1,
     "bandGap": 6.2
@@ -4581,12 +4582,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-warm-pads",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-warm-pads",
    "kind": "anchor",
    "label": "Warm pads (Screens, interface demo)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like warm pads?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 5.4,
     "bandGap": 18
@@ -4604,12 +4605,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-beach",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-beach",
    "kind": "anchor",
    "label": "Beach and waves (Travel, relaxation)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like beach and waves?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 12.3,
     "bandGap": 15.8
@@ -4627,12 +4628,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-cafe",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-cafe",
    "kind": "anchor",
    "label": "Café (Lifestyle, interview)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like café?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 4.4,
     "bandGap": 19.7
@@ -4650,12 +4651,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-city",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-city",
    "kind": "anchor",
    "label": "City street (Urban, commute)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like city street?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 4.5,
     "bandGap": 2.7
@@ -4673,12 +4674,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-forest",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-forest",
    "kind": "anchor",
    "label": "Forest (Nature, outdoors)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like forest?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 5.9,
     "bandGap": 14.8
@@ -4696,12 +4697,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-night",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-night",
    "kind": "anchor",
    "label": "Night crickets (Evening, camping)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like night crickets?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 0.6,
     "bandGap": 19.7
@@ -4719,12 +4720,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-rain",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-rain",
    "kind": "anchor",
    "label": "Rain (Cozy, focus, sleep)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like rain?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 10.1,
     "bandGap": 6.8
@@ -4742,12 +4743,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-room-tone",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-room-tone",
    "kind": "anchor",
    "label": "Room tone (Gaps in dialogue)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like room tone?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 1.4,
     "bandGap": 6.4
@@ -4765,12 +4766,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-stream",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-stream",
    "kind": "anchor",
    "label": "Stream (Calm, wellness)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like stream?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 1,
     "bandGap": 12.7
@@ -4788,12 +4789,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-wind",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-wind",
    "kind": "anchor",
    "label": "Soft wind (Landscape, open space)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like soft wind?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 3.6,
     "bandGap": 18.9
@@ -4811,12 +4812,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-chillhop",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-chillhop",
    "kind": "anchor",
    "label": "Chillhop (Lifestyle, food, vlog)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like chillhop?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 12.4,
     "bandGap": 9.4
@@ -4834,12 +4835,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-chillwave",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-chillwave",
    "kind": "anchor",
    "label": "Chillwave (Summer, retro, fashion)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like chillwave?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 13.1,
     "bandGap": 14.4
@@ -4857,12 +4858,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-downtempo",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-downtempo",
    "kind": "anchor",
    "label": "Downtempo (Design, architecture)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like downtempo?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 18.4,
     "bandGap": 12.4
@@ -4880,12 +4881,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-lofi",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-lofi",
    "kind": "anchor",
    "label": "Lo-fi hip hop (Study, vlog, coding)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like lo-fi hip hop?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 12.5,
     "bandGap": 6.2
@@ -4903,12 +4904,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-acoustic",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-acoustic",
    "kind": "anchor",
    "label": "Acoustic guitar (Family, home, small business)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like acoustic guitar?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 5.7,
     "bandGap": 16.4
@@ -4926,12 +4927,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-indie-folk",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-indie-folk",
    "kind": "anchor",
    "label": "Indie folk (Travel, community)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like indie folk?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 5.1,
     "bandGap": 4.7
@@ -4949,12 +4950,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-solo-guitar",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-solo-guitar",
    "kind": "anchor",
    "label": "Solo guitar (Interview, portrait)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like solo guitar?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 12.5,
     "bandGap": 5.8
@@ -4972,12 +4973,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-ukulele",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-ukulele",
    "kind": "anchor",
    "label": "Ukulele (How-to, cooking, kids)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like ukulele?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 12.2,
     "bandGap": 5.4
@@ -4995,12 +4996,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-documentary",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-documentary",
    "kind": "anchor",
    "label": "Documentary (Documentary, case study)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like documentary?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 14.8,
     "bandGap": 12.3
@@ -5018,12 +5019,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-emotional-strings",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-emotional-strings",
    "kind": "anchor",
    "label": "Emotional strings (Memorial, story, finale)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like emotional strings?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 21.1,
     "bandGap": 7.9
@@ -5041,12 +5042,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-tension-underscore",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-tension-underscore",
    "kind": "anchor",
    "label": "Tension underscore (Problem statement, investigation)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like tension underscore?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 11.6,
     "bandGap": 22
@@ -5064,12 +5065,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-underscore",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-underscore",
    "kind": "anchor",
    "label": "Cinematic underscore (Under a voice, explainer)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like cinematic underscore?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 20.8,
     "bandGap": 32.6
@@ -5087,12 +5088,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-wonder",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-wonder",
    "kind": "anchor",
    "label": "Wonder (Discovery, holiday, reveal)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like wonder?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 7.9,
     "bandGap": 12
@@ -5110,12 +5111,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-corporate",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-corporate",
    "kind": "anchor",
    "label": "Corporate uplifting (Company, presentation)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like corporate uplifting?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 4.9,
     "bandGap": 3.3
@@ -5133,12 +5134,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-inspiring",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-inspiring",
    "kind": "anchor",
    "label": "Inspiring (Mission, keynote opener)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like inspiring?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 5.2,
     "bandGap": 7
@@ -5156,12 +5157,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-motivational",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-motivational",
    "kind": "anchor",
    "label": "Motivational (Fitness, sales, recap)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like motivational?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 3.9,
     "bandGap": 2.2
@@ -5179,12 +5180,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-tech",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-tech",
    "kind": "anchor",
    "label": "Tech minimal (Software demo, walkthrough)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like tech minimal?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 12.7,
     "bandGap": 1.4
@@ -5202,12 +5203,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-dark-epic",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-dark-epic",
    "kind": "anchor",
    "label": "Dark epic (Game, action trailer)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like dark epic?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 9.2,
     "bandGap": 1.9
@@ -5225,12 +5226,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-emotional-epic",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-emotional-epic",
    "kind": "anchor",
    "label": "Emotional epic (Brand story, finale)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like emotional epic?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 14.1,
     "bandGap": 2.8
@@ -5248,12 +5249,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-epic",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-epic",
    "kind": "anchor",
    "label": "Epic (Trailer, launch reveal)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like epic?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 5.3,
     "bandGap": 3.8
@@ -5271,12 +5272,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-heroic-epic",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-heroic-epic",
    "kind": "anchor",
    "label": "Heroic epic (Sport, achievement)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like heroic epic?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 4.5,
     "bandGap": 6.1
@@ -5294,12 +5295,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-tense-epic",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-tense-epic",
    "kind": "anchor",
    "label": "Tense epic (Countdown, teaser)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like tense epic?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 5.9,
     "bandGap": 3.4
@@ -5317,12 +5318,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-dance",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-dance",
    "kind": "anchor",
    "label": "Dance (Event, fashion, party)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like dance?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 8.7,
     "bandGap": 4.3
@@ -5340,12 +5341,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-drum-and-bass",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-drum-and-bass",
    "kind": "anchor",
    "label": "Drum and bass (Tech, motion graphics)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like drum and bass?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 12,
     "bandGap": 3.3
@@ -5363,12 +5364,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-dubstep",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-dubstep",
    "kind": "anchor",
    "label": "Dubstep (Gaming, extreme sport)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like dubstep?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 11.6,
     "bandGap": 1.5
@@ -5386,12 +5387,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-electronic",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-electronic",
    "kind": "anchor",
    "label": "Electronic (Tech, product demo)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like electronic?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 7,
     "bandGap": 2
@@ -5409,12 +5410,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-energetic",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-energetic",
    "kind": "anchor",
    "label": "Energetic (Product launch)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like energetic?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 8.4,
     "bandGap": 4
@@ -5432,12 +5433,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-fun",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-fun",
    "kind": "anchor",
    "label": "Fun (App promo, social)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like fun?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 13.8,
     "bandGap": 2.4
@@ -5455,12 +5456,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-trance",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-trance",
    "kind": "anchor",
    "label": "Trance (Tech reveal, drive)",
    "says": "One side is a real cue of this kind, the other a take made from the menu. Grade the take: does it sound like trance?",
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 4.8,
     "bandGap": 4.9
@@ -5478,12 +5479,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-ask-abstract-piano",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-ask-abstract-piano",
    "kind": "compare",
    "label": "Asked for \"abstract piano\"",
    "says": null,
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 1.3,
     "bandGap": 4
@@ -5501,12 +5502,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-ask-quiet-low-tones",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-ask-quiet-low-tones",
    "kind": "compare",
    "label": "Asked for \"quiet low tones\"",
    "says": null,
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 1.2,
     "bandGap": 21.2
@@ -5524,12 +5525,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-ask-soft-wind",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-ask-soft-wind",
    "kind": "compare",
    "label": "Asked for \"soft wind\"",
    "says": null,
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 15.1,
     "bandGap": 24.2
@@ -5547,12 +5548,12 @@
    }
   },
   {
-   "id": "music-in-depth-2026-12-03-ask-relaxing-beach",
    "round": "Music in depth, 2026-12-03",
+   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
+   "id": "music-in-depth-2026-12-03-ask-relaxing-beach",
    "kind": "compare",
    "label": "Asked for \"relaxing beach sounds\"",
    "says": null,
-   "task": "music-and-sound-in-depth-dozens-of-sub-genres-an",
    "apart": {
     "curveGap": 10.6,
     "bandGap": 10.7
@@ -5567,6 +5568,121 @@
     "audio": "music-in-depth-2026-12-03-ask-relaxing-beach-b.m4a",
     "version": "old",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/depth/repro-today/relaxing-beach.wav"
+   }
+  },
+  {
+   "id": "reel-music-drums-brought-in-as-their-own-dance-plan-on-stems",
+   "round": "Reel music: drums brought in as their own part",
+   "kind": "compare",
+   "label": "Dance: the build and hit",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.7,
+    "bandGap": 0.1
+   },
+   "file": "dance.wav",
+   "a": {
+    "audio": "reel-music-drums-brought-in-as-their-own-dance-plan-on-stems-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/stems/dance.wav"
+   },
+   "b": {
+    "audio": "reel-music-drums-brought-in-as-their-own-dance-plan-on-stems-b.m4a",
+    "version": "mask",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/mask/dance.wav"
+   }
+  },
+  {
+   "id": "reel-music-drums-brought-in-as-their-own-dark-epic-plan-on-stems",
+   "round": "Reel music: drums brought in as their own part",
+   "kind": "compare",
+   "label": "Dark epic: the build and hit",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 3.3,
+    "bandGap": 0.3
+   },
+   "file": "dark-epic.wav",
+   "a": {
+    "audio": "reel-music-drums-brought-in-as-their-own-dark-epic-plan-on-stems-a.m4a",
+    "version": "mask",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/mask/dark-epic.wav"
+   },
+   "b": {
+    "audio": "reel-music-drums-brought-in-as-their-own-dark-epic-plan-on-stems-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/stems/dark-epic.wav"
+   }
+  },
+  {
+   "id": "reel-music-drums-brought-in-as-their-own-dubstep-plan-on-stems",
+   "round": "Reel music: drums brought in as their own part",
+   "kind": "compare",
+   "label": "Dubstep: the build and hit",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.8,
+    "bandGap": 0
+   },
+   "file": "dubstep.wav",
+   "a": {
+    "audio": "reel-music-drums-brought-in-as-their-own-dubstep-plan-on-stems-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/stems/dubstep.wav"
+   },
+   "b": {
+    "audio": "reel-music-drums-brought-in-as-their-own-dubstep-plan-on-stems-b.m4a",
+    "version": "mask",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/mask/dubstep.wav"
+   }
+  },
+  {
+   "id": "reel-music-drums-brought-in-as-their-own-emotional-epic-plan-on-stems",
+   "round": "Reel music: drums brought in as their own part",
+   "kind": "compare",
+   "label": "Emotional epic: the build and hit",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 1.4,
+    "bandGap": 0.1
+   },
+   "file": "emotional-epic.wav",
+   "a": {
+    "audio": "reel-music-drums-brought-in-as-their-own-emotional-epic-plan-on-stems-a.m4a",
+    "version": "mask",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/mask/emotional-epic.wav"
+   },
+   "b": {
+    "audio": "reel-music-drums-brought-in-as-their-own-emotional-epic-plan-on-stems-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/stems/emotional-epic.wav"
+   }
+  },
+  {
+   "id": "reel-music-drums-brought-in-as-their-own-energetic-plan-on-stems",
+   "round": "Reel music: drums brought in as their own part",
+   "kind": "compare",
+   "label": "Energetic: the build and hit",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.5,
+    "bandGap": 0.1
+   },
+   "file": "energetic.wav",
+   "a": {
+    "audio": "reel-music-drums-brought-in-as-their-own-energetic-plan-on-stems-a.m4a",
+    "version": "mask",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/mask/energetic.wav"
+   },
+   "b": {
+    "audio": "reel-music-drums-brought-in-as-their-own-energetic-plan-on-stems-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/stems/energetic.wav"
    }
   }
  ]

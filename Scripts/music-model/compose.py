@@ -293,9 +293,11 @@ def _decode(model, latents, seconds: float) -> np.ndarray:
 
 
 def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | None, seed: int,
-         steps: int = 8, stop=None, told: float | None = None, arrange: bool = True) -> dict:
+         steps: int = 8, stop=None, told: float | None = None, arrange: bool = True, split=None) -> dict:
     """One generation of `prompt`; with a `peak`, arranged to the reel plan
-    whose big moment lands on the bar line nearest it."""
+    whose big moment lands on the bar line nearest it, played on the take's
+    own parts when `split` (the take, samples by channels, to its stems:
+    split.Splitter) can split it."""
     words = prompt.strip()
     if bpm:
         words += f", {round(bpm)} BPM"
@@ -311,9 +313,10 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
         # play to its own final hit.
         y = _decode(model, latents, told)
         y, sections, at = shaped(y, seconds, bpm, peak, seed, arrange,
-                                 lead=intro_skip(seconds, planned), most=max(0.0, told - seconds - TAIL))
+                                 lead=intro_skip(seconds, planned), most=max(0.0, told - seconds - TAIL),
+                                 split=split)
     else:
-        y = finished(_decode(model, latents, seconds), seconds, bpm, seed)
+        y = finished(_decode(model, latents, seconds), seconds, bpm, seed, split=split)
     return {**measure(y, seconds, bpm, at, seed, told), "plan": sections, "arranged": arrange}
 
 
@@ -379,8 +382,20 @@ def played_tempo(y: np.ndarray, bpm: float | None) -> float | None:
     return heard
 
 
+def parts_of(y: np.ndarray, split) -> dict | None:
+    """The take's stems by `split`, or None when there is nothing to split
+    with or the split fails (the take is then arranged from one stream, as
+    before stems)."""
+    if split is None:
+        return None
+    try:
+        return split(y)
+    except Exception:  # noqa: BLE001 - the take still lands, from one stream
+        return None
+
+
 def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: int, arrange: bool = True,
-           lead: float = 0.0, most: float | None = None):
+           lead: float = 0.0, most: float | None = None, split=None):
     """`y` (the whole decoded take, at least `seconds` long) lined up so one
     of its own phrase lines falls on `peak` (a bar line when no phrase line
     fits in `most`) and arranged to the reel plan there, on the take's own
@@ -425,22 +440,30 @@ def shaped(y: np.ndarray, seconds: float, bpm: float | None, peak: float, seed: 
     # Not arranged (measuring only): the plan is answered for the score.
     if not arrange:
         return y, sections, cue["start"]
-    out = shape.arrange(y, sections, tempo, seed)
-    # A drum part the model brings in or takes out part way through a
-    # phrase is held to the phrase line (shape.holds), and the take played
-    # again with it.
+    # Played on the take's own parts (stems), when it can be split.
+    stems = parts_of(y, split)
+    sections[0]["playedOn"] = "stems" if stems else "mask"
+    return played(y, sections, tempo, seed, stems), sections, cue["start"]
+
+
+def played(y: np.ndarray, sections: list[dict], tempo: float, seed: int, stems: dict | None = None) -> np.ndarray:
+    """`y` arranged to `sections` (shape.arrange), on its `stems` when it
+    has them. A drum part the model brings in or takes out part way through
+    a phrase is held to the phrase line (shape.holds, written into
+    sections[0]), and the take played again with it."""
+    out = shape.arrange(y, sections, tempo, seed, stems=stems)
     held = shape.holds(out, sections, tempo)
     if held:
         sections[0]["holds"] = held
-        tried = shape.arrange(y, sections, tempo, seed)
+        tried = shape.arrange(y, sections, tempo, seed, stems=stems)
         # Only the holds that took their change away.
         kept = shape.kept_holds(tried, sections, tempo, held)
         sections[0]["holds"] = kept
         if len(kept) == len(held):
             out = tried
         elif kept:
-            out = shape.arrange(y, sections, tempo, seed)
-    return out, sections, cue["start"]
+            out = shape.arrange(y, sections, tempo, seed, stems=stems)
+    return out
 
 
 def phrase_strays(y: np.ndarray, plan: list[dict]) -> list[dict]:
@@ -457,7 +480,7 @@ def phrase_strays(y: np.ndarray, plan: list[dict]) -> list[dict]:
             if c["where"] == "stray" and abs(c["db"]) >= shape.STRAY_DB]
 
 
-def finished(y: np.ndarray, seconds: float, bpm: float | None, seed: int = 1) -> np.ndarray:
+def finished(y: np.ndarray, seconds: float, bpm: float | None, seed: int = 1, split=None) -> np.ndarray:
     """A take with no plan (Ambient, Peak None) that does not already ring
     out (shape.ending) given an ending: a final hit on its last phrase line
     (else bar line) RING_LEAST to RING_MOST before its end, rung out, or
@@ -476,7 +499,7 @@ def finished(y: np.ndarray, seconds: float, bpm: float | None, seed: int = 1) ->
             if e is not None:
                 sections = [{"kind": "lift", "start": 0.0, "end": bars[e]},
                             {"kind": "end", "start": bars[e], "end": seconds}]
-                return shape.arrange(y, sections, tempo, seed, end_impact=False)
+                return shape.arrange(y, sections, tempo, seed, end_impact=False, stems=parts_of(y, split))
     t = np.arange(len(y)) / SAMPLE_RATE
     g = 10 ** (shape.end_curve(t, seconds - 3.0, seconds, 0.5) / 20)
     return (y * (g[:, None] if y.ndim == 2 else g)).astype(np.float32)
@@ -701,9 +724,10 @@ STRUCK_ASKED = r"\b(piano|guitar|ukulele|bells?|celesta|harp|marimba|pluck\w*|gl
 
 def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: float | None = None,
             seed: int = 1, takes: int = 4, steps: int = 8, stop=None, progress=None,
-            master: bool = True, arrange: bool = True) -> list[dict]:
+            master: bool = True, arrange: bool = True, split=None) -> list[dict]:
     """`takes` tries, best first. A soundscape is made as a loop
-    (`compose_loop`), whatever tempo or peak was asked: it has neither."""
+    (`compose_loop`), whatever tempo or peak was asked: it has neither.
+    `split` (split.Splitter) plays each take's plan on its stems."""
     kind = produce.kind_of(prompt)
     if kind == "soundscape":
         return compose_loop(model, prompt, seconds, seed, takes, steps, stop, progress, master)
@@ -720,7 +744,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         i += 1
         if progress:
             progress(i, total)
-        t = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange)
+        t = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange, split=split)
         # Up to two corrections: told again by how far its ending missed, the
         # way an editor nudges a cue; the model's ending moves with the length
         # it is told.
@@ -728,7 +752,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             if t["endsWithinBeat"]:
                 break
             miss = (seconds - t["ends"]) if t["realEnding"] else -1.0
-            again = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange,
+            again = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange, split=split,
                          told=t["told"] + (miss + beat / 4) if t["realEnding"] else t["told"] - 1.0)
             if score(again, seconds, asked) > score(t, seconds, asked):
                 t = again
