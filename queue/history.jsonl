@@ -21393,3 +21393,10 @@
 {"t":"2026-12-04T11:20:58.745Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
 {"t":"2026-12-04T11:20:58.825Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
 {"t":"2026-12-04T11:21:15.364Z","ev":"task_pending","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":"in_progress","note":"Pass 4 shipped (910adb04e): the reel plan is played with the drums as their own part; drums 3 to 8 dB further back in the open, checks within one of before; 5 blind pairs on the Listen page. Acceptance 2 (until the ear answers), 5, 6 and 8 still open."}
+{"t":"2026-12-04T11:21:43.169Z","ev":"task_started","id":"music-comes-as-stems-drums-bass-chords-lead-and","title":"Music comes as stems: drums, bass, chords, lead and more on their own lanes, so parts can be dropped, brought in, reused and mixed to fit the cut","priority":"p1-high"}
+{"t":"2026-12-04T11:22:13.982Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-04T11:47:34.621Z","ev":"task_walks","id":"music-comes-as-stems-drums-bass-chords-lead-and","walks":["music-comes-in-stems-walk","a-bar-played-again-walk","one-take-cut-to-every-length-walk"]}
+{"t":"2026-12-04T12:20:28.017Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-04T12:20:28.098Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-04T12:20:28.178Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-04T12:20:28.259Z","ev":"task_pending","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":"in_progress","note":"Pass 5 shipped (7f1112ab3): one take re-cut to 20/30/45 s by its bars, hit within 1 ms of the reveal, joins inaudible, drums out of the open by the drum stem's level (acceptance 5, 6 met). Still open: acceptance 2 (the user's ear on the Listen pairs) and 8 (the four stage master's loudness from stems)."}
