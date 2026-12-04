@@ -73,3 +73,55 @@ struct ModelPerfTests {
                      median, plain[plain.count / 2]))
     }
 }
+
+/// What an extruded headline costs on the composite path (pass 2): the same
+/// lit 1080p frame with a 1000 point wide headline extruded and turning, the
+/// camera moving. Its block is built once; every frame draws it.
+@Suite("Extruded words: a 1080p frame with a turning solid headline draws inside a frame", .serialized)
+struct SolidPerfTests {
+
+    @Test("1080p, twelve lit pieces and an extruded headline turning, camera moving: inside the playback budget")
+    func solidFrameIsInsideAFrame() throws {
+        let store = ImageStore()
+        var base = try SceneLightPerfTests.scene(store: store)
+        var text = TextContent(string: "Launch day", fontSize: 180)
+        text.colorHex = "#FF8A3D"
+        var words = Layer(name: "Headline", content: .text(text), frame: CGRect(x: 460, y: 380, width: 1000, height: 240))
+        words.extrusion = Extrusion(depth: 70, bevel: 6, finish: .gloss)
+        base.layers.append(words)
+        func at(_ step: Int, withWords: Bool = true) -> PhotonzDocument {
+            var document = base
+            if !withWords { document.layers.removeLast() }
+            document.camera = SceneCamera(depth: Double(step), x: Double(step) * 2)
+            if withWords, let index = document.layers.indices.last {
+                document.layers[index].turn3D = LayerTurn3D(rotationX: 10, rotationY: -20 + Double(step), depth: 120)
+            }
+            return document
+        }
+        let renderer = MachineSpeed.timedRenderer()
+        let built = ContinuousClock.now
+        _ = renderer.renderInteractive(at(0), store: store)
+        let firstTook = ContinuousClock.now - built
+        _ = renderer.renderInteractive(at(1), store: store)
+        let frames = (1...31).map { at($0) }
+        // This Mac, 2026-12-03: see the [perf] line; the block is traced and built once, then drawn.
+        let median = MachineSpeed.checkFrames("Lit 1080p frame, 12 pieces and a turning extruded headline",
+                                              baselineMS: 24, frames: 30) { step in
+            _ = renderer.renderInteractive(frames[step], store: store)
+        }
+        let without = (1...31).map { at($0, withWords: false) }
+        _ = renderer.renderInteractive(without[0], store: store)
+        var plain: [Double] = []
+        for step in 1...30 {
+            let began = ContinuousClock.now
+            _ = renderer.renderInteractive(without[step], store: store)
+            let took = ContinuousClock.now - began
+            plain.append(Double(took.components.seconds) * 1000 + Double(took.components.attoseconds) / 1e15)
+        }
+        plain.sort()
+        let first = Double(firstTook.components.seconds) * 1000 + Double(firstTook.components.attoseconds) / 1e15
+        print(String(format: "[perf] extruded headline, 1920x1080, 12 lit pieces + a 1000pt headline extruded 70pt "
+                     + "turning, camera moving: median %.1fms; without it: median %.1fms; first frame (trace and "
+                     + "build the block, shaders) %.0fms", median, plain[plain.count / 2], first))
+    }
+}

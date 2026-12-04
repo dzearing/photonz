@@ -1,0 +1,31 @@
+{
+  "feature": "Words and shapes extruded into 3D solids",
+  "epic": "video-sizzle",
+  "summary": "Any words, shape or logo on a clear background can be pushed back into a lit 3D block with a rounded bevel, like Photoshop's New 3D Extrusion. The words stay editable, the block turns with the same 3D handles as any layer, and it casts its shadow on what is behind.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured with extrude-words-walk and model-layer-reel-walk; the numbers and the product shot scores are in queue/audits/2026-12-03-3d-models-study.md under Pass 2.",
+  "switched": {},
+  "try": [
+    { "do": "Open any recording, add a headline with the Text tool, and keep it picked." },
+    { "do": "Right-click the headline and choose New 3D Extrusion (or Layer > New 3D Extrusion from Selected Layer).", "shot": "2026-12-03-3d-models-pass2-1-extruded-sc.png" },
+    { "do": "Scroll the panel to Model and set Finish to Metal, then type 90 into Depth.", "shot": "2026-12-03-3d-models-pass2-2-metal-sc.png" },
+    { "do": "Turn it with the cube handle above it, and retype the words: the block follows them." },
+    { "do": "Watch the reel \"3D models pass 2: an extruded headline and a laptop turning on a lit set\" on the Reels page.", "shot": "2026-12-03-3d-models-pass2-reel-sheet.png" },
+    { "do": "Right-click it and choose Remove 3D Extrusion to make it flat again." }
+  ],
+  "evaluate": [
+    "Does an extruded headline read as a solid object in your scene, lit from the same side as everything else?",
+    "Is the small turn it gets on its own (so the sides show straight away) welcome, or would you rather it stay square on?",
+    "Are Depth, Bevel and Finish (Matte, Gloss, Metal) enough, or do you miss a side colour of its own?",
+    "Is Model the right name for the section when what is picked is words, or should it say 3D?"
+  ],
+  "rough": [
+    "No mock covers extrusion: the depth mock (video-depth.html) lists 3D objects as out of scope, so the menu row (Photoshop's words), the right-click rows and the panel rows follow the placement contract.",
+    "The product shot rebuilt with extruded props scores 24 of 45, the same as with the old shaded props: the tube and pill gain real sides, but the pebble reads no rounder and the metal ring reads flatter. Extrusion is worth it for words and logos; props want textured models.",
+    "The Layer menu row is swapped for Remove 3D Extrusion while an extruded layer is picked, rather than showing both.",
+    "The sides and bevel take the average colour of the words; a multicolour logo gets one side colour.",
+    "Outlines are traced from the layer's own picture at about 1600 px across, so very fine hairline strokes on a very wide layer can come out a little soft or nicked at the bevel.",
+    "The selection box is the layer's box at rest, not the outline of the turned block (the same as models, pass 1).",
+    "A 3D model made from a description is its own task (a-3d-model-made-from-a-description-on-this-mac-w): nothing here makes geometry from words.",
+    "Models standing in the light shafts wait for the shafts task (light-shafts-and-lens-effects-drawn-per-pixel-go), which is not built yet."
+  ]
+}

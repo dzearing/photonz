@@ -403,6 +403,9 @@ struct EveryMenuCommandHasANameTests {
     /// A layer right-click row whose words are not its command's title.
     static let layerAliases: [String: AppCommandID] = [
         "\"Duplicate\"": .duplicateLayer,
+        // The menu bar's New 3D Extrusion from Selected Layer, short enough
+        // for a right-click row (chrome copy budget).
+        "\"New 3D Extrusion\"": .new3DExtrusion,
         "\"Delete\"": .deleteLayer,
         "operation.title": .combineShapes,
         "editorState.turnIntoPathMenuItem(id: id)": .turnIntoPath,

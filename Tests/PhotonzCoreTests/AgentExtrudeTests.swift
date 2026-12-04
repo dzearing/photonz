@@ -1,0 +1,70 @@
+import CoreGraphics
+import Foundation
+@testable import PhotonzCore
+import Testing
+
+/// extrude for an agent (`3d-models-as-layers-a-real-object-in-the-scene-l`,
+/// pass 2): words, a shape or a logo pushed back into a solid, changed, or
+/// made flat again, and read back by read_document.
+@Suite("Agent extrude")
+struct AgentExtrudeTests {
+
+    static func document() -> (PhotonzDocument, Layer, Layer) {
+        let words = Layer(name: "Headline", content: .text(TextContent(string: "Launch", fontSize: 120)),
+                          frame: CGRect(x: 100, y: 100, width: 800, height: 160))
+        var clip = Layer(name: "Recording", content: .image(ImageRef(pixelSize: CGSize(width: 1920, height: 1080))),
+                         frame: CGRect(x: 0, y: 0, width: 192, height: 108))
+        clip.movie = MovieRef(pixelSize: CGSize(width: 1920, height: 1080), durationMS: 4000)
+        return (PhotonzDocument(canvasSize: CGSize(width: 1920, height: 1080), layers: [clip, words]), words, clip)
+    }
+
+    @Test("extrude is listed and reads its arguments")
+    func reads() throws {
+        #expect(AgentTools.all.contains { $0.name == "extrude" })
+        guard case .extrude(_, let call) = try AgentModelTests.request("extrude", #"""
+            {"layer": "A", "depth": 80, "bevel": 6, "finish": "metal"}
+            """#).get() else { Issue.record("not extrude"); return }
+        #expect(call.layer == "A" && call.depth == 80 && call.bevel == 6 && call.finish == .metal)
+        #expect(try AgentModelTests.refusal("extrude", #"{"depth": 3}"#)?.contains("layer") == true)
+        #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "finish": "velvet"}"#)?.contains("matte") == true)
+        #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "depth": -4}"#) != nil)
+    }
+
+    @Test("extrude makes words a solid, changes only what it is told, and depth 0 makes them flat again")
+    func extrudesAndFlattens() throws {
+        var (doc, words, _) = Self.document()
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString)).get()
+        let standard = Extrusion.standard(for: words.frame.size)
+        #expect(doc.layer(id: words.id)?.extrusion == standard)
+        #expect(doc.light != nil)
+
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, finish: .metal)).get()
+        #expect(doc.layer(id: words.id)?.extrusion == Extrusion(depth: standard.depth, bevel: standard.bevel, finish: .metal))
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, depth: 90, bevel: 9)).get()
+        #expect(doc.layer(id: words.id)?.extrusion == Extrusion(depth: 90, bevel: 9, finish: .metal))
+
+        let read = AgentDocumentRead.make(doc, context: AgentModelTests.context)
+        let entry = try #require(read.layers.first { $0.id == words.id.uuidString })
+        #expect(entry.kind == "text")
+        let solid = try #require(entry.solid)
+        #expect(solid.depth == 90 && solid.bevel == 9 && solid.finish == "metal")
+        #expect(solid.tip == Extrusion.standardTip && solid.swing == Extrusion.standardSwing)
+
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, depth: 0)).get()
+        #expect(doc.layer(id: words.id)?.extrusion == nil)
+        let flat = AgentDocumentRead.make(doc, context: AgentModelTests.context)
+        #expect(flat.layers.first { $0.id == words.id.uuidString }?.solid == nil)
+    }
+
+    @Test("extrude refuses a clip and a layer that is not there, in words")
+    func refuses() {
+        var (doc, _, clip) = Self.document()
+        guard case .failure(let error) = doc.agentExtrude(AgentExtrudeCall(layer: clip.id.uuidString)) else {
+            Issue.record("a clip was extruded"); return
+        }
+        #expect(error.message.contains("Recording"))
+        guard case .failure = doc.agentExtrude(AgentExtrudeCall(layer: UUID().uuidString)) else {
+            Issue.record("a missing layer was extruded"); return
+        }
+    }
+}

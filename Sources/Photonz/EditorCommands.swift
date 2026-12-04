@@ -2102,6 +2102,14 @@ struct EditorCommands: Commands {
             // the scene light and seen through the one camera.
             Button("New 3D Layer from File…") { editor?.run(.new3DLayerFromFile) }
                 .disabled(!(editor?.canRun(.new3DLayerFromFile) ?? false))
+            // Photoshop's 3D > New 3D Extrusion from Selected Layer: words, a
+            // shape or a logo pushed back into a lit, bevelled block.
+            if editor?.canRun(.remove3DExtrusion) == true {
+                Button("Remove 3D Extrusion") { editor?.run(.remove3DExtrusion) }
+            } else {
+                Button("New 3D Extrusion from Selected Layer") { editor?.run(.new3DExtrusion) }
+                    .disabled(!(editor?.canRun(.new3DExtrusion) ?? false))
+            }
             // Photoshop ⌘J: copy the marquee selection to a new layer, or —
             // with no marquee — duplicate the selected layer. Which pixels the
             // marquee takes follows the copy rule (`newLayerViaCopy`): the

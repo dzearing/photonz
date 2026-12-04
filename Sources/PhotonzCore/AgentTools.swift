@@ -124,6 +124,7 @@ public enum AgentRequest: Hashable, Sendable {
     // 3D models (`AgentModel.swift`)
     case addModel(document: String?, call: AgentModelCall)
     case setModel(document: String?, call: AgentModelScreenCall)
+    case extrude(document: String?, call: AgentExtrudeCall)
     case setMask(document: String?, call: AgentMaskCall)
     // A recording framed on a backdrop (`AgentFraming.swift`)
     case setFraming(document: String?, call: AgentFramingCall)
@@ -353,7 +354,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + lightTools + modelTools + maskTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + lightTools + modelTools + [extrudeTool] + maskTools
         + musicTools + musicPresetTools + pointerTools + framingTools + watchTools
 
     /// Slice 3: build a picture out of real layers and export it.

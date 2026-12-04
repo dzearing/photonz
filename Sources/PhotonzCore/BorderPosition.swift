@@ -145,8 +145,9 @@ extension Layer {
     /// curve's box on every side (`TextOnPath.reach`).
     public var contentOutset: CGFloat {
         if let text, text.onPath != nil { return TextOnPath.reach(fontSize: text.fontSize) }
-        // A model is drawn with room round its box to turn in (`ModelLayer.swift`).
-        if model != nil { return modelRoom }
+        // A model, or an extruded solid, is drawn with room round its box to
+        // turn in (`ModelLayer.swift`).
+        if isSolid { return modelRoom }
         return annotation?.strokeOutset ?? path?.strokeOutset ?? 0
     }
 

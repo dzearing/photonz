@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/model-layer-reel-walk",
-  "seed": "The reel for 3D models as layers (task 3d-models-as-layers-a-real-object-in-the-scene-l), at Next defaults with no flag changed. On the sample recording a pale set fills the frame, the plain laptop (ours, Scripts/models/make-plain-laptop.swift) is dropped in front of it and brought 140 points toward the camera, the recording is put on its screen from the Model section and hidden on its own track, and the laptop's swing is keyed from -45 to 45 degrees over the eight seconds with a little tip. The export shows it turning under the scene light, its screen playing the recording, its shadow moving on the set behind it.",
+  "seed": "The reel for 3D models as layers (task 3d-models-as-layers-a-real-object-in-the-scene-l), at Next defaults with no flag changed. On the sample recording a pale set fills the frame, the plain laptop (ours, Scripts/models/make-plain-laptop.swift) is dropped in front of it and brought 140 points toward the camera, the recording is put on its screen from the Model section and hidden on its own track, and the laptop's swing is keyed from -45 to 45 degrees over the eight seconds with a little tip. The export shows it turning under the scene light, its screen playing the recording, its shadow moving on the set behind it. Above it a headline (pass 2) is extruded into a gloss solid and swung the other way, so the words turn as a block with the laptop.",
   "setup": {
     "forget": [
       "all"
@@ -16,12 +16,16 @@
     { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1280, \"height\": 800}, \"fill\": \"#E7E2F2\", \"name\": \"Set\"}" },
     { "do": "dropImage", "file": "fixtures/models/plain-laptop.usdz", "at": [640, 430] },
     { "do": "wait", "seconds": 1.0 },
-    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"depth\": 140, \"width\": 560, \"height\": 368, \"x\": 360, \"y\": 230}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"depth\": 140, \"width\": 520, \"height\": 342, \"x\": 380, \"y\": 300}" },
     { "do": "reveal", "control": "Model section" },
     { "do": "panelMenu", "menu": "Model Shows", "at": ["centre"], "choose": "Tutorial Sample" },
     { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$firstClip\", \"visible\": false}" },
     { "do": "agentTool", "tool": "set_keys", "arguments": "{\"layer\": \"$layer(plain-laptop)\", \"property\": \"rotationY\", \"keys\": [{\"seconds\": 0, \"value\": -45, \"curve\": \"Ease in out sine\"}, {\"seconds\": 7.9, \"value\": 45}]}" },
     { "do": "agentTool", "tool": "set_keys", "arguments": "{\"layer\": \"$layer(plain-laptop)\", \"property\": \"rotationX\", \"keys\": [{\"seconds\": 0, \"value\": 14}, {\"seconds\": 7.9, \"value\": 4}]}" },
+    { "do": "agentTool", "tool": "add_text", "arguments": "{\"text\": \"Ship it\", \"x\": 420, \"y\": 50, \"fontSize\": 150, \"name\": \"Headline\", \"color\": \"#7B5CF0\"}" },
+    { "do": "agentTool", "tool": "extrude", "arguments": "{\"layer\": \"$layer(Headline)\", \"depth\": 60, \"bevel\": 5, \"finish\": \"gloss\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$layer(Headline)\", \"depth\": 60}" },
+    { "do": "agentTool", "tool": "set_keys", "arguments": "{\"layer\": \"$layer(Headline)\", \"property\": \"rotationY\", \"keys\": [{\"seconds\": 0, \"value\": 30, \"curve\": \"Ease in out sine\"}, {\"seconds\": 7.9, \"value\": -30}]}" },
     { "do": "wait", "seconds": 1.0 },
     { "do": "snapshot", "name": "1-reel-start" },
     { "do": "writeVideo", "name": "model-layer-reel", "format": "mp4", "quality": "standard", "size": "p720", "seconds": 8.0, "within": 0.6, "copied": false }

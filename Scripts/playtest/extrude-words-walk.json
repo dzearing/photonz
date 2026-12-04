@@ -1,0 +1,43 @@
+{
+  "out": "/tmp/photonz-playtest/extrude-words-walk",
+  "seed": "Words extruded into a solid, at Next defaults with no flag changed (task 3d-models-as-layers-a-real-object-in-the-scene-l, pass 2). On the sample recording a headline is added and picked; its right-click menu's New 3D Extrusion (the Layer menu's New 3D Extrusion from Selected Layer) pushes it back into a bevelled block, turned a little so its sides show, lit by the standard scene light that arrives with it. The Model section shows Depth, Bevel and Finish: Finish is clicked on its face and set to Metal, Depth is typed to 90. Remove 3D Extrusion on the same menu makes it flat again.",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "timelineOpen": true
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "action", "action": "videoSeekStart" },
+    { "do": "tool", "tool": "select" },
+    { "do": "agentTool", "tool": "add_text", "arguments": "{\"text\": \"Ship it\", \"x\": 330, \"y\": 260, \"fontSize\": 170, \"name\": \"Headline\", \"color\": \"#FF8A3D\"}" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expectPicked", "layers": ["Headline"] },
+    { "do": "rightClick", "at": [553, 362], "choose": "New 3D Extrusion" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "1-extruded", "note": "the headline is a solid orange block, turned a little to the left so the sides of its letters show, a bevel catching the light on their front edges, its shadow on the recording behind" },
+    { "do": "snapshot", "name": "1-words-extruded" },
+    { "do": "reveal", "control": "Model section" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expect", "menu": "Model Finish", "reads": "Gloss" },
+    { "do": "panelMenu", "menu": "Model Finish", "at": ["centre"], "choose": "Metal" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "expect", "menu": "Model Finish", "reads": "Metal" },
+    { "do": "focus", "field": "Model Depth Value" },
+    { "do": "type", "text": "90" },
+    { "do": "key", "key": "return" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"swing\": -35, \"tip\": 18, \"depth\": 80}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "2-metal-deeper", "note": "the block is metal now, the room's light running along its letters, deeper, swung further so the long sides of the letters show" },
+    { "do": "snapshot", "name": "2-metal-deeper-turned" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" },
+    { "do": "rightClick", "at": [553, 362], "choose": "Remove 3D Extrusion" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "3-flat", "note": "the words are flat again, still turned as a card" },
+    { "do": "snapshot", "name": "3-flat-again" }
+  ]
+}

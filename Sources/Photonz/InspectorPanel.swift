@@ -1486,7 +1486,7 @@ struct InspectorPanel: View {
         if editorState.showsSpaceSection, !Experiments.shared.transformBarEnabled {
             set.insert(.space3D)
         }
-        if editorState.selectedLayerID.flatMap { editorState.document?.layer(id: $0) }?.isModel == true { set.insert(.model) }
+        if editorState.selectedLayerID.flatMap { editorState.document?.layer(id: $0) }?.isSolid == true { set.insert(.model) }
         if editorState.showsCameraSection {
             set.insert(.camera)
             set.insert(.light)

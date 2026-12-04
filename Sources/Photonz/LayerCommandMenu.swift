@@ -271,6 +271,17 @@ enum LayerCommandList {
             rows.append(.command("Send Further", .commandOption("[")) {
                 editorState.pushDepth(nearer: false, ids: turnable)
             })
+            // Words, a shape or a logo pushed back into a solid, or flat again
+            // (`LayerExtrusion.swift`), the Layer menu's pair.
+            if Experiments.shared.droppingMedia, let layer = editorState.document?.layer(id: id), layer.canExtrude {
+                if layer.extrusion != nil {
+                    rows.append(.command("Remove 3D Extrusion") { editorState.setExtrusion(nil, on: id) })
+                } else {
+                    rows.append(.command("New 3D Extrusion") {
+                        editorState.setExtrusion(Extrusion.standard(for: layer.frame.size), on: id)
+                    })
+                }
+            }
             // A set of pieces (a rebuilt capture, any group) comes apart in
             // depth, or goes back together if it is apart.
             if let document = editorState.document, document.canPullApart(groupID: id) {

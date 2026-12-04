@@ -11,10 +11,14 @@ struct ModelInspector: View {
     /// shows something, else one named like a screen, else the first.
     @State private var chosenSurface: String?
 
-    static let sectionHelp = "A real 3D object, lit by the scene light. Show a picture or a clip on one of its surfaces."
+    static let sectionHelp = "A real 3D object, lit by the scene light: a model file, or words and shapes "
+        + "extruded with Layer > New 3D Extrusion. Show a picture or a clip on a model's surface."
 
     var body: some View {
-        if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }), let model = layer.model, !model.materials.isEmpty {
+        if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }),
+           layer.model == nil, let extrusion = layer.drawnExtrusion {
+            ExtrusionRows(layer: layer.id, extrusion: extrusion)
+        } else if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }), let model = layer.model, !model.materials.isEmpty {
             let surface = surface(of: model)
             VStack(alignment: .leading, spacing: 2) {
                 VideoKit.DropdownRow(
@@ -67,5 +71,66 @@ extension EditorState {
         let call = AgentModelScreenCall(layer: layer.uuidString, surface: surface, show: source?.uuidString)
         guard var probe = document, case .success = probe.agentSetModel(call), probe != document else { return }
         perform { doc in _ = doc.agentSetModel(call) }
+    }
+}
+
+/// An extruded layer's rows in the Model section: how deep, how much bevel,
+/// and its finish (`LayerExtrusion.swift`).
+private struct ExtrusionRows: View {
+    @Environment(EditorState.self) private var editorState
+    let layer: UUID
+    let extrusion: Extrusion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            length("Depth", extrusion.depth, floor: 1, ceiling: CGFloat(Extrusion.deepest), step: 5) { value in
+                editorState.changeExtrusion(of: layer) { $0.depth = value }
+            }
+            .panelHelp("How far the block goes back.")
+            length("Bevel", extrusion.bevel, floor: 0, ceiling: CGFloat(extrusion.depth / 2), step: 1) { value in
+                editorState.changeExtrusion(of: layer) { $0.bevel = value }
+            }
+            .panelHelp("How far the rounded edge reaches into the front and back.")
+            VideoKit.DropdownRow(
+                label: "Finish", value: extrusion.finish.title,
+                choices: ExtrusionFinish.allCases.map { finish in
+                    .item(finish.title, isOn: finish == extrusion.finish) {
+                        editorState.changeExtrusion(of: layer) { $0.finish = finish }
+                    }
+                })
+            .playtestField("Model Finish")
+            .panelHelp("How the surface catches the light.")
+        }
+        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+        .padding(.vertical, 6)
+    }
+
+    private func length(_ title: String, _ value: Double, floor: CGFloat, ceiling: CGFloat, step: Double,
+                        set: @escaping (Double) -> Void) -> some View {
+        HStack(spacing: 4) {
+            Color.clear.frame(width: 18, height: 18)
+            PanelNumberField(
+                showing: .number(SpaceRowText.text(value)),
+                label: title,
+                suffix: "px",
+                width: .flexible(least: 60),
+                floor: floor,
+                ceiling: ceiling,
+                playtest: (title, "Model"),
+                stepEach: { direction, coarse in
+                    set(value + Double(direction) * (coarse ? step * 5 : step))
+                },
+                spell: { SpaceRowText.text(Double($0)) },
+                look: .well,
+                land: { typed in
+                    set(Double(typed))
+                    return nil
+                })
+                .frame(maxWidth: .infinity)
+                .panelReadout(SpaceRowText.text(value))
+                .playtestField("Model \(title) Value")
+        }
+        .frame(minHeight: 24)
+        .playtestField("Model \(title)")
     }
 }

@@ -16,6 +16,8 @@ enum AgentModelWork {
             return try addModel(AgentDocuments.editor(id).get(), call)
         case .setModel(let id, let call):
             return try setModel(AgentDocuments.editor(id).get(), call)
+        case .extrude(let id, let call):
+            return try extrude(AgentDocuments.editor(id).get(), call)
         default:
             throw Failure("not a model request")
         }
@@ -49,6 +51,25 @@ enum AgentModelWork {
             throw Failure("set_model: the layer went away.")
         }
         return .json(model)
+    }
+
+    private static func extrude(_ editor: EditorState, _ call: AgentExtrudeCall) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        if case .failure(let error) = probe.agentExtrude(call) { throw Failure(error.message) }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentExtrude(call) }
+        }
+        guard let id = UUID(uuidString: call.layer), let layer = editor.document?.layer(id: id) else {
+            throw Failure("extrude: the layer went away.")
+        }
+        return .json(Extruded(layer: id.uuidString, name: layer.name, solid: AgentDocumentRead.solid(of: layer)))
+    }
+
+    private struct Extruded: Encodable {
+        var layer: String
+        var name: String
+        /// Nil once it is flat again.
+        var solid: AgentDocumentRead.SolidRead?
     }
 
     private struct Added: Encodable {

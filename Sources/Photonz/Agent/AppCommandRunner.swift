@@ -360,6 +360,8 @@ extension EditorState {
         case .newProp: if let kind = call.word("kind").flatMap(PropKind.init(rawValue:)) { newProp(kind) }
         case .new3DLayerFromFile:
             if let path = call.word("path") { addModel(from: URL(fileURLWithPath: path)) } else { addModelFromPanel() }
+        case .new3DExtrusion: extrudeSelectedLayer()
+        case .remove3DExtrusion: removeExtrusionFromSelectedLayer()
         case .newLayerViaCopy: newLayerViaCopy()
         case .newLayerViaCut: newLayerViaCut()
         case .blurBehindSelection: blurBehindSelection()
@@ -621,6 +623,8 @@ extension EditorState {
         case .copyVideo, .copyAsGIF: return canCopyVideo
         case .selectAll, .newLayer, .newCollageLayer, .newProp: return hasDocument
         case .new3DLayerFromFile: return hasDocument && Experiments.shared.droppingMedia
+        case .new3DExtrusion: return Experiments.shared.droppingMedia && canExtrudeSelectedLayer
+        case .remove3DExtrusion: return Experiments.shared.droppingMedia && selectedLayerIsExtruded
         case .swapFillColors: return true
         case .flipHorizontal, .flipVertical: return canFlipSelection
         case .skew, .distort, .keystone: return canReshapePicked

@@ -590,9 +590,10 @@ extension Layer {
     /// for a child). Nil for a flat layer.
     public func spaceAffine(offset: CGPoint = .zero) -> Affine3D? {
         guard var turn = spaceTurn else { return nil }
-        // A model turns inside its own picture (`ModelLayer.swift`): its card
-        // only ever moves toward or away from the camera.
-        if model != nil {
+        // A model, or a layer extruded into a solid, turns inside its own
+        // picture (`ModelLayer.swift`): its card only ever moves toward or
+        // away from the camera.
+        if isSolid {
             turn = LayerTurn3D(depth: turn.depth)
         }
         let pivot = spacePivot

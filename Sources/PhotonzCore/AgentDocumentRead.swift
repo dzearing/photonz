@@ -234,6 +234,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var captions: CaptionsRead?
         /// A 3D model's surfaces, screens and turn (add_model, set_model).
         public var model: ModelRead?
+        /// Words, a shape or a picture extruded into a solid (extrude).
+        public var solid: SolidRead?
         /// A recording framed as a card, the look set_framing gave it.
         public var framing: String?
         /// The framed card's inset each side, as a percent of the frame,
@@ -795,6 +797,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         node.title = title(of: layer, in: document)
         node.captions = captions(of: layer)
         node.model = model(of: layer)
+        node.solid = solid(of: layer)
         node.framing = layer.framing?.rawValue
         node.framingInset = layer.framingChoices?.inset.map { ($0 * 1000).rounded() / 10 }
         node.framingZoom = layer.framingChoices?.zoomFillsFrame == true ? "fill" : nil

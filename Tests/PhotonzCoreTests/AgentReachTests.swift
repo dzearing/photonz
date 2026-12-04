@@ -310,6 +310,8 @@ struct AgentReachTests {
         LightInspector.swift › Shadow | set_light.shadowColor
         ModelInspector.swift › Model Surface | set_model.surface
         ModelInspector.swift › Model Shows | set_model.show
+        ModelInspector.swift › Model Finish | extrude.finish
+        ModelInspector.swift › Model \\(title) Value | extrude.depth
         MeasureInspector.swift › body: Slider(value: Binding( get: { Double(px) }, set: { edit) | notYet: how a measurement looks (role, unit, line, label)
         MeasureInspector.swift › Details | leftOut: look
         MeasureInspector.swift › Measurement name | set_layer.name
@@ -686,6 +688,7 @@ struct AgentReachTests {
         EditorState+TransitionTargets.swift › transitionPickerMenuRow :: title | command: set_transition
         EditorState+Zoom.swift › zoomMenuRows :: "\\(stop)%" | command: set_zoom_amount
         LayerCommandMenu.swift › rows :: MirrorAcrossCenter.title | command: mirror_across_center
+        LayerCommandMenu.swift › rows :: "New 3D Extrusion" | command: new_3d_extrusion
         LayerCommandMenu.swift › rows :: CenterOnArtboard.title | command: center_on_artboard
         LayerCommandMenu.swift › rows :: editorState.turnIntoPathMenuItem(id: id) | command: turn_into_path
         LayerCommandMenu.swift › rows :: PathCombine.menuItem | command: combine_shapes

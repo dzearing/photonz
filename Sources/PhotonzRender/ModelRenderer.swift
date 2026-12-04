@@ -37,6 +37,9 @@ public final class ModelRenderer: @unchecked Sendable {
     private let device: MTLDevice?
     private let queue: MTLCommandQueue?
     private var loaded: [UUID: Loaded] = [:]
+    /// Layers extruded into solids, by layer id, with what they were built
+    /// from (`SolidShape.stamp`): rebuilt only when that changes.
+    private var solids: [UUID: (stamp: Int, model: Loaded)] = [:]
     private var drawCount = 0
 
     private final class Loaded {
@@ -162,13 +165,24 @@ public final class ModelRenderer: @unchecked Sendable {
     /// A picture of the model in `shot`, as Core Image's y-up picture of
     /// `shot.pixelSize`, or nil where it cannot be drawn.
     public func draw(_ ref: ModelRef, data: Data, shot: Shot) -> CIImage? {
-        guard let device, let queue else { return nil }
-        let width = Int(shot.pixelSize.width.rounded()), height = Int(shot.pixelSize.height.rounded())
-        guard width >= 1, height >= 1, width <= Self.largestSide, height <= Self.largestSide,
-              shot.region.width > 0, shot.region.height > 0 else { return nil }
+        guard let device, Self.drawable(shot) else { return nil }
         lock.lock()
         defer { lock.unlock() }
         guard let model = loadedModel(ref, data: data, device: device) else { return nil }
+        return render(model, shot: shot)
+    }
+
+    /// Whether `shot` is a picture that can be drawn at all.
+    static func drawable(_ shot: Shot) -> Bool {
+        let width = Int(shot.pixelSize.width.rounded()), height = Int(shot.pixelSize.height.rounded())
+        return width >= 1 && height >= 1 && width <= largestSide && height <= largestSide
+            && shot.region.width > 0 && shot.region.height > 0
+    }
+
+    /// One picture of a read model (a file's or a solid's). Caller holds `lock`.
+    private func render(_ model: Loaded, shot: Shot) -> CIImage? {
+        guard let device, let queue else { return nil }
+        let width = Int(shot.pixelSize.width.rounded()), height = Int(shot.pixelSize.height.rounded())
         drawCount += 1
         model.lastDrawn = drawCount
         letGoOfIdleModels()
@@ -238,6 +252,7 @@ public final class ModelRenderer: @unchecked Sendable {
     public func letGoOfEverything() {
         lock.lock()
         loaded.removeAll()
+        solids.removeAll()
         lock.unlock()
     }
 
@@ -245,14 +260,20 @@ public final class ModelRenderer: @unchecked Sendable {
     public var loadedCount: Int {
         lock.lock()
         defer { lock.unlock() }
-        return loaded.count
+        return loaded.count + solids.count
     }
 
     private func letGoOfIdleModels() {
-        guard loaded.count > Self.keptModels else { return }
-        let oldest = loaded.sorted { $0.value.lastDrawn < $1.value.lastDrawn }
-            .prefix(loaded.count - Self.keptModels).map(\.key)
-        for id in oldest { loaded[id] = nil }
+        if loaded.count > Self.keptModels {
+            let oldest = loaded.sorted { $0.value.lastDrawn < $1.value.lastDrawn }
+                .prefix(loaded.count - Self.keptModels).map(\.key)
+            for id in oldest { loaded[id] = nil }
+        }
+        if solids.count > Self.keptModels {
+            let oldest = solids.sorted { $0.value.model.lastDrawn < $1.value.model.lastDrawn }
+                .prefix(solids.count - Self.keptModels).map(\.key)
+            for id in oldest { solids[id] = nil }
+        }
     }
 
     private func loadedModel(_ ref: ModelRef, data: Data, device: MTLDevice) -> Loaded? {
@@ -263,8 +284,6 @@ public final class ModelRenderer: @unchecked Sendable {
         guard (try? data.write(to: file)) != nil,
               let source = try? SCNScene(url: file, options: nil) else { return nil }
 
-        let scene = SCNScene()
-        let holder = SCNNode()
         let model = SCNNode()
         for child in source.rootNode.childNodes { model.addChildNode(child) }
         // The file's own lights and cameras go: one light and one camera.
@@ -277,9 +296,21 @@ public final class ModelRenderer: @unchecked Sendable {
         strays.forEach { $0.removeFromParentNode() }
         let (low, high) = model.boundingBox
         let extent = SIMD3<Float>(Float(high.x - low.x), Float(high.y - low.y), Float(high.z - low.z))
+        let middle = SIMD3<Float>(Float(low.x + high.x) / 2, Float(low.y + high.y) / 2, Float(low.z + high.z) / 2)
+        guard let entry = assemble(model, extent: extent, middle: middle, device: device) else { return nil }
+        loaded[ref.id] = entry
+        return entry
+    }
+
+    /// The one scene a model is drawn in: `model` centred on a holder and
+    /// scaled to one unit across `extent`'s widest side, the camera, the key
+    /// light and the studio room.
+    private func assemble(_ model: SCNNode, extent: SIMD3<Float>, middle: SIMD3<Float>,
+                          device: MTLDevice) -> Loaded? {
         let widest = max(extent.x, extent.y, extent.z)
         guard widest > 0, widest.isFinite else { return nil }
-        let middle = SIMD3<Float>(Float(low.x + high.x) / 2, Float(low.y + high.y) / 2, Float(low.z + high.z) / 2)
+        let scene = SCNScene()
+        let holder = SCNNode()
         // Centred on the holder, one unit across its widest side.
         let inner = SCNNode()
         inner.addChildNode(model)
@@ -313,10 +344,8 @@ public final class ModelRenderer: @unchecked Sendable {
         renderer.scene = scene
         renderer.pointOfView = camera
         renderer.autoenablesDefaultLighting = false
-        let entry = Loaded(scene: scene, holder: holder, model: inner, size: extent / widest, camera: camera,
-                           key: key, renderer: renderer, materials: materials, lastDrawn: drawCount)
-        loaded[ref.id] = entry
-        return entry
+        return Loaded(scene: scene, holder: holder, model: inner, size: extent / widest, camera: camera,
+                      key: key, renderer: renderer, materials: materials, lastDrawn: drawCount)
     }
 
     /// Fits the model in its box, turns it, and points the camera at it.
@@ -441,4 +470,35 @@ public final class ModelRenderer: @unchecked Sendable {
         context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: height), end: CGPoint(x: 0, y: 0), options: [])
         return context.makeImage()
     }()
+}
+
+// MARK: - Solids
+
+extension ModelRenderer {
+
+    /// A picture of a layer extruded into a solid (`SolidExtruder.swift`),
+    /// through the same camera, light and pose as a model file. `build` makes
+    /// its shape and is only asked when the layer `id` has none read with
+    /// `stamp`.
+    public func drawSolid(layer id: UUID, stamp: Int, shot: Shot, build: () -> SolidShape?) -> CIImage? {
+        guard let device, Self.drawable(shot) else { return nil }
+        lock.lock()
+        let held = solids[id]?.stamp == stamp
+        lock.unlock()
+        if !held {
+            // Built outside the lock: it draws the layer flat and traces it,
+            // a few milliseconds, and nothing else need wait for it.
+            guard let shape = build(), let block = shape.node() else { return nil }
+            let size = SIMD3<Float>(Float(shape.size.width), Float(shape.size.height), Float(shape.extrusion.depth))
+            lock.lock()
+            defer { lock.unlock() }
+            guard let entry = assemble(block, extent: size, middle: .zero, device: device) else { return nil }
+            solids[id] = (stamp, entry)
+            return render(entry, shot: shot)
+        }
+        lock.lock()
+        defer { lock.unlock() }
+        guard let entry = solids[id]?.model else { return nil }
+        return render(entry, shot: shot)
+    }
 }

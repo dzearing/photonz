@@ -50,6 +50,8 @@ struct EveryCommandIsInTheMenuBarTests {
     /// A right-click row the menu bar holds under other words: the right-click
     /// title, and the bar's row that does the same thing to the thing in hand.
     static let sameCommand: [String: String] = [
+        // A layer's right-click says it short; the Layer menu says it whole.
+        "New 3D Extrusion": "New 3D Extrusion from Selected Layer",
         // The picture's right-click puts a pointer's click at the spot
         // clicked; Sequence > Add Pointer Click puts it at the middle of what
         // is picked (`EditorState+Pointer`).

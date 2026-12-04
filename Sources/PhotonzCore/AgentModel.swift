@@ -32,7 +32,44 @@ public struct AgentModelScreenCall: Hashable, Sendable {
     }
 }
 
+/// An extrude call: words, a shape or a still picture pushed back into a
+/// solid, changed, or made flat again with a depth of 0. What it leaves out
+/// stays as it was (or the standard block, the first time).
+public struct AgentExtrudeCall: Hashable, Sendable {
+    public var layer: String
+    public var depth: Double?
+    public var bevel: Double?
+    public var finish: ExtrusionFinish?
+
+    public init(layer: String, depth: Double? = nil, bevel: Double? = nil, finish: ExtrusionFinish? = nil) {
+        self.layer = layer
+        self.depth = depth
+        self.bevel = bevel
+        self.finish = finish
+    }
+}
+
 extension PhotonzDocument {
+
+    /// An extrude call made on this document, or why not in words.
+    public mutating func agentExtrude(_ call: AgentExtrudeCall) -> Result<Void, AgentToolError> {
+        guard let id = UUID(uuidString: call.layer), let layer = layer(id: id) else {
+            return .failure(AgentToolError("extrude: no layer \(call.layer); read_document lists them."))
+        }
+        guard layer.canExtrude else {
+            return .failure(AgentToolError("extrude: \(layer.name) cannot be extruded; give words, a shape, a path or a still picture."))
+        }
+        if let depth = call.depth, depth <= 0 {
+            extrude(id, nil)
+            return .success(())
+        }
+        let start = layer.extrusion ?? Extrusion.standard(for: layer.frame.size)
+        let depth = call.depth ?? start.depth
+        // A bevel kept from before shrinks with a shallower block.
+        let bevel = call.bevel ?? min(start.bevel, depth / 2)
+        extrude(id, Extrusion(depth: depth, bevel: bevel, finish: call.finish ?? start.finish))
+        return .success(())
+    }
 
     /// A set_model call made on this document, or why not in words.
     public mutating func agentSetModel(_ call: AgentModelScreenCall) -> Result<Void, AgentToolError> {
@@ -84,12 +121,40 @@ extension AgentTools {
             ], required: ["layer", "surface"])),
     ]
 
-    static let modelToolNames: Set<String> = Set(modelTools.map(\.name))
+    static let extrudeTool = AgentTool(
+        name: "extrude",
+        description: "Push words, a shape, a path or a still picture (a logo on a clear background) back into a solid block, like Photoshop's New 3D Extrusion: lit by the scene light (set_light), turned with set_layer's tip and swing, casting its shadow. The layer stays editable. Leave out what should stay as it is; depth 0 makes it flat again. One undo step.",
+        inputSchema: schema([
+            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+            "layer": ["type": "string", "description": "The layer's id from read_document."],
+            "depth": ["type": "number", "description": "How far the block goes back, in points. About a third of the layer's height when first extruded; 0 makes it flat again."],
+            "bevel": ["type": "number", "description": "How far the rounded edge reaches into the front and back, in points, at most half the depth."],
+            "finish": ["type": "string", "enum": .array(ExtrusionFinish.allCases.map { .string($0.rawValue) }), "description": "matte, gloss (a clear coat over the colour) or metal (the colour as metal)."],
+        ], required: ["layer"]))
+
+    static let modelToolNames: Set<String> = Set((modelTools + [extrudeTool]).map(\.name))
 
     static func modelRequest(_ name: String, _ args: [String: AgentJSON],
                              document: String?) -> Result<AgentRequest, AgentToolError> {
         func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
         switch name {
+        case "extrude":
+            guard let layer = args["layer"]?.stringValue, !layer.isEmpty else {
+                return fail("say layer: the id of the words, shape or picture from read_document.")
+            }
+            let depth = args["depth"]?.doubleValue
+            if let depth, depth < 0 || !depth.isFinite { return fail("depth is 0 or more points.") }
+            let bevel = args["bevel"]?.doubleValue
+            if let bevel, bevel < 0 || !bevel.isFinite { return fail("bevel is 0 or more points.") }
+            var finish: ExtrusionFinish?
+            if let said = args["finish"]?.stringValue {
+                guard let known = ExtrusionFinish(rawValue: said.lowercased()) else {
+                    return fail("finish is matte, gloss or metal, not \(said).")
+                }
+                finish = known
+            }
+            return .success(.extrude(document: document, call: AgentExtrudeCall(
+                layer: layer, depth: depth, bevel: bevel, finish: finish)))
         case "add_model":
             let path = (args["path"]?.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !path.isEmpty else { return fail("say path: the model file's full path on this Mac.") }
@@ -136,6 +201,25 @@ extension AgentDocumentRead {
         public var surface: String
         /// The id of the layer shown there.
         public var shows: String
+    }
+
+    /// An extruded layer, in extrude's and set_layer's words.
+    public struct SolidRead: Codable, Hashable, Sendable {
+        public var depth: Double
+        public var bevel: Double
+        public var finish: String
+        public var tip: Double?
+        public var swing: Double?
+    }
+
+    public static func solid(of layer: PhotonzCore.Layer) -> SolidRead? {
+        guard layer.model == nil, let extrusion = layer.drawnExtrusion else { return nil }
+        func said(_ value: Double?) -> Double? {
+            guard let value, abs(value) > 1e-9 else { return nil }
+            return tidy(value)
+        }
+        return SolidRead(depth: tidy(extrusion.depth), bevel: tidy(extrusion.bevel), finish: extrusion.finish.rawValue,
+                         tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY))
     }
 
     public static func model(of layer: PhotonzCore.Layer) -> ModelRead? {

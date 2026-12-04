@@ -385,6 +385,11 @@ for these, each a technique that works on any footage:
    it with `set_layer` `swing`, `tip` and `depth` like any layer; `set_model`
    `surface` (from read_document's `model.surfaces`) and `show` (a clip's id)
    plays a recording on its screen. Only use models the person has the right to.
+   Words, a shape or a logo on a clear background become a real block with
+   `extrude` (`depth` and `bevel` in points, `finish` matte, gloss or metal; it
+   turns a little and the light comes on; `depth` 0 makes it flat again): the
+   words stay editable and turn with `set_layer` like a model. Worth it for a
+   headline or a logo that should read as an object, not for every card.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,

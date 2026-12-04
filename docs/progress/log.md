@@ -24031,3 +24031,11 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
   changes go inside `SCNTransaction.begin/commit` + `flush`.
 - Next: extruded words and shapes; the Designer beat and product shot
   rescored with a model. Follow-up filed: glTF/GLB without converting (p2).
+
+## 2026-12-03 (late): 3D models pass 2, words and shapes extruded into solids
+
+- `Layer.extrusion` (depth, bevel, finish) in `LayerExtrusion.swift`; the layer keeps its content. The renderer draws it flat, traces its outline (`PictureEdge`, smoothed with corners pinned, `SolidExtruder.swift`), builds an `SCNShape` with a rounded bevel and draws it through `ModelRenderer` with the one camera and light; room from the turned block's projected corners (`Extrusion.room`).
+- Layer > New 3D Extrusion from Selected Layer / Remove 3D Extrusion, the same pair on a layer's right-click, Depth / Bevel / Finish in the Model section, `extrude` for agents, `solid` in read_document.
+- Perf: 1080p lit frame + turning extruded headline 31.0 ms vs 22.6 ms without (debug, SolidPerfTests); first frame 231 ms.
+- Product shot `--solid` scores 24 of 45, the same as `--lit`: extruded props are not better than shaded ones; textured models are what would move it.
+- Next: product shot with a textured model on the set; models in the light shafts once that task lands.

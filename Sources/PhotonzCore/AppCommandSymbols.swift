@@ -201,6 +201,8 @@ extension AppCommandID {
         case .newLayer: "plus.square"
         case .newProp: "capsule.fill"
         case .new3DLayerFromFile: "cube"
+        case .new3DExtrusion: "cube.fill"
+        case .remove3DExtrusion: "rectangle.portrait.slash"
         case .newLayerViaCopy: "plus.square.fill.on.square.fill"
         case .newLayerViaCut: "square.on.square.dashed"
         case .blurBehindSelection: "drop.halffull"

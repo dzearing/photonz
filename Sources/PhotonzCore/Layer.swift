@@ -2083,6 +2083,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// models existed.
     public var model: ModelContent?
 
+    /// How deep, bevelled and finished this layer is pushed back into a
+    /// solid (`LayerExtrusion.swift`): words or a shape drawn as a block by
+    /// the model renderer. Nil is flat, which is every layer written before
+    /// extrusions existed.
+    public var extrusion: Extrusion?
+
     /// Clicks added to this clip by hand (`PointerTrack.swift`), in its
     /// recording's own time and pixels, for a recording made before clicks
     /// were kept or one the pointer missed. The clicks the recorder took down
@@ -2290,6 +2296,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.cuts = cuts
         copy.movie = movie
         copy.model = model
+        copy.extrusion = extrusion
         copy.addedClicks = addedClicks
         copy.zooms = zooms
         copy.clickEffect = clickEffect

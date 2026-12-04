@@ -631,6 +631,54 @@ public final class DocumentRenderer: @unchecked Sendable {
         return ModelRenderer.shared.draw(model.asset, data: data, shot: shot)
     }
 
+    /// The renderer a solid's layer is drawn flat with, to trace its outline:
+    /// its own, so drawing it never waits on the frame that asked for it.
+    private static let flatRenderer = DocumentRenderer(forStills: true)
+
+    /// A layer extruded into a solid: drawn flat once (at about 1600 pixels
+    /// across) and traced into a block whenever its content, size or
+    /// extrusion changes, then drawn every frame through the one camera and
+    /// light. `frame` is the layer's box in the units of this render and
+    /// `boxInPoints` the same box in document points. The picture covers the
+    /// box grown by `room` on every side.
+    private func solidImage(_ extrusion: Extrusion, layer: Layer, frame: CGRect, boxInPoints: CGSize,
+                            contentScale: CGFloat, in document: PhotonzDocument, store: ImageStore,
+                            projection: Projection3D?) -> (image: CIImage, room: CGFloat)? {
+        guard boxInPoints.width > 0, boxInPoints.height > 0 else { return nil }
+        // The layer as it is drawn flat: its content in its own box, nothing
+        // turned, faded, shadowed or timed. Only its corner rounding, which
+        // is part of its outline, comes along.
+        var flat = Layer(name: layer.name, content: layer.content,
+                         frame: CGRect(origin: .zero, size: boxInPoints))
+        flat.crop = layer.crop.map { contentScale == 1 ? $0 : $0.magnified(by: 1 / contentScale) }
+        flat.style.cornerRadius = contentScale == 1 ? layer.style.cornerRadius
+            : layer.style.magnified(by: 1 / contentScale).cornerRadius
+        var hasher = Hasher()
+        hasher.combine(flat.content)
+        hasher.combine(flat.crop.map { [$0.minX, $0.minY, $0.width, $0.height].map { ($0 * 100).rounded() } })
+        hasher.combine(flat.style.cornerRadius)
+        hasher.combine((boxInPoints.width * 100).rounded())
+        hasher.combine((boxInPoints.height * 100).rounded())
+        hasher.combine(extrusion)
+        let stamp = hasher.finalize()
+
+        let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
+        let pose = layer.modelPose
+        let unitsPerPoint = frame.width / boxInPoints.width
+        let room = Extrusion.room(box: frame, depth: extrusion.depth * Double(unitsPerPoint), pose: pose, view: view)
+        let region = frame.insetBy(dx: -room, dy: -room)
+        let shot = ModelRenderer.Shot(region: region, box: frame,
+                                      pixelSize: CGSize(width: region.width.rounded(), height: region.height.rounded()),
+                                      pose: pose, view: view, light: document.light ?? .standard, screens: [:])
+        let drawn = ModelRenderer.shared.drawSolid(layer: layer.id, stamp: stamp, shot: shot) {
+            let scale = SolidShape.traceScale(for: boxInPoints)
+            let alone = PhotonzDocument(canvasSize: boxInPoints, layers: [flat])
+            guard let picture = Self.flatRenderer.render(alone, store: store, scale: scale) else { return nil }
+            return SolidShape.trace(picture, size: boxInPoints, extrusion: extrusion, stamp: stamp)
+        }
+        return drawn.map { ($0, room) }
+    }
+
     private func vectorImage(_ art: VectorArt, ref: ImageRef, layer: Layer,
                              contentScale: CGFloat) -> CIImage? {
         var whole = layer.frame.size
@@ -2048,7 +2096,18 @@ public final class DocumentRenderer: @unchecked Sendable {
         // their box (`PixelPlacing`), both in the picture's own pixels.
         var steadyRoom = CGSize.zero
         var inkShift = CGPoint.zero
+        // Words, a shape or a logo extruded into a solid are drawn as a block
+        // by the model renderer, from the one camera and the one light, with
+        // just the room their turned block needs (`LayerExtrusion.swift`).
+        let solid = layer.drawnExtrusion.flatMap {
+            solidImage($0, layer: layer, frame: frame, boxInPoints: boxInPoints, contentScale: contentScale,
+                       in: document, store: store, projection: projection)
+        }
         switch layer.content {
+        case _ where solid != nil:
+            guard let solid else { return nil }
+            image = solid.image
+            contentOutset = solid.room
         // Sound is a layer that occupies time and draws not one pixel
         // (`SoundClip.swift`). Nothing to composite, so it never reaches the
         // canvas — which is the whole reason it is its own content case
@@ -4117,7 +4176,8 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// would not grow with them (a softness, a ring, a crop).
     private func facedByTheCamera(_ layer: Layer, frame: CGRect, space: SpacePlacement,
                                   contentScale: CGFloat) -> CGRect? {
-        guard layer.text != nil, layer.text?.onPath == nil, space.focusBlur <= 0.25,
+        // A solid is drawn through the camera already (`solidImage`).
+        guard layer.text != nil, layer.text?.onPath == nil, !layer.isSolid, space.focusBlur <= 0.25,
               frame.width > 0, frame.height > 0,
               layer.transform.isIdentity, layer.shownReshape == nil, layer.crop == nil,
               layer.style.blurRadius == 0, layer.style.grain == nil, !layer.style.cornerRadii.isRound,

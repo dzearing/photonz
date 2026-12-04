@@ -98,3 +98,49 @@ extension EditorState {
         return blank.map { store.register($0) } ?? ImageRef(pixelSize: CGSize(width: 8, height: 8))
     }
 }
+
+/// Words, shapes and logos extruded into solids (`LayerExtrusion.swift`):
+/// Layer > New 3D Extrusion from Selected Layer, the layer's right-click
+/// menu, the Model section's Depth, Bevel and Finish, and extrude for an
+/// agent all land here.
+extension EditorState {
+
+    /// The one layer picked, when it is one that can be extruded.
+    private var extrudableSelection: Layer? {
+        guard let id = selectedLayerID, let layer = document?.layer(id: id), layer.canExtrude else { return nil }
+        return layer
+    }
+
+    var canExtrudeSelectedLayer: Bool { extrudableSelection.map { $0.extrusion == nil } ?? false }
+
+    var selectedLayerIsExtruded: Bool { extrudableSelection?.extrusion != nil }
+
+    /// Layer > New 3D Extrusion from Selected Layer: the standard block for
+    /// its size, turned a little if it was square on, the scene lit.
+    func extrudeSelectedLayer() {
+        guard let layer = extrudableSelection, layer.extrusion == nil else { return }
+        setExtrusion(Extrusion.standard(for: layer.frame.size), on: layer.id)
+    }
+
+    /// Layer > Remove 3D Extrusion: flat again, its turn left as it was.
+    func removeExtrusionFromSelectedLayer() {
+        guard let layer = extrudableSelection, layer.extrusion != nil else { return }
+        setExtrusion(nil, on: layer.id)
+    }
+
+    /// Extrudes `id` as `extrusion`, or makes it flat with nil, as one undo
+    /// step.
+    func setExtrusion(_ extrusion: Extrusion?, on id: UUID) {
+        guard let layer = document?.layer(id: id), layer.canExtrude, layer.extrusion != extrusion else { return }
+        perform { $0.extrude(id, extrusion) }
+    }
+
+    /// Changes one thing about the picked layer's extrusion, as one undo step.
+    func changeExtrusion(of id: UUID, _ change: (inout Extrusion) -> Void) {
+        guard let layer = document?.layer(id: id), var extrusion = layer.extrusion else { return }
+        change(&extrusion)
+        let settled = Extrusion(depth: extrusion.depth, bevel: extrusion.bevel, finish: extrusion.finish)
+        guard settled != layer.extrusion else { return }
+        perform { doc in doc.updateLayer(id: id) { $0.extrusion = settled } }
+    }
+}

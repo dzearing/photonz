@@ -85,9 +85,56 @@ happens when a run loop turns. A render thread has none, so the first draw was
 empty and later ones drew the last frame's pose. Every frame's pose, light and
 screens are set inside `SCNTransaction.begin()` / `commit()` and `flush()`.
 
+## Pass 2: words and shapes extruded into solids
+
+**How.** The layer keeps its content (words stay retypable, a shape stays a
+shape) and carries `Layer.extrusion` (depth, bevel, finish: matte, gloss or
+metal). The renderer draws the layer flat at about 1600 px across, traces its
+outline from its own coverage (`PictureEdge`, the same tracer a Border uses),
+smooths the pixel steps out of the trace while pinning corners, and hands the
+outline to SceneKit's `SCNShape` with a quarter-round bevel. The block is
+drawn by the same model renderer: one camera, one light, the same tip and
+swing handles. The front face wears the layer's own picture, so multicolour
+words or a logo keep their colours; sides and bevel take the average ink
+colour. Nothing knows what it is extruding: any font, a stroked ellipse, a
+rounded rectangle, a PNG logo on a clear background.
+
+**Room.** A solid's picture covers its box plus just the room its turned block
+needs (every corner of the block projected through the camera,
+`Extrusion.room`), not the half-box a model file gets.
+
+**Cost (measured, `SolidPerfTests`, debug build, PERF).** 1080p, twelve lit
+pieces plus a 1000 point headline extruded 70 points turning, camera moving:
+**31.0 ms median against 22.6 ms without it**, the same as the 100k-triangle
+model measured beside it in the same run (31.1 ms). The first frame traces and
+builds the block and compiles shaders: 231 ms, once. Retyping the words
+rebuilds it (a few ms to trace, the rest in SceneKit's triangulation).
+
+**The product shot, scored on the nine ingredients.** `Scripts/product-shot-reel.mjs
+--solid` builds the lit Designer beat with every prop a plain shape extruded
+(a pebble from an ellipse with a full bevel, a pill, a stroked-ellipse ring, a
+tube), against `--lit`'s flat-lit props, same build, same frame
+(`2026-12-03-3d-models-pass2-product-shot-lit.png`, `...-solid.png`):
+
+| Ingredient | --lit | --solid | Why |
+|---|---|---|---|
+| Pointer | 4 | 4 | Unchanged |
+| Tilt and camera | 3 | 3 | Unchanged |
+| Depth of field | 3 | 3 | Unchanged |
+| Light | 3 | 3 | The solids take the same light |
+| Materials | 2 | 2 | The window is still a flat card |
+| Button press | 0 | 0 | Unchanged |
+| Spring timing | 3 | 3 | Unchanged |
+| Props and set | 3 | 3 | The tube and pill now show real ends and sides turned with the camera, but the shaded pebble reads no rounder than the old sphere and the metal ring reads flatter |
+| Type | 3 | 3 | No headline in this beat |
+| **Total** | **24** | **24** | |
+
+Extruding pays off for words and logos (the reel), not for simple rounded
+props, which the old shading already sells. What would move Props and
+Materials is a textured model on the set (a device with the capture on its
+screen), which pass 1 makes possible and the product shot does not use yet.
+
 ## Still open in this task
 
-* Words and shapes extruded into solids (depth, bevel, material).
-* The Designer beat and the lit product shot rebuilt with a model and scored
-  on the nine ingredients, before and after.
 * Models in the light shafts (that task is not built yet).
+* The product shot with a textured model on the set, scored again.

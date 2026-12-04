@@ -12,6 +12,9 @@
 //   node Scripts/product-shot-reel.mjs <out-folder> --lit      --after in the scene look: one light the
 //                                                          window and props cast from, rounded props,
 //                                                          depth of field, the light swinging a little
+//   node Scripts/product-shot-reel.mjs <out-folder> --solid    --lit with real geometry: every prop a plain
+//                                                          shape extruded into a bevelled solid (extrude),
+//                                                          and the headline under the window extruded too
 //
 // Writes <out>/<before|after>.mp4 and <out>/<before|after>.json (where the
 // clicks are, in canvas points and seconds, for the bar to measure).
@@ -25,7 +28,8 @@ import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const lit = args.includes("--lit");
+const solid = args.includes("--solid");
+const lit = args.includes("--lit") || solid;
 // Lit, the window stands this far in front of the set, so the light has a gap to cast across.
 const windowDepth = lit ? 140 : 0;
 const after = args.includes("--after") || lit;
@@ -35,7 +39,7 @@ const capture = captureAt >= 0 ? args[captureAt + 1]
   : path.join(os.homedir(), "Movies/Photonz Sizzle Masters/product-shots/ours/photonz-ask.png");
 const out = path.resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--capture") ?? "/tmp/product-shot");
 mkdirSync(out, { recursive: true });
-const label = plate ? "plate" : lit ? "lit" : after ? "after" : "before";
+const label = plate ? "plate" : solid ? "solid" : lit ? "lit" : after ? "after" : "before";
 
 const bridge = spawn(path.join(repo, "Scripts/photonz-mcp.sh"), [], {
   env: { ...process.env, PHOTONZ_APP: "probe" },
@@ -138,8 +142,27 @@ try {
     { kind: "ring", frame: { x: 1620, y: 70, width: 230, height: 230 }, stroke: "#9FB4FF", depth: 40, finish: "frosted" },
     { kind: "tube", frame: { x: 40, y: 600, width: 96, height: 380 }, fill: "#FFD9A8", depth: 30, finish: "matte" },
   ];
+  // With --solid each prop is a plain shape pushed back into a block: real
+  // geometry with sides and a rounded bevel, lit by the same light. A bevel
+  // of half the depth makes a fully rounded pebble; a ring is a stroked ellipse.
+  const solids = {
+    sphere: { shape: "ellipse", block: 150, bevel: 75, finish: "gloss", turn: { tip: 20, swing: -30 } },
+    pill: { shape: "rectangle", cornerRadius: 62, block: 120, bevel: 40, finish: "matte", turn: { tip: -10, swing: 28 } },
+    ring: { shape: "ellipse", strokeWidth: 44, block: 60, bevel: 14, finish: "metal", turn: { tip: 30, swing: 40 } },
+    tube: { shape: "rectangle", cornerRadius: 48, block: 96, bevel: 44, finish: "gloss", turn: { tip: 8, swing: -35 } },
+  };
+  async function addSolid(prop) {
+    const how = solids[prop.kind];
+    const paint = prop.stroke ? { stroke: prop.stroke, strokeWidth: how.strokeWidth } : { fill: prop.fill };
+    const made = await must("add_shape", on({ shape: how.shape, frame: prop.frame, ...paint,
+      ...(how.cornerRadius ? { cornerRadius: how.cornerRadius } : {}), seconds: 0, lengthSeconds: LENGTH, name: prop.kind }));
+    const id = idOf(made);
+    await must("extrude", on({ layer: id, depth: how.block, bevel: how.bevel, finish: how.finish }));
+    await must("set_layer", on({ layer: id, depth: prop.depth, ...how.turn }));
+  }
   async function addProps(nearer) {
     for (const prop of props.filter((p) => (p.depth > 150) === nearer)) {
+      if (solid) { await addSolid(prop); continue; }
       await must("run_command", on({ command: "new_prop", arguments: { kind: prop.kind } }));
       const read = await must("read_document", on({}));
       const id = read.selected?.[0]?.id;
