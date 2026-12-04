@@ -4,12 +4,12 @@
   "goal": "Many free models (Sketchfab, Poly Pizza, the web) come as glTF or GLB, which the Mac cannot read, so today a person has to turn them into USDZ in another app before Photonz takes them. Let those files be added or dropped like a USDZ.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 118.75,
+  "seq": 140,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T23:45:14.492Z",
-  "updated": "2026-12-03T23:45:14.495Z",
+  "updated": "2026-12-04T13:16:38.581Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From 3d-models-as-layers-a-real-object-in-the-scene-l pass 1 (2026-12-03). MDLAsset.canImportFileExtension says no to glb, gltf, fbx on macOS 26 (measured). Today ModelFileKind.converted names them and add_model refuses with \"turn it into USDZ first\". Options: a small vendored glTF reader that builds an SCNScene (GLB is a JSON chunk plus a binary buffer; PBR maps map onto SCNMaterial), then write it out as USDZ through ModelRenderer.importFile so the document stores one kind.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-03T23:45:14.494Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-04T13:16:38.580Z",
+      "note": "seq 118.75 -> 140"
     }
   ]
 }

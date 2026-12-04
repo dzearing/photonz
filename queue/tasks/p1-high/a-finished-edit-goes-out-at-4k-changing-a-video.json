@@ -4,12 +4,12 @@
   "goal": "Someone (or an agent) who built a reel at 1080p can export it at 4K, or change the video's frame size, and get the same picture larger. Today a resize scales each layer's place and size but not its keyed moves, so anything that moves lands in the wrong place, and export can only make a video smaller.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 3.7,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:13:26.580Z",
-  "updated": "2026-12-04T03:57:12.024Z",
+  "updated": "2026-12-04T13:16:36.239Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 in the sizzle benchmark (probe, main 0cd452d1c): d1 built at 1920x1080 with a full-frame backdrop shape, a blurred glow ellipse and framed recordings keyed with crop/scale/position; run_command resize_image {width:3840,height:2160}; video_frame at 9 s shows the backdrop still 1920x1080 in the top-left quarter and the framed clip at its old keyed place (picture: queue/audits/2026-11-28-sizzle-benchmark/resize-image-on-a-video.png). Undo restored it. export size only offers full/1080p/720p/480p. Workaround used: the Ghoztty reel was built on a 3840x2160 canvas from the start. Note 3456-wide Retina recordings filling a 4K frame are upscaled about 3x and look soft; that is a footage limit, not this task. Found by an-agent-makes-a-sizzle-reel-of-a-real-app-end-t.",
@@ -67,6 +67,10 @@
     {
       "t": "2026-12-04T03:57:12.023Z",
       "note": "seq 230 -> 3.7 by the Photonz reel runner: the user's reel task (seq 4) needs a 4K30 export and cannot close without it; take 2 is 1080p only again."
+    },
+    {
+      "t": "2026-12-04T13:16:36.238Z",
+      "note": "seq 3.7 -> 30"
     }
   ]
 }

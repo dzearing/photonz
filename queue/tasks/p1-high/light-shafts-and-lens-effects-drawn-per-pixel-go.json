@@ -4,12 +4,12 @@
   "goal": "In launch films light has a body: shafts of light stream past the objects and are cut by them, bright edges bloom, glass bends what is behind it and throws bright caustic patches. Photonz has a scene light and a decorative Light Rays background that nothing blocks. Add light shafts that come from the scene light and are blocked by the layers in front of it, plus a small set of per-pixel lens and light effects, for pictures and video, for people and agents.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 110,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.231Z",
-  "updated": "2026-12-04T01:08:59.883Z",
+  "updated": "2026-12-04T13:16:37.074Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-04T01:08:59.882Z",
       "note": "From the 3D models task (done 2026-12-03, d5109119f): model layers and extruded solids are drawn as the layer's picture by ModelRenderer, so they should block shafts like any layer from their own coverage; check a turned model and an extruded headline both cast shafts gaps (user note on the models task: 'a model blocks shafts like any layer')."
+    },
+    {
+      "t": "2026-12-04T13:16:37.073Z",
+      "note": "seq 110 -> 130"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "Premium reels never sit still: the whole picture drifts slowly on every hold, pushes in before a reveal, whips to the next shot with blur, or orbits a tilted window. Photonz has one camera over the frame today (perspective, push and position, keyed on the Camera row) but nothing that makes it drift, push in, whip or orbit in one step. Give that camera those moves, keyed like any other value, for people and agents.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 70,
+  "seq": 110,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.172Z",
-  "updated": "2026-12-04T03:57:04.474Z",
+  "updated": "2026-12-04T13:16:36.907Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
@@ -96,6 +96,10 @@
     {
       "t": "2026-12-04T03:57:04.473Z",
       "note": "Photonz reel take 2 (2026-12-03): reproduced the unkeyable focus. set_camera {seconds:24.1, focus:290, curve:'Ease in out'} (12 calls from 0 to 30.5) answered OK but read_document camera.keyed still lists only depth, focus stays 0. Workaround: one focus at the window's depth and blur 0.9 per 100 pt, so the titles shot's lifted card (depth 300) and the stems lanes (to 210) sit 2 to 3 pt soft. Also: set_camera with seconds and ease:'easeInAndOut' on a time with no key refuses ('the camera has no key at 0.0 s to ease'), and with curve it rewrote the curve of the existing depth key at 3.6 (Linear to Ease in out) that I had to put back."
+    },
+    {
+      "t": "2026-12-04T13:16:36.906Z",
+      "note": "seq 70 -> 110"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "Apple films and tools like Rotato put the app inside a real device at a three quarter angle and turn it slowly. Photonz cannot. Add device frames that a recording or picture sits inside, lit and shadowed believably, that can turn in 3D and be keyed, for people and agents.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 160,
+  "seq": 170,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.594Z",
-  "updated": "2026-12-03T23:45:14.618Z",
+  "updated": "2026-12-04T13:16:37.402Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research: device frame and 3D tilt is top 25 #15; Rotato and Apple feature tours. Pair with the camera task for orbits.",
@@ -68,6 +68,10 @@
     {
       "t": "2026-12-03T23:45:14.617Z",
       "note": "3D model layers landed 2026-12-03 (3d-models-as-layers-a-real-object-in-the-scene-l): a model's surface can show a clip frame for frame (Model section > Surface/Shows, set_model), lit by the scene light, turned with the 3D handles. A device frame can be a model layer with a Screen surface rather than a second renderer; the no-stock-art rule still holds (no bundled Apple models)."
+    },
+    {
+      "t": "2026-12-04T13:16:37.401Z",
+      "note": "seq 160 -> 170"
     }
   ]
 }

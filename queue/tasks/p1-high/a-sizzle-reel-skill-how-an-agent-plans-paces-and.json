@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 90,
+  "seq": 120,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-04T06:13:02.842Z",
+  "updated": "2026-12-04T13:16:36.989Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -164,6 +164,10 @@
     {
       "t": "2026-12-04T06:13:02.841Z",
       "note": "From the Photonz reel take 2 (2026-12-03): the recipe says nothing on placing a set. Two lessons: (1) a prop pushed toward the camera is also pushed out from the centre by perspective, so a near prop placed at the frame's corner lands off screen; place by where it should land on screen (layer centre = 960 + (screen x - 960) * (1303 - depth) / 1303 at the standard 45 degrees on a 1080 canvas). (2) draw order is track order, not depth, so props behind the window need tracks under it. And the props should move between shots, not sit still for the whole reel."
+    },
+    {
+      "t": "2026-12-04T13:16:36.988Z",
+      "note": "seq 90 -> 120"
     }
   ],
   "source": "user",

@@ -1,27 +1,39 @@
 {
   "id": "the-caption-preview-s-word-is-found-by-the-legib",
-  "title": "The caption preview's word is found by the legibility check on CI as it is on this Mac",
+  "title": "Find out why the caption preview read as blank once on CI when it reads on every other run",
   "goal": "Main's checks went red on 2026-12-04 because the readability check found no word at all in the caption style previews on GitHub's machines, while the same check on this Mac reads every word. Find why the caption preview draws nothing readable there and make the check pass on both.",
   "epic": "video-sizzle",
-  "priority": "p1-high",
-  "seq": 328.75,
+  "priority": "p2-normal",
+  "seq": 200,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T12:22:22.673Z",
-  "updated": "2026-12-04T12:22:22.676Z",
+  "updated": "2026-12-04T13:16:39.090Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen in CI run 47324498125 (commit 3ff714954, a queue-only commit on top of 910adb04e which changed only Python under Scripts/music-model): `gh run view 47324498125 --log-failed | grep -A4 UNREADABLE` printed:\n  legibility: 1566 words and icons measured on 128 specimens, light and dark, in 40s\n  legibility: UNREADABLE (the user: no white on white or black on black, ever):\n    Caption preview, Caption, still, light: 0 of the 1 words or icons it carries were found\n    Caption preview, Caption, still, dark: 0 of the 1 words or icons it carries were found\nThe previous failing runs (47316148500, 47290317558, 47283884466) failed only on slice 2/3 zoom-glide suites, not on this. Locally on HEAD e086b2aaa the same command passed: 1570 words on 128 specimens, every word reads (note 1570 here vs 1566 on CI: four words missing there, the two caption ones among them). Specimens: Sources/Photonz/DesignSystem/LegibilityCatalogue.swift:480 (Caption previews). Likely CI-environment (font fallback or a render that had not finished), not reproduced here. Filed by the stems task runner under the main-red rule.",
   "acceptance": [
     "The reason the Caption preview specimens read 0 of 1 words on CI is found and written in the log (blank draw, font, timing or the check itself).",
-    "Test slice 1 of 3 passes its legibility step on GitHub's CI on two runs in a row.",
+    "The legibility step of test slice 1 passes on GitHub CI on ten runs in a row, or the one-in-nine blank is explained and fixed",
     "The check still passes locally: .build/debug/Photonz --legibility-sheet <dir> -experiments.release next -experiments.next.flags defaults."
   ],
   "log": [
     {
       "t": "2026-12-04T12:22:22.675Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-04T13:16:00.717Z",
+      "note": "priority p1-high -> p2-normal"
+    },
+    {
+      "t": "2026-12-04T13:16:00.801Z",
+      "note": "Digest 2026-12-04 evidence check: read the legibility step of slice 1 on the last 14 CI runs on main (gh run view <id> --log | grep 'legibility: '). It failed once, on run 47324498125 (3ff714954, 1566 words measured, the two Caption preview specimens 0 of 1). It passed on 8 others between 2026-12-03 20:52 and 2026-12-04 10:27 (1578 words each, every word reads), and on run 47333383214 it never ran because slice 1's zoom glide tests failed first. Once in nine is not a reproduction, so it moves to p2 as an open question: is the caption preview sometimes drawn before its font or text is ready? Note 12 words were missing on the failing run, not 4."
+    },
+    {
+      "t": "2026-12-04T13:16:39.089Z",
+      "note": "seq 328.75 -> 200"
     }
   ]
 }

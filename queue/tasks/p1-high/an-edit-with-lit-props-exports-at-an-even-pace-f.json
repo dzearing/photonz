@@ -4,12 +4,12 @@
   "goal": "A video with props from Layer > New Prop in it should export in about the time its frames take to draw. Today the export draws each frame a little slower than the last, so a 40 second reel with seven props and several hundred rebuilt pieces never finishes: it writes the first 12 seconds in six minutes and then sits at full CPU for twenty minutes or more.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 3.8,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T06:12:33.528Z",
-  "updated": "2026-12-04T06:12:36.424Z",
+  "updated": "2026-12-04T13:16:36.323Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on Photonz Probe at main 2da1de71a, the doc above (546 layers: 4 rebuilt captures, 7 props: sphere, pill, block, tube, ring behind at depth -350 to -700 on their own tracks, sphere and ring at +400/+450, all with the material effect, position keys over 0-40 s). Commands (scripts in that folder, scripts/rng.mjs, vis.mjs, bl.mjs): (1) export mp4 high, whole edit: picture.mp4 in $TMPDIR/photonz-export-* grows to 9.7 MB by minute 6 then never again; the probe sits at 100% CPU in DocumentMovieWriter.writePictures > DocumentRenderer.render (DocumentRenderer.swift:1401) > CoreImage recursive_render for 20+ min; RSS flat at 4.6 GB. Counting NAL units in the partial mdat: 363 frames, so it stalls about 12 s in. Three runs, same size each time (9,673,883 / 9,685,247 / 9,709,995 bytes). (2) In/Out 11-14 s: ok in 63 s. In/Out 0-14 s: times out after 560 s. (3) Props hidden, In/Out 0-14: ok in 324 s. Props shown with their blur effects off (material only): 0-14 times out at 480 s. So the material props are the trigger and the cost builds within one export. (4) In/Out 0-5: 274 s; then 5-8 in the same app: 66 s, so it resets between exports. (5) video_frame at full size (maxSize 1920) every frame 345-435 and every 0.5 s 0-40: all 0.26 to 2.1 s, so no single moment is slow. Workaround used for the reel: export 3 s In/Out chunks and join them on one track in a new video with the reel sound (export_sound), which exported in 8 s. Also seen with camera depth of field (blur 0.9) instead of layer blur on the props: same stall at the same size.",
@@ -26,6 +26,14 @@
     {
       "t": "2026-12-04T06:12:36.423Z",
       "note": "seq 328.75 -> 3.8"
+    },
+    {
+      "t": "2026-12-04T13:16:01.132Z",
+      "note": "Digest 2026-12-04 evidence check: I did not rerun the export (it pegs the Mac for 20 minutes or more). The notes carry three runs stalling at the same file size (9.67 to 9.71 MB), a bisection (props hidden exports; material props shown stalls) and a reset between exports: measured evidence, not a guess, so it stays p1. It stays ahead of the Photonz reel because that reel's whole export needs it; take 2 used the 3 s chunk workaround."
+    },
+    {
+      "t": "2026-12-04T13:16:36.322Z",
+      "note": "seq 3.8 -> 40"
     }
   ]
 }

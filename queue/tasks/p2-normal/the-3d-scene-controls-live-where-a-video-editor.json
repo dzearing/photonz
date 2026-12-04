@@ -1,0 +1,32 @@
+{
+  "id": "the-3d-scene-controls-live-where-a-video-editor",
+  "title": "The 3D scene controls live where a video editor expects them, drawn on one page first",
+  "goal": "In three days the loop added a dozen controls for 3D scenes (light, camera focus, materials, props, 3D models, extruded words, composed shots, stems) with no drawn page behind any of them, each placed next to whatever was nearest. A person now has to know to click empty canvas to find the light, the Effects list to find a material and the Layer menu to find a prop. Draw one page that places all of them the way someone who knows Premiere or After Effects would look for them, then move what the page says to move.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 210,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T13:18:10.241Z",
+  "updated": "2026-12-04T13:18:16.713Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Evidence (digest 2026-12-04): audits saying 'No mock covers' this surface: 2026-12-03-3d-models-as-layers-a-real-object-in-the-scene-l, -3d-models-pass2-extruded-words, -framed-transition, -2026-12-04-one-take-cut-to-every-length; plus the Light section, Material effect, Layer > New Prop and Pull Apart from 2026-12-03 (digest of that day). Clumsy already seen: the Light switch is only under Camera after clicking empty canvas (digest 2026-12-03); Layer > New 3D Extrusion swaps to Remove 3D Extrusion instead of showing both (pass2 audit rough 3); the music clip's right-click menu is full at eleven rows, so Repeat Piece hides under More (2026-12-03-music-bar-played-again rough 4); the light's keys share the Camera row's single curve (folded onto a-camera-for-the-whole-edit-drift-push-in-whip-p). Follow UX-PATTERNS sections 1 to 3 and the one-purpose-per-area principle.",
+  "acceptance": [
+    "A mock page under docs/design/mocks shows where every 3D scene control lives (light, camera and focus, material, props, model layers, extrusion, compose shot, pull apart, stems), each placement justified against where Premiere, After Effects or Photoshop puts its nearest equivalent",
+    "The page names every control that moves from where it is today, and the move list is in the audit with a before and after picture of the panel",
+    "At Next defaults, the light can be found without first clicking empty canvas, and every moved control is reached by a walk",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T13:18:10.243Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-04T13:18:16.712Z",
+      "note": "seq 205 -> 210"
+    }
+  ]
+}

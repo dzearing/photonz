@@ -4,12 +4,12 @@
   "goal": "The checks that prove a slow zoom on a screenshot glides without jitter fail on GitHub's test machines (Test slice 1 of 3), so main has been red since that work landed and nobody can trust CI for anything else. Make them pass there, or make them measure what a person sees the same way on both machines.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 50,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-04T11:22:13.981Z",
+  "updated": "2026-12-04T13:16:36.073Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -139,6 +139,14 @@
     {
       "t": "2026-12-04T11:22:13.980Z",
       "note": "still red on run 47316148500 (a2393504d, slice 2): runner GPU fails ('command buffer exited with error status', then MPSKernel pipeline compile assertion abort); DepthShadowRenderTests forward/back shadow reach (forward 182 vs flat*1.6 304) and MotionRenderTests aPieceInsideAGrowingIconSlidesTheGrownDistance inkBox nil fail beside it. Seen by the music-stems runner, nothing it touches."
+    },
+    {
+      "t": "2026-12-04T13:16:16.421Z",
+      "note": "Digest 2026-12-04: moved to the head of p1. Main has been red since 2026-12-02 05:47 UTC, 40 runs, and no runner claimed this in the 24 hours since the last digest moved it to seq 50, because six of your asks were filed ahead of it. Latest failing run 47333383214 (e086b2aaa): slice 1, ZoomGlideTests fineTypeStaysSteady shimmer 6.4 and 17.9 against under 0.6, everyFrameIsALittleBiggerThanTheLast edge error 0.61 and 0.87 against under 0.1, theSoftenedWayStillGlides 0.62. The failures move between slices with the GPU errors on the runner, which points at the runner's GPU rather than the code; making the tests measure the same on both machines is in scope."
+    },
+    {
+      "t": "2026-12-04T13:16:36.072Z",
+      "note": "seq 50 -> 10"
     }
   ]
 }

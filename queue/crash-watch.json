@@ -70,7 +70,11 @@
     "Photonz Probe-2026-12-02-183757.ips": "probe|static PhotonzApp.$main() < Photonz_main",
     "Photonz Probe-2026-12-02-190234.ips": "probe|specialized static ScreenStructureReader.words(of:role:) < specialized walk #1 (_:depth:clip:) in static ScreenStructureReader.ownWindow(_:) < static ScreenStructureReader.ownWindow(_:)",
     "Photonz Probe-2026-12-02-191142.ips": "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)",
-    "Photonz Probe-2026-12-02-191230.ips": "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)"
+    "Photonz Probe-2026-12-02-191230.ips": "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)",
+    "PhotonzMCP-2026-12-03-204154.ips": "not-photonz",
+    "PhotonzMCP-2026-12-03-210541.ips": "not-photonz",
+    "PhotonzMCP-2026-12-03-211635.ips": "not-photonz",
+    "PhotonzMCP-2026-12-03-212748.ips": "not-photonz"
   },
   "signatures": {
     "probe|closure #1 in MainThreadMeter.install() < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-closure-1-in-mainthreadmeter",

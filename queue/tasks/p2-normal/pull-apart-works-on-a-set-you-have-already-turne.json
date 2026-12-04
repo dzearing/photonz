@@ -4,12 +4,12 @@
   "goal": "Pull Apart refuses a set of pieces that has been turned in 3D, and the refusal says no group is picked when the group is picked, so a person or an agent cannot tell what to do. It should pull the turned set apart, or say plainly that the set is already apart.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 119.6875,
+  "seq": 160,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T03:37:22.259Z",
-  "updated": "2026-12-04T03:37:22.262Z",
+  "updated": "2026-12-04T13:16:38.751Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 in the Photonz reel: group redline pieces (C5B98D97) with rotationY/rotationX keys; set_playhead 19.5; run_command pull_apart {layers:[that id]} answered \"Pull Apart cannot run now: it needs a group picked.\" while read_document selected was that group. Cause in EditorState+Pieces.swift: canPullApart is false when isPulledApart, and isPulledApart counts the group own rotation (MotionProperty.spaceProperties). Workaround: remove the turn, pull apart, key the turn again. Pull Apart also keys the set own depth from 0 to -640 over its second, pushing the whole window away, which a reel rarely wants.",
@@ -21,6 +21,10 @@
     {
       "t": "2026-12-04T03:37:22.261Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-04T13:16:38.750Z",
+      "note": "seq 119.6875 -> 160"
     }
   ],
   "walks": []

@@ -4,12 +4,12 @@
   "goal": "With the Brush in hand the Library offers five shelves (Media, Comps, Brushes, Styles, Systems), and at the dock's resting width they no longer fit side by side, so the picker turns into a dropdown. The mock draws it as segments; make all five fit as segments at the resting width.",
   "epic": "image-paint",
   "priority": "p2-normal",
-  "seq": 440,
+  "seq": 540,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-10-25T11:15:03.181Z",
-  "updated": "2026-12-03T13:34:50.793Z",
+  "updated": "2026-12-04T13:18:19.475Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by brushes-are-picked-from-a-library-of-tiles-that (2026-10-25). LibraryScope.scopes(hasTime:brushes:) adds .brushes after .components only while EditorState.libraryOffersBrushes (Brush in hand). The drawn SegmentedControl (fallsBackToSystem: false) falls back to its dropdown when the words do not fit: 236pt dock, words Media Comps Brushes Styles Systems. Options: tighter segment padding for five, shorter words, or icons with the words in tips. Picture: queue/audits/2026-10-25-brush-library-shelf.png (the Brushes dropdown). brush-library.html draws Media | Brushes | Styles | Systems (no Comps, which a later mock added).",
@@ -142,6 +142,14 @@
     {
       "t": "2026-12-03T13:34:50.792Z",
       "note": "seq 420 -> 440"
+    },
+    {
+      "t": "2026-12-04T13:16:41.879Z",
+      "note": "seq 440 -> 530"
+    },
+    {
+      "t": "2026-12-04T13:18:19.474Z",
+      "note": "seq 530 -> 540"
     }
   ]
 }
