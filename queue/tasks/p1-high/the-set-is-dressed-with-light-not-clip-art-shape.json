@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 3,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T14:54:34.957Z",
-  "updated": "2026-12-04T14:54:35.880Z",
+  "updated": "2026-12-04T19:27:05.189Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04: 'There's also these weird clip art 3D shapes, the sphere and the weird ring in the corner, and the pills. There's nothing in the professional ads [like that]. You can add aesthetics. You can create light effects that shimmer, maybe like a subtle sun shining through a window, kind of light bouncing around, ambient effects, but having these weird clip art things in the background is very distracting.' Earlier the same day: 'the shapes like the sphere and the ring? pretty useless'.\n\nSeen in the glass pane reel (queue/reels/private/2026-12-04-glass-pane-...): a lavender sphere and ring top right, a cream pill and pink pill left and bottom. The props came from photonz-renders-a-lit-scene-one-light-real-shado (lit props from shape coverage) and the product-shot script (Scripts/product-shot-reel.mjs); the 2026-12-01 study listed 'props and set' as a reference ingredient, which the user now rejects as read. Related: light-shafts-and-lens-effects-drawn-per-pixel-go (god rays and lens effects; share its kernels: window light is a gobo through the same light), a-window-turned-in-space-reads-as-a-lit-glass-sl (in progress, made the glass pane reel).",
@@ -29,6 +29,26 @@
     {
       "t": "2026-12-04T14:54:35.878Z",
       "note": "seq 337.5 -> 3"
+    },
+    {
+      "t": "2026-12-04T16:59:31.713Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T17:33:21.291Z",
+      "note": "Review before building: a Premiere/After Effects person dresses a set with a light wrap, a gobo or a caustics layer; here they are four values on the one scene light (Light section and set_light), keyed on the Camera row like its angle. Mock check: no page under docs/design/mocks/pages covers the Light section's rows, so they follow the existing Light rows (label, value, key diamond). Risk found: an effect laid OVER the frame washes dark words out, so window light and shimmer multiply what is there (contrast ratio kept), bounce tints and lifts mid tones only, and haze stays off the middle. Chose four amount rows reading Off over a single Ambience dropdown because each effect is tuned and keyed on its own; a step up from Off turns one on at an amount that reads (one step)."
+    },
+    {
+      "t": "2026-12-04T17:43:29.648Z",
+      "note": "owns these walks: set-dressed-with-light-walk"
+    },
+    {
+      "t": "2026-12-04T19:27:05.188Z",
+      "note": "Left rough, under the bar so logged not filed: the window's panes are one fixed pattern (3 x 2; blinds, leaves or a tall window not offered); Bounce is faint on a near-white set (little colour near anything to bounce); Shimmer lands on the product's surfaces too (fine at 25 to 35%, busy above). Filed: window-light-shows-on-a-dark-set-not-only-a-ligh (p2). Folded the long-export stall into an-edit-with-lit-props-exports-at-an-even-pace-f and a bridge crash into the-agent-helper-exits-quietly-when-its-agent-ha. Shimmer and all re-filmed at the 35% default: 1.36 and 1.18 levels a second, 6% and 5% a frame, words 18.1:1 and 16.9:1."
     }
+  ],
+  "started": "2026-12-04T16:59:31.712Z",
+  "walks": [
+    "set-dressed-with-light-walk"
   ]
 }

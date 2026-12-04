@@ -24084,3 +24084,10 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - `PointerRig`: clicks can carry `via` stops and `departMS`; every press now turns 18 degrees in plane and tips 30; travel banks toward its direction.
 - App: Layer > Click It, the piece's right-click, `run_command click_it` (option `neighbours`); skill says every click on a rebuilt screen is `click_it`. Walk `click-it-walk`; reel script `Scripts/pieces/click-reel.mjs`.
 - Next: the set itself could tilt during a click (the reference's glass panel); see the task log's rough list.
+
+## 2026-12-04: the set dressed with light, not props
+
+- Agents, presets and reel scripts no longer put spheres, rings, pills or tubes in the set: `Scripts/product-shot-reel.mjs` and `Scripts/lit-scene-reel.mjs` lost theirs, and the Photonz skill now says not to and why. Layer > New Prop is still there for a person who wants one.
+- The scene light gained Window, Shimmer, Bounce and Haze (`SceneLight`, keyed like the light, rows in the Light section, words of `set_light`), drawn by `Sources/PhotonzRender/SceneAmbience.swift` on the light's per-depth tiers.
+- Study and measured bar: `queue/audits/2026-12-04-set-dressed-with-light-study.md` and the audit beside it; `Scripts/ambient-light-bar.mjs` and `Scripts/ambient-light-reel.mjs`.
+- Next: window light on dark sets (`window-light-shows-on-a-dark-set-not-only-a-ligh`); the long-export stall is in `an-edit-with-lit-props-exports-at-an-even-pace-f`.

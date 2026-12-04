@@ -1,0 +1,57 @@
+{
+  "feature": "The set dressed with light, not props",
+  "epic": "video-sizzle",
+  "task": "the-set-is-dressed-with-light-not-clip-art-shape",
+  "summary": "The scene light can now dress a set the way the reference ads do: sun through a window falling across the set and the pieces, a slow shimmer of light off water, colour bounced off what is near, and lit haze. Nothing in Photonz suggests sphere, ring, pill or tube props any more, and the product shots and the Photonz reel are remade without them.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures are real window captures from the walk set-dressed-with-light-walk (screen unlocked, Screen Recording granted). The motion and legibility numbers come from Scripts/ambient-light-bar.mjs over each effect filmed alone (Scripts/ambient-light-reel.mjs) and over six cached reference films; the reference study is queue/audits/2026-12-04-set-dressed-with-light-study.md.",
+  "switched": {},
+  "try": [
+    {
+      "do": "File > New > Image, draw a light rectangle to fill it and a white card on it, and set the card's Depth to 60 in its 3D row.",
+      "shot": "2026-12-04-set-dressed-with-light-1-lit-undressed-sc.png"
+    },
+    {
+      "do": "Click empty canvas, and in the panel's Light section turn the Light switch on. Window, Shimmer, Bounce and Haze read Off under Shadow."
+    },
+    {
+      "do": "Click into Window and press the up arrow once: it reads 60% and a window's panes of warm light fall across the set and the card.",
+      "shot": "2026-12-04-set-dressed-with-light-2-window-sc.png"
+    },
+    {
+      "do": "Click into Shimmer and press the up arrow once, to 35%: a soft net of light, like light off water, lies inside the panes.",
+      "shot": "2026-12-04-set-dressed-with-light-3-shimmer-sc.png"
+    },
+    {
+      "do": "Type 40 into Haze: the air on the light's side glows warm, the middle stays clear.",
+      "shot": "2026-12-04-set-dressed-with-light-4-haze-sc.png"
+    },
+    {
+      "do": "Change Angle to 30: the panes swing round and come from the top right, with the shadows."
+    },
+    {
+      "do": "Make it a video (File > New > Video), press play: the panes creep, the shimmer reforms, the haze's motes drift, all slowly.",
+      "shot": "2026-12-04-set-dressed-with-light-effects-sheet.png"
+    },
+    {
+      "do": "Watch the remade reels on the dashboard's Reels page: the glass pane beat and the lit product shot beside the versions with props, and the Photonz reel take 2 with its seven props gone."
+    }
+  ],
+  "evaluate": [
+    "Does the window light read as sun through a window, or as a picture of a window laid over the set?",
+    "Is the shimmer gentle enough at 35%, or still too busy behind a product?",
+    "Do the remade product shots feel more like a professional ad than the ones with the sphere, ring and pills?",
+    "Are four separate rows (Window, Shimmer, Bounce, Haze) the right controls, or would you rather pick one look from a menu?",
+    "Is 60% the right first step for Window on a light set, or should one press land quieter?"
+  ],
+  "rough": [
+    "No mock covers the Light section's rows, so the four new rows follow the existing Light rows: label, value, key diamond in a video.",
+    "Measured bar, each effect alone on a still 1080p set at its first step (1 s apart / one frame's share / words' worst contrast): Window 0.95 levels, 4%, 17.9:1; Shimmer 1.36, 6%, 18.1:1; Bounce 0.27, 7%, 17.4:1; Haze 0.29, 3%, 17.9:1; all four 1.18, 5%, 16.9:1. The references' held seconds span 0.24 to 2.0 levels at their calm end (p10 to p25) with a frame carrying 3 to 7%. Numbers in 2026-12-04-set-dressed-with-light-bar.json, from Scripts/ambient-light-reel.mjs and Scripts/ambient-light-bar.mjs.",
+    "Speed: the 12-piece lit 1080p frame draws in 21 to 23 ms dressed against 19 ms undressed (SceneLightPerfTests), inside 30 fps. On the heavy 40 second Photonz reel a frame takes about 0.86 s dressed against 0.5 s undressed, and a whole export of that reel did not finish in 38 minutes either way: that stall sits in Core Image's surface cache and belongs to an-edit-with-lit-props-exports-at-an-even-pace-f (evidence logged there), so the take 2 remake on the Reels page is its first 12 seconds drawn frame by frame.",
+    "Window light barely shows on a dark set (the Photonz reel's navy, right half of its remake): it brightens what is there by a share, and near black has nothing to brighten. Filed as window-light-shows-on-a-dark-set-not-only-a-ligh.",
+    "Bounce is faint on a near-white set: there is little colour near anything to bounce. It shows best beside a bright or coloured piece.",
+    "The window's panes are one fixed pattern (three across, two down). Blinds, leaves or a single tall window are not offered yet.",
+    "Layer > New Prop still exists for a person who adds one on purpose; nothing in the skill, the agent tool descriptions or the reel scripts suggests it any more. What added props: Scripts/product-shot-reel.mjs (--lit and --solid: sphere, pill, ring, tube), Scripts/lit-scene-reel.mjs (a pink disc and a white pill), the Photonz skill's sizzle recipe (Props bullet, the Props and set scoring line, and the new_prop suggestion in the depth section), and the Photonz reel take 2 script in ~/Movies/Photonz Sizzle Masters/photonz-reel-2/scripts/props.mjs (outside the repo; the reel is remade without them).",
+    "Shimmer falls on the product's own surfaces too, so a screenshot under it carries a faint net of light; at 25 to 35% it reads as light on glass, above that it starts to busy the product. Left as it is; the skill tells agents to keep it at 0.25 to 0.4.",
+    "Reels page: the-set-dressed-with-light-each-effect-on-its-own (sample), glass-pane-beat-props-left-against-light-right, lit-product-shot-props-left-against-light-right and the-photonz-reel-take-2-first-12-s-props-left-against-light- (each with the old props version on the left)."
+  ]
+}

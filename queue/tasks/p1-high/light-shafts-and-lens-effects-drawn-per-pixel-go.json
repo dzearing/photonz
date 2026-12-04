@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.231Z",
-  "updated": "2026-12-04T13:16:37.074Z",
+  "updated": "2026-12-04T17:43:29.564Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.",
@@ -54,6 +54,10 @@
     {
       "t": "2026-12-04T13:16:37.073Z",
       "note": "seq 110 -> 130"
+    },
+    {
+      "t": "2026-12-04T17:43:29.563Z",
+      "note": "Share with the set dressed with light (task the-set-is-dressed-with-light-not-clip-art-shape): Sources/PhotonzRender/SceneAmbience.swift already draws a window gobo through the scene light per depth tier (SceneLighting tiers, shifted by depth * 1/tan(altitude) along the light's away direction) and a haze pass kept off the middle. God rays through the window should reuse its away/tilt and the window mask rather than a second pattern."
     }
   ]
 }

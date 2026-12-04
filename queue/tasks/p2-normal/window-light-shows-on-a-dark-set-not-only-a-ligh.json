@@ -1,0 +1,27 @@
+{
+  "id": "window-light-shows-on-a-dark-set-not-only-a-ligh",
+  "title": "Window light shows on a dark set, not only a light one",
+  "goal": "Sun through a window falls across a light set clearly, but on a dark set (the Photonz reel's navy) it is almost invisible, because it brightens what is there by a share and a near-black surface has nothing to brighten. A person who turns Window on over a dark set should see soft panes of light on it, without the dark words on a light card losing contrast.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 215,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T19:24:52.561Z",
+  "updated": "2026-12-04T19:24:52.564Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found in the-set-is-dressed-with-light-not-clip-art-shape, 2026-12-04. Reel: queue/reels/2026-12-04-the-photonz-reel-take-2-first-12-s-props-left-against-light-.mp4 (right half: window 0.6 on the navy set, panes not visible). Cause: ambient_apply in Sources/PhotonzRender/SceneAmbience.swift multiplies colour by lit = dim + sun*(0.34*window); on c~0.01 linear the change is under a level. A small additive sun term scaled by (1 - c) on surfaces that are not ink, or one tied to the set tier only, are the likely routes.",
+  "acceptance": [
+    "On a #0B0A1F set with Window at 60%, the panes read: mean luminance inside the panes at least 3x that of the room round them in Scripts/ambient-light-reel.mjs style footage",
+    "Dark words on a white card under Window at 100% keep at least 7:1 contrast (SceneAmbienceRenderTests wordsStayLegible)",
+    "The Photonz reel take 2 stretch (first 12 s) remade with window light shows the panes on its set, on the Reels page beside today's"
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T19:24:52.563Z",
+      "note": "created (manual)"
+    }
+  ]
+}

@@ -1,5 +1,41 @@
 [
   {
+    "file": "2026-12-04-the-photonz-reel-take-2-first-12-s-props-left-against-light-.mp4",
+    "title": "The Photonz reel take 2, first 12 s: props (left) against light (right)",
+    "added": "2026-12-04T19:24:29.996Z",
+    "task": "the-set-is-dressed-with-light-not-clip-art-shape",
+    "madeOn": "0.27.0+ main 7c71e1094, Photonz Probe (rendered frame by frame at 15 fps, 1024 wide)",
+    "kind": "after",
+    "notes": "The same document with its seven props deleted and the set dressed by the scene light (window 60, shimmer 20, bounce 30, haze 15). On this dark set the window light barely shows; the motes and shimmer carry it."
+  },
+  {
+    "file": "2026-12-04-lit-product-shot-props-left-against-light-right.mp4",
+    "title": "Lit product shot: props (left) against light (right)",
+    "added": "2026-12-04T19:24:29.942Z",
+    "task": "the-set-is-dressed-with-light-not-clip-art-shape",
+    "madeOn": "0.27.0+ main 7c71e1094, Photonz Probe",
+    "kind": "after",
+    "notes": "Left is the 3 December lit product shot with its props. Right: the same shot, the set dressed with window light, shimmer, bounce and haze instead."
+  },
+  {
+    "file": "2026-12-04-glass-pane-beat-props-left-against-light-right.mp4",
+    "title": "Glass pane beat: props (left) against light (right)",
+    "added": "2026-12-04T19:24:29.894Z",
+    "task": "the-set-is-dressed-with-light-not-clip-art-shape",
+    "madeOn": "0.27.0+ main 7c71e1094, Photonz Probe",
+    "kind": "after",
+    "notes": "Left is this morning's glass pane with the sphere, ring and pills. Right: no props, sun through a window falling across the set and the pane, a slow shimmer at the right edge, a little haze."
+  },
+  {
+    "file": "2026-12-04-the-set-dressed-with-light-each-effect-on-its-own.mp4",
+    "title": "The set dressed with light: each effect on its own",
+    "added": "2026-12-04T18:51:30.098Z",
+    "task": "the-set-is-dressed-with-light-not-clip-art-shape",
+    "madeOn": "0.27.0+ main 7c71e1094, Photonz Probe",
+    "kind": "sample",
+    "notes": "Top row: nothing, Window 60%, Shimmer 50%; bottom: Bounce 50%, Haze 40%, all four. Watch the panes creep, the shimmer reform and the words stay dark."
+  },
+  {
     "file": "2026-12-04-click-it-on-a-rebuilt-editor-two-clicks-each-one-step.mp4",
     "title": "Click It on a rebuilt editor: two clicks, each one step",
     "added": "2026-12-04T16:27:38.204Z",

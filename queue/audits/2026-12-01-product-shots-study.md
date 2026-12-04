@@ -82,3 +82,7 @@ the same shot with no pointer), at each of the two clicks:
 `queue/audits/2026-12-01-product-shot-pointer.json` is the audit. The side by
 side with the reference (reference, before, after; whole frames over close-ups)
 is on the Reels page, private.
+
+## 2026-12-04: props are out
+
+The user rejected row 8 as read: "these weird clip art 3D shapes, the sphere and the weird ring in the corner, and the pills. There's nothing in the professional ads [like that] ... You can create light effects that shimmer, maybe like a subtle sun shining through a window, kind of light bouncing around, ambient effects." The set now takes its atmosphere from the scene light (window, shimmer, bounce, haze) and nothing adds props by default: task `the-set-is-dressed-with-light-not-clip-art-shape`, study in `queue/audits/2026-12-04-set-dressed-with-light-study.md`.

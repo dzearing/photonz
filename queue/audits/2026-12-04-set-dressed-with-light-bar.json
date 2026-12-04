@@ -1,0 +1,178 @@
+[
+  {
+    "video": "none.mp4",
+    "heldSeconds": 30,
+    "second": {
+      "p10": 0,
+      "p25": 0.01,
+      "median": 0.03,
+      "p75": 0.03
+    },
+    "frame": {
+      "median": 0,
+      "p95": 0.01
+    },
+    "smoothness": 0,
+    "words": {
+      "box": [
+        600,
+        470,
+        720,
+        140
+      ],
+      "videoSize": [
+        1920,
+        1080
+      ],
+      "worstContrast": 18.1,
+      "medianContrast": 18.26
+    }
+  },
+  {
+    "video": "window.mp4",
+    "heldSeconds": 30,
+    "second": {
+      "p10": 0.94,
+      "p25": 0.95,
+      "median": 0.95,
+      "p75": 0.97
+    },
+    "frame": {
+      "median": 0.04,
+      "p95": 0.06
+    },
+    "smoothness": 0.04,
+    "words": {
+      "box": [
+        600,
+        470,
+        720,
+        140
+      ],
+      "videoSize": [
+        1920,
+        1080
+      ],
+      "worstContrast": 17.93,
+      "medianContrast": 17.93
+    }
+  },
+  {
+    "video": "shimmer.mp4",
+    "heldSeconds": 30,
+    "second": {
+      "p10": 1.32,
+      "p25": 1.33,
+      "median": 1.36,
+      "p75": 1.37
+    },
+    "frame": {
+      "median": 0.08,
+      "p95": 0.11
+    },
+    "smoothness": 0.06,
+    "words": {
+      "box": [
+        600,
+        470,
+        720,
+        140
+      ],
+      "videoSize": [
+        1920,
+        1080
+      ],
+      "worstContrast": 18.1,
+      "medianContrast": 18.1
+    },
+    "note": "filmed at Shimmer 35%, its default"
+  },
+  {
+    "video": "bounce.mp4",
+    "heldSeconds": 30,
+    "second": {
+      "p10": 0.22,
+      "p25": 0.24,
+      "median": 0.27,
+      "p75": 0.28
+    },
+    "frame": {
+      "median": 0.02,
+      "p95": 0.03
+    },
+    "smoothness": 0.07,
+    "words": {
+      "box": [
+        600,
+        470,
+        720,
+        140
+      ],
+      "videoSize": [
+        1920,
+        1080
+      ],
+      "worstContrast": 17.4,
+      "medianContrast": 17.4
+    }
+  },
+  {
+    "video": "haze.mp4",
+    "heldSeconds": 30,
+    "second": {
+      "p10": 0.21,
+      "p25": 0.22,
+      "median": 0.29,
+      "p75": 0.34
+    },
+    "frame": {
+      "median": 0.01,
+      "p95": 0.02
+    },
+    "smoothness": 0.03,
+    "words": {
+      "box": [
+        600,
+        470,
+        720,
+        140
+      ],
+      "videoSize": [
+        1920,
+        1080
+      ],
+      "worstContrast": 17.93,
+      "medianContrast": 17.93
+    }
+  },
+  {
+    "video": "all.mp4",
+    "heldSeconds": 30,
+    "second": {
+      "p10": 1.03,
+      "p25": 1.07,
+      "median": 1.18,
+      "p75": 1.3
+    },
+    "frame": {
+      "median": 0.06,
+      "p95": 0.09
+    },
+    "smoothness": 0.05,
+    "words": {
+      "box": [
+        600,
+        470,
+        720,
+        140
+      ],
+      "videoSize": [
+        1920,
+        1080
+      ],
+      "worstContrast": 16.86,
+      "medianContrast": 17.04
+    },
+    "note": "filmed at Shimmer 35%, its default"
+  }
+]
