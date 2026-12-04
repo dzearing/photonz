@@ -32,7 +32,8 @@ struct SceneLightKeysTests {
 
     @Test("The light's four numbers are its own values, never a layer's or the camera's")
     func theFourValues() {
-        #expect(MotionProperty.lightProperties == [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength])
+        #expect(MotionProperty.lightProperties == [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
+                                                  .lightWindow, .lightShimmer, .lightBounce, .lightHaze])
         for property in MotionProperty.lightProperties {
             #expect(property.isLight)
             #expect(!property.isCamera)

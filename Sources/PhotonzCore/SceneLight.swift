@@ -40,11 +40,57 @@ public struct SceneLight: Hashable, Codable, Sendable {
     /// 1 for softness and strength). Nil is a light that holds still.
     public var motions: [LayerMotion]?
 
+    // MARK: The set dressed with light
+
+    /// Sun through a window: a soft pattern of a window's panes falling
+    /// across the set and the pieces from where the light comes from, each
+    /// piece catching it shifted by how far it stands off the set, so the
+    /// panes bend over it. 0 (none) to 1.
+    public var window: Double
+    /// Light bounced off glass or water: a caustic shimmer drifting slowly
+    /// over the surfaces. 0 to 1.
+    public var shimmer: Double
+    /// Soft colour each surface picks up from what is near it, the way a
+    /// warm card throws a little of its colour on the wall beside it. 0 to 1.
+    public var bounce: Double
+    /// The air lit: a soft haze from where the light comes from and a few
+    /// out of focus motes drifting through it. 0 to 1.
+    public var haze: Double
+    /// The moment, on the document's clock, this light is drawn at: what
+    /// makes the shimmer and haze drift. Set by `shown(atMS:cycleMS:)` only
+    /// while some ambience is on, so a light without any never learns the
+    /// time, and never written to a file.
+    public var clockMS: Int = 0
+
+    /// Whether any of the four effects is on, now or at any key.
+    public var hasAmbience: Bool {
+        window > 0 || shimmer > 0 || bounce > 0 || haze > 0
+            || (motions ?? []).contains { $0.isOn && $0.property.isAmbience }
+    }
+
+    /// The amount an effect turned on with one step (the panel's switch,
+    /// a set_light with only the effect's name) starts at: enough to read
+    /// on a light set, never enough to take the words under it.
+    public static func onAmount(_ property: MotionProperty) -> Double {
+        switch property {
+        case .lightWindow: 0.6
+        case .lightShimmer: 0.35
+        case .lightBounce: 0.5
+        case .lightHaze: 0.4
+        default: 0
+        }
+    }
+
     public static let standard = SceneLight()
     public static let lowestAltitude: Double = 10
 
     public init(angle: Double = 120, altitude: Double = 60, softness: Double = 0.5,
-                strength: Double = 0.5, shadowColorHex: String = "#000000", motions: [LayerMotion]? = nil) {
+                strength: Double = 0.5, shadowColorHex: String = "#000000", motions: [LayerMotion]? = nil,
+                window: Double = 0, shimmer: Double = 0, bounce: Double = 0, haze: Double = 0) {
+        self.window = window
+        self.shimmer = shimmer
+        self.bounce = bounce
+        self.haze = haze
         self.angle = angle
         self.altitude = altitude
         self.softness = softness
@@ -63,6 +109,10 @@ public struct SceneLight: Hashable, Codable, Sendable {
         case .lightAltitude: .number(altitude)
         case .lightSoftness: .number(softness)
         case .lightStrength: .number(strength)
+        case .lightWindow: .number(window)
+        case .lightShimmer: .number(shimmer)
+        case .lightBounce: .number(bounce)
+        case .lightHaze: .number(haze)
         default: nil
         }
     }
@@ -76,6 +126,10 @@ public struct SceneLight: Hashable, Codable, Sendable {
         case .lightAltitude: lit.altitude = number
         case .lightSoftness: lit.softness = number
         case .lightStrength: lit.strength = number
+        case .lightWindow: lit.window = number
+        case .lightShimmer: lit.shimmer = number
+        case .lightBounce: lit.bounce = number
+        case .lightHaze: lit.haze = number
         default: return self
         }
         return lit.bounded
@@ -85,8 +139,9 @@ public struct SceneLight: Hashable, Codable, Sendable {
     /// key sampled, nothing stored. The keys stay on what comes back, so it
     /// can be asked again.
     public func shown(atMS ms: Int, cycleMS: Int) -> SceneLight {
-        guard let motions, motions.contains(where: \.isOn) else { return self }
         var lit = self
+        if hasAmbience { lit.clockMS = ms }
+        guard let motions, motions.contains(where: \.isOn) else { return lit }
         for motion in motions where motion.isOn && motion.property.isLight {
             lit = lit.applying(motion.value(atMS: ms, cycleMS: cycleMS), for: motion.property)
         }
@@ -110,6 +165,11 @@ public struct SceneLight: Hashable, Codable, Sendable {
         light.altitude = altitude.isFinite ? min(max(altitude, Self.lowestAltitude), 90) : 60
         light.softness = softness.isFinite ? min(max(softness, 0), 1) : 0.5
         light.strength = strength.isFinite ? min(max(strength, 0), 1) : 0.5
+        func share(_ value: Double) -> Double { value.isFinite ? min(max(value, 0), 1) : 0 }
+        light.window = share(window)
+        light.shimmer = share(shimmer)
+        light.bounce = share(bounce)
+        light.haze = share(haze)
         return light
     }
 
@@ -159,7 +219,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
     // MARK: Codable: every key optional
 
     private enum CodingKeys: String, CodingKey {
-        case angle, altitude, softness, strength, shadowColorHex, motions
+        case angle, altitude, softness, strength, shadowColorHex, motions, window, shimmer, bounce, haze
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -170,6 +230,12 @@ public struct SceneLight: Hashable, Codable, Sendable {
         try c.encode(strength, forKey: .strength)
         try c.encode(shadowColorHex, forKey: .shadowColorHex)
         if let motions, !motions.isEmpty { try c.encode(motions, forKey: .motions) }
+        // Only when on, so a light written before the set had any is the
+        // same file it always was.
+        if window != 0 { try c.encode(window, forKey: .window) }
+        if shimmer != 0 { try c.encode(shimmer, forKey: .shimmer) }
+        if bounce != 0 { try c.encode(bounce, forKey: .bounce) }
+        if haze != 0 { try c.encode(haze, forKey: .haze) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -181,6 +247,10 @@ public struct SceneLight: Hashable, Codable, Sendable {
         strength = try c.decodeIfPresent(Double.self, forKey: .strength) ?? standard.strength
         shadowColorHex = try c.decodeIfPresent(String.self, forKey: .shadowColorHex) ?? standard.shadowColorHex
         motions = try c.decodeIfPresent([LayerMotion].self, forKey: .motions)
+        window = try c.decodeIfPresent(Double.self, forKey: .window) ?? 0
+        shimmer = try c.decodeIfPresent(Double.self, forKey: .shimmer) ?? 0
+        bounce = try c.decodeIfPresent(Double.self, forKey: .bounce) ?? 0
+        haze = try c.decodeIfPresent(Double.self, forKey: .haze) ?? 0
     }
 }
 

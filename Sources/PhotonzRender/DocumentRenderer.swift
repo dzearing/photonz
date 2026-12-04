@@ -1507,8 +1507,10 @@ public final class DocumentRenderer: @unchecked Sendable {
         // reaches any of it and draws exactly as it did (`Space3D.swift`).
         // The scene light, where there is one and anything stands in depth
         // to throw a shadow from it (`SceneLighting`).
+        // A light that dresses the set (window light, shimmer, bounce, haze)
+        // lights a flat picture too (`SceneAmbience`).
         let lighting = document.light.flatMap { light in
-            document.isSeenInSpace ? SceneLighting(light: light, unit: contentScale) : nil
+            document.isSeenInSpace || light.hasAmbience ? SceneLighting(light: light, unit: contentScale) : nil
         }
         var output = compositeLayers(document.drawingOrder, origin: .zero,
                                      onto: CIImage(color: .clear).cropped(to: extent),
@@ -1523,6 +1525,9 @@ public final class DocumentRenderer: @unchecked Sendable {
         // each cut to the pieces it lands on.
         if let lighting, let thrown = lighting.shadows(tint: { sceneShadowTint($0, colorHex: $1, opacity: $2) }) {
             output = thrown.composited(over: output)
+        }
+        if let lighting, lighting.light.hasAmbience {
+            output = lighting.ambience(over: output.cropped(to: extent), extent: extent)
         }
         // The canvas defines the document's bounds: layers hanging outside it
         // (e.g. after a canvas-size change) must not grow the rendered frame.

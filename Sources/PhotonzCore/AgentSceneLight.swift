@@ -12,6 +12,11 @@ public struct AgentLightCall: Hashable, Sendable {
     public var softness: Double?
     public var strength: Double?
     public var shadowColorHex: String?
+    /// The set dressed with light, 0 to 1 each (`SceneLight.window`).
+    public var window: Double?
+    public var shimmer: Double?
+    public var bounce: Double?
+    public var haze: Double?
     /// On the video's clock: key each number given at this moment. Left out,
     /// they are the light's own, unkeyed.
     public var atMS: Int?
@@ -20,7 +25,12 @@ public struct AgentLightCall: Hashable, Sendable {
 
     public init(on: Bool? = nil, atMS: Int? = nil, angle: Double? = nil, altitude: Double? = nil,
                 softness: Double? = nil, strength: Double? = nil, shadowColorHex: String? = nil,
+                window: Double? = nil, shimmer: Double? = nil, bounce: Double? = nil, haze: Double? = nil,
                 ease: KeyEase? = nil) {
+        self.window = window
+        self.shimmer = shimmer
+        self.bounce = bounce
+        self.haze = haze
         self.on = on
         self.atMS = atMS
         self.ease = ease
@@ -33,11 +43,13 @@ public struct AgentLightCall: Hashable, Sendable {
 
     var changesAValue: Bool {
         angle != nil || altitude != nil || softness != nil || strength != nil || shadowColorHex != nil
+            || window != nil || shimmer != nil || bounce != nil || haze != nil
     }
 
     /// set_light's words for the four numbers, in the panel's order.
     static let fields: [(field: String, property: MotionProperty)] = [
         ("angle", .lightAngle), ("altitude", .lightAltitude), ("softness", .lightSoftness), ("strength", .lightStrength),
+        ("window", .lightWindow), ("shimmer", .lightShimmer), ("bounce", .lightBounce), ("haze", .lightHaze),
     ]
 
     static func field(of property: MotionProperty) -> String {
@@ -69,6 +81,8 @@ extension PhotonzDocument {
         let values: [(MotionProperty, Double?)] = [
             (.lightAngle, call.angle), (.lightAltitude, call.altitude), (.lightSoftness, call.softness),
             (.lightStrength, call.strength),
+            (.lightWindow, call.window), (.lightShimmer, call.shimmer), (.lightBounce, call.bounce),
+            (.lightHaze, call.haze),
         ]
         for case let (property, number?) in values {
             guard number.isFinite else { return .failure(AgentToolError("set_light: every value is a number.")) }
@@ -109,6 +123,10 @@ extension AgentTools {
                 "softness": ["type": "number", "minimum": 0, "maximum": 1, "description": "How big the light is: 0 crisp shadows, 1 very soft. 0.5 as standard."],
                 "strength": ["type": "number", "minimum": 0, "maximum": 1, "description": "How dark its shadows are. 0.5 as standard."],
                 "shadowColor": ["type": "string", "description": "The colour shadows are tinted, #RRGGBB: a deep tone of the set's colour reads as lit, black as flat."],
+                "window": ["type": "number", "minimum": 0, "maximum": 1, "description": "Sun through a window, 0 to 1: a soft pattern of panes falling across the set and the pieces from the light's angle, bending over pieces that stand forward, drifting slowly. 0.6 reads on a light set. Dress a set with light like this, never with sphere, ring or pill props."],
+                "shimmer": ["type": "number", "minimum": 0, "maximum": 1, "description": "Light bounced off glass or water, 0 to 1: a soft caustic shimmer drifting slowly over the surfaces."],
+                "bounce": ["type": "number", "minimum": 0, "maximum": 1, "description": "Bounced light, 0 to 1: each surface picks up a soft glow of the colours near it."],
+                "haze": ["type": "number", "minimum": 0, "maximum": 1, "description": "The air lit, 0 to 1: a soft haze from the light's side and a few out of focus motes drifting through it, kept off the middle of the frame."],
             ])),
     ]
 
@@ -121,7 +139,9 @@ extension AgentTools {
                                   atMS: args["seconds"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
                                   angle: args["angle"]?.doubleValue,
                                   altitude: args["altitude"]?.doubleValue, softness: args["softness"]?.doubleValue,
-                                  strength: args["strength"]?.doubleValue)
+                                  strength: args["strength"]?.doubleValue,
+                                  window: args["window"]?.doubleValue, shimmer: args["shimmer"]?.doubleValue,
+                                  bounce: args["bounce"]?.doubleValue, haze: args["haze"]?.doubleValue)
         if let word = args["ease"]?.stringValue {
             guard let ease = KeyEase(rawValue: word), ease != .bezier else {
                 return fail("ease is linear, easeIn, easeOut, easeInAndOut or hold.")
@@ -134,7 +154,7 @@ extension AgentTools {
             call.shadowColorHex = hex.uppercased()
         }
         guard call.on != nil || call.changesAValue || call.ease != nil else {
-            return fail("say on, angle, altitude, softness, strength or shadowColor.")
+            return fail("say on, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce or haze.")
         }
         return .success(.setLight(document: document, call: call))
     }
@@ -150,6 +170,11 @@ extension AgentDocumentRead {
         public var softness: Double
         public var strength: Double
         public var shadowColor: String
+        /// The set dressed with light, at the playhead; nil where off.
+        public var window: Double?
+        public var shimmer: Double?
+        public var bounce: Double?
+        public var haze: Double?
         /// Each keyed number, in set_light's words, its keys on the video's
         /// clock. The four numbers above are the light at the playhead.
         public var keyed: [CameraKeyed]?
@@ -159,6 +184,10 @@ extension AgentDocumentRead {
         guard let light = document.light?.bounded else { return nil }
         func value(_ property: MotionProperty) -> Double {
             tidy(document.lightValue(property, atDocumentTimeMS: ms) ?? 0)
+        }
+        func ambient(_ property: MotionProperty) -> Double? {
+            let amount = value(property)
+            return amount > 0 || document.lightKeyCount(property) > 0 ? amount : nil
         }
         let keyed = (light.motions ?? []).filter(\.property.isLight).map { motion in
             CameraKeyed(value: AgentLightCall.field(of: motion.property), keys: motion.keyframes.indices.map { index in
@@ -171,6 +200,8 @@ extension AgentDocumentRead {
         }
         return LightRead(angle: value(.lightAngle), altitude: value(.lightAltitude), softness: value(.lightSoftness),
                          strength: value(.lightStrength), shadowColor: light.shadowColorHex.uppercased(),
+                         window: ambient(.lightWindow), shimmer: ambient(.lightShimmer),
+                         bounce: ambient(.lightBounce), haze: ambient(.lightHaze),
                          keyed: keyed.isEmpty ? nil : keyed)
     }
 }

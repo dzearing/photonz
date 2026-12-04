@@ -770,7 +770,7 @@ enum MotionEntry {
         switch property {
         case .rotation, .shadowDirection, .rotationX, .rotationY, .cameraPerspective,
              .lightAngle, .lightAltitude: "°"
-        case .lightSoftness, .lightStrength: "%"
+        case .lightSoftness, .lightStrength, .lightWindow, .lightShimmer, .lightBounce, .lightHaze: "%"
         case .scale, .opacity, .shadowOpacity, .glowOpacity,
              .cropLeft, .cropTop, .cropRight, .cropBottom,
              .backgroundZoom, .trimStart, .trimEnd, .gradeSaturation, .gradientShift, .pathStart: "%"

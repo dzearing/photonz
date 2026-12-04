@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A product shot pulled apart in depth, made the way an agent makes one,
 // through the MCP bridge on the probe: our own capture of Photonz as a window
-// turned on a pastel set, three pieces floating in front of it at different
+// turned on a pastel set, two of its pieces floating in front of it at different
 // depths, and the camera drifting in. Task
 // `photonz-renders-a-lit-scene-one-light-real-shado`.
 //
@@ -90,9 +90,10 @@ try {
   const pieces = [
     { name: "Prompt card", shape: "rectangle", frame: { x: 360, y: 640, width: 560, height: 150 }, fill: "#FFFFFF", radius: 26, depth: 190 },
     { name: "Generate", shape: "rectangle", frame: { x: 1120, y: 700, width: 260, height: 84 }, fill: "#7C5CFF", radius: 42, depth: 290 },
-    { name: "Chip", shape: "ellipse", frame: { x: 1480, y: 170, width: 150, height: 150 }, fill: "#F7C6E3", radius: 0, depth: 140 },
-    { name: "Tag", shape: "rectangle", frame: { x: 300, y: 210, width: 220, height: 64 }, fill: "#FFFFFF", radius: 32, depth: 110 },
   ];
+  // No disc or pill floating in the set: blank shapes dropped in for
+  // decoration read as clip art (the user, 2026-12-04). Only pieces of the
+  // product stand out of it.
   for (const piece of pieces) {
     const p = await must("add_shape", on({ shape: piece.shape, frame: piece.frame, fill: piece.fill, name: piece.name, ...span }));
     await must("set_layer", on({ layer: idOf(p), depth: piece.depth,

@@ -291,9 +291,15 @@ below; this is the order and the craft.
      shot lands, a piece that becomes the mark, the mark set beside the hero
      rather than centred with a line under it. The centred lockup is one layout
      among many; use it when the idea calls for stillness, not every time.
-   - **Props** come from the product's own shapes (its pins, tiles, flame, cards,
-     icons), lit as solids. A sphere, a pill and a ring dropped into every set is
-     decoration that says nothing about this product.
+   - **No props in the set.** Never float a sphere, ring, pill, tube or block
+     round the product: a person who watches professional ads reads them as clip
+     art, and they pull the eye off the product (the user, 2026-12-04). Give the
+     space its atmosphere from light instead: `set_light` `window` (sun through a
+     window falling across the set and the pieces), `shimmer` (light bounced off
+     glass or water, drifting), `bounce` (colour picked up from what is near) and
+     `haze` (lit air, a few soft motes kept off the middle), each 0 to 1 and slow.
+     A piece that stands out of the set is a piece of the product, never a shape
+     for its own sake.
    - **One device per reel**: a run of one-word cards, a word in a second colour,
      a press with a ring. Pick the one that serves the idea and leave the rest.
    - **The story agrees with itself.** What is typed is what is found; the place
@@ -341,7 +347,7 @@ below; this is the order and the craft.
    | Materials | cards with thickness and a lit edge, glass that is frosted, not flat stickers |
    | Button press | a control that gives or lights under the press |
    | Spring timing | moves that arrive fast and settle, nothing linear, nothing that stops dead |
-   | Props and set | a set with depth (a sweep, soft props made from the product's own shapes) rather than a flat colour |
+   | Set and light | a set with depth and atmosphere from light (a sweep, window light falling across it, a slow shimmer, haze) rather than a flat colour, and no props |
    | Clean UI | the product rebuilt as clean pieces, clutter hidden, words big enough to read |
    | Pacing | the shape above: busiest in the build, the reveal on the hit, a long quiet end |
    | Type | four words at most, readable over what is behind it, placed and moving with the picture |
@@ -410,9 +416,13 @@ for these, each a technique that works on any footage:
    the further forward it stands, so leave the pieces' own drop shadows off.
    The light keys like the camera: `set_light` `seconds` 0 `angle` 150, then
    `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps.
-   `set_camera` `focus` (a depth) and `blur` soften what is far from it. Rounded
-   props for the set (pill, tube, ring, sphere, block) are `run_command` `new_prop`
-   with `kind`: a shape lit as a solid, lifted 40 points, light switched on. Any
+   `set_camera` `focus` (a depth) and `blur` soften what is far from it. The same
+   light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
+   across the set and bends them over every piece standing forward, `shimmer`
+   0.25 to 0.4 a drifting caustic of light off glass or water, `bounce` 0.3 to 0.5
+   the colours of what is near, `haze` 0.2 to 0.4 lit air at the edges. They key
+   with `seconds` like the angle, and keep the words over them legible. That is
+   the set's atmosphere; never add props to it. Any
    shape, word or picture becomes a lit solid with `run_command` `add_effect` `kind`
    `material`, then `set_effect` `finish` (matte, glossy, frosted) and `roundness`
    in points (-1 curves the whole shorter half: a circle becomes a sphere).

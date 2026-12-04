@@ -10,11 +10,11 @@
 //   node Scripts/product-shot-reel.mjs <out-folder> --plate    no pointer, for the bar to subtract
 //   node Scripts/product-shot-reel.mjs <out-folder> --after --capture <png>
 //   node Scripts/product-shot-reel.mjs <out-folder> --lit      --after in the scene look: one light the
-//                                                          window and props cast from, rounded props,
-//                                                          depth of field, the light swinging a little
-//   node Scripts/product-shot-reel.mjs <out-folder> --solid    --lit with real geometry: every prop a plain
-//                                                          shape extruded into a bevelled solid (extrude),
-//                                                          and the headline under the window extruded too
+//                                                          window casts from, the set dressed with that
+//                                                          light (window, shimmer, bounce, haze; never
+//                                                          props), depth of field, the light swinging
+//   node Scripts/product-shot-reel.mjs <out-folder> --solid    the same as --lit (it once added extruded
+//                                                          props, which are gone)
 //   node Scripts/product-shot-reel.mjs <out-folder> --lit --glass   the window made a pane of glass
 //                                                          (add_effect glass): a lit edge, rim and sheen
 //   ...add --swing-in to turn the window the reference's way, its right edge toward the camera
@@ -141,50 +141,17 @@ try {
   }
 
   // The scene look: one light from the top left, its shadows a deep tone
-  // of the set, swinging a little as the shot plays; rounded props standing
-  // in the set behind and in front of the window, each lit as a solid.
-  const props = [
-    { kind: "sphere", frame: { x: 30, y: 40, width: 220, height: 220 }, fill: "#B9A6FF", depth: 60, finish: "glossy" },
-    { kind: "pill", frame: { x: 1480, y: 860, width: 380, height: 124 }, fill: "#FFC8E4", depth: 260, finish: "matte" },
-    // A ring's colour is its band, its stroke.
-    { kind: "ring", frame: { x: 1620, y: 70, width: 230, height: 230 }, stroke: "#9FB4FF", depth: 40, finish: "frosted" },
-    { kind: "tube", frame: { x: 40, y: 600, width: 96, height: 380 }, fill: "#FFD9A8", depth: 30, finish: "matte" },
-  ];
-  // With --solid each prop is a plain shape pushed back into a block: real
-  // geometry with sides and a rounded bevel, lit by the same light. A bevel
-  // of half the depth makes a fully rounded pebble; a ring is a stroked ellipse.
-  const solids = {
-    sphere: { shape: "ellipse", block: 150, bevel: 75, finish: "gloss", turn: { tip: 20, swing: -30 } },
-    pill: { shape: "rectangle", cornerRadius: 62, block: 120, bevel: 40, finish: "matte", turn: { tip: -10, swing: 28 } },
-    ring: { shape: "ellipse", strokeWidth: 44, block: 60, bevel: 14, finish: "metal", turn: { tip: 30, swing: 40 } },
-    tube: { shape: "rectangle", cornerRadius: 48, block: 96, bevel: 44, finish: "gloss", turn: { tip: 8, swing: -35 } },
-  };
-  async function addSolid(prop) {
-    const how = solids[prop.kind];
-    const paint = prop.stroke ? { stroke: prop.stroke, strokeWidth: how.strokeWidth } : { fill: prop.fill };
-    const made = await must("add_shape", on({ shape: how.shape, frame: prop.frame, ...paint,
-      ...(how.cornerRadius ? { cornerRadius: how.cornerRadius } : {}), seconds: 0, lengthSeconds: LENGTH, name: prop.kind }));
-    const id = idOf(made);
-    await must("extrude", on({ layer: id, depth: how.block, bevel: how.bevel, finish: how.finish }));
-    await must("set_layer", on({ layer: id, depth: prop.depth, ...how.turn }));
-  }
-  async function addProps(nearer) {
-    for (const prop of props.filter((p) => (p.depth > 150) === nearer)) {
-      if (solid) { await addSolid(prop); continue; }
-      await must("run_command", on({ command: "new_prop", arguments: { kind: prop.kind } }));
-      const read = await must("read_document", on({}));
-      const id = read.selected?.[0]?.id;
-      if (!id) throw new Error(`new_prop ${prop.kind} picked nothing`);
-      const paint = prop.stroke ? { stroke: prop.stroke } : { fill: prop.fill };
-      await must("set_layer", on({ layer: id, ...prop.frame, ...paint, depth: prop.depth, name: prop.kind }));
-      await must("set_effect", on({ layer: id, effect: 0, finish: prop.finish }));
-    }
-  }
+  // of the set, swinging a little as the shot plays, and the set dressed
+  // with that light rather than with props: sun through a window falling
+  // across the set and the window, a slow shimmer, colour bounced off the
+  // pieces and a little haze. No sphere, ring, pill or tube floats in it:
+  // the user called those distracting clip art no professional ad uses
+  // (2026-12-04, task the-set-is-dressed-with-light-not-clip-art-shape).
   if (lit) {
     await must("set_light", on({ on: true, altitude: 50, softness: 0.5, strength: 0.85, shadowColor: "#3B2380" }));
     await must("set_light", on({ seconds: 0, angle: 128 }));
     await must("set_light", on({ seconds: LENGTH, angle: 112, ease: "easeInAndOut" }));
-    await addProps(false);
+    await must("set_light", on({ window: 0.5, shimmer: 0.25, bounce: 0.4, haze: 0.2 }));
   }
 
   // The window: our capture, rounded, lifted on a soft coloured shadow, turned.
@@ -195,8 +162,7 @@ try {
     ...(lit ? { depth: windowDepth } : { shadow: { radius: 46, x: 0, y: 34, color: "#4B2C9A", opacity: 0.28 } }),
     tip, swing: swingFrom, name: "Window" }));
   if (lit) {
-    await addProps(true);
-    // Sharp on the window, the props behind and in front of it softer.
+    // Sharp on the window, the set behind it softer.
     await must("set_camera", on({ focus: 140, blur: 3 }));
   }
   if (glass) {

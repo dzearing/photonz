@@ -9,7 +9,12 @@ struct LightInspector: View {
     @Environment(EditorState.self) private var editorState
 
     static let sectionHelp = "Layers moved forward in depth cast shadows from this light onto the layers "
-        + "behind them. Angle and Altitude are where it shines from."
+        + "behind them. Angle and Altitude are where it shines from. Window, Shimmer, Bounce and Haze dress "
+        + "the set with light from the same side, drifting slowly."
+
+    static let ambience: [(title: String, property: MotionProperty)] = [
+        ("Window", .lightWindow), ("Shimmer", .lightShimmer), ("Bounce", .lightBounce), ("Haze", .lightHaze),
+    ]
 
     var body: some View {
         let light = editorState.document?.light
@@ -46,6 +51,12 @@ struct LightInspector: View {
                 }
                 .frame(minHeight: 24)
                 .playtestField("Light Shadow")
+                // The set dressed with light instead of props: off until a
+                // step up turns one on at an amount that reads.
+                ForEach(Self.ambience, id: \.property) { row in
+                    LightValueRow(title: row.title, property: row.property, suffix: "%",
+                                  floor: 0, ceiling: 100, step: 5, percent: true, offWhenNought: true)
+                }
             }
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
@@ -65,6 +76,9 @@ private struct LightValueRow: View {
     let ceiling: CGFloat?
     let step: Double
     var percent = false
+    /// Reads Off at nought, and a step up from there turns it on at the
+    /// amount that reads (`SceneLight.onAmount`): one step, not twelve.
+    var offWhenNought = false
     @State private var isHovering = false
 
     /// As the box shows it: degrees, or a percentage.
@@ -97,14 +111,18 @@ private struct LightValueRow: View {
                 Color.clear.frame(width: 18, height: 18)
             }
             PanelNumberField(
-                showing: .number(SpaceRowText.text(value)),
+                showing: offWhenNought && value <= 0 ? .standIn("Off") : .number(SpaceRowText.text(value)),
                 label: title,
-                suffix: suffix,
+                suffix: offWhenNought && value <= 0 ? nil : suffix,
                 width: .flexible(least: 60),
                 floor: floor,
                 ceiling: ceiling,
                 playtest: (title, "Light"),
                 stepEach: { direction, coarse in
+                    if offWhenNought, value <= 0, direction > 0 {
+                        set(SceneLight.onAmount(property) * 100)
+                        return
+                    }
                     set(value + Double(direction) * (coarse ? step * 3 : step))
                 },
                 spell: { SpaceRowText.text(Double($0)) },
@@ -114,7 +132,7 @@ private struct LightValueRow: View {
                     return nil
                 })
                 .frame(maxWidth: .infinity)
-                .panelReadout(SpaceRowText.text(value))
+                .panelReadout(offWhenNought && value <= 0 ? "Off" : SpaceRowText.text(value))
                 .playtestField("Light \(title) Value")
         }
         .frame(minHeight: 24)

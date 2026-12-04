@@ -147,6 +147,13 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     case lightAltitude
     case lightSoftness
     case lightStrength
+    /// The set dressed with light (`SceneLight.window` and the rest): how
+    /// much window light, shimmer, bounced colour and haze, 0 to 1. Keyed on
+    /// the light like its first four.
+    case lightWindow
+    case lightShimmer
+    case lightBounce
+    case lightHaze
     /// The five values of its colour grade (`ColorGradeEffect`): warmer or
     /// cooler, greener or more magenta, brighter in stops, punchier, and how
     /// colourful as a percent. Saturation is offered on every picture, the
@@ -206,6 +213,10 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .lightAltitude: "Light altitude"
         case .lightSoftness: "Light softness"
         case .lightStrength: "Light strength"
+        case .lightWindow: "Light window"
+        case .lightShimmer: "Light shimmer"
+        case .lightBounce: "Light bounce"
+        case .lightHaze: "Light haze"
         case .gradeTemperature: "Temperature"
         case .gradeTint: "Tint"
         case .gradeExposure: "Exposure"
@@ -267,7 +278,15 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
 
     /// The four values the scene light keys, in the order its section lists
     /// them.
-    public static let lightProperties: [MotionProperty] = [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength]
+    public static let lightProperties: [MotionProperty] =
+        [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength] + ambienceProperties
+
+    /// The four effects that dress the set with light, in the order the
+    /// Light section lists them.
+    public static let ambienceProperties: [MotionProperty] = [.lightWindow, .lightShimmer, .lightBounce, .lightHaze]
+
+    /// One of the effects that dress the set with light.
+    public var isAmbience: Bool { Self.ambienceProperties.contains(self) }
 
     /// One of the scene light's values, which a layer never carries either.
     public var isLight: Bool { Self.lightProperties.contains(self) }
@@ -481,7 +500,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .cameraPerspective, .cameraDepth, .cameraX, .cameraY:
             // The camera's, never a layer's (`SceneCamera.current`).
             return nil
-        case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength:
+        case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze:
             // The scene light's (`SceneLight.current`).
             return nil
         case .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation:
@@ -528,7 +548,9 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
              let (.rotationY, .number(degrees)), let (.cameraPerspective, .number(degrees)),
              let (.lightAngle, .number(degrees)), let (.lightAltitude, .number(degrees)):
             return "\(MotionNumber.text(degrees))°"
-        case let (.lightSoftness, .number(share)), let (.lightStrength, .number(share)):
+        case let (.lightSoftness, .number(share)), let (.lightStrength, .number(share)),
+             let (.lightWindow, .number(share)), let (.lightShimmer, .number(share)),
+             let (.lightBounce, .number(share)), let (.lightHaze, .number(share)):
             return "\(MotionNumber.text(share * 100))%"
         case let (.cropLeft, .number(percent)), let (.cropTop, .number(percent)),
              let (.cropRight, .number(percent)), let (.cropBottom, .number(percent)),
@@ -1678,7 +1700,8 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             return LayerMotion(property: property, from: .number(now), to: .number(to),
                                timing: MotionTiming(startMS: 0, durationMS: 4000),
                                curve: .easeInOut, repeats: plays)
-        case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength:
+        case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze:
             // The light swinging slowly round the set: a quarter turn of
             // angle, or a little higher, softer or darker.
             let now = if case let .number(number) = current ?? .number(0) { number } else { 0.0 }
