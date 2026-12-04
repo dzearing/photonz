@@ -266,6 +266,7 @@ private struct EffectRowView: View {
             // reaches for, the curve is the fine tuning.
             MaterialFinishRow(row: row)
             MaterialRoundnessRow(row: row)
+            MaterialThicknessRow(row: row)
         }
     }
 }
@@ -705,24 +706,38 @@ private struct MotionBlurEffectRow: View {
     }
 }
 
-/// What a material is made of: three finishes, each lit by the scene light.
+/// What a material is made of: four finishes, each lit by the scene light.
+/// A dropdown rather than segments, since four exclusive choices is past
+/// what a row of segments holds legibly (UX-PATTERNS §4).
 private struct MaterialFinishRow: View {
     @Environment(EditorState.self) private var editorState
     let row: LayerEffectRow
+    static let help = "Matte, Glossy, Frosted, or Glass: a thick pane once turned in space"
 
     var body: some View {
         let materials = editorState.layerStyleSelection.materials(at: row.index)
         let ids = materials.layerIDs
-        EffectChoiceRow(
-            name: "Finish",
-            reading: materials.reading { $0.materialEffect(at: row.index)?.finish ?? .glossy },
-            otherwise: .glossy,
-            options: [.init(.matte, MaterialFinish.matte.title, help: "Shaded by the light, no shine"),
-                      .init(.glossy, MaterialFinish.glossy.title, help: "Shaded, with a bright highlight"),
-                      .init(.frosted, MaterialFinish.frosted.title, help: "Milky glass with a lit rim")],
-            isEnabled: !ids.isEmpty) { new in
-                editorState.setMaterialFinish(at: row.index, ids: ids, to: new)
-            }
+        let reading = materials.reading { $0.materialEffect(at: row.index)?.finish ?? .glossy }
+        let shown = reading.isMixed ? LayerStyleSelection.mixedText : (reading.value ?? .glossy).title
+        HStack(alignment: .center, spacing: ColorPartLayout.spacing) {
+            Text("Finish")
+                .panelRowName()
+                .frame(width: ColorPartLayout.nameWidth, alignment: .leading)
+            VideoKit.Dropdown(
+                label: "Finish",
+                value: shown,
+                valueStyle: reading.isMixed ? MixedLook.style : nil,
+                help: Self.help,
+                choices: .picking(MaterialFinish.allCases,
+                                  current: reading.isMixed ? nil : reading.value,
+                                  title: \.title) { new in
+                    editorState.setMaterialFinish(at: row.index, ids: ids, to: new)
+                })
+                .frame(maxWidth: .infinity)
+                .disabled(ids.isEmpty)
+                .panelHelp(Self.help)
+                .playtestControl("Finish", detail: reading.isMixed ? "mixed" : shown)
+        }
     }
 }
 
@@ -743,6 +758,25 @@ private struct MaterialRoundnessRow: View {
                          },
                          range: Self.range) { style, v in
             style.updateMaterialEffect(at: index) { $0.roundness = min(max(v, 0), Self.range.upperBound) }
+        }
+    }
+}
+
+/// How thick the layer stands once it is turned in space: the edge a turned
+/// pane shows. Left to the finish it reads what the finish draws: none,
+/// except on Glass, which arrives with its thickness written down.
+private struct MaterialThicknessRow: View {
+    @Environment(EditorState.self) private var editorState
+    let row: LayerEffectRow
+
+    var body: some View {
+        let materials = editorState.layerStyleSelection.materials(at: row.index)
+        let index = row.index
+        let range = MaterialEffect.thicknessRange
+        LayerStyleSlider(layerIDs: materials.layerIDs, label: "Thickness",
+                         reading: materials.number { $0.materialEffect(at: index)?.thickness ?? 0 },
+                         range: range) { style, v in
+            style.updateMaterialEffect(at: index) { $0.thickness = min(max(v, range.lowerBound), range.upperBound) }
         }
     }
 }

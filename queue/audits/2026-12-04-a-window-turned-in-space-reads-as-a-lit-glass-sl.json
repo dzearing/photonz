@@ -1,0 +1,31 @@
+{
+  "feature": "A turned window as a lit pane of glass",
+  "epic": "video-sizzle",
+  "summary": "Pick a picture or a window screenshot, choose Glass from the Effects plus menu, and once it is turned in space it reads as a thick pane caught in the scene light: a pale lit edge along the sides that come toward you, a thin bright rim and a soft sheen across its face, all moving with a keyed tip or swing.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures come from glass-pane-walk (real window captures) and from the lit product shot made with Scripts/product-shot-reel.mjs --lit --swing-in, before and with --glass; the bar is read with Scripts/glass-slab-bar.mjs.",
+  "switched": {},
+  "try": [
+    { "do": "On a new picture, draw a dark rectangle the size of a window (R, then drag), and give it a Corner Radius of 20.", "shot": "2026-12-04-glass-pane-1-flat-card-sc.png" },
+    { "do": "Turn it in space: in the 3D controls, tip it 12 and swing it -20, so its lower and right edges come toward you." },
+    { "do": "Click + on the Effects header and choose Glass.", "shot": "2026-12-04-glass-pane-2-glass-sc.png" },
+    { "do": "Look at the lower and right edges of the card: a pale glass edge as thick as the turn shows, a thin bright line along its top, and a soft diagonal streak across its face." },
+    { "do": "Swing it the other way (swing 24, tip -8) and watch the edge come round to the left and top, brightest on the side facing the light.", "shot": "2026-12-04-glass-pane-3-swung-back-sc.png" },
+    { "do": "Drag the Thickness slider in the Material row from 48 toward 120 and back, and set Tip and Swing to 0: square on, the edge disappears." },
+    { "do": "Watch the product shot reels on the Reels page: the flat card, then the same shot in Glass, then both beside the Designer reference (this Mac only).", "shot": "2026-12-04-glass-pane-product-shot-before-after-sheet.png" }
+  ],
+  "evaluate": [
+    "Does the turned window now read as a thick piece of glass rather than a flat card with a shadow?",
+    "Is the edge the right thickness for a product shot (about 20 px at 1080 on the product shot), or should Glass arrive thicker or thinner?",
+    "Is the sheen across the face strong enough to notice but quiet enough not to wash out a screenshot's own colours?",
+    "Is Glass in the Effects plus menu where you would look for it, or would you rather pick it from a right-click on the layer as well?"
+  ],
+  "rough": [
+    "No mock covers this surface: the look is judged against the Designer reference in queue/audits/2026-12-01-product-shots-study.md, not a mock page.",
+    "The bar, measured on the lit product shot turned the reference's way (Scripts/glass-slab-bar.mjs): lit edge 83% of the 20 px band along the lower and near edges against 48% for the flat card, and a sheen of 9.1 levels across the dark face against -1.6. The bar is an edge of at least 75% and a sheen of at least 5 levels, which the flat card fails. The task's own words (\"lighter than the card face\") could not tell glass from a light set behind a dark window, so the band also has to be unlike the set just past it.",
+    "The thickness is drawn the way a long lens sees it, along the face's own direction, not from the camera's exact place: with the default 45 degree camera, an exact slab the size of a window shows no side at all until it is turned past about 18 degrees, and product shots turn less than that.",
+    "The face itself stays opaque: the Designer window is translucent frosted glass you can see the set through, and ours is a solid screenshot with a glass edge. Making the face see-through is a different look (background blur behind a lifted screenshot) that this task did not take on.",
+    "Finish in the Material row is now a dropdown instead of segments, since four choices is past what a segmented row holds (UX-PATTERNS §4).",
+    "The selection outline and the hit area are still the face's own; the edge strip outside it does not take a click.",
+    "Cost: Glass adds about 3 to 4 ms to a 1080p frame (6.4 ms against 3.2 ms flat, debug build, swing changing every frame)."
+  ]
+}

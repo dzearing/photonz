@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-04-product-shot-the-window-as-a-lit-pane-of-glass.mp4",
+    "title": "Product shot: the window as a lit pane of Glass",
+    "added": "2026-12-04T14:46:38.201Z",
+    "task": "a-window-turned-in-space-reads-as-a-lit-glass-sl",
+    "madeOn": "0.27.0 main + this task, probe",
+    "kind": "after",
+    "notes": "Same shot with add_effect glass on the window: watch the pale edge down its right side and along its foot, and the soft streak across the dark panel, both moving with the swing"
+  },
+  {
+    "file": "2026-12-04-product-shot-the-window-as-a-flat-card-before-glass.mp4",
+    "title": "Product shot: the window as a flat card (before Glass)",
+    "added": "2026-12-04T14:46:38.150Z",
+    "task": "a-window-turned-in-space-reads-as-a-lit-glass-sl",
+    "madeOn": "0.27.0 main + this task, probe",
+    "kind": "before",
+    "notes": "The lit product shot with the window turned right edge toward the camera: a flat card, no edge, no sheen"
+  },
+  {
     "file": "2026-12-04-the-same-take-cut-to-45-s-by-playing-bars-again-hit-on-0-33.mp4",
     "title": "The same take cut to 45 s by playing bars again, hit on 0:33",
     "added": "2026-12-04T12:19:20.168Z",

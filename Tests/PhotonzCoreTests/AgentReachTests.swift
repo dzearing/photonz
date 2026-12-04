@@ -230,8 +230,8 @@ struct AgentReachTests {
         CompositingInspector.swift › Masked by | set_mask.maskedBy
         CompositingInspector.swift › slider: LayerStyleSlider(layerIDs: selection.layerIDs) | set_mask.key
         EffectsListInspector.swift › Amount | set_effect.amount
-        EffectsListInspector.swift › Finish | set_effect.finish
         EffectsListInspector.swift › Roundness | set_effect.roundness
+        EffectsListInspector.swift › Thickness | set_effect.thickness
         EffectsListInspector.swift › Follows | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
         EffectsListInspector.swift › Kind | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
         EffectsListInspector.swift › Offset | set_layer.shadow

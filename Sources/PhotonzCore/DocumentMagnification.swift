@@ -159,9 +159,10 @@ extension LayerEffect {
         // ...and a grade is a change of colour, at any size.
         case .colorGrade:
             return self
-        // A material's curve is a length; its finish is not.
+        // A material's curve and thickness are lengths; its finish is not.
         case .material(var material):
             material.roundness = material.roundness.map { $0 * Double(scale) }
+            material.thickness = material.thickness.map { $0 * Double(scale) }
             return .material(material)
         }
     }

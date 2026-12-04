@@ -1,0 +1,118 @@
+{
+  "out": "/tmp/photonz-playtest/glass-pane-walk",
+  "seed": "A window turned in space as a lit pane of glass, at Next defaults with no flag changed (task a-window-turned-in-space-reads-as-a-lit-glass-sl). On a lavender set under one light from the top left, a dark window-sized card is tipped back 12 degrees and swung 20 the other way, so its lower and right edges come toward the viewer. Before: a flat card. Then the Effects plus menu's Glass row, picked with the card selected, makes it a pane: a lit edge along its lower and right sides as thick as the turn shows, a thin bright rim and a soft sheen across its face. The Effects list reads Material, Finish Glass, with Roundness and Thickness written down for this card. Swinging it the other way brings the edge round to its left side.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1600,
+      "canvasHeight": 900,
+      "width": 1440,
+      "height": 920
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1600, \"height\": 900}, \"fill\": \"#E9E3FB\", \"name\": \"Set\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"on\": true, \"angle\": 128, \"altitude\": 50, \"softness\": 0.5, \"strength\": 0.6, \"shadowColor\": \"#3B2380\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 330, \"y\": 170, \"width\": 940, \"height\": 580}, \"fill\": \"#26252C\", \"cornerRadius\": 20, \"name\": \"Window\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"tip\": 12, \"swing\": -20}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "1-flat-card",
+      "note": "the turned window before: a flat dark card with a shadow, no edge, no sheen"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-flat-card"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Add Effect",
+      "choose": "@glass"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "reveal",
+      "control": "Finish"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expect",
+      "control": "Finish",
+      "reads": "Glass",
+      "in": "Material"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Finish",
+      "at": [
+        "centre",
+        "start",
+        "end"
+      ]
+    },
+    {
+      "do": "describe",
+      "stage": "2-glass",
+      "note": "Glass from the plus: a lit pale edge along the lower and right sides, a thin bright rim and a soft diagonal sheen; the Effects list shows Material with Finish Glass, Roundness and Thickness"
+    },
+    {
+      "do": "panel",
+      "stage": "2-glass"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-glass"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"tip\": -8, \"swing\": 24}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "3-swung-back",
+      "note": "swung the other way: the edge has come round to the top and left, the side facing the light the brightest"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-swung-back"
+    }
+  ]
+}

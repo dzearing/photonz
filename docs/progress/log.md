@@ -24068,3 +24068,12 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Fixed (core, LayerMotion/DocumentTime movedTree): a position key on a piece inside a grown group was measured from the grown copy, so the piece jumped by the growth's distance. Found as a Macro after a Turntable losing its panel. Tests in MotionScaleTests and ShotCompositionTests.
 - Measured: `Scripts/pieces/variety.mjs`. Take 1: longest look-alike run 17 (6 in its features), median step 0.99. 40 s recut on a still backdrop: run 2, median 5.95.
 - Next: the reel itself (titles, music, end card over these shots) is the-photonz-reel-the-app-builds-itself-out-of-fl.
+
+## 2026-12-04 — A turned window as a lit pane of glass
+
+- New Material finish **Glass** (`MaterialFinish.glass`) and a **Glass** row in the Effects plus menu (`AddableEffect.glass`), which arrives with its bevel and thickness written down for the layer (`MaterialEffect.settled(forBox:)`). Material gains `thickness` (points; nil is the finish's own: a twelfth of the short side for Glass, none for the rest), with a Thickness slider in the Material row; Finish is now a dropdown (four choices).
+- `GlassSlab` (core): the sides a turned pane shows, pushed back along the face's own direction (a long lens's view; the eye-exact prism shows nothing at product-shot angles with the 45 degree camera), each lit by the scene light. `GlassSlabDrawing` (render) fills them with Core Graphics under the turned picture, in `DocumentRenderer.slabbed`, before the shadow.
+- The Material kernel now lights through the turn in space (`MaterialEffect.lightDirection(_:layerRotationDegrees:turn:)`) for every finish, and Glass adds a sheen whose place slides with the turn (`GlassSlab.sheenCentre`).
+- Agents: `add_effect kind glass`, `set_effect thickness`, read_document reads it.
+- Bar: `Scripts/glass-slab-bar.mjs` on `Scripts/product-shot-reel.mjs --lit --glass --swing-in`: edge 83% vs 48% flat, sheen 9.1 vs -1.6 levels. Walk: `glass-pane-walk`. Cost about 3 to 4 ms per 1080p frame.
+- Open: the reference's face is see-through frosted glass; ours stays opaque.

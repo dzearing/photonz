@@ -742,7 +742,17 @@ extension EditorState {
         guard !ids.isEmpty else { return }
         stylePreview = nil
         discardDragPreview()
-        perform { _ = $0.updateMaterialEffect(layerIDs: ids, at: index) { $0.finish = finish } }
+        perform { document in
+            for id in ids {
+                // A pane gets its bevel and thickness written down for its own
+                // box, so the sliders read what is drawn.
+                let box = document.layer(id: id)?.frame.size ?? .zero
+                _ = document.updateMaterialEffect(layerIDs: [id], at: index) {
+                    $0.finish = finish
+                    $0 = $0.settled(forBox: box)
+                }
+            }
+        }
         rememberStyleDefault(of: ids)
     }
 

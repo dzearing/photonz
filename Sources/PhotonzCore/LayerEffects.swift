@@ -743,12 +743,23 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
     /// Last: it changes what the layer is made of rather than adding to it,
     /// and it is for pieces set on a lit scene.
     case material
+    /// A Material already in its Glass finish: the one press that makes a
+    /// turned screenshot a thick pane caught in the light (`GlassSlab`). Its
+    /// own entry because "make this window glass" is what a person setting
+    /// up a product shot reaches for, and Material, then Glass, is two.
+    case glass
 
     public var id: String { rawValue }
 
     /// What the plus menu calls it: the same word the row will wear, so what
-    /// you asked for and what arrives are named the same thing.
-    public var title: String { kind.title }
+    /// you asked for and what arrives are named the same thing. Glass arrives
+    /// as a Material row reading Glass.
+    public var title: String {
+        switch self {
+        case .glass: return MaterialFinish.glass.title
+        default: return kind.title
+        }
+    }
 
     /// The plus row a scripted walk asked for by steady name: `@border` is the
     /// row that adds a border, whatever that row is currently called.
@@ -758,7 +769,7 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
     /// that adds an effect and then sets it up never writes the word once
     /// (`PlaytestSteadyName`). Nil for a name no kind answers to.
     public static func steadyNamed(_ written: String) -> AddableEffect? {
-        allCases.first { PlaytestSteadyName.matches(written, steady: [$0.kind.rawValue]) }
+        allCases.first { PlaytestSteadyName.matches(written, steady: [$0.rawValue]) }
     }
 
     /// The row it becomes once added.
@@ -771,7 +782,7 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         case .grain: return .grain
         case .motionBlur: return .motionBlur
         case .colorGrade: return .colorGrade
-        case .material: return .material
+        case .material, .glass: return .material
         }
     }
 
@@ -786,6 +797,7 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         case .motionBlur: return "Smooths fast moves on video"
         case .colorGrade: return "Warms, cools, brightens or saturates the picture"
         case .material: return "Lights the layer as a rounded solid"
+        case .glass: return "A thick pane of glass, lit, once turned in space"
         }
     }
 
@@ -810,6 +822,9 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         // Glossy, because its highlight is the clearest sign that the light
         // has caught a solid.
         case .material: return .material(MaterialEffect())
+        // Clear glass, its thickness the finish's own, so a window turned in
+        // space shows its edge the moment it arrives.
+        case .glass: return .material(MaterialEffect(finish: .glass))
         }
     }
 }
@@ -1189,6 +1204,11 @@ extension PhotonzDocument {
                     if fillsCanvas { ring.position = .inside }
                     ring.paint = BorderInk.standingOut(from: fill ?? (fillsCanvas ? edges[id] : nil))
                     arriving = .border(ring)
+                }
+                // A pane arrives with its bevel and thickness worked out for
+                // this layer, so its sliders read what is drawn.
+                if case .material(let material) = arriving {
+                    arriving = .material(material.settled(forBox: target.frame.size))
                 }
                 // Through the layer, never through the list: a name worn by an
                 // effect below the new one has to come down a place with it

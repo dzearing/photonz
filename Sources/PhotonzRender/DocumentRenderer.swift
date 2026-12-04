@@ -1820,7 +1820,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                               outline: followedOutline(of: layer, contentScale: contentScale,
                                                        store: store),
                               scale: contentScale, borders: layer.ringedBorders)
-        image = materialShaded(image, layer: layer, in: document)
+        image = materialShaded(image, layer: layer, in: document, turn: space?.turn.m)
         // Blurring a group blurs the card it makes — surface, corner and ring
         // as one — and its halo escapes the group's box the way its shadow
         // does. A group is always a drawn thing, never a photograph.
@@ -1864,7 +1864,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         if let space {
             guard let placed = placedInSpace(image, space, canvasHeight: height,
                                              fadesEdges: true) else { return nil }
-            image = placed
+            image = slabbed(placed, layer: layer, space: space, canvasHeight: height, in: document)
         }
         let silhouette = image
         image = shadowed(image, glows: layer.style.paintedGlows,
@@ -2701,7 +2701,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                               outline: followedOutline(of: layer, contentScale: contentScale,
                                                        store: store),
                               scale: contentScale, borders: layer.ringedBorders)
-        image = materialShaded(image, layer: layer, in: document)
+        image = materialShaded(image, layer: layer, in: document, turn: space?.turn.m)
 
         // Style: blur, after the paint rather than before it, so the softness
         // takes the whole layer — what it draws, its rounded corner and its
@@ -2776,7 +2776,8 @@ public final class DocumentRenderer: @unchecked Sendable {
         if let space, !facesCamera {
             guard let placed = placedInSpace(image, space, canvasHeight: document.canvasSize.height,
                                              fadesEdges: !isPhoto) else { return nil }
-            image = placed
+            image = slabbed(placed, layer: layer, space: space, canvasHeight: document.canvasSize.height,
+                            in: document)
         }
 
         // The stand-in stops here: all it is for is the shape a shadow falls
@@ -4493,12 +4494,37 @@ extension DocumentRenderer {
     /// it draws at, so its frame and the material's curve are in pixels. A
     /// document with no light lights its solids from the light's starting
     /// place, the top left, and casts nothing.
-    func materialShaded(_ image: CIImage, layer: Layer, in document: PhotonzDocument) -> CIImage {
+    func materialShaded(_ image: CIImage, layer: Layer, in document: PhotonzDocument,
+                        turn: Matrix3? = nil) -> CIImage {
         guard let material = layer.style.material else { return image }
         return MaterialShading.shaded(image, material: material, light: document.light ?? .standard,
                                       boxPoints: layer.frame.size, pixelsPerPoint: 1,
                                       rotation: layer.transform.rotation,
                                       flipHorizontal: layer.transform.flipHorizontal,
-                                      flipVertical: layer.transform.flipVertical)
+                                      flipVertical: layer.transform.flipVertical,
+                                      turn: turn)
+    }
+
+    /// A layer wearing a Material with a thickness, once turned in space:
+    /// its turned picture laid over the sides the turn brings toward the
+    /// camera (`GlassSlab`, `GlassSlabDrawing`), each lit by the document's
+    /// light. Taken straight after the turn and before the shadow, so the
+    /// pane casts as one thick thing. Square on, or with no thickness, the
+    /// picture is untouched.
+    func slabbed(_ image: CIImage, layer: Layer, space: SpacePlacement, canvasHeight: CGFloat,
+                 in document: PhotonzDocument) -> CIImage {
+        guard let material = layer.style.material else { return image }
+        let box = space.box
+        let thickness = material.thickness(forBox: box.size)
+        guard thickness > 0.01 else { return image }
+        let pivot = CGPoint(x: box.midX + pivotOffset(of: layer).x, y: box.midY + pivotOffset(of: layer).y)
+        let flat = layer.transform.isIdentity ? .identity : layer.transform.affineTransform(around: pivot)
+        let radii = layer.style.cornerRadii
+        let radius = (radii.topLeft + radii.topRight + radii.bottomRight + radii.bottomLeft) / 4
+        guard let shape = GlassSlab.shape(box: box, radius: radius, thickness: thickness, flat: flat,
+                                          turn: space.turn, projection: space.projection,
+                                          light: document.light ?? .standard),
+              let sides = GlassSlabDrawing.sides(shape, canvasHeight: canvasHeight) else { return image }
+        return image.composited(over: sides)
     }
 }

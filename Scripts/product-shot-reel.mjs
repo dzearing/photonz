@@ -15,6 +15,9 @@
 //   node Scripts/product-shot-reel.mjs <out-folder> --solid    --lit with real geometry: every prop a plain
 //                                                          shape extruded into a bevelled solid (extrude),
 //                                                          and the headline under the window extruded too
+//   node Scripts/product-shot-reel.mjs <out-folder> --lit --glass   the window made a pane of glass
+//                                                          (add_effect glass): a lit edge, rim and sheen
+//   ...add --swing-in to turn the window the reference's way, its right edge toward the camera
 //
 // Writes <out>/<before|after>.mp4 and <out>/<before|after>.json (where the
 // clicks are, in canvas points and seconds, for the bar to measure).
@@ -39,7 +42,10 @@ const capture = captureAt >= 0 ? args[captureAt + 1]
   : path.join(os.homedir(), "Movies/Photonz Sizzle Masters/product-shots/ours/photonz-ask.png");
 const out = path.resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--capture") ?? "/tmp/product-shot");
 mkdirSync(out, { recursive: true });
-const label = plate ? "plate" : solid ? "solid" : lit ? "lit" : after ? "after" : "before";
+const glass = args.includes("--glass");
+const swingIn = args.includes("--swing-in");
+const label = (plate ? "plate" : solid ? "solid" : lit ? "lit" : after ? "after" : "before")
+  + (glass ? "-glass" : "") + (swingIn ? "-swing-in" : "");
 
 const bridge = spawn(path.join(repo, "Scripts/photonz-mcp.sh"), [], {
   env: { ...process.env, PHOTONZ_APP: "probe" },
@@ -83,7 +89,9 @@ const W = 1920, H = 1080, LENGTH = 4.2;
 const capW = 2560, capH = 1680, drawnW = lit ? 1240 : 1400, k = drawnW / capW, drawnH = capH * k;
 const box = { x: (W - drawnW) / 2, y: (H - drawnH) / 2 + 10, width: drawnW, height: drawnH };
 // The window drifts a little as the shot plays, the way the reference's camera does.
-const swingFrom = 22, swingTo = 14, tip = 12;
+// --swing-in turns it the way the Designer reference does: the right edge
+// toward the camera, so its right side and lower edge show their thickness.
+const swingFrom = swingIn ? -22 : 22, swingTo = swingIn ? -14 : 14, tip = 12;
 // Two clicks: into the prompt, then the send button (capture pixels).
 const spots = [
   { seconds: 1.25, x: 2255, y: 555 },
@@ -191,6 +199,10 @@ try {
     // Sharp on the window, the props behind and in front of it softer.
     await must("set_camera", on({ focus: 140, blur: 3 }));
   }
+  if (glass) {
+    // One press: the window becomes a pane of glass lit by the scene light.
+    await must("run_command", on({ command: "add_effect", arguments: { kind: "glass", layers: [win] } }));
+  }
   await must("set_keys", on({ layer: win, property: "rotationY", keys: [
     { seconds: 0, value: swingFrom, curve: "Ease in out" }, { seconds: LENGTH, value: swingTo }] }));
 
@@ -230,6 +242,7 @@ try {
   await must("export", on({ format: "mp4", path: file }), 590_000);
   writeFileSync(path.join(out, `${label}.json`), JSON.stringify({
     label, width: W, height: H, lengthSeconds: LENGTH, capture, clicks, pointer,
+    window: { box, tip, swingFrom, swingTo, depth: windowDepth, cornerRadius: 22 },
   }, null, 2));
   console.log(`wrote ${file}`);
 } catch (error) {
