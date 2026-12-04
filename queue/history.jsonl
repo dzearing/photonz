@@ -21384,3 +21384,12 @@
 {"t":"2026-12-04T10:27:20.742Z","ev":"task_note","id":"re-mocking-the-app-for-an-ad-hero-compositions-t"}
 {"t":"2026-12-04T10:27:20.824Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-04T10:27:24.267Z","ev":"task_done","id":"re-mocking-the-app-for-an-ad-hero-compositions-t","from":"in_progress","note":"Compose Shot now frames the content in the middle of a screen (not sidebars or chips), Macro frames picked words, and an agent's shot cuts on motion ('lasting'). Fixed a core bug where keyed pieces in a grown group jumped. The 40 s recut of the Photonz reel's features passes the variety bar (look-alike run 2 vs take 1's 17, median step 5.95 vs 0.99), on the Reels page beside take 1; skill recipe updated. Verified: 25 ShotComposition tests + 2 new MotionScale tests, full Scripts/test.sh green, compose-shot-walk ok with 10 window captures, frames checked on all three captures. Commit 2d2929f07."}
+{"t":"2026-12-04T10:38:14.705Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-04T10:40:31.491Z","ev":"slice_pass","walks":34,"passed":32,"failed":2,"seconds":602,"of":1243,"couldNotRun":0,"timedOut":false,"rotating":true,"from":801,"to":829,"moved":28}
+{"t":"2026-12-04T10:40:31.694Z","ev":"task_started","id":"music-comes-as-stems-drums-bass-chords-lead-and","title":"Music comes as stems: drums, bass, chords, lead and more on their own lanes, so parts can be dropped, brought in, reused and mixed to fit the cut","priority":"p1-high"}
+{"t":"2026-12-04T10:41:00.977Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-04T11:20:58.582Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-04T11:20:58.664Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-04T11:20:58.745Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-04T11:20:58.825Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
+{"t":"2026-12-04T11:21:15.364Z","ev":"task_pending","id":"music-comes-as-stems-drums-bass-chords-lead-and","from":"in_progress","note":"Pass 4 shipped (910adb04e): the reel plan is played with the drums as their own part; drums 3 to 8 dB further back in the open, checks within one of before; 5 blind pairs on the Listen page. Acceptance 2 (until the ear answers), 5, 6 and 8 still open."}
