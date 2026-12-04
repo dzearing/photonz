@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-04T06:45:54.472Z",
+  "updated": "2026-12-04T10:27:20.823Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -71,6 +71,10 @@
     {
       "t": "2026-12-04T06:45:54.471Z",
       "note": "USER NOTE 2026-12-04: 'also the 3d text at the end looks so stupid and amateur. is there a way to make it feel more professional'. [0:28-0:40] the gloss-extruded black-weight gradient Photonz. For take 2, do not use extruded gradient type: end on a crisp flat wordmark (semibold, real tracking, one colour) revealed by light and motion, 3 s or less, until 3d-words-and-end-cards-that-look-designed-not-li lands its looks."
+    },
+    {
+      "t": "2026-12-04T10:27:20.822Z",
+      "note": "Compose Shot now recuts the three feature shots with real variety (queue/reels/2026-12-04-compose-shot-recut-...mp4, built by Scripts/pieces/compose-reel.mjs on take 1's captures): measure = macro then title_room on the General form, titles = spotlight/macro on '@Theme', music = macro on '@Drums' then flat_lay. Use these with 'lasting' for take 3's feature beats and lay the titles and music over them."
     }
   ],
   "started": "2026-12-04T03:39:45.298Z",

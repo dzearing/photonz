@@ -21374,3 +21374,13 @@
 {"t":"2026-12-04T07:33:42.034Z","ev":"task_note","id":"re-mocking-the-app-for-an-ad-hero-compositions-t"}
 {"t":"2026-12-04T07:33:42.137Z","ev":"task_walks","id":"re-mocking-the-app-for-an-ad-hero-compositions-t","walks":["compose-shot-walk"]}
 {"t":"2026-12-04T07:33:42.209Z","ev":"task_pending","id":"re-mocking-the-app-for-an-ad-hero-compositions-t","from":"in_progress","note":"Slice landed: study, nine compositions as one-step actions with their own camera, sharpness and grid measured, reel and skill. Open: Macro on real clips, card choice on whole windows, a fair variety measure, the Photonz reel recut (see log)."}
+{"t":"2026-12-04T07:34:44.379Z","ev":"task_started","id":"re-mocking-the-app-for-an-ad-hero-compositions-t","title":"Re-mocking the app for an ad: hero compositions that redesign the screen for the shot, not one explode-and-tilt move every time","priority":"p1-high"}
+{"t":"2026-12-04T07:35:14.040Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-04T10:27:20.336Z","ev":"task_note","id":"re-mocking-the-app-for-an-ad-hero-compositions-t"}
+{"t":"2026-12-04T10:27:20.420Z","ev":"task_note","id":"re-mocking-the-app-for-an-ad-hero-compositions-t"}
+{"t":"2026-12-04T10:27:20.503Z","ev":"task_note","id":"re-mocking-the-app-for-an-ad-hero-compositions-t"}
+{"t":"2026-12-04T10:27:20.582Z","ev":"task_note","id":"re-mocking-the-app-for-an-ad-hero-compositions-t"}
+{"t":"2026-12-04T10:27:20.663Z","ev":"task_note","id":"re-mocking-the-app-for-an-ad-hero-compositions-t"}
+{"t":"2026-12-04T10:27:20.742Z","ev":"task_note","id":"re-mocking-the-app-for-an-ad-hero-compositions-t"}
+{"t":"2026-12-04T10:27:20.824Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-04T10:27:24.267Z","ev":"task_done","id":"re-mocking-the-app-for-an-ad-hero-compositions-t","from":"in_progress","note":"Compose Shot now frames the content in the middle of a screen (not sidebars or chips), Macro frames picked words, and an agent's shot cuts on motion ('lasting'). Fixed a core bug where keyed pieces in a grown group jumped. The 40 s recut of the Photonz reel's features passes the variety bar (look-alike run 2 vs take 1's 17, median step 5.95 vs 0.99), on the Reels page beside take 1; skill recipe updated. Verified: 25 ShotComposition tests + 2 new MotionScale tests, full Scripts/test.sh green, compose-shot-walk ok with 10 window captures, frames checked on all three captures. Commit 2d2929f07."}

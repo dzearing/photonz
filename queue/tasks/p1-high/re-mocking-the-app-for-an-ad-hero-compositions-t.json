@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 2,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T05:49:52.146Z",
-  "updated": "2026-12-04T07:33:42.208Z",
+  "updated": "2026-12-04T10:27:24.266Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04, on the Photonz reel take 1: 'I think your blow up the ui algorithm isn't great - it's super repetitive and doesn't really re-mock the ux in a way that is presentable like a sizzle reel ad. I want commercial grade ads that feel creative, novel, innovative, inspiring.'\n\nChecked on queue/reels/2026-12-04-the-photonz-reel-take-1-...mp4 at 2 fps: assembly 0 to 14.5 s and all three feature shots hold the same three-quarter tilted whole window with a title to the left. Built so far (done): Rebuild as Pieces (words as text, about 95 percent), Pull Apart (cards then rows peel forward), the lit scene, the pointer. Pending that helps: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70). Traps: no stored layouts for any one app (memory: no hardcoded generated content), compositions are general techniques over whatever pieces a screen has; do not just add more explode variants. The Photonz reel (the-photonz-reel-the-app-builds-itself-out-of-fl) is the first user.",
@@ -65,10 +65,43 @@
     {
       "t": "2026-12-04T07:33:42.207Z",
       "note": "Slice landed: study, nine compositions as one-step actions with their own camera, sharpness and grid measured, reel and skill. Open: Macro on real clips, card choice on whole windows, a fair variety measure, the Photonz reel recut (see log)."
+    },
+    {
+      "t": "2026-12-04T07:34:44.371Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T10:27:20.334Z",
+      "note": "Reproduced the four open items on the probe with take 1's captures (/tmp frames per composition): the automatic subject was the Measurements sidebar on redline, the inspector on stems and a 'Safe areas' chip on the editor; Macro centred an empty panel because it only looked at top-level words."
+    },
+    {
+      "t": "2026-12-04T10:27:20.418Z",
+      "note": "Fixed: subject choice favours content in the middle of the screen (log2 richness, edge x0.3, distance from the middle, fill, chips and strips out while real cards remain); mostly empty panels framed on their contents; Macro frames picked words inside a card, capped at 4x. Checked on all three captures: redline picks the General form, stems the Ready card."
+    },
+    {
+      "t": "2026-12-04T10:27:20.501Z",
+      "note": "Found and fixed a core bug: a position key on a piece inside a group grown by a scale key was measured from the grown copy (LayerMotion/DocumentTime movedTree), so Macro after Turntable lost the inspector off frame. Reproduced in the probe (removing the panel's keys brought it back) and in MotionScaleTests; fixed by handing each child its drawn self."
+    },
+    {
+      "t": "2026-12-04T10:27:20.580Z",
+      "note": "Chose cutting on motion (camera still moving at the cut when compose_shot is told 'lasting') over settle-then-cut because every settled tail measured as 3 or more look-alike frames; a person's menu shot still settles."
+    },
+    {
+      "t": "2026-12-04T10:27:20.661Z",
+      "note": "Variety measured fairly (Scripts/pieces/variety.mjs, still backdrop): take 1 longest look-alike run 17 (6 in its features 18.5-30.5 s), median step 0.99; the 40 s recut of the three features (9 shots, no two consecutive alike) run 2, median 5.95. Pictures looked at: every per-composition frame on all three captures, the recut's 2 fps sheet, the before/after strip. Recut on the Reels page; audit 2026-12-04-hero-compositions.json updated."
+    },
+    {
+      "t": "2026-12-04T10:27:20.740Z",
+      "note": "Left rough (log only, under the bar): the two title shots both show the tall inspector at similar sizes because a 3200 px capture in 1080p caps growth at 1.67x; Stack and the closing Line Up are small because the captures rebuild into small cards; the editor capture rebuilds with no card for its canvas, so its automatic subject is the inspector; stacking order still cannot be keyed. The recut has no titles or music: that is the reel's own task (folded there)."
+    },
+    {
+      "t": "2026-12-04T10:27:24.264Z",
+      "note": "Compose Shot now frames the content in the middle of a screen (not sidebars or chips), Macro frames picked words, and an agent's shot cuts on motion ('lasting'). Fixed a core bug where keyed pieces in a grown group jumped. The 40 s recut of the Photonz reel's features passes the variety bar (look-alike run 2 vs take 1's 17, median step 5.95 vs 0.99), on the Reels page beside take 1; skill recipe updated. Verified: 25 ShotComposition tests + 2 new MotionScale tests, full Scripts/test.sh green, compose-shot-walk ok with 10 window captures, frames checked on all three captures. Commit 2d2929f07."
     }
   ],
-  "started": "2026-12-04T06:27:01.196Z",
+  "started": "2026-12-04T07:34:44.370Z",
   "walks": [
     "compose-shot-walk"
-  ]
+  ],
+  "completed": "2026-12-04T10:27:24.265Z"
 }
