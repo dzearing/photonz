@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T18:44:33.850Z",
-  "updated": "2026-12-04T14:54:36.258Z",
+  "updated": "2026-12-04T15:12:33.537Z",
   "deps": [
     "photonz-renders-a-lit-scene-one-light-real-shado"
   ],
@@ -85,7 +85,27 @@
     {
       "t": "2026-12-04T14:54:36.257Z",
       "note": "USER NOTE 2026-12-04 on the reel 'glass pane beside the designer references': ours 'is very very vanilla. It just simply turns ... the UI is very far away ... weird clip art 3D shapes, the sphere and the weird ring in the corner, and the pills ... very distracting'. Seen at 6 fps: two thirds of our frame is an empty white canvas and the UI is small in the side panel. Remake this task's after shot with: real content on the canvas (never an empty canvas as the hero), the camera close enough that the glass edge and the UI both read, and no props (sphere, ring, pills). The click choreography and the props replacement are filed as a-click-is-a-performance-the-pointer-dances-and and the-set-is-dressed-with-light-not-clip-art-shape; do not build them here."
+    },
+    {
+      "t": "2026-12-04T15:11:36.629Z",
+      "note": "owns these walks: glass-pane-walk"
+    },
+    {
+      "t": "2026-12-04T15:11:52.119Z",
+      "note": "left rough: the Designer window's face is translucent frosted glass (the set shows through it); ours stays an opaque screenshot with a glass edge. Not filed: a different look from this task's thickness, edge light and sheen, and it is in the audit's rough list for the user to react to."
+    },
+    {
+      "t": "2026-12-04T15:11:52.197Z",
+      "note": "Pictures looked at: walk 1-flat-card (flat, no edge), 2-glass (pale edge lower and right, top rim, diagonal streak), 3-swung-back (edge moved to the left and top, sheen moved); product shot 2 s frames and close-ups (about 20 px glass edge down the right side against none on the flat card); before/after contact sheet (edge in every frame of the after column). Bar: edge 83% vs 48% flat, sheen 9.1 vs -1.6 levels."
+    },
+    {
+      "t": "2026-12-04T15:12:33.535Z",
+      "note": "Glass: a fourth Material finish and a Glass row in the Effects plus menu (one press, at Next defaults); turned in space it shows a pale lit edge along the sides toward the camera (GlassSlab + GlassSlabDrawing), a rim and a sheen lit through the turn; Thickness slider; agents use add_effect kind glass and set_effect thickness. Verified: 17 Glass unit and render tests, full Scripts/test.sh green, glass-pane-walk green with 3 real captures (plus a pointer click on the Finish dropdown), props walk green. Bar on the lit product shot (Scripts/glass-slab-bar.mjs): edge 83% vs 48% flat, sheen 9.1 vs -1.6 levels. Before, after and Designer side-by-side reels on the Reels page; audit queue/audits/2026-12-04-a-window-turned-in-space-reads-as-a-lit-glass-sl.json. Commit 7e494cacf."
     }
   ],
-  "started": "2026-12-04T14:04:32.578Z"
+  "started": "2026-12-04T14:04:32.578Z",
+  "walks": [
+    "glass-pane-walk"
+  ],
+  "completed": "2026-12-04T15:12:33.536Z"
 }
