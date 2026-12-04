@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:09:41.516Z",
-  "updated": "2026-12-03T18:47:12.808Z",
+  "updated": "2026-12-04T03:37:46.258Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on the probe (main 634fe9f0f): new_video d1 8 s; add_clip queue/audits/2026-12-02-rebuild-live-0-settings-shot.png seconds 0 lengthSeconds 8; run_command rebuild_as_pieces {layers:[clip]}; run_command pull_apart {layers:[group], seconds:1}; put_back_together seconds 5; set_light on; watch_video {document:d1} -> 33 problems like '\"Capture Shortcuts\" is hard to read over what is behind it at 4.00 s: 1.0:1 at its worst (bar 4.5:1).' The frame at 4 s (queue/audits/2026-12-03-sizzle-eval-contrast-false-alarm-4s.png) shows Capture Shortcuts white on the dark panel. Six of seven builders in the sizzle eval hit the same lines and had to judge by eye; their guess was that each lifted word is measured against its own copy on the plate underneath. Found by a-sizzle-reel-skill-how-an-agent-plans-paces-and.",
@@ -67,6 +67,10 @@
     {
       "t": "2026-12-03T18:47:12.806Z",
       "note": "watch_video now reads each rebuilt word in place inside its turned set (VideoWatch.lettersAlone), reads small type at export size or 2x in the box round its letters, and no longer judges words that arrive with their picture against the beat. Repro on the probe: white labels 1.0 -> 10 to 12:1; what stays flagged is real (light-dimmed grey, a label over a lilac button). Unit tests in VideoWatchTests and TypeContrastInPlaceTests; full suite green; commit 8dcea41de."
+    },
+    {
+      "t": "2026-12-04T03:37:46.257Z",
+      "note": "Seen again 2026-12-03 on the Photonz reel (~/Movies/Photonz Sizzle Masters/photonz-reel-1/watch.json): watch_video listed 47 'hard to read' lines, all rebuilt UI words over their own UI, e.g. \"Changes\" 1.1:1 and \"Save\" 2.4:1 at 20.50 s on a Save Changes button that reads white on blue in the frame (queue/audits/2026-12-03-photonz-reel-3-redline.png), and \"20s\" 1.0:1 at 24.50 s. These sets were pulled apart or sit in a turned, scaled group, which may be what the fix does not cover. Not filed: I could not show a word that is really unreadable."
     }
   ],
   "walks": [],

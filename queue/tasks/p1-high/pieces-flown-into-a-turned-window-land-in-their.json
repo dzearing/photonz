@@ -1,0 +1,28 @@
+{
+  "id": "pieces-flown-into-a-turned-window-land-in-their",
+  "title": "Pieces flown into a turned window land in their slots and never nudge the window",
+  "goal": "When an agent or a person keys the parts of a taken-apart screen to fly in and land inside a window that is itself turned and scaled, small parts land a row or more away from where they belong, and the whole window shifts a few pixels the moment a corner part starts moving. Every part should land exactly in its slot and the window should stay still.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 327.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T03:37:22.141Z",
+  "updated": "2026-12-04T03:37:22.144Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-03 building the Photonz reel (~/Movies/Photonz Sizzle Masters/photonz-reel-1/scripts/assemble.mjs, first version). 1) Small rebuilt pieces (the tool bar Box 25, title clips Box 27/20/19, Aurora Box 17) with keys on position, depth, opacity, rotation and rotationX/Y (pivot at their centre), all ending at 0 at their landing time, inside group editor pieces (scale 84, rotation 0 at 16.4 s) were drawn below and outside their slots: queue/audits/2026-12-03-photonz-reel-gap-pieces-land-off-slot.png (title clips below the timeline, tool bar a row low over the transport). read_document showed their keyed positions correct. Workaround that worked: wrap each piece in a group with a full-frame invisible copy of the plate, so every mover is a 1920x1080 box. 2) With those holders, watch_video found jumps at 11.03 s (change 1.05) and 11.53 s (2.18): frame diff showed the whole window region moving at the exact moments the Close and Zoom pieces started their flights (t0, offsets up and left of the window). A 5760x3240 transparent bounds layer removed the jumps (so the group box and its pivot were moving) but tripped a-turned-window-stays-on-screen-when-the-camera; final workaround: those corner pieces fly with 60 x 40 pt offsets only. Also: set_keys says position is the top left of the box, but after the bounds layer moved the box to (-1920,-1080) the old position keys still drew the window in place, so position acts as an offset.",
+  "acceptance": [
+    "A small piece inside a scaled and turned group, keyed with position, depth and rotation that end at zero, is drawn exactly where it sits with no keys (pixel diff under 1 px at its edges)",
+    "A piece in a group starting to move outside the group box does not move the rest of the group: watch_video on the Photonz reel build without the workarounds reports no jump at 11.03 or 11.53 s",
+    "Covered by a unit test in PhotonzRender"
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T03:37:22.143Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": []
+}

@@ -21335,3 +21335,17 @@
 {"t":"2026-12-04T02:48:03.805Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
 {"t":"2026-12-04T02:48:03.881Z","ev":"task_walks","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","walks":["make-music-genre-menu-walk"]}
 {"t":"2026-12-04T02:48:34.088Z","ev":"task_pending","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","from":"in_progress","note":"Pass 1 shipped (1c1a3de04): 48-entry catalog in nine families with search, per-entry mastering from measured references, seamless soundscape loops, list_music_genres, audit and map, Listen round up. Open: preview in the picker (acc. 5), layers on stems lanes (acc. 4, needs music-comes-as-stems-drums-bass-chords-lead-and), the user's grades on the round (acc. 6), tonal balance outliers (forest, wind, piano sub)."}
+{"t":"2026-12-04T02:49:10.454Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
+{"t":"2026-12-04T03:36:58.603Z","ev":"task_created","id":"a-turned-window-stays-on-screen-when-the-camera","priority":"p1-high","title":"A turned window stays on screen when the camera pushes in close"}
+{"t":"2026-12-04T03:37:01.141Z","ev":"task_created","id":"a-turned-window-stays-on-screen-when-the-camera-2","priority":"p1-high","title":"A turned window stays on screen when the camera pushes in close"}
+{"t":"2026-12-04T03:37:04.838Z","ev":"task_dropped","id":"a-turned-window-stays-on-screen-when-the-camera-2","from":"pending","note":"duplicate filed by mistake; a-turned-window-stays-on-screen-when-the-camera is the real one"}
+{"t":"2026-12-04T03:37:22.145Z","ev":"task_created","id":"pieces-flown-into-a-turned-window-land-in-their","priority":"p1-high","title":"Pieces flown into a turned window land in their slots and never nudge the window"}
+{"t":"2026-12-04T03:37:22.263Z","ev":"task_created","id":"pull-apart-works-on-a-set-you-have-already-turne","priority":"p2-normal","title":"Pull Apart works on a set you have already turned, and says why when it cannot"}
+{"t":"2026-12-04T03:37:22.383Z","ev":"task_created","id":"group-works-on-a-single-layer-including-one-insi","priority":"p2-normal","title":"Group works on a single layer, including one inside a group"}
+{"t":"2026-12-04T03:37:28.617Z","ev":"task_note","id":"a-finished-edit-goes-out-at-4k-changing-a-video"}
+{"t":"2026-12-04T03:37:28.688Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-04T03:37:36.937Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-04T03:37:46.259Z","ev":"task_note","id":"watching-a-reel-judges-a-rebuilt-word-against-th"}
+{"t":"2026-12-04T03:38:35.217Z","ev":"task_walks","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","walks":[]}
+{"t":"2026-12-04T03:38:35.289Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-04T03:38:35.362Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 1 posted as a sample at 2.4 of the 3.5 bar; 4K and the bar still open (see log)"}

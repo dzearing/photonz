@@ -1,0 +1,39 @@
+{
+  "feature": "The Photonz reel, take 1: the app builds itself out of flying pieces",
+  "epic": "video-sizzle",
+  "summary": "A 40 second reel of Photonz made in Photonz: 22 real pieces of the editor fly in from depth on the beat and assemble the window, it turns to camera on the music's hit, then three features (measure, titles, music with stems) each get a turned, taken-apart shot with the pointer, and the name ends it as a lit 3D solid. It scores 2.4 against the bar of 3.5, so it is posted as a sample, not as the finished reel.",
+  "setup": "Watch it on the Reels page ('The Photonz reel, take 1'). Made on Photonz Probe at main 4b9e573e2 through the agent tools only, no switch changed. The edit, captures and build scripts are in ~/Movies/Photonz Sizzle Masters/photonz-reel-1 (reel.photonz opens in Photonz Dev with File > Open). Storyboard: queue/audits/2026-12-03-photonz-reel.storyboard.json.",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play 'The Photonz reel, take 1: the app builds itself, then three features' with sound on.", "shot": "2026-12-03-photonz-reel-sheet.png" },
+    { "do": "Watch 0 to 3 s: the tool bar alone in the dark, then the camera pulls back as the panels arrive.", "shot": "2026-12-03-photonz-reel-0-hook.png" },
+    { "do": "Watch 2.5 to 12.5 s: each panel, clip and button lands on a beat; listen for the bass at 6.5 and the drums at 10.5.", "shot": "2026-12-03-photonz-reel-1-assembly.png" },
+    { "do": "Watch 13.5 to 16 s: one beat of quiet, then the window turns to face you on the hit.", "shot": "2026-12-03-photonz-reel-2-reveal.png" },
+    { "do": "Watch 18.5 to 26.5 s: the redline screen comes apart in depth, then the same window pose becomes the titles shot and its Title card lifts out.", "shot": "2026-12-03-photonz-reel-3-redline.png" },
+    { "do": "Watch 26.5 to 30.5 s: the Chords, Bass and Drums lanes lift as you hear each one come in.", "shot": "2026-12-03-photonz-reel-5-music.png" },
+    { "do": "Watch the end: the name rises as a lit solid and 'Make it move.' comes in under it.", "shot": "2026-12-03-photonz-reel-6-end.png" }
+  ],
+  "evaluate": [
+    "Does the build (2.5 to 12.5 s) read as the app being built in front of you, or as debris drifting into place?",
+    "Is the reveal on the hit at 14.5 s a moment, or does the window just straighten?",
+    "Do the three feature shots each say one thing at a glance, or is the dark editor UI too small to read at reel size?",
+    "Does hearing each stem come in as its lane lifts (27 to 29 s) land for you?",
+    "Should the next take simplify the captures (bigger type, fewer rows) before anything else?"
+  ],
+  "rough": [
+    "Scored before posting, 0 to 5, on the nine ingredients of queue/audits/2026-12-01-product-shots-study.md plus pacing and type: pointer 4, tilt and camera 4, depth of field 0, light 2, materials 2, button press 1, spring timing 4, props and set 1, clean UI 2, pacing 3.5, type 3. Average 2.4; the bar is 3.5 with no line under 3. The judge's best brand reference on the board sits above 4. So this is a sample and the task stays open.",
+    "Depth of field is 0: the camera's focus is one depth, so it blurred the turned window's own text; turned off. Folded into a-camera-for-the-whole-edit-drift-push-in-whip-p.",
+    "Light and materials are low: one light, cast shadows only from lifted cards, no sheen or slab thickness on the window. Covered by a-window-turned-in-space-reads-as-a-lit-glass-sl.",
+    "Props and set: a drawn violet glow is the whole set. Props ship (Layer > New Prop) and I did not use them; the next take builds props from Photonz's own shapes (its tool icons, the clip bars). My shortfall, not a gap.",
+    "No 4K export: Resize Image on the edit misplaces every keyed move. Folded into a-finished-edit-goes-out-at-4k-changing-a-video; only 1080p30 exists.",
+    "The opening opens on the window flat and scaled, not a camera push, because a turned window near the camera vanishes. Filed as a-turned-window-stays-on-screen-when-the-camera.",
+    "Every flying piece had to be wrapped in a full-window invisible group to land in its slot, and the corner pieces fly with small offsets so the window does not jump. Filed as pieces-flown-into-a-turned-window-land-in-their.",
+    "Pull Apart refused the turned redline set with a wrong reason, so the turn was keyed after it. Filed as pull-apart-works-on-a-set-you-have-already-turne. Group refused a single layer: group-works-on-a-single-layer-including-one-insi.",
+    "Captures are the real dark editor with small type; nothing was simplified, so the clean UI line scores 2. A sample idea for the next take, logged on the task.",
+    "The titles shot shows a title picked with its 3072 wide selection box running into the inspector; it is what the app draws, but it reads as noise.",
+    "Originality, measured with queue/bin/reel-refs.mjs: ours 100%, reference 0%, brand 0%, page 0%, lines from a reference 0 of 4, bar PASS. No brand footage, music or layouts were used.",
+    "Measured with watch_video on the final edit: no blank frames, no hitches, -13.8 LUFS, peak -0.4 dB, the hit lands on the reveal (14.51 s, lift 3.9 dB), the ending rings out. Every headline is up 2 s or more. Its 47 contrast warnings are all rebuilt UI words over their own UI (logged on watching-a-reel-judges-a-rebuilt-word-against-th).",
+    "Handovers in order: continue, assemble, light, zoomThrough, match, cutOnAction, light, cut. Not the habit order the skill warns about; one piece carries (the tool bar seeds the build) and one screen assembles into the next.",
+    "No mock covers a reel's frames; the floor here is the sizzle recipe and the board."
+  ]
+}

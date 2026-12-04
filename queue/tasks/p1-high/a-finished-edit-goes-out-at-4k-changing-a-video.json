@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:13:26.580Z",
-  "updated": "2026-12-03T13:37:19.334Z",
+  "updated": "2026-12-04T03:37:28.616Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 in the sizzle benchmark (probe, main 0cd452d1c): d1 built at 1920x1080 with a full-frame backdrop shape, a blurred glow ellipse and framed recordings keyed with crop/scale/position; run_command resize_image {width:3840,height:2160}; video_frame at 9 s shows the backdrop still 1920x1080 in the top-left quarter and the framed clip at its old keyed place (picture: queue/audits/2026-11-28-sizzle-benchmark/resize-image-on-a-video.png). Undo restored it. export size only offers full/1080p/720p/480p. Workaround used: the Ghoztty reel was built on a 3840x2160 canvas from the start. Note 3456-wide Retina recordings filling a 4K frame are upscaled about 3x and look soft; that is a footage limit, not this task. Found by an-agent-makes-a-sizzle-reel-of-a-real-app-end-t.",
@@ -55,6 +55,10 @@
     {
       "t": "2026-12-03T13:37:19.333Z",
       "note": "seq 220 -> 230"
+    },
+    {
+      "t": "2026-12-04T03:37:28.615Z",
+      "note": "Hit again on 2026-12-03 by the Photonz reel (the-photonz-reel-the-app-builds-itself-out-of-fl): run_command resize_image 3840x2160 on its 40 s edit drew the keyed motion in the wrong places (pointer clicks off their buttons, the redline window offset, end card text not scaled with the name), so the reel has no 4K export. Edit: ~/Movies/Photonz Sizzle Masters/photonz-reel-1/reel.photonz; frames before/after at 2, 10, 20.8, 24.5, 28.5, 37 s were checked with video_frame. When this lands, the reel task wants its 4K30 export."
     }
   ]
 }

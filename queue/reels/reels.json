@@ -1,5 +1,126 @@
 [
   {
+    "file": "2026-12-04-the-photonz-reel-take-1-the-app-builds-itself-then-three-fea.mp4",
+    "title": "The Photonz reel, take 1: the app builds itself, then three features",
+    "added": "2026-12-04T03:36:18.235Z",
+    "task": "the-photonz-reel-the-app-builds-itself-out-of-fl",
+    "madeOn": "main 4b9e573e2, Photonz Probe",
+    "kind": "sample",
+    "notes": "Under the bar (2.4 of 3.5): look at the build 2.5 to 12.5, the reveal on the hit at 14.5, and the stems coming in as their lanes lift at 27 to 29",
+    "refs": {
+      "ad": "photonz-1",
+      "product": "Photonz",
+      "measured": "2026-12-04T03:36:35.556Z",
+      "references": [],
+      "share": {
+        "reference": 0,
+        "brand": 0,
+        "page": 0,
+        "ours": 1
+      },
+      "seconds": {
+        "reference": 0,
+        "brand": 0,
+        "page": 0,
+        "ours": 40
+      },
+      "duration": 40,
+      "bar": [
+        {
+          "from": 0,
+          "to": 40,
+          "kind": "ours",
+          "label": "our type and backdrop"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "ours",
+          "title": "Made by us",
+          "seconds": 40
+        }
+      ],
+      "lines": {
+        "ours": [
+          "Measure every pixel.",
+          "Titles that move.",
+          "Music made for the cut.",
+          "Photonz",
+          "Make it move."
+        ],
+        "theirs": [],
+        "same": 0,
+        "of": 4
+      },
+      "differs": [
+        {
+          "aspect": "story",
+          "follows": "no",
+          "says": "No reference film was cut or copied; the board only set the bar."
+        },
+        {
+          "aspect": "look",
+          "follows": "no",
+          "says": "Every picture is our own capture of Photonz, a backdrop drawn in Photonz or Photonz type."
+        },
+        {
+          "aspect": "music",
+          "follows": "no",
+          "says": "Music made on this Mac by make_music for this edit, arranged with its own stems."
+        },
+        {
+          "aspect": "order",
+          "follows": "no",
+          "says": "Shot order is our own: assembly, reveal, then measure, titles and music."
+        },
+        {
+          "aspect": "lines",
+          "follows": "no",
+          "says": "All five lines are ours; there is no reference script."
+        }
+      ],
+      "originality": {
+        "pass": true,
+        "checks": [
+          {
+            "says": "Ours fills at least half",
+            "pass": true,
+            "value": "100% ours"
+          },
+          {
+            "says": "References fill a quarter or less",
+            "pass": true,
+            "value": "0% theirs"
+          },
+          {
+            "says": "Own story",
+            "pass": true,
+            "value": "no"
+          },
+          {
+            "says": "Own order",
+            "pass": true,
+            "value": "no"
+          },
+          {
+            "says": "Own lines",
+            "pass": true,
+            "value": "no"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "2026-12-03-music-made-in-the-app-played-as-stems-drums-in-at-0-08-bass-.mp4",
+    "title": "Music made in the app, played as stems: drums in at 0:08, bass muted",
+    "added": "2026-12-03T20:43:55.259Z",
+    "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+    "madeOn": "main 43212f2ea plus stem lanes, Photonz Probe",
+    "kind": "sample",
+    "notes": "Listen for the drums coming in on the bar at 0:08 and no bass anywhere: both set on the clip's stems, not by filtering the mix"
+  },
+  {
     "file": "2026-12-03-sizzle-reel-scored-with-stems-parts-come-in-on-the-cuts.mp4",
     "title": "Sizzle reel scored with stems: parts come in on the cuts",
     "added": "2026-12-03T19:09:49.619Z",

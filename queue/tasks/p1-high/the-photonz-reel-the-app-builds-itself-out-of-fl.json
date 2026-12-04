@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-04T01:31:15.932Z",
+  "updated": "2026-12-04T03:38:35.361Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -31,6 +31,24 @@
     {
       "t": "2026-12-04T01:31:15.931Z",
       "note": "seq 325 -> 4"
+    },
+    {
+      "t": "2026-12-04T02:49:10.449Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T03:38:35.214Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-04T03:38:35.287Z",
+      "note": "Take 1 made and posted as a sample (Reels page, kind sample): 40 s, 1080p30, made through the agent tools on the probe at main 4b9e573e2. Brief, storyboard and handovers in queue/audits/2026-12-03-photonz-reel.storyboard.json; audit queue/audits/2026-12-03-the-photonz-reel.json; edit, captures and build scripts in ~/Movies/Photonz Sizzle Masters/photonz-reel-1 (scripts/rebuild.mjs, assemble2.mjs, f1*-f3*, endcard.mjs, music.mjs drive Scripts/photonz-mcp.sh through scripts/lib.mjs). Met: brief and storyboard first; 100% our own material (reel-refs PASS); 22 pieces assemble on beats and the window turns to camera on the hit at 14.5; three feature shots with pointer, light and camera, end card; music by make_music with stem moves on the build, the breath, the music shot and the ending; watch_video clean (no blanks, no hitches, -13.8 LUFS, hit lands on the reveal, every line up 2 s or more); gaps filed. NOT met, so the task stays open: (a) the bar: scored 2.4 against 3.5 (DoF 0, props 1, button press 1, light 2, materials 2, clean UI 2); (b) no 4K30 export (a-finished-edit-goes-out-at-4k-changing-a-video). Chose to post take 1 as a sample over holding it back because the epic asks for a reel on the Reels page every day with an honest grade; its notes say it is under the bar. Next take: simplify the captures (simplify_pieces, bigger words), props from Photonz's own shapes (Layer > New Prop), the slab look when a-window-turned-in-space-reads-as-a-lit-glass-sl lands, a camera push when a-turned-window-stays-on-screen-when-the-camera lands, and a different idea, opening and handover order per the skill."
+    },
+    {
+      "t": "2026-12-04T03:38:35.360Z",
+      "note": "Take 1 posted as a sample at 2.4 of the 3.5 bar; 4K and the bar still open (see log)"
     }
-  ]
+  ],
+  "started": "2026-12-04T02:49:10.448Z",
+  "walks": []
 }

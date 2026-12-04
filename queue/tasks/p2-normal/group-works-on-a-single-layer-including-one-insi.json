@@ -1,0 +1,27 @@
+{
+  "id": "group-works-on-a-single-layer-including-one-insi",
+  "title": "Group works on a single layer, including one inside a group",
+  "goal": "Layer > Group refuses when one layer inside a group is picked, saying nothing is picked. Photoshop groups a single layer; Photonz should too.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 119.84375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T03:37:22.379Z",
+  "updated": "2026-12-04T03:37:22.382Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-03: run_command group {layers:[B84E9B8A-F1CA-401D-B629-0F09ADA8EFB9]} (a plate copy inside group editor pieces, picked) answered \"Group cannot run now: it needs one or more layers picked.\" With two layers the same call works.",
+  "acceptance": [
+    "Group with one picked layer inside a group makes a group of that layer, as Photoshop does",
+    "The agent answer for run_command group with one layer succeeds"
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T03:37:22.381Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": []
+}
