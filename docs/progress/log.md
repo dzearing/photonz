@@ -24039,3 +24039,11 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Perf: 1080p lit frame + turning extruded headline 31.0 ms vs 22.6 ms without (debug, SolidPerfTests); first frame 231 ms.
 - Product shot `--solid` scores 24 of 45, the same as `--lit`: extruded props are not better than shaded ones; textured models are what would move it.
 - Next: product shot with a textured model on the set; models in the light shafts once that task lands.
+
+## 2026-12-03 — The Photonz reel, take 1 (the-photonz-reel-the-app-builds-itself-out-of-fl)
+
+- A 40 s reel made in Photonz Probe through the agent tools: 22 of the editor's own pieces (panel crops of the rebuilt plate plus rebuilt clips and buttons) fly in from depth on the beat and assemble the window, which turns to camera on the music's hit at 14.5 s; then measure (Pull Apart), titles (lifted Title card) and music (stem lanes lifting as each stem comes in), and the name as an extruded, lit solid.
+- Music: make_music 120 bpm, peak 14 s, with stem level points for the open, the breath before the hit, the music shot and the ending. watch_video: no blanks or hitches, -13.8 LUFS, hit lands on the reveal.
+- Scored 2.4 against the 3.5 bar; posted as a sample, task left pending (bar, 4K). Edit and scripts: ~/Movies/Photonz Sizzle Masters/photonz-reel-1.
+- Gaps filed: a turned window vanishes near the camera; pieces keyed inside a turned group land off their slots and nudge the window; Pull Apart refuses a turned set with the wrong reason; Group refuses one layer.
+- Next: take 2 with simplified captures, props, and a different idea and handover order.
