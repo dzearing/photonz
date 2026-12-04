@@ -1,0 +1,34 @@
+{
+  "id": "the-set-is-dressed-with-light-not-clip-art-shape",
+  "title": "The set is dressed with light, not clip-art shapes: no spheres, rings or pills; sun through a window, shimmer and bounced light instead",
+  "goal": "Our product shots put floating spheres, rings and pills around the app, and the user finds them distracting clip art that no professional ad uses. Take them out of everything agents and presets make, and give the set its atmosphere from light instead: soft sun through a window falling across the scene, a gentle shimmer of light bouncing off glass or water, slow ambient light drifting over the surfaces.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T14:54:34.957Z",
+  "updated": "2026-12-04T14:54:35.880Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-04: 'There's also these weird clip art 3D shapes, the sphere and the weird ring in the corner, and the pills. There's nothing in the professional ads [like that]. You can add aesthetics. You can create light effects that shimmer, maybe like a subtle sun shining through a window, kind of light bouncing around, ambient effects, but having these weird clip art things in the background is very distracting.' Earlier the same day: 'the shapes like the sphere and the ring? pretty useless'.\n\nSeen in the glass pane reel (queue/reels/private/2026-12-04-glass-pane-...): a lavender sphere and ring top right, a cream pill and pink pill left and bottom. The props came from photonz-renders-a-lit-scene-one-light-real-shado (lit props from shape coverage) and the product-shot script (Scripts/product-shot-reel.mjs); the 2026-12-01 study listed 'props and set' as a reference ingredient, which the user now rejects as read. Related: light-shafts-and-lens-effects-drawn-per-pixel-go (god rays and lens effects; share its kernels: window light is a gobo through the same light), a-window-turned-in-space-reads-as-a-lit-glass-sl (in progress, made the glass pane reel).",
+  "acceptance": [
+    "Props out: no preset, recipe, reel script or agent default adds a sphere, ring, pill, tube or block prop to a set; the sizzle recipe in the Photonz skill says not to, and why. The shapes stay available to a person who adds one on purpose, but nothing suggests them. List every place that added them (scripts, presets, the skill) in the audit.",
+    "Study, with frames from the cached reference films (private): what fills the space around the product instead (soft gradients, light falling through a window, caustic shimmer, bokeh, haze, reflections on the surface), how strong and how slow. Rank them.",
+    "Ambient light effects at Next defaults, each lit from the scene light and moving slowly: window light (a soft pattern of a window's panes falling across the set and the pieces, bending over them), shimmer (caustic light bouncing off glass or water, drifting), bounced light (soft colour picked up from nearby surfaces), drifting haze or bokeh. One step from the scene light's section and the agent tools; keyed like the light.",
+    "Measured bar: each effect moves (mean frame difference over 1 s inside the references' range, slow, never flickering), never covers the product's words (legibility check on the words under it), and plays at 30 fps on the 1080p lit scene.",
+    "The glass pane beat and the Photonz reel's product shots remade with light instead of props, beside the old ones on the Reels page.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T14:54:34.968Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-04T14:54:35.878Z",
+      "note": "seq 337.5 -> 3"
+    }
+  ]
+}

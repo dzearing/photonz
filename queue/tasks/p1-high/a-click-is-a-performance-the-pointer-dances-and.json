@@ -1,0 +1,35 @@
+{
+  "id": "a-click-is-a-performance-the-pointer-dances-and",
+  "title": "A click is a performance: the pointer dances and leans in, the clicked thing pops off the surface with its shadow, the rest steps back",
+  "goal": "In the Designer reference a click is choreographed: the pointer wanders playfully over the options, leans into the press, the thing it clicks springs up off the surface and casts a shadow onto it, and the things around it fall away or vanish. Ours just turns a window with a pointer gliding to a spot. Make that whole performance one step for a person or an agent, on a rebuilt screen, framed close enough to see it.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 1,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T14:54:34.457Z",
+  "updated": "2026-12-04T14:54:35.579Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-04, on the reel 'glass pane beside the designer references': 'The mouse cursor leans in when it clicks, and the thing that's clicking on reacts, it kind of jumps off the screen, and maybe other things disappear. When the thing it clicks bounces up, it does it naturally, and it casts a shadow onto the surface. The cursor also playfully dances around naturally, making it feel more tailored and custom rather than plain and cookie cutter. Ours in comparison is very very vanilla. It just simply turns. It has a cursor that looks similar, but ... the UI is very far away. The cursor doesn't actually lean in. The elements don't pop off the screen playfully. It just feels like an effect that a kid made.'\n\nChecked at 6 fps by the intake window: reference = Image Creator cards lift off a pink glass panel one at a time with shadows, the others vanish, the pointer weaves over the cards, the camera is close (the panel fills the frame). Ours = the Photonz window turned, two thirds of it an empty white canvas, the UI small in the side panel, the pointer gliding to the send button with no visible lean, nothing reacts.\n\nBuilt (done): the product-shot pointer (product-shots-that-look-rendered-ui-as-physical) claims squash, lean and shadow closing; the user does not see a lean here, so measure whether it is too small or lost at this framing. Rebuild as Pieces and Pull Apart give the pieces; the scene light gives cast shadows. Related, keep apart: pieces-lifted-from-an-app-move-like-real-things (seq 100, object motions such as a deck dealt or a drawer sliding), re-mocking-the-app-for-an-ad-hero-compositions-t (framing per shot). Traps: no stored paths; the dance is a general technique driven by the pieces on screen and the beats.",
+  "acceptance": [
+    "Reproduce first, side by side, measured from the glass pane reel (queue/reels/private/2026-12-04-glass-pane-beside-the-designer-reference-...mp4, reference left, ours right): the pointer's path (how many direction changes, hovers and overshoots per second before a click), its lean and squash at the press (degrees, per cent), the clicked element's lift (px off the surface, spring overshoot, settle time), its shadow on the surface (offset and softness against lift), what happens to the neighbours (fade, drop, vanish, timing), and how much of the frame the clicked thing fills. Today's numbers are the before.",
+    "The pointer's path is choreographed, not a straight glide: anticipation, curved arcs, brief hovers over candidates, a small overshoot and settle, timed to the music's beats; each click's path differs from the last (no two paths in a reel share a shape), and a person can still drag its keys.",
+    "At the press the pointer visibly leans in and squashes (inside the reference's range), and the target answers: it springs up off its surface toward camera with a natural overshoot, its cast shadow on the surface it left grows and softens with the lift (the scene light's shadows, not a drawn one), and the neighbours step back (dim, drop, or vanish one by one) as the person or agent chooses.",
+    "One step: on a rebuilt screen, pick a piece and 'click it' (right-click row, Sequence menu, agent tool) and get the whole performance keyed: path in, press, pop, neighbours, and a camera that moves in close enough that the clicked piece fills a measured share of the frame like the reference.",
+    "Measured bar the glass pane reel's right side fails: lift, shadow growth, lean, neighbour change and frame share all inside the reference's ranges; pointer path direction changes per second inside its range.",
+    "The glass pane beat remade with it beside the reference and the before, on the Reels page (private, the reference is there); the sizzle recipe uses it for every click in a reel.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T14:54:34.459Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-04T14:54:35.578Z",
+      "note": "seq 335 -> 1"
+    }
+  ]
+}

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T18:44:33.850Z",
-  "updated": "2026-12-04T13:16:36.157Z",
+  "updated": "2026-12-04T14:54:36.258Z",
   "deps": [
     "photonz-renders-a-lit-scene-one-light-real-shado"
   ],
@@ -69,6 +69,23 @@
     {
       "t": "2026-12-04T13:16:36.156Z",
       "note": "seq 3.6 -> 20"
+    },
+    {
+      "t": "2026-12-04T14:04:32.579Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T14:38:54.230Z",
+      "note": "Adversarial review before building: a Photoshop user looks for a look in Layer Style / the Effects list, so Glass lands as its own row in the Effects plus menu (one press) arriving as a Material row reading Glass, with Finish now a dropdown (four choices) and a Thickness slider; agents reach it with add_effect kind glass and set_effect thickness. Risk found: the mock set has no page for this (no mock covers it), and the camera's own 45 degree perspective hides a physically exact slab's sides at a product shot's 12 to 22 degree turn (the eye sits above the lower edge), so a literal prism shows nothing."
+    },
+    {
+      "t": "2026-12-04T14:38:54.313Z",
+      "note": "Chose to push the pane back along the face's own direction (a long lens's view of the thickness, grown by the perspective at each corner) over the eye-exact prism, because the exact one shows no edge at all on the turns product shots use; the edge is thickness times how far the face has turned, so it follows a keyed tip or swing and vanishes smoothly square on. Chose to light the in-plane rim and sheen with the scene light carried back through the turn (MaterialEffect.lightDirection(turn:)) for every finish, not only glass, since a turned solid lit as if flat was simply wrong."
+    },
+    {
+      "t": "2026-12-04T14:54:36.257Z",
+      "note": "USER NOTE 2026-12-04 on the reel 'glass pane beside the designer references': ours 'is very very vanilla. It just simply turns ... the UI is very far away ... weird clip art 3D shapes, the sphere and the weird ring in the corner, and the pills ... very distracting'. Seen at 6 fps: two thirds of our frame is an empty white canvas and the UI is small in the side panel. Remake this task's after shot with: real content on the canvas (never an empty canvas as the hero), the camera close enough that the glass edge and the UI both read, and no props (sphere, ring, pills). The click choreography and the props replacement are filed as a-click-is-a-performance-the-pointer-dances-and and the-set-is-dressed-with-light-not-clip-art-shape; do not build them here."
     }
-  ]
+  ],
+  "started": "2026-12-04T14:04:32.578Z"
 }
