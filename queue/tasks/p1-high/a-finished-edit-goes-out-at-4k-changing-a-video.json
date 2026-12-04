@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:13:26.580Z",
-  "updated": "2026-12-04T13:16:36.239Z",
+  "updated": "2026-12-04T20:07:24.650Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 in the sizzle benchmark (probe, main 0cd452d1c): d1 built at 1920x1080 with a full-frame backdrop shape, a blurred glow ellipse and framed recordings keyed with crop/scale/position; run_command resize_image {width:3840,height:2160}; video_frame at 9 s shows the backdrop still 1920x1080 in the top-left quarter and the framed clip at its old keyed place (picture: queue/audits/2026-11-28-sizzle-benchmark/resize-image-on-a-video.png). Undo restored it. export size only offers full/1080p/720p/480p. Workaround used: the Ghoztty reel was built on a 3840x2160 canvas from the start. Note 3456-wide Retina recordings filling a 4K frame are upscaled about 3x and look soft; that is a footage limit, not this task. Found by an-agent-makes-a-sizzle-reel-of-a-real-app-end-t.",
@@ -71,6 +71,20 @@
     {
       "t": "2026-12-04T13:16:36.238Z",
       "note": "seq 3.7 -> 30"
+    },
+    {
+      "t": "2026-12-04T20:07:19.686Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T20:07:24.649Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
     }
-  ]
+  ],
+  "started": "2026-12-04T20:07:19.685Z",
+  "lastError": {
+    "at": "2026-12-04T20:07:24.648Z",
+    "exit": 1,
+    "message": "You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+  }
 }
