@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 3,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-04T11:20:58.824Z",
+  "updated": "2026-12-04T11:21:15.363Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -159,6 +159,10 @@
     {
       "t": "2026-12-04T11:20:58.823Z",
       "note": "Still open, in order: (1) the user's ear on the 5 pairs (acceptance 2); (2) the arrangement as stem levels on the timeline and a reel cut to 20, 30 and 45 s from one take by repeating bars, with its Listen pairs and reel (acceptance 5, 6); (3) the four stage master's loudness from stems (acceptance 8); (4) level points by hand on a stem lane."
+    },
+    {
+      "t": "2026-12-04T11:21:15.362Z",
+      "note": "Pass 4 shipped (910adb04e): the reel plan is played with the drums as their own part; drums 3 to 8 dB further back in the open, checks within one of before; 5 blind pairs on the Listen page. Acceptance 2 (until the ear answers), 5, 6 and 8 still open."
     }
   ],
   "started": "2026-12-04T10:40:31.686Z",
