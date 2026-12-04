@@ -21309,3 +21309,12 @@
 {"t":"2026-12-03T23:45:39.670Z","ev":"task_note","id":"3d-models-as-layers-a-real-object-in-the-scene-l"}
 {"t":"2026-12-03T23:45:39.747Z","ev":"task_note","id":"3d-models-as-layers-a-real-object-in-the-scene-l"}
 {"t":"2026-12-03T23:45:39.826Z","ev":"task_pending","id":"3d-models-as-layers-a-real-object-in-the-scene-l","from":"in_progress","note":"Pass 1 shipped: model layers from USDZ/OBJ/USD/PLY/STL, drawn from the one camera and lit by the scene light, a screen surface playing a clip (panel Model section and set_model), add_model, measured 24.0 vs 19.2 ms at 1080p. Still to do: extruded words and shapes, and the Designer beat and product shot rescored with a model."}
+{"t":"2026-12-03T23:46:39.033Z","ev":"task_started","id":"3d-models-as-layers-a-real-object-in-the-scene-l","title":"3D models as layers: a real object in the scene, lit by the scene light, under the one camera, with a screen that plays your recording","priority":"p1-high"}
+{"t":"2026-12-03T23:47:03.921Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-04T00:31:18.979Z","ev":"task_created","id":"a-3d-model-made-from-a-description-on-this-mac-w","priority":"p2-normal","title":"A 3D model made from a description, on this Mac, with a licence that lets it ship"}
+{"t":"2026-12-04T00:31:54.738Z","ev":"task_walks","id":"3d-models-as-layers-a-real-object-in-the-scene-l","walks":["model-layer-walk","model-layer-reel-walk","extrude-words-walk"]}
+{"t":"2026-12-04T01:08:59.884Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-04T01:08:59.991Z","ev":"task_note","id":"3d-models-as-layers-a-real-object-in-the-scene-l"}
+{"t":"2026-12-04T01:09:00.083Z","ev":"task_note","id":"3d-models-as-layers-a-real-object-in-the-scene-l"}
+{"t":"2026-12-04T01:09:00.159Z","ev":"task_note","id":"3d-models-as-layers-a-real-object-in-the-scene-l"}
+{"t":"2026-12-04T01:09:00.249Z","ev":"task_done","id":"3d-models-as-layers-a-real-object-in-the-scene-l","from":"in_progress","note":"Model layers (pass 1) and now words, shapes and logos extruded into lit bevelled solids: Layer menu and right-click New 3D Extrusion, Model section Depth/Bevel/Finish, extrude for agents. Verified by unit and render tests, full test.sh green, extrude-words-walk / model-layer-walk / model-layer-reel-walk green at Next defaults, private reel with an extruded headline and a laptop playing the recording; perf 31.0 vs 22.6 ms at 1080p. Audit 2026-12-03-3d-models-pass2-extruded-words.json."}

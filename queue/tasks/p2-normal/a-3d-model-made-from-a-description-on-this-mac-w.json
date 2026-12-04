@@ -1,0 +1,27 @@
+{
+  "id": "a-3d-model-made-from-a-description-on-this-mac-w",
+  "title": "A 3D model made from a description, on this Mac, with a licence that lets it ship",
+  "goal": "A person or an agent asks for an object (a glossy coffee cup, a pair of headphones) and gets a real textured 3D model layer on the set, made on this Mac rather than bought or downloaded, so product films are not limited to models people already own.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 119.375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T00:31:18.975Z",
+  "updated": "2026-12-04T00:31:18.978Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Split out of 3d-models-as-layers-a-real-object-in-the-scene-l acceptance 7 (\"A model made from words is only in scope if a local model can make one with a licence that allows it; otherwise filed as its own task\"). Not researched in that task. Model layers take USDZ/OBJ (ModelRenderer.importFile); a generator that writes OBJ or USDZ plugs straight in. Rules that bind: nothing hardcoded per subject (principles), Photonz starts/stops/frees anything it runs, memory guard 24 GB.",
+  "acceptance": [
+    "A short study in the audit: which local image-to-3D or text-to-3D models run on Apple silicon (for example TripoSR, TRELLIS, Shap-E), their licences, size on disk, memory and seconds per model, and the quality of each on three subjects nobody picked in advance",
+    "If one passes the licence and quality bar: it downloads from Settings, runs and frees its memory under Photonz, and its result lands as a model layer through the same path as a USDZ file",
+    "If none does, the study says why and the task closes with that answer"
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T00:31:18.977Z",
+      "note": "created (manual)"
+    }
+  ]
+}

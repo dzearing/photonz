@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 5,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.088Z",
-  "updated": "2026-12-03T23:45:39.825Z",
+  "updated": "2026-12-04T01:09:00.248Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): no mesh support anywhere in Sources (no USDZ, glTF, ModelIO, SceneKit, RealityKit). The lit scene shipped 2026-12-03 as 2.5D in Core Image: a scene light keyed on the Camera row, cast shadows by depth, Material effect (MaterialShading.swift) that lights a flat layer as a rounded solid from its own coverage; props are flat shapes lit that way; its study planned a distance-field kernel for props. Traps: one camera and one light (Space3D.swift SceneCamera and the scene light) drive the model render, never a second scene; PhotonzCore stays pure (the model layer holds a file ref and settings; meshes and textures live in PhotonzRender like ImageStore); no Apple hardware models bundled (trademark and licence); memory: load a model's meshes only while its layer is visible. Related: photonz-renders-a-lit-scene-one-light-real-shado (done), a-window-turned-in-space-reads-as-a-lit-glass-sl.",
@@ -92,11 +92,37 @@
     {
       "t": "2026-12-03T23:45:39.824Z",
       "note": "Pass 1 shipped: model layers from USDZ/OBJ/USD/PLY/STL, drawn from the one camera and lit by the scene light, a screen surface playing a clip (panel Model section and set_model), add_model, measured 24.0 vs 19.2 ms at 1080p. Still to do: extruded words and shapes, and the Designer beat and product shot rescored with a model."
+    },
+    {
+      "t": "2026-12-03T23:46:39.024Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T00:31:54.736Z",
+      "note": "walks model-layer-walk, model-layer-reel-walk -> model-layer-walk, model-layer-reel-walk, extrude-words-walk"
+    },
+    {
+      "t": "2026-12-04T01:08:59.989Z",
+      "note": "Pass 2 (d5109119f): words, shapes, paths and still pictures extrude into solids. Core LayerExtrusion.swift (Extrusion depth/bevel/finish, canExtrude, isSolid, extrude(), Extrusion.room from the turned block's projected corners); render SolidExtruder.swift (flat draw at ~1600 px, PictureEdge trace, smoothing with corners pinned, Douglas-Peucker, SCNShape with a quarter-round bevel, face wears the layer's picture) and ModelRenderer.drawSolid (cached by layer id + stamp of content/size/extrusion). Layer > New 3D Extrusion from Selected Layer / Remove 3D Extrusion, right-click New 3D Extrusion / Remove 3D Extrusion, Model section Depth/Bevel/Finish, extrude agent tool, read_document solid. Chose to keep the section named Model for extruded words over a new 3D section, because it is one renderer and one set of handles. Chose tracing the layer's own coverage over glyph outlines, because it extrudes any font, shape or logo the same way."
+    },
+    {
+      "t": "2026-12-04T01:09:00.081Z",
+      "note": "Verified: LayerExtrusionTests, SolidRenderTests (holes clear, face right way round, sides when swung, depth counts, words, rebuild on change, shadow cast, 2x export), AgentExtrudeTests, SolidPerfTests (31.0 vs 22.6 ms, debug). Full Scripts/test.sh exit 0. Walks green at Next defaults with no flags: extrude-words-walk (right-click at a canvas point, Finish dropdown clicked on its face), model-layer-walk, model-layer-reel-walk (reel now has an extruded headline). Looked at: both extrude walk captures (orange block with bevel and shadow; metal, Depth 90 in the panel), the flat-again capture, the reel sheet (headline swings 30 to -30 as a block while the laptop's screen counts 0 to 240), the product shot lit vs solid frames. Reel on the Reels page (private). Audit queue/audits/2026-12-03-3d-models-pass2-extruded-words.json."
+    },
+    {
+      "t": "2026-12-04T01:09:00.157Z",
+      "note": "Acceptance 2 scored honestly: the lit product shot with props extruded (product-shot-reel.mjs --solid) scores 24 of 45, the same as --lit. Extrusion pays for words and logos, not simple rounded props. Left rough (log, not a task): the product shot does not yet put a textured model on the set, which is what would move Props and Materials; the Layer menu swaps New/Remove 3D Extrusion rather than showing both; a multicolour logo gets one side colour; hairline strokes on very wide layers can nick at the bevel; extruding a layer still keeps its drop shadow effect on top of the cast shadow. Filed: a-3d-model-made-from-a-description-on-this-mac-w (p2, acceptance 7). Folded into light-shafts-and-lens-effects-drawn-per-pixel-go: models and solids must block shafts. CI was red on main from ZoomGlideTests (owned by main-goes-green-again-the-slow-zoom-glide-tests, logged there); nothing here touches it."
+    },
+    {
+      "t": "2026-12-04T01:09:00.246Z",
+      "note": "Model layers (pass 1) and now words, shapes and logos extruded into lit bevelled solids: Layer menu and right-click New 3D Extrusion, Model section Depth/Bevel/Finish, extrude for agents. Verified by unit and render tests, full test.sh green, extrude-words-walk / model-layer-walk / model-layer-reel-walk green at Next defaults, private reel with an extruded headline and a laptop playing the recording; perf 31.0 vs 22.6 ms at 1080p. Audit 2026-12-03-3d-models-pass2-extruded-words.json."
     }
   ],
-  "started": "2026-12-03T22:06:36.710Z",
+  "started": "2026-12-03T23:46:39.023Z",
   "walks": [
     "model-layer-walk",
-    "model-layer-reel-walk"
-  ]
+    "model-layer-reel-walk",
+    "extrude-words-walk"
+  ],
+  "completed": "2026-12-04T01:09:00.247Z"
 }
