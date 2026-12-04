@@ -1,0 +1,27 @@
+{
+  "id": "the-caption-preview-s-word-is-found-by-the-legib",
+  "title": "The caption preview's word is found by the legibility check on CI as it is on this Mac",
+  "goal": "Main's checks went red on 2026-12-04 because the readability check found no word at all in the caption style previews on GitHub's machines, while the same check on this Mac reads every word. Find why the caption preview draws nothing readable there and make the check pass on both.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 328.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T12:22:22.673Z",
+  "updated": "2026-12-04T12:22:22.676Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen in CI run 47324498125 (commit 3ff714954, a queue-only commit on top of 910adb04e which changed only Python under Scripts/music-model): `gh run view 47324498125 --log-failed | grep -A4 UNREADABLE` printed:\n  legibility: 1566 words and icons measured on 128 specimens, light and dark, in 40s\n  legibility: UNREADABLE (the user: no white on white or black on black, ever):\n    Caption preview, Caption, still, light: 0 of the 1 words or icons it carries were found\n    Caption preview, Caption, still, dark: 0 of the 1 words or icons it carries were found\nThe previous failing runs (47316148500, 47290317558, 47283884466) failed only on slice 2/3 zoom-glide suites, not on this. Locally on HEAD e086b2aaa the same command passed: 1570 words on 128 specimens, every word reads (note 1570 here vs 1566 on CI: four words missing there, the two caption ones among them). Specimens: Sources/Photonz/DesignSystem/LegibilityCatalogue.swift:480 (Caption previews). Likely CI-environment (font fallback or a render that had not finished), not reproduced here. Filed by the stems task runner under the main-red rule.",
+  "acceptance": [
+    "The reason the Caption preview specimens read 0 of 1 words on CI is found and written in the log (blank draw, font, timing or the check itself).",
+    "Test slice 1 of 3 passes its legibility step on GitHub's CI on two runs in a row.",
+    "The check still passes locally: .build/debug/Photonz --legibility-sheet <dir> -experiments.release next -experiments.next.flags defaults."
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T12:22:22.675Z",
+      "note": "created (manual)"
+    }
+  ]
+}

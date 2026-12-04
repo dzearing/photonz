@@ -51,7 +51,7 @@ def check(name, ok, detail):
     return ok
 
 
-def planned_hit(seconds=30.0, cue=16.0, bpm=120.0, seed=5):
+def planned_hit(seconds=30.0, cue=16.0, bpm=120.0, seed=5, parts=False):
     """A build and a hit on a plan's line: noise and a kick, the hit 5 dB
     over the 4 bars before it, its kicks peaky (generated music's hits)."""
     rng = np.random.default_rng(seed)
@@ -68,7 +68,14 @@ def planned_hit(seconds=30.0, cue=16.0, bpm=120.0, seed=5):
     plan = [{"kind": "build", "start": 0.0, "end": cue, "tempo": bpm},
             {"kind": "hit", "start": cue, "end": seconds - 3.0},
             {"kind": "end", "start": seconds - 3.0, "end": seconds}]
-    return (y / np.abs(y).max() * 0.9).T.astype(np.float32), plan
+    scale = 0.9 / np.abs(y).max()
+    out = (y * scale).T.astype(np.float32)
+    if not parts:
+        return out, plan
+    # Its parts as the separation answers them (samples, channels), adding
+    # back to the take: the kick on the drums, the rest on the chords.
+    drums = np.stack([0.5 * kick * level * scale] * 2).T
+    return out, plan, {"drums": drums, "chords": out.astype(np.float64) - drums}
 
 
 def main():
@@ -162,6 +169,46 @@ def main():
     before, into, after = d["rises"]["hit"]
     results.append(check("a planned hit keeps its rise within 1 LU over the limiter", after >= into - M.RISE_KEEP - 0.1,
                          f"{d['rises']}, {d['short']} LU short"))
+    # Short of the genre's loudness, the stems' peaks are shaped before the
+    # sum (stems are asked for only then), as far as its punch allows: nearer
+    # the genre's level, the planned rise still kept within 1 LU.
+    hy, plan, parts = planned_hit(parts=True)
+    asked = []
+
+    def split_once(take):
+        asked.append(take.shape)
+        return parts
+
+    o2, d2 = M.master(hy, plan=plan, words="energetic upbeat", parts=split_once)
+    print("shaped:", d2.get("rises"), d2.get("short"), d2.get("peaksShaped"), d2.get("shapeTried"))
+    results.append(check("stems shaped before the sum bring a short take nearer its genre's loudness",
+                         d["short"] > M.SHAPE_SHORT and d2["short"] <= d["short"] - 0.5 and d2.get("peaksShaped")
+                         and len(asked) == 1 and asked[0] == hy.shape,
+                         f"{d['short']} -> {d2['short']} LU short, {d2.get('peaksShaped')}"))
+    results.append(check("and the planned hit keeps its rise within 1 LU of the take's",
+                         d2["rises"]["hit"][2] >= d["rises"]["hit"][1] - M.RISE_KEEP - 0.1, str(d2["rises"])))
+    results.append(check("and its punch stays inside its references' bar",
+                         d2["punch"] >= min(d["punch"], M.target_of("energetic")["micro"] - M.PUNCH_KEEP) - 0.05,
+                         f"{d['punch']} -> {d2['punch']} dB"))
+    # A take already at its loudness is never split.
+    asked.clear()
+    _, d3 = M.master(flat, peak=None, words="dance house", parts=split_once)
+    results.append(check("a take at its genre's loudness is mastered without asking for its stems",
+                         not asked and not d3.get("peaksShaped"), str(d3.get("short"))))
+    # The shaping itself: a held note under its knee is left as it was, a
+    # drum hit's spike over it comes down.
+    tt = np.arange(4 * SR) / SR
+    held_note = np.stack([np.sin(2 * np.pi * 220 * tt)] * 2) * 0.3
+    clicks = held_note * 0.1
+    for b in np.arange(0.25, 4.0, 0.5):
+        i = int(b * SR)
+        clicks[:, i:i + 40] += 0.9
+    kept_note = M.shape_peaks(held_note, 6.5)
+    tamed = M.shape_peaks(clicks, 6.5)
+    results.append(check("shaping leaves a held note alone and takes a drum spike down",
+                         np.abs(kept_note - held_note).max() < 1e-3
+                         and np.abs(tamed).max() < 0.5 * np.abs(clicks).max() and tamed.shape == clicks.shape,
+                         f"note moved {np.abs(kept_note - held_note).max():.5f}, spike {np.abs(clicks).max():.2f} -> {np.abs(tamed).max():.2f}"))
     # A steady request (no build, the Ambient genre) with a swell of the
     # model's own: levelled toward its references' range.
     calm = made_up(20.0, 30.0, later_louder=False, seed=4).astype(np.float64)

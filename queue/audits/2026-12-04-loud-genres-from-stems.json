@@ -1,0 +1,26 @@
+{
+  "feature": "Loud genres reach their references' loudness by shaping each part's peaks",
+  "epic": "video-sizzle",
+  "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+  "summary": "Music in a loud genre (energetic, epic, electronic, dark or emotional epic) now comes out as loud as the library cues it is matched to, without flattening its hit: where the master used to stop up to 4 LU short, each part's peaks (drums first, then bass and chords) are rounded off before the parts are added together.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default, music and stems set up in Settings > Music. Measured on the 13 genre request set mastered both ways from the same takes and their stems (Scripts/music-score/production.py match on sets/stems-loud-1), and on a real energetic request run through the music server's own make (4 takes: 3.2, 0.6, 1.2 and 2.8 LU short before, 0.0, 0.0, 0.3 and 1.3 after).",
+  "switched": {},
+  "try": [
+    { "do": "Open any video in Photonz Dev, move the playhead to 0:30 and press O to mark the Out." },
+    { "do": "Choose Sequence > Make Music, pick Energetic, and make it." },
+    { "do": "Press Home, then Space, and listen to the hit: it should be as loud as a library cue of the genre, with the drums still punching rather than crunching." },
+    { "do": "On the dashboard's Listen page, play the round \"Loud genres: each part's peaks shaped before the mix\": six blind pairs, the same take mastered both ways." }
+  ],
+  "evaluate": [
+    "In the blind pairs, does either side's hit crunch or sound squashed?",
+    "Does the louder side still lift into its hit as much as the other?",
+    "On epic and electronic, where the bass and chords are rounded too, does the low end stay clean?"
+  ],
+  "rough": [
+    "Three genres are still short of their references' loudness: energetic 1.0 LU (4.0 before), epic 1.1 (3.3) and fun 1.6 (unchanged, since every deeper rung costs fun more punch than its references allow). The rest of that bar belongs to mastering-matched-to-the-genre-s-references-one.",
+    "Making music in a loud genre takes about 3 s more for each 30 s take that falls short; every take masters faster than before (1.4 s for 30 s, was 2.4 s), so a whole energetic request measured 43.8 s against 57.4 s for the same seed.",
+    "While the parts are reshaped the music tools hold about 1 GB more for a 60 s take.",
+    "The pairs differ mostly in level (1 to 4 LU): the louder side may simply sound better for being louder, so listen for damage rather than size.",
+    "No mock covers how music is mastered; nothing on screen changed in this pass."
+  ]
+}

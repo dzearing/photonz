@@ -218,8 +218,12 @@ def _oversampled_block_peaks(y: np.ndarray, block: int) -> np.ndarray:
     """The 4x oversampled peak of every `block` samples, over both channels."""
     n = y.shape[1]
     nb = int(math.ceil(n / block))
-    x = np.pad(y, ((0, 0), (0, nb * block - n)))
-    up = np.fft.irfft(np.fft.rfft(x, axis=1), n=4 * x.shape[1], axis=1) * 4
+    # Padded to a length the FFT does quickly (a block count with a factor
+    # of 17 or 19 took three times as long, 2026-12-04); the padding is
+    # silence after the take, read and left.
+    m = fast_len(nb * block)
+    x = np.pad(y, ((0, 0), (0, m - n)))
+    up = np.fft.irfft(np.fft.rfft(x, axis=1), n=4 * m, axis=1)[:, : 4 * nb * block] * 4
     return np.abs(up).reshape(y.shape[0], nb, 4 * block).max(axis=2).max(axis=0)
 
 
@@ -600,18 +604,19 @@ def ride(y: np.ndarray, at: float) -> tuple[np.ndarray, float, float]:
 LIMIT_RELEASE = 0.08
 
 
-def _limiter_gain(peaks: np.ndarray, level: float, ceiling: float, block: int, n: int) -> np.ndarray:
+def _limiter_gain(peaks: np.ndarray, level: float, ceiling: float, block: int, n: int,
+                  release: float = LIMIT_RELEASE) -> np.ndarray:
     """The per-sample gain of a true peak limiter for a signal whose 4x
     oversampled block peaks are `peaks`, played at `level` (linear): 6 ms
-    look-ahead, 80 ms release; at any block it is never more than that
-    block needs."""
+    look-ahead, `release` (80 ms) release; at any block it is never more
+    than that block needs."""
     need = np.minimum(1.0, ceiling / np.maximum(peaks * level, 1e-12))
     if need.min() >= 1.0:
         return np.ones(n)
     L = 4
     gmin = np.lib.stride_tricks.sliding_window_view(np.pad(need, L, mode="edge"), 2 * L + 1).min(axis=1)
     smooth = np.lib.stride_tricks.sliding_window_view(np.pad(gmin, L, mode="edge"), 2 * L + 1).mean(axis=1)
-    rel = 1 - math.exp(-block / SR / LIMIT_RELEASE)
+    rel = 1 - math.exp(-block / SR / release)
     g = np.empty_like(smooth)
     cur = 1.0
     for j, v in enumerate(smooth.tolist()):
@@ -629,7 +634,7 @@ def limit(y: np.ndarray, ceiling_db: float = LIMIT_AT) -> np.ndarray:
 
 
 def _loudness_gain(kpre: np.ndarray, peaks: np.ndarray, n: int, target: float, limit_at: float,
-                   block: int = 64) -> np.ndarray:
+                   block: int = 64, release: float = LIMIT_RELEASE) -> np.ndarray:
     """The per-sample gain that plays a signal (K-weighted `kpre`, 4x
     oversampled `block` peaks `peaks`) at `target` LUFS through the true
     peak limiter aiming at `limit_at`: gain to the target, the limiter, and
@@ -641,7 +646,7 @@ def _loudness_gain(kpre: np.ndarray, peaks: np.ndarray, n: int, target: float, l
     g = target - integrated(None, _steps(kpre, weighted=True))
     last = None
     for _ in range(20):
-        gain = _limiter_gain(peaks, 10 ** (g / 20), ceiling, block, n) * 10 ** (g / 20)
+        gain = _limiter_gain(peaks, 10 ** (g / 20), ceiling, block, n, release) * 10 ** (g / 20)
         miss = target - integrated(None, _steps(kpre * gain[None, :], weighted=True))
         if abs(miss) < 0.05:
             break
@@ -830,17 +835,23 @@ def compressor_for(x: np.ndarray, lufs: float, ceiling: float = FOUR_CEILING,
             "over": round(o1, 1), "limiter": round(max(0.0, over(ratio)), 1)}
 
 
-def compress(x: np.ndarray, c: dict) -> np.ndarray:
-    """The one broadband compressor, soft knee, at the settings
-    `compressor_for` worked out (it reads the mono sum's level)."""
+def compress_gain(x: np.ndarray, c: dict) -> np.ndarray | None:
+    """The gain (dB, one value a block) the one broadband compressor puts on
+    `x` at the settings `compressor_for` worked out (it reads the mono sum's
+    level), or None when it does nothing."""
     if c["ratio"] <= 1.0:
-        return x
+        return None
     env = _envelope_db(x.mean(axis=0), c["block"])
-    gain = _compress_gain(env, c["threshold"], c["ratio"], COMP_KNEE, c["attack"], c["release"], c["block"] / SR)
-    return _apply_block_gain(x, gain, c["block"])
+    return _compress_gain(env, c["threshold"], c["ratio"], COMP_KNEE, c["attack"], c["release"], c["block"] / SR)
 
 
-def width_to(x: np.ndarray, f: np.ndarray, nfft: int, want: dict) -> tuple[np.ndarray, dict]:
+def compress(x: np.ndarray, c: dict) -> np.ndarray:
+    """The one broadband compressor, soft knee (`compress_gain`)."""
+    gain = compress_gain(x, c)
+    return x if gain is None else _apply_block_gain(x, gain, c["block"])
+
+
+def width_to(x: np.ndarray, f: np.ndarray, nfft: int, want: dict, curve_out: list | None = None) -> tuple[np.ndarray, dict]:
     """Each band's side brought to the width the references have (side
     against mid, `want`), the lows made mono. One smooth gain over frequency
     on the side alone, so the mid (and with it the tonal balance and the
@@ -870,7 +881,12 @@ def width_to(x: np.ndarray, f: np.ndarray, nfft: int, want: dict) -> tuple[np.nd
     for _ in range(6):
         got = widths(curve_of(gains))
         gains = {b: float(min(SIDE_MOST[1], max(SIDE_MOST[0], gains[b] + 0.8 * (want[b] - got[b])))) for b in names}
-    side = _filter(side[None, :], curve_of(gains), nfft)[0]
+    curve = curve_of(gains)
+    if curve_out is not None:
+        # The side's gain over frequency, for whatever else must be made as
+        # wide the same way (a take's stems, `_four`).
+        curve_out.append(curve)
+    side = _filter(side[None, :], curve, nfft)[0]
     return np.stack([mid + side, mid - side]), {b: round(v, 1) for b, v in gains.items()}
 
 
@@ -895,14 +911,30 @@ def _four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, steady: bool = Fa
     eq_rises = plan_rises(_steps(x), plan) if plan else {}
     c = compressor_for(x, t["lufs"], steady_lra=float(np.interp(seconds, [30.0, 60.0], [t["lra30"], t["lra60"]]))
                        if steady else None, plan=plan)
-    x = compress(x, c)
+    cgain = compress_gain(x, c)
+    if cgain is not None:
+        x = _apply_block_gain(x, cgain, c["block"])
     comp_bands = band_levels(x)
     # 3. Width per band.
-    x, side = width_to(x, f, nfft, t["width"])
+    curve: list = []
+    x, side = width_to(x, f, nfft, t["width"], curve)
     played = [b for b in eq_bands if eq_bands[b] > -45.0]
     c["eqMoved"] = round(max(abs(comp_bands[b] - eq_bands[b]) for b in played), 1)
+
+    def again(part: np.ndarray) -> np.ndarray:
+        # The same three stages, as set for the take, on a part of it (a
+        # stem): the EQ and the width are filters and the compressor one
+        # gain over time, so the parts made this way add back to the take
+        # made this way.
+        part = _filter(part, mag, nfft)
+        if cgain is not None:
+            part = _apply_block_gain(part, cgain, c["block"])
+        mid, sd = (part[0] + part[1]) / 2, (part[0] - part[1]) / 2
+        sd = _filter(sd[None, :], curve[0], nfft)[0]
+        return np.stack([mid + sd, mid - sd])
+
     return x, {"eq": {b: round(v, 1) for b, v in gains.items()}, "eqBands": eq_bands, "eqRises": eq_rises,
-               "compressor": c, "side": side, "target": t}
+               "compressor": c, "side": side, "target": t, "again": again}
 
 
 # How far the one EQ may move each band (dB): generated music's top is hiss
@@ -949,7 +981,9 @@ def plan_rises(steps: np.ndarray, plan: list[dict]) -> dict:
 
 
 def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float | None = None,
-                plan: list[dict] | None = None, steady: bool = False) -> tuple[np.ndarray, dict]:
+                plan: list[dict] | None = None, steady: bool = False,
+                release: float = LIMIT_RELEASE, staged: tuple | None = None,
+                rises_from: dict | None = None) -> tuple[np.ndarray, dict]:
     """The four stage master of `x` (2, samples) float64: EQ, compressor and
     width (`_four`), then a true peak limiter to the genre's loudness.
 
@@ -961,9 +995,21 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
     keeps them, and says how far short (`short`). An unplanned take's drop
     keeps DROP_RISE over its build: the build goes down by the rest before
     the limiter runs again. Nothing rides a planned take's level (the user
-    heard that as the volume jumping on 2026-11-30)."""
+    heard that as the volume jumping on 2026-11-30).
+
+    `staged` is (x, what `_four` answered) for an `x` already through the
+    first three stages (a take's stems shaped after them, `_shaped_masters`);
+    the answer carries the same under "stages" for that. `rises_from` is
+    the rises to keep when they are not `x`'s own (the take's as it reached
+    the limiter before its stems were shaped: shaping takes a little off a
+    hit too, and the limiter may take only the rest of RISE_KEEP)."""
     n = x.shape[1]
-    x, done = _four(x, f, nfft, style, steady and not plan and peak is None, plan)
+    if staged is None:
+        x, done = _four(x, f, nfft, style, steady and not plan and peak is None, plan)
+    else:
+        x, done = staged[0], dict(staged[1])
+    stages = dict(done)
+    done.pop("again")
     eq_rises = done.pop("eqRises")
     t = done.pop("target")
     eq_bands = done.pop("eqBands")
@@ -971,7 +1017,7 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
     # The rises as they reach the limiter (the EQ and the width move a
     # section's loudness with its sound, and the compressor has had its
     # RISE_KEEP / 2): the limiter may take no more than RISE_KEEP of them.
-    arranged = plan_rises(_steps(pre), plan) if plan else {}
+    arranged = (rises_from or plan_rises(_steps(pre), plan)) if plan else {}
     at = peak if peak is not None and 1.0 < peak < n / SR - 2.0 and not plan else None
 
     def land(level: float) -> np.ndarray:
@@ -982,7 +1028,7 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
         kpre, peaks = _k(pre), _oversampled_block_peaks(pre, 64)
         aim = FOUR_CEILING - 0.3
         for _ in range(3):
-            o = pre * _loudness_gain(kpre, peaks, n, level, aim)[None, :]
+            o = pre * _loudness_gain(kpre, peaks, n, level, aim, release=release)[None, :]
             over_by = true_peak(o) - (FOUR_CEILING - 0.1)
             if over_by <= 0.0:
                 break
@@ -996,8 +1042,8 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
         kpre, peaks = _k(pre), _oversampled_block_peaks(pre, 64)
 
         def keeps(lv: float) -> bool:
-            got = plan_rises(_steps(kpre * _loudness_gain(kpre, peaks, n, lv, FOUR_CEILING - 0.3)[None, :],
-                                    weighted=True), plan)
+            got = plan_rises(_steps(kpre * _loudness_gain(kpre, peaks, n, lv, FOUR_CEILING - 0.3,
+                                                          release=release)[None, :], weighted=True), plan)
             return all(got[k] >= arranged[k] - RISE_KEEP for k in arranged)
 
         if not keeps(level):
@@ -1030,7 +1076,8 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
                 target=t["lufs"], short=round(max(0.0, t["lufs"] - integrated(out, steps)), 1), truePeak=round(tp, 1),
                 # What the compressor (done["compressor"]["eqMoved"]) and
                 # everything after the EQ moved the balance it set (dB).
-                eqMoved=round(max(abs(after[b] - eq_bands[b]) for b in eq_bands if eq_bands[b] > -45.0), 1))
+                eqMoved=round(max(abs(after[b] - eq_bands[b]) for b in eq_bands if eq_bands[b] > -45.0), 1),
+                punch=round(punch(out), 1), targetPunch=t["micro"], stages=(x, stages))
     if at is not None:
         r, gap = rise(out, at, steps)
         done.update(rise=round(r, 1), loudestGap=round(gap, 1))
@@ -1042,9 +1089,147 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
     return out, done
 
 
+# ---------------------------------------------------------------- peaks shaped on the stems
+
+# Short of its genre's loudness by more than this (LU), a take's stems have
+# their peaks shaped before the sum and it is mastered again.
+SHAPE_SHORT = 0.4
+# The rungs tried in turn, each a little deeper, until one lands within
+# SHAPE_SHORT: how far each stem's peaks may stand over its own body (dB)
+# and the limiter's release with them. Measured 2026-12-04 on the 13 genre
+# request set (sets/prod-raw, Scripts/music-score/production.py): drum
+# heavy hits (energetic, emotional epic) need only their drums; dense ones
+# (epic, electronic, dark epic) have their loudest peaks in the bass and
+# chords too (47 and 32 per cent of an epic hit's), so the deeper rungs
+# take those as well, and a 30 ms release lets a hit's body back up
+# between its beats (80 ms held a dense hit down the whole way).
+SHAPE_RUNGS = (({"drums": 4.0}, LIMIT_RELEASE),
+               ({"drums": 2.0}, 0.03),
+               ({"drums": 3.0, "bass": 4.0, "chords": 4.0}, LIMIT_RELEASE),
+               ({"drums": 2.0, "bass": 3.0, "chords": 3.0}, 0.03))
+SHAPE_AT_ONCE = 2
+# A peak is held against its stem's level over this long, and rounded off
+# from this far under its cap (a tanh knee), never cut square.
+SHAPE_BODY = 0.4
+SHAPE_KNEE = 3.0
+# The punch (production.py's micro: the loudest 10 ms of each second over
+# that second) a rung may cost: never under the genre's references by more
+# than this, or under what the take had if it was already there.
+PUNCH_KEEP = 1.5
+
+
+def punch(x: np.ndarray) -> float:
+    """How far the loudest 10 ms of each second stand over that second (dB,
+    the median over the take's sounding seconds), as
+    Scripts/music-score/production.py reads the references' "micro"."""
+    mono = x.mean(axis=0).astype(np.float64)
+    b = int(0.01 * SR)
+    nb = len(mono) // b
+    p = (mono[: nb * b].reshape(nb, b) ** 2).mean(axis=1)
+    ns = nb // 100
+    if ns == 0:
+        return 0.0
+    p = p[: ns * 100].reshape(ns, 100)
+    mean = p.mean(axis=1)
+    keep = mean > mean.max() * 10 ** (-30 / 10)
+    v = 10 * np.log10(np.maximum(p.max(axis=1), 1e-20) / np.maximum(mean, 1e-20))
+    return float(np.median(v[keep])) if keep.any() else 0.0
+
+
+def shape_peaks(x: np.ndarray, over_db: float, body: float = SHAPE_BODY, knee: float = SHAPE_KNEE) -> np.ndarray:
+    """`x` (channels, samples) with every peak more than `over_db` over its
+    own level (RMS over `body` seconds) rounded off: from `knee` dB under
+    that cap a tanh bends it toward the cap, 4x oversampled so the rounding
+    makes no aliasing of its own. Under the knee nothing moves, so a held
+    note (3 dB over its level) is left alone by a cap over 6 dB, and
+    rounded a little, as a saturator would, by a lower one. Read 10 s at a
+    time, so a four minute cue never makes a gigabyte of oversampled audio."""
+    n = x.shape[1]
+    blk = 64
+    nb = -(-n // blk)
+    pw = np.pad((x ** 2).mean(axis=0), (0, nb * blk - n)).reshape(nb, blk).mean(axis=1)
+    w = max(1, int(body * SR / blk))
+    # Averaged over the blocks there are, so the take's first and last
+    # moments are not read as quieter than they are.
+    count = np.convolve(np.ones(nb), np.ones(w), mode="same")
+    level = np.sqrt(np.convolve(pw, np.ones(w), mode="same") / count + 1e-12)
+    level = np.interp(np.arange(n), (np.arange(nb) + 0.5) * blk, level)
+    top = level * 10 ** (over_db / 20)
+    bend = top * 10 ** (-knee / 20)
+    out = np.empty_like(x)
+    hop, edge = 10 * SR, 4096
+    for a in range(0, n, hop):
+        lo, hi = max(0, a - edge), min(n, a + hop + edge)
+        m = fast_len(hi - lo)
+        seg = np.pad(x[:, lo:hi], ((0, 0), (0, m - (hi - lo))))
+        up = np.fft.irfft(np.fft.rfft(seg, axis=1), n=4 * m, axis=1) * 4
+        k = np.repeat(np.pad(bend[lo:hi], (0, m - (hi - lo)), mode="edge"), 4)
+        room = np.repeat(np.pad(top[lo:hi] - bend[lo:hi], (0, m - (hi - lo)), mode="edge"), 4)
+        mag = np.abs(up)
+        over = mag > k
+        mag = np.where(over, k + room * np.tanh((mag - k) / np.maximum(room, 1e-12)), mag)
+        up = np.sign(up) * mag
+        back = np.fft.irfft(np.fft.rfft(up, axis=1)[:, : m // 2 + 1], n=m, axis=1) / 4
+        out[:, a:min(n, a + hop)] = back[:, a - lo:min(n, a + hop) - lo]
+    return out
+
+
+def _shaped_masters(x: np.ndarray, stems: dict, f: np.ndarray, nfft: int, style: str, peak, plan, steady,
+                    first: tuple[np.ndarray, dict]) -> tuple[np.ndarray, dict]:
+    """The take mastered again from its `stems` (each (channels, samples),
+    adding back to `x`) with their peaks shaped, at each rung of
+    SHAPE_RUNGS: the shallowest that lands within SHAPE_SHORT of its genre's
+    loudness is kept, else the nearest. A rung counts only when it costs
+    neither the punch (PUNCH_KEEP) nor a planned rise (RISE_KEEP, against
+    the take as it reached the limiter unshaped); the take's own master is
+    kept when none does."""
+    best, bd = first
+    base = bd
+    floor = min(base.get("punch", 0.0), base.get("targetPunch", 0.0) - PUNCH_KEEP) - 0.05
+    # The rises the limiter keeps are the take's own, unshaped: shaping
+    # takes a little off a hit too, and the limiter may take only the rest.
+    keep = {k: v[1] for k, v in base.get("rises", {}).items()} or None
+
+    def rung(r: tuple) -> tuple[np.ndarray, dict]:
+        # Shaped before the EQ: measured 2026-12-04, shaping the stems after
+        # the compressor (only the limiter run again) cost more punch and
+        # left energetic 4.0 LU short, where this way it is 1.6.
+        caps, release = r
+        mix = np.zeros_like(x)
+        for name, part in stems.items():
+            mix += shape_peaks(part, caps[name]) if name in caps else part
+        return master_four(mix, f, nfft, style, peak, plan, steady, release=release, rises_from=keep)
+
+    # Two at a time (numpy's FFTs and reductions let go of the interpreter):
+    # measured 2026-12-04 on a 60 s take, the four rungs took 17.7 s one by
+    # one, 10.5 s two at a time and 7.5 s all at once, and each master held
+    # about 0.9 GB while it ran, so two is the most this adds to the music
+    # tools' footprint while the music model is still loaded.
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=SHAPE_AT_ONCE) as pool:
+        results = list(pool.map(rung, SHAPE_RUNGS))
+    tried = []
+    for (caps, release), (out, done) in zip(SHAPE_RUNGS, results):
+        rises_ok = all(done.get("rises", {}).get(k, [0, 0, 99])[2] >= v - RISE_KEEP - 0.05
+                       for k, v in (keep or {}).items())
+        ok = done["punch"] >= floor and rises_ok
+        tried.append({"caps": caps, "release": release, "short": done["short"], "punch": done["punch"],
+                      "kept": False})
+        # The shallowest rung that lands is kept; short of that, the nearest.
+        if ok and bd["short"] > SHAPE_SHORT and done["short"] < bd["short"] - 0.1:
+            best, bd = out, done
+            for t_ in tried:
+                t_["kept"] = False
+            tried[-1]["kept"] = True
+            bd["peaksShaped"] = {"caps": caps, "release": release}
+    bd["shapeTried"] = tried
+    bd["shortUnshaped"] = base["short"]
+    return best, bd
+
+
 def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
            plan: list[dict] | None = None, steady: bool = False, words: str = "",
-           chain: bool | str = "four") -> tuple[np.ndarray, dict]:
+           chain: bool | str = "four", parts=None) -> tuple[np.ndarray, dict]:
     """The whole stage. `chain` "four" (every take since 2026-12-02): four
     stages matched to the references of the kind of music `words` asks for
     (`master_four`). "produced" (or True): the chain before it, kept so the
@@ -1059,7 +1244,11 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     per cent. Nothing rides its level: a held back section is quieter only by
     the parts it leaves out (shape.arrange). `steady`
     is music asked to stay even (no peak, no plan): held to its median
-    level by a slow two way ride instead of the range lift."""
+    level by a slow two way ride instead of the range lift. `parts` is the
+    take's stems (name to (samples, channels), adding back to `y`) or what
+    answers them for `y` (split.Splitter): asked for only when the four
+    stage master stops more than SHAPE_SHORT under the genre's loudness,
+    when their peaks are shaped before the sum (`_shaped_masters`)."""
     shaped = shaped or bool(plan)
     steady = steady and not shaped and peak is None
     mono_in = y.ndim == 1
@@ -1070,7 +1259,14 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     nfft = _nfft(n)
     f = _freqs(nfft)
     if chain == "four":
-        out, done = master_four(x, f, nfft, produce.style_of(words), peak, plan, steady)
+        style = produce.style_of(words)
+        out, done = master_four(x, f, nfft, style, peak, plan, steady)
+        if parts is not None and not mono_in and done["short"] > SHAPE_SHORT:
+            stems = parts(y) if callable(parts) else parts
+            stems = {k: np.asarray(v, dtype=np.float64).T for k, v in (stems or {}).items()}
+            if stems and all(v.shape == x.shape for v in stems.values()):
+                out, done = _shaped_masters(x, stems, f, nfft, style, peak, plan, steady, (out, done))
+        done.pop("stages", None)
         out = out.astype(np.float32)
         return (out[0] if mono_in else out.T), done
     style, produced = None, {}

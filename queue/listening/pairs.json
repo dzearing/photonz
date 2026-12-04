@@ -1,5 +1,5 @@
 {
- "round": "Reel music: drums brought in as their own part",
+ "round": "Loud genres: each part's peaks shaped before the mix",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -36,10 +36,12 @@
   "Mastering: four stages matched to each genre's references": "Two masters of the same take: today's long chain, and four stages matched to the genre's real cues. Which sounds finished?",
   "Stems: each part alone, drums dropped on the bar, a cue stretched": "Each take split into stems (drums, bass, chords and pads, lead): each part alone, the parts added back, the drums dropped for 8 bars and brought back on the bar, and a 30 s take stretched to 45 s by repeating a phrase.",
   "Music in depth, 2026-12-03": "48 genres and soundscapes from the new Genre picker, each beside a real cue of its kind; last, four requests typed in words, before and after the change.",
-  "Reel music: drums brought in as their own part": "The same take arranged to a reel's build and hit two ways: parts held back and let in by filtering the one stream, or by bringing its separated parts in and out."
+  "Reel music: drums brought in as their own part": "The same take arranged to a reel's build and hit two ways: parts held back and let in by filtering the one stream, or by bringing its separated parts in and out.",
+  "One take cut to 20 s and 45 s: hit on the reveal": "One 30 s take, its hit made for 0:20, under a 20 s edit (reveal at 0:15) and a 45 s edit (reveal at 0:33). One side is the take laid down as made; the other is cut to the edit by its own bars. Listen for the hit at 0:15 or 0:33, and for any joins.",
+  "Loud genres: each part's peaks shaped before the mix": "The master reaches the genre's loudness by rounding each part's peaks first. Listen on the hits: crunch, lost punch, or a hit that no longer lifts?"
  },
  "task": "music-comes-as-stems-drums-bass-chords-lead-and",
- "made": "2026-12-04T11:05:57.346Z",
+ "made": "2026-12-04T12:53:18.640Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -5571,12 +5573,12 @@
    }
   },
   {
-   "id": "reel-music-drums-brought-in-as-their-own-dance-plan-on-stems",
    "round": "Reel music: drums brought in as their own part",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "reel-music-drums-brought-in-as-their-own-dance-plan-on-stems",
    "kind": "compare",
    "label": "Dance: the build and hit",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 0.7,
     "bandGap": 0.1
@@ -5594,12 +5596,12 @@
    }
   },
   {
-   "id": "reel-music-drums-brought-in-as-their-own-dark-epic-plan-on-stems",
    "round": "Reel music: drums brought in as their own part",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "reel-music-drums-brought-in-as-their-own-dark-epic-plan-on-stems",
    "kind": "compare",
    "label": "Dark epic: the build and hit",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 3.3,
     "bandGap": 0.3
@@ -5617,12 +5619,12 @@
    }
   },
   {
-   "id": "reel-music-drums-brought-in-as-their-own-dubstep-plan-on-stems",
    "round": "Reel music: drums brought in as their own part",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "reel-music-drums-brought-in-as-their-own-dubstep-plan-on-stems",
    "kind": "compare",
    "label": "Dubstep: the build and hit",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 0.8,
     "bandGap": 0
@@ -5640,12 +5642,12 @@
    }
   },
   {
-   "id": "reel-music-drums-brought-in-as-their-own-emotional-epic-plan-on-stems",
    "round": "Reel music: drums brought in as their own part",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "reel-music-drums-brought-in-as-their-own-emotional-epic-plan-on-stems",
    "kind": "compare",
    "label": "Emotional epic: the build and hit",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 1.4,
     "bandGap": 0.1
@@ -5663,12 +5665,12 @@
    }
   },
   {
-   "id": "reel-music-drums-brought-in-as-their-own-energetic-plan-on-stems",
    "round": "Reel music: drums brought in as their own part",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "reel-music-drums-brought-in-as-their-own-energetic-plan-on-stems",
    "kind": "compare",
    "label": "Energetic: the build and hit",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 0.5,
     "bandGap": 0.1
@@ -5683,6 +5685,190 @@
     "audio": "reel-music-drums-brought-in-as-their-own-energetic-plan-on-stems-b.m4a",
     "version": "stems",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/stems/energetic.wav"
+   }
+  },
+  {
+   "round": "One take cut to 20 s and 45 s: hit on the reveal",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "one-take-cut-to-20-s-and-45-s-hit-on-the-recut-20",
+   "kind": "compare",
+   "label": "20 s edit, reveal at 0:15",
+   "says": null,
+   "apart": {
+    "curveGap": 4,
+    "bandGap": 5.1
+   },
+   "file": "before-20.wav",
+   "a": {
+    "audio": "one-take-cut-to-20-s-and-45-s-hit-on-the-recut-20-a.m4a",
+    "version": "as-made",
+    "from": "/tmp/recut-listen/before-20.wav"
+   },
+   "b": {
+    "audio": "one-take-cut-to-20-s-and-45-s-hit-on-the-recut-20-b.m4a",
+    "version": "recut",
+    "from": "/tmp/recut-listen/after-20.wav"
+   }
+  },
+  {
+   "round": "One take cut to 20 s and 45 s: hit on the reveal",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "one-take-cut-to-20-s-and-45-s-hit-on-the-recut-45",
+   "kind": "compare",
+   "label": "45 s edit, reveal at 0:33",
+   "says": null,
+   "apart": {
+    "curveGap": 58,
+    "bandGap": 1.1
+   },
+   "file": "before-45.wav",
+   "a": {
+    "audio": "one-take-cut-to-20-s-and-45-s-hit-on-the-recut-45-a.m4a",
+    "version": "recut",
+    "from": "/tmp/recut-listen/after-45.wav"
+   },
+   "b": {
+    "audio": "one-take-cut-to-20-s-and-45-s-hit-on-the-recut-45-b.m4a",
+    "version": "as-made",
+    "from": "/tmp/recut-listen/before-45.wav"
+   }
+  },
+  {
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-energetic",
+   "round": "Loud genres: each part's peaks shaped before the mix",
+   "kind": "compare",
+   "label": "Energetic",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.6,
+    "bandGap": 0.6
+   },
+   "file": "energetic.wav",
+   "a": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-energetic-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/stems/energetic.wav"
+   },
+   "b": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-energetic-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/four/energetic.wav"
+   }
+  },
+  {
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-epic",
+   "round": "Loud genres: each part's peaks shaped before the mix",
+   "kind": "compare",
+   "label": "Epic",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.4,
+    "bandGap": 0.2
+   },
+   "file": "epic.wav",
+   "a": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-epic-a.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/four/epic.wav"
+   },
+   "b": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-epic-b.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/stems/epic.wav"
+   }
+  },
+  {
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-electronic",
+   "round": "Loud genres: each part's peaks shaped before the mix",
+   "kind": "compare",
+   "label": "Electronic",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.7,
+    "bandGap": 0.3
+   },
+   "file": "electronic.wav",
+   "a": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-electronic-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/stems/electronic.wav"
+   },
+   "b": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-electronic-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/four/electronic.wav"
+   }
+  },
+  {
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-dark-epic",
+   "round": "Loud genres: each part's peaks shaped before the mix",
+   "kind": "compare",
+   "label": "Dark epic",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 1.5,
+    "bandGap": 0.1
+   },
+   "file": "dark-epic.wav",
+   "a": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-dark-epic-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/stems/dark-epic.wav"
+   },
+   "b": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-dark-epic-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/four/dark-epic.wav"
+   }
+  },
+  {
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-emotional-epic",
+   "round": "Loud genres: each part's peaks shaped before the mix",
+   "kind": "compare",
+   "label": "Emotional epic",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 1,
+    "bandGap": 0.2
+   },
+   "file": "emotional-epic.wav",
+   "a": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-emotional-epic-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/stems/emotional-epic.wav"
+   },
+   "b": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-emotional-epic-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/four/emotional-epic.wav"
+   }
+  },
+  {
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-heroic-epic",
+   "round": "Loud genres: each part's peaks shaped before the mix",
+   "kind": "compare",
+   "label": "Heroic epic",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 0.3,
+    "bandGap": 0.7
+   },
+   "file": "heroic-epic.wav",
+   "a": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-heroic-epic-a.m4a",
+    "version": "stems",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/stems/heroic-epic.wav"
+   },
+   "b": {
+    "audio": "loud-genres-each-part-s-peaks-shaped-bef-heroic-epic-b.m4a",
+    "version": "today",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/four/heroic-epic.wav"
    }
   }
  ]

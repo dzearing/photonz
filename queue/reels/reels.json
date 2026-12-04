@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-04-the-same-take-cut-to-45-s-by-playing-bars-again-hit-on-0-33.mp4",
+    "title": "The same take cut to 45 s by playing bars again, hit on 0:33",
+    "added": "2026-12-04T12:19:20.168Z",
+    "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+    "madeOn": "v0.27.0 + main 3ff714954 and this change, Photonz Probe",
+    "kind": "after",
+    "notes": "It hits twice, at 0:19.3 and on the reveal at 0:33; joins at 0:26.1 and 0:39.9; drums out until 0:12.4."
+  },
+  {
+    "file": "2026-12-04-one-take-cut-to-20-s-by-its-bars-hit-on-0-15.mp4",
+    "title": "One take cut to 20 s by its bars, hit on 0:15",
+    "added": "2026-12-04T12:19:20.114Z",
+    "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+    "madeOn": "v0.27.0 + main 3ff714954 and this change, Photonz Probe",
+    "kind": "after",
+    "notes": "Listen at 0:15 for the hit, and at 0:08.1 and 0:16.7 for the joins; the drums sit out until 0:08.1."
+  },
+  {
+    "file": "2026-12-04-one-take-under-a-20-s-edit-laid-down-as-made.mp4",
+    "title": "One take under a 20 s edit, laid down as made",
+    "added": "2026-12-04T12:19:20.060Z",
+    "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+    "madeOn": "v0.27.0 + main 3ff714954 and this change, Photonz Probe",
+    "kind": "before",
+    "notes": "The take was made with its hit at 0:20, so under a 20 s edit the hit never comes; the reveal at 0:15 gets the build."
+  },
+  {
     "file": "2026-12-04-compose-shot-recut-the-photonz-reel-s-three-features-nine-co.mp4",
     "title": "Compose Shot recut: the Photonz reel's three features, nine composed shots",
     "added": "2026-12-04T10:20:45.608Z",

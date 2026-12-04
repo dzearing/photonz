@@ -811,21 +811,25 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear and soft):
             total += 1
     if master:
-        found = [mastered(t, seconds, bpm, steady=peak is None, words=prompt) for t in found]
+        found = [mastered(t, seconds, bpm, steady=peak is None, words=prompt, split=split) for t in found]
     return sorted(found, key=lambda t: -score(t, seconds, asked))
 
 
-def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, words: str = "") -> dict:
+def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, words: str = "",
+             split=None) -> dict:
     """A take through the production chain for the kind of music its `words`
     ask for (produce.py) and the mix and master stage (master.py), measured again:
     its ending, peak and shape as the person will hear them. A planned take
     is mastered without the stages that would flatten its plan; a `steady`
     one (asked for no peak: Ambient, Peak None) is held even, and measured
-    for it."""
+    for it. With `split` (split.Splitter), a take the master leaves short of
+    its genre's loudness is split and its stems' peaks shaped before the
+    sum (master.SHAPE_RUNGS); one already there is never split."""
     plan = t.get("plan") or []
     arranged = bool(plan) and t.get("arranged", True)
     y, done = mastering.master(t["audio"], None if arranged else t["peak"], plan=plan if arranged else None,
-                               steady=steady and not plan, words=words)
+                               steady=steady and not plan, words=words,
+                               parts=(lambda take: parts_of(take, split)) if split is not None else None)
     m = measure(y, seconds, bpm, t["peak"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
     m["plan"] = plan
