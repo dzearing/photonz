@@ -167,10 +167,12 @@ extension AgentTools {
             ])),
         AgentTool(
             name: "place_music",
-            description: "Put one of the takes under the edit in place of the one there now, as one undo step. take counts from 1, as list_music_takes lists them.",
+            description: "Put a take (from 1, as list_music_takes lists them) under the edit in place of the music there, as one undo step. Made for another length or peak, it is re-cut by its own bars (played again or left out, every stem with them) to fill the edit with its hit exactly on peakSeconds; with stems the drums sit out its open.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
                 "take": ["type": "integer", "minimum": 1, "description": "Which take, counting from 1."],
+                "seconds": ["type": "number", "minimum": 4, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
+                "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its hit lands, in seconds from where the music starts. Left out: a marker named Drop, else the start of the end card."],
             ], required: ["take"])),
     ]
 
@@ -247,7 +249,15 @@ extension AgentTools {
                 preset: preset, seconds: seconds, peakSeconds: args["peakSeconds"]?.doubleValue)))
         case "place_music":
             guard let take = args["take"]?.intValue, take >= 1 else { return fail("say which take, counting from 1.") }
-            return .success(.placeMusic(document: document, take: take))
+            let seconds = args["seconds"]?.doubleValue
+            if let seconds, seconds < AgentMusicPresetCall.shortestSeconds || seconds > MusicRequest.longestSeconds {
+                return fail("seconds is 4 to 380: room for an opening and an ending.")
+            }
+            let peak = args["peakSeconds"]?.doubleValue
+            if let peak, peak < 1 || (seconds.map { peak > $0 - 1 } ?? false) {
+                return fail("peakSeconds has to land inside the music, a second or more from either end.")
+            }
+            return .success(.placeMusic(document: document, take: take, seconds: seconds, peakSeconds: peak))
         default:
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
         }

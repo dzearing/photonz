@@ -315,6 +315,21 @@ public struct MusicTake: Codable, Sendable, Equatable {
     /// the server's name for the part (drums, bass, chords, lead): nil where
     /// the Mac cannot split yet (`Scripts/music-model/split.py`).
     public let stems: [String: String]?
+    /// The reel plan it was arranged to (open, build, hit, breakdown, lift,
+    /// end), on the take's own clock; the first section carries the bar lines
+    /// it was laid on. Nil or empty for a take with no peak (`shape.plan`).
+    public let plan: [PlanSection]?
+
+    /// One part of the plan, as the server writes it.
+    public struct PlanSection: Codable, Sendable, Equatable {
+        public let kind: String
+        public let start: Double
+        public let end: Double
+        /// The section the asked moment lands on.
+        public let cue: Bool?
+        /// Every bar line of the take, on the first section only.
+        public let bars: [Double]?
+    }
 
     /// The stems as parts, in the order lanes show them.
     public var stemFiles: [(part: SoundStemPart, path: String)] {

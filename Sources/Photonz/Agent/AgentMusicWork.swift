@@ -19,17 +19,17 @@ enum AgentMusicWork {
         case .listMusicTakes(let id):
             let editor = try video(id)
             return .json(Listed(takes: takes(of: editor), placed: placed(in: editor)))
-        case .placeMusic(let id, let take):
+        case .placeMusic(let id, let take, let seconds, let peak):
             let editor = try video(id)
             guard editor.music.takes.indices.contains(take - 1) else {
                 throw Failure(editor.music.takes.isEmpty
                               ? "place_music: no music has been made for this video yet. make_music makes some."
                               : "place_music: there are \(editor.music.takes.count) takes; take counts from 1.")
             }
-            guard await editor.placeMusicTake(take - 1) != nil else {
+            guard let (_, fit) = await editor.placeMusicTakeFitted(take - 1, seconds: seconds, peakSeconds: peak) else {
                 throw Failure("place_music: take \(take) could not go under the edit.")
             }
-            return .json(Listed(takes: takes(of: editor), placed: placed(in: editor)))
+            return .json(Listed(takes: takes(of: editor), placed: placed(in: editor), recut: fit.map(Recut.init)))
         case .listMusicPresets:
             return .json(PresetList(presets: MusicPresets.library.presets.map(PresetInfo.init)))
         case .listMusicGenres:
@@ -101,6 +101,29 @@ enum AgentMusicWork {
     struct Listed: Encodable {
         let takes: [Take]
         let placed: Placed?
+        var recut: Recut? = nil
+    }
+
+    /// How a take was re-cut to the edit, on the music's own clock (from
+    /// where it starts): where its hit, sections and joins land.
+    struct Recut: Encodable {
+        let seconds: Double
+        let peakSeconds: Double?
+        let finalHitSeconds: Double
+        let sections: [PresetSection]
+        let joins: [Double]
+        let pieces: Int
+        let drumsOutUntilSeconds: Double?
+
+        init(_ fit: MusicTakeFit) {
+            seconds = AgentMusicWork.round(fit.fit.seconds)
+            peakSeconds = fit.cueAt.map(AgentMusicWork.round)
+            finalHitSeconds = AgentMusicWork.round(fit.fit.endAt)
+            sections = fit.fit.sections.map { PresetSection(kind: $0.kind, atSeconds: AgentMusicWork.round($0.at)) }
+            joins = fit.joins.map(AgentMusicWork.round)
+            pieces = fit.pieces.count
+            drumsOutUntilSeconds = fit.drums.flatMap { $0.points.last.map { Double($0.atMS + fit.delayMS) / 1000 } }
+        }
     }
 
     struct PresetSection: Encodable {

@@ -156,11 +156,24 @@ struct MusicMakingTests {
         guard case .listMusicTakes(let doc) = try Self.request("list_music_takes", #"{"document": "d1"}"#).get()
         else { Issue.record("not list_music_takes"); return }
         #expect(doc == "d1")
-        guard case .placeMusic(_, let take) = try Self.request("place_music", #"{"take": 2}"#).get()
+        guard case .placeMusic(_, let take, let seconds, let peak) = try Self.request("place_music", #"{"take": 2}"#).get()
         else { Issue.record("not place_music"); return }
-        #expect(take == 2)
+        #expect(take == 2 && seconds == nil && peak == nil)
         #expect(try Self.refusal("place_music", #"{}"#)?.contains("take") == true)
         #expect(try Self.refusal("place_music", #"{"take": 0}"#)?.contains("take") == true)
+    }
+
+    /// One take re-cut to another length with its hit on the reveal: the
+    /// length and the moment reach the app, and nonsense is refused.
+    @Test("place_music takes a length and a moment to re-cut the take to")
+    func aTakeIsPlacedAtALengthAndMoment() throws {
+        guard case .placeMusic(let doc, let take, let seconds, let peak) = try Self.request(
+            "place_music", #"{"document": "d3", "take": 1, "seconds": 45, "peakSeconds": 33}"#).get()
+        else { Issue.record("not place_music"); return }
+        #expect(doc == "d3" && take == 1 && seconds == 45 && peak == 33)
+        #expect(try Self.refusal("place_music", #"{"take": 1, "seconds": 2}"#)?.contains("4") == true)
+        #expect(try Self.refusal("place_music", #"{"take": 1, "seconds": 20, "peakSeconds": 25}"#)?
+            .contains("inside") == true)
     }
 
     @Test("list_music_presets and place_music_preset reach the ready made music")

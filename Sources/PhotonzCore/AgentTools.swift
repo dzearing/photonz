@@ -131,7 +131,9 @@ public enum AgentRequest: Hashable, Sendable {
     // Music the model writes for an edit (`MusicMaking.swift`)
     case makeMusic(document: String?, call: AgentMusicCall)
     case listMusicTakes(document: String?)
-    case placeMusic(document: String?, take: Int)
+    /// A take under the edit; re-cut by its bars to `seconds` with its hit
+    /// at `peakSeconds` (each the edit's when nil).
+    case placeMusic(document: String?, take: Int, seconds: Double?, peakSeconds: Double?)
     case listMusicPresets
     case listMusicGenres
     case placeMusicPreset(document: String?, call: AgentMusicPresetCall)

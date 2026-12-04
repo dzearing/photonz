@@ -1,0 +1,36 @@
+{
+  "feature": "One take of music cut to any length, its hit on the reveal",
+  "epic": "video-sizzle",
+  "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+  "summary": "A take made for one length now fits an edit of another: Use (or an agent's place_music) cuts it by its own bars, playing some again or leaving some out, so it fills the edit and its hit lands exactly on the reveal. It stays one clip in pieces, every stem goes with it, and with stems the drums sit out the open.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default, music model set up (Settings > Music). Measured on the walk one-take-cut-to-every-length-walk (the five minute talk, its voice pulled down) with Scripts/music-model/recut_measure.py on each export, AAC priming taken off.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video, mark Out at 0:30 (O) and choose Sequence > Make Music; make one take with its peak at 20.", "shot": "2026-12-04-one-take-made-for-30.png" },
+    { "do": "Move the playhead to 0:20 and press O, then put a marker named Drop at 0:15 (Sequence > Mark as Drop)." },
+    { "do": "In the Library's Music shelf, click Use on the take you made.", "shot": "2026-12-04-one-take-cut-to-20.png" },
+    { "do": "Play from 0:00 and listen for the hit at 0:15 and for any joins; watch the Drums lane come up where the build starts." },
+    { "do": "Move Out to 0:45, the Drop marker to 0:33, and click Use on the same take again.", "shot": "2026-12-04-one-take-cut-to-45.png" },
+    { "do": "Play it through: it hits once around 0:19 and again on 0:33." }
+  ],
+  "evaluate": [
+    "Does the hit land on the reveal at both lengths, as if the music were made for each?",
+    "Can you hear any of the joins (0:08 and 0:17 in the 20 s cut, 0:26 and 0:40 in the 45 s cut)?",
+    "Is the 45 s cut's first hit at 0:19 welcome, or would you rather the open run longer and hit once?",
+    "With the drums fully out of the open, does the open still sound full enough?"
+  ],
+  "measured": {
+    "hitAgainstReveal": "0.0 ms (30 s as made), 1.0 ms (20 s, reveal 0:15), 0.0 ms (45 s, reveal 0:33); bar 20 ms. Before this change the 30 s take under a 20 s edit never reaches its hit (made for 0:20), and under a 45 s edit hits 13 s before the reveal and stops at 0:30.",
+    "joins": "seam -0.3 and -6.6 dB (20 s), -14.1 and -13.8 dB (45 s): 0 dB or under is a join the ear cannot find.",
+    "jumps": "largest rise between quarter seconds outside the reveal: 2.9 dB (20 s), 8.5 dB (45 s, at 0:19.25, its own planned first hit), against 4.6 dB inside the take as made.",
+    "fills": "the music ends at 19.86 s of 20 and 44.71 s of 45 (its final hit rung out); a first try ended at 43.0 of 45 and was fixed by trying the fit leaning both ways.",
+    "drums": "the drum stem's level sits at the floor from 0:00 to the build (8.1 s at 20, 12.4 s at 45) and is full from there, through every hit (read_document and the Drums lane)."
+  },
+  "listen": "Listen page round 'One take cut to 20 s and 45 s: hit on the reveal' (2 blind pairs: laid down as made against cut by its bars). Reels page: before (as made under 20 s) and two afters (20 s, 45 s).",
+  "rough": [
+    "No mock covers the music clip's pieces or the Use button's fit; the timeline shows what the stems lanes already showed (UX-PATTERNS placement unchanged, nothing new in the chrome).",
+    "Only the drums come in and out with the plan. Bass and chords stay in the take's own arrangement, which already holds the bass back in the open (pass 4).",
+    "The Music shelf keeps its takes only while the video is open (as before this change), so a take can be cut again to a new length only in that sitting; after a relaunch the placed clip keeps its cut and its stems.",
+    "Clean noise reads ticked on a placed take (seen in the pictures); switching it off changed nothing measured on 2026-12-03, left in this task's log."
+  ]
+}

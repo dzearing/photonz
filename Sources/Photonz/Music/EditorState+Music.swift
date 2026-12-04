@@ -197,7 +197,9 @@ extension EditorState {
         let first = music.takes.count
         music.ended(adding: made.takes)
         if call.place, !made.takes.isEmpty {
-            guard await placeMusicTake(first) != nil else {
+            // At the length and moment it was made for: placed as made.
+            guard await placeMusicTake(first, seconds: request.seconds,
+                                       peakSeconds: made.takes.first?.peak ?? request.peak) != nil else {
                 throw AgentWork.Failure("make_music: the take was made but could not go under the edit.")
             }
         }
@@ -207,12 +209,30 @@ extension EditorState {
     /// Puts take `index` (from 0) under the edit, in place of the take there
     /// now, on a sound track free for its length (a new one when none is), as
     /// one undo step. Answers the clip it became.
+    ///
+    /// Under an edit of another length than it was made for, or with its
+    /// moment asked somewhere else, the take is re-cut by its own bars
+    /// (`MusicTakeFit`): bars played again or left out, its hit on the
+    /// moment to the millisecond, one clip in pieces with every stem in
+    /// them. `seconds` and `peakSeconds` default to the edit's, as Make
+    /// Music's do. With stems, the drums sit out the plan's open.
     @discardableResult
-    func placeMusicTake(_ index: Int) async -> UUID? {
+    func placeMusicTake(_ index: Int, seconds: Double? = nil, peakSeconds: Double? = nil) async -> UUID? {
+        await placeMusicTakeFitted(index, seconds: seconds, peakSeconds: peakSeconds)?.clip
+    }
+
+    @discardableResult
+    func placeMusicTakeFitted(_ index: Int, seconds: Double? = nil,
+                              peakSeconds: Double? = nil) async -> (clip: UUID, fit: MusicTakeFit?)? {
         guard music.takes.indices.contains(index), let document else { return nil }
-        let file = URL(fileURLWithPath: music.takes[index].path)
+        let take = music.takes[index]
+        let file = URL(fileURLWithPath: take.path)
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        let start = musicStartMS
+        let length = seconds ?? max(MusicRequest.shortestSeconds, musicDefaultSeconds)
+        let cue = peakSeconds ?? musicAutoPeakSeconds(seconds: length)
+        let fit = take.needsRecut(seconds: length, cueAt: cue)
+            ? MusicTakeFit.make(take, seconds: length, cueAt: cue) : nil
+        let start = musicStartMS + (fit?.delayMS ?? 0)
         var landed: UUID?
         await asOneUndoStepAwaiting {
             var track: UUID?
@@ -225,13 +245,32 @@ extension EditorState {
             // Named for its take as it lands, so the line on the canvas says
             // "Music, take 2" rather than the file's name.
             landed = await placeTimelineFile(file, atMS: start, onTrack: track, named: Self.musicClipName(index))
-            if let landed { await giveStems(of: music.takes[index], to: landed) }
+            if let landed {
+                await giveStems(of: take, to: landed)
+                laidOut(take, fit: fit, on: landed)
+            }
         }
         guard let landed else { return nil }
         MusicServer.keep(file.path)
         music.placed(index, as: landed)
         selectedTrackIDs = self.document?.trackID(ofClip: landed).map { [$0] } ?? []
-        return landed
+        return (landed, fit)
+    }
+
+    /// The take's cut and its stems' plan on the clip, inside the placing's
+    /// undo step: the fit's pieces where it was re-cut, and the drums out of
+    /// the open where the clip has stems.
+    private func laidOut(_ take: MusicTake, fit: MusicTakeFit?, on clip: UUID) {
+        let drums = fit.map { $0.drums } ?? MusicTakeFit.drumsOut(of: take)
+        guard fit != nil || drums != nil else { return }
+        perform(announcing: false) {
+            $0.updateLayer(id: clip) { layer in
+                if let fit, !fit.pieces.isEmpty {
+                    layer.setClipPieces(ClipPieces(pieces: fit.pieces, sourceLengthMS: layer.time?.sourceLengthMS))
+                }
+                if let drums, layer.stem(.drums) != nil { layer.setStem(.drums, level: drums) }
+            }
+        }
     }
 
     /// Hands a placed take's parts to its clip, so it plays as its stems

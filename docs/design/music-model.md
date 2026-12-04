@@ -537,6 +537,24 @@ stream"); task `music-comes-as-stems-drums-bass-chords-lead-and`, study in
   cannot be split is arranged from one stream as before (`playedOn` in the
   plan says which). The stems the timeline gets are still split from the
   finished take, so they add back to what is heard.
+* **One take, any length (2026-12-04).** A take placed under an edit of
+  another length than it was made for, or with its moment asked somewhere
+  else, is re-cut by its own bars (`MusicTakeFit.swift`): the server's answer
+  carries the plan it arranged the take to and the bar lines under it, which
+  is everything the presets' bar fit needs, so the take is fitted the same
+  way (bars of the open or the groove played again or left out, a 45 s cut
+  of a 30 s take hitting twice). The fit is then moved so the hit's downbeat
+  lands on the asked second exactly rather than on the nearest bar line, the
+  first piece reaching further into the take or, where the take has nothing
+  before its first bar, starting on a pickup cut from that bar's own end. It
+  lands on the clip as pieces of the one clip, so every stem goes with them
+  and every join is crossed on its bar line (`MusicJoinSeam`). With stems,
+  the drum stem's level sits at the floor through the plan's open and comes
+  up in 20 ms ending on the bar where it ends, so the hit has every stem.
+  place_music takes `seconds` and `peakSeconds`; the Music shelf's Use fits
+  the take to the edit as it stands (its In to Out, its Drop marker or end
+  card). Measured on the walk `one-take-cut-to-every-length-walk` with
+  `Scripts/music-model/recut_measure.py`.
 * **Not yet:** the four stage master's loudness from stems. Measured 2026-12-03 on the 13 genre set: drum peaks explain the
   shortfall on energetic and emotional epic only (a soft clip of the drum stem
   at 4 dB over its own body: energetic 4.0 to 1.6 LU short, emotional inside);
