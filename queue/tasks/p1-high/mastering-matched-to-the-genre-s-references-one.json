@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:43:36.848Z",
-  "updated": "2026-12-03T13:34:47.928Z",
+  "updated": "2026-12-04T13:09:53.457Z",
   "deps": [
     "music-comes-as-stems-drums-bass-chords-lead-and"
   ],
@@ -71,6 +71,10 @@
     {
       "t": "2026-12-03T13:34:47.927Z",
       "note": "seq 4 -> 10"
+    },
+    {
+      "t": "2026-12-04T13:09:53.456Z",
+      "note": "From the stems task (63e722c4e, 2026-12-04): the stems' peaks are now shaped before the four stage master where it falls short (master.SHAPE_RUNGS). Loudness within 0.5 LU 10/13 (was 7), dynamics 13/13, all four 10/13. Left for this task's loudness bar: energetic 1.0 LU short, epic 1.1, fun 1.6 (every rung that reaches fun's level costs its punch past the 1.5 dB bar). Measure: <music tools python> Scripts/music-score/production.py match ~/Library/Caches/photonz-music-quality/sets/stems-loud-1/four ~/Library/Caches/photonz-music-quality/sets/stems-loud-1/stems --made ~/Library/Caches/photonz-music-quality/sets/prod-raw/made.json (stems from /tmp/stemexp3/real.py, not kept: master.master(y, parts=<stems>)). Next try: a program-dependent limiter release in master_four, judged by a blind pair. Also read the stems task's Listen rounds when you read votes (listen.mjs report): 'Reel music: drums brought in as their own part' (5), 'Loud genres: each part's peaks shaped before the mix' (6): a round the stems side loses is a regression to fix here."
     }
   ],
   "started": "2026-12-03T04:10:22.938Z",

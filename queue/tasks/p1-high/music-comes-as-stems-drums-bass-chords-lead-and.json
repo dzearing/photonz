@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 3,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-04T12:20:28.258Z",
+  "updated": "2026-12-04T13:10:18.064Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -187,12 +187,33 @@
     {
       "t": "2026-12-04T12:20:28.257Z",
       "note": "Pass 5 shipped (7f1112ab3): one take re-cut to 20/30/45 s by its bars, hit within 1 ms of the reveal, joins inaudible, drums out of the open by the drum stem's level (acceptance 5, 6 met). Still open: acceptance 2 (the user's ear on the Listen pairs) and 8 (the four stage master's loudness from stems)."
+    },
+    {
+      "t": "2026-12-04T12:20:58.362Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T13:09:53.210Z",
+      "note": "Pass 6 (63e722c4e), acceptance 8: each stem's peaks shaped before the four stage master where it stops >0.4 LU short (master.master parts=, compose passes the request's Splitter, so a take at its level is never split). shape_peaks: tanh knee 3 dB under a cap over the stem's own 0.4 s level, 4x oversampled, 10 s chunks. SHAPE_RUNGS: drums 4 | drums 2 + 30 ms release | drums 3 bass/chords 4 | drums 2 bass/chords 3 + 30 ms; shallowest that lands kept; a rung counts only if punch (production.py micro) stays within 1.5 dB of the references or no lower than the take had, and every planned rise within 1 LU of the UNSHAPED take's (limiter held to those, rises_from). 13 genre set (production.py match, ~/Library/Caches/photonz-music-quality/sets/stems-loud-1 four vs stems): loudness 10/13 (7), dynamics 13/13 (10), all four 10/13 (7); short energetic 1.0 (4.0), epic 1.1 (3.3), fun 1.6 (1.6). Real server.make, energetic 30 s seed 3: 3.2/0.6/1.2/2.8 -> 0.0/0.0/0.3/1.3 LU short. Tests: test_master 24 (3 new), shape/produce/split/loop/coherence/stems green, Scripts/test.sh exit 0."
+    },
+    {
+      "t": "2026-12-04T13:09:53.293Z",
+      "note": "Chose shaping the stems before the EQ (whole master per rung) over shaping them after the compressor (only the limiter again) because the latter cost more punch and left energetic 4.0 LU short (1.6 this way, then 1.0 with the unshaped-rises rule). Chose 2 rungs at once over 4 because each holds ~0.9 GB on a 60 s take (4 at once: 7.5 s, +1.9 GB; 2: 10.5 s, +1 GB; 1: 17.7 s). Chose to keep fun unshaped over reaching its level because every rung that reaches it drops its punch 1.6-2.1 dB under the references (bar 1.5). Speed: the oversampled peak reading now pads to a fast FFT length (block counts with factors 17/19 were 3x slower): 30 s take 2.4 -> 1.4 s, a minute 3.2 -> 1.4 s; same energetic request 57.4 -> 43.8 s with the rungs. Listen round 'Loud genres: each part's peaks shaped before the mix' (6 blind pairs). Audit queue/audits/2026-12-04-loud-genres-from-stems.json."
+    },
+    {
+      "t": "2026-12-04T13:09:53.376Z",
+      "note": "Main red check: slice 2 is the zoom glide suites (main-goes-green-again-the-slow-zoom-glide-tests owns it); slice 1 failed run 47324498125 on the legibility check (Caption preview, 0 of 1 words found on CI; passes locally, 1570 words): filed the-caption-preview-s-word-is-found-by-the-legib (p1) with the CI output. Neither touches music."
+    },
+    {
+      "t": "2026-12-04T13:10:18.062Z",
+      "note": "Stems end to end over six passes: separated inside the app (demucs-mlx), played and exported per stem, lanes with mute/solo/level at Next defaults, bars repeated or dropped with no click and every stem together, agents reach stems and sections, the reel plan played on the drum stem, one take re-cut to 20/30/45 s with the hit within 1 ms of the reveal. Pass 6 (63e722c4e): stems' peaks shaped before the master where it falls short: loudness at the references 10/13 genres (7), dynamics 13/13, all four 10/13; energetic 1.0, epic 1.1, fun 1.6 LU still short, folded back to mastering-matched-to-the-genre-s-references-one (which owns that bar and reads the Listen votes). Closed under the good-enough rule after 7 claims: the user-visible goal is met; acceptance 2 (the user's ear on the 11 stem pairs on the Listen page) waits on the user, not a runner. Verified: test_master 24 and the music checks, Scripts/test.sh green, a real energetic request through server.make (3.2/0.6/1.2/2.8 -> 0.0/0.0/0.3/1.3 LU short)."
     }
   ],
-  "started": "2026-12-04T11:21:43.161Z",
+  "started": "2026-12-04T12:20:58.361Z",
   "walks": [
     "music-comes-in-stems-walk",
     "a-bar-played-again-walk",
     "one-take-cut-to-every-length-walk"
-  ]
+  ],
+  "completed": "2026-12-04T13:10:18.063Z"
 }
