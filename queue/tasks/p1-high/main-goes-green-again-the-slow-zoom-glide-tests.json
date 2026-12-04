@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-04T13:16:36.073Z",
+  "updated": "2026-12-04T13:59:51.129Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -147,6 +147,29 @@
     {
       "t": "2026-12-04T13:16:36.072Z",
       "note": "seq 50 -> 10"
+    },
+    {
+      "t": "2026-12-04T13:19:47.448Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T13:38:16.455Z",
+      "note": "Cause named: GitHub's runner has a stand-in GPU (Apple Paravirtual device, 4778 MB) and ZoomGlideTests ran it out of memory: 327 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' lines in run 47333383214 slice 1, none in the last green run 46811632437. Failed command buffers come back as blank or half-drawn frames, read as shimmer 6-213% and edge errors 0.6-0.9; the first case, drawn before memory ran out, passed on the runner (shimmer 0.22%). Reproduced locally as a number: the suite took this process to 6 GB of graphics memory (10 GB the softened way the runner takes), ~84 MB per frame, because each frame is a new size of the screenshot and a CIContext keeps every size it drew until the context itself is released (clearCaches(), autoreleasepool, renderer.letGo() and .memoryTarget all left it there; dropping the context freed all but 54 MB, /tmp script). The renderer's contexts are process-wide statics, so the memory stayed for every later suite in the slice: SceneLightGlideTests (a 600x400 frame, too small to matter on its own), VectorArt 4K, TitleBackgrounds glass, the export -11800s were collateral. Fix: ZoomGlideTests draws on a context of its own, replaced every 8 frames (DocumentRenderer.makeContext(for:), init(privateContext:compositing:)); peak now 830 MB (1.46 GB with every case the softened way), all numbers unchanged, bars unchanged. Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-04T13:59:47.093Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-04T13:59:47.186Z",
+      "note": "Main is green: CI run 47345731484 (9fa2aa18e) passed all three test slices and the app bundle, with 0 GPU out-of-memory lines (327 in the last red run). Cause: GitHub's runner has a stand-in GPU (Apple Paravirtual device, 4778 MB), and ZoomGlideTests drove the test process to 6 GB (10 GB on the softened path the runner takes) because a CIContext keeps the memory of every frame size it draws until the context is released, and the renderer's contexts are process-wide. Failed command buffers came back as blank frames, read as shimmer and edge error, and broke later suites in the same slice (scene-light shadows, 4K SVG, glass titles, exports). Fix: the suite draws on a context of its own, made like the shared one (DocumentRenderer.makeContext(for:), init(privateContext:compositing:)) and replaced every 8 frames. On the runner the process now peaks at 1.48 GB; every measurement and bar is unchanged (runner: edge error 0.031 to 0.075 against 0.1, shimmer 0.12 to 1.9 against 0.6 on the cases it judges). SceneLightGlideTests passed beside it in slice 1. Scripts/test.sh green locally."
+    },
+    {
+      "t": "2026-12-04T13:59:51.128Z",
+      "note": "Correction to the done line: on the runner the judged cases' shimmer was 0.12% to 0.38% against the 0.6 bar; the 1.9% is the 200%-to-240% window case, which the shimmer check does not judge."
     }
-  ]
+  ],
+  "started": "2026-12-04T13:19:47.447Z",
+  "walks": [],
+  "completed": "2026-12-04T13:59:47.187Z"
 }
