@@ -133,6 +133,7 @@ public enum AgentRequest: Hashable, Sendable {
     case listMusicTakes(document: String?)
     case placeMusic(document: String?, take: Int)
     case listMusicPresets
+    case listMusicGenres
     case placeMusicPreset(document: String?, call: AgentMusicPresetCall)
     // The product-shot pointer (`AgentPointer.swift`)
     case addPointer(document: String?, call: AgentPointerCall)

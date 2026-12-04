@@ -1,0 +1,30 @@
+{
+  "feature": "Music and sound in depth: 48 genres and soundscapes",
+  "epic": "video-sizzle",
+  "summary": "Make Music's Genre control now opens a browser of 48 kinds of music and sound in nine families, from abstract piano and low drones to soft wind, a quiet beach and room tone, with search. Each is mastered to its own real references, so a quiet bed stays quiet instead of being pushed to a hype reel's level, and soundscapes loop with no seam.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default, music model set up in Settings > Music. The map of every entry, its tempo, energy, what it goes under, its loudness target and the references it was measured from is queue/audits/2026-12-03-music-in-depth-map.md. The takes are on the Listen page, round \"Music in depth, 2026-12-03\". Walk: make-music-genre-menu-walk.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video and choose Sequence > Make Music, then click the Genre control.", "shot": "2026-12-03-music-in-depth-0-picker-open-sc.png" },
+    { "do": "Click Piano on the left, then Abstract piano on the right. The request fills with its words and Peak goes to None.", "shot": "2026-12-03-music-in-depth-4-piano-family-sc.png" },
+    { "do": "Open Genre again and type beach in the search field.", "shot": "2026-12-03-music-in-depth-2-search-beach-sc.png" },
+    { "do": "Click Beach and waves, then Make. Use the take and play the edit past the end of the take's first pass.", "shot": "2026-12-03-music-in-depth-3-beach-sc.png" },
+    { "do": "Try Soundscapes > Soft wind and Ambient > Low drones under the Sample Talk voice." },
+    { "do": "Open the Listen page on the dashboard and grade the round Music in depth, 2026-12-03: each take beside a real cue of its kind." }
+  ],
+  "evaluate": [
+    "Does each family hold what you would look for under its name, and is anything you reach for missing?",
+    "Does Beach and waves sound like a beach, and can you hear where it starts again?",
+    "Do Abstract piano and Low drones sit under a voice without getting in its way?",
+    "Is the second line on each row (what it goes under, its tempo) enough to choose without hearing it?",
+    "In the four before and after pairs at the end of the round, is the new side what you asked for?"
+  ],
+  "rough": [
+    "No preview yet: you cannot hear an entry in the picker before choosing it. It stays an open item on this task (acceptance 5).",
+    "Layering a bed under music on its own track and level (a piano over a beach) is not built here: it waits on music-comes-as-stems-drums-bass-chords-lead-and, now a dependency of this task.",
+    "Tonal balance: 17 of 48 takes are within 2 dB a band of their references. The model's forest and wind still carry far more low rumble and top than real recordings (21 to 28 dB off in one band) even with the deeper cut soundscapes now get.",
+    "References are two YouTube uploads per entry found by a search, not library masters: several came at levels nobody would deliver (city traffic at -7.5 LUFS, crickets at -43), so soundscapes share one loudness band instead of their own, and room tone has only one reference.",
+    "Lo-fi hip hop and Tech minimal measure loud (-9 LUFS) because their references are loud beat uploads; they are labelled low energy for how they feel, not how loud they are.",
+    "No mock covers Make Music; the picker follows the app's own dropdown face and a two column browser like a sound library's."
+  ]
+}

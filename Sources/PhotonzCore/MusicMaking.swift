@@ -143,17 +143,22 @@ extension AgentTools {
     static let musicTools: [AgentTool] = [
         AgentTool(
             name: "make_music",
-            description: "Write an original instrumental track with the music model on this Mac (Sequence > Make Music): words for the mood, made to the edit's length or its In to Out range, ending on its last frame, its biggest moment at peakSeconds. Makes takes best first and puts the best on a sound track as one undo step unless place is false. Answers each take's tempo and beat times.",
+            description: "Write an original instrumental track or a sound bed (wind, waves, a room) with the music model on this Mac (Sequence > Make Music): a genre from list_music_genres or words, made to the edit's length or its In to Out range, its biggest moment at peakSeconds; a soundscape loops with no seam. Puts the best take on a sound track as one undo step unless place is false. Answers tempo and beats.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
-                "prompt": ["type": "string", "description": "The music in words: \"an epic build that drops at the reveal\", \"calm, premium, soft piano and strings\"."],
+                "genre": ["type": "string", "description": "A genre from list_music_genres by its id or name, such as \"abstract-piano\" or \"Beach and waves\": its words, its tempo, and no peak for one that never builds, as the Genre menu sets them. prompt, if given too, replaces its words."],
+                "prompt": ["type": "string", "description": "The music in words: \"an epic build that drops at the reveal\", \"calm, premium, soft piano and strings\". Needed unless genre is given."],
                 "seconds": ["type": "number", "minimum": 1, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
                 "bpm": ["type": "number", "minimum": 40, "maximum": 220, "description": "Beats a minute. Left to the model when left out."],
                 "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts: it opens held back, builds into it, hits on that bar line, and with room drops back and lifts bigger to the end. Left out: a marker named Drop (Sequence > Mark as Drop), else the start of the end card (the last title running to the end), else none."],
                 "steady": ["type": "boolean", "description": "true for music that stays even with no big moment at all (ambient under a set of screens), whatever markers or end card the edit has."],
                 "takes": ["type": "integer", "minimum": 1, "maximum": 6, "description": "How many takes to make, best first. 3 when left out."],
                 "place": ["type": "boolean", "description": "Put the best take under the edit. true when left out."],
-            ], required: ["prompt"])),
+            ])),
+        AgentTool(
+            name: "list_music_genres",
+            description: "The Genre menu of Sequence > Make Music, family by family (Piano, Ambient, Soundscapes, Lo-fi and chill, Epic and more): each genre's id, name, what it goes under, tempo, energy, whether it builds to a peak, and kind (music; bed, held music with no beat; soundscape, sound with no music that loops). make_music takes any of them as genre.",
+            inputSchema: schema([:])),
         AgentTool(
             name: "list_music_takes",
             description: "The takes make_music (or Sequence > Make Music) made for this video, best first, each with its length, tempo, beat times, whether it ends on the edit's last frame, how far it jumps at its peak, and which one is under the edit now.",
@@ -192,8 +197,16 @@ extension AgentTools {
         func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
         switch name {
         case "make_music":
-            let prompt = args["prompt"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            guard !prompt.isEmpty else { return fail("say what the music is in prompt.") }
+            var prompt = args["prompt"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            var genre: MusicGenre?
+            if let asked = args["genre"]?.stringValue, !asked.trimmingCharacters(in: .whitespaces).isEmpty {
+                guard let found = MusicGenre.named(asked) else {
+                    return fail("there is no genre called \(asked). list_music_genres lists them.")
+                }
+                genre = found
+                if prompt.isEmpty { prompt = found.words }
+            }
+            guard !prompt.isEmpty else { return fail("say what the music is in prompt, or pick a genre.") }
             let seconds = args["seconds"]?.doubleValue
             if let seconds, seconds < MusicRequest.shortestSeconds {
                 return fail("seconds must be at least 1.")
@@ -201,11 +214,13 @@ extension AgentTools {
             if let seconds, seconds > MusicRequest.longestSeconds {
                 return fail("seconds is at most 380; the model makes up to 380 s in one go.")
             }
-            let bpm = args["bpm"]?.doubleValue
+            let bpm = args["bpm"]?.doubleValue ?? genre?.bpm
             if let bpm, !MusicRequest.tempos.contains(bpm) { return fail("bpm is 40 to 220.") }
             let takes = args["takes"]?.intValue ?? MusicRequest.defaultTakes
             guard (1...MusicRequest.mostTakes).contains(takes) else { return fail("takes is 1 to 6.") }
-            let steady = args["steady"]?.boolValue ?? false
+            // A genre that never builds (a bed, a soundscape, quiet music)
+            // asks for no peak, as picking it in the menu does.
+            let steady = args["steady"]?.boolValue ?? (genre.map { !$0.builds && args["peakSeconds"] == nil } ?? false)
             if steady, args["peakSeconds"] != nil {
                 return fail("steady music has no peak: leave out peakSeconds or steady.")
             }
@@ -218,6 +233,8 @@ extension AgentTools {
             return .success(.listMusicTakes(document: document))
         case "list_music_presets":
             return .success(.listMusicPresets)
+        case "list_music_genres":
+            return .success(.listMusicGenres)
         case "place_music_preset":
             let preset = args["preset"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !preset.isEmpty else { return fail("say which preset, by its id or name from list_music_presets.") }
@@ -307,5 +324,35 @@ public enum MusicTakesFolder {
         guard !keptNames(list).contains(name) else { return list }
         let base = list.isEmpty || list.hasSuffix("\n") ? list : list + "\n"
         return base + name + "\n"
+    }
+}
+
+/// What list_music_genres answers: the Genre menu, family by family.
+public struct MusicGenreListing: Codable, Sendable, Equatable {
+    public struct Genre: Codable, Sendable, Equatable {
+        public let id: String
+        public let name: String
+        public let kind: String
+        public let energy: String
+        public let bpm: Double?
+        public let builds: Bool
+        public let usedUnder: String
+    }
+
+    public struct Family: Codable, Sendable, Equatable {
+        public let id: String
+        public let name: String
+        public let genres: [Genre]
+    }
+
+    public let families: [Family]
+
+    public init(_ families: [MusicFamily]) {
+        self.families = families.map { f in
+            Family(id: f.id, name: f.name, genres: f.genres.map {
+                Genre(id: $0.id, name: $0.name, kind: $0.kind.rawValue, energy: $0.energy.rawValue, bpm: $0.bpm,
+                      builds: $0.builds, usedUnder: $0.usedUnder)
+            })
+        }
     }
 }

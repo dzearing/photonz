@@ -9153,6 +9153,12 @@ private final class Run {
         // walk could photograph the New Frame sizes and never pick one. Its
         // named controls read exactly like the panel's.
         let sheet = host.attachedSheet.map { [$0] } ?? []
+        // And what a sheet puts up is ITS child, not the editor's: Make
+        // Music's Genre browser is a popover from the sheet, and its families
+        // and entries were out of reach (2026-12-03).
+        let fromSheet = sheet.flatMap { s in
+            NSApp.windows.filter { $0.isVisible && ($0.parent === s || s.childWindows?.contains($0) == true) }
+        }
         // The Settings window is neither a child nor a sheet — it opens with no
         // document on screen at all, which is the state somebody is in when they
         // go looking for a setting — but its controls carry the same markers the
@@ -9169,7 +9175,7 @@ private final class Run {
         // The setup window belongs to the menu-bar agent, like Settings, and
         // its pages carry the same markers.
         let welcome = WelcomeProbe.window().map { [$0] } ?? []
-        return [host] + attached + sheet + settings + history + welcome
+        return [host] + attached + sheet + fromSheet + settings + history + welcome
     }
 
     /// Every named thing the panel and whatever is open above it are showing

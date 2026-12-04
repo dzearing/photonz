@@ -44,6 +44,7 @@ import numpy as np
 
 import coherence
 import master as mastering
+import produce
 import shape
 
 SAMPLE_RATE = 44_100
@@ -612,10 +613,104 @@ def heard_clear(c: dict, steady: bool) -> bool:
     return steady or not c["darkSeconds"]
 
 
+# A soundscape (wind, waves, rain, a room: produce.kind_of) is a loop with no
+# seam, so it plays under an edit of any length (the user, 2026-12-03): no
+# beats, bars, ending or drop plan, the model's first second and its last
+# seconds left out (it fades in and rings out early), and the end joined back
+# into the start over LOOP_JOIN with an equal power crossfade.
+LOOP_SKIP = 1.0
+LOOP_GUARD = 3.0
+
+
+def loop_join(seconds: float) -> float:
+    return min(4.0, max(0.5, 0.2 * seconds))
+
+
+def loop_told(seconds: float) -> float:
+    """How long the model is told for a loop of `seconds`."""
+    return seconds + LOOP_SKIP + loop_join(seconds) + LOOP_GUARD
+
+
+def looped(y: np.ndarray, seconds: float) -> np.ndarray:
+    """`y` (samples, channels) made into a loop of exactly `seconds`: its body
+    from LOOP_SKIP on, with the sound that follows the body crossfaded under
+    its start, so the last sample runs straight into the first. A take too
+    short for that is answered at the length, as it is."""
+    m = int(round(seconds * SAMPLE_RATE))
+    j = int(round(loop_join(seconds) * SAMPLE_RATE))
+    s0 = int(round(LOOP_SKIP * SAMPLE_RATE))
+    if len(y) < s0 + m + j:
+        out = y[:m]
+        return out if len(out) == m else np.pad(out, [(0, m - len(out))] + [(0, 0)] * (y.ndim - 1))
+    body = y[s0:s0 + m].astype(np.float32).copy()
+    tail = y[s0 + m:s0 + m + j]
+    a = np.linspace(0.0, np.pi / 2, j, dtype=np.float32)
+    fin, fout = np.sin(a), np.cos(a)
+    if y.ndim == 2:
+        fin, fout = fin[:, None], fout[:, None]
+    body[:j] = body[:j] * fin + tail * fout
+    return body
+
+
+def seam_db(y: np.ndarray, window: float = 0.5) -> float:
+    """How much more the level jumps where the loop starts again (its last
+    half second against its first) than it moves between neighbouring half
+    seconds anywhere else (the 90th percentile of those), in dB: a surf that
+    swells moves on its own, and only a jump past that is heard as a seam."""
+    k = int(window * SAMPLE_RATE)
+    z = np.asarray(y, dtype=np.float64)
+    n = len(z) // k
+    if n < 4:
+        return 0.0
+    lv = 10 * np.log10((z[: n * k].reshape(n, k, -1) ** 2).mean(axis=(1, 2)) + 1e-12)
+    join = abs(lv[-1] - lv[0])
+    return max(0.0, float(join - np.percentile(np.abs(np.diff(lv)), 90)))
+
+
+def compose_loop(model, prompt: str, seconds: float, seed: int = 1, takes: int = 4, steps: int = 8,
+                 stop=None, progress=None, master: bool = True) -> list[dict]:
+    """A soundscape's `takes` tries, best first: each mastered held even to
+    its own references' numbers (produce.style_of), then looped. Ranked on
+    staying even and clear, then the smallest seam."""
+    found = []
+    told = loop_told(seconds)
+    for i in range(takes):
+        if progress:
+            progress(i, takes)
+        y = _decode(model, _sample(model, prompt.strip(), told, steps, seed + 7 * i, stop=stop), told)
+        done: dict = {}
+        if master:
+            y, done = mastering.master(y, None, steady=True, words=prompt)
+        y = looped(y, seconds)
+        c = {k: v for k, v in shape.clarity(y, steady=True).items() if k != "perSecond"}
+        found.append({"audio": y, "seed": seed + 7 * i, "told": round(told, 2), "mixedDb": 0.0, "peak": None,
+                      "jump": None, "ends": round(seconds, 2), "realEnding": True, "endsWithinBeat": True,
+                      "ending": {"loops": True}, "bpm": None, "beats": [], "stretch": 1.0, "loops": True,
+                      "seamDb": round(seam_db(y), 2), "plan": [], "master": done,
+                      "steady": shape.report(y, steady=True)["steady"], "clarity": c,
+                      "clear": heard_clear(c, steady=True)})
+    return sorted(found, key=lambda t: (-score(t, seconds), t["seamDb"]))
+
+
+# Words that ask for a struck instrument: a bed of them (abstract piano, solo
+# guitar) is plinks by its nature, so the soft held tone Ambient is ranked on
+# (shape.struck, the user on 2026-12-01: "piano and bells are not ambient")
+# is not asked of it.
+STRUCK_ASKED = r"\b(piano|guitar|ukulele|bells?|celesta|harp|marimba|pluck\w*|glockenspiel|mallets?)\b"
+
+
 def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: float | None = None,
             seed: int = 1, takes: int = 4, steps: int = 8, stop=None, progress=None,
             master: bool = True, arrange: bool = True) -> list[dict]:
-    """`takes` tries, best first."""
+    """`takes` tries, best first. A soundscape is made as a loop
+    (`compose_loop`), whatever tempo or peak was asked: it has neither."""
+    kind = produce.kind_of(prompt)
+    if kind == "soundscape":
+        return compose_loop(model, prompt, seconds, seed, takes, steps, stop, progress, master)
+    # A bed (held music with no beat to keep: abstract piano, low drones) is
+    # asked for no peak by its menu entry (MusicGenre.builds); one asked for
+    # a peak anyway gets it.
+    struck_ok = bool(__import__("re").search(STRUCK_ASKED, prompt.lower()))
     found = []
     beat = 60.0 / bpm if bpm else 0.5
     asked = coherence.asked_mode(prompt)
@@ -668,7 +763,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             # not struck notes (shape.struck, SOFT_STRUCK), read as the
             # person will hear it: the master's tonal balance lifts the top
             # a little, and with it the attacks (0.225 raw, 0.265 mastered).
-            if peak is None:
+            if peak is None and not struck_ok:
                 heard_as = mastering.master(t["audio"], None, steady=True, words=prompt)[0] if master else t["audio"]
                 t["struck"] = round(shape.struck(heard_as), 3)
         found.append(t)
@@ -679,14 +774,16 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         # A take counts when it is one song in the asked mode with a key as
         # clear as real cues' (coherence.KEY_CLEAR) and a beat that never
         # trips (coherence.stumbles): when none is, more tries.
+        # A bed (no beat, often no settled key: abstract piano, drones) need
+        # only hold together as one piece.
         moded = any((not asked or (f.get("coherence") or {}).get("mode") == asked)
                     and (f.get("coherence") or {}).get("oneSong")
-                    and f["coherence"].get("keyClarity", 1.0) >= coherence.KEY_CLEAR
-                    and not f["coherence"].get("stumbles")
+                    and (kind == "bed" or (f["coherence"].get("keyClarity", 1.0) >= coherence.KEY_CLEAR
+                                           and not f["coherence"].get("stumbles")))
                     for f in found)
         clear = any(f.get("clear", True) and f.get("onPhrase", True) for f in found)
         # And for a take asked to stay even, none yet that is soft.
-        soft = peak is not None or any(f.get("struck", 0.0) <= shape.SOFT_STRUCK for f in found)
+        soft = peak is not None or struck_ok or any(f.get("struck", 0.0) <= shape.SOFT_STRUCK for f in found)
         if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear and soft):
             total += 1
     if master:

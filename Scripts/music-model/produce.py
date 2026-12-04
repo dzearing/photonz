@@ -150,12 +150,140 @@ WORDS = [
 ]
 
 
+# The Genre menu in depth (the user, 2026-12-03: "piano abstract, quiet low
+# tones, soft wind and relaxing beach sounds"): every entry of the app's
+# catalog (MusicGenre.catalog), with its words, its kind (music, a bed with
+# no beat to keep, or a soundscape with no music at all) and the mastering
+# numbers its own reference cues measure (Scripts/music-score/depth.py refs).
+STYLES_FILE = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),
+                                         "styles.json")
+
+
+def _load_styles() -> dict:
+    import json
+    import os
+    if not os.path.exists(STYLES_FILE):
+        return {"styles": {}}
+    with open(STYLES_FILE) as f:
+        return json.load(f)
+
+
+_STYLES_DOC = _load_styles()
+STYLES: dict = _STYLES_DOC.get("styles", {})
+
+# Each entry's own numbers; one with too few references to measure takes the
+# mean of its family's, else (quiet) the calm target, else the general one.
+# The sizzle set keeps the numbers above.
+if "calm" in _STYLES_DOC:
+    CURVES["calm"] = _STYLES_DOC["calm"]["curve"]
+    MATCH["calm"] = _STYLES_DOC["calm"]["match"]
+
+
+def _family_mean(family: str, key: str):
+    mine = [s[key] for s in STYLES.values() if s.get("family") == family and key in s]
+    if not mine:
+        return None
+    if key == "curve":
+        return {b: round(float(np.mean([m[b] for m in mine])), 1) for b in mine[0]}
+    out = {k: round(float(np.mean([m[k] for m in mine])), 1) for k in mine[0] if k != "width"}
+    out["width"] = {b: round(float(np.mean([m["width"][b] for m in mine])), 1) for b in mine[0]["width"]}
+    return out
+
+
+for _sid, _s in STYLES.items():
+    _quiet = "calm" if _s.get("energy") == "low" and "calm" in MATCH else "general"
+    if _sid not in CURVES:
+        CURVES[_sid] = _s.get("curve") or _family_mean(_s.get("family", ""), "curve") or CURVES[_quiet]
+    if _sid not in MATCH:
+        MATCH[_sid] = _s.get("match") or _family_mean(_s.get("family", ""), "match") or MATCH[_quiet]
+    if _sid not in FAMILY_OF:
+        FAMILY_OF[_sid] = "ambient" if _s.get("energy") == "low" else "general"
+
+WORDS_SIZZLE = {name for name, _ in WORDS}
+
+# Words of a person's own: the narrow entries before the sizzle set's rules
+# (a soundscape only when the words name no music: "relaxing beach sounds
+# with soft piano" is piano, "an epic trailer for a city launch" is epic),
+# the broad ones after.
+SOUNDSCAPE_WORDS = [
+    ("room-tone", r"\broom tone\b"),
+    ("wind", r"\bwind\b|\bbreeze\b|\bgusts?\b"),
+    ("beach", r"\bbeach\b|\bwaves?\b|\bsurf\b|\bocean\b|\bseaside\b|\bshore\b"),
+    ("rain", r"\brain(fall|drops?|y|ing)?\b|\bdrizzle\b"),
+    ("stream", r"\bstream\b|\briver\b|\bbrook\b|\bcreek\b|\bwaterfall\b"),
+    ("night", r"\bcrickets?\b|\binsects?\b|\bnight sounds?\b"),
+    ("forest", r"\bforest\b|\bbirds?\b|\bbirdsong\b|\bwoods\b"),
+    ("city", r"\bcity\b|\btraffic\b|\bstreet\b|\burban\b"),
+    ("cafe", r"\bcaf[eé]\b|\bcoffee shop\b|\brestaurant\b"),
+]
+NAMES_MUSIC = (r"\b(piano|guitar|ukulele|synths?|drums?|beats?|strings|bass|music|song|melod\w*|chords?|epic|trailer|"
+               r"edm|pop|rock|jazz|hip hop|lo.?fi|instrumental|orchestra\w*|ambient|pads?|drones?|bpm|dance|house|"
+               r"trance|dubstep|cello|violin|harp)\b")
+DEPTH_FIRST = [
+    ("abstract-piano", r"\babstract\b.*\bpiano\b|\bpiano\b.*\babstract\b"),
+    ("felt-piano", r"\bfelt piano\b"),
+    ("neo-classical-piano", r"\bneo.?classical\b"),
+    ("piano-and-strings", r"\bpiano (and|&|with) (a )?(soft )?strings\b"),
+    ("dark-ambient", r"\bdark ambient\b"),
+    ("space-ambient", r"\b(space|cosmic)\b.*\bambient\b|\bambient\b.*\b(space|cosmic)\b"),
+    ("low-drones", r"\bdrones?\b|\blow tones?\b|\blow hum\b"),
+    ("warm-pads", r"\bwarm (synth )?pads\b|\bpad bed\b"),
+    ("lofi", r"\blo.?fi\b"),
+    ("chillhop", r"\bchill ?hop\b|\bjazzy hip hop\b"),
+    ("chillwave", r"\bchillwave\b|\bsynthwave\b|\bretro ?wave\b"),
+    ("downtempo", r"\bdowntempo\b|\btrip.?hop\b"),
+    ("indie-folk", r"\bfolk\b"),
+    ("ukulele", r"\bukulele\b"),
+    ("solo-guitar", r"\bfingerstyle\b|\bsolo guitar\b|\bclassical guitar\b"),
+    ("documentary", r"\bdocumentary\b"),
+    ("tension-underscore", r"\btension underscore\b|\bsuspense\w* underscore\b|\bsubtle tension\b"),
+    ("underscore", r"\bunderscore\b"),
+    ("emotional-strings", r"\bstring (ensemble|quartet)\b|\bemotional strings\b|\bcellos?\b"),
+    ("wonder", r"\bwonder\b|\bmagical\b|\bwhimsical\b|\bcelesta\b"),
+    ("tech", r"\bminimal tech\b|\btech minimal\b|\bsoftware demo\b"),
+    ("motivational", r"\bmotivational\b|\bpop rock\b"),
+    ("corporate", r"\bcorporate\b"),
+    ("inspiring", r"\binspiring\b|\binspirational\b"),
+]
+DEPTH_AFTER = [
+    ("acoustic", r"\bacoustic\b|\bguitar\b"),
+    ("minimal-piano", r"\bpiano\b"),
+    ("emotional-strings", r"\bstrings\b"),
+]
+CALM_WORDS = (r"\b(calm|quiet|soft|gentle|relax\w*|peaceful|soothing|subtle|minimal|sleep\w*|meditat\w*|serene|"
+              r"tranquil|still)\b")
+
+
 def style_of(words: str) -> str:
-    w = (words or "").lower()
-    for name, rule in WORDS:
-        if re.search(rule, w):
-            return name
-    return "general"
+    """The kind of music (or sound) the words ask for: a catalog entry's own
+    words word for word, else the first rule that names one, else calm for
+    quiet words, else general."""
+    exact = (words or "").strip()
+    for sid, s in STYLES.items():
+        if s.get("words") == exact:
+            return sid
+    w = exact.lower()
+    # "no music, no instruments" says what it is not.
+    music = re.search(NAMES_MUSIC, re.sub(r"\bno \w+", " ", w))
+    if not music:
+        for name, rule in SOUNDSCAPE_WORDS:
+            if re.search(rule, w):
+                return name
+    for rules in (DEPTH_FIRST, WORDS, DEPTH_AFTER):
+        for name, rule in rules:
+            if re.search(rule, w):
+                return name
+    return "calm" if re.search(CALM_WORDS, w) else "general"
+
+
+def kind_of(words: str) -> str:
+    """music, bed (held music with no beat to keep) or soundscape (no music)."""
+    return STYLES.get(style_of(words), {}).get("kind", "music")
+
+
+def target(style: str) -> dict:
+    """The four numbers a master of `style` is matched on."""
+    return MATCH.get(style, MATCH["general"])
 
 
 def settings(style: str) -> dict:

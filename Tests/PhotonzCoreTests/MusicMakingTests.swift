@@ -88,6 +88,44 @@ struct MusicMakingTests {
         #expect(bare.place, "a take lands under the edit unless told not to")
     }
 
+    @Test("make_music takes a genre by name: its words, its tempo, and no peak for one that never builds")
+    func makeMusicTakesAGenre() throws {
+        let beach = try #require(MusicGenre.named("beach"))
+        guard case .makeMusic(_, let call) = try Self.request("make_music", #"{"genre": "Beach and waves"}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(call.prompt == beach.words)
+        #expect(call.bpm == nil)
+        #expect(call.noPeak, "a soundscape never builds")
+        let lofi = try #require(MusicGenre.named("lofi"))
+        guard case .makeMusic(_, let lo) = try Self.request("make_music", #"{"genre": "lo-fi hip hop", "seconds": 20}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(lo.prompt == lofi.words && lo.bpm == 80 && lo.seconds == 20)
+        // An epic genre builds, and a tempo of the agent's own wins over the genre's.
+        guard case .makeMusic(_, let epic) = try Self.request("make_music", #"{"genre": "epic", "bpm": 100}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(!epic.noPeak && epic.bpm == 100)
+        // Words of its own replace the genre's words; the tempo and peak stay the genre's.
+        guard case .makeMusic(_, let own) = try Self.request("make_music",
+                                                             #"{"genre": "abstract-piano", "prompt": "abstract piano, a little darker"}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(own.prompt == "abstract piano, a little darker" && own.noPeak)
+        // A genre it does not know names where the list is.
+        #expect(try Self.refusal("make_music", #"{"genre": "polka"}"#)?.contains("list_music_genres") == true)
+        #expect(try Self.refusal("make_music", #"{}"#)?.contains("prompt") == true)
+    }
+
+    @Test("list_music_genres lists the Genre menu, family by family")
+    func listMusicGenres() throws {
+        guard case .listMusicGenres = try Self.request("list_music_genres", "{}").get() else {
+            Issue.record("not list_music_genres"); return
+        }
+        let listing = MusicGenreListing(MusicFamily.all)
+        #expect(listing.families.count == MusicFamily.all.count)
+        #expect(listing.families.flatMap(\.genres).count == MusicGenre.catalog.count)
+        let wind = try #require(listing.families.flatMap(\.genres).first { $0.id == "wind" })
+        #expect(wind.kind == "soundscape" && wind.bpm == nil && !wind.builds && wind.name == "Soft wind")
+    }
+
     @Test("make_music can ask for music that stays even, with no big moment at all")
     func makeMusicCanStayEven() throws {
         // Ambient under a set of screens: no build even when the edit has a

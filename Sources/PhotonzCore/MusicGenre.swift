@@ -29,6 +29,21 @@ import Foundation
 /// (`Scripts/music-score/prompts.json`) is this list word for word, so the
 /// eval judges what a person picks (`MusicGenreTests`).
 public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
+    /// What an entry is: music with a beat to keep, a bed (held music with
+    /// no beat grid: abstract piano, drones, pads) or a soundscape (sound
+    /// with no music at all: wind, waves, rain, a room). A bed and a
+    /// soundscape skip bars and the drop plan; a soundscape also loops with
+    /// no seam, however long it is made (Scripts/music-model/compose.py).
+    public enum Kind: String, Sendable, Codable, CaseIterable {
+        case music, bed, soundscape
+    }
+
+    /// How much it asks for attention: low sits under a voice, high carries
+    /// a reel on its own.
+    public enum Energy: String, Sendable, Codable, CaseIterable {
+        case low, medium, high
+    }
+
     public let id: String
     public let name: String
     public let words: String
@@ -38,13 +53,25 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
     /// spa-like background tones, no crescendo), so picking it sets the
     /// sheet's Peak to None and no drop is steered.
     public let builds: Bool
+    /// The `MusicFamily` it is filed under.
+    public let family: String
+    public let kind: Kind
+    public let energy: Energy
+    /// What it usually goes under, a short label ("Product launch").
+    public let usedUnder: String
 
-    public init(id: String, name: String, words: String, bpm: Double?, builds: Bool = true) {
+    public init(id: String, name: String, words: String, bpm: Double?, builds: Bool = true,
+                family: String = "electronic", kind: Kind = .music, energy: Energy = .high,
+                usedUnder: String = "") {
         self.id = id
         self.name = name
         self.words = words
         self.bpm = bpm
         self.builds = builds
+        self.family = family
+        self.kind = kind
+        self.energy = energy
+        self.usedUnder = usedUnder
     }
 
     public static let sizzle: [MusicGenre] = [
@@ -52,62 +79,307 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                    words: "energetic upbeat electronic pop for a product launch, happy and uplifting, bright major key chords, "
                        + "driving four on the floor kick, punchy big drums, bouncy synth bass, bright catchy synth lead, "
                        + "risers into a big hit, confident and fast, instrumental",
-                   bpm: 128),
+                   bpm: 128, usedUnder: "Product launch"),
         MusicGenre(id: "epic", name: "Epic",
                    words: "epic modern hybrid trailer for a tech launch, pulsing synth ostinato, big punchy hybrid drums, "
                        + "deep sub bass, wide modern synths, a few cinematic strings, risers and impacts, "
                        + "builds layer by layer to a powerful climax, proud and uplifting, major key, "
                        + "crisp ticking hi-hats and a bright shimmering synth arpeggio from the first bar, instrumental",
-                   bpm: 110),
+                   bpm: 110, family: "epic", usedUnder: "Trailer, launch reveal"),
         MusicGenre(id: "dance", name: "Dance",
                    words: "uplifting modern dance pop with a house groove, happy and euphoric, bright major key synth and "
                        + "piano chords, four on the floor kick, sidechained, bouncy bass, claps, catchy bright lead, "
                        + "polished production, instrumental",
-                   bpm: 124),
+                   bpm: 124, usedUnder: "Event, fashion, party"),
         MusicGenre(id: "fun", name: "Fun",
                    words: "fun modern upbeat electronic pop, one catchy synth hook repeated throughout, punchy beat, "
                        + "bouncy synth bass, claps, confident and stylish, major key, polished production, instrumental",
-                   bpm: 118),
+                   bpm: 118, energy: .medium, usedUnder: "App promo, social"),
         MusicGenre(id: "tense-epic", name: "Tense epic",
                    words: "epic modern anticipation, driving synth bass ostinato, ticking pulse, "
                        + "rising synths and a few low strings, hybrid drums with steady momentum from the first bar, "
                        + "confident and exciting, instrumental",
-                   bpm: 120),
+                   bpm: 120, family: "epic", usedUnder: "Countdown, teaser"),
         MusicGenre(id: "dark-epic", name: "Dark epic",
                    words: "dark epic modern hybrid trailer, heavy hybrid drums, deep distorted synth bass, "
                        + "a few low strings, powerful and relentless, huge impacts, instrumental",
-                   bpm: 100),
+                   bpm: 100, family: "epic", usedUnder: "Game, action trailer"),
         MusicGenre(id: "emotional-epic", name: "Emotional epic",
                    words: "emotional modern cinematic electronic, warm piano and wide synth pads, pulsing synth arpeggio, "
                        + "a few cinematic strings, big punchy drums enter, deep sub bass, hopeful and proud, major key, "
                        + "builds to an uplifting powerful climax, "
                        + "crisp ticking hi-hats and a bright shimmering synth arpeggio from the first bar, instrumental",
-                   bpm: 90),
+                   bpm: 90, family: "epic", usedUnder: "Brand story, finale"),
         MusicGenre(id: "heroic-epic", name: "Heroic epic",
                    words: "heroic modern hybrid epic, driving pulsing synth bass, bold bright synth stabs, "
                        + "big hybrid drums, a few cinematic strings, triumphant and powerful, major key, "
                        + "steady driving energy from the first bar, instrumental",
-                   bpm: 120),
+                   bpm: 120, family: "epic", usedUnder: "Sport, achievement"),
         MusicGenre(id: "dubstep", name: "Dubstep",
                    words: "modern melodic dubstep, euphoric and uplifting, bright major key synth chords, heavy sub bass, "
                        + "growling wobble bass, half time drums, big and uplifting, instrumental",
-                   bpm: 140),
+                   bpm: 140, usedUnder: "Gaming, extreme sport"),
         MusicGenre(id: "trance", name: "Trance",
                    words: "driving modern cinematic trance, pulsing rolling bassline, tight drums, wide evolving synths, "
                        + "restrained and polished, builds with risers as the drums arrive, confident, instrumental",
-                   bpm: 138),
+                   bpm: 138, usedUnder: "Tech reveal, drive"),
         MusicGenre(id: "ambient", name: "Ambient",
                    words: "calm soothing spa-like ambient background, soft warm sustained synth pads and airy textures, "
                        + "smooth long legato tones with gentle slow attacks, over a warm deep low pad, clean modern production, "
                        + "slow and minimal, steady and even, hopeful, major key, no drums, instrumental",
-                   bpm: nil, builds: false),
+                   bpm: nil, builds: false, family: "ambient", kind: .bed, energy: .low, usedUnder: "Spa, wellness, screens"),
         MusicGenre(id: "drum-and-bass", name: "Drum and bass",
                    words: "subtle liquid drum and bass, smooth steady rolling groove, warm sub bass, atmospheric pads, "
                        + "builds with risers into a fuller section, hopeful, major key, instrumental",
-                   bpm: 172),
+                   bpm: 172, energy: .medium, usedUnder: "Tech, motion graphics"),
         MusicGenre(id: "electronic", name: "Electronic",
                    words: "modern electronic, one catchy synth hook, warm punchy synth bass, crisp drums, sidechained pads, "
                        + "sleek and exciting, major key, instrumental",
-                   bpm: 122),
+                   bpm: 122, energy: .medium, usedUnder: "Tech, product demo"),
     ]
+
+    /// Every entry the Genre menu offers, family by family
+    /// (`MusicFamily.all`): the sizzle set above and the depth the user asked
+    /// for on 2026-12-03 ("piano abstract, quiet low tones, soft wind and
+    /// relaxing beach sounds"), filed the way production music libraries
+    /// file theirs. Like the sizzle set, an entry is general production (or
+    /// field recording) language for its kind, never a stored track or sound:
+    /// everything is made per request by the model.
+    public static var catalog: [MusicGenre] { MusicFamily.all.flatMap(\.genres) }
+
+    static let piano: [MusicGenre] = [
+        MusicGenre(id: "abstract-piano", name: "Abstract piano",
+                   words: "abstract solo piano, sparse and searching, soft open fifths and gentle unresolved chords, "
+                       + "long pauses and space between phrases, soft sustain pedal, intimate close recording, "
+                       + "free time, slow and quiet, instrumental",
+                   bpm: nil, builds: false, family: "piano", kind: .bed, energy: .low, usedUnder: "Art, reflection, titles"),
+        MusicGenre(id: "minimal-piano", name: "Minimal piano",
+                   words: "minimal solo piano, one simple repeating broken chord pattern, soft and clear, calm and hopeful, "
+                       + "major key, gentle and steady, intimate close recording, instrumental",
+                   bpm: 72, builds: false, family: "piano", energy: .low, usedUnder: "Product detail, voice over"),
+        MusicGenre(id: "neo-classical-piano", name: "Neo-classical piano",
+                   words: "neo-classical piano with soft cello, flowing arpeggios, warm and emotional, hopeful, major key, "
+                       + "elegant and modern, intimate recording, instrumental",
+                   bpm: 80, builds: false, family: "piano", energy: .medium, usedUnder: "Brand story, portrait"),
+        MusicGenre(id: "felt-piano", name: "Warm felt piano",
+                   words: "warm felt piano, soft muted hammers, close and intimate, gentle slow chords with soft tape warmth, "
+                       + "calm and tender, major key, instrumental",
+                   bpm: 66, builds: false, family: "piano", energy: .low, usedUnder: "Calm tutorial, wellness"),
+        MusicGenre(id: "piano-and-strings", name: "Piano and strings",
+                   words: "gentle piano with a soft string ensemble, warm and heartfelt, slowly growing, hopeful, major key, "
+                       + "instrumental",
+                   bpm: 76, builds: false, family: "piano", energy: .medium, usedUnder: "Thank you, story, charity"),
+    ]
+
+    static let ambientFamily: [MusicGenre] = [
+        MusicGenre(id: "low-drones", name: "Low drones",
+                   words: "quiet deep low tones, a sustained warm low drone with slow evolving harmonics, very still, "
+                       + "no melody, no drums, no rhythm, minimal, instrumental",
+                   bpm: nil, builds: false, family: "ambient", kind: .bed, energy: .low, usedUnder: "Under a voice, tension bed"),
+        MusicGenre(id: "warm-pads", name: "Warm pads",
+                   words: "warm evolving synth pads, slow soft swells, gentle and airy, calm and hopeful, major key, "
+                       + "no drums, instrumental",
+                   bpm: nil, builds: false, family: "ambient", kind: .bed, energy: .low, usedUnder: "Screens, interface demo"),
+        MusicGenre(id: "dark-ambient", name: "Dark ambient",
+                   words: "dark ambient, low ominous drones, distant metallic textures, slow and unsettling, "
+                       + "no drums, no melody, instrumental",
+                   bpm: nil, builds: false, family: "ambient", kind: .bed, energy: .low, usedUnder: "Mystery, security, night"),
+        MusicGenre(id: "space-ambient", name: "Space ambient",
+                   words: "spacious cosmic ambient, slow shimmering high textures over a deep low pad, vast and calm, "
+                       + "wonder, no drums, instrumental",
+                   bpm: nil, builds: false, family: "ambient", kind: .bed, energy: .low, usedUnder: "Science, space, data"),
+    ]
+
+    static let soundscapes: [MusicGenre] = [
+        MusicGenre(id: "wind", name: "Soft wind",
+                   words: "field recording of soft wind, gentle gusts through grass and trees, natural and calm, "
+                       + "no music, no instruments, ambience",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Landscape, open space"),
+        MusicGenre(id: "beach", name: "Beach and waves",
+                   words: "field recording of a quiet beach, gentle waves rolling onto sand, soft surf, relaxing, "
+                       + "no music, no instruments, ambience",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Travel, relaxation"),
+        MusicGenre(id: "rain", name: "Rain",
+                   words: "field recording of steady gentle rain, soft patter on leaves and a window, relaxing, "
+                       + "no thunder, no music, no instruments, ambience",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Cozy, focus, sleep"),
+        MusicGenre(id: "forest", name: "Forest",
+                   words: "field recording of a calm forest in the morning, birdsong, rustling leaves, gentle breeze, "
+                       + "no music, no instruments, ambience",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Nature, outdoors"),
+        MusicGenre(id: "stream", name: "Stream",
+                   words: "field recording of a small stream, clear water flowing over stones, calm and close, "
+                       + "no music, no instruments, ambience",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Calm, wellness"),
+        MusicGenre(id: "night", name: "Night crickets",
+                   words: "field recording of a warm summer night, crickets and distant insects, still air, "
+                       + "no music, no instruments, ambience",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Evening, camping"),
+        MusicGenre(id: "city", name: "City street",
+                   words: "field recording of a city street, distant traffic, footsteps and voices far away, "
+                       + "urban ambience, no music, no instruments",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Urban, commute"),
+        MusicGenre(id: "cafe", name: "Café",
+                   words: "field recording of a cozy cafe, quiet chatter, cups and spoons, an espresso machine far off, "
+                       + "no music, no instruments, ambience",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Lifestyle, interview"),
+        MusicGenre(id: "room-tone", name: "Room tone",
+                   words: "room tone, the quiet hum of an empty room, very soft air and distant ventilation, "
+                       + "almost silent, no voices, no music, no instruments",
+                   bpm: nil, builds: false, family: "soundscapes", kind: .soundscape, energy: .low, usedUnder: "Gaps in dialogue"),
+    ]
+
+    static let chill: [MusicGenre] = [
+        MusicGenre(id: "lofi", name: "Lo-fi hip hop",
+                   words: "lo-fi hip hop beat, dusty swung drums, warm jazzy electric piano chords, soft vinyl crackle, "
+                       + "mellow bass, relaxed and cozy, instrumental",
+                   bpm: 80, builds: false, family: "chill", energy: .low, usedUnder: "Study, vlog, coding"),
+        MusicGenre(id: "chillhop", name: "Chillhop",
+                   words: "chillhop, laid back boom bap drums, smooth jazz guitar and rhodes, warm bass, sunny and relaxed, "
+                       + "major key, instrumental",
+                   bpm: 90, builds: false, family: "chill", energy: .medium, usedUnder: "Lifestyle, food, vlog"),
+        MusicGenre(id: "chillwave", name: "Chillwave",
+                   words: "chillwave, hazy retro synths, soft four on the floor beat, dreamy warm pads, nostalgic and bright, "
+                       + "instrumental",
+                   bpm: 100, builds: false, family: "chill", energy: .medium, usedUnder: "Summer, retro, fashion"),
+        MusicGenre(id: "downtempo", name: "Downtempo",
+                   words: "downtempo electronic, slow deep groove, soft warm synths and gentle percussion, smooth and relaxed, "
+                       + "instrumental",
+                   bpm: 95, builds: false, family: "chill", energy: .medium, usedUnder: "Design, architecture"),
+    ]
+
+    static let acoustic: [MusicGenre] = [
+        MusicGenre(id: "acoustic", name: "Acoustic guitar",
+                   words: "warm acoustic guitar, bright fingerpicked chords, light percussion, positive and natural, "
+                       + "major key, instrumental",
+                   bpm: 100, builds: false, family: "acoustic", energy: .medium, usedUnder: "Family, home, small business"),
+        MusicGenre(id: "indie-folk", name: "Indie folk",
+                   words: "uplifting indie folk, strummed acoustic guitar, handclaps and stomps, bright bells and warm bass, "
+                       + "sunny and hopeful, major key, instrumental",
+                   bpm: 112, family: "acoustic", energy: .medium, usedUnder: "Travel, community"),
+        MusicGenre(id: "ukulele", name: "Ukulele",
+                   words: "happy ukulele, light whistled melody, claps and soft shaker, playful and sunny, major key, "
+                       + "instrumental",
+                   bpm: 110, builds: false, family: "acoustic", energy: .medium, usedUnder: "How-to, cooking, kids"),
+        MusicGenre(id: "solo-guitar", name: "Solo guitar",
+                   words: "gentle solo fingerstyle acoustic guitar, warm and intimate, calm and reflective, close recording, "
+                       + "instrumental",
+                   bpm: 80, builds: false, family: "acoustic", energy: .low, usedUnder: "Interview, portrait"),
+    ]
+
+    static let underscore: [MusicGenre] = [
+        MusicGenre(id: "underscore", name: "Cinematic underscore",
+                   words: "soft cinematic underscore, warm low strings, gentle piano notes, subtle pulse, restrained and hopeful, "
+                       + "sits under a voice, instrumental",
+                   bpm: 80, builds: false, family: "underscore", energy: .low, usedUnder: "Under a voice, explainer"),
+        MusicGenre(id: "documentary", name: "Documentary",
+                   words: "documentary underscore, light pulsing strings and soft marimba, curious and thoughtful, "
+                       + "steady and understated, instrumental",
+                   bpm: 100, builds: false, family: "underscore", energy: .low, usedUnder: "Documentary, case study"),
+        MusicGenre(id: "emotional-strings", name: "Emotional strings",
+                   words: "emotional string ensemble, slow warm legato cellos and violins, tender and moving, hopeful, "
+                       + "instrumental",
+                   bpm: 70, builds: false, family: "underscore", energy: .medium, usedUnder: "Memorial, story, finale"),
+        MusicGenre(id: "wonder", name: "Wonder",
+                   words: "magical wonder underscore, twinkling celesta and harp, soft strings, gentle and curious, major key, "
+                       + "instrumental",
+                   bpm: 90, builds: false, family: "underscore", energy: .low, usedUnder: "Discovery, holiday, reveal"),
+        MusicGenre(id: "tension-underscore", name: "Tension underscore",
+                   words: "subtle tension underscore, low pulsing strings and soft ticking, restrained and suspenseful, "
+                       + "sits under a voice, instrumental",
+                   bpm: 100, builds: false, family: "underscore", energy: .low, usedUnder: "Problem statement"),
+    ]
+
+    static let corporate: [MusicGenre] = [
+        MusicGenre(id: "corporate", name: "Corporate uplifting",
+                   words: "uplifting corporate, bright piano and plucked guitar, light claps and steady kick, "
+                       + "positive and confident, major key, instrumental",
+                   bpm: 110, family: "corporate", energy: .medium, usedUnder: "Company, presentation"),
+        MusicGenre(id: "tech", name: "Tech minimal",
+                   words: "minimal modern tech, clean soft plucked synth pattern, light gentle beat, sleek and focused, "
+                       + "sits under a voice, instrumental",
+                   bpm: 115, builds: false, family: "corporate", energy: .low, usedUnder: "Software demo, walkthrough"),
+        MusicGenre(id: "inspiring", name: "Inspiring",
+                   words: "inspiring cinematic pop, piano ostinato, warm strings and growing drums, hopeful and bright, "
+                       + "major key, instrumental",
+                   bpm: 100, family: "corporate", energy: .medium, usedUnder: "Mission, keynote opener"),
+        MusicGenre(id: "motivational", name: "Motivational",
+                   words: "motivational upbeat pop rock, driving electric guitars and drums, confident and bright, major key, "
+                       + "instrumental",
+                   bpm: 125, family: "corporate", energy: .high, usedUnder: "Fitness, sales, recap"),
+    ]
+
+    /// The entry `words` names, by id or name, any case or spacing.
+    public static func named(_ words: String) -> MusicGenre? {
+        let asked = plain(words)
+        return catalog.first { plain($0.id) == asked || plain($0.name) == asked }
+    }
+
+    /// The entry whose words the request holds word for word, nil for words
+    /// of the person's own.
+    public static func holding(words: String) -> MusicGenre? {
+        catalog.first { $0.words == words }
+    }
+
+    /// The entries `query` finds, best first: every word of it in the
+    /// entry's name, its family's name, its words or what it goes under.
+    /// An exact name first, then names, then families, then the rest, each
+    /// in the menu's order. Hyphens are ignored, so lo-fi finds lofi.
+    public static func search(_ query: String) -> [MusicGenre] {
+        let tokens = squashed(query).split(separator: " ").map(String.init)
+        guard !tokens.isEmpty else { return [] }
+        let families = Dictionary(uniqueKeysWithValues: MusicFamily.all.map { ($0.id, squashed($0.name)) })
+        func has(_ text: String) -> Bool { tokens.allSatisfy { text.contains($0) } }
+        var ranked: [(rank: Int, order: Int, genre: MusicGenre)] = []
+        for (order, g) in catalog.enumerated() {
+            let name = squashed(g.name)
+            let family = families[g.family] ?? ""
+            let rank: Int
+            if name == tokens.joined(separator: " ") { rank = 0 }
+            else if has(name) { rank = 1 }
+            else if has(family) { rank = 2 }
+            else if has([name, family, squashed(g.words), squashed(g.usedUnder), g.id].joined(separator: " ")) { rank = 3 }
+            else { continue }
+            ranked.append((rank, order, g))
+        }
+        return ranked.sorted { ($0.rank, $0.order) < ($1.rank, $1.order) }.map(\.genre)
+    }
+
+    static func plain(_ s: String) -> String {
+        s.lowercased().replacingOccurrences(of: "-", with: " ").split(separator: " ").joined(separator: " ")
+    }
+
+    /// Lowercased, hyphens dropped, accents folded, runs of anything else one space.
+    static func squashed(_ s: String) -> String {
+        let folded = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+            .lowercased().replacingOccurrences(of: "-", with: "")
+        let spaced = String(folded.map { $0.isLetter || $0.isNumber ? $0 : " " })
+        return spaced.split(separator: " ").joined(separator: " ")
+    }
+}
+
+/// A family of the Genre menu: its first step, the way production music
+/// libraries file their catalogues (Piano, Ambient, Soundscapes, ...).
+public struct MusicFamily: Sendable, Equatable, Identifiable {
+    public let id: String
+    public let name: String
+    public let genres: [MusicGenre]
+
+    public static let all: [MusicFamily] = {
+        let sizzle = MusicGenre.sizzle
+        func pick(_ ids: [String]) -> [MusicGenre] { ids.compactMap { id in sizzle.first { $0.id == id } } }
+        return [
+            MusicFamily(id: "piano", name: "Piano", genres: MusicGenre.piano),
+            MusicFamily(id: "ambient", name: "Ambient", genres: pick(["ambient"]) + MusicGenre.ambientFamily),
+            MusicFamily(id: "soundscapes", name: "Soundscapes", genres: MusicGenre.soundscapes),
+            MusicFamily(id: "chill", name: "Lo-fi and chill", genres: MusicGenre.chill),
+            MusicFamily(id: "acoustic", name: "Acoustic and folk", genres: MusicGenre.acoustic),
+            MusicFamily(id: "underscore", name: "Cinematic underscore", genres: MusicGenre.underscore),
+            MusicFamily(id: "corporate", name: "Corporate and tech", genres: MusicGenre.corporate),
+            MusicFamily(id: "epic", name: "Epic",
+                        genres: pick(["epic", "tense-epic", "dark-epic", "emotional-epic", "heroic-epic"])),
+            MusicFamily(id: "electronic", name: "Electronic and dance",
+                        genres: pick(["energetic", "dance", "fun", "electronic", "trance", "dubstep", "drum-and-bass"])),
+        ]
+    }()
 }

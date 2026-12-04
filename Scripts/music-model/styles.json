@@ -1,0 +1,4065 @@
+{
+ "made": "Scripts/music-score/depth.py refs, 2026-12-03",
+ "styles": {
+  "abstract-piano": {
+   "name": "Abstract piano",
+   "family": "piano",
+   "kind": "bed",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "abstract solo piano, sparse and searching, soft open fifths and gentle unresolved chords, long pauses and space between phrases, soft sustain pedal, intimate close recording, free time, slow and quiet, instrumental",
+   "usedUnder": "Art, reflection, titles",
+   "refs": [
+    "Abstract Piano Atmospheric Music for Videos & Presentations (Alexure Music)",
+    "Deep Atmospheric Piano Background Music for Video and YouTube (Baumann Music (Music for Creators))"
+   ],
+   "curve": {
+    "sub": -21.3,
+    "bass": -9.4,
+    "lowMid": -2.3,
+    "mid": -16.2,
+    "presence": -30.6,
+    "air": -36.5
+   },
+   "match": {
+    "lufs": -12.0,
+    "crest": 14.2,
+    "micro": 5.7,
+    "lra30": 1.2,
+    "lra60": 1.4,
+    "width": {
+     "low": -11.2,
+     "lowMid": -5.1,
+     "mid": -4.0,
+     "high": -4.5,
+     "air": -14.8
+    }
+   }
+  },
+  "acoustic": {
+   "name": "Acoustic guitar",
+   "family": "acoustic",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 100,
+   "builds": false,
+   "words": "warm acoustic guitar, bright fingerpicked chords, light percussion, positive and natural, major key, instrumental",
+   "usedUnder": "Family, home, small business",
+   "refs": [
+    "Songwriters Backing Track (Acoustic Guitar Song 38) (Dan William Rooney)",
+    "[FREE] Acoustic Guitar x Piano Type Beat | Pop Instrumental | \"when you so in love\" (The Optimist)"
+   ],
+   "curve": {
+    "sub": -22.3,
+    "bass": -1.6,
+    "lowMid": -8.9,
+    "mid": -18.2,
+    "presence": -27.7,
+    "air": -30.4
+   },
+   "match": {
+    "lufs": -18.7,
+    "crest": 17.5,
+    "micro": 6.6,
+    "lra30": 3.5,
+    "lra60": 4.0,
+    "width": {
+     "low": -23.5,
+     "lowMid": -17.9,
+     "mid": -14.5,
+     "high": -17.1,
+     "air": -16.8
+    }
+   }
+  },
+  "ambient": {
+   "name": "Ambient",
+   "family": "ambient",
+   "kind": "bed",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "calm soothing spa-like ambient background, soft warm sustained synth pads and airy textures, smooth long legato tones with gentle slow attacks, over a warm deep low pad, clean modern production, slow and minimal, steady and even, hopeful, major key, no drums, instrumental",
+   "usedUnder": "Spa, wellness, screens",
+   "refs": []
+  },
+  "beach": {
+   "name": "Beach and waves",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "field recording of a quiet beach, gentle waves rolling onto sand, soft surf, relaxing, no music, no instruments, ambience",
+   "usedUnder": "Travel, relaxation",
+   "refs": [
+    "Gentle Ocean Waves | Gentle Ocean Sounds | 10 Minutes | The Quiet Wild Sounds (The Quiet Wild Sounds)",
+    "Gentle Waves, Oldshoremore Beach, Sutherland, Scotland. Field Recording. (Bill Ward)"
+   ],
+   "curve": {
+    "sub": -21.4,
+    "bass": -8.7,
+    "lowMid": -6.9,
+    "mid": -7.9,
+    "presence": -13.7,
+    "air": -14.1
+   },
+   "match": {
+    "lufs": -24.9,
+    "crest": 20.8,
+    "micro": 5.5,
+    "lra30": 6.4,
+    "lra60": 7.0,
+    "width": {
+     "low": -4.9,
+     "lowMid": 0.7,
+     "mid": 0.0,
+     "high": 2.3,
+     "air": 0.0
+    },
+    "ownLufs": -24.9
+   }
+  },
+  "cafe": {
+   "name": "Café",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "field recording of a cozy cafe, quiet chatter, cups and spoons, an espresso machine far off, no music, no instruments, ambience",
+   "usedUnder": "Lifestyle, interview",
+   "refs": [
+    "French Cafe Ambience | Coffee Shop Background Noise and Sounds For Studying and Focus | 4k ASMR (Nomadic Ambience)",
+    "STUDY WITH ME CAFE  | 1 Hour, real-time pomodoro [coffee shop ambiance ☕] (Celine)"
+   ],
+   "curve": {
+    "sub": -26.3,
+    "bass": -7.4,
+    "lowMid": -2.3,
+    "mid": -10.8,
+    "presence": -24.5,
+    "air": -26.2
+   },
+   "match": {
+    "lufs": -24.4,
+    "crest": 23.9,
+    "micro": 4.7,
+    "lra30": 3.1,
+    "lra60": 3.5,
+    "width": {
+     "low": -4.7,
+     "lowMid": -4.6,
+     "mid": -2.5,
+     "high": -1.1,
+     "air": -1.3
+    },
+    "ownLufs": -24.4
+   }
+  },
+  "chillhop": {
+   "name": "Chillhop",
+   "family": "chill",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 90,
+   "builds": false,
+   "words": "chillhop, laid back boom bap drums, smooth jazz guitar and rhodes, warm bass, sunny and relaxed, major key, instrumental",
+   "usedUnder": "Lifestyle, food, vlog",
+   "refs": [
+    "ROYALTY FREE Chill Hop Instrumental | Chillhop Music | Vlog Music Royalty Free by MUSIC4VIDEO (Music for Video Library)",
+    "[No Copyright Music] Chill Lofi Hip Hop Beat FREE Instrumental (Copyright Free) Chillhop Music (Chill - Copyright Free Music)"
+   ],
+   "curve": {
+    "sub": -7.9,
+    "bass": -2.5,
+    "lowMid": -6.3,
+    "mid": -15.5,
+    "presence": -25.5,
+    "air": -34.7
+   },
+   "match": {
+    "lufs": -12.1,
+    "crest": 14.1,
+    "micro": 8.0,
+    "lra30": 4.9,
+    "lra60": 7.5,
+    "width": {
+     "low": -30.0,
+     "lowMid": -9.1,
+     "mid": -7.2,
+     "high": -8.2,
+     "air": -8.7
+    }
+   }
+  },
+  "chillwave": {
+   "name": "Chillwave",
+   "family": "chill",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 100,
+   "builds": false,
+   "words": "chillwave, hazy retro synths, soft four on the floor beat, dreamy warm pads, nostalgic and bright, instrumental",
+   "usedUnder": "Summer, retro, fashion",
+   "refs": [
+    "Royalty-Free LoFi Music - Chillwave  (Instrumental) (Lofi Loop)",
+    "Sunset Grid | Relaxing Chillwave & Dreamwave (Instrumental) Study Music (EchoVerse Music)"
+   ],
+   "curve": {
+    "sub": -2.9,
+    "bass": -5.4,
+    "lowMid": -8.0,
+    "mid": -22.4,
+    "presence": -38.0,
+    "air": -45.4
+   },
+   "match": {
+    "lufs": -15.1,
+    "crest": 12.9,
+    "micro": 4.2,
+    "lra30": 3.8,
+    "lra60": 6.1,
+    "width": {
+     "low": -9.9,
+     "lowMid": -11.4,
+     "mid": -8.5,
+     "high": -5.7,
+     "air": -6.2
+    }
+   }
+  },
+  "city": {
+   "name": "City street",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "field recording of a city street, distant traffic, footsteps and voices far away, urban ambience, no music, no instruments",
+   "usedUnder": "Urban, commute",
+   "refs": [
+    "Suara Lalu Lintas Kota Surabaya | Suasana Jalan Raya di Malam Hari | ASMR Ambience Indonesia (Ambience Indonesia)",
+    "Surabaya City Traffic Sounds | Nighttime Street Scene | ASMR Ambience Indonesia (Ambience Indonesia)"
+   ],
+   "curve": {
+    "sub": -9.0,
+    "bass": -2.5,
+    "lowMid": -6.7,
+    "mid": -11.9,
+    "presence": -21.7,
+    "air": -28.8
+   },
+   "match": {
+    "lufs": -24.4,
+    "crest": 9.7,
+    "micro": 4.0,
+    "lra30": 3.9,
+    "lra60": 4.8,
+    "width": {
+     "low": -17.5,
+     "lowMid": -11.9,
+     "mid": -10.1,
+     "high": -8.4,
+     "air": -2.6
+    },
+    "ownLufs": -7.9
+   }
+  },
+  "corporate": {
+   "name": "Corporate uplifting",
+   "family": "corporate",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 110,
+   "builds": true,
+   "words": "uplifting corporate, bright piano and plucked guitar, light claps and steady kick, positive and confident, major key, instrumental",
+   "usedUnder": "Company, presentation",
+   "refs": [
+    "Modern Corporate & Business Background Music / Presentation Music Instrumental | MUSIC4VIDEO (Music for Video Library)",
+    "Uplifting and Inspiring Background Music For Videos & Presentations (MorningLightMusic)"
+   ],
+   "curve": {
+    "sub": -10.8,
+    "bass": -2.1,
+    "lowMid": -6.3,
+    "mid": -13.7,
+    "presence": -27.3,
+    "air": -29.2
+   },
+   "match": {
+    "lufs": -10.1,
+    "crest": 11.9,
+    "micro": 5.8,
+    "lra30": 2.4,
+    "lra60": 3.3,
+    "width": {
+     "low": -18.0,
+     "lowMid": -4.0,
+     "mid": -1.3,
+     "high": -1.2,
+     "air": -5.2
+    }
+   }
+  },
+  "dance": {
+   "name": "Dance",
+   "family": "electronic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 124,
+   "builds": true,
+   "words": "uplifting modern dance pop with a house groove, happy and euphoric, bright major key synth and piano chords, four on the floor kick, sidechained, bouncy bass, claps, catchy bright lead, polished production, instrumental",
+   "usedUnder": "Event, fashion, party",
+   "refs": []
+  },
+  "dark-ambient": {
+   "name": "Dark ambient",
+   "family": "ambient",
+   "kind": "bed",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "dark ambient, low ominous drones, distant metallic textures, slow and unsettling, no drums, no melody, instrumental",
+   "usedUnder": "Mystery, security, night",
+   "refs": [
+    "(Free) Horror Ambiance - Ominous Background Music (ESN Productions)",
+    "Frozen in Time - Dystopian Dark Ambience - Meditative Dark Ambient Music (Eternal Dystopia)"
+   ],
+   "curve": {
+    "sub": -19.3,
+    "bass": -1.3,
+    "lowMid": -9.9,
+    "mid": -29.2,
+    "presence": -47.5,
+    "air": -55.8
+   },
+   "match": {
+    "lufs": -14.6,
+    "crest": 13.7,
+    "micro": 3.5,
+    "lra30": 2.5,
+    "lra60": 2.5,
+    "width": {
+     "low": -12.2,
+     "lowMid": -0.4,
+     "mid": 0.4,
+     "high": -0.3,
+     "air": -0.5
+    }
+   }
+  },
+  "dark-epic": {
+   "name": "Dark epic",
+   "family": "epic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 100,
+   "builds": true,
+   "words": "dark epic modern hybrid trailer, heavy hybrid drums, deep distorted synth bass, a few low strings, powerful and relentless, huge impacts, instrumental",
+   "usedUnder": "Game, action trailer",
+   "refs": []
+  },
+  "documentary": {
+   "name": "Documentary",
+   "family": "underscore",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 100,
+   "builds": false,
+   "words": "documentary underscore, light pulsing strings and soft marimba, curious and thoughtful, steady and understated, instrumental",
+   "usedUnder": "Documentary, case study",
+   "refs": [
+    "Cinematic Documentary Background Music [ No Copyright ] | Expedition (Cinematic Motion Library)",
+    "Documentary Background Music for Videos (bdProductions | Music For Videos)"
+   ],
+   "curve": {
+    "sub": -10.9,
+    "bass": -4.9,
+    "lowMid": -4.2,
+    "mid": -15.4,
+    "presence": -33.1,
+    "air": -42.3
+   },
+   "match": {
+    "lufs": -15.7,
+    "crest": 16.9,
+    "micro": 5.5,
+    "lra30": 3.6,
+    "lra60": 6.1,
+    "width": {
+     "low": -8.8,
+     "lowMid": -4.8,
+     "mid": -3.6,
+     "high": -1.2,
+     "air": -0.6
+    }
+   }
+  },
+  "downtempo": {
+   "name": "Downtempo",
+   "family": "chill",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 95,
+   "builds": false,
+   "words": "downtempo electronic, slow deep groove, soft warm synths and gentle percussion, smooth and relaxed, instrumental",
+   "usedUnder": "Design, architecture",
+   "refs": [
+    "Chill Downtempo No Copyright Atmospheric Dreamy Background Music - 'Afterlife' by GalaxyTones (no copyright music non stop)",
+    "Matrix Inspired Background Music — Atmospheric Downtempo/Future Garage Mix (Chill Music Lab)"
+   ],
+   "curve": {
+    "sub": -8.1,
+    "bass": -6.0,
+    "lowMid": -5.2,
+    "mid": -9.9,
+    "presence": -21.9,
+    "air": -24.2
+   },
+   "match": {
+    "lufs": -11.4,
+    "crest": 12.7,
+    "micro": 4.5,
+    "lra30": 2.3,
+    "lra60": 2.9,
+    "width": {
+     "low": -23.6,
+     "lowMid": -1.4,
+     "mid": 0.4,
+     "high": -0.8,
+     "air": -2.5
+    }
+   }
+  },
+  "drum-and-bass": {
+   "name": "Drum and bass",
+   "family": "electronic",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 172,
+   "builds": true,
+   "words": "subtle liquid drum and bass, smooth steady rolling groove, warm sub bass, atmospheric pads, builds with risers into a fuller section, hopeful, major key, instrumental",
+   "usedUnder": "Tech, motion graphics",
+   "refs": []
+  },
+  "dubstep": {
+   "name": "Dubstep",
+   "family": "electronic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 140,
+   "builds": true,
+   "words": "modern melodic dubstep, euphoric and uplifting, bright major key synth chords, heavy sub bass, growling wobble bass, half time drums, big and uplifting, instrumental",
+   "usedUnder": "Gaming, extreme sport",
+   "refs": []
+  },
+  "electronic": {
+   "name": "Electronic",
+   "family": "electronic",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 122,
+   "builds": true,
+   "words": "modern electronic, one catchy synth hook, warm punchy synth bass, crisp drums, sidechained pads, sleek and exciting, major key, instrumental",
+   "usedUnder": "Tech, product demo",
+   "refs": []
+  },
+  "emotional-epic": {
+   "name": "Emotional epic",
+   "family": "epic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 90,
+   "builds": true,
+   "words": "emotional modern cinematic electronic, warm piano and wide synth pads, pulsing synth arpeggio, a few cinematic strings, big punchy drums enter, deep sub bass, hopeful and proud, major key, builds to an uplifting powerful climax, crisp ticking hi-hats and a bright shimmering synth arpeggio from the first bar, instrumental",
+   "usedUnder": "Brand story, finale",
+   "refs": []
+  },
+  "emotional-strings": {
+   "name": "Emotional strings",
+   "family": "underscore",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 70,
+   "builds": false,
+   "words": "emotional string ensemble, slow warm legato cellos and violins, tender and moving, hopeful, instrumental",
+   "usedUnder": "Memorial, story, finale",
+   "refs": [
+    "Emotional Piano for the Soul (Inspirational Background Music) (Fearless Motivation Instrumentals - Topic)",
+    "Slow Emotional Strings Background Music For Videos/ Cinematic Music/Inspiring Music/Timelapse (Orchestralis / Background Music For Videos)"
+   ],
+   "curve": {
+    "sub": -23.2,
+    "bass": -4.3,
+    "lowMid": -3.7,
+    "mid": -8.7,
+    "presence": -23.7,
+    "air": -36.7
+   },
+   "match": {
+    "lufs": -14.6,
+    "crest": 17.1,
+    "micro": 3.9,
+    "lra30": 4.8,
+    "lra60": 5.8,
+    "width": {
+     "low": -5.6,
+     "lowMid": -1.0,
+     "mid": -0.8,
+     "high": -1.5,
+     "air": -1.1
+    }
+   }
+  },
+  "energetic": {
+   "name": "Energetic",
+   "family": "electronic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 128,
+   "builds": true,
+   "words": "energetic upbeat electronic pop for a product launch, happy and uplifting, bright major key chords, driving four on the floor kick, punchy big drums, bouncy synth bass, bright catchy synth lead, risers into a big hit, confident and fast, instrumental",
+   "usedUnder": "Product launch",
+   "refs": []
+  },
+  "epic": {
+   "name": "Epic",
+   "family": "epic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 110,
+   "builds": true,
+   "words": "epic modern hybrid trailer for a tech launch, pulsing synth ostinato, big punchy hybrid drums, deep sub bass, wide modern synths, a few cinematic strings, risers and impacts, builds layer by layer to a powerful climax, proud and uplifting, major key, crisp ticking hi-hats and a bright shimmering synth arpeggio from the first bar, instrumental",
+   "usedUnder": "Trailer, launch reveal",
+   "refs": []
+  },
+  "felt-piano": {
+   "name": "Warm felt piano",
+   "family": "piano",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 66,
+   "builds": false,
+   "words": "warm felt piano, soft muted hammers, close and intimate, gentle slow chords with soft tape warmth, calm and tender, major key, instrumental",
+   "usedUnder": "Calm tutorial, wellness",
+   "refs": [
+    "2 Hours Soft Relaxing Piano Music - HANS ZIMMER, EINAUDI, ALCOCER, TIERSEN, CENTONZE and more (Giuseppe Centonze)",
+    "30 Minutes Relaxing Felt Piano \\\\ Original Music by Jacob's Piano (Jacob's Piano)"
+   ],
+   "curve": {
+    "sub": -25.5,
+    "bass": -4.7,
+    "lowMid": -2.2,
+    "mid": -25.9,
+    "presence": -51.6,
+    "air": -51.7
+   },
+   "match": {
+    "lufs": -18.2,
+    "crest": 20.4,
+    "micro": 4.9,
+    "lra30": 7.6,
+    "lra60": 9.6,
+    "width": {
+     "low": -8.1,
+     "lowMid": -2.2,
+     "mid": -1.4,
+     "high": 0.9,
+     "air": 0.3
+    }
+   }
+  },
+  "forest": {
+   "name": "Forest",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "field recording of a calm forest in the morning, birdsong, rustling leaves, gentle breeze, no music, no instruments, ambience",
+   "usedUnder": "Nature, outdoors",
+   "refs": [
+    "Forest Bird Sounds | Peaceful Pine Forest Morning Ambience with Real Nature Sounds (Forest & Lake Ambience | Calm Nature Sounds)",
+    "[4K] Morning Birds Singing | Forest Birdsong Nature Sounds | Bird Sounds Spectacular (Lulanko)"
+   ],
+   "curve": {
+    "sub": -39.3,
+    "bass": -30.3,
+    "lowMid": -19.1,
+    "mid": -3.5,
+    "presence": -14.1,
+    "air": -18.3
+   },
+   "match": {
+    "lufs": -24.4,
+    "crest": 27.3,
+    "micro": 8.9,
+    "lra30": 9.2,
+    "lra60": 11.6,
+    "width": {
+     "low": -20.3,
+     "lowMid": -18.3,
+     "mid": -19.9,
+     "high": -9.8,
+     "air": -5.7
+    },
+    "ownLufs": -23.2
+   }
+  },
+  "fun": {
+   "name": "Fun",
+   "family": "electronic",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 118,
+   "builds": true,
+   "words": "fun modern upbeat electronic pop, one catchy synth hook repeated throughout, punchy beat, bouncy synth bass, claps, confident and stylish, major key, polished production, instrumental",
+   "usedUnder": "App promo, social",
+   "refs": []
+  },
+  "heroic-epic": {
+   "name": "Heroic epic",
+   "family": "epic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 120,
+   "builds": true,
+   "words": "heroic modern hybrid epic, driving pulsing synth bass, bold bright synth stabs, big hybrid drums, a few cinematic strings, triumphant and powerful, major key, steady driving energy from the first bar, instrumental",
+   "usedUnder": "Sport, achievement",
+   "refs": []
+  },
+  "indie-folk": {
+   "name": "Indie folk",
+   "family": "acoustic",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 112,
+   "builds": true,
+   "words": "uplifting indie folk, strummed acoustic guitar, handclaps and stomps, bright bells and warm bass, sunny and hopeful, major key, instrumental",
+   "usedUnder": "Travel, community",
+   "refs": [
+    "Inspiring Indie Folk / Free Royalty Free Background Music For Videos by Oleg Kashchenko (Royalty Free Music by Oleg Kashchenko)",
+    "Uplifting Indie Folk Background / Royalty Free Music (WavyBaby Studio)"
+   ],
+   "curve": {
+    "sub": -8.9,
+    "bass": -1.3,
+    "lowMid": -10.0,
+    "mid": -16.9,
+    "presence": -26.6,
+    "air": -32.1
+   },
+   "match": {
+    "lufs": -11.7,
+    "crest": 13.4,
+    "micro": 8.4,
+    "lra30": 3.3,
+    "lra60": 4.8,
+    "width": {
+     "low": -17.3,
+     "lowMid": -0.1,
+     "mid": 1.5,
+     "high": 2.1,
+     "air": 1.1
+    }
+   }
+  },
+  "inspiring": {
+   "name": "Inspiring",
+   "family": "corporate",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 100,
+   "builds": true,
+   "words": "inspiring cinematic pop, piano ostinato, warm strings and growing drums, hopeful and bright, major key, instrumental",
+   "usedUnder": "Mission, keynote opener",
+   "refs": [
+    "Inspiring Cinematic Background Music For Videos (MorningLightMusic)",
+    "Inspiring Cinematic Background Music [No Copyright Music] (Michael Nik Music)"
+   ],
+   "curve": {
+    "sub": -10.2,
+    "bass": -3.3,
+    "lowMid": -4.5,
+    "mid": -13.2,
+    "presence": -30.4,
+    "air": -39.5
+   },
+   "match": {
+    "lufs": -12.8,
+    "crest": 14.8,
+    "micro": 5.3,
+    "lra30": 4.5,
+    "lra60": 6.1,
+    "width": {
+     "low": -6.4,
+     "lowMid": -2.0,
+     "mid": -2.1,
+     "high": -2.5,
+     "air": 0.1
+    }
+   }
+  },
+  "lofi": {
+   "name": "Lo-fi hip hop",
+   "family": "chill",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 80,
+   "builds": false,
+   "words": "lo-fi hip hop beat, dusty swung drums, warm jazzy electric piano chords, soft vinyl crackle, mellow bass, relaxed and cozy, instrumental",
+   "usedUnder": "Study, vlog, coding",
+   "refs": [
+    "[FREE] Lo-fi type beat - Lighter | lofi hiphop beat (midsummer)",
+    "bliss - lofi hip hop beat (FREE FOR PROFIT USE) (Prod. Riddiman)"
+   ],
+   "curve": {
+    "sub": -7.2,
+    "bass": -3.9,
+    "lowMid": -8.6,
+    "mid": -16.2,
+    "presence": -28.2,
+    "air": -40.6
+   },
+   "match": {
+    "lufs": -9.1,
+    "crest": 10.5,
+    "micro": 6.2,
+    "lra30": 4.8,
+    "lra60": 5.0,
+    "width": {
+     "low": -34.0,
+     "lowMid": -16.5,
+     "mid": -13.9,
+     "high": -16.0,
+     "air": -14.0
+    }
+   }
+  },
+  "low-drones": {
+   "name": "Low drones",
+   "family": "ambient",
+   "kind": "bed",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "quiet deep low tones, a sustained warm low drone with slow evolving harmonics, very still, no melody, no drums, no rhythm, minimal, instrumental",
+   "usedUnder": "Under a voice, tension bed",
+   "refs": [
+    "Fall Asleep Fast: SILENT DRONE for Deep Rest | No Melody Night Ambience (Angelina Wave House )",
+    "Low Bass Meditation Music [ Ambient Drone Music ] (Zoom Meditation Music)"
+   ],
+   "curve": {
+    "sub": -6.3,
+    "bass": -4.9,
+    "lowMid": -12.6,
+    "mid": -27.5,
+    "presence": -46.9,
+    "air": -55.8
+   },
+   "match": {
+    "lufs": -12.5,
+    "crest": 12.3,
+    "micro": 4.5,
+    "lra30": 2.2,
+    "lra60": 2.9,
+    "width": {
+     "low": -8.9,
+     "lowMid": -3.2,
+     "mid": -2.6,
+     "high": 0.1,
+     "air": -1.7
+    }
+   }
+  },
+  "minimal-piano": {
+   "name": "Minimal piano",
+   "family": "piano",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 72,
+   "builds": false,
+   "words": "minimal solo piano, one simple repeating broken chord pattern, soft and clear, calm and hopeful, major key, gentle and steady, intimate close recording, instrumental",
+   "usedUnder": "Product detail, voice over",
+   "refs": [
+    "Minimal Piano - Background Music (CandyStock Background Music)",
+    "Minimalist and intimate piano- NO COPYRIGHT -  ROYALTY FREE Music Track (Free Music)"
+   ],
+   "curve": {
+    "sub": -33.3,
+    "bass": -3.1,
+    "lowMid": -3.1,
+    "mid": -20.3,
+    "presence": -56.9,
+    "air": -64.5
+   },
+   "match": {
+    "lufs": -13.8,
+    "crest": 14.8,
+    "micro": 4.2,
+    "lra30": 3.4,
+    "lra60": 3.9,
+    "width": {
+     "low": -4.8,
+     "lowMid": -1.2,
+     "mid": -1.3,
+     "high": 0.4,
+     "air": -1.2
+    }
+   }
+  },
+  "motivational": {
+   "name": "Motivational",
+   "family": "corporate",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 125,
+   "builds": true,
+   "words": "motivational upbeat pop rock, driving electric guitars and drums, confident and bright, major key, instrumental",
+   "usedUnder": "Fitness, sales, recap",
+   "refs": [
+    "Motivation Uplifting Indie Rock Music | Energetic Rock Music | Royalty Free Music By AlexGrohl (Alex Grohl — Action Background Music)",
+    "Motivational Upbeat Rock Royalty Free Music (Motion Array)"
+   ],
+   "curve": {
+    "sub": -8.8,
+    "bass": -2.5,
+    "lowMid": -9.0,
+    "mid": -9.0,
+    "presence": -15.1,
+    "air": -20.8
+   },
+   "match": {
+    "lufs": -8.0,
+    "crest": 10.6,
+    "micro": 5.9,
+    "lra30": 2.5,
+    "lra60": 4.1,
+    "width": {
+     "low": -15.1,
+     "lowMid": -6.7,
+     "mid": -2.2,
+     "high": -2.5,
+     "air": -3.3
+    }
+   }
+  },
+  "neo-classical-piano": {
+   "name": "Neo-classical piano",
+   "family": "piano",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 80,
+   "builds": false,
+   "words": "neo-classical piano with soft cello, flowing arpeggios, warm and emotional, hopeful, major key, elegant and modern, intimate recording, instrumental",
+   "usedUnder": "Brand story, portrait",
+   "refs": [
+    "music for the unfocused mind | neoclassical piano & cello music (mindlibrary)",
+    "when it finally makes sense | neoclassical piano & cello for deep concentration (mindlibrary)"
+   ],
+   "curve": {
+    "sub": -10.0,
+    "bass": -3.0,
+    "lowMid": -4.7,
+    "mid": -16.4,
+    "presence": -48.8,
+    "air": -58.3
+   },
+   "match": {
+    "lufs": -15.2,
+    "crest": 15.8,
+    "micro": 3.6,
+    "lra30": 7.2,
+    "lra60": 7.0,
+    "width": {
+     "low": -9.5,
+     "lowMid": -3.0,
+     "mid": -4.0,
+     "high": -1.2,
+     "air": -2.4
+    }
+   }
+  },
+  "night": {
+   "name": "Night crickets",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "field recording of a warm summer night, crickets and distant insects, still air, no music, no instruments, ambience",
+   "usedUnder": "Evening, camping",
+   "refs": [
+    "HD1080 crickets 10 minutes (Hammer Street)",
+    "Warm Summer Night Binaural Soundscape For Sleep (Asmr Vids)"
+   ],
+   "curve": {
+    "sub": -27.2,
+    "bass": -18.2,
+    "lowMid": -20.9,
+    "mid": -4.7,
+    "presence": -9.2,
+    "air": -15.3
+   },
+   "match": {
+    "lufs": -28.4,
+    "crest": 29.4,
+    "micro": 6.9,
+    "lra30": 2.2,
+    "lra60": 2.5,
+    "width": {
+     "low": -10.0,
+     "lowMid": -10.4,
+     "mid": -3.5,
+     "high": -1.5,
+     "air": -5.3
+    },
+    "ownLufs": -41.5
+   }
+  },
+  "piano-and-strings": {
+   "name": "Piano and strings",
+   "family": "piano",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 76,
+   "builds": false,
+   "words": "gentle piano with a soft string ensemble, warm and heartfelt, slowly growing, hopeful, major key, instrumental",
+   "usedUnder": "Thank you, story, charity",
+   "refs": [
+    "Sad Emotional Piano and Violin Solo - Free To Use Background Music For Videos (DS Productions)",
+    "[FREE] Emotional Piano Ballad Type Beat - \"Burden\" (Matthew May)"
+   ],
+   "curve": {
+    "sub": -24.6,
+    "bass": -6.3,
+    "lowMid": -3.0,
+    "mid": -20.3,
+    "presence": -41.4,
+    "air": -51.6
+   },
+   "match": {
+    "lufs": -15.6,
+    "crest": 15.7,
+    "micro": 4.6,
+    "lra30": 7.2,
+    "lra60": 8.6,
+    "width": {
+     "low": -16.7,
+     "lowMid": -6.2,
+     "mid": -6.0,
+     "high": -6.7,
+     "air": -14.3
+    }
+   }
+  },
+  "rain": {
+   "name": "Rain",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "field recording of steady gentle rain, soft patter on leaves and a window, relaxing, no thunder, no music, no instruments, ambience",
+   "usedUnder": "Cozy, focus, sleep",
+   "refs": [
+    "10 Minute timer with rain sounds (Good Timers)",
+    "10 Minutes of relaxing rain sounds for Meditation. Ideal for Beginners (Sleep and Relaxation Music)"
+   ],
+   "curve": {
+    "sub": -24.1,
+    "bass": -13.1,
+    "lowMid": -9.0,
+    "mid": -6.6,
+    "presence": -8.3,
+    "air": -12.0
+   },
+   "match": {
+    "lufs": -24.4,
+    "crest": 23.5,
+    "micro": 3.2,
+    "lra30": 6.1,
+    "lra60": 6.1,
+    "width": {
+     "low": -13.4,
+     "lowMid": -10.3,
+     "mid": -4.7,
+     "high": -2.0,
+     "air": -0.8
+    },
+    "ownLufs": -21.9
+   }
+  },
+  "room-tone": {
+   "name": "Room tone",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "room tone, the quiet hum of an empty room, very soft air and distant ventilation, almost silent, no voices, no music, no instruments",
+   "usedUnder": "Gaps in dialogue",
+   "refs": [
+    "Room Tone Ambience Sound Effect | Quiet Indoor Room Background Noise (Sound Around)"
+   ],
+   "curve": {
+    "sub": -1.3,
+    "bass": -6.2,
+    "lowMid": -18.3,
+    "mid": -34.5,
+    "presence": -48.1,
+    "air": -58.7
+   },
+   "match": {
+    "lufs": -28.3,
+    "crest": 14.3,
+    "micro": 6.4,
+    "lra30": 0.9,
+    "lra60": 1.0,
+    "width": {
+     "low": -11.8,
+     "lowMid": -13.4,
+     "mid": -11.6,
+     "high": -6.5,
+     "air": -0.3
+    },
+    "ownLufs": -28.3
+   }
+  },
+  "solo-guitar": {
+   "name": "Solo guitar",
+   "family": "acoustic",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 80,
+   "builds": false,
+   "words": "gentle solo fingerstyle acoustic guitar, warm and intimate, calm and reflective, close recording, instrumental",
+   "usedUnder": "Interview, portrait",
+   "refs": [
+    "5 of the Most Beautiful Songs in the World - Fingerstyle Guitar (James Bartholomew)",
+    "Instrumental Acoustic Worship and Hymns | Fingerstyle Guitar Collection | Titus Major (Titus Major)"
+   ],
+   "curve": {
+    "sub": -36.3,
+    "bass": -4.0,
+    "lowMid": -2.9,
+    "mid": -17.1,
+    "presence": -30.6,
+    "air": -33.0
+   },
+   "match": {
+    "lufs": -14.6,
+    "crest": 16.9,
+    "micro": 4.8,
+    "lra30": 8.1,
+    "lra60": 10.1,
+    "width": {
+     "low": -11.3,
+     "lowMid": -10.2,
+     "mid": -2.1,
+     "high": -1.2,
+     "air": -0.3
+    }
+   }
+  },
+  "space-ambient": {
+   "name": "Space ambient",
+   "family": "ambient",
+   "kind": "bed",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "spacious cosmic ambient, slow shimmering high textures over a deep low pad, vast and calm, wonder, no drums, instrumental",
+   "usedUnder": "Science, space, data",
+   "refs": [
+    "Space Cinematic Ambient Free Music No Copyright (Royalty Free Music | Copyright Free | Tunetank)",
+    "Voyager: Ambient SPACE Music for Colonizing the Cosmos (Relaxing Sci Fi Music) (Futurescapes)"
+   ],
+   "curve": {
+    "sub": -21.2,
+    "bass": -2.7,
+    "lowMid": -5.6,
+    "mid": -23.4,
+    "presence": -49.4,
+    "air": -64.4
+   },
+   "match": {
+    "lufs": -15.8,
+    "crest": 15.1,
+    "micro": 4.1,
+    "lra30": 3.8,
+    "lra60": 4.0,
+    "width": {
+     "low": -3.8,
+     "lowMid": -1.6,
+     "mid": 2.1,
+     "high": 3.4,
+     "air": 2.4
+    }
+   }
+  },
+  "stream": {
+   "name": "Stream",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "field recording of a small stream, clear water flowing over stones, calm and close, no music, no instruments, ambience",
+   "usedUnder": "Calm, wellness",
+   "refs": [
+    "10 Minutes Of A Calming Babbling Brook (Calming Sounds)",
+    "ASMR 10 Minute Loop of Babbling Brook/Running Creek Sounds #asmr  #nature #alaska Q#lofi (Want ASMR)"
+   ],
+   "curve": {
+    "sub": -20.3,
+    "bass": -10.9,
+    "lowMid": -4.9,
+    "mid": -3.9,
+    "presence": -13.2,
+    "air": -17.9
+   },
+   "match": {
+    "lufs": -28.4,
+    "crest": 22.0,
+    "micro": 6.1,
+    "lra30": 0.6,
+    "lra60": 0.8,
+    "width": {
+     "low": -12.7,
+     "lowMid": -17.2,
+     "mid": -17.7,
+     "high": -13.0,
+     "air": -7.2
+    },
+    "ownLufs": -38.6
+   }
+  },
+  "tech": {
+   "name": "Tech minimal",
+   "family": "corporate",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 115,
+   "builds": false,
+   "words": "minimal modern tech, clean soft plucked synth pattern, light gentle beat, sleek and focused, sits under a voice, instrumental",
+   "usedUnder": "Software demo, walkthrough",
+   "refs": [
+    "Minimal Technology Corporate by Alex-Productions (No Copyright Music) Free Music | Startup | (Alex Productions - No Copyright Music)",
+    "ROYALTY FREE Business Technology Music | Presentation Background Music Royalty Free by MUSIC4VIDEO (Music for Video Library)"
+   ],
+   "curve": {
+    "sub": -5.2,
+    "bass": -2.1,
+    "lowMid": -12.0,
+    "mid": -20.6,
+    "presence": -29.7,
+    "air": -34.2
+   },
+   "match": {
+    "lufs": -9.7,
+    "crest": 10.4,
+    "micro": 5.3,
+    "lra30": 4.4,
+    "lra60": 4.9,
+    "width": {
+     "low": -28.9,
+     "lowMid": -6.1,
+     "mid": -2.4,
+     "high": -1.7,
+     "air": -6.2
+    }
+   }
+  },
+  "tense-epic": {
+   "name": "Tense epic",
+   "family": "epic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 120,
+   "builds": true,
+   "words": "epic modern anticipation, driving synth bass ostinato, ticking pulse, rising synths and a few low strings, hybrid drums with steady momentum from the first bar, confident and exciting, instrumental",
+   "usedUnder": "Countdown, teaser",
+   "refs": []
+  },
+  "tension-underscore": {
+   "name": "Tension underscore",
+   "family": "underscore",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 100,
+   "builds": false,
+   "words": "subtle tension underscore, low pulsing strings and soft ticking, restrained and suspenseful, sits under a voice, instrumental",
+   "usedUnder": "Problem statement, investigation",
+   "refs": [
+    "Cinematic Tension Trailer NoCopyright Background Music / Shell Ghost by Soundridemusic (Soundridemusic)",
+    "Subtle Stress (Altitude Underscore - Topic)"
+   ],
+   "curve": {
+    "sub": -3.3,
+    "bass": -9.6,
+    "lowMid": -10.0,
+    "mid": -14.5,
+    "presence": -35.3,
+    "air": -44.9
+   },
+   "match": {
+    "lufs": -12.4,
+    "crest": 13.1,
+    "micro": 3.4,
+    "lra30": 4.2,
+    "lra60": 7.4,
+    "width": {
+     "low": -13.6,
+     "lowMid": -4.4,
+     "mid": -1.8,
+     "high": -2.0,
+     "air": -2.8
+    }
+   }
+  },
+  "trance": {
+   "name": "Trance",
+   "family": "electronic",
+   "kind": "music",
+   "energy": "high",
+   "bpm": 138,
+   "builds": true,
+   "words": "driving modern cinematic trance, pulsing rolling bassline, tight drums, wide evolving synths, restrained and polished, builds with risers as the drums arrive, confident, instrumental",
+   "usedUnder": "Tech reveal, drive",
+   "refs": []
+  },
+  "ukulele": {
+   "name": "Ukulele",
+   "family": "acoustic",
+   "kind": "music",
+   "energy": "medium",
+   "bpm": 110,
+   "builds": false,
+   "words": "happy ukulele, light whistled melody, claps and soft shaker, playful and sunny, major key, instrumental",
+   "usedUnder": "How-to, cooking, kids",
+   "refs": [
+    "Happy Music Ukulele Song - No Copyright (Raphs Infotainment)",
+    "Happy Ukulele Background Music - Happy Ukulele by Sweet Wave Audio (Sweetwaveaudio)"
+   ],
+   "curve": {
+    "sub": -13.0,
+    "bass": -1.9,
+    "lowMid": -7.2,
+    "mid": -13.4,
+    "presence": -23.6,
+    "air": -25.2
+   },
+   "match": {
+    "lufs": -14.9,
+    "crest": 16.8,
+    "micro": 8.1,
+    "lra30": 2.8,
+    "lra60": 3.2,
+    "width": {
+     "low": -15.5,
+     "lowMid": -6.8,
+     "mid": -5.2,
+     "high": -1.0,
+     "air": -2.3
+    }
+   }
+  },
+  "underscore": {
+   "name": "Cinematic underscore",
+   "family": "underscore",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 80,
+   "builds": false,
+   "words": "soft cinematic underscore, warm low strings, gentle piano notes, subtle pulse, restrained and hopeful, sits under a voice, instrumental",
+   "usedUnder": "Under a voice, explainer",
+   "refs": [
+    "Cinematic Underscore for Film | Cinematic Ambient Music (syake-kan's Sound Base / しゃけかんの音楽倉庫)",
+    "Minimal Tension Trailer Music - Royalty Free Cinematic Suspense Background Music for Videos & Films (Singular Waves - Royalty Free Music)"
+   ],
+   "curve": {
+    "sub": -22.6,
+    "bass": -5.3,
+    "lowMid": -6.7,
+    "mid": -15.5,
+    "presence": -36.5,
+    "air": -49.9
+   },
+   "match": {
+    "lufs": -15.8,
+    "crest": 15.5,
+    "micro": 3.9,
+    "lra30": 2.2,
+    "lra60": 2.5,
+    "width": {
+     "low": -13.1,
+     "lowMid": -5.0,
+     "mid": -2.8,
+     "high": -1.5,
+     "air": -1.0
+    }
+   }
+  },
+  "warm-pads": {
+   "name": "Warm pads",
+   "family": "ambient",
+   "kind": "bed",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "warm evolving synth pads, slow soft swells, gentle and airy, calm and hopeful, major key, no drums, instrumental",
+   "usedUnder": "Screens, interface demo",
+   "refs": [
+    "Cinematic Pads - Ambient Pads (Piano Demo) (Abel Mendoza)",
+    "Warm Synth Pad Ambient Music - Free Background Music (Akinboye Akinpelumi)"
+   ],
+   "curve": {
+    "sub": -22.6,
+    "bass": -3.5,
+    "lowMid": -3.2,
+    "mid": -14.0,
+    "presence": -52.5,
+    "air": -62.4
+   },
+   "match": {
+    "lufs": -16.4,
+    "crest": 16.1,
+    "micro": 3.3,
+    "lra30": 3.5,
+    "lra60": 4.0,
+    "width": {
+     "low": -4.2,
+     "lowMid": -3.3,
+     "mid": -2.7,
+     "high": -2.4,
+     "air": -1.1
+    }
+   }
+  },
+  "wind": {
+   "name": "Soft wind",
+   "family": "soundscapes",
+   "kind": "soundscape",
+   "energy": "low",
+   "bpm": null,
+   "builds": false,
+   "words": "field recording of soft wind, gentle gusts through grass and trees, natural and calm, no music, no instruments, ambience",
+   "usedUnder": "Landscape, open space",
+   "refs": [
+    "Calm Wind Sound Effect | Soft wind music | Blowing Wind through field | Relax | Study 😀😇😊 (MUSING THOUGHTS)",
+    "Wind Sound SOUND EFFECT - No Copyright[Download Free] (Sound Effect TV)"
+   ],
+   "curve": {
+    "sub": -33.5,
+    "bass": -17.9,
+    "lowMid": -1.6,
+    "mid": -7.5,
+    "presence": -38.3,
+    "air": -55.2
+   },
+   "match": {
+    "lufs": -24.4,
+    "crest": 17.5,
+    "micro": 3.8,
+    "lra30": 5.8,
+    "lra60": 7.7,
+    "width": {
+     "low": -3.5,
+     "lowMid": -3.8,
+     "mid": -3.7,
+     "high": -4.3,
+     "air": -6.8
+    },
+    "ownLufs": -20.8
+   }
+  },
+  "wonder": {
+   "name": "Wonder",
+   "family": "underscore",
+   "kind": "music",
+   "energy": "low",
+   "bpm": 90,
+   "builds": false,
+   "words": "magical wonder underscore, twinkling celesta and harp, soft strings, gentle and curious, major key, instrumental",
+   "usedUnder": "Discovery, holiday, reveal",
+   "refs": [
+    "Dreamy Fantasy Music | Magical Celesta & Choir Melody (Beyond the Score)",
+    "Fantasy Fairy Tale Music Magical ✦ Ethereal Fantasy Music ✦ 528 hz ✦ No copyright (moonangel.diaries)"
+   ],
+   "curve": {
+    "sub": -28.8,
+    "bass": -6.9,
+    "lowMid": -3.3,
+    "mid": -7.5,
+    "presence": -27.6,
+    "air": -29.2
+   },
+   "match": {
+    "lufs": -16.4,
+    "crest": 19.1,
+    "micro": 5.2,
+    "lra30": 9.6,
+    "lra60": 10.7,
+    "width": {
+     "low": -6.8,
+     "lowMid": -3.3,
+     "mid": -2.1,
+     "high": -1.6,
+     "air": -3.2
+    }
+   }
+  }
+ },
+ "measured": {
+  "abstract-piano--C28A_Ulh6rk": {
+   "bands": {
+    "sub": -6.1,
+    "bass": -5.2,
+    "lowMid": -4.3,
+    "mid": -11.6,
+    "presence": -19.8,
+    "air": -26.9
+   },
+   "crest": 14.3,
+   "peak": 0.0,
+   "lra": 5.3,
+   "lraBody": 4.9,
+   "micro": 7.1,
+   "width": {
+    "low": -17.9,
+    "lowMid": -6.6,
+    "mid": -5.4,
+    "high": -7.0,
+    "air": -3.2
+   },
+   "lufs": -12.4,
+   "truePeak": 1.3,
+   "seconds": "121",
+   "lra30": 1.3,
+   "lra60": 1.4,
+   "balance": {
+    "sub": -6.172893273213568,
+    "bass": -5.277113248470826,
+    "lowMid": -4.290146645921606,
+    "mid": -11.223722381108244,
+    "presence": -19.13414106263653,
+    "air": -26.374984689107905
+   },
+   "style": "abstract-piano",
+   "title": "Deep Atmospheric Piano Background Music for Video and YouTube",
+   "channel": "Baumann Music (Music for Creators)"
+  },
+  "abstract-piano--_KE2rvgvXKo": {
+   "bands": {
+    "sub": -36.3,
+    "bass": -14.3,
+    "lowMid": -0.2,
+    "mid": -20.9,
+    "presence": -42.0,
+    "air": -46.6
+   },
+   "crest": 14.1,
+   "peak": -0.1,
+   "lra": 1.3,
+   "lraBody": 1.3,
+   "micro": 4.3,
+   "width": {
+    "low": -4.5,
+    "lowMid": -3.6,
+    "mid": -2.6,
+    "high": -1.9,
+    "air": -26.5
+   },
+   "lufs": -11.6,
+   "truePeak": -0.1,
+   "seconds": "105",
+   "lra30": 1.2,
+   "lra60": 1.3,
+   "balance": {
+    "sub": -36.439686258567626,
+    "bass": -13.551403902737535,
+    "lowMid": -0.2326179834323427,
+    "mid": -21.15642600302164,
+    "presence": -42.07076070665711,
+    "air": -46.67839087546797
+   },
+   "style": "abstract-piano",
+   "title": "Abstract Piano Atmospheric Music for Videos & Presentations",
+   "channel": "Alexure Music"
+  },
+  "acoustic--OPugs48z2GU": {
+   "bands": {
+    "sub": -5.2,
+    "bass": -2.3,
+    "lowMid": -9.6,
+    "mid": -22.9,
+    "presence": -29.9,
+    "air": -30.1
+   },
+   "crest": 16.8,
+   "peak": -0.6,
+   "lra": 5.9,
+   "lraBody": 5.6,
+   "micro": 6.6,
+   "width": {
+    "low": -18.1,
+    "lowMid": -8.1,
+    "mid": -3.5,
+    "high": -7.0,
+    "air": -7.9
+   },
+   "lufs": -16.2,
+   "truePeak": -0.6,
+   "seconds": "187",
+   "lra30": 4.2,
+   "lra60": 5.0,
+   "balance": {
+    "sub": -5.41153156722504,
+    "bass": -2.278031920420527,
+    "lowMid": -9.635437747077944,
+    "mid": -22.721594837675696,
+    "presence": -30.097160055910724,
+    "air": -30.21352545720227
+   },
+   "style": "acoustic",
+   "title": "[FREE] Acoustic Guitar x Piano Type Beat | Pop Instrumental | \"when you so in love\"",
+   "channel": "The Optimist"
+  },
+  "acoustic--w0ZEOnsEAd4": {
+   "bands": {
+    "sub": -39.3,
+    "bass": -1.1,
+    "lowMid": -7.8,
+    "mid": -13.1,
+    "presence": -25.0,
+    "air": -31.1
+   },
+   "crest": 18.1,
+   "peak": -5.2,
+   "lra": 3.6,
+   "lraBody": 3.6,
+   "micro": 6.6,
+   "width": {
+    "low": -28.9,
+    "lowMid": -27.6,
+    "mid": -25.5,
+    "high": -27.3,
+    "air": -25.6
+   },
+   "lufs": -21.2,
+   "truePeak": -5.2,
+   "seconds": "303",
+   "lra30": 2.9,
+   "lra60": 3.0,
+   "balance": {
+    "sub": -39.28419479924872,
+    "bass": -0.9514178165376761,
+    "lowMid": -8.225128444251641,
+    "mid": -13.735134818345689,
+    "presence": -25.24664365910894,
+    "air": -30.567493417348835
+   },
+   "style": "acoustic",
+   "title": "Songwriters Backing Track (Acoustic Guitar Song 38)",
+   "channel": "Dan William Rooney"
+  },
+  "beach--GeDrDs9kLrk": {
+   "bands": {
+    "sub": -38.9,
+    "bass": -13.3,
+    "lowMid": -3.7,
+    "mid": -4.2,
+    "presence": -10.8,
+    "air": -12.2
+   },
+   "crest": 22.8,
+   "peak": -12.1,
+   "lra": 10.6,
+   "lraBody": 10.7,
+   "micro": 4.6,
+   "width": {
+    "low": -6.7,
+    "lowMid": 0.5,
+    "mid": -0.1,
+    "high": 0.0,
+    "air": -0.0
+   },
+   "lufs": -30.1,
+   "truePeak": -11.9,
+   "seconds": "609",
+   "lra30": 9.6,
+   "lra60": 10.7,
+   "balance": {
+    "sub": -38.96320392661433,
+    "bass": -13.167319027536386,
+    "lowMid": -3.606089278289098,
+    "mid": -4.274699678821575,
+    "presence": -10.7736563067815,
+    "air": -12.304020763539704
+   },
+   "style": "beach",
+   "title": "Gentle Waves, Oldshoremore Beach, Sutherland, Scotland. Field Recording.",
+   "channel": "Bill Ward"
+  },
+  "beach--UFtD0f_i54k": {
+   "bands": {
+    "sub": -4.0,
+    "bass": -3.9,
+    "lowMid": -10.9,
+    "mid": -12.0,
+    "presence": -16.2,
+    "air": -15.7
+   },
+   "crest": 18.8,
+   "peak": -2.1,
+   "lra": 4.4,
+   "lraBody": 4.4,
+   "micro": 6.5,
+   "width": {
+    "low": -3.1,
+    "lowMid": 0.8,
+    "mid": 0.1,
+    "high": 4.6,
+    "air": 0.0
+   },
+   "lufs": -19.7,
+   "truePeak": -2.0,
+   "seconds": "600",
+   "lra30": 3.2,
+   "lra60": 3.4,
+   "balance": {
+    "sub": -3.924005718110386,
+    "bass": -4.138386402996266,
+    "lowMid": -10.154646931240087,
+    "mid": -11.482811413083308,
+    "presence": -16.715001244684828,
+    "air": -15.865706824867317
+   },
+   "style": "beach",
+   "title": "Gentle Ocean Waves | Gentle Ocean Sounds | 10 Minutes | The Quiet Wild Sounds",
+   "channel": "The Quiet Wild Sounds"
+  },
+  "chillhop--CDGp7a-QwIE": {
+   "bands": {
+    "sub": -7.3,
+    "bass": -2.7,
+    "lowMid": -6.5,
+    "mid": -14.0,
+    "presence": -22.9,
+    "air": -24.7
+   },
+   "crest": 12.6,
+   "peak": 0.0,
+   "lra": 8.9,
+   "lraBody": 8.9,
+   "micro": 6.8,
+   "width": {
+    "low": -35.9,
+    "lowMid": -10.7,
+    "mid": -10.8,
+    "high": -9.3,
+    "air": -10.5
+   },
+   "lufs": -10.5,
+   "truePeak": 0.4,
+   "seconds": "169",
+   "lra30": 4.6,
+   "lra60": 4.6,
+   "balance": {
+    "sub": -7.404669358475704,
+    "bass": -2.817540870070581,
+    "lowMid": -6.213539071990166,
+    "mid": -13.214661979755558,
+    "presence": -22.916135285075747,
+    "air": -25.11227511703975
+   },
+   "style": "chillhop",
+   "title": "ROYALTY FREE Chill Hop Instrumental | Chillhop Music | Vlog Music Royalty Free by MUSIC4VIDEO",
+   "channel": "Music for Video Library"
+  },
+  "chillhop--hQT6WMJ-Fco": {
+   "bands": {
+    "sub": -8.4,
+    "bass": -2.2,
+    "lowMid": -6.4,
+    "mid": -17.7,
+    "presence": -28.1,
+    "air": -43.2
+   },
+   "crest": 15.7,
+   "peak": 0.0,
+   "lra": 12.7,
+   "lraBody": 12.5,
+   "micro": 9.2,
+   "width": {
+    "low": -24.1,
+    "lowMid": -7.6,
+    "mid": -3.6,
+    "high": -7.1,
+    "air": -6.9
+   },
+   "lufs": -13.7,
+   "truePeak": 0.0,
+   "seconds": "205",
+   "lra30": 5.2,
+   "lra60": 10.5,
+   "balance": {
+    "sub": -8.29855101533445,
+    "bass": -2.1630442166432204,
+    "lowMid": -6.470702107418621,
+    "mid": -17.68654798523381,
+    "presence": -28.121172664925155,
+    "air": -44.19549408990045
+   },
+   "style": "chillhop",
+   "title": "[No Copyright Music] Chill Lofi Hip Hop Beat FREE Instrumental (Copyright Free) Chillhop Music",
+   "channel": "Chill - Copyright Free Music"
+  },
+  "chillwave--6RfruIFAFvs": {
+   "bands": {
+    "sub": -2.9,
+    "bass": -5.5,
+    "lowMid": -8.0,
+    "mid": -15.4,
+    "presence": -19.5,
+    "air": -24.4
+   },
+   "crest": 13.2,
+   "peak": -1.8,
+   "lra": 5.0,
+   "lraBody": 4.8,
+   "micro": 4.6,
+   "width": {
+    "low": -11.4,
+    "lowMid": -9.2,
+    "mid": -8.9,
+    "high": -6.9,
+    "air": -8.9
+   },
+   "lufs": -14.4,
+   "truePeak": -1.6,
+   "seconds": "160",
+   "lra30": 1.9,
+   "lra60": 4.8,
+   "balance": {
+    "sub": -2.8402246543727414,
+    "bass": -5.606946391030586,
+    "lowMid": -8.209814498108852,
+    "mid": -13.993323717346986,
+    "presence": -18.06965239666807,
+    "air": -22.40191776169089
+   },
+   "style": "chillwave",
+   "title": "Sunset Grid | Relaxing Chillwave & Dreamwave (Instrumental) Study Music",
+   "channel": "EchoVerse Music"
+  },
+  "chillwave--UArkNcemOAE": {
+   "bands": {
+    "sub": -3.5,
+    "bass": -5.2,
+    "lowMid": -6.1,
+    "mid": -22.2,
+    "presence": -40.0,
+    "air": -60.3
+   },
+   "crest": 12.7,
+   "peak": -3.5,
+   "lra": 8.3,
+   "lraBody": 8.3,
+   "micro": 3.9,
+   "width": {
+    "low": -8.5,
+    "lowMid": -13.7,
+    "mid": -8.1,
+    "high": -4.4,
+    "air": -3.5
+   },
+   "lufs": -15.7,
+   "truePeak": -3.5,
+   "seconds": "239",
+   "lra30": 5.7,
+   "lra60": 7.4,
+   "balance": {
+    "sub": -2.9140388615010204,
+    "bass": -5.142190387482552,
+    "lowMid": -7.813578431578471,
+    "mid": -30.883363195122435,
+    "presence": -57.8768497950356,
+    "air": -68.45549057538082
+   },
+   "style": "chillwave",
+   "title": "Royalty-Free LoFi Music - Chillwave  (Instrumental)",
+   "channel": "Lofi Loop"
+  },
+  "city--uqEPsG2ytUM": {
+   "bands": {
+    "sub": -9.9,
+    "bass": -1.9,
+    "lowMid": -7.6,
+    "mid": -11.7,
+    "presence": -21.7,
+    "air": -28.5
+   },
+   "crest": 9.3,
+   "peak": 0.0,
+   "lra": 3.4,
+   "lraBody": 3.4,
+   "micro": 4.0,
+   "width": {
+    "low": -17.2,
+    "lowMid": -11.2,
+    "mid": -9.7,
+    "high": -8.1,
+    "air": -2.0
+   },
+   "lufs": -7.5,
+   "truePeak": 0.2,
+   "seconds": "774",
+   "lra30": 2.9,
+   "lra60": 3.6,
+   "balance": {
+    "sub": -11.146550600459491,
+    "bass": -1.8518167805789076,
+    "lowMid": -7.173467735023417,
+    "mid": -11.836306085624141,
+    "presence": -22.053988032696758,
+    "air": -28.545498251038865
+   },
+   "style": "city",
+   "title": "Surabaya City Traffic Sounds | Nighttime Street Scene | ASMR Ambience Indonesia",
+   "channel": "Ambience Indonesia"
+  },
+  "city--vnqnWpuXbIw": {
+   "bands": {
+    "sub": -7.6,
+    "bass": -2.7,
+    "lowMid": -6.3,
+    "mid": -12.7,
+    "presence": -22.7,
+    "air": -29.2
+   },
+   "crest": 10.0,
+   "peak": 0.0,
+   "lra": 5.9,
+   "lraBody": 5.9,
+   "micro": 3.9,
+   "width": {
+    "low": -17.8,
+    "lowMid": -12.6,
+    "mid": -10.6,
+    "high": -8.7,
+    "air": -3.2
+   },
+   "lufs": -8.3,
+   "truePeak": 0.2,
+   "seconds": "880",
+   "lra30": 4.9,
+   "lra60": 5.9,
+   "balance": {
+    "sub": -6.771926264538364,
+    "bass": -3.1006893712133947,
+    "lowMid": -6.306888327368887,
+    "mid": -11.979936855799089,
+    "presence": -21.412944250067568,
+    "air": -28.96067258891633
+   },
+   "style": "city",
+   "title": "Suara Lalu Lintas Kota Surabaya | Suasana Jalan Raya di Malam Hari | ASMR Ambience Indonesia",
+   "channel": "Ambience Indonesia"
+  },
+  "corporate--KK2smasHg6w": {
+   "bands": {
+    "sub": -10.7,
+    "bass": -1.7,
+    "lowMid": -7.2,
+    "mid": -13.6,
+    "presence": -28.2,
+    "air": -30.6
+   },
+   "crest": 12.8,
+   "peak": 0.0,
+   "lra": 3.0,
+   "lraBody": 2.8,
+   "micro": 5.8,
+   "width": {
+    "low": -19.8,
+    "lowMid": -1.6,
+    "mid": 0.1,
+    "high": 0.2,
+    "air": -5.6
+   },
+   "lufs": -10.8,
+   "truePeak": 0.3,
+   "seconds": "128",
+   "lra30": 2.4,
+   "lra60": 2.6,
+   "balance": {
+    "sub": -12.568189073210721,
+    "bass": -1.6201492529858403,
+    "lowMid": -6.803330181182904,
+    "mid": -14.285262570446404,
+    "presence": -28.758604004395146,
+    "air": -30.79665837659557
+   },
+   "style": "corporate",
+   "title": "Uplifting and Inspiring Background Music For Videos & Presentations",
+   "channel": "MorningLightMusic"
+  },
+  "corporate--LSfgnfxhXqk": {
+   "bands": {
+    "sub": -7.0,
+    "bass": -2.6,
+    "lowMid": -6.7,
+    "mid": -14.4,
+    "presence": -27.5,
+    "air": -29.3
+   },
+   "crest": 10.9,
+   "peak": 0.0,
+   "lra": 6.1,
+   "lraBody": 6.1,
+   "micro": 5.8,
+   "width": {
+    "low": -16.1,
+    "lowMid": -6.5,
+    "mid": -2.7,
+    "high": -2.7,
+    "air": -4.8
+   },
+   "lufs": -9.4,
+   "truePeak": 0.4,
+   "seconds": "466",
+   "lra30": 2.4,
+   "lra60": 4.1,
+   "balance": {
+    "sub": -9.097031180169973,
+    "bass": -2.4926883938238236,
+    "lowMid": -5.884992308423621,
+    "mid": -13.159174914062747,
+    "presence": -25.92888020809822,
+    "air": -27.577922545925873
+   },
+   "style": "corporate",
+   "title": "Modern Corporate & Business Background Music / Presentation Music Instrumental | MUSIC4VIDEO",
+   "channel": "Music for Video Library"
+  },
+  "documentary--6etEU6w2PNE": {
+   "bands": {
+    "sub": -5.3,
+    "bass": -3.7,
+    "lowMid": -7.1,
+    "mid": -11.4,
+    "presence": -23.2,
+    "air": -29.0
+   },
+   "crest": 13.4,
+   "peak": -1.2,
+   "lra": 7.4,
+   "lraBody": 7.2,
+   "micro": 3.7,
+   "width": {
+    "low": -10.7,
+    "lowMid": -3.0,
+    "mid": -2.8,
+    "high": -1.5,
+    "air": -1.8
+   },
+   "lufs": -12.8,
+   "truePeak": -1.2,
+   "seconds": "181",
+   "lra30": 2.4,
+   "lra60": 2.9,
+   "balance": {
+    "sub": -5.924410433363612,
+    "bass": -3.680573189690122,
+    "lowMid": -6.894790173976357,
+    "mid": -10.067158525075294,
+    "presence": -22.15488414937822,
+    "air": -29.22012773195201
+   },
+   "style": "documentary",
+   "title": "Cinematic Documentary Background Music [ No Copyright ] | Expedition",
+   "channel": "Cinematic Motion Library"
+  },
+  "documentary--VvemYVD-wIg": {
+   "bands": {
+    "sub": -16.6,
+    "bass": -6.0,
+    "lowMid": -1.5,
+    "mid": -20.6,
+    "presence": -44.3,
+    "air": -55.5
+   },
+   "crest": 20.4,
+   "peak": -0.5,
+   "lra": 8.9,
+   "lraBody": 8.9,
+   "micro": 7.3,
+   "width": {
+    "low": -6.8,
+    "lowMid": -6.7,
+    "mid": -4.4,
+    "high": -0.9,
+    "air": 0.7
+   },
+   "lufs": -18.6,
+   "truePeak": -0.5,
+   "seconds": "133",
+   "lra30": 4.8,
+   "lra60": 9.3,
+   "balance": {
+    "sub": -15.805460142760818,
+    "bass": -6.1202901727192165,
+    "lowMid": -1.4511949558906192,
+    "mid": -20.635564422598875,
+    "presence": -44.02612649293125,
+    "air": -55.32557882487481
+   },
+   "style": "documentary",
+   "title": "Documentary Background Music for Videos",
+   "channel": "bdProductions | Music For Videos"
+  },
+  "emotional-strings--dwOppHTRmkM": {
+   "bands": {
+    "sub": -21.7,
+    "bass": -3.5,
+    "lowMid": -3.2,
+    "mid": -12.1,
+    "presence": -29.0,
+    "air": -41.4
+   },
+   "crest": 17.3,
+   "peak": -0.3,
+   "lra": 7.0,
+   "lraBody": 6.8,
+   "micro": 3.5,
+   "width": {
+    "low": -6.1,
+    "lowMid": -0.2,
+    "mid": -1.3,
+    "high": -1.7,
+    "air": -1.6
+   },
+   "lufs": -15.2,
+   "truePeak": -0.3,
+   "seconds": "149",
+   "lra30": 5.5,
+   "lra60": 6.1,
+   "balance": {
+    "sub": -23.203245228909115,
+    "bass": -5.794102958474855,
+    "lowMid": -2.2651152130297847,
+    "mid": -9.166760350726046,
+    "presence": -25.993361574477383,
+    "air": -39.52758130495802
+   },
+   "style": "emotional-strings",
+   "title": "Slow Emotional Strings Background Music For Videos/ Cinematic Music/Inspiring Music/Timelapse",
+   "channel": "Orchestralis / Background Music For Videos"
+  },
+  "emotional-strings--hya8Pg1LBW8": {
+   "bands": {
+    "sub": -24.3,
+    "bass": -2.9,
+    "lowMid": -4.6,
+    "mid": -8.8,
+    "presence": -23.0,
+    "air": -35.3
+   },
+   "crest": 16.9,
+   "peak": 0.0,
+   "lra": 10.9,
+   "lraBody": 10.1,
+   "micro": 4.3,
+   "width": {
+    "low": -5.1,
+    "lowMid": -1.8,
+    "mid": -0.3,
+    "high": -1.4,
+    "air": -0.7
+   },
+   "lufs": -14.1,
+   "truePeak": 0.0,
+   "seconds": "243",
+   "lra30": 4.0,
+   "lra60": 5.4,
+   "balance": {
+    "sub": -23.21044032642376,
+    "bass": -2.8600948781211484,
+    "lowMid": -5.2256311130408175,
+    "mid": -8.195944202200696,
+    "presence": -21.425876768263834,
+    "air": -33.82562178362279
+   },
+   "style": "emotional-strings",
+   "title": "Emotional Piano for the Soul (Inspirational Background Music)",
+   "channel": "Fearless Motivation Instrumentals - Topic"
+  },
+  "felt-piano--e0YN5C2PaGQ": {
+   "bands": {
+    "sub": -4.9,
+    "bass": -6.7,
+    "lowMid": -3.4,
+    "mid": -20.4,
+    "presence": -50.2,
+    "air": -50.0
+   },
+   "crest": 23.2,
+   "peak": -0.4,
+   "lra": 13.1,
+   "lraBody": 12.8,
+   "micro": 4.8,
+   "width": {
+    "low": -8.2,
+    "lowMid": -1.8,
+    "mid": -0.9,
+    "high": 0.7,
+    "air": -0.0
+   },
+   "lufs": -21.1,
+   "truePeak": -0.4,
+   "seconds": "7562",
+   "lra30": 6.9,
+   "lra60": 7.8,
+   "balance": {
+    "sub": -24.831080582352918,
+    "bass": -6.341556306464981,
+    "lowMid": -1.3260991480534372,
+    "mid": -24.083429024569107,
+    "presence": -50.102549633319,
+    "air": -48.554882579255334
+   },
+   "style": "felt-piano",
+   "title": "2 Hours Soft Relaxing Piano Music - HANS ZIMMER, EINAUDI, ALCOCER, TIERSEN, CENTONZE and more",
+   "channel": "Giuseppe Centonze"
+  },
+  "felt-piano--sCwtp2lmUEU": {
+   "bands": {
+    "sub": -27.9,
+    "bass": -2.1,
+    "lowMid": -4.2,
+    "mid": -28.4,
+    "presence": -54.6,
+    "air": -56.2
+   },
+   "crest": 17.5,
+   "peak": -0.5,
+   "lra": 11.2,
+   "lraBody": 11.2,
+   "micro": 5.0,
+   "width": {
+    "low": -7.9,
+    "lowMid": -2.7,
+    "mid": -1.8,
+    "high": 1.2,
+    "air": 0.6
+   },
+   "lufs": -15.4,
+   "truePeak": -0.5,
+   "seconds": "1802",
+   "lra30": 8.3,
+   "lra60": 11.4,
+   "balance": {
+    "sub": -26.08796132832116,
+    "bass": -3.0178459919403213,
+    "lowMid": -3.039538391229499,
+    "mid": -27.724787424137833,
+    "presence": -53.036870480052336,
+    "air": -54.92489215000015
+   },
+   "style": "felt-piano",
+   "title": "30 Minutes Relaxing Felt Piano \\\\ Original Music by Jacob's Piano",
+   "channel": "Jacob's Piano"
+  },
+  "forest--4c659PfJDiQ": {
+   "bands": {
+    "sub": -18.0,
+    "bass": -17.6,
+    "lowMid": -20.9,
+    "mid": -0.2,
+    "presence": -24.0,
+    "air": -32.8
+   },
+   "crest": 35.0,
+   "peak": -10.2,
+   "lra": 18.6,
+   "lraBody": 15.1,
+   "micro": 8.0,
+   "width": {
+    "low": -6.3,
+    "lowMid": -4.0,
+    "mid": -6.5,
+    "high": -3.2,
+    "air": -3.8
+   },
+   "lufs": -30.9,
+   "truePeak": -10.2,
+   "seconds": "2331",
+   "lra30": 6.3,
+   "lra60": 11.5,
+   "balance": {
+    "sub": -5.3417010821836275,
+    "bass": -5.235097497557447,
+    "lowMid": -9.870144187483866,
+    "mid": -5.734276317799894,
+    "presence": -21.816298856539333,
+    "air": -21.10687635561258
+   },
+   "style": "forest",
+   "title": "Forest Bird Sounds | Peaceful Pine Forest Morning Ambience with Real Nature Sounds",
+   "channel": "Forest & Lake Ambience | Calm Nature Sounds"
+  },
+  "indie-folk--EaWT0lZDY4Y": {
+   "bands": {
+    "sub": -10.2,
+    "bass": -1.4,
+    "lowMid": -9.2,
+    "mid": -13.3,
+    "presence": -20.6,
+    "air": -27.9
+   },
+   "crest": 14.4,
+   "peak": 0.0,
+   "lra": 7.8,
+   "lraBody": 7.5,
+   "micro": 8.8,
+   "width": {
+    "low": -23.3,
+    "lowMid": -2.7,
+    "mid": -2.6,
+    "high": -2.1,
+    "air": -0.6
+   },
+   "lufs": -12.8,
+   "truePeak": 0.1,
+   "seconds": "99",
+   "lra30": 4.1,
+   "lra60": 5.3,
+   "balance": {
+    "sub": -10.167042232142533,
+    "bass": -1.2555351940132067,
+    "lowMid": -9.658658244156793,
+    "mid": -14.02859572322087,
+    "presence": -21.359554304195342,
+    "air": -28.686632806315814
+   },
+   "style": "indie-folk",
+   "title": "Uplifting Indie Folk Background / Royalty Free Music",
+   "channel": "WavyBaby Studio"
+  },
+  "indie-folk--OzZArH6ix0Q": {
+   "bands": {
+    "sub": -7.2,
+    "bass": -1.4,
+    "lowMid": -10.9,
+    "mid": -19.6,
+    "presence": -31.6,
+    "air": -33.5
+   },
+   "crest": 12.3,
+   "peak": 0.0,
+   "lra": 5.0,
+   "lraBody": 4.6,
+   "micro": 7.9,
+   "width": {
+    "low": -11.3,
+    "lowMid": 2.5,
+    "mid": 5.6,
+    "high": 6.3,
+    "air": 2.7
+   },
+   "lufs": -10.6,
+   "truePeak": 0.1,
+   "seconds": "140",
+   "lra30": 2.6,
+   "lra60": 4.4,
+   "balance": {
+    "sub": -7.656265713886588,
+    "bass": -1.4101483716620078,
+    "lowMid": -10.327581571771836,
+    "mid": -19.72988971570959,
+    "presence": -31.752289998605846,
+    "air": -35.584109752432
+   },
+   "style": "indie-folk",
+   "title": "Inspiring Indie Folk / Free Royalty Free Background Music For Videos by Oleg Kashchenko",
+   "channel": "Royalty Free Music by Oleg Kashchenko"
+  },
+  "inspiring--3sCGysVB41k": {
+   "bands": {
+    "sub": -8.3,
+    "bass": -4.4,
+    "lowMid": -3.8,
+    "mid": -11.5,
+    "presence": -28.1,
+    "air": -34.5
+   },
+   "crest": 15.3,
+   "peak": 0.0,
+   "lra": 6.8,
+   "lraBody": 6.8,
+   "micro": 5.9,
+   "width": {
+    "low": -6.9,
+    "lowMid": -1.2,
+    "mid": -1.2,
+    "high": -2.6,
+    "air": 0.6
+   },
+   "lufs": -13.2,
+   "truePeak": 0.0,
+   "seconds": "203",
+   "lra30": 3.5,
+   "lra60": 5.6,
+   "balance": {
+    "sub": -8.459799607230485,
+    "bass": -4.522130805787587,
+    "lowMid": -3.291373517163361,
+    "mid": -13.880749426971889,
+    "presence": -32.07129985420072,
+    "air": -41.19364955034476
+   },
+   "style": "inspiring",
+   "title": "Inspiring Cinematic Background Music For Videos",
+   "channel": "MorningLightMusic"
+  },
+  "inspiring--heS-eGCbyVk": {
+   "bands": {
+    "sub": -12.6,
+    "bass": -2.5,
+    "lowMid": -5.0,
+    "mid": -12.1,
+    "presence": -28.4,
+    "air": -37.4
+   },
+   "crest": 14.2,
+   "peak": 0.0,
+   "lra": 7.1,
+   "lraBody": 7.1,
+   "micro": 4.8,
+   "width": {
+    "low": -5.9,
+    "lowMid": -2.7,
+    "mid": -3.0,
+    "high": -2.5,
+    "air": -0.4
+   },
+   "lufs": -12.3,
+   "truePeak": 0.1,
+   "seconds": "383",
+   "lra30": 5.4,
+   "lra60": 6.6,
+   "balance": {
+    "sub": -12.003183827455679,
+    "bass": -2.1398671979669213,
+    "lowMid": -5.733568918148681,
+    "mid": -12.446138455256246,
+    "presence": -28.787471238219876,
+    "air": -37.90069633575241
+   },
+   "style": "inspiring",
+   "title": "Inspiring Cinematic Background Music [No Copyright Music]",
+   "channel": "Michael Nik Music"
+  },
+  "lofi---UfI1X-MSig": {
+   "bands": {
+    "sub": -2.9,
+    "bass": -3.7,
+    "lowMid": -14.2,
+    "mid": -17.8,
+    "presence": -29.0,
+    "air": -37.7
+   },
+   "crest": 9.4,
+   "peak": 0.0,
+   "lra": 4.9,
+   "lraBody": 4.7,
+   "micro": 5.7,
+   "width": {
+    "low": -41.6,
+    "lowMid": -13.8,
+    "mid": -9.4,
+    "high": -16.1,
+    "air": -15.2
+   },
+   "lufs": -8.9,
+   "truePeak": 0.1,
+   "seconds": "140",
+   "lra30": 2.3,
+   "lra60": 2.4,
+   "balance": {
+    "sub": -2.7992706675916645,
+    "bass": -3.7736756945245054,
+    "lowMid": -14.049944564844406,
+    "mid": -17.858537953876255,
+    "presence": -29.20009415656409,
+    "air": -37.9081447198416
+   },
+   "style": "lofi",
+   "title": "bliss - lofi hip hop beat (FREE FOR PROFIT USE)",
+   "channel": "Prod. Riddiman"
+  },
+  "lofi--QCzRXx1DA_U": {
+   "bands": {
+    "sub": -10.8,
+    "bass": -3.5,
+    "lowMid": -3.7,
+    "mid": -14.4,
+    "presence": -26.6,
+    "air": -42.8
+   },
+   "crest": 11.6,
+   "peak": 0.0,
+   "lra": 8.3,
+   "lraBody": 8.3,
+   "micro": 6.6,
+   "width": {
+    "low": -26.4,
+    "lowMid": -19.1,
+    "mid": -18.3,
+    "high": -15.9,
+    "air": -12.8
+   },
+   "lufs": -9.3,
+   "truePeak": 0.2,
+   "seconds": "151",
+   "lra30": 7.3,
+   "lra60": 7.7,
+   "balance": {
+    "sub": -11.529056453414732,
+    "bass": -4.114893533398218,
+    "lowMid": -3.0568248458760836,
+    "mid": -14.492580252772752,
+    "presence": -27.120946888612643,
+    "air": -43.23612884198546
+   },
+   "style": "lofi",
+   "title": "[FREE] Lo-fi type beat - Lighter | lofi hiphop beat",
+   "channel": "midsummer"
+  },
+  "low-drones--7UaJ29Q0rJ0": {
+   "bands": {
+    "sub": -14.4,
+    "bass": -5.5,
+    "lowMid": -2.0,
+    "mid": -12.5,
+    "presence": -34.9,
+    "air": -39.1
+   },
+   "crest": 15.6,
+   "peak": -1.1,
+   "lra": 4.4,
+   "lraBody": 4.4,
+   "micro": 4.0,
+   "width": {
+    "low": -12.7,
+    "lowMid": -6.4,
+    "mid": -6.4,
+    "high": -1.1,
+    "air": -2.7
+   },
+   "lufs": -14.4,
+   "truePeak": -1.0,
+   "seconds": "1530",
+   "lra30": 3.1,
+   "lra60": 4.6,
+   "balance": {
+    "sub": -10.489837162381193,
+    "bass": -5.426345896448544,
+    "lowMid": -2.6257442613631095,
+    "mid": -11.83853535529106,
+    "presence": -34.469021741003445,
+    "air": -37.83902541141794
+   },
+   "style": "low-drones",
+   "title": "Fall Asleep Fast: SILENT DRONE for Deep Rest | No Melody Night Ambience",
+   "channel": "Angelina Wave House "
+  },
+  "minimal-piano--3EeT7qE-I7g": {
+   "bands": {
+    "sub": -30.9,
+    "bass": -2.5,
+    "lowMid": -3.6,
+    "mid": -26.6,
+    "presence": -66.6,
+    "air": -69.4
+   },
+   "crest": 14.9,
+   "peak": -1.5,
+   "lra": 4.7,
+   "lraBody": 4.5,
+   "micro": 4.1,
+   "width": {
+    "low": -0.6,
+    "lowMid": -1.2,
+    "mid": -2.2,
+    "high": 5.3,
+    "air": 0.4
+   },
+   "lufs": -14.3,
+   "truePeak": -1.5,
+   "seconds": "147",
+   "lra30": 4.1,
+   "lra60": 4.2,
+   "balance": {
+    "sub": -30.968301203626755,
+    "bass": -2.5326631544608804,
+    "lowMid": -3.5818770093944594,
+    "mid": -25.1223513326173,
+    "presence": -62.48883073056999,
+    "air": -66.06903634654586
+   },
+   "style": "minimal-piano",
+   "title": "Minimal Piano - Background Music",
+   "channel": "CandyStock Background Music"
+  },
+  "minimal-piano--FnNVt4VIzrA": {
+   "bands": {
+    "sub": -35.6,
+    "bass": -3.9,
+    "lowMid": -2.5,
+    "mid": -16.4,
+    "presence": -51.9,
+    "air": -62.9
+   },
+   "crest": 14.7,
+   "peak": -1.0,
+   "lra": 3.8,
+   "lraBody": 3.6,
+   "micro": 4.2,
+   "width": {
+    "low": -9.1,
+    "lowMid": -1.3,
+    "mid": -0.4,
+    "high": -4.4,
+    "air": -2.8
+   },
+   "lufs": -13.2,
+   "truePeak": -1.0,
+   "seconds": "111",
+   "lra30": 2.7,
+   "lra60": 3.5,
+   "balance": {
+    "sub": -35.58707834306224,
+    "bass": -3.719749325369474,
+    "lowMid": -2.6538780510826756,
+    "mid": -15.519555776579654,
+    "presence": -51.364651617747796,
+    "air": -62.849681394782756
+   },
+   "style": "minimal-piano",
+   "title": "Minimalist and intimate piano- NO COPYRIGHT -  ROYALTY FREE Music Track",
+   "channel": "Free Music"
+  },
+  "motivational--PVTGR9JQVUA": {
+   "bands": {
+    "sub": -10.5,
+    "bass": -1.8,
+    "lowMid": -10.4,
+    "mid": -9.3,
+    "presence": -14.8,
+    "air": -18.1
+   },
+   "crest": 10.6,
+   "peak": 0.0,
+   "lra": 4.6,
+   "lraBody": 4.3,
+   "micro": 6.8,
+   "width": {
+    "low": -20.0,
+    "lowMid": -9.6,
+    "mid": -2.9,
+    "high": -3.8,
+    "air": -4.5
+   },
+   "lufs": -8.0,
+   "truePeak": 1.4,
+   "seconds": "128",
+   "lra30": 1.7,
+   "lra60": 4.1,
+   "balance": {
+    "sub": -9.878414475817642,
+    "bass": -2.032357630480158,
+    "lowMid": -10.125721922324507,
+    "mid": -9.183416663646064,
+    "presence": -14.680686481580018,
+    "air": -17.845641712164966
+   },
+   "style": "motivational",
+   "title": "Motivational Upbeat Rock Royalty Free Music",
+   "channel": "Motion Array"
+  },
+  "motivational--h04sQD8FO_0": {
+   "bands": {
+    "sub": -6.9,
+    "bass": -3.1,
+    "lowMid": -8.1,
+    "mid": -9.2,
+    "presence": -15.9,
+    "air": -24.2
+   },
+   "crest": 10.5,
+   "peak": 0.0,
+   "lra": 3.8,
+   "lraBody": 3.6,
+   "micro": 5.0,
+   "width": {
+    "low": -10.2,
+    "lowMid": -3.8,
+    "mid": -1.6,
+    "high": -1.1,
+    "air": -2.1
+   },
+   "lufs": -8.0,
+   "truePeak": 0.4,
+   "seconds": "160",
+   "lra30": 3.3,
+   "lra60": 4.1,
+   "balance": {
+    "sub": -7.648521301718919,
+    "bass": -3.051974248771705,
+    "lowMid": -7.89675806066299,
+    "mid": -8.868969244690962,
+    "presence": -15.444829607597573,
+    "air": -23.85425047409126
+   },
+   "style": "motivational",
+   "title": "Motivation Uplifting Indie Rock Music | Energetic Rock Music | Royalty Free Music By AlexGrohl",
+   "channel": "Alex Grohl — Action Background Music"
+  },
+  "neo-classical-piano--E7-DQvM1iHw": {
+   "bands": {
+    "sub": -16.8,
+    "bass": -2.7,
+    "lowMid": -4.0,
+    "mid": -13.9,
+    "presence": -44.7,
+    "air": -56.3
+   },
+   "crest": 15.7,
+   "peak": -1.5,
+   "lra": 10.1,
+   "lraBody": 10.2,
+   "micro": 3.7,
+   "width": {
+    "low": -9.7,
+    "lowMid": -3.9,
+    "mid": -3.8,
+    "high": -2.0,
+    "air": -0.9
+   },
+   "lufs": -15.0,
+   "truePeak": -1.5,
+   "seconds": "12756",
+   "lra30": 8.6,
+   "lra60": 9.2,
+   "balance": {
+    "sub": -13.08758570744443,
+    "bass": -3.0516763755869767,
+    "lowMid": -3.9390091728660472,
+    "mid": -13.690336042878371,
+    "presence": -44.24855960027215,
+    "air": -63.19935914294037
+   },
+   "style": "neo-classical-piano",
+   "title": "when it finally makes sense | neoclassical piano & cello for deep concentration",
+   "channel": "mindlibrary"
+  },
+  "neo-classical-piano--JEs5GjwlXCo": {
+   "bands": {
+    "sub": -7.4,
+    "bass": -3.2,
+    "lowMid": -4.9,
+    "mid": -21.2,
+    "presence": -51.5,
+    "air": -53.2
+   },
+   "crest": 16.0,
+   "peak": -1.1,
+   "lra": 7.2,
+   "lraBody": 7.3,
+   "micro": 3.5,
+   "width": {
+    "low": -9.3,
+    "lowMid": -2.2,
+    "mid": -4.2,
+    "high": -0.5,
+    "air": -3.8
+   },
+   "lufs": -15.3,
+   "truePeak": -1.1,
+   "seconds": "10870",
+   "lra30": 5.7,
+   "lra60": 4.9,
+   "balance": {
+    "sub": -6.852680052339096,
+    "bass": -3.0426278862154517,
+    "lowMid": -5.4989604420256715,
+    "mid": -19.145090723727456,
+    "presence": -53.33921086298632,
+    "air": -53.40379833226025
+   },
+   "style": "neo-classical-piano",
+   "title": "music for the unfocused mind | neoclassical piano & cello music",
+   "channel": "mindlibrary"
+  },
+  "night--GpfY2P1mXr8": {
+   "bands": {
+    "sub": -3.2,
+    "bass": -6.0,
+    "lowMid": -23.2,
+    "mid": -7.9,
+    "presence": -10.5,
+    "air": -18.3
+   },
+   "crest": 36.4,
+   "peak": -7.4,
+   "lra": 1.9,
+   "lraBody": 2.0,
+   "micro": 5.4,
+   "width": {
+    "low": -7.7,
+    "lowMid": -10.3,
+    "mid": -0.1,
+    "high": 0.8,
+    "air": -0.2
+   },
+   "lufs": -43.0,
+   "truePeak": -7.4,
+   "seconds": "2110",
+   "lra30": 1.1,
+   "lra60": 1.6,
+   "balance": {
+    "sub": -3.2230153440577016,
+    "bass": -5.630437238403642,
+    "lowMid": -22.905447039271195,
+    "mid": -8.062013729345894,
+    "presence": -10.660348716130379,
+    "air": -20.059343346686617
+   },
+   "style": "night",
+   "title": "Warm Summer Night Binaural Soundscape For Sleep",
+   "channel": "Asmr Vids"
+  },
+  "piano-and-strings--1WkAExuaZR4": {
+   "bands": {
+    "sub": -33.8,
+    "bass": -10.1,
+    "lowMid": -0.9,
+    "mid": -10.4,
+    "presence": -24.8,
+    "air": -37.8
+   },
+   "crest": 15.0,
+   "peak": -0.4,
+   "lra": 14.2,
+   "lraBody": 14.2,
+   "micro": 3.9,
+   "width": {
+    "low": -19.4,
+    "lowMid": -8.4,
+    "mid": -10.1,
+    "high": -12.8,
+    "air": -28.8
+   },
+   "lufs": -11.9,
+   "truePeak": -0.3,
+   "seconds": "163",
+   "lra30": 8.2,
+   "lra60": 9.1,
+   "balance": {
+    "sub": -35.54752034528664,
+    "bass": -10.699793906701892,
+    "lowMid": -0.9294380818166311,
+    "mid": -9.72805560434817,
+    "presence": -25.03970062603701,
+    "air": -37.87023009343838
+   },
+   "style": "piano-and-strings",
+   "title": "Sad Emotional Piano and Violin Solo - Free To Use Background Music For Videos",
+   "channel": "DS Productions"
+  },
+  "piano-and-strings--3JIC8emVBDo": {
+   "bands": {
+    "sub": -13.6,
+    "bass": -1.9,
+    "lowMid": -5.2,
+    "mid": -30.4,
+    "presence": -57.7,
+    "air": -65.6
+   },
+   "crest": 16.3,
+   "peak": -5.2,
+   "lra": 10.1,
+   "lraBody": 10.0,
+   "micro": 5.3,
+   "width": {
+    "low": -14.0,
+    "lowMid": -3.9,
+    "mid": -1.8,
+    "high": -0.6,
+    "air": 0.1
+   },
+   "lufs": -19.2,
+   "truePeak": -5.2,
+   "seconds": "173",
+   "lra30": 6.2,
+   "lra60": 8.1,
+   "balance": {
+    "sub": -13.634942512451719,
+    "bass": -1.838288452585012,
+    "lowMid": -5.108015208917355,
+    "mid": -30.92040784124471,
+    "presence": -57.78435924321296,
+    "air": -65.41439840909842
+   },
+   "style": "piano-and-strings",
+   "title": "[FREE] Emotional Piano Ballad Type Beat - \"Burden\"",
+   "channel": "Matthew May"
+  },
+  "solo-guitar--KNw8HoHu_XQ": {
+   "bands": {
+    "sub": -34.6,
+    "bass": -4.8,
+    "lowMid": -2.0,
+    "mid": -15.0,
+    "presence": -31.7,
+    "air": -33.4
+   },
+   "crest": 15.9,
+   "peak": -0.9,
+   "lra": 6.2,
+   "lraBody": 6.4,
+   "micro": 4.4,
+   "width": {
+    "low": -12.1,
+    "lowMid": -9.8,
+    "mid": -3.0,
+    "high": -2.6,
+    "air": -0.5
+   },
+   "lufs": -14.3,
+   "truePeak": -0.9,
+   "seconds": "2366",
+   "lra30": 4.0,
+   "lra60": 7.8,
+   "balance": {
+    "sub": -35.4434597961882,
+    "bass": -5.949908579518799,
+    "lowMid": -1.5514050544924765,
+    "mid": -13.923487377043674,
+    "presence": -27.397945934647794,
+    "air": -28.49779556909374
+   },
+   "style": "solo-guitar",
+   "title": "Instrumental Acoustic Worship and Hymns | Fingerstyle Guitar Collection | Titus Major",
+   "channel": "Titus Major"
+  },
+  "solo-guitar--mO6nH_bPCkk": {
+   "bands": {
+    "sub": -36.7,
+    "bass": -2.0,
+    "lowMid": -4.4,
+    "mid": -19.0,
+    "presence": -33.3,
+    "air": -37.0
+   },
+   "crest": 17.9,
+   "peak": -0.0,
+   "lra": 13.6,
+   "lraBody": 13.8,
+   "micro": 5.3,
+   "width": {
+    "low": -10.5,
+    "lowMid": -10.5,
+    "mid": -1.3,
+    "high": 0.1,
+    "air": -0.2
+   },
+   "lufs": -14.9,
+   "truePeak": 0.0,
+   "seconds": "574",
+   "lra30": 12.2,
+   "lra60": 12.3,
+   "balance": {
+    "sub": -37.19250393415624,
+    "bass": -2.0938447921803607,
+    "lowMid": -4.288866239216124,
+    "mid": -20.228171733288008,
+    "presence": -33.718623732093995,
+    "air": -37.49124608433688
+   },
+   "style": "solo-guitar",
+   "title": "5 of the Most Beautiful Songs in the World - Fingerstyle Guitar",
+   "channel": "James Bartholomew"
+  },
+  "space-ambient--ozb32hgHdo4": {
+   "bands": {
+    "sub": -11.3,
+    "bass": -1.0,
+    "lowMid": -9.0,
+    "mid": -31.5,
+    "presence": -46.0,
+    "air": -73.2
+   },
+   "crest": 13.9,
+   "peak": -2.8,
+   "lra": 4.0,
+   "lraBody": 2.8,
+   "micro": 4.4,
+   "width": {
+    "low": -7.6,
+    "lowMid": -3.4,
+    "mid": 4.1,
+    "high": 5.7,
+    "air": 4.6
+   },
+   "lufs": -15.3,
+   "truePeak": -2.8,
+   "seconds": "133",
+   "lra30": 1.2,
+   "lra60": 1.5,
+   "balance": {
+    "sub": -11.332810164313841,
+    "bass": -0.9661543672570347,
+    "lowMid": -9.018336128951312,
+    "mid": -30.5114359576027,
+    "presence": -45.55566185732502,
+    "air": -72.80102569102449
+   },
+   "style": "space-ambient",
+   "title": "Space Cinematic Ambient Free Music No Copyright",
+   "channel": "Royalty Free Music | Copyright Free | Tunetank"
+  },
+  "tech--5llvIJbIwqY": {
+   "bands": {
+    "sub": -6.0,
+    "bass": -2.0,
+    "lowMid": -10.3,
+    "mid": -17.1,
+    "presence": -27.2,
+    "air": -32.6
+   },
+   "crest": 8.5,
+   "peak": 0.0,
+   "lra": 2.7,
+   "lraBody": 2.3,
+   "micro": 3.2,
+   "width": {
+    "low": -27.1,
+    "lowMid": -8.1,
+    "mid": -3.9,
+    "high": -2.9,
+    "air": -6.2
+   },
+   "lufs": -7.5,
+   "truePeak": 0.3,
+   "seconds": "161",
+   "lra30": 1.3,
+   "lra60": 1.8,
+   "balance": {
+    "sub": -5.73194455088932,
+    "bass": -1.9800361032872333,
+    "lowMid": -11.143381823865877,
+    "mid": -18.437390790080055,
+    "presence": -27.8667803274992,
+    "air": -33.54798303295141
+   },
+   "style": "tech",
+   "title": "ROYALTY FREE Business Technology Music | Presentation Background Music Royalty Free by MUSIC4VIDEO",
+   "channel": "Music for Video Library"
+  },
+  "tech--RQIaXNqfsAQ": {
+   "bands": {
+    "sub": -4.5,
+    "bass": -2.2,
+    "lowMid": -13.9,
+    "mid": -23.1,
+    "presence": -31.6,
+    "air": -35.5
+   },
+   "crest": 12.4,
+   "peak": 0.0,
+   "lra": 9.3,
+   "lraBody": 8.8,
+   "micro": 7.5,
+   "width": {
+    "low": -30.7,
+    "lowMid": -4.1,
+    "mid": -0.9,
+    "high": -0.5,
+    "air": -6.1
+   },
+   "lufs": -11.8,
+   "truePeak": 0.1,
+   "seconds": "153",
+   "lra30": 7.4,
+   "lra60": 8.0,
+   "balance": {
+    "sub": -4.696184708663002,
+    "bass": -2.220301429459715,
+    "lowMid": -12.776122009879458,
+    "mid": -22.694106380136503,
+    "presence": -31.468810270463454,
+    "air": -34.80580446439899
+   },
+   "style": "tech",
+   "title": "Minimal Technology Corporate by Alex-Productions (No Copyright Music) Free Music | Startup |",
+   "channel": "Alex Productions - No Copyright Music"
+  },
+  "tension-underscore--dN3ltKrp2t8": {
+   "bands": {
+    "sub": -5.6,
+    "bass": -3.2,
+    "lowMid": -9.4,
+    "mid": -9.8,
+    "presence": -16.9,
+    "air": -21.2
+   },
+   "crest": 13.2,
+   "peak": 0.0,
+   "lra": 10.5,
+   "lraBody": 10.7,
+   "micro": 5.6,
+   "width": {
+    "low": -10.6,
+    "lowMid": -5.6,
+    "mid": -1.9,
+    "high": -2.0,
+    "air": -3.0
+   },
+   "lufs": -10.0,
+   "truePeak": 1.0,
+   "seconds": "82",
+   "lra30": 6.8,
+   "lra60": 9.8,
+   "balance": {
+    "sub": -5.927495710728501,
+    "bass": -3.1508238631238457,
+    "lowMid": -9.30460854054802,
+    "mid": -9.668434600800676,
+    "presence": -16.756855248298827,
+    "air": -20.80404972780726
+   },
+   "style": "tension-underscore",
+   "title": "Cinematic Tension Trailer NoCopyright Background Music / Shell Ghost by Soundridemusic",
+   "channel": "Soundridemusic"
+  },
+  "tension-underscore--uGCGn-Q41AY": {
+   "bands": {
+    "sub": -0.7,
+    "bass": -14.6,
+    "lowMid": -9.9,
+    "mid": -18.6,
+    "presence": -54.3,
+    "air": -78.9
+   },
+   "crest": 13.0,
+   "peak": -1.2,
+   "lra": 6.4,
+   "lraBody": 5.8,
+   "micro": 1.2,
+   "width": {
+    "low": -16.6,
+    "lowMid": -3.3,
+    "mid": -1.7,
+    "high": -2.1,
+    "air": -2.5
+   },
+   "lufs": -14.8,
+   "truePeak": -1.2,
+   "seconds": "71",
+   "lra30": 1.5,
+   "lra60": 4.9,
+   "balance": {
+    "sub": -0.5767645532927259,
+    "bass": -15.96174972299045,
+    "lowMid": -10.621182111566606,
+    "mid": -19.39428925090604,
+    "presence": -53.81379979619946,
+    "air": -69.01977711177943
+   },
+   "style": "tension-underscore",
+   "title": "Subtle Stress",
+   "channel": "Altitude Underscore - Topic"
+  },
+  "ukulele--WXtfV-buskY": {
+   "bands": {
+    "sub": -9.8,
+    "bass": -1.5,
+    "lowMid": -10.2,
+    "mid": -10.8,
+    "presence": -23.9,
+    "air": -25.5
+   },
+   "crest": 13.6,
+   "peak": 0.0,
+   "lra": 5.2,
+   "lraBody": 5.0,
+   "micro": 7.8,
+   "width": {
+    "low": -18.4,
+    "lowMid": -5.1,
+    "mid": -7.8,
+    "high": -1.8,
+    "air": -1.6
+   },
+   "lufs": -11.8,
+   "truePeak": 0.3,
+   "seconds": "123",
+   "lra30": 3.0,
+   "lra60": 3.0,
+   "balance": {
+    "sub": -11.347452833584537,
+    "bass": -1.2454940222854174,
+    "lowMid": -10.14686976095923,
+    "mid": -11.593144437194933,
+    "presence": -23.239820335492688,
+    "air": -24.305734916100974
+   },
+   "style": "ukulele",
+   "title": "Happy Ukulele Background Music - Happy Ukulele by Sweet Wave Audio",
+   "channel": "Sweetwaveaudio"
+  },
+  "ukulele--w3SajxrK69k": {
+   "bands": {
+    "sub": -14.9,
+    "bass": -3.0,
+    "lowMid": -3.6,
+    "mid": -15.4,
+    "presence": -24.9,
+    "air": -26.5
+   },
+   "crest": 20.0,
+   "peak": -0.3,
+   "lra": 4.7,
+   "lraBody": 4.6,
+   "micro": 8.3,
+   "width": {
+    "low": -12.7,
+    "lowMid": -8.5,
+    "mid": -2.6,
+    "high": -0.2,
+    "air": -3.0
+   },
+   "lufs": -18.0,
+   "truePeak": -0.3,
+   "seconds": "151",
+   "lra30": 2.5,
+   "lra60": 3.5,
+   "balance": {
+    "sub": -14.738325542739224,
+    "bass": -2.586125149181979,
+    "lowMid": -4.239204729098075,
+    "mid": -15.147136880174305,
+    "presence": -23.889327473227276,
+    "air": -26.10702678727229
+   },
+   "style": "ukulele",
+   "title": "Happy Music Ukulele Song - No Copyright",
+   "channel": "Raphs Infotainment"
+  },
+  "underscore--1weifdZ4DV0": {
+   "bands": {
+    "sub": -43.6,
+    "bass": -4.3,
+    "lowMid": -2.2,
+    "mid": -15.6,
+    "presence": -43.5,
+    "air": -53.6
+   },
+   "crest": 13.8,
+   "peak": -4.1,
+   "lra": 2.5,
+   "lraBody": 2.4,
+   "micro": 3.4,
+   "width": {
+    "low": -6.4,
+    "lowMid": -1.5,
+    "mid": -1.1,
+    "high": 0.8,
+    "air": -2.5
+   },
+   "lufs": -15.5,
+   "truePeak": -4.0,
+   "seconds": "199",
+   "lra30": 2.1,
+   "lra60": 2.1,
+   "balance": {
+    "sub": -43.19104355027348,
+    "bass": -4.80053269138913,
+    "lowMid": -1.9406195167864162,
+    "mid": -15.382663602815871,
+    "presence": -43.32037258570698,
+    "air": -53.346319978135625
+   },
+   "style": "underscore",
+   "title": "Cinematic Underscore for Film | Cinematic Ambient Music",
+   "channel": "syake-kan's Sound Base / しゃけかんの音楽倉庫"
+  },
+  "underscore--lN8P_NUgRZ4": {
+   "bands": {
+    "sub": -2.0,
+    "bass": -5.7,
+    "lowMid": -11.3,
+    "mid": -15.5,
+    "presence": -26.6,
+    "air": -35.1
+   },
+   "crest": 17.1,
+   "peak": -0.0,
+   "lra": 2.8,
+   "lraBody": 2.8,
+   "micro": 4.4,
+   "width": {
+    "low": -19.9,
+    "lowMid": -8.6,
+    "mid": -4.4,
+    "high": -3.8,
+    "air": 0.5
+   },
+   "lufs": -16.1,
+   "truePeak": -0.0,
+   "seconds": "87",
+   "lra30": 2.4,
+   "lra60": 2.9,
+   "balance": {
+    "sub": -1.9598151219289948,
+    "bass": -5.77922258235937,
+    "lowMid": -11.465535994596646,
+    "mid": -15.568503035669185,
+    "presence": -29.607848126073893,
+    "air": -46.547866623370425
+   },
+   "style": "underscore",
+   "title": "Minimal Tension Trailer Music - Royalty Free Cinematic Suspense Background Music for Videos & Films",
+   "channel": "Singular Waves - Royalty Free Music"
+  },
+  "warm-pads--CAO8rpyb_GM": {
+   "bands": {
+    "sub": -24.6,
+    "bass": -2.6,
+    "lowMid": -4.0,
+    "mid": -13.5,
+    "presence": -45.4,
+    "air": -52.8
+   },
+   "crest": 17.6,
+   "peak": -5.3,
+   "lra": 8.5,
+   "lraBody": 5.9,
+   "micro": 3.4,
+   "width": {
+    "low": -5.7,
+    "lowMid": -4.1,
+    "mid": -2.8,
+    "high": -1.8,
+    "air": -1.6
+   },
+   "lufs": -20.5,
+   "truePeak": -5.3,
+   "seconds": "69",
+   "lra30": 5.4,
+   "lra60": 5.9,
+   "balance": {
+    "sub": -28.927809037816424,
+    "bass": -2.5454495778156883,
+    "lowMid": -4.023717902884563,
+    "mid": -13.329642850129584,
+    "presence": -45.397340293034674,
+    "air": -52.838376877815904
+   },
+   "style": "warm-pads",
+   "title": "Cinematic Pads - Ambient Pads (Piano Demo)",
+   "channel": "Abel Mendoza"
+  },
+  "warm-pads--Jaytsu5HzFQ": {
+   "bands": {
+    "sub": -18.2,
+    "bass": -4.5,
+    "lowMid": -2.3,
+    "mid": -14.4,
+    "presence": -60.3,
+    "air": -80.6
+   },
+   "crest": 14.6,
+   "peak": 0.0,
+   "lra": 3.5,
+   "lraBody": 3.5,
+   "micro": 3.2,
+   "width": {
+    "low": -2.6,
+    "lowMid": -2.6,
+    "mid": -2.6,
+    "high": -3.0,
+    "air": -0.7
+   },
+   "lufs": -12.3,
+   "truePeak": 0.0,
+   "seconds": "180",
+   "lra30": 1.6,
+   "lra60": 2.0,
+   "balance": {
+    "sub": -16.28053684672991,
+    "bass": -4.41339190482619,
+    "lowMid": -2.411139183460853,
+    "mid": -14.618230029963186,
+    "presence": -59.65699705316257,
+    "air": -71.97606049577502
+   },
+   "style": "warm-pads",
+   "title": "Warm Synth Pad Ambient Music - Free Background Music",
+   "channel": "Akinboye Akinpelumi"
+  },
+  "wind--5jlUVr6gkos": {
+   "bands": {
+    "sub": -14.3,
+    "bass": -6.9,
+    "lowMid": -1.9,
+    "mid": -9.6,
+    "presence": -39.8,
+    "air": -52.4
+   },
+   "crest": 17.2,
+   "peak": -12.6,
+   "lra": 7.6,
+   "lraBody": 6.5,
+   "micro": 3.3,
+   "width": {
+    "low": -2.2,
+    "lowMid": -2.4,
+    "mid": -2.4,
+    "high": -2.5,
+    "air": -4.7
+   },
+   "lufs": -26.5,
+   "truePeak": -12.5,
+   "seconds": "64",
+   "lra30": 4.0,
+   "lra60": 7.6,
+   "balance": {
+    "sub": -14.326243874812757,
+    "bass": -7.08438504389057,
+    "lowMid": -1.8909325733931106,
+    "mid": -9.245909794514954,
+    "presence": -39.238903965980654,
+    "air": -52.38643556018953
+   },
+   "style": "wind",
+   "title": "Wind Sound SOUND EFFECT - No Copyright[Download Free]",
+   "channel": "Sound Effect TV"
+  },
+  "wind--mqf6zUnjt18": {
+   "bands": {
+    "sub": -52.6,
+    "bass": -28.7,
+    "lowMid": -1.3,
+    "mid": -5.8,
+    "presence": -37.4,
+    "air": -58.1
+   },
+   "crest": 17.9,
+   "peak": 0.0,
+   "lra": 8.0,
+   "lraBody": 8.0,
+   "micro": 4.3,
+   "width": {
+    "low": -4.8,
+    "lowMid": -5.3,
+    "mid": -4.9,
+    "high": -6.2,
+    "air": -9.0
+   },
+   "lufs": -15.1,
+   "truePeak": 0.0,
+   "seconds": "633",
+   "lra30": 7.7,
+   "lra60": 7.8,
+   "balance": {
+    "sub": -52.67586566028582,
+    "bass": -28.7145927949626,
+    "lowMid": -1.347777484959956,
+    "mid": -5.763184171895035,
+    "presence": -37.379569647076295,
+    "air": -58.10124969692252
+   },
+   "style": "wind",
+   "title": "Calm Wind Sound Effect | Soft wind music | Blowing Wind through field | Relax | Study 😀😇😊",
+   "channel": "MUSING THOUGHTS"
+  },
+  "wonder---K40fnHrekY": {
+   "bands": {
+    "sub": -34.8,
+    "bass": -10.2,
+    "lowMid": -3.0,
+    "mid": -4.0,
+    "presence": -29.3,
+    "air": -26.6
+   },
+   "crest": 17.1,
+   "peak": -0.6,
+   "lra": 7.6,
+   "lraBody": 7.2,
+   "micro": 4.3,
+   "width": {
+    "low": -0.7,
+    "lowMid": -3.4,
+    "mid": -1.4,
+    "high": -1.2,
+    "air": -5.3
+   },
+   "lufs": -14.4,
+   "truePeak": -0.6,
+   "seconds": "95",
+   "lra30": 6.7,
+   "lra60": 7.0,
+   "balance": {
+    "sub": -38.35676884255446,
+    "bass": -10.179559237798363,
+    "lowMid": -3.333785036928492,
+    "mid": -3.6233181551139384,
+    "presence": -30.314022376222205,
+    "air": -28.751798631276024
+   },
+   "style": "wonder",
+   "title": "Fantasy Fairy Tale Music Magical ✦ Ethereal Fantasy Music ✦ 528 hz ✦ No copyright",
+   "channel": "moonangel.diaries"
+  },
+  "wonder--099Vmeho09U": {
+   "bands": {
+    "sub": -18.6,
+    "bass": -3.6,
+    "lowMid": -3.2,
+    "mid": -11.3,
+    "presence": -26.6,
+    "air": -32.7
+   },
+   "crest": 21.2,
+   "peak": -0.3,
+   "lra": 16.4,
+   "lraBody": 15.9,
+   "micro": 6.0,
+   "width": {
+    "low": -12.8,
+    "lowMid": -3.3,
+    "mid": -2.8,
+    "high": -2.0,
+    "air": -1.2
+   },
+   "lufs": -18.5,
+   "truePeak": -0.3,
+   "seconds": "139",
+   "lra30": 12.4,
+   "lra60": 14.3,
+   "balance": {
+    "sub": -19.180176172131002,
+    "bass": -3.528303357803148,
+    "lowMid": -3.327496831848653,
+    "mid": -11.310214667648262,
+    "presence": -24.817062127845777,
+    "air": -29.583602642136412
+   },
+   "style": "wonder",
+   "title": "Dreamy Fantasy Music | Magical Celesta & Choir Melody",
+   "channel": "Beyond the Score"
+  },
+  "cafe--bctWQxhOfG4": {
+   "bands": {
+    "sub": -44.0,
+    "bass": -10.2,
+    "lowMid": -1.3,
+    "mid": -8.8,
+    "presence": -17.1,
+    "air": -21.3
+   },
+   "crest": 27.7,
+   "peak": 0.0,
+   "lra": 11.7,
+   "lraBody": 11.8,
+   "micro": 4.7,
+   "width": {
+    "low": -6.9,
+    "lowMid": -4.9,
+    "mid": -3.2,
+    "high": -2.7,
+    "air": -1.8
+   },
+   "lufs": -24.5,
+   "truePeak": 0.3,
+   "seconds": "3625",
+   "lra30": 3.6,
+   "lra60": 4.2,
+   "balance": {
+    "sub": -44.22575772524685,
+    "bass": -10.042085274114221,
+    "lowMid": -1.1685455550807995,
+    "mid": -9.159380440898914,
+    "presence": -20.984944239491092,
+    "air": -21.85463051929967
+   },
+   "style": "cafe",
+   "title": "French Cafe Ambience | Coffee Shop Background Noise and Sounds For Studying and Focus | 4k ASMR",
+   "channel": "Nomadic Ambience"
+  },
+  "cafe--s_m1QKaQXVc": {
+   "bands": {
+    "sub": -7.7,
+    "bass": -4.7,
+    "lowMid": -3.6,
+    "mid": -12.6,
+    "presence": -26.6,
+    "air": -30.4
+   },
+   "crest": 20.1,
+   "peak": -5.8,
+   "lra": 4.2,
+   "lraBody": 4.2,
+   "micro": 4.6,
+   "width": {
+    "low": -2.5,
+    "lowMid": -4.3,
+    "mid": -1.9,
+    "high": 0.5,
+    "air": -0.8
+   },
+   "lufs": -24.3,
+   "truePeak": -5.8,
+   "seconds": "3642",
+   "lra30": 2.6,
+   "lra60": 2.9,
+   "balance": {
+    "sub": -8.343667103105034,
+    "bass": -4.827912060893315,
+    "lowMid": -3.3628093501262226,
+    "mid": -12.45905094219988,
+    "presence": -28.05198107224288,
+    "air": -30.52559767193713
+   },
+   "style": "cafe",
+   "title": "STUDY WITH ME CAFE  | 1 Hour, real-time pomodoro [coffee shop ambiance ☕]",
+   "channel": "Celine"
+  },
+  "dark-ambient--6HMF2rYw4K0": {
+   "bands": {
+    "sub": -34.6,
+    "bass": -1.1,
+    "lowMid": -6.7,
+    "mid": -17.3,
+    "presence": -37.1,
+    "air": -46.4
+   },
+   "crest": 13.7,
+   "peak": -4.2,
+   "lra": 1.5,
+   "lraBody": 1.5,
+   "micro": 2.4,
+   "width": {
+    "low": -24.3,
+    "lowMid": -0.6,
+    "mid": -0.2,
+    "high": -0.0,
+    "air": -0.0
+   },
+   "lufs": -16.6,
+   "truePeak": -4.2,
+   "seconds": "3600",
+   "lra30": 1.6,
+   "lra60": 1.5,
+   "balance": {
+    "sub": -32.358443978362615,
+    "bass": -1.1223445574767803,
+    "lowMid": -6.91197993017434,
+    "mid": -17.00360269483097,
+    "presence": -36.93182550806944,
+    "air": -45.797816743412305
+   },
+   "style": "dark-ambient",
+   "title": "Frozen in Time - Dystopian Dark Ambience - Meditative Dark Ambient Music",
+   "channel": "Eternal Dystopia"
+  },
+  "dark-ambient--xAO3x-Uhfoo": {
+   "bands": {
+    "sub": -6.3,
+    "bass": -1.5,
+    "lowMid": -12.9,
+    "mid": -38.2,
+    "presence": -56.4,
+    "air": -67.0
+   },
+   "crest": 13.7,
+   "peak": 0.0,
+   "lra": 3.4,
+   "lraBody": 3.4,
+   "micro": 4.7,
+   "width": {
+    "low": -0.2,
+    "lowMid": -0.2,
+    "mid": 1.0,
+    "high": -0.7,
+    "air": -1.0
+   },
+   "lufs": -12.6,
+   "truePeak": 0.0,
+   "seconds": "254",
+   "lra30": 3.3,
+   "lra60": 3.4,
+   "balance": {
+    "sub": -6.308672534989636,
+    "bass": -1.4557901566436713,
+    "lowMid": -12.983299454258873,
+    "mid": -41.3922962689213,
+    "presence": -58.09920189649759,
+    "air": -65.70336408516923
+   },
+   "style": "dark-ambient",
+   "title": "(Free) Horror Ambiance - Ominous Background Music",
+   "channel": "ESN Productions"
+  },
+  "downtempo--ahaY1C_MA90": {
+   "bands": {
+    "sub": -7.4,
+    "bass": -3.9,
+    "lowMid": -5.5,
+    "mid": -9.2,
+    "presence": -21.5,
+    "air": -24.8
+   },
+   "crest": 10.4,
+   "peak": 0.0,
+   "lra": 6.3,
+   "lraBody": 5.9,
+   "micro": 3.3,
+   "width": {
+    "low": -15.5,
+    "lowMid": -1.3,
+    "mid": -1.0,
+    "high": -1.2,
+    "air": -3.0
+   },
+   "lufs": -8.2,
+   "truePeak": 0.7,
+   "seconds": "280",
+   "lra30": 2.2,
+   "lra60": 3.1,
+   "balance": {
+    "sub": -12.686241830260894,
+    "bass": -6.46842039848852,
+    "lowMid": -3.8343028951377214,
+    "mid": -5.865526883348125,
+    "presence": -22.318191290369924,
+    "air": -27.224596370263544
+   },
+   "style": "downtempo",
+   "title": "Chill Downtempo No Copyright Atmospheric Dreamy Background Music - 'Afterlife' by GalaxyTones",
+   "channel": "no copyright music non stop"
+  },
+  "downtempo--lrkW9LbznCk": {
+   "bands": {
+    "sub": -2.6,
+    "bass": -5.2,
+    "lowMid": -8.8,
+    "mid": -18.3,
+    "presence": -25.2,
+    "air": -26.2
+   },
+   "crest": 15.0,
+   "peak": -0.2,
+   "lra": 3.0,
+   "lraBody": 3.1,
+   "micro": 5.7,
+   "width": {
+    "low": -31.6,
+    "lowMid": -1.4,
+    "mid": 1.8,
+    "high": -0.3,
+    "air": -2.1
+   },
+   "lufs": -14.6,
+   "truePeak": -0.0,
+   "seconds": "3580",
+   "lra30": 2.4,
+   "lra60": 2.7,
+   "balance": {
+    "sub": -3.6043362864861823,
+    "bass": -5.579912527249374,
+    "lowMid": -6.5026826723842515,
+    "mid": -13.86893243945898,
+    "presence": -21.46617914772399,
+    "air": -21.12633896031979
+   },
+   "style": "downtempo",
+   "title": "Matrix Inspired Background Music — Atmospheric Downtempo/Future Garage Mix",
+   "channel": "Chill Music Lab"
+  },
+  "forest--XiWffO2fAGs": {
+   "bands": {
+    "sub": -39.6,
+    "bass": -34.8,
+    "lowMid": -30.0,
+    "mid": -3.0,
+    "presence": -3.2,
+    "air": -16.4
+   },
+   "crest": 19.6,
+   "peak": -4.4,
+   "lra": 16.8,
+   "lraBody": 16.7,
+   "micro": 9.8,
+   "width": {
+    "low": -34.3,
+    "lowMid": -32.6,
+    "mid": -33.2,
+    "high": -16.4,
+    "air": -7.5
+   },
+   "lufs": -15.5,
+   "truePeak": -4.0,
+   "seconds": "3677",
+   "lra30": 12.2,
+   "lra60": 11.6,
+   "balance": {
+    "sub": -73.3526684694704,
+    "bass": -55.31956518291473,
+    "lowMid": -28.322502130454108,
+    "mid": -1.2863301561104343,
+    "presence": -6.456181768454556,
+    "air": -15.58460177042865
+   },
+   "style": "forest",
+   "title": "[4K] Morning Birds Singing | Forest Birdsong Nature Sounds | Bird Sounds Spectacular",
+   "channel": "Lulanko"
+  },
+  "low-drones--LQX3HqxVORw": {
+   "bands": {
+    "sub": -2.0,
+    "bass": -4.3,
+    "lowMid": -23.3,
+    "mid": -43.0,
+    "presence": -59.4,
+    "air": -75.4
+   },
+   "crest": 9.1,
+   "peak": 0.0,
+   "lra": 1.3,
+   "lraBody": 1.3,
+   "micro": 4.9,
+   "width": {
+    "low": -5.1,
+    "lowMid": -0.0,
+    "mid": 1.3,
+    "high": 1.4,
+    "air": -0.7
+   },
+   "lufs": -10.6,
+   "truePeak": 0.0,
+   "seconds": "3609",
+   "lra30": 1.4,
+   "lra60": 1.3,
+   "balance": {
+    "sub": -2.0359160441244373,
+    "bass": -4.334219199651111,
+    "lowMid": -22.50647526238603,
+    "mid": -43.12783960728795,
+    "presence": -59.426083422846,
+    "air": -73.67631861193289
+   },
+   "style": "low-drones",
+   "title": "Low Bass Meditation Music [ Ambient Drone Music ]",
+   "channel": "Zoom Meditation Music"
+  },
+  "night--Vo6s-AH_iD0": {
+   "bands": {
+    "sub": -52.6,
+    "bass": -31.5,
+    "lowMid": -19.7,
+    "mid": -1.4,
+    "presence": -7.6,
+    "air": -10.6
+   },
+   "crest": 22.5,
+   "peak": -23.6,
+   "lra": 3.5,
+   "lraBody": 3.5,
+   "micro": 8.3,
+   "width": {
+    "low": -12.3,
+    "lowMid": -10.6,
+    "mid": -6.9,
+    "high": -3.9,
+    "air": -10.5
+   },
+   "lufs": -39.9,
+   "truePeak": -23.6,
+   "seconds": "602",
+   "lra30": 3.2,
+   "lra60": 3.5,
+   "balance": {
+    "sub": -51.09428969989287,
+    "bass": -30.72789667480453,
+    "lowMid": -18.87857359410484,
+    "mid": -1.3659520316643996,
+    "presence": -7.658582284751228,
+    "air": -10.596099981776112
+   },
+   "style": "night",
+   "title": "HD1080 crickets 10 minutes",
+   "channel": "Hammer Street"
+  },
+  "rain--DDubtRhOEGw": {
+   "bands": {
+    "sub": -13.9,
+    "bass": -3.5,
+    "lowMid": -5.1,
+    "mid": -9.2,
+    "presence": -13.0,
+    "air": -14.5
+   },
+   "crest": 25.2,
+   "peak": -0.1,
+   "lra": 12.1,
+   "lraBody": 12.1,
+   "micro": 3.1,
+   "width": {
+    "low": -16.5,
+    "lowMid": -16.0,
+    "mid": -8.8,
+    "high": -4.1,
+    "air": -1.3
+   },
+   "lufs": -22.2,
+   "truePeak": -0.1,
+   "seconds": "616",
+   "lra30": 12.1,
+   "lra60": 12.1,
+   "balance": {
+    "sub": -13.871166038881665,
+    "bass": -3.489151156415403,
+    "lowMid": -5.146688560854946,
+    "mid": -9.220820358080745,
+    "presence": -13.013693576879852,
+    "air": -14.454888993478054
+   },
+   "style": "rain",
+   "title": "10 Minute timer with rain sounds",
+   "channel": "Good Timers"
+  },
+  "rain--HbVYuPogyP0": {
+   "bands": {
+    "sub": -34.3,
+    "bass": -22.7,
+    "lowMid": -12.9,
+    "mid": -4.0,
+    "presence": -3.6,
+    "air": -9.5
+   },
+   "crest": 21.9,
+   "peak": -5.6,
+   "lra": 0.2,
+   "lraBody": 0.2,
+   "micro": 3.2,
+   "width": {
+    "low": -10.3,
+    "lowMid": -4.6,
+    "mid": -0.5,
+    "high": 0.1,
+    "air": -0.2
+   },
+   "lufs": -21.6,
+   "truePeak": -5.6,
+   "seconds": "599",
+   "lra30": 0.2,
+   "lra60": 0.2,
+   "balance": {
+    "sub": -34.26894216705328,
+    "bass": -22.683190330672055,
+    "lowMid": -12.898424314658108,
+    "mid": -4.011795304784611,
+    "presence": -3.6335296569031628,
+    "air": -9.48592964994732
+   },
+   "style": "rain",
+   "title": "10 Minutes of relaxing rain sounds for Meditation. Ideal for Beginners",
+   "channel": "Sleep and Relaxation Music"
+  },
+  "room-tone--kzePZu4b_YM": {
+   "bands": {
+    "sub": -1.2,
+    "bass": -6.5,
+    "lowMid": -18.3,
+    "mid": -34.7,
+    "presence": -48.3,
+    "air": -60.2
+   },
+   "crest": 14.3,
+   "peak": -12.7,
+   "lra": 1.0,
+   "lraBody": 1.0,
+   "micro": 6.4,
+   "width": {
+    "low": -11.8,
+    "lowMid": -13.4,
+    "mid": -11.6,
+    "high": -6.5,
+    "air": -0.3
+   },
+   "lufs": -28.3,
+   "truePeak": -12.7,
+   "seconds": "235",
+   "lra30": 0.9,
+   "lra60": 1.0,
+   "balance": {
+    "sub": -1.2890460003440105,
+    "bass": -6.166433339273388,
+    "lowMid": -18.286846775745744,
+    "mid": -34.528485245492014,
+    "presence": -48.123261467040756,
+    "air": -58.73238483854684
+   },
+   "style": "room-tone",
+   "title": "Room Tone Ambience Sound Effect | Quiet Indoor Room Background Noise",
+   "channel": "Sound Around"
+  },
+  "space-ambient--FxIYRYhGZXo": {
+   "bands": {
+    "sub": -15.2,
+    "bass": -4.3,
+    "lowMid": -2.5,
+    "mid": -15.5,
+    "presence": -44.1,
+    "air": -52.0
+   },
+   "crest": 16.4,
+   "peak": -1.8,
+   "lra": 7.9,
+   "lraBody": 7.7,
+   "micro": 3.8,
+   "width": {
+    "low": -0.1,
+    "lowMid": 0.2,
+    "mid": 0.1,
+    "high": 1.0,
+    "air": 0.2
+   },
+   "lufs": -16.3,
+   "truePeak": -1.8,
+   "seconds": "3600",
+   "lra30": 6.4,
+   "lra60": 6.6,
+   "balance": {
+    "sub": -30.98469467984833,
+    "bass": -4.4511729460530916,
+    "lowMid": -2.2238401256689873,
+    "mid": -16.353436693358226,
+    "presence": -53.33719497760627,
+    "air": -56.098640791897516
+   },
+   "style": "space-ambient",
+   "title": "Voyager: Ambient SPACE Music for Colonizing the Cosmos (Relaxing Sci Fi Music)",
+   "channel": "Futurescapes"
+  },
+  "stream--g0THEIgmtV8": {
+   "bands": {
+    "sub": -17.6,
+    "bass": -5.0,
+    "lowMid": -6.3,
+    "mid": -4.2,
+    "presence": -13.7,
+    "air": -21.2
+   },
+   "crest": 20.8,
+   "peak": -26.1,
+   "lra": 0.6,
+   "lraBody": 0.6,
+   "micro": 5.7,
+   "width": {
+    "low": -26.6,
+    "lowMid": -12.1,
+    "mid": -13.8,
+    "high": -8.2,
+    "air": 4.7
+   },
+   "lufs": -43.4,
+   "truePeak": -25.8,
+   "seconds": "602",
+   "lra30": 0.6,
+   "lra60": 0.6,
+   "balance": {
+    "sub": -17.543696100726322,
+    "bass": -5.0372994696194375,
+    "lowMid": -6.272803584799929,
+    "mid": -4.175171932615479,
+    "presence": -13.646972958887835,
+    "air": -21.152037269289938
+   },
+   "style": "stream",
+   "title": "ASMR 10 Minute Loop of Babbling Brook/Running Creek Sounds #asmr  #nature #alaska Q#lofi",
+   "channel": "Want ASMR"
+  },
+  "stream--okfAM9mLVCY": {
+   "bands": {
+    "sub": -23.5,
+    "bass": -16.7,
+    "lowMid": -3.5,
+    "mid": -3.6,
+    "presence": -12.7,
+    "air": -14.7
+   },
+   "crest": 23.1,
+   "peak": -14.7,
+   "lra": 1.0,
+   "lraBody": 1.0,
+   "micro": 6.5,
+   "width": {
+    "low": 1.2,
+    "lowMid": -22.3,
+    "mid": -21.6,
+    "high": -17.9,
+    "air": -19.2
+   },
+   "lufs": -33.8,
+   "truePeak": -14.7,
+   "seconds": "601",
+   "lra30": 0.7,
+   "lra60": 1.0,
+   "balance": {
+    "sub": -23.13306759907862,
+    "bass": -16.767950148192163,
+    "lowMid": -3.4972188183480486,
+    "mid": -3.590010646116781,
+    "presence": -12.682206422422343,
+    "air": -14.740196763843919
+   },
+   "style": "stream",
+   "title": "10 Minutes Of A Calming Babbling Brook",
+   "channel": "Calming Sounds"
+  }
+ },
+ "calm": {
+  "curve": {
+   "sub": -21.4,
+   "bass": -5.3,
+   "lowMid": -6.7,
+   "mid": -15.4,
+   "presence": -30.6,
+   "air": -40.6
+  },
+  "match": {
+   "lufs": -16.4,
+   "crest": 16.1,
+   "micro": 4.8,
+   "lra30": 3.8,
+   "lra60": 4.8,
+   "width": {
+    "low": -11.2,
+    "lowMid": -4.8,
+    "mid": -2.7,
+    "high": -1.6,
+    "air": -1.3
+   }
+  },
+  "from": 23
+ }
+}

@@ -225,7 +225,7 @@ in 10 of 10 (4 by the music alone, 6 with the build mixed under).
   others. A take lands at the In mark (or the start) on the first sound track
   free for its length, named "Music, take N", as one undo step; Use replaces it
   in place, also one step.
-* **Agents**: `make_music`, `list_music_takes`, `place_music`; the ready made presets through `list_music_presets` and `place_music_preset` (see "Presets" below)
+* **Agents**: `make_music` (words, or a `genre` by name), `list_music_genres`, `list_music_takes`, `place_music`; the ready made presets through `list_music_presets` and `place_music_preset` (see "Presets" below)
   (`MusicMaking.swift`, `AgentMusicWork`), each take answered with its `bpm`
   and `beats`. The shipped skill's reel recipe scores with `make_music`, falling
   back to a loop only when the model is not set up.
@@ -521,6 +521,58 @@ stream"); task `music-comes-as-stems-drums-bass-chords-lead-and`, study in
   shortfall on energetic and emotional epic only (a soft clip of the drum stem
   at 4 dB over its own body: energetic 4.0 to 1.6 LU short, emotional inside);
   the rest is the limiter holding a dense hit's rise.
+
+## The Genre menu in depth (2026-12-03)
+
+The user: "piano abstract, quiet low tones, soft wind and relaxing beach
+sounds". The menu was thirteen loud sizzle genres; anything else typed was read
+as "general" and mastered to the sizzle median (-12.1 LUFS, and a soft wind bed
+got +8 dB of presence and air from the EQ). Now:
+
+* **Catalog** (`MusicGenre.catalog`, `MusicFamily.all`, PhotonzCore): 48
+  entries in nine families filed the way production libraries file theirs:
+  Piano, Ambient, Soundscapes, Lo-fi and chill, Acoustic and folk, Cinematic
+  underscore, Corporate and tech, Epic, Electronic and dance. Each has words
+  (general production or field recording language, never a stored sound), a
+  tempo or none, an energy, what it goes under, and a kind: `music`, `bed`
+  (held music with no beat to keep: abstract piano, drones, pads) or
+  `soundscape` (no music at all: wind, waves, rain, forest, stream, night,
+  city, cafe, room tone). The sizzle thirteen are kept word for word.
+* **Picker** (`MusicGenrePicker`): the Genre control opens a browser, families
+  left and the family's entries right (each with what it goes under and its
+  tempo, "No beat" or "Loops"), and a search field over both
+  (`MusicGenre.search`: name, family, words, what it goes under).
+* **The music tools know each entry** (`Scripts/music-model/styles.json`,
+  written by `Scripts/music-score/depth.py catalog` from the app's own catalog
+  and checked word for word by `MusicCatalogTests`). `produce.style_of` takes a
+  catalog entry's exact words first, then rules for words of a person's own
+  (a soundscape only when the words name no music), then "calm" (the median of
+  the quiet entries) for quiet words, else "general".
+* **Mastering numbers per entry** (`depth.py refs`): two reference cues per new
+  entry, found by a search at measure time and kept in
+  `~/Library/Caches/photonz-music-quality/refs-depth` (never in git; tutorials
+  with talking thrown out by hand), measured for tonal balance, loudness,
+  crest, range and width. Field recordings are uploaded at any level (city
+  traffic at -7.5 LUFS, crickets at -43), so a soundscape is held between the
+  family median and 4 LU under it. A soundscape's EQ may cut to -30 dB (field
+  recordings are high passed), never lift more than music's.
+* **Soundscapes loop** (`compose.compose_loop`): no beats, bars, ending or drop
+  plan; told the length plus a join, its first second and last seconds left
+  out, the end crossfaded (equal power) under the start so it plays end to
+  start with no seam (`seam_db`, `test_loop.py`). Stems are not split for them.
+* **Beds** need only hold together as one piece (no key clarity or beat check)
+  and a bed of struck notes (piano, guitar, harp) is not ranked down for being
+  struck the way Ambient's pads are.
+* **Agents**: `list_music_genres` lists the families and entries;
+  `make_music` takes `genre` by id or name (its words, tempo, and no peak for
+  one that never builds).
+
+Measured 2026-12-03 (`depth.py compare` on one take per entry, 30 s): every
+non-building entry lands on its references' loudness within 0.3 LU; tonal
+balance is inside 2 dB a band for 17 of 48, with the model's forest and wind
+still far from real recordings (sub and air). Heard: the Listen round "Music in
+depth, 2026-12-03" (each take beside a real cue of its kind, and the four asks
+before and after).
 
 ## Not built yet
 

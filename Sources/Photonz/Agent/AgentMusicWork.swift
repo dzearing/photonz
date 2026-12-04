@@ -32,6 +32,8 @@ enum AgentMusicWork {
             return .json(Listed(takes: takes(of: editor), placed: placed(in: editor)))
         case .listMusicPresets:
             return .json(PresetList(presets: MusicPresets.library.presets.map(PresetInfo.init)))
+        case .listMusicGenres:
+            return .json(MusicGenreListing(MusicFamily.all))
         case .placeMusicPreset(let id, let call):
             let editor = try video(id)
             let library = MusicPresets.library

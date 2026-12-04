@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/make-music-genre-menu-walk",
-  "seed": "Sequence > Make Music's Genre menu, at Next defaults with no switch touched: it lists the 13 sizzle genres the user named on 2026-11-29 (energetic to electronic, tense epic apart from dark epic), and picking one fills the request with the genre's words and its tempo, and the menu then reads the genre's name (Custom before); Ambient, the one genre with no build, also sets Peak to None. Needs the music model set up (Settings > Music). Task generated-music-sounds-commercial-mixed-and-mast.",
+  "seed": "Sequence > Make Music's Genre picker, at Next defaults with no switch touched: Genre opens a browser with families on the left (Piano, Ambient, Soundscapes, Lo-fi and chill and more) and the picked family's entries on the right, plus a search field over both (the user, 2026-12-03: abstract piano, quiet low tones, soft wind, relaxing beach sounds). Picking an entry fills the request with its words and tempo and the control then reads its name (Custom before); an entry that never builds (a soundscape, a bed) also sets Peak to None. Every press is real mouse events. Needs the music model set up (Settings > Music). Task music-and-sound-in-depth-dozens-of-sub-genres-an.",
   "setup": {
     "timelineOpen": true,
     "forget": [
@@ -36,18 +36,39 @@
       "reads": "Custom"
     },
     {
-      "do": "panelMenu",
-      "menu": "Music genre",
-      "choose": "Tense epic"
+      "do": "press",
+      "control": "Music genre"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "0-picker-open"
+    },
+    {
+      "do": "press",
+      "control": "Epic",
+      "in": "Genre family"
     },
     {
       "do": "wait",
       "seconds": 0.4
     },
     {
+      "do": "press",
+      "control": "Tense epic",
+      "in": "Music genre"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
       "do": "describe",
       "stage": "1-tense-epic",
-      "note": "THE TEST: the request holds tense epic's words (anticipation, never horror), Tempo reads 120 and the menu reads Tense epic"
+      "note": "THE TEST: the request holds tense epic's words (anticipation, never horror), Tempo reads 120 and the control reads Tense epic"
     },
     {
       "do": "expect",
@@ -59,42 +80,43 @@
       "name": "1-tense-epic"
     },
     {
-      "do": "panelMenu",
-      "menu": "Music genre",
-      "at": "centre",
-      "choose": "Drum and bass"
+      "do": "press",
+      "control": "Music genre"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "type",
+      "text": "beach"
     },
     {
       "do": "wait",
       "seconds": 0.4
-    },
-    {
-      "do": "expect",
-      "control": "Music genre",
-      "reads": "Drum and bass"
     },
     {
       "do": "snapshot",
-      "name": "2-drum-and-bass"
+      "name": "2-search-beach"
     },
     {
-      "do": "panelMenu",
-      "menu": "Music genre",
-      "choose": "Ambient"
+      "do": "press",
+      "control": "Beach and waves",
+      "in": "Music genre"
     },
     {
       "do": "wait",
-      "seconds": 0.4
+      "seconds": 0.6
     },
     {
       "do": "describe",
-      "stage": "3-ambient",
-      "note": "Ambient never builds (the user, 2026-11-29): its calm words fill the request and Peak goes to None"
+      "stage": "2-beach",
+      "note": "a soundscape: its field recording words fill the request, Tempo reads Auto and Peak goes to None"
     },
     {
       "do": "expect",
       "control": "Music genre",
-      "reads": "Ambient"
+      "reads": "Beach and waves"
     },
     {
       "do": "expect",
@@ -103,7 +125,124 @@
     },
     {
       "do": "snapshot",
-      "name": "3-ambient"
+      "name": "3-beach"
+    },
+    {
+      "do": "press",
+      "control": "Music genre"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "control": "Piano",
+      "in": "Genre family"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "snapshot",
+      "name": "4-piano-family"
+    },
+    {
+      "do": "press",
+      "control": "Abstract piano",
+      "in": "Music genre"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "control": "Music genre",
+      "reads": "Abstract piano"
+    },
+    {
+      "do": "expect",
+      "control": "Music peak",
+      "reads": "None"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-abstract-piano"
+    },
+    {
+      "do": "press",
+      "control": "Music genre",
+      "across": 0.05
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "control": "Soundscapes",
+      "in": "Genre family"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "press",
+      "control": "Soft wind",
+      "in": "Music genre"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "control": "Music genre",
+      "reads": "Soft wind"
+    },
+    {
+      "do": "press",
+      "control": "Music genre",
+      "across": 0.95
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "control": "Ambient",
+      "in": "Genre family"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "press",
+      "control": "Low drones",
+      "in": "Music genre"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "control": "Music genre",
+      "reads": "Low drones"
+    },
+    {
+      "do": "expect",
+      "control": "Music peak",
+      "reads": "None"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-low-drones"
     },
     {
       "do": "key",

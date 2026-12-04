@@ -95,7 +95,8 @@ def make(request: dict) -> dict:
         audio.append(y)
         out.append({"path": path, "bpm": bpm, **t})
     # Each take's parts beside it, the separation loaded only for this.
-    if split.available(STEMS):
+    # A soundscape is sound, not parts to split (compose_loop).
+    if split.available(STEMS) and not all(t.get("loops") for t in out):
         say("stems")
         for take, y in zip(out, audio):
             if cancelled.is_set():

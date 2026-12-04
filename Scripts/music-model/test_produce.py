@@ -85,8 +85,36 @@ def main():
     prompts = json.load(open(os.path.join(HERE, "..", "music-score", "prompts.json")))
     wrong = [(p["id"], P.style_of(p["prompt"])) for p in prompts if P.style_of(p["prompt"]) != p["id"]]
     results.append(check("each genre's words pick its own settings", not wrong, str(wrong) or "13 of 13"))
-    results.append(check("words of no genre pick the general settings",
-                         P.style_of("a gentle acoustic guitar for a cooking video") == "general", "general"))
+    # Every entry of the catalog (styles.json, the app's MusicGenre.catalog)
+    # is finished as its own kind from its own words.
+    wrong = [(sid, P.style_of(s["words"])) for sid, s in P.STYLES.items() if P.style_of(s["words"]) != sid]
+    results.append(check("each catalog entry's words pick its own settings", not wrong,
+                         str(wrong) or f"{len(P.STYLES)} of {len(P.STYLES)}"))
+    # Words of a person's own find the entry they name (the user, 2026-12-03).
+    asks = {"abstract piano": "abstract-piano", "quiet low tones": "low-drones", "soft wind": "wind",
+            "relaxing beach sounds": "beach", "rain on a window": "rain", "lofi beat to study to": "lofi",
+            "a gentle acoustic guitar for a cooking video": "acoustic", "calm piano": "minimal-piano",
+            "dark ambient drones": "dark-ambient", "documentary underscore": "documentary",
+            # Music named over a place stays music.
+            "relaxing beach sounds with soft piano": "minimal-piano", "epic trailer for a city launch": "epic"}
+    wrong = [(w, P.style_of(w), want) for w, want in asks.items() if P.style_of(w) != want]
+    results.append(check("words of a person's own find the entry they name", not wrong, str(wrong) or f"{len(asks)} of {len(asks)}"))
+    results.append(check("quiet words of no entry get the calm target, others the general one",
+                         P.style_of("something peaceful and quiet") == "calm"
+                         and P.style_of("music for my video") == "general", ""))
+    # Every entry is mastered to its own references' numbers (depth.py refs),
+    # never the sizzle set's general ones (what "abstract piano" got before,
+    # 2026-12-03: -12.1 LUFS and +8 dB of presence on a wind bed), and a
+    # soundscape sits well under the sizzle set's level.
+    shared = [sid for sid in P.STYLES if sid not in P.WORDS_SIZZLE and (
+        P.target(sid) is P.MATCH["general"] or P.CURVES[sid] is P.CURVES["general"])]
+    results.append(check("every entry is mastered to its own references", not shared, str(shared) or ""))
+    loud = [(sid, P.target(sid)["lufs"]) for sid, s in P.STYLES.items()
+            if s.get("kind") == "soundscape" and P.target(sid)["lufs"] > P.MATCH["general"]["lufs"] - 8.0]
+    results.append(check("every soundscape sits 8 LU or more under the sizzle set", not loud, str(loud) or ""))
+    results.append(check("soundscapes and beds are known by their words",
+                         P.kind_of(P.STYLES["wind"]["words"]) == "soundscape" and P.kind_of("soft wind") == "soundscape"
+                         and P.kind_of("abstract piano") == "bed" and P.kind_of("epic trailer") == "music", ""))
     results.append(check("every style has every setting", all(
         set(P.settings(s)) >= {"clean", "snap", "punch", "drive", "sheen", "room", "decay", "brighten", "eq",
                                "settle", "most", "squeeze", "warmth", "air", "curve"} for s in P.CURVES), ""))

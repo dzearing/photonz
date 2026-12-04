@@ -884,7 +884,9 @@ def _four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, steady: bool = Fa
     each set from the take's measured gap to its genre's references."""
     t = target_of(style)
     # 1. EQ: all the way to the references' balance, within the EQ's limits.
-    mag, gains = eq_curve(x, f, produce.CURVES.get(style, produce.CURVES["general"]), 1.0, limits=FOUR_EQ_MOST)
+    mag, gains = eq_curve(x, f, produce.CURVES.get(style, produce.CURVES["general"]), 1.0,
+                          limits=SCAPE_EQ_MOST if produce.STYLES.get(style, {}).get("kind") == "soundscape"
+                          else FOUR_EQ_MOST)
     x = _filter(x, mag, nfft)
     eq_bands = band_levels(x)
     # 2. Compressor: what the genre's loudness asks of the peaks beyond the
@@ -909,6 +911,13 @@ def _four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, steady: bool = Fa
 # rumble under the music and hiss over it as readily as music.
 FOUR_EQ_MOST = {"sub": (-12.0, 6.0), "bass": (-12.0, 8.0), "lowMid": (-12.0, 8.0), "mid": (-12.0, 8.0),
                 "presence": (-18.0, 8.0), "air": (-20.0, 8.0)}
+
+
+# A soundscape may be cut much deeper: field recordings are high passed and
+# their tops tamed as a matter of course, and the model's wind, forest and
+# night carried rumble and hiss 20 to 30 dB over real ones (2026-12-03). It
+# lifts no more than music does.
+SCAPE_EQ_MOST = {b: (-30.0, hi) for b, (lo, hi) in FOUR_EQ_MOST.items()}
 
 
 # How much of a hit's rise (or a breakdown's fall) the limiter may take.

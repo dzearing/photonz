@@ -136,7 +136,7 @@ enum AgentWork {
             return try await AgentReelWork.answer(request)
         case .addModel, .setModel, .extrude:
             return try AgentModelWork.answer(request)
-        case .makeMusic, .listMusicTakes, .placeMusic, .listMusicPresets, .placeMusicPreset:
+        case .makeMusic, .listMusicTakes, .placeMusic, .listMusicPresets, .listMusicGenres, .placeMusicPreset:
             return try await AgentMusicWork.answer(request)
         case .watchVideo(let id, let call):
             return try await AgentWatchWork.answer(id, call)
