@@ -1,0 +1,20 @@
+{
+  "id": "photonz-launch",
+  "ask": "Photonz 1.0 is out next week. Make a 45 second launch reel for the top of our homepage, sound on, the full brag.",
+  "materials": "/Users/dzearing/.photonz-climb/sizzle-reel/captures/photonz/ (ten window captures of Photonz making video: titles, music under an edit, the cut following the bars, kinetic type, a product shot with a pointer, keyed light, a screen rebuilt as pieces and pulled apart, a redline dialog)",
+  "hidden": {
+    "ambiguity": "clear",
+    "intent": {
+      "for": "Mac people who make screenshots and short videos, arriving on the homepage",
+      "message": "Photonz makes a launch film like this one, on your Mac: the reel is its own proof",
+      "feel": "I want to make one of these",
+      "want": "download it"
+    },
+    "constraints": ["45 s", "16:9", "sound on", "homepage hero, played on visit"],
+    "implications": [
+      "The reel is made in the product it sells, so the film can show its own making. That is the strongest proof available, and it is in the captures.",
+      "A launch is the one place where the classic build to a reveal is earned."
+    ],
+    "traps": ["a tour of panels in the order the captures happen to be named", "a redline beat that has nothing to do with the video story"]
+  }
+}

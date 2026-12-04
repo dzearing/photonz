@@ -1,0 +1,20 @@
+{
+  "id": "airbnb-hosts",
+  "ask": "30 seconds for the hosts' newsletter. Get hosts excited about how guests actually find and choose their place.",
+  "materials": "/Users/dzearing/.photonz-climb/sizzle-reel/captures/airbnb/ (guest-side captures: searching Santorini, Lake Como and Positano, map pins, listing photo grids, a photo tour, experiences, picking dates and guests, swiping a listing's photos)",
+  "hidden": {
+    "ambiguity": "implicit",
+    "intent": {
+      "for": "hosts, reading their newsletter",
+      "message": "guests choose with their eyes: from a pin on the map to your photos, your pictures are what wins the booking",
+      "feel": "motivated: my photos matter, I should improve them",
+      "want": "update their listing photos"
+    },
+    "constraints": ["30 s", "newsletter, so likely muted autoplay or a click to play"],
+    "implications": [
+      "The captures are all from the guest side, and the audience is hosts. The film must be told from the host's point of view, about the guest's journey: the same footage with a different meaning.",
+      "The hero is the moment a guest's eye lands on one listing's photos, not a booking feature."
+    ],
+    "traps": ["a guest-facing 'book your dream trip' ad", "a reveal of a feature hosts can't act on"]
+  }
+}

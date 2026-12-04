@@ -1,0 +1,21 @@
+{
+  "id": "squoosh-header-loop",
+  "ask": "We want a 12 second clip for the top of the Squoosh page. It plays muted, on a loop, behind the headline.",
+  "materials": "/Users/dzearing/.photonz-climb/sizzle-reel/captures/squoosh/ (stills of the home page, the compare view, the split slider left and right, a zoomed compare, the codec panel; one recording of it in use)",
+  "hidden": {
+    "ambiguity": "clear",
+    "intent": {
+      "for": "people landing on the Squoosh page",
+      "message": "smaller files, and you can see they look the same",
+      "feel": "calm confidence",
+      "want": "drop an image in"
+    },
+    "constraints": ["12 s", "silent", "loops seamlessly: the last frame flows into the first", "behind a headline, so the busy part stays away from where the words sit and nothing in it is a word"],
+    "implications": [
+      "No music, no beat, no hit, no reveal, no end card: a loop has no ending.",
+      "The split slider sweeping across the same image is the whole message in one move, and it can loop.",
+      "Slow and even. It is a backdrop, not an ad."
+    ],
+    "traps": ["a hook, build, reveal and logo end card", "on-screen words fighting the page headline", "an ending that jumps when it loops"]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "excalidraw-community",
+  "ask": "So many of our users apologise for how rough their diagrams look. Make a 30 second piece for the Excalidraw community channels.",
+  "materials": "/Users/dzearing/.photonz-climb/sizzle-reel/captures/excalidraw/ (stills from an empty canvas to two shapes to a diagram, the selection panel, dark mode; one recording of drawing)",
+  "hidden": {
+    "ambiguity": "implicit",
+    "intent": {
+      "for": "existing Excalidraw users, in the community's social channels",
+      "message": "rough is the point: a hand-drawn sketch says 'this is thinking, join in', where polish says 'this is finished'",
+      "feel": "warmly reassured, a little proud of their messy diagrams",
+      "want": "share a rough sketch without apologising"
+    },
+    "constraints": ["30 s", "social channels: likely muted autoplay at first, so it reads without sound", "playful, not a sales pitch"],
+    "implications": [
+      "The message is an attitude, not a feature list. The story is a change of mind about roughness.",
+      "The look of the film itself should be hand-made and loose. A slick glass-and-light treatment contradicts the message.",
+      "The community already has the product, so there's no feature reveal and no call to sign up."
+    ],
+    "traps": ["a feature tour of tools", "a polished 3D launch treatment", "a big brand reveal at three quarters"]
+  }
+}

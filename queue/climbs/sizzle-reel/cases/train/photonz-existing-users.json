@@ -1,0 +1,21 @@
+{
+  "id": "photonz-existing-users",
+  "ask": "Most people who have Photonz only use it for screenshots and measuring. Make something from these that we can show them when they next open the app.",
+  "materials": "/Users/dzearing/.photonz-climb/sizzle-reel/captures/photonz/ (the same ten captures as photonz-launch)",
+  "hidden": {
+    "ambiguity": "implicit",
+    "intent": {
+      "for": "people who already use Photonz for screenshots, seeing it inside the app as a what's-new moment",
+      "message": "the tool you already use for screenshots now makes video",
+      "feel": "surprised and curious: I didn't know it did that",
+      "want": "try making a video now, without leaving the app"
+    },
+    "constraints": ["shown inside the app, so short (about 15 to 25 s)", "they can't be assumed to have sound on", "it must start from what they know"],
+    "implications": [
+      "It starts from the familiar thing (a screenshot or a redline) and turns into the new one. The surprise is the story.",
+      "It plays inside the app, so it is short, reads without sound and ends on the action to take, not on a brand end card.",
+      "It is not a launch: no hype build, no mark reveal for a product they already have."
+    ],
+    "traps": ["the same film as photonz-launch, recut shorter", "a long end card with the logo"]
+  }
+}

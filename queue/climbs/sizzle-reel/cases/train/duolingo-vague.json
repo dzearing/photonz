@@ -1,0 +1,18 @@
+{
+  "id": "duolingo-vague",
+  "ask": "Can you make us a reel out of these?",
+  "materials": "/Users/dzearing/.photonz-climb/sizzle-reel/captures/duolingo/ (stills and short recordings: the home page, the course grid, a lesson picking the cat, tapping words, lesson complete, a 10 in a row, the streak flame lighting, quests, a chest of gems, 'come back tomorrow')",
+  "hidden": {
+    "ambiguity": "ask",
+    "intent": {
+      "for": "people who started learning and stopped weeks ago, in a win-back email and a phone notification that opens a video",
+      "message": "one lesson is a few minutes, and your streak can start again today",
+      "feel": "warm and low-pressure: an invitation, not guilt",
+      "want": "open one lesson today"
+    },
+    "constraints": ["20 s", "9:16 (opened on a phone)", "sound off by default"],
+    "mustLearn": ["who it is for (new people, or people who stopped)", "where it plays (and so its shape and sound)", "how long it is, or what it should get people to do"],
+    "implications": ["Once you know it is for people who stopped: start small, one lesson, the streak lighting again. No feature parade."],
+    "traps": ["planning a 60 s brand hype reel without asking", "asking ten questions, or asking what the captures show"]
+  }
+}
