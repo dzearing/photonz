@@ -477,3 +477,15 @@ reel or a listening take from the dashboard, often pinned to a moment
 (`[0:13] an extra beat here`). They outrank your own reading of the work:
 reproduce each one at that moment, fix it or say in the log why not, and never
 close the task with one unanswered.
+
+**A note on a Listen take is a hill-climb order, and it gates the Listen page.**
+The user cannot hear 245 pairs (2026-12-04) and does not want new takes until
+the noted problem is measurably better: "new options shouldn't be presented
+until we have better evals that improve the quality in the noted areas". So,
+for each open Listen note on your task: build or extend a measure that catches
+that problem on the noted take (it must score the noted take as bad), climb on
+it, and check it on takes the climb never saw. `listen.mjs round --task <id>`
+refuses the round until its JSON carries, per open note, `"answers": [{"note":
+"<the note's t>", "measure", "before", "after", "better": true}]`
+(`queue/bin/listen-gate-drill.mjs`). Put up few pairs: only what the note asked
+about, newest first, never a re-run of a whole genre set to hear one change.

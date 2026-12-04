@@ -58,6 +58,50 @@ function sideFor(seed) {
   return (h >>> 0) % 2 === 0;
 }
 
+// A note is a hill-climb order, not a vote (the user, 2026-12-04: "The
+// feedback should send another hillclimb on that to improve but new options
+// shouldn't be presented until we have better evals that improve the quality
+// in the noted areas"). So a round for a task is refused while any Listen note
+// on that task has no answer: a measure of the noted problem, its value on the
+// noted take (before) and on the new takes (after), and that it got better.
+// The round JSON carries them as "answers": [{"note": "<the note's t>",
+// "measure": "...", "before": n, "after": n, "better": true}]; answered notes
+// go to answered.jsonl so they are asked once.
+const NOTES = join(DIR, 'notes.jsonl');
+const ANSWERED = join(DIR, 'answered.jsonl');
+const lines = (f) => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : []);
+export function openNotes(task, notes = lines(NOTES), answered = lines(ANSWERED)) {
+  if (!task) return [];
+  const done = new Set(answered.map((a) => a.note));
+  return notes.filter((n) => n.where === 'listen' && n.task === task && !done.has(n.t));
+}
+export function checkAnswers(open, answers) {
+  const by = new Map((Array.isArray(answers) ? answers : []).map((a) => [a && a.note, a]));
+  const missing = [];
+  for (const n of open) {
+    const a = by.get(n.t);
+    const ok = a && typeof a.measure === 'string' && a.measure.trim() && Number.isFinite(a.before) && Number.isFinite(a.after) && a.better === true;
+    if (!ok) missing.push(n);
+  }
+  return missing;
+}
+function gate(task, answers) {
+  const open = openNotes(task);
+  const missing = checkAnswers(open, answers);
+  if (missing.length) {
+    console.error(`refused: ${missing.length} Listen note${missing.length === 1 ? '' : 's'} on ${task} not answered by a measure that improved.`);
+    for (const n of missing) console.error(`  ${n.t}  ${n.title || n.ref}${n.side ? ` (take ${n.side})` : ''}: ${n.text}`);
+    console.error('Build or extend a measure that catches each noted problem, climb on it, and put {"note": "<t>", "measure", "before", "after", "better": true} for each in the round\'s "answers". New takes go up only once the measure says they are better.');
+    process.exit(3);
+  }
+  return () => {
+    if (!open.length) return;
+    const now = new Date().toISOString();
+    writeFileSync(ANSWERED, (existsSync(ANSWERED) ? readFileSync(ANSWERED, 'utf8') : '') +
+      open.map((n) => JSON.stringify({ t: now, note: n.t, task, answer: (answers || []).find((a) => a.note === n.t) })).join('\n') + '\n');
+  };
+}
+
 function make() {
   const [, oldDir, newDir] = args;
   const round = opt('round');
@@ -65,6 +109,8 @@ function make() {
     console.error('usage: listen.mjs make <old folder> <new folder> --round "<name>" [--task id]');
     process.exit(2);
   }
+  // `make` carries no answers: it is refused while notes on its task are open.
+  const markAnswered = gate(opt('task'), []);
   mkdirSync(join(DIR, 'audio'), { recursive: true });
   const names = readdirSync(newDir).filter((n) => n.endsWith('.wav') && existsSync(join(oldDir, n))).sort();
   const slug = round.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -94,6 +140,7 @@ function make() {
   }
   writeFileSync(PAIRS, JSON.stringify({ ...first, task: opt('task') || null, made: new Date().toISOString(),
     pairs: all }, null, 1) + '\n');
+  markAnswered();
   console.log(`${pairs.length} pairs written to ${PAIRS}; open the dashboard's Listen page (Project > Status & progress > Listen).`);
 }
 
@@ -103,6 +150,7 @@ function round() {
     console.error('round.json needs "round", "says" (one line: what changed) and "pairs"');
     process.exit(2);
   }
+  const markAnswered = gate(opt('task'), spec.answers);
   mkdirSync(join(DIR, 'audio'), { recursive: true });
   const slug = spec.round.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   const files = spec.pairs.flatMap((p) => Object.values(p.sides));
@@ -158,6 +206,7 @@ function round() {
   }
   writeFileSync(PAIRS, JSON.stringify({ round: spec.round, rounds, task: opt('task') || null, made: new Date().toISOString(),
     pairs: [...keep, ...pairs] }, null, 1) + '\n');
+  markAnswered();
   console.log(`${pairs.length} pairs up on the Listen page (Project > Status & progress > Listen).`);
 }
 
@@ -239,7 +288,10 @@ function tally(round, pairs, last, scores, si) {
   if (si > -1) console.log(`The score agrees with the ear on ${agree} of ${compared} pairs where both took a side.`);
 }
 
-if (args[0] === 'make') make();
+// Run as a command, not when a drill imports the gate.
+const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (!main) { /* imported */ }
+else if (args[0] === 'make') make();
 else if (args[0] === 'round') round();
 else if (args[0] === 'report') report();
 else { console.error('usage: listen.mjs make <old> <new> --round "<name>" | report [--scores old.json new.json]'); process.exit(2); }

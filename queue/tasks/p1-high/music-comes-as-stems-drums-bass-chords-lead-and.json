@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 3,
-  "status": "done",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-04T13:10:18.064Z",
+  "updated": "2026-12-04T15:02:10.574Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -207,6 +207,22 @@
     {
       "t": "2026-12-04T13:10:18.062Z",
       "note": "Stems end to end over six passes: separated inside the app (demucs-mlx), played and exported per stem, lanes with mute/solo/level at Next defaults, bars repeated or dropped with no click and every stem together, agents reach stems and sections, the reel plan played on the drum stem, one take re-cut to 20/30/45 s with the hit within 1 ms of the reveal. Pass 6 (63e722c4e): stems' peaks shaped before the master where it falls short: loudness at the references 10/13 genres (7), dynamics 13/13, all four 10/13; energetic 1.0, epic 1.1, fun 1.6 LU still short, folded back to mastering-matched-to-the-genre-s-references-one (which owns that bar and reads the Listen votes). Closed under the good-enough rule after 7 claims: the user-visible goal is met; acceptance 2 (the user's ear on the 11 stem pairs on the Listen page) waits on the user, not a runner. Verified: test_master 24 and the music checks, Scripts/test.sh green, a real energetic request through server.make (3.2/0.6/1.2/2.8 -> 0.0/0.0/0.3/1.3 LU short)."
+    },
+    {
+      "t": "2026-12-04T14:57:26.251Z",
+      "note": "USER NOTE on Listen round \"Electronic\", take B: the key is REALLY OFF when the lead dips a couple steps rather than a step"
+    },
+    {
+      "t": "2026-12-04T15:01:04.548Z",
+      "note": "USER NOTE on Listen round \"Dubstep: the build and hit\", take A: the chord progression is idiotic for dubstep. what is this happy hardcore??"
+    },
+    {
+      "t": "2026-12-04T15:01:41.150Z",
+      "note": "USER NOTE on Listen round \"Dubstep: the build and hit\", take B: horrible chord progression. dubstep is more gritty and epic and slightly dark or edgy?"
+    },
+    {
+      "t": "2026-12-04T15:02:10.573Z",
+      "note": "reopened by the intake window: two Listen notes of 2026-12-04 left after it closed (Electronic: 'the key is REALLY OFF when the lead dips a couple steps rather than a step'; dubstep: 'the chord progression is idiotic for dubstep'). Climb on each with a measure that scores the noted take bad; the Listen gate refuses a new round until both are answered."
     }
   ],
   "started": "2026-12-04T12:20:58.361Z",

@@ -6,44 +6,56 @@
 <title>Photonz · listen</title>
 <link rel="stylesheet" href="/shared/photonz-ds.css">
 <style>
-  /* Page-local, prefixed `ls-`. Blind pairs from queue/listening/pairs.json
-     (queue/bin/listen.mjs make): two takes of one request, sides shuffled,
-     or, for a reel lab round, one ad played with each of two takes under it,
-     which one is which never sent to the page. Votes go to
-     queue/listening/votes.jsonl, where the loop reads them. */
-  #listen .ls-wrap{max-width:760px;display:flex;flex-direction:column;gap:var(--gap)}
-  #listen .ls-card{border:1px solid var(--line-soft);border-radius:var(--r4);background:var(--panel-2);padding:var(--pad);display:flex;flex-direction:column;gap:var(--gap)}
-  #listen .ls-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--gap-sm)}
-  #listen .ls-title{font-size:15px;font-weight:640;margin:0;color:var(--ink)}
-  #listen .ls-count{font-size:12px;color:var(--dim)}
-  #listen .ls-side{display:grid;grid-template-columns:32px 1fr;gap:var(--gap-sm);align-items:center}
-  #listen .ls-letter{font-size:18px;font-weight:700;color:var(--ink);text-align:center}
-  #listen audio{width:100%}
-  #listen .ls-grade{grid-column:2;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--dim)}
-  #listen .ls-tags{flex-wrap:wrap}
-  #listen .ls-grade button,#listen .ls-pick button{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line-soft);
-    border-radius:var(--r2);padding:4px 10px;cursor:pointer}
-  #listen .ls-grade button{min-width:30px;padding:4px 0}
-  #listen .ls-grade button.on,#listen .ls-pick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  #listen .ls-pick{display:flex;gap:var(--gap-sm);align-items:center;flex-wrap:wrap}
-  #listen .ls-pick .ls-label{font-size:12px;color:var(--dim);margin-right:4px}
-  #listen .ls-send{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:var(--r2);padding:6px 16px;cursor:pointer}
-  #listen .ls-send:disabled{opacity:.45;cursor:default}
-  #listen .ls-nav{display:flex;gap:var(--gap-sm);align-items:center}
-  #listen .ls-back{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--r2);padding:6px 16px;cursor:pointer}
-  #listen .ls-back:disabled{opacity:.45;cursor:default}
-  #listen .ls-hint{font-size:12px;color:var(--dim)}
-  #listen .ls-empty{color:var(--dim);font-size:13px}
-  #listen .ls-says{font-size:13px;color:var(--ink);margin:0}
-  #listen .ls-says.ls-pair{color:var(--dim)}
+  /* Page-local, prefixed `ls-`. Pairs from queue/listening/pairs.json
+     (queue/bin/listen.mjs), shown as a list, newest round first. The user,
+     2026-12-04: "there are like 245 takes, i can't listen and rate them all
+     ... I'd prefer a way to dismiss all, only hear the newest, maybe have a
+     list, and then optionally leave feedback on something ... the ui right
+     now shows one at a time, which isn't great." Dismissed pairs go to
+     queue/listening/dismissed.json and are hidden unless asked for. Picks go
+     to votes.jsonl, notes to notes.jsonl (and onto the task). */
+  #listen .ls-wrap{max-width:980px;display:flex;flex-direction:column;gap:var(--gap)}
+  #listen .ls-bar{display:flex;gap:var(--gap-sm);align-items:center;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+  #listen .ls-bar .ls-sum{color:var(--ink);font-weight:600;margin-right:auto}
+  #listen button.ls-btn{font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line-soft);
+    border-radius:var(--r2);padding:4px 10px;cursor:pointer;white-space:nowrap}
+  #listen button.ls-btn:hover{border-color:var(--line)}
+  #listen button.ls-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  #listen button.ls-btn.ls-quiet{background:transparent;border-color:transparent;color:var(--dim)}
+  #listen button.ls-btn.ls-quiet:hover{color:var(--ink);border-color:var(--line-soft)}
+  #listen .ls-round{border:1px solid var(--line-soft);border-radius:var(--r4);background:var(--panel-2)}
+  #listen .ls-round > summary{list-style:none;cursor:pointer;padding:12px var(--pad);display:flex;gap:var(--gap-sm);align-items:baseline}
+  #listen .ls-round > summary::-webkit-details-marker{display:none}
+  #listen .ls-round > summary::before{content:'▸';color:var(--dim);font-size:11px;width:10px}
+  #listen .ls-round[open] > summary::before{content:'▾'}
+  #listen .ls-rtitle{font-size:14px;font-weight:640;color:var(--ink)}
+  #listen .ls-rmeta{font-size:12px;color:var(--dim);margin-right:auto}
+  #listen .ls-rsays{font-size:13px;color:var(--dim);margin:0 var(--pad) 8px calc(var(--pad) + 18px)}
+  #listen .ls-rows{display:flex;flex-direction:column;border-top:1px solid var(--line-soft)}
+  #listen .ls-row{display:grid;grid-template-columns:minmax(160px,1.1fr) 2fr auto;gap:var(--gap-sm);align-items:center;
+    padding:10px var(--pad);border-bottom:1px solid var(--line-soft)}
+  #listen .ls-row:last-child{border-bottom:0}
+  #listen .ls-row.ls-gone{opacity:.5}
+  #listen .ls-name{font-size:13px;color:var(--ink);font-weight:560}
+  #listen .ls-name small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:2px}
+  #listen .ls-takes{display:flex;flex-direction:column;gap:4px}
+  #listen .ls-take{display:grid;grid-template-columns:16px 1fr;gap:6px;align-items:center}
+  #listen .ls-take b{font-size:12px;color:var(--dim);text-align:center}
+  #listen audio{width:100%;height:32px}
   #listen video{width:100%;border-radius:var(--r2);background:#000}
-  #listen .ls-wrap.ls-wide{max-width:1100px}
+  #listen .ls-acts{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  #listen .ls-more{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+  #listen .ls-more .ls-side{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--dim)}
+  #listen .ls-tag{font-size:11.5px;color:var(--dim)}
+  #listen .ls-empty{color:var(--dim);font-size:13px}
+  #listen .ls-rule{font-size:12.5px;color:var(--dim);margin:0}
+  @media (max-width:720px){ #listen .ls-row{grid-template-columns:1fr} #listen .ls-acts{justify-content:flex-start} #listen .ls-more{grid-template-columns:1fr} }
 </style>
 </head>
 <body class="page">
 <main class="stage">
 <section class="screen on" id="listen">
-  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Listen</h2><span class="k">· two takes of one request, blind; pick one if you like, say why in your own words, or just move on</span></div>
+  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Listen</h2><span class="k">· newest first; play what you like, note what is wrong, put the rest away</span></div>
   <div class="ls-wrap" id="ls-wrap"><p class="ls-empty">Loading…</p></div>
 </section>
 </main>
@@ -51,135 +63,124 @@
 <script>
 (function () {
   var wrap = document.getElementById('ls-wrap');
+  var pairs = [], showGone = false, openRounds = null;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  // Where the user is in the round. Voting is never required: Next moves on
-  // whether or not anything was picked, Back goes to the one before (the user,
-  // 2026-11-30: "i hate the voting. sometimes i just want to skip to the next one").
-  var pairs = [], at = -1;
+  function btn(text, cls, fn, title) { var b = el('button', 'ls-btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (title) b.title = title; b.addEventListener('click', fn); return b; }
+  function post(url, body) { return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }); }
+  function when(iso) { return iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; }
   function load() {
-    fetch('/api/listen', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
-      pairs = list;
-      if (at < 0) { at = pairs.findIndex(function (x) { return !x.voted; }); if (at < 0) at = 0; }
-      show();
-    }).catch(function () { wrap.textContent = ''; wrap.appendChild(el('p', 'ls-empty', 'Could not read the listening pairs.')); });
+    fetch('/api/listen', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (list) { pairs = list; show(); })
+      .catch(function () { wrap.textContent = ''; wrap.appendChild(el('p', 'ls-empty', 'Could not read the listening pairs.')); });
+  }
+  function dismiss(ids, undo) {
+    pairs.forEach(function (p) { if (ids.indexOf(p.id) >= 0) p.dismissed = !undo; });
+    show();
+    post('/api/listen/dismiss', { ids: ids, undo: Boolean(undo) }).catch(function () { load(); });
+  }
+  function pauseOthers(me) { document.querySelectorAll('audio, video').forEach(function (o) { if (o !== me) o.pause(); }); }
+  function player(p, file) {
+    var m = document.createElement(p.video ? 'video' : 'audio');
+    m.controls = true; m.preload = 'none'; m.playsInline = true; m.src = '/listen/' + encodeURIComponent(file);
+    m.addEventListener('play', function () { pauseOthers(m); });
+    return m;
+  }
+  function row(p) {
+    var r = el('div', 'ls-row' + (p.dismissed ? ' ls-gone' : ''));
+    var name = el('div', 'ls-name', p.label);
+    if (p.pairSays) name.appendChild(el('small', null, p.pairSays));
+    r.appendChild(name);
+    var takes = el('div', 'ls-takes');
+    var media = {};
+    [['A', p.a], ['B', p.b]].forEach(function (s) {
+      var t = el('div', 'ls-take');
+      t.appendChild(el('b', null, s[0]));
+      media[s[0]] = player(p, s[1]);
+      t.appendChild(media[s[0]]);
+      takes.appendChild(t);
+    });
+    r.appendChild(takes);
+    var acts = el('div', 'ls-acts');
+    // A pick is optional and one click: a "hear" pair is not a contest.
+    if (p.kind !== 'hear') {
+      var picks = [];
+      [['a', 'A better'], ['b', 'B better'], ['same', 'Same']].forEach(function (o) {
+        var b = btn(o[1], 'ls-quiet', function () {
+          post('/api/listen/vote', { pair: p.id, prefer: o[0] }).then(function () { p.voted = true; picks.forEach(function (x) { x.classList.toggle('on', x === b); }); });
+        });
+        picks.push(b); acts.appendChild(b);
+      });
+    }
+    var more = null;
+    acts.appendChild(btn('Note', null, function () {
+      if (more) { more.remove(); more = null; return; }
+      more = el('div', 'ls-more');
+      ['A', 'B'].forEach(function (side) {
+        var c = el('div', 'ls-side');
+        c.appendChild(el('span', null, 'Take ' + side));
+        c.appendChild(PhotonzNotes.box({ media: media[side], where: 'listen', ref: p.id, title: p.label, task: p.task || null, side: side,
+          placeholder: 'What is wrong with take ' + side + ', in your words. Mark this moment adds the time.' }));
+        more.appendChild(c);
+      });
+      more.appendChild(el('p', 'ls-rule', 'A note sends this back for another pass on what you named. Nothing new of this kind is put up here until a measure of that problem shows it got better.'));
+      r.appendChild(more);
+    }, 'Write what is wrong; it goes to the task that made this'));
+    acts.appendChild(p.dismissed ? btn('Bring back', 'ls-quiet', function () { dismiss([p.id], true); })
+      : btn('Dismiss', 'ls-quiet', function () { dismiss([p.id]); }, 'Put this pair away'));
+    r.appendChild(acts);
+    var tags = [];
+    if (p.voted) tags.push('picked');
+    if (p.noted) tags.push('noted');
+    if (tags.length) name.appendChild(el('small', 'ls-tag', tags.join(' · ')));
+    return r;
   }
   function show() {
+    // Keep which rounds are open across redraws.
+    if (openRounds) { openRounds = {}; wrap.querySelectorAll('details.ls-round').forEach(function (d) { if (d.open) openRounds[d.dataset.round] = true; }); }
     wrap.textContent = '';
-    if (!pairs.length) { wrap.appendChild(el('p', 'ls-empty', 'Nothing to listen to yet.')); return; }
-    if (at >= pairs.length) {
-      wrap.appendChild(el('p', 'ls-empty', 'That was the last one.'));
-      var again = el('button', 'ls-send', 'Back to the first');
-      again.addEventListener('click', function () { at = 0; show(); });
-      wrap.appendChild(again);
+    var live = pairs.filter(function (p) { return !p.dismissed; });
+    var gone = pairs.length - live.length;
+    var shown = showGone ? pairs : live;
+    var bar = el('div', 'ls-bar');
+    bar.appendChild(el('span', 'ls-sum', live.length ? live.length + ' to hear' : 'Nothing new to hear'));
+    if (live.length) bar.appendChild(btn('Dismiss all', null, function () {
+      if (confirm('Put away all ' + live.length + ' pairs? They can be brought back with Show dismissed.')) dismiss(live.map(function (p) { return p.id; }));
+    }, 'Put every pair away; new ones still show up here'));
+    if (gone) bar.appendChild(btn(showGone ? 'Hide dismissed' : 'Show dismissed (' + gone + ')', 'ls-quiet', function () { showGone = !showGone; show(); }));
+    wrap.appendChild(bar);
+    if (!shown.length) {
+      wrap.appendChild(el('p', 'ls-empty', 'New takes show up here when there is something worth hearing.'));
       return;
     }
-    var p = pairs[at];
-    var vote = { pair: p.id, prefer: null, gradeA: null, gradeB: null, tagsA: [], tagsB: [] };
-    var card = el('div', 'ls-card');
-    var head = el('div', 'ls-head');
-    head.appendChild(el('h3', 'ls-title', p.label));
-    var when = p.made ? new Date(p.made).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-    head.appendChild(el('span', 'ls-count', (at + 1) + ' of ' + pairs.length + ', newest first' + (when ? ' · made ' + when : '') + (p.voted ? ' · you answered this one' : '')));
-    card.appendChild(head);
-    // What changed in this round, so the ear knows what to listen for.
-    if (p.says) card.appendChild(el('p', 'ls-says', p.says));
-    if (p.pairSays) card.appendChild(el('p', 'ls-says ls-pair', p.pairSays));
-    wrap.classList.toggle('ls-wide', Boolean(p.video));
-    var send = el('button', 'ls-send', 'Next');
-    function said() { return Boolean(vote.prefer || vote.gradeA || vote.gradeB || vote.tagsA.length || vote.tagsB.length); }
-    function ready() { send.textContent = said() ? 'Send and next' : 'Next'; }
-    [['A', p.a, 'gradeA'], ['B', p.b, 'gradeB']].forEach(function (s) {
-      var row = el('div', 'ls-side');
-      row.appendChild(el('div', 'ls-letter', s[0]));
-      // A reel lab pair plays each take under the picture it was cut for.
-      var a = document.createElement(p.video ? 'video' : 'audio');
-      a.controls = true; a.preload = 'metadata'; a.playsInline = true; a.src = '/listen/' + encodeURIComponent(s[1]);
-      a.addEventListener('play', function () { document.querySelectorAll('audio, video').forEach(function (o) { if (o !== a) o.pause(); }); });
-      row.appendChild(a);
-      var g = el('div', 'ls-grade');
-      g.appendChild(el('span', null, 'Grade (optional)'));
-      for (var i = 1; i <= 5; i++) (function (n) {
-        var b = el('button', null, String(n));
-        b.title = n === 1 ? 'Not usable' : n === 5 ? 'Ready for an ad' : '';
-        b.addEventListener('click', function () { vote[s[2]] = n; g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); ready(); });
-        g.appendChild(b);
-      })(i);
-      row.appendChild(g);
-      // What is wrong with it, optional: what the score cannot hear yet.
-      var t = el('div', 'ls-grade ls-tags');
-      t.appendChild(el('span', null, 'Wrong'));
-      var tags = s[2] === 'gradeA' ? 'tagsA' : 'tagsB';
-      // Plain words: the user did not know what "Squashed" meant (2026-11-29).
-      // The ids stay what the loop already reads.
-      [['Mood', 'Wrong mood for the ad', 'Sad, cheesy, too dark, or just not this product'],
-       ['Song', 'Turns into another song', 'The music changes key, sound or style part way'],
-       ['Jump', 'Jarring jump', 'A sudden change of loudness with no build into it'],
-       ['Beat', 'Beat stumbles', 'An extra or missing beat, the rhythm slips'],
-       ['Melody', 'Off-key or wandering tune', 'A tune that sounds wrong or never settles'],
-       ['Chords', 'Dull chords', 'The harmony goes nowhere'],
-       ['Boring', 'Boring', 'Nothing changes or builds'],
-       ['Cheesy', 'Cheesy', 'Sounds like a dance compilation or a toy advert'],
-       ['Squashed', 'Flat, no punch', 'Everything the same loudness, hits do not hit'],
-       ['Muddy', 'Muddy', 'Unclear, boomy, instruments blur together'],
-       ['Harsh', 'Harsh', 'Shrill or tiring to listen to'],
-       ['Glitchy', 'Glitches', 'Clicks, pops, artefacts']].forEach(function (tag) {
-        var name = tag[0];
-        var b = el('button', null, tag[1]);
-        b.title = tag[2];
-        b.addEventListener('click', function () {
-          var on = vote[tags].indexOf(name) < 0;
-          vote[tags] = on ? vote[tags].concat([name]) : vote[tags].filter(function (x) { return x !== name; });
-          b.classList.toggle('on', on);
-          ready();
-        });
-        t.appendChild(b);
-      });
-      row.appendChild(t);
-      // Their own words about this take, pinned to a moment if they like.
-      var nb = PhotonzNotes.box({ media: a, where: 'listen', ref: p.id, title: p.label, task: p.task || null, side: s[0],
-        placeholder: 'Anything about take ' + s[0] + ' in your words: "the whistle is off key", "the genre does not fit". Mark this moment adds the time.' });
-      nb.style.gridColumn = '2';
-      row.appendChild(nb);
-      card.appendChild(row);
+    var rounds = [], by = {};
+    shown.forEach(function (p) { if (!by[p.round]) { by[p.round] = []; rounds.push(p.round); } by[p.round].push(p); });
+    rounds.forEach(function (name, i) {
+      var list = by[name];
+      var d = el('details', 'ls-round');
+      d.dataset.round = name;
+      d.open = openRounds ? Boolean(openRounds[name]) : i === 0;
+      var s = el('summary');
+      s.appendChild(el('span', 'ls-rtitle', name));
+      var newest = list.reduce(function (m, p) { return p.made && p.made > m ? p.made : m; }, '');
+      s.appendChild(el('span', 'ls-rmeta', list.length + (list.length === 1 ? ' pair' : ' pairs') + (newest ? ' · ' + when(newest) : '')));
+      var ids = list.filter(function (p) { return !p.dismissed; }).map(function (p) { return p.id; });
+      if (ids.length) s.appendChild(btn('Dismiss round', 'ls-quiet', function (e) { e.preventDefault(); dismiss(ids); }));
+      d.appendChild(s);
+      if (list[0].says) d.appendChild(el('p', 'ls-rsays', list[0].says));
+      var rows = el('div', 'ls-rows');
+      // Players are only made when a round is opened, so 245 pairs never load at once.
+      function fill() { if (!rows.childElementCount) list.forEach(function (p) { rows.appendChild(row(p)); }); }
+      if (d.open) fill();
+      d.addEventListener('toggle', function () { if (d.open) fill(); });
+      d.appendChild(rows);
+      wrap.appendChild(d);
     });
-    var pick = el('div', 'ls-pick');
-    pick.appendChild(el('span', 'ls-label', 'Better (optional)'));
-    [['a', 'A'], ['b', 'B'], ['same', 'Same']].forEach(function (o) {
-      var b = el('button', null, o[1]);
-      b.addEventListener('click', function () { vote.prefer = o[0]; pick.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); ready(); });
-      pick.appendChild(b);
-    });
-    card.appendChild(pick);
-    function move(by) {
-      document.querySelectorAll('audio, video').forEach(function (o) { o.pause(); });
-      at = Math.max(0, at + by); show(); window.scrollTo(0, 0);
-    }
-    send.addEventListener('click', function () {
-      // A note written but not sent goes as you leave.
-      card.querySelectorAll('.mn-box').forEach(function (b) { if (b.pending()) b.querySelector('.mn-send').click(); });
-      if (!said()) return move(1);
-      // A grade or tag without a pick is sent as "same"; the server needs one.
-      if (!vote.prefer) vote.prefer = 'same';
-      send.disabled = true;
-      fetch('/api/listen/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(vote) })
-        .then(function (r) { if (!r.ok) throw new Error(); p.voted = true; move(1); })
-        .catch(function () { send.disabled = false; send.textContent = 'Try again'; });
-    });
-    var nav = el('div', 'ls-nav');
-    var back = el('button', 'ls-back', 'Back');
-    back.disabled = at === 0;
-    back.addEventListener('click', function () { move(-1); });
-    nav.appendChild(back);
-    nav.appendChild(send);
-    nav.appendChild(el('span', 'ls-hint', 'Nothing has to be picked. Next just moves on.'));
-    card.appendChild(nav);
-    wrap.appendChild(card);
+    openRounds = openRounds || {};
   }
   load();
-  // Audio playing holds the page's live reload.
+  // Audio playing or a note being written holds the page's live reload.
   window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('audio, video'), function (v) { return !v.paused; })
     || Array.prototype.some.call(document.querySelectorAll('textarea'), function (t) { return t.value.trim(); }); };
 })();
 </script>
 </body>
-</html>

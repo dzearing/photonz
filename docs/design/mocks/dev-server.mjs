@@ -282,6 +282,12 @@ async function serveListening(req, res, url) {
     try { pairs = JSON.parse(await readFile(join(LISTEN, 'pairs.json'), 'utf8')); } catch {}
     try { votes = (await readFile(join(LISTEN, 'votes.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch {}
     const voted = new Set(votes.map((v) => v.pair));
+    // Pairs the user put away ("Dismiss" on the page, 2026-12-04: "245 takes,
+    // i can't listen and rate them all"): kept, never shown by default.
+    let dismissed = {};
+    try { dismissed = JSON.parse(await readFile(join(LISTEN, 'dismissed.json'), 'utf8')).pairs || {}; } catch {}
+    let noted = new Set();
+    try { noted = new Set((await readFile(join(LISTEN, 'notes.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l).ref; } catch { return null; } })); } catch {}
     // `says` is what changed in the round and, for a pair, what to listen for; never which side is which.
     // A side with `video` plays the take under the picture it was made for (reel lab rounds).
     const says = pairs.rounds || {};
@@ -291,12 +297,29 @@ async function serveListening(req, res, url) {
     const madeAt = (f) => { try { return statSync(join(LISTEN, 'audio', f)).mtimeMs; } catch { return 0; } };
     const list = (pairs.pairs || []).map((p, i) => ({ id: p.id, round: p.round || pairs.round, says: says[p.round || pairs.round] || null,
       pairSays: p.says || null, label: p.label, task: p.task || pairs.task || null, a: p.a.video || p.a.audio, b: p.b.video || p.b.audio,
-      video: Boolean(p.a.video && p.b.video), voted: voted.has(p.id),
+      video: Boolean(p.a.video && p.b.video), voted: voted.has(p.id), dismissed: Boolean(dismissed[p.id]), noted: noted.has(p.id), kind: p.kind || 'compare',
       made: Math.max(madeAt(p.a.video || p.a.audio), madeAt(p.b.video || p.b.audio)), i }));
     const roundAt = {};
     for (const p of list) roundAt[p.round] = Math.max(roundAt[p.round] || 0, p.made);
     list.sort((x, y) => (roundAt[y.round] - roundAt[x.round]) || (x.i - y.i));
     return json(200, list.map(({ i, made, ...p }) => ({ ...p, made: made ? new Date(made).toISOString() : null })));
+  }
+  // Put pairs away, or bring them back: {"ids": [...], "undo": false}.
+  if (url === '/api/listen/dismiss' && req.method === 'POST') {
+    let body = '';
+    for await (const c of req) body += c;
+    let v;
+    try { v = JSON.parse(body || '{}'); } catch { return json(400, { error: 'bad json' }); }
+    const ids = Array.isArray(v.ids) ? v.ids.filter((x) => typeof x === 'string' && x.length < 300) : [];
+    if (!ids.length) return json(400, { error: 'ids required' });
+    const file = join(LISTEN, 'dismissed.json');
+    let d = { pairs: {} };
+    try { d = JSON.parse(await readFile(file, 'utf8')); d.pairs = d.pairs || {}; } catch {}
+    const now = new Date().toISOString();
+    for (const id of ids) { if (v.undo) delete d.pairs[id]; else d.pairs[id] = now; }
+    const { writeFile } = await import('node:fs/promises');
+    await writeFile(file, JSON.stringify(d, null, 1) + '\n');
+    return json(200, { count: Object.keys(d.pairs).length });
   }
   if (url === '/api/listen/vote' && req.method === 'POST') {
     let body = '';
@@ -401,7 +424,17 @@ async function serveFeedback(req, res) {
   await appendFile(join(QUEUE_DIR, 'listening', 'notes.jsonl'), JSON.stringify(line) + '\n');
   if (line.task) {
     const what = `${line.where === 'listen' ? 'Listen round' : 'Reel'} "${line.title || line.ref}"${line.side ? `, take ${line.side}` : ''}`;
-    execFile('node', [join(QUEUE_DIR, 'bin', 'queue.mjs'), 'log', line.task, `USER NOTE on ${what}: ${line.text}`], { cwd: join(QUEUE_DIR, '..') }, () => {});
+    const q = join(QUEUE_DIR, 'bin', 'queue.mjs');
+    const cwd = join(QUEUE_DIR, '..');
+    execFile('node', [q, 'log', line.task, `USER NOTE on ${what}: ${line.text}`], { cwd }, () => {
+      // A Listen note sends its task round again, even a finished one (the
+      // user, 2026-12-04: "The feedback should send another hillclimb on
+      // that"). Its next round is refused until a measure of the noted
+      // problem improves (queue/bin/listen.mjs gate).
+      if (line.where === 'listen' && line.taskOpen === false) {
+        execFile('node', [q, 'status', line.task, 'pending', `reopened by a Listen note: climb on "${line.text.slice(0, 120)}", measured, before any new round`], { cwd }, () => {});
+      }
+    });
   }
   res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
   return res.end(JSON.stringify(line));
@@ -413,7 +446,7 @@ const server = http.createServer(async (req, res) => {
   // <video> can seek and Safari will play at all.
   if (url === '/api/reels' || url.startsWith('/reels/')) return serveReels(req, res, url);
   if (url === '/api/media-note' && req.method === 'POST') return serveFeedback(req, res);
-  if (url === '/api/listen' || url === '/api/listen/vote' || url.startsWith('/listen/')) return serveListening(req, res, url);
+  if (url === '/api/listen' || url === '/api/listen/vote' || url === '/api/listen/dismiss' || url.startsWith('/listen/')) return serveListening(req, res, url);
   if (url.startsWith('/api/')) return handleApi(req, res, url);
   const bundle = url === '/shared/photonz-ds.css' ? 'css'
     : url === '/shared/photonz-ds.js' ? 'js' : null;
