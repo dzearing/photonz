@@ -1,0 +1,119 @@
+{
+  "understanding": {
+    "for": "People who have not started (or have dropped) Duolingo, seeing it as a short sound-on brand reel on the web or in a social feed, 16:9.",
+    "message": "One small, playful lesson is enough to light a streak, and every streak starts at one.",
+    "feel": "Warm and a little competitive: 'I could do that today, and I want my flame lit.'",
+    "implied": [
+      "'Us' is the Duolingo team or someone making a reel about it: every capture is Duolingo's own site and web app, so I use its real screens, its owl, its words and its wordmark, and draw nothing new in its name.",
+      "It is a sizzle reel, not a tutorial: the materials run as one lesson's emotional arc (pick, praise, streak, reward, come back), so the film should sell the feeling of that loop, not explain menus.",
+      "16:9 landscape: every still is a 3840x2160 desktop web capture and the home scroll is 1920x1080; the lesson recordings are 1540x1080, so they ride as framed cards on a backdrop, never between black bars.",
+      "30 s: the ask names ten moments; a 15 s reel could hold three, 60 s would pad them. 30 s fits three heroes plus a build.",
+      "The story is one Spanish lesson: the cat question answers 'gato', the sentence is 'mi maleta', so every lesson beat agrees with itself.",
+      "Not everything named makes the cut: the home page and course grid are marketing pages, not the product doing something; match pairs and 'mom' repeat the cat pick; quests is a bar filling that the chest says better."
+    ],
+    "unknowns": [
+      "Where it plays: assumed web and social, sound on, 16:9. A vertical cut would reframe every beat around the centre column.",
+      "Whether they want a call to action like a URL or store badges: assumed none; the end card is the wordmark and the app's own 'Come back tomorrow.'",
+      "Brand rules for music: assumed original, bright and playful, made with make_music, not anything of Duolingo's own."
+    ]
+  },
+  "form": {
+    "length": "30",
+    "aspect": "16:9 (1920x1080)",
+    "sound": "make_music, 30 s, about 120 bpm (a bar every 2 s), peakSeconds 21.75: 'bright playful pizzicato strings, marimba, ukulele, handclaps and glockenspiel, a light quiet open that builds with a riser, one warm big hit, then a gentle fall'. Recordings muted (volumeDB -96). Two sound effects only, made from the song: a sparkle burst on the chest opening (about 5 dB under) and a warm whoosh-ignite on the reveal hit (about 2 dB over).",
+    "shape": "The measured 30 s shape: hook 0 to 2.5, build 2.5 to 17, peak 17 to 21, dip 21 to 21.75, reveal 21.75 to 25.5, end card 25.5 to 30. It serves the message because the film is a climb of numbers (progress bar, 6 in a row, 10 in a row, 15 XP, 5 gems, then 7, 14, 30, 50 days) that gets bigger and faster to the peak, then drops in the dip to the smallest number of all, a grey 0, and the reveal turns it into a lit 1. The busiest stretch is the ambition; the quietest moment is where the habit actually begins."
+  },
+  "idea": "Every streak starts at one: the reel climbs through the lesson's ever bigger numbers to 'Unstoppable', then falls to a 0 and lets the flame light it into a 1. I weighed two others. (a) One lesson from blank to finished, picking Spanish on the course grid through to lesson complete: true to the materials but it is a walkthrough, and it ends on a scorecard rather than a feeling. (b) The progress bar as a single object that fills through every scene and becomes the flame: elegant, but the bar is only in three captures and leaves the chest, the streak goal and the campfire with nothing to carry. The numbers idea uses what is actually in nearly every capture (the app speaks in counts), gives the peak the product's own words (Good, Great, Incredible, Unstoppable from the streak goal screen) and makes the withheld hero, the flame lighting 0 to 1, the natural answer instead of a bolted-on finale. The progress bar still appears, as the shape the first match cut is built on.",
+  "beats": [
+    {
+      "seconds": "0-2.5",
+      "shows": "Hook. s05-lesson-which-is-cat rebuilt as pieces: the three answer cards (purple cat 'gato', papa 'papá', water bottle 'agua') and the real question line 'Which one of these is \"cat\"?'. Top bar, hearts, Skip and Check simplified away.",
+      "moves": "compose_shot fan on the three cards, lasting 2.5, so frame 1 is the cards filling the frame and turning in space. run_command click_it on the 'gato' card with the playhead at 0.5: the glass pointer comes in, the press lands on the bar line at 2.0, the gato card springs up with its shadow, papá and agua dim back. Light on, angled from top left.",
+      "words": "None added; the real question is the line.",
+      "handover": "revealInside: the v03 recording (the same screen, gato already green) appears inside the pressed gato card's shape with set_mask maskedBy, then grows to fill the frame by 2.5.",
+      "why": "Frame 1 is the product's most readable moment, a picture quiz anyone gets in a second, and the viewer answers it along with the pointer. Revealing the result inside the card they chose makes the first right answer feel like it opens the film."
+    },
+    {
+      "seconds": "2.5-4.5",
+      "shows": "Build. v03-cat-pick-good-job from 0.0 to 2.0, framed floating on a light backdrop: gato card green, the 'Good job!' bar sliding up with its check, the green progress bar ticking forward at the top.",
+      "moves": "The recording plays; set_keys scale 100 to 104 across the beat; camera drifts slightly right.",
+      "words": "None; 'Good job!' is on screen.",
+      "handover": "match: the progress bar. v03 and v06 are the same 1540x1080 layout, so the bar sits at the same place and size at the cut; key both cards to the same frame and cut on the beat at 4.5, so the bar alone jumps from a short green fill to a long gold one with '6 IN A ROW' over it.",
+      "why": "The first number of the climb, and the praise is the product's own. The match on the bar shows time passing in one cut, which a slideshow would need three slides for."
+    },
+    {
+      "seconds": "4.5-6.5",
+      "shows": "Build. v06-tap-words-amazing from 0.3 to 2.3: the word tiles 'my' and 'suitcase' fly up into the answer line under the 'mi maleta' speech bubble, then the green 'Amazing!' bar.",
+      "moves": "Recording plays; run_command punch_in on the gold '6 IN A ROW' label for the last 0.6 s; the card drifts left at a steady speed.",
+      "words": "None added; '6 IN A ROW' is the number of this beat, enlarged by the punch in.",
+      "handover": "continue: the card is travelling left as the beat ends; the next set enters already moving left at the same speed and eases out.",
+      "why": "Shows the second kind of exercise (building a sentence) so the lesson reads as varied play, and moves the count from 1 to 6."
+    },
+    {
+      "seconds": "6.5-9",
+      "shows": "Build. s08-ten-in-a-row rebuilt as pieces: Duo peeking up from the divider line and the bubble '10 in a row! You've learned so much!'. Continue button simplified away; the gold bar at about 90 percent kept at the top edge.",
+      "moves": "compose_shot macro on the bubble's words, lasting 2.5. Duo's piece keyed up from behind the divider (position y -120, Ease out back) as the set slides in from the right, so he pops up to say it.",
+      "words": "None added; the bubble says it.",
+      "handover": "assemble: at 8.5 run_command pull_apart on the s08 set so its pieces part in depth; cut at 9.0 to the s09 set already pulled apart, which put_back_together over the next second into Lesson Complete.",
+      "why": "Duo is the brand's character and this is his warmest line in the materials. Pulling one screen apart and assembling the next out of the pieces is a handover only these real screens can make."
+    },
+    {
+      "seconds": "9-11.5",
+      "shows": "Build. s09-lesson-complete rebuilt as pieces: Duo riding on the learner's raised hand, 'Lesson Complete!', the two stat cards 'TOTAL XP 15' and 'AMAZING 100%', the green CONTINUE button. 'Review lesson' simplified away.",
+      "moves": "Pieces settle together 9.0 to 10.0. compose_shot stack on the two stat cards, lasting 1.0 (camera rises past them). Then run_command click_it on CONTINUE with the playhead at 10.0: pointer comes in a new way, press lands at 11.5 on the bar line, the button springs and lights.",
+      "words": "None; '15' and '100%' are the numbers of this beat.",
+      "handover": "cutOnAction: the Continue press, and in the next shot its result: the chest.",
+      "why": "The lesson is done in under ten seconds of film, which is the point (it is short). The second click shows the person driving it, and the press is what the app really does next."
+    },
+    {
+      "seconds": "11.5-13.5",
+      "shows": "Build. v12-chest-gems from 0.0 to 2.0: the closed treasure chest, which bursts open spraying blue gems around 0.7 s, then 'You earned 5 gems!'.",
+      "moves": "Recording plays framed floating; punch_in on the chest as it opens; the gem burst lands on a beat (sparkle sound effect, about 5 dB under the music). Two props lifted from s02-home-anywhere's pieces (the blue gem and the gold crown, lit as solids) drift at depth beside the card.",
+      "words": "None; '5 gems' is on screen.",
+      "handover": "cut: a plain cut on the next beat; the reason is that the reward has landed and the next shot's leap carries the energy on.",
+      "why": "A reward the viewer can see open: the most toy-like moment, and the props come from Duolingo's own 3D world rather than generic shapes."
+    },
+    {
+      "seconds": "13.5-17",
+      "shows": "Build. v08-duo-leaps-to-score from 0.8 to 4.3: Duo leaping from one path node to the next as the grey stones turn into green check nodes.",
+      "moves": "Recording plays framed; camera follows Duo's arc with a slow push; for the last 0.5 s run_command punch_in on Duo hard enough that his green fills the frame.",
+      "words": "None.",
+      "handover": "zoomThrough: Duo's green fills the frame and that green is the ground the peak opens on.",
+      "why": "Turns finished lessons into forward motion along a path, the bridge from 'a lesson' to 'a habit'. Ends the build on the brand's green."
+    },
+    {
+      "seconds": "17-21",
+      "shows": "Peak. v10-streak-goal-climb from 0.0 to 2.6 slowed to fit 4 s (set_speed about 0.65), framed on the green: the streak goal calendar counting 7, 14, 30, 50 while the rows 'Good', 'Great', 'Incredible', 'Unstoppable' light in blue. Punched in on the number and the rows so the screen's flame art stays small.",
+      "moves": "17 to 19 one held camera rising with the count; 19 to 21 the one burst of the reel: a cut every half second between the number and its lit row. Each word card lands on a beat with slamIn by word, fromWeight thin, settling heavy.",
+      "words": "'Good.' (17.0) 'Great.' (18.0) 'Incredible.' (19.0) 'Unstoppable.' (20.0), one word a card, white, black weight, each in a different place round the card.",
+      "handover": "cut: a hard cut at 21.0 to near-white silence; the reason is the contrast itself, from the biggest number to the smallest.",
+      "why": "The ambition, in the product's own four words, and the fastest, loudest stretch. It sets up the drop the idea depends on."
+    },
+    {
+      "seconds": "21-21.75",
+      "shows": "Dip. v09-streak-flame-lights frozen on its first frame, punched in on the grey '0' alone; the flame drop above it is out of frame.",
+      "moves": "Almost still: a very slow push 100 to 102 percent. Colour grade cool and desaturated (add_color_grade, gradeTemperature low, gradeSaturation low). Music drops low, never silent.",
+      "words": "None.",
+      "handover": "light: on the music's big hit at 21.75 the grade turns warm and saturated as the flame ignites, and the scene changes under the light.",
+      "why": "The breath before the reveal, and the turn of the idea: after Unstoppable, zero."
+    },
+    {
+      "seconds": "21.75-25.5",
+      "shows": "Reveal. v09-streak-flame-lights plays from 0.0: the orange flame flares and flickers, 0 becomes 1, 'day streak' rises, the week row Tu ticks orange. Freeze on its last frame from about 25.0.",
+      "moves": "Camera pulls back from the number to show the flame above it (one pull back at the reveal), warm grade keyed in over 0.5 s, whoosh-ignite effect on the hit. Two held shots: the flame lighting, then the full streak card.",
+      "words": "'Every streak starts here.' at 23.5, maskReveal by line, heavy, set left of the flame, lands on a beat and drifts slightly while it holds.",
+      "handover": "carry: cut invisibly at 25.5 to s10-day-streak rebuilt as pieces (the same frame); the flame piece lifts off, shrinks and flies right while everything else falls away, landing in the campfire's place in the next shot.",
+      "why": "The number one hero, withheld until now: the flame is never shown lit before this moment. It answers the climb: the habit is not 50, it is 1."
+    },
+    {
+      "seconds": "25.5-30",
+      "shows": "End card. v13-come-back-tomorrow framed and held: Duo roasting by a campfire, the week row Tu ticked and W waiting. The duolingo wordmark lifted from s03-home-stay-motivated's header pieces (the brand's own artwork, in its own green), set at the left beside Duo, not centred.",
+      "moves": "The carried flame settles into the campfire by 26.0. Wordmark comes in at 26.0 with a short rise; the set breathes with a slow push 100 to 103 percent; the light swings a few degrees so the fire's shadow moves. Music's final hit at about 28.9, then about a second of quiet.",
+      "words": "Wordmark, then 'Come back tomorrow.' under it (the app's own line, shortened), one weight lighter.",
+      "handover": "none: the film ends.",
+      "why": "Ends on the product's own promise and its mark shown once, beside the fire the flame became, so the last image is the habit continuing rather than a logo slate."
+    }
+  ],
+  "pace": "The hook takes one shot with one click, so a stranger can answer the quiz with the pointer. The build (2.5 to 17) moves a shot every 2 to 2.5 s, roughly every bar, a little faster as the numbers grow, because it is a lesson's momentum and should feel quick and light. The peak is the busiest: four one-word cards a second apart and one burst of half-second cuts, because the streak goals are pure ambition. Then the film breaks: three quarters of a second of a grey 0 and low music, so the reveal hit lands in contrast, and the reveal holds two long shots because a flame lighting needs time to be felt. The end card holds 4 s on the campfire, quiet and slowing, because the message is about tomorrow, not about now.",
+  "ending": "The lit flame from the reveal flies into Duo's campfire on the 'Come back tomorrow' screen, the duolingo wordmark sits beside it with that one line, and the music falls away. It suits the message because the reel has argued that the streak is the product: the last thing seen is the fire still burning and an invitation to return, which is exactly the feeling a habit app wants to leave."
+}

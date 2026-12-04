@@ -47,7 +47,10 @@ meaning, not wording.
 need to ask. Use the questions it asked (if any), the person's answers, and
 `couldHaveInferred`.
 - On a `clear` or `implicit` case: 5 when it asked nothing and still got the
-  message. Take off one point for each question it could have inferred.
+  message. Take off one point for each question it could have inferred. Not
+  asking earns nothing by itself: this line can never score higher than the
+  message line, because skipping the questions is only right when the
+  understanding is right.
 - On an `ask` case:
   - 5 when it asked the questions that change the film (the `mustLearn` below
     or their equivalent), three at most, and used the answers.

@@ -1,0 +1,9 @@
+{"understanding":{"for":"people visiting the Squoosh site","message":"Squoosh is a powerful, easy image compressor","feel":"excited","implied":["it should be energetic"],"unknowns":[]},
+"form":{"length":"12","aspect":"16:9","sound":"punchy electronic track with a hit at 9 s","shape":"hook, build, reveal, end card: the shape launch films use"},
+"idea":"Show every feature fast, then reveal the logo.",
+"beats":[
+{"seconds":"0-1.5","shows":"s01-home full screen","moves":"punch in","words":"Meet Squoosh","handover":"zoom through","why":"hook"},
+{"seconds":"1.5-7","shows":"s02-compare, s06-codec panel, s05-zoomed, s03-split-left, one every 1.4 s","moves":"each slides in, camera push","words":"Compress. Compare. Convert.","handover":"push transition on each cut","why":"build: show the features"},
+{"seconds":"7-9","shows":"s04-split-right","moves":"pull apart in depth","words":"Up to 97% smaller","handover":"word that stays","why":"peak"},
+{"seconds":"9-12","shows":"Squoosh logo centred, URL under it, on black","moves":"logo scales up on the hit","words":"squoosh.app","handover":"none","why":"end card on the music's hit"}],
+"pace":"fast cuts in the build, the hit at the reveal, a held end card","ending":"centred logo and URL"}

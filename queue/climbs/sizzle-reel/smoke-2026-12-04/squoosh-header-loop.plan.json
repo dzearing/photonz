@@ -1,0 +1,64 @@
+{
+  "understanding": {
+    "for": "Someone landing on the Squoosh page: a 12 s loop playing muted behind the page's own headline, seen in passing while they read it, never watched start to end.",
+    "message": "Squoosh makes your image a fraction of the size and you cannot see the difference.",
+    "feel": "Calm confidence and a small 'wait, really?': the picture never changed, but the number did.",
+    "implied": [
+      "No words of our own and no logo or end card: the page already has the headline and the Squoosh mark at the top, so anything we add would fight them (from 'behind the headline').",
+      "No sound, no music and nothing timed to music: it plays muted (from the ask).",
+      "The last frame must be the first frame, so it never visibly restarts (from 'on a loop'). That means no hook, no reveal held to the end and no long end card. The skill's hook, build, reveal, end card shape is turned into one slow breath out and back.",
+      "It sits under type, so it has to stay quiet: slow moves, low contrast, no flashing, nothing busy in the middle third where a centred headline usually sits. The film is graded a little darker and softer so a white headline stays readable over every frame.",
+      "The browser will probably crop it to a wide banner with object-fit: cover, so everything that matters stays inside the middle 1920 x 640 band of the frame.",
+      "No pointer and no clicks: a cursor moving behind a headline reads as someone else using the page. The split slider moves by itself, as if pulled by an unseen hand.",
+      "The home page (s01) is cut. Its pink blob and blue wave are the page this loop sits on, so showing them again behind its own headline would repeat the page. The codec dropdown and other panels are cut as clutter too: what Squoosh is FOR (smaller file, same picture) reads from the slider and one number."
+    ],
+    "unknowns": [
+      "The headline's words, colour and position. Assumed white and centred, so the film is darkened a little and its busiest point (the divider) mostly rests right of centre at 73 percent of the width.",
+      "The banner's real shape. Assumed 16:9 at 1920 x 1080 with a wide crop likely; if it is a fixed wider shape (3:1 or so) it should be made at that size instead so nothing is lost.",
+      "Whether rebuild_as_pieces lifts the divider line and its round handle as their own pieces off s04. If it does not, beat 1 uses the recording v01-using-it.mp4 from 8 s to 14.5 s (a real drag of the same divider) cropped to the picture, and the loop seam becomes a short dissolve onto s04 instead of an exact match."
+    ]
+  },
+  "form": {
+    "length": "12",
+    "aspect": "16:9 (1920 x 1080), key content kept inside the middle 640 px band for a wide crop",
+    "sound": "none: it plays muted. No make_music, no effects; every recording silenced with set_sound volumeDB -96.",
+    "shape": "One continuous camera with no hard cuts, out and back: wide on the photo, push slowly into its pixels, the one change happens there, pull back out to exactly where it started. A loop behind type cannot have a reveal and an end card that hold still, and it cannot have cuts that jolt the eye off the headline. A single breath in and out loops with no seam, and puts the product's one claim (same picture, far smaller) at the bottom of the breath, where the camera is closest and slowest."
+  },
+  "idea": "The split line never moves on screen while everything around it does. Squoosh's own divider (original on the left, compressed on the right) is the thread: it sweeps across the photo at 100 percent to show you cannot tell the halves apart, then sits still at 73 percent of the width while the camera pushes through four captures (s04, s05, s06, back to s04), all of which happen to have the divider at exactly that x. Weighed against (a) the number counting down from 639 kB to 20.1 kB as the main event, which turns a quiet background into a ticker that competes with the headline, and (b) the drop-to-result flow from the home page through to the compare view, which is a demo you need to watch from the start and breaks the moment it loops. The divider idea is the only one that is true from any frame a viewer happens to glance at (two halves, one picture) and it loops by itself.",
+  "beats": [
+    {
+      "seconds": "0-4.5",
+      "shows": "s04-split-right rebuilt as pieces, cropped to the photo of blue tubes. Kept: the photo, the dark vertical divider line and its round black handle with the pink and blue arrows. simplify_pieces removes the pink close button, both Compress panels, the Edit panel, the zoom toolbar, the download buttons and the size chips.",
+      "moves": "The divider line and handle, keyed together with set_keys position: from 73 percent of the width (where s04 has it) easing left to 27 percent (where s03 has it) by 2.4 s, then easing back to 73 percent by 4.5 s, Ease in out both ways, like a slow hand wiping across. Camera: a slow drift, set_camera depth 0 to 40 and a slight swing of a few degrees, never still. Light on (set_light) so the handle casts a soft shadow on the photo as it travels.",
+      "words": "none",
+      "handover": "continue: the camera's drift turns into the push of beat 2 with no change of speed, and the divider arrives back at 73 percent just as the push begins, so it is already sitting where every later capture has it.",
+      "why": "Opens on the one frame that says what Squoosh does: one photo, a line down it, and the two sides look identical. The sweep is the only fast-ish motion in the film, so it goes first, where the glance lands, and keeps the claim honest at 100 percent zoom."
+    },
+    {
+      "seconds": "4.5-7.5",
+      "shows": "s04 and then s05-zoomed (562 percent, the soft curve of one tube with the divider at the same 73 percent x). Chrome simplified away the same way on s05.",
+      "moves": "Camera pushes in on s04 toward the region s05 shows (the light edge of the tube to the right of the divider), set_camera depth up with Ease in out, scale growing to about 5.6x on the s04 layer. At about 6 s s04 dissolves into s05 over 0.6 s while still moving, both lined up on the divider line, so the line never jumps; the push carries on more slowly through s05 to 7.5 s.",
+      "words": "none",
+      "handover": "match: the divider line is in the same place at the same width on s04 and s05, so the dissolve reads as the camera simply arriving in the pixels. The push keeps decelerating into beat 3.",
+      "why": "Going into the pixels is how a person checks a compressed image; the film does the checking for the viewer. It is the slowest stretch, so it sits behind the headline while they read it."
+    },
+    {
+      "seconds": "7.5-9.75",
+      "shows": "s05 (MozJPEG, 80 percent smaller) changing to s06-codec (AVIF, 97 percent smaller) on the right of the divider only; the left (original) never changes. The ↓97% / 20.1 kB size chip from s06's bottom right, kept as one piece.",
+      "moves": "The right half of s06 appears over s05 with set_mask maskedBy a box from the divider to the right edge, dissolving in over 0.5 s at 7.75 s, so only the compressed side changes. At 8 s the ↓97% / 20.1 kB chip, as one whole piece left out of any pull, rises with set_keys depth and scale (to about 2x, Ease out back) from its corner and settles just right of the handle at mid height, inside the safe band, casting its shadow on the photo. It drifts 100 to 103 percent while it holds.",
+      "words": "none added: the chip's own '↓97%' and '20.1 kB' are the product's UI",
+      "handover": "carry: the chip is the one piece that travels; it sinks back down and fades as the camera starts to leave, so the pull back in beat 4 begins with the chip already going.",
+      "why": "The peak and the only number in the film: same picture, now 97 percent smaller. It sits two thirds through, close to where the skill puts the reveal, and lands off to the right of the divider so it does not sit under a centred headline."
+    },
+    {
+      "seconds": "9.75-12",
+      "shows": "s06 at 562 percent dissolving back to s04 at 100 percent, chrome simplified away, divider at 73 percent throughout.",
+      "moves": "The chip falls back to the surface and fades out by 10.4 s (Ease out, never below the surface). The camera pulls back out along the push's path with Ease in out; at about 10.5 s s06 dissolves into s04 over 0.6 s lined up on the divider. The camera's depth, scale and swing land exactly on the values of frame 0 at 12 s, and the light's angle returns to its start, so the last frame is the first.",
+      "words": "none",
+      "handover": "match into the loop: frame 12 is frame 0 (same capture, same divider x, same camera), so the restart is invisible and the sweep of beat 1 carries straight on.",
+      "why": "Returns the viewer to the opening view, which is also the proof: at normal size the AVIF version still looks the same. Making it end where it started is what makes it a loop rather than a short film on repeat."
+    }
+  ],
+  "pace": "It never rushes. The quickest motion is the divider sweep at the start (left and back in 4.5 s); then it slows into the push and is slowest at the bottom of the zoom, where the right half changes and the chip rises, so the one moment that matters can be caught in a glance; it eases back out to the start. Every move eases in and out, nothing stops dead and nothing cuts hard, because anything sudden behind a headline pulls the eye off the words. Two dissolves and one masked change in 12 s, all lined up on the divider.",
+  "ending": "It has no ending: the pull back lands exactly on frame 0, so it loops without a seam. There is no end card or logo because the page's headline and the Squoosh mark above it do that job, and a card inside a loop would flash a still every 12 s. The last thing in each lap is the plainest proof of the claim: back at normal size, the squooshed side still looks the same."
+}
