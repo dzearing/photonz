@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 1,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T14:54:34.457Z",
-  "updated": "2026-12-04T14:54:35.579Z",
+  "updated": "2026-12-04T16:59:03.552Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04, on the reel 'glass pane beside the designer references': 'The mouse cursor leans in when it clicks, and the thing that's clicking on reacts, it kind of jumps off the screen, and maybe other things disappear. When the thing it clicks bounces up, it does it naturally, and it casts a shadow onto the surface. The cursor also playfully dances around naturally, making it feel more tailored and custom rather than plain and cookie cutter. Ours in comparison is very very vanilla. It just simply turns. It has a cursor that looks similar, but ... the UI is very far away. The cursor doesn't actually lean in. The elements don't pop off the screen playfully. It just feels like an effect that a kid made.'\n\nChecked at 6 fps by the intake window: reference = Image Creator cards lift off a pink glass panel one at a time with shadows, the others vanish, the pointer weaves over the cards, the camera is close (the panel fills the frame). Ours = the Photonz window turned, two thirds of it an empty white canvas, the UI small in the side panel, the pointer gliding to the send button with no visible lean, nothing reacts.\n\nBuilt (done): the product-shot pointer (product-shots-that-look-rendered-ui-as-physical) claims squash, lean and shadow closing; the user does not see a lean here, so measure whether it is too small or lost at this framing. Rebuild as Pieces and Pull Apart give the pieces; the scene light gives cast shadows. Related, keep apart: pieces-lifted-from-an-app-move-like-real-things (seq 100, object motions such as a deck dealt or a drawer sliding), re-mocking-the-app-for-an-ad-hero-compositions-t (framing per shot). Traps: no stored paths; the dance is a general technique driven by the pieces on screen and the beats.",
@@ -30,6 +30,48 @@
     {
       "t": "2026-12-04T14:54:35.578Z",
       "note": "seq 335 -> 1"
+    },
+    {
+      "t": "2026-12-04T15:33:28.510Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T16:58:22.897Z",
+      "note": "Reproduced first (reel frames at 12 and 15 fps): reference = pointer weaves over the cards with 2-3 direction changes/s, swings ~20 deg at the press, cards lift with a shadow ~3% of the frame, the others shrink and vanish within ~0.2 s, button ~1/6 of the frame wide, pointer 10-22% of the frame tall. Ours (glass pane reel right side) = one straight glide to a send button ~2% of the frame wide, a 22 deg rotationX tip that is invisible at that size, nothing lifts, nothing else changes."
+    },
+    {
+      "t": "2026-12-04T16:58:22.977Z",
+      "note": "Adversarial review before building: a Premiere/Motion user would key this by hand in a dozen keys; one step that leaves ordinary keys beats it. Risks: zooming a 1x capture goes soft (growth capped at 4.5x); neighbours far off screen must not vanish (a later click would press nothing, which the first reel did); the pointer path must come from what is on screen, never a stored path (PointerDance plans hovers over the pieces seen at the press, seeded per piece and moment)."
+    },
+    {
+      "t": "2026-12-04T16:58:23.059Z",
+      "note": "Chose vanish as the default for the neighbours over dim because the reference's cards vanish and the user named it ('maybe other things disappear'); dim, drop and stay are one option away (agents: neighbours). Chose Layer menu + the piece's right-click beside Pull Out over a Sequence menu because there is no Sequence menu and it acts on the picked piece. Chose a 24% frame share (the reference's button is ~16% wide, its cards ~17%)."
+    },
+    {
+      "t": "2026-12-04T16:58:23.140Z",
+      "note": "Bugs found and fixed on the way, each seen in a reel: (1) words lying only on a card's own fill resolved to the words, so the camera zoomed 4.5x onto a label; now the card. (2) a lift inside a grown set was grown with it, so words ballooned to twice their size; the lift is now divided by the growth above it. (3) neighbours off screen vanished, so a second click pressed an invisible button; only pieces in the frame at the press step back. (4) hover beat-snapping was seed-dependent; now the nearest beat that fits each hover's window."
+    },
+    {
+      "t": "2026-12-04T16:58:23.220Z",
+      "note": "Pictures looked at: walk captures 1-the-card-s-menu (Click It row under Pull Out), 1-on-its-way-in (camera in, pointer between cards), 3-popped (card lifted larger over the heading, soft shadow on the card below, that card shrinking, pointer pressing with its ring, Depth keys on the timeline), 4-settled (card below gone), 5-undone (one undo restores all); reel press close-ups 3.85-4.7 s (pointer swings round, Add Captions grows with a shadow under it, Safe areas fades then gone); side-by-side contact sheet."
+    },
+    {
+      "t": "2026-12-04T16:58:23.302Z",
+      "note": "left rough, not filed: the set stays flat during Click It (the reference panel is tilted glass), combine with Compose Shot/Glass by hand for now; 1x captures go soft when grown 4x; the camera shows the backdrop past the screenshot's edge for pieces near it; the selection outline looked flat-sized on the lifted card in 3-popped (not reproduced further)."
+    },
+    {
+      "t": "2026-12-04T16:58:23.384Z",
+      "note": "owns these walks: click-it-walk, a-pointer-clicks-where-you-right-click-walk"
+    },
+    {
+      "t": "2026-12-04T16:59:03.550Z",
+      "note": "Click It shipped (af28bbb80): right-click a piece of a rebuilt screen in a video, Layer > Click It, or run_command click_it, and from the playhead the camera moves in (piece ~24% of the frame), the pointer comes in by its own way over the pieces on screen (hovers, overshoot, on the beat), turns 18 deg and tips 30 at the press, the piece springs forward with the scene light's shadow, and the in-frame pieces like it vanish/dim/drop. Measured against the Designer reference's ranges (ClickPerformanceBar): a plain glide fails on path, lift and neighbours; Click It reads 2.2 direction changes/s, 18 deg turn, 18% squash, 11% lift, 35% overshoot settling in 410 ms, shadow 5% of the frame, neighbours gone from 90 ms. Verified: 11 new unit tests, full Scripts/test.sh green, click-it-walk green at Next defaults with 7 real captures (pointer on the card's right-click row), pointer walk green. Reels: 'Click It on a rebuilt editor' and the private side by side with the reference and the before. Skill uses click_it for every click. Audit queue/audits/2026-12-04-a-click-is-a-performance-the-pointer-dances-and.json."
     }
-  ]
+  ],
+  "started": "2026-12-04T15:33:28.509Z",
+  "walks": [
+    "click-it-walk",
+    "a-pointer-clicks-where-you-right-click-walk"
+  ],
+  "completed": "2026-12-04T16:59:03.551Z"
 }
