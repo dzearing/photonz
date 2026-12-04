@@ -408,6 +408,8 @@ struct EveryMenuCommandHasANameTests {
         "\"New 3D Extrusion\"": .new3DExtrusion,
         "\"Delete\"": .deleteLayer,
         "operation.title": .combineShapes,
+        // Compose Shot's rows, one per composition (`ShotComposition.swift`).
+        "composition.title": .composeShot,
         "editorState.turnIntoPathMenuItem(id: id)": .turnIntoPath,
         "\"Rename\"": .renameLayer,
         "OriginalSpaceCopy.menuEdit": .editOriginal,
@@ -539,6 +541,7 @@ struct EveryMenuCommandHasANameTests {
         case .flipVertical: "FlipAxis.vertical.title"
         case .centerOnArtboard: "CenterOnArtboard.title"
         case .combineShapes: "PathCombine.menuItem"
+        case .composeShot: "ComposeShot.title"
         case .union: "PathCombine.unionTitle"
         case .outlineStroke: "OutlineStroke.title"
         case .stackSelection: "LayersPanelHeader.MenuRow.stackTitle"

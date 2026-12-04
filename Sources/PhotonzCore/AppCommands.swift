@@ -224,6 +224,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case rebuildAsPieces = "rebuild_as_pieces"
     case pullApart = "pull_apart"
     case pullOut = "pull_out"
+    case composeShot = "compose_shot"
     case putBackTogether = "put_back_together"
     case simplifyPieces = "simplify_pieces"
     case turnIntoText = "turn_into_text"
@@ -944,6 +945,14 @@ public enum AppCommandTable {
                  picks: [.playhead, .layers]),
             make(.pullOut, RebuildAsPieces.pullOutTitle, layer, .layers,
                  needs: "a piece of a set picked (a card, a panel, a button)", picks: [.playhead, .layers]),
+            make(.composeShot, ComposeShot.title, layer, .layers,
+                 needs: "a piece of a rebuilt set picked (a card, a button), or the set",
+                 picks: [.playhead, .layers],
+                 options: [.init("composition", .choice(ShotComposition.allCases.map(\.rawValue)),
+                                 "How the shot re-composes the screen: "
+                                     + ShotComposition.allCases.map { "\($0.rawValue), \($0.summary)" }
+                                     .joined(separator: "; "),
+                                 required: true)]),
             make(.putBackTogether, RebuildAsPieces.putBackTitle, layer, .layers,
                  needs: "a group pulled apart picked", picks: [.playhead, .layers]),
             make(.simplifyPieces, RebuildAsPieces.simplifyTitle, layer, .layers,

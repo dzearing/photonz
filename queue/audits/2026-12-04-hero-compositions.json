@@ -1,0 +1,33 @@
+{
+  "feature": "Compose Shot: a rebuilt screen re-composed for each shot",
+  "epic": "video-sizzle",
+  "summary": "A rebuilt screen can now be re-composed for one shot of a film in one step, nine different ways (Hero, Spotlight, Macro, Stack, Fan, Line Up, Flat Lay, Room for a Title, Turntable), each keeping only what the shot needs and moving its own camera afterwards. Before, every shot was the same pulled-apart, tilted window.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Start from any screenshot: Layer > Rebuild as Pieces. The walk is Scripts/playtest/compose-shot-walk.json; the reel was filmed on the probe with Scripts/pieces/compose-reel.mjs from the Photonz reel's own three captures.",
+  "switched": {},
+  "try": [
+    { "do": "Open a screenshot of an app and choose Layer > Rebuild as Pieces.", "shot": "2026-12-04-compose-shot-0-rebuilt-sc.png" },
+    { "do": "Pick one card in the Layers list, then choose Layer > Compose Shot > Hero.", "shot": "2026-12-04-compose-shot-1-hero-sc.png" },
+    { "do": "Undo, then right-click the same card and choose Compose Shot > Spotlight.", "shot": "2026-12-04-compose-shot-2-spotlight-sc.png" },
+    { "do": "Undo and try Compose Shot > Stack, then Fan.", "shot": "2026-12-04-compose-shot-4-stack-sc.png" },
+    { "do": "Undo and try Compose Shot > Flat Lay.", "shot": "2026-12-04-compose-shot-7-flat-lay-sc.png" },
+    { "do": "In a video, put the playhead where a shot starts and choose a composition: press Space to watch the pieces move into place and the camera move after them." },
+    { "do": "Watch the Compose Shot reel on the Reels page: nine shots in 40 seconds from the Photonz reel's three captures.", "shot": "2026-12-04-compose-shot-reel-sheet.png" }
+  ],
+  "evaluate": [
+    "Does each of the nine look like a shot a designer composed, rather than a variation of one move?",
+    "Flat Lay (0 to 4 s) and Room for a Title (18 to 22 s) on the reel: is that the bar the others should reach?",
+    "Is Compose Shot under the Layer menu and the right-click menu where you would look for it, or would you rather pick a composition per clip on the timeline?",
+    "Is about 4.4 seconds a shot (0.9 s to restage, 3 s of camera) the right pace for a launch film?",
+    "Are the names clear: Hero, Spotlight, Macro, Stack, Fan, Line Up, Flat Lay, Room for a Title, Turntable?"
+  ],
+  "rough": [
+    "Macro on a real rebuilt clip framed an empty stretch of the redline panel: the 16 s frame is a solid dark mass (2026-12-04-compose-shot-reel-macro-and-hero.png). The same shot on a synthetic screen frames the words, so it is something about a rebuilt clip in a video; it is open on this task.",
+    "Hero and Turntable on the stems capture chose the tall inspector column: it holds the most words and controls, so the automatic choice took it, and a tall narrow panel makes a small hero. An agent should name the piece; the skill now says so. Open on this task.",
+    "Fan and Line Up on whole-window captures fan out tool bar strips and button chips that read as clutter: small cards count as cards. Open on this task.",
+    "Stacking order cannot be keyed, so in Stack a small card drawn later in the screen (the Reset button) lands on top of a bigger card in front of it (2026-12-04-compose-shot-4-stack-sc.png).",
+    "The variety measure compares the Photonz reel take 1 (17 look-alike frames in a row at 2 grey levels) with this reel (at most 3 at 3 levels), but this reel's moving backdrop adds to every frame difference, so the gap is flattered. A fair rerun on a still backdrop is open on this task.",
+    "The Photonz reel itself is not recut with these yet: this reel uses its three captures but not its edit, music or end card. Open on this task.",
+    "Not built from the study (docs/design/shot-compositions.md): wall of states, split screen, before and after wipe, cursor-led journey, reveal from dark. Wall of states and the cursor-led journey are the strongest next ones.",
+    "No mock covers Compose Shot; it sits beside Pull Apart in the Layer menu and right-click menu by the placement contract's verbs-where-you-click rule (UX-PATTERNS placement contract)."
+  ]
+}

@@ -383,6 +383,8 @@ extension EditorState {
         case .rebuildAsPieces: if let id = selectedLayerID { rebuildAsPieces(id: id) }
         case .pullApart: pullApart()
         case .pullOut: pullOut()
+        case .composeShot:
+            if let kind = call.word("composition").flatMap(ShotComposition.init(rawValue:)) { composeShot(kind) }
         case .putBackTogether: putBackTogether()
         case .simplifyPieces: simplifyPieces()
         case .turnIntoText: turnIntoTextForSelection()
@@ -652,6 +654,11 @@ extension EditorState {
         case .rebuildAsPieces: return selectedLayerID.map { canRebuildAsPieces(id: $0) } ?? false
         case .pullApart: return canPullApart
         case .pullOut: return canPullOut
+        case .composeShot:
+            guard let kind = call.word("composition").flatMap(ShotComposition.init(rawValue:)) else {
+                return call.options.isEmpty && canComposeAnyShot
+            }
+            return canComposeShot(kind)
         case .putBackTogether: return canPutBackTogether
         case .simplifyPieces: return canSimplifyPieces
         case .turnIntoText: return canTurnIntoTextSelection

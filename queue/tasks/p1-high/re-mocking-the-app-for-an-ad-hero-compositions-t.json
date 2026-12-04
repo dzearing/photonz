@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T05:49:52.146Z",
-  "updated": "2026-12-04T05:50:00.513Z",
+  "updated": "2026-12-04T07:33:42.208Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04, on the Photonz reel take 1: 'I think your blow up the ui algorithm isn't great - it's super repetitive and doesn't really re-mock the ux in a way that is presentable like a sizzle reel ad. I want commercial grade ads that feel creative, novel, innovative, inspiring.'\n\nChecked on queue/reels/2026-12-04-the-photonz-reel-take-1-...mp4 at 2 fps: assembly 0 to 14.5 s and all three feature shots hold the same three-quarter tilted whole window with a title to the left. Built so far (done): Rebuild as Pieces (words as text, about 95 percent), Pull Apart (cards then rows peel forward), the lit scene, the pointer. Pending that helps: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70). Traps: no stored layouts for any one app (memory: no hardcoded generated content), compositions are general techniques over whatever pieces a screen has; do not just add more explode variants. The Photonz reel (the-photonz-reel-the-app-builds-itself-out-of-fl) is the first user.",
@@ -29,6 +29,46 @@
     {
       "t": "2026-12-04T05:50:00.512Z",
       "note": "seq 328.75 -> 2"
+    },
+    {
+      "t": "2026-12-04T06:27:01.197Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-04T07:33:41.672Z",
+      "note": "Study done: 17 ways launch films re-present a UI catalogued from the 20 cached reference films and their sheets, with what makes each read and what Photonz needs (docs/design/shot-compositions.md; frames stay private on this Mac). Take 1 and Pull Apart are the before."
+    },
+    {
+      "t": "2026-12-04T07:33:41.743Z",
+      "note": "Built: Compose Shot (ShotComposition.swift), nine compositions (hero, spotlight, macro, stack, fan, line_up, flat_lay, title_room, turntable) as one undo step from Layer > Compose Shot, the piece's right-click menu, and run_command compose_shot. Each keeps only what the shot needs (rest hidden, soft or out of focus), enlarges no picture past its own pixels (sharpScale, camera counted), lands kept pieces on the 8 grid, and keys its own camera move on the set after the pieces settle. 16 unit tests: sharpness in every composition before and after the camera, subject share (hero fills >= 60 per cent the long way), grid, words stay text, no two compositions alike (angle within 10 degrees and framing within 20 per cent), keyed and chained, nothing outside the set touched. Walk compose-shot-walk: all nine ran, 10 real window captures."
+    },
+    {
+      "t": "2026-12-04T07:33:41.816Z",
+      "note": "Chose keying the camera move on the set over the document camera because camera keys hold past the shot and would carry into the next clip. Chose the card with the most words and controls (cards over 30 per cent of the screen counted down) over the biggest card as the automatic subject, because reel take 1 of this work framed an empty inspector column in Hero, Stack and Spotlight."
+    },
+    {
+      "t": "2026-12-04T07:33:41.887Z",
+      "note": "Reel: Scripts/pieces/compose-reel.mjs filmed the Photonz reel's three captures (editor, redline, stems), three compositions each, 40 s, on the Reels page. Variety measured at 2 fps (mean grey step at 64x36): Photonz reel take 1 longest look-alike run 17 frames at <2.0 (fails); compose reel 1 at <2.0, 3 at <3.0. Caveat: the compose reel's moving Liquid Gradient backdrop inflates every step, so this is not yet a fair pass. Pictures looked at: both 2 fps sheets, the 16 s macro and 33 s hero frames, the stack capture. Flat Lay and Room for a Title read well; Macro on the redline clip is a solid dark frame; Hero and Turntable on stems chose the tall inspector column; Fan and Line Up on whole windows fan tool bar strips."
+    },
+    {
+      "t": "2026-12-04T07:33:41.961Z",
+      "note": "Skill: plugin/skills/photonz/SKILL.md step 3 now tells an agent to re-compose per shot with compose_shot, which composition suits which feature, and to write the reason in the storyboard's why."
+    },
+    {
+      "t": "2026-12-04T07:33:42.032Z",
+      "note": "Still open on this task (not closing it): (1) Macro on a real rebuilt clip frames an empty stretch (passes on a synthetic screen, so look at the clip's set coordinates in a video); (2) automatic subject and card choice on whole-window captures (small chips and strips count as cards; tall panels make small heroes); (3) the variety bar measured fairly, both reels on a still backdrop or the backdrop masked out; (4) the Photonz reel's feature shots recut with these beside take 1. Left rough (log only): stacking order cannot be keyed, so a small card drawn later lands on top in Stack. Not built from the study: wall of states, split screen, before/after wipe, cursor-led journey, reveal from dark."
+    },
+    {
+      "t": "2026-12-04T07:33:42.135Z",
+      "note": "owns these walks: compose-shot-walk"
+    },
+    {
+      "t": "2026-12-04T07:33:42.207Z",
+      "note": "Slice landed: study, nine compositions as one-step actions with their own camera, sharpness and grid measured, reel and skill. Open: Macro on real clips, card choice on whole windows, a fair variety measure, the Photonz reel recut (see log)."
     }
+  ],
+  "started": "2026-12-04T06:27:01.196Z",
+  "walks": [
+    "compose-shot-walk"
   ]
 }

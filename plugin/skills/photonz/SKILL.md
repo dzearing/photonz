@@ -198,6 +198,22 @@ below; this is the order and the craft.
    - `pull_apart` parts every level, so a panel's rows leave their panel. To lift
      one card whole, leave it out of the pull and key that card's `depth` (and
      `scale`) yourself.
+   - **Re-compose the screen for each shot; never pull it apart the same way
+     twice.** `run_command compose_shot` (`layers` [the piece the shot is about,
+     or the group], `composition`, at the playhead) keeps only what the shot
+     needs, enlarges it as far as its pictures stay sharp, puts it on the 8 grid,
+     then keys a camera move of its own after it settles (about 4.4 s in all).
+     Choose one per feature and write the reason in the storyboard's `why`:
+     `hero` for one control or field, `spotlight` for a feature living in one
+     panel, `macro` for a detail or type, `stack` for several panels or steps,
+     `fan` for choices or variants, `line_up` for a flow or before and after,
+     `flat_lay` for the overview or a long timeline, `title_room` when the words
+     carry the beat, `turntable` for an object-like control or the end. Pick the
+     piece yourself (`read_document` names them): left to choose, a shot takes
+     the card with the most words and controls on it, which is not always the
+     one the feature lives in. Two shots in a row never share a composition, and
+     a later `compose_shot` on the same set goes on from the last one, so one
+     rebuilt screen can carry several beats.
    - The camera sees everything: words, the pointer and the backdrop move with
      it. Place words where the camera will show them, check them on a frame, and
      scale a moving backdrop up (130 to 150 percent) so a push or pull never

@@ -693,6 +693,8 @@ struct AgentReachTests {
         LayerCommandMenu.swift › rows :: editorState.turnIntoPathMenuItem(id: id) | command: turn_into_path
         LayerCommandMenu.swift › rows :: PathCombine.menuItem | command: combine_shapes
         LayerCommandMenu.swift › rows :: operation.title | command: combine_shapes
+        LayerCommandMenu.swift › rows :: ComposeShot.title | command: compose_shot
+        LayerCommandMenu.swift › rows :: composition.title | command: compose_shot
         LayerCommandMenu.swift › rows :: EditorState.putTextOnPathTitle | command: put_text_on_path
         LayerCommandMenu.swift › rows :: PathCombine.unionTitle | command: union
         LayerCommandMenu.swift › rows :: OutlineStroke.title | command: outline_stroke

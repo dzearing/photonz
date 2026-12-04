@@ -129,6 +129,32 @@ extension EditorState {
         perform { $0.pullOut(pieceID: id, atDocumentTimeMS: time) }
     }
 
+    // MARK: Compose Shot
+
+    /// The layer Compose Shot composes about: the piece picked, or the set.
+    var composeShotTarget: UUID? {
+        guard Experiments.shared.turnInDepthEnabled, let document, let id = selectedLayerID,
+              document.shotSet(for: id) != nil else { return nil }
+        return id
+    }
+
+    func canComposeShot(_ composition: ShotComposition) -> Bool {
+        guard let id = composeShotTarget, let document else { return false }
+        return document.canComposeShot(composition, for: id)
+    }
+
+    var canComposeAnyShot: Bool { ShotComposition.allCases.contains { canComposeShot($0) } }
+
+    /// Layer > Compose Shot: the set re-composed for one shot about the
+    /// picked piece, in one undo step. In a video the pieces move into place
+    /// from the playhead and the camera moves after them, every value keyed.
+    func composeShot(_ composition: ShotComposition, for given: UUID? = nil) {
+        guard let id = given ?? composeShotTarget, let document,
+              document.canComposeShot(composition, for: id) else { return }
+        let time = documentTimeMS
+        perform { $0.composeShot(composition, for: id, atDocumentTimeMS: time) }
+    }
+
     // MARK: Simplify
 
     /// The set Simplify acts on: the outermost group holding what is picked,

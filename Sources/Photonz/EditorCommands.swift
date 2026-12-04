@@ -2571,6 +2571,17 @@ struct EditorCommands: Commands {
                     .disabled(!(editor?.canRun(.pullOut) ?? false))
                 Button("Put Back Together") { editor?.run(.putBackTogether) }
                     .disabled(!(editor?.canRun(.putBackTogether) ?? false))
+                // The set re-composed for one shot of a film, a different
+                // way for each shot (`ShotComposition.swift`).
+                Menu(ComposeShot.title) {
+                    ForEach(ShotComposition.allCases, id: \.self) { composition in
+                        Button(composition.title) {
+                            editor?.run(.composeShot, ["composition": .string(composition.rawValue)])
+                        }
+                        .disabled(!(editor?.canComposeShot(composition) ?? false))
+                    }
+                }
+                .disabled(!(editor?.canRun(.composeShot) ?? false))
                 // Fewer pieces and bigger words, for a hero shot.
                 Button("Simplify") { editor?.run(.simplifyPieces) }
                     .disabled(!(editor?.canRun(.simplifyPieces) ?? false))

@@ -24054,3 +24054,9 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Found: with lit props in, an export draws each frame slower than the last and stalls ~12 s in (filed an-edit-with-lit-props-exports-at-an-even-pace-f, p1). The posted reel was exported in 3 s In/Out chunks and joined in a second Photonz video. Grouping clips from several tracks drops the group onto an empty top track (filed, p2). Camera focus is not keyable (folded into the camera task).
 - Moved the glass slab task and the 4K export task ahead of the reel (seq 3.6, 3.7): they hold its light, materials and 4K items.
 - Edit, chunks and scripts: ~/Movies/Photonz Sizzle Masters/photonz-reel-2. Audit: queue/audits/2026-12-03-the-photonz-reel-take2.json.
+
+## 2026-12-04 — Compose Shot: a rebuilt screen re-composed per shot (slice)
+
+- New `ShotComposition.swift` (PhotonzCore) + 16 tests: nine compositions (Hero, Spotlight, Macro, Stack, Fan, Line Up, Flat Lay, Room for a Title, Turntable) over any rebuilt set, each with its own camera move keyed on the set. Pictures never enlarged past their pixels, kept pieces on the 8 grid, no two compositions alike.
+- Reached from Layer > Compose Shot, a piece's right-click menu, and `run_command compose_shot`. Walk `compose-shot-walk`; reel script `Scripts/pieces/compose-reel.mjs`; study in `docs/design/shot-compositions.md`; skill step 3 updated.
+- Next on the task: Macro framing on real rebuilt clips, card choice on whole-window captures, a fair variety measure, and the Photonz reel recut with these.

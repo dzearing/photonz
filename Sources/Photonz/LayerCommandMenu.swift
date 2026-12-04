@@ -298,6 +298,16 @@ enum LayerCommandList {
                                         atDocumentTimeMS: editorState.documentTimeMS) {
                 rows.append(.command("Pull Out") { editorState.pullOut(pieceID: id) })
             }
+            // The set re-composed for one shot about this piece: only the
+            // compositions that apply to it.
+            if let document = editorState.document, Experiments.shared.turnInDepthEnabled {
+                let offered = ShotComposition.allCases.filter { document.canComposeShot($0, for: id) }
+                if !offered.isEmpty {
+                    rows.append(.submenu(ComposeShot.title, offered.map { composition in
+                        .command(composition.title) { editorState.composeShot(composition, for: id) }
+                    }))
+                }
+            }
             if editorState.canSimplifyPieces {
                 rows.append(.command("Simplify") { editorState.simplifyPieces() })
             }
