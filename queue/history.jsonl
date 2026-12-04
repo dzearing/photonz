@@ -21349,3 +21349,24 @@
 {"t":"2026-12-04T03:38:35.217Z","ev":"task_walks","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","walks":[]}
 {"t":"2026-12-04T03:38:35.289Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-04T03:38:35.362Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 1 posted as a sample at 2.4 of the 3.5 bar; 4K and the bar still open (see log)"}
+{"t":"2026-12-04T03:39:45.304Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
+{"t":"2026-12-04T03:40:45.048Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-04T03:57:04.475Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-04T03:57:04.573Z","ev":"task_created","id":"grouping-clips-from-several-tracks-keeps-the-gro","priority":"p2-normal","title":"Grouping clips from several tracks keeps the group on the timeline where they were"}
+{"t":"2026-12-04T03:57:11.748Z","ev":"task_resequenced","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl","from":80,"to":3.6}
+{"t":"2026-12-04T03:57:11.838Z","ev":"task_resequenced","id":"a-finished-edit-goes-out-at-4k-changing-a-video","from":230,"to":3.7}
+{"t":"2026-12-04T03:57:11.932Z","ev":"task_note","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl"}
+{"t":"2026-12-04T03:57:12.025Z","ev":"task_note","id":"a-finished-edit-goes-out-at-4k-changing-a-video"}
+{"t":"2026-12-04T05:49:52.050Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-04T05:49:52.150Z","ev":"task_created","id":"re-mocking-the-app-for-an-ad-hero-compositions-t","priority":"p1-high","title":"Re-mocking the app for an ad: hero compositions that redesign the screen for the shot, not one explode-and-tilt move every time"}
+{"t":"2026-12-04T05:49:52.307Z","ev":"task_created","id":"the-music-s-big-moment-arrives-through-a-build-n","priority":"p1-high","title":"The music's big moment arrives through a build, never as a sudden jump in volume"}
+{"t":"2026-12-04T05:50:00.514Z","ev":"task_resequenced","id":"re-mocking-the-app-for-an-ad-hero-compositions-t","from":328.75,"to":2}
+{"t":"2026-12-04T05:50:00.614Z","ev":"task_resequenced","id":"the-music-s-big-moment-arrives-through-a-build-n","from":329.375,"to":6}
+{"t":"2026-12-04T05:58:59.751Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T06:01:03.233Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T06:12:33.532Z","ev":"task_created","id":"an-edit-with-lit-props-exports-at-an-even-pace-f","priority":"p1-high","title":"An edit with lit props exports at an even pace from start to end"}
+{"t":"2026-12-04T06:12:36.425Z","ev":"task_resequenced","id":"an-edit-with-lit-props-exports-at-an-even-pace-f","from":328.75,"to":3.8}
+{"t":"2026-12-04T06:13:02.843Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-04T06:13:14.229Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-04T06:13:14.300Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-04T06:13:14.372Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 2 posted as a sample at 3.2 of the 3.5 bar; the window slab look, simpler captures and 4K are still open (see log)"}

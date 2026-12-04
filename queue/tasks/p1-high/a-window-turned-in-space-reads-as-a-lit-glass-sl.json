@@ -4,12 +4,12 @@
   "goal": "In launch films an app window turned on a set looks like a thick piece of frosted glass caught in light: a visible edge along its bottom and side, a bright rim where light hits that edge, and a soft diagonal sheen across its face. In Photonz a turned window is a flat card with a shadow. Let a person (and an agent) give a turned picture, such as a screenshot of an app, that look in one step from its panel or its right-click.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 80,
+  "seq": 3.6,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T18:44:33.850Z",
-  "updated": "2026-12-03T13:37:18.665Z",
+  "updated": "2026-12-04T03:57:11.931Z",
   "deps": [
     "photonz-renders-a-lit-scene-one-light-real-shado"
   ],
@@ -57,6 +57,14 @@
     {
       "t": "2026-12-03T13:37:18.664Z",
       "note": "seq 70 -> 80"
+    },
+    {
+      "t": "2026-12-04T03:57:11.745Z",
+      "note": "seq 80 -> 3.6"
+    },
+    {
+      "t": "2026-12-04T03:57:11.930Z",
+      "note": "seq 80 -> 3.6 by the Photonz reel runner: this is what holds the reel's light and materials lines under 3 (take 2 scored light 2.5, materials 2.5 with lit props in; the window itself is still a flat card). Prerequisite of the-photonz-reel-the-app-builds-itself-out-of-fl (seq 4), so it goes ahead of it."
     }
   ]
 }

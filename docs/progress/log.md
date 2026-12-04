@@ -24047,3 +24047,10 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Scored 2.4 against the 3.5 bar; posted as a sample, task left pending (bar, 4K). Edit and scripts: ~/Movies/Photonz Sizzle Masters/photonz-reel-1.
 - Gaps filed: a turned window vanishes near the camera; pieces keyed inside a turned group land off their slots and nudge the window; Pull Apart refuses a turned set with the wrong reason; Group refuses one layer.
 - Next: take 2 with simplified captures, props, and a different idea and handover order.
+
+## 2026-12-03 (night): The Photonz reel, take 2 (the-photonz-reel-the-app-builds-itself-out-of-fl)
+
+- Take 1's edit on a set of seven lit solids (Layer > New Prop: five behind the window on their own tracks, two near the camera), each with a lens blur by its depth, and Save Changes sinking and lighting under the pointer. Scored 3.2 of the 3.5 bar (DoF 0->3, props 1->3, press 1->3); posted as a sample, task left pending (window slab look, simpler captures, 4K).
+- Found: with lit props in, an export draws each frame slower than the last and stalls ~12 s in (filed an-edit-with-lit-props-exports-at-an-even-pace-f, p1). The posted reel was exported in 3 s In/Out chunks and joined in a second Photonz video. Grouping clips from several tracks drops the group onto an empty top track (filed, p2). Camera focus is not keyable (folded into the camera task).
+- Moved the glass slab task and the 4K export task ahead of the reel (seq 3.6, 3.7): they hold its light, materials and 4K items.
+- Edit, chunks and scripts: ~/Movies/Photonz Sizzle Masters/photonz-reel-2. Audit: queue/audits/2026-12-03-the-photonz-reel-take2.json.

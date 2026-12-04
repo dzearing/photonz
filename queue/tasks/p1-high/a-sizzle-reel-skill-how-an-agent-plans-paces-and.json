@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-04T03:37:36.936Z",
+  "updated": "2026-12-04T06:13:02.842Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -160,6 +160,10 @@
     {
       "t": "2026-12-04T03:37:36.935Z",
       "note": "Where the recipe fell short building the Photonz reel (2026-12-03, the-photonz-reel-the-app-builds-itself-out-of-fl): (1) rebuild_as_pieces on a whole window gives small parts (buttons, labels, clips), never its panels, so the build needed panel crops made by duplicating the plate and keying cropLeft/Top/Right/Bottom (percent); the skill should say so. (2) Small pieces keyed in a turned group land off their slots unless each is grouped with a full-frame invisible copy of the plate (filed pieces-flown-into-a-turned-window-land-in-their). (3) A camera push or a big scale on a turned window drops it (filed a-turned-window-stays-on-screen-when-the-camera): open close with the window flat. (4) remove_keys keeps the first key value, and on a group a 420% scale got baked into its box, blowing up the parent's pivot. (5) trim toSeconds on a still is its length, not a time. (6) set_layer opacity is 0 to 1 while set_keys opacity is 0 to 100. (7) Pull Apart refuses a turned set (filed pull-apart-works-on-a-set-you-have-already-turne) and keys the set's own depth to -640. (8) add_clip of a still put it on the pointer's track; run_command group on two top-level clips made a track group, not a layer group. (9) watch_video's 47 contrast warnings were all rebuilt UI words over their own UI (known false alarm). (10) Stems via set_sound stem level points worked well: chords alone, bass, drums, and a one beat breath made the hit land (watch_video hitLands true)."
+    },
+    {
+      "t": "2026-12-04T06:13:02.841Z",
+      "note": "From the Photonz reel take 2 (2026-12-03): the recipe says nothing on placing a set. Two lessons: (1) a prop pushed toward the camera is also pushed out from the centre by perspective, so a near prop placed at the frame's corner lands off screen; place by where it should land on screen (layer centre = 960 + (screen x - 960) * (1303 - depth) / 1303 at the standard 45 degrees on a 1080 canvas). (2) draw order is track order, not depth, so props behind the window need tracks under it. And the props should move between shots, not sit still for the whole reel."
     }
   ],
   "source": "user",

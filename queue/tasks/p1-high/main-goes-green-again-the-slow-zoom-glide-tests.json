@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T07:12:52.379Z",
-  "updated": "2026-12-04T02:47:27.382Z",
+  "updated": "2026-12-04T03:40:45.047Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/46819716475 (commit 9c31c7799), `gh run view 46819716475 --log-failed | grep -E '✘'`:\n✘ fineTypeStaysSteady c → keyed Scale easeInOut at ZoomGlideTests.swift:359: (report.shimmer → 7.58) < 0.6\n✘ ... :360: (report.jerk → 17.88) < (c.jerkBar → 10.0)\n✘ fineTypeStaysSteady c → keyed Scale linear drawn at 1.5x :359: shimmer 139.5 < 0.6; :360: jerk 54.85 < 4.0\n✘ everyFrameIsALittleBiggerThanTheLast c → keyed Scale linear drawn at 1.5x :338: worstEdgeError 0.92 < 0.1\nSuite 'A slow zoom on a screenshot glides' failed after 173.8 s with 6 issues. Landed with a-slow-zoom-on-a-screenshot-glides-no-jitter-ste (91edbfdd4). Not reproduced locally by the filer (framing runner, which did not touch zoom); the CI log is the evidence.",
@@ -123,6 +123,10 @@
     {
       "t": "2026-12-04T02:47:27.381Z",
       "note": "still red on run 47230363957 (commit a9788c610, 2026-12-04 00:16Z): fineTypeStaysSteady shimmer 29-144 and everyFrameIsALittleBiggerThanTheLast edge error 0.87, slice 2 of 3"
+    },
+    {
+      "t": "2026-12-04T03:40:45.046Z",
+      "note": "still red on run 47254490176 (4b9e573e2, slice 3): ZoomGlideTests fineTypeStaysSteady shimmer 4.0-4.4 vs 0.6 and everyFrameIsALittleBiggerThanTheLast stalls 1, SceneLightGlideTests swing worstShadowStepRatio 176 and push worstJerk 530, reversals 2; seen by the-photonz-reel runner, nothing it touches"
     }
   ]
 }

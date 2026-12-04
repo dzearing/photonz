@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 4,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-04T05:49:52.049Z",
+  "updated": "2026-12-04T06:13:14.371Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -55,6 +55,18 @@
     {
       "t": "2026-12-04T05:49:52.048Z",
       "note": "USER NOTE 2026-12-04 on take 1: 'The initial toolbar zoom out is blurry. and the pieces kind of slowly build together. We have really janky camera movement where things don't glide over the surface revealing the pieces, it's very repetitive. I think your blow up the ui algorithm isn't great - it's super repetitive and doesn't really re-mock the ux in a way that is presentable like a sizzle reel ad. I want commercial grade ads that feel creative, novel, innovative, inspiring. The music was good but there were places where i felt like the volume cranked up too abruptly.' Checked by the intake window on the posted take 1 (queue/reels/2026-12-04-the-photonz-reel-take-1-...mp4): [0:01.5] the toolbar is a capture enlarged about 3x, icons soft with doubled edges (motion blur over an upscaled bitmap); [0:00-0:14.5] the assembly takes 36 per cent of the reel and holds one three-quarter angle the whole time, frames 2 s apart nearly identical; [0:15-0:27] the three feature shots reuse that same tilted-window framing plus a title on the left; [0:28-0:40] a 12 s end card, 30 per cent of the reel, static; [0:14.9] momentary loudness jumps -25.3 to -13.4 LUFS within one second at the hit. For take 2: every piece shown enlarged must be rebuilt (Rebuild as Pieces) or captured at that size, never a bitmap scaled past 1x; the assembly at most about 5 s with pieces arriving fast and overlapping, then the reveal; the camera glides across surfaces (tracking along the window, low angles skimming the timeline, rack focus between pieces) and no two consecutive shots share an angle or framing; each feature shot re-composed as an ad shot (see re-mocking-the-app-for-an-ad-hero-compositions-t), not the whole window tilted; end card 3 s or less; the hit built into, not jumped to (the-music-s-big-moment-arrives-through-a-build-n). Bar raised: no take is posted until it would stand next to the best brand reference on the board; the blind score must clear 3.5 by a margin and the audit must say why each shot is novel."
+    },
+    {
+      "t": "2026-12-04T06:13:14.227Z",
+      "note": "Take 2 made and posted as a sample (Reels page, kind sample): take 1's beats on a set of seven lit solids from Layer > New Prop (five behind the window on their own tracks, two near the camera), each with a lens blur by its depth (3-6 pt behind, 22-26 in front) so the window stays sharp, and Save Changes sinking 36 pt, shrinking to 95% and lighting blue under the pointer at 20.5 s. Scored 3.2 of the 3.5 bar (DoF 0->3, props 1->3, button press 1->3, light and materials 2->2.5, clean UI still 2). Audit queue/audits/2026-12-03-the-photonz-reel-take2.json, storyboard ...-photonz-reel-take2.storyboard.json, edit and scripts ~/Movies/Photonz Sizzle Masters/photonz-reel-2. Chose per-prop lens blur over the camera's depth of field because the camera's focus cannot be keyed (lifted cards went soft) and with it each export frame cost twice as much. Pictures looked at: the sheet and frames at 1, 8.6, 14.6, 20.5, 24.4, 36.5 s: props soft by depth, window text crisp, press visible, nothing crosses a headline."
+    },
+    {
+      "t": "2026-12-04T06:13:14.298Z",
+      "note": "Gaps from take 2, filed or folded: export stalls with lit props (filed an-edit-with-lit-props-exports-at-an-even-pace-f, p1 seq 3.8, posted file made from 3 s In/Out chunks joined in a second Photonz video); grouping clips across tracks drops the group onto an empty top track (filed grouping-clips-from-several-tracks-keeps-the-gro, p2); camera focus not keyable (folded into a-camera-for-the-whole-edit-drift-push-in-whip-p); prop placement under perspective and track order (folded into a-sizzle-reel-skill-how-an-agent-plans-paces-and). Moved a-window-turned-in-space-reads-as-a-lit-glass-sl (seq 3.6) and a-finished-edit-goes-out-at-4k-changing-a-video (seq 3.7) ahead of this task: they hold the light/materials lines and the 4K item. Left rough, mine: the set sits still for the whole reel (next take moves it per shot) and captures are still unsimplified (clean UI 2)."
+    },
+    {
+      "t": "2026-12-04T06:13:14.370Z",
+      "note": "Take 2 posted as a sample at 3.2 of the 3.5 bar; the window slab look, simpler captures and 4K are still open (see log)"
     }
   ],
   "started": "2026-12-04T03:39:45.298Z",

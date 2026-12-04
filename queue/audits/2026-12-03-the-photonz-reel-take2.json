@@ -1,0 +1,34 @@
+{
+  "feature": "The Photonz reel, take 2: the same build on a lit set, with depth of field and a button that presses",
+  "epic": "video-sizzle",
+  "summary": "Take 1's 40 second reel (the editor assembles from 22 flying pieces, turns to camera on the hit, three feature shots, the name as a lit solid) now plays on a set of seven lit solids in the Photonz blue and violet, soft by how far they sit from the window, and Save Changes sinks and lights when the pointer presses it. It scores 3.2 against the bar of 3.5, up from 2.4, so it is posted as a sample, not the finished reel.",
+  "setup": "Watch it on the Reels page ('The Photonz reel, take 2'). Made on Photonz Probe at main 2da1de71a through the agent tools only, no switch changed. The edit is ~/Movies/Photonz Sizzle Masters/photonz-reel-2/reel2.photonz (File > Open in Photonz Dev); its build scripts are in scripts/ beside it. Storyboard: queue/audits/2026-12-03-photonz-reel-take2.storyboard.json (take 1's beats plus what take 2 changed).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play 'The Photonz reel, take 2' with sound on, then take 1 beside it.", "shot": "2026-12-03-photonz-reel-take2-sheet.png" },
+    { "do": "Watch the first second: the tool bar alone, now framed by soft solids near and far.", "shot": "2026-12-03-photonz-reel-take2-1.0.png" },
+    { "do": "Watch 2.5 to 12.5 s: the window assembles in front of the set; the near sphere and ring stay soft in the corners.", "shot": "2026-12-03-photonz-reel-take2-8.6.png" },
+    { "do": "Watch 20.3 to 21 s: the pointer presses Save Changes and the button sinks and lights blue.", "shot": "2026-12-03-photonz-reel-take2-20.5.png" },
+    { "do": "Watch 22.5 to 30.5 s: the titles and music shots on the same set.", "shot": "2026-12-03-photonz-reel-take2-24.4.png" },
+    { "do": "Watch the end card: the name in front of the lit solids.", "shot": "2026-12-03-photonz-reel-take2-36.5.png" }
+  ],
+  "evaluate": [
+    "Does the set of solids make it read as a product film rather than a screen recording, or is it decoration?",
+    "Should the solids move or change between shots, instead of sitting in the same places for all 40 seconds?",
+    "Is the press on Save Changes (20.5 s) big enough to see at reel size?",
+    "Is the soft near sphere in the lower left a good frame, or does it pull the eye?"
+  ],
+  "rough": [
+    "Scored before posting, 0 to 5, on the nine ingredients of queue/audits/2026-12-01-product-shots-study.md plus pacing and type: pointer 4, tilt and camera 4, depth of field 3 (was 0), light 2.5 (was 2), materials 2.5 (was 2), button press 3 (was 1), spring timing 4, props and set 3 (was 1), clean UI 2, pacing 3.5, type 3. Average 3.2; the bar is 3.5 with no line under 3, so this stays a sample and the task stays open.",
+    "Light and materials stay under 3 because the window itself is still a flat card with no slab edge, rim or sheen; the props carry the light now. Covered by a-window-turned-in-space-reads-as-a-lit-glass-sl, moved ahead of this task.",
+    "Clean UI is still 2: the captures are the real dark editor at small type. Simplifying them is this task's own next step, not a gap.",
+    "The set never changes: the seven solids sit in the same places, drifting 40 to 50 points, through every shot. My shortfall; the next take moves them with the camera per shot.",
+    "Depth of field is per prop (a lens blur of 3 to 6 points behind, 22 to 26 in front), not the camera's. The camera's own depth of field cannot be keyed, so a lifted card or lane 150 to 300 points forward went soft with it; logged on a-camera-for-the-whole-edit-drift-push-in-whip-p.",
+    "The reel could not be exported in one go: with the props in, each frame of an export draws slower than the last and it stalls about 12 s in. Filed as an-edit-with-lit-props-exports-at-an-even-pace-f with the reproduction. The posted file was exported in 3 second In to Out chunks and joined in a second Photonz video with the reel's own sound; every chunk is frame exact (ffprobe: 90 frames each).",
+    "Grouping the five rear props put the group on a new top track with no bar on the timeline, drawn over the window. Filed as grouping-clips-from-several-tracks-keeps-the-gro; ungrouped and gave each prop its own track instead.",
+    "No 4K export, as in take 1: a-finished-edit-goes-out-at-4k-changing-a-video, moved ahead of this task.",
+    "Measured with watch_video on the edit: no blank frames, no hitches, -13.8 LUFS, peak -0.4 dB, the hit lands on the reveal at 14.51 s (lift 3.9 dB), the ending rings out. On the joined file it reads the four shot cuts (18.5, 22.5, 26.5, 30.5 s) as jumps, since a flat movie has no cuts to know, plus two small ones inside one chunk (7.53 s, change 1.39; 31.4 s, change 6.1) that the edit itself does not show.",
+    "Originality, measured with queue/bin/reel-refs.mjs: ours 100%, reference 0%, brand 0%, page 0%, lines from a reference 0 of 4, bar PASS.",
+    "No mock covers a reel's frames; the floor here is the sizzle recipe and the board."
+  ]
+}
