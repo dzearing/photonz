@@ -21318,3 +21318,20 @@
 {"t":"2026-12-04T01:09:00.083Z","ev":"task_note","id":"3d-models-as-layers-a-real-object-in-the-scene-l"}
 {"t":"2026-12-04T01:09:00.159Z","ev":"task_note","id":"3d-models-as-layers-a-real-object-in-the-scene-l"}
 {"t":"2026-12-04T01:09:00.249Z","ev":"task_done","id":"3d-models-as-layers-a-real-object-in-the-scene-l","from":"in_progress","note":"Model layers (pass 1) and now words, shapes and logos extruded into lit bevelled solids: Layer menu and right-click New 3D Extrusion, Model section Depth/Bevel/Finish, extrude for agents. Verified by unit and render tests, full test.sh green, extrude-words-walk / model-layer-walk / model-layer-reel-walk green at Next defaults, private reel with an extruded headline and a laptop playing the recording; perf 31.0 vs 22.6 ms at 1080p. Audit 2026-12-03-3d-models-pass2-extruded-words.json."}
+{"t":"2026-12-04T01:18:29.988Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-04T01:18:30.035Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-04T01:20:45.193Z","ev":"slice_pass","walks":39,"passed":37,"failed":2,"seconds":542,"of":1242,"couldNotRun":0,"timedOut":false,"rotating":true,"from":734,"to":764,"moved":30}
+{"t":"2026-12-04T01:20:45.406Z","ev":"task_started","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","title":"Music and sound in depth: dozens of sub-genres and soundscapes (abstract piano, low drones, wind, a quiet beach), each one heard and checked","priority":"p1-high"}
+{"t":"2026-12-04T01:31:15.794Z","ev":"task_created","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","priority":"p1-high","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots"}
+{"t":"2026-12-04T01:31:15.933Z","ev":"task_resequenced","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":325,"to":4}
+{"t":"2026-12-04T02:47:27.383Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
+{"t":"2026-12-04T02:48:03.268Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T02:48:03.345Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T02:48:03.420Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T02:48:03.495Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T02:48:03.572Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T02:48:03.655Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T02:48:03.731Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T02:48:03.805Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
+{"t":"2026-12-04T02:48:03.881Z","ev":"task_walks","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","walks":["make-music-genre-menu-walk"]}
+{"t":"2026-12-04T02:48:34.088Z","ev":"task_pending","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","from":"in_progress","note":"Pass 1 shipped (1c1a3de04): 48-entry catalog in nine families with search, per-entry mastering from measured references, seamless soundscape loops, list_music_genres, audit and map, Listen round up. Open: preview in the picker (acc. 5), layers on stems lanes (acc. 4, needs music-comes-as-stems-drums-bass-chords-lead-and), the user's grades on the round (acc. 6), tonal balance outliers (forest, wind, piano sub)."}
