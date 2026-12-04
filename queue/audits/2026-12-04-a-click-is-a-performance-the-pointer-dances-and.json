@@ -1,0 +1,31 @@
+{
+  "feature": "Click It: a click is a performance",
+  "epic": "video-sizzle",
+  "summary": "Right-click a piece of a screen rebuilt as pieces in a video and choose Click It: in one step the camera moves in on it, a glass pointer wanders in over the other pieces, overshoots, leans into the press, the piece springs up off the screen with its shadow, and the pieces like it step back. Agents get the same with run_command click_it, and the skill now uses it for every click in a reel.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Needs a video with a screenshot clip rebuilt as pieces (Layer > Rebuild as Pieces). Walk: Scripts/playtest/click-it-walk.json. Reels: 'Click It on a rebuilt editor' and 'Click It beside the Designer reference' (private) on the Reels page; made with Scripts/pieces/click-reel.mjs on the probe.",
+  "switched": {},
+  "try": [
+    { "do": "Make a new video, drag a screenshot of an app onto it, pick it and choose Layer > Rebuild as Pieces." },
+    { "do": "Put the playhead near the start, right-click a card or button on the picture and choose Click It.", "shot": "2026-12-04-click-it-1-the-card-s-menu-sc.png" },
+    { "do": "Scrub the 1.5 s after the playhead: the camera moves in and the pointer hovers over other pieces on its way.", "shot": "2026-12-04-click-it-1-on-its-way-in-sc.png" },
+    { "do": "Scrub across the press: the pointer swings round, the piece pops toward you with its shadow under it.", "shot": "2026-12-04-click-it-3-popped-sc.png" },
+    { "do": "Scrub on half a second: the pieces like it have vanished, one after another.", "shot": "2026-12-04-click-it-4-settled-the-rest-gone-sc.png" },
+    { "do": "Pick the Pointer row on the timeline and drag one of its position keys: the way in is ordinary keys." },
+    { "do": "Press Command Z once: the whole performance goes.", "shot": "2026-12-04-click-it-5-undone-one-step-sc.png" }
+  ],
+  "evaluate": [
+    "Does the pointer's way in read as a hand choosing, rather than a glide to a spot?",
+    "Is the lean at the press visible to you now, at this framing?",
+    "Does the pop with its shadow feel like the piece lifting off the surface, or is it too much or too little?",
+    "Should the pieces like it vanish by default, or dim?",
+    "Is about a quarter of the frame close enough for the clicked piece?"
+  ],
+  "rough": [
+    "No mock covers this surface; it is held against the Designer reference instead. Its ranges were read off the reference at 12 and 15 frames a second: 2 to 3 direction changes a second on the way in, about 20 degrees of turn at the press, cards lifted with a shadow about 3% of the frame, the others gone within about 0.2 s, the clicked thing about a sixth of the frame wide.",
+    "Before (the glass pane reel's right side): a straight glide to a send button about 2% of the frame wide, no turn at the press (only a 22 degree tip that read as nothing), nothing lifted, nothing else changed. After, measured from the document: 2.2 direction changes a second, 18 degree turn and 30 degree tip, 18% squash, the piece seen 11% bigger at the peak with a 35% overshoot settling in 410 ms, a shadow 5% of the frame off, both neighbours gone starting 90 ms after the press, the piece 24 to 40% of the frame.",
+    "Our set stays flat while Click It plays; the reference's panel is tilted glass. Pull Apart, Compose Shot or Glass before a click still combine with it, but Click It does not turn the set itself.",
+    "The camera grows the set up to four and a half times, so a click on a small control in a 1x screenshot comes out soft; a 2x capture holds up.",
+    "When the clicked piece sits near the screenshot's edge, the camera's move shows the backdrop past that edge (the strip of lavender in the editor reel).",
+    "The selection outline on the picked card stays at the card's flat size while it is lifted, so it looks a little off while scrubbing the pop."
+  ]
+}

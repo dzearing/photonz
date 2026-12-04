@@ -387,6 +387,8 @@ extension EditorState {
             if let kind = call.word("composition").flatMap(ShotComposition.init(rawValue:)) {
                 composeShot(kind, lastingMS: call.amount("lasting").map { Int(($0 * 1000).rounded()) })
             }
+        case .clickIt:
+            clickIt(neighbours: call.word("neighbours").flatMap(ClickNeighbours.init(rawValue:)) ?? .vanish)
         case .putBackTogether: putBackTogether()
         case .simplifyPieces: simplifyPieces()
         case .turnIntoText: turnIntoTextForSelection()
@@ -661,6 +663,7 @@ extension EditorState {
                 return call.options.isEmpty && canComposeAnyShot
             }
             return canComposeShot(kind)
+        case .clickIt: return canClickIt
         case .putBackTogether: return canPutBackTogether
         case .simplifyPieces: return canSimplifyPieces
         case .turnIntoText: return canTurnIntoTextSelection

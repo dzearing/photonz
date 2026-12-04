@@ -24077,3 +24077,10 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Agents: `add_effect kind glass`, `set_effect thickness`, read_document reads it.
 - Bar: `Scripts/glass-slab-bar.mjs` on `Scripts/product-shot-reel.mjs --lit --glass --swing-in`: edge 83% vs 48% flat, sheen 9.1 vs -1.6 levels. Walk: `glass-pane-walk`. Cost about 3 to 4 ms per 1080p frame.
 - Open: the reference's face is see-through frosted glass; ours stays opaque.
+
+## 2026-12-04 — Click It: a click is a performance
+
+- New `ClickPerformance.swift` (PhotonzCore): `clickIt` on a piece of a rebuilt set in a video keys, from the playhead, a camera move in (the piece ~24% of the frame), a choreographed pointer way in (`PointerDance`: hovers over pieces on screen, overshoot, on the beat), a press with an in-plane turn, a spring pop in depth with the scene light's shadow, and the in-frame neighbours stepping back (vanish/dim/drop/stay). `readClickPerformance` + `ClickPerformanceBar` measure it against the Designer reference's ranges.
+- `PointerRig`: clicks can carry `via` stops and `departMS`; every press now turns 18 degrees in plane and tips 30; travel banks toward its direction.
+- App: Layer > Click It, the piece's right-click, `run_command click_it` (option `neighbours`); skill says every click on a rebuilt screen is `click_it`. Walk `click-it-walk`; reel script `Scripts/pieces/click-reel.mjs`.
+- Next: the set itself could tilt during a click (the reference's glass panel); see the task log's rough list.

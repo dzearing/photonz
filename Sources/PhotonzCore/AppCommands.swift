@@ -225,6 +225,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case pullApart = "pull_apart"
     case pullOut = "pull_out"
     case composeShot = "compose_shot"
+    case clickIt = "click_it"
     case putBackTogether = "put_back_together"
     case simplifyPieces = "simplify_pieces"
     case turnIntoText = "turn_into_text"
@@ -956,6 +957,11 @@ public enum AppCommandTable {
                            .init("lasting", .amount(minimum: 1, maximum: 60),
                                  "How long the shot lasts before the next one, in seconds: the camera moves right up to the cut. "
                                      + "Left out, it moves for 3 seconds once the pieces land.")]),
+            make(.clickIt, ClickIt.title, layer, .layers,
+                 needs: "a piece of a rebuilt set picked in a video (a button, a card)",
+                 picks: [.playhead, .layers],
+                 options: [.init("neighbours", .choice(ClickNeighbours.allCases.map(\.rawValue)),
+                                 "What the pieces like it do as it pops: vanish (the default), dim, drop, or stay.")]),
             make(.putBackTogether, RebuildAsPieces.putBackTitle, layer, .layers,
                  needs: "a group pulled apart picked", picks: [.playhead, .layers]),
             make(.simplifyPieces, RebuildAsPieces.simplifyTitle, layer, .layers,

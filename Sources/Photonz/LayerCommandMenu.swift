@@ -298,6 +298,12 @@ enum LayerCommandList {
                                         atDocumentTimeMS: editorState.documentTimeMS) {
                 rows.append(.command("Pull Out") { editorState.pullOut(pieceID: id) })
             }
+            // The piece clicked as a performance: the pointer dances in and
+            // presses it, it pops, the pieces like it step back.
+            if let document = editorState.document, Experiments.shared.turnInDepthEnabled,
+               Experiments.shared.productPointerEnabled, document.canClickIt(id) {
+                rows.append(.command("Click It") { editorState.clickIt(pieceID: id) })
+            }
             // The set re-composed for one shot about this piece: only the
             // compositions that apply to it.
             if let document = editorState.document, Experiments.shared.turnInDepthEnabled {

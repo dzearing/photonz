@@ -104,16 +104,43 @@ public enum PointerLook: String, Codable, CaseIterable, Hashable, Sendable {
     }
 }
 
+/// One place the pointer passes over on its way to a click: it gets there at
+/// `atMS` and hovers `holdMS` before it moves on (task
+/// `a-click-is-a-performance-the-pointer-dances-and`).
+public struct PointerRigStop: Codable, Hashable, Sendable {
+    public var point: CGPoint
+    public var atMS: Int
+    public var holdMS: Int
+
+    public init(point: CGPoint, atMS: Int, holdMS: Int) {
+        self.point = point
+        self.atMS = atMS
+        self.holdMS = max(0, holdMS)
+    }
+}
+
 /// One click: when the button goes down, on the document's clock, and the
 /// spot the tip presses, in canvas points.
 public struct PointerRigClick: Codable, Hashable, Sendable {
     public var atMS: Int
     public var point: CGPoint
+    /// A choreographed way in: the places it hovers over first, in time
+    /// order. Nil is the plain glide from the last spot. A click with a way in
+    /// also overshoots the spot a little and settles back onto it.
+    public var via: [PointerRigStop]?
+    /// When it sets off toward this click, where that was chosen. Nil is as
+    /// late as its travel allows.
+    public var departMS: Int?
 
-    public init(atMS: Int, point: CGPoint) {
+    public init(atMS: Int, point: CGPoint, via: [PointerRigStop]? = nil, departMS: Int? = nil) {
         self.atMS = atMS
         self.point = point
+        self.via = via.map { $0.sorted { $0.atMS < $1.atMS } }
+        self.departMS = departMS
     }
+
+    /// Whether this click comes in by a choreographed way.
+    public var isChoreographed: Bool { !(via ?? []).isEmpty }
 }
 
 /// What makes a layer a pointer: its look, its size and its clicks.
@@ -155,8 +182,21 @@ public struct PointerRig: Codable, Hashable, Sendable {
     public static let releaseMS = 280
     /// How small it is at the bottom of the press.
     public static let pressScale: Double = 0.82
-    /// How far it leans into the press, top edge away, about its tip.
-    public static let pressLean: Double = 22
+    /// How far it leans into the press, top edge away, about its tip. 22
+    /// with no turn in the picture's plane read as no lean at all on the glass
+    /// pane reel (the user, 2026-12-04): the Designer pointer visibly swings
+    /// round about its tip as it presses, about twenty degrees.
+    public static let pressLean: Double = 30
+    /// And how far it swings round about its tip in the picture's plane as it
+    /// presses, clockwise: the lean a person sees.
+    public static let pressTurn: Double = 18
+    /// How far it banks toward the way it is going while it travels, in the
+    /// picture's plane, at its quickest: the dance.
+    public static let travelTurn: Double = 16
+    /// How far past the spot a choreographed way in overshoots, as a share of
+    /// the pointer's height, and how long before arriving it is there.
+    public static let overshootShare: Double = 0.3
+    public static let overshootMS = 110
     /// How it is turned as it sets off: swung and tipped, about its tip.
     public static let enterSwing: Double = 38
     public static let enterTip: Double = -18
@@ -281,11 +321,42 @@ public struct PointerRig: Codable, Hashable, Sendable {
         let click = clicks[index]
         let from = index == 0 ? entry(for: click) : clicks[index - 1].point
         let arrive = click.atMS - Self.settleMS
-        let earliest = index == 0 ? 0 : clicks[index - 1].atMS + Self.releaseMS + 40
-        let distance = Double(hypot(click.point.x - from.x, click.point.y - from.y))
+        let earliest = Self.earliestDeparture(after: index == 0 ? nil : clicks[index - 1])
+        if let depart = click.departMS { return (from, min(arrive - 120, max(earliest, depart)), arrive) }
+        let first = click.via?.first?.point ?? click.point
+        let distance = Double(hypot(first.x - from.x, first.y - from.y))
         let wanted = Self.travelMS(distance: distance, height: height)
-        let start = max(earliest, arrive - wanted)
+        let start = max(earliest, min(arrive, click.via?.first?.atMS ?? arrive) - wanted)
         return (from, start, arrive)
+    }
+
+    /// The soonest it can set off after `previous` (nil: the start).
+    public static func earliestDeparture(after previous: PointerRigClick?) -> Int {
+        previous.map { $0.atMS + releaseMS + 40 } ?? 0
+    }
+
+    /// The spots its tip passes through on the way to click `index`, with
+    /// when it is at each: where it set off, every hover (arriving and
+    /// leaving), the overshoot, and the spot. `ease` is how each run arrives.
+    func path(_ index: Int) -> [(ms: Int, point: CGPoint, hovering: Bool)] {
+        let click = clicks[index]
+        let leg = leg(index)
+        var out: [(ms: Int, point: CGPoint, hovering: Bool)] = [(leg.startMS, leg.from, true)]
+        for stop in click.via ?? [] where stop.atMS > (out.last?.ms ?? 0) + 60 && stop.atMS < leg.arriveMS - 160 {
+            out.append((stop.atMS, stop.point, false))
+            let leave = min(stop.atMS + stop.holdMS, leg.arriveMS - 200)
+            if leave > stop.atMS + 30 { out.append((leave, stop.point, true)) }
+        }
+        if click.isChoreographed, let last = out.last {
+            let dx = click.point.x - last.point.x, dy = click.point.y - last.point.y
+            let length = max(hypot(dx, dy), 1)
+            let reach = height * Self.overshootShare
+            let past = CGPoint(x: click.point.x + dx / length * reach, y: click.point.y + dy / length * reach)
+            let at = leg.arriveMS - Self.overshootMS
+            if at > last.ms + 80 { out.append((at, past, false)) }
+        }
+        out.append((leg.arriveMS, click.point, true))
+        return out
     }
 
     /// The stretch of the document it is on screen for.
@@ -332,6 +403,7 @@ public struct PointerRig: Codable, Hashable, Sendable {
         let down = EasingCurve.easeIn
 
         var position: [AgentKey] = []
+        var turn: [AgentKey] = []
         var swing: [AgentKey] = []
         var tip: [AgentKey] = []
         var scale: [AgentKey] = []
@@ -342,9 +414,27 @@ public struct PointerRig: Codable, Hashable, Sendable {
             let click = clicks[index]
             let leg = leg(index)
             let first = index == 0
-            position.append(AgentKey(atMS: leg.startMS, value: corner(leg.from), curve: travel))
-            position.append(AgentKey(atMS: leg.arriveMS, value: corner(click.point)))
+            // The way in: every spot it passes, each run eased the way a hand
+            // moves (quick off the mark, slowing in), and as it goes it banks
+            // toward where it is going, levelling out as it arrives.
+            let way = path(index)
+            for (n, spot) in way.enumerated() {
+                let last = n == way.count - 1
+                let curve: EasingCurve = spot.hovering ? travel : (last ? settle : .easeInOutSine)
+                position.append(AgentKey(atMS: spot.ms, value: corner(spot.point), curve: last ? nil : curve))
+                turn.append(AgentKey(atMS: spot.ms, value: .number(0), curve: .easeInOutSine))
+                guard !last else { continue }
+                let next = way[n + 1]
+                let dx = Double(next.point.x - spot.point.x), dy = Double(next.point.y - spot.point.y)
+                let length = hypot(dx, dy)
+                guard length > height * 0.2, next.ms - spot.ms > 120 else { continue }
+                let bank = Self.travelTurn * max(-1, min(1, dx / length)) * min(1, length / (height * 2))
+                turn.append(AgentKey(atMS: (spot.ms + next.ms) / 2, value: .number(bank), curve: .easeInOutSine))
+            }
             position.append(AgentKey(atMS: click.atMS - Self.pressDownMS, value: corner(click.point), curve: down))
+            turn.append(AgentKey(atMS: click.atMS - Self.pressDownMS, value: .number(0), curve: down))
+            turn.append(AgentKey(atMS: click.atMS, value: .number(Self.pressTurn), curve: settle))
+            turn.append(AgentKey(atMS: click.atMS + Self.releaseMS, value: .number(0)))
             position.append(AgentKey(atMS: click.atMS, value: corner(click.point, pressed: true), curve: settle))
             position.append(AgentKey(atMS: click.atMS + Self.releaseMS, value: corner(click.point)))
 
@@ -372,12 +462,20 @@ public struct PointerRig: Codable, Hashable, Sendable {
                        AgentKey(atMS: span.outMS - Self.fadeMS, value: .number(100), curve: .easeIn),
                        AgentKey(atMS: span.outMS, value: .number(0))]
         _ = authoredTip
-        return [(.position, position), (.rotationY, swing), (.rotationX, tip),
-                (.scale, scale), (.shadowDistance, shadow), (.opacity, opacity)]
+        return [(.position, Self.inOrder(position)), (.rotation, Self.inOrder(turn)), (.rotationY, swing),
+                (.rotationX, tip), (.scale, scale), (.shadowDistance, shadow), (.opacity, opacity)]
+    }
+
+    /// Keys in time order, one per moment: a later key at the same moment
+    /// stands in for the earlier one.
+    static func inOrder(_ keys: [AgentKey]) -> [AgentKey] {
+        var byMoment: [Int: AgentKey] = [:]
+        for key in keys { byMoment[key.atMS] = key }
+        return byMoment.keys.sorted().compactMap { byMoment[$0] }
     }
 
     /// The properties a pointer's record writes the keys of.
-    public static let ownedProperties: [MotionProperty] = [.position, .rotationY, .rotationX, .scale,
+    public static let ownedProperties: [MotionProperty] = [.position, .rotation, .rotationY, .rotationX, .scale,
                                                           .shadowDistance, .opacity]
 
     // MARK: The ring
@@ -555,7 +653,7 @@ extension PhotonzDocument {
         }
         let pivot = AgentKeyPivot.unit(PointerRig.tipUnit(height: rig.height))
         for (property, keys) in rig.keys(authoredTip: first.point) {
-            let turns = property == .rotationX || property == .rotationY
+            let turns = property == .rotationX || property == .rotationY || property == .rotation
             let call = AgentSetKeys(layer: id.uuidString, property: property, keys: keys, replace: true,
                                     pivot: turns ? pivot : nil)
             if case .failure(let error) = agentSetKeys(call) { return .failure(error) }

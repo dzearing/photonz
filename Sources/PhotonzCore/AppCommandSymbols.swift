@@ -222,6 +222,7 @@ extension AppCommandID {
         case .pullApart: "square.stack.3d.forward.dottedline"
         case .pullOut: "rectangle.on.rectangle.angled"
         case .composeShot: "camera.viewfinder"
+        case .clickIt: "cursorarrow.motionlines.click"
         case .putBackTogether: "square.stack.3d.down.forward"
         case .simplifyPieces: "textformat.size.larger"
         case .turnIntoText: "character.textbox"

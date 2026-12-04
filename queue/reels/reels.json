@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-04-click-it-on-a-rebuilt-editor-two-clicks-each-one-step.mp4",
+    "title": "Click It on a rebuilt editor: two clicks, each one step",
+    "added": "2026-12-04T16:27:38.204Z",
+    "task": "a-click-is-a-performance-the-pointer-dances-and",
+    "madeOn": "0.27.0 main + this task, probe",
+    "kind": "after",
+    "notes": "Each click is one run_command click_it: the camera moves in, the pointer hovers over the other clips and overshoots, leans in, the clip or button pops with a shadow, its neighbours vanish"
+  },
+  {
     "file": "2026-12-04-product-shot-the-window-as-a-lit-pane-of-glass.mp4",
     "title": "Product shot: the window as a lit pane of Glass",
     "added": "2026-12-04T14:46:38.201Z",

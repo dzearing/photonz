@@ -129,6 +129,29 @@ extension EditorState {
         perform { $0.pullOut(pieceID: id, atDocumentTimeMS: time) }
     }
 
+    // MARK: Click It
+
+    /// The piece Click It presses for what is picked: a piece of a rebuilt
+    /// set, in a video, with the product pointer on.
+    var clickItTarget: UUID? {
+        guard Experiments.shared.turnInDepthEnabled, Experiments.shared.productPointerEnabled,
+              let document, let id = selectedLayerID else { return nil }
+        return document.clickItPiece(for: id)
+    }
+
+    var canClickIt: Bool { clickItTarget != nil }
+
+    /// Layer > Click It: the picked piece clicked as a performance, in one
+    /// undo step: from the playhead the camera moves in, the pointer comes in
+    /// by its own way and presses it on the beat, the piece pops off its
+    /// surface and the pieces like it step back.
+    func clickIt(pieceID given: UUID? = nil, neighbours: ClickNeighbours = .vanish) {
+        guard let id = given ?? selectedLayerID, let document, document.canClickIt(id) else { return }
+        let time = documentTimeMS
+        let beats = musicGrid?.beats.map(\.ms) ?? []
+        perform { $0.clickIt(id, atDocumentTimeMS: time, neighbours: neighbours, beatsMS: beats) }
+    }
+
     // MARK: Compose Shot
 
     /// The layer Compose Shot composes about: the piece picked, or the set.

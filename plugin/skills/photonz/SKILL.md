@@ -221,6 +221,18 @@ below; this is the order and the craft.
      `macro` or `spotlight`, not `hero`. Two shots in a row never share a composition, and
      a later `compose_shot` on the same set goes on from the last one, so one
      rebuilt screen can carry several beats.
+   - **Every click on a rebuilt screen is `run_command click_it`**, never a
+     hand-keyed pointer. Put the playhead where the beat starts and give
+     `layers` [the piece clicked, or the words on it: the button, clip or card
+     they lie on is pressed]; the press lands 1.5 s later (on the music's beat
+     when one is near). In that one step the camera moves in until the piece
+     fills about a quarter of the frame, the set's pointer (or a new one) comes
+     in by a way of its own over the pieces on screen, hovering and overshooting,
+     leans into the press, the piece springs up off its surface with the scene
+     light's shadow, and the pieces like it in the frame step back
+     (`neighbours` vanish, dim, drop or stay). Each click goes a different way;
+     clicks on one set share one pointer, so leave 2 s or more between them.
+     A `compose_shot` after a click re-frames from wherever the click left it.
    - The camera sees everything: words, the pointer and the backdrop move with
      it. Place words where the camera will show them, check them on a frame, and
      scale a moving backdrop up (130 to 150 percent) so a push or pull never
@@ -381,7 +393,9 @@ for these, each a technique that works on any footage:
    presses each spot and sends a ring out: give `clicks` (`seconds`, `x`, `y`, the
    spot its tip presses on the canvas, at least 0.45 s apart), or `fromClip` to make
    the clicks a recording kept. On a turned window, aim at where the button lands on
-   screen, not where it sits in the picture.
+   screen, not where it sits in the picture. On a screen rebuilt as pieces, click
+   with `run_command click_it` instead: it plays the whole performance (way in,
+   lean, pop, shadow, neighbours, camera) in one step.
 3. **Moves that land.** `set_keys` scale, position, opacity, blur or `rotationY` with
    curves that settle: `Ease out expo` for a quick arrival, `Ease out back` for a
    small overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:

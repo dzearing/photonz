@@ -2569,6 +2569,8 @@ struct EditorCommands: Commands {
                     .disabled(!(editor?.canRun(.pullApart) ?? false))
                 Button("Pull Out") { editor?.run(.pullOut) }
                     .disabled(!(editor?.canRun(.pullOut) ?? false))
+                Button("Click It") { editor?.run(.clickIt) }
+                    .disabled(!(editor?.canRun(.clickIt) ?? false))
                 Button("Put Back Together") { editor?.run(.putBackTogether) }
                     .disabled(!(editor?.canRun(.putBackTogether) ?? false))
                 // The set re-composed for one shot of a film, a different

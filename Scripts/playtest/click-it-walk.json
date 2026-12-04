@@ -1,0 +1,52 @@
+{
+  "out": "/tmp/photonz-playtest/click-it",
+  "seed": "A CLICK IS A PERFORMANCE. On a screen rebuilt as pieces in a video, right-click a card and choose Click It: in one undo step the camera moves in on the card, a glass pointer comes in by a way of its own over the other cards, leans into the press, the card springs up off the screen with its shadow and the cards like it step back. The walk does it at Next defaults with the pointer on the row's own right-click menu, then photographs the way in, the press and the pop.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    {
+      "do": "agentTool",
+      "tool": "add_clip",
+      "arguments": "{\"path\": \"$walkFolder/../../Tests/PhotonzRenderTests/Fixtures/settings-pane-2x.png\", \"seconds\": 0, \"lengthSeconds\": 8}",
+      "comment": "A settings pane capture laid over the recording, as a picture clip"
+    },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "action", "action": "rebuildAsPieces" },
+    { "do": "wait", "seconds": 6 },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" },
+    { "do": "selectRow", "row": "Box 1" },
+    { "do": "clickRuler", "seconds": 0.5 },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "snapshot", "name": "0-rebuilt" },
+    {
+      "do": "describe",
+      "stage": "1-click-it",
+      "note": "THE TEST: right-click a card of the rebuilt screen and choose Click It. From the playhead the camera moves in until the card fills about a quarter of the frame, the pointer hovers over other cards on its way, overshoots and settles, swings round as it presses at 2.0 s, the card springs up toward the camera with its shadow on the screen and the cards like it vanish one after another."
+    },
+    { "do": "rightClick", "at": [1000, 250], "shot": "1-the-card-s-menu", "choose": "Click It" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "clickRuler", "seconds": 1.3 },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "snapshot", "name": "1-on-its-way-in" },
+    { "do": "clickRuler", "seconds": 2.0 },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "snapshot", "name": "2-pressing" },
+    { "do": "clickRuler", "seconds": 2.17 },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "snapshot", "name": "3-popped" },
+    { "do": "clickRuler", "seconds": 2.9 },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "snapshot", "name": "4-settled-the-rest-gone" },
+    { "do": "render", "name": "4-settled-doc" },
+    { "do": "action", "action": "undo" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "clickRuler", "seconds": 2.9 },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "snapshot", "name": "5-undone-one-step" }
+  ]
+}
