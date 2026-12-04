@@ -1,0 +1,36 @@
+{
+  "id": "3d-words-and-end-cards-that-look-designed-not-li",
+  "title": "3D words and end cards that look designed, not like WordArt: true letter shapes, crisp chamfers, real materials, restrained looks",
+  "goal": "The Photonz reel ended on 'Photonz' as puffy, glossy, gradient 3D letters that the user called stupid and amateur. Launch films end on type that is crisp and restrained: exact letter shapes, a thin chamfer that catches one line of light, a real material (satin, brushed metal, glass) or no 3D at all, and motion and light doing the work. Make Photonz's 3D words and end cards reach that, and teach agents when not to use 3D.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T06:45:54.253Z",
+  "updated": "2026-12-04T06:45:54.388Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-04: 'also the 3d text at the end looks so stupid and amateur. is there a way to make it feel more professional'.\n\nLooked at take 1's card at full size (intake window): heavy rounded black weight, a pastel blue to violet gradient, a deep pillowy round bevel with glossy plastic highlights, and spiky artefacts at the 't' cross bar corners. Made by the runner's ~/Movies/Photonz Sizzle Masters/photonz-reel-1/scripts/endcard.mjs: add_text weight black, gradient #8FB8FF to #9A7CFF, then extrude {depth:90, bevel:10, finish:'gloss'}.\n\nCode (read, not run): Sources/PhotonzCore/LayerExtrusion.swift (finishes matte, gloss, metal; landed d5109119f 2026-12-03 in the 3D models task) says the renderer 'traces its outline from its own coverage (PictureEdge)' and Sources/PhotonzRender/SolidExtruder.swift builds the block: a traced pixel outline is the likely source of the spikes and soft corners (suspect, confirm). Two causes to keep apart: the renderer (outline, bevel shape, materials) and the art direction (weight, gradient, gloss chosen by the agent). Fix both. Related: 3d-models-as-layers-a-real-object-in-the-scene-l, a-sizzle-reel-skill-how-an-agent-plans-paces-and, the-photonz-reel-the-app-builds-itself-out-of-fl (currently on take 2).",
+  "acceptance": [
+    "Reproduce first: take 1's end card (queue/reels/2026-12-04-the-photonz-reel-take-1-...mp4 at 33 s; made with add_text black weight, a blue to violet gradient, then extrude depth 90, bevel 10, finish gloss). Measure what reads amateur: how far the solid's outline strays from the font's own letter shapes (in px), corner artefacts (the spikes on the 't'), how rounded and pillowed the bevel is against its depth, how much of the face is covered by specular shine, colour saturation. That is the before, in the audit.",
+    "Study, with frames: end cards and 3D type in at least eight launch films and title design references (cached, private): how often they use 3D at all, depth and chamfer as a share of letter height, materials, light (one key, a rim, a sweep across), colour, and the motion of the reveal. Write the rules they share.",
+    "Geometry: words extrude from the font's own outlines (vector paths), not traced pixels, so curves are smooth and corners sharp with no spikes; chamfer and round bevel both offered, sized relative to the letter height; small sizes stay clean.",
+    "Materials and light that look real: satin, brushed metal, glass and dark studio finishes lit by the scene light with a soft studio environment for reflections, a light sweep that can travel across the face, and a contact shadow; the default finish is a restrained one, never gloss plus gradient.",
+    "Looks at Next defaults: a short set of professional end card and 3D type looks (for example flat crisp wordmark with a light sweep, thin satin chamfer, brushed metal, glass), each one step from a text layer and from the agent tools.",
+    "Measured bar the take 1 card fails, set from the study: outline error under 0.5 px against the font path at 1080p, zero corner spikes, chamfer within the references' share of letter height, specular coverage and saturation inside the references' range. Plus a blind comparison on the Reels page: take 1's card, the new looks, and two reference cards, for the user to vote on.",
+    "The Photonz skill's sizzle recipe says when to use 3D type (rarely, restrained) and what a professional end card is (short, crisp wordmark or icon plus wordmark, light and motion doing the work); the Photonz reel's next take uses it.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T06:45:54.255Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-04T06:45:54.387Z",
+      "note": "seq 328.75 -> 5"
+    }
+  ]
+}
