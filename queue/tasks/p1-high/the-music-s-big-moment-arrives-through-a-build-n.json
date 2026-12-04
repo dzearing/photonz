@@ -1,0 +1,33 @@
+{
+  "id": "the-music-s-big-moment-arrives-through-a-build-n",
+  "title": "The music's big moment arrives through a build, never as a sudden jump in volume",
+  "goal": "In the Photonz reel the music was good but in places the volume jumped up abruptly, most clearly at the reveal. A hit should feel bigger because the music built toward it (more parts, a riser, rising energy) and because of the impact itself, not because the whole track got much louder in an instant. Make every generated cue reach its big moments that way.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 6,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T05:49:52.303Z",
+  "updated": "2026-12-04T05:50:00.613Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-04: 'The music was good but there were places where i felt like the volume cranked up too abruptly.' Measured by the intake window with ffmpeg ebur128 on take 1: momentary -25.3 at 14.0 s to -13.4 at 15.0 s (12 LU in a second), short-term -16.8 at 15 s to -13.6 at 17 s; the open sits -21 to -19 for the first 5 s.\n\nWhere it comes from (suspect, not confirmed): Scripts/music-model/shape.py arranges the open with kick and bass held back and lets them in on the hit; master.py keeps the build at least DROP_RISE (3.5 LU) under the drop. Stem moves (the stems task) may now bring whole stems in at once on the hit. The earlier task reel-music-is-never-muffled-and-never-jumps-it-b closed on its own jump bar; check whether that bar measured momentary loudness at the hit or only short-term, since this jump passed it. Related: mastering-matched-to-the-genre-s-references-one, music-comes-as-stems-drums-bass-chords-lead-and.",
+  "acceptance": [
+    "Reproduce first: the Photonz reel take 1 (queue/reels/2026-12-04-the-photonz-reel-take-1-...mp4) measures momentary loudness -25.3 to -13.4 LUFS within one second at 14.9 s. Measure the same on the last ten reel cues made with a hit, and on the brand and library references at their drops: how far the momentary and short-term loudness rise across the second before and after the hit, and how much of the rise comes in the build versus on the hit. That is the bar, in the audit.",
+    "Cues land inside the references' range: the short-term (3 s) loudness rises into the hit over the build rather than in one step, the open is not so far under the hit that the hit has to jump (the open-to-hit gap within the references' range), and no momentary rise larger than the references' largest at their own drops anywhere in the cue.",
+    "The hit still lands: the drop is still the loudest moment (the drop rise rule from the four-stage master stays met) and the impact is still on the reveal within 20 ms.",
+    "Listen round, newest first: take 1's cue against the same cue remade, plus three other genres with a hit, blind; the user's votes and notes answered in the log.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T05:49:52.305Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-04T05:50:00.612Z",
+      "note": "seq 329.375 -> 6"
+    }
+  ]
+}

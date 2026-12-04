@@ -1,0 +1,34 @@
+{
+  "id": "re-mocking-the-app-for-an-ad-hero-compositions-t",
+  "title": "Re-mocking the app for an ad: hero compositions that redesign the screen for the shot, not one explode-and-tilt move every time",
+  "goal": "Launch films do not show the app's screen pulled apart the same way in every shot. Designers re-compose it for each shot: one control blown up to fill the frame, a card lifted out and set on its own with its neighbours as soft shapes behind, a panel restaged as a clean stack, a list fanned like cards, a timeline laid flat with the camera skimming it. Give agents (and people) a set of such compositions to build from a rebuilt screen, chosen to fit the feature being shown, so every shot in a reel looks designed and different.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 2,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T05:49:52.146Z",
+  "updated": "2026-12-04T05:50:00.513Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-04, on the Photonz reel take 1: 'I think your blow up the ui algorithm isn't great - it's super repetitive and doesn't really re-mock the ux in a way that is presentable like a sizzle reel ad. I want commercial grade ads that feel creative, novel, innovative, inspiring.'\n\nChecked on queue/reels/2026-12-04-the-photonz-reel-take-1-...mp4 at 2 fps: assembly 0 to 14.5 s and all three feature shots hold the same three-quarter tilted whole window with a title to the left. Built so far (done): Rebuild as Pieces (words as text, about 95 percent), Pull Apart (cards then rows peel forward), the lit scene, the pointer. Pending that helps: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70). Traps: no stored layouts for any one app (memory: no hardcoded generated content), compositions are general techniques over whatever pieces a screen has; do not just add more explode variants. The Photonz reel (the-photonz-reel-the-app-builds-itself-out-of-fl) is the first user.",
+  "acceptance": [
+    "Study first, in the audit: from the cached reference films (private) and the board, catalogue at least 15 distinct ways launch films re-present a UI (hero control, isolated card with ghosted context, fan, stack, flat lay with a skimming camera, macro on one detail with rack focus, split screen, grid of states, before and after wipe, type-led shot with UI as texture, cursor-led journey, and so on), each with frames, what makes it read, and what it needs from Photonz. Today's Pull Apart (cards then rows peeling forward) and the take 1 reel are the before.",
+    "Simplify for the shot: from a rebuilt screen, keep only what the feature needs, enlarge it, restyle the rest as soft placeholder shapes or remove it, re-lay the kept pieces on the 8 grid; words stay real text and sharp at any size. Measured: at the shot's size, no piece is a bitmap shown above 1x (edge width bar from take-an-app-s-screen-apart-into-clean-pieces-tha), and the shot's subject covers a measured share of the frame.",
+    "At least eight of the catalogued compositions built as one-step actions on a rebuilt screen (a right-click on a group and an agent tool), each with its own camera move and timing that suits it, keyable and editable afterwards.",
+    "Variety, measured: across a 40 s reel no two consecutive shots share a composition or camera angle (angle within 10 degrees and framing within 20 per cent counts as the same), and a contact sheet of the reel at 2 fps shows no run of four look-alike frames (mean frame difference bar set from take 1, which fails it).",
+    "The Photonz reel's feature shots made again with these, beside take 1, on the Reels page; the sizzle recipe in the Photonz skill updated to choose a composition per feature with a reason.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T05:49:52.148Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-04T05:50:00.512Z",
+      "note": "seq 328.75 -> 2"
+    }
+  ]
+}
