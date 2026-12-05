@@ -224,7 +224,8 @@ def measure(y: np.ndarray) -> dict:
     return {"mainKey": name, "mode": mode, "keyFit": round(key_fit, 2), "keyClarity": round(clarity, 2), "moved": bool(moved),
             "keyShare": round(share, 2), "windows": len(clear),
             "endInKey": bool(end_in_key), "openingSilence": round(opening, 2), "dropout": round(dropout, 2),
-            "holes": gaps, "oneSong": bool(one)}
+            "holes": gaps, "oneSong": bool(one),
+            "offPitch": round(off_pitch(mono), 3), "majorChords": round(major_chords(mono), 3)}
 
 
 def _moved(sums: list[np.ndarray], main: int, fits: list[float]) -> bool:
@@ -522,6 +523,146 @@ def stumbles(y: np.ndarray, bpm: float | None = None) -> list[float]:
     return merged
 
 
+# The top line between notes. The user, 2026-12-04, on an electronic take:
+# "the key is REALLY OFF when the lead dips a couple steps rather than a
+# step". Its lead glides and bends through pitches no key has (C# down to B
+# by way of a C 44 cents flat, A down to a G# 30 to 40 cents sharp). So: the
+# strongest pitched peak from A3 to C7 every PITCH_HOP samples, read to a
+# fraction of a semitone, kept where it is a line (the top peak of a frame
+# beside it is within a semitone) and the music plays (within PLAYING_DB of
+# its loud frames), and the share of those more than BETWEEN_NOTES of a
+# semitone off the take's own tuning (the offset most of its peaks share, so
+# a take a little sharp all through is in tune with itself). On 52 real
+# production cues the share has its median at 0.02 and three in four at or
+# under OFF_PITCH; the take the user heard reads 0.098, over 43 of the 52,
+# and the real electronic cue they heard beside it 0.011. Over the 91 takes
+# they graded, the eight they tagged Melody read higher than the ones graded
+# 3 or more 7 times in 10 (0.71). Without the line and level gates the
+# reel plan's noise riser and its ending ringing out 40 dB down read as a
+# lead between notes (an arranged take 0.07 over its own music at 0.02).
+PITCH_FFT = 8192
+PITCH_HOP = 2048
+PITCH_LOW_HZ, PITCH_HIGH_HZ = 220.0, 2100.0
+BETWEEN_NOTES = 0.3
+PLAYING_DB = 20.0
+OFF_PITCH = 0.06
+# What a take loses per unit of its top line between notes past OFF_PITCH:
+# the noted take (0.098) loses 7.6 and a take at 0.12 as much as one in the
+# wrong mode (WRONG_MODE), which the user hears as plainly. At 100 a take at
+# 0.18 still ranked over one at 0.075 for an ending 16 points better
+# (2026-12-05, a fresh electronic request).
+OFF_PITCH_COST = 200.0
+# Never more than the plainest faults lose (a silent opening, a dropout: 20),
+# so a lead between notes never outranks the mode and darkness the words ask
+# for: at no cap a C major take at 0.115 beat an A minor one at 0.254 for a
+# request asking for a minor key (2026-12-05, dubstep).
+OFF_PITCH_MOST = 20.0
+# Past this, plainly between notes (over 42 of the 52 real cues), compose
+# tries again (its MORE_FOR_MODE tries, no more). Not at OFF_PITCH: 7 of the
+# 13 genres' current takes are over that, three of them by under 0.012, and
+# a try costs as much as the take; on 2026-12-05 four electronic requests
+# with every try counted at OFF_PITCH took 25 to 27 s against 12 to 25.
+TRY_AGAIN_PITCH = 0.09
+
+
+def off_pitch(y: np.ndarray) -> float:
+    """The share of the top line's frames that sit between two notes (more
+    than BETWEEN_NOTES of a semitone off the take's own tuning)."""
+    mono = _mono(y)
+    n = (len(mono) - PITCH_FFT) // PITCH_HOP + 1
+    if n < 1:
+        return 0.0
+    win = np.hanning(PITCH_FFT)
+    f = np.fft.rfftfreq(PITCH_FFT, 1 / SR)
+    band = np.nonzero((f >= PITCH_LOW_HZ) & (f <= PITCH_HIGH_HZ))[0]
+    lo, hi = int(band[0]), int(band[-1]) + 1
+    tops: list[float] = []
+    loud: list[float] = []
+    offsets, weights = [], []
+    for a in range(0, n, 128):
+        b = min(n, a + 128)
+        idx = np.arange(PITCH_FFT)[None, :] + PITCH_HOP * np.arange(a, b)[:, None]
+        frames_ = mono[idx]
+        loud.extend(10 * np.log10(np.mean(frames_ ** 2, axis=1) + 1e-12))
+        spec = np.abs(np.fft.rfft(frames_ * win, axis=1))
+        c = np.cumsum(np.pad(spec, ((0, 0), (17, 16)), mode="edge"), axis=1)
+        local = (c[:, 33:] - c[:, :-33]) / 33
+        s = spec[:, lo - 1:hi + 1]
+        mid = s[:, 1:-1]
+        peak = (mid > s[:, :-2]) & (mid >= s[:, 2:]) & (mid > PEAK_OVER * local[:, lo:hi])
+        ls = np.log(s + 1e-12)
+        l0, l1, l2 = ls[:, :-2], ls[:, 1:-1], ls[:, 2:]
+        den = l0 - 2 * l1 + l2
+        frac = np.where(np.abs(den) > 1e-12, 0.5 * (l0 - l2) / np.where(den == 0, 1, den), 0.0)
+        midi = 69 + 12 * np.log2(np.maximum((np.arange(lo, hi)[None, :] + frac) * SR / PITCH_FFT, 1.0) / 440.0)
+        for r in range(b - a):
+            k = np.nonzero(peak[r])[0]
+            if not len(k):
+                tops.append(float("nan"))
+                continue
+            m, w = midi[r, k], mid[r, k]
+            offsets.append(m - np.round(m))
+            weights.append(w)
+            tops.append(float(m[int(np.argmax(w))]))
+    if not offsets:
+        return 0.0
+    off, w = np.concatenate(offsets), np.concatenate(weights)
+    # The take's tuning is the offset most of its peaks share (5 cent bins,
+    # round the circle), refined by the peaks within 15 cents of it, so notes
+    # that slide off never pull the reference toward themselves.
+    bins = np.bincount(np.round(off * 20).astype(int) % 20, weights=w, minlength=20)
+    mode = int(np.argmax(bins + np.roll(bins, 1) + np.roll(bins, -1))) / 20.0
+    near = np.abs((off - mode + 0.5) % 1.0 - 0.5) <= 0.15
+    tuning = mode + float(np.angle(np.sum(w[near] * np.exp(2j * np.pi * (off[near] - mode)))) / (2 * np.pi))
+    t = np.array(tops) - tuning
+    # A held or sliding note is the top line in the frames either side of
+    # it too, within a semitone; a noise riser or a hall tail throws its
+    # strongest peak somewhere new every frame, and is not a line at all.
+    prev = np.concatenate([[np.nan], t[:-1]])
+    nxt = np.concatenate([t[1:], [np.nan]])
+    with np.errstate(invalid="ignore"):
+        line = (np.abs(t - prev) <= 1.0) | (np.abs(t - nxt) <= 1.0)
+    # Only where the music plays: an ending ringing out 40 dB down is the
+    # hall and the noise, whatever its strongest peak.
+    lv = np.array(loud)
+    playing = lv >= np.percentile(lv, 90) - PLAYING_DB
+    t = t[line & playing & ~np.isnan(t)]
+    return float(np.mean(np.abs(t - np.round(t)) > BETWEEN_NOTES)) if len(t) else 0.0
+
+
+# How major the chords are. The user, 2026-12-04, on two dubstep takes in C
+# major: "the chord progression is idiotic for dubstep. what is this happy
+# hardcore??" and "dubstep is more gritty and epic and slightly dark or
+# edgy". The words asked for "euphoric ... bright major key synth chords",
+# and the take did as told. Every CHORD_WINDOW s, the triad (12 major, 12
+# minor) the chroma fits best, and the share of windows whose triad is major.
+CHORD_WINDOW = 2.0
+_TRIADS = [((r, (r + 4) % 12, (r + 7) % 12), True) for r in range(12)] + \
+          [((r, (r + 3) % 12, (r + 7) % 12), False) for r in range(12)]
+
+
+# The share of major triads a take asked for a minor key may have before it
+# ranks lower: the two real dubstep cues measured (Imperial Dubstep 0.23,
+# Intergalactic 0.32) are both under it; the noted takes read 0.80 and 0.87.
+DARK_MAJOR = 0.4
+DARK_COST = 20.0
+
+
+def major_chords(y: np.ndarray) -> float:
+    """The share of CHORD_WINDOW windows whose best fitting triad is major."""
+    ch = chroma(_mono(y))
+    per = max(1, int(round(CHORD_WINDOW * SR / HOP)))
+    votes = []
+    for a in range(0, ch.shape[1] - per // 2, per):
+        c = ch[:, a:a + per].sum(axis=1)
+        if c.sum() <= 0:
+            continue
+        c = c / c.max()
+        best = max(_TRIADS, key=lambda t: sum(c[p] for p in t[0]) - 0.5 * (c.sum() - sum(c[p] for p in t[0])))
+        votes.append(best[1])
+    return float(np.mean(votes)) if votes else 0.0
+
+
 # What a take in the other mode from the one its words ask for loses: as much
 # as a key held earns, so it ranks as if it held no key at all, but still over
 # a take with a hole or a silent opening. The user graded every take of the
@@ -569,4 +710,12 @@ def rank_bonus(c: dict, asked: str | None = None) -> float:
         b -= 3.0
     if c.get("stumbles"):
         b -= STUMBLE
+    # A top line that slides between notes (off_pitch), past three real cues
+    # in four.
+    b -= min(OFF_PITCH_MOST, OFF_PITCH_COST * max(0.0, c.get("offPitch", 0.0) - OFF_PITCH))
+    # Words that ask for a minor key want dark chords, not a minor key name
+    # over a run of major triads: past the real dubstep cues' share, a take
+    # loses as it reads brighter (`major_chords`).
+    if asked == "minor":
+        b -= DARK_COST * max(0.0, c.get("majorChords", 0.0) - DARK_MAJOR)
     return b

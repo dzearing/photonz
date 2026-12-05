@@ -1,5 +1,5 @@
 {
- "round": "Loud genres: each part's peaks shaped before the mix",
+ "round": "Your notes: the electronic lead off key, dubstep too happy",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -38,10 +38,11 @@
   "Music in depth, 2026-12-03": "48 genres and soundscapes from the new Genre picker, each beside a real cue of its kind; last, four requests typed in words, before and after the change.",
   "Reel music: drums brought in as their own part": "The same take arranged to a reel's build and hit two ways: parts held back and let in by filtering the one stream, or by bringing its separated parts in and out.",
   "One take cut to 20 s and 45 s: hit on the reveal": "One 30 s take, its hit made for 0:20, under a 20 s edit (reveal at 0:15) and a 45 s edit (reveal at 0:33). One side is the take laid down as made; the other is cut to the edit by its own bars. Listen for the hit at 0:15 or 0:33, and for any joins.",
-  "Loud genres: each part's peaks shaped before the mix": "The master reaches the genre's loudness by rounding each part's peaks first. Listen on the hits: crunch, lost punch, or a hit that no longer lifts?"
+  "Loud genres: each part's peaks shaped before the mix": "The master reaches the genre's loudness by rounding each part's peaks first. Listen on the hits: crunch, lost punch, or a hit that no longer lifts?",
+  "Your notes: the electronic lead off key, dubstep too happy": "Electronic: takes whose lead slides between notes now rank last. Dubstep: asked for aggressive, dark, minor key. Listen for a lead dipping off key, and whether dubstep still sounds happy."
  },
  "task": "music-comes-as-stems-drums-bass-chords-lead-and",
- "made": "2026-12-04T12:53:18.640Z",
+ "made": "2026-12-05T09:17:09.845Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -5734,12 +5735,12 @@
    }
   },
   {
-   "id": "loud-genres-each-part-s-peaks-shaped-bef-energetic",
    "round": "Loud genres: each part's peaks shaped before the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-energetic",
    "kind": "compare",
    "label": "Energetic",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 0.6,
     "bandGap": 0.6
@@ -5757,12 +5758,12 @@
    }
   },
   {
-   "id": "loud-genres-each-part-s-peaks-shaped-bef-epic",
    "round": "Loud genres: each part's peaks shaped before the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-epic",
    "kind": "compare",
    "label": "Epic",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 0.4,
     "bandGap": 0.2
@@ -5780,12 +5781,12 @@
    }
   },
   {
-   "id": "loud-genres-each-part-s-peaks-shaped-bef-electronic",
    "round": "Loud genres: each part's peaks shaped before the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-electronic",
    "kind": "compare",
    "label": "Electronic",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 0.7,
     "bandGap": 0.3
@@ -5803,12 +5804,12 @@
    }
   },
   {
-   "id": "loud-genres-each-part-s-peaks-shaped-bef-dark-epic",
    "round": "Loud genres: each part's peaks shaped before the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-dark-epic",
    "kind": "compare",
    "label": "Dark epic",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 1.5,
     "bandGap": 0.1
@@ -5826,12 +5827,12 @@
    }
   },
   {
-   "id": "loud-genres-each-part-s-peaks-shaped-bef-emotional-epic",
    "round": "Loud genres: each part's peaks shaped before the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-emotional-epic",
    "kind": "compare",
    "label": "Emotional epic",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 1,
     "bandGap": 0.2
@@ -5849,12 +5850,12 @@
    }
   },
   {
-   "id": "loud-genres-each-part-s-peaks-shaped-bef-heroic-epic",
    "round": "Loud genres: each part's peaks shaped before the mix",
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "id": "loud-genres-each-part-s-peaks-shaped-bef-heroic-epic",
    "kind": "compare",
    "label": "Heroic epic",
    "says": null,
-   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
    "apart": {
     "curveGap": 0.3,
     "bandGap": 0.7
@@ -5869,6 +5870,98 @@
     "audio": "loud-genres-each-part-s-peaks-shaped-bef-heroic-epic-b.m4a",
     "version": "today",
     "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/four/heroic-epic.wav"
+   }
+  },
+  {
+   "id": "your-notes-the-electronic-lead-off-key-d-electronic-noted",
+   "round": "Your notes: the electronic lead off key, dubstep too happy",
+   "kind": "compare",
+   "label": "Electronic: your noted take beside a new one",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 1.6,
+    "bandGap": 0.4
+   },
+   "file": "electronic.wav",
+   "a": {
+    "audio": "your-notes-the-electronic-lead-off-key-d-electronic-noted-a.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/notes-climb-6/electronic-1.wav"
+   },
+   "b": {
+    "audio": "your-notes-the-electronic-lead-off-key-d-electronic-noted-b.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-loud-1/four/electronic.wav"
+   }
+  },
+  {
+   "id": "your-notes-the-electronic-lead-off-key-d-electronic-ranked",
+   "round": "Your notes: the electronic lead off key, dubstep too happy",
+   "kind": "compare",
+   "label": "Electronic: one request, the take kept before and now",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 14,
+    "bandGap": 0.5
+   },
+   "file": "electronic-3-before.wav",
+   "a": {
+    "audio": "your-notes-the-electronic-lead-off-key-d-electronic-ranked-a.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/notes-climb-6/electronic-3-before.wav"
+   },
+   "b": {
+    "audio": "your-notes-the-electronic-lead-off-key-d-electronic-ranked-b.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/notes-climb-6/electronic-3.wav"
+   }
+  },
+  {
+   "id": "your-notes-the-electronic-lead-off-key-d-dubstep-a",
+   "round": "Your notes: the electronic lead off key, dubstep too happy",
+   "kind": "compare",
+   "label": "Dubstep: your noted take beside a new one",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 8.5,
+    "bandGap": 0.4
+   },
+   "file": "dubstep.wav",
+   "a": {
+    "audio": "your-notes-the-electronic-lead-off-key-d-dubstep-a-a.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/notes-climb-6/dubstep-1.wav"
+   },
+   "b": {
+    "audio": "your-notes-the-electronic-lead-off-key-d-dubstep-a-b.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/stems/dubstep.wav"
+   }
+  },
+  {
+   "id": "your-notes-the-electronic-lead-off-key-d-dubstep-b",
+   "round": "Your notes: the electronic lead off key, dubstep too happy",
+   "kind": "compare",
+   "label": "Dubstep: the other noted take beside another new one",
+   "says": null,
+   "task": "music-comes-as-stems-drums-bass-chords-lead-and",
+   "apart": {
+    "curveGap": 3.1,
+    "bandGap": 0.2
+   },
+   "file": "dubstep.wav",
+   "a": {
+    "audio": "your-notes-the-electronic-lead-off-key-d-dubstep-b-a.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/stems-arr-1/mask/dubstep.wav"
+   },
+   "b": {
+    "audio": "your-notes-the-electronic-lead-off-key-d-dubstep-b-b.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/sets/notes-climb-6/dubstep-3.wav"
    }
   }
  ]

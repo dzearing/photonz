@@ -116,8 +116,8 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                        + "steady driving energy from the first bar, instrumental",
                    bpm: 120, family: "epic", usedUnder: "Sport, achievement"),
         MusicGenre(id: "dubstep", name: "Dubstep",
-                   words: "modern melodic dubstep, euphoric and uplifting, bright major key synth chords, heavy sub bass, "
-                       + "growling wobble bass, half time drums, big and uplifting, instrumental",
+                   words: "aggressive dark dubstep, menacing minor key synths, heavy distorted growl bass, deep sub bass, "
+                       + "hard half time drums, gritty, edgy, cinematic and epic, instrumental",
                    bpm: 140, usedUnder: "Gaming, extreme sport"),
         MusicGenre(id: "trance", name: "Trance",
                    words: "driving modern cinematic trance, pulsing rolling bassline, tight drums, wide evolving synths, "

@@ -1,0 +1,27 @@
+{
+  "feature": "Your Listen notes: an electronic lead that slides off key, and dubstep that sounds happy",
+  "epic": "video-sizzle",
+  "summary": "Make Music now measures how much of a take's lead sits between two notes and keeps the take whose lead stays on its notes, trying again when every take slides plainly. Dubstep now asks for aggressive, dark, minor key music instead of euphoric bright major chords.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default, music set up in Settings > Music. Measured on fresh requests (seeds never used while tuning) made the way the app makes them (Scripts/music-score/notes_climb.py, sets/notes-climb-6), and on 52 real production cues and the 91 takes you graded.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Listen page and play the round \"Your notes: the electronic lead off key, dubstep too happy\" (4 pairs)." },
+    { "do": "On the two Electronic pairs, listen for the lead dipping off key, and pick the side that stays in key." },
+    { "do": "On the two Dubstep pairs, pick the side that sounds dark and gritty rather than happy." },
+    { "do": "In Photonz Dev, open a video, choose Make Music with the Dubstep genre, and listen to the take it places." },
+    { "do": "Do the same with the Electronic genre and listen to the lead over the hit." }
+  ],
+  "evaluate": [
+    "Does any new Electronic take still have a lead that dips off key?",
+    "Does the new Dubstep sound gritty, epic and a little dark, the way you described it?",
+    "Is the new Dubstep too dark or too heavy for gaming or extreme sport reels?",
+    "Is the wait for Make Music still fine? A request whose takes all slide now tries up to three more times."
+  ],
+  "rough": [
+    "No picture: this is a sound change only (the words of one genre and how takes are ranked); the Listen round is the way to judge it.",
+    "Electronic improved but not to the real cues: kept takes read 0.069, 0.077, 0.075 and 0.099 of the lead between notes (your noted take 0.098, the real electronic cue 0.011, three real cues in four at or under 0.06). Most tries the model makes at the asked tempo slide; this task's log carries it.",
+    "Dubstep takes now read minor on every one of 4 requests (your noted takes were C major) with 40 to 60 per cent major chords (yours 80 and 87); the two real dubstep cues read 23 and 32, so the chords are darker but not yet as dark as theirs. This task's log carries it.",
+    "New dubstep growls read 0.05 to 0.25 of their top line between notes against 0.05 and 0.07 for the real dubstep cues: the wobble may sound a little out of tune. Not yet heard by you; this task's log carries it.",
+    "A request where every take slides plainly now takes longer: one electronic request took 24.8 s instead of 12.4 s for its three more tries."
+  ]
+}

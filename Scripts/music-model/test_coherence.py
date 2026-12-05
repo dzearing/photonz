@@ -235,6 +235,52 @@ def main():
     good &= check("but dark seconds in a take that builds are", not compose.heard_clear(pad, steady=False))
     good &= check("and a lurch fails either", not compose.heard_clear({"darkSeconds": [], "checks": {"noLurch": False}}, True))
 
+    # The top line between notes (off_pitch). A lead of plain tones over a
+    # pad: on the semitones, every note reads in tune; the same lead with
+    # every third note slid 45 cents (the noted electronic take's C# to B by
+    # way of a C 44 cents flat) reads a third of its frames between notes.
+    def lead(cents_every_third, sharp_all=0.0):
+        notes = [74, 72, 71, 69, 67, 69, 71, 74] * 3
+        n = int(0.5 * SR)
+        t = np.arange(n) / SR
+        parts = []
+        for i, m in enumerate(notes):
+            c = (cents_every_third if i % 3 == 2 else 0.0) + sharp_all
+            f = 440.0 * 2 ** ((m - 69 + c / 100) / 12)
+            parts.append(0.2 * np.sin(2 * np.pi * f * t) + 0.08 * np.sin(4 * np.pi * f * t))
+        y = np.concatenate(parts)
+        return np.stack([y, y], axis=1).astype(np.float32)
+    in_tune, sliding, sharp = C.off_pitch(lead(0.0)), C.off_pitch(lead(45.0)), C.off_pitch(lead(0.0, 20.0))
+    good &= check("a lead on the semitones reads in tune", in_tune < 0.05, f"{in_tune:.3f}")
+    good &= check("a lead with every third note 45 cents off reads about a third between notes",
+                  0.2 < sliding < 0.45, f"{sliding:.3f}")
+    good &= check("a lead 20 cents sharp all through is in tune with itself", sharp < 0.05, f"{sharp:.3f}")
+    # The reel plan's riser is band noise sweeping up through the lead's
+    # range; it is not a line, so over a lead in tune it reads in tune.
+    import shape
+    tune = lead(0.0)
+    r = shape.riser(len(tune) / SR, np.random.default_rng(3)).T[: len(tune)]
+    with_riser = C.off_pitch(tune + 0.1 * r / np.abs(r).max())
+    good &= check("a noise riser over a lead in tune is not a lead between notes", with_riser < C.OFF_PITCH,
+                  f"{with_riser:.3f}")
+    # How major the chords are (major_chords): C F G C is all major, Am Dm E
+    # Am is three minor chords in four.
+    maj, mnr = C.major_chords(song([C_MAJOR_SONG], pad=True)), C.major_chords(song([A_MINOR_SONG], pad=True))
+    good &= check("major triads read major", maj > 0.9, f"{maj:.2f}")
+    good &= check("a minor progression reads mostly minor", mnr < 0.4, f"{mnr:.2f}")
+    held = {"keyFit": 1.0, "keyClarity": 0.9, "moved": False, "openingSilence": 0.0, "dropout": 0.0, "holes": [],
+            "endInKey": True, "mode": "minor"}
+    good &= check("a take whose lead slides between notes ranks under the same take in tune",
+                  C.rank_bonus({**held, "offPitch": 0.098}) < C.rank_bonus({**held, "offPitch": 0.02}) - 7)
+    good &= check("and a lead in tune as three real cues in four costs nothing",
+                  C.rank_bonus({**held, "offPitch": 0.05}) == C.rank_bonus({**held, "offPitch": 0.0}))
+    good &= check("but a lead between notes never costs more than a silent opening",
+                  C.rank_bonus({**held, "offPitch": 0.6}) == C.rank_bonus({**held, "offPitch": 0.0}) - C.OFF_PITCH_MOST)
+    good &= check("words asking for a minor key rank bright major chords under dark ones",
+                  C.rank_bonus({**held, "majorChords": 0.85}, "minor") < C.rank_bonus({**held, "majorChords": 0.25}, "minor") - 8)
+    good &= check("and words asking for no mode do not care",
+                  C.rank_bonus({**held, "majorChords": 0.85}) == C.rank_bonus({**held, "majorChords": 0.25}))
+
     print("all passed" if good else "SOME FAILED")
     sys.exit(0 if good else 1)
 

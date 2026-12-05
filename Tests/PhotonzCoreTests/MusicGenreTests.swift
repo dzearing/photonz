@@ -42,15 +42,27 @@ struct MusicGenreTests {
     /// "is depressing". Every genre but the two dark ones and trance asks
     /// for an uplifting major key; trance asks for a driving, restrained
     /// sound, since major key trance read as "happy major trance" to them.
-    @Test func everyGenreButTenseDarkAndTranceAsksForAMajorKey() {
+    @Test func everyGenreButTenseDarkTranceAndDubstepAsksForAMajorKey() {
         for g in MusicGenre.sizzle {
             let major = g.words.lowercased().contains("major key")
-            #expect(major == !["tense-epic", "dark-epic", "trance"].contains(g.id), "\(g.id)")
+            #expect(major == !["tense-epic", "dark-epic", "trance", "dubstep"].contains(g.id), "\(g.id)")
         }
         let trance = MusicGenre.sizzle.first { $0.id == "trance" }?.words.lowercased() ?? ""
         for w in ["euphoric", "supersaw", "happy", "uplifting trance"] {
             #expect(!trance.contains(w), "trance says \(w)")
         }
+    }
+
+    /// The user, 2026-12-04, on two dubstep takes: "the chord progression is
+    /// idiotic for dubstep. what is this happy hardcore??" and "dubstep is more
+    /// gritty and epic and slightly dark or edgy". The words had asked for
+    /// euphoric, bright major key chords, and the takes read C major with 80
+    /// to 87 per cent major triads; the real dubstep cues measured are minor
+    /// with 23 and 32 per cent (coherence.major_chords).
+    @Test func dubstepAsksForDarkGrittyMinorNotEuphoricMajor() throws {
+        let words = try #require(MusicGenre.sizzle.first { $0.id == "dubstep" }).words.lowercased()
+        for w in ["minor key", "dark", "gritty", "edgy"] { #expect(words.contains(w), "dubstep says no \(w)") }
+        for w in ["euphoric", "uplifting", "happy", "bright", "major"] { #expect(!words.contains(w), "dubstep says \(w)") }
     }
 
     /// The user, 2026-11-30, on the Copilot ad scored with Epic: "the epic

@@ -799,9 +799,12 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         # clear as real cues' (coherence.KEY_CLEAR) and a beat that never
         # trips (coherence.stumbles): when none is, more tries.
         # A bed (no beat, often no settled key: abstract piano, drones) need
-        # only hold together as one piece.
+        # only hold together as one piece. Either kind needs a top line not
+        # plainly between notes (coherence.TRY_AGAIN_PITCH: the user,
+        # 2026-12-04, "the key is REALLY OFF when the lead dips").
         moded = any((not asked or (f.get("coherence") or {}).get("mode") == asked)
                     and (f.get("coherence") or {}).get("oneSong")
+                    and (f.get("coherence") or {}).get("offPitch", 0.0) <= coherence.TRY_AGAIN_PITCH
                     and (kind == "bed" or (f["coherence"].get("keyClarity", 1.0) >= coherence.KEY_CLEAR
                                            and not f["coherence"].get("stumbles")))
                     for f in found)
