@@ -274,7 +274,7 @@ public enum RecordingExport {
     public static func copiesVerbatim(format: RecordingFormat, quality: VideoExportQuality,
                                       source: Source, size: VideoExportSize? = nil) -> Bool {
         format == .mp4 && quality == .high && !source.isEdited
-            && !(size?.shrinks(source.cropSize ?? source.sourceSize) ?? false)
+            && !(size?.changes(source.cropSize ?? source.sourceSize) ?? false)
     }
 
     /// Whether an edit that is nothing but cuts goes out by copying the
@@ -287,7 +287,7 @@ public enum RecordingExport {
     public static func copiesPieces(format: RecordingFormat, quality: VideoExportQuality,
                                     source: Source, size: VideoExportSize? = nil) -> Bool {
         format == .mp4 && quality == .high && source.isEdited && source.isCutOnly
-            && !(size?.shrinks(source.cropSize ?? source.sourceSize) ?? false)
+            && !(size?.changes(source.cropSize ?? source.sourceSize) ?? false)
     }
 
     /// Whether the file is copied out of what the recording holds, whole or in

@@ -1,7 +1,7 @@
 {
   "out": "/tmp/photonz-playtest/export-a-video-at-1080p-walk",
   "clock": 480,
-  "seed": "The Export sheet's Size row, at Next defaults with no flag touched: a five minute talk recorded at Retina size, 2880 by 1800, opens; Export shows Full, 1080p and 720p with the full size named in pixels; 1080p changes the pixel line and the size line; and the five minutes written at 1080p land as a 1728 by 1080 file whose weight is within a factor of two of what the sheet said, written in under half the time the five minutes run.",
+  "seed": "The Export sheet's Size row, at Next defaults with no flag touched: a five minute talk recorded at Retina size, 2880 by 1800, opens; Export shows Full, 4K, 1080p and 720p with the full size named in pixels; 1080p changes the pixel line and the size line; and the five minutes written at 1080p land as a 1728 by 1080 file whose weight is within a factor of two of what the sheet said, written in under half the time the five minutes run.",
   "setup": {
     "forget": ["all"]
   },
@@ -15,7 +15,7 @@
     { "do": "action", "action": "exportDialogAsVideo" },
     { "do": "wait", "seconds": 0.8 },
     { "do": "expect", "control": "Export size", "present": true },
-    { "do": "describe", "stage": "1-the-sheet", "note": "Export on MP4: a Size row under Format, reading Full with the recording's own pixels, then 1080p and 720p" },
+    { "do": "describe", "stage": "1-the-sheet", "note": "Export on MP4: a Size row under Format, reading Full with the recording's own pixels, then 4K, 1080p and 720p" },
     { "do": "snapshot", "name": "1-the-sheet" },
     { "do": "key", "key": "escape" },
     { "do": "wait", "seconds": 0.6 },

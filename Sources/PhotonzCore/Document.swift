@@ -1505,23 +1505,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         }
     }
 
-    /// Resizes the canvas, scaling all layer frames proportionally.
-    public mutating func resize(to newSize: CGSize) {
-        let scale = Geometry.resizeScale(from: canvasSize, to: newSize)
-        canvasSize = newSize
-        // Everything scales, groups included: a group's offset and the numbers
-        // stored inside it are both in document points, so both follow the
-        // canvas or the picture would come apart.
-        func scaleAll(_ list: inout [Layer]) {
-            for i in list.indices {
-                let f = list[i].frame
-                list[i].frame = CGRect(x: f.origin.x * scale.x, y: f.origin.y * scale.y,
-                                       width: f.width * scale.x, height: f.height * scale.y)
-                if list[i].isGroup { scaleAll(&list[i].children) }
-            }
-        }
-        scaleAll(&layers)
-    }
+    // Resize Image lives in `CanvasResize.swift`.
 }
 
 extension Array where Element == Layer {

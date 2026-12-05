@@ -405,7 +405,7 @@ extension EditorState {
         // shrinks the picture.
         // A stretch of it cannot be copied either: the file is all of it.
         if format == .mp4, quality == .high, whole,
-           !(size?.shrinks(document.canvasSize) ?? false),
+           !(size?.changes(document.canvasSize) ?? false),
            let movie = document.untouchedRecording,
            let source = MovieLibrary.shared.url(for: movie) {
             // Unless the Mac drew a soft gradient of it in steps: then it is
@@ -431,7 +431,7 @@ extension EditorState {
         // (`PieceCopyWriter`). Same choice as the whole copy, for the same
         // reasons. A file it cannot copy from is drawn the ordinary way.
         if mayCopyPieces, format == .mp4, quality == .high,
-           !(size?.shrinks(document.canvasSize) ?? false),
+           !(size?.changes(document.canvasSize) ?? false),
            let pieces = document.copyablePieces(in: span),
            let source = MovieLibrary.shared.url(for: pieces.movie) {
             let mix = AudioMixSegment.windowed(document.audioMix(), to: span)

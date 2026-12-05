@@ -14,6 +14,7 @@ struct VideoExportSizeTests {
     private let portrait = CGSize(width: 1800, height: 2880)
     private let sample = CGSize(width: 1280, height: 800)
     private let hd = CGSize(width: 1920, height: 1080)
+    private let uhd = CGSize(width: 3840, height: 2160)
 
     // MARK: - What each size means
 
@@ -37,12 +38,34 @@ struct VideoExportSizeTests {
             == CGSize(width: 640, height: 400))
     }
 
-    @Test("Only the sizes that make the picture smaller are offered")
-    func offersOnlyWhatShrinks() {
-        #expect(VideoExportSize.offered(for: retina) == [.full, .p1080, .p720])
-        #expect(VideoExportSize.offered(for: sample) == [.full, .p720])
-        #expect(VideoExportSize.offered(for: hd) == [.full, .p720])
-        #expect(VideoExportSize.offered(for: CGSize(width: 640, height: 400)) == [.full])
+    @Test("Only the sizes that change the picture are offered, 4K the one that may grow it")
+    func offersOnlyWhatChanges() {
+        #expect(VideoExportSize.offered(for: retina) == [.full, .p2160, .p1080, .p720])
+        #expect(VideoExportSize.offered(for: sample) == [.full, .p2160, .p720])
+        #expect(VideoExportSize.offered(for: hd) == [.full, .p2160, .p720])
+        #expect(VideoExportSize.offered(for: CGSize(width: 640, height: 400)) == [.full, .p2160])
+        #expect(VideoExportSize.offered(for: uhd) == [.full, .p1080, .p720])
+    }
+
+    /// Task `a-finished-edit-goes-out-at-4k-changing-a-video`: an edit built
+    /// at 1080p goes out at 4K, drawn at 4K, without resizing it first.
+    @Test("4K is a short side of 2160, grown to or shrunk to, shape kept")
+    func fourK() {
+        #expect(VideoExportSize.p2160.outputSize(for: hd) == uhd)
+        #expect(VideoExportSize.p2160.outputSize(for: retina) == CGSize(width: 3456, height: 2160))
+        #expect(VideoExportSize.p2160.outputSize(for: CGSize(width: 5120, height: 2880)) == uhd)
+        #expect(VideoExportSize.p2160.outputSize(for: uhd) == uhd)
+        #expect(VideoExportSize.p2160.label(for: hd) == "4K")
+        #expect(VideoExportSize.p2160.enlarges(hd))
+        #expect(!VideoExportSize.p2160.shrinks(hd))
+        #expect(!VideoExportSize.p1080.enlarges(sample))
+        #expect(VideoExportSize.p2160.offeredOrFull(for: hd) == .p2160)
+        #expect(VideoExportSize.p2160.offeredOrFull(for: hd, format: .gif) == .full)
+        let plan = DocumentVideoExport.plan(durationMS: 2000, canvasSize: hd, format: .mp4,
+                                            quality: .high, size: .p2160)
+        #expect(plan.size == uhd)
+        #expect(!RecordingExport.copiesVerbatim(format: .mp4, quality: .high, source: untouched(),
+                                                size: .p2160))
     }
 
     @Test("A GIF steps down one: Full, 720p and 480p")

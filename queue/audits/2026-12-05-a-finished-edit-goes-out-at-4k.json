@@ -1,0 +1,27 @@
+{
+  "feature": "A finished edit goes out at 4K",
+  "epic": "video-sizzle",
+  "task": "a-finished-edit-goes-out-at-4k-changing-a-video",
+  "summary": "Resize Image on a video now makes the same picture bigger at every moment: keyed moves, type, lines, corners, shadows, captions and the camera all follow. Export also has a 4K size, so a 1080p edit can go out at 4K drawn at 4K without resizing it first.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Checked by the walk a-1080p-edit-goes-out-at-4k-walk (pictures below) and by unit tests that compare a 4K render with the 1080p one drawn twice as big at five moments.",
+  "switched": {},
+  "try": [
+    { "do": "File > New > Video at 1920 x 1080, draw a rectangle and give it two Position keys a few seconds apart, and add a title.", "shot": "2026-12-05-4k-1-at-1080p-sc.png" },
+    { "do": "Move the playhead to the middle of the move, then Image > Resize Image to 3840 x 2160 and press Fit (Command-0).", "shot": "2026-12-05-4k-2-at-4k-sc.png" },
+    { "do": "Play it: the rectangle runs the same path across the frame, and the title is the same size against it." },
+    { "do": "Undo, then File > Export: the Size row reads Full, 4K and 720p.", "shot": "2026-12-05-4k-3-the-size-row-sc.png" },
+    { "do": "Pick 4K and export; open the file in QuickTime and look at the title edges.", "shot": "2026-12-05-4k-export-frame-2s.png" }
+  ],
+  "evaluate": [
+    "After Resize Image, does every moment of the edit look the way it did, only bigger?",
+    "Is 4K on the Size row where you would look for it, between Full and the smaller sizes?",
+    "Should the window fit the canvas by itself after a resize, rather than keeping its zoom the way Photoshop does?",
+    "Is offering 4K on a plain 1080p recording (which only blows the footage up) fine, or should 4K show only on an edit with titles and shapes?"
+  ],
+  "rough": [
+    "No mock covers the Export Size row or Resize Image; 4K sits between Full and 1080p by size.",
+    "Resizing to a different shape (aspect unlocked) stretches places along each side, but type, lines and corners grow only as much as the side that grew least, since type cannot be stretched one way.",
+    "The window keeps its zoom across a resize, the way Photoshop does, so a 4K canvas first shows twice as big; Fit brings it back.",
+    "4K on screen recordings smaller than 4K upscales the footage, which looks soft; titles and shapes are what come out sharper."
+  ]
+}

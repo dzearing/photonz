@@ -556,7 +556,7 @@ public enum AgentTools {
                 "plays": playsProperty,
                 "colour": colourProperty,
                 "size": ["type": "string", "enum": .array(AgentVideoSize.allCases.map { .string($0.rawValue) }),
-                         "description": "MP4 only: full keeps the video's own frame; 1080p, 720p and 480p shrink a bigger one. full when left out."],
+                         "description": "MP4 only: full keeps the video's own frame; 4K draws it at a short side of 2160, bigger or smaller; 1080p, 720p and 480p shrink a bigger one. full when left out."],
                 "quality": ["type": "string", "enum": .array(VideoExportQuality.allCases.map { .string($0.rawValue) }),
                             "description": "MP4 only: high (smoothest, biggest), standard or small. high when left out."],
             ], required: ["format", "path"])),

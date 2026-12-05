@@ -1,0 +1,46 @@
+{
+  "out": "/tmp/photonz-playtest/a-1080p-edit-goes-out-at-4k-walk",
+  "clock": 240,
+  "seed": "A 1080p edit goes out at 4K, at Next defaults with no flag touched: an empty 1080p video gets a backdrop, a card keyed to slide from the top left to the bottom right and a title; Resize Image to 3840 by 2160 leaves the picture at two seconds looking exactly as it did, the card mid-slide in the same place; undone, the same 1080p edit exported at 4K, by the agent and by the sheet's size, writes 3840 by 2160 files.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "describe", "stage": "why", "note": "Until 2026-12-05 a resize scaled each layer's box but not its keys or its type, so anything keyed moved in the wrong place at 4K, and export could only make a video smaller. This walk builds a small keyed 1080p edit, resizes it to 4K and exports it at 4K" },
+    { "do": "blankVideo" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#1E2433\", \"name\": \"Backdrop\", \"seconds\": 0, \"lengthSeconds\": 6}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 120, \"y\": 120, \"width\": 640, \"height\": 360}, \"fill\": \"#3B82F6\", \"cornerRadius\": 24, \"name\": \"Card\", \"seconds\": 0, \"lengthSeconds\": 6}" },
+    { "do": "agentTool", "tool": "set_keys", "arguments": "{\"layer\": \"$layer(Card)\", \"property\": \"position\", \"keys\": [{\"seconds\": 0, \"value\": {\"x\": 120, \"y\": 120}}, {\"seconds\": 4, \"value\": {\"x\": 1160, \"y\": 600}}]}" },
+    { "do": "agentTool", "tool": "add_text", "arguments": "{\"text\": \"Ship it\", \"x\": 1180, \"y\": 120, \"fontSize\": 120, \"color\": \"#FFFFFF\", \"name\": \"Title\", \"seconds\": 0, \"lengthSeconds\": 6}" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 2}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "1-at-1080p", "note": "The 1080p edit at two seconds: the blue card half way through its slide, the title top right" },
+    { "do": "snapshot", "name": "1-at-1080p" },
+
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"resize_image\", \"arguments\": {\"width\": 3840, \"height\": 2160}}",
+      "comment": "THE TEST: the whole edit made twice as big" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 2}" },
+    { "do": "action", "action": "zoomToFit", "comment": "The window keeps its zoom across a resize, the way Photoshop's Image Size does; fitted, the two pictures can be laid side by side" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{\"layer\": \"$layer(Card)\"}" },
+    { "do": "describe", "stage": "2-at-4k", "note": "The same moment after Resize Image to 3840 by 2160: the card is in the same place on the picture, the title the same size against it" },
+    { "do": "snapshot", "name": "2-at-4k" },
+
+    { "do": "agentTool", "tool": "undo", "arguments": "{}" },
+    { "do": "action", "action": "zoomToFit" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "action", "action": "exportDialogAsVideo" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "control": "Export size", "present": true },
+    { "do": "describe", "stage": "3-the-size-row", "note": "Back at 1080p, File > Export: the Size row reads Full with the edit's own pixels, then 4K and 720p" },
+    { "do": "snapshot", "name": "3-the-size-row" },
+    { "do": "key", "key": "escape" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "agentTool", "tool": "export", "arguments": "{\"format\": \"mp4\", \"path\": \"/tmp/photonz-playtest/a-1080p-edit-goes-out-at-4k-walk/agent-at-4k.mp4\", \"size\": \"4K\", \"quality\": \"standard\"}",
+      "comment": "The agent's answer names the size written: 3840 by 2160" },
+    { "do": "writeVideo", "name": "the-1080p-edit-at-4k", "format": "mp4", "quality": "standard", "size": "p2160", "width": 3840, "height": 2160, "sound": false, "copied": false }
+  ]
+}

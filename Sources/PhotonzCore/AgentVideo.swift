@@ -339,6 +339,7 @@ extension AgentTools {
 /// uses.
 public enum AgentVideoSize: String, CaseIterable, Hashable, Sendable {
     case full
+    case p2160 = "4K"
     case p1080 = "1080p"
     case p720 = "720p"
     case p480 = "480p"
@@ -346,6 +347,7 @@ public enum AgentVideoSize: String, CaseIterable, Hashable, Sendable {
     public var exportSize: VideoExportSize {
         switch self {
         case .full: .full
+        case .p2160: .p2160
         case .p1080: .p1080
         case .p720: .p720
         case .p480: .p480

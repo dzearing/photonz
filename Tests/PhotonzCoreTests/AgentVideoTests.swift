@@ -93,6 +93,8 @@ struct AgentVideoTests {
         #expect(try Self.refusal("export", #"{"format": "mp4", "path": "/tmp/m.mov"}"#)?.contains(".mp4") == true)
         #expect(try Self.refusal("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "scale": 2}"#) != nil)
         #expect(try Self.refusal("export", #"{"format": "png", "path": "/tmp/m.png", "size": "720p"}"#) != nil)
+        #expect(try Self.request("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "size": "4K"}"#).get()
+                == .exportVideo(document: nil, path: "/tmp/m.mp4", size: .p2160, quality: .high))
     }
 
     // MARK: The timeline arithmetic

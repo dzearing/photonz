@@ -2423,7 +2423,7 @@ public enum TutorialGuides {
                 id: "pick-a-size",
                 anchor: .dialog(.export),
                 title: "Pick a size",
-                body: "Full keeps every pixel. 1080p and 720p are what people post and make a smaller file, offered where the video is bigger than them."),
+                body: "Full keeps every pixel. 4K draws the edit at 4K. 1080p and 720p are what people post, offered where the video is bigger."),
             TutorialStep(
                 id: "what-you-will-get",
                 anchor: .dialog(.export),
