@@ -13,7 +13,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
-  walkCount, perWalkSeconds, sweepSize, capSecondsFor, awakeSecondsFor,
+  walkCount, perWalkSeconds, sweepSets, sweepSize, capSecondsFor, awakeSecondsFor,
   sizePhrase, multPhrase, multValue, checkQuotes, writeQuotes, QUOTERS, BUDGET_SECONDS_PER_WALK,
   budgetSecondsFor, BUDGET_CEILING_SECONDS, RESYNC, TOLERANCE, syncQuotes, fromCommit,
 } from './sweep-size.mjs';
@@ -83,6 +83,40 @@ rmSync(repo, { recursive: true, force: true });
 // One slow run must not drag the number: the median is why.
 repo = fakeRepo(500, [...Array.from({ length: 9 }, () => honest(12)), honest(30)]);
 check('one slow sweep does not move it', Math.abs(perWalkSeconds(repo).seconds - 12) < 0.05, perWalkSeconds(repo));
+rmSync(repo, { recursive: true, force: true });
+
+// A whole set run in 90 minute sittings is ONE sweep. Each sitting covers a
+// different stretch of the set (the first holds the slow Ask walks), so a
+// sitting's own seconds a walk say nothing about the set: on 2026-12-05 the
+// sittings read 30.5, 91.6 and 18.1s a walk, the median of the last ten runs
+// read 28s against whole sets of about 21s, and main went red twice in a day,
+// once on the cap's headroom and once on the docs, as each sitting landed.
+const sitting = (ran, seconds, extra = {}) => ({ walks: ran, seconds, total: 1247, complete: false, ...extra });
+const decSets = [
+  // 2026-11-29 to 11-30: eight parts, closed.
+  sitting(186, 5405), sitting(193, 5406, { resumed: true }), sitting(193, 5406, { resumed: true }),
+  sitting(59, 884, { resumed: true }), sitting(480, 7569, { resumed: true }), sitting(55, 772, { resumed: true }),
+  sitting(197, 3493, { resumed: true }), sitting(113, 1605, { resumed: true, complete: true }),
+  // 2026-12-02: four parts, closed.
+  sitting(176, 5406, { complete: false }), sitting(9, 419, { resumed: true, complete: false }),
+  sitting(118, 5404, { resumed: true, complete: false }), sitting(949, 15192, { resumed: true, complete: true }),
+  // 2026-12-05: three sittings of a set still open.
+  sitting(177, 5406, { complete: false }), sitting(59, 5406, { resumed: true, complete: false }),
+  sitting(298, 5404, { resumed: true, complete: false }),
+];
+repo = fakeRepo(1247, [...Array.from({ length: 8 }, () => honest(21, 0, 1200)), ...decSets]);
+{
+  const per = perWalkSeconds(repo).seconds;
+  check('the sittings of one set are counted as one sweep', sweepSets(repo).length === 10 && sweepSets(repo).slice(-2).every((x) => x.parts > 1), sweepSets(repo).map((x) => x.parts));
+  check('...so the December 2026 sittings read as walks of about 21s, not 28', per > 19 && per < 23, per);
+  const z = sweepSize(repo);
+  check('...and the stop is half again over a good sweep of that set',
+    z.capSeconds / (z.walks * z.perWalkSeconds) >= 1.5, +(z.capSeconds / (z.walks * z.perWalkSeconds)).toFixed(2));
+  // The set still open does not move the number with every sitting it sits.
+  const later = fakeRepo(1247, [...Array.from({ length: 8 }, () => honest(21, 0, 1200)), ...decSets, sitting(40, 5400, { resumed: true, complete: false })]);
+  check('a sitting of a set still open does not move it', perWalkSeconds(later).seconds === per, [perWalkSeconds(later).seconds, per]);
+  rmSync(later, { recursive: true, force: true });
+}
 rmSync(repo, { recursive: true, force: true });
 
 // A fresh checkout has no sweeps recorded. It must still answer.

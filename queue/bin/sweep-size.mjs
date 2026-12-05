@@ -15,7 +15,9 @@
 //   walks       ls Scripts/playtest/*.json, which is the exact glob
 //               Scripts/playtest-all.sh iterates, so it cannot drift from what
 //               a sweep actually runs.
-//   per walk    the median of the last ten real sweeps in queue/history.jsonl.
+//   per walk    the median of the last ten real sweeps in queue/history.jsonl,
+//               a sweep being a whole set however many sittings it took
+//               (see sweepSets).
 //               A sweep records how many walks ran, how many a locked screen
 //               refused, and how many seconds it took; a refused walk costs
 //               about 0.9s, so the cost of a real one is
@@ -116,6 +118,56 @@ export function sweepRuns(repo = REPO) {
   return out;
 }
 
+// The sweeps a walk's cost is read from: whole sets, not the parts they were
+// run in. Since 2026-11-26 a whole-set run takes 90 minute sittings, and since
+// 2026-11-21 a stopped run resumes where it stopped (each part recorded with
+// `resumed: true`). Every part covers a different stretch of the set, and the
+// set is in name order, so the first sitting is the slow Ask walks and a later
+// one is the quick ones: on 2026-12-05 three sittings of one set read 30.5,
+// 91.6 and 18.1s a walk while whole sets ran at about 21. Read one part at a
+// time, the median followed whichever stretch had run last; it read 28s, then
+// 23s two hours later, and CI went red on the stop's headroom and then on the
+// docs as each sitting landed.
+//
+// So the parts of one set are pooled into one sweep (seconds over walks, the
+// refusals priced out), and a set counts only once it is CLOSED: finished, or
+// left behind by a fresh run. The set still being sat does not move the number
+// until it is done. A part the cap stopped (timedOut) is left out, as before,
+// so a wedged probe cannot widen the net that catches it.
+export function sweepSets(repo = REPO) {
+  const file = join(repo, 'queue', 'history.jsonl');
+  if (!existsSync(file)) return [];
+  const sets = [];
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    if (!line.includes('"sweep_pass"')) continue;
+    let o;
+    try { o = JSON.parse(line); } catch { continue; }
+    if (o.ev !== 'sweep_pass') continue;
+    const cur = sets[sets.length - 1];
+    const set = o.resumed && cur && !cur.closed ? cur
+      : (cur && (cur.closed = true), sets.push({ t: o.t, ran: 0, refused: 0, seconds: 0, parts: 0, total: 0, closed: false }), sets[sets.length - 1]);
+    set.parts++;
+    set.last = o.t;
+    set.total = Number(o.total) || set.total;
+    if (!o.timedOut) {
+      set.ran += Number(o.walks) || 0;
+      set.refused += Number(o.couldNotRun) || 0;
+      set.seconds += Number(o.seconds) || 0;
+    }
+    // A record from before the sittings carries no `complete`: it is a sweep
+    // on its own, closed as it landed.
+    if (o.complete !== false) set.closed = true;
+  }
+  const out = [];
+  for (const s of sets) {
+    if (!s.closed || s.ran < 100 || s.seconds <= 0) continue;
+    const perWalk = (s.seconds - s.refused * REFUSAL_SECONDS) / s.ran;
+    if (perWalk < PLAUSIBLE.min || perWalk > PLAUSIBLE.max) continue;
+    out.push({ ...s, perWalk });
+  }
+  return out;
+}
+
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
   if (!s.length) return 0;
@@ -127,7 +179,7 @@ const median = (xs) => {
 // came in at 16.3s a walk against a usual 11.4, and a mean lets a single outlier
 // like that move the number everything else is written against.
 export function perWalkSeconds(repo = REPO) {
-  const runs = sweepRuns(repo).slice(-10);
+  const runs = sweepSets(repo).slice(-10);
   if (!runs.length) return { seconds: FALLBACK_PER_WALK, runs: 0, measured: false };
   return { seconds: median(runs.map((r) => r.perWalk)), runs: runs.length, measured: true };
 }
@@ -427,7 +479,7 @@ if (process.argv[1] && process.argv[1].endsWith('sweep-size.mjs')) {
       ? `==> Rewrote ${changed.length} file(s) to "${sizePhrase(size)}": ${changed.join(', ')}`
       : `==> Nothing to rewrite; every place already says "${sizePhrase(size)}".`);
   } else {
-    const runs = sweepRuns().slice(-10);
+    const runs = sweepSets().slice(-10);
     console.log(`The walk sweep, as it actually is today`);
     console.log(``);
     console.log(`  walks in the set     ${size.walks}   (ls Scripts/playtest/*.json)`);
@@ -443,6 +495,6 @@ if (process.argv[1] && process.argv[1].endsWith('sweep-size.mjs')) {
     console.log(`  what the docs say    "${sizePhrase(size)}"`);
     console.log(``);
     console.log(`  the sweeps it was measured from:`);
-    for (const r of runs) console.log(`    ${r.t.slice(0, 16)}  ${r.ran} walks + ${r.refused} refused in ${r.seconds}s  ->  ${r.perWalk.toFixed(1)}s a walk`);
+    for (const r of runs) console.log(`    ${r.t.slice(0, 16)}  ${r.ran} walks + ${r.refused} refused in ${r.seconds}s${r.parts > 1 ? ` over ${r.parts} parts` : ''}  ->  ${r.perWalk.toFixed(1)}s a walk`);
   }
 }
