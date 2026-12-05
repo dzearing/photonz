@@ -4,12 +4,12 @@
   "goal": "Make a launch-film-grade sizzle reel of Photonz itself. Pieces of the app (panels, the timeline, tools, layers, words, the pointer) fly in through a lit space and assemble the editor as if it were being built in front of you, building to an epic reveal of the whole app, then a run of short, highly polished shots that each take one feature apart and show it off. Made in Photonz, with Photonz's own music.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 50,
+  "seq": 2,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-04T13:18:10.404Z",
+  "updated": "2026-12-05T12:05:36.557Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -83,6 +83,14 @@
     {
       "t": "2026-12-04T13:18:10.403Z",
       "note": "Digest 2026-12-04, from the Compose Shot recut (queue/audits/2026-12-04-compose-shot-before-after.png): the Macro on '@Drums' frame is mostly empty dark canvas with the word Drums and a small red square, and the closing Line Up holds the inspector small in the corner. Both read as a missing picture at a glance. Do not carry them into take 3 as they are; the variety gain over take 1 is real in the other seven shots."
+    },
+    {
+      "t": "2026-12-05T12:05:36.475Z",
+      "note": "USER NOTE 2026-12-05 on take 2, the build is the user's own storyboard and replaces the runner's: 'The way it builds together is wrong. It starts with a fixed toolbar. How about just a grey circle. then a blue arrow icon appears on it, animated in. Then the bar expands with the other icons animating in. And then zooming out to the surrounding layers popping in, not one at a time but staggered, in layers. Not the left/top/right backgrounds, but the background plane as a whole sliding in from below and behind, as other major layers plop in with their content staggered in. Meanwhile, it isn't a fixed camera position but the camera moves to give a better view as we finally come to a finished product. It's not a 2d view with some effects and some 3d layers, it feels designed like a flythrough.' Checked on queue/reels/2026-12-04-the-photonz-reel-take-2-first-12-s-...mp4 at 2 fps: it opens on the whole toolbar already built, panels arrive one at a time from left and right, the camera holds one angle, and the clip-art props (spheres, pills, rings) are still there. The beats, in order: (1) a lone grey circle, close; (2) the blue arrow icon animates onto it; (3) the circle stretches into the toolbar and the other tool icons animate in one after another along it; (4) the camera pulls back and the window's background plane slides in as ONE whole piece from below and behind; (5) the major layers (canvas, panels, timeline) plop onto it in waves, each one's own content staggering in after it lands; (6) through all of it the camera flies: it moves, turns and settles on the best view of the finished app, never parked. Built as rebuilt pieces (sharp at any size), no props (the-set-is-dressed-with-light-not-clip-art-shape), measured: the first frame shows only the circle; the camera's position changes in every second of the build; the panels land in at least three waves with their contents staggered after each; the background is one piece. Post this opening on its own for the user before the rest of the reel."
+    },
+    {
+      "t": "2026-12-05T12:05:36.556Z",
+      "note": "seq 50 -> 2"
     }
   ],
   "started": "2026-12-04T03:39:45.298Z",
