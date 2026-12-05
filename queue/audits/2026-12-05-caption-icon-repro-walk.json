@@ -1,0 +1,314 @@
+{
+ "out": "/private/tmp/claude-501/-Users-dzearing-git-photonz/b1081660-cf88-4775-bfc4-59aebdfd59b9/scratchpad/caption-repro",
+ "seed": "repro: typing an arrow caption, caret and icon",
+ "setup": {
+  "forget": [
+   "shapes",
+   "panel",
+   "measure"
+  ]
+ },
+ "steps": [
+  {
+   "do": "open",
+   "file": "/Users/dzearing/git/photonz/Tests/PhotonzRenderTests/Fixtures/settings-pane-2x.png",
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "action",
+   "action": "showInspector"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "action",
+   "action": "zoomToFit"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "key",
+   "key": "a"
+  },
+  {
+   "do": "waitFor",
+   "condition": "tool",
+   "value": "arrow"
+  },
+  {
+   "do": "drag",
+   "from": [
+    500,
+    640
+   ],
+   "to": [
+    700,
+    470
+   ],
+   "steps": 12
+  },
+  {
+   "do": "waitFor",
+   "condition": "captionField",
+   "timeout": 3
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "snapshot",
+   "name": "a0-empty"
+  },
+  {
+   "do": "type",
+   "text": "S"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "a1"
+  },
+  {
+   "do": "type",
+   "text": "a"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "a2"
+  },
+  {
+   "do": "type",
+   "text": "v"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "a3"
+  },
+  {
+   "do": "type",
+   "text": "e"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "a4"
+  },
+  {
+   "do": "type",
+   "text": " "
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "a5"
+  },
+  {
+   "do": "type",
+   "text": "i"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "a6"
+  },
+  {
+   "do": "type",
+   "text": "t"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "a7"
+  },
+  {
+   "do": "key",
+   "key": "return",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "press",
+   "control": "Marker Warning",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "snapshot",
+   "name": "b-marker-set"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "key",
+   "key": "a"
+  },
+  {
+   "do": "waitFor",
+   "condition": "tool",
+   "value": "arrow"
+  },
+  {
+   "do": "drag",
+   "from": [
+    760,
+    640
+   ],
+   "to": [
+    960,
+    470
+   ],
+   "steps": 12
+  },
+  {
+   "do": "waitFor",
+   "condition": "captionField",
+   "timeout": 3
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "snapshot",
+   "name": "c0-empty"
+  },
+  {
+   "do": "type",
+   "text": "S"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "c1"
+  },
+  {
+   "do": "type",
+   "text": "a"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "c2"
+  },
+  {
+   "do": "type",
+   "text": "v"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "c3"
+  },
+  {
+   "do": "type",
+   "text": "e"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "c4"
+  },
+  {
+   "do": "type",
+   "text": " "
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "c5"
+  },
+  {
+   "do": "type",
+   "text": "i"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "c6"
+  },
+  {
+   "do": "type",
+   "text": "t"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.25
+  },
+  {
+   "do": "snapshot",
+   "name": "c7"
+  },
+  {
+   "do": "key",
+   "key": "return",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "snapshot",
+   "name": "d-committed"
+  }
+ ]
+}
