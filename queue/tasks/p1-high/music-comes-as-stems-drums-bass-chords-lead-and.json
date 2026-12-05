@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 3,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:09:11.836Z",
-  "updated": "2026-12-04T15:02:10.574Z",
+  "updated": "2026-12-05T09:18:28.935Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-02: 'i really wonder if it's possible to generate the stems of the song to add/remove elements of the content as needed, reuse parts, etc to make it work with the content, rather than a single audio stream for the whole thing. This would give more fine grained control over the sound and mixing'.\n\nToday (read, not run): Scripts/music-model/compose.py makes ONE generation with Stable Audio 3 (one description, one seed, so key, tempo and instruments hold; the user rejected two generations joined, 2026-11-29). shape.py arranges that take by bar with a median-filter percussive/sustained split plus kick and bass held back or let in; produce.py splits drums, bass and rest the same way to finish them. That split is crude: the percussive part carries pitched attacks, the sustained part carries cymbal wash. No separation model is installed (pip has no demucs). Traps: separate the ONE generation rather than generating parts independently unless the study proves parts stay in key and on the grid (the user's 'format A then B' complaint); stems must sum back to the take within a measured error; keep the seam fades on bar lines; separation models are large, so measure memory against the light-on-memory objective and load only while scoring. Helps sound-effects-made-from-the-video-s-own-music-a (seq 240: effects from a stem are cleaner than from the mix) and music-for-a-product-reel-builds-a-quiet-open-a-r (blocked, seq 20). Licence: Demucs is MIT; check any model's licence before shipping and note it beside Scripts/music-model/LICENSE-*.md.",
@@ -223,13 +223,33 @@
     {
       "t": "2026-12-04T15:02:10.573Z",
       "note": "reopened by the intake window: two Listen notes of 2026-12-04 left after it closed (Electronic: 'the key is REALLY OFF when the lead dips a couple steps rather than a step'; dubstep: 'the chord progression is idiotic for dubstep'). Climb on each with a measure that scores the noted take bad; the Listen gate refuses a new round until both are answered."
+    },
+    {
+      "t": "2026-12-05T08:26:05.990Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T09:18:02.828Z",
+      "note": "Pass 7, the three Listen notes of 2026-12-04. Electronic 'key REALLY OFF when the lead dips': built coherence.off_pitch (share of the top line's frames >30 cents off the take's own tuning; kept only where the peak is a line across frames and the music plays within 20 dB of its loud frames, else the reel plan's noise riser and ending tail read as a sliding lead). Noted take 0.098; 52 real cues median 0.02, p75 0.06 (OFF_PITCH); the real electronic cue heard beside it 0.011; AUC 0.71 for the 8 Melody-tagged takes against takes graded 3+. Dubstep 'happy hardcore' / 'gritty, epic, slightly dark': built coherence.major_chords (share of 2 s windows whose best triad is major): noted takes 0.867 and 0.80 (C major), real dubstep cues 0.23 and 0.32 (both minor). The words asked for 'euphoric, bright major key synth chords'."
+    },
+    {
+      "t": "2026-12-05T09:18:02.898Z",
+      "note": "Climb: rank_bonus loses 200 per unit of offPitch past 0.06 (at most 20, the cost of a silent opening, so pitch never outranks the asked mode), and for words asking minor, 20 per unit of majorChords past 0.4; compose tries again (inside MORE_FOR_MODE, no new budget) when no take is under TRY_AGAIN_PITCH 0.09. Dubstep words now 'aggressive dark dubstep, menacing minor key synths, heavy distorted growl bass, deep sub bass, hard half time drums, gritty, edgy, cinematic and epic, instrumental' (MusicGenre.swift, styles.json, prompts.json; MusicGenreTests guards it): raw takes read minor 12 of 16 seeds against 3 of 16 for 'dark and gritty, minor key' and 2 of 8 for the old words. After, on fresh seeds (15000+, never used in tuning; sets/notes-climb-6): electronic kept 0.069/0.077/0.075/0.099 (median 0.076, the old ranking kept 0.182 on request 3); dubstep all 4 A minor, majorChords 0.533/0.6/0.467/0.4 (median 0.50). Listen round 'Your notes: the electronic lead off key, dubstep too happy' (4 blind pairs, --append) with the answers; the gate marked all three notes answered."
+    },
+    {
+      "t": "2026-12-05T09:18:02.969Z",
+      "note": "Chose fixed tries plus a ranking over words for the electronic lead because no wording moved it (clean short notes 0.065, no pitch bends 0.084 vs today 0.069 median over 8 seeds); chose the extra-try line at 0.09 not 0.06 because 7 of 13 genres' current takes sit over 0.06, three by under 0.012, and counting every try at 0.06 took electronic requests from 12-25 s to 25-27 s. Chose capping the pitch cost at 20 because uncapped it kept a C major take over an A minor one for words asking minor. Left rough, not filed (no user note yet, all this task's own): electronic still above the real cues (0.076 vs 0.02 median), dubstep chords darker but above the real cues (0.50 vs 0.23/0.32), dubstep growls read 0.05-0.25 between notes vs 0.05-0.07 real, most electronic tries read minor though the words ask major (2 of 12 raw) which spends tries. Verified: test_coherence (7 new checks), test_shape 37, test_master 24, test_produce 22, test_loop 7, test_split, Scripts/test.sh exit 0. Audit queue/audits/2026-12-05-listen-notes-lead-in-key-dubstep-dark.json."
+    },
+    {
+      "t": "2026-12-05T09:18:28.933Z",
+      "note": "The three Listen notes of 2026-12-04 answered and climbed (20e54bda3). Electronic lead off key: new measure of the lead sitting between notes (noted take 0.098, real cues median 0.02, real electronic cue 0.011); takes ranked on it with extra tries when all slide; fresh requests keep 0.069-0.099 (median 0.076). Dubstep too happy: words now aggressive, dark, minor key; major-chord share 0.87/0.80 noted -> median 0.50 on 4 fresh requests, all minor. Listen round of 4 blind pairs up with the answers; Scripts/test.sh and every music check green. Audit queue/audits/2026-12-05-listen-notes-lead-in-key-dubstep-dark.json. Acceptance 2 still waits on the user's ear on the Listen page."
     }
   ],
-  "started": "2026-12-04T12:20:58.361Z",
+  "started": "2026-12-05T08:26:05.989Z",
   "walks": [
     "music-comes-in-stems-walk",
     "a-bar-played-again-walk",
     "one-take-cut-to-every-length-walk"
   ],
-  "completed": "2026-12-04T13:10:18.063Z"
+  "completed": "2026-12-05T09:18:28.934Z"
 }
