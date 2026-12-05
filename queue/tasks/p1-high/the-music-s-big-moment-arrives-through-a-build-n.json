@@ -4,12 +4,12 @@
   "goal": "In the Photonz reel the music was good but in places the volume jumped up abruptly, most clearly at the reveal. A hit should feel bigger because the music built toward it (more parts, a riser, rising energy) and because of the impact itself, not because the whole track got much louder in an instant. Make every generated cue reach its big moments that way.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 70,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T05:49:52.303Z",
-  "updated": "2026-12-04T13:16:36.573Z",
+  "updated": "2026-12-05T14:20:36.548Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04: 'The music was good but there were places where i felt like the volume cranked up too abruptly.' Measured by the intake window with ffmpeg ebur128 on take 1: momentary -25.3 at 14.0 s to -13.4 at 15.0 s (12 LU in a second), short-term -16.8 at 15 s to -13.6 at 17 s; the open sits -21 to -19 for the first 5 s.\n\nWhere it comes from (suspect, not confirmed): Scripts/music-model/shape.py arranges the open with kick and bass held back and lets them in on the hit; master.py keeps the build at least DROP_RISE (3.5 LU) under the drop. Stem moves (the stems task) may now bring whole stems in at once on the hit. The earlier task reel-music-is-never-muffled-and-never-jumps-it-b closed on its own jump bar; check whether that bar measured momentary loudness at the hit or only short-term, since this jump passed it. Related: mastering-matched-to-the-genre-s-references-one, music-comes-as-stems-drums-bass-chords-lead-and.",
@@ -36,6 +36,10 @@
     {
       "t": "2026-12-04T13:16:36.572Z",
       "note": "seq 6 -> 70"
+    },
+    {
+      "t": "2026-12-05T14:20:36.547Z",
+      "note": "seq 70 -> 50"
     }
   ]
 }

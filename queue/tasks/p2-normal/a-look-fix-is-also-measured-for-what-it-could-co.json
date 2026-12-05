@@ -4,12 +4,12 @@
   "goal": "The rule for visual work asks for a measured bar the weak version fails, and runners meet it, but nothing asks them to measure what the fix might make worse. On 2 December a slow zoom shipped measurably smoother and the user found it REALLY blurry. The rule should ask for one guard measure beside the bar: the quality the fix could trade away, held to today's level.",
   "epic": "unmanned-loop",
   "priority": "p2-normal",
-  "seq": 790,
+  "seq": 830,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T13:37:39.526Z",
-  "updated": "2026-12-04T13:18:21.585Z",
+  "updated": "2026-12-05T14:20:43.901Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Evidence: a-slow-zoom-on-a-screenshot-glides-no-jitter-ste closed on edge step and shimmer bars, all met, by softening every shrunk photo in a playing video; the user's reel note at 2026-12-02 06:25 UTC: 'smoother, but also more blurry, REALLY blurry.' Fix filed as a-slow-zoom-on-a-screenshot-glides-and-stays-sha. A second face the same day: the product shot pointer passed its colour bar (0.35 against 0.25) while its own audit says by eye it is a step short of the reference (queue/audits/2026-12-01-product-shot-pointer.json, rough). Infra only: this edits the loop's prompts, no app code.",
@@ -35,6 +35,10 @@
     {
       "t": "2026-12-04T13:18:21.584Z",
       "note": "seq 780 -> 790"
+    },
+    {
+      "t": "2026-12-05T14:20:43.900Z",
+      "note": "seq 790 -> 830"
     }
   ]
 }

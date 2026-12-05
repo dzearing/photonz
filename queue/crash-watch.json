@@ -74,7 +74,10 @@
     "PhotonzMCP-2026-12-03-204154.ips": "not-photonz",
     "PhotonzMCP-2026-12-03-210541.ips": "not-photonz",
     "PhotonzMCP-2026-12-03-211635.ips": "not-photonz",
-    "PhotonzMCP-2026-12-03-212748.ips": "not-photonz"
+    "PhotonzMCP-2026-12-03-212748.ips": "not-photonz",
+    "PhotonzMCP-2026-12-04-051524.ips": "not-photonz",
+    "PhotonzMCP-2026-12-04-103311.ips": "not-photonz",
+    "PhotonzMCP-2026-12-04-111218.ips": "not-photonz"
   },
   "signatures": {
     "probe|closure #1 in MainThreadMeter.install() < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-closure-1-in-mainthreadmeter",

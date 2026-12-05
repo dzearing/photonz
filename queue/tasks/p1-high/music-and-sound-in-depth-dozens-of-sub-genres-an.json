@@ -4,12 +4,12 @@
   "goal": "Photonz offers thirteen kinds of music, nearly all of them loud and built for a hype reel. Real videos need far more: abstract solo piano, quiet low tones under a voice, soft wind, a relaxing beach, lo-fi, acoustic, cinematic underscore, and many more, both as music and as sound beds with no melody at all. Give the Genre menu that depth, organised so a person finds the one they want, and prove each one sounds right by ear.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 80,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T18:18:54.522Z",
-  "updated": "2026-12-04T13:16:36.656Z",
+  "updated": "2026-12-05T14:20:36.630Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i don't feel like we've really touched on the depth of audio genres with many subgenres of music and audio. piano abstract, quiet low tones, soft wind and relaxing beach sounds.... and still haven't seen or heard examples exercising stem mixing'.\n\nState (read, not run): Sources/PhotonzCore/MusicGenre.swift `sizzle` lists 13: energetic, epic, dance, fun, tense-epic, dark-epic, emotional-epic, heroic-epic, dubstep, trance, ambient, drum-and-bass, electronic. Scripts/music-model/produce.py WORDS picks a style by regex over the request; anything unmatched is 'general', mastered to the median of the 26 sizzle references (loud). compose.py always plans a peak when the edit asks for one. The engine is Stable Audio 3, which makes soundscapes and solo piano well; check its licence terms cover all of it. Traps: no stored or hard-coded sounds (memory: no hardcoded generated content), everything generated per request; nature sounds must loop without a seam; do not let the sizzle-only checks (beat measure, drop rise) fail a beat-free bed. Related: music-presets-that-build-a-library-of-scored-tra (seq 350, a library of finished tracks per genre: this task supplies the genres), generated-music-never-stumbles-a-beat-and-never.",
@@ -86,6 +86,10 @@
     {
       "t": "2026-12-04T13:16:36.655Z",
       "note": "seq 8 -> 80"
+    },
+    {
+      "t": "2026-12-05T14:20:36.629Z",
+      "note": "seq 80 -> 60"
     }
   ],
   "started": "2026-12-04T01:20:45.396Z",

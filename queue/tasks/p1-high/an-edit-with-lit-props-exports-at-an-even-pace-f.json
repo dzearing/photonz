@@ -4,12 +4,12 @@
   "goal": "A video with props from Layer > New Prop in it should export in about the time its frames take to draw. Today the export draws each frame a little slower than the last, so a 40 second reel with seven props and several hundred rebuilt pieces never finishes: it writes the first 12 seconds in six minutes and then sits at full CPU for twenty minutes or more.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 40,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T06:12:33.528Z",
-  "updated": "2026-12-04T19:24:52.410Z",
+  "updated": "2026-12-05T14:20:36.383Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on Photonz Probe at main 2da1de71a, the doc above (546 layers: 4 rebuilt captures, 7 props: sphere, pill, block, tube, ring behind at depth -350 to -700 on their own tracks, sphere and ring at +400/+450, all with the material effect, position keys over 0-40 s). Commands (scripts in that folder, scripts/rng.mjs, vis.mjs, bl.mjs): (1) export mp4 high, whole edit: picture.mp4 in $TMPDIR/photonz-export-* grows to 9.7 MB by minute 6 then never again; the probe sits at 100% CPU in DocumentMovieWriter.writePictures > DocumentRenderer.render (DocumentRenderer.swift:1401) > CoreImage recursive_render for 20+ min; RSS flat at 4.6 GB. Counting NAL units in the partial mdat: 363 frames, so it stalls about 12 s in. Three runs, same size each time (9,673,883 / 9,685,247 / 9,709,995 bytes). (2) In/Out 11-14 s: ok in 63 s. In/Out 0-14 s: times out after 560 s. (3) Props hidden, In/Out 0-14: ok in 324 s. Props shown with their blur effects off (material only): 0-14 times out at 480 s. So the material props are the trigger and the cost builds within one export. (4) In/Out 0-5: 274 s; then 5-8 in the same app: 66 s, so it resets between exports. (5) video_frame at full size (maxSize 1920) every frame 345-435 and every 0.5 s 0-40: all 0.26 to 2.1 s, so no single moment is slow. Workaround used for the reel: export 3 s In/Out chunks and join them on one track in a new video with the reel sound (export_sound), which exported in 8 s. Also seen with camera depth of field (blur 0.9) instead of layer blur on the props: same stall at the same size.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-04T19:24:52.409Z",
       "note": "2026-12-04, from the-set-is-dressed-with-light-not-clip-art-shape: the same take 2 reel with all seven props DELETED and the set dressed by the scene light (window/shimmer/bounce/haze) also never finished: export mp4 high via the MCP on Photonz Probe at main 7c71e1094 ran 38+ min at 100% of one core, RSS 3.7 GB, no file. sample 8795 3: the whole render thread sits in DocumentMovieWriter.writePictures > DocumentRenderer.render > CI recursive_render, and the top of stack is Core Image's surface cache (__GetSurfaceCacheNonVolatileSizeForContext 469, CI::GetCurrentCacheVolatileSize 458, CI::FindCacheEntryWithInfo 271, FindUnusedCacheEntryWithInfo 198, RemoveFromStartUntilAtOrBelowCapacity 145 of ~1550 samples). So props are not the cause; the CI surface cache churning is the lead. video_frame on the same doc draws a frame in about 0.5 s undressed and 0.86 s dressed (5 frames at 3/9/15/21/27 s)."
+    },
+    {
+      "t": "2026-12-05T14:20:36.382Z",
+      "note": "seq 40 -> 30"
     }
   ]
 }

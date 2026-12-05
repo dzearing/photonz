@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p2-normal",
   "seq": 218.75,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "skill",
   "created": "2026-12-05T12:37:53.540Z",
-  "updated": "2026-12-05T12:37:53.543Z",
+  "updated": "2026-12-05T14:20:17.475Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Lines 397 and 470 of plugin/skills/photonz/SKILL.md at the commit that landed the climb. The climb could not touch them: its rule is that only the sizzle section changes. Point them at the named paragraphs instead (\"Handovers carry the story\", \"Pieces, shots and clicks\").",
@@ -21,6 +21,10 @@
     {
       "t": "2026-12-05T12:37:53.542Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-05T14:20:17.474Z",
+      "note": "folded into a-sizzle-reel-skill-how-an-agent-plans-paces-and (digest 2026-12-05): a two-line edit to the skill that task already owns, under the bar for a task of its own"
     }
   ]
 }

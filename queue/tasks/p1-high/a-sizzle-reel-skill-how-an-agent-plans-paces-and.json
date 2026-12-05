@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 120,
+  "seq": 100,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-04T13:16:36.989Z",
+  "updated": "2026-12-05T14:22:38.798Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -26,7 +26,8 @@
     "Transitions are designed from the content, not picked from a list: a match cut on a shared shape, a piece of one screen carried forward to become the next shot, a move that continues across the cut. The storyboard names the reason for each one.",
     "Not cookie cutter, measured: across the six held-out reels, no two share more than half of their beat-to-beat transition kinds in the same order, and no reel reuses an opening or end card layout from another; the audit prints the overlap table. A reel made twice from the same brief must differ too.",
     "A craft review before export, against the references: each reel scored on the nine ingredients of queue/audits/2026-12-01-product-shots-study.md plus pacing and type, with what was fixed after the first look written down; a reel under the bar set from the references is reworked, not shipped.",
-    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
+    "No part of the Photonz skill points at a numbered sizzle step that no longer exists: grep for step [0-9] of \"A sizzle reel\" in plugin/skills/photonz/SKILL.md finds nothing, and each former reference names the paragraph it means."
   ],
   "log": [
     {
@@ -168,6 +169,18 @@
     {
       "t": "2026-12-04T13:16:36.988Z",
       "note": "seq 90 -> 120"
+    },
+    {
+      "t": "2026-12-05T14:20:17.396Z",
+      "note": "folded from the-photonz-skill-s-reel-sections-stop-pointing (digest 2026-12-05): two places in plugin/skills/photonz/SKILL.md still send the agent to numbered sizzle steps that the 2026-12-05 climb removed: 'step 4 of A sizzle reel above' in Making a reel (the handover two shots share) and 'step 3 of A sizzle reel' in the pieces paragraph. Point each at the paragraph it means (Handovers carry the story; Pieces, shots and clicks). Added as acceptance."
+    },
+    {
+      "t": "2026-12-05T14:20:36.947Z",
+      "note": "seq 120 -> 100"
+    },
+    {
+      "t": "2026-12-05T14:22:38.797Z",
+      "note": "digest 2026-12-05, folded from the sizzle climb's film builders (not reproduced here): watch_video read false contrast on two-colour lines, kept a cached loudness after a volume change, flagged speed edges as off-beat cuts, and its beat times sat 0.58 s from read_document's after a music trim; rebuilt text fields render grey under the scene light; no crop on a still inside a video (crop keys are in percent without saying so). Each is a tool an agent building a reel leans on: reproduce the ones this task hits and file what is broken with its command."
     }
   ],
   "source": "user",

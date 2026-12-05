@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T13:18:10.241Z",
-  "updated": "2026-12-04T13:18:16.713Z",
+  "updated": "2026-12-05T14:22:38.879Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Evidence (digest 2026-12-04): audits saying 'No mock covers' this surface: 2026-12-03-3d-models-as-layers-a-real-object-in-the-scene-l, -3d-models-pass2-extruded-words, -framed-transition, -2026-12-04-one-take-cut-to-every-length; plus the Light section, Material effect, Layer > New Prop and Pull Apart from 2026-12-03 (digest of that day). Clumsy already seen: the Light switch is only under Camera after clicking empty canvas (digest 2026-12-03); Layer > New 3D Extrusion swaps to Remove 3D Extrusion instead of showing both (pass2 audit rough 3); the music clip's right-click menu is full at eleven rows, so Repeat Piece hides under More (2026-12-03-music-bar-played-again rough 4); the light's keys share the Camera row's single curve (folded onto a-camera-for-the-whole-edit-drift-push-in-whip-p). Follow UX-PATTERNS sections 1 to 3 and the one-purpose-per-area principle.",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-04T13:18:16.712Z",
       "note": "seq 205 -> 210"
+    },
+    {
+      "t": "2026-12-05T14:22:38.878Z",
+      "note": "digest 2026-12-05: three more surfaces with no mock landed on 2026-12-04, each placed beside its neighbour: Click It (Layer menu and a piece's right-click, beside Pull Out), Window, Shimmer, Bounce and Haze as four Off rows in the Light section, and Glass as a fourth Finish in the Effects plus menu with a Thickness slider. Include them in the page."
     }
   ]
 }

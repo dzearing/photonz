@@ -4,12 +4,12 @@
   "goal": "The small helper program that lets an agent talk to Photonz crashes whenever the agent on the other end closes the connection before the helper has finished answering. It should notice the agent has gone and exit cleanly, and crash reports from it should be counted as Photonz's own so a real crash there is never missed.",
   "epic": "agent-mcp",
   "priority": "p2-normal",
-  "seq": 810,
+  "seq": 850,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T13:15:39.043Z",
-  "updated": "2026-12-04T19:24:52.483Z",
+  "updated": "2026-12-05T14:20:44.059Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced by the digest pass 2026-12-04 on .build/debug/PhotonzMCP:\n( printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"t\",\"version\":\"1\"}}}\\n'; sleep 2 ) | .build/debug/PhotonzMCP | true\nexit 134, stderr: *** Terminating app due to uncaught exception 'NSFileHandleOperationException', reason: '*** -[_NSStdIOFileHandle writeData:]: Broken pipe'.\nCause: Sources/PhotonzMCP/main.swift writeOut uses FileHandle.standardOutput.write(Data) with SIGPIPE ignored (signal(SIGPIPE, SIG_IGN) at line ~302), so a closed stdout raises an Objective-C exception and aborts. Use write(contentsOf:) with try and exit 0 on EPIPE, or POSIX write.\nSeen for real: four reports ~/Library/Logs/DiagnosticReports/PhotonzMCP-2026-12-03-204154/210541/211635/212748.ips (local time, during the Photonz reel take 2 build, whose scripts start and stop the helper per call), same stack ending in -[NSConcreteFileHandle writeData:]. queue/crash-watch.json marks all four 'not-photonz' because queue/bin/crash-watch.mjs:72 only knows apps by bundle id, and the helper has none.",
@@ -35,6 +35,10 @@
     {
       "t": "2026-12-04T19:24:52.482Z",
       "note": "Seen again 2026-12-04 10:33: PhotonzMCP-2026-12-04-103311.ips, EXC_CRASH (SIGABRT) in Bridge.writeOut < Bridge.answerWithError < Bridge.dropped < Bridge.readAnswers, after I stopped a node client (pkill) that had an export call in flight."
+    },
+    {
+      "t": "2026-12-05T14:20:44.058Z",
+      "note": "seq 810 -> 850"
     }
   ]
 }

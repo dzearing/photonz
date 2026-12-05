@@ -1022,7 +1022,12 @@ const cleanError = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 4
 // `note` is the status.json wording while it lasts; `fix` is what the
 // dashboard and the loop window tell the person to do.
 export const SIGN_IN_PATTERN = /failed to authenticate|oauth session expired|not logged in|please run \/login|invalid api key|authentication[_ ]error/i;
-export const SPEND_LIMIT_PATTERN = /spend limit|credit balance is too low|usage limit (?:reached|exceeded|hit)/i;
+// 2026-12-04 19:59 to 2026-12-05 08:26 the CLI printed "You've hit your weekly
+// limit · resets 12am (America/Los_Angeles)", which none of these words
+// matched: 28 refusals read as a plain unhealthy loop, nobody was told, and
+// each retry left a task-records commit behind. "weekly limit" and "hit your
+// ... limit" cover that wording and its daily or session cousins.
+export const SPEND_LIMIT_PATTERN = /spend limit|credit balance is too low|usage limit (?:reached|exceeded|hit)|(?:weekly|daily|session|5-hour) limit|hit your (?:\w+ )?limit/i;
 export const ENVIRONMENT_SIGNATURES = [
   {
     id: 'signin',

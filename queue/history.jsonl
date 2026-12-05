@@ -20744,7 +20744,7 @@
 {"t":"2026-12-02T05:46:50.087Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-no-jitter-ste"}
 {"t":"2026-12-02T05:46:50.165Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-no-jitter-ste"}
 {"t":"2026-12-02T05:47:21.433Z","ev":"task_done","id":"a-slow-zoom-on-a-screenshot-glides-no-jitter-ste","from":"in_progress","note":"Shrunk photos in playing documents are softened half a frame pixel before the shrink (DocumentRenderer.softenedToShrink), so a slow zoom on a Retina screenshot glides: edge steps 0.05-17x the curve's -> 0.84-1.10x, 60 fps stalls 6 -> 0, edge error 0.20 -> 0.03 px (ZoomGlideTests, linear/eased/clip-zoom window/1.5x). Walk a-slow-zoom-on-a-screenshot-glides-walk at Next defaults green with 3 real captures; before/after reels + 200% type crop on the Reels page; audit 2026-12-02-a-slow-zoom-on-a-screenshot-glides. +2.4 ms/frame for a 6 MP shrunk picture, perf suites green. Commit 91edbfdd4."}
-{"t":"2026-12-02T05:47:50.548Z","ev":"task_started","id":"screen-recordings-sit-on-a-designed-backdrop-no","title":"Screen recordings sit on a designed backdrop: no black bars, framed like a product film","priority":"p1-high","repeats":2,"until":"2026-12-02T07:12:11.981Z","rolledUp":true}
+{"t":"2026-12-02T05:47:50.548Z","ev":"task_started","id":"screen-recordings-sit-on-a-designed-backdrop-no","title":"Screen recordings sit on a designed backdrop: no black bars, framed like a product film","priority":"p1-high","repeats":3,"until":"2026-12-02T10:12:38.879Z","rolledUp":true}
 {"t":"2026-12-02T05:52:48.317Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T06:25:00.720Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-no-jitter-ste"}
 {"t":"2026-12-02T06:52:02.885Z","ev":"task_walks","id":"screen-recordings-sit-on-a-designed-backdrop-no","walks":["a-recording-framed-on-a-backdrop-walk"]}
@@ -20759,7 +20759,7 @@
 {"t":"2026-12-02T08:00:38.966Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T08:00:39.046Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T08:00:44.768Z","ev":"task_pending","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":"in_progress","note":"Slice 2 landed in 7f5940d54 (inset, Zooms Fill Frame, backdrop spans the edit, tilt fix, perf measured). Open: window chrome trim, picture backdrop in one step, reel beside a Screen Studio or Apple reference."}
-{"t":"2026-12-02T08:05:08.487Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high"}
+{"t":"2026-12-02T08:05:08.487Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high","repeats":2,"until":"2026-12-02T08:40:41.676Z","rolledUp":true}
 {"t":"2026-12-02T08:05:45.110Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-02T08:35:18.723Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-02T08:35:18.804Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
@@ -20767,14 +20767,13 @@
 {"t":"2026-12-02T08:35:18.963Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-02T08:35:19.043Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-02T08:40:17.268Z","ev":"task_pending","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Pass 8 (c5bb0a214): four levers measured and dropped, none moved the set: a lighter open per take (best of 5 arrangements: still 4 of 23 cached takes), the ring out in the range (0.1 LU), choosing the phrase line on the cue (only one exists per take), more tries until a take keeps the shape (0 new winners in 24 takes of the 5 failing genres, and it would add 3 takes to nearly every request; reverted). Still 7 of 12. What is left is the model's own playing (range, flat builds); next levers change the generation (audio to audio over the build, or a longer take so the plan can pick its phrase line). Fixed a stale music test."}
-{"t":"2026-12-02T08:40:41.676Z","ev":"task_started","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","title":"Music for a product reel builds: a quiet open, a rising build, a hit on the reveal, a breakdown and a bigger lift","priority":"p1-high"}
 {"t":"2026-12-02T09:13:51.209Z","ev":"decision_opened","id":"music-for-a-product-reel-builds-a-quiet-open-a-r-reel-music-has-stopped-improving","taskId":"music-for-a-product-reel-builds-a-quiet-open-a-r","question":"Reel music has stopped improving at seven of twelve genres meeting every build check, and nothing left to try in how it is arranged moves it. How should this finish?"}
 {"t":"2026-12-02T09:14:26.573Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-02T09:14:26.655Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-02T09:14:26.738Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-02T09:14:26.818Z","ev":"task_note","id":"music-for-a-product-reel-builds-a-quiet-open-a-r"}
 {"t":"2026-12-02T09:14:26.931Z","ev":"task_blocked","id":"music-for-a-product-reel-builds-a-quiet-open-a-r","from":"in_progress","note":"Every arrangement lever is measured and spent at 7 of 12 build genres meeting every check (today: a longer take so the hit can land on another phrase line, 90 takes, no gain). The 12 request Listen round is up. Card: stop here, close on your grades, or keep pushing the numbers."}
-{"t":"2026-12-02T09:15:05.463Z","ev":"task_started","id":"music-presets-that-build-a-library-of-scored-tra","title":"Music presets that pop: a ready made library of commercial grade scored tracks, generated and refined over and over until they hold up against real ads","priority":"p1-high"}
+{"t":"2026-12-02T09:15:05.463Z","ev":"task_started","id":"music-presets-that-build-a-library-of-scored-tra","title":"Music presets that pop: a ready made library of commercial grade scored tracks, generated and refined over and over until they hold up against real ads","priority":"p1-high","repeats":3,"until":"2026-12-02T10:11:14.604Z","rolledUp":true}
 {"t":"2026-12-02T09:15:46.419Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-02T09:38:11.059Z","ev":"task_created","id":"heroic-epic-dark-epic-and-emotional-epic-join-th","priority":"p2-normal","title":"Heroic epic, Dark epic and Emotional epic join the music presets"}
 {"t":"2026-12-02T09:38:44.749Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
@@ -20784,7 +20783,6 @@
 {"t":"2026-12-02T09:38:45.063Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-12-02T09:38:45.142Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-12-02T09:38:48.142Z","ev":"task_pending","id":"music-presets-that-build-a-library-of-scored-tra","from":"in_progress","note":"Claim 4 (e0ba1ff91): Ambient cleared the measured bar and ships (ten presets); Emotional epic stopped rising like Heroic and Dark epic, the three filed with their best scores (heroic-epic-dark-epic-and-emotional-epic-join-th). 40 of 40 fits pass. Still open: the user's grades on the three Listen rounds against real cues, longer sources for 45 and 60 s."}
-{"t":"2026-12-02T09:39:24.442Z","ev":"task_started","id":"music-presets-that-build-a-library-of-scored-tra","title":"Music presets that pop: a ready made library of commercial grade scored tracks, generated and refined over and over until they hold up against real ads","priority":"p1-high"}
 {"t":"2026-12-02T09:39:52.954Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-02T10:10:39.444Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-12-02T10:10:39.521Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
@@ -20792,17 +20790,15 @@
 {"t":"2026-12-02T10:10:39.675Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-12-02T10:10:39.751Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-12-02T10:10:39.832Z","ev":"task_pending","id":"music-presets-that-build-a-library-of-scored-tra","from":"in_progress","note":"Claim 5: 30 s presets now hit twice at 45/60 s (40 of 40 fits pass, new 60 s Listen round). Waiting on the user's grades in the four preset Listen rounds."}
-{"t":"2026-12-02T10:11:14.604Z","ev":"task_started","id":"music-presets-that-build-a-library-of-scored-tra","title":"Music presets that pop: a ready made library of commercial grade scored tracks, generated and refined over and over until they hold up against real ads","priority":"p1-high"}
 {"t":"2026-12-02T10:12:20.348Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-02T10:12:20.428Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
 {"t":"2026-12-02T10:12:20.507Z","ev":"task_pending","id":"music-presets-that-build-a-library-of-scored-tra","from":"in_progress","note":"Waiting on your grades in the four preset Listen rounds (Listen page); nothing else left to build here."}
-{"t":"2026-12-02T10:12:38.879Z","ev":"task_started","id":"screen-recordings-sit-on-a-designed-backdrop-no","title":"Screen recordings sit on a designed backdrop: no black bars, framed like a product film","priority":"p1-high"}
 {"t":"2026-12-02T10:47:17.102Z","ev":"task_created","id":"one-window-out-of-a-whole-screen-recording-becom","priority":"p2-normal","title":"One window out of a whole-screen recording becomes the framed card in one step"}
 {"t":"2026-12-02T10:58:45.365Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T10:58:45.447Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
 {"t":"2026-12-02T10:58:45.526Z","ev":"task_walks","id":"screen-recordings-sit-on-a-designed-backdrop-no","walks":["a-recording-framed-on-a-backdrop-walk"]}
 {"t":"2026-12-02T10:59:19.555Z","ev":"task_done","id":"screen-recordings-sit-on-a-designed-backdrop-no","from":"in_progress","note":"Slice 3 in cb481a197: window rim (Edge row, on by default on dark looks) and a picture backdrop in one step (Backdrop > Choose Picture…, set_framing backdrop), read_document shows both; walk a-recording-framed-on-a-backdrop-walk ok with 12 window captures; reel beside Screen Studio's demo (private) and an Aurora sample on the Reels page; audit 2026-12-02-recording-framing-3.json. Slices 1-2 covered looks, inset, zooms, transitions, fidelity and perf. Region framing filed as one-window-out-of-a-whole-screen-recording-becom (p2)."}
-{"t":"2026-12-02T11:03:32.640Z","ev":"task_started","id":"music-drives-the-cut-photonz-finds-the-beats-bar","title":"Music drives the cut: Photonz finds the beats, bars and build of a track and edits snap to them","priority":"p1-high"}
+{"t":"2026-12-02T11:03:32.640Z","ev":"task_started","id":"music-drives-the-cut-photonz-finds-the-beats-bar","title":"Music drives the cut: Photonz finds the beats, bars and build of a track and edits snap to them","priority":"p1-high","repeats":1,"until":"2026-12-02T11:03:32.640Z","rolledUp":true}
 {"t":"2026-12-02T11:56:35.254Z","ev":"task_walks","id":"music-drives-the-cut-photonz-finds-the-beats-bar","walks":["music-drives-the-cut-walk","music-parts-on-the-timeline-walk","cut-on-every-bar-from-the-sequence-menu-walk"]}
 {"t":"2026-12-02T12:02:10.218Z","ev":"task_done","id":"music-drives-the-cut-photonz-finds-the-beats-bar","from":"in_progress","note":"Shipped in 4d0f0f777: the music track draws bar lines with numbers, beat ticks and coloured part bands (Intro/Build/Drop/Outro) from what Photonz heard; clip moves and trims, title/file drops, the playhead, the Blade, key drags and In/Out snap to beats and bars (⌘ frees a clip, S toggles); Sequence > Cut on Every Beat / Bar, More > Cut on the Music, and run_command cut_on_every_beat/bar. Verified: MusicSnapTests (9) written first; walks music-drives-the-cut-walk (title lands on bar 3 at 3.750 s, playhead on bar 4, recording cut into 5 pieces), music-parts-on-the-timeline-walk, cut-on-every-bar-from-the-sequence-menu-walk, all at Next defaults with real captures; Scripts/test.sh green. Audit 2026-12-02-music-drives-the-cut.json; two sample reels on the Reels page."}
 {"t":"2026-12-02T12:02:18.844Z","ev":"task_note","id":"music-drives-the-cut-photonz-finds-the-beats-bar"}
@@ -20913,7 +20909,7 @@
 {"t":"2026-12-02T13:37:47.544Z","ev":"task_resequenced","id":"a-look-fix-is-also-measured-for-what-it-could-co","from":4100,"to":690}
 {"t":"2026-12-02T13:38:11.230Z","ev":"triage","summary":"merged 0, dropped 0, moved 0 priorities, reset 0, filed 2 (user blur note on the slow zoom as p1 user, visual guard-measure rule scrub at p2), evidence check on 1 loop-filed p1 bug (main red: reproduced on run 46877153704, stays p1), renumbered 90 of 103 open seqs (user blur ask first, two grade-waiting music tasks to the end of p1), folded 4 findings (sitting walk suspects, region pick shared with lift, grade-waiting tasks, add_clip onto backdrop after delete_empty_tracks)"}
 {"t":"2026-12-02T13:39:16.269Z","ev":"digest","file":"2026-12-02.md"}
-{"t":"2026-12-02T13:39:35.992Z","ev":"task_started","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha","title":"A slow zoom on a screenshot glides and stays sharp: fine type as crisp as a still frame","priority":"p1-high"}
+{"t":"2026-12-02T13:39:35.992Z","ev":"task_started","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha","title":"A slow zoom on a screenshot glides and stays sharp: fine type as crisp as a still frame","priority":"p1-high","repeats":1,"until":"2026-12-02T13:39:35.992Z","rolledUp":true}
 {"t":"2026-12-02T14:21:00.123Z","ev":"task_walks","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha","walks":["a-slow-zoom-on-a-screenshot-glides-walk"]}
 {"t":"2026-12-02T14:21:00.202Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha"}
 {"t":"2026-12-02T14:21:00.285Z","ev":"task_note","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha"}
@@ -20923,7 +20919,7 @@
 {"t":"2026-12-02T14:21:00.612Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-02T14:21:32.003Z","ev":"task_done","id":"a-slow-zoom-on-a-screenshot-glides-and-stays-sha","from":"in_progress","note":"Shrunk photos in playing documents are now an exact area average drawn on the frame's own pixels (DocumentRenderer.areaShrunk, runtime Metal CIKernel; softened way kept as fallback). Small type 0.69 -> 0.91-0.99 of a still's edge strength (MP4: 0.67 -> 0.915), edge error 0.03 -> 0.002 px, steps 0.91-1.03 of the curve, no stalls, jerk equal to an exact CPU average. ZoomGlideTests + ZoomSharpExportTests, walk a-slow-zoom-on-a-screenshot-glides-walk green at Next defaults, full suite green, reels on the Reels page, audit 2026-12-02-a-slow-zoom-on-a-screenshot-stays-sharp. Commit dd32b8eb7."}
 {"t":"2026-12-02T14:28:56.784Z","ev":"sweep_pass","walks":9,"seconds":419,"resumed":true,"answered":178,"parts":2,"passed":173,"failed":5,"complete":false,"total":1232,"interrupted":true,"stoppedBy":"person"}
-{"t":"2026-12-02T14:28:56.980Z","ev":"task_started","id":"an-agent-can-watch-its-own-video-and-tell-whethe","title":"An agent can watch its own video and tell whether it is smooth, on the beat and readable","priority":"p1-high"}
+{"t":"2026-12-02T14:28:56.980Z","ev":"task_started","id":"an-agent-can-watch-its-own-video-and-tell-whethe","title":"An agent can watch its own video and tell whether it is smooth, on the beat and readable","priority":"p1-high","repeats":1,"until":"2026-12-02T14:28:56.980Z","rolledUp":true}
 {"t":"2026-12-02T14:33:54.355Z","ev":"task_created","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","priority":"p1-high","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot"}
 {"t":"2026-12-02T14:33:54.474Z","ev":"task_created","id":"photonz-renders-a-lit-scene-one-light-real-shado","priority":"p1-high","title":"Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props"}
 {"t":"2026-12-02T14:34:00.756Z","ev":"task_resequenced","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","from":265,"to":8}
@@ -20940,7 +20936,7 @@
 {"t":"2026-12-02T16:17:12.443Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-02T16:17:17.350Z","ev":"task_done","id":"an-agent-can-watch-its-own-video-and-tell-whethe","from":"in_progress","note":"Shipped watch_video, an agent tool that watches up to 120 s of a video as export draws and mixes it: held/jumping/blank/flashing frames, blink ratio per transition (bar 3), cuts and lines against the beat, time to read, type contrast over what is behind it (light grounds and photographs included), letter jitter, and the sound (silences, clipping, LUFS against -14, ending, reveal hit and lift), with a problems list and a sheet of the frames that matter (cuts, parts, problems, busiest motion). Pure measures in VideoWatch/VideoWatchReport (PhotonzCore) with fault and clean made cases in VideoWatchTests; Scripts/watch-video-drill.mjs plants one fault per measure in a real reel: 17 of 17 checks pass. Loudness within 0.1 LU of ffmpeg ebur128; blink ratio equals blink.py on two pushes; sees the silent tail ffmpeg cannot. Skill step 8 tells agents to run it after every change and fix what it reports; reel lab briefs and queue/reels/README.md point at it in place of blink.py, kinetic-type-bar-light.py and typebar_white.py. Full suite green (17,532). Audit 2026-12-02-an-agent-can-watch-its-own-video."}
 {"t":"2026-12-02T17:48:09.745Z","ev":"sweep_pass","walks":118,"seconds":5404,"resumed":true,"answered":291,"parts":3,"passed":284,"failed":7,"complete":false,"total":1232,"interrupted":true,"stoppedBy":"sitting"}
-{"t":"2026-12-02T17:48:09.932Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high"}
+{"t":"2026-12-02T17:48:09.932Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high","repeats":2,"until":"2026-12-02T23:12:28.025Z","rolledUp":true}
 {"t":"2026-12-02T18:13:52.836Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-02T18:13:52.914Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-02T18:50:51.179Z","ev":"task_walks","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","walks":["rebuild-as-pieces-walk"]}
@@ -20956,7 +20952,6 @@
 {"t":"2026-12-02T18:59:14.675Z","ev":"loop_started","pid":8405}
 {"t":"2026-12-02T18:59:14.723Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
 {"t":"2026-12-02T23:12:27.812Z","ev":"sweep_pass","walks":949,"seconds":15192,"resumed":true,"answered":1233,"parts":4,"passed":1204,"failed":29,"complete":true,"total":1233}
-{"t":"2026-12-02T23:12:28.025Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high"}
 {"t":"2026-12-02T23:12:58.584Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T01:49:02.342Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T01:49:02.411Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
@@ -20966,7 +20961,7 @@
 {"t":"2026-12-03T01:49:02.689Z","ev":"task_pending","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","from":"in_progress","note":"Pass 2: real text 85.1/93.6/95.4% (bar 90; editor short), Simplify shipped (97993cedf, walk ok at Next defaults). Still open: editor to 90% (bold headings, labels on thumbnails/sliders), dark cards within 3 levels as shapes, capture-time accessibility structure, reel remake carrying a card, weight on light-on-dark captures."}
 {"t":"2026-12-03T01:58:53.423Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-03T01:59:53.414Z","ev":"slice_pass","walks":28,"passed":27,"failed":1,"seconds":548,"of":1233,"couldNotRun":0,"timedOut":false,"rotating":true,"from":604,"to":622,"moved":18}
-{"t":"2026-12-03T01:59:53.606Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high"}
+{"t":"2026-12-03T01:59:53.606Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high","repeats":3,"until":"2026-12-03T10:50:24.723Z","rolledUp":true}
 {"t":"2026-12-03T02:00:17.535Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T02:00:54.892Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T02:03:13.907Z","ev":"task_note","id":"screen-recordings-sit-on-a-designed-backdrop-no"}
@@ -20986,7 +20981,7 @@
 {"t":"2026-12-03T04:10:09.115Z","ev":"task_created","id":"the-app-crashed-in-specialized-static-screenstru","priority":"p1-high","title":"The app crashed in specialized static ScreenStructureReader.words"}
 {"t":"2026-12-03T04:10:09.240Z","ev":"task_created","id":"the-app-crashed-in-closure-3-in-static-screenstr","priority":"p1-high","title":"The app crashed in closure #3 in static ScreenStructureReader.words"}
 {"t":"2026-12-03T04:10:09.353Z","ev":"task_note","id":"the-app-crashed-in-closure-3-in-static-screenstr"}
-{"t":"2026-12-03T04:10:22.945Z","ev":"task_started","id":"mastering-matched-to-the-genre-s-references-one","title":"Mastering matched to the genre's references: one short chain of EQ, compression, stereo width and limiter","priority":"p1-high"}
+{"t":"2026-12-03T04:10:22.945Z","ev":"task_started","id":"mastering-matched-to-the-genre-s-references-one","title":"Mastering matched to the genre's references: one short chain of EQ, compression, stereo width and limiter","priority":"p1-high","repeats":1,"until":"2026-12-03T04:10:22.945Z","rolledUp":true}
 {"t":"2026-12-03T05:14:03.935Z","ev":"task_walks","id":"mastering-matched-to-the-genre-s-references-one","walks":[]}
 {"t":"2026-12-03T05:14:04.013Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
 {"t":"2026-12-03T05:14:04.089Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
@@ -20997,7 +20992,7 @@
 {"t":"2026-12-03T05:14:04.474Z","ev":"task_note","id":"music-comes-as-stems-drums-bass-chords-lead-and"}
 {"t":"2026-12-03T05:14:04.552Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T05:14:14.144Z","ev":"task_pending","id":"mastering-matched-to-the-genre-s-references-one","from":"in_progress","note":"Four stage master shipped (016666d2f): all four reference numbers 7/13 genres vs 0/13 before. Waiting on: loudness on 6 loud genres (fix belongs to the stems task, now a dep) and the user's votes on the 13 pair Listen round."}
-{"t":"2026-12-03T05:14:54.312Z","ev":"task_started","id":"photonz-renders-a-lit-scene-one-light-real-shado","title":"Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props","priority":"p1-high"}
+{"t":"2026-12-03T05:14:54.312Z","ev":"task_started","id":"photonz-renders-a-lit-scene-one-light-real-shado","title":"Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props","priority":"p1-high","repeats":3,"until":"2026-12-03T07:39:08.410Z","rolledUp":true}
 {"t":"2026-12-03T05:15:26.330Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T06:19:45.173Z","ev":"task_walks","id":"photonz-renders-a-lit-scene-one-light-real-shado","walks":["scene-light-walk"]}
 {"t":"2026-12-03T06:19:59.957Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
@@ -21009,7 +21004,6 @@
 {"t":"2026-12-03T06:20:31.454Z","ev":"task_pending","id":"photonz-renders-a-lit-scene-one-light-real-shado","from":"in_progress","note":"Pass 1 shipped (b7d30dd37): scene light with depth-cast shadows, Light section, DOF rows, set_light, study + engine decision. Open: slab edge/sheen, props, layer material, keyable light, DOF and jitter bars, Designer beat rescored."}
 {"t":"2026-12-03T06:30:57.527Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-03T06:33:12.829Z","ev":"slice_pass","walks":35,"passed":34,"failed":1,"seconds":596,"of":1235,"couldNotRun":0,"timedOut":false,"rotating":true,"from":622,"to":650,"moved":28}
-{"t":"2026-12-03T06:33:13.026Z","ev":"task_started","id":"photonz-renders-a-lit-scene-one-light-real-shado","title":"Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props","priority":"p1-high"}
 {"t":"2026-12-03T07:17:01.320Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
 {"t":"2026-12-03T07:17:01.400Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
 {"t":"2026-12-03T07:37:48.316Z","ev":"task_walks","id":"photonz-renders-a-lit-scene-one-light-real-shado","walks":["scene-light-walk","props-lit-as-solids-walk"]}
@@ -21017,7 +21011,6 @@
 {"t":"2026-12-03T07:38:36.886Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
 {"t":"2026-12-03T07:38:36.964Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
 {"t":"2026-12-03T07:38:37.044Z","ev":"task_pending","id":"photonz-renders-a-lit-scene-one-light-real-shado","from":"in_progress","note":"Pass 2 shipped props and materials (35c209417): Material effect lit by the scene light, Layer > New Prop, agent reach, DOF bar met. Still open: jitter bar with the light on, keyable light, Designer beat rescored; turned-panel slab folded into a-window-turned-in-space-reads-as-a-lit-glass-sl."}
-{"t":"2026-12-03T07:39:08.410Z","ev":"task_started","id":"photonz-renders-a-lit-scene-one-light-real-shado","title":"Photonz renders a lit scene: one light, real shadows between pieces, thickness, soft depth and simple props","priority":"p1-high"}
 {"t":"2026-12-03T08:58:38.767Z","ev":"task_walks","id":"photonz-renders-a-lit-scene-one-light-real-shado","walks":["scene-light-walk","props-lit-as-solids-walk","light-keyed-over-time-walk"]}
 {"t":"2026-12-03T08:58:38.845Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
 {"t":"2026-12-03T08:58:38.922Z","ev":"task_note","id":"photonz-renders-a-lit-scene-one-light-real-shado"}
@@ -21027,7 +21020,6 @@
 {"t":"2026-12-03T08:58:39.230Z","ev":"task_note","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl"}
 {"t":"2026-12-03T08:58:56.123Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T08:59:13.522Z","ev":"task_done","id":"photonz-renders-a-lit-scene-one-light-real-shado","from":"in_progress","note":"Pass 3 (5148dc023): the scene light keys like the camera (Light section diamonds, keys on the Camera row, set_light seconds/ease, read_document keyed), walk light-keyed-over-time-walk green at Next defaults with 3 real captures. Jitter bar met: the light was adding jitter (blur shrank hard coverage); softened before shrinking, drift jerk 0.95->0.11 px, darkness wobble 1.3->0.2 percent (SceneLightGlideTests). Designer beat rebuilt lit, 24/45 vs 17 (private reel). Pointer ring now at the pointer's depth. Perf lit 12-piece 1080p ~17->20.5 ms. Full Scripts/test.sh green. Turned-panel slab bar is owned by a-window-turned-in-space-reads-as-a-lit-glass-sl."}
-{"t":"2026-12-03T08:59:40.231Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high"}
 {"t":"2026-12-03T09:00:08.696Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T09:41:22.283Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T10:38:22.266Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
@@ -21036,12 +21028,11 @@
 {"t":"2026-12-03T10:38:22.503Z","ev":"task_pending","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","from":"in_progress","note":"Pass 4 shipped b7219c2a3: Pull Apart in layers (answers the user's reel note), live-window structure kept on a video timeline, reel remade carrying a whole card. Still open on the checklist: editor capture to 90% real text (85.1%), light-on-dark weight."}
 {"t":"2026-12-03T10:48:09.059Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
 {"t":"2026-12-03T10:50:24.527Z","ev":"slice_pass","walks":38,"passed":37,"failed":1,"seconds":551,"of":1237,"couldNotRun":0,"timedOut":false,"rotating":true,"from":650,"to":681,"moved":31}
-{"t":"2026-12-03T10:50:24.723Z","ev":"task_started","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","title":"Take an app's screen apart into clean pieces that move in space, instead of showing a screenshot","priority":"p1-high"}
 {"t":"2026-12-03T12:07:22.301Z","ev":"task_created","id":"rebuilt-words-come-back-in-the-weight-the-window","priority":"p2-normal","title":"Rebuilt words come back in the weight the window draws them"}
 {"t":"2026-12-03T12:07:52.225Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T12:07:52.327Z","ev":"task_note","id":"take-an-app-s-screen-apart-into-clean-pieces-tha"}
 {"t":"2026-12-03T12:08:03.047Z","ev":"task_done","id":"take-an-app-s-screen-apart-into-clean-pieces-tha","from":"in_progress","note":"Pass 5 (00c6bbf34): Rebuild as Pieces reads the whole page and uses each line read to add, grow or free runs. Real text editor/Settings/web 95.9/93.6/95.7% (bar 90), edges at 3x about 1.5 px vs capture 4.4-4.7, 1x error 0.65/1.9/4.73; live Settings 100%. Walks rebuild-as-pieces-walk and rebuild-a-live-window-walk ok at Next defaults; full suite green. Audit queue/audits/2026-12-03-rebuild-reads-every-line.json. Weight matching left as p2 rebuilt-words-come-back-in-the-weight-the-window."}
-{"t":"2026-12-03T12:12:45.289Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high"}
+{"t":"2026-12-03T12:12:45.289Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high","repeats":1,"until":"2026-12-03T12:12:45.289Z","rolledUp":true}
 {"t":"2026-12-03T12:17:41.747Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T12:17:51.992Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-03T13:09:29.943Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
@@ -21054,7 +21045,7 @@
 {"t":"2026-12-03T13:11:35.235Z","ev":"task_created","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","priority":"p1-high","title":"Light shafts and lens effects drawn per pixel: god rays that pieces block, bloom, halation, colour fringing and light through glass"}
 {"t":"2026-12-03T13:11:40.384Z","ev":"task_resequenced","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":269.375,"to":13}
 {"t":"2026-12-03T13:11:40.462Z","ev":"task_resequenced","id":"3d-models-as-layers-a-real-object-in-the-scene-l","from":268.75,"to":14}
-{"t":"2026-12-03T13:28:12.990Z","ev":"task_started","id":"pieces-lifted-from-an-app-move-like-real-things","title":"Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them","priority":"p1-high"}
+{"t":"2026-12-03T13:28:12.990Z","ev":"task_started","id":"pieces-lifted-from-an-app-move-like-real-things","title":"Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them","priority":"p1-high","repeats":1,"until":"2026-12-03T13:28:12.990Z","rolledUp":true}
 {"t":"2026-12-03T13:28:17.445Z","ev":"task_resequenced","id":"a-rebuilt-screen-stays-whole-and-readable-when-i","from":267.5,"to":9}
 {"t":"2026-12-03T13:28:17.524Z","ev":"task_resequenced","id":"watching-a-reel-judges-a-rebuilt-word-against-th","from":265,"to":9.5}
 {"t":"2026-12-03T13:28:17.600Z","ev":"task_resequenced","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl","from":260,"to":11.5}
@@ -21067,7 +21058,7 @@
 {"t":"2026-12-03T13:28:35.128Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-03T13:28:35.206Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-03T13:28:40.272Z","ev":"task_pending","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":"in_progress","note":"Recipe shipped in the Photonz skill (3 commits) and the held-out eval run: 7 reels on 6 products, judged blind 1.85 to 2.85 against a bar of 3.5, variety 0.80 against 0.5. Open until a second eval after the pieces, contrast, camera and slab tools land (seq 12)."}
-{"t":"2026-12-03T13:30:08.454Z","ev":"task_reset","id":"pieces-lifted-from-an-app-move-like-real-things","attempt":1}
+{"t":"2026-12-03T13:30:08.454Z","ev":"task_reset","id":"pieces-lifted-from-an-app-move-like-real-things","attempt":1,"repeats":1,"until":"2026-12-03T13:30:08.454Z","rolledUp":true}
 {"t":"2026-12-03T13:34:14.577Z","ev":"task_note","id":"the-app-crashed-in-static-photonzapp-main-2"}
 {"t":"2026-12-03T13:34:14.656Z","ev":"task_dropped","id":"the-app-crashed-in-static-photonzapp-main-2","from":"pending","note":"crash in a runner's half-built probe during screen-apart pass 3; the crashing functions never landed (see log). Logged on a-crash-in-a-runner-s-own-half-built-probe-is-lo"}
 {"t":"2026-12-03T13:34:14.732Z","ev":"task_note","id":"the-app-crashed-in-specialized-static-screenstru"}
@@ -21219,7 +21210,7 @@
 {"t":"2026-12-03T13:37:19.868Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":350,"to":360}
 {"t":"2026-12-03T13:37:35.036Z","ev":"task_created","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu","priority":"p2-normal","title":"A note you leave on a finished task's reel is turned into work the same hour"}
 {"t":"2026-12-03T13:37:56.743Z","ev":"triage","summary":"addendum: filed 2 (the user reel note on the closed framing task as p1 user, a loop task so notes on closed tasks are filed automatically), p1 renumbered again"}
-{"t":"2026-12-03T13:38:13.551Z","ev":"task_started","id":"a-transition-between-framed-recordings-never-fla","title":"A transition between framed recordings never flashes the previous card","priority":"p1-high"}
+{"t":"2026-12-03T13:38:13.551Z","ev":"task_started","id":"a-transition-between-framed-recordings-never-fla","title":"A transition between framed recordings never flashes the previous card","priority":"p1-high","repeats":1,"until":"2026-12-03T13:38:13.551Z","rolledUp":true}
 {"t":"2026-12-03T14:10:22.069Z","ev":"task_note","id":"a-push-between-enlarged-or-cropped-clips-slides"}
 {"t":"2026-12-03T14:24:34.511Z","ev":"task_note","id":"main-goes-green-again-the-slow-zoom-glide-tests"}
 {"t":"2026-12-03T14:25:40.704Z","ev":"task_note","id":"a-transition-between-framed-recordings-never-fla"}
@@ -21708,3 +21699,115 @@
 {"t":"2026-12-05T12:46:08.225Z","ev":"task_note","id":"a-held-frame-can-still-move-keys-inside-a-freeze"}
 {"t":"2026-12-05T12:46:08.312Z","ev":"task_note","id":"an-agent-s-change-tool-never-answers-done-when-t"}
 {"t":"2026-12-05T12:46:48.533Z","ev":"task_done","id":"the-sizzle-reel-skill-learns-what-each-reel-has","from":"in_progress","note":"Sizzle section of plugin/skills/photonz/SKILL.md climbed per queue/climbs/sizzle-reel/program.md (commit 47ca050c1): baseline x3, r0 rewrite, r1-r9 one idea each, films f1 and f2, holdout h1 and hf. Plan score 3.09 to 4.17, distinctness 2-3 to 4, 3193 to 2039 words. Holdout plans 4.05 (not overfit); holdout films 3.2 vs 3.7 train (exactly on the 0.5 line). Bars: duolingo asks every round, asking 5; holdout talk opener asked but asking 3 and 4 (mean 3.5, partly missed); launch and existing-users never swappable after r0. The final film round fell 4.4 to 3.8 while plans held: the plan judge is partly fooled (follow-up the-sizzle-plan-judge-checks-that-captured-scree). Audit queue/audits/2026-12-05-sizzle-reel-climb.json with the diff, chart, 6 reels via reel-add (5 private) with contact sheets, and every gap; follow-ups filed for the mask bug (reproduced), black first frames, dangling skill step refs. Probe quit; test.sh green."}
+{"t":"2026-12-05T14:17:22.832Z","ev":"sweep_pass","walks":177,"seconds":5406,"passed":170,"failed":7,"complete":false,"total":1247,"interrupted":true,"stoppedBy":"sitting"}
+{"t":"2026-12-05T14:20:17.398Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-05T14:20:17.476Z","ev":"task_dropped","id":"the-photonz-skill-s-reel-sections-stop-pointing","from":"pending","note":"folded into a-sizzle-reel-skill-how-an-agent-plans-paces-and (digest 2026-12-05): a two-line edit to the skill that task already owns, under the bar for a task of its own"}
+{"t":"2026-12-05T14:20:17.556Z","ev":"task_note","id":"a-window-turned-in-space-reads-as-a-lit-glass-sl"}
+{"t":"2026-12-05T14:20:17.632Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-05T14:20:36.225Z","ev":"task_resequenced","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":2,"to":10}
+{"t":"2026-12-05T14:20:36.305Z","ev":"task_resequenced","id":"a-finished-edit-goes-out-at-4k-changing-a-video","from":30,"to":20}
+{"t":"2026-12-05T14:20:36.384Z","ev":"task_resequenced","id":"an-edit-with-lit-props-exports-at-an-even-pace-f","from":40,"to":30}
+{"t":"2026-12-05T14:20:36.467Z","ev":"task_resequenced","id":"3d-words-and-end-cards-that-look-designed-not-li","from":60,"to":40}
+{"t":"2026-12-05T14:20:36.549Z","ev":"task_resequenced","id":"the-music-s-big-moment-arrives-through-a-build-n","from":70,"to":50}
+{"t":"2026-12-05T14:20:36.631Z","ev":"task_resequenced","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","from":80,"to":60}
+{"t":"2026-12-05T14:20:36.709Z","ev":"task_resequenced","id":"mastering-matched-to-the-genre-s-references-one","from":90,"to":70}
+{"t":"2026-12-05T14:20:36.789Z","ev":"task_resequenced","id":"pieces-lifted-from-an-app-move-like-real-things","from":100,"to":80}
+{"t":"2026-12-05T14:20:36.868Z","ev":"task_resequenced","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","from":110,"to":90}
+{"t":"2026-12-05T14:20:36.949Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":120,"to":100}
+{"t":"2026-12-05T14:20:37.026Z","ev":"task_resequenced","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":130,"to":110}
+{"t":"2026-12-05T14:20:37.107Z","ev":"task_resequenced","id":"transitions-that-feel-expensive-a-modern-set-wit","from":150,"to":120}
+{"t":"2026-12-05T14:20:37.188Z","ev":"task_resequenced","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":160,"to":130}
+{"t":"2026-12-05T14:20:37.282Z","ev":"task_resequenced","id":"device-frames-show-a-recording-inside-a-macbook","from":170,"to":140}
+{"t":"2026-12-05T14:20:37.364Z","ev":"task_resequenced","id":"lift-a-part-of-the-app-out-of-the-recording-floa","from":180,"to":150}
+{"t":"2026-12-05T14:20:37.441Z","ev":"task_resequenced","id":"callouts-and-keycaps-that-follow-the-app-shortcu","from":190,"to":160}
+{"t":"2026-12-05T14:20:37.551Z","ev":"task_resequenced","id":"match-cuts-and-morphs-one-shot-s-element-becomes","from":200,"to":170}
+{"t":"2026-12-05T14:20:37.628Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":210,"to":180}
+{"t":"2026-12-05T14:20:37.706Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":220,"to":190}
+{"t":"2026-12-05T14:20:37.786Z","ev":"task_resequenced","id":"one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi","from":230,"to":200}
+{"t":"2026-12-05T14:20:37.865Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":240,"to":210}
+{"t":"2026-12-05T14:20:37.944Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":250,"to":220}
+{"t":"2026-12-05T14:20:38.023Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":260,"to":230}
+{"t":"2026-12-05T14:20:38.103Z","ev":"task_resequenced","id":"trying-another-music-take-keeps-the-volume-and-f","from":270,"to":240}
+{"t":"2026-12-05T14:20:38.183Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":280,"to":250}
+{"t":"2026-12-05T14:20:38.262Z","ev":"task_resequenced","id":"a-person-sets-black-weight-width-hollow-letters","from":290,"to":260}
+{"t":"2026-12-05T14:20:38.340Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":300,"to":270}
+{"t":"2026-12-05T14:20:38.421Z","ev":"task_resequenced","id":"sound-effects-made-from-the-video-s-own-music-a","from":310,"to":280}
+{"t":"2026-12-05T14:20:38.502Z","ev":"task_resequenced","id":"reel-lab-batch-7-three-more-ads-out-of-our-own-c","from":320,"to":290}
+{"t":"2026-12-05T14:20:38.583Z","ev":"task_resequenced","id":"a-turned-window-stays-on-screen-when-the-camera","from":330,"to":300}
+{"t":"2026-12-05T14:20:38.665Z","ev":"task_resequenced","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","from":350,"to":310}
+{"t":"2026-12-05T14:20:38.748Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":360,"to":320}
+{"t":"2026-12-05T14:20:38.830Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":370,"to":330}
+{"t":"2026-12-05T14:20:38.932Z","ev":"task_resequenced","id":"window-light-shows-on-a-dark-set-not-only-a-ligh","from":215,"to":220}
+{"t":"2026-12-05T14:20:39.014Z","ev":"task_resequenced","id":"a-layer-masked-by-the-shape-under-it-follows-the","from":217.5,"to":230}
+{"t":"2026-12-05T14:20:39.097Z","ev":"task_resequenced","id":"the-sizzle-plan-judge-checks-that-captured-scree","from":219.375,"to":240}
+{"t":"2026-12-05T14:20:39.178Z","ev":"task_resequenced","id":"a-recording-whose-picture-starts-a-moment-late-n","from":219.6875,"to":250}
+{"t":"2026-12-05T14:20:39.259Z","ev":"task_resequenced","id":"a-crash-in-a-runner-s-own-half-built-probe-is-lo","from":220,"to":260}
+{"t":"2026-12-05T14:20:39.338Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":230,"to":270}
+{"t":"2026-12-05T14:20:39.419Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":240,"to":280}
+{"t":"2026-12-05T14:20:39.498Z","ev":"task_resequenced","id":"labels-on-arrows-and-measurements-move-as-one-sm","from":250,"to":290}
+{"t":"2026-12-05T14:20:39.578Z","ev":"task_resequenced","id":"find-out-why-the-title-rows-walk-starts-a-part-h","from":260,"to":300}
+{"t":"2026-12-05T14:20:39.661Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":270,"to":310}
+{"t":"2026-12-05T14:20:39.747Z","ev":"task_resequenced","id":"ask-on-qwen3-8-27b-keeps-a-drawing-its-look-name","from":280,"to":320}
+{"t":"2026-12-05T14:20:39.827Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":290,"to":330}
+{"t":"2026-12-05T14:20:39.908Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":300,"to":340}
+{"t":"2026-12-05T14:20:39.988Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":310,"to":350}
+{"t":"2026-12-05T14:20:40.065Z","ev":"task_resequenced","id":"find-out-why-the-ruler-right-click-in-the-transi","from":320,"to":360}
+{"t":"2026-12-05T14:20:40.160Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":330,"to":370}
+{"t":"2026-12-05T14:20:40.242Z","ev":"task_resequenced","id":"a-title-s-name-is-drawn-once-never-twice-or-not","from":340,"to":380}
+{"t":"2026-12-05T14:20:40.323Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":350,"to":390}
+{"t":"2026-12-05T14:20:40.402Z","ev":"task_resequenced","id":"a-picked-transition-shows-its-own-settings-in-th","from":360,"to":400}
+{"t":"2026-12-05T14:20:40.481Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":370,"to":410}
+{"t":"2026-12-05T14:20:40.559Z","ev":"task_resequenced","id":"animate-a-property-fits-on-screen-on-a-title-wit","from":380,"to":420}
+{"t":"2026-12-05T14:20:40.639Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":390,"to":430}
+{"t":"2026-12-05T14:20:40.719Z","ev":"task_resequenced","id":"option-delete-ripple-deletes-on-the-timeline-as","from":400,"to":440}
+{"t":"2026-12-05T14:20:40.799Z","ev":"task_resequenced","id":"wherever-you-ease-a-key-a-segment-a-row-or-the-b","from":410,"to":450}
+{"t":"2026-12-05T14:20:40.878Z","ev":"task_resequenced","id":"a-clip-or-title-held-as-an-insert-shows-what-mov","from":420,"to":460}
+{"t":"2026-12-05T14:20:40.959Z","ev":"task_resequenced","id":"the-panel-s-hold-takes-any-typed-length","from":430,"to":470}
+{"t":"2026-12-05T14:20:41.043Z","ev":"task_resequenced","id":"a-ramped-clip-s-bar-is-tinted-by-its-speed-bands","from":440,"to":480}
+{"t":"2026-12-05T14:20:41.143Z","ev":"task_resequenced","id":"a-picked-cut-opens-from-a-chevron-on-its-track-h","from":450,"to":490}
+{"t":"2026-12-05T14:20:41.236Z","ev":"task_resequenced","id":"words-on-a-curve-are-typed-on-the-curve-and-come","from":460,"to":500}
+{"t":"2026-12-05T14:20:41.318Z","ev":"task_resequenced","id":"a-title-part-row-shows-where-its-hand-dragged-mo","from":470,"to":510}
+{"t":"2026-12-05T14:20:41.399Z","ev":"task_resequenced","id":"a-picked-measurement-s-numbers-stay-readable-cle","from":480,"to":520}
+{"t":"2026-12-05T14:20:41.479Z","ev":"task_resequenced","id":"the-measuring-legend-says-something-useful-now-t","from":490,"to":530}
+{"t":"2026-12-05T14:20:41.560Z","ev":"task_resequenced","id":"words-can-be-underlined-and-the-underline-follow","from":500,"to":540}
+{"t":"2026-12-05T14:20:41.641Z","ev":"task_resequenced","id":"the-daily-renumbering-never-undoes-an-order-the","from":510,"to":550}
+{"t":"2026-12-05T14:20:41.721Z","ev":"task_resequenced","id":"where-the-loop-s-day-went-counts-a-resumed-walk","from":520,"to":560}
+{"t":"2026-12-05T14:20:41.799Z","ev":"task_resequenced","id":"folding-a-section-that-lets-the-panel-fit-again","from":530,"to":570}
+{"t":"2026-12-05T14:20:41.879Z","ev":"task_resequenced","id":"the-library-shelf-picker-keeps-its-segments-when","from":540,"to":580}
+{"t":"2026-12-05T14:20:41.957Z","ev":"task_resequenced","id":"clicking-shorten-the-cut-trims-the-clips-and-pla","from":550,"to":590}
+{"t":"2026-12-05T14:20:42.037Z","ev":"task_resequenced","id":"a-path-s-line-picks-its-brush-by-its-stroke-with","from":560,"to":600}
+{"t":"2026-12-05T14:20:42.117Z","ev":"task_resequenced","id":"brush-sizes-use-the-same-unit-word-as-every-othe","from":570,"to":610}
+{"t":"2026-12-05T14:20:42.208Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":580,"to":620}
+{"t":"2026-12-05T14:20:42.292Z","ev":"task_resequenced","id":"picking-a-perspective-preset-or-sliding-it-keeps","from":590,"to":630}
+{"t":"2026-12-05T14:20:42.374Z","ev":"task_resequenced","id":"a-task-waits-on-the-user-only-when-nothing-is-le","from":600,"to":640}
+{"t":"2026-12-05T14:20:42.454Z","ev":"task_resequenced","id":"a-copy-s-own-words-stay-centred-in-their-control","from":610,"to":650}
+{"t":"2026-12-05T14:20:42.534Z","ev":"task_resequenced","id":"leaving-preview-slides-back-without-a-hitch","from":620,"to":660}
+{"t":"2026-12-05T14:20:42.615Z","ev":"task_resequenced","id":"the-agent-panel-shows-what-ask-will-work-on-as-i","from":630,"to":670}
+{"t":"2026-12-05T14:20:42.695Z","ev":"task_resequenced","id":"building-the-app-stops-running-a-second-build-an","from":640,"to":680}
+{"t":"2026-12-05T14:20:42.774Z","ev":"task_resequenced","id":"an-agent-can-change-what-it-made-fonts-captions","from":650,"to":690}
+{"t":"2026-12-05T14:20:42.854Z","ev":"task_resequenced","id":"the-moving-icon-preview-speed-check-passes-on-a","from":660,"to":700}
+{"t":"2026-12-05T14:20:42.934Z","ev":"task_resequenced","id":"the-title-presets-walk-pulls-film-super-off-the","from":670,"to":710}
+{"t":"2026-12-05T14:20:43.014Z","ev":"task_resequenced","id":"a-colour-swatch-at-the-very-top-of-the-panel-ope","from":680,"to":720}
+{"t":"2026-12-05T14:20:43.096Z","ev":"task_resequenced","id":"a-title-tile-you-pick-on-the-video-library-stays","from":690,"to":730}
+{"t":"2026-12-05T14:20:43.174Z","ev":"task_resequenced","id":"a-picked-sound-clip-draws-no-size-badge-or-handl","from":700,"to":740}
+{"t":"2026-12-05T14:20:43.255Z","ev":"task_resequenced","id":"a-landed-component-sheet-draws-without-a-hold","from":710,"to":750}
+{"t":"2026-12-05T14:20:43.336Z","ev":"task_resequenced","id":"a-spotlight-draws-the-border-shadow-and-blur-it","from":720,"to":760}
+{"t":"2026-12-05T14:20:43.414Z","ev":"task_resequenced","id":"line-spacing-set-on-a-font-with-built-in-leading","from":730,"to":770}
+{"t":"2026-12-05T14:20:43.495Z","ev":"task_resequenced","id":"a-typed-title-caret-follows-the-letters-as-they","from":740,"to":780}
+{"t":"2026-12-05T14:20:43.573Z","ev":"task_resequenced","id":"a-colour-grade-look-can-be-saved-to-the-library","from":750,"to":790}
+{"t":"2026-12-05T14:20:43.658Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":760,"to":800}
+{"t":"2026-12-05T14:20:43.743Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":770,"to":810}
+{"t":"2026-12-05T14:20:43.824Z","ev":"task_resequenced","id":"an-agent-sees-the-new-tools-the-first-time-it-st","from":780,"to":820}
+{"t":"2026-12-05T14:20:43.902Z","ev":"task_resequenced","id":"a-look-fix-is-also-measured-for-what-it-could-co","from":790,"to":830}
+{"t":"2026-12-05T14:20:43.982Z","ev":"task_resequenced","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu","from":800,"to":840}
+{"t":"2026-12-05T14:20:44.060Z","ev":"task_resequenced","id":"the-agent-helper-exits-quietly-when-its-agent-ha","from":810,"to":850}
+{"t":"2026-12-05T14:20:52.685Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":340,"to":305}
+{"t":"2026-12-05T14:20:52.767Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":305,"to":310}
+{"t":"2026-12-05T14:20:52.848Z","ev":"task_resequenced","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","from":310,"to":320}
+{"t":"2026-12-05T14:20:52.926Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":320,"to":330}
+{"t":"2026-12-05T14:20:53.007Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":330,"to":340}
+{"t":"2026-12-05T14:22:38.719Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-05T14:22:38.799Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-05T14:22:38.880Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-05T14:22:38.913Z","ev":"triage","summary":"merged 1 (stale skill step refs into the sizzle skill task), moved 0 priorities, reset 0, groomed 3 (two acceptance items added: empty-canvas hero on the reel, skill refs on the sizzle skill task; climb rough edges folded onto camera, skill and scene controls tasks), renumbered p1 and p2 to steps of 10 (standing walk task kept ahead of trimming and the grade-waiting music tasks), fixed the loop reading the weekly usage limit as a spend refusal (reproduced, drills 1/3/5 pass)"}
+{"t":"2026-12-05T14:23:46.744Z","ev":"digest","file":"2026-12-05.md"}

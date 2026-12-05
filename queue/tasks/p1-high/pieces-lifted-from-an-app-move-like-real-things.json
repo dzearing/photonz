@@ -4,12 +4,12 @@
   "goal": "A demo reel shows features by moving the app's own pieces the way real objects move: cards dealt from a deck, a drawer sliding out, a window swinging open on a hinge, tiles flipping down, keys pressed, bars rising out of a chart, a name flying into a text box. The pointer clicks a piece on a beat and the piece answers. Let a person or an agent give a lifted piece one of these motions in one step, timed to the music, so a whole feature scene takes a few calls instead of hundreds of keys.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T20:58:43.777Z",
-  "updated": "2026-12-04T13:16:36.823Z",
+  "updated": "2026-12-05T14:20:36.788Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Asked for 2026-12-02 after the user called the reference reel 'absolutely beautiful' and asked for the whole lift and mock ability natively. The reference was built as an HTML/CSS 3D page rendered in Chrome (plugin/skills/photonz/demo-reel/reel-example.html has every motion as code, with its timings in beats). Lighting and real shadows are photonz-renders-a-lit-scene-one-light-real-shado; cutting the pieces is take-an-app-s-screen-apart-into-clean-pieces-tha.",
@@ -54,6 +54,10 @@
     {
       "t": "2026-12-04T13:16:36.822Z",
       "note": "seq 60 -> 100"
+    },
+    {
+      "t": "2026-12-05T14:20:36.787Z",
+      "note": "seq 100 -> 80"
     }
   ],
   "started": "2026-12-03T13:28:12.984Z",

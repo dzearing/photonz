@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-01T18:44:33.850Z",
-  "updated": "2026-12-04T15:12:33.537Z",
+  "updated": "2026-12-05T14:20:17.555Z",
   "deps": [
     "photonz-renders-a-lit-scene-one-light-real-shado"
   ],
@@ -101,6 +101,10 @@
     {
       "t": "2026-12-04T15:12:33.535Z",
       "note": "Glass: a fourth Material finish and a Glass row in the Effects plus menu (one press, at Next defaults); turned in space it shows a pale lit edge along the sides toward the camera (GlassSlab + GlassSlabDrawing), a rim and a sheen lit through the turn; Thickness slider; agents use add_effect kind glass and set_effect thickness. Verified: 17 Glass unit and render tests, full Scripts/test.sh green, glass-pane-walk green with 3 real captures (plus a pointer click on the Finish dropdown), props walk green. Bar on the lit product shot (Scripts/glass-slab-bar.mjs): edge 83% vs 48% flat, sheen 9.1 vs -1.6 levels. Before, after and Designer side-by-side reels on the Reels page; audit queue/audits/2026-12-04-a-window-turned-in-space-reads-as-a-lit-glass-sl.json. Commit 7e494cacf."
+    },
+    {
+      "t": "2026-12-05T14:20:17.554Z",
+      "note": "digest 2026-12-05: the remade glass pane beat (queue/reels/2026-12-04-glass-pane-beat-props-left-against-light-right.mp4) lost its props but still holds an empty white canvas as the hero, which the user's note of 2026-12-04 named. Not reopened: the glass edge passes its bar (83% vs 48%); the empty-canvas hero is carried as an acceptance item on the-photonz-reel-the-app-builds-itself-out-of-fl, where the beat is used."
     }
   ],
   "started": "2026-12-04T14:04:32.578Z",
