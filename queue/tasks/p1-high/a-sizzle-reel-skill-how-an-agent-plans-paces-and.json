@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-05T16:37:31.708Z",
+  "updated": "2026-12-05T18:30:32.283Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -193,6 +193,10 @@
     {
       "t": "2026-12-05T16:37:31.707Z",
       "note": "From the Photonz reel take 3 (2026-12-05): (1) compose_shot macro right before click_it on another piece leaves the pressed button out of focus and its words gone (macro on '220 pt' then click_it Save Changes); click_it alone keeps it sharp. (2) click_it at 0.05 s into a set answers changed:false; give it about 1 s of lead. (3) compose_shot spotlight on a tall narrow panel (the Title inspector) leaves two thirds of the frame dark and empty; macro on a stem lane (hero on one waveform row) frames a lone thin line: neither is a hero shot. (4) A whole-set capture of a wide thin strip (the timeline) is better as a cropped still at about 1x, tipped back and skimmed, than as pieces. (5) A backdrop shape added before the clips lands on a track above them and hides them; add it, then add_track_below V1 and move_clip it there (the skill says so, but only in passing). (6) add_title has no lengthSeconds (4 s) and trim toSeconds is on the clip's own clock, so a still moved to 19.6 and trimmed toSeconds 27.4 ran to 47 s."
+    },
+    {
+      "t": "2026-12-05T18:30:32.282Z",
+      "note": "Recipe trap (Photonz reel opening, 2026-12-05): never key a camera drift at a few moments with Ease in out; each key is a stop, and the user saw the stair-step at once. Until keys can pass through smoothly, key a drift at 0.1 s on ease linear from one smooth curve, and slow it to rest with a time warp at the end. Check any camera move with a patch tracker (track2.mjs + stalls.mjs in photonz-reel-3-opening/scripts) before posting."
     }
   ],
   "source": "user",
