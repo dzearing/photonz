@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T06:12:33.528Z",
-  "updated": "2026-12-05T14:20:36.383Z",
+  "updated": "2026-12-05T21:03:14.583Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on Photonz Probe at main 2da1de71a, the doc above (546 layers: 4 rebuilt captures, 7 props: sphere, pill, block, tube, ring behind at depth -350 to -700 on their own tracks, sphere and ring at +400/+450, all with the material effect, position keys over 0-40 s). Commands (scripts in that folder, scripts/rng.mjs, vis.mjs, bl.mjs): (1) export mp4 high, whole edit: picture.mp4 in $TMPDIR/photonz-export-* grows to 9.7 MB by minute 6 then never again; the probe sits at 100% CPU in DocumentMovieWriter.writePictures > DocumentRenderer.render (DocumentRenderer.swift:1401) > CoreImage recursive_render for 20+ min; RSS flat at 4.6 GB. Counting NAL units in the partial mdat: 363 frames, so it stalls about 12 s in. Three runs, same size each time (9,673,883 / 9,685,247 / 9,709,995 bytes). (2) In/Out 11-14 s: ok in 63 s. In/Out 0-14 s: times out after 560 s. (3) Props hidden, In/Out 0-14: ok in 324 s. Props shown with their blur effects off (material only): 0-14 times out at 480 s. So the material props are the trigger and the cost builds within one export. (4) In/Out 0-5: 274 s; then 5-8 in the same app: 66 s, so it resets between exports. (5) video_frame at full size (maxSize 1920) every frame 345-435 and every 0.5 s 0-40: all 0.26 to 2.1 s, so no single moment is slow. Workaround used for the reel: export 3 s In/Out chunks and join them on one track in a new video with the reel sound (export_sound), which exported in 8 s. Also seen with camera depth of field (blur 0.9) instead of layer blur on the props: same stall at the same size.",
@@ -42,6 +42,32 @@
     {
       "t": "2026-12-05T14:20:36.382Z",
       "note": "seq 40 -> 30"
+    },
+    {
+      "t": "2026-12-05T19:27:58.362Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T20:23:22.170Z",
+      "note": "Reproduced headlessly (new: swift run -c release ReferenceEditTool pace <reel2.photonz> 0 40): 0.5 s a frame to 12.1 s, then 0.7, 1.4, 1.9 ... 5.0 s a frame within 12 frames. Cold start at 12.0 or 9.0 s: flat 0.5 s, so it builds up. sample: CI surface cache (FindCacheEntryWithInfo, GetSurfaceCacheNonVolatileSize, RemoveFromStartUntilAtOrBelowCapacity). Ruled out: cacheIntermediates off, clearCaches every 30 frames, a fresh CIContext+renderer every 60 frames (all stall at the same frame). vmmap: IOSurface count 1.5k -> 16.7k at ~26-44 a frame while bytes stay ~1-2 GB. Bisect by variant: text hidden still leaks; light/camera motion stripped still leaks; picture layers hidden: 268 surfaces, 51 ms. Cause: DocumentRenderer's wrap cache of stored pictures was capped at 32, the reel draws 262 pictures, so every frame re-wrapped ~230 of them in CIImage(cgImage:) and Core Image kept a new GPU copy each time. Wrap cap 2048: surfaces flat ~400, median 555 -> 94 ms, whole 40 s drawn in 241 s."
+    },
+    {
+      "t": "2026-12-05T21:02:49.317Z",
+      "note": "owns these walks: export-a-video-at-1080p-walk, export-keeps-to-the-in-and-out-walk"
+    },
+    {
+      "t": "2026-12-05T21:03:09.718Z",
+      "note": "Fix: DocumentRenderer keeps up to 4096 wraps of stored pictures (wrapCapacity), was 32; wraps are still let go as soon as the store drops their picture. Test: ManyPicturesExportPaceTests (160 lit pieces, 24 frames into a movie buffer: wrapped 3680 again before, 0 after; and a dropped picture's wrap goes). Pace, ReferenceEditTool pace 0 40 on reel2: 1200 frames in 238 s, surfaces ~400 throughout; per 5 s mean 544/94/98/323/405/72/25/17 ms, which follows the content. --laps 2 over 0-16 s: every 2 s bucket within 3% between laps except 0-2 s (1160 vs 1344 ms). Real export on the probe (MCP export mp4 high of a copy of reel2.photonz, props on): 298 s, 1200 frames, 40.0 s, 35 MB. Full Scripts/test.sh green. Walks: export-a-video-at-1080p-walk ok (170 s), export-keeps-to-the-in-and-out-walk ok; a-cross-fade-plays-as-exported-walk fails as it has in every sweep since 2026-11-29 (owned by walks-that-fail-in-the-full-sweep-28). Left rough (no task: content cost, not build-up, and the whole reel is 5 min against a 15 min bar): this reel's first 2 s draw at ~1.1 s a frame and 15-25 s at ~0.35 s. Also noted: the other content caches are still 32 each, so an edit with more than 32 text runs re-rasterizes them every frame; costs CPU (text hidden saved only ~7%), no build-up."
+    },
+    {
+      "t": "2026-12-05T21:03:14.581Z",
+      "note": "Cause: the renderer kept only 32 Core Image wraps of stored pictures; reel 2 draws 262 a frame, so each frame re-wrapped ~230 and Core Image piled up GPU copies (surfaces +26/frame to 16k) until every frame searched them all. Fix: wraps get their own cap of 4096 (still dropped when the store drops the picture), DocumentRenderer.swift. Verified: new ManyPicturesExportPaceTests fail before (3680 re-wraps) and pass after; ReferenceEditTool pace: 1200 frames in 238 s, surfaces flat ~400, second lap matches the first; probe export of reel2 whole at 1080p High in 298 s (was: never finished); full test.sh green; 1080p export walk ok. Audit queue/audits/2026-12-05-an-edit-with-lit-props-exports-at-an-even-pace-f.json."
     }
-  ]
+  ],
+  "started": "2026-12-05T19:27:58.361Z",
+  "walks": [
+    "export-a-video-at-1080p-walk",
+    "export-keeps-to-the-in-and-out-walk"
+  ],
+  "completed": "2026-12-05T21:03:14.582Z"
 }
