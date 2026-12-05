@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T17:25:18.062Z",
-  "updated": "2026-12-05T02:54:34.728Z",
+  "updated": "2026-12-05T03:24:43.255Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04, after an evaluation of Karpathy's autoresearch loop (agent edits one file, locked grader, keep only wins): \"i would like to create some prompts which help to hill climb how the sizzle reel skill plans and paces, and how it works through transitions. Keep in mind, real sizzle reels aren't slideshows - they're interactive walks through a story, a creative representation of a message, something we're conveying. They are unique, creative, not cookie cutter one-size-fits all, so the skill needs to not go through a procedural routing, but identify the ideal conditions to meet the overall goal and messaging, which in itself needs to be distilled from implications, content, and if needed, direction from the user if things are too ambiguous.\" Then, asked whether to file this: \"sure\".\n\nEverything is in queue/climbs/sizzle-reel/ (commits d4b1794ea and d8fb4a00e). README.md explains the tiers and the score, and program.md is the climber's contract.\n\nCaptures for all cases are in ~/.photonz-climb/sizzle-reel/captures/, copied out of /tmp on 2026-12-04. Holdout cases are in ~/.photonz-climb/sizzle-reel/holdout/.\n\nSmoke test (queue/climbs/sizzle-reel/smoke-2026-12-04/README.md):\n- The plan judge scored a real silent-loop plan 4.0 and a planted launch-shape plan 1.17, so it separates good from bad.\n- One judge flaw (points for not asking) was fixed.\n- Today's skill asked nothing on the vague case.\n\nCosts and traps:\n- A plan round is about 25 short subagent sessions and about 10 minutes.\n- Plan judges are noisy model judgements, so never keep a change inside the margin.\n- Film rounds need the probe (see queue/audits/2026-12-03-sizzle-eval/BUILDER.md for how builders share it).\n- If plan scores climb while film message scores do not, stop: the plans are pleasing the judge, not making better films.\n\nRelated:\n- a-sizzle-reel-skill-how-an-agent-plans-paces-and (done) wrote the current recipe. This task may rewrite that section, and the climb's scores decide which wins.\n- The toolkit sections (Making a reel, A demo reel, Type that hits) are out of scope. Gaps there become follow-ups.",
@@ -172,12 +172,20 @@
     {
       "t": "2026-12-05T02:54:34.727Z",
       "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-12-05T03:24:38.708Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T03:24:43.254Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
     }
   ],
-  "started": "2026-12-05T02:54:29.916Z",
+  "started": "2026-12-05T03:24:38.707Z",
   "failures": 0,
   "lastError": {
-    "at": "2026-12-05T02:54:34.726Z",
+    "at": "2026-12-05T03:24:43.253Z",
     "exit": 1,
     "message": "You've hit your weekly limit · resets 12am (America/Los_Angeles)"
   },
