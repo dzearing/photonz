@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T05:49:52.303Z",
-  "updated": "2026-12-05T14:20:36.548Z",
+  "updated": "2026-12-05T14:46:39.838Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04: 'The music was good but there were places where i felt like the volume cranked up too abruptly.' Measured by the intake window with ffmpeg ebur128 on take 1: momentary -25.3 at 14.0 s to -13.4 at 15.0 s (12 LU in a second), short-term -16.8 at 15 s to -13.6 at 17 s; the open sits -21 to -19 for the first 5 s.\n\nWhere it comes from (suspect, not confirmed): Scripts/music-model/shape.py arranges the open with kick and bass held back and lets them in on the hit; master.py keeps the build at least DROP_RISE (3.5 LU) under the drop. Stem moves (the stems task) may now bring whole stems in at once on the hit. The earlier task reel-music-is-never-muffled-and-never-jumps-it-b closed on its own jump bar; check whether that bar measured momentary loudness at the hit or only short-term, since this jump passed it. Related: mastering-matched-to-the-genre-s-references-one, music-comes-as-stems-drums-bass-chords-lead-and.",
@@ -40,6 +40,10 @@
     {
       "t": "2026-12-05T14:20:36.547Z",
       "note": "seq 70 -> 50"
+    },
+    {
+      "t": "2026-12-05T14:46:39.837Z",
+      "note": "2026-12-05, Photonz reel opening (10 s, peakSeconds 6.9): 18 takes over three make_music calls. Take 1 had the hit (watch_video hitLands, lift 4.8 dB) but opened with a -14 dB blip in its first half second and then sat at -51 to -56 dB from 1 to 2 s (watch_video: Silent from 1.11 s to 2.12 s). Asking for 'never silent' gave six smooth swells (e.g. take 7: -45 dB rising to -14 dB at 7 s) with no transient at 6.9 (watch_video: No hit lands on the reveal). Used take 7 with a 9 dB level dip 6.35 to 6.8 s so the swell lands as a hit (hitLands true, lift 3.4 dB). Neither shape (a build AND a hit) came out of one take."
     }
   ]
 }

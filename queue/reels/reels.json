@@ -1,5 +1,111 @@
 [
   {
+    "file": "2026-12-05-the-photonz-reel-the-opening-after-your-storyboard-circle-ar.mp4",
+    "title": "The Photonz reel: the opening, after your storyboard (circle, arrow, bar, plane, waves, flythrough)",
+    "added": "2026-12-05T14:46:09.959Z",
+    "task": "the-photonz-reel-the-app-builds-itself-out-of-fl",
+    "madeOn": "0.27.0 Probe, main aa1e54b0e",
+    "kind": "sample",
+    "notes": "10 s opening only, built to your 2026-12-05 storyboard: lone grey circle, the blue arrow lands, the bar stretches out with its tools flipping in, the plane slides in from below and behind, three waves of panels each with its content after it, camera never parked. Watch 0-3 s for the bar and 3-7 s for the waves.",
+    "refs": {
+      "ad": "photonz-opening",
+      "product": "Photonz",
+      "measured": "2026-12-05T14:46:20.017Z",
+      "references": [],
+      "share": {
+        "reference": 0,
+        "brand": 0,
+        "page": 0,
+        "ours": 1
+      },
+      "seconds": {
+        "reference": 0,
+        "brand": 0,
+        "page": 0,
+        "ours": 10
+      },
+      "duration": 10,
+      "bar": [
+        {
+          "from": 0,
+          "to": 10,
+          "kind": "ours",
+          "label": "our type and backdrop"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "ours",
+          "title": "Made by us",
+          "seconds": 10
+        }
+      ],
+      "lines": {
+        "ours": [],
+        "theirs": [],
+        "same": 0,
+        "of": 0
+      },
+      "differs": [
+        {
+          "aspect": "story",
+          "follows": "no",
+          "says": "Built from the user's own storyboard of 2026-12-05 (circle, arrow, bar, plane, waves, flythrough); no reference film was cut or copied."
+        },
+        {
+          "aspect": "order",
+          "follows": "no",
+          "says": "Order is the user's: seed circle, select button, tool bar with its tools, window plane, stage and canvas, inspector and title bar, timeline."
+        },
+        {
+          "aspect": "lines",
+          "follows": "no",
+          "says": "No on-screen lines; the only words are the app's own labels in our capture."
+        },
+        {
+          "aspect": "music",
+          "follows": "no",
+          "says": "Original music made by Photonz's make_music for this 10 s edit, hit at 6.9 s."
+        },
+        {
+          "aspect": "look",
+          "follows": "no",
+          "says": "Our capture of Photonz Next on a dark set lit by Photonz's scene light; no props, no brand layouts."
+        }
+      ],
+      "originality": {
+        "pass": true,
+        "checks": [
+          {
+            "says": "Ours fills at least half",
+            "pass": true,
+            "value": "100% ours"
+          },
+          {
+            "says": "References fill a quarter or less",
+            "pass": true,
+            "value": "0% theirs"
+          },
+          {
+            "says": "Own story",
+            "pass": true,
+            "value": "no"
+          },
+          {
+            "says": "Own order",
+            "pass": true,
+            "value": "no"
+          },
+          {
+            "says": "Own lines",
+            "pass": true,
+            "value": "no"
+          }
+        ]
+      }
+    }
+  },
+  {
     "file": "2026-12-05-sizzle-climb-f2-photonz-for-people-who-already-measure-scree.mp4",
     "title": "Sizzle climb f2: Photonz for people who already measure screenshots (final skill)",
     "added": "2026-12-05T12:38:05.343Z",

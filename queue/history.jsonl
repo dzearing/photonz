@@ -21811,3 +21811,12 @@
 {"t":"2026-12-05T14:22:38.880Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
 {"t":"2026-12-05T14:22:38.913Z","ev":"triage","summary":"merged 1 (stale skill step refs into the sizzle skill task), moved 0 priorities, reset 0, groomed 3 (two acceptance items added: empty-canvas hero on the reel, skill refs on the sizzle skill task; climb rough edges folded onto camera, skill and scene controls tasks), renumbered p1 and p2 to steps of 10 (standing walk task kept ahead of trimming and the grade-waiting music tasks), fixed the loop reading the weekly usage limit as a spend refusal (reproduced, drills 1/3/5 pass)"}
 {"t":"2026-12-05T14:23:46.744Z","ev":"digest","file":"2026-12-05.md"}
+{"t":"2026-12-05T14:24:04.791Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
+{"t":"2026-12-05T14:46:28.757Z","ev":"task_created","id":"a-shape-grows-from-one-end-when-its-width-or-hei","priority":"p2-normal","title":"A shape grows from one end when its width or height is keyed, without stretching its corners"}
+{"t":"2026-12-05T14:46:39.765Z","ev":"task_note","id":"a-turned-window-stays-on-screen-when-the-camera"}
+{"t":"2026-12-05T14:46:39.839Z","ev":"task_note","id":"the-music-s-big-moment-arrives-through-a-build-n"}
+{"t":"2026-12-05T14:46:39.910Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-05T14:46:58.329Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-05T14:47:38.585Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-05T14:47:38.655Z","ev":"task_walks","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","walks":[]}
+{"t":"2026-12-05T14:47:38.726Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Opening built to the user's storyboard and posted as a sample for review first, as the note asked; the full reel (features, end card, 4K, the 3.5 bar) is still open"}

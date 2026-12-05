@@ -1,0 +1,33 @@
+{
+  "feature": "The Photonz reel: the opening, built to your storyboard",
+  "epic": "video-sizzle",
+  "summary": "The reel's first 10 seconds, made the way you described on 2026-12-05: a lone grey circle, the blue arrow lands on it, the bar stretches out with each tool flipping in, the window's plane slides in whole from below and behind, then the stage, the panels and the timeline land in three waves with their contents after them, while the camera flies round and settles on the finished app. Posted on its own for you to judge before the rest of the reel is rebuilt on it.",
+  "setup": "Watch it on the Reels page ('The Photonz reel: the opening, after your storyboard'). Made on Photonz Probe 0.27.0 at main aa1e54b0e through the agent tools only, no switch changed. The edit is ~/Movies/Photonz Sizzle Masters/photonz-reel-3-opening/opening.photonz (File > Open in Photonz Dev), with its build scripts in scripts/ beside it. Storyboard: queue/audits/2026-12-05-photonz-reel-opening.storyboard.json.",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play 'The Photonz reel: the opening, after your storyboard' with sound on.", "shot": "2026-12-05-photonz-reel-opening-sheet.png" },
+    { "do": "Watch 0 to 1.3 s: the lone grey circle, then the blue button and its arrow springing onto it.", "shot": "2026-12-05-photonz-reel-opening-1.0.png" },
+    { "do": "Watch 1.3 to 3.3 s: the circle stretches into the tool bar and the tools flip in one after another as the camera pulls back and skims along it.", "shot": "2026-12-05-photonz-reel-opening-3.1.png" },
+    { "do": "Watch 3.3 to 4.6 s: the window's plane slides in as one piece from below and behind.", "shot": "2026-12-05-photonz-reel-opening-4.4.png" },
+    { "do": "Watch 4.3 to 7.2 s: the stage and canvas, then the inspector and title bar, then the timeline land, each one's rows rising in after it.", "shot": "2026-12-05-photonz-reel-opening-6.0.png" },
+    { "do": "Watch 7.2 to 10 s: the finished editor as the camera keeps drifting in.", "shot": "2026-12-05-photonz-reel-opening-9.9.png" }
+  ],
+  "evaluate": [
+    "Is this the build you described, beat for beat, or did a beat come out wrong?",
+    "Does the pull back from the button to the bar (1.3 to 2.6 s) feel like a fly-through, or too fast?",
+    "Do the three waves read as waves, or should each land on its own beat with more space between?",
+    "Is the empty grey plane at 3.5 to 4.6 s a good pause, or dead air to cut?",
+    "Is the final three-quarter view the best view of the finished app to hand over to the first feature shot?"
+  ],
+  "rough": [
+    "No mock covers a reel; the floor here is your storyboard of 2026-12-05, followed beat for beat.",
+    "Measured against your note: frame 1 holds only the circle (every lit pixel inside a 104 by 109 box at 480 wide, about the circle's area); the view turns, tips or zooms in every second from 0 to 10 s (0.8 to 21 degrees a second, aim travelling up to 235 points), where take 2 held one view for its first 3.6 s and then only pushed in 80 points over 10 s; the panels land in three waves (4.3, 5.05 to 5.15, 5.75 s) and every content row starts after its own panel has landed; the background is one shape.",
+    "watch_video on the edit: no problems. No blank frames, no hitches, -14.9 LUFS, peak -0.1 dB, the hit lands on 6.9 s (lift 3.4 dB), the sound rings out. The hit is made: no music take had both a build and a hit, so the best swell (take 7 of 18) dips 9 dB just before 6.9 s (logged on the-music-s-big-moment-arrives-through-a-build-n).",
+    "Scored 0 to 5 on the qualities an opening uses: camera 3.5, spring timing 3.5, opening 4, clean pieces 3, pacing 3, light 2.5, materials 2; average 3.1, under the 3.5 bar. The full reel is not posted until it clears it.",
+    "Materials and light are the weak lines: the plane and panel plates are flat grey and the window is not the lit glass slab yet; the scene light's haze reads as faint specks. Next pass: the glass finish on the window and a light that rakes across the plane as it lands.",
+    "Between 4.3 and 4.9 s the stage is down with its canvas still empty (a dark hole for half a second) before the canvas lands; between 5 and 7.25 s faint seams show where a cut row meets its flat plate, closed when the real capture fades in under the pieces at 7.25 s.",
+    "Workarounds a person would not need, each filed or folded: the circle, button and arrow are drawn at 12 times size and handed over to the real bar at 1.95 s because the turned window group draws nothing past about 4x (a-turned-window-stays-on-screen-when-the-camera); the bar grows by sliding out from under the circle inside a mask because a shape's width cannot be keyed (a-shape-grows-from-one-end-when-its-width-or-hei); single tools are cut from the capture with copies and crop keys because Rebuild as Pieces gives the tool bar as one picture (a-sizzle-reel-skill-how-an-agent-plans-paces-and).",
+    "Originality: 100% our own material (reel-refs: ref 0%, brand 0%, page 0%, ours 100%, bar PASS); the capture is the take 1 editor capture of Photonz Next from 2026-12-03, its canvas holding our own 'Built to move' title.",
+    "Only the opening: the feature shots, end card, 4K export and the 30 to 45 s length are still to do on this task."
+  ]
+}

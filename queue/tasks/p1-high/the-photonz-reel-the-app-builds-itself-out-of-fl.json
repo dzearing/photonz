@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-05T14:20:36.224Z",
+  "updated": "2026-12-05T14:47:38.725Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -100,8 +100,24 @@
     {
       "t": "2026-12-05T14:20:36.223Z",
       "note": "seq 2 -> 10"
+    },
+    {
+      "t": "2026-12-05T14:24:04.786Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T14:47:38.583Z",
+      "note": "Opening built to the user's storyboard of 2026-12-05 and posted on its own as a sample (Reels page; audit queue/audits/2026-12-05-the-photonz-reel-opening.json; storyboard ...-photonz-reel-opening.storyboard.json; edit and scripts ~/Movies/Photonz Sizzle Masters/photonz-reel-3-opening). 10 s, 1080p30, probe 0.27.0 at aa1e54b0e. Measured against the note: frame 1 only the circle (all lit pixels in a 104x109 box at 480 wide); the rig turns/tips/zooms every second 0-10 s (take 2: held still 0-3.6 s, then an 80 pt push); three waves (4.3, 5.05-5.15, 5.75 s) with every content row starting after its own panel lands; plane is one shape; no props. watch_video clean (-14.9 LUFS, hit on 6.9 s). Scored 3.1 on the opening's qualities (materials 2, light 2.5 lowest), under 3.5. Pictures looked at: the 12-frame sheet and full frames at 0, 1.0, 2.3, 3.1, 4.4, 6.0, 9.9 s: circle alone at 0, button and arrow sharp at 1.0, tools crisp at about 1x at 3.1, plane landing at 4.4, waves at 6.0, finished editor at 9.9. Chose cutting each tool from the capture (crop keys on copies) over Rebuild as Pieces because it gives the bar as one picture. Chose the steadily building take 7 plus a 9 dB pre-hit dip over take 1 (real hit but a silent second at 1.1-2.1 s). Filed a-shape-grows-from-one-end-when-its-width-or-hei (p2); folded the near-camera blanking into a-turned-window-stays-on-screen-when-the-camera, the no-take-has-a-hit finding into the-music-s-big-moment-arrives-through-a-build-n, and the build notes into a-sizzle-reel-skill-how-an-agent-plans-paces-and. Left rough, logged not filed: group of a single group refuses ('needs one or more layers picked'), worked round with an invisible anchor layer. Still open on this task: the feature shots and end card on this opening, light and materials (glass slab on the window), 4K, the 3.5 bar, 30-45 s."
+    },
+    {
+      "t": "2026-12-05T14:47:38.653Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-05T14:47:38.724Z",
+      "note": "Opening built to the user's storyboard and posted as a sample for review first, as the note asked; the full reel (features, end card, 4K, the 3.5 bar) is still open"
     }
   ],
-  "started": "2026-12-04T03:39:45.298Z",
+  "started": "2026-12-05T14:24:04.785Z",
   "walks": []
 }

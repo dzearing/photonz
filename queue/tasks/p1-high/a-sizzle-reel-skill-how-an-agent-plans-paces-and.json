@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-05T14:22:38.798Z",
+  "updated": "2026-12-05T14:46:58.328Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -181,6 +181,14 @@
     {
       "t": "2026-12-05T14:22:38.797Z",
       "note": "digest 2026-12-05, folded from the sizzle climb's film builders (not reproduced here): watch_video read false contrast on two-colour lines, kept a cached loudness after a volume change, flagged speed edges as off-beat cuts, and its beat times sat 0.58 s from read_document's after a music trim; rebuilt text fields render grey under the scene light; no crop on a still inside a video (crop keys are in percent without saying so). Each is a tool an agent building a reel leans on: reproduce the ones this task hits and file what is broken with its command."
+    },
+    {
+      "t": "2026-12-05T14:46:39.907Z",
+      "note": "From the Photonz reel opening 2026-12-05, worth a line in the recipe: (1) rebuild_as_pieces gives a tool bar as one picture, so a build that animates single tools cuts them from the capture with duplicate_layer + crop keys (crop keys work on pictures only, not shapes); (2) a flythrough wants two nested groups: an inner one for zoom and aim (position keys = -(aim - centre) x zoom), an outer one that only turns about the frame's middle, because a group's turn pivot does not follow its own zoom and position keys; (3) anything shown past about 3x is drawn as vectors at that size and handed over (a group past ~4x turned in 3D draws nothing: a-turned-window-stays-on-screen-when-the-camera); (4) duplicate_layer puts the copy straight above its source, so bring_to_front in build order before grouping."
+    },
+    {
+      "t": "2026-12-05T14:46:58.327Z",
+      "note": "Correction to my point (2) above: tested 2026-12-05, a group zoomed 200% and aimed by position keys, turned 25 degrees about the select button, kept the button within 2 px. The turn pivot DOES follow the group's zoom and position; the nested rig is not needed. The blank frames I blamed on it were the near-camera cull (point 3)."
     }
   ],
   "source": "user",
