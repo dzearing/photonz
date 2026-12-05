@@ -21837,3 +21837,11 @@
 {"t":"2026-12-05T18:25:41.669Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-05T18:26:39.187Z","ev":"task_note","id":"the-checks-on-main-pass-again-the-full-walk-swee"}
 {"t":"2026-12-05T18:26:39.283Z","ev":"task_done","id":"the-checks-on-main-pass-again-the-full-walk-swee","from":"in_progress","note":"sweep-size.mjs reads a walk's cost from whole sets (sittings pooled, open set ignored): 21.4s a walk, 445 min, cap 63% over a good sweep. Drill all good, docs rewritten, test.sh green, CI 47553273622 Build app bundle green (commit 308bac1a4)."}
+{"t":"2026-12-05T18:26:55.654Z","ev":"loop_reloaded","from":"f52a8fffdbc5","to":"e72dee2f07e7"}
+{"t":"2026-12-05T18:26:55.784Z","ev":"loop_started","pid":8405}
+{"t":"2026-12-05T18:26:55.839Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
+{"t":"2026-12-05T18:26:56.401Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
+{"t":"2026-12-05T18:30:32.195Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-05T18:30:32.284Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-05T18:30:53.157Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-05T18:30:53.239Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"The user's 0:09 note is fixed: the opening's camera now moves on one smooth path (0 stalls in 7-10 s, was 3-4 per patch), and the fixed opening is posted as an after on the Reels page. The full reel is still under the 3.5 bar, and 4K is still open."}
