@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 4,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T17:25:18.062Z",
-  "updated": "2026-12-05T12:46:08.010Z",
+  "updated": "2026-12-05T12:46:48.532Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04, after an evaluation of Karpathy's autoresearch loop (agent edits one file, locked grader, keep only wins): \"i would like to create some prompts which help to hill climb how the sizzle reel skill plans and paces, and how it works through transitions. Keep in mind, real sizzle reels aren't slideshows - they're interactive walks through a story, a creative representation of a message, something we're conveying. They are unique, creative, not cookie cutter one-size-fits all, so the skill needs to not go through a procedural routing, but identify the ideal conditions to meet the overall goal and messaging, which in itself needs to be distilled from implications, content, and if needed, direction from the user if things are too ambiguous.\" Then, asked whether to file this: \"sure\".\n\nEverything is in queue/climbs/sizzle-reel/ (commits d4b1794ea and d8fb4a00e). README.md explains the tiers and the score, and program.md is the climber's contract.\n\nCaptures for all cases are in ~/.photonz-climb/sizzle-reel/captures/, copied out of /tmp on 2026-12-04. Holdout cases are in ~/.photonz-climb/sizzle-reel/holdout/.\n\nSmoke test (queue/climbs/sizzle-reel/smoke-2026-12-04/README.md):\n- The plan judge scored a real silent-loop plan 4.0 and a planted launch-shape plan 1.17, so it separates good from bad.\n- One judge flaw (points for not asking) was fixed.\n- Today's skill asked nothing on the vague case.\n\nCosts and traps:\n- A plan round is about 25 short subagent sessions and about 10 minutes.\n- Plan judges are noisy model judgements, so never keep a change inside the margin.\n- Film rounds need the probe (see queue/audits/2026-12-03-sizzle-eval/BUILDER.md for how builders share it).\n- If plan scores climb while film message scores do not, stop: the plans are pleasing the judge, not making better films.\n\nRelated:\n- a-sizzle-reel-skill-how-an-agent-plans-paces-and (done) wrote the current recipe. This task may rewrite that section, and the climb's scores decide which wins.\n- The toolkit sections (Making a reel, A demo reel, Type that hits) are out of scope. Gaps there become follow-ups.",
@@ -276,6 +276,10 @@
     {
       "t": "2026-12-05T12:46:08.009Z",
       "note": "Folded, not filed: fixed speed steps and no ramp between speed stops (motion-that-feels-like-apple-springs-speed-ramps); trim toSeconds on sped clips (trimming-a-slowed-or-sped-up-clip-keeps-its-spee); scale keys on a held frame (a-held-frame-can-still-move-keys-inside-a-freeze); rebuild_as_pieces changed:false (an-agent-s-change-tool-never-answers-done-when-t)."
+    },
+    {
+      "t": "2026-12-05T12:46:48.530Z",
+      "note": "Sizzle section of plugin/skills/photonz/SKILL.md climbed per queue/climbs/sizzle-reel/program.md (commit 47ca050c1): baseline x3, r0 rewrite, r1-r9 one idea each, films f1 and f2, holdout h1 and hf. Plan score 3.09 to 4.17, distinctness 2-3 to 4, 3193 to 2039 words. Holdout plans 4.05 (not overfit); holdout films 3.2 vs 3.7 train (exactly on the 0.5 line). Bars: duolingo asks every round, asking 5; holdout talk opener asked but asking 3 and 4 (mean 3.5, partly missed); launch and existing-users never swappable after r0. The final film round fell 4.4 to 3.8 while plans held: the plan judge is partly fooled (follow-up the-sizzle-plan-judge-checks-that-captured-scree). Audit queue/audits/2026-12-05-sizzle-reel-climb.json with the diff, chart, 6 reels via reel-add (5 private) with contact sheets, and every gap; follow-ups filed for the mask bug (reproduced), black first frames, dangling skill step refs. Probe quit; test.sh green."
     }
   ],
   "started": "2026-12-05T09:38:42.485Z",
@@ -286,5 +290,6 @@
     "message": "You've hit your weekly limit · resets 12am (America/Los_Angeles)"
   },
   "parked": false,
-  "parkReason": ""
+  "parkReason": "",
+  "completed": "2026-12-05T12:46:48.531Z"
 }
