@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:13:26.580Z",
-  "updated": "2026-12-05T14:20:36.304Z",
+  "updated": "2026-12-05T19:15:36.706Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 in the sizzle benchmark (probe, main 0cd452d1c): d1 built at 1920x1080 with a full-frame backdrop shape, a blurred glow ellipse and framed recordings keyed with crop/scale/position; run_command resize_image {width:3840,height:2160}; video_frame at 9 s shows the backdrop still 1920x1080 in the top-left quarter and the framed clip at its old keyed place (picture: queue/audits/2026-11-28-sizzle-benchmark/resize-image-on-a-video.png). Undo restored it. export size only offers full/1080p/720p/480p. Workaround used: the Ghoztty reel was built on a 3840x2160 canvas from the start. Note 3456-wide Retina recordings filling a 4K frame are upscaled about 3x and look soft; that is a footage limit, not this task. Found by an-agent-makes-a-sizzle-reel-of-a-real-app-end-t.",
@@ -83,12 +83,40 @@
     {
       "t": "2026-12-05T14:20:36.303Z",
       "note": "seq 30 -> 20"
+    },
+    {
+      "t": "2026-12-05T18:31:34.158Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T18:59:55.383Z",
+      "note": "Reproduced 2026-12-05 in a core test (DocumentResizeFollowsKeysTests, before the fix): after resize 1920x1080 -> 3840x2160 the keyed card drew at (100,100) not (200,200), type stayed 96pt in a doubled box, shadows/camera/caption home stayed put. 41 failed expectations."
+    },
+    {
+      "t": "2026-12-05T18:59:55.476Z",
+      "note": "Adversarial review: a Premiere editor expects Export > 4K for a 1080 sequence (Match Source or a preset) and expects scaling to keep every motion; Photoshop's Image Size with Scale Styles scales type and effects too. Risk: non-uniform resize (unlocked aspect) cannot stretch type, so lengths take the smaller side's growth and places stretch per side. Chose fixing the shared resize for both releases over a Next-only fork because a resize that leaves keys and type behind is wrong everywhere and the resize command has one implementation (Document.resize). Chose offering 4K on the export Size row for MP4 (Full, 4K, 1080p, 720p) over a resize-only path because the goal names export too and the export path already draws at the file's size via the renderer's scale."
+    },
+    {
+      "t": "2026-12-05T19:03:17.125Z",
+      "note": "owns these walks: a-1080p-edit-goes-out-at-4k-walk"
+    },
+    {
+      "t": "2026-12-05T19:15:31.525Z",
+      "note": "Built: Resize Image restates every length (type, lines, corners, shadows, keyed lengths, caption sizes, camera) by the smaller side's growth and stretches every place (boxes, crops, keyed moves and crops, pointer clicks, caption home) per side (Sources/PhotonzCore/CanvasResize.swift, replacing Document.resize). Export Size row gains 4K for MP4 (VideoExportSize.p2160, grows or shrinks to a short side of 2160; copy fast paths now refuse any size change); agent export takes size 4K and answers width/height. Verified: DocumentResizeFollowsKeysTests (frames, type, corners, shadows at 5 moments; stretch; captions/camera; there and back), ResizedEditRenderTests (resized render vs 2x render mean diff < 1 level at 5 moments; resized title sharper than blown-up frame by squared-gradient), VideoExportSizeTests/AgentVideoTests; full Scripts/test.sh green; walk a-1080p-edit-goes-out-at-4k-walk ok at defaults (agent export answered 3840x2160; writeVideo 3840x2160), plus export-a-video-at-1080p, a-busy-recording-says-what-it-weighs, a-cut-recording-copies-its-pieces ok. Looked at 1-at-1080p-sc, 2-at-4k-sc (fitted: same card place mid-slide, title box 634x292 = 2x 317x146), 3-the-size-row-sc (Full · 1920 × 1080, 4K, 720p) and the exported frame at 2 s (3840x2160, card mid-slide, sharp type). Left rough (log only, not filed): the window keeps its zoom across a resize like Photoshop; non-uniform resize grows type by the smaller side; 4K on a sub-4K plain recording just upscales footage (task notes already call that a footage limit). The Photonz reel task wants its 4K30 export now that this has landed."
+    },
+    {
+      "t": "2026-12-05T19:15:36.704Z",
+      "note": "Resize Image now scales keyed moves, type, lines, corners, shadows, captions and camera with the canvas (CanvasResize.swift); Export and the agent's export offer 4K for MP4, drawn at 4K. Verified by core and render tests (4K render within 1 level of the 1080p one at 2x at five moments; title sharper than a blown-up frame), full test.sh green, and a-1080p-edit-goes-out-at-4k-walk at Next defaults (agent export answered 3840x2160). Audit: queue/audits/2026-12-05-a-finished-edit-goes-out-at-4k.json"
     }
   ],
-  "started": "2026-12-04T20:07:19.685Z",
+  "started": "2026-12-05T18:31:34.157Z",
   "lastError": {
     "at": "2026-12-04T20:07:24.648Z",
     "exit": 1,
     "message": "You've hit your weekly limit · resets 12am (America/Los_Angeles)"
-  }
+  },
+  "walks": [
+    "a-1080p-edit-goes-out-at-4k-walk"
+  ],
+  "completed": "2026-12-05T19:15:36.705Z"
 }

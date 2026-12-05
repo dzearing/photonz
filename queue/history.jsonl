@@ -21845,3 +21845,13 @@
 {"t":"2026-12-05T18:30:32.284Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-05T18:30:53.157Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-05T18:30:53.239Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"The user's 0:09 note is fixed: the opening's camera now moves on one smooth path (0 stalls in 7-10 s, was 3-4 per patch), and the fixed opening is posted as an after on the Reels page. The full reel is still under the 3.5 bar, and 4K is still open."}
+{"t":"2026-12-05T18:31:34.163Z","ev":"task_started","id":"a-finished-edit-goes-out-at-4k-changing-a-video","title":"A finished edit goes out at 4K: changing a video's frame size scales everything on it","priority":"p1-high"}
+{"t":"2026-12-05T18:59:55.385Z","ev":"task_note","id":"a-finished-edit-goes-out-at-4k-changing-a-video"}
+{"t":"2026-12-05T18:59:55.478Z","ev":"task_note","id":"a-finished-edit-goes-out-at-4k-changing-a-video"}
+{"t":"2026-12-05T19:03:17.127Z","ev":"task_walks","id":"a-finished-edit-goes-out-at-4k-changing-a-video","walks":["a-1080p-edit-goes-out-at-4k-walk"]}
+{"t":"2026-12-05T19:10:04.009Z","ev":"task_note","id":"the-sizzle-reel-skill-learns-what-each-reel-has"}
+{"t":"2026-12-05T19:11:11.577Z","ev":"task_note","id":"the-sizzle-reel-skill-learns-what-each-reel-has"}
+{"t":"2026-12-05T19:11:43.358Z","ev":"task_note","id":"the-sizzle-reel-skill-learns-what-each-reel-has"}
+{"t":"2026-12-05T19:12:20.828Z","ev":"task_note","id":"the-sizzle-reel-skill-learns-what-each-reel-has"}
+{"t":"2026-12-05T19:15:31.527Z","ev":"task_note","id":"a-finished-edit-goes-out-at-4k-changing-a-video"}
+{"t":"2026-12-05T19:15:36.707Z","ev":"task_done","id":"a-finished-edit-goes-out-at-4k-changing-a-video","from":"in_progress","note":"Resize Image now scales keyed moves, type, lines, corners, shadows, captions and camera with the canvas (CanvasResize.swift); Export and the agent's export offer 4K for MP4, drawn at 4K. Verified by core and render tests (4K render within 1 level of the 1080p one at 2x at five moments; title sharper than a blown-up frame), full test.sh green, and a-1080p-edit-goes-out-at-4k-walk at Next defaults (agent export answered 3840x2160). Audit: queue/audits/2026-12-05-a-finished-edit-goes-out-at-4k.json"}
