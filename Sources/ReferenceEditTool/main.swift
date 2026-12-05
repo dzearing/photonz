@@ -5,6 +5,7 @@
 //
 //   swift run ReferenceEditTool 6|20|60 [--folder <dir>] [--seed <n>] [--sheet <png>]
 //   swift run ReferenceEditTool wide-50|wide-100 [--folder <dir>]
+//   swift run ReferenceEditTool pace <project.photonz> <fromS> <toS> [fps] [--laps <n>]
 //
 // The wide edits are tall rather than long: that many tracks, twice as many
 // clips, up to ten recordings at one moment (`ReferenceEdit.buildWide`).
@@ -50,6 +51,47 @@ if arguments.first == "envelope", arguments.count >= 3 {
 
 // `compare <before.json> <after.json> [--margin <percent>]`: two speed walk
 // runs side by side (`SpeedCompare`), for `Scripts/perf/compare.sh`.
+// `pace <package> <fromS> <toS> [fps] [--laps <n>]`: draws every frame of a
+// stretch of a project into a 1080p movie buffer the way an MP4 export does,
+// through one renderer, and prints each frame's lap, index, moment (ms), draw
+// time (ms) and seconds since the start. A second lap draws the same frames
+// again after the first, so a pace that builds up over an export shows as
+// lap 2 drawing slower than lap 1 (task
+// an-edit-with-lit-props-exports-at-an-even-pace-f: the take 2 reel went from
+// half a second a frame to five, 12 seconds in, before the fix).
+if arguments.first == "pace", arguments.count >= 4,
+   let from = Double(arguments[2]), let to = Double(arguments[3]) {
+    let fps = arguments.count >= 5 ? Double(arguments[4]) ?? 30 : 30
+    let laps = arguments.firstIndex(of: "--laps").flatMap { index in
+        index + 1 < arguments.count ? Int(arguments[index + 1]) : nil } ?? 1
+    let store = ImageStore()
+    let document: PhotonzDocument
+    do { document = try PackageIO.read(from: URL(fileURLWithPath: arguments[1]), into: store) } catch {
+        FileHandle.standardError.write(Data("could not read: \(error)\n".utf8)); exit(1)
+    }
+    let renderer = DocumentRenderer()
+    var buffer: CVPixelBuffer?
+    CVPixelBufferCreate(nil, 1920, 1080, kCVPixelFormatType_32BGRA,
+                        [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &buffer)
+    guard let buffer, document.canvasSize.width > 0 else { exit(1) }
+    let scale = 1920 / document.canvasSize.width
+    let start = Date()
+    for lap in 1...max(1, laps) {
+        var index = 0
+        var ms = Int(from * 1000)
+        while ms < Int(to * 1000) {
+            let began = Date()
+            renderer.render(document.drawn(atTimeMS: ms), store: store, scale: scale, into: buffer)
+            print(String(format: "%d %5d %6d %7.1f %7.1f", lap, index, ms,
+                         Date().timeIntervalSince(began) * 1000, Date().timeIntervalSince(start)))
+            fflush(stdout)
+            index += 1
+            ms = Int(from * 1000 + Double(index) * 1000 / fps)
+        }
+    }
+    exit(0)
+}
+
 if arguments.first == "compare" {
     let rest = Array(arguments.dropFirst())
     var files: [String] = []

@@ -171,8 +171,25 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// the magnification happens the old way. 16 megapixels is comfortably
     /// more than a 6K display shows at once.
     private static let crispRasterCap: CGFloat = 16_000_000
-    /// Per-cache cap; the two caches together stay within 64 entries.
+    /// Per-cache cap for the content caches; the wraps of stored pictures
+    /// have their own (`wrapCapacity`).
     private static let cacheCapacity = 32
+    /// The most stored pictures kept wrapped for Core Image at once: a
+    /// backstop, not the bound. What really bounds the wraps is the store,
+    /// since a wrap goes as soon as the store lets its picture go
+    /// (`letGoOfWrapsTheStoreDropped`), and holding one costs nothing the
+    /// picture was not costing already.
+    ///
+    /// It has to be more than any edit draws in one frame. Each picture
+    /// wrapped again is a new copy on the GPU that Core Image keeps and never
+    /// reuses, and every in-between picture it makes searches all of them:
+    /// at the old 32, the take 2 Photonz reel (262 rebuilt pieces) wrapped
+    /// about 230 pictures a frame, its GPU surfaces climbed 26 a frame to
+    /// 16,000, and at 12 seconds a frame went from half a second to five and
+    /// kept growing, so the export never finished. Held, the same 40 seconds
+    /// drew at an even pace in four minutes (measured 2026-12-05, task
+    /// an-edit-with-lit-props-exports-at-an-even-pace-f).
+    static let wrapCapacity = 4096
     /// How many pixels a kept raster has before it is kept on a GPU surface
     /// rather than as a bitmap Core Image copies in on every render.
     static let keptOnASurfaceFrom = 512 * 512
@@ -231,6 +248,14 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// Test hooks: how often content was served from / added to the cache.
     private(set) var contentCacheHits = 0
     private(set) var contentCacheMisses = 0
+    /// Test hook: how many times a stored picture was wrapped for Core Image.
+    private(set) var wrapsMade = 0
+    /// Test hook: how many wraps are held right now.
+    var wrapCount: Int {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        return wrapCache.count
+    }
     var contentCacheCount: Int {
         cacheLock.lock()
         defer { cacheLock.unlock() }
@@ -361,6 +386,7 @@ public final class DocumentRenderer: @unchecked Sendable {
             return hit.image
         }
         contentCacheMisses += 1
+        wrapsMade += 1
         // The edge held and cut back to the same size. Wherever a turn, a
         // reshape or a part-pixel position resamples past a bitmap's edge, the
         // sample then reads the bitmap's own colour and the crop alone says how
@@ -383,7 +409,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         if wrapCache[key] != nil { wrapOrder.removeAll { $0 == key } }
         wrapCache[key] = Wrap(source: cg, image: image, ref: ref, store: store)
         wrapOrder.append(key)
-        if wrapOrder.count > Self.cacheCapacity {
+        if wrapOrder.count > Self.wrapCapacity {
             wrapCache[wrapOrder.removeFirst()] = nil
         }
         return image

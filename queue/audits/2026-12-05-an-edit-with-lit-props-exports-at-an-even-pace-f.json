@@ -1,0 +1,22 @@
+{
+  "feature": "An edit with many pieces and lit props exports at an even pace",
+  "epic": "video-sizzle",
+  "summary": "The take 2 Photonz reel (262 rebuilt pieces, seven lit props) now exports whole at 1080p High in about 5 minutes. Before, it slowed down frame by frame from about 12 seconds in and never finished.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured on the probe at this commit: the MCP export of a copy of ~/Movies/Photonz Sizzle Masters/photonz-reel-2/reel2.photonz took 298 s for all 1200 frames. Pace per frame measured with `swift run -c release ReferenceEditTool pace <reel2.photonz> 0 16 --laps 2`.",
+  "switched": {},
+  "try": [
+    { "do": "In Photonz Dev, File > Open ~/Movies/Photonz Sizzle Masters/photonz-reel-2/reel2.photonz." },
+    { "do": "File > Export, choose MP4, 1080p, High, and save it." },
+    { "do": "Watch the progress bar: it should keep moving past the 30% mark (12 s in) instead of stalling there." },
+    { "do": "Open the finished file and play it through to the Photonz ending.", "shot": "2026-12-05-even-export-pace-sheet.png" }
+  ],
+  "evaluate": [
+    "Does the whole reel finish in about five minutes on your Mac?",
+    "Does the progress bar move at a steady rate after the first few seconds instead of slowing down?",
+    "Does the exported reel look the same as the window: props lit, titles and the ending intact?"
+  ],
+  "rough": [
+    "The first two seconds of this reel still take about a second a frame, and 15 to 25 s about a third of a second: that is what those moments cost to draw, and it is the same on a second pass, so it does not build up.",
+    "The contact sheet is twelve frames read from the exported MP4, not a screenshot of the window: this change has nothing on screen to show besides the export finishing."
+  ]
+}
