@@ -128,238 +128,173 @@ Photonz work should look designed, not assembled.
 
 ### A sizzle reel: the brief, the storyboard, the build, the review
 
-"Make a sizzle reel of X", "a launch video", "a hype reel of these features": a
-person asking for one wants something that makes a viewer want the product, not
-screenshots with words, music and nice transitions. That is a slideshow, and a
-slideshow is a failed reel however polished each slide is. Every reel is designed
-for its product, so two reels never come out the same. Do the first two steps in
-writing, before any tool call. The tools are in "Making a reel" and "A demo reel"
-below; this is the order and the craft.
+"Make a sizzle reel of X", "a launch video", "a reel out of these": the person
+wants a film that carries one message to one audience. It is not screenshots
+with words, music and transitions; that is a slideshow, and a slideshow fails
+however polished each slide is. It is also not one shape refilled with new
+footage. Every reel is designed for what it has to say, to whom, and where, so
+two reels never come out the same. Do the understanding and the plan in
+writing, before any tool call. The tools are in "Making a reel", "A demo reel"
+and "Type that hits" below.
 
-1. **The brief: what matters and why.** Look at what you have (`list_history`,
-   the screenshots and recordings the person gave you, the product's own site if
-   they named one), then write a short brief:
-   - **Who it is for and what they should feel at the end**, in one line each.
-   - **The shot list, ranked.** Every feature you could show, each scored 0 to 3
-     on four things: the screen visibly changes in under two seconds (a before and
-     an after you can see), only this product does it, it is real (the product
-     doing a real thing, not a mock), and it reads at a glance at reel size. Keep
-     the top two or three as heroes and the next three to five as the build. Cut
-     the rest, however proud the person is of them: of a dozen features, show three.
-   - **The reveal is the number one hero**, and it is withheld: never shown in full
-     before its moment. Everything before builds the want for it.
-   - **The one idea the reel is built on**, in a sentence: a shape the whole film
-     follows, like one task from blank page to finished, the old way failing then
-     this way, a single object that travels through every scene, a question
-     answered at the reveal, the product assembling itself. Write three that fit
-     this product and pick one, saying why it fits better than the other two.
-2. **The storyboard: every beat, before you build.** Set the length (15, 30 or 60 s,
-   or what was asked) and map the sections onto it. The shape is measured from
-   sixteen launch films (the reveal starts at about three quarters, the end card
-   is long and quiet):
+**First, understand what this film is for.** Look at everything you were given
+(`list_history`, the screenshots and recordings, the product's own site if they
+named one): every still, and frames from every recording, so you know what is
+really there. Then answer, in a line each:
+- **Who sees it, where, and how.** A homepage visitor who has never heard of
+  the product, a person who already uses it every day, a room at a talk, a
+  thumb scrolling a phone, someone reading an email. Where it plays decides
+  most of the form before any idea does: whether there is sound, which way the
+  frame faces, how long anyone will watch, whether it ends or repeats, whether
+  anything may sit where the page puts its own words.
+- **The one thing they should come away with**, in a sentence: what they will
+  believe, feel or do afterwards. Not a list of features; the change in their
+  mind.
+- **What is implied but unsaid.** Read the ask for what it takes for granted.
+  People who already own the product do not need it revealed or branded at
+  them; they need to see what they did not know it does. Footage from one side
+  of a product shown to people on the other side means the same pictures must
+  mean something else. A feeling named in the ask (pride, calm, relief) is the
+  film's tone, and the film's own look has to agree with it: lit glass and a
+  big hit say "new and premium", which is wrong for a message about
+  looseness, warmth or quiet. Write down each thing you took to be true and
+  what you took it from.
 
-   | Length | Hook | Build | Peak | Dip (optional) | Reveal | End card |
-   | --- | --- | --- | --- | --- | --- | --- |
-   | 15 s | 0 to 1.5 | 1.5 to 8 | 8 to 10.5 | 10.5 to 11 | 11 to 12.5 | 12.5 to 15 |
-   | 30 s | 0 to 2.5 | 2.5 to 17 | 17 to 21 | 21 to 21.75 | 21.75 to 25.5 | 25.5 to 30 |
-   | 60 s | 0 to 5 | 5 to 38 | 38 to 44 | 44 to 45 | 45 to 54 | 54 to 60 |
+**Ask only when you cannot tell, and then ask little.** If the ask and the
+materials do not tell you who it is for, where it will play or what it should
+get people to do, the film you would plan is a guess, and a guessed audience
+or a guessed place makes the wrong film however well it is made. Then stop
+and ask, before planning: at most three short questions, each saying how the
+answer changes the film. Never ask what the captures show or what you could
+infer; a clear ask gets no questions, and an unclear detail you can live with
+gets an assumption written down instead.
 
-   Then write one row per beat: the time (and bar, once the music is in), the
-   section, **what is shown** (which pieces of which screen, never just "the
-   screenshot"), **what moves** (the pieces, the pointer, the type), **what the
-   camera does**, the words (four at most), and **the handover into the next beat
-   with its reason** (step 4). Keep it as `<reel name>.storyboard.json` beside
-   the export (`idea`, `opening` and `endCard` in a line each, and `beats`: each
-   with `seconds`, `section`, `shows`, `moves`, `camera`, `words`, `handover` (the
-   kind from step 4: `match`, `carry`, `continue`, `zoomThrough`, `revealInside`,
-   `assemble`, `cutOnAction`, `light`, `wordStays`, `cut`, or a `set_transition`
-   kind) and `why`), so the reel can be reviewed and changed against it.
-3. **Show the product as pieces, not screenshots.** A launch film rebuilds the app
-   as clean pieces and moves them in space. Put each hero screen on with `add_clip`
-   `path`, then `run_command rebuild_as_pieces` with `layers` [that clip]: a moment
-   later it is a group of panels, cards, controls and real text lined up with the
-   capture (`read_document` names them). From there:
-   `run_command pull_apart` (`layers` [the group], `seconds`) parts the set in depth
-   over the next second, card by card; `put_back_together` (`seconds`) brings it
-   back flat; `simplify_pieces` with the pieces to hide picked takes the clutter out
-   and enlarges the words that are left, for a hero frame. Move one piece on its
-   own with `set_keys` (scale, position, depth) to lift the thing the beat is
-   about. Light the set (`set_light` `on`) so pieces cast shadows on what is behind
-   them, and keep the camera moving (`set_camera`). A recording plays the feature
-   working; a piece shows what matters in it. Use both. What to know first:
-   - Only a picture is rebuilt, never a recording: for a pieces beat use a still
-     of the same screen, and let the recording play the beat where it works.
-   - A capture of a whole window comes back with its chrome as pieces too (tool
-     bars, zoom readouts, side panels). Pick what does not serve the beat and
-     `simplify_pieces` it away, or crop the capture to the part that matters
-     before you rebuild. Look at a frame before you go on: a piece left on the
-     plate under its lifted copy, or a control that did not lift, is fixed or
-     the beat is reframed so it does not show.
-   - `pull_apart` parts every level, so a panel's rows leave their panel. To lift
-     one card whole, leave it out of the pull and key that card's `depth` (and
-     `scale`) yourself.
-   - **Re-compose the screen for each shot; never pull it apart the same way
-     twice.** `run_command compose_shot` (`layers` [the piece the shot is about,
-     or the group], `composition`, `lasting` [the shot's length in seconds], at
-     the playhead) keeps only what the shot needs, enlarges it as far as its
-     pictures stay sharp, puts it on the 8 grid, then keys a camera move of its
-     own that runs right up to the cut (without `lasting` it moves for 3 s after
-     the pieces land and settles). Always pass `lasting`: a camera that stops
-     before the cut reads as a still.
-     Choose one per feature and write the reason in the storyboard's `why`:
-     `hero` for one control or field, `spotlight` for a feature living in one
-     panel, `macro` for a detail or type, `stack` for several panels or steps,
-     `fan` for choices or variants, `line_up` for a flow or before and after,
-     `flat_lay` for the overview or a long timeline, `title_room` when the words
-     carry the beat, `turntable` for an object-like control or the end. Pick the
-     piece yourself (`read_document` names them): left to choose, a shot takes
-     the card with the most on it in the middle of the screen, never a sidebar
-     or a chip, which is not always the one the feature lives in. To frame one
-     row of a tall panel (a section of an inspector, a lane name), pass the
-     words themselves as `layers`: `macro` frames those words with the rest soft
-     round them. A tall narrow panel never fills a wide frame, so give it
-     `macro` or `spotlight`, not `hero`. Two shots in a row never share a composition, and
-     a later `compose_shot` on the same set goes on from the last one, so one
-     rebuilt screen can carry several beats.
-   - **Every click on a rebuilt screen is `run_command click_it`**, never a
-     hand-keyed pointer. Put the playhead where the beat starts and give
-     `layers` [the piece clicked, or the words on it: the button, clip or card
-     they lie on is pressed]; the press lands 1.5 s later (on the music's beat
-     when one is near). In that one step the camera moves in until the piece
-     fills about a quarter of the frame, the set's pointer (or a new one) comes
-     in by a way of its own over the pieces on screen, hovering and overshooting,
-     leans into the press, the piece springs up off its surface with the scene
-     light's shadow, and the pieces like it in the frame step back
-     (`neighbours` vanish, dim, drop or stay). Each click goes a different way;
-     clicks on one set share one pointer, so leave 2 s or more between them.
-     A `compose_shot` after a click re-frames from wherever the click left it.
-   - The camera sees everything: words, the pointer and the backdrop move with
-     it. Place words where the camera will show them, check them on a frame, and
-     scale a moving backdrop up (130 to 150 percent) so a push or pull never
-     shows its edges. `set_camera` takes a `curve` only once two moments are keyed.
-4. **Design every handover from the content.** A handover is how one beat becomes
-   the next, and it comes from what is on screen at both ends, never from a list.
-   For each one, look at the last frame of the beat and the first of the next and
-   find what they share:
-   - **A shape they share: match cut.** A round avatar becomes a round button, a
-     card becomes a window of the same size: key both so the shapes sit in the same
-     place and size at the cut, then cut (or dissolve a few frames).
-   - **A piece that carries forward.** A card lifted off this screen stays, grows
-     and becomes the frame or the backdrop of the next one while the rest falls
-     away; a chip flies from one screen into its slot in the next.
-   - **A move that continues across the cut.** This beat pushes left at a speed,
-     the next enters moving left at the same speed and eases out; a camera push-in
-     that carries on through the cut; a whip pan with motion blur on both sides.
-   - **Zoom through.** Push into the control the beat is about until it fills the
-     frame; its colour or its content is the next shot.
-   - **Reveal inside.** The next shot appears inside a shape from this one (a
-     window, a word, a card) with `set_mask` `maskedBy`, then grows to fill.
-   - **Assemble or come apart.** A set pulled apart puts itself back together as
-     the next screen, or this one comes apart to show what is behind it.
-   - **Cut on the action.** The press in this shot, the result in the next: cut on
-     the click.
-   - **Light or colour.** The light sweeps round (`set_light` keyed `angle`) or the
-     grade turns on the hit, and the scene changes under it.
-   - **A word that stays.** A line holds while the picture changes under it.
-   A plain cut is a fine handover when its reason is written ("the action carries
-   on"), and most cuts in a fast build are plain. `set_transition`'s kinds
-   (dissolve, push, slide and the rest) are tools for when the content gives one a
-   reason, never a default laid on every cut. Never use the same designed handover
-   twice in a row, and give the reveal a handover of its own.
-   **The habit to break.** Left alone, reels fall into one order: cut on the action
-   out of the hook, a zoom through early in the build, a word that stays into the
-   peak, then a match or the light at the reveal. Seven reels made from this
-   recipe on 2026-12-03 shared up to four fifths of their handovers in that order.
-   Once the storyboard is written, read its handovers top to bottom: if three of
-   them run in that order, redesign two from the frames. Every reel carries at
-   least one piece forward or assembles one screen into the next (the pieces from
-   step 3 make that possible), because those can only come from this product's own
-   screens.
-5. **Vary by choosing, never by habit.** Two reels from you should not share an
-   opening, an end card layout or an order of handovers. Build the opening from
-   this product's own strongest frame and the end card from its own mark and
-   colours, not from a lockup you have used before. When you are asked again for
-   the same reel (another version, a second take), or an earlier storyboard file is
-   beside the export, read it first and change the idea, the opening, the end card,
-   the hero that is withheld for the reveal, the order the features come in, the
-   words, and at least half the handovers; a second take that only changes the
-   music, or tells the same features in the same order, is the same reel.
-   A judge who watched seven reels made from this recipe found the same devices
-   in nearly all of them, so treat each of these as a choice to make once in a
-   while, never a default:
-   - **The end card** grows out of the reel's last beat and idea: where the last
-     shot lands, a piece that becomes the mark, the mark set beside the hero
-     rather than centred with a line under it. The centred lockup is one layout
-     among many; use it when the idea calls for stillness, not every time.
-   - **No props in the set.** Never float a sphere, ring, pill, tube or block
-     round the product: a person who watches professional ads reads them as clip
-     art, and they pull the eye off the product (the user, 2026-12-04). Give the
-     space its atmosphere from light instead: `set_light` `window` (sun through a
-     window falling across the set and the pieces), `shimmer` (light bounced off
-     glass or water, drifting), `bounce` (colour picked up from what is near) and
-     `haze` (lit air, a few soft motes kept off the middle), each 0 to 1 and slow.
-     A piece that stands out of the set is a piece of the product, never a shape
-     for its own sake.
-   - **One device per reel**: a run of one-word cards, a word in a second colour,
-     a press with a ring. Pick the one that serves the idea and leave the rest.
-   - **The story agrees with itself.** What is typed is what is found; the place
-     searched is the place shown; a number that changes changes for a reason.
-6. **Music sets the energy, the cuts follow it.** `make_music` at the length with
-   `peakSeconds` at the reveal's start (or `place_music_preset` with the same), then
-   read its `sections` and `beats` and put each storyboard beat on them. Cut density
-   follows the music's energy: the hook is one or two shots (the first cut at about
-   3 s on a 30 s reel or longer), the build is the busiest part (a shot every 1 to
-   1.5 s in a hard-cut reel; in a one-camera reel the camera moves instead and
-   barely cuts), the peak is as busy with at most one burst of up to four cuts a
-   second for two seconds, the reveal slows to two or three held shots, and the end
-   card holds. Sync the big moments, not every cut: the cut into the reveal lands on
-   the music's biggest hit, a dip of about a second goes before it (lower, never
-   silent), and the music is already falling under the end card.
-   **Check the hit before you build on it.** A take does not always hit where you
-   asked, and its first bar may not start at 0. As soon as the music is in, run
-   `watch_video` with `revealSeconds` at your planned reveal and read whether the
-   sound lifts there. If it does not, `list_music_takes` and `place_music` a take
-   that does, or move the reveal to the take's own hit, and replan the beats from
-   the take's `beats` (not from 0) before you place anything. Pass the same
-   `revealSeconds` every time you watch the reel.
-7. **Type is part of the picture.** At most four words a card, one line. A line's
-   capitals are about 4 to 7 percent of the frame's height and big type is kept for
-   single words (a run of one-word cards, about one a second, is a strong peak).
-   Every line is placed against what moves, comes in on its own beat and keeps
-   moving while it holds ("Type that hits" below). Still cards never fill the back
-   of a reel: no card holds still over 3 s, and still cards are under a fifth of it.
-8. **The opening and the end.** Frame 1 is one full-frame moving subject, never a
-   small strip, a blank page or a wall of words. The end card is the product's mark,
-   then at most two short lines (a promise, a URL or a date), held 4 to 5 s (2.5 s on
-   a 15 s reel) and landing on the music's final hit, then about a second of quiet.
-   Show the mark once, there.
-9. **Watch, score, rework, then export.** `watch_video` the whole reel and fix
-   every line of its `problems` (step 8 of "Making a reel"). Then score it like a
-   critic, 0 to 5 a line, against the launch films this is measured from (5 is as
-   good as theirs):
+**Then design the film for that message.** Every choice below follows from the
+understanding, and the plan says why for each:
+- **The form.** Length, aspect, sound, and the overall shape: does it build to
+  a reveal, unfold as one continuous move, turn on a change of mind, or loop
+  with no beginning or end? Sixteen launch films measured for this skill share
+  one shape: a short hook, a long build, a peak, sometimes a dip of about a
+  second, the reveal at about three quarters on the music's biggest hit, and a
+  long quiet end card.
+  It works because a launch to people who have never seen the product, with
+  the sound on, earns a withheld reveal and a mark at the end. When the
+  audience already has the product, the sound is off, the film repeats, or the
+  message is an attitude rather than a thing to unveil, that reason is gone,
+  and so is the shape. A film that plays behind other words is atmosphere:
+  one slow motion that carries the point, with nothing to read and no
+  events. Choose the form that carries this message; never adopt a shape
+  because it is the one you know.
+- **The idea**: one thread the whole film follows (a task carried through, a
+  doubt answered, one object travelling, the familiar turning new). Weigh two
+  or three for this message and say why yours fits best. Each beat leaves the
+  viewer knowing or feeling something the next one needs; two beats that
+  could swap places are saying the same thing, so one goes.
+- **What to show.** What proves the message on screen rather than in words:
+  the claim visibly happening. Of a dozen things the product does, show the
+  two or three that carry the point. Plan only from what is in the materials
+  and what the tools below can make: a logo, a screen or a moment you do not
+  have is not in the plan unless you say where it comes from.
+- **The pace** follows the meaning: it rushes where the story gathers
+  momentum and breathes where the viewer must take something in. A film meant
+  to calm moves slowly and evenly; a brag can burst. Launch films cut about
+  every 1.3 s in the build, or let one moving camera do the cutting, and hold
+  the reveal on two or three long shots; that is what their message needs,
+  not a rule for every film.
+- **The opening and the ending.** Frame 1 is one full-frame subject already
+  moving, never a small strip, a blank page or a wall of words. The ending is
+  where the message lands, so it is shaped by what the viewer should do next:
+  the product's mark and a line when the film introduces it, the action to
+  take when they already have it, nothing at all when the film repeats (its
+  last frame flows into its first). Show the mark at most once.
+- **Words.** A muted film tells its story in its words, so they are written
+  for that; a film with sound can leave more to the picture and the music. At
+  most four words a card, set as "Type that hits" says.
 
-   | Line | A 5 looks like |
-   | --- | --- |
-   | Pointer | a big glass pointer that flies in, presses the thing that matters and the thing answers |
-   | Tilt and camera | the set turned in space and the camera never stopped: drift, push, one pull back at the peak |
-   | Depth of field | what is far from the subject soft, the subject sharp |
-   | Light | one light, shadows falling one way, pieces casting on what is behind them |
-   | Materials | cards with thickness and a lit edge, glass that is frosted, not flat stickers |
-   | Button press | a control that gives or lights under the press |
-   | Spring timing | moves that arrive fast and settle, nothing linear, nothing that stops dead |
-   | Set and light | a set with depth and atmosphere from light (a sweep, window light falling across it, a slow shimmer, haze) rather than a flat colour, and no props |
-   | Clean UI | the product rebuilt as clean pieces, clutter hidden, words big enough to read |
-   | Pacing | the shape above: busiest in the build, the reveal on the hit, a long quiet end |
-   | Type | four words at most, readable over what is behind it, placed and moving with the picture |
+**Handovers carry the story.** A handover is how one beat becomes the next,
+and it comes from what is on screen at both ends, never from a list. Look at
+the last frame of one beat and the first of the next and find what they share:
+a shape (match cut), a piece that carries forward and becomes the next frame,
+a move that continues across the cut, a push into a control until it fills
+the frame, the next shot appearing inside a shape of this one (`set_mask`
+`maskedBy`), a set coming apart or assembling into the next screen, the press
+in one shot and its result in the next (cut on the action), the light or the
+grade turning on the hit, a word that holds while the picture changes. A plain
+cut is the right handover most of the time, with its reason ("the action
+carries on"). A designed handover is spent where the story turns, so that it
+means something; a film where every cut is a device is decoration.
+`set_transition`'s kinds are for when the content gives one a reason, never a
+default on every cut. Left alone, reels fall into one order of devices (cut on
+the action, an early zoom through, a word that stays, a match at the reveal):
+read your handovers top to bottom and redesign any that came from habit rather
+than from the frames.
 
-   Score a line n/a only when the idea leaves no place for it (a reel with no
-   clicks has no pointer); say so. Score what is on screen, not what was planned:
-   a match cut whose shapes do not line up on the frame is a plain cut. **The bar: no line under 3, and an average of at
-   least 3.5 over the lines that apply.** Write down the first scores, what you
-   changed because of them and the scores after. A reel under the bar is reworked,
-   never shipped: rework the lowest lines first, and if a line cannot move with the
-   tools here, say which tool is missing instead of calling it done. Then
-   `export` and `run_command save_as` the `.photonz` beside it, with the storyboard.
+**The look serves the message too.** Photonz can rebuild a screen as clean
+pieces, part them in depth, light them, fly a glass pointer in to press a
+control, and move a camera through it all. That is the look of a premium
+launch, and it says "new, precise, polished". Use it when that is the message,
+and use as little of it as the message needs: a screen recording simply
+playing, a still with a slow push, a tight crop, hand-made type, a flat card.
+Never float props (spheres, rings, pills, blocks) round the product; a viewer
+reads them as clip art (the user, 2026-12-04). Atmosphere comes from light:
+`set_light` `window`, `shimmer`, `bounce` and `haze`, slow and soft. Pick one
+device per film (a run of one-word cards, a word in a second colour, a press
+with a ring) rather than all of them. The story agrees with itself: what is
+typed is what is found, the place searched is the place shown, a number that
+changes changes for a reason.
+
+**Write the storyboard before building.** Keep it as
+`<reel name>.storyboard.json` beside the export: `idea`, `opening` and
+`endCard` in a line each, and `beats`, each with `seconds`, `shows` (which
+pieces of which screen, never just "the screenshot"), `moves` (pieces,
+pointer, type), `camera`, `words`, `handover` (with its reason) and `why`
+(what the beat does for the message). When asked for another take, read the
+earlier storyboard first and change the idea, the opening, the ending, the
+order and most of the handovers; new music on the same story is the same film.
+
+**Pieces, shots and clicks, when the look calls for them.** `run_command
+rebuild_as_pieces` (`layers` [a still's clip]) turns a screen into panels,
+cards, controls and real text lined up with the capture (`read_document`
+names them). Only a picture is rebuilt, never a recording, and a whole-window
+capture brings its chrome as pieces too: crop first or `simplify_pieces` it
+away, and look at a frame. `pull_apart` parts every level in depth (a panel's
+rows leave it), so lift one card whole by keying its own `depth` and `scale`;
+`put_back_together` flattens the set. `run_command compose_shot` (`layers`
+[the piece], `composition`, `lasting` [the shot's length, always]) frames what
+the shot needs and moves the camera up to the cut: `hero` (one control),
+`spotlight` (one panel), `macro` (a detail, or words passed as `layers`),
+`stack` (steps), `fan` (choices), `line_up` (a flow, a before and after),
+`flat_lay` (an overview), `title_room` (the words carry it), `turntable` (an
+object, an end); pick the piece yourself, never repeat a
+composition twice running, and give a tall narrow panel `macro` or
+`spotlight`. A click on a rebuilt screen is `run_command click_it` (`layers`
+[the piece or its words]): pointer, press, pop and camera in one step, landing
+1.5 s after the playhead; leave 2 s between clicks on one set. The camera sees
+words and backdrop too: place words where it will show them, and scale a
+moving backdrop to 130 to 150 percent.
+
+**Sound, when there is sound.** Music sets the energy and the cuts follow it.
+`make_music` at the length, with `peakSeconds` where the film's biggest moment
+falls (or `steady: true` when it has none), then put the beats on its
+`sections` and `beats`; sync the big moments, not every cut. Takes do not
+always hit where asked: as soon as the music is in, `watch_video` with
+`revealSeconds` at that moment and, if the sound does not lift there,
+`place_music` another take from `list_music_takes` or move the moment to the
+take's hit. A film that plays muted has no music to lean on: its time comes
+from the picture and its words.
+
+**Watch, judge, rework, then export.** `watch_video` the whole film and fix
+every line of its `problems` (step 8 of "Making a reel"). Then watch it as the
+viewer named in your understanding, knowing nothing: write in a sentence what
+the film told you, and compare it with the message. If they differ, the film
+is not done, however good it looks. Then judge the craft, 0 to 5, on each
+quality this film's form uses (the pointer and the press, camera and depth,
+light, materials, spring timing, clean pieces, pacing, type, how it opens and
+ends); score what is on screen, not what was planned, and call a quality n/a
+when the film has no place for it. No quality under 3, an average of 3.5 or
+more; rework the lowest first, and if a tool is missing to move one, say
+which. Then `export` and `run_command save_as` the `.photonz` beside it, with
+the storyboard.
 
 ### Making a reel
 

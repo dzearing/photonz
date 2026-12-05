@@ -1,0 +1,27 @@
+{
+  "id": "the-sizzle-plan-judge-checks-that-captured-scree",
+  "title": "The sizzle plan judge checks that captured screens read at the film's size and the ending shows what to do",
+  "goal": "The 2026-12-05 sizzle climb ended with plan scores level (4.10 to 4.17) while a film's message score fell (duolingo-vague 4.4 to 3.8). What the plans promised and the films did not show was the same both times: captured app screens readable and a clear thing to tap at the end, where the films showed screens too small to read inside the frame and a long hold on one picture. program.md says to stop and fix the judge before climbing on. Fix judge-plan.md so a plan that leans on reading a capture at a size the frame cannot hold, or ends on an action the viewer cannot see, loses points, then run the next climb from the current section.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 219.375,
+  "status": "pending",
+  "release": "next",
+  "area": "skill",
+  "created": "2026-12-05T12:37:53.671Z",
+  "updated": "2026-12-05T12:37:53.674Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Evidence: queue/audits/2026-12-05-sizzle-reel-climb.json (film rounds f1, f2 and the holdout films, viewer notes in ~/.photonz-climb/sizzle-reel/runs/f*/<case>/viewer-notes.md). The runner of the climb never opens judge-plan.md, so this is a separate task: whoever edits the grader does not climb with it in the same task.",
+  "acceptance": [
+    "judge-plan.md has a check for the text and controls a plan needs read, at the size they appear in the frame it chose, and for an ending whose action is on screen.",
+    "Re-judging the r9 plans for duolingo-vague and photonz-existing-users with the new judge scores them lower on that line than the f1-era plans that filmed better, or the task says why not.",
+    "A new climb runs at least 5 rounds from the current section with the new judge and a film round, and reports whether plan and message scores now move together."
+  ],
+  "log": [
+    {
+      "t": "2026-12-05T12:37:53.673Z",
+      "note": "created (manual)"
+    }
+  ]
+}

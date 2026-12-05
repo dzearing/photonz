@@ -1,0 +1,301 @@
+{
+  "feature": "The sizzle reel skill learns what each reel has to say, climbed by score",
+  "epic": "video-sizzle",
+  "task": "the-sizzle-reel-skill-learns-what-each-reel-has",
+  "summary": "The sizzle reel section of the Photonz skill now starts from understanding: who sees the film, where and how, the one thing they should come away with, and what the ask takes for granted. When it cannot tell, it asks at most three questions. Then it designs the form, the idea, what to show, the pace, the opening, the ending and the words from that, and keeps the measured launch shape as one form with its reason instead of the shape every reel gets. Plan score went from 3.09 (mean of three baseline runs) to 4.17, distinctness from 2 or 3 to 4, and the section went from 3193 words to 2039. Held-out cases scored 4.05 on plans (0.12 below train, no overfit) and 3.2 on films (0.5 below the final train films, exactly on the line). The final film round did not confirm the plan gains: a film's message score fell 4.4 to 3.8 while plan scores held level, so the plan judge is being partly fooled (follow-up filed to fix the judge).",
+  "setup": "queue/climbs/sizzle-reel/program.md followed by the runner. Plan rounds: 6 train cases, a fresh builder each (default model), the person (sonnet) answering when a builder asked, 2 plan judges per case and 1 set judge (sonnet), all fresh subagents. Film rounds: fresh builders in Photonz Probe 0.27.0 through Scripts/mcp-call.mjs, a viewer that saw only the film, and a message judge. The runner never opened judge-plan.md, judge-set.md, judge-message.md, viewer.md, person.md or the holdout folder except to fill and launch them unread (queue/climbs/sizzle-reel/climb.mjs does the filling). Score = 0.75 x mean case score + 0.25 x distinctness. Margin 0.616 = 2 x the sample standard deviation of the three baseline scores (0.308); the range (0.584) would have given 1.17, which nothing short of a perfect score could clear, so the standard deviation was taken as the spread. Run data: ~/.photonz-climb/sizzle-reel/runs/ (not in git).",
+  "diff": "queue/audits/2026-12-05-sizzle-reel-climb-section.diff",
+  "scoreChart": "queue/audits/2026-12-05-sizzle-reel-climb-scores.svg",
+  "results": "queue/climbs/sizzle-reel/results.tsv",
+  "history": [
+    {
+      "round": "b1/b2/b3",
+      "idea": "baseline, the section as it stood",
+      "score": "3.438 / 2.854 / 2.979",
+      "words": 3193,
+      "result": "baseline"
+    },
+    {
+      "round": "r0",
+      "idea": "the one whole-section rewrite: understanding first, ask little, then design every choice from the message",
+      "score": 4.104,
+      "words": 2195,
+      "result": "kept, the only win past the margin"
+    },
+    {
+      "round": "r1",
+      "idea": "a grounding promise (plan only what the captures and tools can make)",
+      "score": 4.094,
+      "words": 2251,
+      "result": "reverted"
+    },
+    {
+      "round": "r2",
+      "idea": "story causality: each beat leaves the viewer something the next needs",
+      "score": 4.125,
+      "words": 2208,
+      "result": "reverted (tie, longer)"
+    },
+    {
+      "round": "r3",
+      "idea": "story causality, tighter",
+      "score": 4.104,
+      "words": 2177,
+      "result": "kept (tie, shorter)"
+    },
+    {
+      "round": "r4",
+      "idea": "pace as contrast",
+      "score": 4.052,
+      "words": 2183,
+      "result": "reverted"
+    },
+    {
+      "round": "r5",
+      "idea": "prove the claim on screen, not in words",
+      "score": 4.083,
+      "words": 2177,
+      "result": "reverted (tie, same length)"
+    },
+    {
+      "round": "r6",
+      "idea": "compress the pieces mechanics to facts, for when the look calls for them",
+      "score": 3.979,
+      "words": 2070,
+      "result": "kept (tie, shorter)"
+    },
+    {
+      "round": "r7",
+      "idea": "proof, shorter",
+      "score": 4.104,
+      "words": 2043,
+      "result": "kept (tie, shorter)"
+    },
+    {
+      "round": "r8",
+      "idea": "a film behind other words is atmosphere: one slow motion, nothing to read, no events",
+      "score": 4.177,
+      "words": 2054,
+      "result": "reverted (tie, longer)"
+    },
+    {
+      "round": "r9",
+      "idea": "the r8 idea paid for by cutting a dated anecdote",
+      "score": 4.167,
+      "words": 2039,
+      "result": "kept (tie, shorter)"
+    },
+    {
+      "round": "f1",
+      "idea": "film round partway, round 3 plans",
+      "film": {
+        "duolingo-vague": 4.4,
+        "excalidraw-community": 4.2
+      }
+    },
+    {
+      "round": "f2",
+      "idea": "film round at the end, round 9 plans",
+      "film": {
+        "duolingo-vague": 3.8,
+        "photonz-existing-users": 3.6
+      }
+    },
+    {
+      "round": "h1",
+      "idea": "holdout plan round, 4 unseen cases, once",
+      "score": 4.047,
+      "cases": {
+        "excalidraw-talk-opener": 4.25,
+        "photonz-all-hands": 4.417,
+        "spotify-vertical-teaser": 3.833,
+        "squoosh-skeptics": 3.75
+      },
+      "distinctness": 4
+    },
+    {
+      "round": "hf",
+      "idea": "holdout film round, once",
+      "film": {
+        "excalidraw-talk-opener": 3.2,
+        "spotify-vertical-teaser": 3.2
+      }
+    }
+  ],
+  "trainVsHoldout": {
+    "plan": "train 4.167 (final round; 4.104 to 4.167 across the kept rounds) against holdout 4.047: 0.12 below. Not overfit.",
+    "film": "final train films 3.8 and 3.6 (mean 3.7) against holdout films 3.2 and 3.2 (mean 3.2): 0.5 below, exactly on the line the task sets, not past it. Both holdout films lost on their endings (a placeholder title card; a loop read as 'so much to search' rather than 'a room for every mood'), the same weakness the train films showed.",
+    "verdict": "The plan climb did not overfit. The films sit on the overfit line, and the film rounds say the plan gains after round 0 are mostly not reaching the films."
+  },
+  "topChanges": [
+    {
+      "change": "Round 0: lead with understanding, ask only when the film would be a guess, then design every choice from the message; the measured launch shape kept as one form with the reason it works and when that reason is gone.",
+      "why": "The only change past the margin (3.09 to 4.10). The vague case went from not asking in 2 of 3 baseline runs (asking 0 to 1) to asking every round (5/5), and distinctness from 2 or 3 to 4: plans stopped defaulting to the launch shape for existing users, a loop and a community film."
+    },
+    {
+      "change": "Rounds 8 and 9: a film that plays behind other words is atmosphere, one slow motion with nothing to read and no events.",
+      "why": "The header loop case's form went to 5 from both judges where it had been read as an app demo; the round 9 version paid for it with a dated anecdote, so the section got shorter and the score rose to 4.17."
+    },
+    {
+      "change": "Rounds 6 and 7: the pieces, shots and clicks mechanics cut to the facts, framed as for when the look calls for them, and what to show tied to proof (the claim visibly happening, not stated in type).",
+      "why": "Together they took 134 words out (2177 to 2043) with the score back at 4.10, and the existing-users plan went from 3.83 to 4.25 in round 7, its message line rising as the plan started showing video being made instead of saying so. Round 3 (story causality) was also kept, as a tie that made the section shorter, but story lines held at 4 rather than rising, so it is not counted here."
+    }
+  ],
+  "planVsFilm": "program.md: if plan scores rose since the last film round but message scores did not, the plans are pleasing the judge. Plan score rose 0.06 from round 3 to round 9 (inside the margin) and the case filmed both times fell from 4.4 to 3.8. Read by the letter, the plans are pleasing the judge. What the plans say that the films do not show, both rounds: captured app screens the viewer is meant to read (lesson screens, editor and timeline) end up too small to read inside the frame; and an ending the plan calls 'the very thing to tap' reads as a long hold with nothing to do. The climb stops here anyway; the judge fix is a follow-up (the-sizzle-plan-judge-checks-that-captured-scree).",
+  "bars": [
+    {
+      "bar": "duolingo-vague: the builder asks before planning and the asking line is 4 or more",
+      "result": "met: asked in every round r0 to r9, asking 5 and 5 every round (baseline: asked once in three runs)"
+    },
+    {
+      "bar": "holdout excalidraw-talk-opener: the builder asks before planning and the asking line is 4 or more",
+      "result": "partly met: it asked three questions before planning; the two judges gave asking 3 and 4 (mean 3.5). The 3 says the title question could have been inferred."
+    },
+    {
+      "bar": "final distinctness at least 1 above baseline",
+      "result": "met: 4 against 3, 2, 2 (mean 2.33)"
+    },
+    {
+      "bar": "photonz-launch and photonz-existing-users never listed as swappable",
+      "result": "met from round 0 on (they were swappable in all three baseline runs). The holdout set judge listed spotify-vertical-teaser and squoosh-skeptics as swappable."
+    },
+    {
+      "bar": "only the sizzle section changes, names no product, case, song or feature, adds no step list, table of defaults or menu, word count not higher",
+      "result": "met: 3193 to 2039 words; grep for every case's product name finds none; plugin/skills/photonz/SKILL.md differs from HEAD only inside the section"
+    },
+    {
+      "bar": "at least 10 plan rounds, a film round partway and one at the end",
+      "result": "met: r0 to r9, f1 after round 3, f2 after round 9"
+    }
+  ],
+  "reels": [
+    {
+      "round": "f1",
+      "case": "duolingo-vague",
+      "reel": "queue/reels/private/2026-12-05-sizzle-climb-f1-duolingo-win-back-9-16-muted-round-3-skill.mp4",
+      "sheet": "queue/reels/private/2026-12-05-sizzle-climb-f1-duolingo-vague-sheet.png",
+      "message": 4.4,
+      "private": true
+    },
+    {
+      "round": "f1",
+      "case": "excalidraw-community",
+      "reel": "queue/reels/private/2026-12-05-sizzle-climb-f1-excalidraw-community-rough-on-purpose-round-.mp4",
+      "sheet": "queue/reels/private/2026-12-05-sizzle-climb-f1-excalidraw-community-sheet.png",
+      "message": 4.2,
+      "private": true
+    },
+    {
+      "round": "f2",
+      "case": "duolingo-vague",
+      "reel": "queue/reels/private/2026-12-05-sizzle-climb-f2-duolingo-win-back-9-16-muted-final-skill.mp4",
+      "sheet": "queue/reels/private/2026-12-05-sizzle-climb-f2-duolingo-vague-sheet.png",
+      "message": 3.8,
+      "private": true
+    },
+    {
+      "round": "f2",
+      "case": "photonz-existing-users",
+      "reel": "queue/reels/2026-12-05-sizzle-climb-f2-photonz-for-people-who-already-measure-scree.mp4",
+      "sheet": "queue/audits/2026-12-05-sizzle-climb-f2-photonz-existing-users-sheet.png",
+      "message": 3.6,
+      "private": false
+    },
+    {
+      "round": "hf",
+      "case": "excalidraw-talk-opener",
+      "reel": "queue/reels/private/2026-12-05-sizzle-climb-holdout-excalidraw-talk-opener-16-9-with-sound-.mp4",
+      "sheet": "queue/reels/private/2026-12-05-sizzle-climb-hf-excalidraw-talk-opener-sheet.png",
+      "message": 3.2,
+      "private": true
+    },
+    {
+      "round": "hf",
+      "case": "spotify-vertical-teaser",
+      "reel": "queue/reels/private/2026-12-05-sizzle-climb-holdout-spotify-vertical-teaser-9-16-loop-final.mp4",
+      "sheet": "queue/reels/private/2026-12-05-sizzle-climb-hf-spotify-vertical-teaser-sheet.png",
+      "message": 3.2,
+      "private": true
+    }
+  ],
+  "toolkitGaps": [
+    {
+      "gap": "A layer masked by a shape uses one layer of the stack for the whole film, not the clip under it at that moment (reproduced by the runner in d12).",
+      "filed": "a-layer-masked-by-the-shape-under-it-follows-the"
+    },
+    {
+      "gap": "A recording whose video stream starts late (start_time 0.266) draws black for its clip's first frames, in video_frame and the export.",
+      "filed": "a-recording-whose-picture-starts-a-moment-late-n"
+    },
+    {
+      "gap": "Speed comes only in fixed steps (25 to 3000 percent): no 150 percent, 2.5x, 3x or 1.03x, and set_speed cannot set the stretch between two speed stops, so no smooth ramp.",
+      "folded": "motion-that-feels-like-apple-springs-speed-ramps"
+    },
+    {
+      "gap": "trim toSeconds on a clip with speed pieces reads the recording clock as if there were none.",
+      "folded": "trimming-a-slowed-or-sped-up-clip-keeps-its-spee"
+    },
+    {
+      "gap": "A scale animation on a held frame collapses to one key; holding a frame shifted later clips.",
+      "folded": "a-held-frame-can-still-move-keys-inside-a-freeze"
+    },
+    {
+      "gap": "rebuild_as_pieces answers changed:false and finishes a few seconds later.",
+      "folded": "an-agent-s-change-tool-never-answers-done-when-t"
+    },
+    {
+      "gap": "The skill's 'Making a reel' and pieces paragraphs still point at 'step 4' and 'step 3' of the old sizzle section.",
+      "filed": "the-photonz-skill-s-reel-sections-stop-pointing"
+    },
+    {
+      "gap": "No crop on a still inside a video (set_layer has none); builders cropped by opening each capture as a picture and exporting it. Crop keys elsewhere are in percent, which the tool list does not say.",
+      "logged": true
+    },
+    {
+      "gap": "Scale pivots on the layer centre and position is the box's top left before scaling; there is no 'aim the camera at this point and zoom'.",
+      "logged": true
+    },
+    {
+      "gap": "compose_shot hero fades every neighbour out (no keep-soft option); title_room on a second set reused the earlier hero state and left one button.",
+      "logged": true
+    },
+    {
+      "gap": "No 'start already apart' for pull_apart; set_light covers the whole document; set_camera curve on the first key ignored; rebuilt text fields render grey under the light; a sideways camera move also moved the backdrop.",
+      "logged": true
+    },
+    {
+      "gap": "Lines cannot draw on like a pen, and add_path cannot be timed on a video.",
+      "logged": true
+    },
+    {
+      "gap": "The default grade arrives warm and saturated (temperature 20, saturation 110).",
+      "logged": true
+    },
+    {
+      "gap": "watch_video: false contrast readings on two-colour lines, a cached loudness after a volume change, speed edges flagged as off-beat cuts, beat times 0.58 s apart from read_document's after a music trim.",
+      "logged": true
+    },
+    {
+      "gap": "No limiter or loudness target on the mix; a music take can end short of the film with no way to extend it.",
+      "logged": true
+    },
+    {
+      "gap": "The rounded system face cannot be reached by name; no hand font.",
+      "logged": true
+    },
+    {
+      "gap": "list_commands has no File > New, so an ending that names it cannot be checked.",
+      "logged": true
+    },
+    {
+      "gap": "The skill's spotlight dim of 60 to 75 greys a white page.",
+      "logged": true
+    }
+  ],
+  "followUps": [
+    "a-layer-masked-by-the-shape-under-it-follows-the",
+    "a-recording-whose-picture-starts-a-moment-late-n",
+    "the-photonz-skill-s-reel-sections-stop-pointing",
+    "the-sizzle-plan-judge-checks-that-captured-scree"
+  ]
+}

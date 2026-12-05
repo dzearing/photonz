@@ -1,0 +1,26 @@
+{
+  "id": "the-photonz-skill-s-reel-sections-stop-pointing",
+  "title": "The Photonz skill's reel sections stop pointing at sizzle steps that no longer exist",
+  "goal": "The sizzle reel section of plugin/skills/photonz/SKILL.md was rewritten on 2026-12-05 and no longer has numbered steps, but two places below it still send the agent to them: \"Making a reel\" (\"step 4 of A sizzle reel above\", about the handover two shots share) and the pieces paragraph (\"step 3 of A sizzle reel\"). An agent following the skill looks for a step that is not there.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 218.75,
+  "status": "pending",
+  "release": "next",
+  "area": "skill",
+  "created": "2026-12-05T12:37:53.540Z",
+  "updated": "2026-12-05T12:37:53.543Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Lines 397 and 470 of plugin/skills/photonz/SKILL.md at the commit that landed the climb. The climb could not touch them: its rule is that only the sizzle section changes. Point them at the named paragraphs instead (\"Handovers carry the story\", \"Pieces, shots and clicks\").",
+  "acceptance": [
+    "grep for 'step [0-9] of \"A sizzle reel\"' in plugin/skills/photonz/SKILL.md finds nothing.",
+    "Each former reference names the paragraph it means, and that paragraph says what the reference relied on."
+  ],
+  "log": [
+    {
+      "t": "2026-12-05T12:37:53.542Z",
+      "note": "created (manual)"
+    }
+  ]
+}

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 4,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T17:25:18.062Z",
-  "updated": "2026-12-05T07:56:02.142Z",
+  "updated": "2026-12-05T12:46:08.010Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04, after an evaluation of Karpathy's autoresearch loop (agent edits one file, locked grader, keep only wins): \"i would like to create some prompts which help to hill climb how the sizzle reel skill plans and paces, and how it works through transitions. Keep in mind, real sizzle reels aren't slideshows - they're interactive walks through a story, a creative representation of a message, something we're conveying. They are unique, creative, not cookie cutter one-size-fits all, so the skill needs to not go through a procedural routing, but identify the ideal conditions to meet the overall goal and messaging, which in itself needs to be distilled from implications, content, and if needed, direction from the user if things are too ambiguous.\" Then, asked whether to file this: \"sure\".\n\nEverything is in queue/climbs/sizzle-reel/ (commits d4b1794ea and d8fb4a00e). README.md explains the tiers and the score, and program.md is the climber's contract.\n\nCaptures for all cases are in ~/.photonz-climb/sizzle-reel/captures/, copied out of /tmp on 2026-12-04. Holdout cases are in ~/.photonz-climb/sizzle-reel/holdout/.\n\nSmoke test (queue/climbs/sizzle-reel/smoke-2026-12-04/README.md):\n- The plan judge scored a real silent-loop plan 4.0 and a planted launch-shape plan 1.17, so it separates good from bad.\n- One judge flaw (points for not asking) was fixed.\n- Today's skill asked nothing on the vague case.\n\nCosts and traps:\n- A plan round is about 25 short subagent sessions and about 10 minutes.\n- Plan judges are noisy model judgements, so never keep a change inside the margin.\n- Film rounds need the probe (see queue/audits/2026-12-03-sizzle-eval/BUILDER.md for how builders share it).\n- If plan scores climb while film message scores do not, stop: the plans are pleasing the judge, not making better films.\n\nRelated:\n- a-sizzle-reel-skill-how-an-agent-plans-paces-and (done) wrote the current recipe. This task may rewrite that section, and the climb's scores decide which wins.\n- The toolkit sections (Making a reel, A demo reel, Type that hits) are out of scope. Gaps there become follow-ups.",
@@ -252,9 +252,33 @@
     {
       "t": "2026-12-05T07:56:02.141Z",
       "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-12-05T09:38:42.486Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T09:39:59.674Z",
+      "note": "Resumed: baseline round b1 was left half done by the first claim (4 plans, duolingo asked 3 questions, squoosh not built). Completing it rather than redoing. A builder that asks is continued by a fresh builder handed its own questions and the person's answers (a resumed subagent would come back in the background, which a claude -p turn cannot wait on). Builders run on the default model; the person, plan judges and set judge on sonnet, the same for every round."
+    },
+    {
+      "t": "2026-12-05T12:46:07.793Z",
+      "note": "Rough edges below the follow-up bar, all from film builders on 2026-12-05 (audit queue/audits/2026-12-05-sizzle-reel-climb.json): no crop on a still inside a video, and crop keys are in percent without saying so; scale pivots on the layer centre and position is the box's top left before scaling, with no aim-and-zoom camera key; compose_shot hero fades every neighbour out and title_room on a second set reused the earlier hero state."
+    },
+    {
+      "t": "2026-12-05T12:46:07.865Z",
+      "note": "More rough edges: no 'start already apart' for pull_apart; set_light covers the whole document; set_camera curve on the first key ignored (ease works); rebuilt text fields render grey under the light; a sideways camera move also moved the solid backdrop; lines cannot draw on like a pen and add_path cannot be timed on a video; the default grade arrives at temperature 20, saturation 110."
+    },
+    {
+      "t": "2026-12-05T12:46:07.936Z",
+      "note": "More rough edges: watch_video reads false contrast on two-colour lines, kept a cached loudness after a volume change, flags speed edges as off-beat cuts, and its beat times sit 0.58 s from read_document's after a music trim; no limiter or loudness target on the mix; a take can end short of the film; the rounded system face cannot be reached by name; list_commands has no File > New; the skill's spotlight dim of 60 to 75 greys a white page."
+    },
+    {
+      "t": "2026-12-05T12:46:08.009Z",
+      "note": "Folded, not filed: fixed speed steps and no ramp between speed stops (motion-that-feels-like-apple-springs-speed-ramps); trim toSeconds on sped clips (trimming-a-slowed-or-sped-up-clip-keeps-its-spee); scale keys on a held frame (a-held-frame-can-still-move-keys-inside-a-freeze); rebuild_as_pieces changed:false (an-agent-s-change-tool-never-answers-done-when-t)."
     }
   ],
-  "started": "2026-12-05T07:55:56.661Z",
+  "started": "2026-12-05T09:38:42.485Z",
   "failures": 0,
   "lastError": {
     "at": "2026-12-05T07:56:02.140Z",
