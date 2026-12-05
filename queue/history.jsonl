@@ -21832,3 +21832,8 @@
 {"t":"2026-12-05T16:37:31.784Z","ev":"task_note","id":"the-music-s-big-moment-arrives-through-a-build-n"}
 {"t":"2026-12-05T16:37:44.382Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-05T16:37:44.454Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 3 full cut made on the opening (31 s, 1080p30), scored 3.2 of 3.5 so not posted; materials, pacing of the timeline beat, 4K and the bar still open (see log)"}
+{"t":"2026-12-05T18:08:31.061Z","ev":"sweep_pass","walks":298,"seconds":5404,"resumed":true,"answered":520,"parts":3,"passed":510,"failed":10,"complete":false,"total":1247,"interrupted":true,"stoppedBy":"sitting"}
+{"t":"2026-12-05T18:08:31.273Z","ev":"task_started","id":"the-checks-on-main-pass-again-the-full-walk-swee","title":"The checks on main pass again: the full walk sweep time limit keeps half again in hand over a real sweep","priority":"p1-high"}
+{"t":"2026-12-05T18:25:41.669Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-05T18:26:39.187Z","ev":"task_note","id":"the-checks-on-main-pass-again-the-full-walk-swee"}
+{"t":"2026-12-05T18:26:39.283Z","ev":"task_done","id":"the-checks-on-main-pass-again-the-full-walk-swee","from":"in_progress","note":"sweep-size.mjs reads a walk's cost from whole sets (sittings pooled, open set ignored): 21.4s a walk, 445 min, cap 63% over a good sweep. Drill all good, docs rewritten, test.sh green, CI 47553273622 Build app bundle green (commit 308bac1a4)."}

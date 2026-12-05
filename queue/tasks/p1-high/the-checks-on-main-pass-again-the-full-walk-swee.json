@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 1,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-05T16:19:34.906Z",
-  "updated": "2026-12-05T16:19:40.924Z",
+  "updated": "2026-12-05T18:26:39.282Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-05 by the reel runner: `node queue/bin/sweep-size-drill.mjs` -> `FAIL ...with at least half again in hand, not a rounding error  1.43` (sweep-size.mjs: seconds a walk 28.01, median of last 10 sweeps; a full sweep 582 minutes = 1247 x 28.01s; headroom 43%). CI run https://github.com/dzearing/photonz/actions/runs/47532592105 (commit bf31d03f1) and the one before it (47530301584) both fail this step. The check is queue/bin/sweep-size-drill.mjs:102, size.capSeconds / good >= 1.5; the cap is walks x BUDGET_SECONDS_PER_WALK (inside a floor and ceiling), so the walks got slower than the budget assumed.",
@@ -26,6 +26,20 @@
     {
       "t": "2026-12-05T16:19:40.923Z",
       "note": "seq 4100 -> 1"
+    },
+    {
+      "t": "2026-12-05T18:08:31.268Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T18:26:39.185Z",
+      "note": "Reproduced: at claim time the headroom line had flipped to passing (a new sitting record moved the median from 28.0s to 23.1s) and the drill failed on the docs instead (580 vs 480 minutes). Root cause: since whole-set runs take 90 minute sittings, each sitting is one history record covering a different stretch of the set (first sitting = slow Ask walks, 30.5s; 2026-12-05 16:18 sitting 91.6s; later ones about 16s), and the median of single records followed whichever stretch ran last. Chose pooling each set's parts (resumed records) into one sweep and counting a set only once closed, over raising the budget again, because raising the budget would leave the number swinging and the docs check flipping with every sitting. Whole sets run at about 21s a walk: 445 minutes, 35s budget, 63 per cent headroom, a wedged probe stopped after 242 of 1247 walks. Drill gained the December sittings as a case. Scripts/test.sh exit 0; CI run 47553273622 Build app bundle job green including the sweep size step."
+    },
+    {
+      "t": "2026-12-05T18:26:39.279Z",
+      "note": "sweep-size.mjs reads a walk's cost from whole sets (sittings pooled, open set ignored): 21.4s a walk, 445 min, cap 63% over a good sweep. Drill all good, docs rewritten, test.sh green, CI 47553273622 Build app bundle green (commit 308bac1a4)."
     }
-  ]
+  ],
+  "started": "2026-12-05T18:08:31.267Z",
+  "completed": "2026-12-05T18:26:39.281Z"
 }
