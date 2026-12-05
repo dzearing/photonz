@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-05T14:46:58.328Z",
+  "updated": "2026-12-05T16:37:31.708Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -189,6 +189,10 @@
     {
       "t": "2026-12-05T14:46:58.327Z",
       "note": "Correction to my point (2) above: tested 2026-12-05, a group zoomed 200% and aimed by position keys, turned 25 degrees about the select button, kept the button within 2 px. The turn pivot DOES follow the group's zoom and position; the nested rig is not needed. The blank frames I blamed on it were the near-camera cull (point 3)."
+    },
+    {
+      "t": "2026-12-05T16:37:31.707Z",
+      "note": "From the Photonz reel take 3 (2026-12-05): (1) compose_shot macro right before click_it on another piece leaves the pressed button out of focus and its words gone (macro on '220 pt' then click_it Save Changes); click_it alone keeps it sharp. (2) click_it at 0.05 s into a set answers changed:false; give it about 1 s of lead. (3) compose_shot spotlight on a tall narrow panel (the Title inspector) leaves two thirds of the frame dark and empty; macro on a stem lane (hero on one waveform row) frames a lone thin line: neither is a hero shot. (4) A whole-set capture of a wide thin strip (the timeline) is better as a cropped still at about 1x, tipped back and skimmed, than as pieces. (5) A backdrop shape added before the clips lands on a track above them and hides them; add it, then add_track_below V1 and move_clip it there (the skill says so, but only in passing). (6) add_title has no lengthSeconds (4 s) and trim toSeconds is on the clip's own clock, so a still moved to 19.6 and trimmed toSeconds 27.4 ran to 47 s."
     }
   ],
   "source": "user",

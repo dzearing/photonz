@@ -1,0 +1,38 @@
+{
+  "reel": "The Photonz reel, take 3: the full cut on the user's opening",
+  "length": "31 s, 1920 x 1080, 30 fps",
+  "status": "Not posted. Scored 3.2 against the 3.5 bar (materials 2.5), and the user's note of 2026-12-04 says no take is posted until it clears the bar. The file is ~/Movies/Photonz Sizzle Masters/photonz-reel-3/photonz-reel-take3-1080p30.mp4, the edit reel.photonz beside it.",
+  "understanding": {
+    "who": "A Mac person who has never seen Photonz, on the homepage or a launch post, sound on.",
+    "message": "Photonz is one polished Mac editor that builds itself around you and then does the jobs you do: titles that move, screens measured, music scored to the cut.",
+    "implied": "It must feel like a built-in Mac app (the user's own bar in CLAUDE.md), so the look is premium and precise; launch form with a withheld reveal is right because the audience has not seen it."
+  },
+  "idea": "The app assembles itself (the user's storyboard of 2026-12-05), and then each thing it is built for happens for real: the words on its canvas come alive, a press measures a screen, the music under the film is the music on its timeline.",
+  "features": [
+    {"feature": "Titles that move", "why": "The canvas in the finished editor already holds 'Built to move'; cutting to the same words live, full frame, on a moving Aurora is the cleanest proof that the app makes motion titles, and it is rendered at full size so it is sharp."},
+    {"feature": "Redlines (measure and mark up a screen)", "why": "The user's main use of the app (redlining UX screenshots); the rebuilt settings form with its measurement chips is crisp at any size and gives a real control to press."},
+    {"feature": "Music with stems, scored to the edit", "why": "The reel's own score is made by Photonz; showing its timeline with Drop and Outro sections and the Drums, Bass and Chords lanes ties what you hear to the app."}
+  ],
+  "opening": "Frame 1 is the lone grey circle of the user's storyboard, unchanged from the posted opening.",
+  "endCard": "A flat wordmark 'Photonz' (semibold, tracked in, one colour) revealed by blur and a soft blue light that drifts behind it, the line 'Edit anything that moves.' 0.45 s later; 3.6 s, drums taken out under it so it breathes.",
+  "beats": [
+    {"seconds": "0.0-10.0", "shows": "The posted opening, untouched: circle, blue arrow, the bar stretching with its tools, the plane, three waves of panels and their rows, the finished editor with 'Built to move' on its canvas.", "moves": "As posted.", "camera": "Flies throughout and settles on a three-quarter view.", "words": "none", "handover": "Match cut on the words: the canvas's 'Built to move' becomes the same words full frame, live. Reason: the thing the app was just showing is what it makes.", "why": "The user's storyboard."},
+    {"seconds": "10.0-14.0", "shows": "A real Photonz title page, 'Built to move', on a live Aurora background, made with add_title and restyled punchy.", "moves": "The headline rises and un-blurs in (the title's own entrance), the Aurora drifts.", "camera": "none: the title moves itself", "words": "Built to move", "handover": "Plain cut on the music's bar into the settings form: a new job for the app.", "why": "Titles that move, shown moving rather than described."},
+    {"seconds": "14.0-19.6", "shows": "The settings form with its redline chips (Gap 12 pt, 44 pt, 220 pt, 124 by 30 pt), rebuilt as pieces, lit by the scene light, the window in the Glass finish.", "moves": "Click It: the pointer flies in and presses Save Changes; the button lifts and pops (sharp, in focus).", "camera": "Push from the whole window to the button for the press, then Compose Shot flat lay: the window swings down to a low angle with the light raking its glass edge.", "words": "Every gap, measured. (18.1-19.6 s, top left, over dark only)", "handover": "Cut on the action's end to the timeline at a similar low angle: the same tilt carries across.", "why": "Redlining is the user's own main use."},
+    {"seconds": "19.6-27.4", "shows": "The real timeline of Photonz with a made score on it: the transport, the music clip with Drop and Outro, the Drums, Bass and Chords lanes, cropped from a capture and shown at about 1x so it is sharp.", "moves": "none on the pieces; a soft violet light drifts under the strip.", "camera": "Skims the strip at a low angle from its left end (the stem names) to the Outro, tip 20 to 9 degrees, swing -9 to 5.", "words": "Music, scored to the cut.", "handover": "Cut on the music's outro into the end card: the drums drop out as the wordmark arrives.", "why": "Ties the sound of the film to the app that made it."},
+    {"seconds": "27.4-31.0", "shows": "The end card.", "moves": "Wordmark un-blurs and settles 106 to 100 percent, then drifts to 98; the line fades in after it; the light drifts left to right.", "camera": "none", "words": "Photonz / Edit anything that moves.", "handover": "End.", "why": "The name and one line, 3.6 s."}
+  ],
+  "music": "make_music, 31 s, peakSeconds 6.9, 7 takes; take 5 chosen for its quiet open (-33 dB), steady build, hit at 7.0 s, a breath at 8 to 10 s and a lift into the features at 10.5 s; placed whole with place_music take 5 seconds 31 peakSeconds 6.9; gain -4 dB; level line: down 4 dB through the end of the build, -10 dB just before the hit, +1 at 6.98 s (lift 3.2 dB on the reveal by watch_video), +4 dB eased in from 9 to 10.4 s so the lift builds rather than jumps; drums stem out at 27.45 s under the end card.",
+  "review": {
+    "watch_video": "No blanks, no hitches, -14.4 LUFS, peak -4.6 dB, lifts 3.2 dB on the reveal at 7.0 s, rings out. Still says no hit lands on the reveal (its onset detector; the K-weighted momentary loudness climbs from -19 to -12 LUFS in 0.3 s at 7.0 s). Every line on screen 1.4 s or more, contrast 7 to 19.6.",
+    "as a viewer": "An editor builds itself, then makes a title move, measures a form with a press, and shows the music it scored; ends on Photonz. Matches the message.",
+    "scores": {"pointer": 3.5, "camera and tilt": 4, "depth of field": 3, "light": 3, "materials": 2.5, "button press": 3.5, "spring timing": 3.5, "set dressed with light (no props)": 3, "clean UI": 3, "pacing": 3, "type": 3.5, "average": 3.2},
+    "under the bar": "Materials 2.5 (only the redline window has the glass finish; the opening's plates are flat grey) and pacing 3 (the timeline skim holds one framing for 7.8 s). Average 3.2 against 3.5, so not posted."
+  },
+  "novel per shot": [
+    "The opening: the user's own build, piece by piece from one circle, never shown in a launch film we have studied.",
+    "The title: a match cut from words on the app's own canvas to the same words made live, so the app's output becomes the film.",
+    "The redline: the press on a real control of a rebuilt screen, then the screen dropping to a lit glass flat lay.",
+    "The music: the timeline of the score you are hearing, skimmed at a low angle."
+  ]
+}

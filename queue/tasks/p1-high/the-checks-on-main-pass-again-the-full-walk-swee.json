@@ -1,0 +1,31 @@
+{
+  "id": "the-checks-on-main-pass-again-the-full-walk-swee",
+  "title": "The checks on main pass again: the full walk sweep time limit keeps half again in hand over a real sweep",
+  "goal": "The automatic checks on main have failed since 2026-12-05 because walks now take about 28 seconds each on average, so the time limit on a full walk check leaves only 43 per cent spare instead of the 50 per cent it promises. Raise the limit (or its per-walk budget) so it again has half again in hand, and the checks go green.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 1,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-05T16:19:34.906Z",
+  "updated": "2026-12-05T16:19:40.924Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-05 by the reel runner: `node queue/bin/sweep-size-drill.mjs` -> `FAIL ...with at least half again in hand, not a rounding error  1.43` (sweep-size.mjs: seconds a walk 28.01, median of last 10 sweeps; a full sweep 582 minutes = 1247 x 28.01s; headroom 43%). CI run https://github.com/dzearing/photonz/actions/runs/47532592105 (commit bf31d03f1) and the one before it (47530301584) both fail this step. The check is queue/bin/sweep-size-drill.mjs:102, size.capSeconds / good >= 1.5; the cap is walks x BUDGET_SECONDS_PER_WALK (inside a floor and ceiling), so the walks got slower than the budget assumed.",
+  "acceptance": [
+    "node queue/bin/sweep-size-drill.mjs prints no FAIL",
+    "The Build app bundle job on main passes its sweep size step",
+    "The limit still stops a probe that launches and never drives well inside the run"
+  ],
+  "log": [
+    {
+      "t": "2026-12-05T16:19:34.908Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-05T16:19:40.923Z",
+      "note": "seq 4100 -> 1"
+    }
+  ]
+}

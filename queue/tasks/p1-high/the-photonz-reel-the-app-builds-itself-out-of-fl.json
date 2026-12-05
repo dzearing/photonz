@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-05T14:47:38.725Z",
+  "updated": "2026-12-05T16:37:44.453Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -116,8 +116,20 @@
     {
       "t": "2026-12-05T14:47:38.724Z",
       "note": "Opening built to the user's storyboard and posted as a sample for review first, as the note asked; the full reel (features, end card, 4K, the 3.5 bar) is still open"
+    },
+    {
+      "t": "2026-12-05T16:18:39.944Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T16:37:44.380Z",
+      "note": "Take 3, the full cut on the user's opening, made and NOT posted (scored 3.2 against the 3.5 bar; the user's note of 2026-12-04 says no take is posted until it clears). 31 s, 1080p30, on probe 0.27.0 at main bf31d03f1, through the agent tools only: the posted opening (0-10 s, untouched) -> match cut to a real live title 'Built to move' on Aurora (add_title Launch, punchy, 10-14 s) -> the settings form rebuilt as pieces, lit by the scene light, in the Glass finish, Click It on Save Changes then Compose Shot flat lay (14-19.6 s, label 'Every gap, measured.') -> the real timeline with the score's Drop/Outro and Drums/Bass/Chords lanes, cropped in the app at about 1x and skimmed at a low angle with a violet light under it (19.6-27.4 s, label 'Music, scored to the cut.') -> flat semibold wordmark 'Photonz' and 'Edit anything that moves.' revealed by blur and a drifting light, drums out under it (27.4-31 s). Music: make_music take 5 of 7 (quiet open, hit at 7.0, lift at 10.5, real ending), gain -4, pre-hit dip, lift eased in. watch_video: no blanks, no hitches, -14.4 LUFS, lifts 3.2 dB on the reveal, rings out, every line 1.4 s or more on screen. Scores: pointer 3.5, camera 4, depth 3, light 3, materials 2.5, press 3.5, springs 3.5, set by light 3, clean UI 3, pacing 3, type 3.5 = 3.2. Files: ~/Movies/Photonz Sizzle Masters/photonz-reel-3 (photonz-reel-take3-1080p30.mp4, reel.photonz, features.photonz, scripts/), storyboard queue/audits/2026-12-05-photonz-reel-take3.storyboard.json, sheet queue/audits/2026-12-05-photonz-reel-take3-sheet.png. Pictures looked at: the 16-frame sheet and full frames at 5.5 (redline flat lay with the glass edge lit down its right side and the sheen at its top), 21, 25 (timeline with the light under it), 27.6 to 30.9 (wordmark blurred in, then crisp). Chose a live title over a pieces press on the Title inspector because the press framed a narrow panel in a two-thirds empty frame (sheet-d). Chose a cropped still of the timeline over rebuilt stems because hero on a stem lane framed one thin line (sheet-a). Still open: materials (glass on the opening's window and plates), the timeline beat holds one framing 7.8 s (cut it in two: a close skim on the stem names, then the Drop marker), 4K (a-finished-edit-goes-out-at-4k-changing-a-video, pending), the 3.5 bar. Gaps folded: take swap re-cuts the music to an auto peak (trying-another-music-take-keeps-the-volume-and-f, acceptance added), hit detector vs loudness (the-music-s-big-moment-arrives-through-a-build-n), six build notes (a-sizzle-reel-skill-how-an-agent-plans-paces-and). Filed the red main check as the-checks-on-main-pass-again-the-full-walk-swee (p1)."
+    },
+    {
+      "t": "2026-12-05T16:37:44.452Z",
+      "note": "Take 3 full cut made on the opening (31 s, 1080p30), scored 3.2 of 3.5 so not posted; materials, pacing of the timeline beat, 4K and the bar still open (see log)"
     }
   ],
-  "started": "2026-12-05T14:24:04.785Z",
+  "started": "2026-12-05T16:18:39.943Z",
   "walks": []
 }
