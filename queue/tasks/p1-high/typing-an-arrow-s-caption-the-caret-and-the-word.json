@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 1,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-05T19:31:20.087Z",
-  "updated": "2026-12-05T19:31:24.084Z",
+  "updated": "2026-12-06T00:24:13.322Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-05: 'when I use arrow and type a caption in the pill, the cursor doesnt show in the right spot, or the text overlays the icon. it doesn't render as expected as we type.'\n\nREPRODUCED in the probe at Next defaults (walk saved as queue/audits/2026-12-05-caption-icon-repro-walk.json, on Tests/PhotonzRenderTests/Fixtures/settings-pane-2x.png at 134%): arrow 1 typed 'Save it' on the plain Solid pill read fine letter by letter. Picking Marker Warning on it and then drawing arrow 2 carries the warning icon to the new arrow, and its EMPTY field draws the hint 'Caption, Esc to skip' straight over the icon (2026-12-05-caption-icon-repro-empty.png). Once letters are typed the words moved clear of the icon (2026-12-05-caption-icon-repro-typing.png), so the overlap seen was the empty state; the user may also see it at other moments not yet tried (re-edit, Backspace to empty, multi-line, other markers or zooms).\n\nNOT confirmed: the caret position. Walk snapshots never caught the blinking insertion point, so 'the cursor doesn't show in the right spot' is unmeasured. Measure the insertion point rect directly.\n\nSuspect (confirmed for the hint, unconfirmed for the caret): Sources/Photonz/CanvasTextEditing.swift layoutCaptionEditor (around line 415). For an empty draft the leading inset is the plain padding `inset`, not CaptionMetrics.textInset, so it ignores annotation.captionLeadWidth (Sources/PhotonzCore/ChipStyle.swift:792), and the empty pill width `hint + 2 * captionPadding + 4` also leaves the lead width out, while the bubble behind it (CaptionPillView, ChipRasterizer) draws the marker at the front. The caret in an empty field sits at that same inset, so it is likely inside the icon too. textInset for non-empty text does add captionLeadWidth/2 (Sources/PhotonzRender/CaptionMetrics.swift:75-86), which is why typed letters cleared the icon. Check the Backspace-to-empty and re-edit paths go through the same branch.\n\nTraps: the Return/multi-line handling in that method was tuned carefully (comments around the draft vs committed text question); do not regress the 'bare Return does not resize the bubble' behaviour. Related, not the same: caption-look-follows-the-arrow-walk (look repaints while typing, 2026-11-21).",
@@ -29,6 +29,35 @@
     {
       "t": "2026-12-05T19:31:24.083Z",
       "note": "seq 4100 -> 1"
+    },
+    {
+      "t": "2026-12-05T23:20:03.452Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-05T23:45:58.566Z",
+      "note": "Reproduced in the probe (walk from queue/audits repro + describes): on the Warning chip the empty field's caret sat 7.4 pt in, inside the icon, and the hint drew over it. Typed letters measured fine (caret followed the committed words, e.g. 'Save it' caret 105.6 in of 117.9). Cause confirmed: the empty branch of layoutCaptionEditor used the bare padding and a hint width without the marker's room. Fix: CaptionMetrics.draftInset / hintPillSize / markerBox / nextLetterX (tested in CaptionMarkerDraftTests), new expectCaption caret claim 'at the next letter'. Review before building: a person typing on a marked chip expects the cursor after the icon like any labelled badge (Figma/Keynote); nothing in the mock conflicts. Chose padding + marker + the box's 2 pt inset for the empty field over the bare padding because that is where a long caption's first letter lands (within its side bearing, <=1.5 pt)."
+    },
+    {
+      "t": "2026-12-05T23:45:58.653Z",
+      "note": "owns these walks: caption-caret-clears-the-marker-walk"
+    },
+    {
+      "t": "2026-12-06T00:24:13.151Z",
+      "note": "Measured after the fix (caption-caret-clears-the-marker-walk, Next defaults, 39 expectCaption checkpoints): caret within 0.3 pt of where the committed chip draws the next letter at every one: empty field, each of the first letters, Backspace to empty, bare Return, second line, re-edit selected and at its end; markers None/Accent on Solid, Paper, Spec badge, Two-tone, and Error, Warning, Done, Info; zoom 67% and 100%. Never inside the marker box. Walk failed on the old layout (step 11: caret 7.4 in vs 10.9). Second cause found and fixed: AppKit floors NSTextView.textContainerOrigin to whole view points, so typed words were up to 1.4 doc pt left of the committed label; InlineTextView overrides it for caption fields. Before vs after Cmd-Return captures: words on the same pixel at both zooms (best shift 0-1 px at 2x). 17 neighbouring caption/chip walks green; Scripts/test.sh green. Looked at both contact sheets: before shows the hint over the triangle, after shows every empty and typed state clear of the icon/accent."
+    },
+    {
+      "t": "2026-12-06T00:24:13.231Z",
+      "note": "left rough: a short caption on a min-width badge re-centres its words on every keystroke (half a letter left each time); that is where the label lands, by design, and did not earn a task. Text-block (non-caption) fields likely share the AppKit origin rounding; not reproduced, so not filed."
+    },
+    {
+      "t": "2026-12-06T00:24:13.320Z",
+      "note": "Empty caption field's hint and caret now start after the chip's marker (CaptionMetrics.draftInset/hintPillSize/markerBox), and the caption field no longer rounds its text origin, so typed words sit exactly where they commit. Measured by the new caption-caret-clears-the-marker-walk (39 caret checkpoints, every marker, 4 chip styles, 2 zooms; failed before the fix), CaptionMarkerDraftTests, 17 caption walks and Scripts/test.sh green. Audit queue/audits/2026-12-05-typing-an-arrow-s-caption-the-caret-and-the-word.json. Commit 49f090f13."
     }
-  ]
+  ],
+  "started": "2026-12-05T23:20:03.451Z",
+  "walks": [
+    "caption-caret-clears-the-marker-walk"
+  ],
+  "completed": "2026-12-06T00:24:13.321Z"
 }
