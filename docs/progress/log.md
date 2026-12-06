@@ -24111,3 +24111,10 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - New: `VideoWatch.levelJumps` (`MusicLevelJump.swift`) and a `watch_video` problem line for a level line that turns a layer's every sounding part up 6 dB within 150 ms; skill Sound section says never to fake a hit that way.
 - New: `Scripts/music-model/arrival.py` (+ `test_arrival.py`, `arrival_study.py`). Real drops jump 4 to 40 LU (26 library cues, median 10); generated 1 to 6. Generator unchanged; its hits stand 0 to 3 LU over their build (references 6.5), which is the shape work stopped on 2026-12-04.
 - Listen round "The hit: the music's own, or the volume turned up" posted (append). Next: the user's votes.
+
+## 2026-12-06: music in depth, pass 2 (music-and-sound-in-depth-dozens-of-sub-genres-an)
+
+- The user's two Listen notes answered. "Not in any way low drones" was on the REFERENCE side: that cue sits at 490 Hz. "Down an octave" on abstract piano: takes sat at 371 to 436 Hz, and the master was lifting low takes toward a 393 Hz reference. New `Scripts/music-model/register.py` (where the notes sit; share over 1 kHz). depth.py leaves out references over 283 Hz for words asking low; compose ranks such takes 8 down an octave over 200 Hz. Fresh requests: piano 393 -> 205 Hz, drones 75 to 129 Hz against references 65 to 118. Words alone moved nothing.
+- Genre picker preview: a play button per entry makes a 10 s take once (no stems), caches 16, plays it (`MusicGenrePreview`, `MusicGenrePreviewPlayer`). Walk waitFor `musicPreview`.
+- Layers: Make Music's Place row (Replace Music, Add as Layer); `layer` on make_music and place_music. `Scripts/playtest/music-layers-walk.json`.
+- Listen round "Your notes: abstract piano an octave down, real low drones" (3 pairs). Next: the user's grades on the 48 entry round; tonal balance outliers (forest, wind) if the ear says so.

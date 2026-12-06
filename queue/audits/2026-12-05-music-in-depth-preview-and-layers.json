@@ -1,0 +1,28 @@
+{
+  "feature": "Music in depth: your two notes, hearing a genre first, and music in layers",
+  "epic": "video-sizzle",
+  "summary": "Abstract piano now sits an octave lower and quieter on top, and Low drones is matched to real low drones. In the Genre picker every entry has a play button that makes and plays a short taste. Make Music can add a take as a layer, so a beach plays under a piano on its own track.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default, the music model set up in Settings > Music. Open any video. Pictures are from the walks make-music-genre-menu-walk and music-layers-walk, real captures of the probe window.",
+  "switched": {},
+  "try": [
+    { "do": "Choose Sequence > Make Music, click Genre, pick Piano on the left.", "shot": "2026-12-05-music-depth-preview-making.png" },
+    { "do": "Click the play button at the right of Abstract piano and wait for the spinner to turn into a stop button.", "shot": "2026-12-05-music-depth-preview-playing.png" },
+    { "do": "Click it again to stop, then pick Abstract piano and click Make." },
+    { "do": "Open Genre again, choose Soundscapes > Beach and waves, set Place to Add as Layer, and click Make More.", "shot": "2026-12-05-music-depth-place-row.png" },
+    { "do": "Play the edit: the piano and the beach play together; select either clip and change its Volume in the panel.", "shot": "2026-12-05-music-depth-layers.png" },
+    { "do": "On the Listen page, play the round 'Your notes: abstract piano an octave down, real low drones'." }
+  ],
+  "evaluate": [
+    "Does the new abstract piano sound an octave down and less distracting, as you asked?",
+    "Does the new low drones reference, and the take beside it, sound like low drones now?",
+    "Is a spinner of a few seconds, the first time you preview an entry, acceptable before it plays?",
+    "Is a Place row in the sheet (Replace Music, Add as Layer) the right way to stack a bed under music, or would you rather drag a take from the takes list onto a track?"
+  ],
+  "rough": [
+    "The first preview of an entry waits for the music model to start and make 10 s (about 10 to 30 s with the model cold, a few seconds warm); after that it is instant from a cache of the last 16.",
+    "Abstract piano took two changes to go down: new words alone moved nothing (fresh takes still 371 to 436 Hz); the lever was leaving a 393 Hz reference out of the master's tonal balance, which had been lifting low takes back up.",
+    "Every reference is still one or two YouTube uploads found by search, not library masters; the low drones set is now four cues, abstract piano three.",
+    "A bed placed as music still shows bar numbers and a Groove section on its clip, though it has no beat; left in this task's log.",
+    "No mock covers the Genre picker or the Make Music sheet."
+  ]
+}
