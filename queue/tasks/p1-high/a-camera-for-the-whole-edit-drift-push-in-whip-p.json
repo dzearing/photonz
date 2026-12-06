@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 9.5,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.172Z",
-  "updated": "2026-12-06T10:40:28.755Z",
+  "updated": "2026-12-06T10:42:43.817Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
@@ -145,6 +145,10 @@
     {
       "t": "2026-12-06T10:40:28.754Z",
       "note": "Left rough, not filed (below the follow-up bar): the light still shares the Camera row's Curve; Push In aims at the frame's middle, not at a hero layer, and focus does not follow a layer (both are keyable now, so a reel can key them by hand); the arriving title is sharp on the exact cut frame because it starts on the cut. Checked: set_camera's ease applies to the first key (CameraMovesTests agent asks) and keys within 20 ms share one diamond, moved and deleted whole."
+    },
+    {
+      "t": "2026-12-06T10:42:43.815Z",
+      "note": "Shipped in 09dd39d53: camera keys zoom, roll, tip, swing, focus, blur; one-step Drift, Push In, Pull Out, Whip L/R/U/D, Orbit, Shake (View > Add Camera Move, Camera row and diamond menus, canvas menu, set_camera move/duration/shutter); camera shutter smear in playback and export; Auto Bezier ease; diamonds within 20 ms move and delete whole. Measured: drift 10.3 px/s, no still or stepping frame; 0.25 s whip changes every frame, one smear; Auto Bezier path never under 62% of mean speed (eased stalls to 1-2%). Walks: camera-moves-reel-walk, camera-move-menu-walk. Four reels added. Springs wait on motion-that-feels-like-apple-springs-speed-ramps (logged there). Correction to the commit's perf line: the smear is skipped where the camera barely moves (a drift or push reads unsmeared, tested), the tenth-of-a-frame figure is the whip jump clamp, not that threshold."
     }
   ],
   "started": "2026-12-06T09:12:00.414Z",
@@ -154,5 +158,6 @@
     "camera-keys-row-walk",
     "camera-keys-ease-walk",
     "camera-settings-on-the-frame-walk"
-  ]
+  ],
+  "completed": "2026-12-06T10:42:43.816Z"
 }
