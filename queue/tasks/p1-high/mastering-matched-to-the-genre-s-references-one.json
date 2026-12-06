@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 70,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T02:43:36.848Z",
-  "updated": "2026-12-05T14:20:36.708Z",
+  "updated": "2026-12-06T06:18:02.691Z",
   "deps": [
     "music-comes-as-stems-drums-bass-chords-lead-and"
   ],
@@ -83,8 +83,45 @@
     {
       "t": "2026-12-05T14:20:36.707Z",
       "note": "seq 90 -> 70"
+    },
+    {
+      "t": "2026-12-06T05:31:15.857Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T06:18:02.128Z",
+      "note": "Reproduced the open gap first (stems re-split with split.Splitter into /tmp/mast1, master.master(y, parts=...)): energetic 1.0, epic 1.1, fun 1.6 LU short, exactly as logged 2026-12-04. Binding: punch floor (energetic, fun) and RISE_KEEP (epic)."
+    },
+    {
+      "t": "2026-12-06T06:18:02.208Z",
+      "note": "Built (a79d13eb2): master.clip_peaks, a 4x oversampled tanh clipper in front of the limiter (master_four clip=). SHAPE_RUNGS is one ladder (caps, release, clip): clip 3, clip 4.5 on the master alone (limiter re-run only, no split), then the four stem rungs each with clip 4.5, then clip 6. Pairs run two at a time and stop at the first pair that lands; stems split only when a stem rung is reached; a take with no stems (mono, preview) still gets the clip rungs. Rungs also refuse a hit taken under HIT_KEEP 1.5 (= shape.HIT_DB) and any lurch the take's own master did not have (shape.clarity)."
+    },
+    {
+      "t": "2026-12-06T06:18:02.286Z",
+      "note": "After, 13 genre set from stems (sets/clip-1/old vs new, production.py match/bars/compare): all four 13/13 (10/13); energetic 0.2, epic 0.2, fun 0.0 short; punch inside refs 13/13 (11); shape checks identical per genre (125/125); air and topFlat unchanged. Five genres now need no stem shaped. test_master 30 checks, test_produce, test_shape, test_coherence, test_stems pass; Scripts/test.sh green (two earlier runs each hit one unrelated Swift timing flake: ClipboardPictureTests 0.074<0.05 s, and the text flipping budget owned by the-text-flipping-frame-budget-passes-alone-and)."
+    },
+    {
+      "t": "2026-12-06T06:18:02.367Z",
+      "note": "Chose a clipper before the limiter over a program-dependent limiter release (the next try this log named) because the gap was the punch floor and the hit, not the release: clipping 4.5 dB of true peak changed a take 26 to 33 dB under it against 13 to 19 dB for drum stem shaping, and kept more punch. Chose to cap the usual clip at 4.5 and put 6 dB last because 6 dB changes a take 22 to 27 dB under it; only fun reaches it (clip alone took its hit 1.5 -> 1.4, every stem rung made its entrance into the build a 4.1 dB lurch)."
+    },
+    {
+      "t": "2026-12-06T06:18:02.445Z",
+      "note": "Listen: a 5 pair round (old vs new: energetic, epic, fun, electronic, dark epic) was refused by listen.mjs as too close to hear (curves <=1.5 dB, bands <=0.3 dB); not forced, since the 13 pair mastering round is still unheard. The refused round still rewrote pairs.json's current round (put back by hand): filed a-listen-round-whose-every-pair-is-refused-leave (p2). Acceptance item 5: pairs for 13 genres are up; no vote shows a per-part stage missed, so none is brought back; a vote that does becomes the user's task."
+    },
+    {
+      "t": "2026-12-06T06:18:02.522Z",
+      "note": "left rough (no task): a 60 s epic masters in 13 s against 10 s (it reaches the fifth rung); every other short genre got quicker. Mastering is seconds next to the model's sampling, so it does not clear the bar."
+    },
+    {
+      "t": "2026-12-06T06:18:02.601Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-06T06:18:02.689Z",
+      "note": "All 13 sizzle genres now match their references' tone, dynamics, width and loudness (13/13, was 10/13; was 0/13 before this task): a clipper in front of the limiter (master.clip_peaks, one ladder with the stem shaping) brought energetic, epic and fun to their loudness inside their punch, hit and lurch bars. a79d13eb2; measured with production.py match/bars/compare on sets/clip-1; test_master 30 checks, Scripts/test.sh green. Audit queue/audits/2026-12-06-mastering-loud-genres-clipper.json."
     }
   ],
-  "started": "2026-12-03T04:10:22.938Z",
-  "walks": []
+  "started": "2026-12-06T05:31:15.856Z",
+  "walks": [],
+  "completed": "2026-12-06T06:18:02.690Z"
 }

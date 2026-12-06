@@ -1,0 +1,27 @@
+{
+  "id": "a-listen-round-whose-every-pair-is-refused-leave",
+  "title": "A Listen round whose every pair is refused leaves the Listen page as it was",
+  "goal": "When every pair of a new listening round is turned away as too close to hear, nothing should change on the Listen page. Today the empty round's name still becomes the page's current round, and without --append the rounds already waiting for the user would be moved off the page with nothing put up in their place.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 258.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-06T06:17:33.085Z",
+  "updated": "2026-12-06T06:17:33.088Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-06: node queue/bin/listen.mjs round ~/Library/Caches/photonz-music-quality/sets/clip-1/round.json --task mastering-matched-to-the-genre-s-references-one --append printed five 'refused clip-...: the sides never part by 3 dB ... too close to hear' lines and '0 pairs up on the Listen page', yet pairs.json's top-level round/task/made became the empty round's and rounds{} gained its entry (put back by hand). Code: queue/bin/listen.mjs ~line 189 onward writes PAIRS (and without --append moves every other round's pairs to RETIRED) regardless of pairs.length. Fix: return before the write when pairs.length === 0.",
+  "acceptance": [
+    "listen.mjs round (and make) with every pair refused writes nothing to queue/listening/pairs.json or retired.json and says so",
+    "A round with at least one pair kept behaves as today",
+    "A drill or test covers both cases"
+  ],
+  "log": [
+    {
+      "t": "2026-12-06T06:17:33.087Z",
+      "note": "created (manual)"
+    }
+  ]
+}
