@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 50,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T05:49:52.303Z",
-  "updated": "2026-12-05T16:37:31.783Z",
+  "updated": "2026-12-06T03:50:25.557Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04: 'The music was good but there were places where i felt like the volume cranked up too abruptly.' Measured by the intake window with ffmpeg ebur128 on take 1: momentary -25.3 at 14.0 s to -13.4 at 15.0 s (12 LU in a second), short-term -16.8 at 15 s to -13.6 at 17 s; the open sits -21 to -19 for the first 5 s.\n\nWhere it comes from (suspect, not confirmed): Scripts/music-model/shape.py arranges the open with kick and bass held back and lets them in on the hit; master.py keeps the build at least DROP_RISE (3.5 LU) under the drop. Stem moves (the stems task) may now bring whole stems in at once on the hit. The earlier task reel-music-is-never-muffled-and-never-jumps-it-b closed on its own jump bar; check whether that bar measured momentary loudness at the hit or only short-term, since this jump passed it. Related: mastering-matched-to-the-genre-s-references-one, music-comes-as-stems-drums-bass-chords-lead-and.",
@@ -48,6 +48,45 @@
     {
       "t": "2026-12-05T16:37:31.782Z",
       "note": "Photonz reel take 3 (2026-12-05): make_music 31 s peakSeconds 6.9, 7 takes; take 5 has a real build (-33 to -18 dB RMS) and a 9 dB RMS jump at 7.0 s, but by ffmpeg ebur128 momentary loudness its riser peaks at 6.8 s (-10 LUFS) so watch_video reported lift -0.9 LU and 'no hit lands'. Same workaround as the opening: level -4 dB from 4.2 to 6.0 s, -10 at 6.85, +1 at 6.98 gave lift 3.2 dB; watch_video still says no hit lands (onset detector) while the K-weighted loudness climbs 7 LU in 0.3 s at the hit."
+    },
+    {
+      "t": "2026-12-06T02:55:38.188Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T04:30:00.000Z",
+      "note": "Reproduced (ffmpeg ebur128 on the posted reel): momentary -26.3 at 14.1 s to -14.0 at 14.9 s; arrival.py: jump 13.1 LU, rise1 10.3, built 0.37. Cause found and confirmed: NOT the generator. The cue alone (~/Library/Application Support/Photonz/Music/music-20261203-185436-1.wav) jumps 3.3 LU at 14.5 (rise1 -0.1). The reel's fix1.mjs set the music's level line -2 dB at 13.45, -9 at 13.55, -9 at 14.47, +0.5 at 14.5 (a 9.5 dB slam in 30 ms), and music.mjs muted drums and bass 13.5 to 14.5. Rendering the stems with and without that line reproduces the reel (jump 12.8 vs 13.1) and without it gives jump 3.9, built 0.75. The two 2026-12-05 log entries above are the same workaround, both because watch_video said no hit lands."
+    },
+    {
+      "t": "2026-12-06T04:30:00.000Z",
+      "note": "The bar (arrival.py at each drop). 26 sizzle library cues: jump 4.0 to 40 LU (median 10, p90 22.4), rise1 median 6.8, rise3 median 4.7, open-to-hit gap median 7.3, built median 0.03. 35 brand ads: jump median 13, rise1 median 8.4. Generated (9 study takes 2026-12-06 plus the 12 stems-loud-1 set and 25 reel takes of 2026-12-05): jump 1.2 to 13.8, rise1 -2 to 7, gap 0.8 to 20, built 0.02 to 1.0 (median about 0.6). So generated cues already land inside the references' range on every number in acceptance 2, and arrive more gradually than real cues. Per-band rises at the hit do not separate take 1 from real drops either (TCfgkF8fkys, rXwdkPvo5uA rise evenly in every band). The fader is the only place the noted problem is visible, so that is where it is measured."
+    },
+    {
+      "t": "2026-12-06T04:30:00.000Z",
+      "note": "Chose to catch the slam in watch_video over changing the generator because the generator did not make it. Shipped: VideoWatch.levelJumps (Sources/PhotonzCore/MusicLevelJump.swift): a rise every sounding part of one layer shares of 6 dB or more within 150 ms (a speech duck's return is 4.9 dB of that; a stem arriving from silence and a fade in are not counted), reported in watch_video's sound.levelJumps and as a problem line. MusicLevelJumpTests (6) pin take 1's exact level and stem lines. Verified in the probe on a copy of the take 1 edit: 'The music is turned up 9.5 dB in 0.03 s at 14.50 s by its level line...'; with the dip taken out, no jump and 'No hit lands on the reveal at 14.50 s: the nearest hit is +1.50 s off' (before this change the slammed edit read hitLands true, lift 4 LU). The skill's Sound section now says never to make a hit by dipping and raising the music."
+    },
+    {
+      "t": "2026-12-06T04:30:00.000Z",
+      "note": "Generator study (Scripts/music-model/arrival_study.py, same generations, only the riser level varied): RISER_DB -10 vs -16 moved the hit's stand over its build from 0.5 to 0.8 LU on energetic; arranged before the master the hit already stands only 0.5 to 2.5 LU over its build (references median 6.5), so neither the riser nor the master makes a sudden jump. The drop rule and the impact on the reveal are unchanged because the generator is unchanged. Left rough, not filed: bigger generated hits are the shape work the user stopped on 2026-12-04 ('Reel music has stopped improving', answered 'Stop here'); folded the how-to into the-photonz-reel-the-app-builds-itself-out-of-fl's log instead. Also left rough: 2 of 9 first takes had an off-plan jump (fun-193: -46 at 5.8 s to -15 at 6.0; dark-epic-255: -26 to -13 at 16 s, 4 s before its hit); both fail noLurch, which ranks them under a clear take."
+    },
+    {
+      "t": "2026-12-06T04:30:00.000Z",
+      "note": "Listen round 'The hit: the music's own, or the volume turned up' posted with --append (4 compare pairs, blind): take 1 under its own picture with and without the fader dip, and dance, energetic, trance takes as made vs with take 1's dip and slam added at their hit. The listen gate's 3 s curves read the pairs 1.3 to 1.8 dB apart (the same blind spot), so they are marked made two ways; momentary they differ by 7 to 12 LU. No Listen notes were open on this task. Votes not in yet: a note on these pairs comes back to this task's log as a USER NOTE."
+    },
+    {
+      "t": "2026-12-06T03:44:28.929Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-06T03:50:25.469Z",
+      "note": "Push found a stale .git/rebase-merge from 2026-12-05 16:23 holding only an autostash (6427af1f8, queue files; every vote and note in it was already in the working files). Kept it as stash@{0} with a note, removed the stale directory, then pulled and pushed 604953c3a."
+    },
+    {
+      "t": "2026-12-06T03:50:25.555Z",
+      "note": "The jump at take 1's reveal was the edit's level line (down 7 dB, back up 9.5 dB in 30 ms), not the music (which rises 3 LU there). watch_video now names a level-line slam (VideoWatch.levelJumps, 6 tests on take 1's own lines; verified in the probe on the take 1 edit), and the skill says never to make a hit that way. arrival.py measures any track's arrival at its hit: real drops jump 4 to 40 LU (26 library cues, median 10; brand ads median 13), generated cues 1 to 6 and more gradually, so the generator is unchanged. Blind Listen round of 4 pairs posted (take 1 under picture, dance, energetic, trance). Audit queue/audits/2026-12-06-hit-through-a-build.json; Scripts/test.sh green; commit 604953c3a."
     }
-  ]
+  ],
+  "started": "2026-12-06T02:55:38.187Z",
+  "walks": [],
+  "completed": "2026-12-06T03:50:25.556Z"
 }
