@@ -1,0 +1,27 @@
+{
+  "feature": "Loud genres reach their references' loudness: a clipper in front of the limiter",
+  "epic": "video-sizzle",
+  "summary": "Energetic, Epic and Fun takes now play as loud as the real library cues of their genre without losing their punch or their hit. With them, all 13 sizzle genres match their references' tone, dynamics, width and loudness, up from 10.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default, once the loop has refreshed Photonz Dev on this change. Measured on the 13 request set (one raw take per genre, ~/Library/Caches/photonz-music-quality/sets/prod-raw, split into stems and mastered by yesterday's code and today's into sets/clip-1/old and /new) with Scripts/music-score/production.py match, bars and compare. Sound only, so there are no pictures: the numbers below are the evidence.",
+  "switched": {},
+  "try": [
+    { "do": "In Photonz Dev, Sequence > Make Music, Genre Fun, 20 s, Make, and listen to the hit." },
+    { "do": "Make one Energetic take, 30 s, and listen to the drums on the hit for any crunch." },
+    { "do": "Make one Epic take, 60 s, and listen to the hit and the breakdown after it." },
+    { "do": "Play any of them beside a real cue of the same genre and compare how loud each one sounds." }
+  ],
+  "evaluate": [
+    "Do the Energetic and Fun hits still punch, or do they sound flattened?",
+    "Can you hear crunch or harshness on the drums that was not there yesterday?",
+    "Is Epic as loud as you would expect a trailer cue to be under a video?"
+  ],
+  "rough": [
+    "Before (yesterday's master, from stems): all four numbers on 10 of 13 genres; loudness short on energetic 1.0 LU, epic 1.1, fun 1.6. After: 13 of 13 (energetic 0.2, epic 0.2, fun 0.0 short; every genre within 0.4 LU, true peak at -1 dBTP or under).",
+    "How: the limiter now has a clipper in front of it, a soft tanh, 4x oversampled, with its line 3 to 6 dB under the loudest peak. It runs only on a take that falls short of its genre's loudness, the gentlest setting that lands first. It changes a take by 26 to 33 dB under it at its usual setting; the drum stem shaping it now mostly replaces changed a take by 13 to 19 dB under.",
+    "Five genres the stems used to bring to their level (dark epic, electronic, emotional epic, heroic epic, fun) now need no stem shaped at all; only energetic and epic still have their stems shaped, more gently than before.",
+    "Punch inside the references' range on 13 of 13 (11 before: electronic 3.8 to 5.9 dB, dark epic 4.7 to 6.1). Air and the top octave's hiss measure unchanged on every genre, so the clipper adds no measured brightness.",
+    "Shape checks unchanged genre by genre (125 met both ways). A setting that kept a hit under its 1.5 LU bar or added a jump in level was refused: the clipper alone took Fun's hit from 1.5 to 1.4 LU, and shaping its drums made its entrance into the build a 4.1 dB jump. Fun lands on the deepest clip (6 dB line), the one most worth a listen.",
+    "No new Listen pairs: the Listen page refused all five pairs (yesterday's master against today's for energetic, epic, fun, electronic and dark epic) as too close to hear, at most 1.5 dB apart in level over time and 0.3 dB in any band. I did not force them, since 13 earlier mastering pairs are still waiting. If you want to hear them anyway, the files are in sets/clip-1/old and /new.",
+    "Speed: a short take is mastered again only up to the first setting that lands, so dark epic, emotional and heroic epic got 2 to 4 s quicker; a 60 s epic takes 13 s against 10 s yesterday (it goes down to the fifth setting)."
+  ]
+}

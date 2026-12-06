@@ -983,7 +983,7 @@ def plan_rises(steps: np.ndarray, plan: list[dict]) -> dict:
 def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float | None = None,
                 plan: list[dict] | None = None, steady: bool = False,
                 release: float = LIMIT_RELEASE, staged: tuple | None = None,
-                rises_from: dict | None = None) -> tuple[np.ndarray, dict]:
+                rises_from: dict | None = None, clip: float = 0.0) -> tuple[np.ndarray, dict]:
     """The four stage master of `x` (2, samples) float64: EQ, compressor and
     width (`_four`), then a true peak limiter to the genre's loudness.
 
@@ -1002,13 +1002,18 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
     the answer carries the same under "stages" for that. `rises_from` is
     the rises to keep when they are not `x`'s own (the take's as it reached
     the limiter before its stems were shaped: shaping takes a little off a
-    hit too, and the limiter may take only the rest of RISE_KEEP)."""
+    hit too, and the limiter may take only the rest of RISE_KEEP). `clip`
+    (dB) is how far the limiter's clipper takes the loudest peak down
+    before the limiter itself runs (`clip_peaks`); none unless asked."""
     n = x.shape[1]
     if staged is None:
         x, done = _four(x, f, nfft, style, steady and not plan and peak is None, plan)
     else:
         x, done = staged[0], dict(staged[1])
     stages = dict(done)
+    staged_x = x
+    if clip > 0.0:
+        x = clip_peaks(x, clip)
     done.pop("again")
     eq_rises = done.pop("eqRises")
     t = done.pop("target")
@@ -1077,7 +1082,7 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
                 # What the compressor (done["compressor"]["eqMoved"]) and
                 # everything after the EQ moved the balance it set (dB).
                 eqMoved=round(max(abs(after[b] - eq_bands[b]) for b in eq_bands if eq_bands[b] > -45.0), 1),
-                punch=round(punch(out), 1), targetPunch=t["micro"], stages=(x, stages))
+                punch=round(punch(out), 1), targetPunch=t["micro"], clip=clip, stages=(staged_x, stages))
     if at is not None:
         r, gap = rise(out, at, steps)
         done.update(rise=round(r, 1), loudestGap=round(gap, 1))
@@ -1089,25 +1094,55 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
     return out, done
 
 
-# ---------------------------------------------------------------- peaks shaped on the stems
+# ---------------------------------------------------------------- short of the genre's loudness
 
-# Short of its genre's loudness by more than this (LU), a take's stems have
-# their peaks shaped before the sum and it is mastered again.
+# Short of its genre's loudness by more than this (LU), a take is mastered
+# again down the rungs of SHAPE_RUNGS.
 SHAPE_SHORT = 0.4
-# The rungs tried in turn, each a little deeper, until one lands within
-# SHAPE_SHORT: how far each stem's peaks may stand over its own body (dB)
-# and the limiter's release with them. Measured 2026-12-04 on the 13 genre
-# request set (sets/prod-raw, Scripts/music-score/production.py): drum
-# heavy hits (energetic, emotional epic) need only their drums; dense ones
-# (epic, electronic, dark epic) have their loudest peaks in the bass and
-# chords too (47 and 32 per cent of an epic hit's), so the deeper rungs
-# take those as well, and a 30 ms release lets a hit's body back up
-# between its beats (80 ms held a dense hit down the whole way).
-SHAPE_RUNGS = (({"drums": 4.0}, LIMIT_RELEASE),
-               ({"drums": 2.0}, 0.03),
-               ({"drums": 3.0, "bass": 4.0, "chords": 4.0}, LIMIT_RELEASE),
-               ({"drums": 2.0, "bass": 3.0, "chords": 3.0}, 0.03))
+# The rungs tried in turn, gentlest first, until one lands within
+# SHAPE_SHORT: how far each stem's peaks may stand over its own body (dB,
+# none: the stems are not split for it), the limiter's release, and how far
+# the limiter's clipper takes the loudest peak down before the limiter runs
+# (dB, `clip_peaks`).
+#
+# The clipper comes first. Measured 2026-12-06 on the 13 genre request set
+# (sets/prod-raw, mastered from its stems): a clipper with its line 4.5 dB
+# under the loudest peak changed a take by 26 to 33 dB under it, where
+# shaping the drum stem alone changed it by 13 to 19 dB under, and it costs
+# the punch less, since a peak a few samples long is most of the true peak
+# and little of the 10 ms the punch reads. With it every genre lands within
+# SHAPE_SHORT, inside its punch, rise and lurch bars, where the stem rungs
+# alone had left energetic 1.0, epic 1.1 and fun 1.6 LU short (2026-12-04),
+# and five genres the stems had brought there (dark epic, electronic,
+# emotional and heroic epic) now need no stem shaped at all.
+#
+# Drum heavy hits (energetic, emotional epic) need only their drums; dense
+# ones (epic, electronic, dark epic) have their loudest peaks in the bass
+# and chords too (47 and 32 per cent of an epic hit's), so the deeper rungs
+# take those as well, and a 30 ms release lets a hit's body back up between
+# its beats (80 ms held a dense hit down the whole way).
+#
+# The last rung clips deeper, on the master alone: it changes the take by 22
+# to 27 dB under it (4.5 dB: 26 to 33), so it is tried only once nothing
+# gentler lands. Fun needs it: its clipper alone at 4.5 took its hit under
+# HIT_KEEP and every stem rung lifted its entrance into the build into a
+# lurch.
+SHAPE_RUNGS = (({}, LIMIT_RELEASE, 3.0),
+               ({}, LIMIT_RELEASE, 4.5),
+               ({"drums": 4.0}, LIMIT_RELEASE, 4.5),
+               ({"drums": 2.0}, 0.03, 4.5),
+               ({"drums": 3.0, "bass": 4.0, "chords": 4.0}, LIMIT_RELEASE, 4.5),
+               ({"drums": 2.0, "bass": 3.0, "chords": 3.0}, 0.03, 4.5),
+               ({}, LIMIT_RELEASE, 6.0))
 SHAPE_AT_ONCE = 2
+# A planned hit that stood this far over its build (LU) as the take's own
+# master left it is never taken under it by a rung: shape.HIT_DB, the bar a
+# reel cue's hit is held to (on 2026-12-06 the clipper alone took fun's hit
+# from 1.5 to 1.4, inside RISE_KEEP but under the bar).
+HIT_KEEP = 1.5
+# The clipper's knee: from this far under its top a tanh bends the wave
+# toward it, never cutting it square.
+CLIP_KNEE = 1.5
 # A peak is held against its stem's level over this long, and rounded off
 # from this far under its cap (a tanh knee), never cut square.
 SHAPE_BODY = 0.4
@@ -1156,6 +1191,15 @@ def shape_peaks(x: np.ndarray, over_db: float, body: float = SHAPE_BODY, knee: f
     level = np.interp(np.arange(n), (np.arange(nb) + 0.5) * blk, level)
     top = level * 10 ** (over_db / 20)
     bend = top * 10 ** (-knee / 20)
+    return _bend(x, bend, top)
+
+
+def _bend(x: np.ndarray, bend: np.ndarray, top: np.ndarray) -> np.ndarray:
+    """`x` (channels, samples) 4x oversampled, every sample over `bend`
+    (per sample, linear) rounded by a tanh toward `top`, and back: so the
+    rounding makes no aliasing of its own. Read 10 s at a time, so a four
+    minute cue never makes a gigabyte of oversampled audio."""
+    n = x.shape[1]
     out = np.empty_like(x)
     hop, edge = 10 * SR, 4096
     for a in range(0, n, hop):
@@ -1174,56 +1218,106 @@ def shape_peaks(x: np.ndarray, over_db: float, body: float = SHAPE_BODY, knee: f
     return out
 
 
-def _shaped_masters(x: np.ndarray, stems: dict, f: np.ndarray, nfft: int, style: str, peak, plan, steady,
+def clip_peaks(x: np.ndarray, down_db: float, knee: float = CLIP_KNEE) -> np.ndarray:
+    """The limiter's clipper: `x` (channels, samples) with every (4x
+    oversampled) peak over a line `down_db` under its loudest rounded off
+    toward that line by a tanh from `knee` dB under it. The tanh only nears
+    its line, so the true peak comes down about 1 dB less than `down_db`
+    (measured 2026-12-06 on generated takes: 3.5 to 3.6 dB for 4.5). A peak
+    a few samples long is most of the true peak and little of the music's
+    level, so this takes off what the limiter would otherwise duck the whole
+    hit for."""
+    n = x.shape[1]
+    top = 10 ** ((true_peak(x) - down_db) / 20)
+    return _bend(x, np.full(n, top * 10 ** (-knee / 20)), np.full(n, top))
+
+
+def _shaped_masters(x: np.ndarray, stems_of, f: np.ndarray, nfft: int, style: str, peak, plan, steady,
                     first: tuple[np.ndarray, dict]) -> tuple[np.ndarray, dict]:
-    """The take mastered again from its `stems` (each (channels, samples),
-    adding back to `x`) with their peaks shaped, at each rung of
-    SHAPE_RUNGS: the shallowest that lands within SHAPE_SHORT of its genre's
-    loudness is kept, else the nearest. A rung counts only when it costs
-    neither the punch (PUNCH_KEEP) nor a planned rise (RISE_KEEP, against
-    the take as it reached the limiter unshaped); the take's own master is
-    kept when none does."""
+    """The take mastered again down the rungs of SHAPE_RUNGS, gentlest
+    first, two at a time, until one lands within SHAPE_SHORT of its genre's
+    loudness (that one is kept, else the nearest). The clipper's rungs run
+    on the take as it left the first three stages, so only the limiter runs
+    again; a rung that shapes stems asks `stems_of()` for them (each
+    (channels, samples), adding back to `x`, or None when there are none,
+    when it and every rung after it is passed over), once. A rung counts
+    only when it costs neither the punch (PUNCH_KEEP) nor a planned rise
+    (RISE_KEEP, against the take as it reached the limiter unshaped, and
+    never under HIT_KEEP where the take's own master met it) and brings no
+    lurch its own master did not have; the take's own master is kept when
+    none does."""
     best, bd = first
     base = bd
+    staged = base["stages"]
     floor = min(base.get("punch", 0.0), base.get("targetPunch", 0.0) - PUNCH_KEEP) - 0.05
     # The rises the limiter keeps are the take's own, unshaped: shaping
     # takes a little off a hit too, and the limiter may take only the rest.
     keep = {k: v[1] for k, v in base.get("rises", {}).items()} or None
+    asked: list = []
+    import shape  # here, not at the top: shape reads masters, never the other way
+
+    def lurches(out: np.ndarray) -> int:
+        # The steps shape.clarity reads as a lurch (a 3 s loudness moving
+        # more than shape.STEP_DB in 2 s outside a planned hit or the
+        # ending), as production.py's bars read them: on 2026-12-06 a rung
+        # that brought fun to its loudness took its entrance into the build
+        # from a 3.6 dB step to 4.1.
+        c = shape.clarity(out.T, plan, bars=plan[0].get("bars")) if plan else shape.clarity(out.T, steady=True)
+        return len(c["lurches"])
+
+    own_lurches = lurches(best)
 
     def rung(r: tuple) -> tuple[np.ndarray, dict]:
+        caps, release, clip = r
+        if not caps:
+            return master_four(staged[0], f, nfft, style, peak, plan, steady, release=release,
+                               staged=staged, rises_from=keep, clip=clip)
         # Shaped before the EQ: measured 2026-12-04, shaping the stems after
         # the compressor (only the limiter run again) cost more punch and
         # left energetic 4.0 LU short, where this way it is 1.6.
-        caps, release = r
         mix = np.zeros_like(x)
-        for name, part in stems.items():
+        for name, part in asked[0].items():
             mix += shape_peaks(part, caps[name]) if name in caps else part
-        return master_four(mix, f, nfft, style, peak, plan, steady, release=release, rises_from=keep)
+        return master_four(mix, f, nfft, style, peak, plan, steady, release=release, rises_from=keep, clip=clip)
 
     # Two at a time (numpy's FFTs and reductions let go of the interpreter):
-    # measured 2026-12-04 on a 60 s take, the four rungs took 17.7 s one by
-    # one, 10.5 s two at a time and 7.5 s all at once, and each master held
-    # about 0.9 GB while it ran, so two is the most this adds to the music
-    # tools' footprint while the music model is still loaded.
+    # measured 2026-12-04 on a 60 s take, the four stem rungs took 17.7 s
+    # one by one, 10.5 s two at a time and 7.5 s all at once, and each
+    # master held about 0.9 GB while it ran, so two is the most this adds to
+    # the music tools' footprint while the music model is still loaded.
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=SHAPE_AT_ONCE) as pool:
-        results = list(pool.map(rung, SHAPE_RUNGS))
     tried = []
-    for (caps, release), (out, done) in zip(SHAPE_RUNGS, results):
-        rises_ok = all(done.get("rises", {}).get(k, [0, 0, 99])[2] >= v - RISE_KEEP - 0.05
-                       for k, v in (keep or {}).items())
-        ok = done["punch"] >= floor and rises_ok
-        tried.append({"caps": caps, "release": release, "short": done["short"], "punch": done["punch"],
-                      "kept": False})
-        # The shallowest rung that lands is kept; short of that, the nearest.
-        if ok and bd["short"] > SHAPE_SHORT and done["short"] < bd["short"] - 0.1:
-            best, bd = out, done
-            for t_ in tried:
-                t_["kept"] = False
-            tried[-1]["kept"] = True
-            bd["peaksShaped"] = {"caps": caps, "release": release}
+    rungs = list(SHAPE_RUNGS)
+    with ThreadPoolExecutor(max_workers=SHAPE_AT_ONCE) as pool:
+        while rungs and bd["short"] > SHAPE_SHORT:
+            pair = rungs[:SHAPE_AT_ONCE]
+            if any(r[0] for r in pair) and not asked:
+                asked.append(stems_of())
+            if any(r[0] for r in pair) and not asked[0]:
+                pair = [r for r in pair if not r[0]]
+                rungs = []
+            else:
+                rungs = rungs[SHAPE_AT_ONCE:]
+            for (caps, release, clip), (out, done) in zip(pair, pool.map(rung, pair)):
+                got = done.get("rises", {})
+                rises_ok = all(got.get(k, [0, 0, 99])[2] >= v - RISE_KEEP - 0.05
+                               for k, v in (keep or {}).items())
+                had = base.get("rises", {}).get("hit", [0, 0, -99])[2]
+                rises_ok = rises_ok and got.get("hit", [0, 0, 99])[2] >= min(had, HIT_KEEP) - 0.05
+                lurched = lurches(out)
+                ok = done["punch"] >= floor and rises_ok and lurched <= own_lurches
+                tried.append({"caps": caps, "release": release, "clip": clip, "short": done["short"],
+                              "punch": done["punch"], "lurches": lurched, "kept": False})
+                # The gentlest rung that lands is kept; short of that, the nearest.
+                if ok and bd["short"] > SHAPE_SHORT and done["short"] < bd["short"] - 0.1:
+                    best, bd = out, done
+                    for t_ in tried:
+                        t_["kept"] = False
+                    tried[-1]["kept"] = True
+                    bd["peaksShaped"] = {"caps": caps, "release": release, "clip": clip}
     bd["shapeTried"] = tried
     bd["shortUnshaped"] = base["short"]
+    bd["lurchesUnshaped"] = own_lurches
     return best, bd
 
 
@@ -1261,11 +1355,15 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     if chain == "four":
         style = produce.style_of(words)
         out, done = master_four(x, f, nfft, style, peak, plan, steady)
-        if parts is not None and not mono_in and done["short"] > SHAPE_SHORT:
-            stems = parts(y) if callable(parts) else parts
-            stems = {k: np.asarray(v, dtype=np.float64).T for k, v in (stems or {}).items()}
-            if stems and all(v.shape == x.shape for v in stems.values()):
-                out, done = _shaped_masters(x, stems, f, nfft, style, peak, plan, steady, (out, done))
+        if done["short"] > SHAPE_SHORT:
+            def stems_of() -> dict | None:
+                if parts is None or mono_in:
+                    return None
+                stems = parts(y) if callable(parts) else parts
+                stems = {k: np.asarray(v, dtype=np.float64).T for k, v in (stems or {}).items()}
+                return stems if stems and all(v.shape == x.shape for v in stems.values()) else None
+
+            out, done = _shaped_masters(x, stems_of, f, nfft, style, peak, plan, steady, (out, done))
         done.pop("stages", None)
         out = out.astype(np.float32)
         return (out[0] if mono_in else out.T), done

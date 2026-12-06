@@ -24118,3 +24118,9 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Genre picker preview: a play button per entry makes a 10 s take once (no stems), caches 16, plays it (`MusicGenrePreview`, `MusicGenrePreviewPlayer`). Walk waitFor `musicPreview`.
 - Layers: Make Music's Place row (Replace Music, Add as Layer); `layer` on make_music and place_music. `Scripts/playtest/music-layers-walk.json`.
 - Listen round "Your notes: abstract piano an octave down, real low drones" (3 pairs). Next: the user's grades on the 48 entry round; tonal balance outliers (forest, wind) if the ear says so.
+
+## 2026-12-06: loud genres reach their references' loudness (mastering-matched-to-the-genre-s-references-one)
+
+- The limiter now has a clipper in front of it (`master.clip_peaks`, a 4x oversampled tanh with its line 3 to 6 dB under the loudest peak), tried first on a take short of its genre's loudness; the stem peak shaping comes after it on the same ladder (`SHAPE_RUNGS` is now (caps, release, clip), stems split only when a stem rung is reached). Rungs also refuse a hit taken under `HIT_KEEP` (shape.HIT_DB) and any lurch the take's own master did not have (shape.clarity).
+- 13 genre set mastered from stems (sets/clip-1): all four reference numbers 13/13 (10 before; energetic 1.0, epic 1.1, fun 1.6 LU short before, now 0.2, 0.2, 0.0). Punch inside refs 13/13 (11). Shape checks unchanged per genre. Audit: `queue/audits/2026-12-06-mastering-loud-genres-clipper.json`.
+- Listen pairs refused as too close to hear and not forced. Next: the user's votes on the 13 pair mastering round.
