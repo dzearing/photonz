@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.231Z",
-  "updated": "2026-12-06T13:39:11.596Z",
+  "updated": "2026-12-06T19:31:17.684Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.\n\n2026-12-06 run: light shafts shipped (see log). Files: Sources/PhotonzRender/LightShafts.swift, SceneLight.swift (shafts, shaftLength, shaftColorHex, shaftSource, isDressed), AgentSceneLight.swift, LightInspector.swift. Tests: SceneLightShaftsTests, SceneLightShaftsRenderTests (gap bar + Light Rays before), SceneLightShaftsGlideTests, SceneLightPerfTests.shaftsAreInsideAFrame. Study script Scripts/lens-effects-study.py (run with ~/Library/Caches/photonz-sizzle-refs/venv/bin/python). Reel script Scripts/light-shafts-reel.mjs. Next: bloom (study's top-ranked), then glass refraction/caustics; reuse LightShafts' kernel pattern and the finish-pass task should reuse the bloom kernel.\n\n2026-12-06 second run: bloom and halation shipped on the camera. Files: Sources/PhotonzRender/LensGlow.swift (glow_bright 3x3-max knee + CI Gaussian at 0.005/0.016/0.05 of height + glow_apply screen), SceneCamera.bloom/.halation (percents, Space3D.swift), MotionProperty.cameraBloom/.cameraHalation, set_camera bloom/halation, RenderDiff full redraw under glow or shafts. Tests: CameraBloomTests, CameraBloomRenderTests (study glow + halation bars), CameraBloomGlideTests, SceneLightPerfTests.lensGlowIsInsideAFrame. Walk lens-glow-walk. Study script now reads halation too. Reel: Scripts/light-shafts-reel.mjs glow-before glow-after. Next: glass refraction and caustics, then the final reel beside a reference; the finish-pass task should call LensGlow.glow rather than a second bloom.",
@@ -163,11 +163,24 @@
     {
       "at": "2026-12-06T14:19:59.832Z",
       "note": "USER NOTE 2026-12-06: the shafts read as a fake background effect, not real light. Real modelled light is now real-light-a-scene-rendered-by-modelled-light-wi. Stop extending the screen-space shafts here. Glass refraction and caustics move into that renderer, so close this task with what shipped and point to it."
+    },
+    {
+      "t": "2026-12-06T19:30:44.281Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T19:31:17.588Z",
+      "note": "Closing per the USER NOTE of 2026-12-06 (shafts read as a fake background effect; real modelled light is real-light-a-scene-rendered-by-modelled-light-wi). Not built here and moved there: glass refraction and caustics (now a measured checklist item on that task), the final reel beside a reference, and the readable cut gap behind a card (that task's bar (b) measures a gap the shape of the card's silhouette). The CI red on SceneLightPerfTests was already fixed by 2b682779e (judged against MachineSpeed, no flat 33 ms)."
+    },
+    {
+      "t": "2026-12-06T19:31:17.682Z",
+      "note": "Shipped: light shafts from the scene light cut by the pieces (238ec64e8, audit 2026-12-06-light-shafts.json) and bloom plus halation on the camera (e9e3cf1b1, audit 2026-12-06-lens-glow.json), both at Next defaults with green walks, tests and reels. Per the user's note of 2026-12-06 the screen-space approach stops here: glass refraction, caustics and the final reel move to real-light-a-scene-rendered-by-modelled-light-wi, whose checklist now carries them."
     }
   ],
-  "started": "2026-12-06T11:41:18.408Z",
+  "started": "2026-12-06T19:30:44.280Z",
   "walks": [
     "light-shafts-walk",
     "lens-glow-walk"
-  ]
+  ],
+  "completed": "2026-12-06T19:31:17.683Z"
 }
