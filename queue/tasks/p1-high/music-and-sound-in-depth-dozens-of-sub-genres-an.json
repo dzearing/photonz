@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 60,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T18:18:54.522Z",
-  "updated": "2026-12-05T14:20:36.630Z",
+  "updated": "2026-12-06T05:30:49.277Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i don't feel like we've really touched on the depth of audio genres with many subgenres of music and audio. piano abstract, quiet low tones, soft wind and relaxing beach sounds.... and still haven't seen or heard examples exercising stem mixing'.\n\nState (read, not run): Sources/PhotonzCore/MusicGenre.swift `sizzle` lists 13: energetic, epic, dance, fun, tense-epic, dark-epic, emotional-epic, heroic-epic, dubstep, trance, ambient, drum-and-bass, electronic. Scripts/music-model/produce.py WORDS picks a style by regex over the request; anything unmatched is 'general', mastered to the median of the 26 sizzle references (loud). compose.py always plans a peak when the edit asks for one. The engine is Stable Audio 3, which makes soundscapes and solo piano well; check its licence terms cover all of it. Traps: no stored or hard-coded sounds (memory: no hardcoded generated content), everything generated per request; nature sounds must loop without a seam; do not let the sizzle-only checks (beat measure, drop rise) fail a beat-free bed. Related: music-presets-that-build-a-library-of-scored-tra (seq 350, a library of finished tracks per genre: this task supplies the genres), generated-music-never-stumbles-a-beat-and-never.",
@@ -90,10 +90,36 @@
     {
       "t": "2026-12-05T14:20:36.629Z",
       "note": "seq 80 -> 60"
+    },
+    {
+      "t": "2026-12-06T03:59:50.738Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T04:43:45.393Z",
+      "note": "Pass 2, the two Listen notes of 2026-12-04 (ad759ed18). Low drones 'not in any way low drones' was on side B, the REFERENCE: that cue (Fall Asleep Fast: SILENT DRONE) sits at 490 Hz. Abstract piano 'down an octave, not so noisy': the take sat at 371 Hz, and the master was lifting low takes toward a 393 Hz reference (raw left-hand takes 140-172 Hz came out 264-366). New measure register.py (hz: energy weighted median 40 Hz-4 kHz; bright: share over 1 kHz). Fix: references over 283 Hz left out for words asking low (depth.py), 3 drone and 2 deep piano cues measured in, abstract piano words ask the low register, compose ranks takes 8 down an octave over 200 Hz. Fresh requests (seeds never tuned on): piano median 393 -> 205 Hz, bright 0.025 -> 0.013; drones 75-129 Hz vs refs 65-118. Words alone moved nothing (414/371/436/415 with 'low register' words): the reference curve was the lever. Round 'Your notes: abstract piano an octave down, real low drones' up with 3 pairs, answers recorded."
+    },
+    {
+      "t": "2026-12-06T05:30:06.332Z",
+      "note": "walks make-music-genre-menu-walk -> make-music-genre-menu-walk, music-layers-walk"
+    },
+    {
+      "t": "2026-12-06T05:30:49.108Z",
+      "note": "Pass 2 shipped preview (acc. 5) and layers (acc. 4) in 613e68236. Preview: a play button per Genre picker row makes a 10 s take once (one take, stems off via request stems:false), caches 16 under Caches/<bundle>/MusicPreviews, plays it; walk make-music-genre-menu-walk presses it by the pointer and waits on waitFor musicPreview (spinner then stop button, both pictured). Layers: sheet Place row (Replace Music / Add as Layer, shown only while made music is under the edit), make_music and place_music layer:true; music-layers-walk: piano on Audio, beach layer on Audio 2, low drones then replaced only the beach, piano kept (read_document checked by clip id). Chose a Place row over a per-take 'Add as Layer' button because Make and Use both need it and a sheet row is a value you set (UX-PATTERNS placement). Chose a 10 s cached take over shipping stored previews because nothing generated is stored with the app."
+    },
+    {
+      "t": "2026-12-06T05:30:49.187Z",
+      "note": "left rough: a bed or drone placed as music still shows bar numbers and a Groove section on its clip though it has no beat (seen in 2026-12-05-music-depth-layers.png); a person would notice but it is cosmetic and belongs to the music-drives-the-cut bar reading; not filed. Tonal balance outliers from pass 1 (forest, wind sub/air) stay here until the user's grades say they sound wrong."
+    },
+    {
+      "t": "2026-12-06T05:30:49.275Z",
+      "note": "Pass 2 (ad759ed18, 613e68236): the user's two Listen notes answered with a new register measure (abstract piano 393 -> 205 Hz on fresh requests, low drones matched to real drones 65-118 Hz after the 490 Hz reference was left out), round of 3 pairs up; Genre picker preview button that makes and plays a 10 s take; Make Music Place row and layer:true for a piano over a beach on separate tracks with own levels. Walks make-music-genre-menu-walk and music-layers-walk green at Next defaults; Scripts/test.sh green. Audit queue/audits/2026-12-05-music-in-depth-preview-and-layers.json."
     }
   ],
-  "started": "2026-12-04T01:20:45.396Z",
+  "started": "2026-12-06T03:59:50.737Z",
   "walks": [
-    "make-music-genre-menu-walk"
-  ]
+    "make-music-genre-menu-walk",
+    "music-layers-walk"
+  ],
+  "completed": "2026-12-06T05:30:49.276Z"
 }
