@@ -1,0 +1,28 @@
+{
+  "id": "depth-of-field-softens-a-turned-window-toward-it",
+  "title": "Depth of field softens a turned window toward its far edge, and focus lands on the depth a layer shows",
+  "goal": "When a window is turned in space, a real lens keeps the part you focus on sharp and lets the far side go soft. Today the whole turned window blurs as one flat piece, and a piece inside a zoomed group comes sharp at a focus far from the depth the app lists for it, so a focus pull across a turned app (what launch films do) cannot be made.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 39,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-06T19:52:58.642Z",
+  "updated": "2026-12-06T19:52:58.645Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found on the Photonz reel, take 6 (2026-12-06). The blind judge's one change for take 6 was 'real lens depth with a focus pull across the tilted UI'; depth of field scored 2 of 5 against the reference's 5. Cause seen: DocumentRenderer.swift ~4263 blurs a layer by CameraFocus.blurRadius(atDepth: Space3D.depth(of: box, through: turn)), one radius per layer, so a turned layer is uniformly soft or sharp. Reproduced: features-lit.photonz (~/Movies/Photonz Sizzle Masters/photonz-reel-6), Box 28 depth keys say 43.1 at 2.6 s inside 'redline pieces' (a group with scale and rotationX keys from Compose Shot); set_camera blur 8, focus keyed at 2.6 s to 43/60/80/100/120/140/160 and the button crop's edge variance was 1714/1711/1706/1724/1959/3288/1900, sharpest at 140. Same on the reel's close timeline shot (stems copy, scaled up): focus -300..600 changed nothing (295 to 301), it stayed soft until blur was keyed to 0. Flat layers (not in space) never blur at any focus, so a form at depth 0 behind a lifted button cannot go soft either; say in the skill how to put a layer in space for depth of field if that stays.",
+  "acceptance": [
+    "A window turned 30 degrees in space, with the camera's depth of field on, is sharp along the line at the focus depth and grows steadily softer toward its far edge (measured: edge sharpness at the far quarter under half of the focus line's), in playback and export alike",
+    "Keying the camera's focus from the near edge to the far edge of one turned layer moves the sharp band across it (a rack across the tilted UI), with no frame where it jumps",
+    "A piece inside a scaled or zoomed group is sharpest when the focus equals the depth read_document gives it (today a piece listed at 43 is sharpest near 140)",
+    "Before and after reels on the Reels page (node queue/bin/reel-add.mjs), and the per-frame cost on the 1080p lit scene noted for the composite path"
+  ],
+  "log": [
+    {
+      "t": "2026-12-06T19:52:58.644Z",
+      "note": "created (manual)"
+    }
+  ]
+}

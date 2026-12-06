@@ -1,0 +1,39 @@
+{
+ "reel": "The Photonz reel, take 6: take 5's cut with light shafts the pieces cut, a lens glow on the hit and the end card, and a focus pull into the opening and the timeline",
+ "length": "31 s, 1920 x 1080 and 3840 x 2160, 30 fps, both exported from one edit",
+ "status": "Not posted. Blind score 2.77 against the reference's 3.45 (take 5: 2.59), so under the 3.5 bar the user set on 2026-12-04. Files: ~/Movies/Photonz Sizzle Masters/photonz-reel-6/photonz-reel-take6-1080p30.mp4 and -2160p30.mp4, edit reel-1080.photonz, opening.photonz, features-lit.photonz, scripts/ for every step.",
+ "madeOn": "Photonz Probe at main e5385cc9e, through the agent tools only",
+ "idea": "Unchanged from take 3: the app assembles itself out of flying pieces on the user's storyboard of 2026-12-05, then each feature happens for real.",
+ "changes": [
+  "Light shafts from the scene light across the opening (from 4.4 s, once the glass plate sits inside the frame), the redline shot and both timeline shots; the window, the form and the strip each cut a darker gap in them, and the light's angle sweeps so the gaps move.",
+  "A lens glow (bloom) swelling to 35 on the reveal's hit at 6.95 s and settling to 22, and a glow round the wordmark from the cut to the end card (27.09 s).",
+  "Focus pulls: the opening's circle comes into focus over its first 0.9 s; the timeline strip arrives soft on the cut at 19.6 s and is sharp by 20.6 s.",
+  "One edit for both sizes: the 4K opening and redline clips sit in it, and the 4K export no longer holds a frame at 2.43 s (renderer fix of a-4k-export-never-shows-the-same-frame-twice-in)."
+ ],
+ "beats": [
+  {"seconds": "0.0-10.0", "shows": "Circle (focus pulling in), blue arrow, the bar and its tools, the glass plate sliding in as one piece, three waves of panels, the finished editor.", "camera": "One smooth flying path, settling on a three-quarter view.", "new": "Shafts from 4.4 s, glow on the hit."},
+  {"seconds": "10.0-14.0", "shows": "'Built to move', a live title on Aurora.", "camera": "none", "new": "none"},
+  {"seconds": "14.0-19.6", "shows": "The settings form rebuilt as pieces, Click It on Save Changes, then the flat lay with 'Every gap, measured.'", "camera": "As take 3.", "new": "Shafts across the dark grid."},
+  {"seconds": "19.6-23.6", "shows": "The timeline: stem names and the Drop marker.", "camera": "Low angle push in.", "new": "Arrives soft and pulls into focus; shafts from the top left."},
+  {"seconds": "23.6-27.09", "shows": "The Outro end of the score.", "camera": "Close, swinging the other way.", "new": "Shafts swing round to the right."},
+  {"seconds": "27.09-31.0", "shows": "Flat wordmark 'Photonz' and 'Edit anything that moves.'", "camera": "none", "new": "Glow round the words."}
+ ],
+ "review": {
+  "watch_video (the edit)": "No blanks, no hitches, all cuts on the beat, every line on the beat and up 1.4 s or more (contrast 8.1 to 19.2), -14.7 LUFS, peak -3.7 dB, no level jumps, lift 2.8 dB at the reveal, rings out. Still says no hit lands at 6.9 s (its detector, folded into the music task).",
+  "the files": "blackdetect: no black frame in either. mpdecimate: the held frame at 2.43 s in take 5's 4K file is gone; the remaining repeats are the slow title hold (10.6-13.7 s) and the end card, the same in 1080p and 4K. A first export had a one-frame jump at 4.27 s where the shafts vanished off the plate as it stopped filling the frame (filed as light-shafts-do-not-flash-off-a-piece-the-moment); moving the shafts' start to 4.4 s removed it (frame differences 3.1 to 3.7 through the landing).",
+  "pictures looked at": "2026-12-06-photonz-reel-take6-sheet.png (24 frames of the final 1080 file), -take6-before-after.png (take 5 against 6 at 5.5, 7.1, 20.0, 23.9, 28.6 s), -take6-opening-light.png (the opening at 0 to 9.5 s), and the frames on either side of the 4.27 s jump."
+ },
+ "scores": {
+  "how": "Blind: a separate judge saw three 24-frame sheets as F1 to F3 with no names (F1 the reference, Introducing Screen Studio 4.0, the benchmark's top film; F2 take 6; F3 take 5) and scored the nine ingredients of queue/audits/2026-12-01-product-shots-study.md plus pacing and type, 0 to 5. The reference's frames are not in the repo.",
+  "reference": "pointer 2.5, camera 4, depth 5, light 4.5, materials 4, press 2.5, springs 3, set by light 3.5, clean UI 2.5, pacing 3.5, type 3 = 3.45",
+  "take 6": "pointer 2.5, camera 3.5, depth 2, light 3, materials 2.5, press 2, springs 2.5, set by light 3.5, clean UI 3, pacing 3, type 3 = 2.77",
+  "take 5": "pointer 2.5, camera 3.5, depth 2, light 2, materials 2.5, press 2, springs 2.5, set by light 2.5, clean UI 3, pacing 3, type 3 = 2.59",
+  "what it means": "The shafts moved light and set by light a point each. My own scores for takes 4 and 5 (3.4, 3.6) were about a point above a blind judge: from now on the bar is read blind. The judge's one change for take 6: real lens depth with a focus pull across the tilted UI, and cut the timeline shots that sit on one slow move for about 7 s. Beside the reference it 'would read as a template': flat focus and repeated tilt shots."
+ },
+ "next": [
+  "Depth: a turned window softening toward its far edge and a focus pull across it (depth-of-field-softens-a-turned-window-toward-it, filed p1 ahead of this task).",
+  "Camera and pacing: the timeline beat as three shots with different angles (a top-down skim, a macro on the Drop marker, a pull back), not two tilts of one strip.",
+  "Materials and press: the judge read the glass and Click It as weak in stills; a reel of the press at full speed is the honest check."
+ ],
+ "originality": "Every frame is our own: captures of Photonz, Photonz titles, music made by Photonz for this edit. No brand footage, music or layouts; the reference only set the bar."
+}

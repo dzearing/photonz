@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-06T13:07:29.140Z",
+  "updated": "2026-12-06T19:53:44.046Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -209,6 +209,10 @@
     {
       "t": "2026-12-06T13:07:29.139Z",
       "note": "seq 100 -> 50"
+    },
+    {
+      "t": "2026-12-06T19:53:44.045Z",
+      "note": "From the Photonz reel take 6 (2026-12-06), for the recipe: (1) start set_light shafts only after any piece that fills the frame has settled inside it, or the shafts vanish off it in one frame (filed light-shafts-do-not-flash-off-a-piece-the-moment); (2) camera focus is the depth after a group's scale, so a piece Compose Shot zoomed is sharp far from the depth read_document lists (43 listed, sharp at 140), and flat layers never blur: key camera blur off for a scaled close-up rather than hunting its focus (filed depth-of-field-softens-a-turned-window-toward-it); (3) score a take blind with a separate judge on unnamed sheets beside the reference: the runner's own scores for takes 4 and 5 ran about a point above the blind number."
     }
   ],
   "source": "user",
