@@ -1,0 +1,77 @@
+{
+ "reel": "The Photonz reel, take 5: take 4's cut with depth of field, light through the glass and a focus pool on every hero",
+ "length": "31 s, 1920 x 1080 and 3840 x 2160, 30 fps",
+ "status": "Not posted. Scored 3.6 against the 3.5 bar by my own count, which is not the clear margin over a blind score the user asked for on 2026-12-04. Files: ~/Movies/Photonz Sizzle Masters/photonz-reel-5/photonz-reel-take5-1080p30.mp4 and photonz-reel-take5-2160p30.mp4, edits reel-1080.photonz and reel-4k.photonz, opening.photonz, scripts/ for every step.",
+ "madeOn": "Photonz Probe 0.27.0 at main d6d298817, through the agent tools only",
+ "idea": "Unchanged from take 3 (the app assembles itself, then each thing it is built for happens for real), on the user's opening of 2026-12-05 with the smooth camera of 2026-12-05.",
+ "changes": [
+  "Depth of field on the opening (camera focus 0, blur 3 pt per 100 pt): every piece and panel flying in from depth arrives soft and comes sharp as it lands on the window; the motes behind stay soft.",
+  "Light on the set: from the plate's landing (3.6 to 5.0 s) a window of sun and a slow caustic shimmer fall across the glass plate and the pieces, and the light swings from 150 to 95 degrees as the camera flies.",
+  "A pool of light and focus on the hero of each beat (a spotlight lens, keyed in): the finished editor's canvas and tool bar stay sharp and lit while the inspector and timeline fall soft and darker (7.2 to 10 s); the redline form against its inspector (17.4 to 19.6 s); the stem names and Drop marker (19.6 to 23.6 s), then the Outro end (23.6 to 27.1 s), so focus moves from one end of the strip to the other across the cut. Put on a track under the labels so no word is softened.",
+  "The strip-to-end-card change moved from 27.4 s (0.29 s off the beat, which watch_video now names) onto the outro's bar at 27.09 s."
+ ],
+ "beats": [
+  {
+   "seconds": "0.0-10.0",
+   "shows": "The opening: circle, blue arrow, the bar stretching with its tools, the plane sliding in as one piece, three waves of panels, the finished editor with 'Built to move' on its canvas.",
+   "camera": "Flies throughout on one smooth path and settles on a three-quarter view.",
+   "new": "The window is glass from 3.6 s."
+  },
+  {
+   "seconds": "10.0-14.0",
+   "shows": "'Built to move', a live title on Aurora.",
+   "camera": "none",
+   "new": "Headline lands on the beat at 10.23 s; hard cut out on the bar."
+  },
+  {
+   "seconds": "14.0-19.6",
+   "shows": "The settings form rebuilt as pieces, in glass, Click It on Save Changes, then the flat lay with 'Every gap, measured.'",
+   "camera": "As take 3.",
+   "new": "Label on the beat; 4K from its own document."
+  },
+  {
+   "seconds": "19.6-23.6",
+   "shows": "The timeline: stem names, Drop marker, the score's lanes, in glass.",
+   "camera": "Low angle push in, tip 20 to 15, swing -9 to -4.",
+   "new": "Its own shot."
+  },
+  {
+   "seconds": "23.6-27.4",
+   "shows": "The Outro end of the score and its stems.",
+   "camera": "Cut on the beat to a close, higher angle swinging the other way (swing 14 to 6).",
+   "new": "Its own shot."
+  },
+  {
+   "seconds": "27.4-31.0",
+   "shows": "Flat wordmark 'Photonz' and 'Edit anything that moves.'",
+   "camera": "none",
+   "new": "Light already up at the cut; wordmark and line on the beat."
+  }
+ ],
+ "review": {
+  "watch_video (1080 edit)": "No blanks, no hitches, all four cuts on the beat (19.6, 23.6, 27.09), every line of type on the beat and on screen 1.4 s or more (contrast 8.1 to 19.7), -14.7 LUFS, peak -3.7 dB, no level jumps, lifts 2.8 dB at the reveal, rings out. Still says no hit lands at 6.9 s (its onset detector, unchanged from take 4 and folded into the music task).",
+  "the files": "ffmpeg blackdetect: no black frame in either file. mpdecimate: the 1080 file holds no frame; the 4K file holds one at 2.43 s (as take 4) and one at 28.53 s (logged on a-4k-export-never-shows-the-same-frame-twice-in).",
+  "pictures looked at": "queue/audits/2026-12-06-photonz-reel-take5-sheet.png (16 frames of the final 1080 file), ...-take5-before-after.png (take 4 against take 5 at 4.6, 9.5, 19.0, 21.5, 25.0 s) and ...-take5-9-5s.png (the finished editor at full size: canvas and tool bar sharp, inspector and timeline soft, a faint edge of the pool visible on the left)."
+ },
+ "scores": {
+  "scale": "0 to 5 on the nine ingredients of queue/audits/2026-12-01-product-shots-study.md plus pacing and type; take 4 in brackets. Scored by the runner who made it, not blind.",
+  "pointer": "3.5 (3.5)",
+  "camera": "4 (4)",
+  "depth of field": "3.5 (3): pieces land from soft to sharp and each hero has a focus falloff; still no rack within a shot, because the camera's focus cannot be keyed",
+  "light": "3.5 (3): a pool of light on each hero and a window of sun on the plate; no shafts",
+  "materials": "3.5 (3.5)",
+  "button press": "3.5 (3.5)",
+  "springs": "3.5 (3.5)",
+  "set dressed by light": "3.5 (3): sun through a window and caustics across the glass; on a dark set the panes read faintly",
+  "clean UI": "3.5 (3): only the canvas and tool bar read in the finished view; the capture itself is still the dense editor",
+  "pacing": "3.5 (3.5)",
+  "type": "3.5 (3.5)",
+  "total": "3.6 (3.4): at the bar, not past it by a margin"
+ },
+ "next": [
+  "Depth: keyable camera focus (a-camera-for-the-whole-edit-drift-push-in-whip-p) for a real rack between the waves and inside each timeline shot.",
+  "Light: shafts from the scene light cut by the pieces (light-shafts-and-lens-effects-drawn-per-pixel-go) across the plate as the window turns.",
+  "Clean UI: recapture the editor simpler (bigger words, fewer timeline rows, a brighter canvas) for the opening's finished view."
+ ],
+ "originality": "Every frame is our own: captures of Photonz, Photonz titles, music made by Photonz for this edit. No brand footage, music or layouts."
+}

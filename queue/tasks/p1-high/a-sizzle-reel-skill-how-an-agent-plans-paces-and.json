@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-06T08:56:56.420Z",
+  "updated": "2026-12-06T09:11:06.455Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -201,6 +201,10 @@
     {
       "t": "2026-12-06T08:56:56.419Z",
       "note": "Recipe notes from the Photonz reel take 4 (2026-12-06): (1) Glass on a window built from pieces: the turn lives on the group (camera rig), so the glass goes on that group, and its edge traces the group's box; key the group's invisible anchor with the window's own scale and position keys so the edge hugs the window, and because thickness cannot be keyed, duplicate the rig, glass only on the upper copy, fading it in 3.6-3.9 s once the plane has landed (otherwise a glass outline floats round the empty frame from 0 s). (2) A riser in the drums stem makes the K-weighted build louder than the drop, so watch_video says the reveal does not lift; dip that stem about 10 dB over the last 1.5 s and bring it back LINEARLY by the hit (under 6 dB per 150 ms, so no slam): lift went -0.9 to +2.8 dB with no level jump. watch_video's onset detector still says no hit lands although the export jumps +10 dB below 4 kHz at 6.95 s. (3) add_clip replacing a clip brings the new clip's own sound back at full volume; set_sound volumeDB -60 on it again (take 3 had muted the old one). (4) A clip that fades in from opacity 0 at a cut, or a title faded to black before one, leaves blank frames in the file: cut in at full, set_fade end out 0. (5) Check the exported file, not only watch_video on the document: decode frames with -vsync 0 and look for near-black and held frames."
+    },
+    {
+      "t": "2026-12-06T09:11:06.454Z",
+      "note": "From the Photonz reel take 5 (2026-12-06): (1) a spotlight lens (ellipse, dim 28-38, softness 2.5, feather 120, keyed in) over the hero of a turned window reads as shallow focus plus a pool of light and quietens a dense capture; put it on a track UNDER the labels (add_lens track: an existing lower track) or it softens the words; add_lens clamps its frame to the canvas, so aim its centre, not its box. (2) set_camera focus + blur with no keys gives real depth of field to pieces flying in from depth (soft in flight, sharp on landing) at no cost to the landed window. (3) set_light window and shimmer read faintly on a dark set; shimmer above about 0.35 looks like cracked glass. (4) A soft foreground piece duplicated from the capture at depth 300 sat inside the window like a smudge, and at depth 900 vanished: no usable foreground element yet. (5) watch_video counts clip boundaries on any track as cuts, so a lens ending where the next clip starts on its track is judged against the beat; land such changes on a bar."
     }
   ],
   "source": "user",

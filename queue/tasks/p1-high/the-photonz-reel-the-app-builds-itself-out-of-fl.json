@@ -9,8 +9,11 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-06T08:57:47.329Z",
-  "deps": [],
+  "updated": "2026-12-06T09:11:21.463Z",
+  "deps": [
+    "a-camera-for-the-whole-edit-drift-push-in-whip-p",
+    "light-shafts-and-lens-effects-drawn-per-pixel-go"
+  ],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
   "acceptance": [
@@ -164,8 +167,20 @@
     {
       "t": "2026-12-06T08:57:47.328Z",
       "note": "Take 4 (glass window and strip, two timeline shots, no level slam, no blanks, 4K) scored 3.4 of the 3.5 bar, so not posted; depth, set by light and clean UI still at 3 (see log)"
+    },
+    {
+      "t": "2026-12-06T08:58:30.959Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T09:11:21.388Z",
+      "note": "Take 5 made and NOT posted: 3.6 against the 3.5 bar by my own count (take 4 was 3.4), which is at the bar, not past it by the margin over a blind score the user asked for on 2026-12-04. 31 s at 1080p30 and 4K30, exported from Photonz, probe 0.27.0 at main d6d298817, agent tools only. Changed from take 4: (1) depth of field on the opening (set_camera focus 0, blur 3): pieces arrive soft from depth and land sharp; (2) light on the set: set_light window 0.6 and shimmer 0.35 keyed in as the plate lands (3.6-5 s), angle swinging 150 to 95 through 10 s; (3) a spotlight lens keyed in on the hero of each beat (finished editor canvas and tool bar 7.2-10 s, redline form 17.4-19.6, stem names 19.6-23.6, Outro end 23.6-27.09), on a track under the labels, so the dense inspector and timeline fall soft and darker and focus moves along the strip across the cut; (4) the strip-to-end-card change moved from 27.4 (0.29 s off the beat) onto the outro bar at 27.09. watch_video: no blanks, no hitches, all cuts on the beat, every line on the beat and up 1.4 s or more, -14.7 LUFS, rings out; still says no hit at 6.9 s (its detector, folded into the music task already). ffmpeg: no black frames; 4K holds a frame at 2.43 and 28.53 s (logged on a-4k-export-never-shows-the-same-frame-twice-in). Scores: depth 3.5 (3), light 3.5 (3), set by light 3.5 (3), clean UI 3.5 (3), the rest as take 4. Tried and dropped: a soft foreground piece duplicated from the capture (a smudge inside the window at depth 300, gone at depth 900). Pictures looked at: queue/audits/2026-12-06-photonz-reel-take5-sheet.png (16 frames of the final 1080 file), -take5-before-after.png (take 4 vs 5 at 4.6, 9.5, 19.0, 21.5, 25.0 s: caustics and panes on the plate, finished editor with soft periphery, strip soft toward its far end) and -take5-9-5s.png at full size (canvas and tool bar sharp, inspector and timeline soft, faint edge of the pool on the left). Storyboard and scores: queue/audits/2026-12-06-photonz-reel-take5.storyboard.json; files ~/Movies/Photonz Sizzle Masters/photonz-reel-5 (scripts/ for every step). This task now waits on its two missing tools (deps): keyable camera focus (a-camera-for-the-whole-edit-drift-push-in-whip-p, moved to seq 9.5; checked today that set_camera focus with seconds still is not keyed) and light shafts (light-shafts-and-lens-effects-drawn-per-pixel-go, seq 9.6), so the loop stops re-cutting the same material at the bar. The next take also recaptures the editor simpler for clean UI. 3D models landed but are not used: the user turned props away (the-set-is-dressed-with-light-not-clip-art-shape). Recipe notes folded into a-sizzle-reel-skill-how-an-agent-plans-paces-and."
+    },
+    {
+      "t": "2026-12-06T09:11:21.462Z",
+      "note": "Take 5 (depth of field, light through the glass, a focus pool on each hero) reached about 3.6 of the 3.5 bar, not past it by a margin, so not posted; waits on keyable focus and light shafts (see log)"
     }
   ],
-  "started": "2026-12-06T08:28:46.835Z",
+  "started": "2026-12-06T08:58:30.958Z",
   "walks": []
 }

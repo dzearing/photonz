@@ -4,12 +4,12 @@
   "goal": "Premium reels never sit still: the whole picture drifts slowly on every hold, pushes in before a reveal, whips to the next shot with blur, or orbits a tilted window. Photonz has one camera over the frame today (perspective, push and position, keyed on the Camera row) but nothing that makes it drift, push in, whip or orbit in one step. Give that camera those moves, keyed like any other value, for people and agents.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 90,
+  "seq": 9.5,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.172Z",
-  "updated": "2026-12-06T08:16:33.804Z",
+  "updated": "2026-12-06T09:11:06.673Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
@@ -117,6 +117,14 @@
     {
       "t": "2026-12-06T08:16:33.803Z",
       "note": "also seen 2026-12-06 beside the reference reel (Reels page, 'Reference page beside Photonz: Office and Keyboard'): the reference's Office and Keyboard scenes tilt the camera 4 to 24 degrees, zoom 0.8x to 1.55x onto the clicked card and the pressed keys, and turn as the door opens; the native rebuild's set_camera is a gentle push, so the same piece moves read flatter. Script: Scripts/piece-moves-reference.mjs."
+    },
+    {
+      "t": "2026-12-06T09:11:06.528Z",
+      "note": "Needed by the-photonz-reel-the-app-builds-itself-out-of-fl (seq 10), which now waits on this task: set_camera focus/blur with seconds still sets the camera's own value instead of a key (checked 2026-12-06 on the probe: camera.keyed lists only depth, x, y after two set_camera calls with focus at 4.5 s and 6 s). The reel's depth of field cannot rack until focus and blur are keyable. Moved to seq 9.5 ahead of the reel."
+    },
+    {
+      "t": "2026-12-06T09:11:06.672Z",
+      "note": "seq 90 -> 9.5"
     }
   ]
 }

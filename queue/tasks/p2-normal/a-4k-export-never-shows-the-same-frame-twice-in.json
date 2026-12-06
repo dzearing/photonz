@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T08:56:37.701Z",
-  "updated": "2026-12-06T08:56:37.704Z",
+  "updated": "2026-12-06T09:11:06.381Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced twice, 2026-12-06, probe at main 560231061: export {format mp4, size 4K, quality high} of ~/Movies/Photonz Sizzle Masters/photonz-reel-4/opening.photonz -> opening-glass-2160p30.mp4 and opening-glass2-2160p30.mp4 both hold frame 73 (2.433 s): consecutive-frame mean diffs at 160x90 gray ...72:0.27 73:0.01 74:0.51 75:0.26 (a repeat then a double step). The 1080p exports of the same document read 73:0.27 74:0.28. watch_video on the reel using the 4K file: '1 held frame mid-move (a stutter): 2.43 s'. The frame is an expensive one (World group at about 210% scale, about 80 motion-blurred cropped pieces, glass on the rig); suspect the 4K writer reusing the last frame when one is slow (cf. an-edit-with-lit-props-exports-at-an-even-pace-f, done). The Photonz reel take 4 4K file ships with it (named in its log).",
@@ -21,6 +21,10 @@
     {
       "t": "2026-12-06T08:56:37.703Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-06T09:11:06.380Z",
+      "note": "Seen again 2026-12-06 on the Photonz reel take 5 4K export (reel-4k.photonz, 31 s, export size 4K): mpdecimate (hi=64 lo=32 frac=0) holds a frame after 2.400 s and after 28.500 s; the same edit at 1080 holds none. Command: ffmpeg -i photonz-reel-take5-2160p30.mp4 -vf scale=640:-1,mpdecimate=hi=64:lo=32:frac=0,showinfo -f null - and look for pts gaps over 0.05 s."
     }
   ]
 }
