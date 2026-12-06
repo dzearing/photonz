@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-06T14:19:59.809Z",
+  "updated": "2026-12-06T16:27:35.190Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -31,6 +31,40 @@
     {
       "t": "2026-12-06T14:19:59.808Z",
       "note": "seq 4100 -> 3"
+    },
+    {
+      "t": "2026-12-06T15:26:08.392Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T16:27:01.215Z",
+      "note": "Adversarial review before building: the old stack is 2.5D Core Image with no shared 3D scene, so no amount of filter work can give a beam that stops at a card or a shadow that moves with the light. A Premiere/AE user would expect this from a 3D renderer (Cinema 4D, Blender), with lights as objects. What the app cannot deliver yet: a document that holds a 3D scene, a place in the panel for light kinds, meshes as geometry. Built the renderer first so every later slice has something real to show."
+    },
+    {
+      "t": "2026-12-06T16:27:01.294Z",
+      "note": "Chose my own Metal compute path tracer (compiled from source at launch) over SceneKit/RealityKit because neither renders lit participating media (a beam in haze with shadow gaps) or soft area shadows offline; ModelRenderer's SceneKit path draws nothing in the air."
+    },
+    {
+      "t": "2026-12-06T16:27:01.374Z",
+      "note": "Slice 1 landed: PhotonzCore/LitScene.swift (Vec3, LitCamera project/ray, LitLight spot/omni/sun/area with cone and shadow prediction, LitSolid boxes and extruded words with materials, LitAir haze/dust/room, LitLens), 15 tests in LitSceneTests. PhotonzRender/LightTransport.swift + LightTransportShaders.swift: trace (path tracer, ray-marched single-scatter volume with a shadow ray per light per step, GGX + clear coat + metal + see-through), lightMotes, lensLights, bloom (MPS) and compose (ACES). Text solids are a signed distance field from CoreText (Felzenszwalb EDT). Bars (a)-(f), dust and flare measured in LightTransportMeasureTests and all pass; speed in LightTransportPerfTests (preview 1080p 34.7-38 ms beside the pixel push ruler, export 1080p 0.73 s). Reels and sheets named in queue/audits/2026-12-06-real-light-a-scene-rendered-by-modelled-light-wi.json. The pictures I opened: spot.png (three dark gaps behind the cards, floor pool with three shadows, reflections), the word sheet (gold bevels gleaming in turn, shadow swinging), the window sheet (shafts through the bars, patch crossing the screenshot), the spot sweep sheet (gaps moving with the sweep)."
+    },
+    {
+      "t": "2026-12-06T16:27:01.456Z",
+      "note": "Left for the next claim of this task (items not done, so it stays open): (1) wire it into Next: a document holds a lit scene built from its pieces (rebuilt screen pieces as boxes with their picture, words and shapes extruded), the editor previews it and export renders it at export quality; (2) imported models as geometry (triangle meshes: Metal acceleration structures or a BVH in the same kernel); (3) the look bar: needs two private references of real dusty sunlight in queue/reels/private/ and a blind ranking; (4) preview grain: a denoiser (depth/normal-guided) before it goes in the editor; (5) the word's distance field takes 5 s in a debug build, needs to be cached on disk or made on the graphics chip before typing can drive it. Run: Scripts/test.sh --filter 'LightTransport' ; reels: PHOTONZ_LIGHT_REEL=1 PHOTONZ_LIGHT_DUMP=<dir> PHOTONZ_LIGHT_PICTURE=<png> Scripts/test.sh --filter LightTransportDumpTests."
+    },
+    {
+      "t": "2026-12-06T16:27:01.534Z",
+      "note": "left rough (no task: covered by the items above): window scene grain from sky light through a small opening; the spot reel's room is very dark beyond the beam (ambient 0.004), which is the look asked for but may read as murky."
+    },
+    {
+      "t": "2026-12-06T16:27:01.614Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-06T16:27:35.189Z",
+      "note": "Slice 1 shipped in a0f405727: Metal light-transport renderer (LitScene in Core, LightTransport in Render), bars (a)-(f) measured and passing, preview 1080p 35-38 ms, export 1080p 0.73 s, three reels on the Reels page, audit written. Still open: wiring it into Next documents, editor preview and export; imported meshes as geometry; the blind look bar against private references; a preview denoiser. See the log for the next steps."
     }
-  ]
+  ],
+  "started": "2026-12-06T15:26:08.391Z",
+  "walks": []
 }
