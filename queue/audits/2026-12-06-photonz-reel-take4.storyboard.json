@@ -1,0 +1,51 @@
+{
+  "reel": "The Photonz reel, take 4: take 3's cut with the window in glass, the timeline beat in two shots, and the sound rebuilt without a level slam",
+  "length": "31 s, 1920 x 1080 and 3840 x 2160, 30 fps",
+  "status": "Not posted. Scored 3.4 against the 3.5 bar (depth, set by light and clean UI still at 3), and the user's note of 2026-12-04 says no take is posted until it clears the bar by a margin. Files: ~/Movies/Photonz Sizzle Masters/photonz-reel-4/photonz-reel-take4-1080p30.mp4 and photonz-reel-take4-2160p30.mp4, edits reel-1080.photonz and reel-4k.photonz, opening.photonz and features-lit.photonz beside them, scripts/ for every step.",
+  "madeOn": "Photonz Probe 0.27.0 at main 560231061, through the agent tools only",
+  "idea": "Unchanged from take 3 (the app assembles itself, then each thing it is built for happens for real), on the user's opening of 2026-12-05 with the smooth camera of 2026-12-05.",
+  "changes": [
+    "The window is a lit glass slab from the moment its plane lands (3.6 to 3.9 s) to the end of the opening: a pale edge down the sides toward the camera and a sheen that crosses the plate as the camera turns. The circle at 0 to 1.5 s stands alone, as the user's storyboard asks.",
+    "The timeline strip is in the Glass finish too, so it reads as a lit slab with an edge and sheen.",
+    "The 7.8 s timeline beat is now two shots cut on the beat at 23.6 s: a close skim across the stem names and Drop marker pushing in (19.6 to 23.6 s), then a cut to a close shot of the Outro end swinging the other way (23.6 to 27.4 s). Both at about 1x of the capture (scale 175 to 190), never blown up past its pixels.",
+    "Sound: take 3's level line (down 10 dB at 6.85 s, back up 11 dB in 0.13 s at 6.98 s, plus a 4 dB bump at 10.4 s) is gone; watch_video now names that as the volume cranking up. In its place the drums stem, which carries the riser, dips 10 dB through the riser's peak and comes back linearly by the hit, and the whole mix sits flat at -14.7 LUFS.",
+    "No blank frame: the strip cuts in at full on the action's end instead of fading up from black, the title cuts on the bar instead of fading to black, and the end light is already glowing when the strip leaves.",
+    "Every line of type lands on a beat (the title, 'Every gap, measured.', the wordmark and the line under it were 0.06 to 0.21 s off).",
+    "4K: the opening and the redline shot are exported at 4K from their own documents and laid into a 4K copy of the edit, so they are drawn at 4K, not blown up."
+  ],
+  "beats": [
+    {"seconds": "0.0-10.0", "shows": "The opening: circle, blue arrow, the bar stretching with its tools, the plane sliding in as one piece, three waves of panels, the finished editor with 'Built to move' on its canvas.", "camera": "Flies throughout on one smooth path and settles on a three-quarter view.", "new": "The window is glass from 3.6 s."},
+    {"seconds": "10.0-14.0", "shows": "'Built to move', a live title on Aurora.", "camera": "none", "new": "Headline lands on the beat at 10.23 s; hard cut out on the bar."},
+    {"seconds": "14.0-19.6", "shows": "The settings form rebuilt as pieces, in glass, Click It on Save Changes, then the flat lay with 'Every gap, measured.'", "camera": "As take 3.", "new": "Label on the beat; 4K from its own document."},
+    {"seconds": "19.6-23.6", "shows": "The timeline: stem names, Drop marker, the score's lanes, in glass.", "camera": "Low angle push in, tip 20 to 15, swing -9 to -4.", "new": "Its own shot."},
+    {"seconds": "23.6-27.4", "shows": "The Outro end of the score and its stems.", "camera": "Cut on the beat to a close, higher angle swinging the other way (swing 14 to 6).", "new": "Its own shot."},
+    {"seconds": "27.4-31.0", "shows": "Flat wordmark 'Photonz' and 'Edit anything that moves.'", "camera": "none", "new": "Light already up at the cut; wordmark and line on the beat."}
+  ],
+  "review": {
+    "watch_video (1080 edit)": "No blanks, no hitches, the one cut on the beat, every line of type on the beat and on screen 1.4 s or more (contrast 8.1 to 19.3), -14.7 LUFS, peak -3.7 dB, no level jumps, lifts 2.8 dB at the reveal, rings out. Still says no hit lands at 6.9 s (its onset detector), though the file jumps 10 dB below 4 kHz at 6.95 s as the bass and kick come in.",
+    "the files": "Decoded every frame: no near-black frame in either file. The 1080 file has no held frame. The 4K file holds one frame at 2.43 s inside the opening (filed: a-4k-export-never-shows-the-same-frame-twice-in).",
+    "4K sharpness": "Squared gradient of the middle half, 4K frame against the 1080 frame scaled up: 2.13x at 9.9 s (opening), 2.06x at 12 s (title), 2.02x at 16 s (redline), 2.34x at 29.5 s (end card); 1.5x on the two timeline shots, which are a screen capture at its own pixels.",
+    "pictures looked at": "queue/audits/2026-12-06-photonz-reel-take4-sheet.png (circle alone at 0.5 s, glass plate at 3.8 and 4.6 s, glass edge down the window at 6.0, 7.5 and 9.5 s, the two timeline shots at 21.5 and 25.0 s, wordmark at 28.2 and 30.5 s) and queue/audits/2026-12-06-photonz-reel-take4-before-after.png (take 3 against take 4 at 4.6, 6.0, 9.9 and 25.0 s)."
+  },
+  "scores": {
+    "scale": "0 to 5 on the nine ingredients of queue/audits/2026-12-01-product-shots-study.md plus pacing and type; take 3 in brackets",
+    "pointer": "3.5 (3.5)",
+    "camera": "4 (4)",
+    "depth of field": "3 (3)",
+    "light": "3 (3): the sheen moving over the glass helps, but there is still no shaft or pool of light shaping the set",
+    "materials": "3.5 (2.5): window and strip read as lit glass slabs",
+    "button press": "3.5 (3.5)",
+    "springs": "3.5 (3.5)",
+    "set dressed by light": "3 (3)",
+    "clean UI": "3 (3): the opening's panels are still a dense capture at a distance",
+    "pacing": "3.5 (3): the 7.8 s single framing is now two shots on the beat, no dips to black",
+    "type": "3.5 (3.5): now every line on the beat",
+    "total": "3.4 (3.2), under the 3.5 bar"
+  },
+  "next": [
+    "Depth: a keyable camera focus (a-camera-for-the-whole-edit-drift-push-in-whip-p) for a rack between the pieces in the opening's waves.",
+    "Set by light: light shafts and lens effects (light-shafts-and-lens-effects-drawn-per-pixel-go) across the plate as the window turns.",
+    "Clean UI: a simpler capture of the editor (bigger words, fewer rows) for the opening's finished view."
+  ],
+  "originality": "Every frame is our own: captures of Photonz, Photonz titles, music made by Photonz for this edit. No brand footage, music or layouts."
+}

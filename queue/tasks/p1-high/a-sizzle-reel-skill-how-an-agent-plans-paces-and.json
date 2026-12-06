@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-05T18:30:32.283Z",
+  "updated": "2026-12-06T08:56:56.420Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -197,6 +197,10 @@
     {
       "t": "2026-12-05T18:30:32.282Z",
       "note": "Recipe trap (Photonz reel opening, 2026-12-05): never key a camera drift at a few moments with Ease in out; each key is a stop, and the user saw the stair-step at once. Until keys can pass through smoothly, key a drift at 0.1 s on ease linear from one smooth curve, and slow it to rest with a time warp at the end. Check any camera move with a patch tracker (track2.mjs + stalls.mjs in photonz-reel-3-opening/scripts) before posting."
+    },
+    {
+      "t": "2026-12-06T08:56:56.419Z",
+      "note": "Recipe notes from the Photonz reel take 4 (2026-12-06): (1) Glass on a window built from pieces: the turn lives on the group (camera rig), so the glass goes on that group, and its edge traces the group's box; key the group's invisible anchor with the window's own scale and position keys so the edge hugs the window, and because thickness cannot be keyed, duplicate the rig, glass only on the upper copy, fading it in 3.6-3.9 s once the plane has landed (otherwise a glass outline floats round the empty frame from 0 s). (2) A riser in the drums stem makes the K-weighted build louder than the drop, so watch_video says the reveal does not lift; dip that stem about 10 dB over the last 1.5 s and bring it back LINEARLY by the hit (under 6 dB per 150 ms, so no slam): lift went -0.9 to +2.8 dB with no level jump. watch_video's onset detector still says no hit lands although the export jumps +10 dB below 4 kHz at 6.95 s. (3) add_clip replacing a clip brings the new clip's own sound back at full volume; set_sound volumeDB -60 on it again (take 3 had muted the old one). (4) A clip that fades in from opacity 0 at a cut, or a title faded to black before one, leaves blank frames in the file: cut in at full, set_fade end out 0. (5) Check the exported file, not only watch_video on the document: decode frames with -vsync 0 and look for near-black and held frames."
     }
   ],
   "source": "user",

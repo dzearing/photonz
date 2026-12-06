@@ -1,0 +1,27 @@
+{
+  "id": "resizing-a-video-to-4k-keeps-cropped-pictures-cr",
+  "title": "Resizing a video to 4K keeps cropped pictures cropped the same, instead of cropping them away",
+  "goal": "Image > Resize Image on an edit makes any picture with a keyed crop disappear: the crop amounts are doubled, so a picture cropped 30% on each side becomes 60% on each side and nothing is left. Resizing should keep every picture showing exactly the same part of itself.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 305,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-06T08:56:24.559Z",
+  "updated": "2026-12-06T08:56:24.562Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found on the Photonz reel take 4 (2026-12-06) trying to make a clean 4K opening through Resize Image after export-size 4K held a frame. Repro (probe, agent tools): ~/Movies/Photonz Sizzle Masters/photonz-reel-4/scripts/repro-resize.mjs: new_video 1920x1080, add_clip redline.png, set_keys cropLeft/Top/Right/Bottom 30, video_frame, run_command resize_image 3840x2160, video_frame. Output: before mean 34.1 bbox (307,172,717,404) of 1024x576; after mean 0.0 bbox (409,230,410,231); keys after resize cropLeft/Top/Right/Bottom = 60. So CanvasResize (Sources/PhotonzCore/CanvasResize.swift, from a-finished-edit-goes-out-at-4k-changing-a-video) restates crop keys as lengths when they are fractions/percent of the picture. On the reel opening the result is a window with no tools, rows or panels (only the plates).",
+  "acceptance": [
+    "A picture with crop keys of 30 on each side, resized 1920x1080 to 3840x2160, shows the same part of itself at twice the size (rendered frame matches the 1080 frame scaled 2x within a few levels)",
+    "The Photonz reel opening (about 80 cropped capture pieces) resized to 4K renders the same editor as before, at 1080 and 4K side by side",
+    "A core test covers keyed and unkeyed crops through a resize, both ways (up and back down)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-06T08:56:24.561Z",
+      "note": "created (manual)"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "a-4k-export-never-shows-the-same-frame-twice-in",
+  "title": "A 4K export never shows the same frame twice in the middle of a move",
+  "goal": "Exporting the Photonz reel's opening at 4K repeats one frame mid-move and then jumps two steps (a visible stutter), every time, while the same edit exported at 1080p is smooth. A 4K export should be as smooth as a 1080p one.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 259.375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-06T08:56:37.701Z",
+  "updated": "2026-12-06T08:56:37.704Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced twice, 2026-12-06, probe at main 560231061: export {format mp4, size 4K, quality high} of ~/Movies/Photonz Sizzle Masters/photonz-reel-4/opening.photonz -> opening-glass-2160p30.mp4 and opening-glass2-2160p30.mp4 both hold frame 73 (2.433 s): consecutive-frame mean diffs at 160x90 gray ...72:0.27 73:0.01 74:0.51 75:0.26 (a repeat then a double step). The 1080p exports of the same document read 73:0.27 74:0.28. watch_video on the reel using the 4K file: '1 held frame mid-move (a stutter): 2.43 s'. The frame is an expensive one (World group at about 210% scale, about 80 motion-blurred cropped pieces, glass on the rig); suspect the 4K writer reusing the last frame when one is slow (cf. an-edit-with-lit-props-exports-at-an-even-pace-f, done). The Photonz reel take 4 4K file ships with it (named in its log).",
+  "acceptance": [
+    "The reel opening exported at 4K has no frame within 0.03 mean difference of the one before it while its neighbours move (the same check that reads clean at 1080p)",
+    "watch_video on an edit using that 4K file reports no held frame at 2.43 s"
+  ],
+  "log": [
+    {
+      "t": "2026-12-06T08:56:37.703Z",
+      "note": "created (manual)"
+    }
+  ]
+}
