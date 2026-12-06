@@ -22103,3 +22103,14 @@
 {"t":"2026-12-06T17:55:49.629Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T17:55:49.709Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T17:55:54.753Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 2 shipped in 0fe6922a6: real light reachable in Next at defaults (Light > Kind: Spot, Bulb, Sun, Window), cutout cards with real shadows, set_light kind/dust, export quality on export, canvas look 58 ms at 1080p; walk real-light-walk green, audit 2026-12-06-real-light-in-documents.json, reel on the Reels page. Still open: meshes as geometry, the blind look bar (needs private references), a denoiser, word distance field speed."}
+{"t":"2026-12-06T18:10:14.083Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-06T18:12:31.274Z","ev":"slice_pass","walks":42,"passed":41,"failed":1,"seconds":569,"of":1256,"couldNotRun":0,"timedOut":false,"rotating":true,"from":998,"to":1034,"moved":36}
+{"t":"2026-12-06T18:12:31.478Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
+{"t":"2026-12-06T19:29:01.178Z","ev":"task_walks","id":"real-light-a-scene-rendered-by-modelled-light-wi","walks":["real-light-walk","real-light-solids-walk"]}
+{"t":"2026-12-06T19:29:44.616Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-06T19:29:44.697Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-06T19:29:44.790Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-06T19:29:44.871Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-06T19:29:44.951Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-06T19:29:45.031Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-06T19:29:45.110Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 3: models and extruded layers are real meshes in the lit room, bounced light smoothed, zoomed-canvas bug fixed, blind look ranking run (new 3-4, old 2, photos 9-10). Look bar not met, so still open."}
