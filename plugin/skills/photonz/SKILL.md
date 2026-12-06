@@ -359,8 +359,12 @@ for these, each a technique that works on any footage:
    light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
    across the set and bends them over every piece standing forward, `shimmer`
    0.25 to 0.4 a drifting caustic of light off glass or water, `bounce` 0.3 to 0.5
-   the colours of what is near, `haze` 0.2 to 0.4 lit air at the edges. They key
-   with `seconds` like the angle, and keep the words over them legible. That is
+   the colours of what is near, `haze` 0.2 to 0.4 lit air at the edges, and
+   `shafts` 0.5 to 0.7 god rays from the light's side that every piece cuts, so
+   each leaves a darker gap in the rays behind it (best on a dark set; a lower
+   `altitude` puts the light further off and the rays longer, `shaftColor` tints
+   them). They key with `seconds` like the angle (key `angle` to sweep the rays
+   and their gaps across the pieces), and keep the words over them legible. That is
    the set's atmosphere; never add props to it. Any
    shape, word or picture becomes a lit solid with `run_command` `add_effect` `kind`
    `material`, then `set_effect` `finish` (matte, glossy, frosted) and `roundness`

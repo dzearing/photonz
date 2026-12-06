@@ -1,0 +1,34 @@
+{
+  "feature": "Light shafts from the scene light",
+  "epic": "video-sizzle",
+  "task": "light-shafts-and-lens-effects-drawn-per-pixel-go",
+  "summary": "The scene light can now throw shafts of light (god rays) across the frame, and every piece in front of it cuts them: each card or word leaves a darker gap in the rays behind it, and the gap moves when the piece or the light moves. It is a row of the Light section and a word of set_light.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures are real window captures from the walk light-shafts-walk (screen unlocked, Screen Recording granted). The reel was filmed through the agent tools with Scripts/light-shafts-reel.mjs. The study is 2026-12-06-light-shafts-study.md.",
+  "switched": {},
+  "try": [
+    { "do": "File > New > Image, fill it with a near black rectangle, add three smaller cards and give each a Depth of 40 in its 3D row.", "shot": "2026-12-06-light-shafts-1-lit-sc.png" },
+    { "do": "Click empty canvas and turn the Light switch on in the panel's Light section. Shafts reads Off under Haze." },
+    { "do": "Click into Shafts and press the up arrow once: it reads 60%, rays stream from the top left, and each card leaves a darker wedge in them behind it. Length and Rays appear under it.", "shot": "2026-12-06-light-shafts-2-shafts-sc.png" },
+    { "do": "Drag the middle card down and to the right: its gap in the rays goes with it.", "shot": "2026-12-06-light-shafts-3-moved-sc.png" },
+    { "do": "Type 60 into Angle: the rays now come from the top right and every gap swings round.", "shot": "2026-12-06-light-shafts-4-angle-sc.png" },
+    { "do": "Lower Altitude to 20: the light moves further off and the rays get longer. Change Length and the Rays colour." },
+    { "do": "Watch the two Light shafts reels on the dashboard's Reels page: the same product shot before and after, the light swinging round over six seconds.", "shot": "2026-12-06-light-shafts-sheet.png" }
+  ],
+  "evaluate": [
+    "Do the gaps behind the cards read as the cards blocking the light, at a glance?",
+    "Is 60% the right first step on a dark set, or too faint or too strong?",
+    "Should the light's position be something you drag on the canvas, rather than following Angle and Altitude?",
+    "Is Rays a clear name for the shafts' colour?"
+  ],
+  "rough": [
+    "No mock covers the Light section's rows; the three new rows follow the existing Light rows (label, value, key diamond in a video).",
+    "Measured bar: the share of the rays a card takes out of the strip behind it is 0.65, and 0.58 with the card moved (bar 0.4); where the card stood it is 0.00 again. The Light Rays backdrop, the before, measures 0.00 on the same bar. SceneLightShaftsRenderTests.",
+    "Jitter: under a slow camera drift the shafts' light moves 0.016 px of jerk a frame with its amount steady to 0.0001 (bar 0.2 px and 0.005, the shadows' own glide bar). SceneLightShaftsGlideTests.",
+    "Speed: the 12-piece lit 1080p frame draws in 20.7 ms with shafts against 19.4 ms without (SceneLightPerfTests), inside 30 fps. Playback and export use the same pass; the reel is an export.",
+    "The Light section only shows once something stands in depth or the document is a video (the existing rule for Camera and Light), so a flat picture has to lift one piece first. set_light reaches shafts on any document.",
+    "The light's place on screen follows Angle and Altitude; there is no handle to drag it yet.",
+    "Rays cross the cards' own faces at 30% so the words on them keep their contrast (the card face lifts by 0.002 in linear light in the test).",
+    "Not built this run, and the task stays open for them: bloom from the frame's brightest parts (the study ranks it most common: half the films glow, p75 0.17), refraction and caustics through a glass layer, and the reel with bloom and glass beside a reference. Fringing and grain are barely present in the references.",
+    "The before reel is the lit set with no shafts rather than the Light Rays backdrop: the backdrop's number is in the line above."
+  ]
+}

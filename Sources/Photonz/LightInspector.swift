@@ -10,7 +10,8 @@ struct LightInspector: View {
 
     static let sectionHelp = "Layers moved forward in depth cast shadows from this light onto the layers "
         + "behind them. Angle and Altitude are where it shines from. Window, Shimmer, Bounce and Haze dress "
-        + "the set with light from the same side, drifting slowly."
+        + "the set with light from the same side, drifting slowly. Shafts stream rays from the light that "
+        + "every piece in front of it cuts; layers that fill the whole frame are the set and do not."
 
     static let ambience: [(title: String, property: MotionProperty)] = [
         ("Window", .lightWindow), ("Shimmer", .lightShimmer), ("Bounce", .lightBounce), ("Haze", .lightHaze),
@@ -56,6 +57,24 @@ struct LightInspector: View {
                 ForEach(Self.ambience, id: \.property) { row in
                     LightValueRow(title: row.title, property: row.property, suffix: "%",
                                   floor: 0, ceiling: 100, step: 5, percent: true, offWhenNought: true)
+                }
+                // Shafts of light from where the light stands, cut by the
+                // pieces; their length and colour only once there are some.
+                LightValueRow(title: "Shafts", property: .lightShafts, suffix: "%",
+                              floor: 0, ceiling: 100, step: 5, percent: true, offWhenNought: true)
+                if light.hasShafts {
+                    LightValueRow(title: "Length", property: .lightShaftLength, suffix: "%",
+                                  floor: 0, ceiling: 100, step: 5, percent: true)
+                    HStack(spacing: 4) {
+                        Color.clear.frame(width: 18, height: 18)
+                        PanelRowLabel(text: "Rays")
+                        Spacer(minLength: 0)
+                        ColorWellButton(hex: light.shaftColorHex, name: "Rays", wellKey: "light-shafts") { hex in
+                            editorState.setSceneLightShaftColor(hex)
+                        }
+                    }
+                    .frame(minHeight: 24)
+                    .playtestField("Light Rays")
                 }
             }
         }
@@ -192,6 +211,11 @@ extension EditorState {
 
     func setSceneLightShadowColor(_ hex: String) {
         perform { $0.setLightShadowColor(hex) }
+        recordRecentColor(hex: hex)
+    }
+
+    func setSceneLightShaftColor(_ hex: String) {
+        perform { $0.setLightShaftColor(hex) }
         recordRecentColor(hex: hex)
     }
 

@@ -307,6 +307,7 @@ struct AgentReachTests {
         LightInspector.swift › Scene Light | set_light.on
         LightInspector.swift › body: Button() | set_light.seconds
         LightInspector.swift › Shadow | set_light.shadowColor
+        LightInspector.swift › Rays | set_light.shaftColor
         ModelInspector.swift › Model Surface | set_model.surface
         ModelInspector.swift › Model Shows | set_model.show
         ModelInspector.swift › Model Edge | extrude.edge

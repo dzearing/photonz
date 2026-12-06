@@ -17,6 +17,11 @@ public struct AgentLightCall: Hashable, Sendable {
     public var shimmer: Double?
     public var bounce: Double?
     public var haze: Double?
+    /// Light shafts: how strong and how far, 0 to 1 each, and their colour
+    /// (`SceneLight.shafts`).
+    public var shafts: Double?
+    public var shaftLength: Double?
+    public var shaftColorHex: String?
     /// On the video's clock: key each number given at this moment. Left out,
     /// they are the light's own, unkeyed.
     public var atMS: Int?
@@ -26,7 +31,11 @@ public struct AgentLightCall: Hashable, Sendable {
     public init(on: Bool? = nil, atMS: Int? = nil, angle: Double? = nil, altitude: Double? = nil,
                 softness: Double? = nil, strength: Double? = nil, shadowColorHex: String? = nil,
                 window: Double? = nil, shimmer: Double? = nil, bounce: Double? = nil, haze: Double? = nil,
+                shafts: Double? = nil, shaftLength: Double? = nil, shaftColorHex: String? = nil,
                 ease: KeyEase? = nil) {
+        self.shafts = shafts
+        self.shaftLength = shaftLength
+        self.shaftColorHex = shaftColorHex
         self.window = window
         self.shimmer = shimmer
         self.bounce = bounce
@@ -44,12 +53,14 @@ public struct AgentLightCall: Hashable, Sendable {
     var changesAValue: Bool {
         angle != nil || altitude != nil || softness != nil || strength != nil || shadowColorHex != nil
             || window != nil || shimmer != nil || bounce != nil || haze != nil
+            || shafts != nil || shaftLength != nil || shaftColorHex != nil
     }
 
     /// set_light's words for the four numbers, in the panel's order.
     static let fields: [(field: String, property: MotionProperty)] = [
         ("angle", .lightAngle), ("altitude", .lightAltitude), ("softness", .lightSoftness), ("strength", .lightStrength),
         ("window", .lightWindow), ("shimmer", .lightShimmer), ("bounce", .lightBounce), ("haze", .lightHaze),
+        ("shafts", .lightShafts), ("shaftLength", .lightShaftLength),
     ]
 
     static func field(of property: MotionProperty) -> String {
@@ -83,6 +94,7 @@ extension PhotonzDocument {
             (.lightStrength, call.strength),
             (.lightWindow, call.window), (.lightShimmer, call.shimmer), (.lightBounce, call.bounce),
             (.lightHaze, call.haze),
+            (.lightShafts, call.shafts), (.lightShaftLength, call.shaftLength),
         ]
         for case let (property, number?) in values {
             guard number.isFinite else { return .failure(AgentToolError("set_light: every value is a number.")) }
@@ -101,6 +113,7 @@ extension PhotonzDocument {
             }
         }
         if let hex = call.shadowColorHex { doc.setLightShadowColor(hex) }
+        if let hex = call.shaftColorHex { doc.setLightShaftColor(hex) }
         self = doc
         return .success(())
     }
@@ -127,6 +140,9 @@ extension AgentTools {
                 "shimmer": ["type": "number", "minimum": 0, "maximum": 1, "description": "Light bounced off glass or water, 0 to 1: a soft caustic shimmer drifting slowly over the surfaces."],
                 "bounce": ["type": "number", "minimum": 0, "maximum": 1, "description": "Bounced light, 0 to 1: each surface picks up a soft glow of the colours near it."],
                 "haze": ["type": "number", "minimum": 0, "maximum": 1, "description": "The air lit, 0 to 1: a soft haze from the light's side and a few out of focus motes drifting through it, kept off the middle of the frame."],
+                "shafts": ["type": "number", "minimum": 0, "maximum": 1, "description": "Light shafts (god rays), 0 to 1: rays streaming from where the light stands (its angle; further off the lower its altitude) across the frame, cut by every piece in front of it, so each piece leaves a darker gap in the rays behind it. Layers that fill the whole frame are the set and do not block. 0.6 reads; key angle to sweep the rays across the pieces."],
+                "shaftLength": ["type": "number", "minimum": 0, "maximum": 1, "description": "How far the shafts reach from the light, 0 to 1. 0.7 as standard."],
+                "shaftColor": ["type": "string", "description": "The colour of the light in the shafts, #RRGGBB. A warm white (#FFF1D6) as standard; a pale blue reads as cold morning light."],
             ])),
     ]
 
@@ -141,7 +157,8 @@ extension AgentTools {
                                   altitude: args["altitude"]?.doubleValue, softness: args["softness"]?.doubleValue,
                                   strength: args["strength"]?.doubleValue,
                                   window: args["window"]?.doubleValue, shimmer: args["shimmer"]?.doubleValue,
-                                  bounce: args["bounce"]?.doubleValue, haze: args["haze"]?.doubleValue)
+                                  bounce: args["bounce"]?.doubleValue, haze: args["haze"]?.doubleValue,
+                                  shafts: args["shafts"]?.doubleValue, shaftLength: args["shaftLength"]?.doubleValue)
         if let word = args["ease"]?.stringValue {
             guard let ease = KeyEase(rawValue: word), ease != .bezier else {
                 return fail("ease is linear, easeIn, easeOut, easeInAndOut or hold.")
@@ -153,8 +170,12 @@ extension AgentTools {
             guard case .hex(let hex)? = AgentInk(said) else { return fail("shadowColor is \(said); give a colour as #RRGGBB.") }
             call.shadowColorHex = hex.uppercased()
         }
+        if let said = args["shaftColor"]?.stringValue {
+            guard case .hex(let hex)? = AgentInk(said) else { return fail("shaftColor is \(said); give a colour as #RRGGBB.") }
+            call.shaftColorHex = hex.uppercased()
+        }
         guard call.on != nil || call.changesAValue || call.ease != nil else {
-            return fail("say on, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce or haze.")
+            return fail("say on, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, shafts, shaftLength or shaftColor.")
         }
         return .success(.setLight(document: document, call: call))
     }
@@ -175,6 +196,11 @@ extension AgentDocumentRead {
         public var shimmer: Double?
         public var bounce: Double?
         public var haze: Double?
+        /// The light's shafts at the playhead, their length and colour; nil
+        /// where it throws none.
+        public var shafts: Double?
+        public var shaftLength: Double?
+        public var shaftColor: String?
         /// Each keyed number, in set_light's words, its keys on the video's
         /// clock. The four numbers above are the light at the playhead.
         public var keyed: [CameraKeyed]?
@@ -198,10 +224,15 @@ extension AgentDocumentRead {
                                  curve: motion.stretchCurve(index).map(AgentKeyCurve.word))
             })
         }
+        let shafts = ambient(.lightShafts)
+        let throwsShafts = shafts != nil || light.hasShafts
         return LightRead(angle: value(.lightAngle), altitude: value(.lightAltitude), softness: value(.lightSoftness),
                          strength: value(.lightStrength), shadowColor: light.shadowColorHex.uppercased(),
                          window: ambient(.lightWindow), shimmer: ambient(.lightShimmer),
                          bounce: ambient(.lightBounce), haze: ambient(.lightHaze),
+                         shafts: throwsShafts ? shafts ?? 0 : nil,
+                         shaftLength: throwsShafts ? value(.lightShaftLength) : nil,
+                         shaftColor: throwsShafts ? light.shaftColorHex.uppercased() : nil,
                          keyed: keyed.isEmpty ? nil : keyed)
     }
 }

@@ -5,14 +5,14 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 9.6,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.231Z",
-  "updated": "2026-12-06T09:11:06.746Z",
+  "updated": "2026-12-06T11:22:25.067Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.",
+  "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.\n\n2026-12-06 run: light shafts shipped (see log). Files: Sources/PhotonzRender/LightShafts.swift, SceneLight.swift (shafts, shaftLength, shaftColorHex, shaftSource, isDressed), AgentSceneLight.swift, LightInspector.swift. Tests: SceneLightShaftsTests, SceneLightShaftsRenderTests (gap bar + Light Rays before), SceneLightShaftsGlideTests, SceneLightPerfTests.shaftsAreInsideAFrame. Study script Scripts/lens-effects-study.py (run with ~/Library/Caches/photonz-sizzle-refs/venv/bin/python). Reel script Scripts/light-shafts-reel.mjs. Next: bloom (study's top-ranked), then glass refraction/caustics; reuse LightShafts' kernel pattern and the finish-pass task should reuse the bloom kernel.",
   "acceptance": [
     "Study first, measured, in the audit: from the cached reference films (private, never committed) and well-known launch films, which per-pixel effects appear and how strongly (frames and numbers): light shafts, bloom on bright edges, halation, chromatic fringing at the frame's edge, light leaks, refraction through glass, caustics, film grain. Rank by how often and how visibly they appear; build in that order. Today's Light Rays backdrop and Glow effect are the before.",
     "Light shafts (god rays) at Next defaults: coming from the scene light's position (or a point the person drags), streaming past the layers, blocked by every opaque piece in front of it so the shafts show the shapes' gaps, with strength, length, colour and haze; keyed like the light, moving with it frame by frame. Measured bar the Light Rays backdrop fails: a piece placed in the shaft leaves a darker gap behind it in the shafts (darkness inside the gap against beside it, number set from measurement), and the gap follows the piece as it moves.",
@@ -70,6 +70,18 @@
     {
       "t": "2026-12-06T09:11:06.745Z",
       "note": "seq 110 -> 9.6"
+    },
+    {
+      "t": "2026-12-06T10:43:11.425Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T11:22:25.066Z",
+      "note": "owns these walks: light-shafts-walk"
     }
+  ],
+  "started": "2026-12-06T10:43:11.424Z",
+  "walks": [
+    "light-shafts-walk"
   ]
 }

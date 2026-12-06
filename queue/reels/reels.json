@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-06-light-shafts-after-rays-cut-by-the-cards.mp4",
+    "title": "Light shafts: after (rays cut by the cards)",
+    "added": "2026-12-06T11:21:46.774Z",
+    "task": "light-shafts-and-lens-effects-drawn-per-pixel-go",
+    "madeOn": "0.27.0 main + this task, probe",
+    "kind": "after",
+    "notes": "Watch the darker wedge behind each card sweep round as the light swings from top left to top right; the headline stays white."
+  },
+  {
+    "file": "2026-12-06-light-shafts-before-the-lit-set-no-shafts.mp4",
+    "title": "Light shafts: before (the lit set, no shafts)",
+    "added": "2026-12-06T11:21:46.725Z",
+    "task": "light-shafts-and-lens-effects-drawn-per-pixel-go",
+    "madeOn": "0.27.0 main + this task, probe",
+    "kind": "before",
+    "notes": "The same product shot lit by the scene light with its angle swinging; nothing in the air."
+  },
+  {
     "file": "2026-12-06-the-same-camera-path-with-auto-bezier-keys.mp4",
     "title": "The same camera path with Auto Bezier keys",
     "added": "2026-12-06T10:33:20.247Z",

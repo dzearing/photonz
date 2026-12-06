@@ -1534,9 +1534,10 @@ public final class DocumentRenderer: @unchecked Sendable {
         // The scene light, where there is one and anything stands in depth
         // to throw a shadow from it (`SceneLighting`).
         // A light that dresses the set (window light, shimmer, bounce, haze)
-        // lights a flat picture too (`SceneAmbience`).
+        // or throws shafts lights a flat picture too (`SceneAmbience`,
+        // `LightShafts`).
         let lighting = document.light.flatMap { light in
-            document.isSeenInSpace || light.hasAmbience ? SceneLighting(light: light, unit: contentScale) : nil
+            document.isSeenInSpace || light.isDressed ? SceneLighting(light: light, unit: contentScale) : nil
         }
         var output = compositeLayers(document.drawingOrder, origin: .zero,
                                      onto: CIImage(color: .clear).cropped(to: extent),
@@ -1554,6 +1555,11 @@ public final class DocumentRenderer: @unchecked Sendable {
         }
         if let lighting, lighting.light.hasAmbience {
             output = lighting.ambience(over: output.cropped(to: extent), extent: extent)
+        }
+        // Shafts stream through the air in front of it all, cut by the
+        // pieces (`LightShafts`).
+        if let lighting, lighting.light.shafts > 0 {
+            output = lighting.shafts(over: output.cropped(to: extent), extent: extent)
         }
         // The canvas defines the document's bounds: layers hanging outside it
         // (e.g. after a canvas-size change) must not grow the rendered frame.

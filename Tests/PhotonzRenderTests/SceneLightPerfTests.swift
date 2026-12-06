@@ -130,4 +130,29 @@ struct SceneLightPerfTests {
         }
         print(String(format: "[perf] lit scene dressed with light, 1920x1080, camera and clock moving: median %.1fms", median))
     }
+
+    @Test("The same lit frame with light shafts streaming through the pieces keeps 30 fps")
+    func shaftsAreInsideAFrame() throws {
+        let store = ImageStore()
+        var base = try Self.scene(store: store)
+        base.light = SceneLight(shafts: 0.6)
+        base.durationMS = 4000
+        func at(_ step: Int) -> PhotonzDocument {
+            var document = base
+            document.camera = SceneCamera(depth: Double(step), x: Double(step) * 2)
+            document.light = base.light?.shown(atMS: step * 33, cycleMS: 4000)
+            return document
+        }
+        let renderer = MachineSpeed.timedRenderer()
+        _ = renderer.renderInteractive(at(0), store: store)
+        _ = renderer.renderInteractive(at(1), store: store)
+        let frames = (1...31).map { at($0) }
+        // Calibration machine, 2026-12-06: 20.7ms with shafts, beside 19.4ms for the same lit frame without: the shafts cost about 1.3ms.
+        let median = MachineSpeed.checkFrames("Lit 1080p frame, 12 pieces, light shafts", baselineMS: 22,
+                                              frames: 30) { step in
+            _ = renderer.renderInteractive(frames[step], store: store)
+        }
+        print(String(format: "[perf] lit scene with light shafts, 1920x1080, camera and clock moving: median %.1fms", median))
+        #expect(median < 33)
+    }
 }

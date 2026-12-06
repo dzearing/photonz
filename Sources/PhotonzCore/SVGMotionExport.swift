@@ -220,7 +220,7 @@ enum MotionSVG {
              .depth, .pivotDepth,
              .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur,
              .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
-             .lightWindow, .lightShimmer, .lightBounce, .lightHaze:
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
                 // An animated SVG has no way to say this yet: a blur in the
                 // file is a filter, and animating its softness means writing a
                 // filter and animating the number inside it. Said out loud in
@@ -388,7 +388,7 @@ enum MotionSVG {
              .depth, .pivotDepth,
              .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur,
              .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
-             .lightWindow, .lightShimmer, .lightBounce, .lightHaze:
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
             // Never reached: these are dropped before a track is asked for.
             return nil
         }
@@ -707,7 +707,7 @@ private extension MotionProperty {
              .rotationX, .rotationY, .depth, .pivotDepth,
              .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur,
              .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
-             .lightWindow, .lightShimmer, .lightBounce, .lightHaze: false
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength: false
         }
     }
 }

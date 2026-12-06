@@ -35,7 +35,7 @@ struct SceneAmbienceTests {
     @Test("The four effects are the light's own keyed values, after its first four")
     func fourMoreValues() {
         #expect(MotionProperty.ambienceProperties == [.lightWindow, .lightShimmer, .lightBounce, .lightHaze])
-        #expect(Array(MotionProperty.lightProperties.suffix(4)) == MotionProperty.ambienceProperties)
+        #expect(Array(MotionProperty.lightProperties.dropFirst(4).prefix(4)) == MotionProperty.ambienceProperties)
         for property in MotionProperty.ambienceProperties {
             #expect(property.isLight)
             #expect(property.title.hasPrefix("Light "))

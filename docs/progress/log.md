@@ -24140,3 +24140,9 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - `KeyEase.autoBezier` (AutoBezier.swift): keys passed through at their neighbours' speed. Diamonds within 20 ms move and delete as one.
 - Measured (Scripts/camera-move-measure.mjs on camera-moves-reel-walk): drift 10.3 px/s, no still or stepping frame; whip every frame differs, one smear; Auto Bezier path never under 62% of mean speed against eased keys stalling to 1-2%.
 - Next: springs on camera keys when motion-that-feels-like-apple-springs-speed-ramps lands; text smears as separate copies at whip speed (logged there); models stay flat under camera turns (logged on device-frames).
+
+## 2026-12-06: light shafts from the scene light
+
+- Added light shafts (god rays) to the scene light: Shafts, Length and Rays rows in the Light section, `set_light` `shafts`, `shaftLength`, `shaftColor`, read back by `read_document`. Drawn by two Metal kernels (`LightShafts.swift`) from each piece's coverage, so every piece but the frame-filling set cuts a gap in the rays.
+- Measured: a card takes 0.65 of the rays out of the strip behind it (bar 0.4; Light Rays backdrop 0.00), glide jerk 0.016 px, 1.3 ms on the 1080p twelve-piece lit frame.
+- Study of 41 reference films: bloom on highlights is the most common per-pixel effect; fringing and grain barely appear. Next: bloom, then light through glass. The task stays open for those.

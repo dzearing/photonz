@@ -175,6 +175,10 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     case lightShimmer
     case lightBounce
     case lightHaze
+    /// Light shafts from the light (`SceneLight.shafts`): how strong and how
+    /// far they reach, 0 to 1. Keyed on the light like the rest.
+    case lightShafts
+    case lightShaftLength
     /// The five values of its colour grade (`ColorGradeEffect`): warmer or
     /// cooler, greener or more magenta, brighter in stops, punchier, and how
     /// colourful as a percent. Saturation is offered on every picture, the
@@ -244,6 +248,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .lightShimmer: "Light shimmer"
         case .lightBounce: "Light bounce"
         case .lightHaze: "Light haze"
+        case .lightShafts: "Light shafts"
+        case .lightShaftLength: "Light shaft length"
         case .gradeTemperature: "Temperature"
         case .gradeTint: "Tint"
         case .gradeExposure: "Exposure"
@@ -311,7 +317,10 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// The four values the scene light keys, in the order its section lists
     /// them.
     public static let lightProperties: [MotionProperty] =
-        [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength] + ambienceProperties
+        [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength] + ambienceProperties + shaftProperties
+
+    /// The light's shafts: how strong, and how far they reach.
+    public static let shaftProperties: [MotionProperty] = [.lightShafts, .lightShaftLength]
 
     /// The four effects that dress the set with light, in the order the
     /// Light section lists them.
@@ -535,7 +544,7 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
             // The camera's, never a layer's (`SceneCamera.current`).
             return nil
         case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
-             .lightWindow, .lightShimmer, .lightBounce, .lightHaze:
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
             // The scene light's (`SceneLight.current`).
             return nil
         case .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation:
@@ -587,7 +596,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
             return "\(MotionNumber.text(degrees))°"
         case let (.lightSoftness, .number(share)), let (.lightStrength, .number(share)),
              let (.lightWindow, .number(share)), let (.lightShimmer, .number(share)),
-             let (.lightBounce, .number(share)), let (.lightHaze, .number(share)):
+             let (.lightBounce, .number(share)), let (.lightHaze, .number(share)),
+             let (.lightShafts, .number(share)), let (.lightShaftLength, .number(share)):
             return "\(MotionNumber.text(share * 100))%"
         case let (.cropLeft, .number(percent)), let (.cropTop, .number(percent)),
              let (.cropRight, .number(percent)), let (.cropBottom, .number(percent)),
@@ -1750,7 +1760,7 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
                                timing: MotionTiming(startMS: 0, durationMS: 4000),
                                curve: .easeInOut, repeats: plays)
         case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
-             .lightWindow, .lightShimmer, .lightBounce, .lightHaze:
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
             // The light swinging slowly round the set: a quarter turn of
             // angle, or a little higher, softer or darker.
             let now = if case let .number(number) = current ?? .number(0) { number } else { 0.0 }

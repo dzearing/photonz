@@ -56,11 +56,45 @@ public struct SceneLight: Hashable, Codable, Sendable {
     /// The air lit: a soft haze from where the light comes from and a few
     /// out of focus motes drifting through it. 0 to 1.
     public var haze: Double
+
+    // MARK: Light shafts
+
+    /// Shafts of light streaming from where the light stands across the
+    /// frame, cut by every piece in front of it, so the pieces leave darker
+    /// gaps in the rays behind them. 0 (none) to 1.
+    public var shafts: Double
+    /// How far the shafts reach from the light, as a share of the way to it:
+    /// 0 short, 1 the whole way across.
+    public var shaftLength: Double
+    /// The colour of the light in the shafts, #RRGGBB.
+    public var shaftColorHex: String
+
     /// The moment, on the document's clock, this light is drawn at: what
     /// makes the shimmer and haze drift. Set by `shown(atMS:cycleMS:)` only
     /// while some ambience is on, so a light without any never learns the
     /// time, and never written to a file.
     public var clockMS: Int = 0
+
+    /// Whether the light throws shafts, now or at any key.
+    public var hasShafts: Bool {
+        shafts > 0 || (motions ?? []).contains { $0.isOn && $0.property == .lightShafts }
+    }
+
+    /// Whether the light draws anything into the frame beyond its shadows:
+    /// the set dressed with light, or shafts through the air.
+    public var isDressed: Bool { hasAmbience || hasShafts }
+
+    /// Where the shafts stream from, in the frame's points (y down): from
+    /// the middle toward where the light comes from, further off the lower
+    /// it stands, so a high light shines from just inside the frame's edge
+    /// and a low one from well beyond it.
+    public func shaftSource(in frame: CGSize) -> CGPoint {
+        let light = bounded
+        let radians = light.angle * .pi / 180
+        let reach = Double(frame.height) * (0.5 + 0.75 * cos(light.altitude * .pi / 180))
+        return CGPoint(x: Double(frame.width) / 2 + cos(radians) * reach,
+                       y: Double(frame.height) / 2 - sin(radians) * reach)
+    }
 
     /// Whether any of the four effects is on, now or at any key.
     public var hasAmbience: Bool {
@@ -77,16 +111,26 @@ public struct SceneLight: Hashable, Codable, Sendable {
         case .lightShimmer: 0.35
         case .lightBounce: 0.5
         case .lightHaze: 0.4
+        case .lightShafts: 0.6
         default: 0
         }
     }
 
     public static let standard = SceneLight()
     public static let lowestAltitude: Double = 10
+    /// The shafts' standard length and colour: most of the way across, a
+    /// warm sunlight.
+    public static let standardShaftLength: Double = 0.7
+    public static let standardShaftColor = "#FFF1D6"
 
     public init(angle: Double = 120, altitude: Double = 60, softness: Double = 0.5,
                 strength: Double = 0.5, shadowColorHex: String = "#000000", motions: [LayerMotion]? = nil,
-                window: Double = 0, shimmer: Double = 0, bounce: Double = 0, haze: Double = 0) {
+                window: Double = 0, shimmer: Double = 0, bounce: Double = 0, haze: Double = 0,
+                shafts: Double = 0, shaftLength: Double = SceneLight.standardShaftLength,
+                shaftColorHex: String = SceneLight.standardShaftColor) {
+        self.shafts = shafts
+        self.shaftLength = shaftLength
+        self.shaftColorHex = shaftColorHex
         self.window = window
         self.shimmer = shimmer
         self.bounce = bounce
@@ -113,6 +157,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
         case .lightShimmer: .number(shimmer)
         case .lightBounce: .number(bounce)
         case .lightHaze: .number(haze)
+        case .lightShafts: .number(shafts)
+        case .lightShaftLength: .number(shaftLength)
         default: nil
         }
     }
@@ -130,6 +176,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
         case .lightShimmer: lit.shimmer = number
         case .lightBounce: lit.bounce = number
         case .lightHaze: lit.haze = number
+        case .lightShafts: lit.shafts = number
+        case .lightShaftLength: lit.shaftLength = number
         default: return self
         }
         return lit.bounded
@@ -140,7 +188,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
     /// can be asked again.
     public func shown(atMS ms: Int, cycleMS: Int) -> SceneLight {
         var lit = self
-        if hasAmbience { lit.clockMS = ms }
+        if isDressed { lit.clockMS = ms }
         guard let motions, motions.contains(where: \.isOn) else { return lit }
         for motion in motions where motion.isOn && motion.property.isLight {
             lit = lit.applying(motion.value(atMS: ms, cycleMS: cycleMS), for: motion.property)
@@ -170,6 +218,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
         light.shimmer = share(shimmer)
         light.bounce = share(bounce)
         light.haze = share(haze)
+        light.shafts = share(shafts)
+        light.shaftLength = shaftLength.isFinite ? min(max(shaftLength, 0), 1) : Self.standardShaftLength
         return light
     }
 
@@ -220,6 +270,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case angle, altitude, softness, strength, shadowColorHex, motions, window, shimmer, bounce, haze
+        case shafts, shaftLength, shaftColorHex
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -236,6 +287,9 @@ public struct SceneLight: Hashable, Codable, Sendable {
         if shimmer != 0 { try c.encode(shimmer, forKey: .shimmer) }
         if bounce != 0 { try c.encode(bounce, forKey: .bounce) }
         if haze != 0 { try c.encode(haze, forKey: .haze) }
+        if shafts != 0 { try c.encode(shafts, forKey: .shafts) }
+        if shaftLength != Self.standardShaftLength { try c.encode(shaftLength, forKey: .shaftLength) }
+        if shaftColorHex != Self.standardShaftColor { try c.encode(shaftColorHex, forKey: .shaftColorHex) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -251,6 +305,9 @@ public struct SceneLight: Hashable, Codable, Sendable {
         shimmer = try c.decodeIfPresent(Double.self, forKey: .shimmer) ?? 0
         bounce = try c.decodeIfPresent(Double.self, forKey: .bounce) ?? 0
         haze = try c.decodeIfPresent(Double.self, forKey: .haze) ?? 0
+        shafts = try c.decodeIfPresent(Double.self, forKey: .shafts) ?? 0
+        shaftLength = try c.decodeIfPresent(Double.self, forKey: .shaftLength) ?? Self.standardShaftLength
+        shaftColorHex = try c.decodeIfPresent(String.self, forKey: .shaftColorHex) ?? Self.standardShaftColor
     }
 }
 
@@ -270,6 +327,13 @@ extension PhotonzDocument {
     public mutating func setLightShadowColor(_ hex: String) {
         var light = self.light ?? .standard
         light.shadowColorHex = hex.uppercased()
+        self.light = light
+    }
+
+    /// The colour of the light's shafts, #RRGGBB.
+    public mutating func setLightShaftColor(_ hex: String) {
+        var light = self.light ?? .standard
+        light.shaftColorHex = hex.uppercased()
         self.light = light
     }
 
