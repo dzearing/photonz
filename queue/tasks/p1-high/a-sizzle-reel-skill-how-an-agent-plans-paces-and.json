@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-06T09:11:06.455Z",
+  "updated": "2026-12-06T13:07:29.140Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -205,6 +205,10 @@
     {
       "t": "2026-12-06T09:11:06.454Z",
       "note": "From the Photonz reel take 5 (2026-12-06): (1) a spotlight lens (ellipse, dim 28-38, softness 2.5, feather 120, keyed in) over the hero of a turned window reads as shallow focus plus a pool of light and quietens a dense capture; put it on a track UNDER the labels (add_lens track: an existing lower track) or it softens the words; add_lens clamps its frame to the canvas, so aim its centre, not its box. (2) set_camera focus + blur with no keys gives real depth of field to pieces flying in from depth (soft in flight, sharp on landing) at no cost to the landed window. (3) set_light window and shimmer read faintly on a dark set; shimmer above about 0.35 looks like cracked glass. (4) A soft foreground piece duplicated from the capture at depth 300 sat inside the window like a smudge, and at depth 900 vanished: no usable foreground element yet. (5) watch_video counts clip boundaries on any track as cuts, so a lens ending where the next clip starts on its track is judged against the beat; land such changes on a bar."
+    },
+    {
+      "t": "2026-12-06T13:07:29.139Z",
+      "note": "seq 100 -> 50"
     }
   ],
   "source": "user",

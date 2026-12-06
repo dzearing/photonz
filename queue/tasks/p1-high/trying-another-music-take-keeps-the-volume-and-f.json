@@ -4,12 +4,12 @@
   "goal": "When you have set the music's volume, fades or level line and then try a different take of the generated music, the new take comes in at full volume with no fades: everything you shaped is thrown away. The new take should keep the volume, fades and level line of the one it replaces.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 240,
+  "seq": 180,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T19:55:03.459Z",
-  "updated": "2026-12-05T16:36:49.881Z",
+  "updated": "2026-12-06T13:07:30.197Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-29 on the probe (0.25.0, main 593757ad7) through Scripts/mcp-call.mjs: new_video 20 s (d12); make_music {prompt:'calm electronic pulse', seconds:20, takes:2}; set_sound {layer:<music clip>, volumeDB:-6, fadeInSeconds:2, fadeOutSeconds:3} -> read_document shows sound:{fadeInSeconds:2, fadeOutSeconds:3, level:[...], volumeDB:-6}; place_music {take:1} -> read_document shows the new clip 'Music, take 1' with NO sound key at all (layer id changes too). Reported independently by four of the five reel lab 2 builders (ads 2.1, 2.2, 2.4, 2.5), each of whom re-applied the level line after every swap. Found by reel-lab-batch-2-five-new-sample-reels-graded-ag.",
@@ -59,6 +59,10 @@
     {
       "t": "2026-12-05T16:36:49.880Z",
       "note": "also loses the peak the music was made for (2026-12-05, Photonz reel take 3): make_music seconds 31 peakSeconds 6.9 takes 4, then place_music take 5 with no peakSeconds -> {\"placed\":{\"inSeconds\":1.889,...},\"recut\":{\"peakSeconds\":27.85,\"joins\":[15.72,19.186,22.652,26.117,29.583],\"pieces\":6}}: the take is cut into 6 pieces and its hit moved to 27.85 s (the edit's auto peak, the end card) instead of the 6.9 s it was made for; the clip even starts at 1.9 s. place_music take 5 seconds 31 peakSeconds 6.9 places it whole at 0. Cause: placeMusicTakeFitted falls back to musicAutoPeakSeconds, not the take's own peak (Sources/Photonz/Music/EditorState+Music.swift:232)."
+    },
+    {
+      "t": "2026-12-06T13:07:30.196Z",
+      "note": "seq 240 -> 180"
     }
   ]
 }

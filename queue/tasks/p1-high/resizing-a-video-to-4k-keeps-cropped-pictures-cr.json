@@ -4,12 +4,12 @@
   "goal": "Image > Resize Image on an edit makes any picture with a keyed crop disappear: the crop amounts are doubled, so a picture cropped 30% on each side becomes 60% on each side and nothing is left. Resizing should keep every picture showing exactly the same part of itself.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 305,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T08:56:24.559Z",
-  "updated": "2026-12-06T08:56:24.562Z",
+  "updated": "2026-12-06T13:07:28.819Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on the Photonz reel take 4 (2026-12-06) trying to make a clean 4K opening through Resize Image after export-size 4K held a frame. Repro (probe, agent tools): ~/Movies/Photonz Sizzle Masters/photonz-reel-4/scripts/repro-resize.mjs: new_video 1920x1080, add_clip redline.png, set_keys cropLeft/Top/Right/Bottom 30, video_frame, run_command resize_image 3840x2160, video_frame. Output: before mean 34.1 bbox (307,172,717,404) of 1024x576; after mean 0.0 bbox (409,230,410,231); keys after resize cropLeft/Top/Right/Bottom = 60. So CanvasResize (Sources/PhotonzCore/CanvasResize.swift, from a-finished-edit-goes-out-at-4k-changing-a-video) restates crop keys as lengths when they are fractions/percent of the picture. On the reel opening the result is a window with no tools, rows or panels (only the plates).",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-06T08:56:24.561Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-06T13:06:55.424Z",
+      "note": "digest 2026-12-06 evidence check: reproduced. A throwaway core test (1920x1080 doc, 1600x900 picture drawn 800x450, cropLeft keyed 30, doc.resize(to: 3840x2160)) printed cropLeft before=30 after=60, kept width 560 -> 640 instead of 1120; test then deleted. Cause read in code: LayerMotion.rescaled (LayerRescaling.swift) counts property.isCrop as a length and multiplies it, and resizedWithCanvas (CanvasResize.swift) stretches crop numbers again on an uneven resize, but a keyed crop is a percent of the picture (KeyedCrop.swift). Stays p1."
+    },
+    {
+      "t": "2026-12-06T13:07:28.818Z",
+      "note": "seq 305 -> 10"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "When an arrow with a label, or a measurement, is scaled over time in a video, the letters of its label still slip against each other by about half a pixel, which reads as a faint jitter. They should move as one solid piece, the way titles now do.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 290,
+  "seq": 330,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T18:16:56.682Z",
-  "updated": "2026-12-05T14:20:39.497Z",
+  "updated": "2026-12-06T13:07:31.704Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Measured 2026-11-24 at the end of text-that-zooms-or-scales-in-a-video-moves-as-on with a throwaway PhotonzRender test: an arrow (caption \"H n m o w\", captionFontSize 44) with a Scale motion 50 to 100 over 1000ms, frames 250..1000ms through DocumentRenderer(compositing: .sRGB), LetterSteadiness on the marks. Output: DBG arrow label slip 0.4784191451886863 unread 0. Titles read 0.005 to 0.04 on the same measure. Cause is the same: PillRasterizer / ChipRasterizer / MeasureRasterizer lay the label out afresh at captionFontSize times the growth and draw it as system glyphs (TextRasterizer.rasterize with no placing), and PillRasterizer rounds its ink offset to whole pixels. Titles keep the size they were set at (TextContent.drawnScale) and draw outlines (SteadyType).",
@@ -75,6 +75,10 @@
     {
       "t": "2026-12-05T14:20:39.496Z",
       "note": "seq 250 -> 290"
+    },
+    {
+      "t": "2026-12-06T13:07:31.703Z",
+      "note": "seq 290 -> 330"
     }
   ]
 }

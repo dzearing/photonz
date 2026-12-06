@@ -2,14 +2,14 @@
   "id": "typing-an-arrow-s-caption-the-caret-and-the-word",
   "title": "Typing an arrow's caption: the caret and the words sit where they will land, never on the chip's icon",
   "goal": "When you type the words on an arrow's pill, the blinking cursor and every letter appear exactly where the finished label will show them, after any icon at the front of the pill, from the first moment the field opens to the last keystroke, with nothing jumping when you press Return.",
-  "epic": "",
+  "epic": "epic-uehjr1",
   "priority": "p1-high",
   "seq": 1,
   "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-05T19:31:20.087Z",
-  "updated": "2026-12-06T00:24:13.322Z",
+  "updated": "2026-12-06T13:06:55.341Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-05: 'when I use arrow and type a caption in the pill, the cursor doesnt show in the right spot, or the text overlays the icon. it doesn't render as expected as we type.'\n\nREPRODUCED in the probe at Next defaults (walk saved as queue/audits/2026-12-05-caption-icon-repro-walk.json, on Tests/PhotonzRenderTests/Fixtures/settings-pane-2x.png at 134%): arrow 1 typed 'Save it' on the plain Solid pill read fine letter by letter. Picking Marker Warning on it and then drawing arrow 2 carries the warning icon to the new arrow, and its EMPTY field draws the hint 'Caption, Esc to skip' straight over the icon (2026-12-05-caption-icon-repro-empty.png). Once letters are typed the words moved clear of the icon (2026-12-05-caption-icon-repro-typing.png), so the overlap seen was the empty state; the user may also see it at other moments not yet tried (re-edit, Backspace to empty, multi-line, other markers or zooms).\n\nNOT confirmed: the caret position. Walk snapshots never caught the blinking insertion point, so 'the cursor doesn't show in the right spot' is unmeasured. Measure the insertion point rect directly.\n\nSuspect (confirmed for the hint, unconfirmed for the caret): Sources/Photonz/CanvasTextEditing.swift layoutCaptionEditor (around line 415). For an empty draft the leading inset is the plain padding `inset`, not CaptionMetrics.textInset, so it ignores annotation.captionLeadWidth (Sources/PhotonzCore/ChipStyle.swift:792), and the empty pill width `hint + 2 * captionPadding + 4` also leaves the lead width out, while the bubble behind it (CaptionPillView, ChipRasterizer) draws the marker at the front. The caret in an empty field sits at that same inset, so it is likely inside the icon too. textInset for non-empty text does add captionLeadWidth/2 (Sources/PhotonzRender/CaptionMetrics.swift:75-86), which is why typed letters cleared the icon. Check the Backspace-to-empty and re-edit paths go through the same branch.\n\nTraps: the Return/multi-line handling in that method was tuned carefully (comments around the draft vs committed text question); do not regress the 'bare Return does not resize the bubble' behaviour. Related, not the same: caption-look-follows-the-arrow-walk (look repaints while typing, 2026-11-21).",
@@ -53,6 +53,10 @@
     {
       "t": "2026-12-06T00:24:13.320Z",
       "note": "Empty caption field's hint and caret now start after the chip's marker (CaptionMetrics.draftInset/hintPillSize/markerBox), and the caption field no longer rounds its text origin, so typed words sit exactly where they commit. Measured by the new caption-caret-clears-the-marker-walk (39 caret checkpoints, every marker, 4 chip styles, 2 zooms; failed before the fix), CaptionMarkerDraftTests, 17 caption walks and Scripts/test.sh green. Audit queue/audits/2026-12-05-typing-an-arrow-s-caption-the-caret-and-the-word.json. Commit 49f090f13."
+    },
+    {
+      "t": "2026-12-06T13:06:55.340Z",
+      "note": "digest 2026-12-06: tagged epic-uehjr1 (arrow captions); it was filed with no epic"
     }
   ],
   "started": "2026-12-05T23:20:03.451Z",
