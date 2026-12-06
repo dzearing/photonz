@@ -242,7 +242,12 @@ reads them as clip art (the user, 2026-12-04). Atmosphere comes from light:
 device per film (a run of one-word cards, a word in a second colour, a press
 with a ring) rather than all of them. The story agrees with itself: what is
 typed is what is found, the place searched is the place shown, a number that
-changes changes for a reason.
+changes changes for a reason, and a line that names an action (tap, press, drag,
+space) has that action visibly happen on screen in the same beat. Words come from
+this product's own language (its controls' names, its users' words), never the
+reel habits every agent falls into: imperative pairs ("Type it. See it.",
+"Measure it."), "Your turn." as the last line, a caption that only restates the
+picture.
 
 **Write the storyboard before building.** Keep it as
 `<reel name>.storyboard.json` beside the export: `idea`, `opening` and
@@ -302,8 +307,17 @@ moving backdrop to 130 to 150 percent.
   one, leaves blank frames in the file: cut in at full. `add_clip` over a clip
   brings the new clip's own sound back at full: silence it again.
 - `set_layer` `opacity` runs 0 to 1, `set_keys` `opacity` 0 to 100.
+  `remove_keys` leaves the layer at the value it had at the playhead (opacity 0 if
+  it was fading in there): `set_layer` the value you want right after.
+- Add, then `trim`, then `set_speed`, and never trim a clip whose speed you have
+  changed: the trim reads the wrong clock. To re-cut one, delete it and lay it again.
 - Check the exported file, not only the document: `watch_video` on the export
-  (`open_document` it) catches a held or black frame the edit does not show.
+  (`open_document` it) catches a held or black frame the edit does not show. A file
+  has no cut list, so there it calls every hard cut a jump: read the export only for
+  blank and held frames and the sound, and judge the cuts on the document.
+- A shot that holds more than about three seconds needs something new in it (a
+  press, a change, a reveal), not only a slow push: a viewer reads a held frame
+  in a second and then waits.
 
 **Sound, when there is sound.** Music sets the energy and the cuts follow it.
 `make_music` at the length, with `peakSeconds` where the film's biggest moment
@@ -628,9 +642,13 @@ techniques for any words and any brand, not designs to copy:
   headline; `"light"` for a quiet second line beside it. Two weights a frame.
 - **Tight and stacked.** Big type is set tighter: `tracking` -0.02 to -0.04;
   stacked lines `lineHeight` 0.9 to 1.0. Small labels go the other way: 0.1 to 0.2.
-- **The key word leads.** `emphasis: [{"text": "<the word>", "color": "<accent>",
-  "weight": "black", "scale": 1.3}]` sets one word apart in the same line: colour,
-  weight, size or `fontName` (`New York` is the system serif). One per line.
+- **The key word leads, when there is one.** `emphasis: [{"text": "<the word>",
+  "color": "<accent>", "weight": "black", "scale": 1.3}]` sets one word apart in
+  the same line: colour, weight, size or `fontName` (`New York` is the system
+  serif). The last word in the accent colour is the move every reel reaches for
+  (four of six in one eval), so it reads as a template: prefer weight, size or the
+  serif, and colour a word at most once in a film, where the product's own colour
+  means something.
 - **Hollow for the loud word.** `hollow: true` (or a thickness, 0.02 to 0.06 of the
   size) draws letters as outlines only: a big hollow word behind or beside a filled
   one, never a whole paragraph.
@@ -654,7 +672,12 @@ ends on extruded 3D letters. They share a shape:
 
 So the end card is flat by default: `add_text` (or the brand's logo) at about a
 quarter of the width, `reveal` maskReveal, a slow `scale` key of 100 to 104 over
-the hold. Reach for 3D only when the name should read as an object (a product
+the hold. That median is where every agent lands (three films of six in one eval
+ended on the same centred mark with one grey line under it, on near black), so
+make it this film's own: let the last beat's subject settle into the mark's place
+or hand its shape or colour to it, put the mark where the film's composition has
+been living rather than dead centre when the film has a side, and set the line
+under it in the film's words, not a tagline formula. Reach for 3D only when the name should read as an object (a product
 launch about craft, a logo held like a badge), and then keep it restrained:
 - `extrude` `look` satin, brushed, glass or graphite on ONE solid colour (a light
   neutral for satin and brushed, the brand's colour for glass). Never gloss,

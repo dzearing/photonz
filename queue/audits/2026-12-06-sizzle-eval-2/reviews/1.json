@@ -1,0 +1,39 @@
+{
+  "first": {
+    "the pointer and the press": 3,
+    "camera and depth": 3,
+    "light": 2,
+    "materials": "n/a",
+    "spring timing": 3,
+    "clean pieces": 2,
+    "pacing": 2,
+    "type": 2.5,
+    "how it opens and ends": 3,
+    "sound and the hit": 2
+  },
+  "fixed": [
+    "Music: take 1 had no lift at the reveal (watch_video: -1.1 LU, nearest hit 23 s away); made a second batch and placed take 8, then moved the reveal cut onto its audible hit (45.12 s, hitLands true, lifts true) and the wordmark onto its lift at 55.66 s",
+    "Loudness -10.6 LUFS brought to -14.2 with the music's volume",
+    "The measured still at 7.5-15 s exported as a small broken crop in the upper left; deleted and re-added with crop before frame",
+    "Emphasised words overlapped their neighbours (emphasis weight black grew the word); emphasis now colour only at the line's own weight and scale",
+    "Words over buttons ('One screenshot.' and the reveal line sat on Reset/Save Changes); the opening became a card with room under its buttons and the reveal line moved above the settled window",
+    "Legibility: 'Take it apart.', 'Cut it to music.' and 'Measure it.' under 3:1; set dark on the warm backdrop with a deep purple key word",
+    "The 25-45 s stretch read as full-frame UI slides; each capture now floats as a turned window on the warm backdrop with corners and a shadow, so it agrees with the reveal",
+    "Opening hitch at 6.5 s (rotation key ended mid-shot): the turn now settles across the whole shot",
+    "Gathering cuts 0.2 s off the beat after the music changed: re-laid on take 8's beats; lines of type moved onto beats",
+    "A 1.5 s empty dark card before the wordmark: the window now holds to 55.11 and the name rises straight in"
+  ],
+  "final": {
+    "the pointer and the press": 3,
+    "camera and depth": 3,
+    "light": 2.5,
+    "materials": "n/a",
+    "spring timing": 3,
+    "clean pieces": 2.5,
+    "pacing": 3,
+    "type": 3.5,
+    "how it opens and ends": 3.5,
+    "sound and the hit": 3.5
+  },
+  "notes": "Final average about 3.1 with two qualities under 3, so it does NOT reach the skill's bar (none under 3, average 3.5); scored from the export's frames, and my own scores run high. Viewer sentence (as a homepage visitor): 'a Mac app where a screenshot gets measured, pulled apart into pieces, and turned into titled, cut-to-music video, and it is all one window called Photonz.' That matches the message, but the 25-45 s stretch shows dense editor windows whose subject is small, so the viewer is told 'make it move / cut it to music' more than shown it. Left as design: the reveal cut sits 0.15 s off watch_video's beat grid because it lands on the take's audible hit (hitLands true); held frames in the end card are its slow hold. Left unfixed: the rebuilt 'Save'/'Changes'/'Reset' words jitter 0.1-0.4 px and read under 4.5:1 at the press (pieces made by rebuild_as_pieces/click_it); light is only the global light on the pieces plus the warm Light Leaks backdrop, no window/haze atmosphere."
+}

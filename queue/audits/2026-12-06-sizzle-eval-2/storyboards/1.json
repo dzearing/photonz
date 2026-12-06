@@ -1,0 +1,110 @@
+{
+  "name": "Photonz homepage hero, 60 s",
+  "understanding": {
+    "who": "Mac people who live in screenshots and screen recordings and have never heard of Photonz, on its homepage hero, sound on, watching once.",
+    "oneThing": "The screenshot you just took does not stop at an arrow: in one Mac app it can be measured, taken apart, set moving and cut to music.",
+    "implied": [
+      "A first visit: a withheld reveal and the mark at the end are earned (homepage hero, sound on).",
+      "Mac people: it must look native and calm, not a flashy ad; the window itself is the hero (from 'Mac people', and the captures are all of the real window).",
+      "Warm analog synths over a patient pulse that blooms: the tone is warm and confident, so the first half is patient and the lift is the reveal, not a hard drop.",
+      "Only ten stills of the app's own windows exist, no recordings: motion comes from the camera, crops and pieces, never from footage."
+    ]
+  },
+  "ideasWeighed": {
+    "chosen": "One screenshot travels: a plain settings screenshot is measured, taken apart, set moving and scored, and on the lift the camera pulls back to show it was sitting in the Photonz window all along.",
+    "turnedDown": [
+      "A task carried through (a bug report that becomes a launch video): needs a capture moment and a recording I do not have, and it tells a workflow rather than a feeling.",
+      "A doubt answered ('screenshot tools stop at arrows'): needs a straw man and a lot of words; a film with sound should leave it to the pictures."
+    ]
+  },
+  "form": "1920x1080, 60 s, sound on, plays once. Music: make_music take 8 (asked 96 bpm; the placed take was recut by Photonz and runs 96 bpm with bars on 1.21+2.5k to about 33 s, then about 110 bpm). Hook 0-2.5, patient build to 35 one bar a beat, gathering 35-45.12 on the take's beats, reveal on the take's audible hit at 45.12, end card 55.11-60 landing the wordmark on the take's lift at 55.66.",
+  "idea": "One screenshot, all the way: the same settings panel is measured, taken apart, set moving and cut to music, and the lift reveals the Photonz window it lived in.",
+  "opening": "The settings screenshot fills the frame, turned a few degrees in space and drifting toward the camera: already moving, one subject.",
+  "endCard": "A small white 'Photonz' wordmark on a softly lit dark backdrop with 'Screenshots, finished.' under it, a slow 100 to 104 push while the music rings out.",
+  "beats": [
+    {
+      "seconds": [
+        0,
+        7.5
+      ],
+      "shows": "rebuild-as-pieces-0 capture, scaled so only the General settings panel (its toggles, two fields, Reset and Save Changes) fills the frame",
+      "moves": "slow push 100 to 106; a slight swing settling to flat",
+      "camera": "a long drift in, two keys",
+      "words": "'One screenshot.' at 1.25 s, maskReveal by line, top left",
+      "handover": "match cut on the panel: the next shot is the same panel in the redline capture at the same place, so only the measurement appears (the screenshot is now being worked on)",
+      "why": "Starts where the viewer lives: an ordinary screenshot they would have taken today."
+    },
+    {
+      "seconds": [
+        7.5,
+        15
+      ],
+      "shows": "probe-dialog-after-redline capture: the same panel with the 121 pt measurement on 'Copy to clipboard'",
+      "moves": "push in toward the 121 pt chip",
+      "camera": "scale keys on the still toward the chip",
+      "words": "'Measure it.' at 8.75 s, beside the panel, right side",
+      "handover": "the measured panel tips back and comes apart into pieces: a set coming apart into the next screen (the story turns from marking to making)",
+      "why": "The first surprise: precise redlines on a screenshot, for people who review UI."
+    },
+    {
+      "seconds": [
+        15,
+        25
+      ],
+      "shows": "the General panel rebuilt as pieces (toggles, rows, buttons, labels), pulled apart in depth and lit",
+      "moves": "pieces part in depth; a glass pointer clicks Save Changes on a beat, it pops",
+      "camera": "compose_shot onto the set, then hold for the click",
+      "words": "'Take it apart.' at 16.25 s, bottom left",
+      "handover": "cut on the action: the press of Save Changes lands and the next shot is the editor where the motion is made",
+      "why": "The thing no screenshot tool does: the flat picture becomes real, movable pieces."
+    },
+    {
+      "seconds": [
+        25,
+        35
+      ],
+      "shows": "four editor captures, one a bar, each floated as a window turned 5 degrees on the warm backdrop at 80 to 84 percent: 'Now it moves.' title, kinetic type panel, the glass pointer with its ring, the light and camera panel",
+      "moves": "each still pushes slowly; alternating left and right drift",
+      "camera": "per-still scale and position keys",
+      "words": "'Make it move.' at 25.6 s, top left, dark on the warm backdrop",
+      "handover": "plain cuts on the bar: the action carries on, one tool after the next",
+      "why": "Shows the screenshot can become motion: titles, a pointer, light, made in the same window."
+    },
+    {
+      "seconds": [
+        35,
+        45.12
+      ],
+      "shows": "eight captures as turned windows on the take's beats (35, 36.59, 37.69, 38.77, 39.80, 40.90, 42.04, 43.09): On the bar, Make Music, the 50-track edit, the pieces-apart capture, then the same set again tighter",
+      "moves": "faster pushes, building",
+      "camera": "per-still scale keys, quicker",
+      "words": "'Cut it to music.' at 36.05 s, slamIn by word, top left",
+      "handover": "the gathering cuts stop on the hit: a push into the 50-track timeline then a cut to the full panel again, which starts pulling back (the build lands where it began)",
+      "why": "The build: sound and cut together; the pace gathers with the music into the lift."
+    },
+    {
+      "seconds": [
+        45.12,
+        55.11
+      ],
+      "shows": "rebuild-as-pieces-0 capture: starts on the panel as in the opening, pulls back to the whole Photonz window around it",
+      "moves": "scale from panel-filling to the whole window, slow settle",
+      "camera": "one long pull on Ease out expo from the hit",
+      "words": "'All in one Mac app.' at 49.64 s, above the window once it has settled, dark on the warm backdrop",
+      "handover": "cut to the dark end card on the beat before the music's lift; the name rises out of its baseline onto the lift",
+      "why": "The reveal: everything you saw happened in this one window; the product is named by what it is."
+    },
+    {
+      "seconds": [
+        55.11,
+        60
+      ],
+      "shows": "end card: Photonz wordmark and one line",
+      "moves": "maskReveal, slow push 100 to 104",
+      "camera": "still",
+      "words": "'Photonz' lands at 55.66 s (maskReveal), 'Screenshots, finished.' trackIn at 56.21 s",
+      "handover": "end",
+      "why": "The name to remember and the promise in two words."
+    }
+  ]
+}

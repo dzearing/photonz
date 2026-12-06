@@ -1,0 +1,17 @@
+{
+  "first": {"pointer and press": "n/a", "camera and depth": 3, "light": "n/a", "materials": "n/a", "spring timing": "n/a", "clean pieces": "n/a", "pacing": 3, "type": 3, "how it opens and ends": 2, "sound": 2},
+  "fixed": [
+    "Hook started on the map's grey loading frame: moved the source in-point to 4.0 s so frame 1 is the live storm.",
+    "Hook at 2x left the storm small: pushed to 3.2x and shifted down so the cut-off ocean label left the frame.",
+    "No hit and no lift at the reveal (take 2, +0.6 LU): auditioned takes 1, 5 and 6, placed take 1 (lifts), and laid a make_music impact on 42.99; watch_video now finds the hit 0.01 s off and a 4 dB lift.",
+    "Mix -8 LUFS: music down 6 dB, now -14.9 LUFS.",
+    "Sound stopped at 59.39 s before the picture: a second impact take on the final hit now rings out to 60 s.",
+    "The app's own map zoom (src 80.3 to 82.4) jumped and hitched under the hero line: cut it out, wide coast to the hit, landed zoom after it at half speed.",
+    "End card: a brightness lens crushed the backdrop to saturated mud and showed the controls; replaced with a dark shade at 60 percent and a framing past the controls. The mark's crop kept its map plate; keyed it out of the most even green capture (s06).",
+    "Type lines started off the beat: moved each card's start onto a beat and its landing onto a bar or beat.",
+    "Hero line ran edge to edge: 190 to 170 and recentred.",
+    "Rain card sat over the app's layer list: moved to the empty bottom right."
+  ],
+  "final": {"pointer and press": "n/a", "camera and depth": 3, "light": "n/a", "materials": "n/a", "spring timing": "n/a", "clean pieces": "n/a", "pacing": 3, "type": 3.5, "how it opens and ends": 3.5, "sound": 4},
+  "notes": "Self-scored from contact sheets and watch_video on the exported file, with no blind judge; the skill warns self-scores run about a point high, so treat the average (3.4) as below the 3.5 bar. Weakest: camera (only 2D pushes and pans on a soft 1080p capture, 3.2x upscale on the hook), and the wind-to-waves dissolve reads partly as a double exposure because the two maps do not line up exactly. Left on purpose: small 'held frame' and 'hitch' findings at 1.7 to 4.7 s and 51.4 to 52.2 s come from the capture's own particle frame cadence (and half speed on the last shot), and the cut at 43.05 is 0.06 s after the bar (2 frames) under the hit. The town card is never on screen: every shot is framed past it."
+}

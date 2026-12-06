@@ -1,0 +1,85 @@
+{
+  "name": "Desmos: Type it. See it.",
+  "brief": "Desmos, free browser graphing calculator. Maths teachers on the big screen at a teachers' conference talk, sound on, 30 s, playful marimba / pizzicato / light claps.",
+  "understanding": {
+    "who": "A room of maths teachers at a conference talk, big screen, sound on, sitting through it as the talk's opener. Many have heard of Desmos, some use it; none need it explained as a product category.",
+    "oneThing": "Type an equation and the whole room sees it, instantly, in a browser, for free: I could put this on my classroom screen tomorrow.",
+    "assumed": [
+      "The film opens a talk and then ends (not a loop): so it may end on a mark and an address (from 'teachers' conference talk').",
+      "Teachers trust maths shown happening more than claims: the typed line and its curve must both be readable on the big screen, so the recording is framed tight on the list while typing (from 'big screen').",
+      "Free and in-browser matter to a teacher deciding whether students can use it (from the brief's own words 'free' and 'in the browser'; the captures show it used without logging in).",
+      "Playful music means a light, warm look: the app's own white grid and its red/blue curve colours, no lit 3D set (from the music character and the audience).",
+      "The captures never show a slider being dragged, so the film does not claim it."
+    ]
+  },
+  "form": "30 s, 16:9 1920x1080 for a projector, sound on, ends. Shape: hook on the first typed line (0-3.5), build of typed lines each becoming a picture (3.5-15.4), step back to show it is just a web page (15.4-20.5), the music's drop on 'Free.' (20.5-24.5), end card on the Desmos wordmark (24.5-30).",
+  "idea": "One graph builds itself line by line: every equation typed becomes a curve on the spot. Turned down: (1) 'chalk to screen', contrasting a hand-drawn board with Desmos, because no such footage exists and props would read as clip art; (2) 'a lesson in 30 seconds' with period cards and a lesson plan, because it puts reading in front of seeing and turns the film into slides.",
+  "opening": "Frame 1: the empty Desmos expression line with its cursor, full frame and tight, already pushing in; 'Type it.' types itself onto the empty grid beside it.",
+  "endCard": "The camera pushes into the real Desmos header until its wordmark fills the middle of the frame and the dark header colour (#2A2A2A) takes the whole frame; 'desmos.com' tracks in under it; holds 5.5 s while the music settles.",
+  "music": "make_music take 1 (120 bpm, bars at 0.477 + 2n, drop at 20.478), playful marimba, pizzicato and light claps; -4 dB.",
+  "beats": [
+    {
+      "seconds": "0.0-3.5",
+      "shows": "v01 recording src 34.0-35.0 at 50% then 35.0-36.5: expression line 1 typed 'y = sin(x)', the red sine appears along the bottom of the frame at 1.9 s",
+      "moves": "recording scaled 165% framed on the expression list and the top left of the graph, slow linear push",
+      "camera": "clip scale/position keys (no camera)",
+      "words": "'Type it.' (typewriter, 0.48), then 'See it.' with 'See' in the sine's red, popping on beat 1.98 in the same spot",
+      "handover": "cut on the action: the line is finished, the next one starts being typed (same framing, the action carries on)",
+      "why": "The whole claim in the first two seconds: what you type is what the room sees."
+    },
+    {
+      "seconds": "3.5-7.88",
+      "shows": "recording: line 2 'y = a·cos(bx)' typed at half speed, then a cut past the add-slider prompt to sliders a and b appearing with the blue cosine at 5.5 (on beat)",
+      "moves": "same tight framing, push continues",
+      "camera": "-",
+      "words": "none: the typed maths is the words",
+      "handover": "plain cut on the next keystroke",
+      "why": "Second proof, a richer line: parameters become sliders by themselves."
+    },
+    {
+      "seconds": "7.88-12.52",
+      "shows": "recording: line 3 'x^2 + y^2 = 9' typed at half speed; the circle appears at 9.48 (on beat) and the frame pulls back from 176% to the whole app so the circle has room",
+      "moves": "pull back Ease out quint 9.48-10.4, then hold",
+      "camera": "-",
+      "words": "none",
+      "handover": "jump cut on the bar at 12.52 past the app's own stepping scroll-zoom, straight to the zoomed-out view (the app's zoom stuttered on the recording)",
+      "why": "Not just functions: any equation, and the picture is the whole point."
+    },
+    {
+      "seconds": "12.52-15.38",
+      "shows": "recording zoomed out; the point is tapped and its coordinates appear on the curve at 13.4",
+      "moves": "push from 100% to 133% centred on the circle, landing as the coordinate label appears",
+      "camera": "-",
+      "words": "'Tap any point.' with 'point' in red, rising by word, landing on beat 13.48",
+      "handover": "match cut at 15.38 to the 2x still of the same view at the same scale: invisible, then the still pulls back into a card (the move continues across the cut)",
+      "why": "It answers questions, not just draws: the kind of moment a teacher asks a class about."
+    },
+    {
+      "seconds": "15.38-20.48",
+      "shows": "s05 still (2x, crisp) shrinks from full frame into a rounded floating card on the right of a light paper backdrop",
+      "moves": "scale 135 to 58 Ease out quint over 0.9 s, then a slow drift",
+      "camera": "-",
+      "words": "'Right in / your browser.' stacked left, 'browser' in red, mask reveal on bar 16.48",
+      "handover": "the card slides to the other side on the drop so the words can take its place",
+      "why": "The step back shows it is just a page in a browser: nothing to install on school machines."
+    },
+    {
+      "seconds": "20.48-24.5",
+      "shows": "the same card, now on the left",
+      "moves": "card slides left Ease out expo on the drop",
+      "camera": "-",
+      "words": "'Free.' huge in red slamming in on the drop at 20.48; 'for every class.' a bar later",
+      "handover": "push into a piece of this frame: the camera dives into the card's own dark header until its wordmark is the end card",
+      "why": "The price is the reveal for a teacher: the music's biggest moment goes on it."
+    },
+    {
+      "seconds": "24.5-30.0",
+      "shows": "the Desmos wordmark cropped from the 2x still's own header, on #2A2A2A filling the frame",
+      "moves": "slow push 340% to 352%",
+      "camera": "-",
+      "words": "'desmos.com' tracking in at 25.48",
+      "handover": "end",
+      "why": "Where to go next, with the brand's own mark, once."
+    }
+  ]
+}

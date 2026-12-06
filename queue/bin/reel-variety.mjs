@@ -27,12 +27,42 @@ if (!args.length) { console.error('usage: reel-variety.mjs <dir> [<dir> ...] [--
 
 const KINDS = ['match', 'carry', 'continue', 'zoomThrough', 'revealInside', 'assemble', 'cutOnAction',
   'light', 'wordStays', 'cut'];
+// A handover is written as prose with its reason ("cut on the action: the press
+// lands and ..."), so its kind is read from what the words describe, first match
+// wins, most specific first. An explicit kind ({"kind": "match", ...} or a
+// string that starts with one of KINDS) is taken as written.
+const DESCRIBED = [
+  ['loop', /\bloop\b|into frame 1\b/],
+  ['match', /\bmatch(ed)?\b/],
+  ['revealInside', /\binside\b|\bopens in\b|\bmasked\b|\bthrough a shape\b/],
+  ['assemble', /\bapart\b|\bassembl|\bcomes together\b|\bbuilds itself\b/],
+  ['zoomThrough', /\bpush(es|ed)? in(to)?\b|\bzoom(s|ed)? (in|through|into)\b|\bdive|\bfills? the frame\b|\bgrows? to fill\b/],
+  ['carry', /\bcarr(y|ies|ied) (forward|over)\b|\bbecomes the (next|field|page)\b|\bpiece\b.*\bcarr/],
+  ['continue', /\b(move|push|pull|camera|shot|drift|fall) (continues|carries)\b|\bcontinues across\b|\bcarries (straight )?(on )?into\b|\bno cut\b|^none\b/],
+  ['cutOnAction', /\bcut on (the |each )?(action|press|click|tap)\b|\bon (the |each )?press\b|\bthe press\b.*\b(lands|cuts)\b/],
+  ['wordStays', /\bwords? (that )?(holds?|stays?|changes?)\b|\bwhile the picture (holds|changes)\b/],
+  ['light', /\blight\b|\bgrade\b|\bturning white\b/],
+  ['dissolve', /\bdissolve|\bblur.?through|\bcrossfade|\bcross.?dissolve/],
+  ['whip', /\bwhip|\bswish|\bslide/],
+];
 function kindOf(raw) {
+  if (raw && typeof raw === 'object') raw = raw.kind ?? raw.type ?? raw.how ?? JSON.stringify(raw);
   const s = String(raw ?? '').trim();
-  if (!s || /^end/i.test(s)) return null;
+  if (!s || /^end\b/i.test(s)) return null;
   const squashed = s.replace(/[^a-z]/gi, '').toLowerCase();
-  for (const k of KINDS) if (squashed.startsWith(k.toLowerCase())) return k;
-  return s.split(/\s+/)[0].toLowerCase(); // a set_transition kind, kept as named
+  for (const k of KINDS) if (squashed.startsWith(k.toLowerCase())) {
+    // "cut on the action ..." squashes to "cutonthe...": only a bare cut is a plain cut.
+    if (k !== 'cut') return k;
+    if (!/^cut(on(the|each)?(action|press|click|tap))/.test(squashed)) break;
+    return 'cutOnAction';
+  }
+  const head = s.toLowerCase().split(/[:;(]/)[0];
+  for (const [k, re] of DESCRIBED) if (re.test(head)) return k;
+  // "plain cut on the bar: the action carries on" is the skill's own wording
+  // for a plain cut; its reason is not a second device.
+  if (/^(a )?(plain |jump |hard |straight )?cuts? (on|to|into|onto|at|back)\b/.test(head)) return 'cut';
+  for (const [k, re] of DESCRIBED) if (re.test(s.toLowerCase())) return k;
+  return 'cut'; // a plain cut, or a kind the words do not name
 }
 
 function lcs(a, b) {

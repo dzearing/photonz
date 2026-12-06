@@ -1,0 +1,92 @@
+{
+  "name": "OpenStreetMap donation page backdrop",
+  "understanding": {
+    "who": "People on OSM's donation page, mostly people who already use the map or care about open data; they are reading the page's own heading and deciding whether to give.",
+    "where": "Muted, looping, behind the page's own heading. The page owns every word and the brand; the film may not put anything where the heading sits and must never pull the eye away from it.",
+    "oneThing": "This map is detailed all the way down, from a continent to a single dock, and every bit of it was put there by someone: it is worth keeping going.",
+    "impliedButUnsaid": [
+      "No words, no logo, no end card: the heading above it is the words, and a second set would fight it (from 'plays behind the page's own heading').",
+      "No sound and no music: it is muted, so its time comes from the picture alone (from 'muted').",
+      "No beginning or end: the last frame must flow into the first (from 'repeats').",
+      "The website chrome (nav bar, Welcome panel, zoom buttons, attribution) is not the subject and would read as text behind the heading: only the map itself is shown (from where it plays).",
+      "Calm, even, slow; no events, no presses, no 3D set, no props: a donation page asks for trust and quiet, not a launch (from the brief's airy ambient character).",
+      "The detail that proves volunteer work is the hand-tagged small stuff at street scale (docks, the sea lions, a playground, a bus yard), so the film spends its longest moment there."
+    ]
+  },
+  "form": "30 s, 1920x1080, silent, a seamless loop. One continuous, constant-speed fall (about 13 percent closer every second, never stopping) from North America down to the docks of Pier 39 in San Francisco; the finest map then softens into the whole continent again and the fall carries on, so the loop has no seam and no turnaround. Atmosphere, not a story with events.",
+  "idea": "An endless fall through the map: every time the picture runs out of detail it softens and the next, finer map comes into focus in its place, from a continent to single docks and the sea lions, and then round again. The scale itself is the message: someone drew all of this, all the way down.",
+  "ideasTurnedDown": [
+    "A slow drift across one street-level map (s03) only: the calmest backdrop, but it says 'a map', not 'the whole world down to the last dock', which is what volunteers did.",
+    "The map drawn in by hand: rebuild the streets map as pieces and have roads and places appear one by one as if volunteers were adding them. Literal about 'made by people', but it is a run of events behind a heading (busy, pulls the eye), and a map tile rebuilt as UI pieces would look fake.",
+    "(Built first, then replaced) A palindrome: dive to the pier and rise back the same way. A blind look read the rise as the dive played backwards and the bottom turn as a dead hold; the endless fall has neither."
+  ],
+  "opening": "Frame 1 is the whole map of North America, full frame, chrome cropped away, already falling toward the California coast, just sharpening out of the soft focus that closes the previous lap.",
+  "endCard": "None. At 29.2 s the docks soften and the continent comes into focus over them; frame 30 s is frame 0 (measured: the first-to-last frame change equals an ordinary frame step).",
+  "beats": [
+    {
+      "seconds": [
+        0,
+        6.4
+      ],
+      "shows": "s01-continent, map area only (no nav bar, Welcome panel, zoom buttons or attribution): North America",
+      "moves": "No pieces, pointer or type. A constant-rate zoom toward the San Francisco Bay, plus a very slow periodic camera glide (30 s period, so it loops).",
+      "camera": "Per-layer scale and position keys every 0.2 s on Linear along an exponential zoom about a fixed point; camera x/y glide keyed at 2.5 s steps on autoBezier, zoom 106 percent for margin.",
+      "words": "none",
+      "handover": "Blur-through at 5.55 to 6.45 s: the continent loses focus as the Bay Area comes into focus over it, centred on the same spot. Reason: the map has run out of detail at this scale; the finer map takes its place, and blurring both at the crossover hides two sets of labels on top of each other.",
+      "why": "Sets the scale: the whole world is on this map."
+    },
+    {
+      "seconds": [
+        5.6,
+        12.4
+      ],
+      "shows": "s02-city: San Francisco Bay, bridges, parks, neighbourhoods",
+      "moves": "The fall continues toward the north-east waterfront.",
+      "camera": "As above, same rate.",
+      "words": "none",
+      "handover": "Blur-through at 11.55 to 12.45 s into s03, aimed at the same waterfront. Reason: the same place, one level finer.",
+      "why": "A real city with its roads, ferries and parks."
+    },
+    {
+      "seconds": [
+        11.6,
+        18.4
+      ],
+      "shows": "s03-streets: North Beach and the Embarcadero, every street named, stops, parking, piers",
+      "moves": "The fall continues toward Pier 39 at the top.",
+      "camera": "As above.",
+      "words": "none",
+      "handover": "Blur-through at 17.55 to 18.45 s into s04, aligned to within about 100 px. Reason: the same place, one level finer.",
+      "why": "Street scale: every stop and car park was tagged by someone."
+    },
+    {
+      "seconds": [
+        17.6,
+        24.4
+      ],
+      "shows": "s04-pier: Pier 39, the marina docks, shops, the playground, the Embarcadero tracks",
+      "moves": "The fall continues; by 23.6 s it is exactly at twice the size, where s06 lines up pixel for pixel.",
+      "camera": "As above.",
+      "words": "none",
+      "handover": "Blur-through at 23.55 to 24.45 s into s06. The two maps line up exactly (s04 at exactly 2x is s06), but OSM draws its labels at one size at every zoom, so a sharp crossfade showed every label twice; the blur hides that. Reason: the same place, the finest level.",
+      "why": "The finest grain: individual docks and shops."
+    },
+    {
+      "seconds": [
+        23.6,
+        30
+      ],
+      "shows": "s06-zoom-in: the docks one by one, the sea lions, Sidney Rudy Waterfront Park, Skygate",
+      "moves": "The fall continues into the docks and water, the calmest, emptiest picture in the film, just before the loop.",
+      "camera": "As above.",
+      "words": "none",
+      "handover": "Blur-through at 29.15 to 30 s back into the continent, which keeps falling at the same rate. Reason: it repeats; the same device as every other handover so the loop never announces itself.",
+      "why": "The quiet bottom of the fall, where the hand-made detail is readable."
+    }
+  ],
+  "look": "No 3D set, no light rig, no pointer, no props, no type. A pale, airy colour grade (contrast -30, saturation 60 percent, exposure +0.12) so the page's heading reads over it. One device for the whole film: a 0.6 s blur-through at every change of map scale.",
+  "assumptions": [
+    "The page sets its own heading over the film and handles its own scrim; the film only keeps itself soft and even.",
+    "San Francisco is the place because it is what the captures hold; no other place is claimed."
+  ]
+}

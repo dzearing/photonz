@@ -9,12 +9,14 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-06T19:53:44.046Z",
+  "updated": "2026-12-06T22:22:58.516Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
     "a-camera-for-the-whole-edit-drift-push-in-whip-p",
-    "a-window-turned-in-space-reads-as-a-lit-glass-sl"
+    "a-window-turned-in-space-reads-as-a-lit-glass-sl",
+    "two-agents-making-a-video-at-the-same-moment-eac",
+    "trimming-a-slowed-or-sped-up-clip-keeps-its-spee"
   ],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nLands last: it depends on the beats, capture, review, motion and type tasks; until they land it writes the parts that do not depend on them and logs the rest. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.",
@@ -213,9 +215,45 @@
     {
       "t": "2026-12-06T19:53:44.045Z",
       "note": "From the Photonz reel take 6 (2026-12-06), for the recipe: (1) start set_light shafts only after any piece that fills the frame has settled inside it, or the shafts vanish off it in one frame (filed light-shafts-do-not-flash-off-a-piece-the-moment); (2) camera focus is the depth after a group's scale, so a piece Compose Shot zoomed is sharp far from the depth read_document lists (43 listed, sharp at 140), and flat layers never blur: key camera blur off for a scaled close-up rather than hunting its focus (filed depth-of-field-softens-a-turned-window-toward-it); (3) score a take blind with a separate judge on unnamed sheets beside the reference: the runner's own scores for takes 4 and 5 ran about a point above the blind number."
+    },
+    {
+      "t": "2026-12-06T21:14:22.325Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T22:22:57.983Z",
+      "note": "Skill (1ecf33bfe): 'What bites on a built set' folds the 12-04..12-06 reel lessons (panel/tool crops by duplicate + crop keys, draw order is track order, perspective push-out, drift stair-step, click_it lead, compose_shot before click_it, DoF and shafts timing, spotlight lens under words, blank frames from fades at cuts, opacity scales, check the export), the self-score warning (blind judge about a point lower), and the two stale 'step N of A sizzle reel' references now name their paragraphs (grep finds none)."
+    },
+    {
+      "t": "2026-12-06T22:22:58.056Z",
+      "note": "Second held-out eval (queue/audits/2026-12-06-sizzle-eval-2/README.md): 6 briefs, five products never seen (Desmos 30 s, Coolors 15 s muted loop, OpenStreetMap 30 s muted loop, Monkeytype 15 s, Windy 60 s) plus Photonz 60 s, and Coolors remade (3b); six fresh agents at once on the probe (main 1ecf33bfe), judged blind. Judge 2.62 / 2.08 / 2.08 / 2.63 (3b) / 2.61 / 2.88 / 1.85; first eval was 1.85 to 2.85, so the craft did not move. Builders' finals 3.06 to 3.67, 0.9 above the judge on average. Lowest lines: Light 1.36, DoF 1.43, Pointer 1.83, Materials 1.86. Bar 3.5 not reached: this item stays open."
+    },
+    {
+      "t": "2026-12-06T22:22:58.144Z",
+      "note": "Variety: reel-variety.mjs now reads a handover's kind from the storyboard's prose (it took 'the' and 'a' as kinds before; eval 1 re-reads the same, 0.80). Eval 2 worst pair 0.50 (bar 0.5, met; was 0.80); openings 0.40, end cards 0.65 (bar 0.9); remake 3 vs 3b handovers 0.17, end card 0.00, and the judge called them two films from one kit. By eye: films 1, 2, 5 end on the same centred wordmark + grey line (3b on white), four colour the last word, three use 'X it.' imperative pairs, two close on 'Your turn.'. The skill's own end card median and 'key word leads' rule taught that; both reworded this pass, plus 'a line naming an action shows it happen' and 'a shot over ~3 s needs something new'."
+    },
+    {
+      "t": "2026-12-06T22:22:58.219Z",
+      "note": "Chose to keep the lit launch-film rubric as the bar over judging flat films on their own form, because the acceptance names the nine ingredients; but noted: Monkeytype, the map loop and the Coolors loops were flat on purpose (the skill says use as little of the look as the message needs) and score 0.5 to 1.5 on light/depth/materials for it. Worth the user's eye (audit evaluate line)."
+    },
+    {
+      "t": "2026-12-06T22:22:58.292Z",
+      "note": "Filed two-agents-making-a-video-at-the-same-moment-eac (p1, reproduced: two concurrent new_video both answered d15). Folded: trim on sped clips (4 of 6 builders) into trimming-a-slowed-or-sped-up-clip-keeps-its-spee; the id race as the likely cause into find-out-why-open-videos-vanished-from-the-probe; main CI red (LitMeshTests/RealLightSolidDocumentTests on the runner) into real-light-a-scene-rendered-by-modelled-light-wi. Both new deps added here: a third eval with six builders at once needs the id race fixed, and the trim trap costs every builder time."
+    },
+    {
+      "t": "2026-12-06T22:22:58.367Z",
+      "note": "Left rough, logged not filed (builder reports, not reproduced or by design): remove_keys keeps the playhead's value (reproduced; After Effects does the same; now a skill line); make_music's beat grid differs from read_document's (folded before into the music task); watch_video on an export calls every cut a jump (skill line now); crop keys not drawn in video_frame until remove_keys (builder 1); set_keys lists cameraX but refuses it (set_camera works, reproduced); a set_camera curve applies to the run into the key while set_keys' applies to the run out; set_speed has no 75/85%; no seamless musical loop for a repeating film; brightness/blur lenses have no feather; keying grey out of a capture does nothing; group pivot counts a cropped picture's uncropped frame; ungroup/regroup reorders tracks."
+    },
+    {
+      "t": "2026-12-06T22:22:58.441Z",
+      "note": "Pictures looked at: the five capture sheets (Lichess was a bot wall, dropped for Windy; Windy's corner card names a nearby town and builder 6 kept it out), the Photonz reel's 8-frame sheet (settings panel as hero, 'Measure it.' label colliding with 'Copy to clipboard', two-tone words, centred end card: agrees with the judge). Seven reels on the Reels page (six private). Next pass: a third eval of the reworded end card and type rules once the id race and trim fixes land."
+    },
+    {
+      "t": "2026-12-06T22:22:58.515Z",
+      "note": "Second held-out eval run: variety bar met (0.50, was 0.80), craft bar not (blind judge 1.85 to 2.88 against 3.5, no better than the first eval). Skill reworded where it taught the shared end card and coloured word; waits on the new_video id race and the trim fix before a third eval."
     }
   ],
   "source": "user",
-  "started": "2026-12-03T12:12:45.286Z",
+  "started": "2026-12-06T21:14:22.324Z",
   "walks": []
 }

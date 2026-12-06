@@ -1,0 +1,97 @@
+{
+ "reel": "Monkeytype, 15 s, sound on, drum and bass at 172 bpm (bar = 1.395 s)",
+ "understanding": {
+  "who": "people who type all day (developers, writers, support desks) and have never tried Monkeytype; a short spot with the sound on, 16:9",
+  "oneThing": "I type all day and I have no idea how fast I really am; this tells me in 30 seconds with nothing in the way. Go and take the test.",
+  "implied": [
+   "They are proud of their typing: the film is a dare, not a tutorial (from 'type all day').",
+   "Monkeytype's whole pitch is minimal: dark grey, one yellow, a monospaced line of words. A lit glass 3D set would say 'premium product' and lie about it; the film keeps the app's own flat look (from the captures).",
+   "Never seen it: the mark appears once at the end with where to go (from 'never tried it').",
+   "The results capture was an AFK run: the notice, 'invalid', 'afk', consistency 3% and the chart's fall after second 12 are kept out by cropping; the chart's y-axis numbers (about 190) disagree with the 86 score, so the chart is shown without its axis (from the brief and s05)."
+  ]
+ },
+ "form": "a 15 s dare that is itself a timed test: typing already racing, the clock pushed in on, a 3 2 1 into the drop, the score on the hit at 8.37 s (56 percent: earlier than a launch film's three quarters, so a 15 s spot still has 4.4 s for the dare and the address), then 'Your turn.' and the mark. A cut every bar in the build, the score held two bars, a 3 s end card; it ends rather than loops because sound-on viewers get a mark and an address.",
+ "idea": "The film is a typing test run against the clock: the countdown is the spine, the score is the reveal, and the viewer is handed the keyboard at the end.",
+ "ideasTurnedDown": [
+  "Your working day as a typing test (an email, a chat, code turning into the word list): needs footage of other apps we do not have, and it would bury the product's minimalism under props.",
+  "Speed versus the average typist (a race bar, '40 wpm average'): a claim with no source in the materials and a number the captures cannot show honestly."
+ ],
+ "opening": "Frame 1 is the live test already running: the word line pushed in to fill the frame, letters lighting up under the yellow caret, the yellow timer ticking.",
+ "endCard": "'Your turn.' typed in on its own, then the monkeytype mark (cropped from the capture's own header) small and centred on the app's dark grey with monkeytype.com under it, a slow push while the music falls away.",
+ "beats": [
+  {
+   "seconds": "0.00-2.25",
+   "shows": "v01 at 6.8-9.05 s: the word list at 2x, the yellow timer reading 30 to 28, letters lighting under the yellow caret; header and merch banner cropped away",
+   "moves": "1x speed; the frame pans left with the caret (linear, 1000 pt over 2.25 s)",
+   "camera": "flat; the clip itself pans",
+   "words": "'You type all day.' top left, SF Mono bold 116, typed in letter by letter from 0.16 s",
+   "handover": "plain cut on the bar at 2.25 to the whole test: the action carries on, the frame widens to show the timer and all three lines",
+   "why": "names the viewer and shows the thing already happening from frame 1"
+  },
+  {
+   "seconds": "2.25-3.65",
+   "shows": "v01 9.4-12.2 s at 200 percent, whole three-line block at 1.25x with the timer (27 to 25), header cropped",
+   "moves": "2x speed so the caret races",
+   "camera": "flat",
+   "words": "none",
+   "handover": "cut on the bar at 3.65 to a close, turned frame of the same typing: the action carries on, the camera goes in",
+   "why": "the whole test in one look: a timer and words, nothing else"
+  },
+  {
+   "seconds": "3.65-5.05",
+   "shows": "v01 12-14.8 s at 200 percent, 2.4x on line two with the caret, swung -16 degrees so the line recedes",
+   "moves": "2x speed",
+   "camera": "flat; the clip is swung in 3D",
+   "words": "'How fast, really?' bottom right, 'really?' in the yellow, words rise and settle landing on 3.99",
+   "handover": "cut on the bar at 5.05 into the push on the timer: the story turns from typing to the clock",
+   "why": "the doubt the film answers"
+  },
+  {
+   "seconds": "5.05-6.44",
+   "shows": "v01 19-32.9 s at 1000 percent: the timer racing 16 to 5",
+   "moves": "position and scale keyed together on Ease in out, 2.4x to 4x, ending with the timer digit centred",
+   "camera": "flat",
+   "words": "none: the timer is the word",
+   "handover": "the pushed-in yellow timer digit becomes the drawn yellow 3 in the same place: a match cut on the bar at 6.44",
+   "why": "time running out builds into the drop"
+  },
+  {
+   "seconds": "6.44-8.37",
+   "shows": "3, 2, 1 in SF Mono bold 620, the app's yellow, centred, on the half-time beats 6.44, 7.14, 7.84",
+   "moves": "each slams in over 0.16 s, Ease out expo",
+   "camera": "flat",
+   "words": "3 2 1",
+   "handover": "match cut on the drop at 8.37: the yellow 1 becomes the yellow 86 in the same spot",
+   "why": "the count-in the music builds under"
+  },
+  {
+   "seconds": "8.37-10.63",
+   "shows": "s05 cropped twice: 'wpm 86 / acc 99%' block, and the chart's line for seconds 1 to 12 with no y-axis numbers; the AFK notice, 'invalid', 'afk', consistency and the chart's fall after 12 s never enter the frame",
+   "moves": "86 held at 4x for 0.35 s, then both crops move together to 2.3x showing the row, the chart line drawing left to right (cropRight keyed 80 to 54 percent, 8.6 to 9.9), slow push to 2.42x",
+   "camera": "flat",
+   "words": "none: the numbers are the words",
+   "handover": "plain cut on the bar at 10.63 as the music turns: the brag is over and the dare is handed over",
+   "why": "the reveal: a real result"
+  },
+  {
+   "seconds": "10.63-12.02",
+   "shows": "'Your turn.' centred, SF Mono bold 150, 'turn.' in the yellow",
+   "moves": "typed in letter by letter",
+   "camera": "flat",
+   "words": "Your turn.",
+   "handover": "cut on the bar at 12.02 to the mark: the line has been said, the mark answers where",
+   "why": "the action to take"
+  },
+  {
+   "seconds": "12.02-15.00",
+   "shows": "the monkeytype mark cropped from s01's header, at 2.6x (about a third of the frame across), centred, monkeytype.com under it",
+   "moves": "cut in at full; push 260 to 270 percent over the hold; the address rises out of its line landing on 13.07",
+   "camera": "flat",
+   "words": "monkeytype.com",
+   "handover": "end: the music rings out under the card",
+   "why": "where to go"
+  }
+ ],
+ "look": "the app's own serika dark #323437 and yellow #e2b714, monospaced type, no 3D, no props, no lens dressing; light grain only",
+ "music": "make_music drum-and-bass, 172 bpm, 15 s, peakSeconds 8.37, take 1 (hit lands at 8.37 s, lifts 3.9 dB, -13.2 LUFS, rings out). Bar lines of the take at 0.86, 2.25, 3.65, 5.04, 6.44, 7.84, 9.23, 10.63, 12.02, 13.42 s; the drop's hit sits half a beat after the 8.19 beat, at 8.37."
+}

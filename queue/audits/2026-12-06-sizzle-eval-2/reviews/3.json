@@ -1,0 +1,11 @@
+{
+  "first": {"pointer and press": 3, "camera and depth": 2, "light": "n/a", "materials": "n/a", "spring timing": 3, "clean pieces": 4, "pacing": 3, "type": 3, "how it opens and ends": 3},
+  "fixed": [
+    "Seven and a half seconds on one still palette sat dead: added a slow camera push from 'That one.' to the last press, snapping back on that press so the loop is seamless.",
+    "The card went blank for a beat at 14.5 before 'Press space.' rose in: started the reveal on the cut so the loop seam has no empty frame.",
+    "Music at -9.8 LUFS: lowered 4.5 dB to -14.4.",
+    "'That one.' landed 0.13 s before the music's strongest hit: moved the palette cut and the words onto the hit at 7.13, and set them to pop in on that moment (0.28 s) instead of a slow per-letter pop."
+  ],
+  "final": {"pointer and press": 3, "camera and depth": 3, "light": "n/a", "materials": "n/a", "spring timing": 3.5, "clean pieces": 4, "pacing": 3.5, "type": 3.5, "how it opens and ends": 4},
+  "notes": "Average 3.5 across the qualities this film uses, none under 3, scored from contact sheets of the exported file. Expect about a point lower from a blind judge. Kept on purpose: the two flurry cuts at 6.25 and 6.75 are on eighth notes, not beats; the 4-frame hold at 7.0 between the last press and the hit; the hard palette swaps that watch_video on the file calls 'jumps'. Weakest left: the second half sits on one palette for 7.4 s, carried by words and the push; the hex labels are small (about 25 pt caps) because the real label band has to stay 1080 wide to line up with the columns; the music has an outro and rings out at 15 s, so a tapped viewer hears the song end and start again at the seam."
+}

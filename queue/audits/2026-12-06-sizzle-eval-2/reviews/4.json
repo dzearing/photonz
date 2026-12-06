@@ -1,0 +1,33 @@
+{
+  "first": {
+    "pointer and press": "n/a",
+    "camera and depth": 2,
+    "light": "n/a",
+    "materials": 2,
+    "spring timing": 1,
+    "clean pieces": 2,
+    "pacing": 2,
+    "type": 1,
+    "how it opens and ends": 4
+  },
+  "fixed": [
+    "Palindrome dive-and-rise (the rise read as the dive played backwards, with a dead hold at the bottom) replaced by an endless constant-speed fall whose finest map softens back into the continent; seam measured equal to an ordinary frame step (0.57 vs median 0.97 on a 0-255 grey scale).",
+    "Every scale change made a blur-through (outgoing loses focus, incoming sharpens, both soft at the crossover), so no frame shows two sets of labels at once. The s04-to-s06 handover was first a sharp crossfade because the two maps line up exactly, but OSM labels don't scale with the map, so every label showed twice at 24 s. It is now a blur-through as well.",
+    "Blur-throughs shortened from 0.8 s to 0.6 s so the haze reads as a focus pull, not tiles loading.",
+    "Handover alignment: s02 and s04 start views moved down (cy 377) and s01's end moved so each place lands within about 100 px of where the next map has it, instead of 460 px.",
+    "Grade made paler and airier (contrast -30, saturation 60 percent, exposure +0.12) so the map's icons and labels sit quieter under the page's heading.",
+    "A 30 s periodic camera glide (x 48, y 26 px, zoom 106 percent) so the frame never stops, and the loop carries velocity across the seam."
+  ],
+  "final": {
+    "pointer and press": "n/a",
+    "camera and depth": 3,
+    "light": "n/a",
+    "materials": "n/a",
+    "spring timing": "n/a",
+    "clean pieces": 3,
+    "pacing": 3,
+    "type": "n/a",
+    "how it opens and ends": 4
+  },
+  "notes": "First scores are a blind judge's (a subagent that saw only the brief and frames of the export, not the plan) on the palindrome draft. A second blind judge scored the endless-fall version before the last three fixes: camera 2, clean pieces 1 (doubled labels at 24 s, since fixed), pacing 3, type 1, loop 4, materials 1, spring timing 2. The final column is my own score after those fixes, already marked down about a point because my own scores run high. Average over the qualities this film uses is 3.25, so it falls short of the 3.5 bar. What holds it back: the film is a flat 2D push through map tiles, and between captures the scale ratios (128x, 15x, 4x) are too big for a true continuous zoom, so each change is a soft focus pull and never one camera move. More captures at the zoom levels in between would fix that, but none were provided. The judges scored 'type' and 'spring timing' low (the map's own labels, linear moves). I call them n/a: the film sets no words, and a constant fall is the design for a muted loop. Both judges also said nothing in the film shows people or editing. That is a real gap in the message, which this film leaves to the page heading. 'Materials' is n/a because there are no lit solids; the judges used it for the toning of the tiles."
+}

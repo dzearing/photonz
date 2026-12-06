@@ -1,0 +1,31 @@
+{
+  "reel": "Windy, 60 s pre-roll, 1920x1080, sound on",
+  "understanding": {
+    "who": "Sailors, pilots and storm chasers about to watch an outdoor video; a pre-roll they can skip after about 5 s, sound on, 16:9 player.",
+    "oneThing": "Windy lets you watch the real weather move, from a storm out at sea right down to your own coast, so you check it before you head out.",
+    "assumptions": [
+      "Skippable pre-roll: the first 5 s must already be the product doing its thing (a live storm spinning), not a logo or a promise.",
+      "They read weather maps for a living or a hobby: show the maps big and live, never explain what wind is.",
+      "Epic taiko music in the ask means awe at the weather's force, not 'slick premium software': the map itself is the hero, no rebuilt 3D UI, no glass pointer, no props.",
+      "The captures' top-left card names a real town: every shot is framed past it (scale and position keys), never shown."
+    ]
+  },
+  "idea": "One storm followed through Windy's lenses: its wind, the waves it raises, the cold and warm air that feed it, its rain, then down to your coast, where the line lands: know before you go.",
+  "ideasTurnedDown": [
+    "Four forces as four chapter cards (wind, temperature, rain, waves): a feature list, a slideshow; any two beats could swap.",
+    "A go / no-go morning for one sailor: needs one place and one forecast told in many words; the captures do not hold that story and sound-on film should lean on picture."
+  ],
+  "opening": "Frame 1: an Atlantic storm spinning, live wind particles streaming across a full frame; 'See it coming.' rises on the first bar line.",
+  "endCard": "The planet's wind, softened and dimmed, with the Windy mark (keyed from the app's own capture) small and centred, slow push, the music's final hit ringing out.",
+  "beats": [
+    {"seconds": [0, 4.6], "shows": "Wind layer recording, cropped 3.2x on the North Atlantic storm (src 4.0 s)", "moves": "slow push 320 to 330 percent; 'See it coming.' maskReveal by word, lands 2.21 (first bar)", "camera": "push", "words": "See it coming.", "handover": "none, the shot continues", "why": "Hook inside the skip window: the product is already doing the thing, a storm alive on the map."},
+    {"seconds": [4.6, 14.2], "shows": "Same recording pulling back to the whole planet, layer list and controls coming into view at the right", "moves": "scale 330 to 127 and position to keep the town card out, on a slow S-curve as the drums enter", "camera": "pull back", "words": "none", "handover": "the move continues: the storm becomes one of many, the whole planet live", "why": "Scale: this is the whole world, live, and the layer list names the lenses the film is about to use."},
+    {"seconds": [14.2, 21.4], "shows": "Waves layer recording (src 61.4), aligned on the same Atlantic storm, then panning west to the Pacific's white-hot sea", "moves": "1.2 s dissolve in place on the music's hit; pan and push 132 to 160 percent", "camera": "pan west", "words": "Wind becomes waves.", "handover": "dissolve in place on the hit: the same storm seen as wind, then as the sea it raises (shared shape)", "why": "For sailors: the wind they just saw is the sea they will meet."},
+    {"seconds": [21.4, 28.6], "shows": "Temperature layer recording (src 41.6): blue north, orange south", "moves": "slow push 135 to 142; 'Cold meets warm.' trackIn by letter on the breakdown", "camera": "slow push", "words": "Cold meets warm.", "handover": "plain cut on the bar: the colour turning from violet sea to hot orange is the change", "why": "The music drops back; the cause of storms, for pilots and chasers."},
+    {"seconds": [28.6, 35.8], "shows": "Rain layer recording (src 52.3), the front's rain band over the US and a band at sea; webcam side panel cropped off", "moves": "push 140 to 180 percent toward the north-west coast, Ease in", "camera": "accelerating push to the north-west", "words": "Then, the rain.", "handover": "plain cut on the bar: the front just shown is where the rain now falls", "why": "What the warm and cold air does next; the push starts the descent toward the viewer's coast."},
+    {"seconds": [35.8, 42.99], "shows": "Wind layer over the Pacific north-west coast (src 70.95), the offshore jet hitting the shore", "moves": "push 150 to about 172 percent, Ease out", "camera": "push continues across the cut", "words": "Down to your coast.", "handover": "the north-west push of the rain shot carries straight into the coast", "why": "From the planet to where you stand: the rebuild of the music."},
+    {"seconds": [42.99, 52.59], "shows": "The app's own zoom has landed on the coast (src 82.6, played at half speed)", "moves": "hero slamIn by word from thin weight, lands 42.99 on the lift and the impact hit; slow 100 to 104 drift", "camera": "slow push", "words": "Know before you go.", "handover": "cut on the hit: the descent lands with the music", "why": "The message, on the film's one big moment."},
+    {"seconds": [52.59, 60], "shows": "Wind world recording (src 20) blurred and shaded; the Windy mark keyed out of a capture", "moves": "backdrop blurs in over 1.4 s, shade fades to 60 percent, mark fades in, slow push on both", "camera": "slow push", "words": "Windy.com (the mark)", "handover": "plain cut on the outro bar: back up to the whole planet, where the name sits", "why": "Where to go now; the mark shown once, small, music falling to its final ringing hit."}
+  ],
+  "music": "make_music genre epic, 100 bpm, peak 43 s, take 1 (lifts 4 dB at the drop); a separate make_music impact hit at 42.99 (-5 dB) and a second impact take at the final hit 57.39 ringing out to 60 (-9 dB, 1.2 s fade). Music -6 dB; mix -14.9 LUFS."
+}

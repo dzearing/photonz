@@ -1,0 +1,31 @@
+{
+  "reel": "Coolors: every colour opens the next palette (take 2)",
+  "format": {"size": "1080x1350 (4:5, the tallest shape a phone feed shows whole)", "seconds": 15, "sound": "plays muted; funk only once tapped, so the words carry it", "loops": true, "music": "make_music take 1, 'bouncy funk, tight slap bass, claps on two and four, wah stabs', 96 bpm, steady, -4.3 dB to -14 LUFS; every palette lands on a beat of its heard grid (0.007 + n x 0.6235 s)"},
+  "understanding": {
+    "who": "designers scrolling a social feed on a phone; muted autoplay; it repeats until they scroll or tap",
+    "oneThing": "when you are stuck on colour, one key gets you a whole palette, and the next one, and the next, so go and press space at coolors.co",
+    "implied": [
+      "muted: the story is told in four short lines and the pictures, never in the music",
+      "repeats: no end card that stops the film; the last frame is the first frame's motion, half way",
+      "a feed thumb stops on colour and on motion, so frame 1 is a palette already bursting toward the viewer",
+      "the captures carry ads (Nebius, Shutterstock, Netlify) that stay out; the palettes, their hex codes and the wordmark are the real ones from the stills",
+      "another take: take 1 was a static frame swapping palettes under a white spacebar key and a top word card, with the mark in the middle; this one must be a different film, not the same story in new music"
+    ]
+  },
+  "idea": "A press of space is a dive: each palette opens out of one colour of the one before, so the film is one continuous fall through colour that ends on the white Coolors page, which opens the first palette again.",
+  "turnedDown": [
+    "Lock what you love (the lock icon is in the captures' column tools): a second message in 15 s for a muted thumb, and no capture shows a lock working, so the film would be inventing it.",
+    "Real page, real hint line ('Press the spacebar to generate color palettes!' cropped from the capture): honest, but the line is 9 pt on a phone and the page around it carries the ads."
+  ],
+  "opening": "Frame 1: the orange, jasmine, floral white, aqua, indigo palette already half way out of the white page and growing at full speed; 'Stuck on color?' lands with it on the first beat.",
+  "endCard": "None. The white Coolors page with the wordmark and 'Press space at coolors.co' is the breath before the loop; its words fade, and the first palette starts growing out of its middle, so 15.0 s runs straight into frame 1 at the same speed.",
+  "beats": [
+    {"seconds": "0.0-0.63", "shows": "palette s04 (5 columns rebuilt as shapes in its real colours, real hex codes) growing out of the white page", "moves": "the palette grows 52 to 100 percent, the second half of the dive the film ended on", "camera": "the dive is the camera", "words": "none", "handover": "lands full frame on the beat", "why": "a thumb sees a palette coming at it"},
+    {"seconds": "0.63-3.12", "shows": "palette s04 at rest", "moves": "words mask up by word, then 'Press space.' slams in with 'space.' heavy", "camera": "still", "words": "Stuck on color? / Press space.", "handover": "the press is a dive: the Pearl Aqua column grows to fill the frame and palette s02 opens inside it (the next shot inside a shape of this one)", "why": "the doubt and the action"},
+    {"seconds": "3.12-5.84", "shows": "palette s02 (its first column is Pearl Aqua again, the colour it came out of)", "moves": "lands on the beat at 3.75", "camera": "dive", "words": "Instant palette.", "handover": "dive into Midnight Violet, which s05 also carries", "why": "the result of one press, named"},
+    {"seconds": "5.84-9.98", "shows": "palettes s05, s03, s01, one 2-beat bar each, diving left, right and centre", "moves": "a palette lands on every other beat", "camera": "dive after dive, 0.4 s each", "words": "Again. (four times, each slammed in a new corner on the landing beat)", "handover": "the colour dived into becomes the field the next palette opens in", "why": "the fun of it: how fast and how many"},
+    {"seconds": "9.98-11.23", "shows": "palette s06", "moves": "its Ghost White column turns pure white as it grows", "camera": "dive", "words": "Again. (last)", "handover": "a colour turning white becomes the Coolors page: the white of one palette is the page they all come from", "why": "turns the run into the product"},
+    {"seconds": "11.23-14.6", "shows": "white page, the real Coolors wordmark cropped from the capture's top bar", "moves": "page pushes 100 to 104 percent; the line masks in by word on the beat; mark and line fade at 14.0", "camera": "slow push", "words": "Press space at coolors.co", "handover": "the first palette grows out of the page's middle and the loop carries on into frame 1 at the same speed", "why": "who made it and where to press, once"},
+    {"seconds": "14.6-15.0", "shows": "palette s04 growing out of the white", "moves": "20 to 52 percent, keyed so its speed at 15.0 equals its speed at 0.0", "camera": "dive", "words": "none", "handover": "into frame 1 (loop)", "why": "the film has no end"}
+  ]
+}

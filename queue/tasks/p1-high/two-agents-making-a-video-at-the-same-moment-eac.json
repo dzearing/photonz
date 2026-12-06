@@ -1,0 +1,28 @@
+{
+  "id": "two-agents-making-a-video-at-the-same-moment-eac",
+  "title": "Two agents making a video at the same moment each get their own document",
+  "goal": "When two agents (or an agent and a person's helper) start a new video at the same moment, each is told the id of the document it made. Today both can be told the same id, so one agent's clips, music and keys land in the other agent's film.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 245,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-06T22:15:38.575Z",
+  "updated": "2026-12-06T22:15:38.578Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-06 on the probe (main 1ecf33bfe) from /Users/dzearing/git/photonz:\n  (node Scripts/mcp-call.mjs new_video '{\"seconds\":10}' > /tmp/sz2-nv1.txt &); node Scripts/mcp-call.mjs new_video '{\"seconds\":10}' > /tmp/sz2-nv2.txt\nBoth answered {\"video\":{...\"id\":\"d15\",\"title\":\"Untitled 11\"...}}, while list_documents then showed d14 (Untitled 10) AND d15 (Untitled 11): one caller was handed the other's id. Likely the tool answers with the front document (front:true) rather than the one it created. Seen in the sizzle eval the same day: builder 2 (Desmos) was answered d4, which became builder 3's 1080x1350 Coolors document; builder 2's add_clip, trim, set_speed and first make_music landed in builder 3's film and it had to delete them by hand. Builder 3 also reported new_video ignoring width/height/seconds (it got 1920x1080 30 s): not reproduced alone (new_video 1080x1350 15 s answered d13 at that size), so it was almost certainly the same race handing it another's document.",
+  "acceptance": [
+    "Two new_video calls sent at the same moment answer two different ids, and each id is the document that call made (its size and length match what that call asked for)",
+    "A unit or integration test makes several videos at once and checks every answer names its own document",
+    "The 2026-11-30 case where open videos vanished while three agents worked (find-out-why-open-videos-vanished-from-the-probe) is re-checked against this cause and its task updated"
+  ],
+  "log": [
+    {
+      "t": "2026-12-06T22:15:38.577Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": []
+}

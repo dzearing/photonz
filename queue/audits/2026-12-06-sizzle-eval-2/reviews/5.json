@@ -1,0 +1,37 @@
+{
+ "first": {
+  "pacing": 3.5,
+  "type": 3,
+  "how it opens and ends": 3,
+  "camera and depth": 2.5,
+  "spring timing": 3,
+  "music and sync": 3.5,
+  "pointer and press": "n/a",
+  "light": "n/a",
+  "materials": "n/a",
+  "clean pieces": "n/a"
+ },
+ "fixed": [
+  "2 blank frames at 12.03 s from the mark fading in from 0 at a cut: cut it in at full",
+  "the dim 'monkeytype' header showing in the wide and hook shots before the end card (the mark more than once): cropTop 14 percent on both",
+  "wide shot text against the frame edges: refit to 1.25x with margins",
+  "countdown digits 0.35 s each, flagged as too brief: moved onto the half-time beats at 0.7 s each, and the timer push now ends on 5 instead of 9 (re-cut from source 19 s)",
+  "'How fast, really?' slamIn by word overlapping itself mid-entrance (the blind judge's worst moment): riseAndFade by word landing on the beat",
+  "build shot flat and samey after the 2x hook: swung -16 degrees so the line recedes",
+  "end mark small and the address typing on letter-spaced: mark to 2.6x, address 56 pt rising out of its line",
+  "URL line off the beat: moved to 12.72"
+ ],
+ "final": {
+  "pacing": 3.5,
+  "type": 3.5,
+  "how it opens and ends": 3.5,
+  "camera and depth": 3,
+  "spring timing": 3.5,
+  "music and sync": 3.5,
+  "pointer and press": "n/a",
+  "light": "n/a",
+  "materials": "n/a",
+  "clean pieces": "n/a"
+ },
+ "notes": "Blind judge (a separate agent that saw no plan, judging the first export from a 3 fps contact sheet) scored pacing 3, type 2.5, opening 3, ending 2.5, camera 2, polish 2.5, and said the film read as 'test your typing speed on monkeytype.com', which matches the message. It also said the film never shows what is special about the product. Its three worst moments were fixed (the overlapping card entrance, the end card, and the small type). It ran on a reduced sheet, so 'illegible' on the 1.25x wide shot is partly the sheet's scale. Self scores sit at an average of about 3.4 across the scored qualities, which is just under the 3.5 bar. Discounting the usual one point of self-inflation, it is likely about 2.5 to 3 to a blind eye. The film is deliberately flat, in the app's own dark grey and yellow monospace, with no 3D set, lights or pointer, because the product's pitch is minimalism. The camera quality is the one held back. watch_video findings left on purpose: '1' on screen 0.53 s (one digit, the last count before the drop); the 8.37 cut 'off the beat' (watch_video hears the take at 86 bpm half time, but 8.37 is the take's own drop hit and the reveal check says it lands with a 3.9 dB lift); on the exported file, 'jumps' at the hard cuts and the slam-in digits, and 'held frames' at 10.67 to 10.87, where 'Your turn.' types in."
+}

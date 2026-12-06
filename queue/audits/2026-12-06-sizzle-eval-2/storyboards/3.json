@@ -1,0 +1,32 @@
+{
+  "reel": "Coolors: press space",
+  "format": {"size": "1080x1350 (4:5, the tallest shape a phone feed shows whole)", "seconds": 15, "sound": "plays muted; funk only once tapped, so the words carry it", "loops": true},
+  "understanding": {
+    "who": "designers scrolling a social feed on a phone, thumb moving; muted autoplay; it repeats",
+    "oneThing": "a good palette is one keypress away, so press space until you love one",
+    "implied": [
+      "muted: every beat has to read without sound, so four words or fewer in one fixed, high-contrast spot",
+      "repeats: no end card, the last frame flows into the first",
+      "a feed thumb stops on colour, so frame 1 is full-bleed colour, not a browser window",
+      "the captures carry ads (Nebius, Shutterstock, Netlify), which stay out; the real hex labels and the real wordmark are kept"
+    ]
+  },
+  "idea": "The spacebar is the hero: one white key at the bottom of the frame, and every press swaps the whole frame to a new real Coolors palette, faster and faster, until one sticks.",
+  "turnedDown": [
+    "A slot machine hunt that stops on the winner and ends there: the stop fights a film that repeats, and an ending card wastes the loop.",
+    "One colour travelling between palettes as a match cut (Pearl Aqua turns up in two of them): too subtle for a muted thumb in 15 s."
+  ],
+  "opening": "Frame 1: a full-bleed red, white, blue and peach palette with 'Press space.' already in its card and the key under it. It is the frame the loop lands on.",
+  "endCard": "None. The mark shows once mid-film; the last press lands back on frame 1's palette while 'Press space.' rises into place.",
+  "beats": [
+    {"seconds": "0.0-1.5", "shows": "palette s06 (colour columns stretched full-bleed from a band of the still, real hex labels band from the same still)", "moves": "the key presses at 1.4", "camera": "still", "words": "Press space.", "handover": "cut on the action: the key bottoms out and the palette changes on the beat", "why": "the whole product in one instruction"},
+    {"seconds": "1.5-3.0", "shows": "palette s01", "moves": "key press at 2.9", "camera": "still", "words": "New palette.", "handover": "cut on the press", "why": "the result of the press, named"},
+    {"seconds": "3.0-5.0", "shows": "palettes s02, s03", "moves": "presses at 3.9, 4.9", "camera": "still", "words": "Not quite?", "handover": "cut on each press", "why": "the doubt a designer has: the first one isn't it"},
+    {"seconds": "5.0-7.13", "shows": "s05, s02, s06, s01, s03, s05, each half a beat then a quarter", "moves": "the key mashed on eighth notes, glowing", "camera": "still", "words": "Keep pressing.", "handover": "the flurry speeds up into the hit", "why": "the fun of it: how fast palettes come"},
+    {"seconds": "7.13-9.0", "shows": "palette s04 (orange, jasmine, floral white, pearl aqua, space indigo)", "moves": "words pop on the music's strongest hit", "camera": "slow push in begins and runs to 14.45", "words": "That one.", "handover": "cut onto the music's hit at 7.13", "why": "the payoff: you found it"},
+    {"seconds": "9.0-12.5", "shows": "the real Coolors wordmark cropped from the capture, in the word card", "moves": "none", "camera": "push continues", "words": "(wordmark)", "handover": "a word that changes while the picture holds", "why": "who made this, shown once"},
+    {"seconds": "12.5-14.5", "shows": "s04 still", "moves": "none", "camera": "push continues", "words": "Your turn.", "handover": "the press at 14.4 cuts to frame 1's palette", "why": "the action to take"},
+    {"seconds": "14.5-15.0", "shows": "palette s06 again", "moves": "words rise in", "camera": "back to rest", "words": "Press space.", "handover": "into frame 1 (loop)", "why": "the loop closes on the instruction"}
+  ],
+  "music": "make_music take 7, 'bouncy funk, slap bass, claps on two and four, wah stabs', 120 bpm, steady; -4.5 dB to -14.4 LUFS; cuts on its beats, 'That one.' on its 7.13 s hit"
+}

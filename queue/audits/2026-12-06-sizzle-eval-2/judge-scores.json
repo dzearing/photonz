@@ -1,0 +1,217 @@
+{
+  "A": {
+    "scores": {
+      "Pointer": "n/a",
+      "Tilt and camera": 3,
+      "Depth of field": 2,
+      "Light": 1.5,
+      "Materials": 1.5,
+      "Button press": 3,
+      "Spring timing": 3,
+      "Set": 2.5,
+      "Clean UI": 3.5,
+      "Pacing": 3.5,
+      "Type": 3.5,
+      "Sound": 4,
+      "Not a slideshow": 3.5
+    },
+    "average": 2.88,
+    "message": "You type all day but do not know how fast; this minimal test shows 86 wpm at 99% and says it is your turn at monkeytype.com.",
+    "matchesBrief": "yes: speaks straight to people who type all day, shows the real test in its own theme, lands the result and a call to try it inside 15 s with sound that builds to the result and falls away under the end card.",
+    "best": [
+      "0.0-2.0 s: 'You type all day.' types on in the app's own mono face over live test text: hook and product in one shot",
+      "4.5 s: the word field turns in perspective as the caret runs, the only depth in the film",
+      "8.0-8.6 s: countdown 3-2-1 lands on the 86 wpm / 99% result with a +5 dB hit, the right moment synced"
+    ],
+    "worst": [
+      "5.5-8.0 s: a 3-2-1 countdown after the typing has finished reads backwards (a test counts down before you type)",
+      "8.6 s: the result screen is cropped so a stray sliver of the graph hangs at the right edge",
+      "1.5-4.5 s: lines of words run off both frame edges and two thirds of the frame is empty charcoal"
+    ]
+  },
+  "B": {
+    "scores": {
+      "Pointer": 1,
+      "Tilt and camera": 2,
+      "Depth of field": 1,
+      "Light": 1,
+      "Materials": 1.5,
+      "Button press": 1.5,
+      "Spring timing": 2.5,
+      "Set": 2,
+      "Clean UI": 2.5,
+      "Pacing": 3,
+      "Type": 3.5,
+      "Sound": 3,
+      "Not a slideshow": 2.5
+    },
+    "average": 2.08,
+    "message": "Type an equation into Desmos and it graphs at once, free in your browser for every class.",
+    "matchesBrief": "partly: the type-it, see-it idea and 'for every class' fit teachers and read on a big screen, but it never shows what teachers love (a slider animating a curve, a class activity), 'Tap any point' shows no tap, and the full-UI shots carry Log In / Sign Up chrome and a sign-up toast.",
+    "best": [
+      "1.0-3.0 s: y = sin(x) typed and the red curve drawing in beside 'Type it.' / 'See it.', a clean cause and effect",
+      "11.0-12.0 s: the crop pulls back to the full graph with the circle on a +10 dB lift after a short dip, the film's best handover",
+      "21.0-24.0 s: 'Free.' in big red beside the floating window, then 'for every class.' types on"
+    ],
+    "worst": [
+      "13.0-16.0 s: 'Tap any point.' and a coordinate label appears with no pointer and no tap",
+      "5.0-11.0 s: sliders a = 1 and b = 1 appear and never move, the product's best trick left unplayed",
+      "10.5-12.0 s: uncleaned chrome (Untitled Graph, Log In, Sign Up, 'Log in or sign up to save' toast) on the conference screen"
+    ]
+  },
+  "C": {
+    "scores": {
+      "Pointer": "n/a",
+      "Tilt and camera": 3,
+      "Depth of field": 2,
+      "Light": 1,
+      "Materials": 2,
+      "Button press": "n/a",
+      "Spring timing": 3,
+      "Set": 2.5,
+      "Clean UI": 3.5,
+      "Pacing": 2.5,
+      "Type": "n/a",
+      "Sound": "n/a",
+      "Not a slideshow": 4
+    },
+    "average": 2.61,
+    "message": "A calm, continuous zoom from North America down to one San Francisco pier on an open street map.",
+    "matchesBrief": "partly: as a muted, quiet, seamless loop behind a heading it behaves well (no type to fight the heading, start and end match), but nothing in it says 'anyone can edit' or 'made by volunteers': no edit, no contributor, no map growing, so it does not give a donor a reason.",
+    "best": [
+      "0.0-9.0 s: one unbroken eased push from the continent into the Bay, a single move with a slight roll",
+      "13.0 s: the street grid with Pier 39 and the Embarcadero, the map's detail at its richest",
+      "29.3-30.0 s: blurs back to the continent so the loop seam is invisible"
+    ],
+    "worst": [
+      "17.5-18.5 s: a soft dissolve between zoom levels shows a blurred, low-resolution map for a full second",
+      "24.0-29.0 s: the journey ends on mostly empty marina water, an anticlimax for the last fifth",
+      "whole film: no sign of editing or volunteers, the very thing the page asks money for"
+    ]
+  },
+  "D": {
+    "scores": {
+      "Pointer": "n/a",
+      "Tilt and camera": 0.5,
+      "Depth of field": 0.5,
+      "Light": 1,
+      "Materials": 2,
+      "Button press": 3,
+      "Spring timing": 2,
+      "Set": 3,
+      "Clean UI": 3.5,
+      "Pacing": 3,
+      "Type": 3,
+      "Sound": 2,
+      "Not a slideshow": 1.5
+    },
+    "average": 2.08,
+    "message": "Press space for a new colour palette, keep pressing until one is right, then it is your turn with Coolors.",
+    "matchesBrief": "yes in idea and muted readability (big caption in every frame, full-bleed colour, a seamless loop), but the frame never moves and every press is a hard cut, so it plays as a slide deck; no URL at the end.",
+    "best": [
+      "2.9-3.1 s: the space key glows blue and dips as the palette swaps, the one real press",
+      "6.0-7.1 s: palettes flick by faster than one a second under 'Keep pressing.', the film's peak",
+      "14.5-15.0 s: returns to the first frame so the loop is seamless"
+    ],
+    "worst": [
+      "5.3 s: 'Not quite?' and 'Keep pressing.' overlap for a frame ('Keepressing.')",
+      "whole film: locked-off frame, no camera, no depth; the same pill-and-key layout for all 15 s",
+      "9.0-14.5 s: 5.5 s of two end cards (wordmark in the caption pill, then 'Your turn.') with no URL, a third of the film"
+    ]
+  },
+  "E": {
+    "scores": {
+      "Pointer": 1.5,
+      "Tilt and camera": 2,
+      "Depth of field": 1,
+      "Light": 1.5,
+      "Materials": 1.5,
+      "Button press": 1,
+      "Spring timing": 2,
+      "Set": 2,
+      "Clean UI": 1.5,
+      "Pacing": 2,
+      "Type": 3,
+      "Sound": 3,
+      "Not a slideshow": 2
+    },
+    "average": 1.85,
+    "message": "Windy shows wind, waves, temperature and rain moving across live maps, down to your own coast: know before you go.",
+    "matchesBrief": "partly: the layers are real and alive and the line suits outdoor viewers, but nothing speaks to sailors, pilots or storm chasers in particular (no route, altitude, spot forecast or timeline scrub), the hook has no product name before a pre-roll skip, and it moves too slowly for 60 s.",
+    "best": [
+      "0.0-3.0 s: a spinning storm in live wind particles with 'See it coming.', a strong cold open",
+      "10.0-14.0 s: the wave layer blooming white-hot over the Pacific as the music lifts 9 dB",
+      "43.0 s: 'Know before you go.' lands on the music's biggest jump (+5 dB), the reveal on the hit"
+    ],
+    "worst": [
+      "11.0-12.5 s and 28.8 s: Windy's own chrome bleeds in at the edges (layer list, timeline, model bar, a red close button)",
+      "43.0-60.0 s: 17 s of a 60 s pre-roll spent on one line and a logo over a dimmed map",
+      "21.4 and 28.6 s: layer changes arrive as plain cuts and dissolves with nothing pressed, map stills with captions"
+    ]
+  },
+  "F": {
+    "scores": {
+      "Pointer": 3,
+      "Tilt and camera": 3.5,
+      "Depth of field": 2.5,
+      "Light": 2.5,
+      "Materials": 3,
+      "Button press": 2.5,
+      "Spring timing": 2.5,
+      "Set": 3,
+      "Clean UI": 2,
+      "Pacing": 2.5,
+      "Type": 2.5,
+      "Sound": 2,
+      "Not a slideshow": 2.5
+    },
+    "average": 2.62,
+    "message": "Photonz takes one screenshot and lets you measure it, take it apart and animate it to music, all in one Mac app.",
+    "matchesBrief": "partly: the verbs fit people who live in screenshots and the turned panels on a warm set look premium, but the hero subject is a bland settings panel, screen recording and capture never appear, the editor shots are too small and dense to read on a homepage hero, and the music is loudest on the end card.",
+    "best": [
+      "0.0-4.0 s: a turned settings panel drifting on a coral sweep with 'One screenshot.' rising in, a clean premium hook",
+      "13.0-15.0 s: 'Take it apart.' as the panel swings in 3D and its rows lift off as layers",
+      "35.0-45.0 s: the 'Cut it to music.' run, editor shots cut about every 1.1 s on a rising track"
+    ],
+    "worst": [
+      "8.0-14.0 s: 'Measure it.' holds six seconds on one unchanging frame, and the 121 pt badge sits on top of the word it measures",
+      "21.0-25.0 s: after one small pointer click the raised Save Changes button sits for four seconds, half its label soft",
+      "55.0-60.0 s: the end card is as loud as the peak (about -10 LUFS momentary) with no fall and no silent tail"
+    ]
+  },
+  "G": {
+    "scores": {
+      "Pointer": "n/a",
+      "Tilt and camera": 3,
+      "Depth of field": 1,
+      "Light": 1,
+      "Materials": 1.5,
+      "Button press": 1,
+      "Spring timing": 3.5,
+      "Set": 3,
+      "Clean UI": 4,
+      "Pacing": 3.5,
+      "Type": 3.5,
+      "Sound": 3,
+      "Not a slideshow": 3.5
+    },
+    "average": 2.63,
+    "message": "Stuck on colour? Press space and Coolors gives you an instant palette, again and again, at coolors.co.",
+    "matchesBrief": "mostly: big type that reads muted, full-bleed colour that stops a scroll, a one-word peak run and a URL, looping back to its first frame; but the product's one action, pressing space, is only written, never shown.",
+    "best": [
+      "0.0-0.6 s: a small palette card on white pushes in to fill the frame, an instant hook",
+      "6.4-10.2 s: three 'Again.' cards slam in from different corners, a new palette each, about one a second",
+      "11.3-14.8 s: logo on white, 'Press space at coolors.co', then a tiny card of the opening palette that loops back to the start"
+    ],
+    "worst": [
+      "whole film: no space bar, key or press on screen in a film about pressing space",
+      "9.6 and 13.0 s: 'Again.' sits over the hex labels (900083, DE1A1A) and runs off the frame edge",
+      "flat white and flat colour throughout: no light, no depth, no material"
+    ]
+  },
+  "set": {
+    "sharedLayouts": "End cards: A, B and F use the same lockup: wordmark centred just above mid-frame with one small grey line under it (URL or tagline) on a flat near-black/charcoal ground (A 12.5 s, B 25 s, F 55 s); G is the same arrangement inverted onto white (logo, then 'Press space at coolors.co' beneath, 12 s), and E is the same centred mark without the line over a dimmed map. Openings do not repeat: no two films share an opening arrangement.",
+    "sharedDevices": "The last word in a second colour: A (yellow 'really?', 'turn.'), B (red 'See', 'point.', 'browser.', 'Free.'), E (red 'go.'), F (purple 'One', 'apart.', 'move.', 'music.', 'one'). Imperative 'verb it' cards: B 'Type it. See it.', F 'Measure it. Take it apart. Make it move. Cut it to music.', E 'See it coming.'. 'Your turn.' as the closing line in A and D. The same heavy, tightly tracked black grotesk for captions in B, D, E, F and G. The centred wordmark-plus-small-line end lockup in A, B, F, G (E without the line). Type-on with a caret in A, B and F's end card.",
+    "sameBrief": "D and G (Coolors) are two different films built from one kit, not one film refilled. Same: the premise (press space, new palette), the six palettes with identical hex values (DE1A1A, 8A716A, 99D5C9, B3C2F2, 0E0004, FF8811), the heavy black caption face and an end on the Coolors wordmark. Different: the idea (D is a hunt, 'Not quite? Keep pressing. That one.'; G is problem and answer, 'Stuck on color? Press space. Instant palette. Again.'), the opening (D a full-bleed red palette under a caption pill with a space key; G a small orange card on white pushing in), the order (G runs the palettes almost exactly in reverse: D ends on FF8811 as 'the one', G opens on it), the handovers (D hard cuts on a locked frame; G cards fly in with blur and words slam in from changing corners), and the ending (D the wordmark in its caption pill then 'Your turn.', no URL; G logo on white, then the URL, then a small card of the opening palette). Only D shows the key being pressed."
+  }
+}

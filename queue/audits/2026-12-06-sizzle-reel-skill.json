@@ -1,0 +1,27 @@
+{
+  "feature": "Sizzle reel recipe in the Photonz agent skill, second eval",
+  "epic": "video-sizzle",
+  "summary": "Six fresh agents with only the skill made reels of six products (five never seen before), and a seventh remade one brief. Reels now vary by measure (worst pair 0.50, was 0.80) and each fits where it plays, but none reaches the craft bar (blind judge 1.85 to 2.88 against 3.5), the same as the first eval.",
+  "setup": "Photonz Dev, release Next, no switch changed. The recipe ships as the app's agent skill (Settings > Agents installs it). The eval reels were made on Photonz Probe at main 1ecf33bfe; scores and tables in queue/audits/2026-12-06-sizzle-eval-2/README.md.",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play 'Sizzle eval 2: Photonz, 60 s'.", "shot": "2026-12-06-sizzle-eval-2-photonz-sheet.png" },
+    { "do": "Play 'Sizzle eval 2: Coolors, 15 s, take 1' and then 'take 2': the same brief made twice by two agents." },
+    { "do": "Play the Monkeytype and OpenStreetMap reels: one flat on purpose, one a muted loop with no words." },
+    { "do": "Play the Windy and Desmos reels, the two the judge scored lowest." },
+    { "do": "In an agent with the Photonz skill installed, ask for a 15 second reel of an app from a few screenshots, and read the plan it writes before it builds." }
+  ],
+  "evaluate": [
+    "Do the six reels feel like six different films, or one kit refilled?",
+    "Coolors take 1 and take 2: is take 2 a different film, as the judge said, or the same one recut?",
+    "Should a deliberately flat reel (Monkeytype, the map loop) be held to the lit launch-film bar on light, depth and materials, or judged on its own form?",
+    "Which of the seven would you show anyone, if any?"
+  ],
+  "rough": [
+    "No reel reaches the bar (judge 1.85 to 2.88 against 3.5), no better than the first eval. Light (1.36), depth of field (1.43) and the pointer (1.83) score lowest; this task stays open with that number.",
+    "Three films end on the same centred wordmark with one grey line under it and four colour their last word: the skill's own end card median and key word rule taught it. Both are reworded in this pass and need a third eval to prove.",
+    "Two agents starting a video at the same moment can be handed the same document, and one builder's clips landed in another's film: two-agents-making-a-video-at-the-same-moment-eac.",
+    "Trimming a sped-up clip reads the wrong clock; four of six builders lost time to it: trimming-a-slowed-or-sped-up-clip-keeps-its-spee.",
+    "The judging rubric is the lit launch-film rubric, so a film flat by design scores low on light and materials whatever its fit; noted in the eval README, the bar left as the task sets it."
+  ]
+}
