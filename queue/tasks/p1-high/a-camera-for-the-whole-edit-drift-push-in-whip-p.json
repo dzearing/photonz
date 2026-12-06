@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.172Z",
-  "updated": "2026-12-05T18:30:32.194Z",
+  "updated": "2026-12-06T08:16:33.804Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
@@ -113,6 +113,10 @@
     {
       "t": "2026-12-05T18:30:32.193Z",
       "note": "From the Photonz reel opening (user note 2026-12-05, 'move left then down then left then down rather than smoothly animating on a path' at 0:09): a camera drift keyed once a second with set_camera ease easeInAndOut stops dead at every key, and on top of a steady rig move that reads as a stair-step. Reproduced by patch tracking the posted opening: per-frame speed near 0 at 7.9-8.07 and 8.9-9.1 s, about 2 px/frame at 8.33 and 9.3 s (3-4 stalls per patch in 7-10 s). Today the only way through several keys without stopping is Linear keys every 0.1 s (101 keys per channel), which fixed it (0 stalls, centre jerk ratio 0.233 to 0.097). A person in Premiere/After Effects gets this from auto-bezier (continuous) keys: a camera path through several keys should pass through them smoothly without stopping. Measure: /Users/dzearing/Movies/Photonz Sizzle Masters/photonz-reel-3-opening/scripts/track2.mjs + stalls.mjs."
+    },
+    {
+      "t": "2026-12-06T08:16:33.803Z",
+      "note": "also seen 2026-12-06 beside the reference reel (Reels page, 'Reference page beside Photonz: Office and Keyboard'): the reference's Office and Keyboard scenes tilt the camera 4 to 24 degrees, zoom 0.8x to 1.55x onto the clicked card and the pressed keys, and turn as the door opens; the native rebuild's set_camera is a gentle push, so the same piece moves read flatter. Script: Scripts/piece-moves-reference.mjs."
     }
   ]
 }

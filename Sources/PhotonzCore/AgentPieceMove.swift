@@ -241,6 +241,8 @@ extension PhotonzDocument {
         var changed = self
         if let there { changed.removePieceMove(there, from: id) }
         guard let kind else {
+            // None takes the click that started it too.
+            if let there { changed.removeClick(startingMove: there, of: id) }
             self = changed
             return .success(nil)
         }
@@ -264,6 +266,71 @@ extension PhotonzDocument {
             return .success(move)
         case .failure(let refused):
             return .failure(refused)
+        }
+    }
+}
+
+// MARK: - The Move row's Click switch
+
+extension PhotonzDocument {
+
+    /// How near the move's first moment a pointer's press counts as the one
+    /// that starts it: about a frame either side.
+    static let pieceMoveClickSlackMS = 40
+
+    /// Where a pointer presses to start `move`: its index on that pointer.
+    private func clickStarting(_ move: PieceMove, of id: UUID) -> (pointer: UUID, index: Int)? {
+        guard let layer = layer(id: id) else { return nil }
+        let box = pieceRest(of: layer).frame.insetBy(dx: -4, dy: -4)
+        for pointer in pointerLayers.reversed() {
+            guard let clicks = pointer.pointer?.clicks else { continue }
+            if let index = clicks.firstIndex(where: {
+                abs($0.atMS - move.startMS) <= Self.pieceMoveClickSlackMS && box.contains($0.point)
+            }) {
+                return (pointer.id, index)
+            }
+        }
+        return nil
+    }
+
+    /// The pointer whose press starts the piece's move at `ms`, if one does:
+    /// what the Move row's Click switch reads.
+    public func pieceMoveClick(of id: UUID, atMS ms: Int) -> UUID? {
+        guard let move = pieceMove(of: id, atMS: ms) else { return nil }
+        return clickStarting(move, of: id)?.pointer
+    }
+
+    /// The Click switch: on, the video's pointer (a new one where there is
+    /// none) presses the piece on the first moment of its move at `ms`, with
+    /// its ring; off, that press is taken away, and a pointer left with no
+    /// clicks goes with it. Answers whether it is on now.
+    public mutating func setPieceMoveClick(_ on: Bool, for id: UUID, atMS ms: Int) -> Result<Bool, AgentToolError> {
+        guard let move = pieceMove(of: id, atMS: ms), let layer = layer(id: id) else {
+            return .failure(AgentToolError("Click starts a move, and this piece has none at the playhead."))
+        }
+        if !on {
+            removeClick(startingMove: move, of: id)
+            return .success(false)
+        }
+        if clickStarting(move, of: id) != nil { return .success(true) }
+        let click = PointerRigClick(atMS: move.startMS, point: move.clickPoint(rest: pieceRest(of: layer)))
+        if let pointer = pointerLayers.last {
+            if case .failure(let refused) = addPointerClick(click, to: pointer.id) { return .failure(refused) }
+        } else if case .failure(let refused) = addPointer(clicks: [click]) {
+            return .failure(refused)
+        }
+        return .success(true)
+    }
+
+    /// Takes away the press that starts `move`, and the pointer with it when
+    /// that was its only click.
+    mutating func removeClick(startingMove move: PieceMove, of id: UUID) {
+        guard let (pointer, index) = clickStarting(move, of: id),
+              let clicks = layer(id: pointer)?.pointer?.clicks else { return }
+        if clicks.count == 1 {
+            removeLayer(id: pointer)
+        } else {
+            _ = setPointer(pointer) { $0.clicks.remove(at: index) }
         }
     }
 }

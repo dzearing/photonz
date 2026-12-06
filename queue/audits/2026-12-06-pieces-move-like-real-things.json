@@ -1,31 +1,53 @@
 {
   "feature": "Pieces move like real things",
   "epic": "video-sizzle",
-  "summary": "A piece on a video can now be given one of nine named moves in one step (Deal, Drawer, Hinge, Flip, Press, Extrude, Fly To, Spring Open, Lift): from the Move row under Add Key, or by an agent with move_piece, timed to the music's beats, optionally started by the pointer's click. Rebuilding the reference's Office and Keyboard scenes took 10 calls and no keys this way against 18 calls and 58 hand-written keys before.",
-  "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with a picture or shape on it. The reels were made on the probe with Scripts/piece-moves-reel.mjs (--today and --native); the walk is a-piece-swings-open-on-the-beat-walk.",
+  "summary": "A piece on a video can now be given one of nine named moves in one step (Deal, Drawer, Hinge, Flip, Press, Extrude, Fly To, Spring Open, Lift): from the Move row under Add Key, or by an agent with move_piece, timed to the music's beats. The Click switch under the Move row has the pointer press the piece as its move starts, ring and all. Rebuilding the reference's Office and Keyboard scenes took 10 calls and no keys this way against 18 calls and 58 hand-written keys before.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with a picture or shape on it. The reels were made on the probe with Scripts/piece-moves-reel.mjs (--today and --native) and the reference side with Scripts/piece-moves-reference.mjs; the walk is a-piece-swings-open-on-the-beat-walk.",
   "switched": {},
   "try": [
-    { "do": "Open a video, draw a box on it with the Rectangle tool and leave it picked.", "shot": "2026-12-06-piece-moves-walk-1-the-moves-sc.png" },
-    { "do": "In Properties, under Add Key, click the Move dropdown and choose Hinge." },
-    { "do": "Click the Edge dropdown that appears and choose Right.", "shot": "2026-12-06-piece-moves-walk-3-a-quarter-open-sc.png" },
-    { "do": "Press Space to play from the playhead: the box swings open on its right edge like a door and lies flat where you drew it.", "shot": "2026-12-06-piece-moves-walk-4-landed-sc.png" },
-    { "do": "Put music under the video (Sequence > Make Music), move the playhead near a beat and choose Press: the move starts on the nearest beat or half beat." },
-    { "do": "Watch the reel 'One move_piece call per motion' on the Reels page: the card lifts on the click, the editor swings open beside the panel, its frame lifts out, then the keys light as they are pressed.", "shot": "2026-12-06-piece-moves-door-half-open.png" }
+    {
+      "do": "Open a video, draw a box on it with the Rectangle tool and leave it picked.",
+      "shot": "2026-12-06-piece-moves-walk-1-the-moves-sc.png"
+    },
+    {
+      "do": "In Properties, under Add Key, click the Move dropdown and choose Hinge, then click Edge and choose Right."
+    },
+    {
+      "do": "Turn on the Click switch under Edge: a pointer appears and presses the box as its move starts.",
+      "shot": "2026-12-06-piece-moves-walk-2-click-on-sc.png"
+    },
+    {
+      "do": "Press Space to play from the playhead: the pointer clicks with its ring and the box swings open on its right edge like a door.",
+      "shot": "2026-12-06-piece-moves-walk-3-a-quarter-open-sc.png"
+    },
+    {
+      "do": "Let it play on: the box lies flat where you drew it.",
+      "shot": "2026-12-06-piece-moves-walk-4-landed-sc.png"
+    },
+    {
+      "do": "Put music under the video (Sequence > Make Music), move the playhead near a beat and choose Press: the move starts on the nearest beat or half beat."
+    },
+    {
+      "do": "Watch 'Reference page beside Photonz: Office and Keyboard' on the Reels page: the reference's own motion code on the left, one move_piece call per motion on the right.",
+      "shot": "2026-12-06-piece-moves-beside-reference-sheet.png"
+    }
   ],
   "evaluate": [
     "Does Move under Add Key read as the place to give a piece a move, or would you look for it on the piece's right-click menu?",
+    "Is a Click switch under the move the way you expect to have the pointer click a piece, or would you rather right-click the piece and add the click there?",
     "Do the moves land the way real things do: slowing into place, never dipping behind what they land on?",
-    "Is Hinge on the left edge (the default) the side you expect a door to swing from, or should it follow where the piece sits in the frame?",
-    "Does the pressed key's blue glow read as a key going down, or is it too much?",
-    "Watching the side by side, do the native moves look as good as the hand-keyed reference numbers?"
+    "Side by side with the reference page, do the door, the slide and the key presses read as the same moves?",
+    "Does the pressed key's blue glow read as a key going down, or is it too much?"
   ],
   "rough": [
-    "The user's reference film (~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4) and its Copilot screenshots are not on this Mac, so the scenes were rebuilt from our own captures (an Agent panel card, the video editor, a drawn shortcuts dialog) and are not beside the reference yet; the reference's motions were read from reel-example.html.",
-    "A person cannot yet start a move with the pointer's click from the panel: move_piece's click does it for an agent, and a person adds a pointer click by hand with Add Pointer Click Here.",
+    "The user's reference film (~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4) and its Copilot screenshots are not on this Mac, so the left side of the side by side is the reference page's own motion code (reel-example.html, ofUpdate and scUpdate, every number unchanged) played in Chrome on our stand-in pieces, not the film itself.",
+    "The reference's camera tilts 4 to 24 degrees and zooms 0.8x to 1.55x onto the clicked card and the pressed keys; ours is a gentle push, so the same moves read flatter. Folded into a-camera-for-the-whole-edit-drift-push-in-whip-p.",
+    "The reference stretches its Office scene in time (its card is clicked on beat 4 of the bar, ours on beat 3), so the two sides of the Office scene are a beat apart until the door; the Keyboard scene lines up beat for beat.",
+    "On a move that arrives (a door, a dealt card), the Click presses the spot where the piece will rest, which is empty for the first frames while the piece swings in.",
     "The frame inside the editor window rides with the door only because it was grouped with its window first (run_command group); a move has no way to say 'turn with that other piece'.",
     "Extrude rises in depth with an overshoot; it does not grow sides like a bar yet, because the solid's thickness is not a keyable value.",
     "A piece has one hinge, so two turning moves on one piece on different edges share the later edge.",
     "Fly To from the panel lands one piece-width to the right; where it lands is only set by an agent (to) or by dragging its position keys.",
-    "No mock covers the Move row; it is placed under Add Key because a move is animation, the Properties section's purpose (UX-PATTERNS placement contract)."
+    "No mock covers the Move row or its Click switch; they are placed under Add Key because a move is animation, the Properties section's purpose (UX-PATTERNS placement contract)."
   ]
 }

@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-06-reference-page-beside-photonz-office-and-keyboard.mp4",
+    "title": "Reference page beside Photonz: Office and Keyboard",
+    "added": "2026-12-06T08:16:33.876Z",
+    "task": "pieces-lifted-from-an-app-move-like-real-things",
+    "madeOn": "0.27.0 main 10e1c7748, probe",
+    "kind": "after",
+    "notes": "Left: the reference page's own motion code in Chrome on the same pieces; right: one move_piece call per motion. Watch the door, the slide and the key presses; the camera difference is the camera task's."
+  },
+  {
     "file": "2026-12-06-by-hand-left-beside-move-piece-right.mp4",
     "title": "By hand (left) beside move_piece (right)",
     "added": "2026-12-06T07:20:33.776Z",

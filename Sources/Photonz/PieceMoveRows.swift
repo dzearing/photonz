@@ -5,7 +5,8 @@ import SwiftUI
 /// the playhead (`PieceMove.swift`), in the Properties section under Add Key: Deal, Drawer, Hinge, Flip, Press,
 /// Extrude, Fly To, Spring Open, Lift. A value of the piece at that moment,
 /// like the rows above it: picking one writes its keys on the beat, None takes
-/// it off, and an Edge row appears for the moves that turn about one.
+/// it off, an Edge row appears for the moves that turn about one, and Click has
+/// the pointer press the piece on the move's first moment.
 struct PieceMoveRows: View {
     @Environment(EditorState.self) private var editorState
 
@@ -32,6 +33,21 @@ struct PieceMoveRows: View {
                               help: there.kind == .drawer ? "The side it comes out from" : "The edge it turns about") { edge in
                     editorState.pickPieceMove(there.kind, edge: edge)
                 }
+            }
+            if there != nil {
+                // The pointer presses the piece as its move starts, ring and
+                // all: a person's way to have a click drive the move.
+                let clicked = editorState.pieceMoveIsClicked
+                PanelNamedControl("Click") {
+                    Toggle("Click", isOn: Binding(get: { clicked },
+                                                  set: { editorState.setPieceMoveClick($0) }))
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                        .labelsHidden()
+                        .playtestControl("Move Click", detail: clicked ? "on" : "off")
+                }
+                .playtestField("Move Click")
+                .panelHelp("The pointer clicks it as the move starts")
             }
         }
         .padding(.top, 4)

@@ -352,6 +352,53 @@ struct PieceMoveRowTests {
         #expect(document.layer(id: id)?.keyedMotion(.rotationX) == nil)
     }
 
+    @Test("The Click switch has the pointer press the piece on the move's first moment, and reads it back")
+    func clickSwitch() throws {
+        var (document, id) = PieceMoveTests.video()
+        let grid = PieceMoveTests.grid()
+        let picked = try #require(try document.pickPieceMove(.hinge, for: id, atMS: 1580, music: grid).get())
+        #expect(document.pieceMoveClick(of: id, atMS: 1800) == nil)
+        // On: a new pointer presses the piece's middle as the move starts.
+        #expect(try document.setPieceMoveClick(true, for: id, atMS: 1800).get())
+        let pointer = try #require(document.pointerLayers.first)
+        #expect(pointer.pointer?.clicks.map(\.atMS) == [picked.startMS])
+        #expect(pointer.pointer?.clicks.first?.point == CGPoint(x: PieceMoveTests.cardFrame.midX,
+                                                               y: PieceMoveTests.cardFrame.midY))
+        #expect(document.pieceMoveClick(of: id, atMS: 1800) == pointer.id)
+        // Changing the move there keeps its click; its start has not moved.
+        _ = try document.pickPieceMove(.flip, for: id, atMS: 1800, music: grid).get()
+        #expect(document.pieceMoveClick(of: id, atMS: 1800) == pointer.id)
+        // Off: the click goes, and a pointer left with none goes with it.
+        #expect(try document.setPieceMoveClick(false, for: id, atMS: 1800).get() == false)
+        #expect(document.pieceMoveClick(of: id, atMS: 1800) == nil)
+        #expect(document.pointerLayers.isEmpty)
+    }
+
+    @Test("Turning Click off leaves a pointer's other clicks, and None takes the move's click with it")
+    func clickSwitchKeepsOtherClicks() throws {
+        var (document, id) = PieceMoveTests.video()
+        _ = try document.addPointer(clicks: [PointerRigClick(atMS: 5000, point: CGPoint(x: 900, y: 300))]).get()
+        _ = try document.pickPieceMove(.press, for: id, atMS: 1500, music: nil).get()
+        _ = try document.setPieceMoveClick(true, for: id, atMS: 1600).get()
+        // It joins the pointer already on the video rather than adding one.
+        #expect(document.pointerLayers.count == 1)
+        #expect(document.pointerLayers.first?.pointer?.clicks.map(\.atMS) == [1500, 5000])
+        _ = try document.pickPieceMove(nil, for: id, atMS: 1600, music: nil).get()
+        #expect(document.pointerLayers.first?.pointer?.clicks.map(\.atMS) == [5000])
+        // A click the pointer makes elsewhere on the frame is not this piece's.
+        _ = try document.pickPieceMove(.press, for: id, atMS: 4900, music: nil).get()
+        #expect(document.pieceMoveClick(of: id, atMS: 5000) == nil)
+    }
+
+    @Test("Click with no move under the playhead is refused in words")
+    func clickNeedsAMove() {
+        var (document, id) = PieceMoveTests.video()
+        guard case .failure(let refused) = document.setPieceMoveClick(true, for: id, atMS: 1000) else {
+            Issue.record("expected a refusal"); return
+        }
+        #expect(refused.message.contains("move"))
+    }
+
     @Test("With no music a move starts at the playhead and lasts its beats at 120 a minute")
     func pickWithNoMusic() throws {
         var (document, id) = PieceMoveTests.video()

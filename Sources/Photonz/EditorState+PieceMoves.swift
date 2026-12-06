@@ -30,4 +30,22 @@ extension EditorState {
             NSLog("Photonz: Move refused: %@", refused.message)
         }
     }
+
+    /// Whether a pointer's press starts the picked piece's move at the
+    /// playhead: the Move row's Click switch.
+    var pieceMoveIsClicked: Bool {
+        guard let layer = pieceMoveLayer else { return false }
+        return document?.pieceMoveClick(of: layer.id, atMS: documentTimeMS) != nil
+    }
+
+    /// Turns the Click switch on or off, as one undo step.
+    func setPieceMoveClick(_ on: Bool) {
+        guard let layer = pieceMoveLayer, var changed = document else { return }
+        switch changed.setPieceMoveClick(on, for: layer.id, atMS: documentTimeMS) {
+        case .success:
+            perform { $0 = changed }
+        case .failure(let refused):
+            NSLog("Photonz: Click refused: %@", refused.message)
+        }
+    }
 }
