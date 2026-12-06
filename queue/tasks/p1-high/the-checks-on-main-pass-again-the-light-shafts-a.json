@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 0,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:32:54.632Z",
-  "updated": "2026-12-06T14:32:54.768Z",
+  "updated": "2026-12-06T15:25:53.134Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06: asked to release a new build, then 'yes' to fixing main first and releasing after. The release workflow runs the same tests, so this blocks v0.28.0.\n\nFound: SceneLightPerfTests.swift shaftsAreInsideAFrame and lensGlowIsInsideAFrame each call MachineSpeed.checkFrames(baselineMS: 22) and then ALSO `#expect(median < 33)`, a flat millisecond count that CLAUDE.md forbids ('judged against a ruler taken beside it, never against a flat millisecond count'). Locally the median is about 29 ms. On the GitHub runner it is about 98 ms. Check whether any other test in that file or its neighbours, added in the shafts or bloom commits (2ad3de1d0, e9e3cf1b1), carries the same flat line.",
@@ -27,6 +27,20 @@
     {
       "t": "2026-12-06T14:32:54.767Z",
       "note": "seq 4100 -> 0"
+    },
+    {
+      "t": "2026-12-06T14:54:35.471Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T15:01:15.774Z",
+      "note": "Reproduced from CI run 47661507314 (e5fcc27f1): slice 1 failed only at SceneLightPerfTests.swift:156 (median 97.8 < 33) and :181 (89.3 < 33); checkFrames passed both. No other flat time budget in that file or the shafts/bloom commits (others grep'd are pixel/accuracy bars). Removed the two lines in 2b682779e; Scripts/test.sh exit 0 locally. Waiting on CI for 2b682779e."
+    },
+    {
+      "t": "2026-12-06T15:25:53.132Z",
+      "note": "Removed the two flat #expect(median < 33) lines in SceneLightPerfTests (shafts, lens glow) in 2b682779e; both stay judged by MachineSpeed.checkFrames against the ruler (baselines 22/24 ms, unchanged, no budget raised). Reproduced from CI run 47661507314 (97.8 and 89.3 ms against flat 33). Scripts/test.sh exit 0 locally; CI on main green on all three slices: https://github.com/dzearing/photonz/actions/runs/47664303802 (runner read 77.1/129.0 ms raw = 13.1/14.9 ms on the calibration clock vs 63/68 ms budgets). Main is clear for the v0.28.0 release."
     }
-  ]
+  ],
+  "started": "2026-12-06T14:54:35.470Z",
+  "completed": "2026-12-06T15:25:53.133Z"
 }
