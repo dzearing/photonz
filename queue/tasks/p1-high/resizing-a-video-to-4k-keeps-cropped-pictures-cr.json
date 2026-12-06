@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T08:56:24.559Z",
-  "updated": "2026-12-06T13:07:28.819Z",
+  "updated": "2026-12-06T13:38:27.310Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on the Photonz reel take 4 (2026-12-06) trying to make a clean 4K opening through Resize Image after export-size 4K held a frame. Repro (probe, agent tools): ~/Movies/Photonz Sizzle Masters/photonz-reel-4/scripts/repro-resize.mjs: new_video 1920x1080, add_clip redline.png, set_keys cropLeft/Top/Right/Bottom 30, video_frame, run_command resize_image 3840x2160, video_frame. Output: before mean 34.1 bbox (307,172,717,404) of 1024x576; after mean 0.0 bbox (409,230,410,231); keys after resize cropLeft/Top/Right/Bottom = 60. So CanvasResize (Sources/PhotonzCore/CanvasResize.swift, from a-finished-edit-goes-out-at-4k-changing-a-video) restates crop keys as lengths when they are fractions/percent of the picture. On the reel opening the result is a window with no tools, rows or panels (only the plates).",
@@ -30,6 +30,28 @@
     {
       "t": "2026-12-06T13:07:28.818Z",
       "note": "seq 305 -> 10"
+    },
+    {
+      "t": "2026-12-06T13:10:28.314Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T13:38:09.753Z",
+      "note": "owns these walks: a-1080p-edit-goes-out-at-4k-walk, crop-resize-command-walk"
+    },
+    {
+      "t": "2026-12-06T13:38:09.832Z",
+      "note": "Cause: a picture's crop is in its own pixels and a keyed crop edge is a percent, but LayerRescaling and CanvasResize treated both as canvas lengths (doubled on 1080->4K; uneven resize stretched them again). Fix: both paths leave a picture's crop and every crop key alone (same rule MotionScale already used). Also fixes the shared-component rescale, which halved a Retina picture's pixel crop. Tests: ResizeKeepsCropsTests (6, failed before: keys read 60, picture 1pt), ResizedEditRenderTests cropped case (2.58 levels off before, <1 after). Reel opening (opening.photonz copy, 86 crop keys) in the probe: 1080 vs 4K mean diff 0.00-0.05 at 1/2.5/4/6s, editor with tools and panels at 4K. Full Scripts/test.sh green; both resize walks ok."
+    },
+    {
+      "t": "2026-12-06T13:38:27.308Z",
+      "note": "Resize Image (and the shared-component unit rescale) now leave a picture's pixel crop and its crop keys alone, so a cropped picture shows the same part of itself at any size (CanvasResize.swift, LayerRescaling.swift; commit 96ed38389). Verified: ResizeKeepsCropsTests (keyed + stored, up, down, uneven, in a group) and a render test 1080 vs 4K under 1 level; the reel opening (86 crop keys) in the probe renders the same editor at 1080 and 4K (mean diff <=0.05 levels at four moments); full Scripts/test.sh green; resize walks ok. Main's red CI is a light-shafts perf budget, logged on light-shafts-and-lens-effects-drawn-per-pixel-go."
     }
-  ]
+  ],
+  "started": "2026-12-06T13:10:28.313Z",
+  "walks": [
+    "a-1080p-edit-goes-out-at-4k-walk",
+    "crop-resize-command-walk"
+  ],
+  "completed": "2026-12-06T13:38:27.309Z"
 }

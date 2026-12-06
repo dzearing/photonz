@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.231Z",
-  "updated": "2026-12-06T13:08:40.897Z",
+  "updated": "2026-12-06T13:37:59.424Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.\n\n2026-12-06 run: light shafts shipped (see log). Files: Sources/PhotonzRender/LightShafts.swift, SceneLight.swift (shafts, shaftLength, shaftColorHex, shaftSource, isDressed), AgentSceneLight.swift, LightInspector.swift. Tests: SceneLightShaftsTests, SceneLightShaftsRenderTests (gap bar + Light Rays before), SceneLightShaftsGlideTests, SceneLightPerfTests.shaftsAreInsideAFrame. Study script Scripts/lens-effects-study.py (run with ~/Library/Caches/photonz-sizzle-refs/venv/bin/python). Reel script Scripts/light-shafts-reel.mjs. Next: bloom (study's top-ranked), then glass refraction/caustics; reuse LightShafts' kernel pattern and the finish-pass task should reuse the bloom kernel.\n\n2026-12-06 second run: bloom and halation shipped on the camera. Files: Sources/PhotonzRender/LensGlow.swift (glow_bright 3x3-max knee + CI Gaussian at 0.005/0.016/0.05 of height + glow_apply screen), SceneCamera.bloom/.halation (percents, Space3D.swift), MotionProperty.cameraBloom/.cameraHalation, set_camera bloom/halation, RenderDiff full redraw under glow or shafts. Tests: CameraBloomTests, CameraBloomRenderTests (study glow + halation bars), CameraBloomGlideTests, SceneLightPerfTests.lensGlowIsInsideAFrame. Walk lens-glow-walk. Study script now reads halation too. Reel: Scripts/light-shafts-reel.mjs glow-before glow-after. Next: glass refraction and caustics, then the final reel beside a reference; the finish-pass task should call LensGlow.glow rather than a second bloom.",
@@ -151,6 +151,10 @@
     {
       "t": "2026-12-06T13:08:40.896Z",
       "note": "digest 2026-12-06: the shafts pass their strip bar (0.65 against 0.4), but on light-shafts-sheet.png the rays mostly fall beside the three cards and no gap behind a card reads at sheet size, which is the audit own first question. Added an acceptance item: the final reel shows the cut gap plainly."
+    },
+    {
+      "t": "2026-12-06T13:37:59.423Z",
+      "note": "CI main red 2026-12-06 (run 47645124527, slice 2 of 3, commit 2ad3de1d0): SceneLightPerfTests.swift:156 'The same lit frame with light shafts streaming through the pieces keeps 30 fps' read median 98.7ms against 33 on the GitHub runner (passes locally: 29.0ms with shafts, bloom and halation). The budget is a flat millisecond count, not judged against a ruler taken beside it (MachineSpeed/PerfClock), so a slow runner fails it. Seen by the resize-crops runner; not fixed there."
     }
   ],
   "started": "2026-12-06T11:41:18.408Z",
