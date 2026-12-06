@@ -4612,6 +4612,20 @@ struct PlaytestScriptTests {
         #expect(outline == nil)
     }
 
+    /// The caret against the letter it is waiting for and the chip's marker:
+    /// the hint and the caret of an empty field sat on a warning icon on
+    /// 2026-12-05, and only a measured claim can catch a blinking caret.
+    @Test("An expectCaption step can claim the caret waits at the next letter")
+    func expectCaptionCaretAtTheNextLetter() throws {
+        let script = try decode("""
+        { "steps": [ { "do": "expectCaption", "caret": "at the next letter" } ] }
+        """)
+        guard case .expectCaption(_, let caret, _, _, _) = script.steps[0] else {
+            Issue.record("expectCaption"); return
+        }
+        #expect(caret == .atTheNextLetter)
+    }
+
     /// A step that claims nothing passes whatever the app does, which is worse
     /// than no step at all.
     @Test func expectCaptionHasToClaimSomething() {

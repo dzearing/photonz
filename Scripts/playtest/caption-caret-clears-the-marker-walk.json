@@ -1,0 +1,1057 @@
+{
+ "out": "/tmp/photonz-playtest/caption-caret-clears-the-marker",
+ "seed": "At Next defaults, no switch changed. Typing an arrow's caption on a chip with a marker at its front (Accent on Paper, Spec badge and Two-tone, and Error, Warning, Done and Info): the hint, the caret and every letter sit where the committed label draws them, after the marker and never on it, from the empty field through every keystroke, Backspace to empty, a second line and a re-edit, at the fitted zoom and at 100 per cent. The caret is measured (expectCaption caret 'at the next letter'), since a blinking caret cannot be judged from a picture. Until 2026-12-05 the empty field's hint and caret sat on the warning icon.",
+ "setup": {
+  "forget": [
+   "shapes",
+   "panel",
+   "measure"
+  ]
+ },
+ "steps": [
+  {
+   "do": "open",
+   "file": "../../Tests/PhotonzRenderTests/Fixtures/settings-pane-2x.png",
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "action",
+   "action": "showInspector"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "action",
+   "action": "zoomToFit"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "key",
+   "key": "a"
+  },
+  {
+   "do": "waitFor",
+   "condition": "tool",
+   "value": "arrow"
+  },
+  {
+   "do": "drag",
+   "from": [
+    500,
+    640
+   ],
+   "to": [
+    700,
+    470
+   ],
+   "steps": 12
+  },
+  {
+   "do": "waitFor",
+   "condition": "captionField",
+   "timeout": 3
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "1-empty-solid",
+   "note": "an empty field on the Solid pill with no marker: the caret waits where the words start"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-empty-solid"
+  },
+  {
+   "do": "press",
+   "control": "Marker Warning",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "2-empty-warning",
+   "note": "THE REPORTED BUG: Warning picked with the field still empty; the hint and the caret must start after the icon, not on it"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-empty-warning"
+  },
+  {
+   "do": "type",
+   "text": "S"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "3-typed-1",
+   "note": "letter 1 typed on the Warning chip: the caret sits where the next letter lands"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-typed-1"
+  },
+  {
+   "do": "type",
+   "text": "a"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "3-typed-2",
+   "note": "letter 2 typed on the Warning chip: the caret sits where the next letter lands"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-typed-2"
+  },
+  {
+   "do": "type",
+   "text": "v"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "3-typed-3",
+   "note": "letter 3 typed on the Warning chip: the caret sits where the next letter lands"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-typed-3"
+  },
+  {
+   "do": "type",
+   "text": "e"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "3-typed-4",
+   "note": "letter 4 typed on the Warning chip: the caret sits where the next letter lands"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-typed-4"
+  },
+  {
+   "do": "type",
+   "text": " "
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "3-typed-5",
+   "note": "letter 5 typed on the Warning chip: the caret sits where the next letter lands"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-typed-5"
+  },
+  {
+   "do": "type",
+   "text": "i"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "3-typed-6",
+   "note": "letter 6 typed on the Warning chip: the caret sits where the next letter lands"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-typed-6"
+  },
+  {
+   "do": "type",
+   "text": "t"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "3-typed-7",
+   "note": "letter 7 typed on the Warning chip: the caret sits where the next letter lands"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-typed-7"
+  },
+  {
+   "do": "render",
+   "name": "3-typed-7"
+  },
+  {
+   "do": "press",
+   "control": "Marker Error",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "4-typed-error",
+   "note": "Error marker while 'Save it' is typed"
+  },
+  {
+   "do": "press",
+   "control": "Marker Done",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "4-typed-done",
+   "note": "Done marker while 'Save it' is typed"
+  },
+  {
+   "do": "press",
+   "control": "Marker Info",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "4-typed-info",
+   "note": "Info marker while 'Save it' is typed"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "5-backspaced-empty",
+   "note": "Backspaced back to empty with the Info marker on: the hint and caret clear the icon again"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-backspaced-empty"
+  },
+  {
+   "do": "press",
+   "control": "Chip style Paper",
+   "in": "Chip Style"
+  },
+  {
+   "do": "press",
+   "control": "Marker Accent",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-empty-paper-accent",
+   "note": "empty field on Paper with its Accent"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-empty-paper-accent"
+  },
+  {
+   "do": "press",
+   "control": "Marker Warning",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-empty-paper-warning",
+   "note": "empty field on Paper with Warning"
+  },
+  {
+   "do": "type",
+   "text": "Login"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-typed-paper-warning",
+   "note": "'Login' typed on Paper with Warning"
+  },
+  {
+   "do": "press",
+   "control": "Marker Accent",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-typed-paper-accent",
+   "note": "'Login' typed on Paper with its Accent"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "press",
+   "control": "Chip style Spec badge",
+   "in": "Chip Style"
+  },
+  {
+   "do": "press",
+   "control": "Marker Accent",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-empty-spec-accent",
+   "note": "empty field on Spec badge with its Accent"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-empty-spec-accent"
+  },
+  {
+   "do": "press",
+   "control": "Marker Warning",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-empty-spec-warning",
+   "note": "empty field on Spec badge with Warning"
+  },
+  {
+   "do": "type",
+   "text": "Login"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-typed-spec-warning",
+   "note": "'Login' typed on Spec badge with Warning"
+  },
+  {
+   "do": "press",
+   "control": "Marker Accent",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-typed-spec-accent",
+   "note": "'Login' typed on Spec badge with its Accent"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "press",
+   "control": "Chip style Two-tone badge",
+   "in": "Chip Style"
+  },
+  {
+   "do": "press",
+   "control": "Marker Accent",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-empty-twotone-accent",
+   "note": "empty field on Two-tone badge with its Accent"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-empty-twotone-accent"
+  },
+  {
+   "do": "press",
+   "control": "Marker Warning",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-empty-twotone-warning",
+   "note": "empty field on Two-tone badge with Warning"
+  },
+  {
+   "do": "type",
+   "text": "Login"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-typed-twotone-warning",
+   "note": "'Login' typed on Two-tone badge with Warning"
+  },
+  {
+   "do": "press",
+   "control": "Marker Accent",
+   "in": "Marker"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "6-typed-twotone-accent",
+   "note": "'Login' typed on Two-tone badge with its Accent"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "press",
+   "control": "Chip style Solid pill",
+   "in": "Chip Style"
+  },
+  {
+   "do": "press",
+   "control": "Marker Warning",
+   "in": "Marker"
+  },
+  {
+   "do": "type",
+   "text": "Go"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "7-go",
+   "note": "one short word on the Warning chip"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "7-return",
+   "note": "a bare Return: the caret waits on the new line in the middle of the room after the icon"
+  },
+  {
+   "do": "type",
+   "text": "x"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "7-second-line",
+   "note": "the second line's first letter"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "type",
+   "text": " now"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "8-before-commit",
+   "note": "the last frame before the label commits"
+  },
+  {
+   "do": "snapshot",
+   "name": "8-before-commit"
+  },
+  {
+   "do": "render",
+   "name": "8-before-commit"
+  },
+  {
+   "do": "key",
+   "key": "return",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "snapshot",
+   "name": "8-committed"
+  },
+  {
+   "do": "render",
+   "name": "8-committed"
+  },
+  {
+   "do": "key",
+   "key": "v"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "click",
+   "at": [
+    450,
+    640
+   ],
+   "count": 2
+  },
+  {
+   "do": "waitFor",
+   "condition": "captionField",
+   "timeout": 3
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "9-reedit-selected",
+   "note": "re-editing: the label opens selected; the selection starts where the committed words do"
+  },
+  {
+   "do": "snapshot",
+   "name": "9-reedit-selected"
+  },
+  {
+   "do": "key",
+   "key": "right"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "9-reedit-end",
+   "note": "caret moved to the end of the label"
+  },
+  {
+   "do": "key",
+   "key": "return",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "action",
+   "action": "zoomActualSize"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "key",
+   "key": "a"
+  },
+  {
+   "do": "waitFor",
+   "condition": "tool",
+   "value": "arrow"
+  },
+  {
+   "do": "drag",
+   "from": [
+    760,
+    640
+   ],
+   "to": [
+    960,
+    470
+   ],
+   "steps": 12
+  },
+  {
+   "do": "waitFor",
+   "condition": "captionField",
+   "timeout": 3
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "10-100-empty",
+   "note": "at 100 per cent: the new arrow carries Warning, and its empty field clears the icon"
+  },
+  {
+   "do": "snapshot",
+   "name": "10-100-empty"
+  },
+  {
+   "do": "type",
+   "text": "S"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "10-100-typed-1",
+   "note": "at 100 per cent, letter 1"
+  },
+  {
+   "do": "type",
+   "text": "a"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "10-100-typed-2",
+   "note": "at 100 per cent, letter 2"
+  },
+  {
+   "do": "type",
+   "text": "v"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "10-100-typed-3",
+   "note": "at 100 per cent, letter 3"
+  },
+  {
+   "do": "type",
+   "text": "e"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "10-100-typed-4",
+   "note": "at 100 per cent, letter 4"
+  },
+  {
+   "do": "type",
+   "text": "d"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "10-100-typed-5",
+   "note": "at 100 per cent, letter 5"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "10-100-return",
+   "note": "at 100 per cent, a bare Return"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expectCaption",
+   "caret": "at the next letter",
+   "caretHeight": "full"
+  },
+  {
+   "do": "describe",
+   "stage": "10-100-before-commit",
+   "note": "at 100 per cent, the last frame before commit"
+  },
+  {
+   "do": "snapshot",
+   "name": "10-100-before-commit"
+  },
+  {
+   "do": "key",
+   "key": "return",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "snapshot",
+   "name": "10-100-committed"
+  }
+ ]
+}

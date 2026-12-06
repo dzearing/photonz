@@ -15158,8 +15158,39 @@ private final class Run {
                     throw Failure(description: "the caret sits \(Self.round1(across)) points in from the "
                         + "bubble's left edge, which is not the left of a \(Self.round1(field.bubble.width)) point bubble")
                 }
+            case .atTheNextLetter:
+                guard let annotation = editor.document?.canvasLayer(id: field.layerID)?.annotation else {
+                    throw Failure(description: "the arrow being captioned is not in the document")
+                }
+                let pill = field.bubble.size
+                // Inside the marker is wrong however close it is to the letter.
+                if let marker = CaptionMetrics.markerBox(in: annotation, pillSize: pill),
+                   across < marker.maxX - 0.5 {
+                    throw Failure(description: "the caret sits \(Self.round1(across)) points in from the "
+                        + "bubble's left edge, inside the chip's marker, which runs from "
+                        + "\(Self.round1(marker.minX)) to \(Self.round1(marker.maxX))")
+                }
+                // Letters picked (a re-edit opens with its label selected):
+                // the selection starts where the committed words do.
+                let want = field.selecting
+                    ? CaptionMetrics.draftInset(for: field.draft, in: annotation)
+                    : CaptionMetrics.nextLetterX(for: field.draft, in: annotation, pillSize: pill)
+                guard abs(across - want) <= 1 else {
+                    throw Failure(description: "the \(field.selecting ? "selection starts" : "caret sits") "
+                        + "\(Self.round1(across)) points in from the "
+                        + "bubble's left edge and the committed chip draws \(field.selecting ? "the words from" : "the next letter") "
+                        + "\(Self.round1(want)) in: \(Self.round1(abs(across - want))) points apart, "
+                        + "and a point is allowed")
+                }
+                held.append((field.selecting ? "selection starts with the words, " : "caret at the next letter, ")
+                    + "\(Self.round1(across)) in where the chip draws it "
+                    + "\(Self.round1(want)) in"
+                    + (CaptionMetrics.markerBox(in: annotation, pillSize: pill)
+                        .map { ", clear of the marker ending \(Self.round1($0.maxX)) in" } ?? ""))
             }
-            held.append("caret \(caret.rawValue) at \(Self.round1(across)) in of \(Self.round1(field.bubble.width))")
+            if caret != .atTheNextLetter {
+                held.append("caret \(caret.rawValue) at \(Self.round1(across)) in of \(Self.round1(field.bubble.width))")
+            }
         }
         if let caretHeight {
             guard let box = field.caret else {

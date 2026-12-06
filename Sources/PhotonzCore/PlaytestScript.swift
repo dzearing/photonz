@@ -3013,8 +3013,13 @@ public enum CaptionCaretSpot: String, CaptionClaimWord {
     /// In from the bubble's left edge, which is where it belongs on a single
     /// line that has nothing typed on it yet.
     case left
+    /// Within a point of where the committed chip draws the next letter (the
+    /// end of the last line, or for an empty field the start of its words),
+    /// and never inside the chip's front marker. Measured, not eyeballed: the
+    /// caret blinks, so a picture cannot say where it was (2026-12-05).
+    case atTheNextLetter = "at the next letter"
     public init?(claim: String) { self.init(rawValue: claim) }
-    public static var claimWords: [String] { ["centred", "left"] }
+    public static var claimWords: [String] { ["centred", "left", "at the next letter"] }
 }
 
 /// How tall the caret is drawn, against a whole line of the caption's face.

@@ -419,10 +419,10 @@ extension CanvasNSView {
         // The words are typed where the committed pill draws them, which is
         // further in than the padding: the pill centres their ink, not the box
         // measured for them. Without this the label slides a couple of points
-        // on Return. An empty field is still a hint sitting at the padding —
-        // its bubble is stretched to the hint, not to the words.
-        let leading = CaptionMetrics.committedText(editor.string).isEmpty
-            ? inset : CaptionMetrics.textInset(for: editor.string, in: caption) * zoom
+        // on Return. An empty field is a hint, and it and the caret waiting in
+        // front of it start AFTER any marker at the chip's front, where a long
+        // caption's words do: at the bare padding they sat on the icon.
+        let leading = CaptionMetrics.draftInset(for: editor.string, in: caption) * zoom
         editor.textContainerInset = NSSize(width: leading, height: inset)
         var pill = CaptionMetrics.pillSize(for: editor.string, in: caption)
         if editor.string.isEmpty, let placeholder = (editor as? InlineTextView)?.placeholder,
@@ -430,7 +430,7 @@ extension CanvasNSView {
             // An empty field is as wide as its hint, so the hint reads in one
             // line; the bubble shrinks to the text on the first keystroke.
             let hint = (placeholder as NSString).size(withAttributes: [.font: font]).width / zoom
-            pill.width = max(pill.width, hint + 2 * caption.captionPadding + 4)
+            pill = CaptionMetrics.hintPillSize(hintWidth: hint, in: caption)
         }
         // A caption never wraps: it breaks where YOU pressed Return and nowhere
         // else, so the container is given room for the longest line as it was
@@ -842,6 +842,16 @@ private final class InlineTextView: NSTextView {
         if placeholder != nil { needsDisplay = true }
     }
 
+    /// A caption field lays its words out exactly at its inset. AppKit's own
+    /// origin rounds the inset down to a whole view point, which put the draft
+    /// and its caret up to a point left of where the committed chip draws them
+    /// (1.4 document points at 67%, measured 2026-12-05), so the label slid on
+    /// Return. The inset is already worked out to land on the committed words.
+    override var textContainerOrigin: NSPoint {
+        guard isCaptionField else { return super.textContainerOrigin }
+        return NSPoint(x: textContainerInset.width, y: textContainerInset.height)
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         guard let placeholder, string.isEmpty, let font else { return }
@@ -879,6 +889,9 @@ struct CaptionFieldGeometry {
     /// A whole line of the caption's face, to hold the caret's height against.
     /// A caret shorter than this is being cut off by something.
     let lineHeight: CGFloat
+    /// Whether letters are selected (a re-edit opens with the label picked)
+    /// rather than a bare caret waiting; `caret` is then the selection's box.
+    var selecting = false
 }
 
 extension CanvasNSView {
@@ -908,7 +921,8 @@ extension CanvasNSView {
         return CaptionFieldGeometry(layerID: layerID, draft: editor.string,
                                     centred: editor.alignment == .center,
                                     bubble: captionDraftPillRect ?? doc(editor.frame),
-                                    caret: caret, lineHeight: lineHeight)
+                                    caret: caret, lineHeight: lineHeight,
+                                    selecting: editor.selectedRange().length > 0)
     }
 
     /// Where the open bubble does not wear the look its arrow holds now, in
@@ -987,8 +1001,12 @@ extension CanvasNSView {
             "\(rounded($0.minX - field.bubble.minX)) in of \(rounded(field.bubble.width))"
                 + ", tall \(rounded($0.height)) of a \(rounded(field.lineHeight)) line"
         } ?? "unknown"
+        // The chip's front marker, which the caret and the hint must clear.
+        let marker = document?.canvasLayer(id: field.layerID)?.annotation
+            .flatMap { CaptionMetrics.markerBox(in: $0, pillSize: field.bubble.size) }
+            .map { ", marker ends \(rounded($0.maxX)) in" } ?? ""
         return "draft \"\(draft)\" \(field.centred ? "centred" : "left"), "
-            + "caret sits \(caret), bubble \(field.bubble.integral)"
+            + "caret sits \(caret), bubble \(field.bubble.integral)\(marker)"
     }
 
     /// The box the blue selection outline is drawn round, in document points,

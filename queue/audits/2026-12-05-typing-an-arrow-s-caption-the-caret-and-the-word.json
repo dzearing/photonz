@@ -1,0 +1,30 @@
+{
+  "feature": "Typing an arrow's caption on a chip with a marker",
+  "epic": "",
+  "task": "typing-an-arrow-s-caption-the-caret-and-the-word",
+  "summary": "The hint and the blinking caret of an empty caption field now start after the chip's icon or accent instead of on top of it, and the words you type sit exactly where the finished label draws them, so nothing slides when you press Command-Return.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Any screenshot. Measured with Scripts/playtest/caption-caret-clears-the-marker-walk.json, which reads the caret's position after every keystroke (a blinking caret cannot be judged from a picture).",
+  "switched": {},
+  "try": [
+    { "do": "Press A and drag an arrow on the picture. Type Save it and press Command-Return.", "shot": "2026-12-05-caption-caret-marker-before-sheet.png" },
+    { "do": "With that arrow picked, click the yellow warning triangle in the Marker row of Appearance." },
+    { "do": "Press A and drag a second arrow. Watch the empty pill: the hint and the caret start after the triangle.", "shot": "2026-12-05-caption-caret-marker-empty-warning-sc.png" },
+    { "do": "Type Save it one letter at a time, then Backspace back to empty.", "shot": "2026-12-05-caption-caret-marker-after-sheet.png" },
+    { "do": "Pick Paper, Spec badge and Two-tone badge in the Chip row while the field is still open and empty." },
+    { "do": "Type a word, press Return, type a letter on the second line, then press Command-Return and watch the words for any jump." },
+    { "do": "Double click the label to edit it again, then press the right arrow key to move the caret to the end." }
+  ],
+  "evaluate": [
+    "Does the empty pill's hint read clear of the icon on every marker and chip you tried?",
+    "Does the caret always wait exactly where your next letter appears?",
+    "When you press Command-Return, do the words stay perfectly still?",
+    "Is the gap between the icon and the hint the same as between the icon and your committed words?"
+  ],
+  "rough": [
+    "Measured: the caret sat within 0.3 points of where the committed chip draws the next letter at 39 checkpoints (every marker, Solid, Paper, Spec badge and Two-tone, empty, each of the first letters, Backspace to empty, a bare Return, a second line, a re-edit selected and at its end), at the fitted zoom (67%) and at 100%; it never sat inside the marker. Before the fix the empty Warning field's caret sat 7.4 points in, inside the icon that ends 34 points in.",
+    "Before against just after Command-Return, the words land on the same screen pixel at both zooms (best match shift 0 to 1 pixel at 2x); the bubble's edge is the same pixel, under the blue outline that appears once committed.",
+    "A second cause turned up while measuring: the Mac rounds a text field's start down to a whole screen point, so the typed words sat up to one screen point left of the committed label (1.4 document points at 67%). The caption field now starts at its exact inset.",
+    "A short caption on a badge that is wider than its words keeps its words centred, so each letter typed moves the line left by half a letter. That is where the label lands, unchanged, and not part of this fix.",
+    "No mock draws the caption field while it is being typed; the committed chips follow the markup chip styles as before."
+  ]
+}
