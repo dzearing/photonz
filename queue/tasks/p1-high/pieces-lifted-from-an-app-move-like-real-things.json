@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 80,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T20:58:43.777Z",
-  "updated": "2026-12-06T07:34:24.568Z",
+  "updated": "2026-12-06T08:28:06.350Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Asked for 2026-12-02 after the user called the reference reel 'absolutely beautiful' and asked for the whole lift and mock ability natively. The reference was built as an HTML/CSS 3D page rendered in Chrome (plugin/skills/photonz/demo-reel/reel-example.html has every motion as code, with its timings in beats). Lighting and real shadows are photonz-renders-a-lit-scene-one-light-real-shado; cutting the pieces is take-an-app-s-screen-apart-into-clean-pieces-tha.",
@@ -90,9 +90,25 @@
     {
       "t": "2026-12-06T07:33:28.917Z",
       "note": "Pass 1: nine named moves (Move row + move_piece), landing rule 0 of 1840 frames behind, beat timing, agent click, reels and audit. Left: a person's click starting a move from the panel, and the reel beside the reference film (missing from this Mac)."
+    },
+    {
+      "t": "2026-12-06T07:55:51.576Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T08:28:06.193Z",
+      "note": "Pass 2, a person's click: the Move row has a Click switch (PieceMoveRows, EditorState.setPieceMoveClick, PhotonzDocument.setPieceMoveClick/pieceMoveClick in AgentPieceMove.swift). On, the video's last pointer (a new one when there is none) presses the piece's middle on the move's first moment with its ring; off takes that press away and a pointer left with no clicks goes; None on the Move row takes the move's click too; changing the move or its edge keeps it. The switch reads the pointer itself (a press within 40 ms of the start, inside the piece), so a click added by hand also reads on. Tests: 3 new in PieceMoveRowTests. Walk a-piece-swings-open-on-the-beat-walk presses the switch by pointer at Next defaults and reads it on: ok, 4 real captures, the pointer with its ring on the card a quarter second in."
+    },
+    {
+      "t": "2026-12-06T08:28:06.273Z",
+      "note": "Pass 2, the reel beside the reference: the film is still not on this Mac, so Scripts/piece-moves-reference.mjs plays reel-example.html's own ofUpdate and scUpdate (every motion number unchanged, its scene warp too) in Chrome on the same stand-in pieces, laid out as the native rebuild lays them (window hinged on its right edge, the camera's aim carried onto the same pieces), 600 frames in 87 s, and stacks it beside native.mp4. Reels page: 'Reference page beside Photonz: Office and Keyboard'; sheet queue/audits/2026-12-06-piece-moves-beside-reference-sheet.png. Looked at it: door, slide lift and key presses read as the same moves; the reference's camera tilts and zooms far more (folded into a-camera-for-the-whole-edit-drift-push-in-whip-p); the reference's Office scene is warped a beat later than ours until the door. Chose public over private because neither side shows a brand: the pieces are our own captures and the headlines ours."
+    },
+    {
+      "t": "2026-12-06T08:28:06.349Z",
+      "note": "left rough, not filed (below the bar): on a move that arrives (hinge, deal), Click presses the spot the piece will rest on, which is empty for the first frames while it swings in; a click on the piece's edge or a lead-in click would read better. playwright-core for the reference render lives in /tmp/pm/ref (npm i playwright-core), not in the repo."
     }
   ],
-  "started": "2026-12-06T06:18:31.431Z",
+  "started": "2026-12-06T07:55:51.575Z",
   "failures": 0,
   "walks": [
     "a-piece-swings-open-on-the-beat-walk"
