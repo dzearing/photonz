@@ -115,7 +115,7 @@ public enum PropertyPicker {
                 return "Effects"
             case .trimStart, .trimEnd: return "Appearance"
             case .rotationX, .rotationY, .depth, .pivotDepth: return "3D"
-            case .cameraPerspective, .cameraDepth, .cameraX, .cameraY: return "Camera"
+            case .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur: return "Camera"
             case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
                  .lightWindow, .lightShimmer, .lightBounce, .lightHaze: return "Light"
             case .textSize, .tracking, .fontWeight, .fontStretch, .lineHeight, .gradientShift, .pathStart: return "Text"

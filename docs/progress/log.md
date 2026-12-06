@@ -24131,3 +24131,12 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Landing rule measured in `PieceMoveTests`: 1840 frames across 42 cases, none behind the surface.
 - The reference's Office and Keyboard scenes: 18 calls and 58 keys by hand, 10 calls and no keys with `move_piece` (`Scripts/piece-moves-reel.mjs`). Reels on the Reels page.
 - Next: a person's click starting a move from the panel; the reel beside the reference film, which is missing from this Mac.
+
+## 2026-12-06: camera moves on the one camera (a-camera-for-the-whole-edit-drift-push-in-whip-p)
+
+- The camera now keys zoom, roll, tip, swing, focus and blur level beside perspective, depth, x and y (`MotionProperty.camera*`, `SceneCamera`, `Projection3D.turn` and `zoom`). Focus and blur moved out of their own rows into the Camera section's keyed rows.
+- `CameraMove` (PhotonzCore/CameraMoves.swift): Drift, Push In, Pull Out, Whip Left/Right/Up/Down, Orbit, Shake, written as ordinary Camera row keys from where the camera is. Reached from View > Add Camera Move, the Camera row and diamond menus, the bare canvas menu, and `set_camera move` (with `duration`, `shutter`).
+- Camera motion smear: `SceneCamera.shutterAngle` (180 unless set, 0 off), `CameraSmear` in MotionSmear.swift, never smearing across a whip's middle jump.
+- `KeyEase.autoBezier` (AutoBezier.swift): keys passed through at their neighbours' speed. Diamonds within 20 ms move and delete as one.
+- Measured (Scripts/camera-move-measure.mjs on camera-moves-reel-walk): drift 10.3 px/s, no still or stepping frame; whip every frame differs, one smear; Auto Bezier path never under 62% of mean speed against eased keys stalling to 1-2%.
+- Next: springs on camera keys when motion-that-feels-like-apple-springs-speed-ramps lands; text smears as separate copies at whip speed (logged there); models stay flat under camera turns (logged on device-frames).

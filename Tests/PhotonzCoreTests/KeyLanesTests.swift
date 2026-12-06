@@ -109,7 +109,7 @@ struct KeyLanesTests {
     @Test func holdIsNotAnEaseInOrOut() {
         #expect(!KeyEase.hold.easesIn && !KeyEase.hold.easesOut)
         #expect(KeyEase.allCases.map(\.title)
-                == ["Linear", "Ease In", "Ease Out", "Ease In and Out", "Hold", "Bezier"])
+                == ["Linear", "Ease In", "Ease Out", "Ease In and Out", "Hold", "Bezier", "Auto Bezier"])
     }
 
     @Test func choosingBezierKeepsTheShapeTheKeyAlreadyHad() {

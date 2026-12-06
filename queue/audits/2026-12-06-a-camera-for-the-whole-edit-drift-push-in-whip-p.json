@@ -1,0 +1,56 @@
+{
+  "feature": "Camera moves: drift, push in, whip, orbit and shake",
+  "epic": "video-sizzle",
+  "summary": "The one camera on the Camera row now keys zoom, roll, tip, swing, focus and blur alongside its place and depth, and a move is laid down in one step: Drift, Push In, Pull Out, Whip Left, Right, Up or Down, Orbit and Shake, from View > Add Camera Move, the right-click menu on the Camera row or a diamond, the bare canvas menu, or by an agent with set_camera move. A move is only keys on the Camera row, so it is dragged, eased and deleted like any other. A fast camera smears by its shutter (180 degrees unless set), in playback and export. A new ease, Auto Bezier, passes through a key at the speed its neighbours imply, so a path keyed every second no longer stops at each key.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with two cards either side of a cut. The reels were made on the probe by camera-moves-reel-walk (four set_camera calls); the menus by camera-move-menu-walk. Numbers come from Scripts/camera-move-measure.mjs.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open a video with a picture on it, put the playhead at 0 and choose View > Add Camera Move > Drift. Play: the whole picture creeps slowly across and in for four seconds.",
+      "shot": "2026-12-06-camera-moves-1-drift-sc.png"
+    },
+    {
+      "do": "Put the playhead on a cut between two shots and choose View > Add Camera Move > Whip Left. Step a frame either side of the cut: the first shot smears off to the left and the next smears in from the right.",
+      "shot": "2026-12-06-camera-moves-2-whip-sc.png"
+    },
+    {
+      "do": "Step one more frame past the cut: the arriving card is mid smear, one blur and no doubled card.",
+      "shot": "2026-12-06-camera-moves-3-whip-in-sc.png"
+    },
+    {
+      "do": "Pick a turned card, move the playhead after the cut and choose Orbit, then Push In, from the same menu. Play: the camera swings round the turned card while it pushes closer.",
+      "shot": "2026-12-06-camera-moves-4-orbit-sc.png"
+    },
+    {
+      "do": "Look at the Camera row: each move is a few diamonds. Right-click one: the ease menu lists Auto Bezier beside Ease In and Out, and Add Camera Move is there too.",
+      "shot": "2026-12-06-camera-moves-diamond-menu-sc.png"
+    },
+    {
+      "do": "With the camera picked, open the Camera section in Properties: Camera zoom, Roll, Tip, Swing, Focus and Blur level sit under Depth, each keyable with its diamond.",
+      "shot": "2026-12-06-camera-moves-push-in-sc.png"
+    },
+    {
+      "do": "Watch 'Camera moves: drift, whip across the cut, orbit and push' beside 'the same edit with a still camera' on the Reels page, then the two camera path reels (eased keys, then Auto Bezier).",
+      "shot": "2026-12-06-camera-moves-whip-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Is View > Add Camera Move where you would look for a camera move, or would you expect it only on the Camera row?",
+    "Does the drift read as alive without reading as a move: too slow, too fast, or right?",
+    "Does the whip read as one camera throw from one shot to the next, the way a premium launch film cuts?",
+    "Does the orbit around a turned card feel like the camera moving, rather than the card turning?",
+    "In the path reels, does Auto Bezier read as the smooth glide you wanted, and should it be the ease new camera keys get?"
+  ],
+  "rough": [
+    "Judged against the reference named on the task (Linear and Raycast launch films, WWDC25's drifting holds, Microsoft product film push ins) from memory of their look: none of those films is on this Mac, so no side by side was made. What settles it: a side by side of the after reel with one of those films, frame for frame at the whip.",
+    "Drift measured off the card's edge over 3.5 s: 10.3 px a second (median 0.35 px a frame, least 0.10, most 0.48), no frame standing still and no frame stepping; the still camera before reads 0 px a second. Bar: a few px a second and never steps. Met.",
+    "Whip at 0.25 s: mean frame difference 5.5, 14.4, 14.0, 47.0, 21.1, 20.0, 9.6, 2.9 through it, every frame differs from the one before (none under 2.8) and the sheet shows one smear each side. Bar: one blur, no duplicated frame. Met.",
+    "Camera path through five keys a second apart: eased keys stall to 1 to 2 percent of the average speed at 0.9, 1.8 and 2.7 s; Auto Bezier keys never fall under 62 percent. Bar: no stall under 35 percent. Met.",
+    "Text smears as faint separate copies at whip speed rather than one continuous blur, and at the exact cut frame the arriving title is sharp while its card smears (the title starts on the cut, so it has no frame before it to smear from). Logged on the task.",
+    "3D models and glass slabs are carried by the camera's zoom and turn as flat cards: a model under an orbit does not show its side. Logged on the task.",
+    "Springs on camera keys wait on motion-that-feels-like-apple-springs-speed-ramps; when it lands its spring ease applies to camera keys like any other.",
+    "The reference pieces reel's camera tilts 4 to 24 degrees and zooms up to 1.55x onto the clicked card; Push In grows 1.15x toward the frame's middle and does not aim at a piece. Logged on the task (focus or push onto the hero layer).",
+    "The light still shares the Camera row's Curve. Logged on the task.",
+    "No mock covers Add Camera Move; it sits in View beside the other camera commands and on the Camera row's own menus, the places a camera command already lives (UX-PATTERNS placement contract)."
+  ]
+}

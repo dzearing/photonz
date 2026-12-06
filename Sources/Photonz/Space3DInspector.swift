@@ -115,16 +115,17 @@ struct CameraInspector: View {
     @Environment(EditorState.self) private var editorState
 
     static let sectionHelp = "Perspective is how strong the depth looks. Camera depth pushes in, "
-        + "Camera X and Y move across. Each can be keyed like any value."
+        + "Camera X and Y move across, zoom grows the frame, roll, tip and swing turn round its middle. "
+        + "Focus and Blur level set depth of field. Each can be keyed like any value, and Add Camera Move "
+        + "on the right-click keys a whole move at the playhead."
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
+            // Every camera value, depth of field's Focus and Blur level last,
+            // each with its diamond so it keys on the Camera row.
             ForEach(MotionProperty.cameraProperties, id: \.self) { property in
                 CameraValueRow(property: property)
             }
-            // Depth of field: the depth that stays sharp and how much the
-            // rest blurs (`CameraFocus`).
-            CameraFocusRows()
             // How it travels between two keys: the one Curve row a layer's
             // Between the keys has (`CurveRow`), for every camera value moving
             // at the playhead (`camera-keys-ease-in-and-out-like-every-other-key`).
@@ -139,6 +140,10 @@ struct CameraInspector: View {
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
         .contextMenu {
+            if editorState.canAddCameraMove {
+                MenuRowsView(rows: [editorState.cameraMoveMenu])
+                Divider()
+            }
             Button("Reset Camera") { editorState.resetCamera() }
                 .disabled(!editorState.canResetCamera)
         }
@@ -149,6 +154,23 @@ private struct CameraValueRow: View {
     @Environment(EditorState.self) private var editorState
     let property: MotionProperty
     @State private var isHovering = false
+
+    static func floor(_ property: MotionProperty) -> CGFloat? {
+        switch property {
+        case .cameraPerspective, .cameraBlur: 0
+        case .cameraZoom: CGFloat(SceneCamera.narrowestZoom)
+        case .cameraTip, .cameraSwing: CGFloat(-SceneCamera.widestTurn)
+        default: nil
+        }
+    }
+
+    static func ceiling(_ property: MotionProperty) -> CGFloat? {
+        switch property {
+        case .cameraPerspective: CGFloat(SceneCamera.widestPerspective)
+        case .cameraTip, .cameraSwing: CGFloat(SceneCamera.widestTurn)
+        default: nil
+        }
+    }
 
     private var title: String { property.title(effect: 0, of: 1) }
 
@@ -174,10 +196,10 @@ private struct CameraValueRow: View {
             PanelNumberField(
                 showing: editorState.cameraValue(property).map { .number(SpaceRowText.text($0)) } ?? .nothing,
                 label: title,
-                suffix: property == .cameraPerspective ? "°" : "px",
+                suffix: MotionEntry.suffix(property),
                 width: .flexible(least: 60),
-                floor: property == .cameraPerspective ? 0 : nil,
-                ceiling: property == .cameraPerspective ? CGFloat(SceneCamera.widestPerspective) : nil,
+                floor: Self.floor(property),
+                ceiling: Self.ceiling(property),
                 playtest: (title, "Camera"),
                 spell: { SpaceRowText.text(Double($0)) },
                 look: .well,

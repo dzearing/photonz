@@ -118,21 +118,93 @@ extension PhotonzDocument {
     /// straight line: a 180 degree shutter is under seventeen milliseconds,
     /// and keys are read on whole ones.
     func withMotionSmears(_ shown: [Layer], atMS moment: Int, cycleMS cycle: Int) -> [Layer] {
-        shown.map { drawn in
-            guard drawn.isVisible, let authored = layer(id: drawn.id), authored.carriesMotionBlur else {
-                return drawn
-            }
-            let widest = authored.widestShutterMS(inheriting: nil)
+        // A camera moving fast smears everything it sees, by its own shutter
+        // (`SceneCamera.shutterAngle`), read at the same whole milliseconds.
+        let camera = cameraSmear(atMS: moment, cycleMS: cycle)
+        return shown.map { drawn in
+            guard drawn.isVisible, let authored = layer(id: drawn.id) else { return drawn }
+            let own = authored.carriesMotionBlur ? authored.widestShutterMS(inheriting: nil) : 0
+            let widest = max(own, camera?.shutterMS ?? 0)
             guard widest > 0 else { return drawn }
             let from = Int((Double(moment) - widest / 2).rounded(.down))
             let to = Int((Double(moment) + widest / 2).rounded(.up))
-            let reads = (from...to).map {
-                authored.movedTree(atDocumentTimeMS: $0, documentCycleMS: cycle)
-            }
+            // Only a layer that asks for a blur of its own is read again at
+            // every millisecond; under the camera alone it holds still.
+            let reads = own > 0
+                ? (from...to).map { authored.movedTree(atDocumentTimeMS: $0, documentCycleMS: cycle) }
+                : (from...to).map { _ in drawn }
             let clock = SmearClock(fromMS: from, moment: moment)
+            let projections = camera.map { smear in
+                (from...to).map { smear.projection(atMS: $0) }
+            }
             return drawn.smeared(reads: reads, origins: reads.map { _ in .zero },
-                                 clock: clock, inherited: nil, projection: projection)
+                                 clock: clock, inherited: camera?.shutterMS, projection: projection,
+                                 projections: projections)
         }
+    }
+
+    /// How the camera is read across a shutter: its shutter, and where it
+    /// is at each whole millisecond the shutter covers.
+    struct CameraSmear {
+        let shutterMS: Double
+        let fromMS: Int
+        /// One per whole millisecond from `fromMS`, seen from the moment
+        /// drawn: a camera that JUMPS inside the shutter (the middle of a
+        /// whip, a hold key) has made a cut, and nothing smears across a cut,
+        /// so the far side of the jump reads as the camera just before it.
+        let projections: [Projection3D]
+
+        init(shutterMS: Double, camera: SceneCamera, canvas: CGSize, cycleMS: Int, moment: Int) {
+            self.shutterMS = shutterMS
+            let from = Int((Double(moment) - shutterMS / 2).rounded(.down))
+            let to = Int((Double(moment) + shutterMS / 2).rounded(.up))
+            fromMS = from
+            var seen = (from...to).map {
+                Projection3D(camera: camera.shown(atMS: $0, cycleMS: cycleMS), canvas: canvas)
+            }
+            let now = moment - from
+            if seen.indices.contains(now) {
+                for index in stride(from: now + 1, to: seen.count, by: 1)
+                where Self.jumps(from: seen[index - 1], to: seen[index], canvas: canvas) {
+                    for rest in index..<seen.count { seen[rest] = seen[index - 1] }
+                    break
+                }
+                for index in stride(from: now - 1, through: 0, by: -1)
+                where Self.jumps(from: seen[index + 1], to: seen[index], canvas: canvas) {
+                    for rest in 0...index { seen[rest] = seen[index + 1] }
+                    break
+                }
+            }
+            projections = seen
+        }
+
+        /// The camera at `ms`, held at the shutter's ends outside it.
+        func projection(atMS ms: Int) -> Projection3D {
+            projections[min(max(ms - fromMS, 0), projections.count - 1)]
+        }
+
+        /// Whether the camera moved further in one millisecond than any move
+        /// a person could mean: a tenth of the frame.
+        static func jumps(from a: Projection3D, to b: Projection3D, canvas: CGSize) -> Bool {
+            abs(a.offset.x - b.offset.x) > Double(canvas.width) / 10
+                || abs(a.offset.y - b.offset.y) > Double(canvas.height) / 10
+        }
+    }
+
+    /// The camera's smear at `moment`, or nil where its shutter is shut or
+    /// it holds still across the shutter.
+    func cameraSmear(atMS moment: Int, cycleMS cycle: Int) -> CameraSmear? {
+        guard let camera, let motions = camera.motions, motions.contains(where: { $0.isOn && $0.keyframes.count > 1 })
+        else { return nil }
+        let shutter = camera.shutterMS
+        guard shutter > 0 else { return nil }
+        let from = Int((Double(moment) - shutter / 2).rounded(.down))
+        let to = Int((Double(moment) + shutter / 2).rounded(.up))
+        let first = camera.shown(atMS: from, cycleMS: cycle)
+        let last = camera.shown(atMS: to, cycleMS: cycle)
+        let middle = camera.shown(atMS: moment, cycleMS: cycle)
+        guard first != middle || last != middle else { return nil }
+        return CameraSmear(shutterMS: shutter, camera: camera, canvas: canvasSize, cycleMS: cycle, moment: moment)
     }
 }
 
@@ -164,7 +236,7 @@ extension Layer {
     /// in space is measured where the camera sees it, so a swing or a flip
     /// smears along the way its corners actually went on the screen.
     func smeared(reads: [Layer], origins: [CGPoint], clock: SmearClock, inherited: Double?,
-                 projection: Projection3D? = nil) -> Layer {
+                 projection: Projection3D? = nil, projections: [Projection3D]? = nil) -> Layer {
         guard isVisible else { return self }
         var out = self
         let shutter = shutterMS(inheriting: inherited)
@@ -180,12 +252,13 @@ extension Layer {
                 CGPoint(x: origin.x + read.frame.origin.x, y: origin.y + read.frame.origin.y)
             }
             out.children = smearedChildren(reads: reads, origins: inner, clock: clock, inherited: shutter,
-                                           projection: projection)
+                                           projection: projection, projections: projections)
             return out
         }
         if let shutter, clock.nowIndex < reads.count {
-            let quads = zip(reads, origins).map { read, origin in
-                read.drawnQuad(origin: origin, sizedLike: reads[clock.nowIndex], projection: projection)
+            let quads = zip(reads, origins).enumerated().map { index, pair in
+                let seen = projections.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? projection
+                return pair.0.drawnQuad(origin: pair.1, sizedLike: reads[clock.nowIndex], projection: seen)
             }
             out.motionSmear = MotionSmear.across(quads: quads, clock: clock, shutterMS: shutter)
         }
@@ -196,14 +269,18 @@ extension Layer {
             let now = reads[clock.nowIndex]
             let anchor = CGPoint(x: origins[clock.nowIndex].x + now.frame.origin.x,
                                  y: origins[clock.nowIndex].y + now.frame.origin.y)
+            // The camera's move is the group's card's, taken once.
             out.children = smearedChildren(reads: reads, origins: reads.map { _ in anchor },
-                                           clock: clock, inherited: shutter, projection: projection?.unmoved)
+                                           clock: clock,
+                                           inherited: projections == nil ? shutter : shutterMS(inheriting: nil),
+                                           projection: projection?.unmoved)
         }
         return out
     }
 
     private func smearedChildren(reads: [Layer], origins: [CGPoint], clock: SmearClock,
-                                 inherited: Double?, projection: Projection3D?) -> [Layer] {
+                                 inherited: Double?, projection: Projection3D?,
+                                 projections: [Projection3D]? = nil) -> [Layer] {
         children.enumerated().map { index, child in
             // The same child in every read: in the same place in the list
             // where nothing has rearranged it, and found by name where it has.
@@ -213,7 +290,7 @@ extension Layer {
                 return kids.first { $0.id == child.id } ?? child
             }
             return child.smeared(reads: childReads, origins: origins, clock: clock, inherited: inherited,
-                                 projection: projection)
+                                 projection: projection, projections: projections)
         }
     }
 

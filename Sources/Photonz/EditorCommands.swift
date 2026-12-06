@@ -2858,6 +2858,18 @@ struct EditorCommands: Commands {
             Divider()
             Button("Show Camera Settings") { editor?.showCameraSettings() }
                 .disabled(editor?.document == nil)
+            // A whole camera move keyed at the playhead in one step
+            // (`CameraMoves.swift`); the same list the Camera row and the
+            // Camera section's right-click offer.
+            Menu("Add Camera Move") {
+                ForEach(Array(CameraMove.menuGroups.enumerated()), id: \.offset) { index, group in
+                    if index > 0 { Divider() }
+                    ForEach(group, id: \.self) { move in
+                        Button(move.title) { editor?.addCameraMove(move) }
+                    }
+                }
+            }
+            .disabled(!(editor?.canAddCameraMove ?? false))
             Button("Reset Camera") { editor?.run(.resetCamera) }
                 .disabled(!(editor?.canResetCamera ?? false))
         }

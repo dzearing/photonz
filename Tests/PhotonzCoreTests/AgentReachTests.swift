@@ -303,7 +303,6 @@ struct AgentReachTests {
         LibraryPanel.swift › searchField: Button() | leftOut: shelf
         LibraryPanel.swift › Shelf | leftOut: shelf
         LibraryTitleTile.swift › body: Button(label) | command: insert_title
-        LightInspector.swift › \\(title) Value | set_camera.focus
         LightInspector.swift › Light \\(title) Value | set_light.angle
         LightInspector.swift › Scene Light | set_light.on
         LightInspector.swift › body: Button() | set_light.seconds
@@ -538,6 +537,7 @@ struct AgentReachTests {
         "EditorState+Annotations.swift › arrowStyleMenuRows": "An arrow ▸ Arrow Style",
         "EditorState+Annotations.swift › chipStyleMenuRows": "An arrow ▸ its label's chip",
         "EditorState+CameraRow.swift › cameraKeyMenuRows": "A camera key on the timeline",
+        "EditorState+CameraRow.swift › cameraMoveMenu": "Add Camera Move, on the empty canvas, the Camera row and the Camera section",
         "EditorState+CaptionWords.swift › captionWordMenuRows": "A caption word",
         "EditorState+ClickEffects.swift › clickTickMenuRows": "A click on a recording's click lane",
         "EditorState+ClipKeys.swift › clipKeyMenuRows": "A key on a clip",
@@ -629,6 +629,8 @@ struct AgentReachTests {
         EditorState+Annotations.swift › chipStyleMenuRows :: size.name | notYet: the size of an arrow's label
         EditorState+CameraRow.swift › cameraKeyMenuRows :: ease.title | set_camera.ease
         EditorState+CameraRow.swift › cameraKeyMenuRows :: "Show Camera Settings" | leftOut: look
+        EditorState+CameraRow.swift › cameraMoveMenu :: move.title | set_camera.move
+        EditorState+CameraRow.swift › cameraMoveMenu :: "Add Camera Move" | set_camera.move
         EditorState+ClipKeys.swift › clipKeyMenuRows :: ease.title | command: set_easing
         EditorState+ClipKeys.swift › clipKeyMenuRows :: refs.count > 1 ? "Copy \\(refs.count) Keys" : "Copy Key" | command: copy
         EditorState+ClipKeys.swift › titleAnimationMenuRows :: kind.title | command: animate_in, animate_out

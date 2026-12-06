@@ -275,7 +275,7 @@ extension PhotonzDocument {
         // ...and anything under a motion blur that moved while the shutter was
         // open is told where it went (`MotionSmear.swift`). Straight after the
         // motions, which is what it measures.
-        if hasMotionBlur {
+        if hasMotionBlur || camera?.motions != nil {
             shown.layers = withMotionSmears(shown.layers, atMS: moment, cycleMS: cycle)
         }
         // ...and a layer faded at either end of its bar is drawn as far up as

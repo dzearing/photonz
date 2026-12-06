@@ -1,0 +1,40 @@
+{
+  "out": "/tmp/photonz-playtest/camera-move-menu-walk",
+  "seed": "Camera moves in one step from the menus a hand uses (task a-camera-for-the-whole-edit-drift-push-in-whip-p), at Next defaults with no flag changed. On the sample recording, View > Add Camera Move > Push In at one second keys the camera, the Camera row appears with its diamonds, and a right click on a diamond offers the same Add Camera Move list, from which Shake is chosen at four seconds. Auto Bezier is one of the eases a diamond's right click offers. The Camera section shows the new rows (Camera zoom, roll, tip, swing, Focus and Blur level), each with its key diamond. A right click on a diamond answers only in the app in front, so this walk takes the front, as camera-keys-ease-walk does.",
+  "setup": {
+    "forget": ["all"],
+    "timelineOpen": true,
+    "front": true
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "tool", "tool": "select" },
+    { "do": "action", "action": "videoSeekStart" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expect", "control": "Camera key 1", "present": false },
+    { "comment": "The menu bar: View > Add Camera Move > Push In, at the playhead.",
+      "do": "menus", "stage": "0-view-menu", "menu": "View", "choose": "View > Add Camera Move > Push In" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "control": "Camera key 2", "present": true },
+    { "do": "describe", "stage": "1-push-in", "note": "THE FIRST TEST: View > Add Camera Move > Push In at one second: the frame is picked, the Camera section shows Camera depth keyed, and the Camera row holds two diamonds a second and a half apart" },
+    { "do": "panel", "stage": "1-push-in" },
+    { "do": "snapshot", "name": "1-push-in" },
+
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "wait", "seconds": 0.5 },
+    { "comment": "A right click on a diamond: the eases, Auto Bezier among them, and the same Add Camera Move list.",
+      "do": "rightClick", "on": "Camera key 1", "shot": "2-diamond-menu",
+      "ticked": ["Ease In and Out"], "unticked": ["Linear", "Auto Bezier", "Hold"] },
+    { "do": "rightClick", "on": "Camera key 1", "choose": "Add Camera Move > Shake" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "control": "Camera key 4", "present": true },
+    { "do": "describe", "stage": "3-shake", "note": "THE SECOND TEST: Shake chosen from a diamond's right click at four seconds: the Camera row holds the shake's quick run of diamonds after the push in's two" },
+    { "do": "panel", "stage": "3-shake" },
+    { "do": "snapshot", "name": "3-shake" }
+  ]
+}

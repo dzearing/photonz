@@ -103,7 +103,7 @@ extension PhotonzDocument {
     /// A camera value in the panel's words: its lengths say px, as the
     /// Camera section's fields do.
     static func cameraReading(_ property: MotionProperty, _ value: MotionValue) -> String {
-        guard property.isCamera, property != .cameraPerspective, case let .number(points) = value else {
+        guard property.isCamera, property.isLength, case let .number(points) = value else {
             return property.format(value)
         }
         return "\(MotionNumber.text(points)) px"
@@ -120,11 +120,21 @@ extension PhotonzDocument {
         rewriteRowMotions { motion in
             guard let index = motion.keyIndex(near: from) else { return motion }
             var list = motion.keyframes
-            var carried = list.remove(at: index)
-            carried.atMS = landing
-            list.removeAll { abs($0.atMS - landing) <= PropertyKeys.nearMS }
-            list.append(carried)
-            return motion.rebuilt(from: list)
+            // Every key the diamond stands for goes, keeping its distance
+            // from the rest: a whip's two keys a millisecond apart either
+            // side of its jump are one diamond and travel as one.
+            let anchor = list[index].atMS
+            let group = list.filter { abs($0.atMS - from) <= PropertyKeys.nearMS }
+            list.removeAll { abs($0.atMS - from) <= PropertyKeys.nearMS }
+            let carried = group.map { key -> MotionStop in
+                var moved = key
+                moved.atMS = max(0, landing + key.atMS - anchor)
+                return moved
+            }
+            let low = (carried.map(\.atMS).min() ?? landing) - PropertyKeys.nearMS
+            let high = (carried.map(\.atMS).max() ?? landing) + PropertyKeys.nearMS
+            list.removeAll { $0.atMS >= low && $0.atMS <= high }
+            return motion.rebuilt(from: list + carried)
         }
         return landing
     }
@@ -138,7 +148,13 @@ extension PhotonzDocument {
         var held: [(MotionProperty, MotionValue)] = []
         rewriteRowMotions({ motion in
             guard motion.keyIndex(near: ms) != nil else { return motion }
-            return motion.removingKey(atMS: ms)
+            // Every key the diamond stands for, not just the nearest.
+            var left: LayerMotion? = motion
+            while let current = left, current.keyIndex(near: ms) != nil, current.keyframes.count > 1 {
+                left = current.removingKey(atMS: ms)
+            }
+            guard let current = left, current.keyIndex(near: ms) == nil else { return nil }
+            return current
         }, dropped: { motion in
             if let index = motion.keyIndex(near: ms) { held.append((motion.property, motion.keyframes[index].value)) }
         })

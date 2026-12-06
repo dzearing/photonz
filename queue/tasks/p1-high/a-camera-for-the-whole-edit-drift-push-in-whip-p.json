@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 9.5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.172Z",
-  "updated": "2026-12-06T09:11:06.673Z",
+  "updated": "2026-12-06T10:40:28.755Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research ranks constant drift #10, whip pans and push-ins under camera and motion. Not covered by motion-that-feels-like-apple-springs-speed-ramps (layer motion, ramps, layer 3D) or screen-recordings-sit-on-a-designed-backdrop-no (framing); share their springs, blur and 3D math rather than building twice.",
@@ -125,6 +125,34 @@
     {
       "t": "2026-12-06T09:11:06.672Z",
       "note": "seq 90 -> 9.5"
+    },
+    {
+      "t": "2026-12-06T09:12:00.415Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T10:23:24.071Z",
+      "note": "Adversarial review before building: a person who knows Premiere has no camera there at all; After Effects puts moves on a camera layer with orbit tools, Final Cut has Ken Burns. The fastest thing that beats both for a screen recording is a one-click move keyed at the playhead that lands as ordinary diamonds on the Camera row, so it stays editable. Where a person looks: View menu (beside Show Camera Settings and Reset Camera), right-click on the empty canvas, the Camera row and its diamonds, the Camera section. Gaps the app cannot yet deliver: spring curves (motion-that-feels-like-apple-springs-speed-ramps is still pending, so the acceptance's 'plus springs' waits on it); a per-clip camera (builders asked; the user's 2026-10-11 answer keeps one camera)."
+    },
+    {
+      "t": "2026-12-06T10:23:24.156Z",
+      "note": "Chose to make zoom a lens zoom about the frame's middle (no change of perspective) beside Camera depth (the dolly), and roll/tip/swing to turn the world about the point the camera looks at on the canvas plane, so swing keyed is an orbit round the subject, because that is what Orbit has to be. Chose camera motion blur ON by default at film's 180 degree shutter (set_camera shutter 0 turns it off) because a slow drift or push never smears and a whip needs it; the shutter is never smeared across a jump. Chose Push In/Pull Out to move Camera depth 15% nearer (zoom where perspective is 0) and Whip to jump half a frame at its middle so it lies across a cut."
+    },
+    {
+      "t": "2026-12-06T10:23:24.239Z",
+      "note": "owns these walks: camera-moves-reel-walk, camera-move-menu-walk, camera-keys-row-walk, camera-keys-ease-walk, camera-settings-on-the-frame-walk"
+    },
+    {
+      "t": "2026-12-06T10:40:28.754Z",
+      "note": "Left rough, not filed (below the follow-up bar): the light still shares the Camera row's Curve; Push In aims at the frame's middle, not at a hero layer, and focus does not follow a layer (both are keyable now, so a reel can key them by hand); the arriving title is sharp on the exact cut frame because it starts on the cut. Checked: set_camera's ease applies to the first key (CameraMovesTests agent asks) and keys within 20 ms share one diamond, moved and deleted whole."
     }
+  ],
+  "started": "2026-12-06T09:12:00.414Z",
+  "walks": [
+    "camera-moves-reel-walk",
+    "camera-move-menu-walk",
+    "camera-keys-row-walk",
+    "camera-keys-ease-walk",
+    "camera-settings-on-the-frame-walk"
   ]
 }

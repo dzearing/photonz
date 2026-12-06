@@ -1010,6 +1010,12 @@ struct KeyGlyphShape: Shape {
         let right = CGPoint(x: rect.maxX, y: rect.midY)
         let soft = rect.width * 0.28
         var path = Path()
+        if ease == .autoBezier {
+            // A circle, as Premiere and After Effects draw an Auto Bezier key:
+            // nothing about it turns a corner.
+            path.addEllipse(in: rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.12))
+            return path
+        }
         if ease == .bezier {
             // The hourglass.
             path.move(to: CGPoint(x: rect.minX + 1, y: rect.minY))

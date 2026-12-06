@@ -21939,3 +21939,10 @@
 {"t":"2026-12-06T09:11:06.747Z","ev":"task_resequenced","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":110,"to":9.6}
 {"t":"2026-12-06T09:11:21.390Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-06T09:11:21.464Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 5 (depth of field, light through the glass, a focus pool on each hero) reached about 3.6 of the 3.5 bar, not past it by a margin, so not posted; waits on keyable focus and light shafts (see log)"}
+{"t":"2026-12-06T09:12:00.420Z","ev":"task_started","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","title":"A camera for the whole edit: drift, push in, whip pan and orbit, with springs and motion blur","priority":"p1-high"}
+{"t":"2026-12-06T10:23:24.073Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-06T10:23:24.158Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-06T10:23:24.241Z","ev":"task_walks","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","walks":["camera-moves-reel-walk","camera-move-menu-walk","camera-keys-row-walk","camera-keys-ease-walk","camera-settings-on-the-frame-walk"]}
+{"t":"2026-12-06T10:40:28.595Z","ev":"task_note","id":"motion-that-feels-like-apple-springs-speed-ramps"}
+{"t":"2026-12-06T10:40:28.676Z","ev":"task_note","id":"device-frames-show-a-recording-inside-a-macbook"}
+{"t":"2026-12-06T10:40:28.756Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}

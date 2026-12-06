@@ -108,10 +108,18 @@ public struct AgentCameraCall: Hashable, Sendable {
     /// Depth of field: how much it blurs per hundred points away from the
     /// focus. Nought takes depth of field away.
     public var focusBlur: Double?
+    /// A camera move written as keys in one step, from `atMS` (centred on it
+    /// for a whip).
+    public var move: CameraMove?
+    /// How long the move takes; its standard length when nil.
+    public var durationMS: Int?
+    /// The shutter a camera move smears under, in degrees; 0 turns it off.
+    public var shutterAngle: Double?
 
     public init(atMS: Int? = nil, values: [MotionProperty: Double] = [:], ease: KeyEase? = nil,
                 curve: EasingCurve? = nil, reset: Bool = false, focusDepth: Double? = nil,
-                focusBlur: Double? = nil) {
+                focusBlur: Double? = nil, move: CameraMove? = nil, durationMS: Int? = nil,
+                shutterAngle: Double? = nil) {
         self.atMS = atMS
         self.values = values
         self.ease = ease
@@ -119,11 +127,16 @@ public struct AgentCameraCall: Hashable, Sendable {
         self.reset = reset
         self.focusDepth = focusDepth
         self.focusBlur = focusBlur
+        self.move = move
+        self.durationMS = durationMS
+        self.shutterAngle = shutterAngle
     }
 
-    /// set_camera's words for the four values, in the panel's order.
+    /// set_camera's words for its values, in the panel's order.
     static let fields: [(field: String, property: MotionProperty)] = [
         ("perspective", .cameraPerspective), ("depth", .cameraDepth), ("x", .cameraX), ("y", .cameraY),
+        ("zoom", .cameraZoom), ("roll", .cameraRoll), ("tip", .cameraTip), ("swing", .cameraSwing),
+        ("focus", .cameraFocus), ("blur", .cameraBlur),
     ]
 
     static func field(of property: MotionProperty) -> String {
@@ -144,7 +157,29 @@ extension PhotonzDocument {
                 return fail("\(AgentDocumentRead.seconds(at)) s is past the end.")
             }
         }
-        for (property, value) in call.values.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+        var values = call.values
+        // With a moment, depth of field is keyed like the camera's other
+        // values; without one it is the camera's own setting, below.
+        if call.atMS != nil {
+            if let depth = call.focusDepth { values[.cameraFocus] = depth }
+            if let blur = call.focusBlur { values[.cameraBlur] = blur }
+        }
+        if let move = call.move {
+            guard let at = call.atMS else { return fail("say seconds: where the \(move.title.lowercased()) starts (a whip is centred on it).") }
+            if let length = call.durationMS, length < 2 { return fail("duration is more than 0.") }
+            guard doc.addCameraMove(move, atMS: at, durationMS: call.durationMS) != nil else {
+                return fail("there is no room for a \(move.title.lowercased()) at \(AgentDocumentRead.seconds(at)) s.")
+            }
+        }
+        if let angle = call.shutterAngle {
+            guard angle.isFinite, MotionBlurEffect.angleRange.contains(angle) else {
+                return fail("shutter is 0 to 360 degrees: 0 turns the camera's motion blur off.")
+            }
+            var camera = doc.camera ?? .default
+            camera.shutterAngle = angle == SceneCamera.standardShutterAngle ? nil : angle
+            doc.camera = camera == .default ? nil : camera
+        }
+        for (property, value) in values.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
             guard value.isFinite else { return fail("\(AgentCameraCall.field(of: property)) needs a number.") }
             let keyed = doc.cameraKeyCount(property) > 0
             if let at = call.atMS {
@@ -163,10 +198,14 @@ extension PhotonzDocument {
                 doc.setCameraValue(property, value, atDocumentTimeMS: 0)
             }
         }
-        if let at = call.atMS, let ease = call.ease, call.values.isEmpty {
+        if let at = call.atMS, let ease = call.ease, values.isEmpty, call.move == nil {
             guard doc.easeCameraKeys(atMS: at, ease) else { return fail("the camera has no key at \(AgentDocumentRead.seconds(at)) s to ease.") }
         }
-        if call.focusDepth != nil || call.focusBlur != nil {
+        if call.atMS == nil, call.focusDepth != nil || call.focusBlur != nil {
+            guard doc.cameraKeyCount(.cameraFocus) == 0 || call.focusDepth == nil,
+                  doc.cameraKeyCount(.cameraBlur) == 0 || call.focusBlur == nil else {
+                return fail("the camera's depth of field is keyed; give seconds to set it at a moment, or reset: true to start again.")
+            }
             guard call.focusDepth?.isFinite ?? true, call.focusBlur?.isFinite ?? true else {
                 return fail("focus and blur are numbers.")
             }
@@ -209,7 +248,7 @@ extension AgentTools {
             ], required: ["layer"])),
         AgentTool(
             name: "set_camera",
-            description: "Move the one camera every frame is seen through, as the Camera section does: push in (depth), slide across (x, y) and widen the perspective, as the camera's own setting or as keys at a moment so it travels. Layers turned in 3D (set_layer tip, swing, depth) show it most. read_document gives it back under camera. One undo step.",
+            description: "The one camera every frame is seen through, as the Camera section has it: depth pushes in, x and y slide, zoom, roll, tip and swing (an orbit), perspective, focus and blur. Its own setting, or keys at seconds so it travels. move keys a whole move in one step: drift, push in, whip, orbit, shake. Fast moves smear by its shutter. read_document gives it back under camera. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "seconds": ["type": "number", "minimum": 0, "description": "Key each value given at this moment, on the video's clock. Left out, they are the camera's own, unkeyed."],
@@ -218,11 +257,19 @@ extension AgentTools {
                 "x": ["type": "number", "description": "Where the camera has moved across, in points: right moves the picture left."],
                 "y": ["type": "number", "description": "Where the camera has moved down, in points: down moves the picture up."],
                 "ease": ["type": "string", "enum": .array(KeyEase.allCases.filter { $0 != .bezier }.map { .string($0.rawValue) }),
-                         "description": "How the keys at seconds ease, as a key's right-click menu offers."],
+                         "description": "How the keys at seconds ease, as a key's right-click menu offers. autoBezier keeps the move going through the key without stopping or turning a corner: key a drift at a few moments with it and it glides on one path."],
                 "curve": ["type": "string", "description": .string("With seconds: the curve the camera travels on through its move there: \(AgentKeyCurve.words).")],
                 "reset": ["type": "boolean", "description": "true puts the camera back as standard, keys and all, before anything else in the call."],
-                "focus": ["type": "number", "description": "Depth of field: the depth that stays sharp, in points (a layer's set_layer depth). Things further from it blur."],
-                "blur": ["type": "number", "minimum": 0, "description": "Depth of field: how much things blur per 100 points away from the focus, in points. 0 takes depth of field away."],
+                "zoom": ["type": "number", "minimum": 5, "description": "The lens's zoom as a percent: 100 as standard, 110 grows the frame a tenth about its middle without changing the perspective (depth pushes in instead)."],
+                "roll": ["type": "number", "description": "How far the camera rolls, in degrees: positive turns the picture clockwise."],
+                "tip": ["type": "number", "minimum": -85, "maximum": 85, "description": "How far the camera tips over the middle of the frame, in degrees: positive looks down from above."],
+                "swing": ["type": "number", "minimum": -85, "maximum": 85, "description": "How far the camera swings round the middle of the frame, in degrees: positive goes round to the right. Keyed, an orbit."],
+                "focus": ["type": "number", "description": "Depth of field: the depth that stays sharp, in points (a layer's set_layer depth). Things further from it blur. With seconds, a key, so focus can rack."],
+                "blur": ["type": "number", "minimum": 0, "description": "Depth of field: how much things blur per 100 points away from the focus, in points. 0 takes depth of field away. With seconds, a key."],
+                "move": ["type": "string", "enum": .array(CameraMove.allCases.map { .string($0.rawValue) }),
+                         "description": "With seconds: a whole camera move written as keys from that moment, starting where the camera already is. drift creeps 1.5% across and 2% in at a steady speed (4 s), pushIn and pullOut move the camera 15% nearer or further (1.5 s), whipLeft/Right/Up/Down send the picture half a frame off and bring it back from the other side, centred on seconds so it lies across a cut (0.25 s, smeared by the shutter), orbit swings 20 degrees round the middle (4 s), shake jolts and dies away (0.4 s)."],
+                "duration": ["type": "number", "exclusiveMinimum": 0, "description": "With move: how long it takes, in seconds. Its standard length when left out."],
+                "shutter": ["type": "number", "minimum": 0, "maximum": 360, "description": "How much of each frame the shutter is open over a camera move, in degrees: 180 as standard (film), 0 turns the camera's motion blur off."],
             ])),
     ]
 
@@ -267,14 +314,23 @@ extension AgentTools {
         case "set_camera":
             var call = AgentCameraCall(atMS: args["seconds"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
                                        reset: args["reset"]?.boolValue ?? false,
-                                       focusDepth: args["focus"]?.doubleValue, focusBlur: args["blur"]?.doubleValue)
+                                       focusDepth: args["focus"]?.doubleValue, focusBlur: args["blur"]?.doubleValue,
+                                       durationMS: args["duration"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
+                                       shutterAngle: args["shutter"]?.doubleValue)
             if let blur = call.focusBlur, !(blur >= 0) { return fail("blur is 0 or more: 0 takes depth of field away.") }
-            for (field, property) in AgentCameraCall.fields {
+            for (field, property) in AgentCameraCall.fields where property != .cameraFocus && property != .cameraBlur {
                 if let value = args[field]?.doubleValue { call.values[property] = value }
             }
+            if let word = args["move"]?.stringValue {
+                guard let move = CameraMove(rawValue: word) else {
+                    return fail("move is \(CameraMove.allCases.map(\.rawValue).joined(separator: ", ")).")
+                }
+                call.move = move
+            }
+            if call.durationMS != nil, call.move == nil { return fail("duration goes with move.") }
             if let word = args["ease"]?.stringValue {
                 guard let ease = KeyEase(rawValue: word), ease != .bezier else {
-                    return fail("ease is linear, easeIn, easeOut, easeInAndOut or hold.")
+                    return fail("ease is linear, easeIn, easeOut, easeInAndOut, autoBezier or hold.")
                 }
                 call.ease = ease
             }
@@ -283,8 +339,9 @@ extension AgentTools {
             case .success(let named): call.curve = named
             }
             guard !call.values.isEmpty || call.ease != nil || call.curve != nil || call.reset
-                    || call.focusDepth != nil || call.focusBlur != nil else {
-                return fail("say perspective, depth, x, y, focus, blur, ease, curve or reset.")
+                    || call.focusDepth != nil || call.focusBlur != nil || call.move != nil
+                    || call.shutterAngle != nil else {
+                return fail("say perspective, depth, x, y, zoom, roll, tip, swing, focus, blur, move, shutter, ease, curve or reset.")
             }
             if call.ease != nil, call.atMS == nil { return fail("say seconds: ease shapes the keys at that moment.") }
             return .success(.setCamera(document: document, call: call))
@@ -318,6 +375,14 @@ extension AgentDocumentRead {
         public var depth: Double
         public var x: Double
         public var y: Double
+        /// The lens's zoom as a percent, where it is not 100.
+        public var zoom: Double?
+        /// Roll, tip and swing in degrees, where they are not nought.
+        public var roll: Double?
+        public var tip: Double?
+        public var swing: Double?
+        /// The shutter a camera move smears under, where it is not 180.
+        public var shutter: Double?
         /// Depth of field: the depth that stays sharp, where it is on.
         public var focus: Double?
         /// Depth of field: blur per hundred points from the focus.
@@ -352,10 +417,18 @@ extension AgentDocumentRead {
                                  curve: motion.stretchCurve(index).map(AgentKeyCurve.word))
             })
         }
-        let focus = document.camera?.focus
+        func unless(_ property: MotionProperty, _ standard: Double) -> Double? {
+            let now = value(property)
+            return now == standard ? nil : now
+        }
+        let blur = value(.cameraBlur)
+        let focused = document.camera?.focus != nil || blur != 0 || document.cameraKeyCount(.cameraFocus) > 0
         return CameraRead(perspective: value(.cameraPerspective), depth: value(.cameraDepth),
                           x: value(.cameraX), y: value(.cameraY),
-                          focus: focus.map { tidy($0.depth) }, blur: focus.map { tidy($0.amount) },
+                          zoom: unless(.cameraZoom, 100), roll: unless(.cameraRoll, 0),
+                          tip: unless(.cameraTip, 0), swing: unless(.cameraSwing, 0),
+                          shutter: document.camera?.shutterAngle.map(tidy),
+                          focus: focused ? value(.cameraFocus) : nil, blur: focused ? blur : nil,
                           keyed: keyed.isEmpty ? nil : keyed)
     }
 }

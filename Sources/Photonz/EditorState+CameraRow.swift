@@ -136,11 +136,46 @@ extension EditorState {
         }
         rows += [
             .separator,
+            cameraMoveMenu,
+            .separator,
             .command("Go to Key") { self.pickCameraKey(atMS: ms) },
             .command("Show Camera Settings") { self.pickCameraRow() },
             .separator,
             .command("Delete Key", destructive: true) { self.deleteCameraKeys(atMS: ms) },
         ]
         return rows
+    }
+
+    // MARK: Camera moves in one step (`CameraMoves.swift`)
+
+    /// Whether a camera move can be laid down: a document that runs over
+    /// time, with the camera on.
+    var canAddCameraMove: Bool {
+        Experiments.shared.turnInDepthEnabled && documentHasTime && document != nil
+    }
+
+    /// `move` written as camera keys from the playhead (centred on it for a
+    /// whip), one undo step. The frame is picked, so the panel shows the
+    /// Camera section and the row shows the new diamonds.
+    func addCameraMove(_ move: CameraMove) {
+        guard canAddCameraMove else { return }
+        let time = documentTimeMS
+        var stretch: ClosedRange<Int>?
+        perform { stretch = $0.addCameraMove(move, atMS: time) }
+        guard stretch != nil else { return }
+        pickedCameraKeyMS = nil
+        clearKeySelection()
+        showCameraSettings()
+    }
+
+    /// The Camera Move list, the same everywhere it is offered: the View
+    /// menu, the Camera row, its diamonds and the Camera section.
+    var cameraMoveMenu: MenuRow {
+        var rows: [MenuRow] = []
+        for (index, group) in CameraMove.menuGroups.enumerated() {
+            if index > 0 { rows.append(.separator) }
+            rows += group.map { move in .command(move.title) { self.addCameraMove(move) } }
+        }
+        return .submenu("Add Camera Move", rows)
     }
 }

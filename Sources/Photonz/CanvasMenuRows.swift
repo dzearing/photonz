@@ -71,6 +71,9 @@ extension EditorState {
             rows.append(.command("Deselect", .command("d")) { self.deselect() })
         }
         rows.append(.separator)
+        // The camera sees the whole frame, so a move for it is offered on
+        // the frame itself (`CameraMoves.swift`).
+        if canAddCameraMove { rows.append(contentsOf: [cameraMoveMenu, .separator]) }
         rows.append(.command("Canvas Size…") { self.isCanvasSizeDialogPresented = true })
         return rows
     }

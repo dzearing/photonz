@@ -64,7 +64,8 @@ struct TimelineCameraRow: View {
                 .contentShape(Rectangle())
                 .onTapGesture { editorState.pickCameraRow() }
                 .contextMenu {
-                    MenuRowsView(rows: [.command("Show Camera Settings") { editorState.pickCameraRow() }])
+                    MenuRowsView(rows: [editorState.cameraMoveMenu, .separator,
+                                        .command("Show Camera Settings") { editorState.pickCameraRow() }])
                 }
             segment(moments, ruler: ruler)
             ForEach(Array(moments.enumerated()), id: \.element.ms) { index, moment in

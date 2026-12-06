@@ -157,47 +157,6 @@ private struct LightValueRow: View {
     }
 }
 
-/// Depth of field on the Camera section: the depth that stays sharp and how
-/// much the rest blurs, After Effects' Focus Distance and Blur Level.
-struct CameraFocusRows: View {
-    @Environment(EditorState.self) private var editorState
-
-    var body: some View {
-        let focus = editorState.document?.camera?.focus
-        VStack(alignment: .leading, spacing: 2) {
-            row("Focus", value: focus?.depth, suffix: "px", floor: nil) { editorState.setCameraFocus(depth: $0, blur: nil) }
-            row("Blur Level", value: focus?.amount ?? 0, suffix: nil, floor: 0) {
-                editorState.setCameraFocus(depth: nil, blur: $0)
-            }
-        }
-    }
-
-    private func row(_ title: String, value: Double?, suffix: String?, floor: CGFloat?,
-                     land: @escaping (Double) -> Void) -> some View {
-        HStack(spacing: 4) {
-            Color.clear.frame(width: 18, height: 18)
-            PanelNumberField(
-                showing: value.map { .number(SpaceRowText.text($0)) } ?? .standIn("Off"),
-                label: title,
-                suffix: value == nil ? nil : suffix,
-                width: .flexible(least: 60),
-                floor: floor,
-                playtest: (title, "Camera"),
-                spell: { SpaceRowText.text(Double($0)) },
-                look: .well,
-                land: { typed in
-                    land(Double(typed))
-                    return nil
-                })
-                .frame(maxWidth: .infinity)
-                .panelReadout(value.map(SpaceRowText.text) ?? "Off")
-                .playtestField("\(title) Value")
-        }
-        .frame(minHeight: 24)
-        .playtestField(title)
-    }
-}
-
 extension EditorState {
     /// The scene light switched on as standard, or taken away. One undo step.
     func turnSceneLight(on: Bool) {

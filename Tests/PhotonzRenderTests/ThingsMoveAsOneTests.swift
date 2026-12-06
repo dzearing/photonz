@@ -142,7 +142,9 @@ struct ThingsMoveAsOneTests {
 
     @Test func wordsUnderACameraThatPushesIn() throws {
         var doc = Self.document([Self.title()])
-        var camera = SceneCamera()
+        // The shutter shut: this measures where things land, and a push this
+        // fast is smeared by the camera's motion blur otherwise.
+        var camera = SceneCamera(shutterAngle: 0)
         camera.motions = [LayerMotion(property: .cameraDepth, from: .number(0), to: .number(300),
                                       timing: MotionTiming(startMS: 0, durationMS: 1000), curve: .linear, repeats: .once)]
         doc.camera = camera

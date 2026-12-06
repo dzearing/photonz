@@ -140,6 +140,27 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// Where the camera has moved across and down the canvas, in points.
     case cameraX
     case cameraY
+    /// How far the camera's lens zooms, as a percent: 100 is the picture as
+    /// it is, 110 grows the whole frame by a tenth about its middle with no
+    /// change of perspective (a push in by `cameraDepth` changes it).
+    case cameraZoom
+    /// How far the camera rolls about the way it looks, in degrees: positive
+    /// turns the picture clockwise on the screen.
+    case cameraRoll
+    /// How far the camera tips about the point it looks at, in degrees:
+    /// positive looks down on the canvas from above, so its top edge comes
+    /// nearer. An orbit up and over.
+    case cameraTip
+    /// How far the camera swings round the point it looks at, in degrees:
+    /// positive goes round to the right, so the canvas's right edge comes
+    /// nearer. An orbit.
+    case cameraSwing
+    /// The depth the camera holds sharp, in points (`CameraFocus.depth`).
+    case cameraFocus
+    /// How soft the camera's depth of field is, in points of blur for every
+    /// hundred points from its focus (`CameraFocus.amount`). Nought is
+    /// everything sharp.
+    case cameraBlur
     /// The scene light's four numbers (`SceneLight`): where it comes from
     /// and how high, in degrees, and how soft and how dark, 0 to 1. Keyed on
     /// the light, never on a layer, and shown on the Camera row.
@@ -209,6 +230,12 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .cameraDepth: "Camera depth"
         case .cameraX: "Camera X"
         case .cameraY: "Camera Y"
+        case .cameraZoom: "Camera zoom"
+        case .cameraRoll: "Camera roll"
+        case .cameraTip: "Camera tip"
+        case .cameraSwing: "Camera swing"
+        case .cameraFocus: "Focus"
+        case .cameraBlur: "Blur level"
         case .lightAngle: "Light angle"
         case .lightAltitude: "Light altitude"
         case .lightSoftness: "Light softness"
@@ -268,7 +295,12 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
 
     /// The four values the camera keys, in the order the frame's Camera
     /// section lists them.
-    public static let cameraProperties: [MotionProperty] = [.cameraPerspective, .cameraDepth, .cameraX, .cameraY]
+    public static let cameraProperties: [MotionProperty] =
+        [.cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing,
+         .cameraFocus, .cameraBlur]
+
+    /// The camera's values that turn it, in degrees.
+    public static let cameraTurns: [MotionProperty] = [.cameraRoll, .cameraTip, .cameraSwing]
 
     /// One of the values that turn a layer in space.
     public var isSpace: Bool { Self.spaceProperties.contains(self) }
@@ -299,7 +331,7 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// word for a length (`DocumentUnit`).
     public var isLength: Bool {
         [.strokeWidth, .blur, .cornerRadius, .shadow, .shadowDistance, .glow, .borderWidth, .textSize,
-         .backgroundBlur, .depth, .pivotDepth, .cameraDepth, .cameraX, .cameraY].contains(self)
+         .backgroundBlur, .depth, .pivotDepth, .cameraDepth, .cameraX, .cameraY, .cameraFocus].contains(self)
     }
 
     /// The order the menu offers them in: where it is, how big, how turned,
@@ -345,7 +377,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
          .glowColor, .glowOpacity, .glow, .borderColor, .borderWidth, .textSize, .tracking, .fontWeight, .fontStretch, .lineHeight,
          .gradientShift, .pathStart,
          .cropLeft, .cropTop, .cropRight, .cropBottom,
-         .cameraPerspective, .cameraDepth, .cameraX, .cameraY]
+]
+        + MotionProperty.cameraProperties
         + MotionProperty.lightProperties
         // A grade changes the picture's colours, which nothing else here
         // touches, so where it nests changes nothing; innermost with the crop.
@@ -497,7 +530,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
             // has nothing to turn. Flat reads nought.
             guard !layer.isSoundOnly else { return nil }
             return .number((layer.turn3D ?? LayerTurn3D()).value(of: self) ?? 0)
-        case .cameraPerspective, .cameraDepth, .cameraX, .cameraY:
+        case .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip,
+             .cameraSwing, .cameraFocus, .cameraBlur:
             // The camera's, never a layer's (`SceneCamera.current`).
             return nil
         case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
@@ -540,12 +574,15 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     public func format(_ value: MotionValue) -> String {
         switch (self, value) {
         case let (.rotation, .number(degrees)): return "\(MotionNumber.text(degrees))°"
-        case let (.scale, .number(percent)): return "\(MotionNumber.text(percent))%"
+        case let (.scale, .number(percent)), let (.cameraZoom, .number(percent)):
+            return "\(MotionNumber.text(percent))%"
         case let (.opacity, .number(percent)), let (.shadowOpacity, .number(percent)),
              let (.glowOpacity, .number(percent)):
             return "\(MotionNumber.text(percent))%"
         case let (.shadowDirection, .number(degrees)), let (.rotationX, .number(degrees)),
              let (.rotationY, .number(degrees)), let (.cameraPerspective, .number(degrees)),
+             let (.cameraRoll, .number(degrees)), let (.cameraTip, .number(degrees)),
+             let (.cameraSwing, .number(degrees)),
              let (.lightAngle, .number(degrees)), let (.lightAltitude, .number(degrees)):
             return "\(MotionNumber.text(degrees))°"
         case let (.lightSoftness, .number(share)), let (.lightStrength, .number(share)),
@@ -1120,6 +1157,11 @@ public enum KeyEase: String, Hashable, Codable, Sendable, CaseIterable {
     case hold
     /// Shaped by the key's own handles in the curve view (`KeyHandles`).
     case bezier
+    /// The move keeps going through this key without stopping or turning a
+    /// corner: Premiere's Auto Bezier. How fast it passes is worked out from
+    /// the keys either side, so a drift keyed at a few moments glides on one
+    /// path (`AutoBezier.swift`).
+    case autoBezier
 
     public var title: String {
         switch self {
@@ -1129,6 +1171,7 @@ public enum KeyEase: String, Hashable, Codable, Sendable, CaseIterable {
         case .easeInAndOut: "Ease In and Out"
         case .hold: "Hold"
         case .bezier: "Bezier"
+        case .autoBezier: "Auto Bezier"
         }
     }
 
@@ -1384,6 +1427,7 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
     func value(atProgress progress: Double) -> MotionValue {
         let list = keys
         guard list.count > 2 else {
+            if let glided = autoBezierValue(keys: list, segment: 0, local: progress) { return glided }
             let shaped = segmentCurve(leaving: list[0], arriving: list[list.count - 1])
             return travelled(from: list[0], to: list[list.count - 1], progress: shaped.value(at: progress)) ?? from
         }
@@ -1395,6 +1439,7 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             let span = Double(right.atMS - left.atMS)
             guard span > 0 else { return right.value }
             let local = min(max((at - Double(left.atMS)) / span, 0), 1)
+            if let glided = autoBezierValue(keys: list, segment: index, local: local) { return glided }
             let shaped = segmentCurve(leaving: left, arriving: right)
             return travelled(from: left, to: right, progress: shaped.value(at: local)) ?? left.value
         }
@@ -1688,13 +1733,17 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             return LayerMotion(property: property, from: .number(now), to: .number(now - 100),
                                timing: MotionTiming(startMS: 0, durationMS: 600),
                                curve: .easeInOut, repeats: plays)
-        case .cameraPerspective, .cameraDepth, .cameraX, .cameraY:
+        case .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip,
+             .cameraSwing, .cameraFocus, .cameraBlur:
             // A slow push in, or a slight drift: the camera moves that make a
             // title feel shot rather than placed.
             let now = if case let .number(number) = current ?? .number(0) { number } else { 0.0 }
             let to: Double = switch property {
             case .cameraPerspective: min(now + 15, SceneCamera.widestPerspective)
             case .cameraDepth: now + 200
+            case .cameraZoom: now + 10
+            case .cameraRoll, .cameraTip, .cameraSwing: now + 8
+            case .cameraBlur: now + 4
             default: now + 40
             }
             return LayerMotion(property: property, from: .number(now), to: .number(to),

@@ -1,5 +1,41 @@
 [
   {
+    "file": "2026-12-06-the-same-camera-path-with-auto-bezier-keys.mp4",
+    "title": "The same camera path with Auto Bezier keys",
+    "added": "2026-12-06T10:33:20.247Z",
+    "task": "a-camera-for-the-whole-edit-drift-push-in-whip-p",
+    "madeOn": "0.27.0 probe, this task's build",
+    "kind": "after",
+    "notes": "The same five keys eased Auto Bezier: it glides through every key, slowest frame 62% of the average speed."
+  },
+  {
+    "file": "2026-12-06-a-camera-path-keyed-at-five-moments-eased-at-every-key.mp4",
+    "title": "A camera path keyed at five moments, eased at every key",
+    "added": "2026-12-06T10:33:20.194Z",
+    "task": "a-camera-for-the-whole-edit-drift-push-in-whip-p",
+    "madeOn": "0.27.0 probe, this task's build",
+    "kind": "before",
+    "notes": "Left, down, left, down a second apart (the reel opening noted on 2026-12-05): it stops dead at 0.9, 1.8 and 2.7 s."
+  },
+  {
+    "file": "2026-12-06-camera-moves-drift-whip-across-the-cut-orbit-and-push.mp4",
+    "title": "Camera moves: drift, whip across the cut, orbit and push",
+    "added": "2026-12-06T10:33:20.141Z",
+    "task": "a-camera-for-the-whole-edit-drift-push-in-whip-p",
+    "madeOn": "0.27.0 probe, this task's build",
+    "kind": "after",
+    "notes": "Four set_camera calls: the first hold drifts, 3.9 to 4.1 s whips left across the cut smeared by the shutter, then the camera orbits the turned orange card and pushes in."
+  },
+  {
+    "file": "2026-12-06-camera-moves-the-same-edit-with-a-still-camera.mp4",
+    "title": "Camera moves: the same edit with a still camera",
+    "added": "2026-12-06T10:33:20.088Z",
+    "task": "a-camera-for-the-whole-edit-drift-push-in-whip-p",
+    "madeOn": "0.27.0 probe, this task's build",
+    "kind": "before",
+    "notes": "Two cards either side of a cut at 4 s, the camera never moves: the hold sits dead still and the cut is a hard cut."
+  },
+  {
     "file": "2026-12-06-reference-page-beside-photonz-office-and-keyboard.mp4",
     "title": "Reference page beside Photonz: Office and Keyboard",
     "added": "2026-12-06T08:16:33.876Z",

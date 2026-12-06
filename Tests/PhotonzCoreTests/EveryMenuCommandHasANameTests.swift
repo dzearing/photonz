@@ -168,6 +168,8 @@ struct EveryMenuCommandHasANameTests {
     // MARK: The lists
 
     static let leftOut: [String: String] = [
+        "viewMenuRows: move.title":
+            "a camera move keyed at the playhead; set_camera move writes the same keys at any moment",
         "tutorialMenu: row.title":
             "starts a guided tutorial, which is for a person learning the app",
         "openRecentMenu: title":

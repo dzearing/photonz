@@ -769,17 +769,18 @@ enum MotionEntry {
     static func suffix(_ property: MotionProperty) -> String? {
         switch property {
         case .rotation, .shadowDirection, .rotationX, .rotationY, .cameraPerspective,
-             .lightAngle, .lightAltitude: "°"
+             .cameraRoll, .cameraTip, .cameraSwing, .lightAngle, .lightAltitude: "°"
         case .lightSoftness, .lightStrength, .lightWindow, .lightShimmer, .lightBounce, .lightHaze: "%"
         case .scale, .opacity, .shadowOpacity, .glowOpacity,
              .cropLeft, .cropTop, .cropRight, .cropBottom,
-             .backgroundZoom, .trimStart, .trimEnd, .gradeSaturation, .gradientShift, .pathStart: "%"
+             .backgroundZoom, .trimStart, .trimEnd, .gradeSaturation, .gradientShift, .pathStart, .cameraZoom: "%"
         // The app's ONE word for a length (`DocumentUnit`), not a second one
         // of this panel's own: a thickness on a motion row and a thickness in
         // Appearance are the same distance.
         case .strokeWidth, .blur, .cornerRadius, .shadow, .shadowDistance, .glow, .borderWidth, .textSize,
-             .backgroundBlur, .depth, .pivotDepth, .cameraDepth, .cameraX, .cameraY:
+             .backgroundBlur, .depth, .pivotDepth, .cameraDepth, .cameraX, .cameraY, .cameraFocus:
             DocumentUnit.word
+        case .cameraBlur: nil
         case .position, .color, .shadowColor, .glowColor, .borderColor, .tracking, .fontWeight, .fontStretch, .lineHeight,
              .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast: nil
         }

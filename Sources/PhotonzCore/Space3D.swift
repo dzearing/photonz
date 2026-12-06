@@ -162,9 +162,26 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     /// Moving the camera right moves the picture left.
     public var x: Double
     public var y: Double
+    /// How far the lens zooms, as a percent: 100 leaves the picture its size.
+    /// A zoom grows the frame about its middle without changing the
+    /// perspective, where a push in (`depth`) brings the camera nearer.
+    public var zoom: Double
+    /// How far the camera rolls about the way it looks, in degrees.
+    public var roll: Double
+    /// How far it tips over the point it looks at, in degrees: positive looks
+    /// down from above.
+    public var tip: Double
+    /// How far it swings round the point it looks at, in degrees: positive
+    /// goes round to the right. An orbit is this keyed.
+    public var swing: Double
     /// Blur by distance from a depth that stays sharp, where it is on. Nil is
     /// everything sharp, which is every camera until somebody asks.
     public var focus: CameraFocus?
+    /// How much of each frame the shutter is open while the camera moves, in
+    /// degrees (`MotionBlurEffect.shutterAngle`): a fast camera move smears
+    /// the picture along the way it went, the way film does. Nil is the
+    /// film standard of 180; nought turns it off.
+    public var shutterAngle: Double?
     /// The camera's keys, read with the same machinery as a layer's: the
     /// properties are the four camera ones (`MotionProperty.cameraProperties`),
     /// on the document's own clock.
@@ -178,24 +195,43 @@ public struct SceneCamera: Hashable, Codable, Sendable {
 
     public static let `default` = SceneCamera()
 
+    /// The shutter a camera move smears under when nobody has said: film's
+    /// 180 degrees, half of every frame.
+    public static let standardShutterAngle: Double = 180
+
     public init(perspective: Double = SceneCamera.defaultPerspective, depth: Double = 0,
-                x: Double = 0, y: Double = 0, focus: CameraFocus? = nil,
-                motions: [LayerMotion]? = nil) {
+                x: Double = 0, y: Double = 0, zoom: Double = 100, roll: Double = 0,
+                tip: Double = 0, swing: Double = 0, focus: CameraFocus? = nil,
+                shutterAngle: Double? = nil, motions: [LayerMotion]? = nil) {
         self.perspective = perspective
         self.depth = depth
         self.x = x
         self.y = y
+        self.zoom = zoom
+        self.roll = roll
+        self.tip = tip
+        self.swing = swing
         self.focus = focus
+        self.shutterAngle = shutterAngle
         self.motions = motions
     }
 
     /// Whether the camera sees the canvas exactly as it is: not moved, not
-    /// pushed. The perspective does not matter to that, because the canvas
-    /// plane is where the perspective is measured from.
-    public var leavesTheCanvasAlone: Bool { depth == 0 && x == 0 && y == 0 }
+    /// pushed, not zoomed or turned. The perspective does not matter to that,
+    /// because the canvas plane is where the perspective is measured from.
+    public var leavesTheCanvasAlone: Bool {
+        depth == 0 && x == 0 && y == 0 && zoom == 100 && roll == 0 && tip == 0 && swing == 0
+    }
+
+    /// How long the shutter is open over a camera move, in milliseconds of a
+    /// movie frame; nought where it is off.
+    public var shutterMS: Double {
+        let angle = min(max(shutterAngle ?? Self.standardShutterAngle, 0), MotionBlurEffect.angleRange.upperBound)
+        return MotionBlurEffect.frameMS * angle / 360
+    }
 
     private enum CodingKeys: String, CodingKey {
-        case perspective, depth, x, y, focus, motions
+        case perspective, depth, x, y, zoom, roll, tip, swing, focus, shutterAngle, motions
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -204,7 +240,12 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         if depth != 0 { try c.encode(depth, forKey: .depth) }
         if x != 0 { try c.encode(x, forKey: .x) }
         if y != 0 { try c.encode(y, forKey: .y) }
+        if zoom != 100 { try c.encode(zoom, forKey: .zoom) }
+        if roll != 0 { try c.encode(roll, forKey: .roll) }
+        if tip != 0 { try c.encode(tip, forKey: .tip) }
+        if swing != 0 { try c.encode(swing, forKey: .swing) }
         try c.encodeIfPresent(focus, forKey: .focus)
+        try c.encodeIfPresent(shutterAngle, forKey: .shutterAngle)
         if let motions, !motions.isEmpty { try c.encode(motions, forKey: .motions) }
     }
 
@@ -218,7 +259,12 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         depth = try number(.depth, 0)
         x = try number(.x, 0)
         y = try number(.y, 0)
+        zoom = try number(.zoom, 100)
+        roll = try number(.roll, 0)
+        tip = try number(.tip, 0)
+        swing = try number(.swing, 0)
         focus = try c.decodeIfPresent(CameraFocus.self, forKey: .focus)
+        shutterAngle = try c.decodeIfPresent(Double.self, forKey: .shutterAngle).flatMap { $0.isFinite ? $0 : nil }
         motions = try c.decodeIfPresent([LayerMotion].self, forKey: .motions)
     }
 
@@ -230,9 +276,21 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         case .cameraDepth: .number(depth)
         case .cameraX: .number(x)
         case .cameraY: .number(y)
+        case .cameraZoom: .number(zoom)
+        case .cameraRoll: .number(roll)
+        case .cameraTip: .number(tip)
+        case .cameraSwing: .number(swing)
+        case .cameraFocus: .number(focus?.depth ?? 0)
+        case .cameraBlur: .number(focus?.amount ?? 0)
         default: nil
         }
     }
+
+    /// The least a zoom may be, as a percent: under it the picture is a dot.
+    public static let narrowestZoom: Double = 5
+    /// The furthest the camera may tip or swing round, in degrees: past side
+    /// on the canvas is seen edge first and then from behind.
+    public static let widestTurn: Double = 85
 
     /// The camera wearing `value` for `property`.
     public func applying(_ value: MotionValue, for property: MotionProperty) -> SceneCamera {
@@ -243,8 +301,19 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         case .cameraDepth: moved.depth = number
         case .cameraX: moved.x = number
         case .cameraY: moved.y = number
+        case .cameraZoom: moved.zoom = max(number, Self.narrowestZoom)
+        case .cameraRoll: moved.roll = number
+        case .cameraTip: moved.tip = min(max(number, -Self.widestTurn), Self.widestTurn)
+        case .cameraSwing: moved.swing = min(max(number, -Self.widestTurn), Self.widestTurn)
+        case .cameraFocus:
+            moved.focus = CameraFocus(depth: number, amount: focus?.amount ?? 0)
+        case .cameraBlur:
+            moved.focus = CameraFocus(depth: focus?.depth ?? 0, amount: max(number, 0))
         default: break
         }
+        // Depth of field that blurs nothing and holds the canvas sharp is no
+        // depth of field, and writes none.
+        if let held = moved.focus, held.amount == 0, held.depth == 0 { moved.focus = nil }
         return moved
     }
 
@@ -401,6 +470,12 @@ public struct Projection3D: Hashable, Sendable {
     public var eyeDistance: Double
     /// The camera's own move: across, and pushed in.
     public var offset: Point3D
+    /// How the camera is turned (tip, swing and roll), as the turn it puts on
+    /// the world about the point it looks at: the canvas's middle moved by
+    /// the camera's slide, on the canvas plane. Nil is looking straight in.
+    public var turn: Matrix3?
+    /// The lens's zoom as a factor: 1 leaves the picture its size.
+    public var zoom: Double
 
     /// Nothing nearer the eye than this is drawn. A layer that has come right
     /// up to the camera would otherwise fill the frame with one pixel of it.
@@ -416,13 +491,44 @@ public struct Projection3D: Hashable, Sendable {
             eyeDistance = .infinity
         }
         offset = Point3D(x: camera.x, y: camera.y, z: camera.depth)
+        zoom = camera.zoom.isFinite ? max(camera.zoom, SceneCamera.narrowestZoom) / 100 : 1
+        turn = Self.turn(tip: camera.tip, swing: camera.swing, roll: camera.roll)
+    }
+
+    /// The turn a camera tipped, swung and rolled puts on the world: the
+    /// inverse of its own, so a camera that swings round to the right sees
+    /// the canvas's right edge come nearer. Nil when it is not turned.
+    static func turn(tip: Double, swing: Double, roll: Double) -> Matrix3? {
+        guard tip != 0 || swing != 0 || roll != 0, tip.isFinite, swing.isFinite, roll.isFinite else { return nil }
+        // The world turns the other way to the camera. Swinging the camera
+        // round to the right brings the canvas's right edge nearer (+z),
+        // which is the world turned about the upright by minus the swing;
+        // tipping it to look down from above brings the top edge nearer. A
+        // roll is named for what the picture does: positive turns it
+        // clockwise on the screen.
+        let a = -tip * .pi / 180
+        let b = -swing * .pi / 180
+        let c = roll * .pi / 180
+        let rx = Matrix3(1, 0, 0,
+                         0, cos(a), -sin(a),
+                         0, sin(a), cos(a))
+        let ry = Matrix3(cos(b), 0, sin(b),
+                         0, 1, 0,
+                         -sin(b), 0, cos(b))
+        // y down on the canvas, so a positive angle here is clockwise on screen.
+        let rz = Matrix3(cos(c), -sin(c), 0,
+                         sin(c), cos(c), 0,
+                         0, 0, 1)
+        return rz * rx * ry
     }
 
     /// Whether it has perspective at all.
     public var hasPerspective: Bool { eyeDistance.isFinite }
 
     /// Whether a flat, unturned layer comes out exactly where it is stored.
-    public var leavesTheCanvasAlone: Bool { offset.x == 0 && offset.y == 0 && offset.z == 0 }
+    public var leavesTheCanvasAlone: Bool {
+        offset.x == 0 && offset.y == 0 && offset.z == 0 && turn == nil && zoom == 1
+    }
 
     /// The same perspective with the camera put back where it started: what
     /// the layers INSIDE a flattened group are seen through, so the camera's
@@ -430,22 +536,44 @@ public struct Projection3D: Hashable, Sendable {
     public var unmoved: Projection3D {
         var copy = self
         copy.offset = Point3D(x: 0, y: 0, z: 0)
+        copy.turn = nil
+        copy.zoom = 1
         return copy
     }
 
     /// Where a point in space lands on the canvas, or nil when it is level
     /// with the eye or behind it.
     public func project(_ p: Point3D) -> CGPoint? {
-        let dx = p.x - Double(centre.x) - offset.x
-        let dy = p.y - Double(centre.y) - offset.y
+        var dx = p.x - Double(centre.x) - offset.x
+        var dy = p.y - Double(centre.y) - offset.y
+        var z = p.z
+        if let turn {
+            // Turned about the point the camera looks at, on the canvas plane.
+            let turned = turn.apply(Point3D(x: dx, y: dy, z: z))
+            dx = turned.x
+            dy = turned.y
+            z = turned.z
+        }
         guard hasPerspective else {
-            return CGPoint(x: Double(centre.x) + dx, y: Double(centre.y) + dy)
+            return CGPoint(x: Double(centre.x) + dx * zoom, y: Double(centre.y) + dy * zoom)
         }
         let eye = eyeDistance - offset.z
-        let away = eye - p.z
+        let away = eye - z
         guard away >= Self.nearest, away.isFinite else { return nil }
-        let factor = eyeDistance / away
+        let factor = eyeDistance / away * zoom
         return CGPoint(x: Double(centre.x) + dx * factor, y: Double(centre.y) + dy * factor)
+    }
+
+    /// How far from the eye a point in space is, along the way the camera
+    /// looks; nil without perspective. What a 3D model's own camera is
+    /// placed by (`ModelLayer`).
+    public func distance(to p: Point3D) -> Double? {
+        guard hasPerspective else { return nil }
+        var z = p.z
+        if let turn {
+            z = turn.apply(Point3D(x: p.x - Double(centre.x) - offset.x, y: p.y - Double(centre.y) - offset.y, z: z)).z
+        }
+        return eyeDistance - offset.z - z
     }
 }
 
