@@ -40,12 +40,20 @@ public struct AgentExtrudeCall: Hashable, Sendable {
     public var depth: Double?
     public var bevel: Double?
     public var finish: ExtrusionFinish?
+    public var edge: ExtrusionEdge?
+    /// A whole look in one word: its finish, with the depth and chamfer that
+    /// finish takes for these letters (`Extrusion.look`). Depth, bevel, finish
+    /// and edge said beside it win over the look's own.
+    public var look: ExtrusionFinish?
 
-    public init(layer: String, depth: Double? = nil, bevel: Double? = nil, finish: ExtrusionFinish? = nil) {
+    public init(layer: String, depth: Double? = nil, bevel: Double? = nil, finish: ExtrusionFinish? = nil,
+                edge: ExtrusionEdge? = nil, look: ExtrusionFinish? = nil) {
         self.layer = layer
         self.depth = depth
         self.bevel = bevel
         self.finish = finish
+        self.edge = edge
+        self.look = look
     }
 }
 
@@ -63,11 +71,13 @@ extension PhotonzDocument {
             extrude(id, nil)
             return .success(())
         }
-        let start = layer.extrusion ?? Extrusion.standard(for: layer.frame.size)
+        let start = call.look.map { Extrusion.look($0, letterHeight: layer.extrusionLetterHeight) }
+            ?? layer.extrusion ?? Extrusion.standard(for: layer)
         let depth = call.depth ?? start.depth
         // A bevel kept from before shrinks with a shallower block.
         let bevel = call.bevel ?? min(start.bevel, depth / 2)
-        extrude(id, Extrusion(depth: depth, bevel: bevel, finish: call.finish ?? start.finish))
+        extrude(id, Extrusion(depth: depth, bevel: bevel, finish: call.finish ?? start.finish,
+                              edge: call.edge ?? start.edge))
         return .success(())
     }
 
@@ -123,13 +133,15 @@ extension AgentTools {
 
     static let extrudeTool = AgentTool(
         name: "extrude",
-        description: "Push words, a shape, a path or a still picture (a logo on a clear background) back into a solid block, like Photoshop's New 3D Extrusion: lit by the scene light (set_light), turned with set_layer's tip and swing, casting its shadow. The layer stays editable. Leave out what should stay as it is; depth 0 makes it flat again. One undo step.",
+        description: "Push words, a shape, a path or a still picture back into a solid, lit by the scene light (set_light), turned with set_layer's tip and swing. Words keep their font's letter shapes. Use 3D type rarely: most launch film end cards are a flat wordmark. When you do, pick a look on one solid colour, never a gradient, and let light and a slow turn do the work. depth 0 or look flat makes it flat again.",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "The layer's id from read_document."],
-            "depth": ["type": "number", "description": "How far the block goes back, in points. About a third of the layer's height when first extruded; 0 makes it flat again."],
-            "bevel": ["type": "number", "description": "How far the rounded edge reaches into the front and back, in points, at most half the depth."],
-            "finish": ["type": "string", "enum": .array(ExtrusionFinish.allCases.map { .string($0.rawValue) }), "description": "matte, gloss (a clear coat over the colour) or metal (the colour as metal)."],
+            "look": ["type": "string", "enum": .array((ExtrusionFinish.looks.map(\.rawValue) + ["flat"]).map { .string($0) }), "description": "A whole look sized to the letters: satin (the standard, a soft sheen with a thin chamfer catching one line of light), brushed (the colour as brushed metal), glass (clear, tinted by the colour), graphite (a dark block, the face keeps its colour) or flat (no 3D)."],
+            "depth": ["type": "number", "description": "How far the block goes back, in points. A look sets about a sixth of the letters' height; 0 makes it flat again."],
+            "bevel": ["type": "number", "description": "How far the edge reaches into the front and back, in points, at most half the depth. A look sets about 3 percent of the letters' height: a line, not a pillow."],
+            "edge": ["type": "string", "enum": .array(ExtrusionEdge.allCases.map { .string($0.rawValue) }), "description": "chamfer (a flat 45 degree cut, the standard) or round."],
+            "finish": ["type": "string", "enum": .array(ExtrusionFinish.allCases.map { .string($0.rawValue) }), "description": "The surface alone: satin, brushed, glass, graphite, matte, gloss (a clear coat, rarely right for type) or metal (polished)."],
         ], required: ["layer"]))
 
     static let modelToolNames: Set<String> = Set((modelTools + [extrudeTool]).map(\.name))
@@ -146,15 +158,34 @@ extension AgentTools {
             if let depth, depth < 0 || !depth.isFinite { return fail("depth is 0 or more points.") }
             let bevel = args["bevel"]?.doubleValue
             if let bevel, bevel < 0 || !bevel.isFinite { return fail("bevel is 0 or more points.") }
+            let finishes = ExtrusionFinish.allCases.map(\.rawValue).joined(separator: ", ")
             var finish: ExtrusionFinish?
             if let said = args["finish"]?.stringValue {
                 guard let known = ExtrusionFinish(rawValue: said.lowercased()) else {
-                    return fail("finish is matte, gloss or metal, not \(said).")
+                    return fail("finish is one of \(finishes), not \(said).")
                 }
                 finish = known
             }
+            var edge: ExtrusionEdge?
+            if let said = args["edge"]?.stringValue {
+                guard let known = ExtrusionEdge(rawValue: said.lowercased()) else {
+                    return fail("edge is chamfer or round, not \(said).")
+                }
+                edge = known
+            }
+            var look: ExtrusionFinish?
+            if let said = args["look"]?.stringValue?.lowercased() {
+                if said == "flat" {
+                    return .success(.extrude(document: document, call: AgentExtrudeCall(layer: layer, depth: 0)))
+                }
+                guard let known = ExtrusionFinish(rawValue: said), ExtrusionFinish.looks.contains(known) else {
+                    let looks = (ExtrusionFinish.looks.map(\.rawValue) + ["flat"]).joined(separator: ", ")
+                    return fail("look is one of \(looks), not \(said).")
+                }
+                look = known
+            }
             return .success(.extrude(document: document, call: AgentExtrudeCall(
-                layer: layer, depth: depth, bevel: bevel, finish: finish)))
+                layer: layer, depth: depth, bevel: bevel, finish: finish, edge: edge, look: look)))
         case "add_model":
             let path = (args["path"]?.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !path.isEmpty else { return fail("say path: the model file's full path on this Mac.") }
@@ -208,6 +239,7 @@ extension AgentDocumentRead {
         public var depth: Double
         public var bevel: Double
         public var finish: String
+        public var edge: String?
         public var tip: Double?
         public var swing: Double?
     }
@@ -219,7 +251,7 @@ extension AgentDocumentRead {
             return tidy(value)
         }
         return SolidRead(depth: tidy(extrusion.depth), bevel: tidy(extrusion.bevel), finish: extrusion.finish.rawValue,
-                         tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY))
+                         edge: extrusion.edge.rawValue, tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY))
     }
 
     public static func model(of layer: PhotonzCore.Layer) -> ModelRead? {

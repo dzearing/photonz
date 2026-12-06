@@ -90,19 +90,32 @@ private struct ExtrusionRows: View {
             length("Bevel", extrusion.bevel, floor: 0, ceiling: CGFloat(extrusion.depth / 2), step: 1) { value in
                 editorState.changeExtrusion(of: layer) { $0.bevel = value }
             }
-            .panelHelp("How far the rounded edge reaches into the front and back.")
+            .panelHelp("How far the edge reaches into the front and back.")
             VideoKit.DropdownRow(
-                label: "Finish", value: extrusion.finish.title,
-                choices: ExtrusionFinish.allCases.map { finish in
-                    .item(finish.title, isOn: finish == extrusion.finish) {
-                        editorState.changeExtrusion(of: layer) { $0.finish = finish }
+                label: "Edge", value: extrusion.edge.title,
+                choices: ExtrusionEdge.allCases.map { edge in
+                    .item(edge.title, isOn: edge == extrusion.edge) {
+                        editorState.changeExtrusion(of: layer) { $0.edge = edge }
                     }
                 })
+            .playtestField("Model Edge")
+            .panelHelp("A chamfer catches one crisp line of light; round, a soft band.")
+            // The four restrained looks first; the older three below a line.
+            let older = ExtrusionFinish.allCases.filter { !ExtrusionFinish.looks.contains($0) }
+            VideoKit.DropdownRow(
+                label: "Finish", value: extrusion.finish.title,
+                choices: (ExtrusionFinish.looks.map { finishItem($0) } + [.divider] + older.map { finishItem($0) }))
             .playtestField("Model Finish")
             .panelHelp("How the surface catches the light.")
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
+    }
+
+    private func finishItem(_ finish: ExtrusionFinish) -> VideoKit.Choice {
+        .item(finish.title, isOn: finish == extrusion.finish) {
+            editorState.changeExtrusion(of: layer) { $0.finish = finish }
+        }
     }
 
     private func length(_ title: String, _ value: Double, floor: CGFloat, ceiling: CGFloat, step: Double,

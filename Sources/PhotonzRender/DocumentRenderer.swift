@@ -718,7 +718,7 @@ public final class DocumentRenderer: @unchecked Sendable {
             let scale = SolidShape.traceScale(for: boxInPoints)
             let alone = PhotonzDocument(canvasSize: boxInPoints, layers: [flat])
             guard let picture = Self.flatRenderer.render(alone, store: store, scale: scale) else { return nil }
-            return SolidShape.trace(picture, size: boxInPoints, extrusion: extrusion, stamp: stamp)
+            return SolidShape.make(for: flat, picture: picture, size: boxInPoints, extrusion: extrusion, stamp: stamp)
         }
         return drawn.map { ($0, room) }
     }

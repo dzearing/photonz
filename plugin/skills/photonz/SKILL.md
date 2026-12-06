@@ -368,10 +368,12 @@ for these, each a technique that works on any footage:
    `surface` (from read_document's `model.surfaces`) and `show` (a clip's id)
    plays a recording on its screen. Only use models the person has the right to.
    Words, a shape or a logo on a clear background become a real block with
-   `extrude` (`depth` and `bevel` in points, `finish` matte, gloss or metal; it
-   turns a little and the light comes on; `depth` 0 makes it flat again): the
-   words stay editable and turn with `set_layer` like a model. Worth it for a
-   headline or a logo that should read as an object, not for every card.
+   `extrude`: `look` satin (the standard), brushed, glass or graphite sizes the
+   depth and a thin chamfer to the letters in one call; `depth`, `bevel`, `edge`
+   (chamfer or round) and `finish` adjust it; `look` flat or `depth` 0 makes it
+   flat again. Words keep their font's exact letter shapes, stay editable and
+   turn with `set_layer` like a model. See "3D type, rarely" below before you
+   reach for it.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,
@@ -579,7 +581,37 @@ techniques for any words and any brand, not designs to copy:
   size) draws letters as outlines only: a big hollow word behind or beside a filled
   one, never a whole paragraph.
 - **A ramp, sparingly.** `gradient: ["#...", "#..."]` runs colour through the
-  letters, for a hero line or the end card's name. Plain white or black otherwise.
+  letters, for a hero line. Plain white or black otherwise, and never on 3D type
+  or the end card's name.
+
+#### The end card, and 3D type, rarely
+
+Ninety six launch film end cards were studied for this skill (Google, Nike,
+Spotify, Airbnb, YouTube, Duolingo, Microsoft's product films and more). Not one
+ends on extruded 3D letters. They share a shape:
+- **A small, crisp wordmark** (or the icon beside it), about a quarter of the
+  frame across at the median, centred, on a plain or softly lit backdrop, with
+  at most one short line or address under it. Never a word filling the frame.
+- **One colour.** White, black or the brand's one colour; colourful logos keep
+  their own flat colours. No gradient across the letters, no gloss.
+- **Light and motion do the work.** A slow push in, a light that travels across,
+  a few degrees of turn, the music falling away. The card holds four or five
+  seconds and keeps barely moving.
+
+So the end card is flat by default: `add_text` (or the brand's logo) at about a
+quarter of the width, `reveal` maskReveal, a slow `scale` key of 100 to 104 over
+the hold. Reach for 3D only when the name should read as an object (a product
+launch about craft, a logo held like a badge), and then keep it restrained:
+- `extrude` `look` satin, brushed, glass or graphite on ONE solid colour (a light
+  neutral for satin and brushed, the brand's colour for glass). Never gloss,
+  never a gradient, never a round bevel on a heavy weight: that is the puffy
+  plastic look that reads as amateur.
+- A regular to bold weight, not black: the thin chamfer needs room to catch
+  its line of light.
+- Barely turned: `set_layer` `swing` -14 to -6 and `tip` 4 to 8, settling over
+  the hold rather than flying in from 70 degrees.
+- Let the light sweep: two `set_light` keys over the hold (angle 50 to 140,
+  altitude about 55) run a line of light along the chamfers; that is the move.
 - **The message before the UI.** On a benefit beat, the line stands alone on the
   backdrop for half a second or more before (or after) the screenshot, never small
   under it. Move the type round the frame between beats: top left, centre, beside

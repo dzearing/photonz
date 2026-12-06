@@ -310,6 +310,7 @@ struct AgentReachTests {
         LightInspector.swift › Shadow | set_light.shadowColor
         ModelInspector.swift › Model Surface | set_model.surface
         ModelInspector.swift › Model Shows | set_model.show
+        ModelInspector.swift › Model Edge | extrude.edge
         ModelInspector.swift › Model Finish | extrude.finish
         ModelInspector.swift › Model \\(title) Value | extrude.depth
         MeasureInspector.swift › body: Slider(value: Binding( get: { Double(px) }, set: { edit) | notYet: how a measurement looks (role, unit, line, label)

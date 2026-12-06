@@ -57,6 +57,11 @@ public final class ModelRenderer: @unchecked Sendable {
         /// Every material by the name the file gives it, with the picture it
         /// had before a screen was put on it.
         let materials: [String: [SCNMaterial]]
+        /// How strong the key light is against the scene light's own
+        /// strength: a model file's materials take it whole; an extruded
+        /// word, lit mostly by its softbox room, takes less so its face keeps
+        /// its colour rather than burning to white.
+        var keyScale: CGFloat = 1
         var lastDrawn: Int
 
         init(scene: SCNScene, holder: SCNNode, model: SCNNode, size: SIMD3<Float>, camera: SCNNode,
@@ -306,7 +311,8 @@ public final class ModelRenderer: @unchecked Sendable {
     /// scaled to one unit across `extent`'s widest side, the camera, the key
     /// light and the studio room.
     private func assemble(_ model: SCNNode, extent: SIMD3<Float>, middle: SIMD3<Float>,
-                          device: MTLDevice) -> Loaded? {
+                          device: MTLDevice, room: CGImage? = ModelRenderer.studio,
+                          roomIntensity: CGFloat = 1) -> Loaded? {
         let widest = max(extent.x, extent.y, extent.z)
         guard widest > 0, widest.isFinite else { return nil }
         let scene = SCNScene()
@@ -329,8 +335,8 @@ public final class ModelRenderer: @unchecked Sendable {
         key.light?.castsShadow = true
         key.light?.shadowSampleCount = 8
         scene.rootNode.addChildNode(key)
-        scene.lightingEnvironment.contents = Self.studio
-        scene.lightingEnvironment.intensity = 1
+        scene.lightingEnvironment.contents = room
+        scene.lightingEnvironment.intensity = roomIntensity
 
         var materials: [String: [SCNMaterial]] = [:]
         model.enumerateHierarchy { node, _ in
@@ -396,7 +402,7 @@ public final class ModelRenderer: @unchecked Sendable {
         let direction = SIMD3<Float>(Float(-toward.x), Float(toward.y), Float(-toward.z))
         model.key.simdOrientation = simd_quatf(from: SIMD3<Float>(0, 0, -1), to: simd_normalize(direction))
         guard let key = model.key.light else { return }
-        key.intensity = 600 + 1200 * CGFloat(min(max(light.strength, 0), 1))
+        key.intensity = (600 + 1200 * CGFloat(min(max(light.strength, 0), 1))) * model.keyScale
         key.shadowRadius = 1 + 12 * CGFloat(min(max(light.softness, 0), 1))
         key.shadowColor = CGColor(gray: 0, alpha: 0.35 + 0.5 * CGFloat(min(max(light.strength, 0), 1)))
         key.automaticallyAdjustsShadowProjection = true
@@ -476,6 +482,49 @@ public final class ModelRenderer: @unchecked Sendable {
 
 extension ModelRenderer {
 
+    /// How bright the softbox room is, and how much of the key light a
+    /// solid takes (`Loaded.keyScale`).
+    static let softboxIntensity: CGFloat = 1.5
+    static let solidKeyScale: CGFloat = 0.7
+
+    /// The room an extruded word's reflections come from: a dark studio with
+    /// one wide softbox overhead and a thin strip low on one side. A face
+    /// looking at the camera mirrors the dark wall behind it and stays calm;
+    /// a chamfer cut at 45 degrees on a letter's top mirrors straight up,
+    /// into the softbox, and lights up as one line; a side edge catches the
+    /// strip as a faint rim; a lower edge mirrors the dark floor. A tool, not content: every solid is lit by
+    /// the same room (`3d-words-and-end-cards-that-look-designed-not-li`).
+    static let softboxes: CGImage? = {
+        let width = 512, height = 256
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        // Core Graphics counts up from the bottom: the top rows are the sky.
+        func band(from top: CGFloat, to bottom: CGFloat, gray: CGFloat, soft: CGFloat, x: CGFloat = 0,
+                  width w: CGFloat = 1) {
+            let y0 = CGFloat(height) * (1 - bottom), y1 = CGFloat(height) * (1 - top)
+            let edge = CGColor(gray: 0, alpha: 0), core = CGColor(gray: gray, alpha: 1)
+            guard let gradient = CGGradient(colorsSpace: space, colors: [edge, core, core, edge] as CFArray,
+                                            locations: [0, soft, 1 - soft, 1]) else { return }
+            context.saveGState()
+            context.clip(to: CGRect(x: CGFloat(width) * x, y: y0, width: CGFloat(width) * w, height: y1 - y0))
+            context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: y0), end: CGPoint(x: 0, y: y1), options: [])
+            context.restoreGState()
+        }
+        context.setFillColor(CGColor(gray: 0.045, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        // The floor, a shade darker.
+        context.setFillColor(CGColor(gray: 0.025, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height / 2))
+        // The wide softbox overhead, from straight up to about 50 degrees
+        // above the horizon (rows 0 to 22 percent from the top).
+        band(from: -0.05, to: 0.22, gray: 1, soft: 0.2)
+        // A thin strip low on one side, for a faint rim.
+        band(from: 0.40, to: 0.46, gray: 0.55, soft: 0.3, x: 0.15, width: 0.2)
+        return context.makeImage()
+    }()
+
     /// A picture of a layer extruded into a solid (`SolidExtruder.swift`),
     /// through the same camera, light and pose as a model file. `build` makes
     /// its shape and is only asked when the layer `id` has none read with
@@ -492,7 +541,9 @@ extension ModelRenderer {
             let size = SIMD3<Float>(Float(shape.size.width), Float(shape.size.height), Float(shape.extrusion.depth))
             lock.lock()
             defer { lock.unlock() }
-            guard let entry = assemble(block, extent: size, middle: .zero, device: device) else { return nil }
+            guard let entry = assemble(block, extent: size, middle: .zero, device: device,
+                                       room: Self.softboxes, roomIntensity: Self.softboxIntensity) else { return nil }
+            entry.keyScale = Self.solidKeyScale
             solids[id] = (stamp, entry)
             return render(entry, shot: shot)
         }

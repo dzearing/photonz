@@ -35,14 +35,47 @@ struct LayerExtrusionTests {
         #expect(Extrusion(depth: 1e9, bevel: 0, finish: .matte).depth == Extrusion.deepest)
     }
 
-    @Test("A new extrusion is about a third as deep as the layer is short, with a small bevel")
+    @Test("A new extrusion is a satin slab with a thin chamfer, sized by the shape's shorter side")
     func standardSize() {
-        let headline = Extrusion.standard(for: CGSize(width: 800, height: 160))
-        #expect(headline.depth == 56)
-        #expect(headline.bevel > 0 && headline.bevel < headline.depth / 4)
-        #expect(headline.finish == .gloss)
+        let shape = Extrusion.standard(for: CGSize(width: 800, height: 160))
+        #expect(shape.depth == 25.5)
+        #expect(shape.bevel == 4.75)
+        #expect(shape.finish == .satin && shape.edge == .chamfer)
         let tiny = Extrusion.standard(for: CGSize(width: 10, height: 4))
-        #expect(tiny.depth >= 2)
+        #expect(tiny.depth >= 1 && tiny.bevel >= 0.25)
+    }
+
+    @Test("Words are sized by their letters, not their box: a cap height of about 0.72 of the size")
+    func wordsSizedByLetters() {
+        var text = TextContent(string: "Launch", fontSize: 200)
+        text.weight = .bold
+        let layer = Layer(name: "Headline", content: .text(text), frame: CGRect(x: 0, y: 0, width: 1400, height: 600))
+        #expect(abs(layer.extrusionLetterHeight - 144) < 1e-9)
+        let look = Extrusion.standard(for: layer)
+        #expect(look == Extrusion.look(.satin, letterHeight: 144))
+        #expect(look.depth == 23 && look.bevel == 4.25)
+    }
+
+    @Test("Each look is a slab with a thin edge: depth at most a quarter, chamfer 1.5 to 5 percent of the letters")
+    func looksAreRestrained() {
+        for finish in ExtrusionFinish.allCases {
+            let look = Extrusion.look(finish, letterHeight: 200)
+            #expect(look.depth / 200 <= 0.25, "\(finish) depth \(look.depth)")
+            #expect(look.bevel / 200 >= 0.015 && look.bevel / 200 <= 0.05, "\(finish) bevel \(look.bevel)")
+            #expect(look.edge == .chamfer && look.finish == finish)
+        }
+        #expect(ExtrusionFinish.looks == [.satin, .brushed, .glass, .graphite])
+        #expect(!ExtrusionFinish.looks.contains(.gloss))
+    }
+
+    @Test("A solid saved before edges were a choice reads back round, as it was drawn; a new one writes its edge")
+    func oldSolidsStayRound() throws {
+        let old = #"{"depth": 60, "bevel": 6, "finish": "gloss"}"#
+        let read = try JSONDecoder().decode(Extrusion.self, from: Data(old.utf8))
+        #expect(read == Extrusion(depth: 60, bevel: 6, finish: .gloss, edge: .round))
+        let fresh = Extrusion(depth: 20, bevel: 1, finish: .glass)
+        #expect(fresh.edge == .chamfer)
+        #expect(try JSONDecoder().decode(Extrusion.self, from: JSONEncoder().encode(fresh)) == fresh)
     }
 
     @Test("Words, shapes, paths and still pictures extrude; clips, models, groups and sound do not")

@@ -278,7 +278,7 @@ enum LayerCommandList {
                     rows.append(.command("Remove 3D Extrusion") { editorState.setExtrusion(nil, on: id) })
                 } else {
                     rows.append(.command("New 3D Extrusion") {
-                        editorState.setExtrusion(Extrusion.standard(for: layer.frame.size), on: id)
+                        editorState.setExtrusion(Extrusion.standard(for: layer), on: id)
                     })
                 }
             }

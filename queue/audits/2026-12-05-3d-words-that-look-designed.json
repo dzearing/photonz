@@ -1,0 +1,33 @@
+{
+  "feature": "3D words that look designed: true letter shapes, a thin chamfer, restrained finishes",
+  "epic": "video-sizzle",
+  "task": "3d-words-and-end-cards-that-look-designed-not-li",
+  "summary": "Extruded words now keep their font's exact letter shapes (no spikes, no soft corners), take a thin chamfer that catches one line of light instead of a puffy round bevel, and come in four restrained finishes: Satin (the new standard), Brushed Metal, Glass and Graphite. The skill now tells agents that end cards are flat by default and how to use 3D rarely.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured offscreen by EndCardTypeTests (take 1's word, 260 pt black weight) and in the probe by Scripts/playtest/extrude-words-walk.json. The study of 96 launch film end cards is queue/audits/2026-12-05-3d-words-study.md; its contact sheets are private (brand marks).",
+  "switched": {},
+  "try": [
+    { "do": "Add a headline with the Text tool, right-click it and choose New 3D Extrusion.", "shot": "2026-12-05-3d-words-1-words-extruded-sc.png" },
+    { "do": "Look at the letter corners and the chamfer on the top edges at 200% zoom: the shapes are the font's, the edge a thin line.", "shot": "2026-12-05-3d-words-take1-vs-satin-1to1.png" },
+    { "do": "In the Model section, open Finish and pick Brushed Metal, then Glass, then Graphite.", "shot": "2026-12-05-3d-words-2-brushed-deeper-sc.png" },
+    { "do": "Open Edge in the Model section and switch between Chamfer and Round." },
+    { "do": "Key the scene light's angle from 50 to 140 over three seconds and play: the line of light runs along the chamfers.", "shot": "2026-12-05-3d-words-looks-sheet.png" },
+    { "do": "Watch the reel '3D words that look designed' on the Reels page: take 1's setup, then each look, then flat." },
+    { "do": "Watch 'Blind end card comparison' on the Reels page and note which card (A to G) reads most designed before reading the key below." }
+  ],
+  "evaluate": [
+    "Does the Satin standard read as a crafted object rather than WordArt?",
+    "Is the line of light on the chamfer visible enough, or too faint at end card size?",
+    "In the blind comparison, did any of the new looks hold up beside the two real end cards, or did the flat wordmark win?",
+    "Should New 3D Extrusion offer the four looks directly in its right-click menu, or is the Finish row enough?"
+  ],
+  "rough": [
+    "Blind comparison key: A brushed metal, B take 1's end card, C satin, D flat wordmark, E a software brand's real end card, F graphite, G a streaming brand's real end card.",
+    "Glass reads as smoked, tinted glass with bright edges, not clear glass: the renderer has no refraction, and its see-through mode showed the block's triangle seams across the letters, so glass is drawn opaque.",
+    "Brushed Metal on a saturated colour (the orange headline in the walk) goes dark copper in the dark studio room, and on a light grey colour it starts dark when the light is low; legible, but darker than the other looks.",
+    "Satin and Graphite look alike on a light neutral colour; Graphite's difference is its dark sides and steel edge, which show most when the block is turned.",
+    "Looks other than Satin take two steps in the app (New 3D Extrusion, then Finish); an agent picks any look in one extrude call with look. Chose the Finish row over a looks submenu because the right-click stays one click for the restrained default.",
+    "Highlight share and saturation did not separate take 1 from the references (their range is wide because of multi-colour logos); the outline, spike, chamfer and depth bars are the ones take 1 fails.",
+    "The light sweep is the scene light keyed with set_light; there is no separate sheen band that travels across a flat face.",
+    "No mock covers the Model section's Edge and Finish rows."
+  ]
+}

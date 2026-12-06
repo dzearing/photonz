@@ -17,53 +17,150 @@ import Foundation
 // geometry written for any particular subject.
 
 /// How a solid's surface catches the light.
+///
+/// The first four are the restrained looks launch films use for type
+/// (`3d-words-and-end-cards-that-look-designed-not-li`): a soft satin, brushed
+/// metal, glass and a dark graphite block whose face keeps its colour. Matte,
+/// gloss and metal are kept for documents made before them; gloss is the
+/// clear-coated plastic the study found nowhere in 96 launch film end cards.
 public enum ExtrusionFinish: String, CaseIterable, Hashable, Codable, Sendable {
+    /// A soft sheen, no clear coat: anodised, painted metal. The standard.
+    case satin
+    /// The colour as metal, brushed: soft reflections, a crisp edge.
+    case brushed
+    /// Clear, tinted by the colour, its edges catching the light.
+    case glass
+    /// A dark block whose face keeps the words' colour, its chamfer a line
+    /// of light.
+    case graphite
     /// Soft, no shine: painted plastic, card.
     case matte
     /// A clear coat over the colour: the shine of a glossy logo.
     case gloss
-    /// The colour as metal: brushed gold, chrome when it is light.
+    /// The colour as metal: polished gold, chrome when it is light.
     case metal
 
     /// As the panel and an agent say it.
     public var title: String {
         switch self {
+        case .satin: "Satin"
+        case .brushed: "Brushed Metal"
+        case .glass: "Glass"
+        case .graphite: "Graphite"
         case .matte: "Matte"
         case .gloss: "Gloss"
         case .metal: "Metal"
         }
     }
 
-    /// How rough the surface is, 0 a mirror and 1 chalk.
+    /// How rough the face is, 0 a mirror and 1 chalk.
     public var roughness: Double {
         switch self {
+        case .satin: 0.5
+        case .brushed: 0.6
+        case .glass: 0.06
+        case .graphite: 0.45
         case .matte: 0.85
         case .gloss: 0.22
         case .metal: 0.3
         }
     }
 
+    /// How rough the bevel or chamfer is. A restrained finish polishes its
+    /// edge harder than its face, so the edge catches one line of light while
+    /// the face stays calm, the way a machined edge does.
+    public var edgeRoughness: Double {
+        switch self {
+        case .satin, .graphite: 0.16
+        case .brushed: 0.14
+        case .glass: 0.04
+        case .matte, .gloss, .metal: roughness
+        }
+    }
+
     /// Whether the surface is metal (its colour tints its reflections).
-    public var isMetal: Bool { self == .metal }
+    public var isMetal: Bool { self == .metal || self == .brushed }
+
+    /// The looks a person or an agent picks from first, in order; the older
+    /// three still read and still draw.
+    public static let looks: [ExtrusionFinish] = [.satin, .brushed, .glass, .graphite]
+
+    /// How deep a block of this finish is, as a share of its letters' height
+    /// (a cap's height), and how far its chamfer reaches. Set from the study
+    /// of launch film type and product shots: a slab, not a brick, with an
+    /// edge that is a line, not a pillow (`queue/audits/2026-12-05-3d-words-study.md`).
+    public var depthShare: Double {
+        switch self {
+        case .glass: 0.22
+        case .brushed, .metal: 0.14
+        case .satin, .graphite, .matte, .gloss: 0.16
+        }
+    }
+
+    public var chamferShare: Double {
+        switch self {
+        case .glass: 0.04
+        case .brushed, .metal: 0.025
+        case .satin, .graphite, .matte, .gloss: 0.03
+        }
+    }
+}
+
+/// The shape of a solid's edge where the face meets the side.
+public enum ExtrusionEdge: String, CaseIterable, Hashable, Codable, Sendable {
+    /// A flat cut at 45 degrees: one crisp line of light. The standard.
+    case chamfer
+    /// A quarter round: a soft band of light.
+    case round
+
+    public var title: String {
+        switch self {
+        case .chamfer: "Chamfer"
+        case .round: "Round"
+        }
+    }
 }
 
 /// What makes a layer a solid: how far it is pushed back, how much of its
-/// edge is bevelled, and its finish. Lengths are in the layer's own points.
+/// edge is bevelled and in what shape, and its finish. Lengths are in the
+/// layer's own points.
 public struct Extrusion: Hashable, Codable, Sendable {
     /// How deep the block is, front face to back.
     public var depth: Double
-    /// How far the bevel rounds into each edge, front and back. Never more
+    /// How far the bevel reaches into each edge, front and back. Never more
     /// than half the depth, or the two bevels would meet.
     public var bevel: Double
     public var finish: ExtrusionFinish
+    /// The bevel's shape. Documents from before it was a choice read as
+    /// round, which is how they were drawn.
+    public var edge: ExtrusionEdge
 
     public static let deepest: Double = 4000
 
-    public init(depth: Double, bevel: Double, finish: ExtrusionFinish) {
+    public init(depth: Double, bevel: Double, finish: ExtrusionFinish, edge: ExtrusionEdge = .chamfer) {
         let d = depth.isFinite ? min(max(depth, 1), Self.deepest) : 1
         self.depth = d
         self.bevel = bevel.isFinite ? min(max(bevel, 0), d / 2) : 0
         self.finish = finish
+        self.edge = edge
+    }
+
+    private enum CodingKeys: String, CodingKey { case depth, bevel, finish, edge }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(depth: try c.decode(Double.self, forKey: .depth),
+                  bevel: try c.decode(Double.self, forKey: .bevel),
+                  finish: try c.decode(ExtrusionFinish.self, forKey: .finish),
+                  edge: try c.decodeIfPresent(ExtrusionEdge.self, forKey: .edge) ?? .round)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(depth, forKey: .depth)
+        try c.encode(bevel, forKey: .bevel)
+        try c.encode(finish, forKey: .finish)
+        try c.encode(edge, forKey: .edge)
     }
 
     /// The tip and swing a square-on layer is given when it is extruded, so
@@ -72,13 +169,28 @@ public struct Extrusion: Hashable, Codable, Sendable {
     public static let standardTip: Double = 12
     public static let standardSwing: Double = -22
 
-    /// A new extrusion for a layer `size` big: about a third as deep as the
-    /// layer is short, with a small bevel, in gloss.
+    /// A block in `finish` for letters `letterHeight` points tall (a cap's
+    /// height; for a shape, its shorter side): as deep and as chamfered as
+    /// that finish's share of the height, never thinner than a point deep or
+    /// a quarter point of chamfer.
+    public static func look(_ finish: ExtrusionFinish, letterHeight: Double) -> Extrusion {
+        let height = letterHeight.isFinite ? max(letterHeight, 1) : 1
+        let depth = max(1, (height * finish.depthShare * 2).rounded() / 2)
+        let bevel = max(0.25, (height * finish.chamferShare * 4).rounded() / 4)
+        return Extrusion(depth: depth, bevel: bevel, finish: finish, edge: .chamfer)
+    }
+
+    /// A new extrusion for a layer `size` big that is not words: the
+    /// standard satin look, sized by its shorter side.
     public static func standard(for size: CGSize) -> Extrusion {
-        let short = Double(min(size.width, size.height))
-        let depth = max(2, (short * 0.35).rounded())
-        let bevel = max(0.5, (depth * 0.08 * 2).rounded() / 2)
-        return Extrusion(depth: depth, bevel: bevel, finish: .gloss)
+        look(.satin, letterHeight: Double(min(size.width, size.height)))
+    }
+
+    /// A new extrusion for `layer`: words are sized by their letters, not
+    /// their box (a headline's box is mostly air), anything else by its
+    /// shorter side.
+    public static func standard(for layer: Layer) -> Extrusion {
+        look(.satin, letterHeight: layer.extrusionLetterHeight)
     }
 
     // MARK: Room to turn in
@@ -149,6 +261,16 @@ extension Layer {
 
     /// The extrusion this layer is drawn with, nil where it cannot carry one.
     public var drawnExtrusion: Extrusion? { canExtrude ? extrusion : nil }
+
+    /// The height a look's depth and chamfer are measured against: words'
+    /// cap height (about 0.72 of their size in the faces Photonz sets type
+    /// in), anything else its shorter side.
+    public var extrusionLetterHeight: Double {
+        if case .text(let text) = content, text.fontSize > 0 {
+            return Double(text.fontSize) * 0.72
+        }
+        return Double(min(frame.width, frame.height))
+    }
 }
 
 extension PhotonzDocument {

@@ -28,13 +28,40 @@ struct AgentExtrudeTests {
         #expect(try AgentModelTests.refusal("extrude", #"{"depth": 3}"#)?.contains("layer") == true)
         #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "finish": "velvet"}"#)?.contains("matte") == true)
         #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "depth": -4}"#) != nil)
+        guard case .extrude(_, let looked) = try AgentModelTests.request("extrude", #"""
+            {"layer": "A", "look": "brushed", "edge": "round"}
+            """#).get() else { Issue.record("not extrude"); return }
+        #expect(looked.look == .brushed && looked.edge == .round && looked.depth == nil)
+        guard case .extrude(_, let flat) = try AgentModelTests.request("extrude", #"{"layer": "A", "look": "flat"}"#).get()
+        else { Issue.record("not extrude"); return }
+        #expect(flat.depth == 0)
+        #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "look": "gloss"}"#)?.contains("satin") == true)
+        #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "edge": "ogee"}"#)?.contains("chamfer") == true)
+    }
+
+    @Test("A look sets the finish and the depth and chamfer that finish takes for these letters, in one call")
+    func looks() throws {
+        var (doc, words, _) = Self.document()
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, look: .glass)).get()
+        let letters = words.extrusionLetterHeight
+        #expect(doc.layer(id: words.id)?.extrusion == Extrusion.look(.glass, letterHeight: letters))
+        // A look over an extruded layer replaces its depth and edge too.
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, depth: 300, bevel: 40, edge: .round)).get()
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, look: .graphite)).get()
+        #expect(doc.layer(id: words.id)?.extrusion == Extrusion.look(.graphite, letterHeight: letters))
+        // What is said beside a look wins.
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, depth: 30, look: .satin)).get()
+        let said = try #require(doc.layer(id: words.id)?.extrusion)
+        #expect(said.depth == 30 && said.finish == .satin && said.edge == .chamfer)
+        let read = AgentDocumentRead.make(doc, context: AgentModelTests.context)
+        #expect(read.layers.first { $0.id == words.id.uuidString }?.solid?.edge == "chamfer")
     }
 
     @Test("extrude makes words a solid, changes only what it is told, and depth 0 makes them flat again")
     func extrudesAndFlattens() throws {
         var (doc, words, _) = Self.document()
         _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString)).get()
-        let standard = Extrusion.standard(for: words.frame.size)
+        let standard = Extrusion.standard(for: words)
         #expect(doc.layer(id: words.id)?.extrusion == standard)
         #expect(doc.light != nil)
 

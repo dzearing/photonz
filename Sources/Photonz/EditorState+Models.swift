@@ -119,7 +119,7 @@ extension EditorState {
     /// its size, turned a little if it was square on, the scene lit.
     func extrudeSelectedLayer() {
         guard let layer = extrudableSelection, layer.extrusion == nil else { return }
-        setExtrusion(Extrusion.standard(for: layer.frame.size), on: layer.id)
+        setExtrusion(Extrusion.standard(for: layer), on: layer.id)
     }
 
     /// Layer > Remove 3D Extrusion: flat again, its turn left as it was.
@@ -139,7 +139,8 @@ extension EditorState {
     func changeExtrusion(of id: UUID, _ change: (inout Extrusion) -> Void) {
         guard let layer = document?.layer(id: id), var extrusion = layer.extrusion else { return }
         change(&extrusion)
-        let settled = Extrusion(depth: extrusion.depth, bevel: extrusion.bevel, finish: extrusion.finish)
+        let settled = Extrusion(depth: extrusion.depth, bevel: extrusion.bevel, finish: extrusion.finish,
+                                edge: extrusion.edge)
         guard settled != layer.extrusion else { return }
         perform { doc in doc.updateLayer(id: id) { $0.extrusion = settled } }
     }
