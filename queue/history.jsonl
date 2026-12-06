@@ -21930,3 +21930,12 @@
 {"t":"2026-12-06T08:56:56.421Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-06T08:57:47.257Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-06T08:57:47.330Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 4 (glass window and strip, two timeline shots, no level slam, no blanks, 4K) scored 3.4 of the 3.5 bar, so not posted; depth, set by light and clean UI still at 3 (see log)"}
+{"t":"2026-12-06T08:58:30.964Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
+{"t":"2026-12-06T09:11:06.382Z","ev":"task_note","id":"a-4k-export-never-shows-the-same-frame-twice-in"}
+{"t":"2026-12-06T09:11:06.456Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-06T09:11:06.530Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
+{"t":"2026-12-06T09:11:06.602Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T09:11:06.674Z","ev":"task_resequenced","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","from":90,"to":9.5}
+{"t":"2026-12-06T09:11:06.747Z","ev":"task_resequenced","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":110,"to":9.6}
+{"t":"2026-12-06T09:11:21.390Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-06T09:11:21.464Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 5 (depth of field, light through the glass, a focus pool on each hero) reached about 3.6 of the 3.5 bar, not past it by a margin, so not posted; waits on keyable focus and light shafts (see log)"}
