@@ -439,6 +439,9 @@ public enum DocumentMovieWriter {
                     buffer = fresh
                     lastBuffer = fresh
                 } else if let lastBuffer {
+                    // The file holds the frame before for one frame: a
+                    // stutter, so say where, for whoever goes looking.
+                    NSLog("Export: the frame at \(ms) ms could not be drawn; the one before it is held")
                     buffer = lastBuffer
                 } else {
                     continue

@@ -1442,9 +1442,11 @@ public final class DocumentRenderer: @unchecked Sendable {
         let destination = CIRenderDestination(pixelBuffer: buffer)
         destination.colorSpace = Self.srgb
         destination.alphaMode = .none
-        guard let task = try? context.startTask(toRender: picture.cropped(to: target), to: destination)
+        // A frame Core Image will not draw says so, rather than leaving the
+        // buffer holding whatever it held and calling that the frame.
+        guard let task = try? context.startTask(toRender: picture.cropped(to: target), to: destination),
+              (try? task.waitUntilCompleted()) != nil
         else { return false }
-        _ = try? task.waitUntilCompleted()
         return true
     }
 
@@ -1906,7 +1908,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         // space or the camera has moved: after its 2D turn, before its shadow,
         // so the shadow falls from the card the camera sees.
         if let space {
-            guard let placed = placedInSpace(image, space, canvasHeight: height,
+            guard let placed = placedInSpace(image, space, canvas: document.canvasSize,
                                              fadesEdges: true) else { return nil }
             image = slabbed(placed, layer: layer, space: space, canvasHeight: height, in: document)
         }
@@ -2818,7 +2820,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         // falls from the turned card rather than turning with it, the same
         // bargain the 2D turn strikes (`Space3D.swift`).
         if let space, !facesCamera {
-            guard let placed = placedInSpace(image, space, canvasHeight: document.canvasSize.height,
+            guard let placed = placedInSpace(image, space, canvas: document.canvasSize,
                                              fadesEdges: !isPhoto) else { return nil }
             image = slabbed(placed, layer: layer, space: space, canvasHeight: document.canvasSize.height,
                             in: document)
@@ -4258,6 +4260,28 @@ public final class DocumentRenderer: @unchecked Sendable {
         return seen
     }
 
+    /// Whether a card whose corners the camera puts at `corners` comes
+    /// anywhere near a picture of `canvas`: within twice the picture's longer
+    /// side of it on every side. Nothing further off is brought into view by
+    /// the turn of a group about a point on the picture or by a shadow.
+    ///
+    /// Its smear is not asked: a card this far off is one nearly up against
+    /// the camera, and the moments of its shutter fold its quad back over the
+    /// picture at a few hundredths of its width, which is the very warp Core
+    /// Image refused the frame for (the reel's opening at 2.433 s).
+    static func landsNearThePicture(_ corners: [CGPoint], canvas: CGSize) -> Bool {
+        guard canvas.width > 0, canvas.height > 0, !corners.isEmpty,
+              corners.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) else { return true }
+        let margin = 2 * max(canvas.width, canvas.height)
+        let near = CGRect(origin: .zero, size: canvas).insetBy(dx: -margin, dy: -margin)
+        let xs = corners.map(\.x), ys = corners.map(\.y)
+        guard let minX = xs.min(), let maxX = xs.max(), let minY = ys.min(), let maxY = ys.max()
+        else { return true }
+        // Overlap by hand: a card seen exactly edge on is a line, and an empty
+        // rectangle never "intersects" anything.
+        return minX <= near.maxX && maxX >= near.minX && minY <= near.maxY && maxY >= near.minY
+    }
+
     /// A layer's finished picture, placed on the canvas (Core Image's y-up
     /// space), carried into space: blurred by its distance from the focus,
     /// then warped so each corner of the picture lands where the camera sees
@@ -4267,8 +4291,9 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// A flat card seen in perspective is exactly a plane-to-plane map, so
     /// four corners decide every pixel of it and one perspective warp is the
     /// whole of the drawing: no slicing, no approximation.
-    private func placedInSpace(_ image: CIImage, _ space: SpacePlacement, canvasHeight: CGFloat,
+    private func placedInSpace(_ image: CIImage, _ space: SpacePlacement, canvas: CGSize,
                                fadesEdges: Bool) -> CIImage? {
+        let canvasHeight = canvas.height
         guard let front = Space3D.quad(of: space.box, through: space.turn, space.projection) else { return nil }
         if !space.drawsBackFace, !Space3D.facesViewer(front) { return nil }
         var picture = image
@@ -4291,6 +4316,20 @@ public final class DocumentRenderer: @unchecked Sendable {
               let topRight = landed(extent.maxX, extent.maxY),
               let bottomRight = landed(extent.maxX, extent.minY),
               let bottomLeft = landed(extent.minX, extent.minY) else { return nil }
+        // A card nearly edge on to the camera lands its corners hundreds of
+        // thousands of pixels away, and Core Image, asked to warp it, can
+        // refuse the WHOLE frame ("memory requirement too big") rather than
+        // the card: the export then wrote the frame before again, a stutter
+        // in the middle of a move (the Photonz reel's opening at 2.43 s,
+        // task a-4k-export-never-shows-the-same-frame-twice-in). All four
+        // corners in front of the camera make the card exactly the quad they
+        // draw, so one that lands wholly clear of the picture shows nothing
+        // and is left out. The margin is generous, so a turn of the group
+        // holding it or its shadow never brings back a card dropped here.
+        if !Self.landsNearThePicture([topLeft, topRight, bottomRight, bottomLeft].map(\.cgPointValue),
+                                     canvas: canvas) {
+            return nil
+        }
         let warp = CIFilter.perspectiveTransform()
         warp.inputImage = picture
         warp.topLeft = topLeft.cgPointValue

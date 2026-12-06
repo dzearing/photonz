@@ -1,0 +1,27 @@
+{
+  "feature": "A 4K export never holds a frame in the middle of a move",
+  "epic": "video-sizzle",
+  "summary": "The Photonz reel opening exported at 4K no longer stops for a frame at 2.43 s and then jumps two steps. It now moves as evenly as the 1080p export.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. The edit is ~/Movies/Photonz Sizzle Masters/photonz-reel-4/opening.photonz (open a copy). Measured on the probe with a walk that writes the opening at 4K, High, and with ffmpeg reading the mean difference between frames at 160x90 grey.",
+  "switched": {},
+  "try": [
+    { "do": "Open a copy of opening.photonz from the photonz-reel-4 folder with File > Open.", "shot": "2026-12-06-4k-export-stutter-before-sheet.png" },
+    { "do": "File > Export, MP4, Size 4K, Quality High, and save it.", "shot": "2026-12-06-4k-export-stutter-after-sheet.png" },
+    { "do": "Play the file and watch the move around 2.4 s: it should glide with no hitch." },
+    { "do": "Compare it with opening-glass-2160p30.mp4 in the same folder, which has the hitch, on the Reels page (before and after, quarter speed)." }
+  ],
+  "evaluate": [
+    "Does the move around 2.4 s look as smooth in the new 4K file as in the 1080p one?",
+    "Do you see anything missing or popping in the frames around 2.4 s compared with 1080p?",
+    "Is the reel worth re-exporting at 4K now, so the shipped file is clean?"
+  ],
+  "rough": [
+    "Numbers: the old 4K file read 72:0.27 73:0.01 74:0.51 (a repeat, then a double step); the new one reads 72:0.27 73:0.27 74:0.27, and no frame in its 302 is held mid-move. The 1080p file reads the same as the new one.",
+    "watch_video on the take 5 reel (1.5 to 4 s) said '1 held frame mid-move (a stutter): 2.43 s' with its old opening clip, and no hitch with the new one.",
+    "Cause: some turned pieces in that moment sit almost up against the camera, so their corners land hundreds of thousands of pixels off the picture. Core Image then refused to draw the whole frame and the export repeated the one before. Such pieces are now left out, since nothing of them is on the picture. The same moments at 1080p are pixel for pixel what they were.",
+    "1080p was not safe either: frames at 2.435 and 2.437 s were refused at 1080p too. The 1080p export just never landed on them.",
+    "The reel files already written (take 4 and take 5 at 4K) still carry the hitch until they are exported again; noted on the-photonz-reel-the-app-builds-itself-out-of-fl.",
+    "One frame of this opening (1.8 s) needs about 24 GB and 11 s at 4K, before and after this fix; filed as one-frame-of-the-reel-opening-at-4k-draws-withou.",
+    "The two contact sheets look alike to the eye because the move at 2.4 s is a slow drift; the difference numbers above are the proof. No mock covers export pacing."
+  ]
+}

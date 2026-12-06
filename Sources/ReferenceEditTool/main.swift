@@ -5,7 +5,7 @@
 //
 //   swift run ReferenceEditTool 6|20|60 [--folder <dir>] [--seed <n>] [--sheet <png>]
 //   swift run ReferenceEditTool wide-50|wide-100 [--folder <dir>]
-//   swift run ReferenceEditTool pace <project.photonz> <fromS> <toS> [fps] [--laps <n>]
+//   swift run ReferenceEditTool pace <project.photonz> <fromS> <toS> [fps] [--laps <n>] [--width <px>] [--dump <dir>]
 //
 // The wide edits are tall rather than long: that many tracks, twice as many
 // clips, up to ten recordings at one moment (`ReferenceEdit.buildWide`).
@@ -22,6 +22,7 @@ import PhotonzCore
 import PhotonzMedia
 import PhotonzRender
 import CoreText
+import CoreImage
 
 var arguments = Array(CommandLine.arguments.dropFirst())
 
@@ -54,8 +55,9 @@ if arguments.first == "envelope", arguments.count >= 3 {
 // `pace <package> <fromS> <toS> [fps] [--laps <n>]`: draws every frame of a
 // stretch of a project into a 1080p movie buffer the way an MP4 export does,
 // through one renderer, and prints each frame's lap, index, moment (ms), draw
-// time (ms) and seconds since the start. A second lap draws the same frames
-// again after the first, so a pace that builds up over an export shows as
+// time (ms), seconds since the start, and 1 or 0 for whether it was drawn
+// (`--width <px>` for another size, `--dump <dir>` for each frame as a PNG). A
+// second lap draws the same frames again after the first, so a pace that builds up over an export shows as
 // lap 2 drawing slower than lap 1 (task
 // an-edit-with-lit-props-exports-at-an-even-pace-f: the take 2 reel went from
 // half a second a frame to five, 12 seconds in, before the fix).
@@ -69,22 +71,45 @@ if arguments.first == "pace", arguments.count >= 4,
     do { document = try PackageIO.read(from: URL(fileURLWithPath: arguments[1]), into: store) } catch {
         FileHandle.standardError.write(Data("could not read: \(error)\n".utf8)); exit(1)
     }
+    let width = arguments.firstIndex(of: "--width").flatMap { index in
+        index + 1 < arguments.count ? Int(arguments[index + 1]) : nil } ?? 1920
+    let dump = arguments.firstIndex(of: "--dump").flatMap { index in
+        index + 1 < arguments.count ? arguments[index + 1] : nil }
     let renderer = DocumentRenderer()
+    guard document.canvasSize.width > 0 else { exit(1) }
+    let height = Int((Double(width) * document.canvasSize.height / document.canvasSize.width).rounded())
     var buffer: CVPixelBuffer?
-    CVPixelBufferCreate(nil, 1920, 1080, kCVPixelFormatType_32BGRA,
+    CVPixelBufferCreate(nil, width, height, kCVPixelFormatType_32BGRA,
                         [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &buffer)
-    guard let buffer, document.canvasSize.width > 0 else { exit(1) }
-    let scale = 1920 / document.canvasSize.width
+    guard let buffer else { exit(1) }
+    let scale = CGFloat(width) / document.canvasSize.width
     let start = Date()
     for lap in 1...max(1, laps) {
         var index = 0
         var ms = Int(from * 1000)
         while ms < Int(to * 1000) {
             let began = Date()
-            renderer.render(document.drawn(atTimeMS: ms), store: store, scale: scale, into: buffer)
-            print(String(format: "%d %5d %6d %7.1f %7.1f", lap, index, ms,
-                         Date().timeIntervalSince(began) * 1000, Date().timeIntervalSince(start)))
+            // In a pool of its own, as an export's frame is: without it every
+            // frame's Core Image objects lived to the end of the run, and four
+            // seconds at 4K passed 24 GB.
+            let drawn = autoreleasepool {
+                renderer.render(document.drawn(atTimeMS: ms), store: store, scale: scale, into: buffer)
+            }
+            // The last column says whether the frame was drawn at all (0: Core
+            // Image refused it, and an export would hold the frame before).
+            print(String(format: "%d %5d %6d %7.1f %7.1f %d", lap, index, ms,
+                         Date().timeIntervalSince(began) * 1000, Date().timeIntervalSince(start), drawn ? 1 : 0))
             fflush(stdout)
+            // `--dump <dir>`: each frame as a PNG, to compare frames by eye or
+            // by difference (task a-4k-export-never-shows-the-same-frame-twice-in).
+            if let dump {
+                let picture = CIImage(cvPixelBuffer: buffer)
+                let url = URL(fileURLWithPath: dump).appendingPathComponent(
+                    String(format: "%d-%05d.png", lap, ms))
+                try? CIContext().writePNGRepresentation(
+                    of: picture, to: url, format: .RGBA8,
+                    colorSpace: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB())
+            }
             index += 1
             ms = Int(from * 1000 + Double(index) * 1000 / fps)
         }

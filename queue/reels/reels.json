@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-06-4k-opening-1-9-to-3-1-s-at-quarter-speed-after.mp4",
+    "title": "4K opening, 1.9 to 3.1 s at quarter speed, after",
+    "added": "2026-12-06T14:53:01.764Z",
+    "task": "a-4k-export-never-shows-the-same-frame-twice-in",
+    "madeOn": "main e5fcc27f1 plus this fix, Photonz Probe",
+    "kind": "after",
+    "notes": "The same stretch moves one even step a frame through 2.43 s"
+  },
+  {
+    "file": "2026-12-06-4k-opening-1-9-to-3-1-s-at-quarter-speed-before.mp4",
+    "title": "4K opening, 1.9 to 3.1 s at quarter speed, before",
+    "added": "2026-12-06T14:53:01.712Z",
+    "task": "a-4k-export-never-shows-the-same-frame-twice-in",
+    "madeOn": "main 560231061, Photonz Probe",
+    "kind": "before",
+    "notes": "At 2.43 s the picture stops for one frame and then jumps two steps"
+  },
+  {
     "file": "2026-12-06-lens-glow-after-bloom-40-and-halation-25.mp4",
     "title": "Lens glow: after, bloom 40 and halation 25",
     "added": "2026-12-06T12:27:50.916Z",
