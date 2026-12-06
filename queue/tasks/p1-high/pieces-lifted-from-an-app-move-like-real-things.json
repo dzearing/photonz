@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T20:58:43.777Z",
-  "updated": "2026-12-06T08:28:24.041Z",
+  "updated": "2026-12-06T14:22:18.505Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Asked for 2026-12-02 after the user called the reference reel 'absolutely beautiful' and asked for the whole lift and mock ability natively. The reference was built as an HTML/CSS 3D page rendered in Chrome (plugin/skills/photonz/demo-reel/reel-example.html has every motion as code, with its timings in beats). Lighting and real shadows are photonz-renders-a-lit-scene-one-light-real-shado; cutting the pieces is take-an-app-s-screen-apart-into-clean-pieces-tha.",
@@ -110,6 +110,10 @@
     {
       "t": "2026-12-06T08:28:24.039Z",
       "note": "Nine named moves for a piece (Deal, Drawer, Hinge, Flip, Press, Extrude, Fly To, Spring Open, Lift) from the Move row under Add Key and the move_piece agent tool, on the music's beats. Landing rule: 0 of 1840 frames behind the surface. A pointer's click starts a move: move_piece click for an agent, and now the Move row's Click switch for a person. Reference scenes rebuilt in 10 calls and 0 keys, against 18 calls and 58 keys before. Reel beside the reference page's own motion code on the Reels page. Verified: PieceMove tests, full suite green, walk a-piece-swings-open-on-the-beat-walk ok at Next defaults with 4 real captures. Audit queue/audits/2026-12-06-pieces-move-like-real-things.json."
+    },
+    {
+      "t": "2026-12-06T14:22:18.504Z",
+      "note": "USER NOTE on Reel \"Reference page beside Photonz: Office and Keyboard\": the “after” keyboard highlighting is super weird, because it doesn’t quickly highlight a few or all of the keys in a staggered way - it picks a couple random keys to highlight, sometimes just highlihgting the modifier of a shortcut. Feels so unnatural and weird, not really a rendering issue but a prompting concern. Animations should make sense, have some logical purpose, and not highlight random things but be intentional on the goal."
     }
   ],
   "started": "2026-12-06T07:55:51.575Z",
