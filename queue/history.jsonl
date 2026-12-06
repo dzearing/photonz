@@ -22123,3 +22123,16 @@
 {"t":"2026-12-06T21:00:34.244Z","ev":"task_walks","id":"depth-of-field-softens-a-turned-window-toward-it","walks":["depth-of-field-across-a-turned-window-walk"]}
 {"t":"2026-12-06T21:02:37.811Z","ev":"task_note","id":"depth-of-field-softens-a-turned-window-toward-it"}
 {"t":"2026-12-06T21:13:25.187Z","ev":"task_done","id":"depth-of-field-softens-a-turned-window-toward-it","from":"in_progress","note":"Shipped in 86d6dbb00. A turned layer is now soft by the depth of each point (FocusField + DepthOfFieldBlur, masked variable blur); square-on layers keep the old gaussian; pieces on a card carried into space blur once. read_document lists focusDepth (the drawn depth: the reel's Box 28 keys 43.1, is drawn at 138.6, matching the measured sharpest focus of 140) and set_camera takes focusOn. Verified: DepthOfFieldRenderTests (30-degree window, focus line sharpness > 0.8, far quarter under half of it at 1x and 2x; a rack moves the sharp line one way with no jump), DepthOfFieldTests, AgentSceneLightTests; walk depth-of-field-across-a-turned-window-walk at Next defaults, real capture in the audit. Before/after reels on the Reels page. Perf: 1080p lit reel scene median 37.6 ms before, 39.2 ms after."}
+{"t":"2026-12-06T21:14:22.333Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high"}
+{"t":"2026-12-06T21:15:08.670Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-06T22:15:38.579Z","ev":"task_created","id":"two-agents-making-a-video-at-the-same-moment-eac","priority":"p1-high","title":"Two agents making a video at the same moment each get their own document"}
+{"t":"2026-12-06T22:15:45.120Z","ev":"task_note","id":"find-out-why-open-videos-vanished-from-the-probe"}
+{"t":"2026-12-06T22:15:45.191Z","ev":"task_note","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee"}
+{"t":"2026-12-06T22:22:57.985Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-06T22:22:58.058Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-06T22:22:58.146Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-06T22:22:58.221Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-06T22:22:58.294Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-06T22:22:58.369Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-06T22:22:58.443Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-06T22:22:58.517Z","ev":"task_pending","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":"in_progress","note":"Second held-out eval run: variety bar met (0.50, was 0.80), craft bar not (blind judge 1.85 to 2.88 against 3.5, no better than the first eval). Skill reworded where it taught the shared end card and coloured word; waits on the new_video id race and the trim fix before a third eval."}
