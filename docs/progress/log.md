@@ -24104,3 +24104,10 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Reproduced the user's report: on a chip with a marker (Warning here), the empty caption field drew its hint and parked its caret 7.4 points in, on the icon. The empty branch of `layoutCaptionEditor` used the bare padding and a hint width without the marker's room. `CaptionMetrics` now owns `draftInset`, `hintPillSize`, `markerBox` and `nextLetterX` (`Tests/PhotonzRenderTests/CaptionMarkerDraftTests.swift`).
 - Second cause found while measuring: AppKit rounds `textContainerOrigin` down to a whole view point, so typed words sat up to a point left of the committed label. The caption field overrides it to its exact inset.
 - `expectCaption` takes `"caret": "at the next letter"` (within a point of where the committed chip draws the next letter, never inside the marker). `Scripts/playtest/caption-caret-clears-the-marker-walk.json` checks it at 39 points across every marker, four chip styles and two zooms; it failed on the old layout. Audit: `queue/audits/2026-12-05-typing-an-arrow-s-caption-the-caret-and-the-word.json`.
+
+## 2026-12-06 — The music's big moment arrives through a build (the-music-s-big-moment-arrives-through-a-build-n)
+
+- The user's "volume cranked up too abruptly" on the Photonz reel take 1 was the edit's level line (fix1.mjs: -9 dB for the second before 14.5 s, back to +0.5 in 30 ms), not the generated cue (3 LU at the reveal). `watch_video` had rewarded it as a hit.
+- New: `VideoWatch.levelJumps` (`MusicLevelJump.swift`) and a `watch_video` problem line for a level line that turns a layer's every sounding part up 6 dB within 150 ms; skill Sound section says never to fake a hit that way.
+- New: `Scripts/music-model/arrival.py` (+ `test_arrival.py`, `arrival_study.py`). Real drops jump 4 to 40 LU (26 library cues, median 10); generated 1 to 6. Generator unchanged; its hits stand 0 to 3 LU over their build (references 6.5), which is the shape work stopped on 2026-12-04.
+- Listen round "The hit: the music's own, or the volume turned up" posted (append). Next: the user's votes.
