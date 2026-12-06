@@ -1,0 +1,32 @@
+{
+  "id": "the-checks-on-main-pass-again-the-light-shafts-a",
+  "title": "The checks on main pass again: the light shafts and lens glow speed tests are judged against the machine, not a flat 33 ms",
+  "goal": "The automatic checks on main fail on one speed test that holds a cloud test machine to the same fixed time as this Mac. Judge it against how fast the machine running it is, like every other speed test, so main passes and a release can go out.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 0,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-06T14:32:54.632Z",
+  "updated": "2026-12-06T14:32:54.768Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-06: asked to release a new build, then 'yes' to fixing main first and releasing after. The release workflow runs the same tests, so this blocks v0.28.0.\n\nFound: SceneLightPerfTests.swift shaftsAreInsideAFrame and lensGlowIsInsideAFrame each call MachineSpeed.checkFrames(baselineMS: 22) and then ALSO `#expect(median < 33)`, a flat millisecond count that CLAUDE.md forbids ('judged against a ruler taken beside it, never against a flat millisecond count'). Locally the median is about 29 ms. On the GitHub runner it is about 98 ms. Check whether any other test in that file or its neighbours, added in the shafts or bloom commits (2ad3de1d0, e9e3cf1b1), carries the same flat line.",
+  "acceptance": [
+    "Reproduce first: CI run 47645124527 (and the main run on 5a409ac16, 2026-12-06 13:54) failed with SceneLightPerfTests.swift:156 'The same lit frame with light shafts streaming through the pieces keeps 30 fps', median 98.1 ms against 33 ms.",
+    "The flat `#expect(median < 33)` lines at SceneLightPerfTests.swift:156 and :181 are removed. Those tests are already judged by MachineSpeed.checkFrames against the ruler, and the flat lines are what fail on the runner. Any 30 fps promise is expressed through the ruler instead.",
+    "Scripts/test.sh passes locally, and the CI workflow on main ends green on all three slices. The run is linked in the task log.",
+    "Nothing else is loosened: no other budget is raised to get green."
+  ],
+  "log": [
+    {
+      "t": "2026-12-06T14:32:54.634Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-06T14:32:54.767Z",
+      "note": "seq 4100 -> 0"
+    }
+  ]
+}
