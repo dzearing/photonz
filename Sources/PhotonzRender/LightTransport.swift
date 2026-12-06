@@ -1,0 +1,611 @@
+import CoreGraphics
+import CoreText
+import Foundation
+import Metal
+import MetalPerformanceShaders
+import PhotonzCore
+
+/// A scene lit by modelled light (`LitScene`), rendered on the graphics chip:
+/// light travels from the scene's lights through dusty air to real solids and
+/// on to the camera. A beam shows because the haze in it catches light, it
+/// stops where a solid blocks it and leaves a shadow in the air, surfaces it
+/// lands on brighten, bevels gleam, glossy floors reflect it, and dust motes
+/// sparkle only where the beam is. The shader is `LightTransportShaders`.
+///
+/// One per caller, used from one thread at a time; the pipelines are compiled
+/// once when it is made.
+public final class LightTransport {
+
+    /// How hard a frame is worked. The preview is the same picture, coarser:
+    /// one sample per pixel, fewer steps through the air, one bounce.
+    public struct Quality: Hashable, Sendable {
+        public var samples: Int
+        public var airSteps: Int
+        public var bounces: Int
+        /// Samples are run in passes of this many, so a long render never
+        /// holds the graphics chip in one go.
+        public var samplesPerPass: Int
+
+        public init(samples: Int, airSteps: Int, bounces: Int, samplesPerPass: Int = 4) {
+            self.samples = samples
+            self.airSteps = airSteps
+            self.bounces = bounces
+            self.samplesPerPass = samplesPerPass
+        }
+
+        public static let preview = Quality(samples: 4, airSteps: 40, bounces: 1, samplesPerPass: 4)
+        public static let export = Quality(samples: 48, airSteps: 96, bounces: 2, samplesPerPass: 4)
+    }
+
+    public struct Frame {
+        public var image: CGImage
+        /// Graphics-chip time for the frame, in milliseconds.
+        public var gpuMS: Double
+        /// Wall time from asking to having the picture, in milliseconds.
+        public var wallMS: Double
+    }
+
+    private let device: MTLDevice
+    private let queue: MTLCommandQueue
+    private let tracePipe: MTLComputePipelineState
+    private let motesPipe: MTLComputePipelineState
+    private let lensPipe: MTLComputePipelineState
+    private let brightPipe: MTLComputePipelineState
+    private let composePipe: MTLComputePipelineState
+    private let blank: MTLTexture
+    private var fieldCache: [String: TextField] = [:]
+    private var pictureCache: [ObjectIdentifier: MTLTexture] = [:]
+
+    public init?(device: MTLDevice? = MTLCreateSystemDefaultDevice()) {
+        guard let device, let queue = device.makeCommandQueue() else { return nil }
+        let options = MTLCompileOptions()
+        options.mathMode = .fast
+        guard let library = try? device.makeLibrary(source: LightTransportShaders.source, options: options) else {
+            return nil
+        }
+        func pipe(_ name: String) -> MTLComputePipelineState? {
+            guard let fn = library.makeFunction(name: name) else { return nil }
+            return try? device.makeComputePipelineState(function: fn)
+        }
+        guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
+              let b = pipe("bright"), let c = pipe("compose") else { return nil }
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
+                                                            mipmapped: false)
+        desc.usage = .shaderRead
+        guard let blank = device.makeTexture(descriptor: desc) else { return nil }
+        var zero: Float = 0
+        blank.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: &zero, bytesPerRow: 4)
+        self.device = device
+        self.queue = queue
+        self.tracePipe = t
+        self.motesPipe = m
+        self.lensPipe = l
+        self.brightPipe = b
+        self.composePipe = c
+        self.blank = blank
+    }
+
+    // MARK: Packing for the shader
+
+    struct GPUSolid {
+        var r0, r1, r2, pos, half, color, mat, extra: SIMD4<Float>
+    }
+    struct GPULight {
+        var pos, dir, color, extra, u, v: SIMD4<Float>
+    }
+    struct GPUUniforms {
+        var camPos, camF, camR, camU, air, airColor, background, lens: SIMD4<Float>
+        var counts, quality, extra: SIMD4<UInt32>
+        var airLo, airHi: SIMD4<Float>
+    }
+    struct GPUMote { var pos, info: SIMD4<Float> }
+    struct GPUMoteOut { var screen, color: SIMD4<Float> }
+    struct GPULensLight { var screen, color: SIMD4<Float> }
+
+    static func linear(_ c: Vec3) -> SIMD3<Float> {
+        func f(_ v: Double) -> Float {
+            Float(v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4))
+        }
+        return SIMD3(f(c.x), f(c.y), f(c.z))
+    }
+    static func v4(_ v: Vec3, _ w: Double = 0) -> SIMD4<Float> {
+        SIMD4(Float(v.x), Float(v.y), Float(v.z), Float(w))
+    }
+
+    /// The scene's extent, for where dust can float and how far rays go.
+    static func bounds(of scene: LitScene) -> LitBounds {
+        var lo = Vec3(.infinity, .infinity, .infinity), hi = Vec3(-.infinity, -.infinity, -.infinity)
+        func take(_ p: Vec3) {
+            lo = Vec3(min(lo.x, p.x), min(lo.y, p.y), min(lo.z, p.z))
+            hi = Vec3(max(hi.x, p.x), max(hi.y, p.y), max(hi.z, p.z))
+        }
+        for s in scene.solids {
+            let h = halfSize(of: s)
+            for sx in [-1.0, 1] { for sy in [-1.0, 1] { for sz in [-1.0, 1] { take(s.toWorld(Vec3(h.x * sx, h.y * sy, h.z * sz))) } } }
+        }
+        take(scene.camera.position)
+        for l in scene.lights where l.kind != .sun { take(l.position) }
+        if lo.x == .infinity { return LitBounds(min: Vec3(-5, -5, -5), max: Vec3(5, 5, 5)) }
+        return LitBounds(min: lo, max: hi)
+    }
+
+    /// The room the dust floats in: inside the scene's extent and no further
+    /// from the camera than its far wall.
+    static func dustBounds(of scene: LitScene) -> LitBounds {
+        let b = scene.air.room ?? bounds(of: scene)
+        // Dust floats in the room the camera can see, not the far side of
+        // an outdoor sky: kept within 12 m of the camera.
+        let c = scene.camera.position
+        let r = 12.0
+        return LitBounds(min: Vec3(max(b.min.x, c.x - r), max(b.min.y, c.y - r), max(b.min.z, c.z - r)),
+                         max: Vec3(min(b.max.x, c.x + r), min(b.max.y, c.y + r), min(b.max.z, c.z + r)))
+    }
+
+    static func halfSize(of solid: LitSolid) -> Vec3 {
+        switch solid.shape {
+        case let .box(size, _): return size * 0.5
+        case let .extrudedText(text, font, height, depth, bevel):
+            let w = TextField.width(of: text, fontName: font, height: height) + 2 * TextField.pad(height, bevel)
+            return Vec3(w / 2, (height + 2 * TextField.pad(height, bevel)) / 2, depth / 2)
+        }
+    }
+
+    // MARK: Text as a solid
+
+    /// A run of words as a signed distance field on its own plane: negative
+    /// inside the letters, in metres, so the shader can stand them up and
+    /// round their edges over.
+    final class TextField {
+        let texture: MTLTexture
+        let half: Vec3
+
+        static func pad(_ height: Double, _ bevel: Double) -> Double { height * 0.12 + bevel * 2 }
+
+        static func font(_ name: String, height: Double) -> CTFont {
+            CTFontCreateWithName(name as CFString, CGFloat(height), nil)
+        }
+
+        /// The width of the line set so its cap-to-descender height is `height`.
+        static func width(of text: String, fontName: String, height: Double) -> Double {
+            let (line, scale) = Self.line(text, fontName: fontName, height: height)
+            return Double(CTLineGetTypographicBounds(line, nil, nil, nil)) * scale
+        }
+
+        /// The line set at 100 points, and the metres per point that makes
+        /// its ascent plus descent `height`.
+        static func line(_ text: String, fontName: String, height: Double) -> (CTLine, Double) {
+            let font = Self.font(fontName, height: 100)
+            let attr = NSAttributedString(string: text, attributes: [
+                kCTFontAttributeName as NSAttributedString.Key: font,
+                kCTForegroundColorFromContextAttributeName as NSAttributedString.Key: true,
+            ])
+            let line = CTLineCreateWithAttributedString(attr)
+            let tall = Double(CTFontGetAscent(font) + CTFontGetDescent(font))
+            return (line, height / max(tall, 1))
+        }
+
+        init?(text: String, fontName: String, height: Double, depth: Double, bevel: Double, device: MTLDevice) {
+            let pad = Self.pad(height, bevel)
+            let (line, scale) = Self.line(text, fontName: fontName, height: height)
+            let widthM = Double(CTLineGetTypographicBounds(line, nil, nil, nil)) * scale + 2 * pad
+            let heightM = height + 2 * pad
+            let pxPerM = 900 / max(heightM, 1e-3)
+            let w = max(8, Int((widthM * pxPerM).rounded())), h = max(8, Int((heightM * pxPerM).rounded()))
+            guard w * h < 8_000_000 else { return nil }
+            var mask = [UInt8](repeating: 0, count: w * h)
+            let drew: Bool = mask.withUnsafeMutableBytes { raw in
+                guard let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                          bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+                ctx.setFillColor(gray: 1, alpha: 1)
+                let s = pxPerM * scale
+                ctx.translateBy(x: CGFloat(pad * pxPerM), y: CGFloat(pad * pxPerM))
+                ctx.scaleBy(x: CGFloat(s), y: CGFloat(s))
+                let descent = CTFontGetDescent(Self.font(fontName, height: 100))
+                ctx.textPosition = CGPoint(x: 0, y: descent)
+                CTLineDraw(line, ctx)
+                return true
+            }
+            guard drew else { return nil }
+            // A bitmap context's memory runs top row first, as the field does.
+            let mPerPx = Float(1 / pxPerM)
+            let flipped = Self.signedDistance(mask: mask, width: w, height: h).map { $0 * mPerPx }
+            let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: w, height: h,
+                                                                mipmapped: false)
+            desc.usage = .shaderRead
+            guard let tex = device.makeTexture(descriptor: desc) else { return nil }
+            flipped.withUnsafeBytes {
+                if let base = $0.baseAddress {
+                    tex.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: base,
+                                bytesPerRow: w * 4)
+                }
+            }
+            texture = tex
+            half = Vec3(Double(w) / pxPerM / 2, Double(h) / pxPerM / 2, depth / 2)
+        }
+
+        /// Signed Euclidean distance in pixels from each pixel to the edge of
+        /// the shape (mask over half), negative inside.
+        static func signedDistance(mask: [UInt8], width w: Int, height h: Int) -> [Float] {
+            let inside = mask.map { $0 >= 128 }
+            let toInside = edt(inside.map { $0 ? 0 : Float.greatestFiniteMagnitude }, w, h)
+            let toOutside = edt(inside.map { $0 ? Float.greatestFiniteMagnitude : 0 }, w, h)
+            var out = [Float](repeating: 0, count: w * h)
+            for i in 0..<(w * h) {
+                out[i] = inside[i] ? -(toOutside[i].squareRoot() - 0.5) : (toInside[i].squareRoot() - 0.5)
+            }
+            return out
+        }
+
+        /// Squared Euclidean distance transform (Felzenszwalb and Huttenlocher).
+        static func edt(_ grid: [Float], _ w: Int, _ h: Int) -> [Float] {
+            var g = grid
+            let n = max(w, h)
+            var f = [Float](repeating: 0, count: n), d = [Float](repeating: 0, count: n)
+            var v = [Int](repeating: 0, count: n), z = [Float](repeating: 0, count: n + 1)
+            func pass(_ len: Int) {
+                var k = 0
+                v[0] = 0; z[0] = -.greatestFiniteMagnitude; z[1] = .greatestFiniteMagnitude
+                if len > 1 {
+                    for q in 1..<len {
+                        var s: Float
+                        repeat {
+                            let p = v[k]
+                            s = ((f[q] + Float(q * q)) - (f[p] + Float(p * p))) / Float(2 * q - 2 * p)
+                            if s <= z[k] { k -= 1 } else { break }
+                        } while k >= 0
+                        k += 1
+                        v[k] = q; z[k] = s; z[k + 1] = .greatestFiniteMagnitude
+                    }
+                }
+                k = 0
+                for q in 0..<len {
+                    while z[k + 1] < Float(q) { k += 1 }
+                    let p = v[k]
+                    d[q] = Float((q - p) * (q - p)) + f[p]
+                }
+            }
+            for x in 0..<w {
+                for y in 0..<h { f[y] = min(g[y * w + x], 1e20) }
+                pass(h)
+                for y in 0..<h { g[y * w + x] = d[y] }
+            }
+            for y in 0..<h {
+                for x in 0..<w { f[x] = g[y * w + x] }
+                pass(w)
+                for x in 0..<w { g[y * w + x] = d[x] }
+            }
+            return g
+        }
+    }
+
+    private func field(for solid: LitSolid) -> TextField? {
+        guard case let .extrudedText(text, font, height, depth, bevel) = solid.shape else { return nil }
+        let key = "\(text)|\(font)|\(height)|\(depth)|\(bevel)"
+        if let hit = fieldCache[key] { return hit }
+        guard let made = TextField(text: text, fontName: font, height: height, depth: depth, bevel: bevel,
+                                   device: device) else { return nil }
+        if fieldCache.count > 8 { fieldCache.removeAll() }
+        fieldCache[key] = made
+        return made
+    }
+
+    private func pictureTexture(_ image: CGImage) -> MTLTexture? {
+        let key = ObjectIdentifier(image)
+        if let hit = pictureCache[key] { return hit }
+        let w = image.width, h = image.height
+        guard w > 0, h > 0 else { return nil }
+        var bytes = [UInt8](repeating: 0, count: w * h * 4)
+        let ok: Bool = bytes.withUnsafeMutableBytes { raw in
+            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                  let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w * 4, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard ok else { return nil }
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: w, height: h,
+                                                            mipmapped: false)
+        desc.usage = .shaderRead
+        guard let tex = device.makeTexture(descriptor: desc) else { return nil }
+        bytes.withUnsafeBytes {
+            if let base = $0.baseAddress {
+                tex.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: base, bytesPerRow: w * 4)
+            }
+        }
+        if pictureCache.count > 8 { pictureCache.removeAll() }
+        pictureCache[key] = tex
+        return tex
+    }
+
+    // MARK: Render
+
+    /// Renders `scene` at `size` pixels. `pictures` are the images solids
+    /// name for their front faces. Nil when the graphics chip cannot.
+    public func render(_ scene: LitScene, size: CGSize, quality: Quality = .preview,
+                       pictures: [String: CGImage] = [:]) -> Frame? {
+        let started = CFAbsoluteTimeGetCurrent()
+        let W = max(Int(size.width.rounded()), 8), H = max(Int(size.height.rounded()), 8)
+        let bounds = Self.bounds(of: scene)
+        let far = max(bounds.size.length * 2, 50)
+
+        // Solids, with their fields and pictures.
+        var fields: [MTLTexture] = []
+        var pics: [MTLTexture] = []
+        var pictureSlots: [String: Int] = [:]
+        var solids: [GPUSolid] = []
+        for solid in scene.solids {
+            let m = solid.material.bounded
+            let (r0, r1, r2) = solid.rotationRows
+            var kind = 0.0, half = Self.halfSize(of: solid), bevel = 0.0, fieldIndex = 0.0
+            switch solid.shape {
+            case let .box(_, b):
+                bevel = min(max(b, 0), min(half.x, min(half.y, half.z)))
+            case let .extrudedText(_, _, _, _, b):
+                guard let f = field(for: solid), fields.count < 4 else { continue }
+                kind = 1
+                half = f.half
+                bevel = min(max(b, 0), half.z * 0.95)
+                fieldIndex = Double(fields.count)
+                fields.append(f.texture)
+            }
+            var pictureIndex = -1.0
+            if let name = solid.pictureName, let image = pictures[name] {
+                if let slot = pictureSlots[name] {
+                    pictureIndex = Double(slot)
+                } else if pics.count < 4, let tex = pictureTexture(image) {
+                    pictureSlots[name] = pics.count
+                    pictureIndex = Double(pics.count)
+                    pics.append(tex)
+                }
+            }
+            let base = Self.linear(m.rgb)
+            // R's rows: the shader's world-to-local sums row_i * d_i, which
+            // is the transpose (the undoing turn), and local-to-world dots
+            // each row with the vector.
+            solids.append(GPUSolid(
+                r0: Self.v4(r0), r1: Self.v4(r1), r2: Self.v4(r2),
+                pos: Self.v4(solid.position, kind), half: Self.v4(half, bevel),
+                color: SIMD4(base.x, base.y, base.z, Float(m.roughness)),
+                mat: SIMD4(Float(m.metalness), Float(m.clearcoat), Float(m.transmission), Float(pictureIndex)),
+                extra: SIMD4(Float(fieldIndex), 0, 0, 0)))
+        }
+
+        var lights: [GPULight] = []
+        for l in scene.lights {
+            let rgb = Self.linear(l.rgb)
+            let kind: Double
+            switch l.kind {
+            case .spot: kind = 0
+            case .omni: kind = 1
+            case .sun: kind = 2
+            case .area: kind = 3
+            }
+            let (outer, inner) = l.coneHalfAngles
+            var dir = l.direction
+            if dir == .zero { dir = Vec3(0, -1, 0) }
+            let radius = l.kind == .sun ? max(l.size, 0.05) / 2 * .pi / 180 : max(l.size, 0.001) / 2
+            var a = dir.cross(Vec3(0, 1, 0)).normalized
+            if a == .zero { a = Vec3(1, 0, 0) }
+            let b = a.cross(dir).normalized
+            let power = Float(max(l.intensity, 0))
+            lights.append(GPULight(
+                pos: Self.v4(l.position, kind), dir: Self.v4(dir, radius),
+                color: SIMD4(rgb.x * power, rgb.y * power, rgb.z * power, Float(cos(outer * .pi / 180))),
+                extra: SIMD4(Float(cos(inner * .pi / 180)), Float(max(l.size, 0.01) / 2), 0, 0),
+                u: Self.v4(a), v: Self.v4(b)))
+        }
+
+        let cam = scene.camera
+        let (f, r, u) = cam.basis
+        let tanHalf = tan(min(max(cam.fieldOfView, 1), 170) * .pi / 360)
+        let focus = (cam.target - cam.position).length
+        let air = scene.air
+        let bg = Self.linear(scene.backgroundRGB)
+        let bgI = Float(max(scene.backgroundIntensity, 0))
+        let lens = scene.lens
+        let exposure = pow(2.0, lens.exposure)
+        // The air fills the room the scene's solids make, no further: a
+        // window looks out on clear sky, not on more haze.
+        let airBox = Self.dustBounds(of: scene)
+        let motes = air.motes(in: airBox, atSeconds: scene.seconds)
+        var uniforms = GPUUniforms(
+            camPos: Self.v4(cam.position, tanHalf),
+            camF: Self.v4(f, Double(W) / Double(H)),
+            camR: Self.v4(r, focus),
+            camU: Self.v4(u, Double(H) * 0.007),
+            air: SIMD4(Float(max(air.density, 0)), Float(min(max(air.forwardScatter, -0.95), 0.95)),
+                       Float(min(max(air.wisps, 0), 1)), Float(scene.seconds)),
+            airColor: { let c = Self.linear(air.rgb); return SIMD4(c.x, c.y, c.z, Float(max(scene.ambient, 0))) }(),
+            background: SIMD4(bg.x * bgI, bg.y * bgI, bg.z * bgI, Float(far)),
+            lens: SIMD4(Float(min(max(lens.bloom, 0), 1)), Float(min(max(lens.flare, 0), 1)), Float(exposure),
+                        quality.samples > 1 ? 12 : 6),
+            counts: SIMD4(UInt32(solids.count), UInt32(lights.count), UInt32(W), UInt32(H)),
+            quality: SIMD4(UInt32(max(quality.samplesPerPass, 1)), UInt32(max(quality.airSteps, 1)),
+                           UInt32(max(quality.bounces, 0)), UInt32(scene.seconds * 60) & 0xFFFF),
+            extra: SIMD4(UInt32(motes.count), 0, 0, 0),
+            airLo: Self.v4(airBox.min), airHi: Self.v4(airBox.max))
+
+        // Buffers (Metal will not bind an empty one).
+        func buffer<T>(_ items: [T], minimumCount: Int = 1) -> MTLBuffer? {
+            let stride = MemoryLayout<T>.stride
+            let length = max(items.count, minimumCount) * stride
+            if items.isEmpty { return device.makeBuffer(length: length, options: .storageModeShared) }
+            return items.withUnsafeBytes { raw in
+                raw.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: length, options: .storageModeShared) }
+            }
+        }
+        guard let solidBuf = buffer(solids), let lightBuf = buffer(lights),
+              let moteIn = buffer(motes.map { GPUMote(pos: Self.v4($0.position, $0.radius),
+                                                       info: SIMD4(Float($0.sheen), 0, 0, 0)) }),
+              let moteOut = device.makeBuffer(length: max(motes.count, 1) * MemoryLayout<GPUMoteOut>.stride,
+                                              options: .storageModePrivate),
+              let moteCount = device.makeBuffer(length: 4, options: .storageModeShared),
+              let lensBuf = device.makeBuffer(length: max(lights.count, 1) * MemoryLayout<GPULensLight>.stride,
+                                              options: .storageModePrivate)
+        else { return nil }
+        memset(moteCount.contents(), 0, 4)
+
+        func texture(_ format: MTLPixelFormat, _ w: Int, _ h: Int, _ usage: MTLTextureUsage) -> MTLTexture? {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false)
+            d.usage = usage
+            d.storageMode = .private
+            return device.makeTexture(descriptor: d)
+        }
+        let bw = max(W / 4, 1), bh = max(H / 4, 1)
+        guard let accum = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let pass = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let depth = texture(.r32Float, W, H, [.shaderRead, .shaderWrite]),
+              let brightTex = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
+              let bloomA = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
+              let bloomB = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
+              let outTex = { () -> MTLTexture? in
+                  let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: W, height: H,
+                                                                   mipmapped: false)
+                  d.usage = [.shaderWrite, .shaderRead]
+                  d.storageMode = .shared
+                  return device.makeTexture(descriptor: d)
+              }()
+        else { return nil }
+
+        let picArray = (0..<4).map { $0 < pics.count ? pics[$0] : blank }
+        let fieldArray = (0..<4).map { $0 < fields.count ? fields[$0] : blank }
+        func groups(_ pipe: MTLComputePipelineState, _ w: Int, _ h: Int) -> (MTLSize, MTLSize) {
+            let tw = pipe.threadExecutionWidth
+            let th = max(pipe.maxTotalThreadsPerThreadgroup / tw, 1)
+            let per = MTLSize(width: tw, height: min(th, 8), depth: 1)
+            return (MTLSize(width: (w + per.width - 1) / per.width, height: (h + per.height - 1) / per.height, depth: 1), per)
+        }
+
+        var gpuMS = 0.0
+        let passes = max(1, (quality.samples + max(quality.samplesPerPass, 1) - 1) / max(quality.samplesPerPass, 1))
+        // Each pass after the first traces into `pass` and is folded into
+        // the running average in `accum`, one command buffer per pass.
+        for p in 0..<passes {
+            guard let cb = queue.makeCommandBuffer(), let enc = cb.makeComputeCommandEncoder() else { return nil }
+            uniforms.extra.y = UInt32(p * max(quality.samplesPerPass, 1))
+            enc.setComputePipelineState(tracePipe)
+            enc.setTexture(p == 0 ? accum : pass, index: 0)
+            enc.setTexture(depth, index: 1)
+            enc.setTextures(picArray, range: 2..<6)
+            enc.setTextures(fieldArray, range: 6..<10)
+            enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
+            enc.setBuffer(solidBuf, offset: 0, index: 1)
+            enc.setBuffer(lightBuf, offset: 0, index: 2)
+            let (g, per) = groups(tracePipe, W, H)
+            enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
+            enc.endEncoding()
+            if p > 0 { addInto(accum, from: pass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H) }
+            cb.commit()
+            cb.waitUntilCompleted()
+            if cb.status == .error { return nil }
+            gpuMS += (cb.gpuEndTime - cb.gpuStartTime) * 1000
+        }
+
+        guard let cb = queue.makeCommandBuffer(), let enc = cb.makeComputeCommandEncoder() else { return nil }
+        if !motes.isEmpty {
+            enc.setComputePipelineState(motesPipe)
+            enc.setBuffer(moteIn, offset: 0, index: 0)
+            enc.setBuffer(moteOut, offset: 0, index: 1)
+            enc.setBuffer(moteCount, offset: 0, index: 2)
+            enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 3)
+            enc.setBuffer(solidBuf, offset: 0, index: 4)
+            enc.setBuffer(lightBuf, offset: 0, index: 5)
+            enc.setTextures(fieldArray, range: 6..<10)
+            let per = MTLSize(width: motesPipe.threadExecutionWidth, height: 1, depth: 1)
+            enc.dispatchThreadgroups(MTLSize(width: (motes.count + per.width - 1) / per.width, height: 1, depth: 1),
+                                     threadsPerThreadgroup: per)
+        }
+        if !lights.isEmpty {
+            enc.setComputePipelineState(lensPipe)
+            enc.setBuffer(lensBuf, offset: 0, index: 0)
+            enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
+            enc.setBuffer(solidBuf, offset: 0, index: 2)
+            enc.setBuffer(lightBuf, offset: 0, index: 3)
+            enc.setTextures(fieldArray, range: 6..<10)
+            enc.dispatchThreadgroups(MTLSize(width: 1, height: 1, depth: 1),
+                                     threadsPerThreadgroup: MTLSize(width: max(lights.count, 1), height: 1, depth: 1))
+        }
+        enc.setComputePipelineState(brightPipe)
+        enc.setTexture(accum, index: 0)
+        enc.setTexture(brightTex, index: 1)
+        enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
+        let (bg2, bper) = groups(brightPipe, bw, bh)
+        enc.dispatchThreadgroups(bg2, threadsPerThreadgroup: bper)
+        enc.endEncoding()
+        let small = MPSImageGaussianBlur(device: device, sigma: Float(Double(bh) * 0.012 + 0.8))
+        small.edgeMode = .clamp
+        small.encode(commandBuffer: cb, sourceTexture: brightTex, destinationTexture: bloomA)
+        let wide = MPSImageGaussianBlur(device: device, sigma: Float(Double(bh) * 0.06 + 2))
+        wide.edgeMode = .clamp
+        wide.encode(commandBuffer: cb, sourceTexture: brightTex, destinationTexture: bloomB)
+        guard let enc2 = cb.makeComputeCommandEncoder() else { return nil }
+        enc2.setComputePipelineState(composePipe)
+        enc2.setTexture(accum, index: 0)
+        enc2.setTexture(depth, index: 1)
+        enc2.setTexture(bloomA, index: 2)
+        enc2.setTexture(bloomB, index: 3)
+        enc2.setTexture(outTex, index: 4)
+        enc2.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
+        enc2.setBuffer(moteOut, offset: 0, index: 1)
+        enc2.setBuffer(moteCount, offset: 0, index: 2)
+        enc2.setBuffer(lensBuf, offset: 0, index: 3)
+        let (cg, cper) = groups(composePipe, W, H)
+        enc2.dispatchThreadgroups(cg, threadsPerThreadgroup: cper)
+        enc2.endEncoding()
+        cb.commit()
+        cb.waitUntilCompleted()
+        if cb.status == .error { return nil }
+        gpuMS += (cb.gpuEndTime - cb.gpuStartTime) * 1000
+
+        guard let image = Self.image(from: outTex, width: W, height: H) else { return nil }
+        return Frame(image: image, gpuMS: gpuMS, wallMS: (CFAbsoluteTimeGetCurrent() - started) * 1000)
+    }
+
+    // MARK: Averaging passes
+
+    private lazy var averagePipe: MTLComputePipelineState? = {
+        let src = """
+        #include <metal_stdlib>
+        using namespace metal;
+        kernel void average(texture2d<float, access::read_write> acc [[texture(0)]],
+                            texture2d<float, access::read> add [[texture(1)]],
+                            constant float &w [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
+            if (gid.x >= acc.get_width() || gid.y >= acc.get_height()) return;
+            acc.write(mix(acc.read(gid), add.read(gid), w), gid);
+        }
+        """
+        guard let lib = try? device.makeLibrary(source: src, options: nil), let fn = lib.makeFunction(name: "average")
+        else { return nil }
+        return try? device.makeComputePipelineState(function: fn)
+    }()
+
+    private func addInto(_ acc: MTLTexture, from add: MTLTexture, weight: Float, cb: MTLCommandBuffer,
+                         width: Int, height: Int) {
+        guard let pipe = averagePipe, let enc = cb.makeComputeCommandEncoder() else { return }
+        var w = weight
+        enc.setComputePipelineState(pipe)
+        enc.setTexture(acc, index: 0)
+        enc.setTexture(add, index: 1)
+        enc.setBytes(&w, length: 4, index: 0)
+        let per = MTLSize(width: 16, height: 16, depth: 1)
+        enc.dispatchThreadgroups(MTLSize(width: (width + 15) / 16, height: (height + 15) / 16, depth: 1),
+                                 threadsPerThreadgroup: per)
+        enc.endEncoding()
+    }
+
+    static func image(from tex: MTLTexture, width: Int, height: Int) -> CGImage? {
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        bytes.withUnsafeMutableBytes {
+            if let base = $0.baseAddress {
+                tex.getBytes(base, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
+            }
+        }
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                       space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+    }
+}

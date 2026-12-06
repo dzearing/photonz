@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-06-real-light-low-sun-through-a-window-falling-on-the-photonz-a.mp4",
+    "title": "Real light: low sun through a window falling on the Photonz app",
+    "added": "2026-12-06T16:26:10.929Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main after 4fcab4daa, light-transport renderer (test harness, not in the app yet)",
+    "kind": "after",
+    "notes": "Watch the shafts through the glazing bars in the dusty air and the window's patch of sun travelling across the screenshot"
+  },
+  {
+    "file": "2026-12-06-real-light-a-bare-bulb-moving-past-a-bevelled-gold-word.mp4",
+    "title": "Real light: a bare bulb moving past a bevelled gold word",
+    "added": "2026-12-06T16:26:10.873Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main after 4fcab4daa, light-transport renderer (test harness, not in the app yet)",
+    "kind": "after",
+    "notes": "Watch the bevels gleam letter by letter as the bulb passes, the shadow swing round behind the word, and the flare when the bulb is in view"
+  },
+  {
+    "file": "2026-12-06-real-light-a-spotlight-sweeping-across-three-cards-through-d.mp4",
+    "title": "Real light: a spotlight sweeping across three cards through dusty air",
+    "added": "2026-12-06T16:26:10.817Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main after 4fcab4daa, light-transport renderer (test harness, not in the app yet)",
+    "kind": "after",
+    "notes": "Watch the dark gaps each card cuts in the beam, the pool on the floor with the cards' shadows in it, and the glossy floor reflecting both"
+  },
+  {
     "file": "2026-12-06-4k-opening-1-9-to-3-1-s-at-quarter-speed-after.mp4",
     "title": "4K opening, 1.9 to 3.1 s at quarter speed, after",
     "added": "2026-12-06T14:53:01.764Z",

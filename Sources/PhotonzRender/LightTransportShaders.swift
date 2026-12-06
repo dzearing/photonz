@@ -1,0 +1,683 @@
+// The graphics-chip side of the real-light renderer (`LightTransport`),
+// compiled from source when the renderer is first made, so the package needs
+// no Metal compiler at build time.
+//
+// One frame is four passes:
+//   1. `trace`: per pixel, a small path tracer. The camera ray and the first
+//      bounce each march the air between surfaces, gathering light scattered
+//      toward the eye by the haze from every light that can see that point
+//      (a shadow ray per light per step, so a solid in a beam leaves a dark
+//      gap in the haze behind it). Surfaces are lit from samples on each
+//      light (soft shadows from a light's size) with a physically based
+//      surface (GGX specular, a clear coat, metal), and one or two bounces
+//      carry reflections and bounced light.
+//   2. `lightMotes`: every mote of dust is lit by what can see it, and the
+//      lit ones are listed with their place on screen.
+//   3. `lensLights`: where each light is on screen and how much of it the
+//      camera can see, for the flare.
+//   4. `bright` then `compose`: the brightest parts blurred for bloom, then
+//      motes, bloom and flare added, exposed, tone mapped and written out.
+enum LightTransportShaders {
+    static let source = #"""
+#include <metal_stdlib>
+using namespace metal;
+
+struct Solid { float4 r0, r1, r2, pos, half_, color, mat, extra; };
+// pos.w kind (0 box, 1 extruded field) · half_.w bevel · color.w roughness
+// mat: metalness, clearcoat, transmission, picture index (-1 none)
+// extra.x field index
+struct Light { float4 pos, dir, color, extra, u, v; };
+// pos.w kind (0 spot, 1 omni, 2 sun, 3 area) · dir.w radius (metres) or the
+// sun's angular radius (radians) · color.w cos outer · extra.x cos inner,
+// extra.y area half side
+struct Uniforms {
+    float4 camPos;     // w tan(half fov)
+    float4 camF;       // w aspect
+    float4 camR;       // w focus distance
+    float4 camU;       // w bokeh scale (pixels)
+    float4 air;        // density, forward scatter, wisps, seconds
+    float4 airColor;   // rgb, w ambient
+    float4 background; // rgb, w far
+    float4 lens;       // bloom, flare, exposure multiplier, firefly clamp
+    uint4 counts;      // solids, lights, width, height
+    uint4 quality;     // samples, steps, bounces, seed
+    uint4 extra;       // motes, step sample offset, 0, 0
+    float4 airLo;      // the box the air fills
+    float4 airHi;
+};
+struct MoteIn { float4 pos; float4 info; };      // xyz + radius · sheen
+struct MoteOut { float4 screen; float4 color; };  // x, y, radius px, depth · rgb
+struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · rgb
+
+constant float PI = 3.14159265358979;
+constant float EPS = 1e-3;
+
+// MARK: Random
+
+inline uint pcg(uint v) {
+    uint state = v * 747796405u + 2891336453u;
+    uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+    return (word >> 22u) ^ word;
+}
+struct Rng { uint s; };
+inline float rnd(thread Rng &r) { r.s = pcg(r.s); return float(r.s) * (1.0 / 4294967296.0); }
+inline float2 rnd2(thread Rng &r) { return float2(rnd(r), rnd(r)); }
+inline float ign(float2 p) { return fract(52.9829189 * fract(dot(p, float2(0.06711056, 0.00583715)))); }
+
+// MARK: Noise for the haze's wisps
+
+inline float hash3(float3 p) {
+    p = fract(p * 0.3183099 + 0.1); p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+inline float vnoise(float3 x) {
+    float3 i = floor(x); float3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash3(i + float3(0,0,0)), hash3(i + float3(1,0,0)), f.x),
+                   mix(hash3(i + float3(0,1,0)), hash3(i + float3(1,1,0)), f.x), f.y),
+               mix(mix(hash3(i + float3(0,0,1)), hash3(i + float3(1,0,1)), f.x),
+                   mix(hash3(i + float3(0,1,1)), hash3(i + float3(1,1,1)), f.x), f.y), f.z);
+}
+inline float airDensity(float3 p, constant Uniforms &u) {
+    float d = u.air.x;
+    if (u.air.z <= 0) return d;
+    float3 q = p * 1.3 + float3(0.07, 0.025, 0.04) * u.air.w;
+    float n = vnoise(q) * 0.65 + vnoise(q * 2.7 + 11.0) * 0.35;
+    return d * max(0.0, 1.0 + u.air.z * (n - 0.5) * 2.2);
+}
+
+// MARK: Frames
+
+inline float3 toLocal(constant Solid &s, float3 w) {
+    float3 d = w - s.pos.xyz;
+    return s.r0.xyz * d.x + s.r1.xyz * d.y + s.r2.xyz * d.z;
+}
+inline float3 dirToLocal(constant Solid &s, float3 d) { return s.r0.xyz * d.x + s.r1.xyz * d.y + s.r2.xyz * d.z; }
+inline float3 dirToWorld(constant Solid &s, float3 l) { return float3(dot(s.r0.xyz, l), dot(s.r1.xyz, l), dot(s.r2.xyz, l)); }
+
+inline bool slab(float3 o, float3 d, float3 h, thread float &t0, thread float &t1) {
+    float3 sd = select(d, float3(1e-9), abs(d) < 1e-9);
+    float3 inv = 1.0 / sd;
+    float3 ta = (-h - o) * inv, tb = (h - o) * inv;
+    float3 tmin = min(ta, tb), tmax = max(ta, tb);
+    t0 = max(max(tmin.x, tmin.y), tmin.z);
+    t1 = min(min(tmax.x, tmax.y), tmax.z);
+    return t1 >= max(t0, 0.0);
+}
+
+// MARK: Distance to a solid
+
+inline float sdRoundBox(float3 p, float3 b, float r) {
+    float3 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+}
+inline float field2D(texture2d<float> f, float3 p, float3 h) {
+    constexpr sampler s(filter::linear, address::clamp_to_edge);
+    float2 uv = float2(p.x / (2 * h.x) + 0.5, 0.5 - p.y / (2 * h.y));
+    float d = f.sample(s, uv, level(0)).r;
+    float2 out = max(abs(p.xy) - h.xy, 0.0);
+    return d + length(out);
+}
+inline float solidDistance(constant Solid &s, float3 p, array<texture2d<float>, 4> fields) {
+    int kind = int(s.pos.w);
+    float r = s.half_.w;
+    if (kind == 0) return sdRoundBox(p, s.half_.xyz, r);
+    int fi = clamp(int(s.extra.x), 0, 3);
+    float d2 = field2D(fields[fi], p, s.half_.xyz);
+    float2 w = float2(d2 + r, abs(p.z) - s.half_.z + r);
+    return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - r;
+}
+inline float3 solidNormalLocal(constant Solid &s, float3 p, array<texture2d<float>, 4> fields) {
+    int kind = int(s.pos.w);
+    if (kind == 0 && s.half_.w <= 0) {
+        float3 q = abs(p) / max(s.half_.xyz, float3(1e-6));
+        if (q.x >= q.y && q.x >= q.z) return float3(sign(p.x), 0, 0);
+        if (q.y >= q.z) return float3(0, sign(p.y), 0);
+        return float3(0, 0, sign(p.z));
+    }
+    float e = kind == 0 ? max(1e-4, s.half_.w * 0.02) : 1.5e-3;
+    float3 n = float3(solidDistance(s, p + float3(e,0,0), fields) - solidDistance(s, p - float3(e,0,0), fields),
+                      solidDistance(s, p + float3(0,e,0), fields) - solidDistance(s, p - float3(0,e,0), fields),
+                      solidDistance(s, p + float3(0,0,e), fields) - solidDistance(s, p - float3(0,0,e), fields));
+    return normalize(n);
+}
+
+// MARK: Rays against the scene
+
+struct Hit { float t; int id; };
+
+/// Where a ray in a solid's own frame first meets its surface, between t0
+/// and t1 of its bounds, or -1. Starts inside a solid walk out of it.
+inline float marchSolid(constant Solid &s, float3 o, float3 d, float t0, float t1,
+                        array<texture2d<float>, 4> fields, int iters) {
+    float t = max(t0, 0.0);
+    float side = solidDistance(s, o + d * t, fields) < 0 ? -1.0 : 1.0;
+    for (int i = 0; i < iters; i++) {
+        float dist = solidDistance(s, o + d * t, fields) * side;
+        if (dist < 2e-4) return t;
+        t += dist * 0.95;
+        if (t > t1 + 1e-3) return -1;
+    }
+    return -1;
+}
+
+inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
+                          array<texture2d<float>, 4> fields) {
+    Hit h; h.t = tMax; h.id = -1;
+    for (uint i = 0; i < count; i++) {
+        constant Solid &s = solids[i];
+        float3 oL = toLocal(s, o), dL = dirToLocal(s, d);
+        float t0, t1;
+        if (!slab(oL, dL, s.half_.xyz + 1e-4, t0, t1)) continue;
+        if (t0 >= h.t) continue;
+        float t;
+        if (int(s.pos.w) == 0 && s.half_.w <= 0) {
+            t = t0 > EPS ? t0 : t1;
+            if (t <= EPS) continue;
+        } else {
+            t = marchSolid(s, oL, dL, t0, t1, fields, 96);
+            if (t <= EPS) continue;
+        }
+        if (t < h.t) { h.t = t; h.id = int(i); }
+    }
+    return h;
+}
+
+/// How much light gets from `o` along `d` for `tMax`: nothing behind an
+/// opaque solid, tinted through a clear one.
+inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
+                     array<texture2d<float>, 4> fields) {
+    float3 vis = float3(1);
+    for (uint i = 0; i < count; i++) {
+        constant Solid &s = solids[i];
+        float3 oL = toLocal(s, o), dL = dirToLocal(s, d);
+        float t0, t1;
+        if (!slab(oL, dL, s.half_.xyz, t0, t1)) continue;
+        if (t0 > tMax || t1 < EPS) continue;
+        if (int(s.pos.w) != 0) {
+            float t = marchSolid(s, oL, dL, t0, min(t1, tMax), fields, 40);
+            if (t < 0) continue;
+        }
+        float tr = s.mat.z;
+        if (tr <= 0) return float3(0);
+        vis *= s.color.rgb * tr;
+        if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
+    }
+    return vis;
+}
+
+// MARK: Lights
+
+struct LightSample { float3 wi; float dist; float3 li; };
+
+inline float coneFactor(constant Light &l, float3 p) {
+    if (int(l.pos.w) != 0) return 1.0;
+    float c = dot(normalize(p - l.pos.xyz), l.dir.xyz);
+    return smoothstep(l.color.w, l.extra.x, c);
+}
+
+inline float3 orthoA(float3 n) {
+    return abs(n.y) < 0.99 ? normalize(cross(n, float3(0,1,0))) : normalize(cross(n, float3(1,0,0)));
+}
+
+inline LightSample sampleLight(constant Light &l, float3 p, float2 r, float far) {
+    LightSample s;
+    int kind = int(l.pos.w);
+    if (kind == 2) {
+        float3 w = -l.dir.xyz;
+        float3 a = orthoA(w), b = cross(w, a);
+        float ang = l.dir.w * sqrt(r.x), phi = 2 * PI * r.y;
+        s.wi = normalize(w + (a * cos(phi) + b * sin(phi)) * tan(ang));
+        s.dist = far; s.li = l.color.rgb;
+        return s;
+    }
+    float3 c = l.pos.xyz;
+    float3 lp;
+    if (kind == 3) {
+        lp = c + l.u.xyz * ((r.x - 0.5) * 2 * l.extra.y) + l.v.xyz * ((r.y - 0.5) * 2 * l.extra.y);
+    } else {
+        float3 n = normalize(p - c);
+        float3 a = orthoA(n), b = cross(n, a);
+        float rad = l.dir.w * sqrt(r.x), phi = 2 * PI * r.y;
+        lp = c + (a * cos(phi) + b * sin(phi)) * rad;
+    }
+    float3 to = lp - p;
+    float d2 = max(dot(to, to), 1e-6);
+    s.dist = sqrt(d2); s.wi = to / s.dist;
+    float rr = max(l.dir.w, 0.01);
+    float fall = 1.0 / max(d2, rr * rr);
+    if (kind == 3) fall *= max(dot(l.dir.xyz, -s.wi), 0.0);
+    s.li = l.color.rgb * fall * coneFactor(l, p);
+    return s;
+}
+
+// MARK: Surfaces
+
+inline float D_GGX(float nh, float a) { float a2 = a * a; float d = nh * nh * (a2 - 1) + 1; return a2 / (PI * d * d + 1e-7); }
+inline float G_Smith(float nv, float nl, float a) {
+    float k = a * 0.5 + 1e-4;
+    return (nv / (nv * (1 - k) + k)) * (nl / (nl * (1 - k) + k));
+}
+inline float3 F_Schlick(float3 f0, float vh) { return f0 + (1 - f0) * pow(1 - vh, 5.0); }
+constant float COAT_ROUGH = 0.045;
+
+struct Surface { float3 base; float rough; float metal; float coat; float trans; };
+
+inline float3 brdf(float3 n, float3 v, float3 l, Surface m) {
+    float nl = dot(n, l), nv = dot(n, v);
+    if (nl <= 0 || nv <= 0) return float3(0);
+    float3 h = normalize(v + l);
+    float nh = max(dot(n, h), 0.0), vh = max(dot(v, h), 0.0);
+    float a = m.rough * m.rough;
+    float3 f0 = mix(float3(0.04), m.base, m.metal);
+    float3 F = F_Schlick(f0, vh);
+    float3 spec = D_GGX(nh, a) * G_Smith(nv, nl, a) * F / (4 * nl * nv + 1e-6);
+    float3 diff = (1 - F) * (1 - m.metal) * m.base / PI;
+    float3 f = diff + spec;
+    if (m.coat > 0) {
+        float ac = COAT_ROUGH * COAT_ROUGH;
+        float Fc = 0.04 + 0.96 * pow(1 - vh, 5.0);
+        float coat = D_GGX(nh, ac) * G_Smith(nv, nl, ac) * Fc / (4 * nl * nv + 1e-6);
+        f = f * (1 - m.coat * Fc) + m.coat * coat;
+    }
+    return f;
+}
+
+inline float3 toWorldFrame(float3 n, float3 v) { float3 a = orthoA(n), b = cross(n, a); return a * v.x + b * v.y + n * v.z; }
+inline float3 sampleGGXHalf(float3 n, float a, float2 r) {
+    float phi = 2 * PI * r.x;
+    float ct = sqrt((1 - r.y) / (1 + (a * a - 1) * r.y));
+    float st = sqrt(max(0.0, 1 - ct * ct));
+    return toWorldFrame(n, float3(st * cos(phi), st * sin(phi), ct));
+}
+inline float pdfGGX(float3 n, float3 v, float3 l, float a) {
+    float3 h = normalize(v + l);
+    float nh = max(dot(n, h), 0.0), vh = max(dot(v, h), 1e-4);
+    return D_GGX(nh, a) * nh / (4 * vh);
+}
+
+inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2d<float>, 4> pics) {
+    Surface m;
+    m.base = s.color.rgb; m.rough = s.color.w; m.metal = s.mat.x; m.coat = s.mat.y; m.trans = s.mat.z;
+    int pi = int(s.mat.w);
+    if (pi >= 0 && nL.z > 0.7 && int(s.pos.w) == 0) {
+        float bev = s.half_.w;
+        float2 inner = max(s.half_.xy - bev, float2(1e-4));
+        float2 uv = float2(pL.x / (2 * inner.x) + 0.5, 0.5 - pL.y / (2 * inner.y));
+        if (all(uv >= 0.0) && all(uv <= 1.0)) {
+            constexpr sampler ts(filter::linear, address::clamp_to_edge);
+            m.base = pics[clamp(pi, 0, 3)].sample(ts, uv, level(0)).rgb;
+        }
+    }
+    return m;
+}
+
+// MARK: The air
+
+inline float phaseHG(float c, float g) {
+    float g2 = g * g;
+    return (1 - g2) / (4 * PI * pow(max(1 + g2 - 2 * g * c, 1e-4), 1.5));
+}
+
+/// The light the haze sends toward the eye along a ray segment, and how much
+/// of what is behind it still gets through.
+inline float3 marchAir(float3 o, float3 d, float tEnd, uint steps, float jitter, thread Rng &rng,
+                       thread float3 &trans, constant Uniforms &u, constant Solid *solids,
+                       constant Light *lights, array<texture2d<float>, 4> fields) {
+    float3 sum = float3(0);
+    if (u.air.x <= 0 || steps == 0) return sum;
+    float3 c = (u.airLo.xyz + u.airHi.xyz) * 0.5, hb = (u.airHi.xyz - u.airLo.xyz) * 0.5;
+    float a0, a1;
+    if (!slab(o - c, d, hb, a0, a1)) return sum;
+    float tStart = max(a0, 0.0);
+    tEnd = min(tEnd, a1);
+    if (tEnd <= tStart) return sum;
+    o = o + d * tStart;
+    tEnd -= tStart;
+    float dt = tEnd / float(steps);
+    float g = u.air.y;
+    float T = 1.0;
+    for (uint i = 0; i < steps; i++) {
+        float t = (float(i) + jitter) * dt;
+        float3 p = o + d * t;
+        float sigma = airDensity(p, u);
+        if (sigma > 0) {
+            float3 ls = float3(0);
+            for (uint li = 0; li < u.counts.y; li++) {
+                constant Light &l = lights[li];
+                LightSample s = sampleLight(l, p, rnd2(rng), u.background.w);
+                if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
+                float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields);
+                if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
+                float toLight = int(l.pos.w) == 2 ? 0.0 : s.dist;
+                ls += s.li * vis * phaseHG(dot(s.wi, -d) * -1.0, g) * exp(-u.air.x * toLight);
+            }
+            sum += T * sigma * ls * dt;
+            T *= exp(-sigma * dt);
+        }
+    }
+    trans = float3(T);
+    return sum * u.airColor.rgb;
+}
+
+/// Lights you can look straight at: a bulb's glowing ball, a spot's lens when
+/// you stand in its beam, a window light's face, the sun's disc.
+inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, constant Light *lights) {
+    float3 sum = float3(0);
+    for (uint li = 0; li < u.counts.y; li++) {
+        constant Light &l = lights[li];
+        int kind = int(l.pos.w);
+        if (kind == 2) {
+            if (tEnd < u.background.w * 0.99) continue;
+            float c = dot(d, -l.dir.xyz);
+            float edge = cos(max(l.dir.w, 0.002));
+            if (c > edge) sum += l.color.rgb * 60.0;
+            continue;
+        }
+        if (kind == 3) {
+            float denom = dot(d, l.dir.xyz);
+            if (denom >= 0) continue;
+            float t = dot(l.pos.xyz - o, l.dir.xyz) / denom;
+            if (t <= 0 || t > tEnd) continue;
+            float3 q = o + d * t - l.pos.xyz;
+            if (abs(dot(q, l.u.xyz)) > l.extra.y || abs(dot(q, l.v.xyz)) > l.extra.y) continue;
+            sum += min(l.color.rgb / (4 * l.extra.y * l.extra.y), float3(40));
+            continue;
+        }
+        float r = max(l.dir.w, 0.005);
+        float3 oc = o - l.pos.xyz;
+        float b = dot(oc, d), c = dot(oc, oc) - r * r;
+        float disc = b * b - c;
+        if (disc < 0) continue;
+        float t = -b - sqrt(disc);
+        if (t <= 0 || t > tEnd) continue;
+        float face = kind == 0 ? smoothstep(l.color.w, l.extra.x, dot(-d, l.dir.xyz)) : 1.0;
+        sum += min(l.color.rgb / (PI * r * r) * 0.05, float3(80)) * face;
+    }
+    return sum;
+}
+
+// MARK: 1. Trace
+
+kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
+                  texture2d<float, access::write> outDepth [[texture(1)]],
+                  array<texture2d<float>, 4> pics [[texture(2)]],
+                  array<texture2d<float>, 4> fields [[texture(6)]],
+                  constant Uniforms &u [[buffer(0)]],
+                  constant Solid *solids [[buffer(1)]],
+                  constant Light *lights [[buffer(2)]],
+                  uint2 gid [[thread_position_in_grid]]) {
+    uint W = u.counts.z, H = u.counts.w;
+    if (gid.x >= W || gid.y >= H) return;
+    float far = u.background.w;
+    float3 total = float3(0);
+    float firstDepth = far;
+    uint spp = max(u.quality.x, 1u);
+    float clampMax = u.lens.w;
+    for (uint sIdx = 0; sIdx < spp; sIdx++) {
+        Rng rng; rng.s = pcg(gid.x + gid.y * 9973u + (sIdx + u.extra.y) * 7919u * 131u + u.quality.w * 104729u);
+        float jit = fract(ign(float2(gid)) + float(sIdx + u.extra.y) * 0.61803398875);
+        float2 sub = spp == 1 && u.extra.y == 0 ? float2(0.5) : rnd2(rng);
+        float2 ndc = float2((float(gid.x) + sub.x) / float(W) * 2 - 1, 1 - (float(gid.y) + sub.y) / float(H) * 2);
+        float3 d = normalize(u.camF.xyz + u.camR.xyz * (ndc.x * u.camPos.w * u.camF.w) + u.camU.xyz * (ndc.y * u.camPos.w));
+        float3 o = u.camPos.xyz;
+        float3 L = float3(0), T = float3(1);
+        bool sharp = true;
+        for (uint bounce = 0; bounce <= u.quality.z; bounce++) {
+            Hit h = intersectScene(o, d, far, solids, u.counts.x, fields);
+            float tEnd = h.t;
+            if (bounce == 0 && sIdx == 0) firstDepth = h.id >= 0 ? dot(d * h.t, u.camF.xyz) : far;
+            uint steps = bounce == 0 ? u.quality.y : max(u.quality.y / 4u, 6u);
+            float3 airT = float3(1);
+            float marchEnd = min(tEnd, far * 0.25);
+            float3 haze = marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields);
+            float3 add = haze + (sharp ? seenLights(o, d, tEnd, u, lights) : float3(0));
+            if (bounce > 0) { float m = max(add.r, max(add.g, add.b)); if (m > clampMax) add *= clampMax / m; }
+            L += T * add;
+            T *= airT;
+            if (h.id < 0) { L += T * u.background.rgb; break; }
+            constant Solid &s = solids[h.id];
+            float3 p = o + d * h.t;
+            float3 pL = toLocal(s, p);
+            float3 nL = solidNormalLocal(s, pL, fields);
+            float3 n = normalize(dirToWorld(s, nL));
+            float3 v = -d;
+            if (dot(n, v) < 0) n = -n;
+            Surface m = surfaceAt(s, pL, nL, pics);
+            if (m.trans > 0 && rnd(rng) < m.trans) {
+                T *= m.base;
+                o = p + d * 2e-3;
+                continue;
+            }
+            // Light from each light, from a sample on it, through the scene.
+            float3 direct = float3(0);
+            for (uint li = 0; li < u.counts.y; li++) {
+                constant Light &l = lights[li];
+                LightSample ls = sampleLight(l, p, rnd2(rng), far);
+                if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
+                float nl = dot(n, ls.wi);
+                if (nl <= 0) continue;
+                float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields);
+                if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
+                float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
+                direct += ls.li * vis * brdf(n, v, ls.wi, m) * nl * exp(-u.air.x * toLight);
+            }
+            direct += u.airColor.w * m.base * (1 - m.metal);
+            if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
+            L += T * direct;
+            if (bounce == u.quality.z) break;
+            // The next direction: a diffuse bounce, a glossy one, or the coat.
+            float a = m.rough * m.rough;
+            float wDiff = (1 - m.metal) * 0.7 * (1 - m.coat * 0.3);
+            float wSpec = mix(0.3, 1.0, m.metal) * (1.0 - 0.5 * m.rough * (1 - m.metal));
+            float wCoat = m.coat * 0.5;
+            float wSum = wDiff + wSpec + wCoat;
+            wDiff /= wSum; wSpec /= wSum; wCoat /= wSum;
+            float pick = rnd(rng);
+            float3 l;
+            float2 r2 = rnd2(rng);
+            if (pick < wDiff) {
+                float rr = sqrt(r2.x), phi = 2 * PI * r2.y;
+                l = toWorldFrame(n, float3(rr * cos(phi), rr * sin(phi), sqrt(max(0.0, 1 - r2.x))));
+            } else {
+                float aa = pick < wDiff + wSpec ? a : COAT_ROUGH * COAT_ROUGH;
+                float3 hv = sampleGGXHalf(n, aa, r2);
+                l = reflect(-v, hv);
+            }
+            float nl = dot(n, l);
+            if (nl <= 0) break;
+            float pdf = wDiff * nl / PI + wSpec * pdfGGX(n, v, l, a) + wCoat * pdfGGX(n, v, l, COAT_ROUGH * COAT_ROUGH);
+            if (pdf <= 1e-6) break;
+            T *= brdf(n, v, l, m) * nl / pdf;
+            sharp = pick >= wDiff && (pick < wDiff + wSpec ? m.rough < 0.2 : true);
+            o = p + n * 2e-3;
+            d = l;
+            if (max(T.r, max(T.g, T.b)) < 1e-3) break;
+        }
+        total += L;
+    }
+    outColor.write(float4(total / float(spp), 1), gid);
+    outDepth.write(float4(firstDepth), gid);
+}
+
+// MARK: 2. Dust
+
+kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
+                       device MoteOut *lit [[buffer(1)]],
+                       device atomic_uint *litCount [[buffer(2)]],
+                       constant Uniforms &u [[buffer(3)]],
+                       constant Solid *solids [[buffer(4)]],
+                       constant Light *lights [[buffer(5)]],
+                       array<texture2d<float>, 4> fields [[texture(6)]],
+                       uint id [[thread_position_in_grid]]) {
+    if (id >= u.extra.x) return;
+    float3 p = motes[id].pos.xyz;
+    float depth = dot(p - u.camPos.xyz, u.camF.xyz);
+    if (depth < 0.05) return;
+    float3 rel = p - u.camPos.xyz;
+    float aspect = u.camF.w, th = u.camPos.w;
+    float nx = dot(rel, u.camR.xyz) / (depth * th * aspect);
+    float ny = dot(rel, u.camU.xyz) / (depth * th);
+    if (abs(nx) > 1.1 || abs(ny) > 1.1) return;
+    float3 view = normalize(rel);
+    float3 c = float3(0);
+    Rng rng; rng.s = pcg(id * 31u + 7u);
+    for (uint li = 0; li < u.counts.y; li++) {
+        constant Light &l = lights[li];
+        LightSample s = sampleLight(l, p, float2(0.5, 0.5), u.background.w);
+        if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
+        float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields);
+        c += s.li * vis * (0.35 + 2.5 * phaseHG(dot(s.wi, view), u.air.y));
+    }
+    c *= motes[id].info.x;
+    if (max(c.r, max(c.g, c.b)) < 0.02) return;
+    float H = float(u.counts.w), W = float(u.counts.z);
+    float core = motes[id].pos.w / (depth * th) * (H * 0.5);
+    float coc = u.camU.w * abs(depth - u.camR.w) / max(depth, 0.05);
+    float radius = min(sqrt(core * core + coc * coc + 0.36), H * 0.018);
+    // A mote's light spreads over its blur: the same total, thinner.
+    float spread = (max(core, 0.6) * max(core, 0.6)) / (radius * radius);
+    uint slot = atomic_fetch_add_explicit(litCount, 1u, memory_order_relaxed);
+    if (slot >= u.extra.x) return;
+    MoteOut m;
+    m.screen = float4((nx + 1) * 0.5 * W, (1 - ny) * 0.5 * H, radius, depth);
+    m.color = float4(c * spread * 1.6, 0);
+    lit[slot] = m;
+}
+
+// MARK: 3. Lights the camera sees, for the flare
+
+kernel void lensLights(device LensLight *out [[buffer(0)]],
+                       constant Uniforms &u [[buffer(1)]],
+                       constant Solid *solids [[buffer(2)]],
+                       constant Light *lights [[buffer(3)]],
+                       array<texture2d<float>, 4> fields [[texture(6)]],
+                       uint id [[thread_position_in_grid]]) {
+    if (id >= u.counts.y) return;
+    constant Light &l = lights[id];
+    LensLight r; r.screen = float4(0); r.color = float4(0);
+    int kind = int(l.pos.w);
+    float3 cam = u.camPos.xyz;
+    float3 lp = kind == 2 ? cam - l.dir.xyz * 1000.0 : l.pos.xyz;
+    float3 rel = lp - cam;
+    float depth = dot(rel, u.camF.xyz);
+    if (depth <= 0.05) { out[id] = r; return; }
+    float th = u.camPos.w, aspect = u.camF.w;
+    float nx = dot(rel, u.camR.xyz) / (depth * th * aspect);
+    float ny = dot(rel, u.camU.xyz) / (depth * th);
+    float W = float(u.counts.z), H = float(u.counts.w);
+    float facing = 1.0;
+    if (kind == 0) facing = smoothstep(l.color.w, l.extra.x, dot(normalize(cam - l.pos.xyz), l.dir.xyz));
+    if (kind == 3) facing = max(dot(normalize(cam - l.pos.xyz), l.dir.xyz), 0.0);
+    float seen = 0;
+    Rng rng; rng.s = 977u + id;
+    for (int i = 0; i < 12; i++) {
+        float3 target;
+        float dist;
+        if (kind == 2) { float3 w = -l.dir.xyz; target = w; dist = u.background.w; }
+        else {
+            float2 q = rnd2(rng);
+            float3 n = normalize(cam - l.pos.xyz); float3 a = orthoA(n), b = cross(n, a);
+            float rad = max(l.dir.w, 0.005) * sqrt(q.x), phi = 2 * PI * q.y;
+            float3 pt = l.pos.xyz + (a * cos(phi) + b * sin(phi)) * rad;
+            target = normalize(pt - cam); dist = length(pt - cam);
+        }
+        float3 vis = passes(cam, target, dist - EPS, solids, u.counts.x, fields);
+        seen += (vis.r + vis.g + vis.b) / 3.0;
+    }
+    seen /= 12.0;
+    float onFrame = (abs(nx) < 1.15 && abs(ny) < 1.15) ? 1.0 : 0.0;
+    float strength = kind == 2 ? 1.0 : clamp(length(l.color.rgb) / 60.0, 0.0, 1.5);
+    r.screen = float4((nx + 1) * 0.5 * W, (1 - ny) * 0.5 * H, seen * facing * onFrame, strength);
+    r.color = float4(normalize(l.color.rgb + 1e-4), 0);
+    out[id] = r;
+}
+
+// MARK: 4. Bloom source and the finished picture
+
+kernel void bright(texture2d<float, access::read> hdr [[texture(0)]],
+                   texture2d<float, access::write> out [[texture(1)]],
+                   constant Uniforms &u [[buffer(0)]],
+                   uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= out.get_width() || gid.y >= out.get_height()) return;
+    float3 c = float3(0);
+    uint W = hdr.get_width(), H = hdr.get_height();
+    for (uint y = 0; y < 4; y++) for (uint x = 0; x < 4; x++) {
+        uint2 q = min(gid * 4 + uint2(x, y), uint2(W - 1, H - 1));
+        float3 v = hdr.read(q).rgb * u.lens.z;
+        float m = max(v.r, max(v.g, v.b));
+        c += v * (max(m - 0.9, 0.0) / max(m, 1e-4));
+    }
+    out.write(float4(c / 16.0, 1), gid);
+}
+
+inline float3 aces(float3 x) {
+    const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+inline float3 toSRGB(float3 c) {
+    return select(1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, c * 12.92, c <= 0.0031308);
+}
+
+kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
+                    texture2d<float, access::read> depthTex [[texture(1)]],
+                    texture2d<float> bloomA [[texture(2)]],
+                    texture2d<float> bloomB [[texture(3)]],
+                    texture2d<float, access::write> out [[texture(4)]],
+                    constant Uniforms &u [[buffer(0)]],
+                    constant MoteOut *motes [[buffer(1)]],
+                    constant uint *moteCount [[buffer(2)]],
+                    constant LensLight *lens [[buffer(3)]],
+                    uint2 gid [[thread_position_in_grid]]) {
+    uint W = u.counts.z, H = u.counts.w;
+    if (gid.x >= W || gid.y >= H) return;
+    float3 c = hdr.read(gid).rgb;
+    float depth = depthTex.read(gid).r;
+    float2 px = float2(gid) + 0.5;
+    uint mc = min(moteCount[0], u.extra.x);
+    for (uint i = 0; i < mc; i++) {
+        float4 s = motes[i].screen;
+        float2 dv = px - s.xy;
+        float rr = s.z + 1.0;
+        if (abs(dv.x) > rr || abs(dv.y) > rr) continue;
+        if (s.w > depth + 0.01) continue;
+        float dist = length(dv);
+        float w = s.z < 1.6 ? exp(-dist * dist / (2 * max(s.z * s.z * 0.45, 0.25)))
+                            : smoothstep(s.z + 0.8, s.z - 0.8, dist) * (0.75 + 0.25 * smoothstep(s.z * 0.4, s.z, dist));
+        c += motes[i].color.rgb * w;
+    }
+    c *= u.lens.z;
+    constexpr sampler bs(filter::linear, address::clamp_to_edge);
+    float2 uv = px / float2(W, H);
+    float3 bloom = bloomA.sample(bs, uv).rgb * 0.55 + bloomB.sample(bs, uv).rgb * 0.75;
+    c += bloom * u.lens.x * 1.6;
+    if (u.lens.y > 0) {
+        float2 centre = float2(W, H) * 0.5;
+        for (uint i = 0; i < u.counts.y; i++) {
+            float4 s = lens[i].screen;
+            if (s.z <= 0.001) continue;
+            float k = s.z * s.w * u.lens.y;
+            float3 tint = lens[i].color.rgb;
+            float2 lp = s.xy;
+            float2 v = centre - lp;
+            const float at[5] = { 0.42, 0.78, 1.22, 1.55, 2.05 };
+            const float sz[5] = { 0.018, 0.045, 0.028, 0.075, 0.04 };
+            const float3 hue[5] = { float3(1.0, 0.75, 0.45), float3(0.45, 0.75, 1.0), float3(0.75, 1.0, 0.6),
+                                    float3(0.9, 0.55, 1.0), float3(1.0, 0.9, 0.7) };
+            for (int g = 0; g < 5; g++) {
+                float2 gp = lp + v * at[g];
+                float r = sz[g] * float(H);
+                float dist = length(px - gp);
+                float ring = smoothstep(r, r * 0.82, dist) * (0.35 + 0.65 * smoothstep(r * 0.3, r, dist));
+                c += tint * hue[g] * ring * 0.045 * k;
+            }
+            float dl = length(px - lp);
+            c += tint * exp(-dl / (0.012 * float(H))) * 0.9 * k;
+            c += tint * exp(-dl / (0.08 * float(H))) * 0.12 * k;
+            float streak = exp(-abs(px.y - lp.y) / 1.6) * exp(-abs(px.x - lp.x) / (0.28 * float(W)));
+            c += float3(0.65, 0.8, 1.0) * streak * 0.22 * k;
+        }
+    }
+    out.write(float4(toSRGB(aces(c)), 1), gid);
+}
+"""#
+}

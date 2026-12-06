@@ -1,0 +1,33 @@
+{
+  "feature": "Real light, first slice: a renderer that lights scenes from modelled lights through dusty air",
+  "epic": "video-sizzle",
+  "summary": "Photonz now has a real light-transport renderer: lights placed in a room (spot, bare bulb, sun, window light) shine through dusty air onto real solids, so a beam glows in the haze, each card in it leaves a dark gap behind it, surfaces brighten where it lands, bevels gleam, a glossy floor reflects it and motes sparkle only inside it. It is not in the app's documents or menus yet; this slice is the renderer, measured, and three reels.",
+  "setup": "Not reachable in Photonz Dev yet: nothing in a document turns it on, so there is nothing to click. The reels below are rendered by the renderer itself from test scenes (Tests/PhotonzRenderTests/LightTransportScenes.swift), at 1280x720 with 32 samples a pixel. The measured numbers come from Scripts/test.sh, suites 'Real light, measured' and 'Real light speed'.",
+  "switched": {},
+  "try": [
+    { "do": "On the dashboard's Reels page, play 'Real light: a spotlight sweeping across three cards through dusty air'.", "shot": "2026-12-06-real-light-spot-sweep-sheet.png" },
+    { "do": "Pause on any frame and look behind each card: the beam has a dark gap shaped like the card, and the floor pool carries the three shadows.", "shot": "2026-12-06-real-light-spot.png" },
+    { "do": "Play 'Real light: a bare bulb moving past a bevelled gold word' and watch the bevels catch the bulb letter by letter.", "shot": "2026-12-06-real-light-bulb-word-sheet.png" },
+    { "do": "Play 'Real light: low sun through a window falling on the Photonz app' and watch the window's patch cross the screenshot.", "shot": "2026-12-06-real-light-window-sun-sheet.png" },
+    { "do": "Compare all three with the old shafts reel's sheet: rays from off the frame that light nothing.", "shot": "2026-12-06-real-light-repro-shafts-sheet.png" }
+  ],
+  "evaluate": [
+    "Does the spotlight reel read as real light in a dusty room rather than an effect painted over a background?",
+    "Is the haze the right strength: does the beam glow enough, or is the room too dark around it?",
+    "Do the gold letters look like metal catching a bulb, or still like a filter?",
+    "In the window reel, is the grain on the walls (from sky light bouncing in) acceptable for a first look, or the first thing to fix?",
+    "Which of these three looks should the first in-app version aim at?"
+  ],
+  "rough": [
+    "Measured, on a spotlight through dusty air with three cards in its beam (960x540, 16 samples), every place worked out in 3D and projected with the scene's camera: (a) haze in the beam 0.148 against 0.000 outside it, far past 3 times; (b) behind each card the beam is 84, 72 and 83 per cent darker than the lit haze beside it (bar 40), and inside the card's shadow along its long side it is 64 per cent darker than between shadows; (c) each card face is over 1000 times brighter in the beam than with the spot aimed away (bar 2); (d) moving the light 10 per cent of the frame moved the post's shadow 27.2 px against 27.6 px predicted, 1.2 per cent off (bar 2); (e) the bevel's gleam sat at x -0.66, -0.01 and 0.64 m for bulbs at -0.8, 0 and 0.8, against -0.58, 0.00 and 0.58 predicted, travelling with the bulb and about twice the face's brightness; (f) the glossy floor shows each card's reflection 400 to 2600 times brighter than a matte floor there, and the beam's own reflection 0.0074 against nothing.",
+    "Dust: at full dust, 274 bright mote pixels inside the beam and 8 outside. Flare: adds light along the flare line only with the bulb in view (0.0205), nothing with it hidden behind a card.",
+    "The old shafts reel cannot be put through (d) to (f) at all: it has no light position in space, no floor and no bevel to measure. Its sheet shows what (a) to (c) catch: rays from off the frame, cards no brighter where a ray crosses them, drop shadows that never move.",
+    "Speed: an editor preview frame at 1080p (4 samples, 40 steps through the air, one bounce) is 34.7 to 38 ms, judged beside the pixel push ruler (budget 103 ms on this Mac). An export frame at 1080p (48 samples, 96 steps, two bounces) is 0.73 s. The reels took 0.2 s (spot), 0.46 s (word) and 0.44 s (window) a frame at 720p.",
+    "Engine: my own Metal compute path tracer, compiled from source at launch, with exact ray-box tests, sphere tracing for bevelled boxes and extruded words, a ray-marched single-scattering volume with a shadow ray per light per step, GGX surfaces with a clear coat, metal and see-through. Chosen over SceneKit and RealityKit because neither does lit participating media or soft area shadows offline, and ModelRenderer's SceneKit path draws no light in the air at all.",
+    "Not in the app yet: no document holds a lit scene, the editor does not preview it and export does not use it. That is the next slice of this task, not a follow-up.",
+    "Imported 3D models (meshes) are not geometry in it yet; boxes, bevelled boxes and extruded words are. Rebuilt screen pieces go in as boxes with the screenshot on their face, as the window reel shows.",
+    "The look bar is not done: there are no references of real dusty sunlight in queue/reels/private/ to rank against, and a ranking I make myself is not blind.",
+    "Preview frames are grainy (4 samples a pixel); the window scene is grainiest, because sky light comes in through a small opening. There is no denoiser yet.",
+    "A word's shape is built on the processor the first time it is drawn: 5 s in a debug build for 'Photonz'. Fine for a reel, too slow for typing."
+  ]
+}

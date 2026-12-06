@@ -1,0 +1,104 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import Testing
+import UniformTypeIdentifiers
+import PhotonzCore
+@testable import PhotonzRender
+
+/// Writes the real-light scenes out as pictures and reels, for looking at.
+/// Off unless `PHOTONZ_LIGHT_DUMP` names a folder; `PHOTONZ_LIGHT_REEL=1`
+/// also renders the reels' frames (minutes, at export quality).
+@Suite("Real light pictures", .serialized,
+       .enabled(if: ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_DUMP"] != nil))
+struct LightTransportDumpTests {
+
+    static var folder: URL {
+        URL(fileURLWithPath: ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_DUMP"] ?? NSTemporaryDirectory())
+    }
+    static var only: String? { ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_ONLY"] }
+
+    static func write(_ image: CGImage, _ name: String) {
+        let url = folder.appendingPathComponent(name)
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)
+        else { return }
+        CGImageDestinationAddImage(dest, image, nil)
+        CGImageDestinationFinalize(dest)
+    }
+
+    static func appPicture() -> CGImage? {
+        let path = ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_PICTURE"] ?? ""
+        guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(src, 0, nil)
+    }
+
+    static func quality() -> LightTransport.Quality {
+        switch ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_Q"] {
+        case "export": .export
+        case "mid": LightTransport.Quality(samples: 12, airSteps: 64, bounces: 2, samplesPerPass: 4)
+        default: .preview
+        }
+    }
+
+    @Test func stills() throws {
+        let lt = try #require(LightTransport())
+        let size = CGSize(width: 1280, height: 720)
+        let q = Self.quality()
+        var shots: [(String, LitScene)] = [
+            ("spot", LitStudio.spotScene()),
+            ("shadow", LitStudio.shadowScene(lightX: -1.5)),
+            ("bevel", LitStudio.bevelScene(bulbX: Double(ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_BULB"] ?? "") ?? -0.6)),
+            ("word", LitStudio.wordScene(bulbX: -0.8)),
+            ("window", LitStudio.windowScene(sunFrom: Vec3(-0.78, 0.2, 0.6))),
+        ]
+        if let only = Self.only { shots = shots.filter { $0.0 == only } }
+        var pictures: [String: CGImage] = [:]
+        if let app = Self.appPicture() { pictures["app"] = app }
+        for (name, scene) in shots {
+            let frame = try #require(lt.render(scene, size: size, quality: q, pictures: pictures))
+            print("[light] \(name): gpu \(Int(frame.gpuMS)) ms, wall \(Int(frame.wallMS)) ms")
+            Self.write(frame.image, "\(name).png")
+        }
+    }
+
+    static func ease(_ t: Double) -> Double { t * t * (3 - 2 * t) }
+
+    /// The three reels, frame by frame, into `<folder>/<reel>/f0000.png`.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_REEL"] == "1"))
+    func reels() throws {
+        let lt = try #require(LightTransport())
+        let size = CGSize(width: 1280, height: 720)
+        let q = LightTransport.Quality(samples: 32, airSteps: 80, bounces: 2, samplesPerPass: 8)
+        let fps = 30.0, frames = 150
+        var pictures: [String: CGImage] = [:]
+        if let app = Self.appPicture() { pictures["app"] = app }
+        let reels: [(String, (Int) -> LitScene)] = [
+            ("spot-sweep", { i in
+                let t = Self.ease(Double(i) / Double(frames - 1))
+                let position = LitStudio.spotPosition + Vec3(-0.9 + 1.6 * t, 0.25 * sin(t * .pi), 0)
+                let aim = LitStudio.spotAim + Vec3(-2.6 + 3.6 * t, 0, 0)
+                return LitStudio.spotScene(light: LitStudio.spot(position: position, aim: aim), seconds: Double(i) / fps)
+            }),
+            ("bulb-word", { i in
+                let t = Self.ease(Double(i) / Double(frames - 1))
+                return LitStudio.wordScene(bulbX: -2.4 + 4.8 * t, seconds: Double(i) / fps)
+            }),
+            ("window-sun", { i in
+                let t = Self.ease(Double(i) / Double(frames - 1))
+                let from = Vec3(-0.84 + 0.12 * t, 0.27 - 0.1 * t, 0.42 + 0.3 * t)
+                return LitStudio.windowScene(sunFrom: from, seconds: Double(i) / fps)
+            }),
+        ]
+        let only = ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_REEL_ONLY"]
+        for (name, make) in reels where only == nil || only == name {
+            var total = 0.0
+            for i in 0..<frames {
+                let frame = try #require(lt.render(make(i), size: size, quality: q, pictures: pictures))
+                total += frame.wallMS
+                Self.write(frame.image, "\(name)/f\(String(format: "%04d", i)).png")
+            }
+            print(String(format: "[light] reel %@: %d frames, %.0f ms a frame", name, frames, total / Double(frames)))
+        }
+    }
+}
