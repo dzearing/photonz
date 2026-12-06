@@ -1,0 +1,33 @@
+{
+  "feature": "Bloom and halation on the camera",
+  "epic": "video-sizzle",
+  "task": "light-shafts-and-lens-effects-drawn-per-pixel-go",
+  "summary": "The camera can now make the brightest parts of the frame glow, the way white words and lit edges glow on a dark set in a launch film (Bloom), and give bright edges film's faint warm red fringe (Halation). Both are rows at the end of the Camera section, keyed like the camera's other values, and words of set_camera.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures are real window captures from the walk lens-glow-walk. The reel was filmed through the agent tools with Scripts/light-shafts-reel.mjs glow-before glow-after. The numbers come from the study 2026-12-06-light-shafts-study.md (its halation section) and CameraBloomRenderTests.",
+  "switched": {},
+  "try": [
+    { "do": "File > New > Image, fill it with a near black rectangle, add a white rectangle and a white headline, and give each a Depth of 20 in its 3D row.", "shot": "2026-12-06-lens-glow-1-sharp-sc.png" },
+    { "do": "Click empty canvas. The Camera section ends with Bloom and Halation, both 0." },
+    { "do": "Type 40 into Bloom and press Return: a soft glow spreads round the white card and the headline, and a fainter one round anything bright and colourful.", "shot": "2026-12-06-lens-glow-2-bloom-sc.png" },
+    { "do": "Type 30 into Halation: a faint warm edge hugs the white shapes inside the glow.", "shot": "2026-12-06-lens-glow-3-halation-sc.png" },
+    { "do": "Drag the white card somewhere else: its glow goes with it and the set where it stood is dark again.", "shot": "2026-12-06-lens-glow-4-moved-sc.png" },
+    { "do": "In a video, click the diamond beside Bloom at the start, move the playhead and type 80: the glow swells as it plays." },
+    { "do": "Watch the two Lens glow reels on the dashboard's Reels page: the same lit set with shafts, without and with bloom and halation.", "shot": "2026-12-06-lens-glow-sheet.png" }
+  ],
+  "evaluate": [
+    "Does Bloom 40 look like the glow in the launch films you like, or is it too strong or too faint?",
+    "Is the Camera section the place you would look for Bloom and Halation?",
+    "Is Halation at 30 visible enough to be worth a row, or should it be stronger?",
+    "On a light screenshot, is it clear that Bloom does nothing because nothing stands out as bright?"
+  ],
+  "rough": [
+    "No mock covers the Camera section's rows; the two new rows follow the existing camera rows (label, number, key diamond in a video).",
+    "Measured bar, bloom: the study's glow round a white card on a dark set (ring 2 to 4 px out against 10 to 14 px out at 480 x 270) is 0.23 at Bloom 40, 0.40 at 100, against the films' p75 of 0.17 and a bar of 0.15; with no bloom it is 0.00. CameraBloomRenderTests.",
+    "Measured bar, halation: how much redder the ring next to a bright edge is than the ring further out is 0.08 at Halation 40, against the films' p90 of 0.03 and their strongest of 0.10; 0.00 before, about 0.01 under bloom alone.",
+    "Jitter: under a slow camera drift the glow moves 0.04 px of jerk a frame with its amount steady to 0.4 percent (bar 0.2 px and 0.5 percent). The first version breathed 5.8 percent as the card's edges crossed the pixels; the fix reads the brightest point next to each pixel. CameraBloomGlideTests.",
+    "Speed: the 12-piece lit 1080p frame with shafts, bloom and halation draws in 22.6 ms against 20.5 ms with shafts alone (SceneLightPerfTests), inside 30 fps. Playback and export draw through the same pass, and a half-size preview glows the same as the full frame (0.231 both).",
+    "Mid tones never glow: a frame of greys under full bloom and halation changes by 0 levels, so a screenshot of a light app is left alone.",
+    "The Camera section only shows once something stands in depth or in a video (the existing rule); set_camera reaches bloom on any document.",
+    "Still to build on this task, which stays open: refraction and caustics through a glass layer, and the final reel beside a reference."
+  ]
+}

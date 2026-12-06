@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-06-lens-glow-after-bloom-40-and-halation-25.mp4",
+    "title": "Lens glow: after, bloom 40 and halation 25",
+    "added": "2026-12-06T12:27:50.916Z",
+    "task": "light-shafts-and-lens-effects-drawn-per-pixel-go",
+    "madeOn": "main after 0.27.0, Photonz Probe",
+    "kind": "after",
+    "notes": "Same shot with the camera's Bloom 40 and Halation 25: watch the glow round the pill and the headline, and the brighter shafts."
+  },
+  {
+    "file": "2026-12-06-lens-glow-before-shafts-with-sharp-edges.mp4",
+    "title": "Lens glow: before, shafts with sharp edges",
+    "added": "2026-12-06T12:27:50.865Z",
+    "task": "light-shafts-and-lens-effects-drawn-per-pixel-go",
+    "madeOn": "main after 0.27.0, Photonz Probe",
+    "kind": "before",
+    "notes": "The lit set with shafts and no bloom: the white pill and headline have hard edges."
+  },
+  {
     "file": "2026-12-06-light-shafts-after-rays-cut-by-the-cards.mp4",
     "title": "Light shafts: after (rays cut by the cards)",
     "added": "2026-12-06T11:21:46.774Z",

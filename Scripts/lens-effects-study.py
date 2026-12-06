@@ -11,6 +11,9 @@ things a machine can measure in a compressed film:
   surround), how much brighter the ring 2 to 4 px out is than the ring 10 to
   14 px out, as a share of the highlight's lift over that far ring. A sharp
   edge reads near nought; a highlight with a glow round it reads high.
+* halation: in the same rings, how much redder (red less blue) the near
+  ring is than the far one. Bloom keeps the light's own colour and reads
+  near nought; film's halation fringes a bright edge red and reads high.
 * fringing: at strong edges between neutral tones, the red against blue
   split (|R - B| on the edge, less 3 px off it), in the outer fifth of the
   frame against the middle. Chroma subsampling bleeds colour at every edge
@@ -63,7 +66,7 @@ def box(img):
     return acc / 9
 
 
-def bloom(luma):
+def bloom(luma, rgb=None):
     hi = luma > 0.9
     if hi.mean() < 0.0005 or hi.mean() > 0.25:
         return None
@@ -75,7 +78,11 @@ def bloom(luma):
     if far_l > 0.55:
         return None  # a bright surround hides any glow
     lift = 0.95 - far_l
-    return max(0.0, (float(luma[near].mean()) - far_l) / max(lift, 1e-3))
+    glow = max(0.0, (float(luma[near].mean()) - far_l) / max(lift, 1e-3))
+    if rgb is None:
+        return glow
+    rb = rgb[..., 0] - rgb[..., 2]
+    return glow, float(rb[near].mean() - rb[far].mean())
 
 
 def fringing(rgb, luma):
@@ -119,12 +126,16 @@ def main():
         del args[i:i + 2]
     films = []
     for path in args:
-        b, f, g = [], [], []
+        b, f, g, h = [], [], [], []
         n = 0
         for rgb in frames(path, every):
             n += 1
             luma = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
-            for value, into in ((bloom(luma), b), (fringing(rgb, luma), f), (grain(luma), g)):
+            read = bloom(luma, rgb)
+            if read is not None:
+                b.append(read[0])
+                h.append(read[1])
+            for value, into in ((fringing(rgb, luma), f), (grain(luma), g)):
                 if value is not None:
                     into.append(value)
         row = {
@@ -133,6 +144,8 @@ def main():
             "bloomFrames": len(b),
             "bloomMedian": float(np.median(b)) if b else None,
             "bloomShareOver0.15": float(np.mean(np.array(b) > 0.15)) if b else 0.0,
+"halationMedian": float(np.median(h)) if h else None,
+            "halationShareOver0.03": float(np.mean(np.array(h) > 0.03)) if h else 0.0,
             "fringeMedian": float(np.median(f)) if f else None,
             "fringeShareOver0.02": float(np.mean(np.array(f) > 0.02)) if f else 0.0,
             "grainMedian": float(np.median(g)) if g else None,

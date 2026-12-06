@@ -1561,6 +1561,13 @@ public final class DocumentRenderer: @unchecked Sendable {
         if let lighting, lighting.light.shafts > 0 {
             output = lighting.shafts(over: output.cropped(to: extent), extent: extent)
         }
+        // Last, the lens: a glow round what is brightest in the finished
+        // frame, shafts included (`LensGlow`). A camera without one never
+        // reaches it and the frame is drawn exactly as before.
+        if let camera = document.camera, camera.bloom > 0 || camera.halation > 0 {
+            output = LensGlow.glow(over: output.cropped(to: extent), extent: extent,
+                                   bloom: camera.bloom, halation: camera.halation)
+        }
         // The canvas defines the document's bounds: layers hanging outside it
         // (e.g. after a canvas-size change) must not grow the rendered frame.
         return output.cropped(to: extent)

@@ -116,7 +116,8 @@ struct CameraInspector: View {
 
     static let sectionHelp = "Perspective is how strong the depth looks. Camera depth pushes in, "
         + "Camera X and Y move across, zoom grows the frame, roll, tip and swing turn round its middle. "
-        + "Focus and Blur level set depth of field. Each can be keyed like any value, and Add Camera Move "
+        + "Focus and Blur level set depth of field. Bloom spreads a glow round the brightest parts of the frame "
+        + "and Halation gives bright edges film's red fringe. Each can be keyed like any value, and Add Camera Move "
         + "on the right-click keys a whole move at the playhead."
 
     var body: some View {
@@ -157,7 +158,7 @@ private struct CameraValueRow: View {
 
     static func floor(_ property: MotionProperty) -> CGFloat? {
         switch property {
-        case .cameraPerspective, .cameraBlur: 0
+        case .cameraPerspective, .cameraBlur, .cameraBloom, .cameraHalation: 0
         case .cameraZoom: CGFloat(SceneCamera.narrowestZoom)
         case .cameraTip, .cameraSwing: CGFloat(-SceneCamera.widestTurn)
         default: nil
@@ -167,6 +168,7 @@ private struct CameraValueRow: View {
     static func ceiling(_ property: MotionProperty) -> CGFloat? {
         switch property {
         case .cameraPerspective: CGFloat(SceneCamera.widestPerspective)
+        case .cameraBloom, .cameraHalation: CGFloat(SceneCamera.mostGlow)
         case .cameraTip, .cameraSwing: CGFloat(SceneCamera.widestTurn)
         default: nil
         }

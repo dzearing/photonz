@@ -5,8 +5,10 @@
 // the top left to the top right over six seconds so the rays, and the gap
 // each card cuts in them, sweep across the pieces. Filmed twice: "before"
 // (the light with no shafts, what a lit set had until now) and "after".
+// "glow-before" and "glow-after" add a white pill on the middle card and film
+// the shafts without and with the camera's bloom and halation.
 //
-//   node Scripts/light-shafts-reel.mjs <out-folder> [before|after ...]
+//   node Scripts/light-shafts-reel.mjs <out-folder> [before|after|glow-before|glow-after ...]
 //
 // Writes <out>/<take>.mp4 (1920 x 1080, 6 s). The probe must be built
 // (Scripts/probe-app.sh); the bridge starts it.
@@ -20,9 +22,15 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const out = path.resolve(args[0] ?? "/tmp/light-shafts-reel");
 mkdirSync(out, { recursive: true });
-const takes = { before: { shafts: 0 }, after: { shafts: 0.65, shaftLength: 0.75 } };
+const takes = {
+  before: { shafts: 0 },
+  after: { shafts: 0.65, shaftLength: 0.75 },
+  "glow-before": { shafts: 0.65, shaftLength: 0.75 },
+  "glow-after": { shafts: 0.65, shaftLength: 0.75 },
+};
+const glows = { "glow-before": null, "glow-after": { bloom: 40, halation: 25 } };
 const asked = args.slice(1).filter((a) => takes[a]);
-const chosen = asked.length ? asked : Object.keys(takes);
+const chosen = asked.length ? asked : ["before", "after"];
 
 const bridge = spawn(path.join(repo, "Scripts/photonz-mcp.sh"), [], {
   env: { ...process.env, PHOTONZ_APP: "probe" },
@@ -78,6 +86,12 @@ try {
       const c = await must("add_shape", on({ shape: "rectangle", frame: { x: box.x, y: box.y, width: box.width, height: box.height },
         fill: "#2A2440", name: `Card ${i + 1}`, ...span }));
       await must("set_layer", on({ layer: idOf(c), cornerRadius: 30, depth: box.depth }));
+    }
+    if (take in glows) {
+      const pill = await must("add_shape", on({ shape: "rectangle", frame: { x: 860, y: 450, width: 200, height: 64 },
+        fill: "#FFFFFF", name: "Button", ...span }));
+      await must("set_layer", on({ layer: idOf(pill), cornerRadius: 32, depth: 90 }));
+      if (glows[take]) await must("set_camera", on(glows[take]));
     }
     await must("add_text", on({ text: "Built in light.", x: 560, y: 720, fontSize: 120, color: "#FFFFFF",
       weight: "bold", name: "Headline", ...span }));

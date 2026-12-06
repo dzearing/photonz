@@ -44,3 +44,18 @@ film, named by its video id).
   behind it) it measures **0.00** (`SceneLightShaftsRenderTests`).
 * Glow effect: per layer, a bright core and wide bloom on that layer only; it
   does not read the frame's highlights.
+
+## Halation, read on a second pass (same day)
+
+The script gained a halation reading (`Scripts/lens-effects-study.py`): in
+the same rings round each blown highlight, how much redder (red less blue)
+the near ring is than the far one. Same 41 films, every third second
+(`2026-12-06-lens-glow-study-numbers.json`).
+
+* Halation is faint where it appears at all: median across films 0.004,
+  p75 0.011, p90 0.031, the strongest film 0.10. 15 of 41 films have a
+  quarter or more of their highlight frames past 0.03.
+* So the camera's Halation is tuned to read past the films' p90 at 40 (0.08)
+  and stay inside their strongest, a warm edge and never an orange outline.
+* Bloom, re-read: median 0.085, p75 0.17, unchanged. The camera's Bloom 40
+  reads 0.23 on the same measure.

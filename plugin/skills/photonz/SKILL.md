@@ -364,7 +364,12 @@ for these, each a technique that works on any footage:
    each leaves a darker gap in the rays behind it (best on a dark set; a lower
    `altitude` puts the light further off and the rays longer, `shaftColor` tints
    them). They key with `seconds` like the angle (key `angle` to sweep the rays
-   and their gaps across the pieces), and keep the words over them legible. That is
+   and their gaps across the pieces), and keep the words over them legible. The
+   lens finishes it: `set_camera` `bloom` 25 to 40 spreads a soft glow round
+   whatever is brightest (white words and cards on a dark set, bright shafts),
+   and `halation` 20 to 30 adds film's thin warm red fringe round bright edges;
+   both key with `seconds` (a bloom swelling on a beat), and on a light set
+   leave them at 0, since white on white has nothing to glow against. That is
    the set's atmosphere; never add props to it. Any
    shape, word or picture becomes a lit solid with `run_command` `add_effect` `kind`
    `material`, then `set_effect` `finish` (matte, glossy, frosted) and `roundness`

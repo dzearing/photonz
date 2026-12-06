@@ -136,7 +136,7 @@ public struct AgentCameraCall: Hashable, Sendable {
     static let fields: [(field: String, property: MotionProperty)] = [
         ("perspective", .cameraPerspective), ("depth", .cameraDepth), ("x", .cameraX), ("y", .cameraY),
         ("zoom", .cameraZoom), ("roll", .cameraRoll), ("tip", .cameraTip), ("swing", .cameraSwing),
-        ("focus", .cameraFocus), ("blur", .cameraBlur),
+        ("focus", .cameraFocus), ("blur", .cameraBlur), ("bloom", .cameraBloom), ("halation", .cameraHalation),
     ]
 
     static func field(of property: MotionProperty) -> String {
@@ -248,7 +248,7 @@ extension AgentTools {
             ], required: ["layer"])),
         AgentTool(
             name: "set_camera",
-            description: "The one camera every frame is seen through, as the Camera section has it: depth pushes in, x and y slide, zoom, roll, tip and swing (an orbit), perspective, focus and blur. Its own setting, or keys at seconds so it travels. move keys a whole move in one step: drift, push in, whip, orbit, shake. Fast moves smear by its shutter. read_document gives it back under camera. One undo step.",
+            description: "The one camera every frame is seen through, as the Camera section has it: depth pushes in, x and y slide, zoom, roll, tip and swing (an orbit), perspective, focus, blur, bloom and halation. Its own setting, or keys at seconds so it travels. move keys a whole move in one step: drift, push in, whip, orbit, shake. Fast moves smear. read_document gives it back under camera. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "seconds": ["type": "number", "minimum": 0, "description": "Key each value given at this moment, on the video's clock. Left out, they are the camera's own, unkeyed."],
@@ -266,6 +266,8 @@ extension AgentTools {
                 "swing": ["type": "number", "minimum": -85, "maximum": 85, "description": "How far the camera swings round the middle of the frame, in degrees: positive goes round to the right. Keyed, an orbit."],
                 "focus": ["type": "number", "description": "Depth of field: the depth that stays sharp, in points (a layer's set_layer depth). Things further from it blur. With seconds, a key, so focus can rack."],
                 "blur": ["type": "number", "minimum": 0, "description": "Depth of field: how much things blur per 100 points away from the focus, in points. 0 takes depth of field away. With seconds, a key."],
+                "bloom": ["type": "number", "minimum": 0, "maximum": 100, "description": "A soft glow the lens spreads round the brightest parts of the frame (white words, light, highlights on a dark set), as a percent: 0 none, 40 a launch-film glow, 100 dreamy. With seconds, a key, so a glow can swell on a beat."],
+                "halation": ["type": "number", "minimum": 0, "maximum": 100, "description": "Film's warm red fringe round bright edges, as a percent: 0 none, 30 a filmic touch. With seconds, a key."],
                 "move": ["type": "string", "enum": .array(CameraMove.allCases.map { .string($0.rawValue) }),
                          "description": "With seconds: a whole camera move written as keys from that moment, starting where the camera already is. drift creeps 1.5% across and 2% in at a steady speed (4 s), pushIn and pullOut move the camera 15% nearer or further (1.5 s), whipLeft/Right/Up/Down send the picture half a frame off and bring it back from the other side, centred on seconds so it lies across a cut (0.25 s, smeared by the shutter), orbit swings 20 degrees round the middle (4 s), shake jolts and dies away (0.4 s)."],
                 "duration": ["type": "number", "exclusiveMinimum": 0, "description": "With move: how long it takes, in seconds. Its standard length when left out."],
@@ -341,7 +343,7 @@ extension AgentTools {
             guard !call.values.isEmpty || call.ease != nil || call.curve != nil || call.reset
                     || call.focusDepth != nil || call.focusBlur != nil || call.move != nil
                     || call.shutterAngle != nil else {
-                return fail("say perspective, depth, x, y, zoom, roll, tip, swing, focus, blur, move, shutter, ease, curve or reset.")
+                return fail("say perspective, depth, x, y, zoom, roll, tip, swing, focus, blur, bloom, halation, move, shutter, ease, curve or reset.")
             }
             if call.ease != nil, call.atMS == nil { return fail("say seconds: ease shapes the keys at that moment.") }
             return .success(.setCamera(document: document, call: call))
@@ -387,6 +389,10 @@ extension AgentDocumentRead {
         public var focus: Double?
         /// Depth of field: blur per hundred points from the focus.
         public var blur: Double?
+        /// What the lens does to the brightest parts, as percents, where
+        /// they are on.
+        public var bloom: Double?
+        public var halation: Double?
         /// Each keyed value, in set_camera's words, its keys on the video's clock.
         public var keyed: [CameraKeyed]?
     }
@@ -422,6 +428,7 @@ extension AgentDocumentRead {
             return now == standard ? nil : now
         }
         let blur = value(.cameraBlur)
+        let glows = document.camera?.glows ?? false
         let focused = document.camera?.focus != nil || blur != 0 || document.cameraKeyCount(.cameraFocus) > 0
         return CameraRead(perspective: value(.cameraPerspective), depth: value(.cameraDepth),
                           x: value(.cameraX), y: value(.cameraY),
@@ -429,6 +436,7 @@ extension AgentDocumentRead {
                           tip: unless(.cameraTip, 0), swing: unless(.cameraSwing, 0),
                           shutter: document.camera?.shutterAngle.map(tidy),
                           focus: focused ? value(.cameraFocus) : nil, blur: focused ? blur : nil,
+                          bloom: glows ? value(.cameraBloom) : nil, halation: glows ? value(.cameraHalation) : nil,
                           keyed: keyed.isEmpty ? nil : keyed)
     }
 }

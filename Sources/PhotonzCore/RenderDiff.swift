@@ -130,6 +130,11 @@ public enum RenderDiff {
         // and so bigger than its box, and a camera that moves moves every
         // pixel: the whole frame is drawn again (`Space3D.swift`).
         guard !old.isSeenInSpace, !new.isSeenInSpace, old.camera == new.camera else { return .full }
+        // Light that every piece changes reaches past any piece's box: a
+        // glow round what is brightest (bloom, halation) and shafts that the
+        // pieces cut. Such a frame is drawn whole (`LensGlow`, `LightShafts`).
+        guard !(new.camera?.glows ?? false), !(old.light?.hasShafts ?? false),
+              !(new.light?.hasShafts ?? false) else { return .full }
 
         var dirty = CGRect.null
         markChanges(from: old.layers, to: new.layers, origin: .zero, into: &dirty)

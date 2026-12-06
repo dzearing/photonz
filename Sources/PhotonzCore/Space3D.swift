@@ -182,6 +182,12 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     /// the picture along the way it went, the way film does. Nil is the
     /// film standard of 180; nought turns it off.
     public var shutterAngle: Double?
+    /// What the lens and film do to the brightest parts of the frame, as
+    /// percents: bloom spreads a soft glow round them, halation is film's
+    /// warm red fringe round a bright edge. Nought (every camera until
+    /// somebody asks) is none. Neither moves the picture.
+    public var bloom: Double
+    public var halation: Double
     /// The camera's keys, read with the same machinery as a layer's: the
     /// properties are the four camera ones (`MotionProperty.cameraProperties`),
     /// on the document's own clock.
@@ -202,7 +208,8 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     public init(perspective: Double = SceneCamera.defaultPerspective, depth: Double = 0,
                 x: Double = 0, y: Double = 0, zoom: Double = 100, roll: Double = 0,
                 tip: Double = 0, swing: Double = 0, focus: CameraFocus? = nil,
-                shutterAngle: Double? = nil, motions: [LayerMotion]? = nil) {
+                shutterAngle: Double? = nil, bloom: Double = 0, halation: Double = 0,
+                motions: [LayerMotion]? = nil) {
         self.perspective = perspective
         self.depth = depth
         self.x = x
@@ -213,6 +220,8 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         self.swing = swing
         self.focus = focus
         self.shutterAngle = shutterAngle
+        self.bloom = bloom
+        self.halation = halation
         self.motions = motions
     }
 
@@ -223,6 +232,12 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         depth == 0 && x == 0 && y == 0 && zoom == 100 && roll == 0 && tip == 0 && swing == 0
     }
 
+    /// Whether the lens glows round what is brightest, now or at any key.
+    public var glows: Bool {
+        bloom > 0 || halation > 0
+            || (motions ?? []).contains { $0.isOn && ($0.property == .cameraBloom || $0.property == .cameraHalation) }
+    }
+
     /// How long the shutter is open over a camera move, in milliseconds of a
     /// movie frame; nought where it is off.
     public var shutterMS: Double {
@@ -231,7 +246,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case perspective, depth, x, y, zoom, roll, tip, swing, focus, shutterAngle, motions
+        case perspective, depth, x, y, zoom, roll, tip, swing, focus, shutterAngle, bloom, halation, motions
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -246,6 +261,8 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         if swing != 0 { try c.encode(swing, forKey: .swing) }
         try c.encodeIfPresent(focus, forKey: .focus)
         try c.encodeIfPresent(shutterAngle, forKey: .shutterAngle)
+        if bloom != 0 { try c.encode(bloom, forKey: .bloom) }
+        if halation != 0 { try c.encode(halation, forKey: .halation) }
         if let motions, !motions.isEmpty { try c.encode(motions, forKey: .motions) }
     }
 
@@ -265,6 +282,8 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         swing = try number(.swing, 0)
         focus = try c.decodeIfPresent(CameraFocus.self, forKey: .focus)
         shutterAngle = try c.decodeIfPresent(Double.self, forKey: .shutterAngle).flatMap { $0.isFinite ? $0 : nil }
+        bloom = min(max(try number(.bloom, 0), 0), Self.mostGlow)
+        halation = min(max(try number(.halation, 0), 0), Self.mostGlow)
         motions = try c.decodeIfPresent([LayerMotion].self, forKey: .motions)
     }
 
@@ -282,6 +301,8 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         case .cameraSwing: .number(swing)
         case .cameraFocus: .number(focus?.depth ?? 0)
         case .cameraBlur: .number(focus?.amount ?? 0)
+        case .cameraBloom: .number(bloom)
+        case .cameraHalation: .number(halation)
         default: nil
         }
     }
@@ -291,6 +312,8 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     /// The furthest the camera may tip or swing round, in degrees: past side
     /// on the canvas is seen edge first and then from behind.
     public static let widestTurn: Double = 85
+    /// Bloom and halation are percents: a hundred is the most.
+    public static let mostGlow: Double = 100
 
     /// The camera wearing `value` for `property`.
     public func applying(_ value: MotionValue, for property: MotionProperty) -> SceneCamera {
@@ -309,6 +332,8 @@ public struct SceneCamera: Hashable, Codable, Sendable {
             moved.focus = CameraFocus(depth: number, amount: focus?.amount ?? 0)
         case .cameraBlur:
             moved.focus = CameraFocus(depth: focus?.depth ?? 0, amount: max(number, 0))
+        case .cameraBloom: moved.bloom = min(max(number, 0), Self.mostGlow)
+        case .cameraHalation: moved.halation = min(max(number, 0), Self.mostGlow)
         default: break
         }
         // Depth of field that blurs nothing and holds the canvas sharp is no

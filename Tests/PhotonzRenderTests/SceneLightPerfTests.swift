@@ -155,4 +155,29 @@ struct SceneLightPerfTests {
         print(String(format: "[perf] lit scene with light shafts, 1920x1080, camera and clock moving: median %.1fms", median))
         #expect(median < 33)
     }
+
+    @Test("The same lit frame with shafts, bloom and halation keeps 30 fps")
+    func lensGlowIsInsideAFrame() throws {
+        let store = ImageStore()
+        var base = try Self.scene(store: store)
+        base.light = SceneLight(shafts: 0.6)
+        base.durationMS = 4000
+        func at(_ step: Int) -> PhotonzDocument {
+            var document = base
+            document.camera = SceneCamera(depth: Double(step), x: Double(step) * 2, bloom: 40, halation: 30)
+            document.light = base.light?.shown(atMS: step * 33, cycleMS: 4000)
+            return document
+        }
+        let renderer = MachineSpeed.timedRenderer()
+        _ = renderer.renderInteractive(at(0), store: store)
+        _ = renderer.renderInteractive(at(1), store: store)
+        let frames = (1...31).map { at($0) }
+        // Calibration machine, 2026-12-06: see the commit for the median beside shaftsAreInsideAFrame's.
+        let median = MachineSpeed.checkFrames("Lit 1080p frame, 12 pieces, shafts, bloom and halation", baselineMS: 24,
+                                              frames: 30) { step in
+            _ = renderer.renderInteractive(frames[step], store: store)
+        }
+        print(String(format: "[perf] lit scene with shafts, bloom and halation, 1920x1080, camera and clock moving: median %.1fms", median))
+        #expect(median < 33)
+    }
 }

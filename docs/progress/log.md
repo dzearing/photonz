@@ -24146,3 +24146,10 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - Added light shafts (god rays) to the scene light: Shafts, Length and Rays rows in the Light section, `set_light` `shafts`, `shaftLength`, `shaftColor`, read back by `read_document`. Drawn by two Metal kernels (`LightShafts.swift`) from each piece's coverage, so every piece but the frame-filling set cuts a gap in the rays.
 - Measured: a card takes 0.65 of the rays out of the strip behind it (bar 0.4; Light Rays backdrop 0.00), glide jerk 0.016 px, 1.3 ms on the 1080p twelve-piece lit frame.
 - Study of 41 reference films: bloom on highlights is the most common per-pixel effect; fringing and grain barely appear. Next: bloom, then light through glass. The task stays open for those.
+
+## 2026-12-06: bloom and halation on the camera
+
+- Added Bloom and Halation as the Camera section's last two keyed rows (percents, `SceneCamera.bloom`, `.halation`, `MotionProperty.cameraBloom`, `.cameraHalation`), `set_camera` `bloom` and `halation`, read back by `read_document`. Drawn last in the composite (`LensGlow.swift`): one Metal bright pass whose knee reads a 3x3 neighbourhood's brightest level, Core Image blurs at three spreads (shares of the frame height), one Metal apply that screens bloom and a film-red halation fringe.
+- Measured: the study's glow round a white card on a dark set is 0.23 at Bloom 40 (bar 0.15, the films' p75; 0.00 before); halation's red ring 0.08 at 40 on the study's new near-less-far reading (bar 0.03, the films' p90; their strongest 0.10; 0.00 before); glide jerk 0.04 px, amount wobble 0.42% (a half-size working copy or a point-by-point knee breathed 5.5 to 5.8%); 22.6 ms for shafts + bloom + halation on the 1080p twelve-piece lit frame against 20.5 ms for shafts alone.
+- RenderDiff now draws the whole frame for a glowing camera or a light with shafts (a move used to redraw only the piece's box, leaving its old gap or glow behind on a flat picture).
+- Next on the task: refraction and caustics through a glass layer, then the final reel beside a reference. The finish-pass task reuses `LensGlow` rather than a second bloom.
