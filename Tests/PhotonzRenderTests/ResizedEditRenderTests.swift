@@ -141,4 +141,33 @@ struct ResizedEditRenderTests {
         #expect(sharp > 0)
         #expect(sharp > soft * 1.15, "drawn big \(sharp), blown up \(soft)")
     }
+
+    /// The edit with its recording cut 30% in from each side by keys, and a
+    /// second copy cropped for good to its middle (task
+    /// `resizing-a-video-to-4k-keeps-cropped-pictures-cr`). Until 2026-12-06
+    /// a resize doubled both: the keyed one vanished and the stored one
+    /// showed a different part of the picture.
+    @Test("Cropped pictures, keyed and stored, show the same part of themselves at 4K")
+    func croppedPicturesKeepTheirCut() throws {
+        let store = ImageStore()
+        var small = Self.edit(store: store)
+        let clipID = try #require(small.layers.first { $0.name == "Recording" }?.id)
+        for edge in [MotionProperty.cropLeft, .cropTop, .cropRight, .cropBottom] {
+            small.setKeyedValue(.number(30), layerID: clipID, .motion(edge), atDocumentTimeMS: 0)
+        }
+        var still = Layer(name: "Still", content: .image(store.register(Self.footage())),
+                          frame: CGRect(x: 600, y: 360, width: 160, height: 90))
+        still.crop = CGRect(x: 80, y: 45, width: 160, height: 90)
+        still.time = LayerTime(inMS: 0, outMS: 10_000)
+        small.layers.append(still)
+        var big = small
+        big.resize(to: Self.uhd)
+        let renderer = DocumentRenderer()
+        for ms in [0, 3_000, 9_000] {
+            let expected = Pixels(try #require(renderer.render(small.drawn(atTimeMS: ms), store: store, scale: 2)))
+            let drawn = Pixels(try #require(renderer.render(big.drawn(atTimeMS: ms), store: store)))
+            let difference = Self.meanDifference(expected, drawn)
+            #expect(difference < 1, "at \(ms)ms the doubled cropped edit is \(difference) levels off the small one at 2x")
+        }
+    }
 }

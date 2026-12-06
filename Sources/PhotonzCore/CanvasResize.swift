@@ -10,7 +10,10 @@ import Foundation
 /// of words that fitted its box still fits it. Everything that is a PLACE (a
 /// box, a crop, a keyed move, where a pointer clicks, where captions sit) is
 /// stretched along each side by that side's own growth, so a full-frame
-/// backdrop is still full frame and a move still ends where it ended. At an
+/// backdrop is still full frame and a move still ends where it ended. A
+/// picture's crop is neither: it is counted in the picture's own pixels, and a
+/// keyed crop in percent of the picture, so both stay put while the box grows
+/// round them. At an
 /// even resize the two are the same number and the picture is exactly the old
 /// one made bigger, which is what 1080p to 4K is.
 ///
@@ -61,7 +64,9 @@ extension Layer {
             // handles do: an arrow's ends, an outline's points.
             out = out.resized(to: box)
         }
-        out.crop = crop?.stretched(by: scale)
+        // A picture's crop is in its own pixels, which a bigger canvas does
+        // not change: the box grows round the same part of the picture.
+        out.crop = supportsContentCrop ? crop : crop?.stretched(by: scale)
         out.heightChosenByHand = heightChosenByHand.map { $0 * scale.y }
         out.motions = motions?.map { $0.resizedWithCanvas(by: scale, length: length) }
         out.pointer = pointer?.resizedWithCanvas(by: scale, length: length)
@@ -78,22 +83,15 @@ extension Layer {
 extension LayerMotion {
 
     /// This motion on a canvas that grew by `scale` along each side: a move's
-    /// places and a crop's edges stretch with their own side, every other
-    /// length by `length`.
+    /// places stretch with their own side, every other length by `length`. A
+    /// keyed crop edge is a percent of the picture, so it stays as it is.
     func resizedWithCanvas(by scale: CGPoint, length: CGFloat) -> LayerMotion {
         var out = rescaled(by: length)
-        guard scale.x != scale.y else { return out }
-        let along: CGFloat?
-        switch property {
-        case .cropLeft, .cropRight: along = scale.x
-        case .cropTop, .cropBottom: along = scale.y
-        default: along = nil
-        }
-        guard property == .position || along != nil else { return out }
+        guard scale.x != scale.y, property == .position else { return out }
         func stretched(_ value: MotionValue) -> MotionValue {
             switch value {
             case .point(let point): return .point(point.stretched(by: scale))
-            case .number(let number): return .number(number * Double(along ?? length))
+            case .number(let number): return .number(number * Double(length))
             case .color: return value
             }
         }

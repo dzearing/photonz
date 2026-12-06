@@ -29,7 +29,9 @@ extension Layer {
         guard scale > 0, scale != 1, scale.isFinite else { return self }
         var out = self
         out.frame = frame.magnified(by: scale)
-        out.crop = crop?.magnified(by: scale)
+        // A picture's crop is counted in the picture's OWN pixels
+        // (`cropContent`), which a new unit does not change.
+        out.crop = supportsContentCrop ? crop : crop?.magnified(by: scale)
         out.style = style.magnified(by: scale)
         out.heightChosenByHand = heightChosenByHand.map { $0 * scale }
         out.motionSmear = motionSmear?.magnified(by: scale)
@@ -122,10 +124,13 @@ extension LayerMotion {
     /// This motion with every length it holds restated: the places a move
     /// runs through and how its path bends, a length that is keyed, and a
     /// turn's middle where that is a place. A turn, a fade or a growth has no
-    /// length in it, and a fraction of a box or of a lap stays that.
+    /// length in it, and a fraction of a box or of a lap stays that. So does a
+    /// keyed crop: each edge is a percent of the picture (`KeyedCrop.swift`),
+    /// and until 2026-12-06 a resize to 4K doubled it, so a picture cut 30% in
+    /// from each side was cut 60% and vanished.
     func rescaled(by scale: CGFloat) -> LayerMotion {
         guard scale > 0, scale != 1, scale.isFinite else { return self }
-        let carriesALength = property == .position || property.isLength || property.isCrop
+        let carriesALength = property == .position || property.isLength
         func restated(_ value: MotionValue) -> MotionValue {
             guard carriesALength else { return value }
             switch value {

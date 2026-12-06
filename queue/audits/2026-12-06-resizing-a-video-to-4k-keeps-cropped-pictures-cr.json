@@ -1,0 +1,24 @@
+{
+  "feature": "Resize Image keeps cropped pictures cropped the same",
+  "epic": "video-sizzle",
+  "summary": "Resizing a video (or restating a component in another unit) no longer doubles crops. A picture cut 30% in from each side stays cut 30% and shows the same part of itself, twice the size at 4K, instead of vanishing.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures below are frames of the reel opening (about 80 cropped capture pieces) as export draws them, from the probe through the agent tools: 1080 on the left, the same edit after Image > Resize Image to 3840 x 2160 on the right.",
+  "switched": {},
+  "try": [
+    { "do": "File > New Video at 1920 x 1080 and drop a screenshot onto the timeline." },
+    { "do": "In the inspector, key Crop left, top, right and bottom to 30 at the start." },
+    { "do": "Image > Resize Image, 3840 x 2160, OK." },
+    { "do": "Scrub the clip: the same middle of the screenshot shows, filling twice the room.", "shot": "2026-12-06-resize-keeps-crops-6s.png" },
+    { "do": "Open the inspector's crop keys: they still read 30%." },
+    { "do": "Image > Resize Image back to 1920 x 1080: the edit is as it started.", "shot": "2026-12-06-resize-keeps-crops-1080-vs-4k.png" }
+  ],
+  "evaluate": [
+    "Does a cropped clip look identical at 4K, only sharper?",
+    "Do the crop keys still read the percent you typed after a resize?",
+    "Does a picture cropped with the Crop tool (not keyed) keep showing the same part after a resize?"
+  ],
+  "rough": [
+    "The pictures are export renders of the video frames (the agent frame tool's 1024 wide preview), not window captures: what is being judged is the frame itself. Mean difference between 1080 and 4K at 1, 2.5, 4 and 6 seconds was 0.00 to 0.05 levels.",
+    "No mock covers Resize Image; this is a correctness fix."
+  ]
+}
