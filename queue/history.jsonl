@@ -21906,3 +21906,11 @@
 {"t":"2026-12-06T06:18:02.524Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
 {"t":"2026-12-06T06:18:02.603Z","ev":"task_walks","id":"mastering-matched-to-the-genre-s-references-one","walks":[]}
 {"t":"2026-12-06T06:18:02.692Z","ev":"task_done","id":"mastering-matched-to-the-genre-s-references-one","from":"in_progress","note":"All 13 sizzle genres now match their references' tone, dynamics, width and loudness (13/13, was 10/13; was 0/13 before this task): a clipper in front of the limiter (master.clip_peaks, one ladder with the stem shaping) brought energetic, epic and fun to their loudness inside their punch, hit and lurch bars. a79d13eb2; measured with production.py match/bars/compare on sets/clip-1; test_master 30 checks, Scripts/test.sh green. Audit queue/audits/2026-12-06-mastering-loud-genres-clipper.json."}
+{"t":"2026-12-06T06:18:31.437Z","ev":"task_started","id":"pieces-lifted-from-an-app-move-like-real-things","title":"Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them","priority":"p1-high"}
+{"t":"2026-12-06T07:20:57.290Z","ev":"task_walks","id":"pieces-lifted-from-an-app-move-like-real-things","walks":["a-piece-swings-open-on-the-beat-walk"]}
+{"t":"2026-12-06T07:33:28.533Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
+{"t":"2026-12-06T07:33:28.609Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
+{"t":"2026-12-06T07:33:28.684Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
+{"t":"2026-12-06T07:33:28.759Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
+{"t":"2026-12-06T07:33:28.845Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
+{"t":"2026-12-06T07:33:28.919Z","ev":"task_pending","id":"pieces-lifted-from-an-app-move-like-real-things","from":"in_progress","note":"Pass 1: nine named moves (Move row + move_piece), landing rule 0 of 1840 frames behind, beat timing, agent click, reels and audit. Left: a person's click starting a move from the panel, and the reel beside the reference film (missing from this Mac)."}
