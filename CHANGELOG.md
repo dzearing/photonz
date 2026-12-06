@@ -2,6 +2,24 @@
 
 All notable user-visible changes. Format: `## <version> — <date>`, newest first.
 
+## 0.28.0 — 2026-12-06
+
+**Music in stems (Next).** Every take of music splits into its parts on your Mac. A music clip opens into a lane per part, drums, bass, chords, lead and more, each with its own mute, solo, waveform and level. Bars can repeat or drop out with no click, and one take fits an edit of any length, cut on its bars with its big hit where your reveal is.
+
+**Music in depth (Next).** 48 genres and soundscapes, from abstract piano and quiet low tones to soft wind and beach sounds, each mastered against real tracks of its kind. You can hear a genre before you pick it, lay music in layers, and pick from ten ready made tracks that fit any edit with no download. Photonz hears the beats, bars and build of a song, shows them on the timeline, and edits snap to them.
+
+**Rebuild a screenshot as pieces (Next).** A capture comes back as real, editable panels, cards, pills and words. Pull Apart lifts it into depth layer by layer, Simplify readies it for a hero shot, and Compose Shot frames it for each shot of a film. A click on a rebuilt screen plays as a performance in one step, and pieces can move like real things on the beat.
+
+**Scene light and 3D (Next).** One light casts every piece's shadow onto what is behind it, and the shadows glide as the light and camera move. Any layer can be lit as a rounded solid, a turned window reads as a pane of glass, and window light, shimmer, light shafts, bloom and haze dress the set. USDZ and OBJ models land as layers, a model's screen can show your own picture or clip, and words and shapes can be extruded into lit 3D solids.
+
+**Camera moves (Next).** Drift, push in, whip, orbit and shake, all on one camera.
+
+**Framed recordings.** A screen recording sits on a designed backdrop with no black bars, with the window's rim and a picture of your own behind it. Slow zooms on a screenshot glide and stay sharp.
+
+**4K export.** A finished edit can go out at 4K, and resizing a video keeps its moves, type and cropped pictures in proportion. An edit of many pictures exports at an even pace.
+
+**Fixes.** Typing an arrow's caption puts the cursor and the words after its icon, where they will land.
+
 ## 0.27.0 — 2026-12-01
 
 **Music that sounds produced (Next).** Make Music now opens with the song itself instead of a dull, muffled intro, so the sound never jumps in quality or volume part way through. Every piece goes through a mixing chain tuned to its style and to each part, from the bass to the top end. Builds bring in the hats and snares bar by bar, changes land on the start of a phrase, and the music ends on a final hit that rings out instead of stopping. Takes whose beat trips, whose key wanders, or that build on their own against your edit are ranked lower, so the first take you hear is the best one.
