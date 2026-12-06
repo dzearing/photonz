@@ -11,7 +11,19 @@ struct LightInspector: View {
     static let sectionHelp = "Layers moved forward in depth cast shadows from this light onto the layers "
         + "behind them. Angle and Altitude are where it shines from. Window, Shimmer, Bounce and Haze dress "
         + "the set with light from the same side, drifting slowly. Shafts stream rays from the light that "
-        + "every piece in front of it cuts; layers that fill the whole frame are the set and do not."
+        + "every piece in front of it cuts; layers that fill the whole frame are the set and do not. "
+        + "Kind Spot, Bulb, Sun or Window renders the scene by a real light: the set becomes a wall, every "
+        + "other layer stands in front of it, and the light shines through dusty air onto them."
+
+    /// The kinds the Kind dropdown offers: the painted Global Light, then
+    /// the real ones.
+    static let kinds: [(title: String, kind: LitLight.Kind?)] = [
+        ("Global", nil), ("Spot", .spot), ("Bulb", .omni), ("Sun", .sun), ("Window", .area),
+    ]
+
+    static func title(_ kind: LitLight.Kind?) -> String {
+        kinds.first { $0.kind == kind }?.title ?? "Global"
+    }
 
     static let ambience: [(title: String, property: MotionProperty)] = [
         ("Window", .lightWindow), ("Shimmer", .lightShimmer), ("Bounce", .lightBounce), ("Haze", .lightHaze),
@@ -34,6 +46,20 @@ struct LightInspector: View {
             .frame(minHeight: 24)
             .playtestField("Light")
             if let light {
+                HStack(spacing: 4) {
+                    Color.clear.frame(width: 18, height: 18)
+                    PanelRowLabel(text: "Kind")
+                    Spacer(minLength: 0)
+                    VideoKit.Dropdown(
+                        label: "Light Kind", value: Self.title(light.real),
+                        choices: Self.kinds.map { row in
+                            .item(row.title, isOn: row.kind == light.real) { editorState.setSceneLightKind(row.kind) }
+                        })
+                        .frame(width: 112)
+                }
+                .frame(minHeight: 24)
+                .panelReadout(Self.title(light.real))
+                .playtestField("Light Kind")
                 LightValueRow(title: "Angle", property: .lightAngle, suffix: "°",
                               floor: nil, ceiling: nil, step: 5)
                 LightValueRow(title: "Altitude", property: .lightAltitude, suffix: "°",
@@ -42,6 +68,37 @@ struct LightInspector: View {
                               floor: 0, ceiling: 100, step: 5, percent: true)
                 LightValueRow(title: "Strength", property: .lightStrength, suffix: "%",
                               floor: 0, ceiling: 100, step: 5, percent: true)
+                if light.real != nil {
+                    realRows(light)
+                } else {
+                    paintedRows(light)
+                }
+            }
+        }
+        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+        .padding(.vertical, 6)
+    }
+
+    /// A real light's air and colour: how hazy the room is, how much dust
+    /// floats in it, and the light's colour. Its shadows are its own, so
+    /// none of the painted light's dressing applies.
+    @ViewBuilder private func realRows(_ light: SceneLight) -> some View {
+        LightValueRow(title: "Haze", property: .lightHaze, suffix: "%",
+                      floor: 0, ceiling: 100, step: 5, percent: true, offWhenNought: true)
+        LightDustRow(dust: light.dust)
+        HStack(spacing: 4) {
+            Color.clear.frame(width: 18, height: 18)
+            PanelRowLabel(text: "Colour")
+            Spacer(minLength: 0)
+            ColorWellButton(hex: light.shaftColorHex, name: "Light Colour", wellKey: "light-shafts") { hex in
+                editorState.setSceneLightShaftColor(hex)
+            }
+        }
+        .frame(minHeight: 24)
+        .playtestField("Light Colour")
+    }
+
+    @ViewBuilder private func paintedRows(_ light: SceneLight) -> some View {
                 HStack(spacing: 4) {
                     Color.clear.frame(width: 18, height: 18)
                     PanelRowLabel(text: "Shadow")
@@ -76,10 +133,42 @@ struct LightInspector: View {
                     .frame(minHeight: 24)
                     .playtestField("Light Rays")
                 }
-            }
+    }
+}
+
+/// How much dust floats in a real light's air, as a percentage: the motes
+/// its beam picks out.
+private struct LightDustRow: View {
+    @Environment(EditorState.self) private var editorState
+    let dust: Double
+
+    var body: some View {
+        let shown = (dust * 100).rounded()
+        HStack(spacing: 4) {
+            Color.clear.frame(width: 18, height: 18)
+            PanelNumberField(
+                showing: shown <= 0 ? .standIn("Off") : .number(SpaceRowText.text(shown)),
+                label: "Dust",
+                suffix: shown <= 0 ? nil : "%",
+                width: .flexible(least: 60),
+                floor: 0,
+                ceiling: 100,
+                playtest: ("Dust", "Light"),
+                stepEach: { direction, coarse in
+                    editorState.setSceneLightDust((shown + Double(direction) * (coarse ? 15 : 5)) / 100)
+                },
+                spell: { SpaceRowText.text(Double($0)) },
+                look: .well,
+                land: { typed in
+                    editorState.setSceneLightDust(Double(typed) / 100)
+                    return nil
+                })
+                .frame(maxWidth: .infinity)
+                .panelReadout(shown <= 0 ? "Off" : SpaceRowText.text(shown))
+                .playtestField("Light Dust Value")
         }
-        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
-        .padding(.vertical, 6)
+        .frame(minHeight: 24)
+        .playtestField("Light Dust")
     }
 }
 
@@ -177,6 +266,19 @@ private struct LightValueRow: View {
 }
 
 extension EditorState {
+    /// The scene light rendered as a real light of `kind`, or as the painted
+    /// Global Light for nil. One undo step.
+    func setSceneLightKind(_ kind: LitLight.Kind?) {
+        guard document?.light?.real != kind || document?.light == nil else { return }
+        perform { $0.setLightKind(kind) }
+    }
+
+    /// How much dust floats in a real light's air, 0 to 1. One undo step.
+    func setSceneLightDust(_ dust: Double) {
+        guard dust.isFinite else { return }
+        perform { $0.setLightValue(\.dust, dust) }
+    }
+
     /// The scene light switched on as standard, or taken away. One undo step.
     func turnSceneLight(on: Bool) {
         guard (document?.light != nil) != on else { return }

@@ -41,6 +41,27 @@ struct LightTransportDumpTests {
         }
     }
 
+    /// Documents with a real scene light: the measured test document in
+    /// each kind, and a small layout of words, a card and a shape.
+    @Test func documents() throws {
+        let store = ImageStore()
+        func save(_ document: PhotonzDocument, _ name: String, finished: Bool = true) {
+            let renderer = DocumentRenderer(forStills: finished)
+            if let image = renderer.render(document, store: store) { Self.write(image, "doc-\(name).png") }
+        }
+        for kind in LitLight.Kind.allCases {
+            save(RealLightDocumentTests.document(kind: kind), "card-\(kind.rawValue)")
+        }
+        save(RealLightDocumentTests.document(), "card-spot-quick", finished: false)
+        save(RealLightDocumentTests.document(piece: nil, haze: 1), "bare-haze-1")
+        save(RealLightDocumentTests.document(piece: nil, haze: 0), "bare-haze-0")
+        save(RealLightDocumentTests.document(kind: nil), "card-painted")
+        for kind in LitLight.Kind.allCases {
+            save(RealLightDocumentTests.layout(kind: kind), "layout-\(kind.rawValue)")
+        }
+        save(RealLightDocumentTests.layout(kind: .spot), "layout-spot-quick", finished: false)
+    }
+
     @Test func stills() throws {
         let lt = try #require(LightTransport())
         let size = CGSize(width: 1280, height: 720)
@@ -100,5 +121,26 @@ struct LightTransportDumpTests {
             }
             print(String(format: "[light] reel %@: %d frames, %.0f ms a frame", name, frames, total / Double(frames)))
         }
+    }
+
+    /// A document under a real spotlight sweeping from the top left to the
+    /// top right, rendered as an export renders it (every sample), the dust
+    /// drifting on the document's clock: `<folder>/document-spot-sweep/`.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_DOC_REEL"] == "1"))
+    func documentReel() throws {
+        let frames = 150, fps = 30.0
+        let renderer = DocumentRenderer(forStills: true)
+        let store = ImageStore()
+        var total = 0.0
+        for i in 0..<frames {
+            let t = Self.ease(Double(i) / Double(frames - 1))
+            var document = RealLightDocumentTests.layout(kind: .spot, angle: 165 - 130 * t, altitude: 38)
+            document.light?.clockMS = Int(Double(i) / fps * 1000)
+            let started = CFAbsoluteTimeGetCurrent()
+            let image = try #require(renderer.render(document, store: store))
+            total += (CFAbsoluteTimeGetCurrent() - started) * 1000
+            Self.write(image, "document-spot-sweep/f\(String(format: "%04d", i)).png")
+        }
+        print(String(format: "[light] document reel: %d frames, %.0f ms a frame", frames, total / Double(frames)))
     }
 }

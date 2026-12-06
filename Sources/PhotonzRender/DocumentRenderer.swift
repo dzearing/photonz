@@ -35,6 +35,12 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// (`stillWebContext`).
     public let forStills: Bool
 
+    /// Whether a scene a real light is traced through (`SceneLight.real`)
+    /// is drawn at its finished quality, every sample, rather than the
+    /// canvas's quick look. On for still pictures; a video export turns it
+    /// on too.
+    public lazy var finishesRealLight: Bool = forStills
+
     /// Whether an opaque picture's shadow is cast from a stand-in for it
     /// (`opaqueCastStandIn`). Off only for a test that draws the same
     /// picture both ways.
@@ -58,7 +64,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         }
     }
 
-    private var context: CIContext {
+    var context: CIContext {
         switch source {
         case .own(let context, _): return context
         default: return Self.context(for: compositing, forStills: forStills)
@@ -1019,6 +1025,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         webContext.clearCaches()
         stillWebContext.clearCaches()
         PaintRasterCache.shared.letGo()
+        RealLightMemo.shared.letGo()
     }
 
     /// Latest-wins re-render for the editing session. Same output as
@@ -1538,8 +1545,20 @@ public final class DocumentRenderer: @unchecked Sendable {
         // A light that dresses the set (window light, shimmer, bounce, haze)
         // or throws shafts lights a flat picture too (`SceneAmbience`,
         // `LightShafts`).
+        // A real light is a different picture altogether: the pieces stood
+        // up in a room and traced from the light (`DocumentRenderer+RealLight`).
+        if let light = document.light, light.real != nil,
+           var traced = realLightImage(document, light: light, store: store, contentScale: contentScale,
+                                       magnifyNearest: magnifyNearest, inPassing: inPassing) {
+            if let camera = document.camera, camera.bloom > 0 || camera.halation > 0 {
+                traced = LensGlow.glow(over: traced.cropped(to: extent), extent: extent,
+                                       bloom: camera.bloom, halation: camera.halation)
+            }
+            return traced.cropped(to: extent)
+        }
         let lighting = document.light.flatMap { light in
-            document.isSeenInSpace || light.isDressed ? SceneLighting(light: light, unit: contentScale) : nil
+            light.real == nil && (document.isSeenInSpace || light.isDressed)
+                ? SceneLighting(light: light, unit: contentScale) : nil
         }
         var output = compositeLayers(document.drawingOrder, origin: .zero,
                                      onto: CIImage(color: .clear).cropped(to: extent),
@@ -1577,7 +1596,7 @@ public final class DocumentRenderer: @unchecked Sendable {
 
     /// What a layer is part of, where the document is drawn at more than one
     /// moment.
-    private struct Playing {
+    struct Playing {
         /// Something a key moves across the canvas, or something inside it.
         var slides = false
         /// Something a key shows at other sizes, or something inside it, or
@@ -1605,7 +1624,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         }
     }
 
-    private func playing(_ document: PhotonzDocument, inPassing: Bool) -> Playing {
+    func playing(_ document: PhotonzDocument, inPassing: Bool) -> Playing {
         var playing = Playing(camera: document.camera)
         playing.inPassing = inPassing
         return playing
@@ -1632,7 +1651,7 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// nothing in the document is seen in space. `inherited` is the move in
     /// space a group keeping its contents in space hands down, and `order`
     /// the order such a group draws them in: furthest first.
-    private func compositeLayers(_ layers: [Layer], origin: CGPoint, onto base: CIImage,
+    func compositeLayers(_ layers: [Layer], origin: CGPoint, onto base: CIImage,
                                  underlay: CIImage?, in document: PhotonzDocument,
                                  store: ImageStore, clip: CGRect,
                                  onDesignedSurface: Bool,

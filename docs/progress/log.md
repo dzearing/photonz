@@ -24157,3 +24157,9 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 ## 2026-12-06: release v0.28.0
 
 Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music stems and 48 genres, Rebuild as Pieces, scene light and 3D models, camera moves, framed recordings, 4K export, the arrow caption fix). Main had been red on two flat 33 ms speed checks in SceneLightPerfTests; the loop removed them first (2b682779e) and CI went green. Local Scripts/test.sh and build-app.sh --dmg passed in a clean worktree. The Release workflow's first run failed in test slice 1 on the legibility check alone ("Caption preview, Lower third, still": 0 of 1 words found), which had passed locally and on main's CI for the same code; a rerun of the failed jobs went green on all three slices and published. Verified: the release has Photonz.dmg, the latest download link answers 200, and the site's version.json reports 0.28.0. Watch for that legibility check flaking again on the runner.
+
+## 2026-12-06 — Real light in documents (slice 2 of real-light-a-scene-rendered-by-modelled-light-wi)
+
+- The Light section's new Kind (Global, Spot, Bulb, Sun, Window) renders a Next document by real light: `LitStage` (Core) stands the document up as a room, `DocumentRenderer+RealLight` draws each piece as a cutout card and traces it with `LightTransport` (canvas look at 12 spp ≤1280 px, export quality for stills and video export).
+- set_light takes `kind` and `dust`. Walk `real-light-walk`; suites `Lit stage`, `Real light in a document`, `Real light speed`.
+- Next: meshes as geometry, a denoiser, the blind look bar against private references.

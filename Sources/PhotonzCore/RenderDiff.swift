@@ -133,8 +133,12 @@ public enum RenderDiff {
         // Light that every piece changes reaches past any piece's box: a
         // glow round what is brightest (bloom, halation) and shafts that the
         // pieces cut. Such a frame is drawn whole (`LensGlow`, `LightShafts`).
+        // So is a scene a real light is traced through: a piece's shadow,
+        // the gap it leaves in the beam and the light it bounces reach
+        // anywhere (`LitStage`).
         guard !(new.camera?.glows ?? false), !(old.light?.hasShafts ?? false),
-              !(new.light?.hasShafts ?? false) else { return .full }
+              !(new.light?.hasShafts ?? false), old.light?.real == nil, new.light?.real == nil
+        else { return .full }
 
         var dirty = CGRect.null
         markChanges(from: old.layers, to: new.layers, origin: .zero, into: &dirty)

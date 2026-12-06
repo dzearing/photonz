@@ -647,7 +647,13 @@ final class DocumentFrames: @unchecked Sendable {
     private let document: PhotonzDocument
     private let store: ImageStore
     private let movieURLs: [UUID: URL]
-    private let renderer = DocumentRenderer()
+    /// A file written is a finished picture: a scene a real light is traced
+    /// through gets every sample (`finishesRealLight`).
+    private let renderer: DocumentRenderer = {
+        let renderer = DocumentRenderer()
+        renderer.finishesRealLight = true
+        return renderer
+    }()
     /// How many output pixels per document point, 1 for the canvas's own size.
     private let scale: CGFloat
     /// Whether clips are read front to back (`MovieFrameStream`) rather than

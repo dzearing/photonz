@@ -35,6 +35,10 @@ public final class LightTransport {
 
         public static let preview = Quality(samples: 4, airSteps: 40, bounces: 1, samplesPerPass: 4)
         public static let export = Quality(samples: 48, airSteps: 96, bounces: 2, samplesPerPass: 4)
+        /// A document's look on the canvas (`DocumentRenderer+RealLight`):
+        /// traced no bigger than 1280 pixels, so it can afford three times
+        /// the preview's samples and its shadows' edges are not grain.
+        public static let canvas = Quality(samples: 12, airSteps: 40, bounces: 1, samplesPerPass: 4)
     }
 
     public struct Frame {
@@ -89,6 +93,7 @@ public final class LightTransport {
 
     struct GPUSolid {
         var r0, r1, r2, pos, half, color, mat, extra: SIMD4<Float>
+        var uv: SIMD4<Float> = .zero
     }
     struct GPULight {
         var pos, dir, color, extra, u, v: SIMD4<Float>
@@ -147,6 +152,8 @@ public final class LightTransport {
         case let .extrudedText(text, font, height, depth, bevel):
             let w = TextField.width(of: text, fontName: font, height: height) + 2 * TextField.pad(height, bevel)
             return Vec3(w / 2, (height + 2 * TextField.pad(height, bevel)) / 2, depth / 2)
+        case let .cutout(width, height):
+            return Vec3(width / 2, height / 2, LitStage.cardThickness / 2)
         }
     }
 
@@ -335,13 +342,25 @@ public final class LightTransport {
         var pics: [MTLTexture] = []
         var pictureSlots: [String: Int] = [:]
         var solids: [GPUSolid] = []
+        // Cutout cards' pictures share one atlas.
+        let cutNames = scene.solids.compactMap { solid -> String? in
+            if case .cutout = solid.shape { return solid.pictureName }
+            return nil
+        }
+        let atlas = self.atlas(for: cutNames, from: pictures)
         for solid in scene.solids {
             let m = solid.material.bounded
             let (r0, r1, r2) = solid.rotationRows
             var kind = 0.0, half = Self.halfSize(of: solid), bevel = 0.0, fieldIndex = 0.0
+            var uv = SIMD4<Float>.zero
             switch solid.shape {
             case let .box(_, b):
                 bevel = min(max(b, 0), min(half.x, min(half.y, half.z)))
+            case .cutout:
+                // A card with no picture in the atlas is not there at all.
+                guard let name = solid.pictureName, let rect = atlas?.rects[name] else { continue }
+                kind = 2
+                uv = rect
             case let .extrudedText(_, _, _, _, b):
                 guard let f = field(for: solid), fields.count < 4 else { continue }
                 kind = 1
@@ -351,7 +370,7 @@ public final class LightTransport {
                 fields.append(f.texture)
             }
             var pictureIndex = -1.0
-            if let name = solid.pictureName, let image = pictures[name] {
+            if kind != 2, let name = solid.pictureName, let image = pictures[name] {
                 if let slot = pictureSlots[name] {
                     pictureIndex = Double(slot)
                 } else if pics.count < 4, let tex = pictureTexture(image) {
@@ -369,7 +388,7 @@ public final class LightTransport {
                 pos: Self.v4(solid.position, kind), half: Self.v4(half, bevel),
                 color: SIMD4(base.x, base.y, base.z, Float(m.roughness)),
                 mat: SIMD4(Float(m.metalness), Float(m.clearcoat), Float(m.transmission), Float(pictureIndex)),
-                extra: SIMD4(Float(fieldIndex), 0, 0, 0)))
+                extra: SIMD4(Float(fieldIndex), 0, 0, 0), uv: uv))
         }
 
         var lights: [GPULight] = []
@@ -470,7 +489,7 @@ public final class LightTransport {
         else { return nil }
 
         let picArray = (0..<4).map { $0 < pics.count ? pics[$0] : blank }
-        let fieldArray = (0..<4).map { $0 < fields.count ? fields[$0] : blank }
+        let fieldArray = (0..<4).map { $0 < fields.count ? fields[$0] : blank } + [atlas?.texture ?? blank]
         func groups(_ pipe: MTLComputePipelineState, _ w: Int, _ h: Int) -> (MTLSize, MTLSize) {
             let tw = pipe.threadExecutionWidth
             let th = max(pipe.maxTotalThreadsPerThreadgroup / tw, 1)
@@ -489,7 +508,7 @@ public final class LightTransport {
             enc.setTexture(p == 0 ? accum : pass, index: 0)
             enc.setTexture(depth, index: 1)
             enc.setTextures(picArray, range: 2..<6)
-            enc.setTextures(fieldArray, range: 6..<10)
+            enc.setTextures(fieldArray, range: 6..<11)
             enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
             enc.setBuffer(solidBuf, offset: 0, index: 1)
             enc.setBuffer(lightBuf, offset: 0, index: 2)
@@ -512,7 +531,7 @@ public final class LightTransport {
             enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 3)
             enc.setBuffer(solidBuf, offset: 0, index: 4)
             enc.setBuffer(lightBuf, offset: 0, index: 5)
-            enc.setTextures(fieldArray, range: 6..<10)
+            enc.setTextures(fieldArray, range: 6..<11)
             let per = MTLSize(width: motesPipe.threadExecutionWidth, height: 1, depth: 1)
             enc.dispatchThreadgroups(MTLSize(width: (motes.count + per.width - 1) / per.width, height: 1, depth: 1),
                                      threadsPerThreadgroup: per)
@@ -523,7 +542,7 @@ public final class LightTransport {
             enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
             enc.setBuffer(solidBuf, offset: 0, index: 2)
             enc.setBuffer(lightBuf, offset: 0, index: 3)
-            enc.setTextures(fieldArray, range: 6..<10)
+            enc.setTextures(fieldArray, range: 6..<11)
             enc.dispatchThreadgroups(MTLSize(width: 1, height: 1, depth: 1),
                                      threadsPerThreadgroup: MTLSize(width: max(lights.count, 1), height: 1, depth: 1))
         }
@@ -561,6 +580,95 @@ public final class LightTransport {
 
         guard let image = Self.image(from: outTex, width: W, height: H) else { return nil }
         return Frame(image: image, gpuMS: gpuMS, wallMS: (CFAbsoluteTimeGetCurrent() - started) * 1000)
+    }
+
+    // MARK: The cutouts' atlas
+
+    /// The pictures of every cutout card packed into one texture,
+    /// premultiplied sRGB, and where each landed in it (x, y, width,
+    /// height as shares of the atlas). The last one made is kept while the
+    /// same pictures are asked for again.
+    struct Atlas {
+        let texture: MTLTexture
+        let rects: [String: SIMD4<Float>]
+        let key: [String: ObjectIdentifier]
+    }
+    private var lastAtlas: Atlas?
+    /// The widest an atlas is made.
+    static let largestAtlas = 8192
+
+    private func atlas(for names: [String], from pictures: [String: CGImage]) -> Atlas? {
+        var images: [(String, CGImage)] = []
+        var seen = Set<String>()
+        for name in names where !seen.contains(name) {
+            seen.insert(name)
+            if let image = pictures[name], image.width > 0, image.height > 0 { images.append((name, image)) }
+        }
+        guard !images.isEmpty else { return nil }
+        let key = Dictionary(uniqueKeysWithValues: images.map { ($0.0, ObjectIdentifier($0.1)) })
+        if let last = lastAtlas, last.key == key { return last }
+
+        // Shelves, tallest first, in a square about the size of all of them;
+        // shrunk until they fit the largest atlas.
+        let area = images.reduce(0.0) { $0 + Double($1.1.width * $1.1.height) }
+        let widest = Double(images.map(\.1.width).max() ?? 1)
+        var side = min(Double(Self.largestAtlas), max(widest, (area * 1.3).squareRoot()).rounded(.up))
+        var scale = min(1, side / widest)
+        let order = images.sorted { $0.1.height > $1.1.height }
+        var placed: [String: CGRect] = [:]
+        for _ in 0..<24 {
+            placed = [:]
+            var x = 0.0, y = 0.0, shelf = 0.0
+            var fits = true
+            for (name, image) in order {
+                let w = max((Double(image.width) * scale).rounded(.up), 1)
+                let h = max((Double(image.height) * scale).rounded(.up), 1)
+                if x + w > side { x = 0; y += shelf + 2; shelf = 0 }
+                if y + h > side { fits = false; break }
+                placed[name] = CGRect(x: x, y: y, width: w, height: h)
+                x += w + 2
+                shelf = max(shelf, h)
+            }
+            if fits { break }
+            if side < Double(Self.largestAtlas) { side = min(Double(Self.largestAtlas), side * 1.25) } else { scale *= 0.85 }
+        }
+        let width = Int(side), height = Int((placed.values.map(\.maxY).max() ?? 1).rounded(.up))
+        guard width > 0, height > 0, placed.count == order.count,
+              let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn: Bool = bytes.withUnsafeMutableBytes { raw in
+            guard let ctx = CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                      bytesPerRow: width * 4, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .high
+            for (name, image) in order {
+                guard let r = placed[name] else { continue }
+                // CG's origin is the bottom left; rows are written top first.
+                ctx.draw(image, in: CGRect(x: r.minX, y: Double(height) - r.maxY, width: r.width, height: r.height))
+            }
+            return true
+        }
+        guard drawn else { return nil }
+        // Kept as drawn, premultiplied sRGB: the shader takes the alpha out
+        // and then the sRGB curve, so a half-covered edge keeps its colour.
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: width,
+                                                            height: height, mipmapped: false)
+        desc.usage = .shaderRead
+        guard let texture = device.makeTexture(descriptor: desc) else { return nil }
+        bytes.withUnsafeBytes {
+            if let base = $0.baseAddress {
+                texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0, withBytes: base,
+                                bytesPerRow: width * 4)
+            }
+        }
+        var rects: [String: SIMD4<Float>] = [:]
+        for (name, r) in placed {
+            rects[name] = SIMD4(Float(r.minX / Double(width)), Float(r.minY / Double(height)),
+                                Float(r.width / Double(width)), Float(r.height / Double(height)))
+        }
+        let made = Atlas(texture: texture, rects: rects, key: key)
+        lastAtlas = made
+        return made
     }
 
     // MARK: Averaging passes

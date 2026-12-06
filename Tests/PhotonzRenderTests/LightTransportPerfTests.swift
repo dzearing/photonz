@@ -36,4 +36,38 @@ struct LightTransportPerfTests {
                      LightTransport.Quality.export.bounces, frame.wallMS, frame.gpuMS))
         #expect(frame.image.width == 1920)
     }
+
+    /// A whole document under a real light, as the canvas draws it: the set
+    /// and three pieces drawn alone, stood up in the room and traced at the
+    /// quick look's size. Each round moves the light a degree and a piece a
+    /// point, as a drag does, so nothing is handed back from the last frame
+    /// and one piece is drawn again, at 12 samples a pixel. 58 ms median on the baseline machine
+    /// (2026-12-06), inside the task's 100 ms for a preview frame at 1080p.
+    @Test func aDocumentsQuickLookAt1080pStaysInsideItsBudget() throws {
+        var document = RealLightDocumentTests.layout(kind: .spot)
+        document.canvasSize = Self.hd
+        let renderer = DocumentRenderer()
+        let store = ImageStore()
+        _ = renderer.render(document, store: store)
+        var round = 0.0, failed = false
+        let median = MachineSpeed.checkInterleaved("Real light document quick look, 1080p", baselineMS: 58,
+                                                   yardstick: .pixelPush, rounds: 7) {
+            round += 1
+            document.light?.angle = 140 + round
+            // A piece moved, as a drag does: it is drawn again, the rest kept.
+            document.layers[2].frame.origin.x += 1
+            if renderer.render(document, store: store) == nil { failed = true }
+        }
+        #expect(!failed)
+        print(String(format: "[light] document quick look 1080p: median %.1f ms", median))
+    }
+
+    @Test func aDocumentsFinishedFrameAt1080pIsTimed() throws {
+        var document = RealLightDocumentTests.layout(kind: .spot)
+        document.canvasSize = Self.hd
+        let started = CFAbsoluteTimeGetCurrent()
+        let image = try #require(DocumentRenderer(forStills: true).render(document, store: ImageStore()))
+        print(String(format: "[light] document finished frame 1080p: %.0f ms", (CFAbsoluteTimeGetCurrent() - started) * 1000))
+        #expect(image.width == 1920)
+    }
 }

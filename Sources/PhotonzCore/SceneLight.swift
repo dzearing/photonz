@@ -66,8 +66,23 @@ public struct SceneLight: Hashable, Codable, Sendable {
     /// How far the shafts reach from the light, as a share of the way to it:
     /// 0 short, 1 the whole way across.
     public var shaftLength: Double
-    /// The colour of the light in the shafts, #RRGGBB.
+    /// The colour of the light in the shafts, #RRGGBB. A real light shines
+    /// this colour too.
     public var shaftColorHex: String
+
+    // MARK: Real light
+
+    /// The kind of real light the scene is rendered by (`LitStage`): a
+    /// spot, a bare bulb, the sun or a window, placed where Angle and
+    /// Altitude say. The set becomes a wall, every other piece a card cut to
+    /// its picture standing off it, and the picture is traced from the light
+    /// through the air (`LightTransport`). Nil is the painted Global Light
+    /// above, every document written before real light existed.
+    public var real: LitLight.Kind?
+    /// How much dust floats in a real light's air, 0 to 1: the motes its
+    /// beam picks out. Haze is how thick the air is.
+    public var dust: Double = SceneLight.standardDust
+    public static let standardDust: Double = 0.25
 
     /// The moment, on the document's clock, this light is drawn at: what
     /// makes the shimmer and haze drift. Set by `shown(atMS:cycleMS:)` only
@@ -82,7 +97,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
 
     /// Whether the light draws anything into the frame beyond its shadows:
     /// the set dressed with light, or shafts through the air.
-    public var isDressed: Bool { hasAmbience || hasShafts }
+    public var isDressed: Bool { hasAmbience || hasShafts || real != nil }
 
     /// Where the shafts stream from, in the frame's points (y down): from
     /// the middle toward where the light comes from, further off the lower
@@ -117,6 +132,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
     }
 
     public static let standard = SceneLight()
+    /// The haze a real light turned on in clear air starts with.
+    public static let realHaze: Double = 0.45
     public static let lowestAltitude: Double = 10
     /// The shafts' standard length and colour: most of the way across, a
     /// warm sunlight.
@@ -220,6 +237,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
         light.haze = share(haze)
         light.shafts = share(shafts)
         light.shaftLength = shaftLength.isFinite ? min(max(shaftLength, 0), 1) : Self.standardShaftLength
+        light.dust = dust.isFinite ? min(max(dust, 0), 1) : Self.standardDust
         return light
     }
 
@@ -270,7 +288,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case angle, altitude, softness, strength, shadowColorHex, motions, window, shimmer, bounce, haze
-        case shafts, shaftLength, shaftColorHex
+        case shafts, shaftLength, shaftColorHex, real, dust
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -290,6 +308,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
         if shafts != 0 { try c.encode(shafts, forKey: .shafts) }
         if shaftLength != Self.standardShaftLength { try c.encode(shaftLength, forKey: .shaftLength) }
         if shaftColorHex != Self.standardShaftColor { try c.encode(shaftColorHex, forKey: .shaftColorHex) }
+        if let real { try c.encode(real, forKey: .real) }
+        if dust != Self.standardDust { try c.encode(dust, forKey: .dust) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -308,6 +328,10 @@ public struct SceneLight: Hashable, Codable, Sendable {
         shafts = try c.decodeIfPresent(Double.self, forKey: .shafts) ?? 0
         shaftLength = try c.decodeIfPresent(Double.self, forKey: .shaftLength) ?? Self.standardShaftLength
         shaftColorHex = try c.decodeIfPresent(String.self, forKey: .shaftColorHex) ?? Self.standardShaftColor
+        // A kind a later version adds reads as the painted light, never a
+        // file that will not open.
+        real = (try? c.decodeIfPresent(LitLight.Kind.self, forKey: .real)) ?? nil
+        dust = try c.decodeIfPresent(Double.self, forKey: .dust) ?? Self.standardDust
     }
 }
 
@@ -338,6 +362,20 @@ extension PhotonzDocument {
     }
 
     /// The standard light switched on, or the light taken away.
+    /// The light rendered as a real light of `kind`, or as the painted
+    /// Global Light for nil, switching the standard light on first. A room
+    /// with clear air shows no beam, so turning real light on where there is
+    /// no haze yet gives it some, and going back takes that haze away again.
+    public mutating func setLightKind(_ kind: LitLight.Kind?) {
+        var light = self.light ?? .standard
+        if kind != nil, light.real == nil, light.haze <= 0 { light.haze = SceneLight.realHaze }
+        // Back to the painted light, the haze real light brought goes with
+        // it: the painted light draws haze its own way, and had none.
+        if kind == nil, light.real != nil, light.haze == SceneLight.realHaze { light.haze = 0 }
+        light.real = kind
+        self.light = light
+    }
+
     public mutating func turnLight(on: Bool) {
         if on {
             if light == nil { light = .standard }

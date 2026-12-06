@@ -1,0 +1,33 @@
+{
+  "feature": "Real light in a document: the Light section's Kind renders the picture by a real spot, bulb, sun or window light",
+  "epic": "video-sizzle",
+  "summary": "Any picture or video can now be rendered by real light. In the Light section, Kind switches from the painted Global Light to Spot, Bulb, Sun or Window: the layers that fill the frame become a wall, every other layer stands in front of it as a card cut to its own shape, and the light shines through dusty air onto them, so a beam glows in the haze, every layer (each letter of a headline too) casts a real shadow that swings when the light moves, and exports render it at full quality.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured by the walk real-light-walk (probe, Screen Recording granted, screen unlocked) and the suites 'Real light in a document', 'Lit stage' and 'Real light speed'.",
+  "switched": {},
+  "try": [
+    { "do": "Make a new image, fill it with a dark rectangle, and add two shapes and a line of words over it." },
+    { "do": "Click empty canvas, turn Light on in the Light section, and look at Kind: it reads Global, the painted light.", "shot": "2026-12-06-real-light-doc-1-painted-sc.png" },
+    { "do": "Pick Spot from Kind: the set goes dark round a pool of light, the beam shows in the haze, and every shape and letter throws a shadow shaped like it.", "shot": "2026-12-06-real-light-doc-2-spot-sc.png" },
+    { "do": "Type 60 in Angle: the light moves to the top right and every shadow swings round to fall down and to the left.", "shot": "2026-12-06-real-light-doc-4-angle-sc.png" },
+    { "do": "Drag a shape: its shadow travels with it." },
+    { "do": "Try Bulb, Sun and Window from Kind, and step Haze and Dust up and down.", "shot": "2026-12-06-real-light-doc-7-window-sc.png" },
+    { "do": "On the Reels page, play 'Real light in a document: a spotlight sweeping across a layout' (an export-quality render of a layout as Angle sweeps).", "shot": "2026-12-06-real-light-document-spot-sweep-sheet.png" }
+  ],
+  "evaluate": [
+    "Does picking Spot make your layout look like it is standing in a real room, rather than an effect laid over it?",
+    "Is Kind in the Light section where you would look for it, and are Spot, Bulb, Sun and Window the right four?",
+    "Is the room outside the beam too dark for real work, or is that the look you want (Strength lower lightens it)?",
+    "Do the motes read as dust in the light, or as snow? Is 25% Dust the right start?",
+    "Is the canvas's look while you drag close enough to the exported picture?"
+  ],
+  "rough": [
+    "Measured on a 960 by 540 document of a pale wall and one card, every place worked out in the stage's 3D and projected with its camera: the card's shadow lands on the wall where the light says, 0.029 against 0.515 there with no card (94 per cent darker); moving the light from Angle 150 to 210 moves the shadow to where the new light puts it and away from the old place (both under 60 per cent of the other picture); a hollow frame lets the light through its middle (1.03 of the light kept) and shadows under its rim (0.24); the beam through full haze reads 0.258 and 0.210 at two points on its axis against 0.019 and 0.042 through clear air.",
+    "Speed: the canvas look of a 1080p document, with a piece moved every frame, is 58 ms median at 12 samples a pixel, traced at no more than 1280 pixels and stretched (judged beside the pixel push ruler; the task's bar is 100 ms). Moving only the light is about 20 ms, since the pieces' pictures are kept. An exported 1080p frame is 0.75 s; the reel's 720p frames took 0.34 s each.",
+    "How a document becomes a scene: the bottom run of layers covering 95 per cent of the frame is the wall; every other top-level layer is a paper-thin card cut to its picture's alpha, standing 0.21 m (7 per cent of the 3 m wall) plus its own Depth in front, shrunk so it lands on screen exactly where it was laid out. A layer's drop shadow is left off its card, since the light throws the real one. Turned layers (tip and swing) stand flat for now; a group is one card.",
+    "No mock covers the Light section's Kind row; it is placed as a dropdown in the Light section's own rows because it chooses what kind of light the section's light is (UX-PATTERNS placement contract: the panel holds values you tune).",
+    "Chose to reuse the light's own values over new ones for real light: Softness is the light's size, Strength its brightness against the room, Haze how thick the air is, and the Rays colour (labelled Colour) the light's colour. Only Dust is new. Shadow colour, Window, Shimmer, Bounce and Shafts are the painted light's and are hidden under a real one.",
+    "Turning real light on in clear air brings Haze 45, so the beam shows at once; going back to Global takes that haze away again unless it was changed.",
+    "The canvas look still has a little grain in the haze near a light just off the frame, and Bulb with its bulb in view looks foggy. There is no denoiser yet.",
+    "Not done in this slice, and why the task stays open: imported 3D models are not geometry in the scene yet; the blind look ranking against real dusty sunlight references needs references in queue/reels/private/ that do not exist; the extruded-word distance field still takes seconds on first draw."
+  ]
+}

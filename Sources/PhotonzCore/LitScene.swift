@@ -300,6 +300,11 @@ public struct LitSolid: Hashable, Codable, Sendable {
         /// Words standing up in the solid's x-y plane, `height` metres from
         /// the bottom of the line to the top, `depth` thick, edges bevelled.
         case extrudedText(String, fontName: String, height: Double, depth: Double, bevel: Double)
+        /// A picture standing in the solid's x-y plane, `width` by `height`
+        /// metres and paper thin, cut to its picture: light and the eye pass
+        /// wherever the picture is clear, so words throw word-shaped shadows.
+        /// Its picture is `pictureName`.
+        case cutout(width: Double, height: Double)
     }
 
     public var name: String

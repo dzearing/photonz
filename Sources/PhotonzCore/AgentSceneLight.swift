@@ -3,10 +3,40 @@ import Foundation
 
 // MARK: - The scene light, for an agent
 
+/// set_light's words for the Light section's Kind: the painted Global Light,
+/// or a real light the scene is rendered by (`SceneLight.real`).
+public enum AgentLightKind: String, CaseIterable, Hashable, Sendable {
+    case global, spot, bulb, sun, window
+
+    public var real: LitLight.Kind? {
+        switch self {
+        case .global: nil
+        case .spot: .spot
+        case .bulb: .omni
+        case .sun: .sun
+        case .window: .area
+        }
+    }
+
+    public init(_ real: LitLight.Kind?) {
+        switch real {
+        case nil: self = .global
+        case .spot?: self = .spot
+        case .omni?: self = .bulb
+        case .sun?: self = .sun
+        case .area?: self = .window
+        }
+    }
+}
+
 /// A set_light call: the Light section's values. Every value left out stays;
 /// `on` false takes the light away, true alone switches the standard one on.
 public struct AgentLightCall: Hashable, Sendable {
     public var on: Bool?
+    /// The light's Kind: global (painted) or a real light.
+    public var kind: AgentLightKind?
+    /// A real light's dust, 0 to 1 (`SceneLight.dust`).
+    public var dust: Double?
     public var angle: Double?
     public var altitude: Double?
     public var softness: Double?
@@ -32,7 +62,9 @@ public struct AgentLightCall: Hashable, Sendable {
                 softness: Double? = nil, strength: Double? = nil, shadowColorHex: String? = nil,
                 window: Double? = nil, shimmer: Double? = nil, bounce: Double? = nil, haze: Double? = nil,
                 shafts: Double? = nil, shaftLength: Double? = nil, shaftColorHex: String? = nil,
-                ease: KeyEase? = nil) {
+                ease: KeyEase? = nil, kind: AgentLightKind? = nil, dust: Double? = nil) {
+        self.kind = kind
+        self.dust = dust
         self.shafts = shafts
         self.shaftLength = shaftLength
         self.shaftColorHex = shaftColorHex
@@ -53,7 +85,7 @@ public struct AgentLightCall: Hashable, Sendable {
     var changesAValue: Bool {
         angle != nil || altitude != nil || softness != nil || strength != nil || shadowColorHex != nil
             || window != nil || shimmer != nil || bounce != nil || haze != nil
-            || shafts != nil || shaftLength != nil || shaftColorHex != nil
+            || shafts != nil || shaftLength != nil || shaftColorHex != nil || kind != nil || dust != nil
     }
 
     /// set_light's words for the four numbers, in the panel's order.
@@ -81,6 +113,12 @@ extension PhotonzDocument {
             return .success(())
         }
         if call.on == true { doc.turnLight(on: true) }
+        // The kind first, so a haze given in the same call is the one kept.
+        if let kind = call.kind { doc.setLightKind(kind.real) }
+        if let dust = call.dust {
+            guard dust.isFinite else { return .failure(AgentToolError("set_light: every value is a number.")) }
+            doc.setLightValue(\.dust, dust)
+        }
         if let at = call.atMS {
             guard doc.hasKeyClock else {
                 return .failure(AgentToolError("set_light: this picture has no clock to key on; leave seconds out to set the light itself."))
@@ -131,6 +169,9 @@ extension AgentTools {
                 "ease": ["type": "string", "enum": .array(KeyEase.allCases.filter { $0 != .bezier }.map { .string($0.rawValue) }),
                          "description": "How the keys at seconds ease, as a key's right-click menu offers."],
                 "on": ["type": "boolean", "description": "true switches the standard light on (the top left, 60 degrees high); false takes the light away."],
+                "kind": ["type": "string", "enum": .array(AgentLightKind.allCases.map { .string($0.rawValue) }),
+                         "description": "global (standard) is the painted Global Light. spot, bulb, sun and window render the scene by a real light instead: the set (layers filling the frame) becomes a wall, every other layer stands in front of it by its depth, and the light, placed by angle and altitude, shines through dusty air, so a beam shows in the haze, each layer casts a real shadow shaped like it, and a layer leaves a gap in the beam behind it. softness is the light's size, strength its brightness, haze how thick the air is, shaftColor its colour. Turning one on in clear air gives it some haze."],
+                "dust": ["type": "number", "minimum": 0, "maximum": 1, "description": "A real light's dust, 0 to 1: motes drifting in the air, lit only where the light reaches them. 0.25 as standard."],
                 "angle": ["type": "number", "description": "Where the light comes from around the picture, in degrees: 0 right, 90 top, 120 top left (standard), 180 left."],
                 "altitude": ["type": "number", "minimum": 10, "maximum": 90, "description": "How high the light stands, in degrees: 90 is overhead (shadows straight under), lower throws longer shadows. 60 as standard."],
                 "softness": ["type": "number", "minimum": 0, "maximum": 1, "description": "How big the light is: 0 crisp shadows, 1 very soft. 0.5 as standard."],
@@ -151,6 +192,13 @@ extension AgentTools {
     static func lightRequest(_ name: String, _ args: [String: AgentJSON],
                              document: String?) -> Result<AgentRequest, AgentToolError> {
         func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
+        var kind: AgentLightKind?
+        if let word = args["kind"]?.stringValue {
+            guard let said = AgentLightKind(rawValue: word.lowercased()) else {
+                return fail("kind is global, spot, bulb, sun or window.")
+            }
+            kind = said
+        }
         var call = AgentLightCall(on: args["on"]?.boolValue,
                                   atMS: args["seconds"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
                                   angle: args["angle"]?.doubleValue,
@@ -158,7 +206,8 @@ extension AgentTools {
                                   strength: args["strength"]?.doubleValue,
                                   window: args["window"]?.doubleValue, shimmer: args["shimmer"]?.doubleValue,
                                   bounce: args["bounce"]?.doubleValue, haze: args["haze"]?.doubleValue,
-                                  shafts: args["shafts"]?.doubleValue, shaftLength: args["shaftLength"]?.doubleValue)
+                                  shafts: args["shafts"]?.doubleValue, shaftLength: args["shaftLength"]?.doubleValue,
+                                  kind: kind, dust: args["dust"]?.doubleValue)
         if let word = args["ease"]?.stringValue {
             guard let ease = KeyEase(rawValue: word), ease != .bezier else {
                 return fail("ease is linear, easeIn, easeOut, easeInAndOut or hold.")
@@ -175,7 +224,7 @@ extension AgentTools {
             call.shaftColorHex = hex.uppercased()
         }
         guard call.on != nil || call.changesAValue || call.ease != nil else {
-            return fail("say on, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, shafts, shaftLength or shaftColor.")
+            return fail("say on, kind, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, dust, shafts, shaftLength or shaftColor.")
         }
         return .success(.setLight(document: document, call: call))
     }
@@ -204,6 +253,10 @@ extension AgentDocumentRead {
         /// Each keyed number, in set_light's words, its keys on the video's
         /// clock. The four numbers above are the light at the playhead.
         public var keyed: [CameraKeyed]?
+        /// A real light's kind (spot, bulb, sun, window) and dust; nil for the
+        /// painted Global Light.
+        public var kind: String?
+        public var dust: Double?
     }
 
     public static func light(of document: PhotonzDocument, atMS ms: Int = 0) -> LightRead? {
@@ -233,6 +286,8 @@ extension AgentDocumentRead {
                          shafts: throwsShafts ? shafts ?? 0 : nil,
                          shaftLength: throwsShafts ? value(.lightShaftLength) : nil,
                          shaftColor: throwsShafts ? light.shaftColorHex.uppercased() : nil,
-                         keyed: keyed.isEmpty ? nil : keyed)
+                         keyed: keyed.isEmpty ? nil : keyed,
+                         kind: light.real.map { AgentLightKind($0).rawValue },
+                         dust: light.real != nil ? tidy(light.dust) : nil)
     }
 }

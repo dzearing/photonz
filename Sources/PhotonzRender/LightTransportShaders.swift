@@ -22,10 +22,14 @@ enum LightTransportShaders {
 #include <metal_stdlib>
 using namespace metal;
 
-struct Solid { float4 r0, r1, r2, pos, half_, color, mat, extra; };
-// pos.w kind (0 box, 1 extruded field) · half_.w bevel · color.w roughness
+struct Solid { float4 r0, r1, r2, pos, half_, color, mat, extra, uv; };
+// pos.w kind (0 box, 1 extruded field, 2 cutout card) · half_.w bevel ·
+// color.w roughness
 // mat: metalness, clearcoat, transmission, picture index (-1 none)
-// extra.x field index
+// extra.x field index · uv: a cutout's rectangle in the picture atlas
+// The fields: four words' distance fields, then the atlas of cutout pictures
+// (premultiplied sRGB) in the fifth.
+typedef array<texture2d<float>, 5> Fields;
 struct Light { float4 pos, dir, color, extra, u, v; };
 // pos.w kind (0 spot, 1 omni, 2 sun, 3 area) · dir.w radius (metres) or the
 // sun's angular radius (radians) · color.w cos outer · extra.x cos inner,
@@ -117,18 +121,18 @@ inline float field2D(texture2d<float> f, float3 p, float3 h) {
     float2 out = max(abs(p.xy) - h.xy, 0.0);
     return d + length(out);
 }
-inline float solidDistance(constant Solid &s, float3 p, array<texture2d<float>, 4> fields) {
+inline float solidDistance(constant Solid &s, float3 p, Fields fields) {
     int kind = int(s.pos.w);
     float r = s.half_.w;
-    if (kind == 0) return sdRoundBox(p, s.half_.xyz, r);
+    if (kind != 1) return sdRoundBox(p, s.half_.xyz, r);
     int fi = clamp(int(s.extra.x), 0, 3);
     float d2 = field2D(fields[fi], p, s.half_.xyz);
     float2 w = float2(d2 + r, abs(p.z) - s.half_.z + r);
     return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - r;
 }
-inline float3 solidNormalLocal(constant Solid &s, float3 p, array<texture2d<float>, 4> fields) {
+inline float3 solidNormalLocal(constant Solid &s, float3 p, Fields fields) {
     int kind = int(s.pos.w);
-    if (kind == 0 && s.half_.w <= 0) {
+    if (kind != 1 && s.half_.w <= 0) {
         float3 q = abs(p) / max(s.half_.xyz, float3(1e-6));
         if (q.x >= q.y && q.x >= q.z) return float3(sign(p.x), 0, 0);
         if (q.y >= q.z) return float3(0, sign(p.y), 0);
@@ -141,6 +145,16 @@ inline float3 solidNormalLocal(constant Solid &s, float3 p, array<texture2d<floa
     return normalize(n);
 }
 
+// MARK: Cutout cards
+
+/// How much of a cutout card is there at a point of its own frame: its
+/// picture's alpha. Light and the eye pass where it is clear.
+inline float cutAlpha(constant Solid &s, float3 pL, Fields fields) {
+    constexpr sampler ts(filter::linear, address::clamp_to_edge);
+    float2 uv = clamp(float2(pL.x / (2 * s.half_.x) + 0.5, 0.5 - pL.y / (2 * s.half_.y)), 0.0, 1.0);
+    return fields[4].sample(ts, s.uv.xy + uv * s.uv.zw, level(0)).a;
+}
+
 // MARK: Rays against the scene
 
 struct Hit { float t; int id; };
@@ -148,7 +162,7 @@ struct Hit { float t; int id; };
 /// Where a ray in a solid's own frame first meets its surface, between t0
 /// and t1 of its bounds, or -1. Starts inside a solid walk out of it.
 inline float marchSolid(constant Solid &s, float3 o, float3 d, float t0, float t1,
-                        array<texture2d<float>, 4> fields, int iters) {
+                        Fields fields, int iters) {
     float t = max(t0, 0.0);
     float side = solidDistance(s, o + d * t, fields) < 0 ? -1.0 : 1.0;
     for (int i = 0; i < iters; i++) {
@@ -161,7 +175,7 @@ inline float marchSolid(constant Solid &s, float3 o, float3 d, float t0, float t
 }
 
 inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
-                          array<texture2d<float>, 4> fields) {
+                          Fields fields) {
     Hit h; h.t = tMax; h.id = -1;
     for (uint i = 0; i < count; i++) {
         constant Solid &s = solids[i];
@@ -170,7 +184,13 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
         if (!slab(oL, dL, s.half_.xyz + 1e-4, t0, t1)) continue;
         if (t0 >= h.t) continue;
         float t;
-        if (int(s.pos.w) == 0 && s.half_.w <= 0) {
+        if (int(s.pos.w) == 2) {
+            // A card is there only where its picture is.
+            t = -1;
+            if (t0 > EPS && cutAlpha(s, oL + dL * t0, fields) >= 0.5) t = t0;
+            else if (t1 > EPS && t1 < h.t && cutAlpha(s, oL + dL * t1, fields) >= 0.5) t = t1;
+            if (t <= EPS) continue;
+        } else if (int(s.pos.w) == 0 && s.half_.w <= 0) {
             t = t0 > EPS ? t0 : t1;
             if (t <= EPS) continue;
         } else {
@@ -185,7 +205,7 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
 /// How much light gets from `o` along `d` for `tMax`: nothing behind an
 /// opaque solid, tinted through a clear one.
 inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
-                     array<texture2d<float>, 4> fields) {
+                     Fields fields) {
     float3 vis = float3(1);
     for (uint i = 0; i < count; i++) {
         constant Solid &s = solids[i];
@@ -193,7 +213,14 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
         float t0, t1;
         if (!slab(oL, dL, s.half_.xyz, t0, t1)) continue;
         if (t0 > tMax || t1 < EPS) continue;
-        if (int(s.pos.w) != 0) {
+        if (int(s.pos.w) == 2) {
+            // A card stops light as much as its picture covers.
+            float a = cutAlpha(s, oL + dL * max(t0, EPS), fields);
+            vis *= 1.0 - a;
+            if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
+            continue;
+        }
+        if (int(s.pos.w) == 1) {
             float t = marchSolid(s, oL, dL, t0, min(t1, tMax), fields, 40);
             if (t < 0) continue;
         }
@@ -295,9 +322,19 @@ inline float pdfGGX(float3 n, float3 v, float3 l, float a) {
     return D_GGX(nh, a) * nh / (4 * vh);
 }
 
-inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2d<float>, 4> pics) {
+inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2d<float>, 4> pics,
+                         Fields fields) {
     Surface m;
     m.base = s.color.rgb; m.rough = s.color.w; m.metal = s.mat.x; m.coat = s.mat.y; m.trans = s.mat.z;
+    if (int(s.pos.w) == 2) {
+        constexpr sampler ts(filter::linear, address::clamp_to_edge);
+        float2 uv = clamp(float2(pL.x / (2 * s.half_.x) + 0.5, 0.5 - pL.y / (2 * s.half_.y)), 0.0, 1.0);
+        float4 c = fields[4].sample(ts, s.uv.xy + uv * s.uv.zw, level(0));
+        float3 srgb = c.a > 1e-3 ? clamp(c.rgb / c.a, 0.0, 1.0) : float3(0);
+        float3 lin = select(pow((srgb + 0.055) / 1.055, float3(2.4)), srgb / 12.92, srgb <= 0.04045);
+        m.base = lin * s.color.rgb;
+        return m;
+    }
     int pi = int(s.mat.w);
     if (pi >= 0 && nL.z > 0.7 && int(s.pos.w) == 0) {
         float bev = s.half_.w;
@@ -322,7 +359,7 @@ inline float phaseHG(float c, float g) {
 /// of what is behind it still gets through.
 inline float3 marchAir(float3 o, float3 d, float tEnd, uint steps, float jitter, thread Rng &rng,
                        thread float3 &trans, constant Uniforms &u, constant Solid *solids,
-                       constant Light *lights, array<texture2d<float>, 4> fields) {
+                       constant Light *lights, Fields fields) {
     float3 sum = float3(0);
     if (u.air.x <= 0 || steps == 0) return sum;
     float3 c = (u.airLo.xyz + u.airHi.xyz) * 0.5, hb = (u.airHi.xyz - u.airLo.xyz) * 0.5;
@@ -401,7 +438,7 @@ inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, c
 kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   texture2d<float, access::write> outDepth [[texture(1)]],
                   array<texture2d<float>, 4> pics [[texture(2)]],
-                  array<texture2d<float>, 4> fields [[texture(6)]],
+                  Fields fields [[texture(6)]],
                   constant Uniforms &u [[buffer(0)]],
                   constant Solid *solids [[buffer(1)]],
                   constant Light *lights [[buffer(2)]],
@@ -429,7 +466,12 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             uint steps = bounce == 0 ? u.quality.y : max(u.quality.y / 4u, 6u);
             float3 airT = float3(1);
             float marchEnd = min(tEnd, far * 0.25);
-            float3 haze = marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields);
+            // The glowing air is gathered by the eye's own ray and by
+            // mirror-like bounces (a glossy floor shows the beam); a diffuse
+            // bounce's share of it is faint and only ever grain.
+            float3 haze = bounce == 0 || sharp
+                ? marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields)
+                : float3(0);
             float3 add = haze + (sharp ? seenLights(o, d, tEnd, u, lights) : float3(0));
             if (bounce > 0) { float m = max(add.r, max(add.g, add.b)); if (m > clampMax) add *= clampMax / m; }
             L += T * add;
@@ -442,7 +484,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float3 n = normalize(dirToWorld(s, nL));
             float3 v = -d;
             if (dot(n, v) < 0) n = -n;
-            Surface m = surfaceAt(s, pL, nL, pics);
+            Surface m = surfaceAt(s, pL, nL, pics, fields);
             if (m.trans > 0 && rnd(rng) < m.trans) {
                 T *= m.base;
                 o = p + d * 2e-3;
@@ -507,7 +549,7 @@ kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
                        constant Uniforms &u [[buffer(3)]],
                        constant Solid *solids [[buffer(4)]],
                        constant Light *lights [[buffer(5)]],
-                       array<texture2d<float>, 4> fields [[texture(6)]],
+                       Fields fields [[texture(6)]],
                        uint id [[thread_position_in_grid]]) {
     if (id >= u.extra.x) return;
     float3 p = motes[id].pos.xyz;
@@ -550,7 +592,7 @@ kernel void lensLights(device LensLight *out [[buffer(0)]],
                        constant Uniforms &u [[buffer(1)]],
                        constant Solid *solids [[buffer(2)]],
                        constant Light *lights [[buffer(3)]],
-                       array<texture2d<float>, 4> fields [[texture(6)]],
+                       Fields fields [[texture(6)]],
                        uint id [[thread_position_in_grid]]) {
     if (id >= u.counts.y) return;
     constant Light &l = lights[id];
