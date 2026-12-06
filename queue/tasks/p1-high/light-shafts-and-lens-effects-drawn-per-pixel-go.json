@@ -9,10 +9,10 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.231Z",
-  "updated": "2026-12-06T11:40:46.971Z",
+  "updated": "2026-12-06T12:40:44.490Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.\n\n2026-12-06 run: light shafts shipped (see log). Files: Sources/PhotonzRender/LightShafts.swift, SceneLight.swift (shafts, shaftLength, shaftColorHex, shaftSource, isDressed), AgentSceneLight.swift, LightInspector.swift. Tests: SceneLightShaftsTests, SceneLightShaftsRenderTests (gap bar + Light Rays before), SceneLightShaftsGlideTests, SceneLightPerfTests.shaftsAreInsideAFrame. Study script Scripts/lens-effects-study.py (run with ~/Library/Caches/photonz-sizzle-refs/venv/bin/python). Reel script Scripts/light-shafts-reel.mjs. Next: bloom (study's top-ranked), then glass refraction/caustics; reuse LightShafts' kernel pattern and the finish-pass task should reuse the bloom kernel.",
+  "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.\n\n2026-12-06 run: light shafts shipped (see log). Files: Sources/PhotonzRender/LightShafts.swift, SceneLight.swift (shafts, shaftLength, shaftColorHex, shaftSource, isDressed), AgentSceneLight.swift, LightInspector.swift. Tests: SceneLightShaftsTests, SceneLightShaftsRenderTests (gap bar + Light Rays before), SceneLightShaftsGlideTests, SceneLightPerfTests.shaftsAreInsideAFrame. Study script Scripts/lens-effects-study.py (run with ~/Library/Caches/photonz-sizzle-refs/venv/bin/python). Reel script Scripts/light-shafts-reel.mjs. Next: bloom (study's top-ranked), then glass refraction/caustics; reuse LightShafts' kernel pattern and the finish-pass task should reuse the bloom kernel.\n\n2026-12-06 second run: bloom and halation shipped on the camera. Files: Sources/PhotonzRender/LensGlow.swift (glow_bright 3x3-max knee + CI Gaussian at 0.005/0.016/0.05 of height + glow_apply screen), SceneCamera.bloom/.halation (percents, Space3D.swift), MotionProperty.cameraBloom/.cameraHalation, set_camera bloom/halation, RenderDiff full redraw under glow or shafts. Tests: CameraBloomTests, CameraBloomRenderTests (study glow + halation bars), CameraBloomGlideTests, SceneLightPerfTests.lensGlowIsInsideAFrame. Walk lens-glow-walk. Study script now reads halation too. Reel: Scripts/light-shafts-reel.mjs glow-before glow-after. Next: glass refraction and caustics, then the final reel beside a reference; the finish-pass task should call LensGlow.glow rather than a second bloom.",
   "acceptance": [
     "Study first, measured, in the audit: from the cached reference films (private, never committed) and well-known launch films, which per-pixel effects appear and how strongly (frames and numbers): light shafts, bloom on bright edges, halation, chromatic fringing at the frame's edge, light leaks, refraction through glass, caustics, film grain. Rank by how often and how visibly they appear; build in that order. Today's Light Rays backdrop and Glow effect are the before.",
     "Light shafts (god rays) at Next defaults: coming from the scene light's position (or a point the person drags), streaming past the layers, blocked by every opaque piece in front of it so the shafts show the shapes' gaps, with strength, length, colour and haze; keyed like the light, moving with it frame by frame. Measured bar the Light Rays backdrop fails: a piece placed in the shaft leaves a darker gap behind it in the shafts (darkness inside the gap against beside it, number set from measurement), and the gap follows the piece as it moves.",
@@ -110,10 +110,43 @@
     {
       "t": "2026-12-06T11:40:46.970Z",
       "note": "Light shafts shipped and audited (238ec64e8); bloom, halation, glass refraction/caustics and the final reel are still to build, so the task stays open."
+    },
+    {
+      "t": "2026-12-06T11:41:18.409Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T12:15:50.653Z",
+      "note": "walks light-shafts-walk -> light-shafts-walk, lens-glow-walk"
+    },
+    {
+      "t": "2026-12-06T12:15:50.737Z",
+      "note": "Adversarial review for bloom: a person expects bloom where a pro tool has it (Resolve, After Effects: a whole-frame effect, not on one layer), and a per-layer Glow already exists for one piece. Trap: a screenshot is mostly white, and a white-on-white frame has nothing to glow against, so bloom must leave mid tones untouched and never wash a light frame (tested: worst change 0 levels on mid tones at 100). Second trap: a nonlinear knee breathes as a piece's edge crosses pixels under a slow camera drift (measured 5.5 to 5.8 percent before the fix)."
+    },
+    {
+      "t": "2026-12-06T12:15:50.819Z",
+      "note": "Chose Bloom and Halation as the Camera section's last two rows over rows of the Light section or a per-layer effect because they are what the lens and film do to bright light, beside Focus and Shutter, and they read the whole finished frame (shafts included); the finish-pass task can wire the same LensGlow pass to its looks."
+    },
+    {
+      "t": "2026-12-06T12:40:44.171Z",
+      "note": "Shipped slice (e9e3cf1b1): bloom and halation on the camera. Bars: study glow 0.23 at Bloom 40 (bar 0.15, films p75 0.17; before 0.00); halation ring 0.08 at 40 (bar 0.03 = films p90, ceiling 0.10 = films' strongest; before 0.00); glide jerk 0.04 px, wobble 0.42% (bar 0.2 px / 0.5%); perf 22.6 ms vs 20.5 ms shafts alone at 1080p, 12 pieces. Walk lens-glow-walk green at Next defaults, 4 real captures. Reels before/after on the Reels page. Audit queue/audits/2026-12-06-lens-glow.json. Study gained a halation reading (41 films). Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-06T12:40:44.253Z",
+      "note": "Looked at my own pictures: 1-sharp-sc hard edges; 2-bloom-sc soft glow round the white card and headline, faint round the blue dot, set dark elsewhere; 4-moved-sc the glow moved with the card and its old place is dark; the reel sheet's after row glows round the pill and headline while the shafts sweep, the before row is sharp. A first tuning (Bloom 40 at 0.40, halation an orange outline at 0.24 against the films' strongest 0.10) was toned down to the numbers above."
+    },
+    {
+      "t": "2026-12-06T12:40:44.331Z",
+      "note": "LEFT OPEN, task stays pending: refraction and caustics through a glass layer (study rank 3; its bar still to set), and the final private reel of the lit product shot with shafts, bloom and glass beside a named reference. A by-eye count of shafts across the 41 films is still owed."
+    },
+    {
+      "t": "2026-12-06T12:40:44.489Z",
+      "note": "Bloom and halation shipped on the camera (e9e3cf1b1, audit 2026-12-06-lens-glow.json); glass refraction and caustics and the final reel beside a reference are still to build"
     }
   ],
-  "started": "2026-12-06T10:43:11.424Z",
+  "started": "2026-12-06T11:41:18.408Z",
   "walks": [
-    "light-shafts-walk"
+    "light-shafts-walk",
+    "lens-glow-walk"
   ]
 }

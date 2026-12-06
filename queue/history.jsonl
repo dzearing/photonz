@@ -21957,3 +21957,12 @@
 {"t":"2026-12-06T11:40:46.828Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T11:40:46.900Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T11:40:46.972Z","ev":"task_pending","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":"in_progress","note":"Light shafts shipped and audited (238ec64e8); bloom, halation, glass refraction/caustics and the final reel are still to build, so the task stays open."}
+{"t":"2026-12-06T11:41:18.414Z","ev":"task_started","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","title":"Light shafts and lens effects drawn per pixel: god rays that pieces block, bloom, halation, colour fringing and light through glass","priority":"p1-high"}
+{"t":"2026-12-06T12:15:50.655Z","ev":"task_walks","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","walks":["light-shafts-walk","lens-glow-walk"]}
+{"t":"2026-12-06T12:15:50.739Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T12:15:50.821Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T12:40:44.173Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T12:40:44.255Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T12:40:44.333Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T12:40:44.411Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-06T12:40:44.491Z","ev":"task_pending","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":"in_progress","note":"Bloom and halation shipped on the camera (e9e3cf1b1, audit 2026-12-06-lens-glow.json); glass refraction and caustics and the final reel beside a reference are still to build"}

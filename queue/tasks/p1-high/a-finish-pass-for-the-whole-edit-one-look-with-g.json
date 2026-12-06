@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.385Z",
-  "updated": "2026-12-05T14:20:37.187Z",
+  "updated": "2026-12-06T12:40:44.410Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #21 to #23. Existing: LayerEffects grain, glow, colorGrade, motionBlur (Sources/PhotonzCore/LayerEffects.swift) and the colour grade track; reuse them.",
@@ -72,6 +72,10 @@
     {
       "t": "2026-12-05T14:20:37.186Z",
       "note": "seq 160 -> 130"
+    },
+    {
+      "t": "2026-12-06T12:40:44.409Z",
+      "note": "Bloom now exists as one pass (e9e3cf1b1): LensGlow.glow(over:extent:bloom:halation:) in Sources/PhotonzRender/LensGlow.swift, driven today by the camera's Bloom and Halation. A finish look should call it (or set the camera's values), never draw a second bloom."
     }
   ]
 }
