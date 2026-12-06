@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-06T16:27:35.190Z",
+  "updated": "2026-12-06T17:55:54.752Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -63,8 +63,38 @@
     {
       "t": "2026-12-06T16:27:35.189Z",
       "note": "Slice 1 shipped in a0f405727: Metal light-transport renderer (LitScene in Core, LightTransport in Render), bars (a)-(f) measured and passing, preview 1080p 35-38 ms, export 1080p 0.73 s, three reels on the Reels page, audit written. Still open: wiring it into Next documents, editor preview and export; imported meshes as geometry; the blind look bar against private references; a preview denoiser. See the log for the next steps."
+    },
+    {
+      "t": "2026-12-06T16:38:46.020Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T17:48:29.369Z",
+      "note": "walks none -> real-light-walk"
+    },
+    {
+      "t": "2026-12-06T17:55:49.468Z",
+      "note": "Slice 2 (this claim): wired into Next documents. SceneLight gains real (LitLight.Kind?) and dust; LitStage (Core) stands a document up as a room: the set as the back wall, every other top-level layer a cutout card cut to its picture's alpha, shrunk so it lands on its own frame, lifted 0.21 m plus its Depth; the light placed by Angle/Altitude, Softness = size, Strength = brightness, Haze = air (0.13/m at full), Rays colour = light colour. Shader gains cutout cards (kind 2, an atlas in the fifth field slot, alpha-tested hits and partial shadows). DocumentRenderer+RealLight draws each piece alone (no painted shadow), keeps piece pictures while only the light changes, traces at Quality.canvas (12 spp, <=1280 px) on the canvas and .export for stills and video export (finishesRealLight). RenderDiff draws a real-lit frame whole. Panel: Kind dropdown (Global, Spot, Bulb, Sun, Window) in the Light section; under a real light it shows Angle, Altitude, Softness, Strength, Haze, Dust, Colour. set_light takes kind and dust; read_document gives them back."
+    },
+    {
+      "t": "2026-12-06T17:55:49.548Z",
+      "note": "Measured: RealLightDocumentTests (shadow on the wall 94% darker where predicted, moves with the light, hollow frame keeps 1.03 of the light through its middle and 0.24 under its rim, beam in haze 0.26/0.21 vs 0.02/0.04 clear); document canvas look at 1080p 58 ms median with a piece moved each frame (LightTransportPerfTests), finished 1080p 0.75 s. Walk real-light-walk green with 8 real window captures, no flags. Pictures I opened: the walk's 2-spot-sc (pool, word-shaped shadows), the walk sheet (all four kinds, Angle 60 swings shadows down-left), the document reel's sheet (pool travels, shadows swing), layout dumps per kind, crop of the canvas look (12 spp: shadow edges clean, 4 spp was grainy)."
+    },
+    {
+      "t": "2026-12-06T17:55:49.627Z",
+      "note": "Chose 12 samples at <=1280 px for the canvas over 4 at full size because the 4-sample look's shadow edges were sand in the live window (2-spot-sc of the first walk run); 58 ms is inside the 100 ms bar. Chose to drop haze from diffuse bounce rays (kept on the eye's ray and mirror bounces) because it was only grain; bars (a)-(f) still pass. Chose the window light 1.9 wall-heights off so it is out of view (it showed as a grainy square)."
+    },
+    {
+      "t": "2026-12-06T17:55:49.707Z",
+      "note": "Still open, so the task stays pending: (1) imported models as geometry (meshes in the scene); (2) the blind look bar needs two private references of real dusty sunlight in queue/reels/private/; (3) a denoiser for the canvas look (some grain near a light just off frame); (4) the extruded word's distance field takes seconds on first draw; (5) turned layers (tip/swing) stand flat in the room, and a group is one card. left rough (no task, this task covers it): Bulb with its bulb in view reads foggy; the room outside a spot's pool is very dark at Strength 50. One full test.sh run read crisp tile at 400% at 58.5 ms (budget 36); two reruns read 8.0 and 7.7 ms and the run before passed, so noise, not filed."
+    },
+    {
+      "t": "2026-12-06T17:55:54.751Z",
+      "note": "Slice 2 shipped in 0fe6922a6: real light reachable in Next at defaults (Light > Kind: Spot, Bulb, Sun, Window), cutout cards with real shadows, set_light kind/dust, export quality on export, canvas look 58 ms at 1080p; walk real-light-walk green, audit 2026-12-06-real-light-in-documents.json, reel on the Reels page. Still open: meshes as geometry, the blind look bar (needs private references), a denoiser, word distance field speed."
     }
   ],
-  "started": "2026-12-06T15:26:08.391Z",
-  "walks": []
+  "started": "2026-12-06T16:38:46.019Z",
+  "walks": [
+    "real-light-walk"
+  ]
 }
