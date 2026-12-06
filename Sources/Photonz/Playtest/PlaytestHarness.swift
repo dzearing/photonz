@@ -21571,6 +21571,15 @@ private final class Run {
         }
     }
 
+    private static func musicPreviewIs(_ state: String) -> Bool {
+        let p = MusicGenrePreviewPlayer.shared
+        return switch state {
+        case "making": p.making != nil
+        case "playing": p.playing != nil
+        default: p.making == nil && p.playing == nil
+        }
+    }
+
     private func holds(_ condition: PlaytestCondition, editor: EditorState?) -> Bool {
         // The two conditions that are about the guide rather than about a window.
         if case .tutorialStep(let id) = condition {
@@ -21585,6 +21594,7 @@ private final class Run {
         if case .exportSizeWeighed = condition {
             return ExportWeigh.onScreen?.isSettled == true
         }
+        if case .musicPreview(let state) = condition { return Self.musicPreviewIs(state) }
         guard let editor else { return false }
         return switch condition {
         // Answered above, where it does not need a window with an editor in it.
@@ -21599,6 +21609,7 @@ private final class Run {
         case .zoomControl(let shown): editor.canvasZoomControl.isShown == shown
         case .displayZoom(let percent): Int((editor.displayZoom * 100).rounded()) == percent
         case .cropBox(let spelled): Self.spellCropBox(editor.cropRect) == spelled
+        case .musicPreview(let state): Self.musicPreviewIs(state)
         case .clipsOfOneRecording(let count):
             (Dictionary(grouping: editor.document?.timelineClipLayers.compactMap(\.movie) ?? [], by: { $0 })
                 .values.map(\.count).max() ?? 0) == count

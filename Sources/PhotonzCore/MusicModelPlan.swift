@@ -248,6 +248,10 @@ public struct MusicRequest: Codable, Sendable, Equatable {
     public let peak: Double?
     public let takes: Int
     public let seed: Int
+    /// False to make the takes with no stems (a preview in the Genre picker:
+    /// nothing to split for a taste); nil, left out of the JSON, for the
+    /// server's own choice.
+    public let stems: Bool?
 
     public static let shortestSeconds = 1.0
     /// What the model can make in one go (its sample size over its rate).
@@ -258,7 +262,7 @@ public struct MusicRequest: Codable, Sendable, Equatable {
     public static let longestPrompt = 500
 
     public init?(prompt: String, seconds: Double, bpm: Double? = nil, peak: Double? = nil,
-                 takes: Int = MusicRequest.defaultTakes, seed: Int = 1) {
+                 takes: Int = MusicRequest.defaultTakes, seed: Int = 1, stems: Bool? = nil) {
         let words = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !words.isEmpty, seconds.isFinite, seconds >= Self.shortestSeconds else { return nil }
         self.prompt = String(words.prefix(Self.longestPrompt))
@@ -269,6 +273,7 @@ public struct MusicRequest: Codable, Sendable, Equatable {
         self.peak = peak.flatMap { $0 >= 1 && $0 <= length - 1 ? $0 : nil }
         self.takes = min(max(takes, 1), Self.mostTakes)
         self.seed = seed
+        self.stems = stems
     }
 
     /// How long the music is when nobody says: the In to Out range when one

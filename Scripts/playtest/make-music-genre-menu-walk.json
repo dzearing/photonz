@@ -1,6 +1,7 @@
 {
   "out": "/tmp/photonz-playtest/make-music-genre-menu-walk",
-  "seed": "Sequence > Make Music's Genre picker, at Next defaults with no switch touched: Genre opens a browser with families on the left (Piano, Ambient, Soundscapes, Lo-fi and chill and more) and the picked family's entries on the right, plus a search field over both (the user, 2026-12-03: abstract piano, quiet low tones, soft wind, relaxing beach sounds). Picking an entry fills the request with its words and tempo and the control then reads its name (Custom before); an entry that never builds (a soundscape, a bed) also sets Peak to None. Every press is real mouse events. Needs the music model set up (Settings > Music). Task music-and-sound-in-depth-dozens-of-sub-genres-an.",
+  "seed": "Sequence > Make Music's Genre picker, at Next defaults with no switch touched: Genre opens a browser with families on the left (Piano, Ambient, Soundscapes, Lo-fi and chill and more) and the picked family's entries on the right, plus a search field over both (the user, 2026-12-03: abstract piano, quiet low tones, soft wind, relaxing beach sounds). Picking an entry fills the request with its words and tempo and the control then reads its name (Custom before); an entry that never builds (a soundscape, a bed) also sets Peak to None. Each entry also has a play button that makes a 10 s take of it once (a spinner while the model works) and plays it; pressing it again stops it. Every press is real mouse events. Needs the music model set up (Settings > Music). Task music-and-sound-in-depth-dozens-of-sub-genres-an.",
+  "clock": 360,
   "setup": {
     "timelineOpen": true,
     "forget": [
@@ -147,6 +148,49 @@
     {
       "do": "snapshot",
       "name": "4-piano-family"
+    },
+    {
+      "do": "press",
+      "control": "Preview Abstract piano",
+      "comment": "the play button at the right of the row, by the pointer"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "snapshot",
+      "name": "4a-preview-making"
+    },
+    {
+      "do": "waitFor",
+      "condition": "musicPreview",
+      "value": "playing",
+      "timeout": 240
+    },
+    {
+      "do": "describe",
+      "stage": "4b-preview-playing",
+      "note": "THE TEST: a 10 s take of Abstract piano plays inside the picker, its button now a stop button; nothing about the request changed"
+    },
+    {
+      "do": "snapshot",
+      "name": "4b-preview-playing"
+    },
+    {
+      "do": "expect",
+      "control": "Music genre",
+      "reads": "Beach and waves"
+    },
+    {
+      "do": "press",
+      "control": "Preview Abstract piano"
+    },
+    {
+      "do": "waitFor",
+      "condition": "musicPreview",
+      "value": "idle",
+      "timeout": 5
     },
     {
       "do": "press",

@@ -91,6 +91,9 @@ public struct AgentMusicCall: Hashable, Sendable {
     public var takes: Int
     /// Put the best take on a sound track under the edit, as one undo step.
     public var place: Bool
+    /// Put it on a sound track of its own beside the music already under
+    /// the edit (a piano over a beach), not in that music's place.
+    public var layer = false
 
     public init(prompt: String, seconds: Double? = nil, bpm: Double? = nil, peakSeconds: Double? = nil,
                 takes: Int = MusicRequest.defaultTakes, place: Bool = true) {
@@ -154,6 +157,7 @@ extension AgentTools {
                 "steady": ["type": "boolean", "description": "true for music that stays even with no big moment at all (ambient under a set of screens), whatever markers or end card the edit has."],
                 "takes": ["type": "integer", "minimum": 1, "maximum": 6, "description": "How many takes to make, best first. 3 when left out."],
                 "place": ["type": "boolean", "description": "Put the best take under the edit. true when left out."],
+                "layer": ["type": "boolean", "description": "true to put it on a sound track of its own as a layer beside the music already under the edit (a piano over a beach, a drone under wind), each clip with its own level; left out, it goes in place of the music it made last."],
             ])),
         AgentTool(
             name: "list_music_genres",
@@ -173,6 +177,7 @@ extension AgentTools {
                 "take": ["type": "integer", "minimum": 1, "description": "Which take, counting from 1."],
                 "seconds": ["type": "number", "minimum": 4, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
                 "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its hit lands, in seconds from where the music starts. Left out: a marker named Drop, else the start of the end card."],
+                "layer": ["type": "boolean", "description": "true to add it as a layer on a sound track of its own, keeping the music there; left out, it goes in place of the music placed last."],
             ], required: ["take"])),
     ]
 
@@ -230,6 +235,8 @@ extension AgentTools {
                                       peakSeconds: args["peakSeconds"]?.doubleValue, takes: takes,
                                       place: args["place"]?.boolValue ?? true)
             call.noPeak = steady
+            call.layer = args["layer"]?.boolValue ?? false
+            if call.layer, !call.place { return fail("layer puts the take under the edit; leave out place: false.") }
             return .success(.makeMusic(document: document, call: call))
         case "list_music_takes":
             return .success(.listMusicTakes(document: document))
@@ -257,7 +264,8 @@ extension AgentTools {
             if let peak, peak < 1 || (seconds.map { peak > $0 - 1 } ?? false) {
                 return fail("peakSeconds has to land inside the music, a second or more from either end.")
             }
-            return .success(.placeMusic(document: document, take: take, seconds: seconds, peakSeconds: peak))
+            return .success(.placeMusic(document: document, take: take, seconds: seconds, peakSeconds: peak,
+                                        layer: args["layer"]?.boolValue ?? false))
         default:
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
         }

@@ -990,6 +990,9 @@ public enum PlaytestCondition: Hashable, Sendable {
     /// height in document points rounded to whole ones ("100, 50, 300, 200"),
     /// or "none" with no box.
     case cropBox(String)
+    /// The Genre picker's preview player is "making" a take, "playing" one,
+    /// or "idle" (neither).
+    case musicPreview(String)
 }
 
 /// A direct call on the editor, for when a shortcut is not honoured by a
@@ -5690,7 +5693,12 @@ public enum PlaytestStep: Sendable, Equatable {
                 }
             case "displayZoom": .displayZoom(Int(try f.number("value")))
             case "cropBox": .cropBox(try f.string("value"))
-            default: throw f.invalid("condition", "\"\(condition)\" is not a condition; use edgeMap, captionField, tool, measureMode, sectionInView, sectionHeaderInView, sectionFolded, sectionOpen, libraryPaneAtMost, sectionDirectlyUnder, layerRowInView, tutorialStep, tutorialFinished, exportSizeWeighed, soundSettled, clipsOfOneRecording, clipCopyBadge, clipRippleLook, askPhase, askSettled, askPicturesSetUp, dialogUp, dialogGone, panelMenuOpen, zoomControl, displayZoom or cropBox")
+            case "musicPreview":
+                switch try f.string("value") {
+                case let state where ["making", "playing", "idle"].contains(state): .musicPreview(state)
+                case let other: throw f.invalid("value", "musicPreview is \"making\", \"playing\" or \"idle\", not \"\(other)\"")
+                }
+            default: throw f.invalid("condition", "\"\(condition)\" is not a condition; use edgeMap, captionField, tool, measureMode, sectionInView, sectionHeaderInView, sectionFolded, sectionOpen, libraryPaneAtMost, sectionDirectlyUnder, layerRowInView, tutorialStep, tutorialFinished, exportSizeWeighed, soundSettled, clipsOfOneRecording, clipCopyBadge, clipRippleLook, askPhase, askSettled, askPicturesSetUp, dialogUp, dialogGone, panelMenuOpen, zoomControl, displayZoom, cropBox or musicPreview")
             }
             self = .waitFor(parsed, timeout: try f.optionalNumber("timeout") ?? Self.defaultTimeout)
         case "startGuide":

@@ -19,14 +19,15 @@ enum AgentMusicWork {
         case .listMusicTakes(let id):
             let editor = try video(id)
             return .json(Listed(takes: takes(of: editor), placed: placed(in: editor)))
-        case .placeMusic(let id, let take, let seconds, let peak):
+        case .placeMusic(let id, let take, let seconds, let peak, let layer):
             let editor = try video(id)
             guard editor.music.takes.indices.contains(take - 1) else {
                 throw Failure(editor.music.takes.isEmpty
                               ? "place_music: no music has been made for this video yet. make_music makes some."
                               : "place_music: there are \(editor.music.takes.count) takes; take counts from 1.")
             }
-            guard let (_, fit) = await editor.placeMusicTakeFitted(take - 1, seconds: seconds, peakSeconds: peak) else {
+            guard let (_, fit) = await editor.placeMusicTakeFitted(take - 1, seconds: seconds, peakSeconds: peak,
+                                                                     asLayer: layer) else {
                 throw Failure("place_music: take \(take) could not go under the edit.")
             }
             return .json(Listed(takes: takes(of: editor), placed: placed(in: editor), recut: fit.map(Recut.init)))

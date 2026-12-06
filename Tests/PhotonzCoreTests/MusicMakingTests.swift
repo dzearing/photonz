@@ -156,9 +156,9 @@ struct MusicMakingTests {
         guard case .listMusicTakes(let doc) = try Self.request("list_music_takes", #"{"document": "d1"}"#).get()
         else { Issue.record("not list_music_takes"); return }
         #expect(doc == "d1")
-        guard case .placeMusic(_, let take, let seconds, let peak) = try Self.request("place_music", #"{"take": 2}"#).get()
+        guard case .placeMusic(_, let take, let seconds, let peak, let layer) = try Self.request("place_music", #"{"take": 2}"#).get()
         else { Issue.record("not place_music"); return }
-        #expect(take == 2 && seconds == nil && peak == nil)
+        #expect(take == 2 && seconds == nil && peak == nil && !layer)
         #expect(try Self.refusal("place_music", #"{}"#)?.contains("take") == true)
         #expect(try Self.refusal("place_music", #"{"take": 0}"#)?.contains("take") == true)
     }
@@ -167,13 +167,30 @@ struct MusicMakingTests {
     /// length and the moment reach the app, and nonsense is refused.
     @Test("place_music takes a length and a moment to re-cut the take to")
     func aTakeIsPlacedAtALengthAndMoment() throws {
-        guard case .placeMusic(let doc, let take, let seconds, let peak) = try Self.request(
+        guard case .placeMusic(let doc, let take, let seconds, let peak, _) = try Self.request(
             "place_music", #"{"document": "d3", "take": 1, "seconds": 45, "peakSeconds": 33}"#).get()
         else { Issue.record("not place_music"); return }
         #expect(doc == "d3" && take == 1 && seconds == 45 && peak == 33)
         #expect(try Self.refusal("place_music", #"{"take": 1, "seconds": 2}"#)?.contains("4") == true)
         #expect(try Self.refusal("place_music", #"{"take": 1, "seconds": 20, "peakSeconds": 25}"#)?
             .contains("inside") == true)
+    }
+
+    /// Layers (music-and-sound-in-depth, acceptance 4: "a piano over a
+    /// beach, a drone under wind"): a take can go on a sound track of its own
+    /// beside the music already there instead of in its place.
+    @Test("make_music and place_music can add a take as a layer, keeping the music there")
+    func aTakeCanBeALayer() throws {
+        guard case .makeMusic(_, let plain) = try Self.request("make_music", #"{"genre": "abstract-piano"}"#).get(),
+              case .makeMusic(_, let layered) = try Self.request("make_music", #"{"genre": "beach", "layer": true}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(!plain.layer)
+        #expect(layered.layer && layered.place)
+        guard case .placeMusic(_, _, _, _, let layer) = try Self.request("place_music", #"{"take": 1, "layer": true}"#).get()
+        else { Issue.record("not place_music"); return }
+        #expect(layer)
+        #expect(try Self.refusal("make_music", #"{"genre": "beach", "layer": true, "place": false}"#)?
+            .contains("layer") == true)
     }
 
     @Test("list_music_presets and place_music_preset reach the ready made music")

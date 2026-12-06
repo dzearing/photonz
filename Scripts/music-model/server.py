@@ -81,7 +81,8 @@ def make(request: dict) -> dict:
     # The separation, held for this request only: each take's plan is played
     # on its stems (compose.shaped), and the finished takes are split again
     # below for the timeline. A soundscape is sound, not parts to split.
-    splitter = split.Splitter(STEMS) if split.available(STEMS) \
+    # A preview in the Genre picker asks for none ("stems": false).
+    splitter = split.Splitter(STEMS) if split.available(STEMS) and request.get("stems") is not False \
         and compose.produce.kind_of(str(request["prompt"])) != "soundscape" else None
     with making:
         m = load()

@@ -18,6 +18,7 @@ struct MusicGenrePicker: View {
     let pick: (MusicGenre) -> Void
 
     @State private var isOpen = false
+    private var preview: MusicGenrePreviewPlayer { MusicGenrePreviewPlayer.shared }
     @State private var family: String = MusicFamily.all.first?.id ?? ""
     @State private var query = ""
     @FocusState private var searching: Bool
@@ -28,6 +29,7 @@ struct MusicGenrePicker: View {
             family = current?.family ?? family
         }) {
             browser
+                .onDisappear { preview.stop() }
         }
         .playtestControl("Music genre", detail: current?.name ?? "Custom")
         .frame(width: 160, alignment: .leading)
@@ -98,7 +100,42 @@ struct MusicGenrePicker: View {
     }
 
     private func row(_ g: MusicGenre) -> some View {
+        HStack(spacing: 2) {
+            pickRow(g)
+            previewButton(g)
+        }
+    }
+
+    /// Plays a short take of the entry before choosing it: made the first
+    /// time (a spinner while the model works), instant after. Pressing it
+    /// again, or picking, stops it.
+    private func previewButton(_ g: MusicGenre) -> some View {
         Button {
+            preview.toggle(g)
+        } label: {
+            ZStack {
+                if preview.making == g.id {
+                    ProgressView().controlSize(.mini)
+                } else {
+                    Image(systemName: preview.playing == g.id ? "stop.fill"
+                          : preview.failed == g.id ? "exclamationmark.triangle" : "play.fill")
+                        .font(.caption)
+                        .foregroundStyle(preview.isBusy(g) ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                }
+            }
+            .frame(width: 22, height: 22)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(preview.failed == g.id ? "Could not make a preview" : preview.isBusy(g) ? "Stop" : "Preview")
+        .accessibilityLabel("Preview \(g.name)")
+        .playtestControl("Preview \(g.name)", detail: preview.playing == g.id ? "Playing"
+                         : preview.making == g.id ? "Making" : "Preview")
+    }
+
+    private func pickRow(_ g: MusicGenre) -> some View {
+        Button {
+            preview.stop()
             pick(g)
             isOpen = false
         } label: {

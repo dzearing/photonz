@@ -5477,6 +5477,24 @@ struct PlaytestScriptTests {
         #expect(box == .cropBox("100, 50, 300, 200"))
     }
 
+    /// The Genre picker's preview (music-and-sound-in-depth): a walk presses
+    /// an entry's play button and waits for its take to be made and play.
+    @Test func waitForReadsTheGenrePreview() {
+        let json = """
+        { "out": "/tmp/x", "steps": [
+            { "do": "waitFor", "condition": "musicPreview", "value": "playing", "timeout": 150 }
+        ] }
+        """
+        let script = try! PlaytestScript.decode(Data(json.utf8))
+        guard case .waitFor(let state, let timeout) = script.steps[0] else { Issue.record("waitFor"); return }
+        #expect(state == .musicPreview("playing"))
+        #expect(timeout == 150)
+        let wrong = """
+        { "out": "/tmp/x", "steps": [ { "do": "waitFor", "condition": "musicPreview", "value": "loud" } ] }
+        """
+        #expect(throws: (any Error).self) { try PlaytestScript.decode(Data(wrong.utf8)) }
+    }
+
     /// Ask with nothing at work and nothing waiting: what a walk that sent
     /// several requests waits on, since `ran` lasts only an instant when the
     /// next request starts straight after.

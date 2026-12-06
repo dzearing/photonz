@@ -1,0 +1,32 @@
+{
+  "out": "/tmp/photonz-playtest/music-layers-walk",
+  "seed": "Music in layers, at Next defaults with no switch touched (music-and-sound-in-depth, acceptance 4: a piano over a beach, a drone under wind). Abstract piano is made and placed; then Beach and waves is made as a layer: it lands on a sound track of its own and the piano stays, each clip with its own level. A third take made without layer replaces only the newest layer. Make Music's sheet then shows its Place row (Replace Music, Add as Layer), shown only while music it made is under the edit. Needs the music model set up (Settings > Music).",
+  "clock": 480,
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleTalk" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "make_music", "arguments": "{\"genre\": \"abstract-piano\", \"seconds\": 12, \"takes\": 1}" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "snapshot", "name": "1-piano" },
+    { "do": "agentTool", "tool": "make_music", "arguments": "{\"genre\": \"beach\", \"seconds\": 12, \"takes\": 1, \"layer\": true}" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "describe", "stage": "2-beach-layered", "note": "THE TEST: the piano clip is still there and the beach sits on a sound track of its own under it" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" },
+    { "do": "snapshot", "name": "2-beach-layered" },
+    { "do": "agentTool", "tool": "make_music", "arguments": "{\"genre\": \"low-drones\", \"seconds\": 12, \"takes\": 1}" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "describe", "stage": "3-drones-replace-beach", "note": "a take made without layer goes in place of the newest layer (the beach); the piano stays" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" },
+    { "do": "snapshot", "name": "3-drones-replace-beach" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"make_music\"}", "comment": "What Sequence > Make Music runs" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "expect", "control": "Music place", "reads": "Replace Music" },
+    { "do": "snapshot", "name": "4-sheet-place-row" },
+    { "do": "key", "key": "escape" }
+  ]
+}

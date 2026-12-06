@@ -133,7 +133,7 @@ public enum AgentRequest: Hashable, Sendable {
     case listMusicTakes(document: String?)
     /// A take under the edit; re-cut by its bars to `seconds` with its hit
     /// at `peakSeconds` (each the edit's when nil).
-    case placeMusic(document: String?, take: Int, seconds: Double?, peakSeconds: Double?)
+    case placeMusic(document: String?, take: Int, seconds: Double?, peakSeconds: Double?, layer: Bool = false)
     case listMusicPresets
     case listMusicGenres
     case placeMusicPreset(document: String?, call: AgentMusicPresetCall)

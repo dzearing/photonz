@@ -85,6 +85,19 @@ struct MakeMusicSheet: View {
                         .disabled(music.making)
                         .playtestControl("Music peak", detail: peakWords(markers))
                     }
+                    // Only with music under the edit to keep: a piano over a
+                    // beach, a drone under wind, each on its own sound track.
+                    if hasMusicUnder {
+                        LabeledContent("Place") {
+                            Menu(music.asLayer ? "Add as Layer" : "Replace Music") {
+                                Button("Replace Music") { music.asLayer = false }
+                                Button("Add as Layer") { music.asLayer = true }
+                            }
+                            .fixedSize()
+                            .disabled(music.making)
+                            .playtestControl("Music place", detail: music.asLayer ? "Add as Layer" : "Replace Music")
+                        }
+                    }
                 }
                 .formStyle(.columns)
                 if music.making {
@@ -103,6 +116,11 @@ struct MakeMusicSheet: View {
         .frame(width: 380)
         .onAppear { promptFocused = true }
         .onDisappear { player?.stop() }
+    }
+
+    /// Music placed by Make Music (or a preset) is still under the edit.
+    private var hasMusicUnder: Bool {
+        editorState.placedMusicTake != nil || editorState.placedMusicPreset != nil
     }
 
     /// The Peak row's first choice: what the edit says, by name.
@@ -198,7 +216,7 @@ struct MakeMusicSheet: View {
                 Button("Use") {
                     player?.stop()
                     playing = nil
-                    Task { await editorState.placeMusicTake(index) }
+                    Task { await editorState.placeMusicTake(index, asLayer: music.asLayer && hasMusicUnder) }
                 }
                 .playtestControl("Use take \(index + 1)", detail: "Use")
             }

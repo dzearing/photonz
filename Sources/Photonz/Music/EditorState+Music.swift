@@ -18,6 +18,10 @@ final class EditorMusic {
     /// (a marker named Drop, else the end card's start, `MusicPeak`), "none",
     /// or "ms:<moment>" for a marker picked by hand.
     var peakChoice = "auto"
+    /// The sheet's Place row: a take goes on a sound track of its own as a
+    /// layer beside the music under the edit (a piano over a beach), rather
+    /// than in place of the music it made last.
+    var asLayer = false
 
     private(set) var making = false
     private(set) var progress: MusicProgress?
@@ -135,6 +139,7 @@ extension EditorState {
         var call = AgentMusicCall(prompt: music.prompt, seconds: music.seconds,
                                   bpm: music.bpm.flatMap { MusicRequest.tempos.contains($0) ? $0 : nil },
                                   takes: MusicRequest.defaultTakes, place: true)
+        call.layer = music.asLayer && (placedMusicTake != nil || placedMusicPreset != nil)
         switch music.peakChoice {
         case "none": call.noPeak = true
         case let picked where picked.hasPrefix("ms:"):
@@ -198,8 +203,9 @@ extension EditorState {
         music.ended(adding: made.takes)
         if call.place, !made.takes.isEmpty {
             // At the length and moment it was made for: placed as made.
-            guard await placeMusicTake(first, seconds: request.seconds,
-                                       peakSeconds: made.takes.first?.peak ?? request.peak) != nil else {
+            guard await placeMusicTakeFitted(first, seconds: request.seconds,
+                                             peakSeconds: made.takes.first?.peak ?? request.peak,
+                                             asLayer: call.layer) != nil else {
                 throw AgentWork.Failure("make_music: the take was made but could not go under the edit.")
             }
         }
@@ -216,14 +222,19 @@ extension EditorState {
     /// moment to the millisecond, one clip in pieces with every stem in
     /// them. `seconds` and `peakSeconds` default to the edit's, as Make
     /// Music's do. With stems, the drums sit out the plan's open.
+    ///
+    /// `asLayer` keeps the music there and puts the take on a sound track of
+    /// its own beside it (a piano over a beach, a drone under wind): each
+    /// clip keeps its own level and its own stems lanes.
     @discardableResult
-    func placeMusicTake(_ index: Int, seconds: Double? = nil, peakSeconds: Double? = nil) async -> UUID? {
-        await placeMusicTakeFitted(index, seconds: seconds, peakSeconds: peakSeconds)?.clip
+    func placeMusicTake(_ index: Int, seconds: Double? = nil, peakSeconds: Double? = nil,
+                        asLayer: Bool = false) async -> UUID? {
+        await placeMusicTakeFitted(index, seconds: seconds, peakSeconds: peakSeconds, asLayer: asLayer)?.clip
     }
 
     @discardableResult
-    func placeMusicTakeFitted(_ index: Int, seconds: Double? = nil,
-                              peakSeconds: Double? = nil) async -> (clip: UUID, fit: MusicTakeFit?)? {
+    func placeMusicTakeFitted(_ index: Int, seconds: Double? = nil, peakSeconds: Double? = nil,
+                              asLayer: Bool = false) async -> (clip: UUID, fit: MusicTakeFit?)? {
         guard music.takes.indices.contains(index), let document else { return nil }
         let take = music.takes[index]
         let file = URL(fileURLWithPath: take.path)
@@ -236,7 +247,7 @@ extension EditorState {
         var landed: UUID?
         await asOneUndoStepAwaiting {
             var track: UUID?
-            if let old = music.placedClip, document.layer(id: old) != nil {
+            if !asLayer, let old = music.placedClip, document.layer(id: old) != nil {
                 track = document.trackID(ofClip: old)
                 perform { $0.removeLayers(ids: [old]) }
             }
