@@ -1,0 +1,15 @@
+{
+  "round": "The hit: the music's own, or the volume turned up",
+  "says": "Each pair is one take of music twice. On one side its big moment is what the music plays; on the other the whole track is turned down for the second before it and back up on it, the way the Photonz reel take 1 was. Same take, same loudness. The first pair plays under the reel.",
+  "pairs": [
+    {"id": "take1", "label": "The Photonz reel, take 1 (hit at 14.5 s)", "kind": "compare", "made": "two ways",
+     "picture": "queue/reels/2026-12-04-the-photonz-reel-take-1-the-app-builds-itself-then-three-fea.mp4",
+     "sides": {"before": "/tmp/arrival/round/take1-fader.wav", "after": "/tmp/arrival/round/take1-music.wav"}},
+    {"id": "dance", "label": "Dance, 30 s (hit at 20 s)", "kind": "compare", "made": "two ways",
+     "sides": {"before": "/tmp/arrival/round/dance-fader.wav", "after": "/tmp/arrival/round/dance-music.wav"}},
+    {"id": "energetic", "label": "Energetic, 30 s (hit at 20 s)", "kind": "compare", "made": "two ways",
+     "sides": {"before": "/tmp/arrival/round/energetic-fader.wav", "after": "/tmp/arrival/round/energetic-music.wav"}},
+    {"id": "trance", "label": "Trance, 45 s (hit at 30 s)", "kind": "compare", "made": "two ways",
+     "sides": {"before": "/tmp/arrival/round/trance-fader.wav", "after": "/tmp/arrival/round/trance-music.wav"}}
+  ]
+}

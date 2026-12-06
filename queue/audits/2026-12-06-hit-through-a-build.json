@@ -1,0 +1,39 @@
+{
+  "feature": "A hit the music plays, never the volume cranked up",
+  "epic": "video-sizzle",
+  "summary": "The jump you heard in the Photonz reel take 1 at 14.5 s was the edit turning the music down for a second and back up 9.5 dB in 30 ms, not the generated music (which rises 3 LU there). watch_video now names any such fader slam, the Photonz skill says never to make a hit that way, and a blind round lets you hear the two side by side.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured with Scripts/music-model/arrival.py (momentary and 3 s loudness at the hit, BS.1770) on take 1, the 26 sizzle library cues and today's generated takes; verified in the probe by watch_video on a copy of the take 1 edit (~/Movies/Photonz Sizzle Masters/photonz-reel-1/reel.photonz).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open the dashboard's Listen page and play the round 'The hit: the music's own, or the volume turned up', the reel pair first.",
+      "shot": "2026-12-06-hit-through-a-build-take1.png"
+    },
+    {
+      "do": "In each pair, listen to the second before the hit and the second after it, then vote for the side you would keep."
+    },
+    {
+      "do": "File > Open ~/Movies/Photonz Sizzle Masters/photonz-reel-1/reel.photonz in Photonz Dev and ask your agent to watch_video it with the reveal at 14.5 s."
+    },
+    {
+      "do": "Read the problems list: it now says the music is turned up 9.5 dB in 0.03 s at 14.50 s by its level line."
+    },
+    {
+      "do": "Ask the agent to take that dip out of the music's level and watch again: the fader line goes, and it says plainly that no hit lands, because this take's own hit is small."
+    }
+  ],
+  "evaluate": [
+    "In the reel pair, is the side without the dip the one that no longer sounds like the volume being cranked up?",
+    "In the three genre pairs, can you hear which side was turned down and back up, without being told?",
+    "Is 'no hit lands' the right thing for an agent to hear when the take has no real hit, rather than being allowed to fake one?",
+    "Should generated hits stand further over their build (real cues stand 6.5 LU over theirs, ours 0 to 3), given you stopped the shape work on 4 December?"
+  ],
+  "rough": [
+    "No mock covers this: it changes what watch_video reports to an agent and what the skill tells it, not a surface in the window.",
+    "Real cues jump as hard at their drops as take 1 did (26 sizzle library cues: 4 to 40 LU in the second across the drop, median 10; the 35 brand ads: median 13), so no number read from the sound alone tells the fader slam from a real drop. The check reads the edit's level line instead, where the slam is made.",
+    "Generated cues already arrive inside the references' range and more gradually than them (jump 1.2 to 5.6 LU, 44 to 100 per cent of the rise built before the hit, against the references' 3 per cent median), so the generator is unchanged. A riser 6 dB quieter moved the hit's height over its build by only 0.3 LU on the same generations.",
+    "Generated hits stand only 0 to 3 LU over the loudest moment of their build (references: median 6.5), which is why watch_video says no hit lands and why the agent reached for the fader. Making them bigger is the shape work you stopped on 2026-12-04 (card 'Reel music has stopped improving'), so it is left there; the reel task (the-photonz-reel-the-app-builds-itself-out-of-fl) has the note on what to do instead.",
+    "2 of 9 first takes in the study had a big jump the plan never asked for (fun: near silence at 5.8 s, then back 35 LU; dark epic: 13 LU at 16 s, 4 s before its hit). Both fail the existing no-lurch check, which ranks them below a clear take, so a person rarely gets them first.",
+    "The Listen round's own audibility gate compares 3 s curves, which smooth a one second dip to under 2 dB; the pairs went up marked as two ways of making the moment, since they differ by 7 to 12 LU momentary."
+  ]
+}

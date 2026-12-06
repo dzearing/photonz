@@ -150,6 +150,8 @@ enum AgentWatchWork {
                                            frameMS: frameMS, entrances: entrances)
             })
         measured.withTheirPicture = withTheirPicture
+        // A hit made by turning the music up rather than by the music.
+        measured.levelJumps = VideoWatch.levelJumps(document.audioMix(), fromMS: from, toMS: to)
         let (report, moments) = VideoWatchReport.make(measured)
         sound = nil
         let json = String(decoding: try report.encoded(), as: UTF8.self)

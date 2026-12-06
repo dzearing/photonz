@@ -636,6 +636,33 @@ still far from real recordings (sub and air). Heard: the Listen round "Music in
 depth, 2026-12-03" (each take beside a real cue of its kind, and the four asks
 before and after).
 
+## How a cue arrives at its hit (`Scripts/music-model/arrival.py`, 2026-12-06)
+
+The user on the Photonz reel take 1: "there were places where i felt like the
+volume cranked up too abruptly". Measured (ffmpeg ebur128): momentary -26 LUFS
+at 14.1 s, -14 at 14.9 s. The generated cue alone jumps 3.3 LU there; the jump
+was the edit's level line (down 7 dB for a second, back up 9.5 dB in 30 ms),
+made because `watch_video` asked for a hit and a level step reads as one.
+
+`arrival.py <wav|folder> [--hit s]` reads any track the same way: `jump` (the
+momentary high in the second after the hit over the low in the second
+before), `rise1` and `rise3` (1 s and 3 s after against before), `gap` (the
+hit's 2 s over the open's first 4 s), `built` (the share of that gap climbed
+before the hit) and `largest` (the biggest 1 s momentary rise anywhere).
+With no `--hit` it finds the drop. On the 26 sizzle library cues at their
+drops: jump 4.0 to 40 LU (median 10), rise1 median 6.8, gap median 7.3, built
+median 0.03 (real drops arrive mostly in one step). On today's generated
+takes: jump 1.2 to 5.6, rise1 under 3.3, built 0.02 to 1. So the generator is
+inside the references and gentler than them; its hits stand only 0 to 3 LU
+over the build's loudest moment (the references 0.3 to 27, median 6.5),
+which is why an agent reaches for the fader. A sound measure cannot tell a
+fader slam from a real drop (several references rise evenly in every band),
+so the fader is caught where it is made: `watch_video` names a level line
+that turns a layer's every sounding part up 6 dB within 150 ms
+(`MusicLevelJump.swift`). `arrival_study.py` makes a request set once and
+arranges and masters it under different riser levels on the same
+generations: a riser 6 dB quieter moved the hit's stand by 0.3 LU.
+
 ## Not built yet
 
 * Any marker name but Drop from a person's hand: the model takes any name

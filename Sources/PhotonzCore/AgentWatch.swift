@@ -141,6 +141,16 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
         public var loudestSeconds: Double?
         public var strongestHitsSeconds: [Double]
         public var reveal: Reveal?
+        /// Where a layer's level line turns the whole sound up at once
+        /// (`VideoWatch.levelJumps`): a hit made by the fader, not the music.
+        public var levelJumps: [LevelJump] = []
+    }
+
+    public struct LevelJump: Codable, Hashable, Sendable {
+        public var layer: String
+        public var atSeconds: Double
+        public var riseDB: Double
+        public var overSeconds: Double
     }
 
     public struct Picture: Codable, Hashable, Sendable {
@@ -245,6 +255,12 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
                 said.append("The sound stops at \(s(sound.ending.soundEndsSeconds)), before the picture ends at \(s(sound.ending.editEndsSeconds)).")
             default: break
             }
+            for jump in sound.levelJumps.prefix(4) {
+                said.append("The music is turned up " + String(format: "%.1f dB in %.2f s", jump.riseDB, jump.overSeconds)
+                    + " at \(s(jump.atSeconds)) by its level line: that is heard as the volume cranking up, not as a hit."
+                    + " Let the music bring the moment (make_music with peakSeconds there, or a stem coming in on the beat)"
+                    + " and keep the level moving by a few dB a second.")
+            }
             if let reveal = sound.reveal, !reveal.hitLands {
                 said.append("No hit lands on the reveal at \(s(reveal.atSeconds))"
                     + (reveal.hitOffSeconds.map { ": the nearest hit is " + String(format: "%+.2f s", $0) + " off" } ?? "") + ".")
@@ -263,7 +279,7 @@ extension AgentTools {
     static let watchTools: [AgentTool] = [
         AgentTool(
             name: "watch_video",
-            description: "Watch a stretch of a video as export draws and mixes it: stutters and jumps, jittering letters, blank or flashing frames, blinking transitions, cuts and type against the beat, type too brief or too faint to read, and the sound (silences, clipping, loudness, how it ends, a hit on the reveal). problems says what to fix; a sheet shows the frames that matter. Run it after every change to a reel.",
+            description: "Watch a stretch of a video as export draws and mixes it: stutters and jumps, jittering letters, blank or flashing frames, blinking transitions, cuts and type against the beat, type too brief or faint to read, and the sound (silences, clipping, loudness, the ending, a hit on the reveal, a fader slam). problems says what to fix; a sheet shows the key frames. Run it after every change to a reel.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
                 "fromSeconds": ["type": "number", "minimum": 0, "description": "Where the stretch starts. The start of the video when left out."],
@@ -360,6 +376,9 @@ extension VideoWatchReport {
         /// Where the reveal is on the document's clock, if anywhere.
         public var revealMS: Int?
         public var pictures: Bool
+        /// Where a layer's level line turns its whole sound up at once, on
+        /// the document's clock (`VideoWatch.levelJumps`).
+        public var levelJumps: [VideoWatch.LevelJump] = []
 
         public init(fromMS: Int, toMS: Int, fps: Double, frameMS: Int, timesMS: [Int], changes: [Double],
                     tones: [VideoWatch.Tone], meant: [ClosedRange<Int>], cuts: [Cut], beatsMS: [Int], barsMS: [Int],
@@ -444,7 +463,11 @@ extension VideoWatchReport {
                           ending: Ending(verdict: ending.verdict.rawValue, soundEndsSeconds: at(ending.soundEndsMS),
                                         editEndsSeconds: at(ending.editEndsMS), lastTenthDB: ending.lastTenthDB),
                           loudestSeconds: loudest.map(at),
-                          strongestHitsSeconds: hits.prefix(8).map(\.atMS).sorted().map(at), reveal: reveal)
+                          strongestHitsSeconds: hits.prefix(8).map(\.atMS).sorted().map(at), reveal: reveal,
+                          levelJumps: m.levelJumps.map { jump in
+                              LevelJump(layer: jump.layerID.uuidString, atSeconds: s(jump.atMS), riseDB: jump.riseDB,
+                                        overSeconds: s(jump.overMS))
+                          })
         }
         let motion = Motion(
             hitches: hitches.map { Hitch(atSeconds: s($0.atMS), kind: $0.kind.rawValue, change: tidy($0.change),

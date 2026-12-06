@@ -650,7 +650,7 @@ sentences, and one PNG sheet of the frames that matter.
 | Time to read | a third of a second plus a quarter second a word | the line's own time on screen |
 | Type over what is behind it | the letters drawn alone (no plate, no shadow) give the mask; contrast of their colour against the worst tenth of a 3 px ring round them in the frame | 3:1 display type, 4.5:1 small |
 | Letter jitter | `LetterSteadiness` on the line drawn alone at export size, after it has arrived, unless its spacing or weight is keyed | 0.1 px |
-| Sound | silences (-50 dBFS, 0.25 s), clipping (3 samples at full scale), BS.1770 loudness (matches ffmpeg ebur128 within 0.1 LU), ending (stops early, cut off, rings out), hit and lift on the reveal | -14 LUFS within 2 LU; a hit within 80 ms; a 1 LU lift |
+| Sound | silences (-50 dBFS, 0.25 s), clipping (3 samples at full scale), BS.1770 loudness (matches ffmpeg ebur128 within 0.1 LU), ending (stops early, cut off, rings out), hit and lift on the reveal, a fader slam (a layer's level line turning every sounding part of it up at once: `VideoWatch.levelJumps`, `MusicLevelJump.swift`) | -14 LUFS within 2 LU; a hit within 80 ms; a 1 LU lift; no rise of 6 dB within 150 ms on a level line (a duck's return is 4.9 dB of it; a stem arriving from silence is the arrangement and is not counted). Added 2026-12-06 after the Photonz reel take 1 faked its hit with the fader and the user heard "the volume cranked up too abruptly" |
 
 `Scripts/watch-video-drill.mjs` builds a reel with a fault planted for each
 measure and a clean twin, and checks the report names every fault and nothing

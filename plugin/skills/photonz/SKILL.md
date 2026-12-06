@@ -280,7 +280,10 @@ falls (or `steady: true` when it has none), then put the beats on its
 always hit where asked: as soon as the music is in, `watch_video` with
 `revealSeconds` at that moment and, if the sound does not lift there,
 `place_music` another take from `list_music_takes` or move the moment to the
-take's hit. A film that plays muted has no music to lean on: its time comes
+take's hit. Never make the hit by dipping the music's level and turning it back
+up: everything louder at once is heard as the volume cranking up, not a hit, and
+`watch_video` names it. Let a stem come in on the beat instead, or a take whose
+own hit lands there. A film that plays muted has no music to lean on: its time comes
 from the picture and its words.
 
 **Watch, judge, rework, then export.** `watch_video` the whole film and fix
