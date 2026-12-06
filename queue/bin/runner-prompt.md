@@ -149,7 +149,7 @@ The machine you run on is the user's. Anything you start, you finish.
   right-click, a new command (the search count), a section that moves in the
   panel. Grep for the old number or the old list and run what it finds. The
   whole set that finished on 2026-12-06 had 30 failing walks, and most looked
-  as exactly this: Animating Count 28 not 24, the panel's sections in a new
+  like exactly this: Animating Count 28 not 24, the panel's sections in a new
   order, menus with new items.
   The whole set is about 1250 walks and about 445 minutes, which is 44 times the 600s ceiling
   on your background work, so starting it inside a task ends with you
