@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T06:45:54.253Z",
-  "updated": "2026-12-05T14:20:36.466Z",
+  "updated": "2026-12-06T02:42:57.987Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-04: 'also the 3d text at the end looks so stupid and amateur. is there a way to make it feel more professional'.\n\nLooked at take 1's card at full size (intake window): heavy rounded black weight, a pastel blue to violet gradient, a deep pillowy round bevel with glossy plastic highlights, and spiky artefacts at the 't' cross bar corners. Made by the runner's ~/Movies/Photonz Sizzle Masters/photonz-reel-1/scripts/endcard.mjs: add_text weight black, gradient #8FB8FF to #9A7CFF, then extrude {depth:90, bevel:10, finish:'gloss'}.\n\nCode (read, not run): Sources/PhotonzCore/LayerExtrusion.swift (finishes matte, gloss, metal; landed d5109119f 2026-12-03 in the 3D models task) says the renderer 'traces its outline from its own coverage (PictureEdge)' and Sources/PhotonzRender/SolidExtruder.swift builds the block: a traced pixel outline is the likely source of the spikes and soft corners (suspect, confirm). Two causes to keep apart: the renderer (outline, bevel shape, materials) and the art direction (weight, gradient, gloss chosen by the agent). Fix both. Related: 3d-models-as-layers-a-real-object-in-the-scene-l, a-sizzle-reel-skill-how-an-agent-plans-paces-and, the-photonz-reel-the-app-builds-itself-out-of-fl (currently on take 2).",
@@ -39,6 +39,47 @@
     {
       "t": "2026-12-05T14:20:36.465Z",
       "note": "seq 60 -> 40"
+    },
+    {
+      "t": "2026-12-06T01:41:19.182Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T02:23:05.373Z",
+      "note": "owns these walks: extrude-words-walk"
+    },
+    {
+      "t": "2026-12-06T02:42:35.817Z",
+      "note": "Reproduced: take 1's word traced from its picture strays 1.03 px worst, p99 0.93 px, 1-2 spikes from the font outline (EndCardTypeTests); round bevel 5.3% of cap height, depth 48%; wordmark 59% of frame width vs 24% median in 96 reference end cards. Highlight share (2.8%) and saturation (0.54) sat inside the references' wide range, so they were not what read amateur."
+    },
+    {
+      "t": "2026-12-06T02:42:35.898Z",
+      "note": "Study: last lit frame of 96 cached launch films (17 brands) -> 0 of 96 end on 3D type; small one-colour wordmarks; 3D only as real products with satin/brushed surfaces and thin lit chamfers. queue/audits/2026-12-05-3d-words-study.md; private sheets queue/reels/private/2026-12-05-end-card-study-sheet-{1,2}.png"
+    },
+    {
+      "t": "2026-12-06T02:42:35.980Z",
+      "note": "Chose New 3D Extrusion (satin standard) + the Finish row as the look picker over a looks submenu on right-click, because the restrained default stays one click and Finish already is the look; agents get every look in one extrude call (look)."
+    },
+    {
+      "t": "2026-12-06T02:42:36.080Z",
+      "note": "Chose opaque smoked glass over SceneKit transparency because see-through faces showed the block's triangle seams across the letters (seen in reel frames)."
+    },
+    {
+      "t": "2026-12-06T02:42:36.162Z",
+      "note": "Looked at: looks-sheet (6 rows x 3 frames), take1-vs-satin 1:1 crop, both walk captures. Satin: crisp corners, thin chamfer with a line of light on top edges, face calm, no clipping. Brushed: streaks and edge lines, darker at low light; glass: smoked navy with bright edges; graphite: dark sides, steel edge. Flat wordmark still reads cleanest, consistent with the study."
+    },
+    {
+      "t": "2026-12-06T02:42:36.242Z",
+      "note": "left rough (not filed): brushed metal on a saturated colour goes dark copper in the dark studio; satin and graphite look alike on light neutrals until turned; no travelling sheen band on flat faces (the sweep is the scene light). Blind comparison put up (private reel, key in the audit's rough) for the user's vote. Full Scripts/test.sh: all green except one unrelated perf check under parallel load (passes alone 13.1 vs 28 ms) -> filed the-text-flipping-frame-budget-passes-alone-and."
+    },
+    {
+      "t": "2026-12-06T02:42:57.985Z",
+      "note": "Commit 97ebdd4c5. Words extrude from their font's own outlines (worst error 1.03 px -> 0.0005 px, spikes 1-2 -> 0, EndCardTypeTests); chamfer edge standard; four restrained finishes (Satin standard, Brushed Metal, Glass, Graphite) lit by a dark softbox studio so chamfers catch one line of light and keyed scene light sweeps it; looks sized by cap height (depth 16%, chamfer 3% vs take 1's 48% / round 5.3%); Model section Edge row + Finish looks; extrude gains look and edge for agents. Study of 96 launch film end cards (0 use 3D type) in queue/audits/2026-12-05-3d-words-study.md; skill section 'The end card, and 3D type, rarely'; the reel task logged to use it. Verified: Scripts/test.sh green (one unrelated parallel-load perf flake, passes alone, filed), extrude-words-walk ok at Next defaults with 3 real captures, reel + private blind comparison on the Reels page, audit 2026-12-05-3d-words-that-look-designed.json."
     }
-  ]
+  ],
+  "started": "2026-12-06T01:41:19.181Z",
+  "walks": [
+    "extrude-words-walk"
+  ],
+  "completed": "2026-12-06T02:42:57.986Z"
 }
