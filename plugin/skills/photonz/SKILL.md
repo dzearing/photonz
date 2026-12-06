@@ -274,6 +274,37 @@ composition twice running, and give a tall narrow panel `macro` or
 words and backdrop too: place words where it will show them, and scale a
 moving backdrop to 130 to 150 percent.
 
+**What bites on a built set.** Each of these cost a reel a take:
+- `rebuild_as_pieces` gives small parts (buttons, labels, rows) and a tool bar
+  as one picture, never a whole panel. For a panel or a single tool that must
+  move on its own, `duplicate_layer` the capture and key its `cropLeft`,
+  `cropTop`, `cropRight`, `cropBottom` (percent of the picture; pictures only,
+  not shapes). A wide thin strip (a timeline, a tab bar) reads better as one
+  cropped still tipped back and skimmed than as pieces.
+- Draw order is track order, not depth: a piece meant to sit behind a window
+  goes on a track under it. A piece brought toward the camera is also pushed
+  out from the middle by perspective, so place it by where it should land on
+  screen; near the frame's edge it leaves the frame.
+- A camera drift keyed at a few moments on `Ease in out` stops at every key, and
+  a viewer sees the stair-step at once. Key a long drift as two keys, or as many
+  keys a tenth of a second apart on `Linear` along one smooth curve, and let it
+  come to rest with a slow ease at the end.
+- `click_it` wants about a second of the set on screen before it, and
+  `compose_shot` straight before a `click_it` on another piece leaves the
+  pressed one out of focus: one or the other per moment.
+- Depth of field: key camera `blur` off for a close-up a group has scaled
+  rather than hunting its focus, and start `set_light` `shafts` only after any
+  piece that fills the frame has settled, or the rays jump.
+- A spotlight `add_lens` over the hero of a dense capture (ellipse, `dim` about
+  30, soft and feathered) reads as a pool of light and quietens the rest; put it
+  on a track under the words or it softens them too.
+- A clip that fades in from nothing at a cut, or a card faded to black before
+  one, leaves blank frames in the file: cut in at full. `add_clip` over a clip
+  brings the new clip's own sound back at full: silence it again.
+- `set_layer` `opacity` runs 0 to 1, `set_keys` `opacity` 0 to 100.
+- Check the exported file, not only the document: `watch_video` on the export
+  (`open_document` it) catches a held or black frame the edit does not show.
+
 **Sound, when there is sound.** Music sets the energy and the cuts follow it.
 `make_music` at the length, with `peakSeconds` where the film's biggest moment
 falls (or `steady: true` when it has none), then put the beats on its
@@ -297,7 +328,10 @@ light, materials, spring timing, clean pieces, pacing, type, how it opens and
 ends); score what is on screen, not what was planned, and call a quality n/a
 when the film has no place for it. No quality under 3, an average of 3.5 or
 more; rework the lowest first, and if a tool is missing to move one, say
-which. Then `export` and `run_command save_as` the `.photonz` beside it, with
+which. Your own scores run high (about a point over a blind judge's on the
+same film): score from a contact sheet beside a reference you admire, not from
+memory of the plan, and when you can, have someone who has not seen the plan
+score it. Then `export` and `run_command save_as` the `.photonz` beside it, with
 the storyboard.
 
 ### Making a reel
@@ -416,7 +450,7 @@ for these, each a technique that works on any footage:
    (`set_clip` `rampBlend` ramp glides between the speeds, hold jumps);
    `freeze_frame` holds the reveal. A fade from `run_command set_fade` lands softer
    on `set_clip` `fadeCurve` `Ease out`. A reel's handovers are designed from what
-   the two shots share (step 4 of "A sizzle reel" above); a montage of recordings
+   the two shots share ("Handovers carry the story" in "A sizzle reel" above); a montage of recordings
    can use `set_transition` one kind on every cut.
 6. **Finish.** `run_command add_color_grade` (then `set_keys` gradeContrast,
    gradeSaturation, gradeTemperature on it; `read_document` gives its values back
@@ -489,8 +523,8 @@ of what shipped": slides of screenshots are not a demo reel. A demo reel takes t
 app's REAL interface apart and moves the pieces in 3D, the way launch films do: the
 part being talked about lifts off the screen, a pointer clicks it and it reacts with
 a motion from the real world. Photonz lifts the pieces itself: `rebuild_as_pieces`,
-`pull_apart`, `put_back_together` and `simplify_pieces` (step 3 of "A sizzle reel"
-above), lit by `set_light` under `set_camera`. Build there first. Only for a motion
+`pull_apart`, `put_back_together` and `simplify_pieces` ("Pieces, shots and clicks"
+in "A sizzle reel" above), lit by `set_light` under `set_camera`. Build there first. Only for a motion
 those cannot make, build the scenes as one 3D web page rendered frame by frame, and
 use Photonz for the music and for watching the result. That kit is in `demo-reel/`
 beside this file: `render.mjs` (the frame renderer), `reel-example.html` (a whole
