@@ -1,0 +1,376 @@
+import AppKit
+import CoreGraphics
+import Foundation
+import ImageIO
+import PhotonzCore
+import SceneKit
+import simd
+
+/// A solid's surface as triangles, for the real-light renderer
+/// (`LightTransport`): a model file's meshes or an extruded layer's block,
+/// read out of SceneKit once and kept. Each triangle carries its corners'
+/// normals and texture places and which of the mesh's surfaces it is; each
+/// surface its colour, picture, roughness, metal and glow, as the file made
+/// it. Positions are in the mesh's own units, centred on its bounds.
+public struct LitMesh: @unchecked Sendable {
+    public struct Surface {
+        /// Linear base colour.
+        public var color: SIMD3<Float>
+        public var roughness: Float
+        public var metalness: Float
+        public var clearcoat: Float
+        /// How much it glows with its own colour or picture (a screen).
+        public var emission: Float
+        /// The picture on it, if any, wrapped by its texture places.
+        public var picture: CGImage?
+
+        public init(color: SIMD3<Float>, roughness: Float = 0.5, metalness: Float = 0, clearcoat: Float = 0,
+                    emission: Float = 0, picture: CGImage? = nil) {
+            self.color = color
+            self.roughness = roughness
+            self.metalness = metalness
+            self.clearcoat = clearcoat
+            self.emission = emission
+            self.picture = picture
+        }
+    }
+
+    /// Three corners per triangle.
+    public var positions: [SIMD3<Float>]
+    public var normals: [SIMD3<Float>]
+    public var uvs: [SIMD2<Float>]
+    /// One per triangle: its surface's index.
+    public var surfaceOfTriangle: [UInt16]
+    public var surfaces: [Surface]
+    /// Surface names, as the file names them, index for index.
+    public var surfaceNames: [String?]
+    /// Width, height and depth of its bounds.
+    public var extent: SIMD3<Float>
+
+    public var triangleCount: Int { surfaceOfTriangle.count }
+
+    /// The most triangles one mesh brings; a bigger one is thinned evenly.
+    public static let mostTriangles = 400_000
+
+    /// The mesh with the named surfaces wearing `screens` and glowing as a
+    /// screen does.
+    public func dressed(screens: [String: CGImage]) -> LitMesh {
+        guard !screens.isEmpty else { return self }
+        var copy = self
+        for (i, name) in surfaceNames.enumerated() {
+            guard let name, let picture = screens[name] else { continue }
+            copy.surfaces[i] = Surface(color: SIMD3(1, 1, 1), roughness: 0.2, metalness: 0, clearcoat: 0.6,
+                                       emission: 1, picture: picture)
+        }
+        return copy
+    }
+
+    // MARK: Reading SceneKit
+
+    /// Every triangle under `root`, in `root`'s own frame, centred on their
+    /// bounds. Nil when there are none.
+    public static func make(from root: SCNNode) -> LitMesh? { make(from: root, box: nil) }
+
+    /// Every triangle under `root`, already centred on the middle of a box
+    /// `box` big (an extruded layer's own box, which its outline may not
+    /// fill): kept where they are, and the box taken as the extent.
+    public static func make(from root: SCNNode, box: SIMD3<Float>?) -> LitMesh? {
+        // A made shape (a box, an extruded outline) takes its settings only
+        // when a transaction is flushed, and a render thread has no run loop
+        // to flush it: until then its triangles are a unit cube or nothing.
+        SCNTransaction.flush()
+        var positions: [SIMD3<Float>] = []
+        var normals: [SIMD3<Float>] = []
+        var uvs: [SIMD2<Float>] = []
+        var surfaceOf: [UInt16] = []
+        var surfaces: [Surface] = []
+        var names: [String?] = []
+        var surfaceIndex: [ObjectIdentifier: UInt16] = [:]
+
+        root.enumerateHierarchy { node, _ in
+            guard let geometry = node.geometry, !node.isHidden else { return }
+            let toRoot = root.simdConvertTransform(matrix_identity_float4x4, from: node)
+            let normalMatrix = simd_transpose(simd_inverse(simd_float3x3(
+                SIMD3(toRoot.columns.0.x, toRoot.columns.0.y, toRoot.columns.0.z),
+                SIMD3(toRoot.columns.1.x, toRoot.columns.1.y, toRoot.columns.1.z),
+                SIMD3(toRoot.columns.2.x, toRoot.columns.2.y, toRoot.columns.2.z))))
+            guard let vertexSource = geometry.sources(for: .vertex).first else { return }
+            let vertices = Self.read3(vertexSource)
+            let normalSource = geometry.sources(for: .normal).first
+            let vertexNormals = normalSource.map(Self.read3) ?? []
+            let texSource = geometry.sources(for: .texcoord).first
+            let vertexUVs = texSource.map(Self.read2) ?? []
+            let materials = geometry.materials
+            for (elementIndex, element) in geometry.elements.enumerated() {
+                let indices = Self.triangles(element, vertexCount: vertices.count)
+                guard !indices.isEmpty else { continue }
+                var slot: UInt16 = 0
+                if !materials.isEmpty {
+                    let material = materials[elementIndex % materials.count]
+                    let key = ObjectIdentifier(material)
+                    if let hit = surfaceIndex[key] {
+                        slot = hit
+                    } else if surfaces.count < Int(UInt16.max) {
+                        slot = UInt16(surfaces.count)
+                        surfaceIndex[key] = slot
+                        surfaces.append(Self.surface(of: material))
+                        names.append(material.name)
+                    }
+                } else if surfaces.isEmpty {
+                    surfaces.append(Surface(color: SIMD3(0.7, 0.7, 0.7)))
+                    names.append(nil)
+                }
+                var t = 0
+                while t + 2 < indices.count {
+                    for k in 0..<3 {
+                        let i = indices[t + k]
+                        let v = vertices[i]
+                        let w = toRoot * SIMD4(v.x, v.y, v.z, 1)
+                        positions.append(SIMD3(w.x, w.y, w.z))
+                        let n = i < vertexNormals.count ? simd_normalize(normalMatrix * vertexNormals[i]) : .zero
+                        normals.append(n.x.isFinite ? n : .zero)
+                        uvs.append(i < vertexUVs.count ? vertexUVs[i] : .zero)
+                    }
+                    surfaceOf.append(slot)
+                    t += 3
+                }
+            }
+        }
+        guard !surfaceOf.isEmpty, !surfaces.isEmpty else { return nil }
+
+        // Corners with no normal of their own take their triangle's face.
+        for t in 0..<surfaceOf.count {
+            let a = positions[t * 3], b = positions[t * 3 + 1], c = positions[t * 3 + 2]
+            let face = simd_normalize(simd_cross(b - a, c - a))
+            for k in 0..<3 where simd_length_squared(normals[t * 3 + k]) < 0.5 {
+                normals[t * 3 + k] = face.x.isFinite ? face : SIMD3(0, 0, 1)
+            }
+        }
+
+        var mesh = LitMesh(positions: positions, normals: normals, uvs: uvs, surfaceOfTriangle: surfaceOf,
+                           surfaces: surfaces, surfaceNames: names, extent: .zero)
+        if mesh.triangleCount > mostTriangles { mesh.thin(to: mostTriangles) }
+        if let box {
+            mesh.extent = box
+        } else {
+            mesh.centre()
+        }
+        return mesh
+    }
+
+    /// A model file's meshes, its own lights and cameras left out.
+    public static func make(modelData data: Data, fileExtension: String) -> LitMesh? {
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("photonz-litmesh-\(UUID().uuidString).\(fileExtension)")
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard (try? data.write(to: file)) != nil, let scene = try? SCNScene(url: file, options: nil) else {
+            return nil
+        }
+        return make(from: scene.rootNode)
+    }
+
+    private mutating func centre() {
+        var lo = SIMD3<Float>(repeating: .greatestFiniteMagnitude), hi = -lo
+        for p in positions { lo = simd_min(lo, p); hi = simd_max(hi, p) }
+        let middle = (lo + hi) / 2
+        for i in positions.indices { positions[i] -= middle }
+        extent = hi - lo
+    }
+
+    private mutating func thin(to most: Int) {
+        let n = triangleCount
+        let step = Double(n) / Double(most)
+        var p: [SIMD3<Float>] = [], nn: [SIMD3<Float>] = [], u: [SIMD2<Float>] = [], s: [UInt16] = []
+        p.reserveCapacity(most * 3)
+        var x = 0.0
+        while Int(x) < n, s.count < most {
+            let t = Int(x)
+            for k in 0..<3 { p.append(positions[t * 3 + k]); nn.append(normals[t * 3 + k]); u.append(uvs[t * 3 + k]) }
+            s.append(surfaceOfTriangle[t])
+            x += step
+        }
+        positions = p; normals = nn; uvs = u; surfaceOfTriangle = s
+    }
+
+    // MARK: Sources and elements
+
+    static func read3(_ source: SCNGeometrySource) -> [SIMD3<Float>] {
+        readFloats(source, components: 3).map { SIMD3($0[0], $0[1], $0[2]) }
+    }
+
+    static func read2(_ source: SCNGeometrySource) -> [SIMD2<Float>] {
+        readFloats(source, components: 2).map { SIMD2($0[0], $0[1]) }
+    }
+
+    private static func readFloats(_ source: SCNGeometrySource, components: Int) -> [[Float]] {
+        let count = source.vectorCount
+        let per = source.componentsPerVector
+        let bytes = source.bytesPerComponent
+        let stride = source.dataStride
+        let offset = source.dataOffset
+        let floats = source.usesFloatComponents
+        guard count > 0, per >= components, stride > 0 else { return [] }
+        let data = source.data
+        var out: [[Float]] = []
+        out.reserveCapacity(count)
+        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            for v in 0..<count {
+                var item = [Float](repeating: 0, count: components)
+                for c in 0..<components {
+                    let at = offset + v * stride + c * bytes
+                    guard at + bytes <= raw.count else { continue }
+                    switch (floats, bytes) {
+                    case (true, 4): item[c] = raw.loadUnaligned(fromByteOffset: at, as: Float.self)
+                    case (true, 8): item[c] = Float(raw.loadUnaligned(fromByteOffset: at, as: Double.self))
+                    case (false, 1): item[c] = Float(raw.load(fromByteOffset: at, as: UInt8.self))
+                    case (false, 2): item[c] = Float(raw.loadUnaligned(fromByteOffset: at, as: Int16.self))
+                    case (false, 4): item[c] = Float(raw.loadUnaligned(fromByteOffset: at, as: Int32.self))
+                    default: break
+                    }
+                }
+                out.append(item)
+            }
+        }
+        return out
+    }
+
+    /// An element's triangles as corner indices, three by three.
+    static func triangles(_ element: SCNGeometryElement, vertexCount: Int) -> [Int] {
+        let size = element.bytesPerIndex
+        let data = element.data
+        func index(_ i: Int, _ raw: UnsafeRawBufferPointer) -> Int {
+            let at = i * size
+            guard at + size <= raw.count else { return -1 }
+            switch size {
+            case 1: return Int(raw.load(fromByteOffset: at, as: UInt8.self))
+            case 2: return Int(raw.loadUnaligned(fromByteOffset: at, as: UInt16.self))
+            case 4: return Int(raw.loadUnaligned(fromByteOffset: at, as: UInt32.self))
+            default: return -1
+            }
+        }
+        var out: [Int] = []
+        data.withUnsafeBytes { raw in
+            let count = raw.count / max(size, 1)
+            switch element.primitiveType {
+            case .triangles:
+                out.reserveCapacity(count)
+                for i in 0..<(element.primitiveCount * 3) where i < count { out.append(index(i, raw)) }
+            case .triangleStrip:
+                let n = element.primitiveCount + 2
+                guard n >= 3 else { break }
+                for i in 0..<(n - 2) where i + 2 < count {
+                    let a = index(i, raw), b = index(i + 1, raw), c = index(i + 2, raw)
+                    out += i % 2 == 0 ? [a, b, c] : [b, a, c]
+                }
+            case .polygon:
+                // The first primitiveCount entries are each polygon's corner
+                // count, then the corners; each is fanned from its first.
+                var cursor = element.primitiveCount
+                for p in 0..<element.primitiveCount where p < count {
+                    let corners = index(p, raw)
+                    guard corners >= 3 else { cursor += max(corners, 0); continue }
+                    let first = index(cursor, raw)
+                    for k in 1..<(corners - 1) {
+                        out += [first, index(cursor + k, raw), index(cursor + k + 1, raw)]
+                    }
+                    cursor += corners
+                }
+            default:
+                break
+            }
+        }
+        // Any triangle naming a corner that is not there is dropped whole.
+        var kept: [Int] = []
+        kept.reserveCapacity(out.count)
+        var t = 0
+        while t + 2 < out.count {
+            let tri = out[t..<t + 3]
+            if tri.allSatisfy({ $0 >= 0 && $0 < vertexCount }) { kept += tri }
+            t += 3
+        }
+        return kept
+    }
+
+    // MARK: Materials
+
+    static func surface(of material: SCNMaterial) -> Surface {
+        var color = SIMD3<Float>(0.7, 0.7, 0.7)
+        var picture: CGImage?
+        switch contents(material.diffuse.contents) {
+        case let .color(c): color = c
+        case let .picture(p): picture = p; color = SIMD3(1, 1, 1)
+        case .none: break
+        }
+        color *= Float(material.diffuse.intensity)
+        let pbr = material.lightingModel == .physicallyBased
+        let roughness = scalar(material.roughness.contents) ?? (pbr ? 0.5 : 0.45)
+        let metalness = pbr ? (scalar(material.metalness.contents) ?? 0) : 0
+        var emission: Float = 0
+        if case let .color(e) = contents(material.emission.contents), simd_reduce_max(e) > 0.02 {
+            // A glowing colour glows as that colour over the base.
+            emission = simd_reduce_max(e) * Float(material.emission.intensity)
+            if picture == nil { color = e }
+        } else if case let .picture(p) = contents(material.emission.contents) {
+            emission = Float(material.emission.intensity)
+            picture = p
+            color = SIMD3(1, 1, 1)
+        }
+        let coat = pbr ? (scalar(material.clearCoat.contents) ?? 0) : 0
+        return Surface(color: color, roughness: min(max(roughness, LitMaterialBounds.smoothest), 1),
+                       metalness: min(max(metalness, 0), 1), clearcoat: min(max(coat, 0), 1),
+                       emission: emission, picture: picture)
+    }
+
+    enum Contents { case color(SIMD3<Float>), picture(CGImage), none }
+
+    static func contents(_ value: Any?) -> Contents {
+        guard let value else { return .none }
+        if CFGetTypeID(value as CFTypeRef) == CGColor.typeID {
+            // The type was just checked: a Core Foundation cast cannot fail.
+            return color(unsafeBitCast(value as AnyObject, to: CGColor.self))
+        }
+        if let ns = value as? NSColor { return color(ns.cgColor) }
+        if CFGetTypeID(value as CFTypeRef) == CGImage.typeID {
+            return .picture(unsafeBitCast(value as AnyObject, to: CGImage.self))
+        }
+        if let image = value as? NSImage, let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            return .picture(cg)
+        }
+        var url: URL?
+        if let u = value as? URL { url = u }
+        if let s = value as? String { url = s.hasPrefix("file:") ? URL(string: s) : URL(fileURLWithPath: s) }
+        if let url, let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+           let cg = CGImageSourceCreateImageAtIndex(source, 0, nil) {
+            return .picture(cg)
+        }
+        return .none
+    }
+
+    static func color(_ c: CGColor) -> Contents {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let s = c.converted(to: space, intent: .defaultIntent, options: nil),
+              let comps = s.components, comps.count >= 3 else {
+            let g = Float(c.components?.first ?? 0.7)
+            return .color(SIMD3(repeating: linear(g)))
+        }
+        return .color(SIMD3(linear(Float(comps[0])), linear(Float(comps[1])), linear(Float(comps[2]))))
+    }
+
+    static func linear(_ v: Float) -> Float {
+        v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+    }
+
+    static func scalar(_ value: Any?) -> Float? {
+        if let n = value as? NSNumber { return n.floatValue }
+        if let d = value as? Double { return Float(d) }
+        if let f = value as? CGFloat { return Float(f) }
+        if case let .color(c) = contents(value) { return simd_reduce_max(c) }
+        return nil
+    }
+}
+
+/// The smoothest a surface may be (a perfect mirror is all sparkle and no
+/// picture): `LitMaterial.smoothest`.
+enum LitMaterialBounds {
+    static let smoothest: Float = Float(LitMaterial.smoothest)
+}

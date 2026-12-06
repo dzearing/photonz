@@ -24163,3 +24163,10 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - The Light section's new Kind (Global, Spot, Bulb, Sun, Window) renders a Next document by real light: `LitStage` (Core) stands the document up as a room, `DocumentRenderer+RealLight` draws each piece as a cutout card and traces it with `LightTransport` (canvas look at 12 spp ≤1280 px, export quality for stills and video export).
 - set_light takes `kind` and `dust`. Walk `real-light-walk`; suites `Lit stage`, `Real light in a document`, `Real light speed`.
 - Next: meshes as geometry, a denoiser, the blind look bar against private references.
+
+## 2026-12-06 — Real light, slice 3: models and extruded layers as real meshes
+
+- 3D models and extruded layers now stand in a real-lit document as their own triangle meshes (LitMesh, LitStageSolid), met by Metal ray tracing; placed on the graphics chip each frame (canvas look with a dragged 21k-triangle model: 59 ms at 1080p).
+- Bounced light is smoothed by an edge-aware a-trous filter (depth and normal guided); mirror reflections are untouched.
+- Fixed: real light magnified a zoomed or Retina canvas twice, so its picture drifted from the bottom-left corner.
+- Blind look ranking against two photographs of dusty sunlight: photos 10 and 9, new renders 4 and 3, old shafts 2. The look climb is next on the same task.

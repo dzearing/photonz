@@ -209,3 +209,99 @@ struct LitStageTests {
         }
     }
 }
+
+/// A 3D model or an extruded layer stood up in the lit room as its own mesh
+/// (`LitStageSolid`), not as a card of its picture: the light falls on its
+/// real shape, it turns as the layer is turned, and turning it never pushes
+/// it into the wall.
+@Suite("Lit stage solids")
+struct LitStageSolidTests {
+    let canvas = CGSize(width: 1600, height: 900)
+    let frame = CGRect(x: 600, y: 300, width: 400, height: 300)
+
+    func solid(_ piece: LitStagePiece) throws -> LitSolid {
+        var light = SceneLight(haze: 0.5)
+        light.real = .spot
+        let lit = LitStage.scene(canvas: canvas, light: light, setPicture: "set", pieces: [piece], seconds: 0)
+        return try #require(lit.solids.first { $0.name == piece.name })
+    }
+
+    @Test func aSolidPieceIsAMeshNotACard() throws {
+        let piece = LitStagePiece(name: "model", frame: frame, lift: 0,
+                                  solid: LitStageSolid(mesh: "laptop", extent: Vec3(2, 1.2, 0.3)))
+        let s = try solid(piece)
+        guard case let .mesh(name, size) = s.shape else { Issue.record("not a mesh: \(s.shape)"); return }
+        #expect(name == "laptop")
+        // Its proportions kept.
+        #expect(abs(size.x / size.y - 2 / 1.2) < 1e-9)
+        #expect(abs(size.z / size.x - 0.3 / 2) < 1e-9)
+        let (lo, hi) = try outline(s, size)
+        // Its whole outline on screen fits the frame, middle on middle, as
+        // big as fits: it touches the frame's sides.
+        #expect(lo.x >= frame.minX - 0.5 && hi.x <= frame.maxX + 0.5 && lo.y >= frame.minY - 0.5 && hi.y <= frame.maxY + 0.5)
+        #expect(abs((lo.x + hi.x) / 2 - frame.midX) < 0.5 && abs((lo.y + hi.y) / 2 - frame.midY) < 0.5)
+        #expect(abs((hi.x - lo.x) - frame.width) < 1 || abs((hi.y - lo.y) - frame.height) < 1)
+        #expect(s.pictureName == nil)
+    }
+
+    /// Where a solid's box lands on screen: the box round its corners.
+    func outline(_ s: LitSolid, _ size: Vec3) throws -> (CGPoint, CGPoint) {
+        let cam = LitStage.camera()
+        var lo = CGPoint(x: CGFloat.infinity, y: .infinity), hi = CGPoint(x: -CGFloat.infinity, y: -.infinity)
+        for sx in [-1.0, 1] { for sy in [-1.0, 1] { for sz in [-1.0, 1] {
+            let p = try #require(cam.project(s.toWorld(Vec3(size.x / 2 * sx, size.y / 2 * sy, size.z / 2 * sz)),
+                                             in: canvas))
+            lo = CGPoint(x: min(lo.x, p.x), y: min(lo.y, p.y))
+            hi = CGPoint(x: max(hi.x, p.x), y: max(hi.y, p.y))
+        } } }
+        return (lo, hi)
+    }
+
+    @Test func aTurnedSolidStillFitsItsFrameOnScreen() throws {
+        for (tip, swing) in [(10.0, -28.0), (45, 45), (0, 70)] {
+            let piece = LitStagePiece(name: "m", frame: frame, lift: 0,
+                                      solid: LitStageSolid(mesh: "m", extent: Vec3(1.4, 1, 0.9), tip: tip, swing: swing))
+            let s = try solid(piece)
+            guard case let .mesh(_, size) = s.shape else { Issue.record("not a mesh"); return }
+            let (lo, hi) = try outline(s, size)
+            #expect(lo.x >= frame.minX - 0.5 && hi.x <= frame.maxX + 0.5, "tip \(tip) swing \(swing): \(lo) \(hi)")
+            #expect(lo.y >= frame.minY - 0.5 && hi.y <= frame.maxY + 0.5, "tip \(tip) swing \(swing): \(lo) \(hi)")
+            #expect(abs((lo.x + hi.x) / 2 - frame.midX) < 0.5 && abs((lo.y + hi.y) / 2 - frame.midY) < 0.5)
+        }
+    }
+
+    @Test func itTurnsAsTheLayerIsTurned() throws {
+        let piece = LitStagePiece(name: "m", frame: frame, lift: 0,
+                                  solid: LitStageSolid(mesh: "m", extent: Vec3(1, 1, 1), tip: 20, swing: 35))
+        let s = try solid(piece)
+        // Tip first (positive tips the top away: a negative turn about x, y
+        // up), then swing (positive swings the right side away).
+        #expect(abs(s.rotation.x + 20) < 1e-9)
+        #expect(abs(s.rotation.y - 35) < 1e-9)
+        #expect(s.rotation.z == 0)
+        // Its top really is tipped away from the eye, its right swung away.
+        #expect(s.toWorld(Vec3(0, 1, 0)).z < s.position.z)
+        #expect(s.toWorld(Vec3(1, 0, 0)).z < s.position.z)
+    }
+
+    @Test func turningItNeverPushesItIntoTheWall() throws {
+        for (tip, swing) in [(0.0, 0.0), (0, 60), (45, 45), (80, -70)] {
+            let piece = LitStagePiece(name: "m", frame: frame, lift: 0,
+                                      solid: LitStageSolid(mesh: "m", extent: Vec3(1, 1, 2), tip: tip, swing: swing))
+            let s = try solid(piece)
+            guard case let .mesh(_, size) = s.shape else { Issue.record("not a mesh"); return }
+            for sx in [-1.0, 1] { for sy in [-1.0, 1] { for sz in [-1.0, 1] {
+                let corner = s.toWorld(Vec3(size.x / 2 * sx, size.y / 2 * sy, size.z / 2 * sz))
+                #expect(corner.z >= LitStage.nearestLift - 1e-9, "tip \(tip) swing \(swing)")
+            } } }
+        }
+    }
+
+    @Test func aDeeperLiftStandsItFurtherOut() throws {
+        let near = try solid(LitStagePiece(name: "m", frame: frame, lift: 0,
+                                           solid: LitStageSolid(mesh: "m", extent: Vec3(1, 1, 1))))
+        let far = try solid(LitStagePiece(name: "m", frame: frame, lift: 200,
+                                          solid: LitStageSolid(mesh: "m", extent: Vec3(1, 1, 1))))
+        #expect(far.position.z > near.position.z + 0.1)
+    }
+}

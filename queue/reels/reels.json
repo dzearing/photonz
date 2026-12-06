@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-06-real-light-on-solids-a-bulb-travelling-past-a-laptop-model-a.mp4",
+    "title": "Real light on solids: a bulb travelling past a laptop model and an extruded headline",
+    "added": "2026-12-06T19:28:30.387Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main after slice 3, test render at export quality",
+    "kind": "after",
+    "notes": "The laptop and the words are meshes now: watch the lid's rim and the base edge catch the bulb in turn and the headline's shadow swing across the wall"
+  },
+  {
     "file": "2026-12-06-real-light-in-a-document-a-spotlight-sweeping-across-a-layou.mp4",
     "title": "Real light in a document: a spotlight sweeping across a layout",
     "added": "2026-12-06T17:48:29.026Z",

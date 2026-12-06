@@ -1,0 +1,32 @@
+{
+  "feature": "Real light on 3D models and extruded words: they stand in the lit room as their real shape",
+  "epic": "video-sizzle",
+  "summary": "Under a real light (Light > Kind: Spot, Bulb, Sun or Window), a 3D model you dropped in and any words or shape you gave a 3D extrusion now stand in the room as their own solid shape, not as a flat picture of themselves: the edges toward the light gleam, the far side falls into its own shade, the shadow on the set has the object's real outline, and turning the layer turns it in the light. Bounced light is also smoothed, so the shaded sides of solids are clean instead of speckled.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured by the walk real-light-solids-walk (probe, Screen Recording granted, screen unlocked; the light set through the app's own set_light command, the Kind menu itself is proven by real-light-walk) and the suites 'Real light meshes', 'Real light on models and solids', 'Lit stage solids' and 'Real light speed'. Any USDZ or OBJ model works; the walk uses the plain laptop fixture.",
+  "switched": {},
+  "try": [
+    { "do": "Make a new 1920 by 1080 image and fill it with a dark rectangle." },
+    { "do": "Drag a USDZ or OBJ model file onto the canvas, and turn it a little with Edit > Transform > Turn in 3D." },
+    { "do": "Add a line of words, right-click them and choose New 3D Extrusion.", "shot": "2026-12-06-real-light-solids-1-painted-sc.png" },
+    { "do": "Click empty canvas, switch Light on and pick Spot from Kind: the model and the words are lit as solids and throw shadows of their real shape.", "shot": "2026-12-06-real-light-solids-2-spot-sc.png" },
+    { "do": "Type 40 in Angle: the light moves to the top right, the model's right-hand edges catch it and its shadow falls to the left.", "shot": "2026-12-06-real-light-solids-3-angle-sc.png" },
+    { "do": "Pick Bulb from Kind.", "shot": "2026-12-06-real-light-solids-4-bulb-sc.png" },
+    { "do": "On the Reels page, play 'Real light on solids: a bulb travelling past a laptop model and an extruded headline'.", "shot": "2026-12-06-real-light-solids-bulb-sweep-sheet.png" }
+  ],
+  "evaluate": [
+    "Does the model look like an object standing in the room now, rather than a picture of one?",
+    "Under a real light a turned model is drawn a little smaller than under the painted light, so that all of it fits its frame. Is that the right trade, or should it keep its painted size and spill past its frame?",
+    "Are the shaded sides of the extruded letters clean enough, and do they still read as lit a little by the bright wall beside them?",
+    "Is the dragging speed with a model in the frame good enough to work with?"
+  ],
+  "rough": [
+    "No mock covers real light on models; this extends the Light section's Kind (audit 2026-12-06-real-light-in-documents.json) and adds no control.",
+    "Measured: a white ball model under a spot from the left reads 0.946 on its lit side against 0.054 on its far side (17.5 to 1); drawn as a card of its picture, as before, it read 0.907 against 0.106 (8.5 to 1). A mesh box throws the same shadow as the built-in box, and a slab model swung 60 degrees pulls its right end in. Bars (a) to (f) of the task still pass.",
+    "Speed: a 1080p document with a laptop model (21,468 triangles) and an extruded headline (5,812), the model dragged every frame, draws its canvas look in 59 ms median (task bar 100 ms). It took 139 ms until the placing of the triangles moved onto the graphics chip. Export quality 1080p: 0.76 s a frame; the reel's 720p frames took 0.88 s with the bulb in view.",
+    "Fixed on the way: the canvas draws the document magnified to the screen's pixels, and real light magnified it a second time, so on a zoomed or Retina canvas the light, the pool and every piece sat in the wrong place (a test now renders the same document at 1x and 2x and compares). This affected the cards of the previous slice too.",
+    "A turned model is fitted so its whole turned box fits inside its frame on screen; the painted light lets it spill past the frame, so the two looks differ in size by up to about a fifth (your call in the evaluate question above).",
+    "The look is not yet real enough. A blind judge, shown five pictures with no labels, scored two photographs of dusty sunlight 10 and 9, the new renderer's window scene 4, its spotlight scene 3, and the old painted shafts 2. So the new beats the old, but is not within reach of the photographs. The judge's reasons: dust reads as evenly bright pasted dots, the beam is flat with no thick and thin parts, there is grain in the haze, and the floor is a perfect mirror. That is the next work on this same task (real-light-a-scene-rendered-by-modelled-light-wi), which stays open; the references are kept in queue/reels/private and never committed.",
+    "Bulb with the bulb itself in view still reads foggy (seen again in this reel); covered by the look work above.",
+    "The laptop's dark screen reflects the hazy room and reads as a grey pane at some angles; covered by the look work above."
+  ]
+}

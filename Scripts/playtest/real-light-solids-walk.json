@@ -1,0 +1,192 @@
+{
+  "out": "/tmp/photonz-playtest/real-light-solids-walk",
+  "seed": "Real light on 3D solids, at Next defaults with no flag changed (task real-light-a-scene-rendered-by-modelled-light-wi, slice 3). A dark set, a laptop model dropped in and turned, and a headline extruded into a solid. With the canvas picked and the Light switched on, picking Spot from Kind renders the scene by a real spotlight: the laptop and the headline stand in the room as their own meshes, not flat cards, so their edges toward the light gleam, their far sides fall into shade, and their shadows on the set have their real shapes. Angle 40 moves the light to the top right and the solids are lit from that side.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1920,
+      "canvasHeight": 1080,
+      "width": 1440,
+      "height": 920
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#3A3631\", \"name\": \"Set\"}"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "dropImage",
+      "file": "fixtures/models/plain-laptop.usdz",
+      "at": [
+        860,
+        520
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"x\": 980, \"y\": 380, \"width\": 760, \"height\": 520, \"tip\": 10, \"swing\": -28}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_text",
+      "arguments": "{\"text\": \"Real light\", \"x\": 140, \"y\": 140, \"fontSize\": 170, \"weight\": \"bold\", \"color\": \"#E9DCC4\", \"name\": \"Headline\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "extrude",
+      "arguments": "{\"layer\": \"$picked\", \"look\": \"satin\", \"depth\": 50, \"bevel\": 8, \"edge\": \"round\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "action",
+      "action": "selectCanvas"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "reveal",
+      "control": "Light section"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"on\": true}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "1-painted",
+      "note": "the laptop model and the extruded headline under the painted Global light"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-painted"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"on\": true, \"kind\": \"spot\", \"angle\": 150, \"altitude\": 35}"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "expect",
+      "field": "Light Kind",
+      "reads": "Spot"
+    },
+    {
+      "do": "describe",
+      "stage": "2-spot",
+      "note": "Kind Spot: the laptop and the headline stand in the room as solids. The laptop's lit edges face the light, its far side is in its own shade, and it and every letter throw shadows of their real shape on the set"
+    },
+    {
+      "do": "panel",
+      "stage": "2-spot"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-spot"
+    },
+    {
+      "do": "agentTool",
+      "tool": "read_document",
+      "arguments": "{}"
+    },
+    {
+      "do": "focus",
+      "field": "Angle"
+    },
+    {
+      "do": "key",
+      "key": "a",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "type",
+      "text": "40"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "expect",
+      "field": "Light Angle Value",
+      "reads": "40"
+    },
+    {
+      "do": "describe",
+      "stage": "3-angle",
+      "note": "Angle 40: the spot moves to the top right; the laptop's right-hand edges now catch it and the shadows swing down and to the left"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-angle"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"kind\": \"bulb\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "expect",
+      "field": "Light Kind",
+      "reads": "Bulb"
+    },
+    {
+      "do": "describe",
+      "stage": "4-bulb",
+      "note": "Kind Bulb: a bare bulb at the top right lights the solids from close by"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-bulb"
+    }
+  ]
+}

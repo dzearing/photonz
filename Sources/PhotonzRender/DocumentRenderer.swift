@@ -695,9 +695,29 @@ public final class DocumentRenderer: @unchecked Sendable {
                             contentScale: CGFloat, in document: PhotonzDocument, store: ImageStore,
                             projection: Projection3D?) -> (image: CIImage, room: CGFloat)? {
         guard boxInPoints.width > 0, boxInPoints.height > 0 else { return nil }
-        // The layer as it is drawn flat: its content in its own box, nothing
-        // turned, faded, shadowed or timed. Only its corner rounding, which
-        // is part of its outline, comes along.
+        let (flat, stamp) = Self.flatSolid(extrusion, layer: layer, boxInPoints: boxInPoints,
+                                           contentScale: contentScale)
+
+        let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
+        let pose = layer.modelPose
+        let unitsPerPoint = frame.width / boxInPoints.width
+        let room = Extrusion.room(box: frame, depth: extrusion.depth * Double(unitsPerPoint), pose: pose, view: view)
+        let region = frame.insetBy(dx: -room, dy: -room)
+        let shot = ModelRenderer.Shot(region: region, box: frame,
+                                      pixelSize: CGSize(width: region.width.rounded(), height: region.height.rounded()),
+                                      pose: pose, view: view, light: document.light ?? .standard, screens: [:])
+        let drawn = ModelRenderer.shared.drawSolid(layer: layer.id, stamp: stamp, shot: shot) {
+            Self.buildSolid(flat, extrusion: extrusion, boxInPoints: boxInPoints, stamp: stamp, store: store)
+        }
+        return drawn.map { ($0, room) }
+    }
+
+    /// The layer as an extruded solid is built from: its content in its own
+    /// box, nothing turned, faded, shadowed or timed (only its corner
+    /// rounding, which is part of its outline, comes along), and a stamp of
+    /// everything the solid depends on.
+    static func flatSolid(_ extrusion: Extrusion, layer: Layer, boxInPoints: CGSize,
+                          contentScale: CGFloat) -> (Layer, Int) {
         var flat = Layer(name: layer.name, content: layer.content,
                          frame: CGRect(origin: .zero, size: boxInPoints))
         flat.crop = layer.crop.map { contentScale == 1 ? $0 : $0.magnified(by: 1 / contentScale) }
@@ -710,23 +730,16 @@ public final class DocumentRenderer: @unchecked Sendable {
         hasher.combine((boxInPoints.width * 100).rounded())
         hasher.combine((boxInPoints.height * 100).rounded())
         hasher.combine(extrusion)
-        let stamp = hasher.finalize()
+        return (flat, hasher.finalize())
+    }
 
-        let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
-        let pose = layer.modelPose
-        let unitsPerPoint = frame.width / boxInPoints.width
-        let room = Extrusion.room(box: frame, depth: extrusion.depth * Double(unitsPerPoint), pose: pose, view: view)
-        let region = frame.insetBy(dx: -room, dy: -room)
-        let shot = ModelRenderer.Shot(region: region, box: frame,
-                                      pixelSize: CGSize(width: region.width.rounded(), height: region.height.rounded()),
-                                      pose: pose, view: view, light: document.light ?? .standard, screens: [:])
-        let drawn = ModelRenderer.shared.drawSolid(layer: layer.id, stamp: stamp, shot: shot) {
-            let scale = SolidShape.traceScale(for: boxInPoints)
-            let alone = PhotonzDocument(canvasSize: boxInPoints, layers: [flat])
-            guard let picture = Self.flatRenderer.render(alone, store: store, scale: scale) else { return nil }
-            return SolidShape.make(for: flat, picture: picture, size: boxInPoints, extrusion: extrusion, stamp: stamp)
-        }
-        return drawn.map { ($0, room) }
+    /// The solid `flat` extrudes into: drawn flat once and traced.
+    static func buildSolid(_ flat: Layer, extrusion: Extrusion, boxInPoints: CGSize, stamp: Int,
+                           store: ImageStore) -> SolidShape? {
+        let scale = SolidShape.traceScale(for: boxInPoints)
+        let alone = PhotonzDocument(canvasSize: boxInPoints, layers: [flat])
+        guard let picture = flatRenderer.render(alone, store: store, scale: scale) else { return nil }
+        return SolidShape.make(for: flat, picture: picture, size: boxInPoints, extrusion: extrusion, stamp: stamp)
     }
 
     private func vectorImage(_ art: VectorArt, ref: ImageRef, layer: Layer,

@@ -4,6 +4,7 @@ import Foundation
 import Metal
 import MetalPerformanceShaders
 import PhotonzCore
+import simd
 
 /// A scene lit by modelled light (`LitScene`), rendered on the graphics chip:
 /// light travels from the scene's lights through dusty air to real solids and
@@ -54,8 +55,18 @@ public final class LightTransport {
     private let tracePipe: MTLComputePipelineState
     private let motesPipe: MTLComputePipelineState
     private let lensPipe: MTLComputePipelineState
+    /// The same three passes built to meet meshes too, through the graphics
+    /// chip's own ray tracing: made the first time a scene holds a mesh.
+    private var meshPipes: (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
+                            lens: MTLComputePipelineState)?
+    private var triedMeshPipes = false
     private let brightPipe: MTLComputePipelineState
     private let composePipe: MTLComputePipelineState
+    private let atrousPipe: MTLComputePipelineState
+    private let mergePipe: MTLComputePipelineState
+    /// How many passes the bounced light is smoothed by: taps 1, 2, 4 and 8
+    /// pixels apart, about 60 pixels across in all.
+    static let smoothingPasses = 4
     private let blank: MTLTexture
     private var fieldCache: [String: TextField] = [:]
     private var pictureCache: [ObjectIdentifier: MTLTexture] = [:]
@@ -72,7 +83,8 @@ public final class LightTransport {
             return try? device.makeComputePipelineState(function: fn)
         }
         guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
-              let b = pipe("bright"), let c = pipe("compose") else { return nil }
+              let b = pipe("bright"), let c = pipe("compose"), let a = pipe("atrous"),
+              let mg = pipe("mergeBounced") else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
                                                             mipmapped: false)
         desc.usage = .shaderRead
@@ -86,6 +98,8 @@ public final class LightTransport {
         self.lensPipe = l
         self.brightPipe = b
         self.composePipe = c
+        self.atrousPipe = a
+        self.mergePipe = mg
         self.blank = blank
     }
 
@@ -154,7 +168,212 @@ public final class LightTransport {
             return Vec3(w / 2, (height + 2 * TextField.pad(height, bevel)) / 2, depth / 2)
         case let .cutout(width, height):
             return Vec3(width / 2, height / 2, LitStage.cardThickness / 2)
+        case let .mesh(_, size):
+            return size * 0.5
         }
+    }
+
+    /// The trace, dust and flare passes that meet meshes, or nil where the
+    /// graphics chip has no ray tracing.
+    private func meshPipelines() -> (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
+                                     lens: MTLComputePipelineState)? {
+        if triedMeshPipes { return meshPipes }
+        triedMeshPipes = true
+        guard device.supportsRaytracing else { return nil }
+        let options = MTLCompileOptions()
+        options.mathMode = .fast
+        guard let library = try? device.makeLibrary(source: "#define HAS_MESH 1\n" + LightTransportShaders.source,
+                                                    options: options) else { return nil }
+        func pipe(_ name: String) -> MTLComputePipelineState? {
+            guard let fn = library.makeFunction(name: name) else { return nil }
+            return try? device.makeComputePipelineState(function: fn)
+        }
+        guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights") else { return nil }
+        meshPipes = (t, m, l)
+        return meshPipes
+    }
+
+    // MARK: Meshes
+
+    /// Every mesh solid's triangles in the world, ready for the shader, and
+    /// the acceleration structure the graphics chip finds them through.
+    struct MeshWorld {
+        let accel: MTLAccelerationStructure
+        let triangles: MTLBuffer
+        let atlas: MTLTexture?
+        let key: [MeshKey]
+        /// The meshes it was made from, held so their pictures' identities
+        /// in `key` stay theirs.
+        let held: [LitMesh]
+    }
+    struct MeshKey: Hashable {
+        let name: String
+        let triangles: Int
+        let extent: SIMD3<Float>
+        let size: Vec3
+        let position: Vec3
+        let rotation: Vec3
+        let pictures: [ObjectIdentifier?]
+    }
+    struct GPUMeshTri {
+        var n0, n1, n2, uv01, uv2, rect, color, mat: SIMD4<Float>
+    }
+    private var lastMeshWorld: MeshWorld?
+    private var lastMeshAtlas: Atlas?
+
+    /// How much a mesh `extent` big is scaled to fit `size`: evenly, as big
+    /// as fits every side that has a size.
+    static func meshScale(extent: SIMD3<Float>, size: Vec3) -> Double {
+        var scale = Double.infinity
+        for (e, s) in [(Double(extent.x), size.x), (Double(extent.y), size.y), (Double(extent.z), size.z)]
+            where e > 1e-9 && s > 1e-9 {
+            scale = min(scale, s / e)
+        }
+        return scale.isFinite ? scale : 0
+    }
+
+    /// A mesh as the graphics chip keeps it between frames: every triangle
+    /// in the mesh's own frame, placed in the room each frame by
+    /// `placeMeshes`. Made once per mesh.
+    struct LocalMesh {
+        let buffer: MTLBuffer
+        let triangles: Int
+    }
+    struct LocalMeshKey: Hashable {
+        let name: String
+        let triangles: Int
+        let extent: SIMD3<Float>
+        let first: SIMD3<Float>
+    }
+    struct GPULocalTri {
+        var p0, p1, p2, n0, n1, n2, uv01, uv2: SIMD4<Float>
+    }
+    struct GPUPlace {
+        var r0, r1, r2, pos: SIMD4<Float>
+        var info: SIMD4<UInt32>
+    }
+    private var localMeshes: [LocalMeshKey: LocalMesh] = [:]
+    /// The most meshes kept on the graphics chip.
+    static let mostLocalMeshes = 6
+
+    private func localMesh(_ mesh: LitMesh, name: String) -> LocalMesh? {
+        let key = LocalMeshKey(name: name, triangles: mesh.triangleCount, extent: mesh.extent,
+                               first: mesh.positions.first ?? .zero)
+        if let hit = localMeshes[key] { return hit }
+        let n = mesh.triangleCount
+        guard n > 0, let buffer = device.makeBuffer(length: n * MemoryLayout<GPULocalTri>.stride,
+                                                    options: .storageModeShared) else { return nil }
+        let out = buffer.contents().bindMemory(to: GPULocalTri.self, capacity: n)
+        mesh.positions.withUnsafeBufferPointer { p in
+            mesh.normals.withUnsafeBufferPointer { nn in
+                mesh.uvs.withUnsafeBufferPointer { uv in
+                    mesh.surfaceOfTriangle.withUnsafeBufferPointer { sf in
+                        for t in 0..<n {
+                            let i = t * 3
+                            out[t] = GPULocalTri(
+                                p0: SIMD4(p[i], 0), p1: SIMD4(p[i + 1], 0), p2: SIMD4(p[i + 2], 0),
+                                n0: SIMD4(nn[i], 0), n1: SIMD4(nn[i + 1], 0), n2: SIMD4(nn[i + 2], 0),
+                                uv01: SIMD4(uv[i].x, uv[i].y, uv[i + 1].x, uv[i + 1].y),
+                                uv2: SIMD4(uv[i + 2].x, uv[i + 2].y, Float(sf[t]), 0))
+                        }
+                    }
+                }
+            }
+        }
+        if localMeshes.count >= Self.mostLocalMeshes { localMeshes.removeAll() }
+        let made = LocalMesh(buffer: buffer, triangles: n)
+        localMeshes[key] = made
+        return made
+    }
+
+    private lazy var placePipe: MTLComputePipelineState? = {
+        guard let lib = try? device.makeLibrary(source: LightTransportShaders.placeSource, options: nil),
+              let fn = lib.makeFunction(name: "placeMeshes") else { return nil }
+        return try? device.makeComputePipelineState(function: fn)
+    }()
+
+    private func meshWorld(for solids: [(LitSolid, LitMesh)], cb: MTLCommandBuffer) -> MeshWorld? {
+        let key = solids.map { solid, mesh -> MeshKey in
+            var size = Vec3.zero
+            if case let .mesh(_, s) = solid.shape { size = s }
+            return MeshKey(name: solid.name, triangles: mesh.triangleCount, extent: mesh.extent, size: size,
+                           position: solid.position, rotation: solid.rotation,
+                           pictures: mesh.surfaces.map { $0.picture.map { ObjectIdentifier($0) } })
+        }
+        if let last = lastMeshWorld, last.key == key { return last }
+        guard let placePipe else { return nil }
+
+        // The meshes' pictures share one atlas.
+        var named: [String: CGImage] = [:]
+        for (i, (_, mesh)) in solids.enumerated() {
+            for (j, surface) in mesh.surfaces.enumerated() {
+                if let picture = surface.picture { named["\(i)#\(j)"] = picture }
+            }
+        }
+        let atlas = named.isEmpty ? nil : self.atlas(for: named.keys.sorted(), from: named, cache: &lastMeshAtlas)
+
+        // Each solid: its mesh on the graphics chip, how it is placed, and
+        // its surfaces (rectangle in the atlas, colour and roughness, metal
+        // coat and glow), three to a surface.
+        var places: [(LocalMesh, GPUPlace)] = []
+        var surfaces: [SIMD4<Float>] = []
+        var total = 0
+        for (i, (solid, mesh)) in solids.enumerated() {
+            guard case let .mesh(meshName, size) = solid.shape else { continue }
+            let scale = Float(Self.meshScale(extent: mesh.extent, size: size))
+            guard scale > 0, let local = localMesh(mesh, name: meshName) else { continue }
+            let (r0, r1, r2) = solid.rotationRows
+            let base = UInt32(surfaces.count / 3)
+            for (j, surface) in mesh.surfaces.enumerated() {
+                surfaces.append(atlas?.rects["\(i)#\(j)"] ?? .zero)
+                surfaces.append(SIMD4(surface.color.x, surface.color.y, surface.color.z, surface.roughness))
+                surfaces.append(SIMD4(surface.metalness, surface.clearcoat, surface.emission, 0))
+            }
+            places.append((local, GPUPlace(r0: Self.v4(r0), r1: Self.v4(r1), r2: Self.v4(r2),
+                                           pos: Self.v4(solid.position, Double(scale)),
+                                           info: SIMD4(UInt32(local.triangles), UInt32(total), base,
+                                                       UInt32(mesh.surfaces.count)))))
+            total += local.triangles
+        }
+        guard total > 0,
+              let vbuf = device.makeBuffer(length: total * 36, options: .storageModePrivate),
+              let tbuf = device.makeBuffer(length: total * MemoryLayout<GPUMeshTri>.stride, options: .storageModePrivate),
+              let sbuf = surfaces.withUnsafeBytes({ raw in
+                  raw.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: raw.count, options: .storageModeShared) }
+              }),
+              let place = cb.makeComputeCommandEncoder()
+        else { return nil }
+        place.setComputePipelineState(placePipe)
+        place.setBuffer(vbuf, offset: 0, index: 1)
+        place.setBuffer(tbuf, offset: 0, index: 2)
+        place.setBuffer(sbuf, offset: 0, index: 4)
+        for (local, spot) in places {
+            var spot = spot
+            place.setBuffer(local.buffer, offset: 0, index: 0)
+            place.setBytes(&spot, length: MemoryLayout<GPUPlace>.stride, index: 3)
+            let per = MTLSize(width: placePipe.threadExecutionWidth, height: 1, depth: 1)
+            place.dispatchThreadgroups(MTLSize(width: (local.triangles + per.width - 1) / per.width, height: 1, depth: 1),
+                                       threadsPerThreadgroup: per)
+        }
+        place.endEncoding()
+
+        let geometry = MTLAccelerationStructureTriangleGeometryDescriptor()
+        geometry.vertexBuffer = vbuf
+        geometry.vertexStride = 12
+        geometry.vertexFormat = .float3
+        geometry.triangleCount = total
+        geometry.opaque = true
+        let desc = MTLPrimitiveAccelerationStructureDescriptor()
+        desc.geometryDescriptors = [geometry]
+        let sizes = device.accelerationStructureSizes(descriptor: desc)
+        guard let accel = device.makeAccelerationStructure(size: sizes.accelerationStructureSize),
+              let scratch = device.makeBuffer(length: max(sizes.buildScratchBufferSize, 16), options: .storageModePrivate),
+              let enc = cb.makeAccelerationStructureCommandEncoder() else { return nil }
+        enc.build(accelerationStructure: accel, descriptor: desc, scratchBuffer: scratch, scratchBufferOffset: 0)
+        enc.endEncoding()
+        let made = MeshWorld(accel: accel, triangles: tbuf, atlas: atlas?.texture, key: key, held: solids.map(\.1))
+        lastMeshWorld = made
+        return made
     }
 
     // MARK: Text as a solid
@@ -331,7 +550,7 @@ public final class LightTransport {
     /// Renders `scene` at `size` pixels. `pictures` are the images solids
     /// name for their front faces. Nil when the graphics chip cannot.
     public func render(_ scene: LitScene, size: CGSize, quality: Quality = .preview,
-                       pictures: [String: CGImage] = [:]) -> Frame? {
+                       pictures: [String: CGImage] = [:], meshes: [String: LitMesh] = [:]) -> Frame? {
         let started = CFAbsoluteTimeGetCurrent()
         let W = max(Int(size.width.rounded()), 8), H = max(Int(size.height.rounded()), 8)
         let bounds = Self.bounds(of: scene)
@@ -347,7 +566,31 @@ public final class LightTransport {
             if case .cutout = solid.shape { return solid.pictureName }
             return nil
         }
-        let atlas = self.atlas(for: cutNames, from: pictures)
+        let atlas = self.atlas(for: cutNames, from: pictures, cache: &lastAtlas)
+        // Mesh solids are not in the shader's list of solids: they are met
+        // through the acceleration structure.
+        let meshSolids: [(LitSolid, LitMesh)] = scene.solids.compactMap { solid in
+            guard case let .mesh(name, _) = solid.shape, let mesh = meshes[name], mesh.triangleCount > 0 else {
+                return nil
+            }
+            return (solid, mesh)
+        }
+        let meshPipes = meshSolids.isEmpty ? nil : meshPipelines()
+        var world: MeshWorld?
+        if meshPipes != nil, let cb = queue.makeCommandBuffer() {
+            world = meshWorld(for: meshSolids, cb: cb)
+            cb.commit()
+            cb.waitUntilCompleted()
+            if cb.status == .error { world = nil; lastMeshWorld = nil }
+        }
+        let trace = world == nil ? tracePipe : (meshPipes?.trace ?? tracePipe)
+        let motesP = world == nil ? motesPipe : (meshPipes?.motes ?? motesPipe)
+        let lensP = world == nil ? lensPipe : (meshPipes?.lens ?? lensPipe)
+        func bindMeshes(_ enc: MTLComputeCommandEncoder) {
+            guard let world else { return }
+            enc.setAccelerationStructure(world.accel, bufferIndex: 10)
+            enc.setBuffer(world.triangles, offset: 0, index: 11)
+        }
         for solid in scene.solids {
             let m = solid.material.bounded
             let (r0, r1, r2) = solid.rotationRows
@@ -361,6 +604,8 @@ public final class LightTransport {
                 guard let name = solid.pictureName, let rect = atlas?.rects[name] else { continue }
                 kind = 2
                 uv = rect
+            case .mesh:
+                continue
             case let .extrudedText(_, _, _, _, b):
                 guard let f = field(for: solid), fields.count < 4 else { continue }
                 kind = 1
@@ -475,6 +720,11 @@ public final class LightTransport {
         let bw = max(W / 4, 1), bh = max(H / 4, 1)
         guard let accum = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
               let pass = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let bounced = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let bouncedPass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let albedo = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let albedoPass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let normals = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let depth = texture(.r32Float, W, H, [.shaderRead, .shaderWrite]),
               let brightTex = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
               let bloomA = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
@@ -504,27 +754,62 @@ public final class LightTransport {
         for p in 0..<passes {
             guard let cb = queue.makeCommandBuffer(), let enc = cb.makeComputeCommandEncoder() else { return nil }
             uniforms.extra.y = UInt32(p * max(quality.samplesPerPass, 1))
-            enc.setComputePipelineState(tracePipe)
+            enc.setComputePipelineState(trace)
             enc.setTexture(p == 0 ? accum : pass, index: 0)
+            enc.setTexture(world?.atlas ?? blank, index: 11)
+            enc.setTexture(p == 0 ? bounced : bouncedPass, index: 12)
+            enc.setTexture(p == 0 ? albedo : albedoPass, index: 13)
+            enc.setTexture(normals, index: 14)
+            bindMeshes(enc)
             enc.setTexture(depth, index: 1)
             enc.setTextures(picArray, range: 2..<6)
             enc.setTextures(fieldArray, range: 6..<11)
             enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
             enc.setBuffer(solidBuf, offset: 0, index: 1)
             enc.setBuffer(lightBuf, offset: 0, index: 2)
-            let (g, per) = groups(tracePipe, W, H)
+            let (g, per) = groups(trace, W, H)
             enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
             enc.endEncoding()
-            if p > 0 { addInto(accum, from: pass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H) }
+            if p > 0 {
+                addInto(accum, from: pass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                addInto(bounced, from: bouncedPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                addInto(albedo, from: albedoPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+            }
             cb.commit()
             cb.waitUntilCompleted()
             if cb.status == .error { return nil }
             gpuMS += (cb.gpuEndTime - cb.gpuStartTime) * 1000
         }
 
-        guard let cb = queue.makeCommandBuffer(), let enc = cb.makeComputeCommandEncoder() else { return nil }
+        guard let cb = queue.makeCommandBuffer() else { return nil }
+        // The bounced light smoothed along surfaces (ping-ponging between
+        // `bounced` and `bouncedPass`), then added back over its colours.
+        if let smooth = cb.makeComputeCommandEncoder() {
+            var src = bounced, dst = bouncedPass
+            for i in 0..<Self.smoothingPasses {
+                var step = Int32(1 << i)
+                smooth.setComputePipelineState(atrousPipe)
+                smooth.setTexture(src, index: 0)
+                smooth.setTexture(dst, index: 1)
+                smooth.setTexture(normals, index: 2)
+                smooth.setTexture(depth, index: 3)
+                smooth.setBytes(&step, length: 4, index: 0)
+                let (ag, aper) = groups(atrousPipe, W, H)
+                smooth.dispatchThreadgroups(ag, threadsPerThreadgroup: aper)
+                swap(&src, &dst)
+            }
+            smooth.setComputePipelineState(mergePipe)
+            smooth.setTexture(accum, index: 0)
+            smooth.setTexture(src, index: 1)
+            smooth.setTexture(albedo, index: 2)
+            let (mg, mper) = groups(mergePipe, W, H)
+            smooth.dispatchThreadgroups(mg, threadsPerThreadgroup: mper)
+            smooth.endEncoding()
+        }
+        guard let enc = cb.makeComputeCommandEncoder() else { return nil }
         if !motes.isEmpty {
-            enc.setComputePipelineState(motesPipe)
+            enc.setComputePipelineState(motesP)
+            bindMeshes(enc)
             enc.setBuffer(moteIn, offset: 0, index: 0)
             enc.setBuffer(moteOut, offset: 0, index: 1)
             enc.setBuffer(moteCount, offset: 0, index: 2)
@@ -532,12 +817,13 @@ public final class LightTransport {
             enc.setBuffer(solidBuf, offset: 0, index: 4)
             enc.setBuffer(lightBuf, offset: 0, index: 5)
             enc.setTextures(fieldArray, range: 6..<11)
-            let per = MTLSize(width: motesPipe.threadExecutionWidth, height: 1, depth: 1)
+            let per = MTLSize(width: motesP.threadExecutionWidth, height: 1, depth: 1)
             enc.dispatchThreadgroups(MTLSize(width: (motes.count + per.width - 1) / per.width, height: 1, depth: 1),
                                      threadsPerThreadgroup: per)
         }
         if !lights.isEmpty {
-            enc.setComputePipelineState(lensPipe)
+            enc.setComputePipelineState(lensP)
+            bindMeshes(enc)
             enc.setBuffer(lensBuf, offset: 0, index: 0)
             enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
             enc.setBuffer(solidBuf, offset: 0, index: 2)
@@ -592,12 +878,15 @@ public final class LightTransport {
         let texture: MTLTexture
         let rects: [String: SIMD4<Float>]
         let key: [String: ObjectIdentifier]
+        /// The pictures it was made from, held so none of their identities
+        /// is handed to a new picture while the atlas is kept.
+        let held: [CGImage]
     }
     private var lastAtlas: Atlas?
     /// The widest an atlas is made.
     static let largestAtlas = 8192
 
-    private func atlas(for names: [String], from pictures: [String: CGImage]) -> Atlas? {
+    private func atlas(for names: [String], from pictures: [String: CGImage], cache: inout Atlas?) -> Atlas? {
         var images: [(String, CGImage)] = []
         var seen = Set<String>()
         for name in names where !seen.contains(name) {
@@ -606,7 +895,7 @@ public final class LightTransport {
         }
         guard !images.isEmpty else { return nil }
         let key = Dictionary(uniqueKeysWithValues: images.map { ($0.0, ObjectIdentifier($0.1)) })
-        if let last = lastAtlas, last.key == key { return last }
+        if let last = cache, last.key == key { return last }
 
         // Shelves, tallest first, in a square about the size of all of them;
         // shrunk until they fit the largest atlas.
@@ -666,8 +955,8 @@ public final class LightTransport {
             rects[name] = SIMD4(Float(r.minX / Double(width)), Float(r.minY / Double(height)),
                                 Float(r.width / Double(width)), Float(r.height / Double(height)))
         }
-        let made = Atlas(texture: texture, rects: rects, key: key)
-        lastAtlas = made
+        let made = Atlas(texture: texture, rects: rects, key: key, held: images.map(\.1))
+        cache = made
         return made
     }
 

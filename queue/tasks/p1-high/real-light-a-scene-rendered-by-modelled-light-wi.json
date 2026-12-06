@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-06T17:55:54.752Z",
+  "updated": "2026-12-06T19:29:45.109Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -91,10 +91,47 @@
     {
       "t": "2026-12-06T17:55:54.751Z",
       "note": "Slice 2 shipped in 0fe6922a6: real light reachable in Next at defaults (Light > Kind: Spot, Bulb, Sun, Window), cutout cards with real shadows, set_light kind/dust, export quality on export, canvas look 58 ms at 1080p; walk real-light-walk green, audit 2026-12-06-real-light-in-documents.json, reel on the Reels page. Still open: meshes as geometry, the blind look bar (needs private references), a denoiser, word distance field speed."
+    },
+    {
+      "t": "2026-12-06T18:12:31.468Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T19:29:01.176Z",
+      "note": "walks real-light-walk -> real-light-walk, real-light-solids-walk"
+    },
+    {
+      "t": "2026-12-06T19:29:44.614Z",
+      "note": "Adversarial review (slice 3): a Cinema 4D or Blender user expects a model under a real light to be lit and shadowed by its own shape; a card of its SceneKit picture is lit flat all over and carries the studio's shading, so its far side never goes dark (measured 8.5 to 1 against 17.5 to 1 as a mesh). Extruded words had the same problem. What the app could not deliver: no way to get triangles out of a model file or an SCNShape into the tracer."
+    },
+    {
+      "t": "2026-12-06T19:29:44.695Z",
+      "note": "Slice 3 built: LitMesh (PhotonzRender) reads triangles, normals, texture places and PBR surfaces out of SceneKit (model files, extruded SolidShape blocks); SCNTransaction.flush() first, since an SCNBox or SCNShape keeps a unit cube or nothing until a transaction flushes. LitSolid.Shape.mesh in Core; LitStage stands a model or extruded layer up as its mesh (LitStageSolid: extent, tip, swing), turned, held off the wall by its turned reach, and sized so its turned box's outline on screen fits its frame. Tracer: a second build with HAS_MESH and metal_raytracing (primitive acceleration structure, any-hit shadows), mesh textures in an atlas, screens glow; triangles placed in the room on the graphics chip (placeMeshes), each mesh uploaded once. Bounced light (paths whose first bounce is diffuse or rough) is kept apart, divided by albedo, smoothed by a 4-pass edge-aware a-trous filter guided by depth and normals, and merged back: the speckle on extruded letters' shaded sides is gone, mirror reflections untouched."
+    },
+    {
+      "t": "2026-12-06T19:29:44.788Z",
+      "note": "Fixed a slice-2 bug found by the walk: the canvas composites a document already magnified to screen pixels (canvas 2254x1268 at 1.17), and realLightImage multiplied by contentScale again, so on any zoomed or Retina canvas the traced picture was scaled from the bottom-left corner. Cards hid it in tests (all at 1x). Test aMagnifiedRenderIsTheSamePictureBigger fails on the old code (0.97 vs 0.14 at the same point) and passes now."
+    },
+    {
+      "t": "2026-12-06T19:29:44.869Z",
+      "note": "Measured: ball model lit side 0.946 vs far side 0.054 (17.5:1; as a card 8.5:1); mesh box shadow matches the built-in box; bars (a)-(f) still pass; document with a 21k-triangle model dragged each frame plus an extruded headline: canvas look 59 ms median at 1080p (139 ms before placing moved to the graphics chip); export 1080p 0.76 s. Full Scripts/test.sh green. Walk real-light-solids-walk green with 4 real window captures, no flags. Pictures I opened: the walk sheet (painted vs spot vs angle 40 vs bulb, headline and laptop on their frames after the zoom fix, real-shaped shadows), the word crops before/after smoothing (speckled sides, then clean), the bulb-sweep reel sheet (rim and base edge gleam in turn, headline shadow swings)."
+    },
+    {
+      "t": "2026-12-06T19:29:44.949Z",
+      "note": "Look bar, run blind: a fresh agent shown five unlabelled pictures (shuffled) scored the two photographs of dusty sunlight 10 (Union Station 1943) and 9 (San Giovanni rose window), the new window scene 4, the new spotlight scene 3, the old shafts 2. New beats old; NOT within reach of the references, so this item stays open. Judge's reasons, the climb for next time: dust reads as evenly bright, evenly spaced pasted dots (want heavy-tailed brightness, strong forward scatter, most motes faint); the beam is faint and flat with no thick and thin parts (wisps too weak); per-pixel grain in the haze (the eye ray's in-scatter is not smoothed); a mirror-perfect floor; the pool on the floor dimmer than the cone feeding it; an empty black void with no place to believe in. References in queue/reels/private/ (REFERENCES.md has the licences); blind frames and key were in /tmp only. Rerun the same judge prompt after each change."
+    },
+    {
+      "t": "2026-12-06T19:29:45.029Z",
+      "note": "Still open, so the task stays pending: (1) the look bar above (scores 3-4 against 9-10); (2) haze grain near a light just off frame (smooth the in-scattered light too, or more steps); (3) the slice-1 word distance field (LitSolid.extrudedText) still takes seconds on first draw, though documents now use real meshes for extruded layers; (4) turned flat layers stand flat and a group is one card. left rough (no task, covered by (1)): bulb in view reads foggy; a laptop's dark screen reflects the hazy room as a grey pane. Chose to fit a turned solid's whole outline inside its frame over keeping its painted size because a model spilling off its frame under one light and not the other read as a bug in the walk; asked in the audit."
+    },
+    {
+      "t": "2026-12-06T19:29:45.108Z",
+      "note": "Slice 3: models and extruded layers are real meshes in the lit room, bounced light smoothed, zoomed-canvas bug fixed, blind look ranking run (new 3-4, old 2, photos 9-10). Look bar not met, so still open."
     }
   ],
-  "started": "2026-12-06T16:38:46.019Z",
+  "started": "2026-12-06T18:12:31.467Z",
   "walks": [
-    "real-light-walk"
+    "real-light-walk",
+    "real-light-solids-walk"
   ]
 }

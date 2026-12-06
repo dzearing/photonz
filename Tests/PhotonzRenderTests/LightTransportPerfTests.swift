@@ -70,4 +70,30 @@ struct LightTransportPerfTests {
         print(String(format: "[light] document finished frame 1080p: %.0f ms", (CFAbsoluteTimeGetCurrent() - started) * 1000))
         #expect(image.width == 1920)
     }
+
+    /// A document holding a 3D model and an extruded headline, as the canvas
+    /// draws it while the model is dragged: every round moves the model a
+    /// point, so its mesh is placed in the room again and the graphics
+    /// chip's search structure rebuilt, and the light a degree. 59 ms median
+    /// on the baseline machine (2026-12-06; 139 ms before the placing moved
+    /// onto the graphics chip), inside the task's 100 ms.
+    @Test func aDocumentWithAModelAndAnExtrudedWordStaysInsideItsBudget() throws {
+        let store = ImageStore()
+        var document = try LightTransportDumpTests.solidLayout(kind: .spot, angle: 150, store: store)
+        document.canvasSize = Self.hd
+        let renderer = DocumentRenderer()
+        _ = renderer.render(document, store: store)
+        let model = try #require(document.layers.firstIndex { $0.isModel })
+        var round = 0.0, failed = false
+        let median = MachineSpeed.checkInterleaved("Real light document with meshes, 1080p", baselineMS: 60,
+                                                   yardstick: .pixelPush, rounds: 7) {
+            round += 1
+            document.light?.angle = 150 + round
+            document.layers[model].frame.origin.x += 1
+            if renderer.render(document, store: store) == nil { failed = true }
+        }
+        #expect(!failed)
+        print(String(format: "[light] document with a model and an extruded word, quick look 1080p: median %.1f ms",
+                     median))
+    }
 }

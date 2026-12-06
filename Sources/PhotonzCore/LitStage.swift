@@ -24,11 +24,33 @@ public struct LitStagePiece: Hashable, Sendable {
     public var name: String
     public var frame: CGRect
     public var lift: Double
+    /// Set for a piece that is a solid of its own (a 3D model, an extruded
+    /// layer): it stands in the room as its mesh rather than as a card.
+    public var solid: LitStageSolid?
 
-    public init(name: String, frame: CGRect, lift: Double) {
+    public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil) {
         self.name = name
         self.frame = frame
         self.lift = lift
+        self.solid = solid
+    }
+}
+
+/// A piece that is a real solid: its mesh by name in the render's set of
+/// meshes, how big that mesh is in its own units (width, height, depth), and
+/// how the layer turns it (degrees, as `LayerTurn3D` says: positive tip takes
+/// the top away, positive swing the right side).
+public struct LitStageSolid: Hashable, Sendable {
+    public var mesh: String
+    public var extent: Vec3
+    public var tip: Double
+    public var swing: Double
+
+    public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0) {
+        self.mesh = mesh
+        self.extent = extent
+        self.tip = tip
+        self.swing = swing
     }
 }
 
@@ -87,6 +109,13 @@ public enum LitStage {
         for piece in pieces {
             let frame = piece.frame.standardized
             guard frame.width > 0, frame.height > 0 else { continue }
+            if let solid = piece.solid {
+                if let made = standSolid(solid, piece: piece, frame: frame, canvas: canvas, unit: unit,
+                                       standing: standing, eye: eye) {
+                    solids.append(made)
+                }
+                continue
+            }
             let lift = min(max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift),
                            eye * 0.8)
             // Forward is bigger to the eye; shrink by as much so the piece
@@ -113,6 +142,58 @@ public enum LitStage {
                         backgroundHex: "#000000", backgroundIntensity: 0,
                         ambient: 0.015 + 0.1 * (1 - light.strength),
                         seconds: seconds)
+    }
+
+    /// A solid piece stood up as its mesh: turned as its layer is, held off
+    /// the wall by its lift plus however far its turned shape reaches back
+    /// (so no corner of it goes into the wall), and sized and placed so that
+    /// its whole outline on screen fits the frame it was laid out in, middle
+    /// on middle, as big as fits: what stands forward of the wall is bigger
+    /// to the eye, so a turned solid is not let grow past its frame.
+    static func standSolid(_ solid: LitStageSolid, piece: LitStagePiece, frame: CGRect, canvas: CGSize,
+                           unit: Double, standing: Double, eye: Double) -> LitSolid? {
+        let e = solid.extent
+        guard e.x > 0 || e.y > 0, e.x.isFinite, e.y.isFinite, e.z.isFinite else { return nil }
+        let across = Double(frame.width) * unit, down = Double(frame.height) * unit
+        let fit = min(e.x > 0 ? across / e.x : .infinity, e.y > 0 ? down / e.y : .infinity)
+        guard fit.isFinite, fit > 0 else { return nil }
+        var size = Vec3(e.x * fit, e.y * fit, max(e.z, 0) * fit)
+        let tip = solid.tip.isFinite ? solid.tip : 0, swing = solid.swing.isFinite ? solid.swing : 0
+        var placed = LitSolid(name: piece.name, shape: .mesh(solid.mesh, size: size), position: .zero,
+                              rotation: Vec3(-tip, swing, 0),
+                              material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5))
+        let lifted = max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift)
+        let (_, _, r2) = placed.rotationRows
+        let cam = camera()
+        let target = CGPoint(x: frame.midX, y: frame.midY)
+        var lift = lifted
+        // Where it would land if it stood flat on the wall, as a start.
+        var aim = Vec3((Double(frame.midX) - Double(canvas.width) / 2) * unit,
+                       (Double(canvas.height) / 2 - Double(frame.midY)) * unit, 0)
+        for _ in 0..<6 {
+            // How far its turned box reaches toward the wall from its middle.
+            let back = abs(r2.x) * size.x / 2 + abs(r2.y) * size.y / 2 + abs(r2.z) * size.z / 2
+            lift = min(lifted + back, eye * 0.8)
+            let shrink = (eye - lift) / eye
+            placed.position = Vec3(aim.x * shrink, aim.y * shrink, lift)
+            placed.shape = .mesh(solid.mesh, size: size)
+            // Its outline on screen: the box's corners, projected.
+            var lo = CGPoint(x: CGFloat.infinity, y: .infinity), hi = CGPoint(x: -CGFloat.infinity, y: -.infinity)
+            for sx in [-1.0, 1] { for sy in [-1.0, 1] { for sz in [-1.0, 1] {
+                guard let p = cam.project(placed.toWorld(Vec3(size.x / 2 * sx, size.y / 2 * sy, size.z / 2 * sz)),
+                                          in: canvas) else { continue }
+                lo = CGPoint(x: min(lo.x, p.x), y: min(lo.y, p.y))
+                hi = CGPoint(x: max(hi.x, p.x), y: max(hi.y, p.y))
+            } } }
+            guard hi.x > lo.x, hi.y > lo.y else { break }
+            let k = min(Double(frame.width / (hi.x - lo.x)), Double(frame.height / (hi.y - lo.y)))
+            let off = CGPoint(x: (lo.x + hi.x) / 2 - target.x, y: (lo.y + hi.y) / 2 - target.y)
+            if abs(k - 1) < 1e-4, abs(off.x) < 0.05, abs(off.y) < 0.05 { break }
+            size = size * min(k, 1.5)
+            // Moved back by its miss, in the wall's points.
+            aim = aim - Vec3(Double(off.x) * unit, -Double(off.y) * unit, 0)
+        }
+        return placed
     }
 
     /// Which way the light is from the middle of the set: Angle round the

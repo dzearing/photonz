@@ -2,6 +2,7 @@ import CoreGraphics
 import CoreImage
 import Foundation
 import PhotonzCore
+import SceneKit
 
 // MARK: - A document traced by real light
 //
@@ -28,8 +29,11 @@ extension DocumentRenderer {
 
     func realLightImage(_ document: PhotonzDocument, light: SceneLight, store: ImageStore,
                         contentScale: CGFloat, magnifyNearest: Bool, inPassing: Bool) -> CIImage? {
+        // The document comes magnified to the render's own units (its canvas
+        // is the picture's size already, `contentScale` only says by how
+        // much), as every composite does.
         let canvas = document.canvasSize
-        let extent = CGRect(x: 0, y: 0, width: canvas.width * contentScale, height: canvas.height * contentScale)
+        let extent = CGRect(origin: .zero, size: canvas)
         guard extent.width >= 1, extent.height >= 1 else { return nil }
         let finished = finishesRealLight
         let key = RealLightKey(document: document, scale: contentScale, finished: finished)
@@ -89,9 +93,22 @@ extension DocumentRenderer {
         }
 
         // Every other piece, alone and without a painted shadow (the light
-        // throws its own), as a card cut to its picture.
+        // throws its own), as a card cut to its picture; a 3D model or an
+        // extruded layer as its own mesh, so the light meets its real shape.
         var pieces: [LitStagePiece] = []
+        var meshes: [String: LitMesh] = [:]
         for (index, layer) in order.dropFirst(setCount).enumerated() {
+            if let mesh = litMesh(for: layer, in: document, store: store, contentScale: contentScale) {
+                let name = "piece\(index)"
+                meshes[name] = mesh
+                let pose = layer.modelPose
+                let e = mesh.extent
+                pieces.append(LitStagePiece(
+                    name: name, frame: layer.frame, lift: layer.turn3D?.depth ?? 0,
+                    solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
+                                         tip: pose.rotationX, swing: pose.rotationY)))
+                continue
+            }
             var bare = layer
             bare.style.shadows = []
             guard let (drawn, frame) = picture(of: [bare]) else { continue }
@@ -102,13 +119,52 @@ extension DocumentRenderer {
 
         let scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
                                    seconds: Double(light.clockMS) / 1000)
-        guard let frame = RealLightMemo.shared.trace(scene, size: size, finished: finished, pictures: pictures)
+        guard let frame = RealLightMemo.shared.trace(scene, size: size, finished: finished, pictures: pictures,
+                                                     meshes: meshes)
         else { return nil }
         let traced = CIImage(cgImage: frame)
         let fitted = traced.transformed(by: CGAffineTransform(scaleX: extent.width / traced.extent.width,
                                                               y: extent.height / traced.extent.height))
         if keeps { RealLightMemo.shared.keep(fitted, for: key) }
         return fitted
+    }
+}
+
+extension DocumentRenderer {
+    /// A model layer's meshes, its screens wearing what their layers show,
+    /// or an extruded layer's block: nil for any other layer.
+    /// `layer` comes magnified by `contentScale`, as the render draws it; an
+    /// extruded block is built at the layer's own size, as its painted
+    /// picture is, so zooming never builds it again.
+    func litMesh(for layer: Layer, in document: PhotonzDocument, store: ImageStore,
+                 contentScale: CGFloat = 1) -> LitMesh? {
+        if let model = layer.model {
+            guard let data = store.modelData(for: model.asset) else { return nil }
+            let mesh = RealLightMemo.shared.mesh(for: .model(model.asset.id)) {
+                LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension)
+            }
+            var screens: [String: CGImage] = [:]
+            for screen in model.screens ?? [] {
+                guard let source = document.layer(id: screen.source),
+                      case .image(let ref) = source.content, source.model == nil,
+                      let picture = store.image(for: ref) else { continue }
+                screens[screen.material] = picture
+            }
+            return mesh?.dressed(screens: screens)
+        }
+        guard let extrusion = layer.drawnExtrusion, layer.frame.width > 0, layer.frame.height > 0 else { return nil }
+        let scale = contentScale > 0 && contentScale.isFinite ? contentScale : 1
+        let box = CGSize(width: layer.frame.width / scale, height: layer.frame.height / scale)
+        let (flat, stamp) = Self.flatSolid(extrusion, layer: layer, boxInPoints: box, contentScale: scale)
+        return RealLightMemo.shared.mesh(for: .solid(layer.id, stamp)) {
+            guard let shape = Self.buildSolid(flat, extrusion: extrusion, boxInPoints: box, stamp: stamp,
+                                              store: store),
+                  let node = shape.node() else { return nil }
+            let root = SCNNode()
+            root.addChildNode(node)
+            return LitMesh.make(from: root, box: SIMD3(Float(box.width), Float(box.height),
+                                                       Float(max(extrusion.depth, 0))))
+        }
     }
 }
 
@@ -169,7 +225,8 @@ final class RealLightMemo: @unchecked Sendable {
         last = (key, image)
     }
 
-    func trace(_ scene: LitScene, size: CGSize, finished: Bool, pictures: [String: CGImage]) -> CGImage? {
+    func trace(_ scene: LitScene, size: CGSize, finished: Bool, pictures: [String: CGImage],
+               meshes: [String: LitMesh] = [:]) -> CGImage? {
         lock.lock()
         defer { lock.unlock() }
         if !tried {
@@ -177,7 +234,40 @@ final class RealLightMemo: @unchecked Sendable {
             transport = LightTransport()
         }
         return transport?.render(scene, size: size, quality: finished ? .export : .canvas,
-                                 pictures: pictures)?.image
+                                 pictures: pictures, meshes: meshes)?.image
+    }
+
+    /// Which solid a mesh was read for: a model file, or a layer extruded
+    /// with everything it was built from.
+    enum MeshKey: Hashable {
+        case model(UUID)
+        case solid(UUID, Int)
+    }
+    /// Meshes read, kept while their pieces are drawn. A model is read once,
+    /// not every frame; the oldest goes when there are too many.
+    private var meshes: [MeshKey: LitMesh] = [:]
+    private var meshOrder: [MeshKey] = []
+    /// The most meshes kept (a few megabytes each).
+    static let mostMeshes = 6
+
+    func mesh(for key: MeshKey, make: () -> LitMesh?) -> LitMesh? {
+        lock.lock()
+        if let hit = meshes[key] {
+            meshOrder.removeAll { $0 == key }
+            meshOrder.append(key)
+            lock.unlock()
+            return hit
+        }
+        lock.unlock()
+        // Read outside the lock: a big file takes a moment.
+        guard let made = make() else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        meshes[key] = made
+        meshOrder.removeAll { $0 == key }
+        meshOrder.append(key)
+        while meshOrder.count > Self.mostMeshes { meshes[meshOrder.removeFirst()] = nil }
+        return made
     }
 
     /// Lets go of the tracer's textures and the kept frame, under memory
@@ -187,6 +277,8 @@ final class RealLightMemo: @unchecked Sendable {
         defer { lock.unlock() }
         last = nil
         pieces.removeAll()
+        meshes.removeAll()
+        meshOrder.removeAll()
         transport = nil
         tried = false
     }

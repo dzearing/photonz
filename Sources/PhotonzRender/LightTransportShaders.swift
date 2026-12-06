@@ -21,6 +21,13 @@ enum LightTransportShaders {
     static let source = #"""
 #include <metal_stdlib>
 using namespace metal;
+#ifndef HAS_MESH
+#define HAS_MESH 0
+#endif
+#if HAS_MESH
+#include <metal_raytracing>
+using namespace raytracing;
+#endif
 
 struct Solid { float4 r0, r1, r2, pos, half_, color, mat, extra, uv; };
 // pos.w kind (0 box, 1 extruded field, 2 cutout card) · half_.w bevel ·
@@ -49,6 +56,20 @@ struct Uniforms {
     float4 airLo;      // the box the air fills
     float4 airHi;
 };
+// One triangle of the scene's meshes (`LitMesh`), in the world. Corner
+// normals with the face's own in their w's; texture places; the picture's
+// rectangle in the mesh atlas (zero size: none); base colour and roughness;
+// metal, clear coat, glow.
+struct MeshTri { float4 n0, n1, n2, uv01, uv2, rect, color, mat; };
+#if HAS_MESH
+#define MESH_PARAMS , primitive_acceleration_structure accel, constant MeshTri *tris
+#define MESH_ARGS , accel, tris
+#define MESH_KERNEL , primitive_acceleration_structure accel [[buffer(10)]], constant MeshTri *tris [[buffer(11)]]
+#else
+#define MESH_PARAMS
+#define MESH_ARGS
+#define MESH_KERNEL
+#endif
 struct MoteIn { float4 pos; float4 info; };      // xyz + radius · sheen
 struct MoteOut { float4 screen; float4 color; };  // x, y, radius px, depth · rgb
 struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · rgb
@@ -157,7 +178,9 @@ inline float cutAlpha(constant Solid &s, float3 pL, Fields fields) {
 
 // MARK: Rays against the scene
 
-struct Hit { float t; int id; };
+/// What a ray met first: a solid by index, a mesh triangle (id -2, `prim`,
+/// `bary`), or nothing (id -1).
+struct Hit { float t; int id; uint prim; float2 bary; };
 
 /// Where a ray in a solid's own frame first meets its surface, between t0
 /// and t1 of its bounds, or -1. Starts inside a solid walk out of it.
@@ -175,8 +198,20 @@ inline float marchSolid(constant Solid &s, float3 o, float3 d, float t0, float t
 }
 
 inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
-                          Fields fields) {
-    Hit h; h.t = tMax; h.id = -1;
+                          Fields fields MESH_PARAMS) {
+    Hit h; h.t = tMax; h.id = -1; h.prim = 0; h.bary = float2(0);
+#if HAS_MESH
+    {
+        intersector<triangle_data> isect;
+        isect.assume_geometry_type(geometry_type::triangle);
+        isect.force_opacity(forced_opacity::opaque);
+        ray r(o, d, EPS, tMax);
+        auto res = isect.intersect(r, accel);
+        if (res.type == intersection_type::triangle) {
+            h.t = res.distance; h.id = -2; h.prim = res.primitive_id; h.bary = res.triangle_barycentric_coord;
+        }
+    }
+#endif
     for (uint i = 0; i < count; i++) {
         constant Solid &s = solids[i];
         float3 oL = toLocal(s, o), dL = dirToLocal(s, d);
@@ -205,8 +240,18 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
 /// How much light gets from `o` along `d` for `tMax`: nothing behind an
 /// opaque solid, tinted through a clear one.
 inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
-                     Fields fields) {
+                     Fields fields MESH_PARAMS) {
     float3 vis = float3(1);
+#if HAS_MESH
+    if (tMax > EPS) {
+        intersector<triangle_data> isect;
+        isect.assume_geometry_type(geometry_type::triangle);
+        isect.force_opacity(forced_opacity::opaque);
+        isect.accept_any_intersection(true);
+        ray r(o, d, EPS, tMax);
+        if (isect.intersect(r, accel).type == intersection_type::triangle) return float3(0);
+    }
+#endif
     for (uint i = 0; i < count; i++) {
         constant Solid &s = solids[i];
         float3 oL = toLocal(s, o), dL = dirToLocal(s, d);
@@ -359,7 +404,7 @@ inline float phaseHG(float c, float g) {
 /// of what is behind it still gets through.
 inline float3 marchAir(float3 o, float3 d, float tEnd, uint steps, float jitter, thread Rng &rng,
                        thread float3 &trans, constant Uniforms &u, constant Solid *solids,
-                       constant Light *lights, Fields fields) {
+                       constant Light *lights, Fields fields MESH_PARAMS) {
     float3 sum = float3(0);
     if (u.air.x <= 0 || steps == 0) return sum;
     float3 c = (u.airLo.xyz + u.airHi.xyz) * 0.5, hb = (u.airHi.xyz - u.airLo.xyz) * 0.5;
@@ -383,7 +428,7 @@ inline float3 marchAir(float3 o, float3 d, float tEnd, uint steps, float jitter,
                 constant Light &l = lights[li];
                 LightSample s = sampleLight(l, p, rnd2(rng), u.background.w);
                 if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
-                float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields);
+                float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : s.dist;
                 ls += s.li * vis * phaseHG(dot(s.wi, -d) * -1.0, g) * exp(-u.air.x * toLight);
@@ -442,11 +487,22 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   constant Uniforms &u [[buffer(0)]],
                   constant Solid *solids [[buffer(1)]],
                   constant Light *lights [[buffer(2)]],
+                  texture2d<float> meshAtlas [[texture(11)]],
+                  texture2d<float, access::write> outBounced [[texture(12)]],
+                  texture2d<float, access::write> outAlbedo [[texture(13)]],
+                  texture2d<float, access::write> outNormal [[texture(14)]]
+                  MESH_KERNEL,
                   uint2 gid [[thread_position_in_grid]]) {
     uint W = u.counts.z, H = u.counts.w;
     if (gid.x >= W || gid.y >= H) return;
     float far = u.background.w;
     float3 total = float3(0);
+    // The light that came by a diffuse or rough first bounce, divided by
+    // the colour of the surface it landed on, kept apart so it can be
+    // smoothed (`atrous`) without blurring a single edge or picture; and
+    // that colour and the surface's facing, which guide the smoothing.
+    float3 bounced = float3(0), albedoSum = float3(0);
+    float3 firstNormal = float3(0);
     float firstDepth = far;
     uint spp = max(u.quality.x, 1u);
     float clampMax = u.lens.w;
@@ -457,12 +513,13 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         float2 ndc = float2((float(gid.x) + sub.x) / float(W) * 2 - 1, 1 - (float(gid.y) + sub.y) / float(H) * 2);
         float3 d = normalize(u.camF.xyz + u.camR.xyz * (ndc.x * u.camPos.w * u.camF.w) + u.camU.xyz * (ndc.y * u.camPos.w));
         float3 o = u.camPos.xyz;
-        float3 L = float3(0), T = float3(1);
-        bool sharp = true;
+        float3 L = float3(0), T = float3(1), Lb = float3(0);
+        float3 alb = float3(1);
+        bool sharp = true, soft = false;
         for (uint bounce = 0; bounce <= u.quality.z; bounce++) {
-            Hit h = intersectScene(o, d, far, solids, u.counts.x, fields);
+            Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
-            if (bounce == 0 && sIdx == 0) firstDepth = h.id >= 0 ? dot(d * h.t, u.camF.xyz) : far;
+            if (bounce == 0 && sIdx == 0) firstDepth = h.id != -1 ? dot(d * h.t, u.camF.xyz) : far;
             uint steps = bounce == 0 ? u.quality.y : max(u.quality.y / 4u, 6u);
             float3 airT = float3(1);
             float marchEnd = min(tEnd, far * 0.25);
@@ -470,21 +527,57 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // mirror-like bounces (a glossy floor shows the beam); a diffuse
             // bounce's share of it is faint and only ever grain.
             float3 haze = bounce == 0 || sharp
-                ? marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields)
+                ? marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields MESH_ARGS)
                 : float3(0);
             float3 add = haze + (sharp ? seenLights(o, d, tEnd, u, lights) : float3(0));
             if (bounce > 0) { float m = max(add.r, max(add.g, add.b)); if (m > clampMax) add *= clampMax / m; }
-            L += T * add;
+            if (soft) Lb += T * add; else L += T * add;
             T *= airT;
-            if (h.id < 0) { L += T * u.background.rgb; break; }
-            constant Solid &s = solids[h.id];
+            if (h.id == -1) { if (soft) Lb += T * u.background.rgb; else L += T * u.background.rgb; break; }
             float3 p = o + d * h.t;
-            float3 pL = toLocal(s, p);
-            float3 nL = solidNormalLocal(s, pL, fields);
-            float3 n = normalize(dirToWorld(s, nL));
             float3 v = -d;
-            if (dot(n, v) < 0) n = -n;
-            Surface m = surfaceAt(s, pL, nL, pics, fields);
+            float3 n;
+            Surface m;
+            float glow = 0;
+            if (h.id >= 0) {
+                constant Solid &s = solids[h.id];
+                float3 pL = toLocal(s, p);
+                float3 nL = solidNormalLocal(s, pL, fields);
+                n = normalize(dirToWorld(s, nL));
+                if (dot(n, v) < 0) n = -n;
+                m = surfaceAt(s, pL, nL, pics, fields);
+            } else {
+#if HAS_MESH
+                constant MeshTri &tri = tris[h.prim];
+                float w0 = 1 - h.bary.x - h.bary.y;
+                float3 face = normalize(float3(tri.n0.w, tri.n1.w, tri.n2.w));
+                n = normalize(tri.n0.xyz * w0 + tri.n1.xyz * h.bary.x + tri.n2.xyz * h.bary.y);
+                if (dot(face, v) < 0) face = -face;
+                if (dot(n, face) < 0) n = -n;
+                // A shading normal facing away from the eye is bent back.
+                if (dot(n, v) < 0.02) n = normalize(n + v * (0.02 - dot(n, v)));
+                m.base = tri.color.rgb; m.rough = tri.color.w; m.metal = tri.mat.x; m.coat = tri.mat.y; m.trans = 0;
+                if (tri.rect.z > 0) {
+                    float2 uv = tri.uv01.xy * w0 + tri.uv01.zw * h.bary.x + tri.uv2.xy * h.bary.y;
+                    uv = fract(uv);
+                    constexpr sampler ms(filter::linear, address::clamp_to_edge);
+                    float4 c = meshAtlas.sample(ms, tri.rect.xy + uv * tri.rect.zw, level(0));
+                    float3 srgb = c.a > 1e-3 ? clamp(c.rgb / c.a, 0.0, 1.0) : float3(0);
+                    float3 lin = select(pow((srgb + 0.055) / 1.055, float3(2.4)), srgb / 12.92, srgb <= 0.04045);
+                    m.base *= lin;
+                }
+                glow = tri.mat.z;
+                // Offsets off the surface go along its true face.
+                p += face * 1e-3;
+#else
+                break;
+#endif
+            }
+            if (bounce == 0) {
+                alb = max(m.base, float3(0.03));
+                if (sIdx == 0) firstNormal = n;
+            }
+            if (glow > 0) { if (soft) Lb += T * m.base * glow; else L += T * m.base * glow; }
             if (m.trans > 0 && rnd(rng) < m.trans) {
                 T *= m.base;
                 o = p + d * 2e-3;
@@ -498,14 +591,14 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
                 float nl = dot(n, ls.wi);
                 if (nl <= 0) continue;
-                float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields);
+                float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
                 direct += ls.li * vis * brdf(n, v, ls.wi, m) * nl * exp(-u.air.x * toLight);
             }
             direct += u.airColor.w * m.base * (1 - m.metal);
             if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
-            L += T * direct;
+            if (soft) Lb += T * direct; else L += T * direct;
             if (bounce == u.quality.z) break;
             // The next direction: a diffuse bounce, a glossy one, or the coat.
             float a = m.rough * m.rough;
@@ -531,14 +624,20 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (pdf <= 1e-6) break;
             T *= brdf(n, v, l, m) * nl / pdf;
             sharp = pick >= wDiff && (pick < wDiff + wSpec ? m.rough < 0.2 : true);
+            if (bounce == 0) soft = !sharp;
             o = p + n * 2e-3;
             d = l;
             if (max(T.r, max(T.g, T.b)) < 1e-3) break;
         }
         total += L;
+        bounced += Lb / alb;
+        albedoSum += alb;
     }
     outColor.write(float4(total / float(spp), 1), gid);
     outDepth.write(float4(firstDepth), gid);
+    outBounced.write(float4(bounced / float(spp), 1), gid);
+    outAlbedo.write(float4(albedoSum / float(spp), 1), gid);
+    outNormal.write(float4(firstNormal, 0), gid);
 }
 
 // MARK: 2. Dust
@@ -549,7 +648,8 @@ kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
                        constant Uniforms &u [[buffer(3)]],
                        constant Solid *solids [[buffer(4)]],
                        constant Light *lights [[buffer(5)]],
-                       Fields fields [[texture(6)]],
+                       Fields fields [[texture(6)]]
+                       MESH_KERNEL,
                        uint id [[thread_position_in_grid]]) {
     if (id >= u.extra.x) return;
     float3 p = motes[id].pos.xyz;
@@ -567,7 +667,7 @@ kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
         constant Light &l = lights[li];
         LightSample s = sampleLight(l, p, float2(0.5, 0.5), u.background.w);
         if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
-        float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields);
+        float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields MESH_ARGS);
         c += s.li * vis * (0.35 + 2.5 * phaseHG(dot(s.wi, view), u.air.y));
     }
     c *= motes[id].info.x;
@@ -592,7 +692,8 @@ kernel void lensLights(device LensLight *out [[buffer(0)]],
                        constant Uniforms &u [[buffer(1)]],
                        constant Solid *solids [[buffer(2)]],
                        constant Light *lights [[buffer(3)]],
-                       Fields fields [[texture(6)]],
+                       Fields fields [[texture(6)]]
+                       MESH_KERNEL,
                        uint id [[thread_position_in_grid]]) {
     if (id >= u.counts.y) return;
     constant Light &l = lights[id];
@@ -623,7 +724,7 @@ kernel void lensLights(device LensLight *out [[buffer(0)]],
             float3 pt = l.pos.xyz + (a * cos(phi) + b * sin(phi)) * rad;
             target = normalize(pt - cam); dist = length(pt - cam);
         }
-        float3 vis = passes(cam, target, dist - EPS, solids, u.counts.x, fields);
+        float3 vis = passes(cam, target, dist - EPS, solids, u.counts.x, fields MESH_ARGS);
         seen += (vis.r + vis.g + vis.b) / 3.0;
     }
     seen /= 12.0;
@@ -632,6 +733,55 @@ kernel void lensLights(device LensLight *out [[buffer(0)]],
     r.screen = float4((nx + 1) * 0.5 * W, (1 - ny) * 0.5 * H, seen * facing * onFrame, strength);
     r.color = float4(normalize(l.color.rgb + 1e-4), 0);
     out[id] = r;
+}
+
+// MARK: Smoothing the bounced light
+
+/// One pass of an edge-aware a-trous filter over the bounced light: a 5 by
+/// 5 B3 spline, its taps `step` pixels apart, each weighed down where the
+/// surface under it faces another way or stands at another depth, so light
+/// is spread along a surface and never across an edge.
+kernel void atrous(texture2d<float, access::read> src [[texture(0)]],
+                   texture2d<float, access::write> dst [[texture(1)]],
+                   texture2d<float, access::read> normals [[texture(2)]],
+                   texture2d<float, access::read> depths [[texture(3)]],
+                   constant int &step [[buffer(0)]],
+                   uint2 gid [[thread_position_in_grid]]) {
+    uint W = src.get_width(), H = src.get_height();
+    if (gid.x >= W || gid.y >= H) return;
+    float3 n0 = normals.read(gid).xyz;
+    float z0 = depths.read(gid).r;
+    float3 c0 = src.read(gid).rgb;
+    if (dot(n0, n0) < 0.5) { dst.write(float4(c0, 1), gid); return; }
+    const float k[3] = { 0.375, 0.25, 0.0625 };
+    float3 sum = float3(0);
+    float wsum = 0;
+    float zTol = 0.006 * z0 * float(step) + 1e-4;
+    for (int dy = -2; dy <= 2; dy++) {
+        for (int dx = -2; dx <= 2; dx++) {
+            int2 q = int2(gid) + int2(dx, dy) * step;
+            if (q.x < 0 || q.y < 0 || q.x >= int(W) || q.y >= int(H)) continue;
+            uint2 uq = uint2(q);
+            float3 n = normals.read(uq).xyz;
+            float wn = pow(max(dot(n, n0), 0.0), 64.0);
+            float wz = exp(-abs(depths.read(uq).r - z0) / zTol);
+            float w = k[abs(dx)] * k[abs(dy)] * wn * wz;
+            sum += src.read(uq).rgb * w;
+            wsum += w;
+        }
+    }
+    dst.write(float4(wsum > 1e-6 ? sum / wsum : c0, 1), gid);
+}
+
+/// The smoothed bounced light, given back its surfaces' colours, added to
+/// the rest.
+kernel void mergeBounced(texture2d<float, access::read_write> hdr [[texture(0)]],
+                         texture2d<float, access::read> bounced [[texture(1)]],
+                         texture2d<float, access::read> albedo [[texture(2)]],
+                         uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= hdr.get_width() || gid.y >= hdr.get_height()) return;
+    float4 c = hdr.read(gid);
+    hdr.write(float4(c.rgb + bounced.read(gid).rgb * albedo.read(gid).rgb, c.a), gid);
 }
 
 // MARK: 4. Bloom source and the finished picture
@@ -720,6 +870,52 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
         }
     }
     out.write(float4(toSRGB(aces(c)), 1), gid);
+}
+"""#
+
+    /// Places each mesh in the room on the graphics chip, every frame it
+    /// moves: its triangles turned, scaled and moved by where its solid
+    /// stands, written out as the corners the acceleration structure is
+    /// built from and the triangles the trace reads (`MeshTri`).
+    static let placeSource = #"""
+#include <metal_stdlib>
+using namespace metal;
+struct LocalTri { float4 p0, p1, p2, n0, n1, n2, uv01, uv2; };   // uv2.z surface index
+struct MeshTri { float4 n0, n1, n2, uv01, uv2, rect, color, mat; };
+struct Place { float4 r0, r1, r2, pos; uint4 info; };              // pos.w scale · info: count, first, surface base, surfaces
+
+kernel void placeMeshes(constant LocalTri *local [[buffer(0)]],
+                        device packed_float3 *corners [[buffer(1)]],
+                        device MeshTri *tris [[buffer(2)]],
+                        constant Place &place [[buffer(3)]],
+                        constant float4 *surfaces [[buffer(4)]],
+                        uint id [[thread_position_in_grid]]) {
+    if (id >= place.info.x) return;
+    constant LocalTri &t = local[id];
+    float s = place.pos.w;
+    // The rows turn a solid's own axes into the world's.
+    auto turn = [&](float3 v) { return float3(dot(place.r0.xyz, v), dot(place.r1.xyz, v), dot(place.r2.xyz, v)); };
+    float3 a = turn(t.p0.xyz * s) + place.pos.xyz;
+    float3 b = turn(t.p1.xyz * s) + place.pos.xyz;
+    float3 c = turn(t.p2.xyz * s) + place.pos.xyz;
+    uint out = place.info.y + id;
+    corners[out * 3] = packed_float3(a);
+    corners[out * 3 + 1] = packed_float3(b);
+    corners[out * 3 + 2] = packed_float3(c);
+    float3 f = cross(b - a, c - a);
+    float fl = length(f);
+    f = fl > 0 ? f / fl : float3(0, 0, 1);
+    uint si = min(uint(t.uv2.z), max(place.info.w, 1u) - 1u) + place.info.z;
+    MeshTri m;
+    m.n0 = float4(turn(t.n0.xyz), f.x);
+    m.n1 = float4(turn(t.n1.xyz), f.y);
+    m.n2 = float4(turn(t.n2.xyz), f.z);
+    m.uv01 = t.uv01;
+    m.uv2 = float4(t.uv2.xy, 0, 0);
+    m.rect = surfaces[si * 3];
+    m.color = surfaces[si * 3 + 1];
+    m.mat = surfaces[si * 3 + 2];
+    tris[out] = m;
 }
 """#
 }

@@ -143,4 +143,69 @@ struct LightTransportDumpTests {
         }
         print(String(format: "[light] document reel: %d frames, %.0f ms a frame", frames, total / Double(frames)))
     }
+
+    // MARK: Models and extruded words as meshes
+
+    /// A layout with a laptop model (the walks' own fixture) and an extruded
+    /// headline on a dark set, lit by a real light of `kind` from `angle`.
+    static func solidLayout(kind: LitLight.Kind, angle: Double, altitude: Double = 32,
+                            store: ImageStore) throws -> PhotonzDocument {
+        let here = URL(fileURLWithPath: #filePath)
+        let file = here.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Scripts/playtest/fixtures/models/plain-laptop.usdz")
+        let imported = try #require(ModelRenderer.importFile(at: file))
+        let ref = ModelRef(fileExtension: imported.fileExtension)
+        store.register(model: imported.data, as: ref)
+        let poster = store.register(ModelRenderTests.solid(8, 8, red: 0.5, green: 0.5, blue: 0.5))
+        var laptop = Layer.model(ModelContent(asset: ref, materials: imported.materials), poster: poster,
+                                 name: "Laptop", frame: CGRect(x: 600, y: 250, width: 560, height: 380))
+        laptop.turn3D = LayerTurn3D(rotationX: 12, rotationY: -28)
+        var words = Layer(name: "Words", content: .text(TextContent(string: "Real light", fontSize: 130,
+                                                                     colorHex: "#E9DCC4")),
+                          frame: CGRect(x: 90, y: 90, width: 640, height: 170))
+        words.extrusion = Extrusion(depth: 46, bevel: 9, finish: .gloss, edge: .round)
+        var document = PhotonzDocument(canvasSize: CGSize(width: 1280, height: 720))
+        document.layers = [RealLightDocumentTests.rect(CGRect(x: 0, y: 0, width: 1280, height: 720),
+                                                       fill: "#34302B", name: "Set"), words, laptop]
+        document.turnLight(on: true)
+        document.light?.angle = angle
+        document.light?.altitude = altitude
+        document.light?.softness = 0.25
+        document.setLightKind(kind)
+        document.light?.dust = 0.3
+        return document
+    }
+
+    @Test func solids() throws {
+        let store = ImageStore()
+        for kind in LitLight.Kind.allCases {
+            let document = try Self.solidLayout(kind: kind, angle: 150, store: store)
+            let renderer = DocumentRenderer(forStills: true)
+            if let image = renderer.render(document, store: store) { Self.write(image, "solid-\(kind.rawValue).png") }
+        }
+        let quick = DocumentRenderer(forStills: false)
+        if let image = quick.render(try Self.solidLayout(kind: .spot, angle: 150, store: store), store: store) {
+            Self.write(image, "solid-spot-quick.png")
+        }
+    }
+
+    /// The layout as a bulb travels from the left over to the right:
+    /// `<folder>/solid-bulb-sweep/`.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_SOLID_REEL"] == "1"))
+    func solidReel() throws {
+        let frames = 150, fps = 30.0
+        let renderer = DocumentRenderer(forStills: true)
+        let store = ImageStore()
+        var total = 0.0
+        for i in 0..<frames {
+            let t = Self.ease(Double(i) / Double(frames - 1))
+            var document = try Self.solidLayout(kind: .omni, angle: 200 - 220 * t, altitude: 30, store: store)
+            document.light?.clockMS = Int(Double(i) / fps * 1000)
+            let started = CFAbsoluteTimeGetCurrent()
+            let image = try #require(renderer.render(document, store: store))
+            total += (CFAbsoluteTimeGetCurrent() - started) * 1000
+            Self.write(image, "solid-bulb-sweep/f\(String(format: "%04d", i)).png")
+        }
+        print(String(format: "[light] solid reel: %d frames, %.0f ms a frame", frames, total / Double(frames)))
+    }
 }

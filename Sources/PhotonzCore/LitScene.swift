@@ -305,6 +305,11 @@ public struct LitSolid: Hashable, Codable, Sendable {
         /// wherever the picture is clear, so words throw word-shaped shadows.
         /// Its picture is `pictureName`.
         case cutout(width: Double, height: Double)
+        /// A mesh of triangles (an imported model, an extruded layer), by
+        /// name in the render's set of meshes, centred on the solid and
+        /// scaled evenly to fit `size` metres: a model's own surfaces, lit
+        /// and shadowed by its real shape.
+        case mesh(String, size: Vec3)
     }
 
     public var name: String
