@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 9.6,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:11:35.231Z",
-  "updated": "2026-12-06T11:22:25.067Z",
+  "updated": "2026-12-06T11:40:46.971Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'how about 3d models and pixel shading effects and god rays'.\n\nState (read, not run): LiveBackdrop.swift has a Light Rays backdrop (sweeping decorative rays behind everything, nothing occludes them); LayerEffects.swift has glow (a bright core and wide soft bloom per layer), blur, motion blur, colour grade, grain, material. The scene light from photonz-renders-a-lit-scene-one-light-real-shado (done 2026-12-03) gives a direction and position; Core Image is the engine (its study ruled out a second renderer). No custom Metal kernels in Sources yet (no .metal files): adding the first means checking the build (Scripts/build-app.sh, CommandLineTools without full Xcode compiles .metal how? verify before choosing; CIKernel from a Metal library vs the older kernel language). Technique for shafts: the standard screen-space radial blur of an occlusion mask toward the light's position on screen; trap: it must use the layers' coverage as the mask so pieces block it, and stay steady when the light sits off frame. Do not let an agent write arbitrary shader code into documents; a curated set of effects with settings only.\n\n2026-12-06 run: light shafts shipped (see log). Files: Sources/PhotonzRender/LightShafts.swift, SceneLight.swift (shafts, shaftLength, shaftColorHex, shaftSource, isDressed), AgentSceneLight.swift, LightInspector.swift. Tests: SceneLightShaftsTests, SceneLightShaftsRenderTests (gap bar + Light Rays before), SceneLightShaftsGlideTests, SceneLightPerfTests.shaftsAreInsideAFrame. Study script Scripts/lens-effects-study.py (run with ~/Library/Caches/photonz-sizzle-refs/venv/bin/python). Reel script Scripts/light-shafts-reel.mjs. Next: bloom (study's top-ranked), then glass refraction/caustics; reuse LightShafts' kernel pattern and the finish-pass task should reuse the bloom kernel.",
@@ -78,6 +78,38 @@
     {
       "t": "2026-12-06T11:22:25.066Z",
       "note": "owns these walks: light-shafts-walk"
+    },
+    {
+      "t": "2026-12-06T11:40:46.466Z",
+      "note": "Adversarial review before building: a person needs to see shafts without knowing a technique, so they come from the light the scene already has (Angle/Altitude) rather than a new object; the trap is the backdrop, which covers the whole frame, so a piece that fills the frame counts as the set and never blocks. Premiere/After Effects users expect god rays as a whole-frame effect beside the light, so it is a row of the Light section (frame settings), not a per-layer effect."
+    },
+    {
+      "t": "2026-12-06T11:40:46.539Z",
+      "note": "Chose shafts from the light's angle and altitude over a separate draggable source point because the light is already keyed and edited there and its shadows come from the same side; a drag handle is left for later (the audit asks)."
+    },
+    {
+      "t": "2026-12-06T11:40:46.610Z",
+      "note": "Chose 'Rays' as the shafts' colour row label (like 'Shadow' for the shadow colour) over 'Colour' because a bare Colour row in the Light section would read as the light's own colour."
+    },
+    {
+      "t": "2026-12-06T11:40:46.682Z",
+      "note": "Shipped slice (238ec64e8): light shafts. Model + set_light/read_document, LightShafts.swift Metal pass, Light section rows Shafts/Length/Rays, skill recipe. Bars: gap 0.65/0.58 vs bar 0.4 (Light Rays backdrop 0.00); glide jerk 0.016 px, wobble 0.0001; perf 20.7 vs 19.4 ms at 1080p, 12 pieces. Walk light-shafts-walk green at Next defaults with 4 real captures. Reels before/after on the Reels page. Study queue/audits/2026-12-06-light-shafts-study.md (41 films, 990 frames). Audit queue/audits/2026-12-06-light-shafts.json. Scripts/test.sh green (5 groups)."
+    },
+    {
+      "t": "2026-12-06T11:40:46.755Z",
+      "note": "Looked at my own pictures: 2-shafts-sc and 4-angle-sc show rays from the light's corner with a darker wedge behind each card, swinging when Angle goes to 60; 3-moved-sc shows Card B's wedge moved with it; the reel sheet's after row sweeps top left to top right with gaps, the before row is flat. The first version washed the set grey and its gaps were only 27 percent; tuned to the above."
+    },
+    {
+      "t": "2026-12-06T11:40:46.826Z",
+      "note": "LEFT OPEN, task stays pending: bloom from the frame's brightest parts (study ranks it most common: 21 of 41 films glow, p75 0.17; its bar: a white piece on a dark set glows >= 0.15 on Scripts/lens-effects-study.py's measure, Photonz today about 0), halation, refraction and caustics through a glass layer, the final reel with bloom and glass beside a reference, and a by-eye count of shafts across the 41 films. Colour fringing and grain are barely present in the references (8 of 41, compression floor), so they rank last."
+    },
+    {
+      "t": "2026-12-06T11:40:46.898Z",
+      "note": "left rough: the Light section only appears once a piece stands in depth or in a video (the existing Camera/Light rule), so on a flat picture shafts need set_light or a lifted piece; not filed, a person making a product shot lifts pieces anyway."
+    },
+    {
+      "t": "2026-12-06T11:40:46.970Z",
+      "note": "Light shafts shipped and audited (238ec64e8); bloom, halation, glass refraction/caustics and the final reel are still to build, so the task stays open."
     }
   ],
   "started": "2026-12-06T10:43:11.424Z",

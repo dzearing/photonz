@@ -21947,3 +21947,13 @@
 {"t":"2026-12-06T10:40:28.676Z","ev":"task_note","id":"device-frames-show-a-recording-inside-a-macbook"}
 {"t":"2026-12-06T10:40:28.756Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
 {"t":"2026-12-06T10:42:43.818Z","ev":"task_done","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","from":"in_progress","note":"Shipped in 09dd39d53: camera keys zoom, roll, tip, swing, focus, blur; one-step Drift, Push In, Pull Out, Whip L/R/U/D, Orbit, Shake (View > Add Camera Move, Camera row and diamond menus, canvas menu, set_camera move/duration/shutter); camera shutter smear in playback and export; Auto Bezier ease; diamonds within 20 ms move and delete whole. Measured: drift 10.3 px/s, no still or stepping frame; 0.25 s whip changes every frame, one smear; Auto Bezier path never under 62% of mean speed (eased stalls to 1-2%). Walks: camera-moves-reel-walk, camera-move-menu-walk. Four reels added. Springs wait on motion-that-feels-like-apple-springs-speed-ramps (logged there). Correction to the commit's perf line: the smear is skipped where the camera barely moves (a drift or push reads unsmeared, tested), the tenth-of-a-frame figure is the whip jump clamp, not that threshold."}
+{"t":"2026-12-06T10:43:11.430Z","ev":"task_started","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","title":"Light shafts and lens effects drawn per pixel: god rays that pieces block, bloom, halation, colour fringing and light through glass","priority":"p1-high"}
+{"t":"2026-12-06T11:22:25.068Z","ev":"task_walks","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","walks":["light-shafts-walk"]}
+{"t":"2026-12-06T11:40:46.468Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T11:40:46.541Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T11:40:46.612Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T11:40:46.684Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T11:40:46.757Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T11:40:46.828Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T11:40:46.900Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
+{"t":"2026-12-06T11:40:46.972Z","ev":"task_pending","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":"in_progress","note":"Light shafts shipped and audited (238ec64e8); bloom, halation, glass refraction/caustics and the final reel are still to build, so the task stays open."}
