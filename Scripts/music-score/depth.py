@@ -45,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "music-model"))
 import master  # noqa: E402
 import production  # noqa: E402
+import register  # noqa: E402
 
 SR = production.SR
 STYLES = os.path.join(HERE, "..", "music-model", "styles.json")
@@ -52,6 +53,13 @@ REFS = os.path.expanduser("~/Library/Caches/photonz-music-quality/refs-depth")
 BAND_BAR = 2.0
 LUFS_BAR = 2.0
 SCAPE_RANGE = 4.0
+# A reference for an entry whose words ask for a low register
+# (register.asked_low) sits no more than half an octave over register.LOW_BAR:
+# the user, 2026-12-04, of a "low drones" cue whose tones sat at 490 Hz, "this
+# is not in any way low drones", and of an abstract piano take mastered to a
+# 393 Hz reference, "down an octave". Real piano music rarely sits under
+# LOW_BAR itself (151 to 247 Hz for the deepest found), hence the half octave.
+REF_LOW_MOST = register.LOW_BAR * 2 ** 0.5
 
 
 def read_styles() -> dict:
@@ -118,14 +126,25 @@ def refs(again: bool = False) -> None:
         m = production.four(x)
         m.update(production.lra_at(x))
         m["balance"] = {b: float(np.median([master.band_levels(c)[b] for c in _cuts(x)])) for b in master.CURVE}
+        m["register"] = register.register(x)
         m["style"] = sid
         m.update(titles.get(name, {}))
         measured[name] = m
         print(f"{name:40s} {time.time() - t0:4.1f}s lufs {m['lufs']} crest {m['crest']} lra30 {m['lra30']} "
               f"{m.get('title', '')[:50]}", flush=True)
+    # Cues measured before register counted: read it now.
+    for name, m in measured.items():
+        if "register" not in m and os.path.exists(os.path.join(REFS, name + ".wav")):
+            m["register"] = register.register(production.load(os.path.join(REFS, name + ".wav")))
     d["measured"] = measured
     for sid, s in d["styles"].items():
         mine = [m for m in measured.values() if m["style"] == sid]
+        if register.asked_low(s.get("words", "")):
+            off = [m for m in mine if (m.get("register") or {}).get("hz", 0.0) > REF_LOW_MOST]
+            for m in off:
+                print(f"{sid}: left out {m.get('title', '?')[:60]} (sits at {m['register']['hz']} Hz, "
+                      f"over {REF_LOW_MOST:.0f} for words asking low)")
+            mine = [m for m in mine if m not in off]
         s["refs"] = sorted(f"{m.get('title', '?')} ({m.get('channel', '?')})" for m in mine)
         if not mine:
             s.pop("curve", None)

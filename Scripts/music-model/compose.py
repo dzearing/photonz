@@ -45,6 +45,7 @@ import numpy as np
 import coherence
 import master as mastering
 import produce
+import register
 import shape
 
 SAMPLE_RATE = 44_100
@@ -551,6 +552,10 @@ def measure(y: np.ndarray, seconds: float, bpm: float | None, at: float | None, 
         # One song: the key held, no silent opening or dropout, and a beat
         # that never trips (coherence.py; `stumbles`, at the take's tempo).
         "coherence": {**coherence.measure(y), "stumbles": coherence.stumbles(y, heard)},
+        # Where its notes sit (register.py): ranked on only when the words
+        # ask for a low register (the user, 2026-12-04, abstract piano:
+        # "down an octave").
+        "register": register.register(y),
     }
 
 
@@ -622,6 +627,9 @@ def score(t: dict, seconds: float, asked: str | None = None) -> float:
         s += 4.0 if t["onPhrase"] else 0.0
     if t.get("clarity") and not t.get("shape"):
         s += 2.0 * sum(1 for v in t["clarity"]["checks"].values() if v)
+    # In the register the words ask for (register.asked_low, set on the take
+    # by compose): LOW_COST off for every octave over register.LOW_BAR.
+    s += register.rank_bonus(t.get("register"), bool(t.get("askedLow")))
     return s
 
 
@@ -735,6 +743,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
     # asked for no peak by its menu entry (MusicGenre.builds); one asked for
     # a peak anyway gets it.
     struck_ok = bool(__import__("re").search(STRUCK_ASKED, prompt.lower()))
+    low = register.asked_low(prompt)
     found = []
     beat = 60.0 / bpm if bpm else 0.5
     asked = coherence.asked_mode(prompt)
@@ -790,6 +799,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             if peak is None and not struck_ok:
                 heard_as = mastering.master(t["audio"], None, steady=True, words=prompt)[0] if master else t["audio"]
                 t["struck"] = round(shape.struck(heard_as), 3)
+        t["askedLow"] = low
         found.append(t)
         # None yet that holds together in the mode the words ask for (an
         # uplifting request that reads minor got 1 of 5 from the user every
@@ -811,7 +821,9 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         clear = any(f.get("clear", True) and f.get("onPhrase", True) for f in found)
         # And for a take asked to stay even, none yet that is soft.
         soft = peak is not None or struck_ok or any(f.get("struck", 0.0) <= shape.SOFT_STRUCK for f in found)
-        if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear and soft):
+        # And for words asking a low register, none yet that sits in it.
+        deep = not low or any(register.octaves_over((f.get("register") or {}).get("hz", 0.0)) == 0.0 for f in found)
+        if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear and soft and deep):
             total += 1
     if master:
         found = [mastered(t, seconds, bpm, steady=peak is None, words=prompt, split=split) for t in found]
@@ -836,6 +848,8 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, w
     m = measure(y, seconds, bpm, t["peak"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
     m["plan"] = plan
+    if "askedLow" in t:
+        m["askedLow"] = t["askedLow"]
     if "clear" in t:
         m["clear"] = t["clear"]
     if "onPhrase" in t:

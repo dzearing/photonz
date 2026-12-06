@@ -149,9 +149,9 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
 
     static let piano: [MusicGenre] = [
         MusicGenre(id: "abstract-piano", name: "Abstract piano",
-                   words: "abstract solo piano, sparse and searching, soft open fifths and gentle unresolved chords, "
-                       + "long pauses and space between phrases, soft sustain pedal, intimate close recording, "
-                       + "free time, slow and quiet, instrumental",
+                   words: "abstract solo piano in the low register, left hand only, deep dark low octave notes, "
+                       + "soft open fifths and gentle unresolved chords, sparse and searching, long pauses and space "
+                       + "between phrases, no high notes, soft sustain pedal, slow and quiet, instrumental",
                    bpm: nil, builds: false, family: "piano", kind: .bed, energy: .low, usedUnder: "Art, reflection, titles"),
         MusicGenre(id: "minimal-piano", name: "Minimal piano",
                    words: "minimal solo piano, one simple repeating broken chord pattern, soft and clear, calm and hopeful, "

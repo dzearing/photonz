@@ -138,4 +138,17 @@ struct MusicCatalogTests {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(MusicGenre.catalog).write(to: URL(fileURLWithPath: path))
     }
+
+    /// The user on the Listen round, 2026-12-04: of an abstract piano take,
+    /// "down an octave for more abstract and not so noisy and distracting";
+    /// of the low drones reference, "this is not in any way low drones". The
+    /// music tools rank takes on register only when the words ask for a low
+    /// one (Scripts/music-model/register.py asked_low), so both entries say so.
+    @Test func abstractPianoAndLowDronesAskForTheLowRegister() throws {
+        let piano = try #require(MusicGenre.named("abstract-piano")).words.lowercased()
+        #expect(piano.contains("low register"))
+        #expect(piano.contains("no high notes"))
+        let drones = try #require(MusicGenre.named("low-drones")).words.lowercased()
+        #expect(drones.contains("low tones") && drones.contains("drone"))
+    }
 }
