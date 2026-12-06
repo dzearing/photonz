@@ -1,0 +1,36 @@
+{
+  "id": "real-light-a-scene-rendered-by-modelled-light-wi",
+  "title": "Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam",
+  "goal": "A Photonz scene is lit the way a real room is. Lights are placed in the scene (a spotlight, a bare bulb, the sun through a window) and the picture is rendered from them. A beam is visible because it lights the dust in the air, it stops where an object blocks it and leaves a shadow in the haze, it brightens the surfaces it lands on, bevelled edges catch it and gleam, glossy surfaces reflect it, and everything moves correctly when the light or the camera moves. It must look real and polished, not like an effect painted over a background.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-06T14:19:59.662Z",
+  "updated": "2026-12-06T14:19:59.809Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
+  "acceptance": [
+    "Reproduce first: the reel queue/reels/2026-12-06-light-shafts-after-rays-cut-by-the-cards.mp4 (sheet queue/audits/2026-12-06-real-light-repro-shafts-sheet.png) is the weak version every bar below must fail on. Its rays sweep across the frame from off-screen, the cards are not brighter where a beam crosses them, their soft drop shadows stay put whatever the beam does, and there is no dust or haze for the beam to light.",
+    "A real light-transport renderer, not screen-space rays. Pieces (rebuilt screen pieces, extruded words and shapes, imported models) are real geometry with materials (base colour, roughness, metalness, clearcoat, transmission). The renderer traces light from the scene's lights through a participating medium, using Metal ray tracing on Apple silicon (path tracing, or a ray-marched volume with ray-traced shadows), with physically based materials. Export renders offline at full quality. The editor preview may be coarser but shows the same picture. The choice of engine (own Metal tracer, or RealityKit or SceneKit where they can do volumes and soft shadows) is written into the audit with the measured reason.",
+    "Light kinds: a spotlight (cone angle, soft edge, falloff), an omni or point light, a directional sun, and an area or window light, each with a colour, intensity and size (a larger light gives a softer shadow). Every light casts real shadows from the geometry.",
+    "MEASURED, in the audit, on a test scene of a spotlight through dusty air with three cards in the beam: (a) the haze inside the beam is at least 3 times brighter than the haze outside it; (b) behind each card the beam has a dark gap at least 40 per cent darker than the lit haze beside it, the same shape as the card's silhouette seen from the light; (c) a card face inside the beam is at least 2 times brighter than the same card face outside it; (d) the shadow on the floor or wall moves by the predicted amount when the light moves 10 per cent of the frame (within 2 per cent); (e) a bevelled edge shows a specular highlight that travels along the bevel as the light moves; (f) a glossy floor shows the beam's reflection. Today's reel fails (a) to (f).",
+    "Dust: motes drift in the beam, lit only where the beam is, and density is a setting. Lens: a flare and bloom appear only when a bright light or a specular hotspot is in view of the camera, and are positioned from it.",
+    "Look bar: a blind ranking of the new reel against today's shafts reel and two private references of real dusty sunlight (kept in queue/reels/private/, never committed). The new reel must beat today's, and come within reach of the references, with the notes written into the audit.",
+    "Speed: an editor preview frame renders in under 100 ms at 1080p (coarse samples are fine). Export renders a 1080p frame in a measured time that is reported. Any speed budget is judged against MachineSpeed/PerfClock, never a flat millisecond count (today's shafts perf test went red on CI for that reason).",
+    "Reels under queue/reels/: a spotlight sweeping across the cards through dust, an omni bulb moving past a bevelled 3D word, and sun through a window falling on the rebuilt Photonz app. Plus contact sheets, all named in the audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-06T14:19:59.664Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-06T14:19:59.808Z",
+      "note": "seq 4100 -> 3"
+    }
+  ]
+}
