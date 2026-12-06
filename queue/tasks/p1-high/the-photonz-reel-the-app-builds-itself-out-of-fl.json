@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-06T13:07:29.060Z",
+  "updated": "2026-12-06T14:53:16.707Z",
   "deps": [
     "a-camera-for-the-whole-edit-drift-push-in-whip-p",
     "light-shafts-and-lens-effects-drawn-per-pixel-go"
@@ -183,6 +183,10 @@
     {
       "t": "2026-12-06T13:07:29.059Z",
       "note": "seq 10 -> 40"
+    },
+    {
+      "t": "2026-12-06T14:53:16.706Z",
+      "note": "The 4K stutter at 2.43 s in the take 4 and take 5 reel files (photonz-reel-take5-2160p30.mp4, inherited from opening5-2160p30.mp4) is fixed in the renderer by task a-4k-export-never-shows-the-same-frame-twice-in, but the files already written still carry it: re-export the opening at 4K and the reel to ship it clean. The mpdecimate hit at 28.5 s in take 5 is a slow settle, not a stutter (4K and 1080p step alike there)."
     }
   ],
   "started": "2026-12-06T08:58:30.958Z",

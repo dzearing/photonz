@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T08:56:37.701Z",
-  "updated": "2026-12-06T13:07:28.900Z",
+  "updated": "2026-12-06T14:53:56.217Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced twice, 2026-12-06, probe at main 560231061: export {format mp4, size 4K, quality high} of ~/Movies/Photonz Sizzle Masters/photonz-reel-4/opening.photonz -> opening-glass-2160p30.mp4 and opening-glass2-2160p30.mp4 both hold frame 73 (2.433 s): consecutive-frame mean diffs at 160x90 gray ...72:0.27 73:0.01 74:0.51 75:0.26 (a repeat then a double step). The 1080p exports of the same document read 73:0.27 74:0.28. watch_video on the reel using the 4K file: '1 held frame mid-move (a stutter): 2.43 s'. The frame is an expensive one (World group at about 210% scale, about 80 motion-blurred cropped pieces, glass on the rig); suspect the 4K writer reusing the last frame when one is slow (cf. an-edit-with-lit-props-exports-at-an-even-pace-f, done). The Photonz reel take 4 4K file ships with it (named in its log).",
@@ -37,6 +37,25 @@
     {
       "t": "2026-12-06T13:07:28.899Z",
       "note": "seq 259.375 -> 20"
+    },
+    {
+      "t": "2026-12-06T13:38:50.654Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T14:53:42.380Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-06T14:53:42.467Z",
+      "note": "Reproduced headlessly (new: ReferenceEditTool pace --width 3840 --dump): frame 2433 ms at 4K took 8.6 s and Core Image refused it (CIContextRenderDestination code 5, 'memory requirement of 5300423 too big (tile 8x8)'), so the buffer kept frame 2400 (diff 0.00). 1080p is refused too at 2435 and 2437 ms; its export frames just missed them. Bisect: one piece (Stage low right, rotationX 24, depth 1277 near the eye ~1304, inside the turned Camera rig copy, opacity 0 at that moment) whose warp corners land 58k to 4.9M px off the picture, plus its motion smear. Fix: DocumentRenderer.placedInSpace leaves out a card whose projected quad lies wholly more than 2x the picture's longer side off it (landsNearThePicture); render(into:) now returns false when the GPU task fails too; DocumentMovieWriter logs a held frame. Chose not to keep cards whose smear crosses the picture, because that smear (x scale 0.03, shear 1.36) is exactly the warp Core Image refuses; the 1080p frames 2400/2433/2466 are pixel-identical (YMAX 0) before and after. Test: OffPictureCardRenderTests (the real 2433 frame as a fixture) fails at 4K without the cull, passes with it. Verified: 4K probe export (walk, 205 s) 72:0.27 73:0.27 74:0.27, no held frame in 302; watch_video on the take 5 reel 1.5-4 s: old clip '1 held frame mid-move: 2.43 s', fixed clip no hitches. Full test.sh green. Walks ok: camera-moves-reel, a-card-flips-in-3d, a-turned-layer-has-no-seam, turned-piece, transitions-in-depth-at-a-cut, title-words-turn-in-depth, tilt-and-flip-a-title-in-3d, turn-a-group. The 28.5 s mpdecimate hit in take 5 is a slow settle (4K and 1080p step alike), not a stutter. Filed one-frame-of-the-reel-opening-at-4k-draws-withou (1.8 s frame needs 24 GB at 4K, pre-existing). Left rough: a walk that opens two projects whose clips share a media id plays the first project's file in the second (seen with a copied reel); copies of one project only, did not earn a task."
+    },
+    {
+      "t": "2026-12-06T14:53:56.215Z",
+      "note": "Cause: turned pieces right up against the camera land their corners far off the picture and Core Image refused the whole 4K frame, so the writer repeated the one before. Fix in DocumentRenderer (cards wholly far off the picture are left out; a failed GPU draw reports false). Verified: new OffPictureCardRenderTests fails without the fix and passes with it; probe 4K export of the opening reads 72:0.27 73:0.27 74:0.27 with no held frame; watch_video on the take 5 reel with the new clip reports no hitch (old clip: held frame at 2.43 s); full test.sh green; 8 turn/camera walks ok. Audit queue/audits/2026-12-06-a-4k-export-never-shows-the-same-frame-twice-in.json."
     }
-  ]
+  ],
+  "started": "2026-12-06T13:38:50.653Z",
+  "walks": [],
+  "completed": "2026-12-06T14:53:56.216Z"
 }
