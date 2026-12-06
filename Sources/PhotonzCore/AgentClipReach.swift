@@ -115,11 +115,16 @@ public struct AgentCameraCall: Hashable, Sendable {
     public var durationMS: Int?
     /// The shutter a camera move smears under, in degrees; 0 turns it off.
     public var shutterAngle: Double?
+    /// Depth of field: hold this layer sharp, focusing on the depth it is
+    /// drawn at, at `atMS` (`PhotonzDocument.focusDepth`). In place of
+    /// `focusDepth`, never with it.
+    public var focusOn: UUID?
 
     public init(atMS: Int? = nil, values: [MotionProperty: Double] = [:], ease: KeyEase? = nil,
                 curve: EasingCurve? = nil, reset: Bool = false, focusDepth: Double? = nil,
                 focusBlur: Double? = nil, move: CameraMove? = nil, durationMS: Int? = nil,
-                shutterAngle: Double? = nil) {
+                shutterAngle: Double? = nil, focusOn: UUID? = nil) {
+        self.focusOn = focusOn
         self.atMS = atMS
         self.values = values
         self.ease = ease
@@ -149,6 +154,17 @@ extension PhotonzDocument {
     /// A set_camera call made on this document, or why not in words.
     public mutating func agentSetCamera(_ call: AgentCameraCall) -> Result<Void, AgentToolError> {
         func fail(_ words: String) -> Result<Void, AgentToolError> { .failure(AgentToolError("set_camera: \(words)")) }
+        var call = call
+        // Focus on a layer: the depth it is drawn at then, which inside a
+        // grown group is more than its keyed depth.
+        if let id = call.focusOn {
+            guard call.focusDepth == nil else { return fail("give focus or focusOn, not both.") }
+            guard layer(id: id) != nil else { return fail("there is no layer \(id.uuidString) in this document.") }
+            guard let depth = focusDepths(atMS: call.atMS ?? 0)[id] else {
+                return fail("that layer is drawn flat on the canvas, where depth of field does not reach it: give it a depth (set_layer depth) to put it in space first.")
+            }
+            call.focusDepth = depth
+        }
         var doc = self
         if call.reset { doc.resetCamera() }
         if let at = call.atMS {
@@ -264,7 +280,8 @@ extension AgentTools {
                 "roll": ["type": "number", "description": "How far the camera rolls, in degrees: positive turns the picture clockwise."],
                 "tip": ["type": "number", "minimum": -85, "maximum": 85, "description": "How far the camera tips over the middle of the frame, in degrees: positive looks down from above."],
                 "swing": ["type": "number", "minimum": -85, "maximum": 85, "description": "How far the camera swings round the middle of the frame, in degrees: positive goes round to the right. Keyed, an orbit."],
-                "focus": ["type": "number", "description": "Depth of field: the depth that stays sharp, in points (a layer's set_layer depth). Things further from it blur. With seconds, a key, so focus can rack."],
+                "focus": ["type": "number", "description": "Depth of field: the depth that stays sharp, in points: a layer's focusDepth in read_document (inside a grown group more than its set_layer depth). Things further from it blur, a turned layer more toward its far edge. With seconds, a key, so focus can rack."],
+                "focusOn": ["type": "string", "description": "Depth of field: a layer id to hold sharp, in place of focus: the depth it is drawn at, at seconds. Key it at two moments on two layers for a focus pull."],
                 "blur": ["type": "number", "minimum": 0, "description": "Depth of field: how much things blur per 100 points away from the focus, in points. 0 takes depth of field away. With seconds, a key."],
                 "bloom": ["type": "number", "minimum": 0, "maximum": 100, "description": "A soft glow the lens spreads round the brightest parts of the frame (white words, light, highlights on a dark set), as a percent: 0 none, 40 a launch-film glow, 100 dreamy. With seconds, a key, so a glow can swell on a beat."],
                 "halation": ["type": "number", "minimum": 0, "maximum": 100, "description": "Film's warm red fringe round bright edges, as a percent: 0 none, 30 a filmic touch. With seconds, a key."],
@@ -320,6 +337,11 @@ extension AgentTools {
                                        durationMS: args["duration"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
                                        shutterAngle: args["shutter"]?.doubleValue)
             if let blur = call.focusBlur, !(blur >= 0) { return fail("blur is 0 or more: 0 takes depth of field away.") }
+            if let said = args["focusOn"]?.stringValue {
+                guard let id = UUID(uuidString: said) else { return fail("focusOn is a layer id from read_document.") }
+                guard call.focusDepth == nil else { return fail("give focus or focusOn, not both.") }
+                call.focusOn = id
+            }
             for (field, property) in AgentCameraCall.fields where property != .cameraFocus && property != .cameraBlur {
                 if let value = args[field]?.doubleValue { call.values[property] = value }
             }
@@ -341,7 +363,7 @@ extension AgentTools {
             case .success(let named): call.curve = named
             }
             guard !call.values.isEmpty || call.ease != nil || call.curve != nil || call.reset
-                    || call.focusDepth != nil || call.focusBlur != nil || call.move != nil
+                    || call.focusDepth != nil || call.focusBlur != nil || call.focusOn != nil || call.move != nil
                     || call.shutterAngle != nil else {
                 return fail("say perspective, depth, x, y, zoom, roll, tip, swing, focus, blur, bloom, halation, move, shutter, ease, curve or reset.")
             }

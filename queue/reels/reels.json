@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-06-focus-pull-across-the-tilted-settings-window-after.mp4",
+    "title": "Focus pull across the tilted settings window, after",
+    "added": "2026-12-06T20:21:56.534Z",
+    "task": "depth-of-field-softens-a-turned-window-toward-it",
+    "madeOn": "this change on main, renderer test harness",
+    "kind": "after",
+    "notes": "A sharp band starts on Save Changes and travels up to the General row while the rest of the window melts away from it"
+  },
+  {
+    "file": "2026-12-06-focus-pull-across-the-tilted-settings-window-before.mp4",
+    "title": "Focus pull across the tilted settings window, before",
+    "added": "2026-12-06T20:21:56.479Z",
+    "task": "depth-of-field-softens-a-turned-window-toward-it",
+    "madeOn": "main at 3d40e6c, renderer test harness",
+    "kind": "before",
+    "notes": "The whole window goes soft or sharp at once: at 4.8 s every row is sharp, nowhere is there a sharp band"
+  },
+  {
     "file": "2026-12-06-real-light-on-solids-a-bulb-travelling-past-a-laptop-model-a.mp4",
     "title": "Real light on solids: a bulb travelling past a laptop model and an extruded headline",
     "added": "2026-12-06T19:28:30.387Z",

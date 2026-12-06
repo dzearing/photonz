@@ -1885,12 +1885,17 @@ public final class DocumentRenderer: @unchecked Sendable {
         // (`Projection3D.unmoved`). A layer inside that is turned in space
         // still turns in perspective, flattened onto the card, the way CSS
         // and Motion flatten a group.
+        //
+        // A card that is carried into space takes depth of field across its
+        // own plane, once, for everything on it, so what it holds takes none.
+        var inside = projection?.unmoved
+        if space != nil { inside?.takesFocus = false }
         var image = compositeLayers(group.children, origin: childOrigin,
                                     onto: surface,
                                     underlay: backdrop, in: document, store: store, clip: buffer,
                                     onDesignedSurface: onDesignedSurface || layer.startsDesignedSurface,
                                     contentScale: contentScale, magnifyNearest: magnifyNearest,
-                                    projection: projection?.unmoved, playing: playing?.into(layer))
+                                    projection: inside, playing: playing?.into(layer))
             .cropped(to: buffer)
 
         image = rounded(image, box: box, radii: layer.style.cornerRadii)
@@ -3007,6 +3012,24 @@ public final class DocumentRenderer: @unchecked Sendable {
         let reach = (radius * 3).rounded(.up)
         return image.applyingGaussianBlur(sigma: radius)
             .cropped(to: image.extent.insetBy(dx: -reach, dy: -reach))
+    }
+
+    /// A picture placed on the canvas (y-up), softened by the camera's depth
+    /// of field across the plane it is carried into space on. A plane square
+    /// on to the camera is one depth, and one softness, exactly as before; a
+    /// turned one is sharp along the line at the focus and softer with every
+    /// point of depth away from it (`DepthOfFieldBlur`).
+    private func focused(_ image: CIImage, field: FocusField, box: CGRect, canvasHeight: CGFloat,
+                         fadesEdges: Bool) -> CIImage {
+        let extent = image.extent
+        guard !extent.isInfinite, !extent.isEmpty else { return image }
+        let drawn = CGRect(x: extent.minX, y: canvasHeight - extent.maxY, width: extent.width, height: extent.height)
+        guard field.varies(over: drawn) else {
+            let radius = field.radius(at: CGPoint(x: box.midX, y: box.midY))
+            guard radius > FocusField.leastVisibleRadius else { return image }
+            return blurred(image, radius: CGFloat(radius), fadesEdges: fadesEdges)
+        }
+        return DepthOfFieldBlur.blurred(image, field: field, canvasHeight: canvasHeight, fadesEdges: fadesEdges)
     }
 
     /// How much richer the colour behind glass comes through: the mock's 180%.
@@ -4236,8 +4259,14 @@ public final class DocumentRenderer: @unchecked Sendable {
         /// The layer's box on the canvas, top-left space.
         var box: CGRect
         var drawsBackFace: Bool
-        /// Blur by distance from the camera's focus, in output pixels.
-        var focusBlur: CGFloat
+        /// The camera's depth of field across the layer's plane, in output
+        /// pixels: nil where it blurs nothing. A turned layer is soft by the
+        /// depth of each part of it, not by its middle's alone
+        /// (`DepthOfField.swift`).
+        var focus: FocusField?
+
+        /// The most blur depth of field puts anywhere on the layer's box.
+        var focusBlur: CGFloat { CGFloat(focus?.radii(over: box).upperBound ?? 0) }
     }
 
     /// The shadows a layer casts, from where it sits in depth: one pulled
@@ -4260,10 +4289,14 @@ public final class DocumentRenderer: @unchecked Sendable {
         guard move != nil || !projection.leavesTheCanvasAlone else { return nil }
         let turn = move ?? .identity
         let box = (layer.isGroup ? layer.localBounds : layer.frame).offsetBy(dx: origin.x, dy: origin.y)
-        let focus = document.camera?.focus?.blurRadius(atDepth: Space3D.depth(of: box, through: turn)) ?? 0
+        // Inside a card that is carried into space itself, the card's plane
+        // takes the blur for everything on it (`Projection3D.takesFocus`).
+        let focus = projection.takesFocus
+            ? document.camera?.focus.flatMap { $0.amount > 0 ? $0.field(through: turn) : nil }
+            : nil
         return SpacePlacement(turn: turn, projection: projection, box: box,
                               drawsBackFace: layer.turn3D?.drawsBackFace ?? true,
-                              focusBlur: CGFloat(focus))
+                              focus: focus)
     }
 
     /// Where words square on to the camera land, in place of warping their
@@ -4329,8 +4362,9 @@ public final class DocumentRenderer: @unchecked Sendable {
         guard let front = Space3D.quad(of: space.box, through: space.turn, space.projection) else { return nil }
         if !space.drawsBackFace, !Space3D.facesViewer(front) { return nil }
         var picture = image
-        if space.focusBlur > 0.25 {
-            picture = blurred(picture, radius: space.focusBlur, fadesEdges: fadesEdges)
+        if let field = space.focus {
+            picture = focused(picture, field: field, box: space.box, canvasHeight: canvasHeight,
+                              fadesEdges: fadesEdges)
         }
         // A clear pixel round the edge, so the warp's sampling fades the edge
         // instead of cutting it with a saw.

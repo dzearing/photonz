@@ -1,0 +1,16 @@
+{
+  "out": "/tmp/photonz-playtest/depth-of-field-across-a-turned-window-walk",
+  "seed": "A settings window swung 32 degrees away, with the camera's depth of field focused a quarter in from its near (left) edge and Blur 8, at Next defaults with no flag changed. A real lens keeps the line at the focus sharp and lets the window go soft toward its far edge; until 2026-12-06 the whole window was blurred by its middle's depth alone, one softness all over. The picture should show the left rows readable and the right side melting away.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    { "do": "open", "file": "fixtures/turned-window-in-focus.photonz" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "expectLayers", "atLeast": 2, "atMost": 2 },
+    { "do": "describe", "stage": "1-near-side-in-focus", "note": "the window's left side, where the focus is, is sharp; it grows steadily softer toward its far right edge" },
+    { "do": "snapshot", "name": "1-near-side-in-focus" }
+  ]
+}

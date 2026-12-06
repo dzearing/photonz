@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-06T13:07:31.201Z",
+  "updated": "2026-12-06T20:48:30.213Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
@@ -25,6 +25,10 @@
     {
       "t": "2026-12-06T13:07:31.200Z",
       "note": "seq 257.5 -> 270"
+    },
+    {
+      "t": "2026-12-06T20:48:30.212Z",
+      "note": "Seen again 2026-12-06 12:4x on a full Scripts/test.sh: 28.2 ms against 28.0 (yardstick 4.8 against 3.3, so a loaded machine); alone three times it read 12.7 to 13.7 ms. From the depth-of-field task's runs, which do not touch text."
     }
   ]
 }

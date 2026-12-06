@@ -247,6 +247,11 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         /// Whether the framed card wears a window's thin rim, where it was
         /// chosen away from the look's own (set_framing edge).
         public var framingEdge: Bool?
+        /// How far toward the camera its middle is drawn at the playhead, in
+        /// points, where it is in space: set_camera focus (or focusOn) at this
+        /// holds it sharp. Inside a grown group it is more than its keyed
+        /// depth, because the growth grows depth too.
+        public var focusDepth: Double?
         /// Set on the edit's backdrop: the look it is painted for.
         public var backdrop: String?
         /// "picture" where the backdrop is a picture rather than the look's
@@ -608,8 +613,10 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         let hasTime = document.hasTime
         var budget = mostLayersListed
         let looks = LookNames(document)
-        let layers = only.flatMap(document.layer(id:)).map { [summarize($0, in: document, looks: looks, budget: &budget)] }
+        var layers = only.flatMap(document.layer(id:)).map { [summarize($0, in: document, looks: looks, budget: &budget)] }
             ?? summarize(document.layers, in: document, looks: looks, budget: &budget)
+        let depths = document.focusDepths(atMS: context.playheadMS)
+        if !depths.isEmpty { layers = layers.map { withFocusDepths($0, depths) } }
         let count = document.allLayers.count
         var read = AgentDocumentRead(
             id: context.id, title: context.title, file: context.file,
@@ -869,6 +876,15 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
             break
         }
         return node
+    }
+
+    /// `node` and everything listed inside it with the depth each is drawn
+    /// at, where depth of field reaches it.
+    private static func withFocusDepths(_ node: Layer, _ depths: [UUID: Double]) -> Layer {
+        var out = node
+        if let id = UUID(uuidString: node.id), let depth = depths[id] { out.focusDepth = tidy(depth) }
+        out.children = node.children?.map { withFocusDepths($0, depths) }
+        return out
     }
 
     static func kind(of layer: PhotonzCore.Layer) -> String {

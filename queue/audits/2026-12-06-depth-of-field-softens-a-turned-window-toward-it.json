@@ -1,0 +1,29 @@
+{
+  "feature": "Depth of field across a turned window",
+  "epic": "video-sizzle",
+  "summary": "A window turned in space is now soft by the depth of each part of it: sharp on the line at the focus, softer toward its far edge, so a focus pull moves a sharp band across a tilted app. An agent can also focus on a piece by name and get the depth it is really drawn at.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The example file is Scripts/playtest/fixtures/turned-window-in-focus.photonz in the repo. Measured with the render tests (DepthOfFieldRenderTests) and the depth-of-field-across-a-turned-window walk.",
+  "switched": {},
+  "try": [
+    { "do": "File > Open Scripts/playtest/fixtures/turned-window-in-focus.photonz (a settings window swung 32 degrees, Focus 132, Blur 8).", "shot": "2026-12-06-dof-turned-window-sc.png" },
+    { "do": "Look along the rows: the band a quarter in from the left edge is sharp, and the window melts steadily toward its far right edge." },
+    { "do": "View > Show Camera Settings, then type -100 into Focus in the Camera section: the sharp band moves to the far side." },
+    { "do": "Type 0 into Blur: the whole window is sharp again." },
+    { "do": "Watch the after reel on the Reels page: a focus pull across the tilted settings window from Save Changes up to General.", "shot": "2026-12-06-dof-rack-after-sheet.png" },
+    { "do": "Watch the before reel beside it: the same window goes soft or sharp all at once.", "shot": "2026-12-06-dof-rack-before-sheet.png" }
+  ],
+  "evaluate": [
+    "Does the window going soft toward its far edge read like a real lens, or does the near side going soft too (in front of the focus) look wrong to you?",
+    "Is Blur 8 per 100 points a sensible strength for a swung window, or does the far edge melt too fast?",
+    "In the after reel, does the sharp band travelling up the window read as a focus pull you would put in a launch film?",
+    "Would you expect a flat backdrop (not turned, no depth) to go soft as well when the focus is moved off it?"
+  ],
+  "rough": [
+    "No mock covers depth of field; this is a rendering look with no new control.",
+    "A flat layer still never takes depth of field: only a layer turned or given a depth goes soft. The agent skill now says to give a backdrop a depth of -40 to put it behind the focus.",
+    "Past about 45 points of blur everything is equally soft: the variable blur the app uses stops growing there. A turned window that far out of focus is mush either way.",
+    "A depth set on a piece by hand (not keyed) inside a group grown by a scale key stays its own size while a keyed depth grows with the group; focus still lands right because the agent now reads the drawn depth (focusDepth), but the two look different in parallax. Left in the task log, not filed.",
+    "The reels were rendered by the renderer in a test harness on the reel's lit scene, not exported from the app; the after reel's walk capture is the app itself.",
+    "Per-frame cost on the reel's 1080p lit scene with a keyed focus: median 37.6 ms before, 39.2 ms after (60 frames, same machine)."
+  ]
+}

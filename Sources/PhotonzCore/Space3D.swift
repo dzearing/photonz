@@ -501,6 +501,12 @@ public struct Projection3D: Hashable, Sendable {
     public var turn: Matrix3?
     /// The lens's zoom as a factor: 1 leaves the picture its size.
     public var zoom: Double
+    /// Whether depth of field is taken at this level. False for what is drawn
+    /// inside a card that is itself carried into space: the card's own plane
+    /// takes the blur, once, for everything flattened onto it
+    /// (`PhotonzDocument.focusDepth`), where blurring each piece by its depth
+    /// on the card and then the card again blurred a turned piece twice.
+    public var takesFocus: Bool = true
 
     /// Nothing nearer the eye than this is drawn. A layer that has come right
     /// up to the camera would otherwise fill the frame with one pixel of it.

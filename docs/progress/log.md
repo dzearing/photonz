@@ -24170,3 +24170,11 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Bounced light is smoothed by an edge-aware a-trous filter (depth and normal guided); mirror reflections are untouched.
 - Fixed: real light magnified a zoomed or Retina canvas twice, so its picture drifted from the bottom-left corner.
 - Blind look ranking against two photographs of dusty sunlight: photos 10 and 9, new renders 4 and 3, old shafts 2. The look climb is next on the same task.
+
+## 2026-12-06 — Depth of field across a turned window
+
+- A layer turned in space is now soft by the depth of each part of it (`FocusField` in Core, `DepthOfFieldBlur` in Render: one masked variable blur whose mask is |depth - focus| from two clamped gradients), so a swung window is sharp on the focus line and melts toward its far edge, and a focus pull moves that line across it. A layer square on to the camera takes the old single gaussian, unchanged.
+- Pieces on a card carried into space no longer blur twice (`Projection3D.takesFocus`).
+- read_document lists `focusDepth` (the depth a piece is drawn at; a grown group grows its pieces' keyed depth) and set_camera takes `focusOn: <layer id>`. Reproduced first: the reel's Box 28 keys 43.1 and is drawn at 138.6.
+- Perf: the reel's 1080p lit scene with a keyed focus, median 37.6 ms before and 39.2 ms after.
+- Open: flat layers still take no depth of field; the text-flipping budget still flakes in full runs (its own p2), and the crisp tile budgets were filed as a p2.

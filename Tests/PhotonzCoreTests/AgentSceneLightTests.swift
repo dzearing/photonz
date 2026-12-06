@@ -72,4 +72,67 @@ struct AgentSceneLightTests {
         #expect(doc.camera?.focus == nil)
         #expect(try Self.refusal("set_camera", #"{"blur": -2}"#) != nil)
     }
+
+    /// A group grown to three times its size holding a piece lifted 43 points
+    /// by a key, the way Compose Shot builds the reel's redline shot: the
+    /// piece is drawn 129 points up (task
+    /// depth-of-field-softens-a-turned-window-toward-it).
+    static func grownPieces() -> (PhotonzDocument, Layer) {
+        var button = Layer(name: "Button",
+                           content: .annotation(AnnotationContent(shape: .rectangle, strokeWidth: 0, colorHex: "#FF0000",
+                                                                  start: .zero, end: CGPoint(x: 60, y: 24),
+                                                                  fillColorHex: "#FF0000")),
+                           frame: CGRect(x: 150, y: 120, width: 60, height: 24))
+        button.motions = [LayerMotion(property: .depth, from: .number(43), to: .number(43),
+                                      timing: MotionTiming(startMS: 0, durationMS: 1000),
+                                      curve: .linear, repeats: .forever)]
+        var content = GroupContent(children: [button])
+        content.keeps3D = true
+        var group = Layer(name: "Pieces", content: .group(content), frame: .zero)
+        group.motions = [LayerMotion(property: .scale, from: .number(300), to: .number(300),
+                                     timing: MotionTiming(startMS: 0, durationMS: 1000),
+                                     curve: .linear, repeats: .forever)]
+        return (PhotonzDocument(canvasSize: CGSize(width: 800, height: 600), layers: [group]), button)
+    }
+
+    @Test("read_document gives a piece in space the depth it is drawn at, the focus that holds it sharp")
+    func readGivesTheDrawnDepth() throws {
+        let (doc, button) = Self.grownPieces()
+        let context = AgentDocumentRead.Context(id: "d1", title: "T", file: nil, playheadMS: 500,
+                                                canUndo: false, canRedo: false)
+        let read = AgentDocumentRead.make(doc, context: context)
+        let piece = try #require(read.layers.first?.children?.first { $0.id == button.id.uuidString })
+        #expect(piece.focusDepth == 129, "lifted 43 in a group grown three times: \(String(describing: piece.focusDepth))")
+        // A layer flat on the canvas under a camera that never moved has none.
+        let flat = AgentDocumentRead.make(PhotonzDocument(canvasSize: CGSize(width: 80, height: 60),
+                                                          layers: [Layer(name: "Flat", content: .annotation(AnnotationContent(shape: .rectangle, strokeWidth: 1, colorHex: "#000000", start: .zero, end: CGPoint(x: 10, y: 10))), frame: CGRect(x: 0, y: 0, width: 10, height: 10))]),
+                                          context: context)
+        #expect(flat.layers.first?.focusDepth == nil)
+    }
+
+    @Test("set_camera focusOn a piece focuses on the depth it is drawn at, keyed at seconds so focus can rack")
+    func focusOnAPiece() throws {
+        let (drawn, button) = Self.grownPieces()
+        guard case .setCamera(_, let call) = try Self.request("set_camera", """
+            {"focusOn": "\(button.id.uuidString)", "blur": 8}
+            """).get() else { Issue.record("not set_camera"); return }
+        #expect(call.focusOn == button.id)
+        var doc = drawn
+        _ = try doc.agentSetCamera(call).get()
+        let focus = try #require(doc.camera?.focus)
+        #expect(abs(focus.depth - 129) < 1e-6 && focus.amount == 8)
+        // Both at once is a question, not a call.
+        #expect(try Self.refusal("set_camera", """
+            {"focusOn": "\(button.id.uuidString)", "focus": 10}
+            """)?.contains("focusOn") == true)
+        #expect(try Self.refusal("set_camera", #"{"focusOn": "not an id"}"#) != nil)
+        // A layer drawn flat has no depth to focus on, and says how to give it one.
+        var flatDoc = PhotonzDocument(canvasSize: CGSize(width: 80, height: 60),
+                                      layers: [Layer(name: "Flat", content: .annotation(AnnotationContent(shape: .rectangle, strokeWidth: 1, colorHex: "#000000", start: .zero, end: CGPoint(x: 10, y: 10))), frame: CGRect(x: 0, y: 0, width: 10, height: 10))])
+        let flatID = flatDoc.layers[0].id
+        guard case .failure(let error) = flatDoc.agentSetCamera(AgentCameraCall(focusBlur: 4, focusOn: flatID)) else {
+            Issue.record("a flat layer has no depth to focus on"); return
+        }
+        #expect(error.message.contains("depth"))
+    }
 }

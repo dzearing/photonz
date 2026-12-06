@@ -355,7 +355,14 @@ for these, each a technique that works on any footage:
    the further forward it stands, so leave the pieces' own drop shadows off.
    The light keys like the camera: `set_light` `seconds` 0 `angle` 150, then
    `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps.
-   `set_camera` `focus` (a depth) and `blur` soften what is far from it. The same
+   `set_camera` `focus` (a depth) and `blur` soften what is far from it, each
+   part of a turned window by its own depth, so a window swung away is sharp on
+   one line and melts toward its far edge. Focus on a piece with `focusOn` (its
+   layer id) or its `focusDepth` from `read_document`, never its keyed depth: a
+   grown group grows its pieces' depth too. A rack focus is `focusOn` keyed at
+   two `seconds` on a near piece and a far one. Only layers in space go soft: a
+   flat backdrop takes depth of field once it has a depth (`set_layer` `depth`
+   -40 puts it just behind). The same
    light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
    across the set and bends them over every piece standing forward, `shimmer`
    0.25 to 0.4 a drifting caustic of light off glass or water, `bounce` 0.3 to 0.5
