@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T20:58:43.777Z",
-  "updated": "2026-12-05T14:20:36.788Z",
+  "updated": "2026-12-06T07:33:28.918Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Asked for 2026-12-02 after the user called the reference reel 'absolutely beautiful' and asked for the whole lift and mock ability natively. The reference was built as an HTML/CSS 3D page rendered in Chrome (plugin/skills/photonz/demo-reel/reel-example.html has every motion as code, with its timings in beats). Lighting and real shadows are photonz-renders-a-lit-scene-one-light-real-shado; cutting the pieces is take-an-app-s-screen-apart-into-clean-pieces-tha.",
@@ -58,8 +58,43 @@
     {
       "t": "2026-12-05T14:20:36.787Z",
       "note": "seq 100 -> 80"
+    },
+    {
+      "t": "2026-12-06T06:18:31.432Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-06T07:20:57.288Z",
+      "note": "owns these walks: a-piece-swings-open-on-the-beat-walk"
+    },
+    {
+      "t": "2026-12-06T07:33:28.531Z",
+      "note": "Adversarial review before building: the reference's moves are CSS on nested divs, so a frame inside a window swings with it; here pieces are flat layers, so the frame must be grouped with its window (run_command group) to ride the door. The 3D section is withdrawn at Next defaults (transform bar on), so a Move row there is unreachable: chose the Properties section under Add Key over the 3D section because a move is animation, which is that section's purpose. A Premiere or Keynote user expects a named build (Keynote's Build In list); a dropdown of named moves at the playhead matches that."
+    },
+    {
+      "t": "2026-12-06T07:33:28.607Z",
+      "note": "Reproduced first: the user's reference film (~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4) and its Copilot screenshots are not on this Mac (searched ~/Movies, ~/Desktop, ~/Downloads, mdfind). Rebuilt its Office and Keyboard scenes from reel-example.html's own numbers on our own captures (Scripts/piece-moves-reel.mjs --today): 18 calls and 58 hand-written keys to move the pieces, the door's sign worked out by hand (wrong sign swings it through the set), and the editor's frame showed from the first second until grouped into its window."
+    },
+    {
+      "t": "2026-12-06T07:33:28.682Z",
+      "note": "Pass 1 shipped: PieceMove (Sources/PhotonzCore/PieceMove.swift) nine named moves (the eight asked + lift) written as ordinary keys via agentSetKeys and kept on Layer.pieceMoves; move_piece tool (AgentPieceMove.swift) with bar times, length in beats counted on the music (AgentMusicTime.resolve), click: true adds the pointer's press; add_pointer clicks[].seconds now take bars too; press lights a blue glow; Move and Edge dropdowns under Add Key (PieceMoveRows.swift) snap to the nearest half beat. Landing rule measured (PieceMoveTests): 42 move x edge x depth cases, 1840 frames at 30 fps, 0 frames with any corner behind the surface, tightest clearance 0 (a hinged edge resting on it); a wrong-signed hinge fails it by 10 pt. Native rebuild: 10 calls, 0 keys. Walk a-piece-swings-open-on-the-beat-walk ok at Next defaults, 4 real captures. Reels on the Reels page (before, after, side by side). Audit queue/audits/2026-12-06-pieces-move-like-real-things.json. Full suite green."
+    },
+    {
+      "t": "2026-12-06T07:33:28.757Z",
+      "note": "Still open, so the task stays pending: (1) a PERSON's click starting a move: move_piece click does it for an agent, the panel has no way to tie a pointer click to the move (a Click switch on the Move row that adds the pointer's press at the move's start is the obvious build). (2) The reel beside the reference: the reference film is missing; next pass renders reel-example.html's Office and Keyboard scenes (render.mjs) from the same stand-in pieces cut into its img/ names, so the two are compared frame for frame, or asks the user to put the film back."
+    },
+    {
+      "t": "2026-12-06T07:33:28.843Z",
+      "note": "left rough, not filed (below the bar or covered): extrude rises in depth with overshoot but grows no sides (solid thickness is not keyable); one hinge per layer, so two turning moves on different edges share the later one; Fly To from the panel lands one piece-width right (only an agent sets 'to'); a move cannot say 'turn with that other piece' without a group. Reel stand-ins are our own captures, so the reels are public, not private."
+    },
+    {
+      "t": "2026-12-06T07:33:28.917Z",
+      "note": "Pass 1: nine named moves (Move row + move_piece), landing rule 0 of 1840 frames behind, beat timing, agent click, reels and audit. Left: a person's click starting a move from the panel, and the reel beside the reference film (missing from this Mac)."
     }
   ],
-  "started": "2026-12-03T13:28:12.984Z",
-  "failures": 1
+  "started": "2026-12-06T06:18:31.431Z",
+  "failures": 1,
+  "walks": [
+    "a-piece-swings-open-on-the-beat-walk"
+  ]
 }

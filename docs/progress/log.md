@@ -24124,3 +24124,10 @@ Task `3d-models-as-layers-a-real-object-in-the-scene-l`, pass 1 of several.
 - The limiter now has a clipper in front of it (`master.clip_peaks`, a 4x oversampled tanh with its line 3 to 6 dB under the loudest peak), tried first on a take short of its genre's loudness; the stem peak shaping comes after it on the same ladder (`SHAPE_RUNGS` is now (caps, release, clip), stems split only when a stem rung is reached). Rungs also refuse a hit taken under `HIT_KEEP` (shape.HIT_DB) and any lurch the take's own master did not have (shape.clarity).
 - 13 genre set mastered from stems (sets/clip-1): all four reference numbers 13/13 (10 before; energetic 1.0, epic 1.1, fun 1.6 LU short before, now 0.2, 0.2, 0.0). Punch inside refs 13/13 (11). Shape checks unchanged per genre. Audit: `queue/audits/2026-12-06-mastering-loud-genres-clipper.json`.
 - Listen pairs refused as too close to hear and not forced. Next: the user's votes on the 13 pair mastering round.
+
+## 2026-12-06 — Pieces lifted from an app move like real things (pass 1)
+
+- New: nine named moves for a piece on a video (Deal, Drawer, Hinge, Flip, Press, Extrude, Fly To, Spring Open, Lift) as `PieceMove` (PhotonzCore), written as ordinary keys and kept on `Layer.pieceMoves`; the `move_piece` agent tool (bars, beats, `click`); a Move and Edge row under Add Key in the Properties section, snapping to the nearest half beat.
+- Landing rule measured in `PieceMoveTests`: 1840 frames across 42 cases, none behind the surface.
+- The reference's Office and Keyboard scenes: 18 calls and 58 keys by hand, 10 calls and no keys with `move_piece` (`Scripts/piece-moves-reel.mjs`). Reels on the Reels page.
+- Next: a person's click starting a move from the panel; the reel beside the reference film, which is missing from this Mac.

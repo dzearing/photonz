@@ -2111,6 +2111,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// Nil is every other layer.
     public var pointer: PointerRig?
 
+    /// The named moves this piece was given (`PieceMove.swift`): deal, drawer,
+    /// hinge and the rest, each written onto its ordinary keys. Kept so the
+    /// inspector can say which move is under the playhead and take it off
+    /// again. Nil is every layer never given one.
+    public var pieceMoves: [PieceMove]?
+
     /// The part of the picture a zoom shows at the moment being drawn, as
     /// fractions of it from the top-left. Set only on a drawn document
     /// (`PhotonzDocument.drawn(atTimeMS:)`), never on one somebody edits: it
@@ -2301,6 +2307,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.zooms = zooms
         copy.clickEffect = clickEffect
         copy.pointer = pointer
+        copy.pieceMoves = pieceMoves
         // A copy of clips merged into one holds copies of them, so no clip
         // is in two places under one id.
         copy.merged = merged?.reidentified()
@@ -2364,6 +2371,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.reshape = reshape
         copy.time = time
         copy.pointer = pointer
+        copy.pieceMoves = pieceMoves
         copy.isARunOfText = isARunOfText
         copy.labelledBy = labelledBy
         copy.screenStructure = screenStructure

@@ -97,6 +97,11 @@ struct PropertyKeysInspector: View {
             AnimatePropertyButton(isOpen: $isPicking)
                 .padding(.top, 4)
         }
+        // A named move real things make, from the playhead, on the beat
+        // (`PieceMoveRows`): animation the way Add Key is, so it sits with it.
+        if editorState.pieceMoveLayer != nil {
+            PieceMoveRows()
+        }
         // How it gets from one key to the next, once something has two
         // (`video-move-wt.html`, `#secEase`).
         if editorState.betweenKeysProperty != nil {

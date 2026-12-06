@@ -131,6 +131,11 @@ enum AgentWork {
             let answer = try landKeys(editor) { $0.agentAddPointer(call, recorded: recorded) }
             if let made = editor.document?.pointerLayers.last { editor.selectLayer(made.id) }
             return answer
+        case .movePiece(let id, let call):
+            let editor = try AgentDocuments.editor(id).get()
+            let answer = try landKeys(editor) { $0.agentMovePiece(call) }
+            if let moved = UUID(uuidString: call.layer) { editor.selectLayer(moved) }
+            return answer
         case .setSound, .addLens, .setEffect, .restyleTitle, .setCaptions, .setClip, .setCamera, .setMask,
              .setFraming, .setLight:
             return try await AgentReelWork.answer(request)

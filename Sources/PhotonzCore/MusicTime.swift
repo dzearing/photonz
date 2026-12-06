@@ -243,6 +243,8 @@ public enum AgentMusicTime {
         "set_keys": ["keys[].seconds"],
         "set_playhead": ["seconds"],
         "set_transition": ["seconds"],
+        "move_piece": ["seconds", "untilSeconds"],
+        "add_pointer": ["clicks[].seconds"],
     ]
 
     /// What a moment field says to an agent, after its own words.
@@ -258,7 +260,8 @@ public enum AgentMusicTime {
     /// is an error, said here.
     static func bars(in tool: String, _ arguments: AgentJSON) -> Result<Bool, AgentToolError> {
         guard let paths = fields[tool] else { return .success(false) }
-        var any = false
+        // A move with no end is as long as its beats, counted on the music.
+        var any = tool == "move_piece" && arguments["untilSeconds"] == nil && arguments["move"] != nil
         for path in paths {
             for value in values(at: path, in: arguments) {
                 guard let words = value.stringValue else { continue }
@@ -272,11 +275,16 @@ public enum AgentMusicTime {
     }
 
     private static func values(at path: String, in arguments: AgentJSON) -> [AgentJSON] {
-        if path.hasPrefix("keys[].") {
-            let key = String(path.dropFirst("keys[].".count))
-            return (arguments["keys"]?.arrayValue ?? []).compactMap { $0[key] }
+        if let (list, key) = listPath(path) {
+            return (arguments[list]?.arrayValue ?? []).compactMap { $0[key] }
         }
         return arguments[path].map { [$0] } ?? []
+    }
+
+    /// "keys[].seconds" as the list and the field of each item in it.
+    private static func listPath(_ path: String) -> (list: String, key: String)? {
+        guard let marker = path.range(of: "[].") else { return nil }
+        return (String(path[..<marker.lowerBound]), String(path[marker.upperBound...]))
     }
 
     /// The arguments with every bar turned into seconds on the right clock,
@@ -312,25 +320,36 @@ public enum AgentMusicTime {
             }
         }
         for path in paths {
-            if path.hasPrefix("keys[].") {
-                let key = String(path.dropFirst("keys[].".count))
-                guard let keys = object["keys"]?.arrayValue else { continue }
+            if let (list, key) = listPath(path) {
+                guard let items = object[list]?.arrayValue else { continue }
                 var out: [AgentJSON] = []
-                for item in keys {
+                for item in items {
                     guard var fields = item.objectValue, let value = fields[key] else { out.append(item); continue }
-                    switch seconds(value, field: "keys.\(key)") {
+                    switch seconds(value, field: "\(list).\(key)") {
                     case .failure(let error): return .failure(error)
                     case .success(let number): fields[key] = number
                     }
                     out.append(.object(fields))
                 }
-                object["keys"] = .array(out)
+                object[list] = .array(out)
             } else if let value = object[path] {
                 switch seconds(value, field: path) {
                 case .failure(let error): return .failure(error)
                 case .success(let number): object[path] = number
                 }
             }
+        }
+        // A move's length in beats is counted along the music's own beats
+        // from where it starts, so it ends on the beat however the tempo
+        // drifts (`PieceMove.swift`).
+        // With no music it is counted at 120 a minute, as the tool says.
+        if tool == "move_piece", object["untilSeconds"] == nil {
+            let start = object["seconds"]?.doubleValue ?? 0
+            let kind = object["move"]?.stringValue.flatMap(PieceMoveKind.init(rawValue:)) ?? .lift
+            let beats = object["beats"]?.doubleValue ?? kind.standardBeats
+            let startMS = Int((start * 1000).rounded())
+            let end = grid?.ms(afterBeats: beats, from: startMS) ?? startMS + Int((beats * 500).rounded())
+            object["untilSeconds"] = .number(Double(end) / 1000)
         }
         return .success(.object(object))
     }

@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-06-by-hand-left-beside-move-piece-right.mp4",
+    "title": "By hand (left) beside move_piece (right)",
+    "added": "2026-12-06T07:20:33.776Z",
+    "task": "pieces-lifted-from-an-app-move-like-real-things",
+    "madeOn": "0.27.0 probe, main + this task",
+    "kind": "sample",
+    "notes": "Same pieces, music, light and camera; only how the pieces move differs. Look for whether the moves read the same"
+  },
+  {
+    "file": "2026-12-06-office-and-keyboard-scenes-one-move-piece-call-per-motion.mp4",
+    "title": "Office and Keyboard scenes, one move_piece call per motion",
+    "added": "2026-12-06T07:20:33.728Z",
+    "task": "pieces-lifted-from-an-app-move-like-real-things",
+    "madeOn": "0.27.0 probe, main + this task",
+    "kind": "after",
+    "notes": "10 calls, no keys: card lifts on the click at bar 1 beat 4, the editor swings open on its right edge, its frame lifts out, the dialog flips down and keys light as they are pressed on the beat"
+  },
+  {
+    "file": "2026-12-06-office-and-keyboard-scenes-every-motion-keyed-by-hand.mp4",
+    "title": "Office and Keyboard scenes, every motion keyed by hand",
+    "added": "2026-12-06T07:20:33.677Z",
+    "task": "pieces-lifted-from-an-app-move-like-real-things",
+    "madeOn": "0.27.0 probe, main + this task",
+    "kind": "before",
+    "notes": "18 calls and 58 hand-written keys to move the pieces: the reference's own numbers, door sign worked out by hand"
+  },
+  {
     "file": "2026-12-06-3d-words-that-look-designed-take-1-s-setup-then-satin-brushe.mp4",
     "title": "3D words that look designed: take 1's setup, then satin, brushed metal, glass, graphite and flat",
     "added": "2026-12-06T02:22:21.480Z",

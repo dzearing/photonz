@@ -60,6 +60,9 @@ struct EveryDropdownIsClickedByAWalkTests {
         // Lens tool's kind and the Component tool's component
         // (tool-and-library-dropdowns-open-on-a-click-walk).
         "Tool Show", "Tool Lens", "Tool Component",
+        // The Properties section's Move and its Edge (`PieceMoveRows`,
+        // a-piece-swings-open-on-the-beat-walk).
+        "Move", "Edge",
     ]
     /// How many dropdown call sites build their row name from a variable.
     static let builtSites = 13
