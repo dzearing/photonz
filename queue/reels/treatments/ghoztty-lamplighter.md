@@ -1,0 +1,69 @@
+# Lamplighter (Ghoztty, 30 s)
+
+## The idea
+
+Ghoztty is a terminal that agents open panes in, on command. The film is a
+lamplighter's walk: a single small lantern drifts through a dark, foggy hall
+of standing glass panes, and each pane wakes, its text glowing, as the light
+reaches it. As the lantern moves, every pane's shadow swings round the wet
+floor. At the end the camera rises and the hall turns out to be laid out as a
+Ghoztty window, split into panes.
+
+## Why it fits
+
+Panes appearing on command is the product. A light that travels and wakes
+things is the most direct way to show it without a screen recording, and fog
+plus one moving bulb is where real light looks most like a film.
+
+## The set
+
+* A long hall with a wet stone floor (glossy, dark, some roughness so the
+  reflections smear a little).
+* Six standing panes of thick glass, about door height, in two rows of three.
+  On each, a few lines of terminal text, which glow when the pane wakes.
+* Dense haze low to the floor, thinning upward.
+
+## The light plan
+
+| Light | Where | What it reveals |
+| --- | --- | --- |
+| Lantern: a small bulb (omni), warm | Moves along the hall at knee height on a path between the panes | Haze round it, shadows of the pane frames swinging across the floor, a gleam on each glass edge it passes |
+| Pane glow: each pane's text, emissive | Comes on as the lantern reaches it | The pane lights the fog in front of it and itself in the floor |
+| Moon: a cold, dim directional light | From high behind | A faint rim on every pane so the hall reads before the lantern reaches it |
+
+## Shot list
+
+| # | Time | Shot | Camera | VFX it carries |
+| --- | --- | --- | --- | --- |
+| 1 | 0 to 5 s | Fog and dark. The lantern drifts in low from the left; the edge of the first pane catches it as a line of light | Tracks beside the lantern; shallow depth of field on the lantern | Travelling gleam, volumetric glow |
+| 2 | 5 to 11 s | The lantern passes the first row; the panes' shadows swing round the floor as it goes; each pane wakes as it is reached | Slow dolly back ahead of the lantern | Moving shadows, reflections in the wet floor, emissive panes |
+| 3 | 11 to 17 s | The lantern speeds up; three panes wake in rhythm with the beat | A whip after the lantern, then two cuts on the beat | Motion blur on the whip |
+| 4 | 17 to 24 s | The reveal: the camera rises to look straight down; the six lit panes stand in the grid of a split Ghoztty window, the lantern in the middle. The music's big moment at 18 s | Crane up and tip down 90 degrees | Extruded solids lit by the scene, a beam of haze cut by the panes |
+| 5 | 24 to 30 s | End card: the Ghoztty wordmark extruded in frosted glass, lit from behind by the lantern. Line: `Panes on command.` | Slow push in, focus pulls from the lantern to the wordmark | Focus pull |
+
+## Materials
+
+Wet stone floor, thick clear glass panes with bevelled edges, emissive
+terminal text, frosted glass wordmark.
+
+## Music
+
+A low drone with a soft click for each pane that wakes, a pulse entering at
+11 s, the full chord on the reveal at 18 s. Mastered to -14 LUFS, no rise over
+6 LU in half a second.
+
+## What it must not look like
+
+No screen recording on a card, no terminal window flying in, no
+headline-and-panel beats. It does not reuse the earlier Ghoztty reels
+(reel-lab-1-4, the make_reel takes), whose shots are panes on a flat
+backdrop.
+
+## What Photonz needs for it
+
+* A bulb that moves along a path: `set_light kind bulb`, keyed.
+* Panes that stand turned in the room: under real light turned flat layers
+  stand flat today, which is open on the real-light task.
+* Text that glows and lights the fog: emission exists for a model's screen; an
+  emissive extruded or flat piece under real light is to check at build time.
+* A focus pull and motion blur under real light: missing today (filed).

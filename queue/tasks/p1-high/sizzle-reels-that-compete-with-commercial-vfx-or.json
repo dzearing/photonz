@@ -9,8 +9,11 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-07T15:48:04.721Z",
-  "deps": [],
+  "updated": "2026-12-07T23:07:36.492Z",
+  "deps": [
+    "real-light-a-scene-rendered-by-modelled-light-wi",
+    "depth-of-field-and-motion-blur-on-a-scene-lit-by"
+  ],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'ok with all of the 3d controls and lighting, i'd like it encorporated into sizzle real examples that aren't just based on prior video art, but actually COMPETE with the vfx of commercial grade productions'.\n\nHow this fits with other tasks. It depends on real-light-a-scene-rendered-by-modelled-light-wi (the physically lit renderer: volumes, spot and omni lights, reflections), which is still pending. Until that lands, work on the treatments, the floor scoring and the judge only, and do not render final reels on the 2.5D screen-space look the user has already called fake (USER NOTE 2026-12-06 on light-shafts-and-lens-effects-drawn-per-pixel-go). Reuses what is shipped: 3D models and extrusion (3d-models-as-layers-a-real-object-in-the-scene-l, done), camera moves (a-camera-for-the-whole-edit-drift-push-in-whip-p, done), Compose Shot and Rebuild as Pieces (re-mocking-the-app-for-an-ad-hero-compositions-t, done), and music stems and mastering. Separate from the-photonz-reel-the-app-builds-itself-out-of-fl, which follows the user's own storyboard. Do not merge them. One of these reels may be for Photonz, but it must be a different idea from that one. The reel skill (a-sizzle-reel-skill-how-an-agent-plans-paces-and) should learn from what these reels needed.\n\n'Not based on prior video art': earlier reels and the reel-lab ads leaned on reference spots for their structure. Here the reference films are only for the judge, never a template. Brand material stays in queue/reels/private/ or ~/Movies/Photonz Sizzle Masters, never committed. No em dashes in any on-screen copy.",
   "acceptance": [
@@ -31,6 +34,52 @@
     {
       "t": "2026-12-07T15:48:04.720Z",
       "note": "seq 30 -> 11"
+    },
+    {
+      "t": "2026-12-07T22:34:29.985Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T22:48:26.079Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-07T22:48:26.152Z",
+      "note": "Main red checked first: LightTransportPerfTests preview returned nil on the CI runner (run 47912077358, slice 1); already folded into real-light-a-scene-rendered-by-modelled-light-wi by an earlier runner (22:22), nothing to add."
+    },
+    {
+      "t": "2026-12-07T22:48:26.223Z",
+      "note": "Scoped this run to what the notes allow before real light lands: the floor, the bars, the judge and the treatments. No final reel rendered."
+    },
+    {
+      "t": "2026-12-07T22:48:26.299Z",
+      "note": "Acceptance 1 (floor) met: 6 of our reels + 3 commercial films (Pixel 11, Copilot+ PCs, Designer) judged blind twice with Scripts/sizzle-judge.sh. Best ours photonz-reel-7 6/6/6/5/5/5/5 (lighting/materials/camera/pacing/type/polish/overall), films 8-9 overall. Gap about 3 points on every axis. Audit queue/audits/2026-12-07-sizzle-vfx-floor.json, private sheets and raw numbers queue/reels/private/sizzle-vfx-floor/."
+    },
+    {
+      "t": "2026-12-07T22:48:26.372Z",
+      "note": "Originality bar built: Scripts/reel-likeness.mjs (24-frame sheets, layout x palette geometric mean, best match both ways, opening sixth apart). Bar 0.70: reel-3~4 0.927, 4~7 0.894, 3~7 0.866 and the two make_reel template twins 0.733 fail; every other pair of 136 is 0.577 or less, films among themselves 0.464 or less. Chose geometric mean over max(layout, colour) because colour alone matched every dark film to every other (0.90 for Desmos vs the Cowork ad)."
+    },
+    {
+      "t": "2026-12-07T22:48:26.461Z",
+      "note": "Craft bar built: Scripts/reel-craft.mjs (longest still hold outside the end card, largest momentary-loudness rise in 0.5 s). photonz-reel-4/7 jump 8.1 LU; every commercial film breaks the 6 LU bar (12-24 LU, designed drop then hit). Kept the bar as written and asked about it in the audit's evaluate list."
+    },
+    {
+      "t": "2026-12-07T22:48:26.532Z",
+      "note": "Four treatments written in queue/reels/treatments/: Measured in light (Photonz), Lamplighter (Ghoztty), Shadow play (Ztabby), Spoken into light (Zecho). Each has idea, why, set, light plan, shot list with camera and which VFX each shot carries, materials, music, what it must not look like, what Photonz needs. Chose Ztabby and Zecho as the 3rd and 4th products because they are the user's own (no brand material needed) and each gives light a different job (shadows only; dust as noise)."
+    },
+    {
+      "t": "2026-12-07T22:48:26.603Z",
+      "note": "Gaps (every reel is a review): depth of field ignored under real light, measured (detail 28.31 with and without focus vs 147->0 unlit), motion blur on the same skipped path: filed depth-of-field-and-motion-blur-on-a-scene-lit-by (p1). Turned panes and turntable groups stand flat under real light: folded into real-light task (its open item 4). Dust that settles into shape: folded into particles-that-belong-to-a-shot-a-burst-of-confe. left rough (one treatment each, not filed): dust keyed to sound (Zecho), keyed spot cone angle and tinted-glass caustics (to check at build time)."
+    },
+    {
+      "t": "2026-12-07T22:48:26.673Z",
+      "note": "Still open, so the task goes back to pending with deps on real-light-a-scene-rendered-by-modelled-light-wi and depth-of-field-and-motion-blur-on-a-scene-lit-by: shoot the reels (acceptance 2), measure originality and VFX on their frames (3, 4), craft (5), blind judge within 1 point of the films (6), post them (8)."
+    },
+    {
+      "t": "2026-12-07T23:07:36.491Z",
+      "note": "Floor, bars and treatments done; waits on real light and on depth of field + motion blur under real light (deps) before shooting the reels. Floor: best ours 5 overall vs films 8-9 (audit 2026-12-07-sizzle-vfx-floor.json); originality bar Scripts/reel-likeness.mjs (0.70), craft bar Scripts/reel-craft.mjs; four treatments in queue/reels/treatments/."
     }
-  ]
+  ],
+  "started": "2026-12-07T22:34:29.984Z",
+  "walks": []
 }

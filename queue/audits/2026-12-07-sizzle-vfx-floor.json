@@ -1,0 +1,81 @@
+{
+  "feature": "Commercial-grade sizzle reels: the floor, the bars and four treatments",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "Our best reels so far score 5 out of 10 overall in a blind judging beside commercial product films, which score 8 to 9. Four new reel ideas are written, one each for Photonz, Ghoztty, Ztabby and Zecho, each told with real light. Originality and craft can now be measured. No new reel is shot yet: the task waits for real light to reach its look bar first.",
+  "setup": "Nothing to switch, and nothing to open in Photonz Dev yet. The floor: 6 of our reels and 3 commercial product films (Pixel 11, Copilot+ PCs, Microsoft Designer launch), judged blind twice by a fresh agent from 20-frame contact sheets (Scripts/sizzle-judge.sh). Originality measured with Scripts/reel-likeness.mjs on 17 reels, the craft bar with Scripts/reel-craft.mjs. Full numbers and the private judge sheets are under queue/reels/private/sizzle-vfx-floor/ (this Mac only).",
+  "switched": {},
+  "try": [
+    { "do": "Look at the floor sheet: eight frames each of photonz-reel-7 (top), the sizzle-eval-2 Photonz reel (middle) and the make_reel Photonz reel (bottom).", "shot": "2026-12-07-sizzle-vfx-floor-ours-sheet.png" },
+    { "do": "Read the four treatments in queue/reels/treatments/, starting with README.md." },
+    { "do": "Read Measured in light (Photonz): one blade of light sweeps a dark slab and measures every edge it touches." },
+    { "do": "Read Lamplighter (Ghoztty): a lantern drifts through a foggy hall of glass panes and each one wakes as it passes." },
+    { "do": "Read Shadow play (Ztabby) and Spoken into light (Zecho)." }
+  ],
+  "floor": {
+    "judge": "Two blind passes, same 9 films, new shuffle each. Scores are lighting / materials / camera / pacing / type / polish / overall.",
+    "ours": {
+      "photonz-reel-7": ["6/6/6/5/5/5/5", "6/5/6/5/5/5/5"],
+      "photonz-reel-4": ["4/4/5/5/5/5/4", "6/5/6/5/5/5/5"],
+      "make_reel Photonz (2026-12-07)": ["5/4/4/4/5/3/4", "5/4/5/4/5/3/4"],
+      "reel-lab Copilot Cowork ad A": ["3/3/5/7/7/5/5", "2/2/3/6/6/4/4"],
+      "sizzle-eval-2 Photonz 60 s": ["2/3/4/4/5/3/3", "2/3/4/4/6/4/4"],
+      "sizzle-eval-2 Desmos 30 s": ["1/1/2/3/4/2/2", "1/1/3/3/5/4/3"]
+    },
+    "references": {
+      "Pixel 11": ["8/9/8/7/7/8/8", "9/9/9/8/7/9/9"],
+      "Copilot+ PCs": ["8/8/8/7/8/7/8", "8/8/8/7/8/8/8"],
+      "Microsoft Designer launch": ["9/9/8/7/6/8/8", "9/9/8/8/7/8/9"]
+    },
+    "gap": "Our best (photonz-reel-7) is 3 points under the films on lighting and materials, 2 to 3 on camera and polish, 2 to 3 on pacing and type, and 3 to 4 overall. The ship bar for a new reel is within 1 point of the films on every axis, so a new reel has to clear the floor by about 3 points on every axis.",
+    "judgeSaid": [
+      "photonz-reel-7: 'the lighting and depth already work, so the edit needs more rhythm and a stronger hero headline'; a blank dark frame before the end card.",
+      "photonz-reel-4: 'floating UI panels look like flat screenshots on black'.",
+      "make_reel: placeholder colour bars and test cards, a doubled 'Real light.' title, the same left-text right-panel layout in every beat.",
+      "The films: lit, tactile, the product itself is the hero; their weakest axis is type (6 to 8)."
+    ],
+    "vfx": "By eye on the sheets, none of our floor reels has a beam cut by a piece, a gleam travelling along a bevel, a reflection on a glossy floor or a focus pull on a lit scene: the lit looks are 2.5D. photonz-reel-7 has a painted beam in its second frame and depth of field on flat cards."
+  },
+  "originality": {
+    "measure": "Scripts/reel-likeness.mjs: 24 frames per reel, each frame compared with every frame of the other reel by layout (grey-level correlation) and palette (colour histogram), a pair of frames alike by the geometric mean, a pair of reels by the mean best match both ways. The opening sixth is also compared on its own.",
+    "bar": 0.7,
+    "calibration": [
+      "photonz-reel-3 vs photonz-reel-4: 0.927 (opening 0.944), fails as the task asks",
+      "photonz-reel-4 vs photonz-reel-7: 0.894 (opening 0.967), fails",
+      "photonz-reel-3 vs photonz-reel-7: 0.866, fails",
+      "make_reel Photonz vs make_reel Ghoztty: 0.733 (opening 0.712), fails: two reels from one template",
+      "every other pair of 136: 0.577 or less; commercial films against each other 0.464 or less"
+    ]
+  },
+  "craft": {
+    "measure": "Scripts/reel-craft.mjs: longest still hold outside the end card (10 fps, 64x36 grey, under 0.35 grey levels a pixel between frames), largest rise in momentary loudness inside 0.5 s.",
+    "ours": [
+      "photonz-reel-4 and -7: hold 0.5 s, loudness jump 8.1 LU at 10.9 s (over the 6 LU bar)",
+      "make_reel Photonz and Ghoztty: hold 0.0 s, jump 5.0 LU (inside both bars)",
+      "sizzle-eval-2 Photonz: hold 3.2 s (over), jump 4.3 LU",
+      "sizzle-eval-2 Desmos: hold 2.9 s (over), jump 28.2 LU (over)",
+      "Copilot Cowork ad A: hold 0.9 s, jump 9.5 LU (over)"
+    ],
+    "references": [
+      "Pixel 11: hold 1.7 s, jump 24.2 LU",
+      "Pixel 11 Pro: hold 1.9 s, jump 20.2 LU",
+      "Copilot+ PCs: hold 0.8 s, jump 12.6 LU",
+      "Designer: hold 0.6 s, jump 13.4 LU"
+    ]
+  },
+  "filed": [
+    "depth-of-field-and-motion-blur-on-a-scene-lit-by (p1): under a real light the camera's focus is ignored (detail 28.31 with and without focus, against 147 to 0 on an unlit scene) and motion blur goes through the same skipped step. Every treatment needs both."
+  ],
+  "evaluate": [
+    "Of the four treatments, which would you want shot first?",
+    "Does Measured in light feel like Photonz to you, or too abstract for a product film?",
+    "Every commercial film breaks the 6 LU loudness-jump bar (12 to 24 LU, a drop to quiet and then a hit). Should the bar allow a designed drop, or stay as written?",
+    "Are Ztabby and Zecho the right third and fourth products, or would you rather a second Photonz idea?"
+  ],
+  "rough": [
+    "No reel is shot yet. The task's own notes say to wait for real light (real-light-a-scene-rendered-by-modelled-light-wi), whose blind look score is still 3 to 5 against photographs at 9 to 10, and all four treatments need turned panes or a turntable that stand flat under real light today (open on the same task).",
+    "The judge reads 20-frame contact sheets, not motion, so camera and pacing scores are a reading of stills and cut times. Two passes agreed within 1 point on every reel except photonz-reel-4 (4 then 5 overall) and the Cowork ad (5 then 4).",
+    "The 6 LU loudness bar is the task's own and is kept as written, but all four commercial films break it, so it may be punishing a designed drop-and-hit rather than a mastering fault (asked above).",
+    "The VFX items (beam haze, shadow gap, travelling gleam, reflection, focus pull, motion blur) are not yet measured on frames by a script: they need the treatment's regions and come with the first shot reel."
+  ]
+}

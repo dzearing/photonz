@@ -1,0 +1,38 @@
+{
+  "id": "depth-of-field-and-motion-blur-on-a-scene-lit-by",
+  "title": "Depth of field and motion blur on a scene lit by real light",
+  "goal": "When a scene is lit by a real light (a spot, bulb, sun or window), the camera's focus pull and its motion blur on fast moves are drawn, the way they are on every other scene. Today they are silently dropped, so a lit reel can have neither a focus pull nor a smeared whip.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 10.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T22:47:09.425Z",
+  "updated": "2026-12-07T22:47:18.859Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-07): every treatment in queue/reels/treatments/ needs a focus pull and motion blur, and both are required VFX in that task's acceptance.\n\nWhy: DocumentRenderer.render (Sources/PhotonzRender/DocumentRenderer.swift ~1578) returns the traced picture from realLightImage straight after LensGlow (bloom, halation) and never reaches compositeLayers, which is where CameraFocus blur (placedInSpace) and the per-layer motionSmear are applied. LightTransport itself has no aperture.\n\nRepro (2026-12-07): a throwaway test, DepthOfFieldRenderTests.Scene(rotationY: 30), camera.focus = CameraFocus(depth: 400, amount: 20), with and without document.turnLight(on:true)+setLightKind(.spot), DocumentRenderer(forStills: true), DepthOfFieldRenderTests.detail at (200,150). Run with PHOTONZ_TEST_ONE_RUN=1 Scripts/test.sh --filter ZZProbeRealLightLens, output:\n[probe] detail at the window's middle: no real light 147.00 -> 0.00 with focus (ratio 0.00); real light 28.31 -> 28.31 with focus (ratio 1.00)\nMotion blur was not measured: it is applied in the same skipped composite (motionSmear samples on layers), so it is expected to be missing too; measure it first.\n\nLikely shape: a post pass on the traced frame using a depth buffer from the tracer (thin-lens DOF as a gather blur by circle of confusion, and camera motion blur by accumulating shutter sub-frames on export or a velocity-buffer smear).",
+  "acceptance": [
+    "Reproduce first: the turned checkerboard window of the depth-of-field render tests, under a real spot light with the camera focused 400 points away at amount 20, keeps the same detail as with no focus at all (28.31 both ways on 2026-12-07), while the same window with no real light drops from 147 to 0.",
+    "Under a real light, depth of field softens each piece by its distance from the focus depth, measured: the far piece's detail with focus on is under half its detail with focus off, the piece at the focus depth keeps at least 90 per cent.",
+    "Under a real light, a fast camera move (a whip) smears the frame along the move at the camera's shutter angle, measured against the same frame with shutter 0.",
+    "A focus pull keyed on the camera moves the sharp plane across a lit scene in an exported clip, and the Photonz skill's camera line says it works under real light.",
+    "Real light speed budgets (LightTransportPerfTests) stay green."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T22:47:09.427Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-07T22:47:18.788Z",
+      "note": "seq 239.6875 -> 10.5"
+    },
+    {
+      "t": "2026-12-07T22:47:18.858Z",
+      "note": "owns no walks; the ones it names are examples"
+    }
+  ],
+  "walks": []
+}

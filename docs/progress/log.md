@@ -24268,3 +24268,12 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Measured on three briefs (Ghoztty, Photonz, and a private branded web product): 19 to 23 calls and 0.74M to 1.12M tokens per reel against the HTML kit's 40 to 57 calls and 3.9M to 5.7M; blind judge over the kit by +1.7, +2.0 and +0.3. The judges' camera mark went from 4 to 5.3 to 5.7.
 - Main was red on `LightTransportPerfTests` (a nil render on CI); folded into the real-light task.
 - Next: the dive finding a legible detail when no click is given, and the private brief to a point over the kit; then retire the kit.
+
+## 2026-12-07 — commercial-VFX reels: the floor, the bars, four treatments
+
+- Floor: our best reel (photonz-reel-7) scores 5 overall in a blind judging beside Pixel 11, Copilot+ PCs and the Designer launch film (8 to 9); about 3 points short on every axis. Audit `queue/audits/2026-12-07-sizzle-vfx-floor.json`.
+- `Scripts/reel-likeness.mjs`: how alike two reels' contact sheets are (layout and palette, best match both ways, opening apart). Bar 0.70 fails re-shoots of one storyboard (0.87 to 0.93) and two reels from one make_reel template (0.73); all else 0.58 or less.
+- `Scripts/reel-craft.mjs`: longest still hold outside the end card, largest momentary-loudness rise in 0.5 s. Every commercial film breaks the 6 LU bar, so the bar is asked about in the audit.
+- Four treatments in `queue/reels/treatments/` (Photonz, Ghoztty, Ztabby, Zecho), each told with real light.
+- Depth of field is ignored under real light (measured) and motion blur takes the same skipped step: filed `depth-of-field-and-motion-blur-on-a-scene-lit-by`.
+- Next: the task waits on real light's look bar and that task, then shoots the treatments.
