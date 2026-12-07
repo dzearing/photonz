@@ -106,6 +106,66 @@
     {
       "do": "snapshot",
       "name": "4-mono-accent"
+    },
+    {
+      "do": "reveal",
+      "control": "Key",
+      "in": "Bloom Fringe",
+      "comment": "A look flares at a cut: the Bloom's Fringe keys like the grade's rows. Its diamond, clicked with the pointer at 0:00, then the slider pulled up a second later, is two keys."
+    },
+    {
+      "do": "press",
+      "control": "Key",
+      "in": "Bloom Fringe"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "control": "Key",
+      "in": "Bloom Fringe",
+      "reads": "on a key"
+    },
+    {
+      "do": "action",
+      "action": "videoStepOneSecond"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "control": "Key",
+      "in": "Bloom Fringe",
+      "reads": "between keys"
+    },
+    {
+      "do": "press",
+      "control": "Slider",
+      "in": "Fringe",
+      "across": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "control": "Key",
+      "in": "Bloom Fringe",
+      "reads": "on a key"
+    },
+    {
+      "do": "describe",
+      "stage": "5-fringe-keyed",
+      "note": "THE FIFTH TEST: the look's Fringe keyed at nothing at 0:00 with its diamond, then pulled to about 90 at 0:01: a second key there, the diamond filled, the picture splitting red and blue toward its corners."
+    },
+    {
+      "do": "snapshot",
+      "name": "5-fringe-keyed"
     }
   ]
 }

@@ -203,6 +203,12 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     case gradeAccentHue
     case gradeAccent
     case gradeVignette
+    /// A bloom's three values (`BloomEffect`): how much glow, how much red
+    /// halation, how far red and blue split. Keyed, they make a look flare at
+    /// a transition or on a beat.
+    case bloomAmount
+    case bloomHalation
+    case bloomFringe
 
     /// What the menu item and the row are called.
     public var title: String {
@@ -277,6 +283,9 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .gradeAccentHue: "Accent hue"
         case .gradeAccent: "Accent"
         case .gradeVignette: "Vignette"
+        case .bloomAmount: "Bloom"
+        case .bloomHalation: "Halation"
+        case .bloomFringe: "Fringe"
         }
     }
 
@@ -414,6 +423,7 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         // A grade changes the picture's colours, which nothing else here
         // touches, so where it nests changes nothing; innermost with the crop.
         + MotionProperty.gradeProperties
+        + MotionProperty.bloomProperties
 
     /// One item of the plus's menu: a property, the value the layer is wearing
     /// now, and whether this layer is already animating it.
@@ -577,6 +587,12 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
             guard !layer.isSoundOnly,
                   let grade = layer.style.effects.compactMap(\.colorGrade).first else { return nil }
             return grade.value(of: self).map { .number($0) }
+        case .bloomAmount, .bloomHalation, .bloomFringe:
+            // Only where there is a bloom to change, on or off: a clip is not
+            // offered a bloom it has not got (a look's grade track has one).
+            guard !layer.isSoundOnly,
+                  let bloom = layer.style.effects.compactMap(\.bloom).first else { return nil }
+            return bloom.value(of: self).map { .number($0) }
         }
     }
 
@@ -627,6 +643,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
              let (.cropRight, .number(percent)), let (.cropBottom, .number(percent)),
              let (.gradeSaturation, .number(percent)), let (.gradientShift, .number(percent)),
              let (.gradeAccent, .number(percent)), let (.gradeVignette, .number(percent)),
+             let (.bloomAmount, .number(percent)), let (.bloomHalation, .number(percent)),
+             let (.bloomFringe, .number(percent)),
              let (.pathStart, .number(percent)):
             return "\(MotionNumber.text(percent))%"
         case let (.strokeWidth, .number(points)): return "\(MotionNumber.text(points)) pt"
@@ -1738,6 +1756,13 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             return LayerMotion(property: property, from: .number(middle), to: .number(to),
                                timing: MotionTiming(startMS: 0, durationMS: 1000),
                                curve: .easeInOut, repeats: plays)
+        case .bloomAmount, .bloomHalation, .bloomFringe:
+            // A flare: up from where it is and back, over a third of a
+            // second, the burst a look gives a cut.
+            let now = if case let .number(number) = current ?? .number(0) { number } else { 0.0 }
+            return LayerMotion(property: property, from: .number(now), to: .number(min(now + 50, 100)),
+                               timing: MotionTiming(startMS: 0, durationMS: 330),
+                               curve: .easeOut, repeats: plays)
         case .backgroundZoom:
             // Settling back from a little in: the slow pull a title's
             // recording backdrop makes.
@@ -2164,6 +2189,20 @@ extension MotionProperty {
                 break
             }
             moved.style.updateColorGradeEffect(at: index) { $0.set(self, to: number) }
+        case let (.bloomAmount, .number(number)), let (.bloomHalation, .number(number)),
+             let (.bloomFringe, .number(number)):
+            // The layer's bloom. None yet: a value above nought brings one in
+            // with the other two at nought, as a key off a grade's middle
+            // brings a grade.
+            guard let index = moved.style.effects.firstIndex(where: { $0.kind == .bloom }) else {
+                var bloom = BloomEffect(amount: 0)
+                bloom.set(self, to: number)
+                if bloom.paints {
+                    moved.style.effects.insert(.bloom(bloom), at: moved.style.insertionIndex(for: .bloom))
+                }
+                break
+            }
+            moved.style.updateBloomEffect(at: index) { $0.set(self, to: number) }
         default:
             break
         }

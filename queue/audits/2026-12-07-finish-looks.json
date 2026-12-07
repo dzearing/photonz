@@ -1,34 +1,63 @@
 {
   "feature": "Looks: one finish over the whole edit",
   "epic": "video-sizzle",
-  "summary": "Sequence > Add Look puts one finish over the whole video in one step: a colour grade with lifted blacks, one kept accent colour and a vignette, a bloom on the highlights and fine grain, on a Look track at the top. Six looks; choosing another changes it in place, and every value is an ordinary row you can tune or key.",
-  "setup": "Photonz Dev, release Next, no switch changed from its default. Open any recording (File > Open) or the tutorial sample. Reels were filmed with the app's own 1080p export from the render tests (FinishLookReelTests); the walks are a-look-over-the-whole-edit-walk and a-look-from-the-sequence-menu-walk.",
+  "summary": "Sequence > Add Look puts one finish over the whole video in one step: a colour grade with lifted blacks, one kept accent colour and a vignette, a bloom on the highlights and fine grain, on a Look track at the top. Six looks; every value is an ordinary row you can tune, and now the Bloom's Amount, Halation and Fringe key too, so a look can flare at a cut.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Open any recording (File > Open) or the tutorial sample. Reels were filmed with the app's own 1080p export from the render tests (FinishLookReelTests); the walks are a-look-over-the-whole-edit-walk and a-look-from-the-sequence-menu-walk. Second pass: playback measured with Scripts/perf/walks/look-play-cinematic-dark.json against framing-play-plain.json on the 6 minute reference edit; looks compared with frames of the reference films (private, queue/reels/private/2026-12-07-finish-looks-beside-their-references.png and the reel 'Looks beside their reference films').",
   "switched": {},
   "try": [
-    { "do": "Open a recording, then choose Sequence > Add Look > Warm Film.", "shot": "2026-12-07-finish-looks-1-plain-sc.png" },
-    { "do": "Look at the timeline: a Look track sits at the top, its Warm Film clip running the whole video, and the panel shows Color Grade, Bloom and Grain.", "shot": "2026-12-07-finish-looks-2-warm-film-sc.png" },
-    { "do": "Choose Sequence > Add Look > Neon Night: the same clip changes look, no second track.", "shot": "2026-12-07-finish-looks-3-neon-night-sc.png" },
-    { "do": "Choose Sequence > Add Look > Mono Accent: everything goes grey except blue.", "shot": "2026-12-07-finish-looks-4-mono-accent-sc.png" },
-    { "do": "Drag the Accent hue slider in Color Grade to move which colour stays.", "shot": "2026-12-07-finish-looks-contact.png" },
-    { "do": "Turn up Fringe in the Bloom section and watch red and blue split at the corners." },
-    { "do": "Press Space to play: the grain moves every frame, the bloom follows the brightest parts." },
-    { "do": "Press Command-Z once: the whole look goes away in one step." }
+    {
+      "do": "Open a recording, then choose Sequence > Add Look > Warm Film.",
+      "shot": "2026-12-07-finish-looks-1-plain-sc.png"
+    },
+    {
+      "do": "Look at the timeline: a Look track sits at the top, its Warm Film clip running the whole video, and the panel shows Color Grade, Bloom and Grain.",
+      "shot": "2026-12-07-finish-looks-2-warm-film-sc.png"
+    },
+    {
+      "do": "Choose Sequence > Add Look > Neon Night: the same clip changes look, no second track.",
+      "shot": "2026-12-07-finish-looks-3-neon-night-sc.png"
+    },
+    {
+      "do": "Choose Sequence > Add Look > Mono Accent: everything goes grey except blue.",
+      "shot": "2026-12-07-finish-looks-4-mono-accent-sc.png"
+    },
+    {
+      "do": "Drag the Accent hue slider in Color Grade to move which colour stays.",
+      "shot": "2026-12-07-finish-looks-contact.png"
+    },
+    {
+      "do": "Turn up Fringe in the Bloom section and watch red and blue split at the corners."
+    },
+    {
+      "do": "With the look's clip picked, click the diamond beside Fringe in the Bloom section at 0:00, move a second on, and drag Fringe up: two keys, and a Fringe lane under the Look track.",
+      "shot": "2026-12-07-finish-looks-5-fringe-keyed-sc.png"
+    },
+    {
+      "do": "Open the 6 minute reference edit in Photonz Dev with the button below, choose Sequence > Add Look > Cinematic Dark and press Space: it should play without hitches.",
+      "referenceEdit": 6,
+      "shot": "2026-12-07-finish-looks-6-reference-edit-sc.png"
+    },
+    {
+      "do": "Press Space to play: the grain moves every frame, the bloom follows the brightest parts."
+    }
   ],
   "evaluate": [
     "Does each look read as its name (Cinematic Dark, Clean Bright, Warm Film, Neon Night, Editorial Paper, Mono Accent) on your own footage?",
     "Is Sequence > Add Look where you would reach for it, coming from Premiere's Lumetri Looks?",
     "Is the grain fine enough, or does it read as noise on the canvas at fit-to-window zoom?",
     "Are eleven rows in the Color Grade section too many, or are Lift, Gamma, Gain, Accent and Vignette worth having there?",
-    "Is the bloom on white UI cards (Neon Night especially) too strong for screen recordings?"
+    "Is the bloom on white UI cards (Neon Night especially) too strong for screen recordings?",
+    "Is a Fringe or Bloom flare keyed at a cut something you would reach for, or should a look offer it in one step (for example a right-click on the Look clip: Flare at Every Cut)?"
   ],
   "rough": [
     "No mock covers looks; Premiere's Lumetri (Looks, Color Wheels, HSL Secondary, Vignette inside Color) was the bar.",
-    "Tuned by eye against the research's films (Cursor and Linear for Cinematic Dark, Liquid Glass intro for Clean Bright, Vision Pro and Anthropic for Warm Film, Linear and Raycast for Neon Night, Anthropic for Editorial Paper, Vercel for Mono Accent), not side by side with frames of them: no reference frames are kept on this Mac. How close they got is unmeasured; still open on task a-finish-pass-for-the-whole-edit-one-look-with-g.",
+    "Judged against frames of the films themselves (second pass): Mono Accent is closest to Vercel Ship 2024 (black floor 0.000 against 0.000, highlights 0.55 against 0.51, colour 0.016 against 0.000). Neon Night matches Raycast 2026's floor and highlights (0.000 and 0.49 against 0.000 and 0.48) but keeps colour, by design. Cinematic Dark matches Linear's black floor and dark corners; it still carries more colour (0.17 against 0.00 to 0.03) even after Saturation went from 88 to 70 and Vignette from 40 to 50. Clean Bright cannot make dark footage read like the bright Liquid Glass and Cursor 2.0 films (floor 0.18 against 0.09 and 0.63). Measured on the same screenshot every look was filmed on, so part of every gap is the footage, not the grade.",
+    "The research had the references wrong in places: Cursor 2.0's film is white and bright (so it is now Clean Bright's reference, not Cinematic Dark's), and Linear's and Raycast's films are neutral near-black, not violet or red. There are no frames of the Vision Pro film or of Anthropic's launches on this Mac, so Warm Film and Editorial Paper are still judged by eye only.",
+    "Playback on the 6 minute reference edit, a minute at 1x: no look drops 0 of 1817 frames (four runs); Cinematic Dark drops 15 to 21 (three runs on a quiet Mac; two lucky runs read 1 and 4), about one frame every three to four seconds. A frame under the look draws in 8 to 9 ms at the median against 4 to 5 ms, peaking at 16 to 18 ms. The bloom now costs about 1 ms instead of 14 at full size; the rest is still being chased on task a-finish-pass-for-the-whole-edit-one-look-with-g.",
     "Editorial Paper cannot turn a dark blue backdrop into beige paper: on dark footage it reads as warm grey, low contrast. It reads as paper only over light footage.",
     "Grain had to be 28 to 32 to survive the H.264 encoder under a graded dark ramp (measured, every look: bands of 80 to 294 rows broke to 21 to 43). On the canvas at fit zoom it reads coarser than the 1 to 3 percent the research asks for.",
     "There is no 10-bit document export, so the '10-bit export of a dark gradient' bar is not measured; the 8-bit H.264 High export is. Still open on task a-finish-pass-for-the-whole-edit-one-look-with-g.",
-    "Fringe and bloom cannot be keyed yet (the grade's values can), so 'chromatic aberration keyed to transitions or beats' is not there; light sweeps at transitions are the Light Sweep transition, not part of the look. Still open on task a-finish-pass-for-the-whole-edit-one-look-with-g.",
-    "Playback cost measured on a 1080p two-layer edit (debug build: 10.5 ms plain, 13.1 to 14.9 ms under a look), not on the reference edit with the speed walk. Still open on task a-finish-pass-for-the-whole-edit-one-look-with-g.",
-    "Warm Film and Editorial Paper lower the contrast of light text on light cards (the sample's '0 of 240 files' goes pale), as a lifted, faded grade does."
+    "Warm Film and Editorial Paper lower the contrast of light text on light cards (the sample's '0 of 240 files' goes pale), as a lifted, faded grade does.",
+    "A Fringe or Bloom flare is keyed by hand at each cut; nothing puts one on every transition or beat in one step yet."
   ]
 }

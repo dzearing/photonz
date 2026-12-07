@@ -774,7 +774,8 @@ enum MotionEntry {
              .cameraBloom, .cameraHalation: "%"
         case .scale, .opacity, .shadowOpacity, .glowOpacity,
              .cropLeft, .cropTop, .cropRight, .cropBottom,
-             .backgroundZoom, .trimStart, .trimEnd, .gradeSaturation, .gradeAccent, .gradeVignette, .gradientShift, .pathStart, .cameraZoom: "%"
+             .backgroundZoom, .trimStart, .trimEnd, .gradeSaturation, .gradeAccent, .gradeVignette, .gradientShift, .pathStart, .cameraZoom,
+             .bloomAmount, .bloomHalation, .bloomFringe: "%"
         // The app's ONE word for a length (`DocumentUnit`), not a second one
         // of this panel's own: a thickness on a motion row and a thickness in
         // Appearance are the same distance.

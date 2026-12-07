@@ -60,16 +60,19 @@ public enum FinishLook: String, CaseIterable, Hashable, Codable, Sendable {
         self = look
     }
 
-    /// The films in the research it was tuned against
-    /// (`queue/audits/2026-11-28-sizzle-research.md`, its reference table).
+    /// The films it was judged against: the research's reference table
+    /// (`queue/audits/2026-11-28-sizzle-research.md`), corrected on
+    /// 2026-12-07 by measuring frames of the films themselves (the research
+    /// had Cursor 2.0 as a dark grade; its film is white and bright, and
+    /// Linear's and Raycast's are neutral near-black, not violet or red).
     public var reference: String {
         switch self {
-        case .cinematicDark: "Cursor 2.0 (dark neutral grade); Linear launches (film grain, subtle bloom)"
-        case .cleanBright: "macOS 26 Liquid Glass intro (very clean finish, bloom on highlights)"
-        case .warmFilm: "Introducing Apple Vision Pro (warm, low contrast, soft bloom); Anthropic launches (warm, grain-forward)"
-        case .neonNight: "Linear launches (dark violet grade); Raycast launches (red and dark grade)"
-        case .editorialPaper: "Anthropic launches (warm beige fields, paper-like, grain-forward)"
-        case .monoAccent: "Vercel Ship openers (black and white with one accent; grain)"
+        case .cinematicDark: "Introducing Linear Releases, Introducing Linear Agent (neutral near-black, dim highlights, heavy vignette)"
+        case .cleanBright: "iOS 26: Introducing Liquid Glass; Introducing Cursor 2.0 (bright, clean, lifted floor)"
+        case .warmFilm: "Introducing Apple Vision Pro (warm, low contrast, soft bloom); no frames of it on this Mac"
+        case .neonNight: "New Raycast, Coming 2026 (glossy black, white highlights) with a violet accent of its own"
+        case .editorialPaper: "Anthropic launches (warm beige fields, paper-like, grain-forward); no frames of them on this Mac"
+        case .monoAccent: "Vercel Ship 2024 (black and white; grain)"
         }
     }
 
@@ -82,8 +85,8 @@ public enum FinishLook: String, CaseIterable, Hashable, Codable, Sendable {
     var grade: ColorGradeEffect {
         switch self {
         case .cinematicDark:
-            ColorGradeEffect(temperature: -6, exposure: -0.2, contrast: 18, saturation: 88,
-                             lift: 10, gamma: -6, gain: -4, accentHue: 30, accent: 35, vignette: 40)
+            ColorGradeEffect(temperature: -6, exposure: -0.2, contrast: 18, saturation: 70,
+                             lift: 10, gamma: -6, gain: -4, accentHue: 30, accent: 35, vignette: 50)
         case .cleanBright:
             ColorGradeEffect(temperature: -3, exposure: 0.2, contrast: -6, saturation: 104,
                              lift: 4, gamma: 14, gain: 6, vignette: 12)

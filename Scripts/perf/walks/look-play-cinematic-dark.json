@@ -1,0 +1,43 @@
+{
+  "out": "/tmp/photonz-playtest/look-play-cinematic-dark",
+  "clock": 300,
+  "seed": "Playback cost of a look over the whole edit (task a-finish-pass-for-the-whole-edit-one-look-with-g): the 6 minute reference edit with Cinematic Dark added over all of it (a grade with lift, gamma, gain and a vignette, a bloom with halation, and grain, on a Look track at the top), then played a minute from 0:15 at 1x, frames due against frames shown. Compare with framing-play-plain, the same minute with no look. Run by hand (Scripts/playtest.sh), never in the walk set.",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "referenceEdit": 6
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"add_look\", \"arguments\": {\"look\": \"cinematicDark\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "expectClip",
+      "clip": "Cinematic Dark",
+      "track": "Look",
+      "startsAt": 0.0
+    },
+    {
+      "do": "snapshot",
+      "name": "looked"
+    },
+    {
+      "do": "speed",
+      "measure": "play",
+      "fromMS": 15000,
+      "seconds": 60,
+      "form": "long"
+    }
+  ]
+}

@@ -59,7 +59,8 @@ extension MotionProperty {
     public var keyValueUnit: String? {
         switch self {
         case .opacity, .scale, .shadowOpacity, .glowOpacity, .cropLeft, .cropTop, .cropRight, .cropBottom,
-             .trimStart, .trimEnd, .backgroundZoom, .gradeSaturation, .gradeAccent, .gradeVignette, .cameraZoom:
+             .trimStart, .trimEnd, .backgroundZoom, .gradeSaturation, .gradeAccent, .gradeVignette, .cameraZoom,
+             .bloomAmount, .bloomHalation, .bloomFringe:
             "%"
         case .rotation, .rotationX, .rotationY, .shadowDirection, .cameraPerspective, .cameraRoll, .cameraTip,
              .cameraSwing, .gradeAccentHue:

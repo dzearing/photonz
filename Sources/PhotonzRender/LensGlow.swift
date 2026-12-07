@@ -28,11 +28,13 @@ import PhotonzCore
 //   the tight-to-middle spread tinted a film red: on a bright part a screen
 //   has no room left, so it shows as a fringe round it.
 //
-// The spread is worked at the frame's own size, never a half-size copy:
-// a copy puts the glow on a two pixel grid, and a piece drifting half a
-// pixel a frame then glows more on every other frame (measured: 5.8 percent
-// against the glide bar's 0.5). Core Image's blur works its wide spreads
-// small by itself, so full size costs nothing measurable.
+// What glows is picked at the frame's own size, never from a half-size
+// copy: a copy of the whole frame puts the knee on a two pixel grid, and a
+// piece drifting half a pixel a frame then glows more on every other frame
+// (measured: 5.8 percent against the glide bar's 0.5). The tight spread is
+// worked at full size too; only the middle and wide ones, tens of pixels
+// across, are spread from a filtered half-size copy of what glows, which
+// keeps a piece's light the same amount wherever it falls on the pixels.
 
 enum LensGlow {
 
@@ -81,7 +83,13 @@ enum LensGlow {
         let bloomShare = min(max(bloom, 0), SceneCamera.mostGlow) / SceneCamera.mostGlow
         let halationShare = min(max(halation, 0), SceneCamera.mostGlow) / SceneCamera.mostGlow
         guard bloomShare > 0 || halationShare > 0, extent.height >= 2, let kernels else { return finished }
-        let frame = finished.cropped(to: extent)
+        // Drawn once and read from there: what glows reads nine points round
+        // each one, and without this every one of the nine re-draws the
+        // whole picture beneath (a look's grade track is lensing every track
+        // under it, transitions and titles and all). A look over the
+        // reference edit dropped 7 to 16 frames a minute while it played,
+        // and none with this.
+        let frame = finished.cropped(to: extent).insertingIntermediate(cache: false)
         guard let bright = kernels.bright.apply(extent: extent, roiCallback: { _, rect in
             rect.insetBy(dx: -1, dy: -1)
         }, arguments: [
@@ -91,10 +99,23 @@ enum LensGlow {
         // Spread clamped at the frame's edge, so a bright part touching it
         // does not fade into the dark beyond.
         let held = bright.clampedToExtent()
+        let tight = held.applyingGaussianBlur(sigma: Double(max(0.5, spreads.tight * extent.height)))
+            .cropped(to: extent)
+        // The middle and wide spreads are worked from a half-size copy of
+        // what glows, filtered down (so a piece's light keeps its amount as
+        // it crosses the pixels; the knee was already read at full size) and
+        // laid back over the frame smoothly. Their spreads are tens of
+        // pixels, so the half-size grid is lost in them; at the reference
+        // edit's 3456 by 2234 the whole glow fell from 14 ms to about 1 ms a
+        // frame (task `a-finish-pass-for-the-whole-edit-one-look-with-g`),
+        // where full size had a look drop frames while it played.
+        let half = bright.applyingFilter("CILanczosScaleTransform", parameters: [kCIInputScaleKey: 0.5])
+            .clampedToExtent()
+        let back = CGAffineTransform(scaleX: 2, y: 2)
         func spread(_ share: CGFloat) -> CIImage {
-            held.applyingGaussianBlur(sigma: Double(max(0.5, share * extent.height))).cropped(to: extent)
+            half.applyingGaussianBlur(sigma: Double(max(0.5, share * extent.height / 2)))
+                .transformed(by: back).cropped(to: extent)
         }
-        let tight = spread(spreads.tight)
         let middle = spread(spreads.middle)
         let wide = spread(spreads.wide)
         return kernels.apply.apply(extent: frame.extent, arguments: [

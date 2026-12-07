@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-07-every-look-after-the-second-pass-cinematic-dark-retuned-towa.mp4",
+    "title": "Every look, after the second pass (Cinematic Dark retuned toward Linear)",
+    "added": "2026-12-07T02:15:47.868Z",
+    "task": "a-finish-pass-for-the-whole-edit-one-look-with-g",
+    "madeOn": "main bafbbbe7a plus this change, render tests",
+    "kind": "after",
+    "notes": "Plain, then Cinematic Dark (now greyer, heavier vignette), Clean Bright, Warm Film, Neon Night, Editorial Paper, Mono Accent, 1.5 s each"
+  },
+  {
     "file": "2026-12-07-finish-looks-every-look-on-one-screenshot.mp4",
     "title": "Finish looks: every look on one screenshot",
     "added": "2026-12-07T01:04:31.643Z",

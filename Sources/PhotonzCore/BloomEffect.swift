@@ -67,6 +67,38 @@ public struct BloomEffect: Hashable, Codable, Sendable {
     }
 }
 
+extension BloomEffect {
+    /// One of the three values, by the key that moves it. Nil for anything
+    /// that is not a bloom's.
+    public func value(of property: MotionProperty) -> Double? {
+        switch property {
+        case .bloomAmount: amount
+        case .bloomHalation: halation
+        case .bloomFringe: fringe
+        default: nil
+        }
+    }
+
+    /// Sets one of the three values, held inside its range. Anything that is
+    /// not a bloom's changes nothing.
+    public mutating func set(_ property: MotionProperty, to value: Double) {
+        switch property {
+        case .bloomAmount: amount = Self.held(value)
+        case .bloomHalation: halation = Self.held(value)
+        case .bloomFringe: fringe = Self.held(value)
+        default: break
+        }
+    }
+}
+
+extension MotionProperty {
+    /// A bloom's values, in the order its section lists them.
+    public static let bloomProperties: [MotionProperty] = [.bloomAmount, .bloomHalation, .bloomFringe]
+
+    /// One of a bloom's values.
+    public var isBloom: Bool { Self.bloomProperties.contains(self) }
+}
+
 extension LayerStyle {
     /// The bloom at a place in the list, or nil when the entry there is
     /// something else.

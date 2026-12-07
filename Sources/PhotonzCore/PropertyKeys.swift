@@ -285,6 +285,10 @@ extension Layer {
             for property in MotionProperty.gradeProperties where keyStill(property) != nil {
                 list.append(.motion(property))
             }
+            // ...and a bloom's, where there is one.
+            for property in MotionProperty.bloomProperties where keyStill(property) != nil {
+                list.append(.motion(property))
+            }
         }
         if sound != nil { list.append(.volume) }
         return list

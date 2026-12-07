@@ -27,6 +27,7 @@ extension MotionProperty {
                                                   .borderColor, .textSize, .gradientShift, .pathStart, .trimStart, .trimEnd,
                                                   .backgroundBlur, .backgroundZoom]
         + MotionProperty.gradeProperties
+        + MotionProperty.bloomProperties
 }
 
 extension Layer {

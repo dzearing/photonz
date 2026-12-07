@@ -813,13 +813,27 @@ private struct BloomEffectRows: View {
     var body: some View {
         let blooms = editorState.layerStyleSelection.blooms(at: row.index)
         let index = row.index
+        // Keyed the way a grade's rows are, so a look flares at a cut: one
+        // picked layer in a document with time (`EditorState.keyLayer`).
+        let keyable = editorState.keyLayer.map { blooms.layerIDs == [$0.id] } ?? false
         ForEach(BloomRows.rows, id: \.label) { value in
             LayerStyleSlider(layerIDs: blooms.layerIDs, label: value.label,
                              reading: blooms.reading { ($0.bloomEffect(at: index).map(value.read) ?? 0) / 100 },
-                             range: 0...1, typing: .percent) { style, v in
+                             range: 0...1, typing: .percent,
+                             keyed: keyable ? .motion(value.property) : nil) { style, v in
                 style.updateBloomEffect(at: index) {
                     value.write(&$0, BloomEffect.held(v * 100))
                     if v > 0 { $0.isOn = true }
+                }
+            }
+            .playtestField("Bloom \(value.label)")
+            .contextMenu {
+                if keyable {
+                    let keyed = KeyedProperty.motion(value.property)
+                    Button("Add Key Here") { editorState.addKeyHere(keyed) }
+                        .disabled(editorState.keyDiamond(keyed) == .onKey)
+                    Button("Remove Key Here") { editorState.removeKeyHere(keyed) }
+                        .disabled(editorState.keyDiamond(keyed) != .onKey)
                 }
             }
         }
@@ -838,6 +852,15 @@ enum BloomRows: CaseIterable {
         case .amount: "Amount"
         case .halation: "Halation"
         case .fringe: "Fringe"
+        }
+    }
+
+    /// The value it keys.
+    var property: MotionProperty {
+        switch self {
+        case .amount: .bloomAmount
+        case .halation: .bloomHalation
+        case .fringe: .bloomFringe
         }
     }
 

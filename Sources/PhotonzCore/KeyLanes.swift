@@ -109,6 +109,7 @@ extension PhotonzDocument {
                                                       .trimStart, .trimEnd, .backgroundBlur,
                                                       .backgroundZoom]
         + MotionProperty.gradeProperties
+        + MotionProperty.bloomProperties
 
     static func laneRank(_ property: MotionProperty) -> Int {
         laneOrder.firstIndex(of: property) ?? laneOrder.count

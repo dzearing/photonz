@@ -230,7 +230,7 @@ struct AgentReachTests {
         CompositingInspector.swift › Masked by | set_mask.maskedBy
         CompositingInspector.swift › slider: LayerStyleSlider(layerIDs: selection.layerIDs) | set_mask.key
         EffectsListInspector.swift › Amount | set_effect.amount
-        EffectsListInspector.swift › body: LayerStyleSlider(layerIDs: blooms.layerIDs) | set_effect.halation
+        EffectsListInspector.swift › Bloom \\(value.label) | set_effect.halation
         EffectsListInspector.swift › Roundness | set_effect.roundness
         EffectsListInspector.swift › Thickness | set_effect.thickness
         EffectsListInspector.swift › Follows | notYet: an added effect's settings (set_layer reaches a drop shadow's only)
@@ -536,6 +536,7 @@ struct AgentReachTests {
         "CanvasSelectionGrips.swift › chipResetMenuRows": "The canvas selection's mode chip",
         "CaptionStyleInspector.swift › body (right-click)": "A saved caption style",
         "ColorGradeEffectRows.swift › body (right-click)": "A colour grade row",
+        "EffectsListInspector.swift › body (right-click)": "A Bloom row (Amount, Halation, Fringe)",
         "ComponentPanel.swift › body (right-click)": "A component tile, and a property chip",
         "EditorState+Annotations.swift › arrowBendMenuRows": "An arrow",
         "EditorState+Annotations.swift › arrowStyleMenuRows": "An arrow ▸ Arrow Style",
