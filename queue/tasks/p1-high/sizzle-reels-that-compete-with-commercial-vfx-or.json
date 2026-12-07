@@ -1,0 +1,36 @@
+{
+  "id": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "title": "Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels",
+  "goal": "Make a set of sizzle reels that use everything Photonz now has in 3D (real light, spot and omni lights, dusty beams, shadows that move, gleaming bevels, reflections, 3D models, extruded type, the camera and its moves) and that stand next to high-end commercial product films and hold up. Each reel starts from its own original idea for its product, not from the layout, beats or look of an earlier Photonz reel or a reference ad.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 11,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T15:48:04.582Z",
+  "updated": "2026-12-07T15:48:04.721Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-07: 'ok with all of the 3d controls and lighting, i'd like it encorporated into sizzle real examples that aren't just based on prior video art, but actually COMPETE with the vfx of commercial grade productions'.\n\nHow this fits with other tasks. It depends on real-light-a-scene-rendered-by-modelled-light-wi (the physically lit renderer: volumes, spot and omni lights, reflections), which is still pending. Until that lands, work on the treatments, the floor scoring and the judge only, and do not render final reels on the 2.5D screen-space look the user has already called fake (USER NOTE 2026-12-06 on light-shafts-and-lens-effects-drawn-per-pixel-go). Reuses what is shipped: 3D models and extrusion (3d-models-as-layers-a-real-object-in-the-scene-l, done), camera moves (a-camera-for-the-whole-edit-drift-push-in-whip-p, done), Compose Shot and Rebuild as Pieces (re-mocking-the-app-for-an-ad-hero-compositions-t, done), and music stems and mastering. Separate from the-photonz-reel-the-app-builds-itself-out-of-fl, which follows the user's own storyboard. Do not merge them. One of these reels may be for Photonz, but it must be a different idea from that one. The reel skill (a-sizzle-reel-skill-how-an-agent-plans-paces-and) should learn from what these reels needed.\n\n'Not based on prior video art': earlier reels and the reel-lab ads leaned on reference spots for their structure. Here the reference films are only for the judge, never a template. Brand material stays in queue/reels/private/ or ~/Movies/Photonz Sizzle Masters, never committed. No em dashes in any on-screen copy.",
+  "acceptance": [
+    "Reproduce first: build a contact sheet of the strongest reels to date (photonz-reel-1 to -4 in ~/Movies/Photonz Sizzle Masters, the 2026-12-06 sizzle-eval-2 reels and the reel-lab-2 ads in queue/reels/private/) and score them on the same bar as below. That is the floor every new reel must clear, and the audit says by how much.",
+    "Three to five reels, 20 to 45 s each, at least two of them for products we can show in the public repo (Photonz, Ghoztty). Each starts from a written treatment: the one idea, why it fits that product, the shot list, the camera path, the light plan (which lights, where, what they reveal), the materials and the music. No treatment reuses another reel's opening, structure or signature move.",
+    "Original, measured: no reel's contact sheet is closer than a set perceptual distance to any earlier Photonz reel or reference ad (frame-hash or embedding distance; set the threshold so photonz-reel-3 against photonz-reel-4 fails it). The numbers go in the audit.",
+    "Real VFX in every reel, each MEASURED on its frames and named in the audit: volumetric light that objects cut (beam haze at least 3 times its surroundings, with a shadow gap behind a piece); a moving shadow; a specular gleam that travels along a bevel or edge; a reflection on a glossy surface; depth of field with a focus pull; motion blur on fast moves; at least one real 3D model or extruded solid lit by the scene. No flat clip-art props, no screen-space fake rays.",
+    "Craft bar: every shot has a camera that moves with intent (flythrough, push, orbit, reveal), no shot holds a static frame over 1.5 s unless the treatment calls for it, cuts and transitions are designed for that shot, and the music is mastered with its big moment on the reveal (no jump in momentary loudness over 6 LU in 0.5 s).",
+    "Judged against the real thing: a blind ranking of each reel beside two commercial product films of its kind (kept in queue/reels/private/ or ~/Movies/Photonz Sizzle Masters, never committed), done by a fresh agent that does not know which is ours and scores lighting, materials, camera, pacing, type and overall polish out of 10. A reel ships to the user only when it scores within 1 point of the references on every axis. Below that, it climbs (rebuild what scored worst, re-judge), and the scores of each pass go in the audit.",
+    "Whatever a reel needed that Photonz could not do is filed as its own task (a missing light type, material, camera move, particle, lens effect), so the tools improve, not just the reels. Each is built through Photonz's own tools, never by rendering outside the app.",
+    "Reels and their contact sheets go under queue/reels/ (public products) or queue/reels/private/ (anything with other brands), posted to the user one at a time, best first. Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T15:48:04.584Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-07T15:48:04.720Z",
+      "note": "seq 30 -> 11"
+    }
+  ]
+}
