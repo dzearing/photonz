@@ -4,12 +4,12 @@
   "goal": "A glass window flying in to fill the screen and then settling just inside it makes the light shafts on it vanish in a single frame, which reads as a flash. The shafts should fade smoothly as a piece changes from part of the backdrop to something standing in the light.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 297.5,
+  "seq": 300,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T19:53:06.203Z",
-  "updated": "2026-12-07T12:26:09.632Z",
+  "updated": "2026-12-07T14:21:16.437Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-06 on the Photonz reel's opening (~/Movies/Photonz Sizzle Masters/photonz-reel-6/opening.photonz, the Window plane landing from depth -1500 at 3.45-4.65 s). With set_light shafts keyed 0 at 3.6 s to 0.6 at 5.0 s, watch_video on the reel reported '1 jump mid-move (a hitch): 4.27 s' (change 9.27 around 2.67), and the exported frames' mean absolute difference (480x270 grey) ran 3.2 3.3 9.8 3.2 3.6 through 4.2-4.33 s: a bright shaft across the plate in one frame, gone in the next. Take 5 (no shafts) ran 3.3 3.4 3.6 4.0 there. Keying shafts to start at 4.4 s, after the plate is inside the frame, removed it (watch_video hitches []). Cause by reading: set_light's own description says layers that fill the whole frame are the set and do not block, so the plate flips from set to blocker in one frame (LightShafts.swift).",
@@ -25,6 +25,10 @@
     {
       "t": "2026-12-07T12:26:09.631Z",
       "note": "2026-12-07, Photonz reel take 7: a second trigger. Depth of field grows a blurred piece's drawn box (the halo, 3 sigma), so a piece near the 96% setShare line flips between set and blocker as the blur or the turn changes, with no piece entering or leaving the frame. Reproduced on ~/Movies/Photonz Sizzle Masters/photonz-reel-7/opening.photonz with camera blur 6 held from 6.95 s and focus 0: scripts/scan.mjs d1 6.9 9.96 then /tmp jump scan gave one jump at 9.6 s (mean diff 10.73 against 0.44 either side), the diff image showing only the shaft pattern changing; blur 5 put it at 9.567 s, blur 7 at 9.267 s, blur 3 (take 6's) none. Shot C of reel-1080.photonz (a wide glass strip swinging) flipped at 25.53 s the same way. Worked round in the reel (blur eased to 3 by 9.3 s, shafts faded out in shot C). A fix probably judges set vs blocker on the piece's unblurred box."
+    },
+    {
+      "t": "2026-12-07T14:21:16.436Z",
+      "note": "seq 297.5 -> 300"
     }
   ]
 }

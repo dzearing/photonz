@@ -4,17 +4,16 @@
   "goal": "Make a launch-film-grade sizzle reel of Photonz itself. Pieces of the app (panels, the timeline, tools, layers, words, the pointer) fly in through a lit space and assemble the editor as if it were being built in front of you, building to an epic reveal of the whole app, then a run of short, highly polished shots that each take one feature apart and show it off. Made in Photonz, with Photonz's own music.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 40,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-07T12:26:26.315Z",
+  "updated": "2026-12-07T14:21:14.233Z",
   "deps": [
     "a-camera-for-the-whole-edit-drift-push-in-whip-p",
     "light-shafts-and-lens-effects-drawn-per-pixel-go",
-    "depth-of-field-softens-a-turned-window-toward-it",
-    "real-light-a-scene-rendered-by-modelled-light-wi"
+    "depth-of-field-softens-a-turned-window-toward-it"
   ],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -217,6 +216,14 @@
     {
       "t": "2026-12-07T12:26:26.314Z",
       "note": "Take 7 (depth of field across every turned shot, a focus rack, the timeline beat as three shots) scored 2.91 blind against the reference's 4.00, so not posted; waits on real modelled light for the light, materials and set rows (see log)"
+    },
+    {
+      "t": "2026-12-07T14:20:48.087Z",
+      "note": "Triage 2026-12-07: took real-light-a-scene-rendered-by-modelled-light-wi off this task's deps. Real light is already in Next at defaults (Light > Kind: Spot, Bulb, Sun, Window; models and 3D words as real meshes; glass), and what is left on that task is an open-ended look climb (window 5, spot 3 against photos at 9 to 10) that could take days. Take 7's judge named \"cut the held 4 s title and spend it on bright, simplified UI shown larger\" as the biggest raise, and that needs no new part. Next take: try that, and try real light as it stands today. If real light cannot light a video edit yet, file that as a reproduced bug rather than waiting."
+    },
+    {
+      "t": "2026-12-07T14:21:14.232Z",
+      "note": "seq 40 -> 50"
     }
   ],
   "started": "2026-12-07T11:51:40.442Z",

@@ -4,12 +4,12 @@
   "goal": "When two agents (or an agent and a person's helper) start a new video at the same moment, each is told the id of the document it made. Today both can be told the same id, so one agent's clips, music and keys land in the other agent's film.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 245,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T22:15:38.575Z",
-  "updated": "2026-12-06T22:15:38.578Z",
+  "updated": "2026-12-07T14:21:14.142Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-06 on the probe (main 1ecf33bfe) from /Users/dzearing/git/photonz:\n  (node Scripts/mcp-call.mjs new_video '{\"seconds\":10}' > /tmp/sz2-nv1.txt &); node Scripts/mcp-call.mjs new_video '{\"seconds\":10}' > /tmp/sz2-nv2.txt\nBoth answered {\"video\":{...\"id\":\"d15\",\"title\":\"Untitled 11\"...}}, while list_documents then showed d14 (Untitled 10) AND d15 (Untitled 11): one caller was handed the other's id. Likely the tool answers with the front document (front:true) rather than the one it created. Seen in the sizzle eval the same day: builder 2 (Desmos) was answered d4, which became builder 3's 1080x1350 Coolors document; builder 2's add_clip, trim, set_speed and first make_music landed in builder 3's film and it had to delete them by hand. Builder 3 also reported new_video ignoring width/height/seconds (it got 1920x1080 30 s): not reproduced alone (new_video 1080x1350 15 s answered d13 at that size), so it was almost certainly the same race handing it another's document.",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-06T22:15:38.577Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-07T14:18:20.422Z",
+      "note": "Triage 2026-12-07 re-ran it on the probe (dist build of 06:04, main 9c6afab13): 3 rounds of 4 parallel new_video calls with different seconds. Round 1: asked 11/12/13/14, answered d6 11s, d5 12s, d5 12s, d5 12s. Round 2: all four answered d10 24s. Round 3: all four answered d14 31s. Reproduced, so it keeps the top of p1. Two at once (10 s vs 12 s 1080x1350) answered correctly once, so the race needs a few tries with only two."
+    },
+    {
+      "t": "2026-12-07T14:21:14.141Z",
+      "note": "seq 245 -> 30"
     }
   ],
   "walks": []

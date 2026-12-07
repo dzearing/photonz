@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T00:31:18.975Z",
-  "updated": "2026-12-04T13:16:38.669Z",
+  "updated": "2026-12-07T14:21:15.785Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of 3d-models-as-layers-a-real-object-in-the-scene-l acceptance 7 (\"A model made from words is only in scope if a local model can make one with a licence that allows it; otherwise filed as its own task\"). Not researched in that task. Model layers take USDZ/OBJ (ModelRenderer.importFile); a generator that writes OBJ or USDZ plugs straight in. Rules that bind: nothing hardcoded per subject (principles), Photonz starts/stops/frees anything it runs, memory guard 24 GB.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-04T13:16:38.668Z",
       "note": "seq 119.375 -> 150"
+    },
+    {
+      "t": "2026-12-07T14:21:15.784Z",
+      "note": "seq 150 -> 150"
     }
   ]
 }

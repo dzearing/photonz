@@ -4,12 +4,12 @@
   "goal": "Anyone adding a sound effect to a video (a person, a title, a transition or an agent) gets one cut from the music already on the timeline, so it is in the song's key and sound, sits in its room, is different every time it is placed and lands at a level that blends, instead of a synthesised beep or noise that jumps out.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 220,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T04:41:52.735Z",
-  "updated": "2026-12-07T00:01:02.397Z",
+  "updated": "2026-12-07T14:21:14.392Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by reel-sound-effects-that-belong-to-the-music-vari (2026-11-30). The method is proven offline in Scripts/reel-sfx/ (derive.py cuts the bank from a take with the production chain's own percussive split; score.py voices, rooms and levels each against the music; measure.py is the bar). On the Edge ad the take's own material beat the music model and a CC0 library on key fit and tone for every kind (audit 2026-11-30-reel-sound-effects-that-belong-to-the-music-vari.json). Titles today: Sources/PhotonzMedia/TitleSoundSynth.swift synthesises noise and two tones, which by construction fails the user's rule (never a bare synthesised sound) whenever a video has music; transitions-that-feel-expensive-a-modern-set-wit asks for whoosh and hit sounds from music presets and should take them from here. Port the derive/level logic to Swift (PhotonzMedia, Accelerate) with tests in PhotonzCore for the pure parts (which onset, which level).",
@@ -64,6 +64,10 @@
     {
       "t": "2026-12-07T00:01:02.396Z",
       "note": "From transitions-that-feel-expensive-a-modern-set-wit (2026-12-06): the modern transitions (whipPan, zoomThrough, spin, flash, lightLeak, lightSweep, circleReveal, slide) are built and waiting on this for their sound. When this lands, a transition carries a sound choice (whoosh into a whip, zoom or spin peaking on its middle frame, a hit on a flash's white frame, a swell under a light leak), on by default for the energetic kinds and off for a dissolve, reachable through set_transition. That work is done in the transitions task, which now depends on this one."
+    },
+    {
+      "t": "2026-12-07T14:21:14.391Z",
+      "note": "seq 220 -> 80"
     }
   ],
   "walks": []

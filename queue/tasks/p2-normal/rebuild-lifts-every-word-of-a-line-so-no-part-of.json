@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T17:42:51.649Z",
-  "updated": "2026-12-04T13:16:38.416Z",
+  "updated": "2026-12-07T14:21:15.653Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-03 by the runner on a-rebuilt-screen-stays-whole-and-readable-when-i: queue/audits/2026-12-03-rebuilt-screen-whole-simplify-dark.png shows Record and Screen / small (left on the capture) beside Video... grown. Reproduce: separate_into_layers / rebuild_as_pieces on queue/audits/2026-12-02-rebuild-live-0-settings-shot.png, Record row y about 959 px: TextRunSweep found no run over Screen /. The same runner saw Capture FullScreen (space dropped between two runs) at rest and when resized. Not the busy-page box pass (LayerSeparator+BusyGround), which only runs after the text.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-04T13:16:38.415Z",
       "note": "seq 115 -> 120"
+    },
+    {
+      "t": "2026-12-07T14:21:15.652Z",
+      "note": "seq 120 -> 120"
     }
   ],
   "walks": [

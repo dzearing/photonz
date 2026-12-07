@@ -3,13 +3,13 @@
   "title": "The 3D scene controls live where a video editor expects them, drawn on one page first",
   "goal": "In three days the loop added a dozen controls for 3D scenes (light, camera focus, materials, props, 3D models, extruded words, composed shots, stems) with no drawn page behind any of them, each placed next to whatever was nearest. A person now has to know to click empty canvas to find the light, the Effects list to find a material and the Layer menu to find a prop. Draw one page that places all of them the way someone who knows Premiere or After Effects would look for them, then move what the page says to move.",
   "epic": "video-sizzle",
-  "priority": "p2-normal",
-  "seq": 210,
+  "priority": "p1-high",
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T13:18:10.241Z",
-  "updated": "2026-12-06T13:08:40.865Z",
+  "updated": "2026-12-07T14:21:14.292Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Evidence (digest 2026-12-04): audits saying 'No mock covers' this surface: 2026-12-03-3d-models-as-layers-a-real-object-in-the-scene-l, -3d-models-pass2-extruded-words, -framed-transition, -2026-12-04-one-take-cut-to-every-length; plus the Light section, Material effect, Layer > New Prop and Pull Apart from 2026-12-03 (digest of that day). Clumsy already seen: the Light switch is only under Camera after clicking empty canvas (digest 2026-12-03); Layer > New 3D Extrusion swaps to Remove 3D Extrusion instead of showing both (pass2 audit rough 3); the music clip's right-click menu is full at eleven rows, so Repeat Piece hides under More (2026-12-03-music-bar-played-again rough 4); the light's keys share the Camera row's single curve (folded onto a-camera-for-the-whole-edit-drift-push-in-whip-p). Follow UX-PATTERNS sections 1 to 3 and the one-purpose-per-area principle.",
@@ -17,6 +17,8 @@
     "A mock page under docs/design/mocks shows where every 3D scene control lives (light, camera and focus, material, props, model layers, extrusion, compose shot, pull apart, stems), each placement justified against where Premiere, After Effects or Photoshop puts its nearest equivalent",
     "The page names every control that moves from where it is today, and the move list is in the audit with a before and after picture of the panel",
     "At Next defaults, the light can be found without first clicking empty canvas, and every moved control is reached by a walk",
+    "Bloom has one home: today it is in the Camera section (Bloom, Halation) and again as the Bloom section of a Look, and the page says which one a person tunes and retires or links the other",
+    "The page also places the controls that landed on 2026-12-06 and 07 with no mock: Sequence > Add Look and its Color Grade, Bloom and Grain sections; Layer > Show in Device with Device, Finish and Screen in the Model section; Add Callout on a recording's right-click and the Keycaps row under Clicks; Lift Out in the Layer menu and right-click; the Codec row in Export; Kind and Dust in the Light section",
     "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
   ],
   "log": [
@@ -35,6 +37,18 @@
     {
       "t": "2026-12-06T13:08:40.864Z",
       "note": "digest 2026-12-06: more rows landed with no mock: Bloom and Halation at the end of the Camera section, three Shafts rows (amount, length, Rays colour) in the Light section, a Move dropdown plus a Click switch under Add Key, and Add Camera Move in View, the Camera row, the key diamond menus and the canvas menu. The Light section is now about thirteen rows and still shows only once something stands in depth or the document is a video. The one drawn page this task owes should place all of them."
+    },
+    {
+      "t": "2026-12-07T14:20:48.175Z",
+      "note": "Digest 2026-12-07: raised to p1. This is the fourth day running that the design review finds the same thing, and each day the list of controls this page has to place grows by about six. Today's audits each say \"no mock covers\": looks (2026-12-07-finish-looks), device frames (2026-12-07-device-frames), callouts and keycaps (2026-12-07-callouts-and-keycaps-that-follow-the-app-shortcu), lift out (2026-12-07-lift-out), the 10-bit codec row (2026-12-07-hevc-10-bit-export), and Light > Kind and Dust (2026-12-06-real-light-in-documents). Bloom now lives in two places, the Camera section and a Look's Bloom section, and real light is meant to grow a lens stage of its own: a third."
+    },
+    {
+      "t": "2026-12-07T14:20:48.341Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-07T14:21:14.291Z",
+      "note": "seq 210 -> 60"
     }
   ]
 }

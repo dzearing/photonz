@@ -1,21 +1,22 @@
 {
   "id": "the-text-flipping-frame-budget-passes-alone-and",
-  "title": "The text-flipping frame budget passes alone and fails beside the rest of the suite",
-  "goal": "One speed check about headlines flipping up letter by letter runs alongside the rest of the tests instead of in the quiet speed stage, so a busy machine can turn the whole test run red on code that is fine. Move it where speed checks are read on their own.",
+  "title": "Speed checks outside the quiet speed stage stop turning a full test run red",
+  "goal": "Some speed checks (headlines flipping up letter by letter, the strip of moving icon previews) sit in ordinary test groups, so they are timed while the rest of the suite loads the machine. A busy run then fails them on code that is fine, and the runner cannot commit finished work. Move every such check to where speed checks are timed on their own.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 270,
+  "seq": 260,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-06T20:48:30.213Z",
+  "updated": "2026-12-07T14:21:16.264Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
   "acceptance": [
-    "The text flipping up by letter frame budget runs in a suite the test wrapper times on its own (a ...PerfTests suite)",
-    "Scripts/test.sh passes with it twice in a row on this Mac"
+    "Every speed check that compares a time against a budget runs in the quiet speed stage, including the text flipping check and the moving icon previews check; a test or script lists any that do not and fails on them",
+    "Five full Scripts/test.sh runs in a row pass both checks",
+    "A real slowdown (say double the median) still fails each check"
   ],
   "log": [
     {
@@ -29,6 +30,14 @@
     {
       "t": "2026-12-06T20:48:30.212Z",
       "note": "Seen again 2026-12-06 12:4x on a full Scripts/test.sh: 28.2 ms against 28.0 (yardstick 4.8 against 3.3, so a loaded machine); alone three times it read 12.7 to 13.7 ms. From the depth-of-field task's runs, which do not touch text."
+    },
+    {
+      "t": "2026-12-07T14:20:48.130Z",
+      "note": "Triage 2026-12-07: merged the-moving-icon-preview-speed-check-passes-on-a into this task (same cause: a budgeted speed check in a suite that is not a ...PerfTests suite, so it is timed beside the parallel batch). Its sighting: 2026-11-10, IconPreviewRenderTests.swift:372 \"A whole strip of moving previews fits inside one frame of the loop\" read 21.2 ms against 20.5 on a full run, 10.5 ms alone. Retitled and widened to cover both and any others like them. The crisp tile budgets stay a separate task: they already run in the speed stage and fail on a stall there."
+    },
+    {
+      "t": "2026-12-07T14:21:16.263Z",
+      "note": "seq 270 -> 260"
     }
   ]
 }

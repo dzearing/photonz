@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-01T07:11:23.717Z",
-  "updated": "2026-12-01T13:48:50.509Z",
+  "updated": "2026-12-07T14:21:15.433Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by the Edge builder in batch 4 (3 times, not reproduced then) and by the YouTube builder in batch 5 on document d3 (2026-11-30): move_clip with a target track, the move overlapping that track by about 1 ms, moved the clip in time on its own track without an error; trimming it 1 ms and moving again worked. Tried on a clean document d5 in the probe (0.26.0 at 63b69f43d): clip N01 on V1 0 to 2.834, clip N02 on V2 at 5; move_clip N02 onto V1 at 2.833 was refused with: It would land over N01-night-track-fog; at 2.8335, 2.8338 and 2.834 it landed on V1 at 2.834 (snapped). So the plain case works; the builders documents had transitions, keys, crops and text layers on the tracks, which is where to look next (doc.json for d3 in ~/Movies/Photonz Sizzle Masters/reel-lab-5/2/).",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-01T13:48:50.508Z",
       "note": "seq 29.6875 -> 70"
+    },
+    {
+      "t": "2026-12-07T14:21:15.432Z",
+      "note": "seq 70 -> 70"
     }
   ]
 }

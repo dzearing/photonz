@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T10:47:17.098Z",
-  "updated": "2026-12-07T08:30:26.750Z",
+  "updated": "2026-12-07T14:21:15.566Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From screen-recordings-sit-on-a-designed-backdrop-no slice 3 (2026-12-02): beside Screen Studio's homepage demo (private reel 2026-12-02-framed-recording-beside-screen-studio-s-own-demo.mp4) backdrop, corners, shadow and rim hold up; the difference is the shot. Reel labs 1 and 2 (2026-11-28/29): framing one panel cost about 9 calls a card (four crop keys, scale, position, worked out by hand), scale pivots about the uncropped clip so push-ins drift (Ghoztty reel 22.5 to 29 s), set_keys refuses a pivot for scale. Code: Layer.frame(as:) fits Layer.pictureAspect, which already honours crop, so a region is a crop plus a re-frame; the pivot is in the renderer's scale about the uncropped content.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-07T08:30:26.749Z",
       "note": "From lift-a-part-of-the-app-out-of-the-recording-floa: picking part of a recording landed as a spotlight box plus PhotonzDocument.liftSource(forLens:) and Layer.cropContent(to:) in Sources/PhotonzCore/RegionLift.swift (liftedPiece trims a copy of the clip to the span, frames aligned for cut and sped-up pieces). Reuse it to cut one window out rather than build a second pick."
+    },
+    {
+      "t": "2026-12-07T14:21:15.565Z",
+      "note": "seq 100 -> 100"
     }
   ]
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-02T09:38:11.055Z",
-  "updated": "2026-12-02T13:36:43.039Z",
+  "updated": "2026-12-07T14:21:15.520Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From music-presets-that-build-a-library-of-scored-tra (claims 1 to 4, every take in queue/audits/music-presets/rounds.jsonl). Best scores when stopped (three rounds without beating the best, the task's rule): Heroic epic 54.57 (round 8, fails keyHeld; rounds 9 to 11 49.1, 50.3, 48.2). Dark epic 50.0 (round 9, fails keyHeld and tempoSteady: heard at 4/3 its tempo at 100 BPM on nearly every take; at 120 BPM the tempo held; 'bright crisp cymbals, hi-hats and a shimmering high synth' first cleared its clarity line). Emotional epic 51.8 (round 3; rounds 8, 21, 25: 47.4, 51.4, 51.5): fails 'clear' (a dark second read BEFORE mastering) on all 32 takes of rounds 21 and 25, though its best take has no dark second on the mastered file; the bright top words of round 25 did not help and broke its tempo reading. Levers not yet tried: a --words override that drops 'warm piano' from emotional epic's words (the genre words are mirrored in Sources/PhotonzCore/MusicGenre.swift and prompts.json), finding whether the quiet open shape.arrange makes is the dark second, 20 s sources (what took Ambient over the bar in claim 4), CFG with a negative prompt (compose._sample runs without guidance; mlx_audio's own sampler supports negative_prompt). Do not write 'no X' into the words: on Ambient, 'no piano, no bells' raised struck notes from a 0.2 median to 0.43 (round 22).",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-02T13:36:43.038Z",
       "note": "seq 77.5 -> 90"
+    },
+    {
+      "t": "2026-12-07T14:21:15.519Z",
+      "note": "seq 90 -> 90"
     }
   ]
 }

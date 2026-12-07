@@ -4,12 +4,12 @@
   "goal": "Agents can set type heavier than bold, condensed or expanded, as outlines only, and with one word in its own colour or weight, but a person editing a title in Photonz cannot: the panel offers only four weights. Give the text panel the same typographic controls a Photoshop user finds in its character panel.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 200,
+  "seq": 180,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T11:46:31.712Z",
-  "updated": "2026-12-06T13:07:30.373Z",
+  "updated": "2026-12-07T14:21:14.826Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From kinetic-type-that-hits-letters-words-and-lines-a pass 5 (2026-11-30). Model already has it all: TextContent.weightValue/setWeight(value:), stretch, hollowPoints, runs (TextStyledRun); agent path in Sources/PhotonzCore/AgentKineticType.swift. The panel Weight menu is StyleReading<TextWeight> (four names) in text and captions. Place by UX-PATTERNS placement contract (inspector = values you tune).",
@@ -72,6 +72,10 @@
     {
       "t": "2026-12-06T13:07:30.372Z",
       "note": "seq 260 -> 200"
+    },
+    {
+      "t": "2026-12-07T14:21:14.825Z",
+      "note": "seq 200 -> 180"
     }
   ]
 }

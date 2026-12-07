@@ -4,12 +4,12 @@
   "goal": "A picture or clip shown on an imported model's screen (and every model and 3D word) comes out much darker than it is: a mid grey shows nearly black. Read the model picture back right and re-tune the model and 3D word looks so they still look as intended.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 299.375,
+  "seq": 320,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T06:26:35.469Z",
-  "updated": "2026-12-07T06:26:35.472Z",
+  "updated": "2026-12-07T14:21:16.524Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Cause (found by device-frames-show-a-recording-inside-a-macbook, 2026-12-07): ModelRenderer.render draws into a bgra8Unorm_srgb texture and reads it with CIImage(mtlTexture:) tagged sRGB, but Core Image samples an _srgb texture already decoded to linear, so values are gamma-decoded twice. Devices pass linearRead: true (CGColorSpace.linearSRGB) and show 77 as 78. Models and solids still use the old reading because their looks were tuned by eye on it. Reproduction: a throwaway test drew Scripts/playtest/fixtures/models/plain-laptop.usdz with a grey 0.3 (77) picture on its Screen through ModelRenderer.shared.draw; printed: MODEL-SCREEN grey 77 source; most common neutral levels: [(24, 4272), (56, 3116), (252, 2372), (28, 1667), (108, 976)]. Fix: drop the linearRead switch and always read linear, then re-tune keyScale/softboxes for solids.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-07T06:26:35.471Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-07T14:21:16.523Z",
+      "note": "seq 299.375 -> 320"
     }
   ]
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T03:57:04.569Z",
-  "updated": "2026-12-04T13:16:38.914Z",
+  "updated": "2026-12-07T14:21:15.915Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 on Photonz Probe at main 2da1de71a through the agent tools (the Photonz reel take 2, /tmp/psz2/grp.mjs): four props from Layer > New Prop, each on its own track below Gfx 3, run_command group {layers:[4 ids]} -> picked 82430BEF.... read_document then: no track lists a clip with that layer, a new track named V1 with id 82430B... sits at the top of the stack with clips [], and video_frame at 3, 13, 20.6 s draws the four props over the editor window. run_command put_on_timeline {layers:[group]} refuses: \"it needs a layer on no track, in a video\". move_clip cannot name it either. run_command ungroup put each prop back on its own new track. Frames: the grid in the reel task log (grid1.png in /tmp/psz2, not kept).",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-04T13:16:38.913Z",
       "note": "seq 119.921875 -> 180"
+    },
+    {
+      "t": "2026-12-07T14:21:15.914Z",
+      "note": "seq 180 -> 180"
     }
   ]
 }

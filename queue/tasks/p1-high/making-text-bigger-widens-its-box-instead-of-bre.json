@@ -4,12 +4,12 @@
   "goal": "When the size of a text layer is raised after it was made, its box keeps its old width, so a short line like 'Calmer inbox' breaks mid-word into a tall column ('Calm / er / inbo / x'). Text that was one line should stay one line and its box should grow to fit, as it does in Photoshop and Keynote.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 190,
+  "seq": 170,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T19:55:17.446Z",
-  "updated": "2026-12-06T13:07:30.290Z",
+  "updated": "2026-12-07T14:21:14.782Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-29 on the probe (0.25.0, main 593757ad7) via Scripts/mcp-call.mjs on a clean video (d13): add_text {text:'Calmer inbox', fontSize:60, x:100, y:100} -> frame 336 x 75; set_layer {fontSize:150} -> frame 336 x 712 (width unchanged, height grew), and video_frame at 8 s shows 'Calm/er/inbo/x' on four lines. Not checked through the inspector by hand (set_layer is documented as the inspector's setter). Reel lab 2 builders of ads 2.4 and 2.5 hit it ('changing fontSize does not re-measure the text box') and placed every line by hand. Separately, 'SF Pro Rounded' is refused by add_text: only the system's private rounded face is on this Mac, so that is not a bug. Found by reel-lab-batch-2-five-new-sample-reels-graded-ag.",
@@ -62,6 +62,10 @@
     {
       "t": "2026-12-06T13:07:30.289Z",
       "note": "seq 250 -> 190"
+    },
+    {
+      "t": "2026-12-07T14:21:14.781Z",
+      "note": "seq 190 -> 170"
     }
   ]
 }

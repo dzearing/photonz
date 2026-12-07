@@ -4,12 +4,12 @@
   "goal": "In a reel, a timeline strip in the Glass finish that slowly swings toward facing the camera suddenly goes about a third darker in a single frame, which reads as a flicker. The shading should change smoothly however far the pane is turned.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 299.84375,
+  "seq": 340,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T12:25:59.613Z",
-  "updated": "2026-12-07T12:25:59.616Z",
+  "updated": "2026-12-07T14:21:16.611Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-07 on ~/Movies/Photonz Sizzle Masters/photonz-reel-7/reel-1080.photonz (probe 0.28.0 at 56b58f4d0). Layer 'stems copy' (BD60346C-A736-423C-85CE-28A472DD36DA), image 3456x1980, material glass thickness 24 roundness 15.4, clip 24.6-27.09 s; keys rotationY -26 at 24.6 (Ease in out sine) to -10 at 27.09, rotationX 6 to 12, scale 186 to 170; scene light angle keyed 110 at 24.6 to 80 at 27.0, shafts 0 from 25.2 s; camera blur 4. Command: scripts/lumscan.mjs d3 26.5 27.05 (video_frame each frame at 1024x576, mean grey of rows 150-420) printed 806 63.4, 807 63.7, 808 44.0, 809 44.2 (frame 808 = 26.933 s, swing about -10.2, tip about 11.9). The step does not move when the focus is changed (110 vs 200 at 27.0), stays with the spotlight lens and the light under the strip both at opacity 0, stays with depth of field off (blur 0). Ending the swing at -16 instead of -10 removes it: 795-812 run 61.4 to 64.8 smoothly. watch_video on the exported reel named it as 'jump mid-move' at 26.93 s (change 11.15). Suspect the glass shading's choice of light or sheen path as the pane nears square-on (MaterialShading.swift, GlassSlab.sheenCentre / lightDirection), not confirmed. Take 7 ships with the -16 end as the workaround.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-07T12:25:59.615Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-07T14:21:16.610Z",
+      "note": "seq 299.84375 -> 340"
     }
   ],
   "walks": []

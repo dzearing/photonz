@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-03T12:07:22.297Z",
-  "updated": "2026-12-03T13:34:49.426Z",
+  "updated": "2026-12-07T14:21:15.610Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Measured 2026-12-03 on pass 5 of take-an-app-s-screen-apart-into-clean-pieces-tha: .build/pieces-measure/p5/photonz-editor-rebuild_as_pieces-document.json gives Appearance/Effects/Layers medium 22.5, Position & Size regular 23.2 (the window draws all four semibold), hint line px from the top left... bold 19.2 (window draws regular grey). Side by side: queue/audits/2026-12-03-rebuild-reads-every-line-3x.png. Likely causes: light-on-dark captures are drawn with font smoothing and the reader's faces without (TextReader scores), and the page's weight-per-kind vote (holdEachLineToOneWeight) splits headings into different kinds by size. Captures: .build/pieces-captures/{photonz-editor,settings-window,web-app}.png.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-03T13:34:49.425Z",
       "note": "seq 105 -> 110"
+    },
+    {
+      "t": "2026-12-07T14:21:15.609Z",
+      "note": "seq 110 -> 110"
     }
   ]
 }

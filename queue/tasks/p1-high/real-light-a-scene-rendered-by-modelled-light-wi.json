@@ -2,14 +2,14 @@
   "id": "real-light-a-scene-rendered-by-modelled-light-wi",
   "title": "Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam",
   "goal": "A Photonz scene is lit the way a real room is. Lights are placed in the scene (a spotlight, a bare bulb, the sun through a window) and the picture is rendered from them. A beam is visible because it lights the dust in the air, it stops where an object blocks it and leaves a shadow in the haze, it brightens the surfaces it lands on, bevelled edges catch it and gleam, glossy surfaces reflect it, and everything moves correctly when the light or the camera moves. It must look real and polished, not like an effect painted over a background.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 3,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-07T11:50:56.436Z",
+  "updated": "2026-12-07T14:21:14.049Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -240,6 +240,14 @@
     {
       "t": "2026-12-07T11:50:56.435Z",
       "note": "Look climb 3 shipped (df7797744): surfaces vary like plaster and paint, specks on dark glossy floors gone, window room blows out with bloom; blind score window 5 (was 4-5), spot 3, photos 9-10, so the look bar is still not met. Audit 2026-12-07-real-light-look-climb-3.json asks whether to judge the bar on a furnished scene."
+    },
+    {
+      "t": "2026-12-07T14:20:48.040Z",
+      "note": "Triage 2026-12-07: tagged epic video-sizzle (it took over the reel's light from the light shafts task) and source user (filed from the user's note on 2026-12-06). Triage call on the question in look climb 3's audit: yes, judge the blind look bar on a furnished scene built from real models and pictures standing in the room, since every judge in every round named the empty set first and not the light. Bars (a) to (f) and glass still have to pass on the bare test scenes. The user can overrule this from the digest."
+    },
+    {
+      "t": "2026-12-07T14:21:14.048Z",
+      "note": "seq 3 -> 10"
     }
   ],
   "started": "2026-12-07T11:05:52.635Z",
@@ -247,5 +255,6 @@
     "real-light-walk",
     "real-light-solids-walk",
     "real-light-glass-walk"
-  ]
+  ],
+  "source": "user"
 }

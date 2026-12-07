@@ -4,12 +4,12 @@
   "goal": "In a video, a person (or an agent) can animate a box, bar or pill getting longer or taller by keying its width and height, the way After Effects keys a shape's size. Today only scale can grow it, which also stretches its rounded ends, so a bar that grows out of a circle needs a mask trick.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 260,
+  "seq": 250,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-05T14:46:28.753Z",
-  "updated": "2026-12-06T13:07:31.121Z",
+  "updated": "2026-12-07T14:21:16.220Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-05 building the Photonz reel opening (tool bar stretching out of the seed circle), probe at main aa1e54b0e through Scripts/photonz-mcp.sh: set_keys {layer:<rectangle shape>, property:\"cropRight\", keys:[{seconds:1.55,value:100},{seconds:2.45,value:0}]} answered: \"set_keys: Tool bar body cannot key cropRight. It can key position, scale, rotation, opacity, cornerRadius, color, blur, rotationX, rotationY, depth, pivotDepth, shadow, borderWidth, borderColor, gradeSaturation.\" There is no width or height in that list, and the property enum of set_keys has none either. Workaround used: the full-length body slides out from under the circle with set_mask maskedBy shape over a fixed rectangle (scripts in ~/Movies/Photonz Sizzle Masters/photonz-reel-3-opening/scripts/anim.mjs). A person in the app has no workaround short of that.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-06T13:07:31.120Z",
       "note": "seq 255 -> 260"
+    },
+    {
+      "t": "2026-12-07T14:21:16.219Z",
+      "note": "seq 260 -> 250"
     }
   ]
 }

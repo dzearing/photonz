@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-01T04:03:23.772Z",
-  "updated": "2026-12-01T13:48:50.431Z",
+  "updated": "2026-12-07T14:21:15.391Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-30 by reel-lab-batch-4 on the probe 0.26.0 (83a154a0f), scratch video d7: add_text {text 'Ask your tabs.', fontName Selawik, weight 600, fontSize 110, color #FFFFFF, emphasis [{text 'tabs.', color #00A3FF, weight 700}]}, then set_layer {layer, text 'Compare tabs.'}; video_frame shows 'tabs.' white and at 600, and read_document's text has no emphasis left. Picture /tmp/reellab4/lag/both2.png (second line). Three of five batch 4 builders hit it and re-set the key word after every text change. The line also breaks onto two lines; that part is folded into making-text-bigger-widens-its-box-instead-of-bre.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-01T13:48:50.430Z",
       "note": "seq 29.375 -> 60"
+    },
+    {
+      "t": "2026-12-07T14:21:15.390Z",
+      "note": "seq 60 -> 60"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "When the person leaves a note on a reel or picture whose task has already closed, nothing in the loop reads it: it is written onto the closed task, where no runner looks, until the daily digest happens across it. Two days running a real fault report waited 7 to 11 hours that way. A note on a closed task should either reopen work or be filed as a task from the person, straight away.",
   "epic": "unmanned-loop",
   "priority": "p2-normal",
-  "seq": 880,
+  "seq": 930,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:37:35.032Z",
-  "updated": "2026-12-06T13:07:36.208Z",
+  "updated": "2026-12-07T14:21:19.215Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen twice: 2026-12-02, the 'REALLY blurry' note on the slow zoom reel landed 38 minutes after its task closed and was found by the digest 7 hours later; 2026-12-03, the 'huge glitch around 4s' note on 'Floating 3D at full size' (task screen-recordings-sit-on-a-designed-backdrop-no, closed) at 02:03Z was found by the digest at 13:35Z and filed as a-transition-between-framed-recordings-never-fla. Notes come in through queue/listening/notes.jsonl with taskOpen false; the dashboard writes a USER NOTE line on the task's log. The intake skill says closed tasks' notes are read at the start of a session, and there may be no session. Options: the go loop, between tasks, files each new taskOpen:false note as a p1 task from the user with the note and its attachment in the notes (the intake contract), or the manager pass does it; either way the note is marked handled so it is filed once.",
@@ -40,6 +40,10 @@
     {
       "t": "2026-12-06T13:07:36.207Z",
       "note": "seq 840 -> 880"
+    },
+    {
+      "t": "2026-12-07T14:21:19.214Z",
+      "note": "seq 880 -> 930"
     }
   ]
 }

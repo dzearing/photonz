@@ -4,12 +4,12 @@
   "goal": "Three more private spec ads made only from our own recordings of each product, Photonz titles and our own lockups, aimed at what batch 6 left widest (motion 2.67, footage, music key), so the ads move like the brands own films while staying our own.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 230,
+  "seq": 200,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T18:07:00.335Z",
-  "updated": "2026-12-06T13:07:30.635Z",
+  "updated": "2026-12-07T14:21:14.914Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by reel-lab-batch-6-spotify-airbnb-and-duolingo-ads on 2026-12-01 (batch 6: Spotify 6.5, Airbnb 5, Duolingo 6 after fixes, average 5.83; originality 5 on all three, 100% ours; widest gaps motion 2.67, music 3.33, footage and hook 3.67). Start from queue/audits/2026-12-01-reel-lab-6/ (README with lessons, ADS.md, BRIEF.md, RESEARCH-PROMPT.md, REFS-*.md, grades.json) and the scripts in ~/Movies/Photonz Sizzle Masters/reel-lab-6/<n>/. Captures: background Chrome tab via the chrome-devtools tools (emulate 1920x1080x2 or 1280x720x3; the tools write only under the repo, use the git-ignored .reellab6/ via .git/info/exclude and move everything to the masters folder at the end). Convert screencasts with scale=trunc(iw*sar/2)*2:ih,setsar=1, never scale=1920:1080 (batch 6 stretched Airbnb shots 25% wide), and trim the first 0.3 s. Variable fonts draw in-between weights as the lower named instance: cut static instances with fontTools under their own family names and check each in the probe. Duolingo cards on brand grounds scored colour 5: card every page shot. Epic and heroic epic arranged takes wandered key in batch 6 even with named chords.",
@@ -44,6 +44,10 @@
     {
       "t": "2026-12-06T13:07:30.634Z",
       "note": "seq 290 -> 230"
+    },
+    {
+      "t": "2026-12-07T14:21:14.913Z",
+      "note": "seq 230 -> 200"
     }
   ],
   "walks": []

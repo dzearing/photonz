@@ -4,12 +4,12 @@
   "goal": "An agent making a reel trusts each tool's answer to know what it just did. Several tools answer success while changing nothing, or less than asked, so agents build on a change that never happened and throw shots away. Every change tool should say plainly when what landed differs from what was asked.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 170,
+  "seq": 150,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T14:48:27.794Z",
-  "updated": "2026-12-06T13:07:30.110Z",
+  "updated": "2026-12-07T14:21:14.697Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Design review 2026-11-29. Reel lab batch 1 (queue/audits/2026-11-28-reel-lab-1.json): three of five builders hid the End Card and hand-set type because recolouring a title part answered success; two lost a planned shot to keys collapsing in a freeze, answered keys:1 with no warning. The sizzle benchmark agent fell back to a freeze frame when set_speed refused after a trim. Reproduced by the triage on 2026-11-29 on main cc3163283 with node Scripts/mcp-call.mjs: set_layer {layer:<End Card Background>, fill:#0B1A3A} -> {canUndo:true,name:Background}, read_document still fill #FFFFFF; set_keys scale two keys at 2.0 and 5.8 inside a freeze -> {keys:1}, read_document [{seconds:1.899,value:100}]. The specific causes are fixed in recolouring-a-part-of-a-title-page-changes-it-in, a-held-frame-can-still-move-keys-inside-a-freeze and trimming-a-slowed-or-sped-up-clip-keeps-its-spee; this task is the guard so the next one is caught by the tool instead of by a reel.",
@@ -71,6 +71,10 @@
     {
       "t": "2026-12-06T13:07:30.109Z",
       "note": "seq 230 -> 170"
+    },
+    {
+      "t": "2026-12-07T14:21:14.696Z",
+      "note": "seq 170 -> 150"
     }
   ]
 }
