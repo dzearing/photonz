@@ -22172,3 +22172,11 @@
 {"t":"2026-12-07T03:59:22.630Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T03:59:22.712Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T03:59:22.795Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Playback fixed (b8a576267): a picked look now drops 0 frames/min on the 6 min edit (was 3-21). Waits on export-a-video-in-10-bit-hevc-so-a-dark-gradient for the last item, the 10-bit banding measurement."}
+{"t":"2026-12-07T04:00:00.450Z","ev":"task_started","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","title":"Export a video in 10-bit HEVC, so a dark gradient under a look comes out without bands","priority":"p1-high"}
+{"t":"2026-12-07T04:28:46.174Z","ev":"task_note","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient"}
+{"t":"2026-12-07T04:28:46.260Z","ev":"task_note","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient"}
+{"t":"2026-12-07T04:28:46.345Z","ev":"task_note","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient"}
+{"t":"2026-12-07T04:28:46.429Z","ev":"task_note","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient"}
+{"t":"2026-12-07T04:29:26.308Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T05:02:26.726Z","ev":"task_walks","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","walks":["export-in-10-bit-hevc-walk"]}
+{"t":"2026-12-07T05:02:58.122Z","ev":"task_done","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","from":"in_progress","note":"Export sheet Codec row (H.264 / HEVC 10-bit, MP4 only, remembered on Export like Quality); HEVC Main10 from 10-bit packed RGB buffers; copies stay H.264; weigh and size line keyed by codec; agent export takes codec; gradient fills bake at 16 bits so 10 bits start in the renderer. Verified: HEVCTenBitExportTests (buffer 130 vs 33 levels, file 106 vs 28, bands under all six looks 36-50% of H.264's), GradientDepthTests, VideoCodecTests, export-in-10-bit-hevc-walk green at Next defaults (file read back as HEVC 10-bit, sheet estimate 1.00x), neighbouring export walks green, full Scripts/test.sh green. Audit 2026-12-07-hevc-10-bit-export.json, reel added. Commit bcb7b2c8c."}
