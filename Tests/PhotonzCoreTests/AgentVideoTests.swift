@@ -171,6 +171,88 @@ struct AgentVideoTests {
         #expect(ripple.doc.documentDurationMS == 10_000)
     }
 
+    /// The take at `percent`, its next clip carried along.
+    static func sped(_ percent: Int) throws -> (doc: PhotonzDocument, take: UUID, next: UUID) {
+        var edit = Self.edit()
+        let sped = edit.doc.setClipSpeed(edit.take, ofPiece: 0, percent: percent)
+        #expect(sped)
+        let piece = try #require(edit.doc.layer(id: edit.take)?.clipPieces?.piece(at: 0))
+        #expect(piece.speedPercent == percent)
+        return edit
+    }
+
+    /// What the take reads from its recording, first frame to last, and how
+    /// long it is on the timeline.
+    static func reads(_ doc: PhotonzDocument, _ id: UUID) -> (from: Int?, to: Int?, length: Int?, speed: Int?) {
+        let pieces = doc.layer(id: id)?.clipPieces
+        let last = pieces.flatMap { $0.piece(at: $0.count - 1) }
+        return (pieces?.piece(at: 0)?.sourceInMS, last?.sourceOutMS,
+                doc.layer(id: id)?.time?.lengthMS, pieces?.piece(at: 0)?.speedPercent)
+    }
+
+    @Test("A trim on a slowed clip keeps its speed, reads the recording's own times and runs as long as they take at that speed")
+    func trimsASlowedClip() throws {
+        for ripple in [false, true] {
+            var edit = try Self.sped(50)
+            #expect(edit.doc.agentTrim(edit.take, keepFromMS: 500, keepToMS: 2500, ripple: ripple) == nil)
+            let read = Self.reads(edit.doc, edit.take)
+            #expect(read.from == 500, "ripple \(ripple)")
+            #expect(read.to == 2500, "ripple \(ripple)")
+            #expect(read.length == 4000, "two seconds of recording at half speed, ripple \(ripple)")
+            #expect(read.speed == 50, "ripple \(ripple)")
+            #expect(edit.doc.layer(id: edit.take)?.time?.sourceInMS == 500, "read_document's sourceInSeconds")
+        }
+    }
+
+    @Test("A trim on a sped-up clip from each end on its own moves only that end, on the recording's clock")
+    func trimsASpedClipFromEachEnd() throws {
+        var edit = try Self.sped(200)
+        #expect(edit.doc.agentTrim(edit.take, keepFromMS: 1000, keepToMS: nil, ripple: false) == nil)
+        var read = Self.reads(edit.doc, edit.take)
+        #expect(read.from == 1000)
+        #expect(read.to == 12_000)
+        #expect(read.length == 5500)
+        #expect(edit.doc.agentTrim(edit.take, keepFromMS: nil, keepToMS: 9000, ripple: false) == nil)
+        read = Self.reads(edit.doc, edit.take)
+        #expect(read.from == 1000)
+        #expect(read.to == 9000)
+        #expect(read.length == 4000)
+        #expect(read.speed == 200)
+        // And back out again, past where it was, at the far end of the speed range.
+        var fast = try Self.sped(1000)
+        #expect(fast.doc.agentTrim(fast.take, keepFromMS: 2000, keepToMS: nil, ripple: false) == nil)
+        read = Self.reads(fast.doc, fast.take)
+        #expect(read.from == 2000)
+        #expect(read.to == 12_000)
+        #expect(read.length == 1000)
+    }
+
+    @Test("A clip placed short and trimmed once to a later stretch keeps exactly that stretch")
+    func trimsAShortClipToALaterStretch() throws {
+        for ripple in [false, true] {
+            var edit = Self.edit()
+            // add_clip lengthSeconds 2.5 on the twelve second take.
+            #expect(edit.doc.agentTrim(edit.take, keepFromMS: nil, keepToMS: 2500, ripple: true) == nil)
+            #expect(Self.reads(edit.doc, edit.take).length == 2500)
+            #expect(edit.doc.agentTrim(edit.take, keepFromMS: 4900, keepToMS: 7400, ripple: ripple) == nil)
+            let read = Self.reads(edit.doc, edit.take)
+            #expect(read.from == 4900, "ripple \(ripple)")
+            #expect(read.to == 7400, "ripple \(ripple)")
+            #expect(read.length == 2500, "ripple \(ripple)")
+        }
+    }
+
+    @Test("A trim session on a slowed clip measures its spare on the timeline, as its handles are drawn")
+    func trimSessionOnASlowedClip() throws {
+        var edit = try Self.sped(50)
+        #expect(edit.doc.agentTrim(edit.take, keepFromMS: 500, keepToMS: 2500, ripple: false) == nil)
+        let layer = try #require(edit.doc.layer(id: edit.take))
+        let session = try #require(ClipTrimSession(layer: layer))
+        #expect(session.openedInMS == 1000, "half a second of recording before it is a second at half speed")
+        #expect(session.openedOutMS == 5000)
+        #expect(session.wholeLengthMS == 24_000, "the whole twelve second recording at half speed")
+    }
+
     @Test("A trim that keeps nothing, or reaches past the recording, says why and changes nothing")
     func trimRefusals() {
         var (doc, take, _) = Self.edit()

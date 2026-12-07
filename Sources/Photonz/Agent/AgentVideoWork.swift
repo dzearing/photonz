@@ -161,15 +161,25 @@ enum AgentVideoWork {
         /// A sound laid end to end: how many copies, the last one ending here.
         var copies: Int?
         var lastOutSeconds: Double?
+        /// A recording: the first and last moment it plays, on the recording's
+        /// own clock, which is what trim's fromSeconds and toSeconds name.
+        var sourceInSeconds: Double?
+        var sourceOutSeconds: Double?
     }
 
     private static func placed(_ id: UUID, in editor: EditorState) -> Placed? {
         guard let document = editor.document, let layer = document.layer(id: id), let time = layer.time else { return nil }
         let track = document.trackID(ofClip: id)
-        return Placed(clip: id.uuidString, name: layer.name,
-                      track: track.flatMap { document.track(id: $0)?.name } ?? "",
-                      inSeconds: seconds(time.inMS), outSeconds: seconds(time.outMS),
-                      durationSeconds: seconds(document.documentDurationMS), trackID: track?.uuidString)
+        var placed = Placed(clip: id.uuidString, name: layer.name,
+                            track: track.flatMap { document.track(id: $0)?.name } ?? "",
+                            inSeconds: seconds(time.inMS), outSeconds: seconds(time.outMS),
+                            durationSeconds: seconds(document.documentDurationMS), trackID: track?.uuidString)
+        if time.sourceLengthMS != nil, let pieces = layer.clipPieces,
+           let first = pieces.piece(at: 0), let last = pieces.piece(at: pieces.count - 1) {
+            placed.sourceInSeconds = seconds(first.sourceInMS)
+            placed.sourceOutSeconds = seconds(last.sourceOutMS)
+        }
+        return placed
     }
 
     /// Exact, as read_document gives times, so a time handed back finds what

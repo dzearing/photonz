@@ -137,7 +137,7 @@ extension AgentTools {
             ], required: ["seconds"])),
         AgentTool(
             name: "trim",
-            description: "Keep part of a clip's recording, as dragging its ends does. Times are on the recording's own clock, 0 its first frame; on a title or shape they count from its own first frame, so toSeconds alone sets how long it lasts. The clip keeps its start; with ripple, everything after it moves up to close the gap (or along to make room). One undo step.",
+            description: "Keep part of a clip's recording, as dragging its ends does. Times are on the recording's own clock, 0 its first frame, at any speed; on a title or shape they count from its own first frame. The clip keeps its start and speed; with ripple, what follows moves up to close the gap (or along to make room). Answers with sourceInSeconds and sourceOutSeconds. One undo step.",
             inputSchema: videoSchema([
                 "document": videoDocument,
                 "clip": clipProperty,
@@ -472,25 +472,51 @@ extension PhotonzDocument {
         if clip.movie == nil, clip.startIsFree {
             return agentRetime(clipID, fromMS: keepFromMS, toMS: keepToMS, ripple: ripple)
         }
-        guard var session = ClipTrimSession(layer: clip) else { return "That layer is not a clip with time." }
-        let whole = session.wholeLengthMS
-        let from = keepFromMS ?? session.keepInMS
-        let to = keepToMS ?? session.keepOutMS
-        guard from < whole else {
+        guard var session = ClipTrimSession(layer: clip), let pieces = clip.clipPieces,
+              let first = pieces.piece(at: 0), let last = pieces.piece(at: pieces.count - 1) else {
+            return "That layer is not a clip with time."
+        }
+        // The times asked for are on the RECORDING's clock; the session runs on
+        // the timeline's, at the speed of the piece at each end. Each end is
+        // carried across on its own piece, so a clip slowed to half speed and
+        // kept from 0.5 to 2.5 s of its recording runs four seconds.
+        let whole = pieces.sourceLengthMS ?? session.wholeLengthMS
+        if let keepFromMS, keepFromMS >= whole {
             return "The recording is \(AgentContactSheet.label(ms: whole)) long; fromSeconds must be inside it."
         }
-        guard to > from else { return "That keeps nothing: toSeconds must come after fromSeconds." }
-        let cappedTo = min(to, whole)
-        guard cappedTo - from >= ClipPiece.shortestMS else { return "That keeps too little of the clip." }
+        let cappedTo = keepToMS.map { min($0, whole) }
+        if let keepFromMS, let keepToMS, keepToMS <= keepFromMS {
+            return "That keeps nothing: toSeconds must come after fromSeconds."
+        }
+        if let keepFromMS, let cappedTo, cappedTo - keepFromMS < ClipPiece.shortestMS {
+            return "That keeps too little of the clip."
+        }
+        let newIn = keepFromMS.map { from in
+            session.openedInMS + (first.offsetMS(ofSourceMS: from) ?? (from - first.sourceInMS))
+        } ?? session.openedInMS
+        let newOut = cappedTo.map { to in
+            session.openedOutMS + (last.offsetMS(ofSourceMS: to) ?? (to - last.sourceInMS)) - last.lengthMS
+        } ?? session.openedOutMS
+        guard newOut > newIn else { return "That keeps nothing: toSeconds must come after fromSeconds." }
+        guard newOut - newIn >= ClipPiece.shortestMS else { return "That keeps too little of the clip." }
         if isClipOnLockedTrack(clipID) { return "\(clip.name) is on a locked track." }
         guard ripple else {
-            session.dragIn(toMS: from)
-            session.dragOut(toMS: cappedTo)
+            // Each handle stops at the other, so the one moving towards the
+            // other's far side goes second: a two and a half second clip kept
+            // from 4.9 to 7.4 s pulled its in to 2.47 s against the old out
+            // before its out moved (2026-12-03).
+            if newIn > session.keepOutMS - ClipPiece.shortestMS {
+                session.dragOut(toMS: newOut)
+                session.dragIn(toMS: newIn)
+            } else {
+                session.dragIn(toMS: newIn)
+                session.dragOut(toMS: newOut)
+            }
             guard session.isChanged else { return "The clip already keeps exactly that." }
             return applyTrim(session) ? nil : "The clip would not take that trim."
         }
-        let inDelta = from - session.openedInMS
-        let outDelta = cappedTo - session.openedOutMS
+        let inDelta = newIn - session.openedInMS
+        let outDelta = newOut - session.openedOutMS
         guard inDelta != 0 || outDelta != 0 else { return "The clip already keeps exactly that." }
         // The back first, so the front's piece count is the one it was opened with.
         if outDelta != 0 {

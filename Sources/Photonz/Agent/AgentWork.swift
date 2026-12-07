@@ -644,6 +644,13 @@ enum AgentWork {
                 refusal = error.localizedDescription
                 return
             }
+            // A speed the clip in hand already plays at is done, not refused:
+            // the menu greys that row out, and read out to an agent as a
+            // refusal it said no clip was picked while one was (2026-11-28).
+            if call.id == .setSpeed, let percent = call.integer("percent"),
+               editor.clipSpeedInHand == percent, editor.clipPieceInHandPiece?.speedRamp == nil {
+                return
+            }
             guard editor.canRun(call) else {
                 refusal = "\(command.title) cannot run now: it needs \(command.needs)." + hint(for: call, in: editor)
                 return
