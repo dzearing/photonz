@@ -403,6 +403,17 @@ and proves each edit is one undo step and the MP4 is written: 14 of 14 on
 2026-10-19. Scenario 1, the Case 1 to 5 montage from a fresh session, is in
 `queue/audits/2026-10-19-agent-video-transcript.md`.
 
+**Each agent gets the document it made.** `new_video` and `new_picture` find
+their editor by the one-off id their window was opened with
+(`EditorWindowID.madeID`, kept on the editor as `seededFrom`), never by "the
+first new window to come up". Until 2026-12-07 several agents asking at the same
+moment were all handed whichever came up first, and worked in each other's
+films. `open_document`'s fallback for a window not yet holding its file skips
+any window made from nothing and any window holding a different file.
+`Scripts/agent-new-race-drill.mjs` sends four of each at once from four
+bridges, three rounds, and checks every answer is its asker's size and length:
+14 of 20 wrong before, 30 of 30 right after.
+
 ### Design systems (`claude-can-make-and-edit-pictures-and-videos-in`)
 
 Scenario 4 rebuilds a website's design system as a Library. Components were

@@ -992,16 +992,26 @@ final class AppCoordinator {
     /// Describe field: held for the window until it is seeded.
     ///
     /// `asIcon` is the sheet's Icon and App Icon rows, held the same way.
-    func newBlankCanvasWindow(size: CGSize, asking: String? = nil, asIcon: Bool = false) {
+    ///
+    /// Answers the window's identity, which an agent waits on to find the
+    /// editor it made (`AgentDocuments.editor(seededFrom:)`).
+    @discardableResult
+    func newBlankCanvasWindow(size: CGSize, asking: String? = nil, asIcon: Bool = false) -> EditorWindowID {
         let id = UUID()
         if let asking { AskHandoff.hold(asking, for: id) }
         if asIcon { IconCanvasHandoff.hold(id) }
-        openWindow(.blankCanvas(id, size))
+        let window = EditorWindowID.blankCanvas(id, size)
+        openWindow(window)
+        return window
     }
 
-    /// File ▸ New Video, once a size and length have been chosen.
-    func newBlankVideoWindow(size: CGSize, lengthMS: Int) {
-        openWindow(.blankVideo(UUID(), size, lengthMS))
+    /// File ▸ New Video, once a size and length have been chosen. Answers the
+    /// window's identity, as `newBlankCanvasWindow` does.
+    @discardableResult
+    func newBlankVideoWindow(size: CGSize, lengthMS: Int) -> EditorWindowID {
+        let window = EditorWindowID.blankVideo(UUID(), size, lengthMS)
+        openWindow(window)
+        return window
     }
 
     /// File ▸ New UI Design from a window already holding something: the

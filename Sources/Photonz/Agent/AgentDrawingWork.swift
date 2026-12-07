@@ -74,15 +74,10 @@ enum AgentDrawingWork {
         guard let coordinator = AgentWork.coordinator else {
             throw Failure("Photonz is still starting up. Try again in a moment.")
         }
-        let before = Set(AgentDocuments.open.compactMap(\.agentID))
         // File > New Blank Canvas, once its size has been chosen.
-        coordinator.newBlankCanvasWindow(size: BlankCanvas.normalized(size))
-        let deadline = Date().addingTimeInterval(AgentWork.openPatienceSeconds)
-        while Date() < deadline {
-            if let made = AgentDocuments.open.first(where: { !before.contains($0.agentID ?? "") && $0.document != nil }) {
-                return made
-            }
-            try await Task.sleep(for: .milliseconds(100))
+        let window = coordinator.newBlankCanvasWindow(size: BlankCanvas.normalized(size))
+        if let made = try await AgentDocuments.editor(seededFrom: window, patience: AgentWork.openPatienceSeconds) {
+            return made
         }
         throw Failure("The new picture did not open within \(Int(AgentWork.openPatienceSeconds)) seconds.")
     }

@@ -47,4 +47,17 @@ enum EditorWindowID: Hashable, Codable, Sendable {
     static func video(standardizing url: URL) -> EditorWindowID {
         .video(url.standardizedFileURL)
     }
+
+    /// The one-off id a new window is made with, nil for a window keyed by a
+    /// file. No two windows ever share one, so an agent that opened a new
+    /// window finds the editor it made by this.
+    var madeID: UUID? {
+        switch self {
+        case .fresh(let id), .clipboard(let id), .blankCanvas(let id, _), .blankVideo(let id, _, _),
+             .uiDesign(let id), .tutorial(let id, _):
+            return id
+        case .file, .video:
+            return nil
+        }
+    }
 }

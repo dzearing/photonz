@@ -50,6 +50,21 @@ enum AgentDocuments {
             : "There is no document \(id). The open ones are \(ids)."))
     }
 
+    /// The editor seeded from `window` once it holds its document, waited for
+    /// up to `patience` seconds; nil if it never came. This is how a tool that
+    /// opened a window finds the one IT opened: two agents asking for a new
+    /// video at the same moment were each handed the first new window to come
+    /// up, whoever's it was (2026-12-06; `Scripts/agent-new-race-drill.mjs`).
+    static func editor(seededFrom window: EditorWindowID, patience: Double) async throws -> EditorState? {
+        guard let id = window.madeID else { return nil }
+        let deadline = Date().addingTimeInterval(patience)
+        while Date() < deadline {
+            if let made = open.first(where: { $0.seededFrom?.madeID == id && $0.document != nil }) { return made }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        return nil
+    }
+
     /// Every file a window's document came from or was saved to.
     static func files(of editor: EditorState) -> [URL] {
         [editor.documentURL, editor.openedFileURL, editor.recordingURL, editor.sourceCaptureURL]

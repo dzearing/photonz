@@ -310,8 +310,18 @@ enum AgentWork {
         let deadline = Date().addingTimeInterval(openPatienceSeconds)
         while Date() < deadline {
             let open = AgentDocuments.open
+            // The window holding the file, or failing that a window that came
+            // up since this open was asked for and could be the file's. Never
+            // a window another tool made from nothing (a new video or picture
+            // an agent asked for at the same moment) or one holding some
+            // other file: either would hand this agent somebody else's work.
+            let resolved = url.resolvingSymlinksInPath()
             let match = open.first { AgentDocuments.files(of: $0).contains(url) }
-                ?? open.first { !before.contains($0.agentID ?? "") }
+                ?? open.first { editor in
+                    let files = AgentDocuments.files(of: editor)
+                    return !before.contains(editor.agentID ?? "") && editor.seededFrom?.madeID == nil
+                        && (files.isEmpty || files.contains { $0.resolvingSymlinksInPath() == resolved })
+                }
             if let match {
                 return .json(listing(match, front: AgentDocuments.front === match))
             }

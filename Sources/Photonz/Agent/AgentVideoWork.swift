@@ -200,15 +200,9 @@ enum AgentVideoWork {
         // a video can be and grows as each lands.
         let length = urls.isEmpty ? (spec.lengthMS ?? BlankVideo.lengthMS(seconds: BlankVideo.defaultLengthSeconds))
                                   : BlankVideo.shortestLengthMS
-        let before = Set(AgentDocuments.open.compactMap(\.agentID))
-        coordinator.newBlankVideoWindow(size: BlankVideo.normalized(size), lengthMS: length)
-        let deadline = Date().addingTimeInterval(AgentWork.openPatienceSeconds)
-        var made: EditorState?
-        while made == nil, Date() < deadline {
-            made = AgentDocuments.open.first { !before.contains($0.agentID ?? "") && $0.document != nil }
-            if made == nil { try await Task.sleep(for: .milliseconds(100)) }
-        }
-        guard let editor = made else {
+        let window = coordinator.newBlankVideoWindow(size: BlankVideo.normalized(size), lengthMS: length)
+        guard let editor = try await AgentDocuments.editor(seededFrom: window,
+                                                           patience: AgentWork.openPatienceSeconds) else {
             throw Failure("The new video did not open within \(Int(AgentWork.openPatienceSeconds)) seconds.")
         }
         var clips: [Placed] = []

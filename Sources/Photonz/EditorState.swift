@@ -3679,6 +3679,7 @@ final class EditorState {
         #endif
         captureCenter = capture
         Self.seeded.add(self)
+        seededFrom = windowID
         // An agent finds this window's document by the id it gets here.
         AgentDocuments.note(self)
         switch windowID {
@@ -3988,6 +3989,12 @@ final class EditorState {
 
     /// The short id an agent names this window's document by (`AgentDocuments`).
     @ObservationIgnored var agentID: String?
+    /// The window identity this editor was seeded from, nil for one that never
+    /// was (a file handed to the app as it starts). An agent that opened a
+    /// window finds its editor by this, never by "the first new one": two
+    /// agents opening windows at the same moment would each take whichever
+    /// came up first (`AgentDocuments.editor(seededFrom:)`).
+    @ObservationIgnored var seededFrom: EditorWindowID?
     /// True while an agent's command runs (`AgentWork.runCommand`). A command
     /// that asks a person a question first (Turn into Picture, Turn into Path)
     /// does not ask an agent: the agent's one undo step is its way back.
