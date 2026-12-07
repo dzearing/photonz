@@ -22370,3 +22370,8 @@
 {"t":"2026-12-07T14:21:19.264Z","ev":"task_resequenced","id":"the-agent-helper-exits-quietly-when-its-agent-ha","from":890,"to":940}
 {"t":"2026-12-07T14:21:26.776Z","ev":"triage","summary":"merged 1 (moving icon speed check into the text flipping one), moved 1 (3D scene controls page p2 to p1), tagged 1 (real light: video-sizzle, source user), deps 1 (reel no longer waits on the real light look bar), reset 0, groomed 4, renumbered p1 24 and p2 94; open 125 -> 124"}
 {"t":"2026-12-07T14:22:20.336Z","ev":"digest","file":"2026-12-07.md"}
+{"t":"2026-12-07T14:22:35.444Z","ev":"task_started","id":"two-agents-making-a-video-at-the-same-moment-eac","title":"Two agents making a video at the same moment each get their own document","priority":"p1-high"}
+{"t":"2026-12-07T14:46:39.483Z","ev":"task_note","id":"find-out-why-open-videos-vanished-from-the-probe"}
+{"t":"2026-12-07T14:46:39.580Z","ev":"task_walks","id":"two-agents-making-a-video-at-the-same-moment-eac","walks":[]}
+{"t":"2026-12-07T14:46:39.665Z","ev":"task_note","id":"two-agents-making-a-video-at-the-same-moment-eac"}
+{"t":"2026-12-07T14:46:48.843Z","ev":"task_done","id":"two-agents-making-a-video-at-the-same-moment-eac","from":"in_progress","note":"new_video and new_picture now find the editor seeded from the exact window they opened (EditorWindowID.madeID kept as EditorState.seededFrom), never the first new window; open_document's fallback skips made-from-nothing windows and windows holding another file. Integration test Scripts/agent-new-race-drill.mjs (4 bridges at once): 14 of 20 wrong on the old probe, 30 of 30 right after, each id the asker's size and length. Vanished-videos task re-checked: the race does not explain it, logged there. Scripts/test.sh green. Commit e63e48a28."}

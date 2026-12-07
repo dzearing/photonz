@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T22:15:38.575Z",
-  "updated": "2026-12-07T14:46:39.664Z",
+  "updated": "2026-12-07T14:46:48.842Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-06 on the probe (main 1ecf33bfe) from /Users/dzearing/git/photonz:\n  (node Scripts/mcp-call.mjs new_video '{\"seconds\":10}' > /tmp/sz2-nv1.txt &); node Scripts/mcp-call.mjs new_video '{\"seconds\":10}' > /tmp/sz2-nv2.txt\nBoth answered {\"video\":{...\"id\":\"d15\",\"title\":\"Untitled 11\"...}}, while list_documents then showed d14 (Untitled 10) AND d15 (Untitled 11): one caller was handed the other's id. Likely the tool answers with the front document (front:true) rather than the one it created. Seen in the sizzle eval the same day: builder 2 (Desmos) was answered d4, which became builder 3's 1080x1350 Coolors document; builder 2's add_clip, trim, set_speed and first make_music landed in builder 3's film and it had to delete them by hand. Builder 3 also reported new_video ignoring width/height/seconds (it got 1920x1080 30 s): not reproduced alone (new_video 1080x1350 15 s answered d13 at that size), so it was almost certainly the same race handing it another's document.",
@@ -42,8 +42,13 @@
     {
       "t": "2026-12-07T14:46:39.663Z",
       "note": "Reproduced before fixing with the new Scripts/agent-new-race-drill.mjs on the 06:04 probe: 4 agents (4 bridges) at once, 2 rounds of new_video + 2 of new_picture: 14 of 20 answers named another agent's document (round 2: all four told d8). new_picture had the same race. Cause: each call snapshotted the open documents, opened its window, then took the first NEW document to appear, whoever's. Fix: the editor keeps the EditorWindowID it was seeded from (seededFrom); newBlankVideoWindow/newBlankCanvasWindow return that id; AgentDocuments.editor(seededFrom:) waits for the editor with the same one-off UUID (EditorWindowID.madeID). open_document's fallback (a new window not yet holding the file) now skips windows made from nothing and windows holding a different file (compared with symlinks resolved). After: 3 rounds x 4 videos + 3 rounds x 4 pictures at once, 30 of 30 checks right, each id the asker's size and length in the answer and in list_documents. open_document on /tmp racing a new_video: each got its own (d28 c.png, d27 22 s video). Scripts/test.sh green. Re-checked find-out-why-open-videos-vanished-from-the-probe: the race does not explain documents leaving the open list; logged there, it stays open."
+    },
+    {
+      "t": "2026-12-07T14:46:48.840Z",
+      "note": "new_video and new_picture now find the editor seeded from the exact window they opened (EditorWindowID.madeID kept as EditorState.seededFrom), never the first new window; open_document's fallback skips made-from-nothing windows and windows holding another file. Integration test Scripts/agent-new-race-drill.mjs (4 bridges at once): 14 of 20 wrong on the old probe, 30 of 30 right after, each id the asker's size and length. Vanished-videos task re-checked: the race does not explain it, logged there. Scripts/test.sh green. Commit e63e48a28."
     }
   ],
   "walks": [],
-  "started": "2026-12-07T14:22:35.438Z"
+  "started": "2026-12-07T14:22:35.438Z",
+  "completed": "2026-12-07T14:46:48.841Z"
 }
