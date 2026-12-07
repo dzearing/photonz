@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-07T11:05:28.018Z",
+  "updated": "2026-12-07T11:50:56.436Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -216,9 +216,33 @@
     {
       "t": "2026-12-07T11:05:28.017Z",
       "note": "Slice 5: glass built and measured (ddb07e7f8): refraction, reflection and caustics in the tracer, the Glass extrusion look is real glass under a real light, walk real-light-glass-walk green, reel on the Reels page, audit 2026-12-07-real-light-glass.json. Glass item met. Still open: the blind look bar (3-5 against the photographs' 9-10), the Window kind's grainy square, the word distance field's first-draw time, turned flat layers."
+    },
+    {
+      "t": "2026-12-07T11:05:52.636Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T11:50:47.481Z",
+      "note": "Look climb 3 (df7797744): plain solids vary in shade and polish (broad blotches, mottling, polish variation fixed to the solid); paths that go through any diffuse bounce now join the smoothed bounced light, which removed the bright specks on dark glossy floors (crop of the spot floor before/after); window test room exposed for the interior so the panes blow out with bloom, less dust; spot room has side walls, a ceiling and a lamp housing. Bars (a)-(f), glass, documents, perf all pass; full Scripts/test.sh green (a perf stopwatch suite failed once, passed on rerun, not filed); walks real-light, real-light-solids, real-light-glass green."
+    },
+    {
+      "t": "2026-12-07T11:50:47.565Z",
+      "note": "Blind look ranking, 4 rounds (fresh agent each, same prompt): photos 9-10; window 5,5,5,5 (was 4-5); spot 3,3,3,2-3 (unchanged). Not within reach, item stays open. Chose to revert haze lit by the fill light over keeping it because judges called it flat grey fog, it broke the measured gap shape (inside 0.079 vs 0.075 allowed at fill 0.008) and lifted the ball's far side (17.5:1 to 13.4:1 even after revert, from the smoothing change; still above the 12 bar). Chose to keep the spot room dark over thinner haze because thinner haze failed the gap shape (77-80% vs 60%) and scored no better."
+    },
+    {
+      "t": "2026-12-07T11:50:47.652Z",
+      "note": "Every judge in every round named the set first (empty box rooms, the floating screenshot, no furniture or scale), not the light. The renderer cannot supply a place; it comes from the scene. Asked in the audit (2026-12-07-real-light-look-climb-3.json) whether the look bar should be judged on a furnished scene of real models and pictures. Pictures I opened: base/final spot and window stills, the spot floor crop before/after the speck fix, both new reel sheets, the walk's 2-spot capture."
+    },
+    {
+      "t": "2026-12-07T11:50:47.737Z",
+      "note": "Still open, so the task stays pending: (1) the look bar (window 5, spot 3 vs photos 9-10); (2) the Window kind's grainy square near the light's face on the canvas; (3) the slice-1 word distance field's first-draw time; (4) turned flat layers stand flat, a group is one card. left rough (no task, covered by (1)): lit cards blow out to flat white in the spot scene; cards' floor reflections slightly sandy."
+    },
+    {
+      "t": "2026-12-07T11:50:56.435Z",
+      "note": "Look climb 3 shipped (df7797744): surfaces vary like plaster and paint, specks on dark glossy floors gone, window room blows out with bloom; blind score window 5 (was 4-5), spot 3, photos 9-10, so the look bar is still not met. Audit 2026-12-07-real-light-look-climb-3.json asks whether to judge the bar on a furnished scene."
     }
   ],
-  "started": "2026-12-07T10:05:01.928Z",
+  "started": "2026-12-07T11:05:52.635Z",
   "walks": [
     "real-light-walk",
     "real-light-solids-walk",

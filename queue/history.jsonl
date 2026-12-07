@@ -22216,3 +22216,9 @@
 {"t":"2026-12-07T11:05:24.141Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:05:24.239Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:05:28.019Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 5: glass built and measured (ddb07e7f8): refraction, reflection and caustics in the tracer, the Glass extrusion look is real glass under a real light, walk real-light-glass-walk green, reel on the Reels page, audit 2026-12-07-real-light-glass.json. Glass item met. Still open: the blind look bar (3-5 against the photographs' 9-10), the Window kind's grainy square, the word distance field's first-draw time, turned flat layers."}
+{"t":"2026-12-07T11:05:52.641Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
+{"t":"2026-12-07T11:50:47.483Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:50:47.567Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:50:47.654Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:50:47.739Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:50:56.437Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Look climb 3 shipped (df7797744): surfaces vary like plaster and paint, specks on dark glossy floors gone, window room blows out with bloom; blind score window 5 (was 4-5), spot 3, photos 9-10, so the look bar is still not met. Audit 2026-12-07-real-light-look-climb-3.json asks whether to judge the bar on a furnished scene."}
