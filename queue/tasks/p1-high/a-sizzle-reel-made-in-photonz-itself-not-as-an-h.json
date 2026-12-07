@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 5,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-07T18:43:04.532Z",
+  "updated": "2026-12-07T18:45:12.943Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -68,6 +68,10 @@
     {
       "t": "2026-12-07T18:43:04.531Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-07T18:45:12.942Z",
+      "note": "Slice landed (daca98450): add_shot, one beat from a screenshot in one call, plus the reel-cost eval (Scripts/sizzle-cost-eval.sh, Scripts/sizzle-judge.sh) and the skill's quick path. Baseline and after measured on fresh agents: native 101 calls/7.1M tokens -> 70/5.2M (Ghoztty) and 67/4.2M (Photonz); blind judge level with the HTML kit (4.7 vs 5.0, 4.3 vs 4.3). Not reached: calls <=20, tokens <=1.95M, judge kit+1, the private third brief. Next steps in the log. Audit queue/audits/2026-12-07-sizzle-native.json."
     }
   ],
   "started": "2026-12-07T17:02:02.979Z",
