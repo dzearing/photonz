@@ -24222,3 +24222,10 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Fixed main's red CI: GitHub's virtual graphics chip has no Metal ray tracing, so meshes were dropped from lit pictures. Added a software tree walk (LitMeshBVH, per-mesh trees built once, instanced in the shader); same speed as the hardware path (1e65fd649, CI green).
 - Look climb on the light renderer: dust, haze phase, soft-shadow sampling, reflected-haze smoothing, satin clear coat (9bba17ca5). Blind score up a point; still far from the reference photographs.
 - Next: spotlight in a visible room, blown-out window daylight, glass refraction and caustics.
+
+## 2026-12-07 — real light, slice 5: glass
+
+- Glass in the light renderer (ddb07e7f8): rays reflect or bend at glass by Fresnel and Snell, and the light glass gathers is thrown by photons from each light through each glass piece, landing as bright patches in its shadow. Straight shadow rays now stop at glass; haze and dust still see a light straight through it.
+- Shadow rays march strongly rounded boxes (a glass ball had thrown a square shadow). Meshes carry transmission, so an extruded layer with the Glass look is real glass under Light > Kind (Spot, Bulb, Sun, Window).
+- Measured: an edge through a 45 degree pane moves 17.0 px against 16.4 predicted; a glass ball's patch is 5.3 times the lit floor, sits on its symmetry line and moves with the light. Glass document canvas look 19 ms at 1080p; no-glass scenes unchanged. New walk real-light-glass-walk, reel on the Reels page, audit 2026-12-07-real-light-glass.json.
+- Next on this task: the blind look bar (spot in a visible room, blown-out window daylight), the Window kind's grainy square, the word distance field speed, turned flat layers.
