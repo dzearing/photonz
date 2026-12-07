@@ -321,9 +321,13 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
 }
 
 /// How much light gets from `o` along `d` for `tMax`: nothing behind an
-/// opaque solid, tinted through a clear one.
+/// opaque solid, tinted through a clear one. Glass bends light, so a
+/// straight line through it is not the way light came: for light landing on
+/// a surface (`glassStops`), glass stops it and the photons thrown through
+/// it (`shootCaustics`) bring it; the haze, the dust and the flare still see
+/// a light straight through glass.
 inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
-                     Fields fields MESH_PARAMS) {
+                     Fields fields, bool glassStops MESH_PARAMS) {
     float3 vis = float3(1);
 #if HAS_MESH && SOFT_MESH
     if (tMax > EPS) {
@@ -353,12 +357,15 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
             if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
             continue;
         }
-        if (int(s.pos.w) == 1) {
+        // Words, and boxes rounded over enough to miss a ray their corners
+        // would stop (a ball is a box rounded all the way), are marched; a
+        // thin card's small round-over is not worth it.
+        if (int(s.pos.w) == 1 || (s.half_.w > 0.02 && s.half_.w > 0.25 * min(s.half_.x, min(s.half_.y, s.half_.z)))) {
             float t = marchSolid(s, oL, dL, t0, min(t1, tMax), fields, 40);
             if (t < 0) continue;
         }
         float tr = s.mat.z;
-        if (tr <= 0) return float3(0);
+        if (tr <= 0 || glassStops) return float3(0);
         vis *= s.color.rgb * tr;
         if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
     }
@@ -455,6 +462,55 @@ inline float pdfGGX(float3 n, float3 v, float3 l, float a) {
     return D_GGX(nh, a) * nh / (4 * vh);
 }
 
+// MARK: Glass
+
+constant float IOR = 1.5;
+
+/// How much a smooth surface between air and glass reflects, `eta` the
+/// ratio of the index the light is in to the one it would enter.
+inline float fresnelGlass(float cosi, float eta) {
+    float sin2t = eta * eta * (1 - cosi * cosi);
+    if (sin2t >= 1) return 1;
+    float cost = sqrt(1 - sin2t);
+    float rs = (eta * cosi - cost) / (eta * cosi + cost);
+    float rp = (cosi - eta * cost) / (cosi + eta * cost);
+    return 0.5 * (rs * rs + rp * rp);
+}
+
+struct GlassStep { float3 o; float3 d; bool refracted; bool entering; };
+
+/// A ray meeting glass at `p`, whose outward normal is `nOut`: reflected or
+/// bent through, as often as the surface's reflectance says (all of it
+/// reflected where it cannot leave). Frosted glass (`rough`) bends through a
+/// tilted bit of its surface. `pick`, when not negative, is the number the
+/// choice is made by, so the eye's samples can share it out evenly.
+inline GlassStep glassStep(float3 p, float3 d, float3 nOut, float rough, thread Rng &rng, float pick) {
+    GlassStep g;
+    g.entering = dot(nOut, d) < 0;
+    float3 side = g.entering ? nOut : -nOut;
+    float3 nn = side;
+    if (rough > 0.06) {
+        float3 h = sampleGGXHalf(side, rough * rough, rnd2(rng));
+        if (dot(h, -d) > 0.05) nn = h;
+    }
+    float eta = g.entering ? 1.0 / IOR : IOR;
+    float cosi = clamp(-dot(d, nn), 0.0, 1.0);
+    float3 rd = refract(d, nn, eta);
+    float F = dot(rd, rd) < 1e-8 ? 1.0 : fresnelGlass(cosi, eta);
+    if ((pick >= 0 ? pick : rnd(rng)) < F) {
+        g.d = reflect(d, nn);
+        if (dot(g.d, side) <= 0) g.d = reflect(d, side);
+        g.refracted = false;
+        g.o = p + side * 2e-3;
+    } else {
+        g.d = normalize(rd);
+        if (dot(g.d, side) >= 0) g.d = d;
+        g.refracted = true;
+        g.o = p - side * 2e-3;
+    }
+    return g;
+}
+
 inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2d<float>, 4> pics,
                          Fields fields) {
     Surface m;
@@ -521,7 +577,7 @@ inline float3 marchAir(float3 o, float3 d, float tEnd, uint steps, float jitter,
                 constant Light &l = lights[li];
                 LightSample s = sampleLight(l, p, rnd2(rng), u.background.w);
                 if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
-                float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields MESH_ARGS);
+                float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields, false MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : s.dist;
                 ls += s.li * vis * phaseHG(dot(s.wi, -d) * -1.0, g) * exp(-u.air.x * toLight);
@@ -609,20 +665,25 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         float3 L = float3(0), T = float3(1), Lb = float3(0);
         float3 alb = float3(1);
         bool sharp = true, soft = false;
-        for (uint bounce = 0; bounce <= u.quality.z; bounce++) {
+        // Glass turns a ray without using up a bounce, a few times over;
+        // inside it there is no haze.
+        uint glassLeft = 12;
+        bool inGlass = false, first = true;
+        for (uint bounce = 0; bounce <= u.quality.z; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
-            if (bounce == 0 && sIdx == 0) firstDepth = h.id != -1 ? dot(d * h.t, u.camF.xyz) : far;
+            if (first && sIdx == 0) firstDepth = h.id != -1 ? dot(d * h.t, u.camF.xyz) : far;
+            first = false;
             uint steps = bounce == 0 ? u.quality.y : max(u.quality.y / 4u, 6u);
             float3 airT = float3(1);
             float marchEnd = min(tEnd, far * 0.25);
             // The glowing air is gathered by the eye's own ray and by
             // mirror-like bounces (a glossy floor shows the beam); a diffuse
             // bounce's share of it is faint and only ever grain.
-            float3 haze = bounce == 0 || sharp
+            float3 haze = !inGlass && (bounce == 0 || sharp)
                 ? marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields MESH_ARGS)
                 : float3(0);
-            float3 add = haze + (sharp ? seenLights(o, d, tEnd, u, lights) : float3(0));
+            float3 add = haze + (sharp && !inGlass ? seenLights(o, d, tEnd, u, lights) : float3(0));
             if (bounce > 0) {
                 float m = max(add.r, max(add.g, add.b));
                 if (m > clampMax) { add *= clampMax / m; haze *= clampMax / m; }
@@ -637,7 +698,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (h.id == -1) { if (soft) Lb += T * u.background.rgb; else L += T * u.background.rgb; break; }
             float3 p = o + d * h.t;
             float3 v = -d;
-            float3 n;
+            float3 n, nOut;
             Surface m;
             float glow = 0;
             if (h.id >= 0) {
@@ -645,6 +706,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 float3 pL = toLocal(s, p);
                 float3 nL = solidNormalLocal(s, pL, fields);
                 n = normalize(dirToWorld(s, nL));
+                nOut = n;
                 if (dot(n, v) < 0) n = -n;
                 m = surfaceAt(s, pL, nL, pics, fields);
             } else {
@@ -653,11 +715,14 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 float w0 = 1 - h.bary.x - h.bary.y;
                 float3 face = normalize(float3(tri.n0.w, tri.n1.w, tri.n2.w));
                 n = normalize(tri.n0.xyz * w0 + tri.n1.xyz * h.bary.x + tri.n2.xyz * h.bary.y);
+                // Out of the solid: the corners' normal, or the face's own
+                // (wound outward) where they disagree.
+                nOut = dot(n, face) >= 0 ? n : face;
                 if (dot(face, v) < 0) face = -face;
                 if (dot(n, face) < 0) n = -n;
                 // A shading normal facing away from the eye is bent back.
                 if (dot(n, v) < 0.02) n = normalize(n + v * (0.02 - dot(n, v)));
-                m.base = tri.color.rgb; m.rough = tri.color.w; m.metal = tri.mat.x; m.coat = tri.mat.y; m.trans = 0;
+                m.base = tri.color.rgb; m.rough = tri.color.w; m.metal = tri.mat.x; m.coat = tri.mat.y; m.trans = tri.mat.w;
                 if (tri.rect.z > 0) {
                     float2 uv = tri.uv01.xy * w0 + tri.uv01.zw * h.bary.x + tri.uv2.xy * h.bary.y;
                     uv = fract(uv);
@@ -674,16 +739,29 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 break;
 #endif
             }
+            if (m.trans > 0 && glassLeft > 0 && rnd(rng) < m.trans) {
+                // Glass: reflected, or bent in or out (tinted going in).
+                glassLeft--;
+                // The eye's first meeting with glass shares reflecting and
+                // bending out evenly between a pixel's samples, so a pane is
+                // not speckled with its few reflected samples.
+                float pick = glassLeft == 11 && bounce == 0
+                    ? fract(float(pcg(gid.x * 7919u + gid.y * 104729u + 31u)) * (1.0 / 4294967296.0)
+                            + float(sIdx + u.extra.y) * 0.61803398875) : -1.0;
+                GlassStep g = glassStep(p, d, nOut, m.rough, rng, pick);
+                if (g.refracted) {
+                    if (g.entering) T *= m.base;
+                    inGlass = g.entering;
+                }
+                o = g.o;
+                d = g.d;
+                continue;
+            }
             if (bounce == 0) {
                 alb = max(m.base, float3(0.03));
                 if (sIdx == 0) firstNormal = n;
             }
             if (glow > 0) { if (soft) Lb += T * m.base * glow; else L += T * m.base * glow; }
-            if (m.trans > 0 && rnd(rng) < m.trans) {
-                T *= m.base;
-                o = p + d * 2e-3;
-                continue;
-            }
             // Light from each light, from a sample on it, through the scene.
             float3 direct = float3(0);
             for (uint li = 0; li < u.counts.y; li++) {
@@ -700,7 +778,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
                 float nl = dot(n, ls.wi);
                 if (nl <= 0) continue;
-                float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields MESH_ARGS);
+                float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
                 direct += ls.li * vis * brdf(n, v, ls.wi, m) * nl * exp(-u.air.x * toLight);
@@ -736,7 +814,9 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (bounce == 0) soft = !sharp;
             o = p + n * 2e-3;
             d = l;
+            inGlass = false;
             if (max(T.r, max(T.g, T.b)) < 1e-3) break;
+            bounce++;
         }
         total += L;
         bounced += Lb / alb;
@@ -776,7 +856,7 @@ kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
         constant Light &l = lights[li];
         LightSample s = sampleLight(l, p, float2(0.5, 0.5), u.background.w);
         if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
-        float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields MESH_ARGS);
+        float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields, false MESH_ARGS);
         // A speck shows mostly when the light behind it scatters toward the
         // eye: dust is brightest looking into the beam, faint across it.
         c += s.li * vis * (0.1 + 3.2 * phaseHG(dot(s.wi, view), max(u.air.y, 0.6)));
@@ -836,7 +916,7 @@ kernel void lensLights(device LensLight *out [[buffer(0)]],
             float3 pt = l.pos.xyz + (a * cos(phi) + b * sin(phi)) * rad;
             target = normalize(pt - cam); dist = length(pt - cam);
         }
-        float3 vis = passes(cam, target, dist - EPS, solids, u.counts.x, fields MESH_ARGS);
+        float3 vis = passes(cam, target, dist - EPS, solids, u.counts.x, fields, false MESH_ARGS);
         seen += (vis.r + vis.g + vis.b) / 3.0;
     }
     seen /= 12.0;
@@ -845,6 +925,157 @@ kernel void lensLights(device LensLight *out [[buffer(0)]],
     r.screen = float4((nx + 1) * 0.5 * W, (1 - ny) * 0.5 * H, seen * facing * onFrame, strength);
     r.color = float4(normalize(l.color.rgb + 1e-4), 0);
     out[id] = r;
+}
+
+// MARK: Light gathered by glass
+
+/// One light thrown at one glass solid: the sphere round the solid, and
+/// the light's index, how many photons, and the first photon's number.
+struct CausticJob { float4 sphere; uint4 info; };
+
+/// Photons from a light, aimed at a glass solid, bent and reflected through
+/// it, and left where they land on the first surface that is not glass:
+/// the bright patches glass throws (caustics). Each one's light is added
+/// to the pixel that surface shows, if the eye sees it there, as the light
+/// per area of that surface the pixel covers. Summed in fixed point.
+kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
+                          constant Uniforms &u [[buffer(1)]],
+                          constant Solid *solids [[buffer(2)]],
+                          constant Light *lights [[buffer(3)]],
+                          constant CausticJob *jobs [[buffer(4)]],
+                          constant uint &jobCount [[buffer(5)]],
+                          texture2d<float, access::read> depthTex [[texture(1)]],
+                          Fields fields [[texture(6)]]
+                          MESH_KERNEL,
+                          uint id [[thread_position_in_grid]]) {
+    uint j = 0;
+    for (; j < jobCount; j++) {
+        if (id >= jobs[j].info.z && id < jobs[j].info.z + jobs[j].info.y) break;
+    }
+    if (j >= jobCount) return;
+    constant CausticJob &job = jobs[j];
+    constant Light &l = lights[job.info.x];
+    // The same photons every frame, so a still patch does not shimmer.
+    Rng rng; rng.s = pcg(id * 2654435761u + 0x9E3779B9u);
+    float3 c = job.sphere.xyz;
+    float R = max(job.sphere.w, 1e-3);
+    float N = float(max(job.info.y, 1u));
+    float far = u.background.w;
+    int kind = int(l.pos.w);
+    float3 o, d, flux;
+    if (kind == 2) {
+        // The sun: parallel light over a disc as wide as the solid.
+        float3 w = l.dir.xyz;
+        float3 a = orthoA(w), b = cross(w, a);
+        float2 q = rnd2(rng), q2 = rnd2(rng);
+        float ang = l.dir.w * sqrt(q2.x), ph2 = 2 * PI * q2.y;
+        d = normalize(w + (a * cos(ph2) + b * sin(ph2)) * tan(ang));
+        float rr = R * sqrt(q.x), phi = 2 * PI * q.y;
+        o = c + (a * cos(phi) + b * sin(phi)) * rr - d * (R + far * 0.25);
+        flux = l.color.rgb * (PI * R * R) / N;
+    } else {
+        float2 q = rnd2(rng);
+        if (kind == 3) {
+            o = l.pos.xyz + l.u.xyz * ((q.x - 0.5) * 2 * l.extra.y) + l.v.xyz * ((q.y - 0.5) * 2 * l.extra.y);
+        } else {
+            float3 toC = normalize(c - l.pos.xyz);
+            float3 a = orthoA(toC), b = cross(toC, a);
+            float rad = l.dir.w * sqrt(q.x), phi = 2 * PI * q.y;
+            o = l.pos.xyz + (a * cos(phi) + b * sin(phi)) * rad;
+        }
+        // A direction inside the cone the solid's sphere fills, seen from
+        // the light; the light's strength that way over how likely it was.
+        float3 toC = c - o;
+        float dist = length(toC);
+        float3 axis = toC / max(dist, 1e-6);
+        float cosMax = dist > R ? sqrt(max(0.0, 1 - R * R / (dist * dist))) : -1.0;
+        float2 r2 = rnd2(rng);
+        float ct = 1 - r2.x * (1 - cosMax);
+        float st = sqrt(max(0.0, 1 - ct * ct)), phi = 2 * PI * r2.y;
+        d = toWorldFrame(axis, float3(st * cos(phi), st * sin(phi), ct));
+        float3 I = l.color.rgb;
+        if (kind == 0) I *= smoothstep(l.color.w, l.extra.x, dot(d, l.dir.xyz));
+        if (kind == 3) I *= max(dot(l.dir.xyz, d), 0.0);
+        flux = I * (2 * PI * (1 - cosMax)) / N;
+    }
+    if (max(flux.r, max(flux.g, flux.b)) <= 0) return;
+    int through = 0;
+    bool inside = false;
+    for (int e = 0; e < 12; e++) {
+        Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
+        if (h.id == -1) return;
+        if (!inside && kind != 2) flux *= exp(-u.air.x * h.t);
+        float3 p = o + d * h.t;
+        float3 nOut, base;
+        float trans, metal, rough;
+        if (h.id >= 0) {
+            constant Solid &s = solids[h.id];
+            float3 pL = toLocal(s, p);
+            nOut = normalize(dirToWorld(s, solidNormalLocal(s, pL, fields)));
+            base = s.color.rgb; rough = s.color.w; metal = s.mat.x;
+            trans = int(s.pos.w) == 2 ? 0.0 : s.mat.z;
+        } else {
+#if HAS_MESH
+            constant MeshTri &tri = tris[h.prim];
+            float w0 = 1 - h.bary.x - h.bary.y;
+            float3 face = normalize(float3(tri.n0.w, tri.n1.w, tri.n2.w));
+            float3 n = normalize(tri.n0.xyz * w0 + tri.n1.xyz * h.bary.x + tri.n2.xyz * h.bary.y);
+            nOut = dot(n, face) >= 0 ? n : face;
+            base = tri.color.rgb; rough = tri.color.w; metal = tri.mat.x; trans = tri.mat.w;
+#else
+            return;
+#endif
+        }
+        if (trans > 0 && rnd(rng) < trans) {
+            GlassStep g = glassStep(p, d, nOut, rough, rng, -1.0);
+            if (g.refracted) {
+                if (g.entering) flux *= base;
+                inside = g.entering;
+            }
+            o = g.o; d = g.d;
+            through++;
+            continue;
+        }
+        // Light that came straight is the trace's to draw.
+        if (through == 0) return;
+        float3 nf = dot(nOut, d) < 0 ? nOut : -nOut;
+        float3 rel = p - u.camPos.xyz;
+        if (dot(nf, rel) >= 0) return;
+        float depth = dot(rel, u.camF.xyz);
+        if (depth < 0.05) return;
+        float th = u.camPos.w, aspect = u.camF.w;
+        float W = float(u.counts.z), H = float(u.counts.w);
+        float px = (dot(rel, u.camR.xyz) / (depth * th * aspect) + 1) * 0.5 * W;
+        float py = (1 - dot(rel, u.camU.xyz) / (depth * th)) * 0.5 * H;
+        if (px < 0 || py < 0 || px >= W || py >= H) return;
+        uint2 pix = uint2(px, py);
+        float seen = depthTex.read(pix).r;
+        if (abs(seen - depth) > 0.01 * depth + 0.004) return;
+        float dist = length(rel);
+        // The patch of surface the pixel covers, tilted away from the eye.
+        float side = 2 * depth * th / H;
+        float cosv = max(abs(dot(nf, rel / dist)), 0.1);
+        float area = side * side * (depth / dist) / cosv;
+        float3 E = flux / area * (1 - metal) / PI * exp(-u.air.x * dist);
+        float m = max(E.r, max(E.g, E.b));
+        if (m > 200) E *= 200 / m;
+        uint idx = (pix.y * uint(W) + pix.x) * 3;
+        float dither = rnd(rng);
+        atomic_fetch_add_explicit(&gathered[idx], uint(E.r * 4096.0 + dither), memory_order_relaxed);
+        atomic_fetch_add_explicit(&gathered[idx + 1], uint(E.g * 4096.0 + dither), memory_order_relaxed);
+        atomic_fetch_add_explicit(&gathered[idx + 2], uint(E.b * 4096.0 + dither), memory_order_relaxed);
+        return;
+    }
+}
+
+/// The gathered photons as light per pixel, before smoothing.
+kernel void resolveCaustics(device const uint *gathered [[buffer(0)]],
+                            texture2d<float, access::write> out [[texture(0)]],
+                            uint2 gid [[thread_position_in_grid]]) {
+    uint W = out.get_width(), H = out.get_height();
+    if (gid.x >= W || gid.y >= H) return;
+    uint idx = (gid.y * W + gid.x) * 3;
+    out.write(float4(float(gathered[idx]), float(gathered[idx + 1]), float(gathered[idx + 2]), 0) / 4096.0, gid);
 }
 
 // MARK: Smoothing the bounced light

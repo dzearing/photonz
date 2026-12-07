@@ -58,7 +58,7 @@ public final class LightTransport {
     /// The same three passes built to meet meshes too, through the graphics
     /// chip's own ray tracing: made the first time a scene holds a mesh.
     private var meshPipes: (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
-                            lens: MTLComputePipelineState)?
+                            lens: MTLComputePipelineState, caustics: MTLComputePipelineState)?
     private var triedMeshPipes = false
     /// Meshes are found by walking `LitMeshBVH` in the shader, not by the
     /// graphics chip's ray tracing.
@@ -67,6 +67,8 @@ public final class LightTransport {
     private let composePipe: MTLComputePipelineState
     private let atrousPipe: MTLComputePipelineState
     private let mergePipe: MTLComputePipelineState
+    private let causticsPipe: MTLComputePipelineState
+    private let resolvePipe: MTLComputePipelineState
     /// How many passes the bounced light is smoothed by: taps 1, 2, 4 and 8
     /// pixels apart, about 60 pixels across in all.
     static let smoothingPasses = 4
@@ -93,7 +95,8 @@ public final class LightTransport {
         }
         guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
               let b = pipe("bright"), let c = pipe("compose"), let a = pipe("atrous"),
-              let mg = pipe("mergeBounced") else { return nil }
+              let mg = pipe("mergeBounced"), let cs = pipe("shootCaustics"),
+              let rs = pipe("resolveCaustics") else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
                                                             mipmapped: false)
         desc.usage = .shaderRead
@@ -109,6 +112,8 @@ public final class LightTransport {
         self.composePipe = c
         self.atrousPipe = a
         self.mergePipe = mg
+        self.causticsPipe = cs
+        self.resolvePipe = rs
         self.blank = blank
     }
 
@@ -127,6 +132,15 @@ public final class LightTransport {
         var airLo, airHi: SIMD4<Float>
     }
     struct GPUMote { var pos, info: SIMD4<Float> }
+    struct GPUCausticJob { var sphere: SIMD4<Float>; var info: SIMD4<UInt32> }
+    /// Photons thrown at each glass solid from each light, per sample the
+    /// frame is worked with, and the most for one.
+    static let photonsPerSample = 65_536
+    static let mostPhotonsPerJob = 1 << 22
+    /// How many passes the light glass gathers is smoothed by: taps 1, 2 and
+    /// 4 pixels apart, enough to take the grain out of a thin spread of
+    /// photons while a focused patch keeps its edge.
+    static let causticSmoothingPasses = 3
     struct GPUMoteOut { var screen, color: SIMD4<Float> }
     struct GPULensLight { var screen, color: SIMD4<Float> }
 
@@ -185,7 +199,7 @@ public final class LightTransport {
     /// The trace, dust and flare passes that meet meshes, or nil where the
     /// graphics chip has no ray tracing.
     private func meshPipelines() -> (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
-                                     lens: MTLComputePipelineState)? {
+                                     lens: MTLComputePipelineState, caustics: MTLComputePipelineState)? {
         if triedMeshPipes { return meshPipes }
         triedMeshPipes = true
         if !softMeshes && !device.supportsRaytracing { return nil }
@@ -198,8 +212,9 @@ public final class LightTransport {
             guard let fn = library.makeFunction(name: name) else { return nil }
             return try? device.makeComputePipelineState(function: fn)
         }
-        guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights") else { return nil }
-        meshPipes = (t, m, l)
+        guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
+              let c = pipe("shootCaustics") else { return nil }
+        meshPipes = (t, m, l, c)
         return meshPipes
     }
 
@@ -227,6 +242,7 @@ public final class LightTransport {
         let position: Vec3
         let rotation: Vec3
         let pictures: [ObjectIdentifier?]
+        let glass: [Float]
     }
     struct GPUMeshTri {
         var n0, n1, n2, uv01, uv2, rect, color, mat: SIMD4<Float>
@@ -313,7 +329,8 @@ public final class LightTransport {
             if case let .mesh(_, s) = solid.shape { size = s }
             return MeshKey(name: solid.name, triangles: mesh.triangleCount, extent: mesh.extent, size: size,
                            position: solid.position, rotation: solid.rotation,
-                           pictures: mesh.surfaces.map { $0.picture.map { ObjectIdentifier($0) } })
+                           pictures: mesh.surfaces.map { $0.picture.map { ObjectIdentifier($0) } },
+                           glass: mesh.surfaces.map(\.transmission))
         }
         if let last = lastMeshWorld, last.key == key { return last }
         guard let placePipe else { return nil }
@@ -342,7 +359,8 @@ public final class LightTransport {
             for (j, surface) in mesh.surfaces.enumerated() {
                 surfaces.append(atlas?.rects["\(i)#\(j)"] ?? .zero)
                 surfaces.append(SIMD4(surface.color.x, surface.color.y, surface.color.z, surface.roughness))
-                surfaces.append(SIMD4(surface.metalness, surface.clearcoat, surface.emission, 0))
+                surfaces.append(SIMD4(surface.metalness, surface.clearcoat, surface.emission,
+                                      min(max(surface.transmission, 0), 1)))
             }
             places.append((local, GPUPlace(r0: Self.v4(r0), r1: Self.v4(r1), r2: Self.v4(r2),
                                            pos: Self.v4(solid.position, Double(scale)),
@@ -690,6 +708,7 @@ public final class LightTransport {
         let trace = world == nil ? tracePipe : (meshPipes?.trace ?? tracePipe)
         let motesP = world == nil ? motesPipe : (meshPipes?.motes ?? motesPipe)
         let lensP = world == nil ? lensPipe : (meshPipes?.lens ?? lensPipe)
+        let causticsP = world == nil ? causticsPipe : (meshPipes?.caustics ?? causticsPipe)
         func bindMeshes(_ enc: MTLComputeCommandEncoder) {
             guard let world else { return }
             if let accel = world.accel {
@@ -745,6 +764,22 @@ public final class LightTransport {
                 color: SIMD4(base.x, base.y, base.z, Float(m.roughness)),
                 mat: SIMD4(Float(m.metalness), Float(m.clearcoat), Float(m.transmission), Float(pictureIndex)),
                 extra: SIMD4(Float(fieldIndex), 0, 0, 0), uv: uv))
+        }
+
+        // What glass there is for the photons to be thrown at: a sphere
+        // round each glass solid and each mesh with a glass surface.
+        var glassSpheres: [SIMD4<Float>] = solids.compactMap { s in
+            guard s.mat.z > 0, s.pos.w != 2 else { return nil }
+            return SIMD4(s.pos.x, s.pos.y, s.pos.z, simd_length(SIMD3(s.half.x, s.half.y, s.half.z)))
+        }
+        if world != nil {
+            for (solid, mesh) in meshSolids where mesh.surfaces.contains(where: { $0.transmission > 0 }) {
+                guard case let .mesh(_, size) = solid.shape else { continue }
+                let scale = Self.meshScale(extent: mesh.extent, size: size)
+                let reach = Double(simd_length(mesh.extent)) / 2 * scale
+                guard reach > 0 else { continue }
+                glassSpheres.append(Self.v4(solid.position, reach))
+            }
         }
 
         var lights: [GPULight] = []
@@ -916,6 +951,66 @@ public final class LightTransport {
             let (mg, mper) = groups(mergePipe, W, H)
             smooth.dispatchThreadgroups(mg, threadsPerThreadgroup: mper)
             smooth.endEncoding()
+        }
+        // Light gathered by glass: photons thrown at each glass solid from
+        // each light, summed where they land, smoothed along the surfaces
+        // like the bounced light (reusing its textures), and added.
+        var jobs: [GPUCausticJob] = []
+        var photonTotal = 0
+        let perJob = min(max(quality.samples, 1) * Self.photonsPerSample, Self.mostPhotonsPerJob)
+        for (li, _) in lights.enumerated() {
+            for sphere in glassSpheres {
+                jobs.append(GPUCausticJob(sphere: sphere,
+                                          info: SIMD4(UInt32(li), UInt32(perJob), UInt32(photonTotal), 0)))
+                photonTotal += perJob
+            }
+        }
+        if !jobs.isEmpty, let jobBuf = buffer(jobs),
+           let gathered = device.makeBuffer(length: W * H * 3 * 4, options: .storageModePrivate),
+           let blit = cb.makeBlitCommandEncoder() {
+            blit.fill(buffer: gathered, range: 0..<gathered.length, value: 0)
+            blit.endEncoding()
+            if let shoot = cb.makeComputeCommandEncoder() {
+                var jobCount = UInt32(jobs.count)
+                shoot.setComputePipelineState(causticsP)
+                bindMeshes(shoot)
+                shoot.setBuffer(gathered, offset: 0, index: 0)
+                shoot.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
+                shoot.setBuffer(solidBuf, offset: 0, index: 2)
+                shoot.setBuffer(lightBuf, offset: 0, index: 3)
+                shoot.setBuffer(jobBuf, offset: 0, index: 4)
+                shoot.setBytes(&jobCount, length: 4, index: 5)
+                shoot.setTexture(depth, index: 1)
+                shoot.setTextures(fieldArray, range: 6..<11)
+                let per = MTLSize(width: causticsP.threadExecutionWidth, height: 1, depth: 1)
+                shoot.dispatchThreadgroups(MTLSize(width: (photonTotal + per.width - 1) / per.width, height: 1,
+                                                   depth: 1), threadsPerThreadgroup: per)
+                shoot.setComputePipelineState(resolvePipe)
+                shoot.setBuffer(gathered, offset: 0, index: 0)
+                shoot.setTexture(bounced, index: 0)
+                let (rg, rper) = groups(resolvePipe, W, H)
+                shoot.dispatchThreadgroups(rg, threadsPerThreadgroup: rper)
+                var src = bounced, dst = bouncedPass
+                for i in 0..<Self.causticSmoothingPasses {
+                    var step = Int32(1 << i)
+                    shoot.setComputePipelineState(atrousPipe)
+                    shoot.setTexture(src, index: 0)
+                    shoot.setTexture(dst, index: 1)
+                    shoot.setTexture(normals, index: 2)
+                    shoot.setTexture(depth, index: 3)
+                    shoot.setBytes(&step, length: 4, index: 0)
+                    let (ag, aper) = groups(atrousPipe, W, H)
+                    shoot.dispatchThreadgroups(ag, threadsPerThreadgroup: aper)
+                    swap(&src, &dst)
+                }
+                shoot.setComputePipelineState(mergePipe)
+                shoot.setTexture(accum, index: 0)
+                shoot.setTexture(src, index: 1)
+                shoot.setTexture(albedo, index: 2)
+                let (mg, mper) = groups(mergePipe, W, H)
+                shoot.dispatchThreadgroups(mg, threadsPerThreadgroup: mper)
+                shoot.endEncoding()
+            }
         }
         guard let enc = cb.makeComputeCommandEncoder() else { return nil }
         if !motes.isEmpty {

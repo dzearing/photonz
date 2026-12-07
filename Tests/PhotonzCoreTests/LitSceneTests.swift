@@ -142,6 +142,42 @@ struct LitSceneTests {
         #expect(LitMaterial(colorHex: "#FFFFFF", roughness: 0).bounded.roughness == LitMaterial.smoothest)
     }
 
+    // MARK: Glass
+
+    @Test func lightBendsIntoGlassBySnellsLaw() throws {
+        // 30 degrees in air bends to asin(sin 30 / 1.5) = 19.47 degrees in glass.
+        let inside = try #require(LitGlass.refract(Vec3(sin(.pi / 6), -cos(.pi / 6), 0), normal: Vec3(0, 1, 0),
+                                                   from: 1, into: LitGlass.ior))
+        let angle = asin(inside.x) * 180 / .pi
+        #expect(abs(angle - 19.4712) < 1e-3, "bent to \(angle) degrees")
+        #expect(inside.y < 0)
+        // Leaving at a steep angle, glass reflects it all back in.
+        #expect(LitGlass.refract(Vec3(sin(1.0), -cos(1.0), 0), normal: Vec3(0, 1, 0), from: LitGlass.ior, into: 1) == nil)
+    }
+
+    @Test func aTiltedPaneShiftsWhatIsBehindItSideways() {
+        // Square on, nothing shifts; tilted, the shift grows with the tilt
+        // and the thickness: t sin i (1 - cos i / sqrt(n^2 - sin^2 i)).
+        #expect(LitGlass.sidewaysShift(thickness: 0.3, tiltDegrees: 0) == 0)
+        let shift = LitGlass.sidewaysShift(thickness: 0.3, tiltDegrees: 45)
+        #expect(abs(shift - 0.0987) < 5e-4, "shifted \(shift) m")
+        #expect(LitGlass.sidewaysShift(thickness: 0.6, tiltDegrees: 45) > shift * 1.99)
+        #expect(LitGlass.sidewaysShift(thickness: 0.3, tiltDegrees: 60) > shift)
+    }
+
+    @Test func glassReflectsMoreAtAGlance() {
+        let squareOn = LitGlass.reflectance(cosine: 1, from: 1, into: LitGlass.ior)
+        #expect(abs(squareOn - 0.04) < 1e-3)
+        #expect(LitGlass.reflectance(cosine: 0.1, from: 1, into: LitGlass.ior) > 0.4)
+        #expect(LitGlass.reflectance(cosine: 0.3, from: LitGlass.ior, into: 1) == 1)
+    }
+
+    @Test func aMaterialIsGlassOnlyWhenLightPassesThroughIt() {
+        #expect(LitMaterial.glass().transmission == 1)
+        #expect(LitMaterial.glass().isGlass)
+        #expect(!LitMaterial(colorHex: "#FFFFFF").isGlass)
+    }
+
     // MARK: Motes
 
     @Test func motesAreTheSameForTheSameMomentAndDrift() {

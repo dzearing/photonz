@@ -56,6 +56,11 @@ struct LightTransportDumpTests {
         save(RealLightDocumentTests.document(piece: nil, haze: 1), "bare-haze-1")
         save(RealLightDocumentTests.document(piece: nil, haze: 0), "bare-haze-0")
         save(RealLightDocumentTests.document(kind: nil), "card-painted")
+        let started = CFAbsoluteTimeGetCurrent()
+        save(RealLightSolidDocumentTests.glassWords(.glass), "glass-words-quick", finished: false)
+        print(String(format: "[light] glass words, canvas look: %.0f ms (first, with the mesh built)",
+                     (CFAbsoluteTimeGetCurrent() - started) * 1000))
+        save(RealLightSolidDocumentTests.glassWords(.glass), "glass-words")
         for kind in LitLight.Kind.allCases {
             save(RealLightDocumentTests.layout(kind: kind), "layout-\(kind.rawValue)")
         }
@@ -72,6 +77,11 @@ struct LightTransportDumpTests {
             ("bevel", LitStudio.bevelScene(bulbX: Double(ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_BULB"] ?? "") ?? -0.6)),
             ("word", LitStudio.wordScene(bulbX: -0.8)),
             ("window", LitStudio.windowScene(sunFrom: Vec3(-0.78, 0.2, 0.6))),
+            ("pane", LitStudio.paneScene()),
+            ("pane-flat", LitStudio.paneScene(tilt: 0)),
+            ("ball", LitStudio.ballScene()),
+            ("ball-near", LitStudio.ballScene(lightX: -1.6)),
+            ("glass", LitStudio.glassScene(lightX: -2.0)),
         ]
         if let only = Self.only { shots = shots.filter { $0.0 == only } }
         var pictures: [String: CGImage] = [:]
@@ -104,6 +114,10 @@ struct LightTransportDumpTests {
             ("bulb-word", { i in
                 let t = Self.ease(Double(i) / Double(frames - 1))
                 return LitStudio.wordScene(bulbX: -2.4 + 4.8 * t, seconds: Double(i) / fps)
+            }),
+            ("glass-sweep", { i in
+                let t = Self.ease(Double(i) / Double(frames - 1))
+                return LitStudio.glassScene(lightX: -2.6 + 1.5 * t, lightZ: 1.1 - 0.9 * t, seconds: Double(i) / fps)
             }),
             ("window-sun", { i in
                 let t = Self.ease(Double(i) / Double(frames - 1))

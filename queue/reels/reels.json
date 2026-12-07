@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-07-real-light-a-spotlight-sweeping-past-a-glass-ball-and-a-glas.mp4",
+    "title": "Real light: a spotlight sweeping past a glass ball and a glass block",
+    "added": "2026-12-07T10:36:04.669Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main + glass slice (uncommitted), renderer test scenes, 1280x720, 32 samples",
+    "kind": "after",
+    "notes": "Watch the bright patch in the ball's shadow follow the light, and the lit window in the block's shadow; the post seen through glass bends in the stills"
+  },
+  {
     "file": "2026-12-07-real-light-a-bulb-past-a-bevelled-gold-word-look-climb-2026-.mp4",
     "title": "Real light: a bulb past a bevelled gold word (look climb 2026-12-07)",
     "added": "2026-12-07T10:03:19.608Z",

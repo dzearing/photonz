@@ -289,6 +289,62 @@ public struct LitMaterial: Hashable, Codable, Sendable {
     }
 
     public var rgb: Vec3 { LitColor.rgb(colorHex) }
+
+    /// Clear glass, faintly tinted: light bends through it and is thrown
+    /// on in bright patches where it gathers.
+    public static func glass(colorHex: String = "#F4F8FA", roughness: Double = smoothest) -> LitMaterial {
+        LitMaterial(colorHex: colorHex, roughness: roughness, transmission: 1)
+    }
+
+    /// Whether any light passes through it.
+    public var isGlass: Bool { bounded.transmission > 0 }
+}
+
+// MARK: Glass
+
+/// How light bends at glass, the way the renderer works it: what a test
+/// predicts a picture against.
+public enum LitGlass {
+    /// Window and bottle glass.
+    public static let ior = 1.5
+
+    /// The way a ray goes on after crossing from a medium of index `from`
+    /// into one of index `into` through a surface facing `normal` (either
+    /// side), or nil when it cannot cross and is all reflected.
+    public static func refract(_ direction: Vec3, normal: Vec3, from: Double, into: Double) -> Vec3? {
+        let d = direction.normalized
+        var n = normal.normalized
+        var cosi = -d.dot(n)
+        if cosi < 0 { n = -n; cosi = -cosi }
+        let eta = from / into
+        let k = 1 - eta * eta * (1 - cosi * cosi)
+        guard k >= 0 else { return nil }
+        return (d * eta + n * (eta * cosi - k.squareRoot())).normalized
+    }
+
+    /// How much light a smooth surface between the two media reflects at
+    /// `cosine` (of the angle from its normal), the rest going through:
+    /// 1 when none can cross.
+    public static func reflectance(cosine: Double, from: Double, into: Double) -> Double {
+        let ci = min(max(abs(cosine), 0), 1)
+        let eta = from / into
+        let sin2t = eta * eta * (1 - ci * ci)
+        guard sin2t < 1 else { return 1 }
+        let ct = (1 - sin2t).squareRoot()
+        let rs = (eta * ci - ct) / (eta * ci + ct)
+        let rp = (ci - eta * ct) / (ci + eta * ct)
+        return (rs * rs + rp * rp) / 2
+    }
+
+    /// How far sideways a pane `thickness` thick, tilted `tiltDegrees` from
+    /// square on to the eye, moves what is seen through it: the ray leaves
+    /// parallel to how it came, shifted.
+    public static func sidewaysShift(thickness: Double, tiltDegrees: Double, ior: Double = ior) -> Double {
+        let i = tiltDegrees * .pi / 180
+        let s = sin(i)
+        guard abs(s) > 0 else { return 0 }
+        return thickness * s * (1 - cos(i) / (ior * ior - s * s).squareRoot())
+    }
 }
 
 /// One piece of the scene as a real object.

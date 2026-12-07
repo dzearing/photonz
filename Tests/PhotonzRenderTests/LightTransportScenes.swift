@@ -152,4 +152,66 @@ enum LitStudio {
             lens: LitLens(bloom: 0.3, flare: 0.25, exposure: 1.4),
             backgroundHex: "#BFD8FF", backgroundIntensity: 0.9, ambient: 0.035, seconds: seconds)
     }
+
+    // MARK: Glass
+
+    /// A dark post standing against a pale wall, and a thick pane of glass
+    /// tilted in front of its lower half: the post's straight edge seen
+    /// through the pane is shifted sideways.
+    static let paneTilt = 45.0
+    static let paneThickness = 0.3
+    static let paneCamera = LitCamera(position: Vec3(0, 1, 5), target: Vec3(0, 1, 0), fieldOfView: 30)
+    static let postHalfWidth = 0.15
+    static func paneScene(tilt: Double = paneTilt) -> LitScene {
+        let pale = LitMaterial(colorHex: "#E2DDD4", roughness: 0.95)
+        let dark = LitMaterial(colorHex: "#26221E", roughness: 0.9)
+        return LitScene(
+            camera: paneCamera,
+            lights: [.omni(at: Vec3(0, 3.4, 0.4), colorHex: "#FFFFFF", intensity: 30, size: 0.2)],
+            solids: [.box(size: Vec3(14, 0.1, 14), at: Vec3(0, -0.05, 0), material: floorMatte, name: "Floor"),
+                     .box(size: Vec3(14, 7, 0.1), at: Vec3(0, 3.5, -1.2), material: pale, name: "Wall"),
+                     .box(size: Vec3(postHalfWidth * 2, 2.6, 0.1), at: Vec3(0, 1.3, -1.1), material: dark,
+                          name: "Post"),
+                     .box(size: Vec3(1.4, 0.7, paneThickness), at: Vec3(0, 0.6, 1.6),
+                          rotation: Vec3(0, tilt, 0), material: .glass(), name: "Pane")],
+            air: LitAir(density: 0, dust: 0), lens: LitLens(bloom: 0, flare: 0), ambient: 0.05)
+    }
+
+    /// A glass ball on a pale floor, a small spotlight low on its left: the
+    /// light it gathers lands as a bright patch in its shadow, down the line
+    /// from the light through its middle.
+    static let ballRadius = 0.3
+    static let ballCentre = Vec3(0, 0.3, 0)
+    static let ballCamera = LitCamera(position: Vec3(0.6, 2.6, 3.2), target: Vec3(0.45, 0.1, -0.1), fieldOfView: 38)
+    static func ballLight(x: Double) -> LitLight {
+        .spot(at: Vec3(x, 1.3, 0.6), aimedAt: ballCentre, coneAngle: 50, softEdge: 0.3, colorHex: "#FFF4E6",
+              intensity: 24, size: 0.02)
+    }
+    static func ballScene(lightX: Double = -2.2, density: Double = 0, dust: Double = 0,
+                          seconds: Double = 0) -> LitScene {
+        let pale = LitMaterial(colorHex: "#B9B2A8", roughness: 1)
+        return LitScene(
+            camera: ballCamera, lights: [ballLight(x: lightX)],
+            solids: [.box(size: Vec3(14, 0.1, 14), at: Vec3(0, -0.05, 0), material: pale, name: "Floor"),
+                     .box(size: Vec3(14, 7, 0.1), at: Vec3(0, 3.5, -2.5), material: wall, name: "Wall"),
+                     .box(size: Vec3(ballRadius * 2, ballRadius * 2, ballRadius * 2), at: ballCentre,
+                          bevel: ballRadius, material: .glass(), name: "Ball")],
+            air: LitAir(density: density, dust: dust), lens: LitLens(bloom: 0, flare: 0), ambient: 0.01,
+            seconds: seconds)
+    }
+
+    /// The glass reel's set: the ball and a bevelled glass block on a pale
+    /// floor, a spot low on the left through dusty air.
+    static func glassScene(lightX: Double, lightZ: Double = 0.6, seconds: Double = 0) -> LitScene {
+        var scene = ballScene(lightX: lightX, density: 0.1, dust: 0.45, seconds: seconds)
+        scene.lights = [.spot(at: Vec3(lightX, 1.4, lightZ), aimedAt: Vec3(0.3, 0.25, -0.3), coneAngle: 56,
+                              softEdge: 0.35, colorHex: "#FFF1DC", intensity: 30, size: 0.02)]
+        scene.solids.append(.box(size: Vec3(0.46, 0.46, 0.46), at: Vec3(0.75, 0.23, -0.75), bevel: 0.04,
+                                 rotation: Vec3(0, 32, 0), material: .glass(colorHex: "#EAF4F8"), name: "Block"))
+        scene.camera = LitCamera(position: Vec3(0.9, 2.3, 3.4), target: Vec3(0.55, 0.15, -0.4), fieldOfView: 42)
+        scene.air.room = LitBounds(min: Vec3(-6, 0, -2.45), max: Vec3(6, 3.5, 4))
+        scene.lens = LitLens(bloom: 0.35, flare: 0.3, exposure: 0.4)
+        scene.ambient = 0.012
+        return scene
+    }
 }

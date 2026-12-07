@@ -96,4 +96,24 @@ struct LightTransportPerfTests {
         print(String(format: "[light] document with a model and an extruded word, quick look 1080p: median %.1f ms",
                      median))
     }
+
+    /// Glass words under a spot, as the canvas draws them while the light
+    /// is turned: the trace plus the photons thrown through the glass for
+    /// the light it gathers in its shadow.
+    @Test func aDocumentWithGlassWordsStaysInsideItsBudget() throws {
+        let store = ImageStore()
+        var document = RealLightSolidDocumentTests.glassWords(.glass)
+        document.canvasSize = Self.hd
+        let renderer = DocumentRenderer()
+        _ = renderer.render(document, store: store)
+        var round = 0.0, failed = false
+        let median = MachineSpeed.checkInterleaved("Real light document with glass, 1080p", baselineMS: 75,
+                                                   yardstick: .pixelPush, rounds: 7) {
+            round += 1
+            document.light?.angle = 210 + round
+            if renderer.render(document, store: store) == nil { failed = true }
+        }
+        #expect(!failed)
+        print(String(format: "[light] document with glass words, quick look 1080p: median %.1f ms", median))
+    }
 }

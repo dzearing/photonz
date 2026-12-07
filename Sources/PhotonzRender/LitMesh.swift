@@ -23,15 +23,18 @@ public struct LitMesh: @unchecked Sendable {
         public var emission: Float
         /// The picture on it, if any, wrapped by its texture places.
         public var picture: CGImage?
+        /// How much light passes through it, bending, as through glass.
+        public var transmission: Float
 
         public init(color: SIMD3<Float>, roughness: Float = 0.5, metalness: Float = 0, clearcoat: Float = 0,
-                    emission: Float = 0, picture: CGImage? = nil) {
+                    emission: Float = 0, picture: CGImage? = nil, transmission: Float = 0) {
             self.color = color
             self.roughness = roughness
             self.metalness = metalness
             self.clearcoat = clearcoat
             self.emission = emission
             self.picture = picture
+            self.transmission = transmission
         }
     }
 

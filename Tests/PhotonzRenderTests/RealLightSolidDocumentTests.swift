@@ -61,6 +61,57 @@ struct RealLightSolidDocumentTests {
         #expect(shot.mean(CGPoint(x: 480, y: 270), radius: 30) > 0.01)
     }
 
+    /// "Lit" in front of a pale wall under a spot, extruded with `finish`
+    /// (nil: no words at all).
+    static func glassWords(_ finish: ExtrusionFinish?) -> PhotonzDocument {
+        var words = Layer(name: "Words", content: .text(TextContent(string: "Lit", fontSize: 150,
+                                                                   colorHex: "#F4F6F8")),
+                          frame: CGRect(x: 300, y: 160, width: 320, height: 180))
+        if let finish { words.extrusion = Extrusion(depth: 60, bevel: 8, finish: finish, edge: .round) }
+        var d = RealLightDocumentTests.document(kind: .spot, angle: 210, altitude: 40, piece: words, haze: 0)
+        d.light?.softness = 0.05
+        if finish == nil { d.layers.removeAll { $0.name == "Words" } }
+        return d
+    }
+
+    /// A Glass block is real glass under a real light: its surfaces let
+    /// light through, and where a Gloss block of the same words leaves a
+    /// dark shadow, the glass one's shadow is lit by the light it gathers.
+    @Test func aGlassBlockLetsTheLightThroughIntoItsShadow() throws {
+        let store = ImageStore()
+        func document(_ finish: ExtrusionFinish?) -> PhotonzDocument { Self.glassWords(finish) }
+        let glass = document(.glass)
+        let layer = try #require(glass.layers.first { $0.name == "Words" })
+        let mesh = try #require(DocumentRenderer(forStills: true).litMesh(for: layer, in: glass, store: store))
+        #expect(mesh.surfaces.allSatisfy { $0.transmission == 1 })
+        let bare = try Self.shot(document(nil), store: store)
+        let gloss = try Self.shot(document(.gloss), store: store)
+        let lit = try Self.shot(glass, store: store)
+        if ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_DUMP"] != nil {
+            for (name, d) in [("bare", document(nil)), ("gloss", document(.gloss)), ("glass", glass)] {
+                if let image = DocumentRenderer(forStills: true).render(d, store: store) {
+                    LightTransportDumpTests.write(image, "doc-glass-\(name).png")
+                }
+            }
+        }
+        // On 2026-12-07 the glass shadow read 0.275 against Gloss 0.167.
+        // The shadow: where the Gloss block darkens the wall to under half
+        // of what it is with no block, away from the block itself.
+        let frame = CGRect(x: 290, y: 150, width: 340, height: 200)
+        var g = 0.0, c = 0.0, n = 0
+        for y in stride(from: 0, to: bare.height, by: 2) {
+            for x in stride(from: 0, to: bare.width, by: 2) where !frame.contains(CGPoint(x: x, y: y)) {
+                let i = y * bare.width + x
+                guard bare.linear[i] > 0.02, gloss.linear[i] < bare.linear[i] * 0.5 else { continue }
+                g += Double(gloss.linear[i]); c += Double(lit.linear[i]); n += 1
+            }
+        }
+        try #require(n > 200, "the Gloss block threw almost no shadow (\(n) pixels)")
+        print(String(format: "[real light solid] glass words: shadow %d px, Gloss %.4f, Glass %.4f",
+                     n, g / Double(n), c / Double(n)))
+        #expect(c > g * 1.4, "the glass block's shadow \(c / Double(n)) is not lit against Gloss's \(g / Double(n))")
+    }
+
     /// The ball's side toward the light is lit and its far side is in its
     /// own shade, darker by far than a card of its picture could be (the
     /// card is lit all over and its picture's shading is the studio's). On

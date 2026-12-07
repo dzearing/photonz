@@ -1,0 +1,124 @@
+{
+  "out": "/tmp/photonz-playtest/real-light-glass-walk",
+  "seed": "Glass under real light, at Next defaults with no flag changed (task real-light-a-scene-rendered-by-modelled-light-wi, glass slice). A pale set and a headline extruded with the Glass look. Under the painted Global light it is smoked glass; with Kind Spot it is real glass: the set seen through the letters is bent, and the letters shadow is lit by the light they gather. Angle 150 swings the light and the lit patches move with it.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1920,
+      "canvasHeight": 1080,
+      "width": 1440,
+      "height": 920
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#B9B1A6\", \"name\": \"Set\"}"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_text",
+      "arguments": "{\"text\": \"Glass\", \"x\": 560, \"y\": 330, \"fontSize\": 300, \"weight\": \"bold\", \"color\": \"#F2F6F8\", \"name\": \"Headline\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "extrude",
+      "arguments": "{\"layer\": \"$picked\", \"look\": \"glass\", \"depth\": 90, \"bevel\": 10, \"edge\": \"round\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "action",
+      "action": "selectCanvas"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "reveal",
+      "control": "Light section"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"on\": true}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "1-painted",
+      "note": "the Glass headline under the painted Global light: smoked glass, drawn opaque"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-painted"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"on\": true, \"kind\": \"spot\", \"angle\": 210, \"altitude\": 40, \"haze\": 0}"
+    },
+    {
+      "do": "wait",
+      "seconds": 5.0
+    },
+    {
+      "do": "expect",
+      "field": "Light Kind",
+      "reads": "Spot"
+    },
+    {
+      "do": "describe",
+      "stage": "2-spot",
+      "note": "Kind Spot: the Glass headline is real glass. Its shadow on the set is lit through the letters with bright patches the glass gathers, and the set seen through the letters is bent"
+    },
+    {
+      "do": "panel",
+      "stage": "2-spot"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-spot"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"angle\": 150}"
+    },
+    {
+      "do": "wait",
+      "seconds": 3.0
+    },
+    {
+      "do": "describe",
+      "stage": "3-angle",
+      "note": "Angle 150: the light swings to the other side and the lit patches in the shadow move with it"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-angle"
+    }
+  ]
+}

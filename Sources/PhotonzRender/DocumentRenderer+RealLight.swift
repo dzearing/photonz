@@ -156,7 +156,7 @@ extension DocumentRenderer {
         let scale = contentScale > 0 && contentScale.isFinite ? contentScale : 1
         let box = CGSize(width: layer.frame.width / scale, height: layer.frame.height / scale)
         let (flat, stamp) = Self.flatSolid(extrusion, layer: layer, boxInPoints: box, contentScale: scale)
-        return RealLightMemo.shared.mesh(for: .solid(layer.id, stamp)) {
+        let made = RealLightMemo.shared.mesh(for: .solid(layer.id, stamp)) {
             guard let shape = Self.buildSolid(flat, extrusion: extrusion, boxInPoints: box, stamp: stamp,
                                               store: store),
                   let node = shape.node() else { return nil }
@@ -165,6 +165,12 @@ extension DocumentRenderer {
             return LitMesh.make(from: root, box: SIMD3(Float(box.width), Float(box.height),
                                                        Float(max(extrusion.depth, 0))))
         }
+        // A Glass block is real glass under a real light: it bends what is
+        // seen through it and gathers light into bright patches, tinted by
+        // its colour. (The painted look draws it as smoked glass, opaque.)
+        guard var mesh = made, extrusion.finish == .glass else { return made }
+        for i in mesh.surfaces.indices { mesh.surfaces[i].transmission = 1 }
+        return mesh
     }
 }
 

@@ -1,0 +1,60 @@
+{
+  "feature": "Real light: glass that bends light and gathers it",
+  "epic": "",
+  "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+  "summary": "Under a real light (Light > Kind Spot, Bulb, Sun or Window), a block extruded with the Glass look is now real glass: what you see through it is bent, it reflects at a glance, and the light it gathers lands as bright patches inside its shadow that move when the light moves.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured by the renderer's own tests (LightTransportGlassTests, RealLightSolidDocumentTests) and the walk real-light-glass-walk, which reaches it with no flags.",
+  "switched": {},
+  "try": [
+    {
+      "do": "File > New > Image, then add a pale rectangle that fills the canvas."
+    },
+    {
+      "do": "Type a word with the Text tool (T), then extrude it with the Glass look from the 3D section."
+    },
+    {
+      "do": "Click an empty part of the canvas, open the Light section and switch Light on: the word is smoked glass, as before."
+    },
+    {
+      "do": "Set Kind to Spot.",
+      "shot": "2026-12-07-real-light-glass-walk-2-spot-sc.png"
+    },
+    {
+      "do": "Look at the word's shadow: it is lit through the letters, brightest where the glass gathers the light."
+    },
+    {
+      "do": "Change Angle to 150 and watch the shadow and its bright patches swing with the light.",
+      "shot": "2026-12-07-real-light-glass-walk-3-angle-sc.png"
+    },
+    {
+      "do": "Watch the reel 'Real light: a spotlight sweeping past a glass ball and a glass block' on the Reels page.",
+      "shot": "2026-12-07-real-light-glass-sweep-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Does the Glass word under a Spot read as glass you could pick up, rather than grey plastic?",
+    "Do the bright patches inside the glass ball's shadow in the reel look like the ones a glass of water throws on a table?",
+    "Is the lit shadow of the glass word clean enough on the canvas, or still too grainy while you work?",
+    "Should the Glass look stay smoked and opaque under the painted Global light, or should it look like glass there too?"
+  ],
+  "measured": [
+    "A straight edge seen through a 0.3 m pane tilted 45 degrees moves 17.0, 16.9 and 17.1 px at three heights; Snell's law predicts 16.4 px (within 4 per cent), and the edge stays straight (spread 0.2 px). Square on, it does not move.",
+    "A glass ball under a spot throws a patch 5.3 times brighter than the lit floor beside its shadow (3.0 times with the light nearer, where the floor itself is brighter). The patch's middle lies 4 to 6 mm off the line the light and ball share, as symmetry demands, and moves 0.12 m on the floor when the light moves 0.6 m. A stone ball in the same place leaves that spot dark (0.0016).",
+    "Glass words in a document: the wall in their shadow reads 0.29 against 0.17 for the same words in Gloss.",
+    "Speed: a glass document's canvas look at 1080p, median 19 ms. Scenes with no glass are unchanged (preview 42.4 ms against 42.0 ms on the same machine without this change). Export of the glass reel's scene at 1280x720 and 48 samples: 467 ms a frame."
+  ],
+  "engine": "Glass is built in the same Metal path tracer: at a glass surface the ray is reflected or bent by Fresnel and Snell (index 1.5), tinted as it enters, with frosted glass bending through a tilted bit of surface. Straight shadow rays stop at glass, and the light that comes through is carried by photons thrown from each light at each glass piece, bent through it and left where they land, then smoothed along the surface. SceneKit and RealityKit draw glass by blending, which neither bends what is behind nor throws a patch.",
+  "rough": [
+    "The haze and the dust still see a light straight through glass: a beam in dusty air does not bend or focus behind a glass piece, only the surfaces it lands on do. Left in the task log; it is part of the open look item on this task.",
+    "Light reflected off glass faces into dark places is spread thin and shows as a few faint specks beside the spot on the canvas.",
+    "Under the painted Global light the Glass look is still the old smoked, opaque glass; only a real light makes it glass. This is no departure from a mock: no mock covers real light.",
+    "The glass ball's face is lightly grainy at canvas quality (one reflected sample in twelve is a darker one); export's 48 samples smooth it.",
+    "Pictures are real window captures from the probe app; the reel and the stills are from the renderer's test scenes, at the build of this commit."
+  ],
+  "pictures": [
+    "2026-12-07-real-light-glass-pane.png",
+    "2026-12-07-real-light-glass-ball.png",
+    "2026-12-07-real-light-glass-table.png",
+    "2026-12-07-real-light-glass-document-words.png"
+  ]
+}
