@@ -55,8 +55,9 @@ enum AgentVideoWork {
             return try trim(video(id), clip: clip, fromMS: from, toMS: to, ripple: ripple)
         case .moveClip(let id, let clip, let toMS, let track):
             return try moveClip(video(id), clip: clip, toMS: toMS, track: track)
-        case .setTransition(let id, let atMS, let kind, let lengthMS):
-            return try setTransition(video(id), atMS: atMS, kind: kind, lengthMS: lengthMS)
+        case .setTransition(let id, let atMS, let kind, let lengthMS, let direction, let motionBlur):
+            return try setTransition(video(id), atMS: atMS, kind: kind, lengthMS: lengthMS,
+                                     direction: direction, motionBlur: motionBlur)
         case .addTitle(let id, let title):
             return try addTitle(video(id), title)
         case .listTitles(let id):
@@ -453,10 +454,13 @@ enum AgentVideoWork {
         let atSeconds: Double
         let kind: String
         let lengthSeconds: Double?
+        let direction: String?
+        let motionBlur: Bool?
     }
 
     private static func setTransition(_ editor: EditorState, atMS: Int, kind: ClipTransitionKind?,
-                                      lengthMS: Int?) throws -> Answer {
+                                      lengthMS: Int?, direction: TitleDirection? = nil,
+                                      motionBlur: Bool? = nil) throws -> Answer {
         guard Experiments.shared.transitionsAtACutEnabled else { throw Failure("This release has no transitions at a cut.") }
         guard let document = editor.document, let cut = document.agentCut(nearMS: atMS) else {
             let cuts = editor.document?.transitionCuts().map { seconds($0.atMS) } ?? []
@@ -470,16 +474,26 @@ enum AgentVideoWork {
         }
         editor.asOneUndoStep {
             editor.setTransition(kind, at: cut.place)
-            guard let lengthMS, let now = editor.document?.documentCut(at: cut.place),
-                  let existing = now.cut.transition else { return }
-            let length = min(max(ClipTransition.shortestMS, lengthMS), now.cut.longestMS(for: existing))
-            if length != existing.lengthMS {
-                editor.perform { $0.setTransition(existing.withLength(length), at: cut.place) }
+            if let lengthMS, let now = editor.document?.documentCut(at: cut.place),
+               let existing = now.cut.transition {
+                let length = min(max(ClipTransition.shortestMS, lengthMS), now.cut.longestMS(for: existing))
+                if length != existing.lengthMS {
+                    editor.perform { $0.setTransition(existing.withLength(length), at: cut.place) }
+                }
             }
+            // Which way and whether it smears: the panel's Direction and
+            // Motion blur rows, in the same undo step.
+            guard direction != nil || motionBlur != nil,
+                  let now = editor.document?.documentCut(at: cut.place), var shaped = now.cut.transition else { return }
+            if let direction, shaped.kind.hasDirection { shaped.direction = direction }
+            if let motionBlur { shaped.motionBlur = motionBlur }
+            if shaped != now.cut.transition { editor.perform { $0.setTransition(shaped, at: cut.place) } }
         }
         let landed = editor.document?.documentCut(at: cut.place)?.cut.transition
         return .json(Transitioned(atSeconds: seconds(cut.atMS), kind: landed?.kind.rawValue ?? "none",
-                                  lengthSeconds: landed.map { seconds($0.lengthMS) }))
+                                  lengthSeconds: landed.map { seconds($0.lengthMS) },
+                                  direction: landed.flatMap { $0.kind.hasDirection ? $0.direction.rawValue : nil },
+                                  motionBlur: landed.flatMap { $0.kind.needsOverlap ? $0.motionBlur : nil }))
     }
 
     // MARK: Titles

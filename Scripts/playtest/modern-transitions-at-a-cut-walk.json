@@ -1,0 +1,278 @@
+{
+  "out": "/tmp/photonz-playtest/modern-transitions-at-a-cut-walk",
+  "seed": "Two clips meet at 0:07, at Next defaults with no switch touched. Command T puts the default on the cut and the panel's Type turns it into Whip pan: Direction reads Left and Motion blur On by default, and with the playhead on the cut both shots streak left together. The Transitions section lists the modern set (Slide, Circle reveal among them). Light sweep, Circle reveal, Zoom through and Flash each show their move at the cut.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ],
+    "scratch": [
+      "sample:recording as b-roll.mp4"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "action",
+      "action": "clipDragEndIn"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expectClip",
+      "clip": "Tutorial Sample",
+      "track": "V1",
+      "startsAt": 0.0,
+      "endsAt": 7.0,
+      "count": 1
+    },
+    {
+      "do": "dropOnTimeline",
+      "file": "scratch/b-roll.mp4",
+      "track": "V1",
+      "seconds": 6.95
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expectClip",
+      "clip": "b-roll",
+      "track": "V1",
+      "startsAt": 7.0,
+      "count": 1
+    },
+    {
+      "do": "action",
+      "action": "clipDragStartIn"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "0-two-clips-meet"
+    },
+    {
+      "do": "rightClick",
+      "on": "b-roll clip",
+      "choose": "Transition…"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "comment": "The tiles opened at the cut. A walk cannot press inside them on this Mac yet (walks-that-fail-in-the-full-sweep-26), so the kind goes on through the default key and the panel's Type.",
+      "do": "key",
+      "key": "escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "key",
+      "key": "t",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Type",
+      "choose": "Whip pan"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "menu": "Type",
+      "reads": "Whip pan"
+    },
+    {
+      "do": "expect",
+      "menu": "Direction",
+      "reads": "Left"
+    },
+    {
+      "do": "expect",
+      "field": "Motion blur",
+      "reads": "On"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 7.0
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "1-whip",
+      "note": "WHIP PAN at its middle: both shots streak left together, smeared by the shutter, the incoming one arriving from the right"
+    },
+    {
+      "do": "panel",
+      "stage": "1-whip"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-a-whip-pan-half-way"
+    },
+    {
+      "do": "reveal",
+      "control": "Whip pan",
+      "in": "Transitions"
+    },
+    {
+      "do": "expect",
+      "control": "Slide",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "control": "Circle reveal",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "2-tiles",
+      "note": "The Transitions section lists the modern set after the ones in depth, each tile drawn from the two clips at this cut"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-modern-tiles"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Type",
+      "choose": "Light sweep"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Type",
+      "reads": "Light sweep"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 7.0
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "3-a-light-sweep-half-way"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Type",
+      "choose": "Circle reveal"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Type",
+      "reads": "Circle reveal"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 7.0
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "4-a-circle-reveal-half-way"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Type",
+      "choose": "Zoom through"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Type",
+      "reads": "Zoom through"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 7.05
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "5-a-zoom-through-just-past-the-cut"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Type",
+      "choose": "Flash"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Type",
+      "reads": "Flash"
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 7.03
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "6-a-flash-just-past-the-cut"
+    }
+  ]
+}

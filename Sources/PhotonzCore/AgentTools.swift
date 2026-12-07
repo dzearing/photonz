@@ -82,7 +82,8 @@ public enum AgentRequest: Hashable, Sendable {
     case trim(document: String?, clip: String, keepFromMS: Int?, keepToMS: Int?, ripple: Bool)
     case moveClip(document: String?, clip: String, toMS: Int?, track: String?)
     /// Nil `kind` is a plain cut.
-    case setTransition(document: String?, atMS: Int, kind: ClipTransitionKind?, lengthMS: Int?)
+    case setTransition(document: String?, atMS: Int, kind: ClipTransitionKind?, lengthMS: Int?,
+                       direction: TitleDirection? = nil, motionBlur: Bool? = nil)
     case addTitle(document: String?, title: AgentTitle)
     case listTitles(document: String?)
     case recommendedZooms(document: String?, clip: String?)

@@ -1,0 +1,31 @@
+{
+  "feature": "Modern transitions: whip pan, zoom through, spin, flash, light leak, light sweep, circle reveal, slide",
+  "epic": "video-sizzle",
+  "summary": "Eight new transitions for reels, each a quarter to six tenths of a second on a curve with energy, the moving ones smeared by the shutter by default. They sit after the ones in depth in the Transitions tiles, the panel's Type and the Transition menu, and an agent can pick them, their direction and their motion blur.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any video with two clips that meet on a track. Measured by ModernTransitionRenderTests (the numbers and the reference study are in 2026-12-06-modern-transitions-study.md); walked by modern-transitions-at-a-cut-walk.",
+  "switched": {},
+  "try": [
+    { "do": "Put two clips next to each other on V1, click the cut between them and press Command T.", "shot": "2026-12-06-modern-transitions-0-two-clips-meet-sc.png" },
+    { "do": "In the panel's Transition section, open Type and pick Whip pan: Direction reads Left and Motion blur is on.", "shot": "2026-12-06-modern-transitions-1-a-whip-pan-half-way-sc.png" },
+    { "do": "Put the playhead on the cut, then press Space to play across it." },
+    { "do": "Scroll the Transitions tiles past Push in depth and hover each new tile to watch it play on your own two clips.", "shot": "2026-12-06-modern-transitions-2-modern-tiles-sc.png" },
+    { "do": "Pick Light sweep, then Circle reveal, from Type and play across the cut each time.", "shot": "2026-12-06-modern-transitions-3-a-light-sweep-half-way-sc.png" },
+    { "do": "Pick Flash: it needs no spare frames, so it also works between two clips used to their very ends.", "shot": "2026-12-06-modern-transitions-6-a-flash-just-past-the-cut-sc.png" },
+    { "do": "Watch the reel \"Modern transitions: whip pan to slide, full and quarter speed\" on the Reels page, then the \"Today's flat transitions\" reel beside it.", "shot": "2026-12-06-modern-transitions-sheet.png" }
+  ],
+  "evaluate": [
+    "Does a whip pan between two of your clips feel like a camera move rather than a slide?",
+    "Is any of the eight too long or too short at its own length (whip 0.4 s, zoom and spin 0.5 s, flash 0.3 s, light leak 0.6 s, the rest 0.5 s)?",
+    "Is the light in the light leak and light sweep the right colour, or should it take its colour from the clips?",
+    "Would you reach for these in a reel without hearing a whoosh with them, or is the sound what is missing most?"
+  ],
+  "rough": [
+    "No sound lands with any of them yet. Transition sounds wait on sound-effects-made-from-the-video-s-own-music-a (sounds cut from the video's own music, not synthesised); this task stays open for it.",
+    "The agent reel from 2026-11-26-sizzle-intake is not re-cut yet: the agent tools drive the installed release app, which does not have these kinds until the next release. This task stays open for it.",
+    "The Curve row reads Custom for the whip, zoom, spin and sweep curves, since they are not among the six named curves. Left in this task's log.",
+    "The reference study is written from the board of 20 films and editors' craft; nobody stepped through the films themselves frame by frame for it.",
+    "No mask reveal through a word yet; the circle reveal is the shape reveal. Left in this task's log.",
+    "The mock's tile lines are kept as the mock prints them (Push 'A pushed out', Slide 'B slides over'); the new tiles use short lines in the same style. The mock has no tiles for the other seven, so the app goes further than the mock there.",
+    "A 0.2 s flash holds two pure white frames, which the hitch rule reads as a stall; 0.25 s and longer are clean."
+  ]
+}

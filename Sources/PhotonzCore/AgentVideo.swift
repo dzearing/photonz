@@ -156,13 +156,17 @@ extension AgentTools {
             ], required: ["clip"])),
         AgentTool(
             name: "set_transition",
-            description: "Put a transition on a cut, as the transition picker does: the cut at seconds (read_document lists every cut with its time), the kind, and how long. A kind that needs frames the cut does not have is refused with the kinds it can take. One undo step.",
+            description: "Put a transition on a cut, as the transition picker does: the cut at seconds (read_document lists every cut with its time), the kind, how long, which way and whether it smears. A kind the cut cannot pay for is refused with the kinds it can take. whipPan to slide are the quick, energetic ones for a reel; flash needs no spare frames. One undo step.",
             inputSchema: videoSchema([
                 "document": videoDocument,
                 "seconds": momentProperty("The cut's time from read_document's cuts."),
                 "kind": ["type": "string",
                          "enum": .array((ClipTransitionKind.allCases.map(\.rawValue) + ["none"]).map(AgentJSON.string)),
-                         "description": "The transition, or none for a plain cut."],
+                         "description": .string(transitionKindWords)],
+                "direction": ["type": "string", "enum": .array(TitleDirection.allCases.map { .string($0.rawValue) }),
+                              "description": "Which way the outgoing shot leaves, for a kind that goes one way or another (the ones in depth, whipPan, slide, lightSweep, spin). left when left out."],
+                "motionBlur": ["type": "boolean",
+                               "description": "Whether what moves is smeared by the shutter. The kind's own default when left out: on for whipPan, zoomThrough, spin and slide."],
                 "lengthSeconds": ["type": "number", "minimum": .number(0.05), "maximum": 10,
                                   "description": "How long it takes. The kind's usual length when left out, shortened to what the cut can pay for."],
             ], required: ["seconds", "kind"])),
@@ -294,8 +298,19 @@ extension AgentTools {
             let kind = ClipTransitionKind(rawValue: word)
             if kind == nil, word != "none" { return fail("kind is required.") }
             if kind == nil, args["lengthSeconds"] != nil { return fail("a plain cut has no length.") }
+            if kind == nil, args["direction"] != nil || args["motionBlur"] != nil {
+                return fail("a plain cut has no direction or motion blur.")
+            }
+            var direction: TitleDirection?
+            if let word = args["direction"]?.stringValue {
+                guard let way = TitleDirection(rawValue: word) else {
+                    return fail("direction is one of \(TitleDirection.allCases.map(\.rawValue).joined(separator: ", ")).")
+                }
+                direction = way
+            }
             return .success(.setTransition(document: document, atMS: milliseconds(args["seconds"]) ?? 0,
-                                           kind: kind, lengthMS: milliseconds(args["lengthSeconds"])))
+                                           kind: kind, lengthMS: milliseconds(args["lengthSeconds"]),
+                                           direction: direction, motionBlur: args["motionBlur"]?.boolValue))
         case "add_title":
             let words = args["text"]?.stringValue ?? ""
             guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return fail("text is empty.") }
@@ -511,3 +526,10 @@ extension PhotonzDocument {
         return nil
     }
 }
+
+/// What `set_transition`'s kind says about each kind: its word and what a
+/// person sees it do.
+let transitionKindWords: String = {
+    let each: [String] = ClipTransitionKind.allCases.map { kind in "\(kind.rawValue): \(kind.seen.lowercased())" }
+    return "The transition, or none for a plain cut. " + each.joined(separator: "; ") + "."
+}()

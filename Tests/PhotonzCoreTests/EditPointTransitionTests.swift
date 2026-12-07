@@ -41,13 +41,17 @@ struct EditPointTransitionTests {
 
     // MARK: - The six kinds
 
-    @Test("Six flat kinds and six in depth, and every one that puts both shots on screen needs an overlap")
+    @Test("Six flat kinds, six in depth and eight modern ones, and every one that puts both shots on screen needs an overlap")
     func sixKinds() {
         #expect(ClipTransitionKind.allCases.map(\.title)
                 == ["Cross dissolve", "Dip to black", "Dip to white", "Push", "Wipe", "Blur through",
-                    "Flip", "Cube", "Swing", "Doorway", "Revolve", "Push in depth"])
+                    "Flip", "Cube", "Swing", "Doorway", "Revolve", "Push in depth",
+                    // The modern set (`ModernTransitionTests`).
+                    "Whip pan", "Zoom through", "Spin", "Flash", "Light leak", "Light sweep", "Circle reveal",
+                    "Slide"])
         #expect(ClipTransitionKind.allCases.filter(\.needsOverlap)
-                == [.dissolve, .push, .wipe, .blurThrough] + ClipTransitionKind.inDepth)
+                == [.dissolve, .push, .wipe, .blurThrough] + ClipTransitionKind.inDepth
+                    + ClipTransitionKind.modern.filter { $0 != .flash })
         #expect(ClipTransitionKind.push.note == "needs overlap")
         // A dip needs nothing, so its tile says nothing: no "no overlap"
         // (`no-sentences-or-debug-readouts-anywhere-in-the-c`, 2026-09-25).

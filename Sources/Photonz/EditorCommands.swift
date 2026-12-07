@@ -1196,9 +1196,15 @@ struct EditorCommands: Commands {
             }
             .disabled(transition == nil)
             Divider()
-            ForEach(ClipTransitionKind.allCases, id: \.self) { kind in
-                Button(kind.title) { editor?.run(.setTransition, ["kind": .string(kind.rawValue)]) }
-                    .disabled(!(editor?.canRun(.setTransition, ["kind": .string(kind.rawValue)]) ?? false))
+            // The flat ones, the ones in depth and the modern set, each a
+            // group of its own, the way the panel's Type lists them.
+            ForEach(Array([ClipTransitionKind.allCases.filter { !$0.isInDepth && !$0.isModern },
+                           ClipTransitionKind.inDepth, ClipTransitionKind.modern].enumerated()), id: \.offset) { group in
+                if group.offset > 0 { Divider() }
+                ForEach(group.element, id: \.self) { kind in
+                    Button(kind.title) { editor?.run(.setTransition, ["kind": .string(kind.rawValue)]) }
+                        .disabled(!(editor?.canRun(.setTransition, ["kind": .string(kind.rawValue)]) ?? false))
+                }
             }
             // The Transitions section's plus: the transition in hand (the
             // cut's, else the tile picked there) on every cut, or as ⌘T's.

@@ -165,6 +165,14 @@ struct TransitionPicker: View {
         case .doorway: .doorway
         case .revolve: .revolve
         case .pushInDepth: .pushInDepth
+        case .whipPan: .whipPan
+        case .zoomThrough: .zoomThrough
+        case .spin: .spin
+        case .flash: .flash
+        case .lightLeak: .lightLeak
+        case .lightSweep: .lightSweep
+        case .circleReveal: .circleReveal
+        case .slide: .slideOver
         }
     }
 }
@@ -228,6 +236,11 @@ struct TransitionTileFace: View {
         switch style {
         case .dipToBlack, .dipToWhite: 0.25
         case .flip, .cube, .swing, .doorway, .revolve, .pushInDepth: 0.3
+        // The modern set rests where its move shows: a flash half way is
+        // only white, and a whip, a zoom or a spin half way is only smear.
+        case .flash: 0.3
+        case .whipPan, .zoomThrough, .spin: 0.35
+        case .circleReveal: 0.3
         default: 0.5
         }
     }

@@ -308,3 +308,42 @@ half faded outgoing one "completely disappears causing a jarring blink".
   change; the six in depth never jump a frame and land quietly; the window's
   drawing and the export's agree within a grey level. Walk:
   `a-transition-carries-every-layer-out-walk.json`.
+
+## The modern set (2026-12-06)
+
+Task `transitions-that-feel-expensive-a-modern-set-wit`; code in
+`Sources/PhotonzCore/ModernTransitions.swift`, study and numbers in
+`queue/audits/2026-12-06-modern-transitions-study.md`.
+
+Eight kinds after the ones in depth: whip pan, zoom through, spin, flash, light
+leak, light sweep, circle reveal and slide. Each is a quarter to six tenths of
+a second long, runs on a curve with energy, and the four that carry a picture
+across the frame (whip pan, zoom through, spin, slide) are smeared by the
+shutter by default (`ClipTransitionKind.defaultMotionBlur`; a missing
+`motionBlur` key reads as the kind's default, so older documents are
+unchanged).
+
+- **The window holds still, the shot moves inside it.** Every moving kind draws
+  both shots inside one window the size of the box they make together, so the
+  smear (`smearedModernTransition`, the same `smeared(reads:)` a title's
+  letters use) streaks the shot and never the window, and a framed card moves
+  inside its own card's space.
+- **Flash is a dip** (no spare frames needed) whose white is ADDED to the
+  picture (`ClipTransitionKind.dipBlend`), with its own shape: it builds late
+  into the cut and falls away fast (`ClipTransition.flashRise`, `flashFall`).
+- **Light** (leak blooms, sweep bands, the circle's ring) is ordinary annotation
+  layers, blurred and screened or added, under ids derived from the clip's
+  (`transitionLightID`).
+- A setting nobody changed follows the kind when the kind changes
+  (`DefaultTransition.fitted`): a dissolve at its usual length turned into a
+  whip pan takes the whip's length, curve and smear.
+- Agents reach them through `set_transition` with `direction` and
+  `motionBlur`; `read_document`'s cuts read both back.
+- The measured bar is `ModernTransitionRenderTests`: energy at least 1.25x a
+  dissolve as long, no step over 0.8 of a hard cut's, no hitch, no mostly
+  black frame. `Layer.transitionFrame` draws any transition's frame without an
+  edit round it, for tests and reels.
+
+Not yet: a sound that lands with each (waits on
+`sound-effects-made-from-the-video-s-own-music-a`), and a mask reveal through a
+word.

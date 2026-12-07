@@ -9,8 +9,10 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.407Z",
-  "updated": "2026-12-06T13:07:29.221Z",
-  "deps": [],
+  "updated": "2026-12-07T00:04:58.210Z",
+  "deps": [
+    "sound-effects-made-from-the-video-s-own-music-a"
+  ],
   "blockedBy": [],
   "notes": "User, 2026-11-26: \"I tried making one this morning. it was boring, the transitions were a bit buggy (e.g. 3d transitions wouldn't fade in and would immediately cover content, text would be clipped in weird spots, the transitions were dull). I don't see anything queued or done with improving the features and quality to make amazing sizzle reels (with a bunch of music presets that can create epic build ups and intensity and draw emotion).\" \n\nToday's kinds: dissolve, dipToBlack, dipToWhite, push, wipe, blurThrough, flip, cube, swing, doorway, revolve, pushInDepth. set_transition takes a curve through run_command set_transition_curve (Linear to Ease out expo). The 3D kinds' bugs (covering at once, black void, framing lost) are 3d-transitions-ease-in-and-out, filed beside this: fix there, not twice. Motion blur on moving layers is part of motion-that-feels-like-apple-springs-speed-ramps; share the implementation.",
   "acceptance": [
@@ -117,6 +119,46 @@
     {
       "t": "2026-12-06T13:07:29.220Z",
       "note": "seq 120 -> 60"
+    },
+    {
+      "t": "2026-12-06T22:35:35.107Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T00:00:44.473Z",
+      "note": "owns these walks: modern-transitions-at-a-cut-walk"
+    },
+    {
+      "t": "2026-12-07T00:01:02.509Z",
+      "note": "Adversarial pass before building: a Premiere or Final Cut editor expects whip pans, zooms, light leaks and flashes as presets they drop on a cut and tune (length, direction), which is how these arrive (Type, tiles, menu, right-click). What the app could not deliver: a sound with the move (no sound effects that are not synthesised yet; the user called synthesised ones jarring on 2026-11-30), so the sound item waits on sound-effects-made-from-the-video-s-own-music-a, now a dep. A mask through a word needs a text matte in a transition: not built, circle reveal is the shape reveal."
+    },
+    {
+      "t": "2026-12-07T00:01:02.594Z",
+      "note": "Built (2026-12-06): eight modern kinds in PhotonzCore (ClipTransitions.swift enum and defaults, ModernTransitions.swift geometry). Rule: the window holds still and the shot moves inside it, so the motion smear (smearedModernTransition through Layer.smeared(reads:)) streaks the shot and never the window. Flash is a dip with an added white (dipBlend .add) and its own rise and fall. A setting nobody changed (length, curve, motion blur) follows the kind when Type changes (DefaultTransition.fitted). Agents: set_transition takes direction and motionBlur, read_document's cuts read both back; reach table Direction and Motion blur rows reached, pin 133 to 131. Tile faces in VideoKitPicker (TransitionMovie.modern), groups in Type and the Transition menu."
+    },
+    {
+      "t": "2026-12-07T00:01:02.678Z",
+      "note": "Measured bar (ModernTransitionRenderTests, the real renderer at 30 fps): energy 1.4x to 6.2x a dissolve as long (bar 1.25x; today's wipe 1.01x, blur through 1.49x, dissolve 1.0x), biggest step 0.30 to 0.77 of a hard cut's (bar 0.8), no hitch at the default length or a tenth either side, no frame over a quarter black. Chose whole-tenth lengths over 0.35 and 0.45 s because the panel says a length to one decimal and 0.35 read 0.3s. Chose a zoom whose incoming half starts closer than the outgoing half ends over a mirror because the mirror stalled on its middle frame at 0.5 s. Chose a 360 degree shutter for whip, zoom and spin over 180 because the streak is the look and it joins the fastest frames."
+    },
+    {
+      "t": "2026-12-07T00:01:02.760Z",
+      "note": "Pictures looked at: queue/audits/2026-12-06-modern-transitions-sheet.png (8 frames of each: whip and spin streak through the middle, zoom smears outward, flash burns to white for two frames, leak warm, sweep's band rides the line, circle opens, slide drifts the old shot back), the walk's whip pan capture (streak at the cut, Length 0.4s, Direction Left, Motion blur on at defaults) and the tiles capture. Reels on the Reels page: after (8 kinds, full and quarter speed) and before (dissolve, push, wipe, blur through)."
+    },
+    {
+      "t": "2026-12-07T00:01:02.844Z",
+      "note": "Left open, so the task goes back to pending: (1) a sound with each transition, waits on sound-effects-made-from-the-video-s-own-music-a (now a dep); (2) a sound choice in set_transition, same; (3) re-cut the 2026-11-26-sizzle-intake agent reel with the new kinds once a release carries them (the agent tools drive /Applications/Photonz.app). Done: the study, the eight kinds, the measured bar, agent reach for kinds, direction and blur, tiles from the person's clips, the reel at full and quarter speed."
+    },
+    {
+      "t": "2026-12-07T00:01:02.928Z",
+      "note": "left rough: the Curve row reads Custom for the whip, zoom, spin and sweep curves (not among the six named ones); a person reads it as 'someone changed this'. Did not earn its own task: it is only a name. Also left rough: no word-mask reveal."
+    },
+    {
+      "t": "2026-12-07T00:04:58.209Z",
+      "note": "Eight modern transitions built, measured (ModernTransitionRenderTests), walked at Next defaults (modern-transitions-at-a-cut-walk) and reeled; audit queue/audits/2026-12-06-modern-transitions.json. Still open: a sound with each and in set_transition (waits on sound-effects-made-from-the-video-s-own-music-a, now a dep) and the re-cut agent reel."
     }
+  ],
+  "started": "2026-12-06T22:35:35.106Z",
+  "walks": [
+    "modern-transitions-at-a-cut-walk"
   ]
 }

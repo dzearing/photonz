@@ -353,14 +353,17 @@ extension PhotonzDocument {
                 guard layer(id: moment.onScreen)?.isVisible == true,
                       !layersOffScreenByTrack().contains(moment.onScreen) else { continue }
                 shown.layers.insert(shown.layers[index].dipPanel(hex: hex, amount: 1,
-                                                                 over: dipBox(shown, moment)), at: index + 1)
+                                                                 over: dipBox(shown, moment),
+                                                                 blend: moment.transition.kind.dipBlend),
+                                    at: index + 1)
                 continue
             }
             guard shown.layers[index].isVisible else { continue }
             let onScreen = shown.layers[index]
             if let hex = moment.transition.kind.dipColorHex {
                 shown.layers.insert(onScreen.dipPanel(hex: hex, amount: moment.dipAmount,
-                                                      over: dipBox(shown, moment)), at: index + 1)
+                                                      over: dipBox(shown, moment),
+                                                      blend: moment.transition.kind.dipBlend), at: index + 1)
                 continue
             }
             // Switched off by hand, the borrowed clip is not borrowed.
@@ -392,7 +395,8 @@ extension PhotonzDocument {
             }
             var drawn = pictures(at: moment.progress)
             if transition.motionBlur {
-                drawn = Layer.smearedTransition(drawn, atMS: ms, projection: projection) { other in
+                drawn = Layer.smearedTransition(drawn, atMS: ms, projection: projection,
+                                                kind: transition.kind) { other in
                     editPointMoments(atMS: other).first { $0.onScreen == moment.onScreen || $0.borrowed == moment.borrowed }
                         .map { pictures(at: $0.progress) }
                 }

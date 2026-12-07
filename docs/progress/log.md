@@ -24178,3 +24178,10 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - read_document lists `focusDepth` (the depth a piece is drawn at; a grown group grows its pieces' keyed depth) and set_camera takes `focusOn: <layer id>`. Reproduced first: the reel's Box 28 keys 43.1 and is drawn at 138.6.
 - Perf: the reel's 1080p lit scene with a keyed focus, median 37.6 ms before and 39.2 ms after.
 - Open: flat layers still take no depth of field; the text-flipping budget still flakes in full runs (its own p2), and the crisp tile budgets were filed as a p2.
+
+## 2026-12-06 — Modern transitions (task transitions-that-feel-expensive-a-modern-set-wit)
+
+- Eight new transition kinds for reels: whip pan, zoom through, spin, flash, light leak, light sweep, circle reveal, slide (`Sources/PhotonzCore/ModernTransitions.swift`). Moving ones smear by default; flash is an additive dip that needs no spare frames.
+- Measured bar in `ModernTransitionRenderTests`; study and numbers in `queue/audits/2026-12-06-modern-transitions-study.md`; walk `modern-transitions-at-a-cut-walk`.
+- `set_transition` takes `direction` and `motionBlur`; `read_document` cuts read them back.
+- Next: a sound with each (waits on `sound-effects-made-from-the-video-s-own-music-a`), re-cut the 2026-11-26 agent reel once a release carries the kinds.

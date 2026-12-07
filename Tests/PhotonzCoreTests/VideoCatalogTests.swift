@@ -143,10 +143,11 @@ struct VideoCatalogTests {
     @Test func searchRunsAcrossEveryCategoryWhateverIsPicked() {
         let groups = everything.groups(category: .titlePages, query: "light", builtForVideoOnly: true)
         let names = groups.flatMap(\.items).map(\.entry.name)
-        // Light Leak is a title page, Light Rays and Light Leaks are backgrounds.
+        // Light Leak is a title page, Light Rays and Light Leaks are backgrounds,
+        // and Light leak and Light sweep are transitions.
         #expect(names.contains("Light Leak"))
         #expect(names.contains("Light Rays"))
-        #expect(Set(groups.map(\.category)) == [.titlePages, .backgrounds])
+        #expect(Set(groups.map(\.category)) == [.titlePages, .backgrounds, .transitions])
     }
 
     @Test func searchFindsItemsByTheirKind() {

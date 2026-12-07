@@ -494,10 +494,10 @@ struct AgentReachTests {
         TrackInspector.swift › Solo | command: solo_track
         TransitionInspector.swift › At the cut | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › body: CurveRow(current: transition.curve) | command: set_transition_curve
-        TransitionInspector.swift › Direction | notYet: where a transition sits on its cut, its direction, hold and motion blur
+        TransitionInspector.swift › Direction | set_transition.direction
         TransitionInspector.swift › hold: VideoKit.DropdownRow(label: label) | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › Length | set_transition.lengthSeconds
-        TransitionInspector.swift › Motion blur | notYet: where a transition sits on its cut, its direction, hold and motion blur
+        TransitionInspector.swift › Motion blur | set_transition.motionBlur
         TransitionInspector.swift › Or | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › The overlap sits | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › Transition Menu | leftOut: look
@@ -521,7 +521,7 @@ struct AgentReachTests {
     /// of any kind yet, so a field to retune one would only spend Ask's first
     /// request, which had 14 tokens left (`AskDocumentFitTests`). They come in
     /// with a lens's kind and amount.
-    static let panelNotYetPin = 133
+    static let panelNotYetPin = 131
 
     // MARK: Right-click menus
 

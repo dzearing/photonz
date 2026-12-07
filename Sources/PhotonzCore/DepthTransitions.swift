@@ -207,7 +207,8 @@ public enum DepthTransition {
                                                            depth: -max(sink, half * sin(arriving * .pi / 180))),
                                            opacity: fadeIn(p, from: 0, to: 0.65))
             return [out, into]
-        case .dissolve, .dipToBlack, .dipToWhite, .push, .wipe, .blurThrough:
+        case .dissolve, .dipToBlack, .dipToWhite, .push, .wipe, .blurThrough,
+             .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slide:
             return []
         }
     }
@@ -499,8 +500,18 @@ extension Layer {
     /// shutter was open (`MotionSmear.swift`), measured where the camera sees
     /// it. `drawnAt` is the same transition's pictures at another whole
     /// millisecond, nil once it is not running there.
+    ///
+    /// `kind`, one of the modern set, smears what moves INSIDE each picture
+    /// too (`smearedModernTransition`): those draw their shots moving inside
+    /// a window that holds still, so the window has nothing to smear and the
+    /// shot inside it everything.
     static func smearedTransition(_ pictures: [Layer], atMS ms: Int, projection: Projection3D,
+                                  kind: ClipTransitionKind? = nil,
                                   drawnAt: (Int) -> [Layer]?) -> [Layer] {
+        if let kind, kind.isModern {
+            return smearedModernTransition(pictures, atMS: ms, projection: projection,
+                                           shutterMS: kind.shutterMS, drawnAt: drawnAt)
+        }
         let shutter = transitionShutterMS
         let from = Int((Double(ms) - shutter / 2).rounded(.down))
         let to = Int((Double(ms) + shutter / 2).rounded(.up))

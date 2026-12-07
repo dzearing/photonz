@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-06-today-s-flat-transitions-full-and-quarter-speed-2.mp4",
+    "title": "Today's flat transitions, full and quarter speed",
+    "added": "2026-12-06T23:59:52.619Z",
+    "task": "transitions-that-feel-expensive-a-modern-set-wit",
+    "madeOn": "main at 4486c6da6, drawn by the renderer",
+    "kind": "before",
+    "notes": "Cross dissolve, push, wipe and blur through between the same two pages: straight, unblurred, the set the modern one replaces for reels"
+  },
+  {
+    "file": "2026-12-06-modern-transitions-whip-pan-to-slide-full-and-quarter-speed-2.mp4",
+    "title": "Modern transitions: whip pan to slide, full and quarter speed",
+    "added": "2026-12-06T23:59:52.565Z",
+    "task": "transitions-that-feel-expensive-a-modern-set-wit",
+    "madeOn": "main after 4486c6da6 plus this task, drawn by the renderer",
+    "kind": "after",
+    "notes": "Each of the eight at full speed then quarter speed between two title pages: look for the streak in the whip, zoom and spin middles and for any frame that jumps"
+  },
+  {
     "file": "2026-12-06-sizzle-eval-2-photonz-60-s.mp4",
     "title": "Sizzle eval 2: Photonz, 60 s",
     "added": "2026-12-06T22:16:34.444Z",

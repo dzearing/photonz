@@ -210,8 +210,9 @@ struct TransitionInspector: View {
     }
 
     private func type(_ inHand: DocumentCut, current: ClipTransitionKind) -> some View {
-        // The flat ones, then the ones that turn in depth, then a hard cut.
-        let flat = ClipTransitionKind.allCases.filter { !$0.isInDepth }
+        // The flat ones, then the ones that turn in depth, then the modern
+        // set, then a hard cut.
+        let flat = ClipTransitionKind.allCases.filter { !$0.isInDepth && !$0.isModern }
         func pick(_ kinds: [ClipTransitionKind]) -> [VideoKit.Choice] {
             .picking(kinds, current: current, title: \.title, isEnabled: { inHand.cut.canAfford($0) }) { kind in
                 editorState.setTransition(kind, at: inHand.place)
@@ -220,6 +221,7 @@ struct TransitionInspector: View {
         return VideoKit.DropdownRow(
             label: "Type", value: current.title,
             choices: pick(flat) + [.divider] + pick(ClipTransitionKind.inDepth)
+                + [.divider] + pick(ClipTransitionKind.modern)
                 + [.divider, .item("Hard Cut") { editorState.setTransition(nil, at: inHand.place) }])
         .playtestField("Type")
     }

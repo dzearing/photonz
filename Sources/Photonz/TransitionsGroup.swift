@@ -39,6 +39,15 @@ struct TransitionsGroup: View {
         case .doorway: "A opens as doors"
         case .revolve: "a revolving door"
         case .pushInDepth: "slides back in 3D"
+        // The modern set: the mock's Slide keeps its own words.
+        case .whipPan: "whip with blur"
+        case .zoomThrough: "zooms through"
+        case .spin: "spins with blur"
+        case .flash: "cut on a flash"
+        case .lightLeak: "warm light across"
+        case .lightSweep: "a band of light"
+        case .circleReveal: "opens in a circle"
+        case .slide: "B slides over"
         }
     }
 

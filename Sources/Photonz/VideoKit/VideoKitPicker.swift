@@ -168,6 +168,9 @@ extension VideoKit {
             // The ones that turn in depth: drawn from the same corners the
             // renderer turns the shots to (`DepthTransition.quads`).
             case flip, cube, swing, doorway, revolve, pushInDepth
+            // The modern set (`ModernTransitions.swift`), drawn here the way
+            // the renderer moves the shots, at a tile's size.
+            case whipPan, zoomThrough, spin, flash, lightLeak, lightSweep, circleReveal, slideOver
         }
 
         let style: Style
@@ -221,7 +224,8 @@ extension VideoKit {
             case .cut:
                 HStack(spacing: 0) { Self.from; Self.to }
                     .overlay { Rectangle().fill(rgb(0x05060A)).frame(width: 2) }
-            case .dipToWhite, .wipe, .blurThrough, .flip, .cube, .swing, .doorway, .revolve, .pushInDepth:
+            case .dipToWhite, .wipe, .blurThrough, .flip, .cube, .swing, .doorway, .revolve, .pushInDepth,
+                 .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slideOver:
                 TransitionMovie(style: style, progress: 0.5)
             }
         }
@@ -294,6 +298,10 @@ extension VideoKit {
                     }
                 case .cut:
                     if p < 0.5 { shotA(whole, in: context) } else { shotB(whole, in: context) }
+                case .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slideOver:
+                    Self.modern(style, p: p, size: size, in: context,
+                                shotA: { rect, ctx in shotA(rect, in: ctx) },
+                                shotB: { rect, opacity, ctx in shotB(rect, opacity: opacity, in: ctx) })
                 case .flip, .cube, .swing, .doorway, .revolve, .pushInDepth:
                     context.fill(Path(whole), with: .color(rgb(0x05060A)))
                     #if canImport(PhotonzCore)
@@ -327,6 +335,124 @@ extension VideoKit {
                     if p < 0.5 { shotA(whole, in: context) } else { shotB(whole, in: context) }
                     #endif
                 }
+            }
+        }
+
+        /// One of the modern set at `p`, at a tile's size: the same moves the
+        /// renderer makes (`ModernTransitions.swift`), with a blur standing
+        /// in for the shutter's smear where something moves fast.
+        static func modern(_ style: TransitionThumbnail.Style, p raw: Double, size: CGSize,
+                           in context: GraphicsContext,
+                           shotA: (CGRect, GraphicsContext) -> Void,
+                           shotB: (CGRect, Double, GraphicsContext) -> Void) {
+            let whole = CGRect(origin: .zero, size: size)
+            // The energetic curve the kinds run on: slow off the rest, fast
+            // through the middle, soft on landing; a reveal goes out fast.
+            func inOut(_ t: Double) -> Double { t < 0.5 ? 4 * t * t * t : 1 - pow(-2 * t + 2, 3) / 2 }
+            func outQuint(_ t: Double) -> Double { 1 - pow(1 - t, 5) }
+            func crossing(_ t: Double, _ a: Double, _ b: Double) -> Double {
+                let x = min(max((t - a) / (b - a), 0), 1)
+                return x * x * (3 - 2 * x)
+            }
+            let streak = sin(Double.pi * min(max(raw, 0), 1))
+            var clipped = context
+            clipped.clip(to: Path(whole))
+            switch style {
+            case .whipPan:
+                let p = inOut(raw)
+                var moving = clipped
+                moving.addFilter(.blur(radius: 6 * streak))
+                shotA(whole.offsetBy(dx: -p * size.width, dy: 0), moving)
+                shotB(whole.offsetBy(dx: (1 - p) * size.width, dy: 0), 1, moving)
+            case .zoomThrough:
+                let p = inOut(raw)
+                var moving = clipped
+                moving.addFilter(.blur(radius: 4 * streak))
+                func grown(_ s: Double) -> CGRect {
+                    let w = size.width * s, h = size.height * s
+                    return CGRect(x: size.width / 2 - w / 2, y: size.height / 2 - h / 2, width: w, height: h)
+                }
+                var out = moving
+                out.opacity = 1 - crossing(p, 0.9, 1)
+                shotA(grown(pow(2.4, p * 2)), out)
+                shotB(grown(pow(2.4, (p - 1) * 2)), crossing(p, 0.15, 0.55), moving)
+            case .spin:
+                let p = inOut(raw)
+                func turned(_ angle: Double, _ draw: (GraphicsContext) -> Void) {
+                    var turning = clipped
+                    turning.addFilter(.blur(radius: 4 * streak))
+                    let c = abs(cos(angle)), s = abs(sin(angle))
+                    let cover = max((size.width * c + size.height * s) / size.width,
+                                    (size.width * s + size.height * c) / size.height)
+                    turning.translateBy(x: size.width / 2, y: size.height / 2)
+                    turning.rotate(by: .radians(angle))
+                    turning.scaleBy(x: cover, y: cover)
+                    turning.translateBy(x: -size.width / 2, y: -size.height / 2)
+                    draw(turning)
+                }
+                let turn = Double.pi / 3
+                turned(turn * p / 0.5) { ctx in
+                    var out = ctx
+                    out.opacity = 1 - crossing(p, 0.3, 0.7)
+                    shotA(whole, out)
+                }
+                turned(-turn * (1 - p) / 0.5) { ctx in shotB(whole, crossing(p, 0.3, 0.7), ctx) }
+            case .flash:
+                if raw < 0.5 { shotA(whole, clipped) } else { shotB(whole, 1, clipped) }
+                let light = raw < 0.5 ? pow(raw * 2, 2.5) : pow(2 - raw * 2, 2.5)
+                var burst = clipped
+                burst.blendMode = .plusLighter
+                burst.opacity = light
+                burst.fill(Path(whole), with: .color(.white))
+            case .lightLeak:
+                let p = inOut(raw)
+                shotA(whole, clipped)
+                shotB(whole, p, clipped)
+                var leak = clipped
+                leak.blendMode = .screen
+                leak.opacity = pow(streak, 1.5)
+                leak.fill(Path(whole), with: .radialGradient(
+                    Gradient(colors: [rgb(0xFF9A3C), rgb(0xFF4F7B).opacity(0.5), .clear]),
+                    center: CGPoint(x: size.width * (-0.15 + 1.3 * p), y: size.height * 0.4),
+                    startRadius: 0, endRadius: size.width * 0.6))
+            case .lightSweep:
+                let p = inOut(raw)
+                let line = size.width * (1 - p)
+                shotA(whole, clipped)
+                var revealed = clipped
+                revealed.clip(to: Path(CGRect(x: line, y: 0, width: size.width - line, height: size.height)))
+                shotB(whole, 1, revealed)
+                var band = clipped
+                band.blendMode = .plusLighter
+                band.opacity = 0.9 * sqrt(streak)
+                band.addFilter(.blur(radius: 3))
+                band.fill(Path(CGRect(x: line - 4, y: 0, width: 8, height: size.height)), with: .color(rgb(0x9CC4FF)))
+                band.fill(Path(CGRect(x: line - 1, y: 0, width: 2, height: size.height)), with: .color(.white))
+            case .circleReveal:
+                let p = outQuint(raw)
+                let grow = 1 + 0.08 * p
+                let w = size.width * grow, h = size.height * grow
+                shotA(CGRect(x: size.width / 2 - w / 2, y: size.height / 2 - h / 2, width: w, height: h), clipped)
+                let r = hypot(size.width, size.height) / 2 * 1.02 * p
+                let circle = CGRect(x: size.width / 2 - r, y: size.height / 2 - r, width: r * 2, height: r * 2)
+                var opening = clipped
+                opening.clip(to: Path(ellipseIn: circle))
+                shotB(whole, 1, opening)
+                var ring = clipped
+                ring.blendMode = .plusLighter
+                ring.opacity = 0.7 * streak
+                ring.stroke(Path(ellipseIn: circle), with: .color(.white), lineWidth: 1.5)
+            case .slideOver:
+                let p = outQuint(raw)
+                shotA(whole.offsetBy(dx: -p * size.width / 3, dy: 0), clipped)
+                var shade = clipped
+                shade.opacity = 0.45 * p
+                shade.fill(Path(whole.offsetBy(dx: -p * size.width / 3, dy: 0)), with: .color(.black))
+                var moving = clipped
+                moving.addFilter(.blur(radius: 3 * streak))
+                shotB(whole.offsetBy(dx: (1 - p) * size.width, dy: 0), 1, moving)
+            default:
+                shotA(whole, clipped)
             }
         }
 

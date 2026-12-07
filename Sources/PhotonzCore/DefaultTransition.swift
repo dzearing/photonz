@@ -41,7 +41,10 @@ extension ClipCut {
     /// holds nothing. The curve stays, as the length does: changing what
     /// happens at a cut is not changing how it moves.
     public func fitted(_ kind: ClipTransitionKind) -> ClipTransition? {
-        let asked = transition?.lengthMS ?? kind.defaultLengthMS
+        // A length nobody changed follows the kind too, so a dissolve at its
+        // usual four tenths turned into a whip pan takes the whip's own.
+        let asked = transition.map { $0.lengthMS == $0.kind.defaultLengthMS ? kind.defaultLengthMS : $0.lengthMS }
+            ?? kind.defaultLengthMS
         let hold = kind.needsOverlap ? 0 : (transition?.holdMS ?? 0)
         guard let placed = placement(of: kind, lengthMS: asked,
                                      preferring: transition?.alignment ?? .across) else { return nil }
@@ -51,7 +54,10 @@ extension ClipCut {
             ?? kind.defaultCurve
         return ClipTransition(kind: kind, lengthMS: placed.lengthMS, alignment: placed.alignment,
                               holdMS: hold, curve: curve, direction: transition?.direction ?? .left,
-                              motionBlur: transition?.motionBlur ?? false)
+                              // ...and so does a motion blur nobody switched.
+                              motionBlur: transition.flatMap {
+                                  $0.motionBlur == $0.kind.defaultMotionBlur ? nil : $0.motionBlur
+                              })
     }
 }
 

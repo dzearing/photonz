@@ -63,6 +63,25 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
     /// Both shots sink back into depth, slide across turned like cards on a
     /// carousel, and the incoming one comes forward.
     case pushInDepth
+    /// The modern set (`ModernTransitions.swift`): the moves a launch film
+    /// makes at a join, each quick, on a curve with energy, and smeared where
+    /// something moves. The camera whips across from one shot to the next.
+    case whipPan
+    /// The camera flies into the outgoing shot and out of the incoming one.
+    case zoomThrough
+    /// The outgoing shot spins away and the incoming one spins in.
+    case spin
+    /// A hard cut under a burst of light that adds to the picture.
+    case flash
+    /// Warm light washes across while the shots cross.
+    case lightLeak
+    /// A band of light crosses the picture and uncovers the incoming shot.
+    case lightSweep
+    /// The incoming shot opens out of the middle in a growing circle.
+    case circleReveal
+    /// The incoming shot slides over the outgoing one, which drifts back
+    /// a third as far and darkens.
+    case slide
 
     public var title: String {
         switch self {
@@ -78,8 +97,67 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
         case .doorway: "Doorway"
         case .revolve: "Revolve"
         case .pushInDepth: "Push in depth"
+        case .whipPan: "Whip pan"
+        case .zoomThrough: "Zoom through"
+        case .spin: "Spin"
+        case .flash: "Flash"
+        case .lightLeak: "Light leak"
+        case .lightSweep: "Light sweep"
+        case .circleReveal: "Circle reveal"
+        case .slide: "Slide"
         }
     }
+
+    /// What a person sees it do, in a few words: the second line of its tile
+    /// in the picker. Never the editor's own A and B, which mean nothing to
+    /// somebody browsing (triage, 2026-11-27).
+    public var seen: String {
+        switch self {
+        case .dissolve: "Fades into the next shot"
+        case .dipToBlack: "Fades through black"
+        case .dipToWhite: "Fades through white"
+        case .push: "Slides the next shot in"
+        case .wipe: "Uncovers the next shot"
+        case .blurThrough: "Blurs into the next shot"
+        case .flip: "Turns over like a card"
+        case .cube: "Turns like a box"
+        case .swing: "Swings away like a door"
+        case .doorway: "Opens like two doors"
+        case .revolve: "Turns like a revolving door"
+        case .pushInDepth: "Slides past in depth"
+        case .whipPan: "Whips across to the next shot"
+        case .zoomThrough: "Zooms through to the next shot"
+        case .spin: "Spins into the next shot"
+        case .flash: "Cuts on a flash of light"
+        case .lightLeak: "Warm light washes across"
+        case .lightSweep: "Light sweeps the next shot in"
+        case .circleReveal: "Opens in a growing circle"
+        case .slide: "Slides over the last shot"
+        }
+    }
+
+    /// The modern set, in the order the picker lists them after the ones in
+    /// depth (`ModernTransitions.swift`).
+    public static let modern: [ClipTransitionKind] = [.whipPan, .zoomThrough, .spin, .flash, .lightLeak,
+                                                      .lightSweep, .circleReveal, .slide]
+
+    /// Whether this is one of the modern set.
+    public var isModern: Bool { Self.modern.contains(self) }
+
+    /// Whether what it moves is smeared unless somebody turns that off: the
+    /// modern kinds that carry a picture across the frame. A move that fast
+    /// without a smear strobes, which is the cheap look the set replaces.
+    public var defaultMotionBlur: Bool {
+        switch self {
+        case .whipPan, .zoomThrough, .spin, .slide: true
+        default: false
+        }
+    }
+
+    /// How the colour a dip goes through meets the picture: laid over it for
+    /// the dips, added to it for a flash, so the picture burns out to white
+    /// rather than being covered by a white card.
+    public var dipBlend: BlendMode { self == .flash ? .add : .normal }
 
     /// The ones that turn the pictures in depth, in the order the picker and
     /// the Add Transition menu list them after the flat ones.
@@ -91,7 +169,11 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
     /// Whether it goes one way or another (the Direction row): the ones in
     /// depth do. A doorway's doors part sideways for left and right and top
     /// and bottom for up and down.
-    public var hasDirection: Bool { isInDepth }
+    /// Of the modern set, the ones that travel do too, and a spin turns one
+    /// way or the other.
+    public var hasDirection: Bool {
+        isInDepth || [.whipPan, .slide, .lightSweep, .spin].contains(self)
+    }
 
     /// **The distinction the whole feature turns on.** The ones that need an
     /// overlap put both pieces on screen together, so they spend spare media.
@@ -104,8 +186,9 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
     public var dipColorHex: String? {
         switch self {
         case .dipToBlack: "#000000"
-        case .dipToWhite: "#FFFFFF"
-        case .dissolve, .push, .wipe, .blurThrough, .flip, .cube, .swing, .doorway, .revolve, .pushInDepth: nil
+        case .dipToWhite, .flash: "#FFFFFF"
+        case .dissolve, .push, .wipe, .blurThrough, .flip, .cube, .swing, .doorway, .revolve, .pushInDepth,
+             .whipPan, .zoomThrough, .spin, .lightLeak, .lightSweep, .circleReveal, .slide: nil
         }
     }
 
@@ -115,7 +198,21 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
     /// "1.0s"): at four tenths it spent a fifth of a second each way, six
     /// frames, and played as two hard cuts. The kinds that overlap keep four
     /// tenths, since every millisecond of theirs is spare media spent.
+    ///
+    /// The modern set takes the lengths launch films give a join, a quarter
+    /// to six tenths of a second (`queue/audits/2026-12-06-modern-transitions.json`,
+    /// the reference study).
     public var defaultLengthMS: Int {
+        switch self {
+        // Whole tenths, the way the panel says a length.
+        case .whipPan: return 400
+        case .zoomThrough: return 500
+        case .spin: return 500
+        case .flash: return 300
+        case .lightLeak: return 600
+        case .lightSweep, .circleReveal, .slide: return 500
+        default: break
+        }
         if isInDepth { return 800 }
         return needsOverlap ? ClipTransition.defaultLengthMS : 1000
     }
@@ -123,7 +220,20 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
     /// The curve a new one runs on: straight for the flat ones, the way they
     /// always ran, and easing in and out for the ones that turn in depth, so
     /// a card leaves its rest and lands on it the way Keynote's do.
-    public var defaultCurve: EasingCurve { isInDepth ? .easeInOut : .linear }
+    ///
+    /// The modern set runs on curves with energy: a whip, a zoom and a spin
+    /// leave their rest slowly, tear through the middle and land soft; a
+    /// reveal and a slide go out fast and settle.
+    public var defaultCurve: EasingCurve {
+        switch self {
+        case .whipPan, .zoomThrough, .spin, .lightSweep: .custom(x1: 0.65, y1: 0, x2: 0.35, y2: 1)
+        // Off its rest in a frame rather than at full speed on the first
+        // one, which reads as a jump, then a long soft landing.
+        case .circleReveal, .slide: .custom(x1: 0.35, y1: 0, x2: 0.1, y2: 1)
+        case .lightLeak: .easeInOut
+        default: isInDepth ? .easeInOut : .linear
+        }
+    }
 
     /// The few words under its name in the picker, saying what it costs;
     /// nothing for one that costs nothing, never a "no overlap".
@@ -208,14 +318,14 @@ public struct ClipTransition: Hashable, Codable, Sendable {
     public init(kind: ClipTransitionKind, lengthMS: Int? = nil,
                 alignment: ClipTransitionAlignment = .across, holdMS: Int = 0,
                 curve: EasingCurve? = nil, direction: TitleDirection = .left,
-                motionBlur: Bool = false) {
+                motionBlur: Bool? = nil) {
         self.kind = kind
         self.lengthMS = max(Self.shortestMS, lengthMS ?? kind.defaultLengthMS)
         self.alignment = alignment
         self.holdMS = kind.needsOverlap ? 0 : max(0, holdMS)
         self.curve = curve ?? kind.defaultCurve
         self.direction = direction
-        self.motionBlur = motionBlur
+        self.motionBlur = motionBlur ?? kind.defaultMotionBlur
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -233,7 +343,9 @@ public struct ClipTransition: Hashable, Codable, Sendable {
                   holdMS: try c.decodeIfPresent(Int.self, forKey: .holdMS) ?? 0,
                   curve: try c.decodeIfPresent(EasingCurve.self, forKey: .curve) ?? .linear,
                   direction: try c.decodeIfPresent(TitleDirection.self, forKey: .direction) ?? .left,
-                  motionBlur: try c.decodeIfPresent(Bool.self, forKey: .motionBlur) ?? false)
+                  // Missing is the kind's own default: off for every kind
+                  // written before the modern set, so those read as they did.
+                  motionBlur: try c.decodeIfPresent(Bool.self, forKey: .motionBlur))
     }
 
     /// ...and one that still does writes exactly what it always wrote.
@@ -245,7 +357,7 @@ public struct ClipTransition: Hashable, Codable, Sendable {
         if holdMS != 0 { try c.encode(holdMS, forKey: .holdMS) }
         if curve != .linear { try c.encode(curve, forKey: .curve) }
         if direction != .left { try c.encode(direction, forKey: .direction) }
-        if motionBlur { try c.encode(motionBlur, forKey: .motionBlur) }
+        if motionBlur != kind.defaultMotionBlur { try c.encode(motionBlur, forKey: .motionBlur) }
     }
 
     /// Where it is drawn: where it was put for a kind that overlaps, across
@@ -310,20 +422,31 @@ public struct ClipTransition: Hashable, Codable, Sendable {
     /// down runs the curve from the bottom to all colour on the cut, the hold
     /// is all colour, and the fade up runs the same curve from all colour back
     /// to none.
+    ///
+    /// A flash keeps its own shape whatever the curve: the light builds late
+    /// and steep into the cut and falls away fast after it, the way a burst
+    /// of exposure does, so most of its length is the picture and only the
+    /// frames either side of the cut are burnt out.
     public static func shownDipAmount(atMS ms: Int, cutAtMS: Int, _ transition: ClipTransition) -> Double {
         let back = cutAtMS + transition.holdMS
+        let flash = transition.kind == .flash
         let amount: Double
         if ms < cutAtMS {
             let t = Double(ms - (cutAtMS - transition.beforeMS)) / Double(max(1, transition.beforeMS))
-            amount = transition.curve.value(at: t)
+            amount = flash ? pow(min(max(t, 0), 1), ClipTransition.flashRise) : transition.curve.value(at: t)
         } else if ms < back {
             amount = 1
         } else {
             let t = Double(ms - back) / Double(max(1, transition.afterMS))
-            amount = 1 - transition.curve.value(at: t)
+            amount = flash ? pow(1 - min(max(t, 0), 1), ClipTransition.flashFall) : 1 - transition.curve.value(at: t)
         }
         return min(max(amount, 0), 1)
     }
+
+    /// The shape of a flash's light: how steeply it builds into the cut and
+    /// falls away after it (`shownDipAmount`).
+    static let flashRise = 1.6
+    static let flashFall = 2.0
 
     /// The lengths the Length dropdown offers, before a cut says how long it
     /// can afford.
@@ -723,14 +846,14 @@ extension Layer {
                                                  outgoing: drawn, incoming: over, direction: moment.direction,
                                                  canvas: canvas)
             guard moment.motionBlur, let projection else { return pictures }
-            return Layer.smearedTransition(pictures, atMS: ms, projection: projection) { other in
+            return Layer.smearedTransition(pictures, atMS: ms, projection: projection, kind: kind) { other in
                 guard let then = clipMoment(atTimeMS: other), then.kind == kind else { return nil }
                 return Layer.transitionDrawn(kind, progress: then.progress, outgoing: drawn, incoming: over,
                                              direction: moment.direction, canvas: canvas)
             }
         }
         guard let hex = moment.dipColorHex else { return [drawn] }
-        return [drawn, drawn.dipPanel(hex: hex, amount: moment.dipOpacity)]
+        return [drawn, drawn.dipPanel(hex: hex, amount: moment.dipOpacity, blend: moment.kind?.dipBlend ?? .normal)]
     }
 
     /// This layer as the second picture of a transition: the same look and
@@ -777,7 +900,10 @@ extension Layer {
     /// where the two shots of a cut sit in different places and a panel in
     /// each one's shape would jump from one to the other on the cut
     /// (`withEditPointTransitionsDrawn`).
-    func dipPanel(hex: String, amount: Double, over box: CGRect? = nil) -> Layer {
+    ///
+    /// `blend` is how it meets the picture: over it for a dip, added to it
+    /// for a flash (`ClipTransitionKind.dipBlend`).
+    func dipPanel(hex: String, amount: Double, over box: CGRect? = nil, blend: BlendMode = .normal) -> Layer {
         let area = box ?? frame
         var dip = Layer(id: Layer.transitionPartnerID(of: id),
                         name: "\(name) dip",
@@ -792,6 +918,7 @@ extension Layer {
             dip.style.cornerRadii = style.cornerRadii
         }
         dip.style.opacity = amount
+        dip.style.blendMode = blend
         return dip
     }
 
@@ -847,6 +974,9 @@ extension Layer {
                 .compactMap { $0 }
         case .wipe:
             return wiped(outgoing, into: incoming, progress: p)
+        case .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slide:
+            return modernTransitionDrawn(kind, direction: direction, progress: p,
+                                         outgoing: outgoing, incoming: incoming)
         }
     }
 
