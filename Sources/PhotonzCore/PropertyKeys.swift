@@ -752,6 +752,15 @@ extension PhotonzDocument {
     /// outline round a card swung on Y follows the card the camera sees
     /// (`Space3D.swift`).
     public func posedForCanvas(atTimeMS ms: Int) -> PhotonzDocument {
+        let posed = posedByKeys(atTimeMS: ms)
+        // A callout pinned to a recording is where its spot is now
+        // (`FootagePin.swift`), so its outline and handles sit on what is
+        // drawn rather than where it was first put.
+        guard hasTime, hasFootagePins else { return posed }
+        return posed.withPinsPosed(from: drawn(atTimeMS: ms))
+    }
+
+    private func posedByKeys(atTimeMS ms: Int) -> PhotonzDocument {
         let posing: Set<MotionProperty> = [.position, .scale, .rotation, .rotationX, .rotationY,
                                            .depth, .pivotDepth]
         let cameraMoves = !(camera?.motions ?? []).isEmpty || !(light?.motions ?? []).isEmpty

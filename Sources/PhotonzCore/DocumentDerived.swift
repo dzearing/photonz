@@ -108,6 +108,10 @@ struct DocumentDerived: Hashable, Sendable {
         var pictureFades = false
         var zooms = false
         var clickEffects = false
+        /// Keycaps over a recording (`Keycaps.swift`).
+        var keycaps = false
+        /// A layer pinned to a spot of a recording (`FootagePin.swift`).
+        var footagePins = false
         /// A pointer made for product shots (`PointerRig.swift`).
         var pointers = false
         /// A chart with a later set of numbers.
@@ -292,6 +296,8 @@ extension PhotonzDocument {
                 if layer.pictureFade != nil { facts.pictureFades = true }
                 if layer.zooms?.isEmpty == false { facts.zooms = true }
                 if layer.clickEffect?.isOn == true { facts.clickEffects = true }
+                if layer.keycaps?.isOn == true { facts.keycaps = true }
+                if layer.footagePin != nil { facts.footagePins = true }
                 if layer.pointer != nil { facts.pointers = true }
                 if layer.style.motionBlur?.smears == true { facts.motionBlur = true }
                 if layer.isCaption { facts.captions = true }

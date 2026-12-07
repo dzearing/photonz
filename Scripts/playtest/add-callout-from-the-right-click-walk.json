@@ -1,0 +1,25 @@
+{
+  "out": "/tmp/photonz-playtest/add-callout-from-the-right-click-walk",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "tool", "tool": "select" },
+    { "do": "clickRuler", "seconds": 2.6 },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "action", "action": "zoomAddAtPlayhead" },
+    { "do": "clickRuler", "seconds": 2.4 },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "rightClick", "at": [700, 420], "shot": "1-clip-menu", "choose": "Add Callout" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "action", "action": "expectCalloutFollows" },
+    { "do": "clickRuler", "seconds": 3.6 },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "snapshot", "name": "2-callout-in-the-zoom" },
+    { "do": "describe", "stage": "3-done", "note": "Add Callout on the clip's right-click pins a label to the spot clicked, and it keeps pointing there through the zoom." }
+  ]
+}

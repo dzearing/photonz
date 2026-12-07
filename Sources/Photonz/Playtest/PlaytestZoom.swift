@@ -37,6 +37,9 @@ enum PlaytestZoom {
     /// The two scripted clicks: close together, so they make one suggestion.
     static let scriptedClickMS = [2000, 2600]
 
+    /// The two scripted shortcuts, as Keep Shortcuts keeps them.
+    static let scriptedKeystrokes: [(ms: Int, keys: [String])] = [(1500, ["⌘", "K"]), (3400, ["⇧", "⌘", "P"])]
+
     static func recording(in editor: EditorState) throws -> Layer {
         guard let clip = editor.document?.allLayers.first(where: { $0.movie != nil }) else {
             throw Failure(description: "there is no recording in the window")
@@ -58,8 +61,11 @@ enum PlaytestZoom {
             return PointerClick(downMS: ms, upMS: ms + 80,
                                 point: CGPoint(x: p.x * size.width, y: p.y * size.height), button: .left)
         }
+        // ...and two shortcuts, as Keep Shortcuts would have kept them
+        // (`Keycaps.swift`, `PlaytestCallouts`).
+        let keystrokes = scriptedKeystrokes.map { RecordedKeystroke(downMS: $0.ms, keys: $0.keys) }
         MovieLibrary.shared.setPointerTrack(
-            PointerTrack(pixelSize: size, samples: samples, clicks: clicks), for: movie)
+            PointerTrack(pixelSize: size, samples: samples, clicks: clicks, keystrokes: keystrokes), for: movie)
         return "the recording now carries a pointer path of \(samples.count) samples crossing "
             + "the picture between 1 and 6 seconds, and \(clicks.count) clicks"
     }

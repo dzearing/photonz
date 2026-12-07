@@ -705,6 +705,7 @@ struct AgentReachTests {
         LayerCommandMenu.swift › rows :: PathCombine.menuItem | command: combine_shapes
         LayerCommandMenu.swift › rows :: operation.title | command: combine_shapes
         LayerCommandMenu.swift › rows :: ComposeShot.title | command: compose_shot
+        LayerCommandMenu.swift › rows :: Callout.title | set_clip.callout
         LayerCommandMenu.swift › rows :: composition.title | command: compose_shot
         LayerCommandMenu.swift › rows :: deviceKind.title | command: show_in_device
         LayerCommandMenu.swift › rows :: EditorState.putTextOnPathTitle | command: put_text_on_path

@@ -426,6 +426,7 @@ struct EveryMenuCommandHasANameTests {
 
     static let layerLeftOut: [String: String] = [
         "ExactPlacement.menuItem": "opens fields for a person to type a position and size into",
+        "Callout.title": "pins to the spot right clicked, which a command has no way to say; set_clip's callout gives an agent the spot",
         "MenuToggleNames.layerVisible": "set_layer's visible shows and hides a layer",
         "\"Make \\(container) Fit\"":
             "grows the box a layer was cut off by; set_layer sizes that box, and bring_into_view moves the layer back",

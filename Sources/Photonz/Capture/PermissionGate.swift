@@ -34,6 +34,7 @@ enum PermissionGate {
         switch service {
         case .screenRecording: return CGPreflightScreenCaptureAccess()
         case .microphone: return AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+        case .accessibility: return AXIsProcessTrusted()
         }
     }
 

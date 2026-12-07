@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 100,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:24.009Z",
-  "updated": "2026-12-06T13:07:29.537Z",
+  "updated": "2026-12-07T14:03:27.030Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research: keycap overlays (Raycast, Superhuman), callout pills (Notion, Arc), text locked to UI (Linear). Recording keeps clicks today (recommended_zooms uses them).",
@@ -72,6 +72,56 @@
     {
       "t": "2026-12-06T13:07:29.536Z",
       "note": "seq 160 -> 100"
+    },
+    {
+      "t": "2026-12-07T12:37:38.966Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T13:56:39.489Z",
+      "note": "owns these walks: callouts-and-keycaps-follow-the-app-walk, add-callout-from-the-right-click-walk"
+    },
+    {
+      "t": "2026-12-07T13:57:10.398Z",
+      "note": "Adversarial review before building: a Premiere/Screen Studio user expects shortcut overlays to come from the recording with one switch (like Clicks), and labels to be layers they can restyle. A label as a derived overlay could not be retitled or styled, so callouts are real arrow layers (label = arrow caption, so the ten chip styles, colour and marker come free) with a pin to a recording spot applied each frame after zooms and motions. Keycaps follow the click-effect model: one switch on the clip, a copy of the recorded shortcuts kept when turned on."
+    },
+    {
+      "t": "2026-12-07T13:57:10.480Z",
+      "note": "Chose callouts as real layers pinned by FootagePin over a per-clip list of derived labels because a person can pick, retitle, restyle, retime and delete a layer with tools they already know."
+    },
+    {
+      "t": "2026-12-07T13:57:10.562Z",
+      "note": "Chose to show the Keycaps row on every recording (dimmed with a tip when none were kept) over hiding it, because Clicks does the same and a hidden row is undiscoverable."
+    },
+    {
+      "t": "2026-12-07T13:57:10.644Z",
+      "note": "Chose Keep Shortcuts as a toggle in Record Screen, off by default; global key capture asks for Accessibility at most once a launch through PermissionGate (new PermissionService.accessibility). Only Command/Control combos and named keys pass Keystroke.caps; typed text never reaches the record."
+    },
+    {
+      "t": "2026-12-07T13:57:10.727Z",
+      "note": "Shipped: PhotonzCore FootagePin.swift, Keycaps.swift, PointerTrack keystrokes, RecordingConfig.keepsShortcuts, drawn() hooks, posedForCanvas pins; app KeycapRows, EditorState+Keycaps, Add Callout on the clip right-click, Keep Shortcuts toggle, PointerTracker key listening; agent set_clip keycaps/keycapLook/keycapPlace/callout*; skill text. Tests: CalloutTests, KeycapTests, CalloutTrackingRenderTests (0.28 px pinned vs 55.7 px plain over 116 rendered frames through a 2x zoom and a camera push-in). Walks: callouts-and-keycaps-follow-the-app-walk, add-callout-from-the-right-click-walk (real right-click), callout-reel-before/after-walk. Reels added before and after."
+    },
+    {
+      "t": "2026-12-07T13:57:10.809Z",
+      "note": "Looked at: 1-keycaps-up-sc (⌘ K caps centred low on the clip), 3/4 callout-in-zoom-sc (dot tip on its spot, pill up-right, ⇧⌘P caps), 1-clip-menu-sc (Add Callout under Punch In), before/after contact sheets (before: label stays put and ends on the card edge while the zoom moves the picture; after: tip rides the spot)."
+    },
+    {
+      "t": "2026-12-07T13:57:10.891Z",
+      "note": "Found and fixed while reviewing: the canvas drew a pinned callout's selection outline at its stored place, not where it is drawn; posedForCanvas now slides pinned layers onto their spot."
+    },
+    {
+      "t": "2026-12-07T13:57:10.974Z",
+      "note": "left rough (not filed): global shortcut capture not exercised on a real recording here (needs Accessibility for the app; the walks script the record); callout inside a tilted card does not turn with it; no key-click sound with keycaps. Filed: dragging-a-pinned-callout-moves-its-label-around (p2)."
+    },
+    {
+      "t": "2026-12-07T14:03:27.028Z",
+      "note": "Keycaps from recorded shortcuts (Keep Shortcuts in Record Screen, privacy-filtered, Keycaps row under Clicks) and callouts pinned to a recording spot (right-click Add Callout; arrow-with-label layers wearing the chip styles) that track through zoom, camera moves and lift. Measured: 0.28 px worst over 116 rendered frames through a 2x zoom + push-in vs 55.7 px for a plain label; entrances 0.20-0.22 s, no step frame. Agent: set_clip keycaps/callout; skill updated. Walks green; reels before/after added; audit 2026-12-07-callouts-and-keycaps-that-follow-the-app-shortcu.json."
     }
-  ]
+  ],
+  "started": "2026-12-07T12:37:38.965Z",
+  "walks": [
+    "callouts-and-keycaps-follow-the-app-walk",
+    "add-callout-from-the-right-click-walk"
+  ],
+  "completed": "2026-12-07T14:03:27.029Z"
 }

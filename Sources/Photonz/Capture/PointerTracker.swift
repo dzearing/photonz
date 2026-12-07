@@ -31,6 +31,11 @@ final class PointerTracker {
 
     var isTracking: Bool { take != nil }
 
+    /// Whether the next recording writes down the shortcuts pressed, for
+    /// keycaps (`Keycaps.swift`). Set from Keep Shortcuts before it starts.
+    /// Only what `Keystroke.caps` lets through is kept: never typed text.
+    var keepsShortcuts = false
+
     func start(space: PointerSpace, framesPerSecond: Double = 60) {
         stop()
         take = PointerTrackRecording(space: space)
@@ -46,6 +51,7 @@ final class PointerTracker {
             MainActor.assumeIsolated { self?.hear(event) }
             return event
         }) { monitors.append(local) }
+        if keepsShortcuts { listenForShortcuts() }
         let timer = Timer(timeInterval: 1 / framesPerSecond, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.sample() }
         }
@@ -64,6 +70,37 @@ final class PointerTracker {
         monitors = []
         defer { take = nil }
         return take
+    }
+
+    /// Keys in other apps need Accessibility, asked for at most once a launch
+    /// (`PermissionGate`); keys in this one need nothing.
+    private func listenForShortcuts() {
+        if !PermissionGate.isGranted(.accessibility), PermissionGate.mayAsk(.accessibility) {
+            let prompt = "AXTrustedCheckOptionPrompt" as CFString
+            _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
+        }
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
+            MainActor.assumeIsolated { self?.hearKey(event) }
+        }) { monitors.append(global) }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
+            MainActor.assumeIsolated { self?.hearKey(event) }
+            return event
+        }) { monitors.append(local) }
+    }
+
+    private func hearKey(_ event: NSEvent) {
+        guard !event.isARepeat else { return }
+        let flags = event.modifierFlags
+        guard let caps = Keystroke.caps(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers,
+                                        command: flags.contains(.command), shift: flags.contains(.shift),
+                                        option: flags.contains(.option), control: flags.contains(.control))
+        else { return }
+        key(caps, hostSeconds: event.timestamp)
+    }
+
+    /// The one way a shortcut is taken down, from the OS or from the probe's walk.
+    func key(_ caps: [String], hostSeconds: Double) {
+        take?.key(caps, atHostSeconds: hostSeconds)
     }
 
     private func sample() {

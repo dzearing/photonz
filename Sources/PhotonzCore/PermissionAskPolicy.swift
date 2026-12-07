@@ -4,6 +4,8 @@ import Foundation
 public enum PermissionService: String, Codable, Sendable, CaseIterable {
     case screenRecording
     case microphone
+    /// Hearing keys pressed in other apps, for Keep Shortcuts (`Keycaps.swift`).
+    case accessibility
 }
 
 /// What an unmanned build remembers about the permissions it has asked for,

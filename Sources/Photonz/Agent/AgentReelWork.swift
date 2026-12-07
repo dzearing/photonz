@@ -208,6 +208,9 @@ enum AgentReelWork {
         let layer: String
         let name: String
         let clicks: AgentDocumentRead.ClicksRead?
+        let keycaps: AgentDocumentRead.KeycapsRead?
+        /// The callout this call pinned, when it made one.
+        let callout: String?
         let fade: AgentDocumentRead.Fade?
         let speeds: [AgentDocumentRead.Piece]?
     }
@@ -221,15 +224,23 @@ enum AgentReelWork {
             throw Failure("set_clip: there is no layer \(call.layer). read_document lists each track's clips with their ids.")
         }
         if editor.isClipLocked(id) { throw Failure("set_clip: it is on a locked track.") }
-        let recorded = editor.recordedPointerTrack(ofClip: id)?.clicks
-        if case .failure(let error) = probe.agentSetClip(call, recorded: recorded) { throw Failure(error.message) }
+        let track = editor.recordedPointerTrack(ofClip: id)
+        let recorded = track?.clicks
+        let keystrokes = track?.keystrokes
+        let before = Set(editor.document?.allLayers.map(\.id) ?? [])
+        if case .failure(let error) = probe.agentSetClip(call, recorded: recorded, keystrokes: keystrokes) {
+            throw Failure(error.message)
+        }
         if probe != editor.document {
-            editor.perform { doc in _ = doc.agentSetClip(call, recorded: recorded) }
+            editor.perform { doc in _ = doc.agentSetClip(call, recorded: recorded, keystrokes: keystrokes) }
             editor.documentMomentChanged()
         }
         guard let layer = editor.document?.layer(id: id) else { throw Failure("set_clip: the clip went away.") }
         let read = AgentDocumentRead.clipRead(of: layer)
-        return .json(Clipped(layer: id.uuidString, name: layer.name, clicks: read.clicks, fade: read.fade, speeds: read.speeds))
+        let callout = editor.document?.allLayers.first { !before.contains($0.id) && $0.footagePin != nil }?.id.uuidString
+        return .json(Clipped(layer: id.uuidString, name: layer.name, clicks: read.clicks,
+                             keycaps: AgentDocumentRead.keycaps(of: layer), callout: callout,
+                             fade: read.fade, speeds: read.speeds))
     }
 
     struct Framed: Encodable {

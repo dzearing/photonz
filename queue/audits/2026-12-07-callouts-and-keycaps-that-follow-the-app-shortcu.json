@@ -1,0 +1,48 @@
+{
+  "feature": "Keycaps and callouts that follow the app",
+  "epic": "video-sizzle",
+  "task": "callouts-and-keycaps-that-follow-the-app-shortcu",
+  "summary": "A recording can now show the shortcuts pressed while it was made as keycaps that pop in at the bottom (or top, out of the way of the clicks), and a callout can be pinned to a spot in a recording: a label on a line whose tip stays on that spot through zooms, camera moves and a lift.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Keycaps need a recording made with Keep Shortcuts on in the Record Screen window; recordings made before today kept none, so the Keycaps switch is dimmed on them. Measured with the walks callouts-and-keycaps-follow-the-app-walk and add-callout-from-the-right-click-walk, and the render test CalloutTrackingRenderTests.",
+  "switched": {},
+  "try": [
+    {
+      "do": "File > Record Screen, turn on Keep Shortcuts, record a few seconds pressing a shortcut or two (Command K, Shift Command P), then stop."
+    },
+    {
+      "do": "Pick the recording's clip and turn on Keycaps under Clicks on its Properties; play it.",
+      "shot": "2026-12-07-callouts-keycaps-1-keycaps-sc.png"
+    },
+    {
+      "do": "Right-click the recording on the canvas where a control is and choose Add Callout.",
+      "shot": "2026-12-07-callouts-keycaps-0-clip-menu-sc.png"
+    },
+    {
+      "do": "Type the label's words in the arrow's label field on Properties, and pick a chip style there."
+    },
+    {
+      "do": "Add a zoom over the callout's stretch (right-click the clip, Punch In) and play it: the dot stays on the control as the picture zooms.",
+      "shot": "2026-12-07-callouts-keycaps-2-callout-in-zoom-sc.png"
+    },
+    {
+      "do": "Watch the two reels on the Reels page: before (a plain label) and after (pinned, with keycaps).",
+      "shot": "2026-12-07-callouts-keycaps-after-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Do the keycaps read as Raycast's and Superhuman's do: quick, out of the way, never over what you clicked?",
+    "Is right-click, Add Callout, where you would look for it, and is the label easy to retitle?",
+    "Is the solid blue pill the right default look for a callout, or should it take the reel's accent?",
+    "Is 2.5 seconds the right default length for a callout?"
+  ],
+  "rough": [
+    "Measured bar, read off rendered frames through a 2x zoom and a camera push-in: the callout's tip dot stays within 0.28 px of the mark in the footage over 116 frames while the mark travels 48 px; the same label as a plain layer is 55.7 px off at worst. In the probe walk on the sample recording: 0.00 pt over 76 frames while the spot moved 181 pt; a plain label 181 pt off.",
+    "Entrances: callout 0.22 s in and 0.18 s out on its picture fade (Ease out) with a small pop about its tip; keycaps 0.20 s in, 0.18 s out. Opacity rises every frame with no step of half the way at once (unit tests). On the exported reel the keycaps' entrance spreads over six frames (mean change 0.12, 0.14, 0.12, 0.04, 0.04, 0.07): no step frame.",
+    "Judged against the research's descriptions of Raycast and Superhuman keycap overlays and Notion and Arc callout pills (queue/audits/2026-11-28-sizzle-research.md); the reference films themselves were not watched here. Close on the shape (separate dark caps, pop in, near the bottom); short of Raycast on sound (no key click) and on per-key press animation.",
+    "No mock covers keycaps or callouts over a video.",
+    "Not tried on a real recording: global shortcut capture needs Accessibility for Photonz, asked at most once a launch when Keep Shortcuts is on; the walks script the record instead. The filter that keeps only shortcuts is unit tested.",
+    "A pinned callout cannot be dragged as a whole (the pin puts it back on its spot); dragging its tail end moves the label. Its outline and handles sit where it is drawn.",
+    "Through a lift the callout follows the lifted piece and stands at its depth (unit tested); not yet shown in a reel.",
+    "A callout pinned to a recording inside a tilted or rotated card is not turned with it: the pin follows zoom, crop, scale and depth only."
+  ]
+}

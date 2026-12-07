@@ -2112,6 +2112,16 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// layer in every document written before this existed.
     public var clickEffect: ClickEffect?
 
+    /// The shortcuts pressed while this clip was recorded, shown as keycaps
+    /// over it (`Keycaps.swift`). Nil is every layer in every document
+    /// written before this existed.
+    public var keycaps: KeycapEffect?
+
+    /// The spot of a recording this layer's tip is pinned to, so it keeps
+    /// pointing at it through zooms, camera moves and a lift: a callout
+    /// (`FootagePin.swift`). Nil is every other layer.
+    public var footagePin: FootagePin?
+
     /// What makes this layer a pointer for product shots: its look, its size
     /// and its clicks, from which its keys are worked out (`PointerRig.swift`).
     /// Nil is every other layer.
@@ -2313,6 +2323,8 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.addedClicks = addedClicks
         copy.zooms = zooms
         copy.clickEffect = clickEffect
+        copy.keycaps = keycaps
+        copy.footagePin = footagePin
         copy.pointer = pointer
         copy.pieceMoves = pieceMoves
         // A copy of clips merged into one holds copies of them, so no clip

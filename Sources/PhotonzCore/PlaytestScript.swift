@@ -1475,6 +1475,17 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     /// click, growing and fading, and nothing just before or after
     /// (`PlaytestClickEffects`).
     case expectClickRipple
+    /// Add a callout the way Add Callout on the clip's right-click does, at the
+    /// playhead, on the spot the scripted pointer is (`PlaytestCallouts`).
+    case calloutAddAtPointer
+    /// Fail unless the callout's tip is within 4 px of its spot at every frame
+    /// of its bar, through whatever zoom, camera move or lift is on the clip.
+    case expectCalloutFollows
+    /// Fail unless each scripted shortcut is drawn as keys with its marks.
+    case expectKeycapsDrawn
+    /// Let the callout go of its spot, leaving it a plain label where it was
+    /// put: the "before" a reel compares against.
+    case calloutUnpin
     /// Fail unless an exported frame at those three moments is what the canvas
     /// shows round the click, and both differ from the frame without the effect.
     case expectClickEffectExportMatches
@@ -2020,6 +2031,7 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
              .curveDrawOnZoom, .expectZoomFollowsCurve, .expectDissolveFollowsCurve,
              .zoomCropCanvas, .zoomCropClip, .zoomCropByKeys, .zoomDrawBoxOnVisiblePicture, .expectZoomShowsItsBox,
              .zoomAddAtPlayhead, .expectClickRipple, .expectClickEffectExportMatches, .expectClickTicksEdited,
+             .calloutAddAtPointer, .expectCalloutFollows, .expectKeycapsDrawn, .calloutUnpin,
              .soundDetach, .soundAddSample, .soundAddSampleWhole, .soundDuck, .soundLevelHalf,
              .soundExpectDuckedUnderSpeech,
              .captionsAddVoiceover, .captionsWrite, .captionsWriteHearingNothing,

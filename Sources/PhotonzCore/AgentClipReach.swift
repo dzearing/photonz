@@ -23,6 +23,12 @@ public struct AgentClipCall: Hashable, Sendable {
     /// first ramped piece when left out.
     public var piece: Int?
     public var rampBlend: SpeedRampBlend?
+    /// The Keycaps rows: the shortcuts the recording kept, drawn as keys.
+    public var keycaps: Bool?
+    public var keycapLook: KeycapStyle?
+    public var keycapPlace: KeycapPlace?
+    /// A callout to pin to a spot of the recording (`FootagePin.swift`).
+    public var callout: AgentCallout?
 
     public init(layer: String, clicks: Bool? = nil, clickStyle: ClickEffectStyle? = nil, clickColorHex: String? = nil,
                 clickSize: ClickEffectSize? = nil, fadeCurve: EasingCurve? = nil, piece: Int? = nil,
@@ -38,7 +44,35 @@ public struct AgentClipCall: Hashable, Sendable {
     }
 
     var touchesClicks: Bool { clicks != nil || clickStyle != nil || clickColorHex != nil || clickSize != nil }
-    var changesNothing: Bool { !touchesClicks && fadeCurve == nil && rampBlend == nil }
+    var touchesKeycaps: Bool { keycaps != nil || keycapLook != nil || keycapPlace != nil }
+    var changesNothing: Bool {
+        !touchesClicks && !touchesKeycaps && callout == nil && fadeCurve == nil && rampBlend == nil
+    }
+}
+
+/// A callout set_clip pins to a spot of a recording: a label on a line whose
+/// tip stays on the spot through zooms, camera moves and a lift.
+public struct AgentCallout: Hashable, Sendable {
+    public var text: String
+    /// The spot, as fractions of the recording's picture from its top-left.
+    public var x: Double
+    public var y: Double
+    /// When it comes up, on the video's clock.
+    public var atMS: Int
+    public var durationMS: Int?
+    public var colorHex: String?
+    public var chip: ChipStyle?
+
+    public init(text: String, x: Double, y: Double, atMS: Int, durationMS: Int? = nil,
+                colorHex: String? = nil, chip: ChipStyle? = nil) {
+        self.text = text
+        self.x = x
+        self.y = y
+        self.atMS = atMS
+        self.durationMS = durationMS
+        self.colorHex = colorHex
+        self.chip = chip
+    }
 }
 
 extension PhotonzDocument {
@@ -46,7 +80,8 @@ extension PhotonzDocument {
     /// A set_clip call made on this document, answering the clip's id, or why
     /// not in words. `recorded` is the recording's own clicks, which only the
     /// app can read beside the file.
-    public mutating func agentSetClip(_ call: AgentClipCall, recorded: [PointerClick]?) -> Result<UUID, AgentToolError> {
+    public mutating func agentSetClip(_ call: AgentClipCall, recorded: [PointerClick]?,
+                                      keystrokes: [RecordedKeystroke]? = nil) -> Result<UUID, AgentToolError> {
         func fail(_ words: String) -> Result<UUID, AgentToolError> { .failure(AgentToolError("set_clip: \(words)")) }
         guard let id = UUID(uuidString: call.layer), let clip = layer(id: id) else {
             return fail("there is no layer \(call.layer). read_document lists each track's clips with their ids.")
@@ -63,6 +98,30 @@ extension PhotonzDocument {
                 if let style = call.clickStyle { effect.style = style }
                 if let hex = call.clickColorHex { effect.colorHex = hex }
                 if let size = call.clickSize { effect.size = size }
+            }
+        }
+        if call.touchesKeycaps {
+            guard clip.movie != nil else { return fail("\(clip.name) is not a recording; keycaps belong to a screen recording.") }
+            if call.keycaps == true, clip.keystrokes(recorded: keystrokes).isEmpty {
+                return fail("\(clip.name) kept no shortcuts: Keep Shortcuts was off when it was recorded.")
+            }
+            doc.setKeycaps(onClip: id, recorded: keystrokes) { effect in
+                if let on = call.keycaps { effect.isOn = on }
+                if let look = call.keycapLook { effect.style = look }
+                if let place = call.keycapPlace { effect.place = place }
+            }
+        }
+        if let callout = call.callout {
+            guard let movie = clip.movie else { return fail("\(clip.name) is not a recording; a callout points at a spot in one.") }
+            guard (0...1).contains(callout.x), (0...1).contains(callout.y) else {
+                return fail("calloutX and calloutY are fractions of the recording's picture, 0 to 1.")
+            }
+            let point = CGPoint(x: callout.x * movie.pixelSize.width, y: callout.y * movie.pixelSize.height)
+            guard doc.addCallout(toClip: id, recordingPoint: point, atMS: callout.atMS, text: callout.text,
+                                 lengthMS: callout.durationMS ?? Callout.defaultLengthMS,
+                                 colorHex: callout.colorHex ?? Callout.defaultColorHex,
+                                 chip: callout.chip ?? Callout.defaultChip) != nil else {
+                return fail("\(clip.name) is not playing at \(AgentDocumentRead.seconds(callout.atMS)) s.")
             }
         }
         if let curve = call.fadeCurve {
@@ -247,7 +306,7 @@ extension AgentTools {
     static let clipReachTools: [AgentTool] = [
         AgentTool(
             name: "set_clip",
-            description: "Set what a clip on a video's timeline does, as its panel rows do: a screen recording's click effect (Clicks, Style, Color, Size), the curve its picture fades run on, and how a speed ramp blends between its stops. Every field left out stays. read_document gives each back on the clip. One undo step.",
+            description: "Set what a clip on a video's timeline does, as its panel rows do: a screen recording's click effect (Clicks, Style, Color, Size), its keycaps (the shortcuts it kept, drawn as keys), a callout pinned to a spot of it, the curve its picture fades run on, and how a speed ramp blends between its stops. Every field left out stays. read_document gives each back on the clip. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The clip's layer id from read_document's tracks."],
@@ -257,6 +316,19 @@ extension AgentTools {
                 "clickColor": ["type": "string", "description": "The ring's or dot's colour, #RRGGBB."],
                 "clickSize": ["type": "string", "enum": .array(ClickEffectSize.allCases.map { .string($0.rawValue) }),
                               "description": "How big each click's effect is."],
+                "keycaps": ["type": "boolean", "description": "A recording made with Keep Shortcuts: true shows each shortcut pressed as keycaps over it (never typed text), false stops."],
+                "keycapLook": ["type": "string", "enum": .array(KeycapStyle.allCases.map { .string($0.rawValue) }),
+                               "description": "The keycaps' look: dark keys with white marks, or light keys with dark marks."],
+                "keycapPlace": ["type": "string", "enum": .array(KeycapPlace.allCases.map { .string($0.rawValue) }),
+                                "description": "Where the keycaps sit: auto keeps them out of the way of the clicks, else along the bottom or the top."],
+                "callout": ["type": "string", "description": "A recording: add a callout with these words, a label on a line whose tip stays on a spot of the recording through zooms, camera moves and a lift. Its own layer, an arrow with a label (set_layer restyles it). Give calloutX, calloutY and calloutSeconds."],
+                "calloutX": ["type": "number", "minimum": 0, "maximum": 1, "description": "The callout's spot across the recording's picture, 0 left to 1 right (a click's x over the recording's width)."],
+                "calloutY": ["type": "number", "minimum": 0, "maximum": 1, "description": "The callout's spot down the recording's picture, 0 top to 1 bottom."],
+                "calloutSeconds": ["type": "number", "minimum": 0, "description": "When the callout comes up, on the video's clock."],
+                "calloutDuration": ["type": "number", "exclusiveMinimum": 0, "description": "How long it stays up, in seconds: 2.5 when left out."],
+                "calloutColor": ["type": "string", "description": "The callout's line and label colour, #RRGGBB: the accent blue when left out."],
+                "calloutChip": ["type": "string", "enum": .array(ChipStyle.allCases.map { .string($0.rawValue) }),
+                                "description": "The chip the callout's label wears, one of the arrow label's styles: solid when left out."],
                 "fadeCurve": ["type": "string", "description": .string("How its fades in and out (run_command set_fade) rise and fall: \(AgentKeyCurve.words).")],
                 "rampBlend": ["type": "string", "enum": .array(SpeedRampBlend.allCases.map { .string($0.rawValue) }),
                               "description": "A speed ramp (run_command add_speed_stop): ramp eases from one stop's speed to the next, hold jumps."],
@@ -328,7 +400,37 @@ extension AgentTools {
                 guard let blend = SpeedRampBlend(rawValue: word.lowercased()) else { return fail("rampBlend is ramp or hold.") }
                 call.rampBlend = blend
             }
-            guard !call.changesNothing else { return fail("say clicks, clickStyle, clickColor, clickSize, fadeCurve or rampBlend.") }
+            if let on = args["keycaps"]?.boolValue { call.keycaps = on }
+            if let word = args["keycapLook"]?.stringValue {
+                guard let look = KeycapStyle(rawValue: word.lowercased()) else { return fail("keycapLook is dark or light.") }
+                call.keycapLook = look
+            }
+            if let word = args["keycapPlace"]?.stringValue {
+                guard let place = KeycapPlace(rawValue: word.lowercased()) else { return fail("keycapPlace is auto, bottom or top.") }
+                call.keycapPlace = place
+            }
+            if let text = args["callout"]?.stringValue {
+                guard let x = args["calloutX"]?.doubleValue, let y = args["calloutY"]?.doubleValue,
+                      let at = args["calloutSeconds"]?.doubleValue else {
+                    return fail("a callout needs calloutX, calloutY (fractions of the recording) and calloutSeconds.")
+                }
+                var callout = AgentCallout(text: text, x: x, y: y, atMS: Int((at * 1000).rounded()),
+                                           durationMS: args["calloutDuration"]?.doubleValue.map { Int(($0 * 1000).rounded()) })
+                if let said = args["calloutColor"]?.stringValue {
+                    guard case .hex(let hex)? = AgentInk(said) else { return fail("calloutColor is \(said); give a colour as #RRGGBB.") }
+                    callout.colorHex = hex.uppercased()
+                }
+                if let word = args["calloutChip"]?.stringValue {
+                    guard let chip = ChipStyle(rawValue: word) else {
+                        return fail("calloutChip is \(ChipStyle.allCases.map(\.rawValue).joined(separator: ", ")).")
+                    }
+                    callout.chip = chip
+                }
+                call.callout = callout
+            }
+            guard !call.changesNothing else {
+                return fail("say clicks, clickStyle, clickColor, clickSize, keycaps, keycapLook, keycapPlace, callout, fadeCurve or rampBlend.")
+            }
             return .success(.setClip(document: document, call: call))
         case "set_camera":
             var call = AgentCameraCall(atMS: args["seconds"]?.doubleValue.map { Int(($0 * 1000).rounded()) },
@@ -385,6 +487,20 @@ extension AgentDocumentRead {
         public var style: String
         public var color: String?
         public var size: String
+    }
+
+    /// A recording's keycaps, in set_clip's words.
+    public struct KeycapsRead: Codable, Hashable, Sendable {
+        public var on: Bool
+        public var look: String
+        public var place: String
+        public var shortcuts: Int
+    }
+
+    public static func keycaps(of layer: PhotonzCore.Layer) -> KeycapsRead? {
+        guard layer.movie != nil, let effect = layer.keycaps else { return nil }
+        return KeycapsRead(on: effect.isOn, look: effect.style.rawValue, place: effect.place.rawValue,
+                           shortcuts: effect.recorded?.count ?? 0)
     }
 
     static func clicks(of layer: PhotonzCore.Layer) -> ClicksRead? {

@@ -55,6 +55,12 @@ enum LayerCommandList {
                 rows.append(editorState.freezeFrameMenuRow(layerID: id, piece: piece,
                                                            enabled: time.contains(ms: editorState.documentTimeMS)))
                 rows.append(contentsOf: editorState.punchInMenuRows(layerID: id, around: point))
+                // A label on a line pinned to the spot right clicked, which
+                // keeps pointing at it through zooms and camera moves
+                // (`FootagePin.swift`).
+                if let point, editorState.canAddCallout(toClip: id) {
+                    rows.append(.command(Callout.title) { editorState.addCallout(toClip: id, at: point) })
+                }
                 // The recording's own clicks, made by a product-shot pointer.
                 if editorState.canAddPointerFromClicks(id) {
                     rows.append(.command("Add Pointer from Clicks") { editorState.addPointerFromClicks(id) })

@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-07-callout-after-pinned-to-its-spot-with-keycaps.mp4",
+    "title": "Callout after: pinned to its spot, with keycaps",
+    "added": "2026-12-07T13:38:22.335Z",
+    "task": "callouts-and-keycaps-that-follow-the-app-shortcu",
+    "madeOn": "main 0.28.0 + this task, probe",
+    "kind": "after",
+    "notes": "Watch the dot at the line's tip from 2.6 s: it rides the spot through the 2x zoom. Keycaps for ⌘K at 1.5 s and ⇧⌘P at 3.4 s pop in at the bottom"
+  },
+  {
+    "file": "2026-12-07-callout-before-a-plain-label-over-a-zoom.mp4",
+    "title": "Callout before: a plain label over a zoom",
+    "added": "2026-12-07T13:38:22.281Z",
+    "task": "callouts-and-keycaps-that-follow-the-app-shortcu",
+    "madeOn": "main 0.28.0 + this task, probe",
+    "kind": "before",
+    "notes": "From 2.6 s the zoom carries the picture under the label; the label stays put and ends up on the card edge, pointing at nothing"
+  },
+  {
     "file": "2026-12-07-real-light-spotlight-sweep-with-a-lamp-housing.mp4",
     "title": "Real light: spotlight sweep with a lamp housing",
     "added": "2026-12-07T11:50:26.035Z",

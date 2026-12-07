@@ -73,11 +73,16 @@ public struct PointerTrack: Hashable, Sendable {
     public var samples: [PointerSample]
     /// Every click, in the order they were pressed.
     public var clicks: [PointerClick]
+    /// Every shortcut pressed, when Keep Shortcuts was chosen
+    /// (`Keycaps.swift`): never typed text. Empty otherwise.
+    public var keystrokes: [RecordedKeystroke]
 
-    public init(pixelSize: CGSize, samples: [PointerSample], clicks: [PointerClick]) {
+    public init(pixelSize: CGSize, samples: [PointerSample], clicks: [PointerClick],
+                keystrokes: [RecordedKeystroke] = []) {
         self.pixelSize = pixelSize
         self.samples = samples
         self.clicks = clicks
+        self.keystrokes = keystrokes
     }
 
     /// Where the pointer was at a moment of the recording: in between two
@@ -108,7 +113,7 @@ extension PointerTrack: Codable {
     /// Bumped if the shape of the file ever changes.
     public static let version = 1
 
-    private enum CodingKeys: String, CodingKey { case version, width, height, samples, clicks }
+    private enum CodingKeys: String, CodingKey { case version, width, height, samples, clicks, keystrokes }
 
     /// Samples are written as `[ms, x, y]` triples to a tenth of a pixel: a
     /// pointer moving every frame for three minutes is about ten thousand of
@@ -120,6 +125,9 @@ extension PointerTrack: Codable {
         try c.encode(Double(pixelSize.height), forKey: .height)
         try c.encode(samples.map { [Double($0.ms), Self.tenth($0.x), Self.tenth($0.y)] }, forKey: .samples)
         try c.encode(clicks, forKey: .clicks)
+        // Only written when there are some, so a record made without them is
+        // the file it always was.
+        if !keystrokes.isEmpty { try c.encode(keystrokes, forKey: .keystrokes) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -130,7 +138,8 @@ extension PointerTrack: Codable {
                   samples: triples.compactMap { t in
                       t.count == 3 ? PointerSample(ms: Int(t[0]), x: t[1], y: t[2]) : nil
                   },
-                  clicks: try c.decode([PointerClick].self, forKey: .clicks))
+                  clicks: try c.decode([PointerClick].self, forKey: .clicks),
+                  keystrokes: try c.decodeIfPresent([RecordedKeystroke].self, forKey: .keystrokes) ?? [])
     }
 
     static func tenth(_ v: Double) -> Double { (v * 10).rounded() / 10 }
@@ -188,6 +197,7 @@ public struct PointerTrackRecording: Sendable {
 
     private var moves: [(host: Double, point: CGPoint)] = []
     private var presses: [(host: Double, point: CGPoint, button: PointerButton, upHost: Double?)] = []
+    private var keys: [(host: Double, caps: [String])] = []
 
     public init(space: PointerSpace) {
         self.space = space
@@ -211,8 +221,15 @@ public struct PointerTrackRecording: Sendable {
         presses[i].upHost = host
     }
 
+    /// A shortcut was pressed. Only what `Keystroke.caps` let through ever
+    /// arrives here, so no typed text is ever held.
+    public mutating func key(_ caps: [String], atHostSeconds host: Double) {
+        guard !caps.isEmpty else { return }
+        keys.append((host, caps))
+    }
+
     /// Whether anything at all was taken down.
-    public var isEmpty: Bool { moves.isEmpty && presses.isEmpty }
+    public var isEmpty: Bool { moves.isEmpty && presses.isEmpty && keys.isEmpty }
 
     /// The record, counted from the recording's first frame. A press before
     /// that frame is not in the picture and is left out; the pointer's place
@@ -239,7 +256,10 @@ public struct PointerTrackRecording: Sendable {
         let clicks = presses
             .filter { $0.host >= zero }
             .map { PointerClick(downMS: ms($0.host), upMS: $0.upHost.map(ms), point: $0.point, button: $0.button) }
-        return PointerTrack(pixelSize: space.pixelSize, samples: samples, clicks: clicks)
+        let keystrokes = keys
+            .filter { $0.host >= zero }
+            .map { RecordedKeystroke(downMS: ms($0.host), keys: $0.caps) }
+        return PointerTrack(pixelSize: space.pixelSize, samples: samples, clicks: clicks, keystrokes: keystrokes)
     }
 }
 

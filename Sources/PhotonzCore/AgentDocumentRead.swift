@@ -424,6 +424,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var speeds: [Piece]?
         /// A recording's click effect, once anybody set it (set_clip).
         public var clicks: ClicksRead?
+        /// A recording's keycaps, once anybody set them (set_clip).
+        public var keycaps: KeycapsRead?
         /// What Photonz heard in a sound clip of music, on the video's clock.
         public var music: MusicRead?
         /// Music's parts, each muted, soloed and levelled on its own
@@ -698,7 +700,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
                     pieces: pieces > 1 ? pieces : nil,
                     zooms: (layer.zooms?.isEmpty ?? true) ? nil : layer.zooms?.count,
                     sound: sound(of: layer), fade: fade(of: layer), speeds: speeds(of: layer),
-                    clicks: clicks(of: layer), stems: stems(of: layer, inMS: time.inMS))
+                    clicks: clicks(of: layer), keycaps: keycaps(of: layer), stems: stems(of: layer, inMS: time.inMS))
     }
 
     public static func stems(of layer: PhotonzCore.Layer, inMS: Int) -> [StemRead]? {

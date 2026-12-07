@@ -322,6 +322,17 @@ extension PhotonzDocument {
         if hasPointers {
             shown.layers = shown.layers.flatMap { $0.withPointerRingsDrawn(atDocumentTimeMS: moment) }
         }
+        // ...and a clip that shows its shortcuts draws the keycaps of each one
+        // up now over itself (`Keycaps.swift`), the same way.
+        if hasKeycaps {
+            shown.layers = shown.layers.flatMap { $0.withKeycapsDrawn(atDocumentTimeMS: moment) }
+        }
+        // ...and a callout pinned to a spot of a recording is slid onto it as
+        // the clip shows it now, zoomed or lifted (`FootagePin.swift`). After
+        // the zooms, the motions and the fades, which it reads.
+        if hasFootagePins {
+            shown.layers = Self.withFootagePinsShown(shown.layers, atDocumentTimeMS: moment)
+        }
         // ...and a cut with a transition on it puts a second picture on screen
         // beside the first, or a panel of colour over it
         // (`ClipTransitions.swift`). Last, so a layer told to fade over the

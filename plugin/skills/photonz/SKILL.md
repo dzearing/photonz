@@ -380,7 +380,14 @@ for these, each a technique that works on any footage:
    matters. `run_command punch_in` or `add_zoom` push in on it; `apply_zooms` follows
    the recorded clicks; `set_clip` `clicks: true` marks each click a recording kept,
    in the brand's accent (`clickColor`), `clickStyle` ripple for a tap, pulse for a
-   press that matters, spotlight to dim the rest round it. To lift a card, a
+   press that matters, spotlight to dim the rest round it. A recording made with
+   Keep Shortcuts shows each shortcut pressed as keycaps with `set_clip`
+   `keycaps: true` (`keycapLook` dark or light; `keycapPlace` auto keeps them off
+   the clicks). To name a control while the camera moves, pin a callout to it:
+   `set_clip` `callout` (two or three words), `calloutX`/`calloutY` (the spot as
+   fractions of the recording, a click's x and y over its size), `calloutSeconds`,
+   `calloutDuration`. Its tip stays on the spot through zooms, camera moves and a
+   lift, where a label added as a plain layer is left pointing at nothing. To lift a card, a
    field or a control OUT of a recording (it floats forward with a soft shadow
    and a rim of light while the rest dims, then settles back), draw a
    `spotlight` exactly round it with `add_lens` (`radius` its own corner radius,

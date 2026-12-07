@@ -94,6 +94,7 @@ final class RecordingCoordinator {
         isStarting = true
         defer { isStarting = false }
         self.config = config
+        pointer.keepsShortcuts = config.keepsShortcuts == true
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("photonz-recording-\(UUID().uuidString).mp4")

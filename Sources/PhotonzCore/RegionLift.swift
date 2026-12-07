@@ -338,6 +338,7 @@ extension PhotonzDocument {
         piece.motions = nil
         piece.addedClicks = nil
         piece.clickEffect = nil
+        piece.keycaps = nil
         piece.pointer = nil
         piece.pieceMoves = nil
         piece.zooms = nil

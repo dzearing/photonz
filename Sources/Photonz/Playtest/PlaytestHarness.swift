@@ -6600,6 +6600,18 @@ private final class Run {
                 } catch let failure as PlaytestClickEffects.Failure {
                     throw Failure(description: failure.description)
                 }
+            case .calloutAddAtPointer, .expectCalloutFollows, .expectKeycapsDrawn, .calloutUnpin:
+                do {
+                    let said = switch action {
+                    case .calloutAddAtPointer: try PlaytestCallouts.addAtPointer(editor)
+                    case .expectCalloutFollows: try PlaytestCallouts.expectFollows(editor)
+                    case .calloutUnpin: try PlaytestCallouts.unpin(editor)
+                    default: try PlaytestCallouts.expectKeycaps(editor)
+                    }
+                    note(number, step.name, said, state: describe())
+                } catch let failure as PlaytestCallouts.Failure {
+                    throw Failure(description: failure.description)
+                }
             case .expectAddedClick:
                 guard let document = editor.document,
                       let clip = document.allLayers.first(where: { $0.movie != nil }),
@@ -8316,6 +8328,7 @@ private final class Run {
                  .zoomCropCanvas, .zoomCropClip, .zoomCropByKeys, .zoomDrawBoxOnVisiblePicture,
                  .expectZoomShowsItsBox,
                  .expectClickRipple, .expectClickEffectExportMatches, .expectClickTicksEdited,
+                 .calloutAddAtPointer, .expectCalloutFollows, .expectKeycapsDrawn, .calloutUnpin,
                  .captionsPickFirst, .captionsPickNext, .captionsEditFirstInPlace, .captionsCommitFirstWords,
                  .captionsTrimFirstEnd, .captionsStyleCaption, .captionsStyleLowerThird,
                  .captionsStyleKaraoke, .captionsPositionTop, .captionsPositionBottom,

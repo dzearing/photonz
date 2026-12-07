@@ -72,6 +72,11 @@ struct PropertyKeysInspector: View {
         if let clip = editorState.clickEffectClip {
             ClickEffectRows(clipID: clip.id)
         }
+        // ...and the shortcuts pressed while it was recorded (`KeycapRows`),
+        // dimmed with a tip saying how to keep them, the way Clicks is.
+        if let clip = editorState.keycapClip {
+            KeycapRows(clipID: clip.id)
+        }
         // How the recording sits in the frame: a card on a backdrop
         // (`FramingRows`), a setting of the clip itself like its clicks.
         if let clip = editorState.framingClip {

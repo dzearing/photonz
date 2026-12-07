@@ -163,6 +163,7 @@ private struct RecordingSetupView: View {
     @State private var source: SourceChoice
     @State private var systemAudio: Bool
     @State private var micID: String?  // nil = no microphone
+    @State private var keepsShortcuts: Bool
 
     init(initial: RecordingConfig,
          microphones: [(id: String, name: String)],
@@ -176,6 +177,7 @@ private struct RecordingSetupView: View {
         if case .region = initial.source { _source = State(initialValue: .region) }
         else { _source = State(initialValue: .full) }
         _systemAudio = State(initialValue: initial.audio.capturesSystemAudio)
+        _keepsShortcuts = State(initialValue: initial.keepsShortcuts == true)
         // Only honor a saved mic if it's still attached.
         let savedMic = initial.audio.capturesMicrophone ? initial.microphoneDeviceID : nil
         _micID = State(initialValue: microphones.contains { $0.id == savedMic } ? savedMic : nil)
@@ -201,6 +203,9 @@ private struct RecordingSetupView: View {
                         Text(mic.name).tag(String?.some(mic.id))
                     }
                 }
+                // Keycaps (`Keycaps.swift`): shortcuts only, never typed text.
+                Toggle("Keep Shortcuts", isOn: $keepsShortcuts)
+                    .help("Keep the shortcuts you press, for keycaps. Typed text is never kept.")
             }
 
             Spacer()
@@ -220,6 +225,7 @@ private struct RecordingSetupView: View {
         .onChange(of: source) { onChange(chosen) }
         .onChange(of: systemAudio) { onChange(chosen) }
         .onChange(of: micID) { onChange(chosen) }
+        .onChange(of: keepsShortcuts) { onChange(chosen) }
     }
 
     private func start() { onStart(chosen) }
@@ -230,6 +236,7 @@ private struct RecordingSetupView: View {
         if micID != nil { audio.insert(.microphone) }
         // Region rect is a placeholder here; the selection overlay fills it in.
         let src: RecordingSource = source == .region ? .region(.zero) : .fullDisplay
-        return RecordingConfig(source: src, audio: audio, microphoneDeviceID: micID, format: .mp4)
+        return RecordingConfig(source: src, audio: audio, microphoneDeviceID: micID, format: .mp4,
+                               keepsShortcuts: keepsShortcuts ? true : nil)
     }
 }

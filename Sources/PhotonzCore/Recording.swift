@@ -88,15 +88,21 @@ public struct RecordingConfig: Codable, Sendable, Hashable {
     public var audio: AudioSources
     public var microphoneDeviceID: String?
     public var format: RecordingFormat
+    /// Whether the shortcuts pressed while recording are written down beside
+    /// the file for keycaps (`Keycaps.swift`): never typed text, and off
+    /// unless chosen. Nil is off, and every config saved before it existed.
+    public var keepsShortcuts: Bool?
 
     public init(source: RecordingSource = .fullDisplay,
                 audio: AudioSources = [],
                 microphoneDeviceID: String? = nil,
-                format: RecordingFormat = .mp4) {
+                format: RecordingFormat = .mp4,
+                keepsShortcuts: Bool? = nil) {
         self.source = source
         self.audio = audio
         self.microphoneDeviceID = microphoneDeviceID
         self.format = format
+        self.keepsShortcuts = keepsShortcuts
     }
 }
 
