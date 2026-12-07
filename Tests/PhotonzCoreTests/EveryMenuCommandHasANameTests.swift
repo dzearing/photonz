@@ -412,6 +412,8 @@ struct EveryMenuCommandHasANameTests {
         "operation.title": .combineShapes,
         // Compose Shot's rows, one per composition (`ShotComposition.swift`).
         "composition.title": .composeShot,
+        // Show in Device's rows, one per device (`DeviceFrame.swift`).
+        "deviceKind.title": .showInDevice,
         "editorState.turnIntoPathMenuItem(id: id)": .turnIntoPath,
         "\"Rename\"": .renameLayer,
         "OriginalSpaceCopy.menuEdit": .editOriginal,

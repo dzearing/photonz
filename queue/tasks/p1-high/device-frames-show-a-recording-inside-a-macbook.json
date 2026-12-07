@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 80,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.594Z",
-  "updated": "2026-12-06T13:07:29.379Z",
+  "updated": "2026-12-07T06:26:45.567Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research: device frame and 3D tilt is top 25 #15; Rotato and Apple feature tours. Pair with the camera task for orbits.",
@@ -84,6 +84,34 @@
     {
       "t": "2026-12-06T13:07:29.378Z",
       "note": "seq 140 -> 80"
+    },
+    {
+      "t": "2026-12-07T05:03:33.225Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T05:58:35.654Z",
+      "note": "Adversarial review before building: a Rotato or Final Cut user expects to drop a recording INTO a device, not to build a model and wire a surface. Chose a device as something a picture or clip layer WEARS (Layer > Show in Device, the clip's right-click, set_device) over a model layer with a Screen surface fed by a hidden clip, because the clip then keeps playing, trimming and cutting as itself and there is no second layer to keep in step. It still draws through the one model renderer (no second 3D renderer, per the 2026-12-03 triage note). No mock covers devices; placement follows UX-PATTERNS: the verb on the Layer menu and right-click, the tunable values (Device, Finish, Screen) as rows in the Model section, turning left to the 3D handles and keys."
+    },
+    {
+      "t": "2026-12-07T05:58:35.741Z",
+      "note": "Found while building: the model renderer's picture is read back from an sRGB Metal texture already decoded to linear and then tagged sRGB, so every colour it draws comes out too dark (a mid grey 77 read back as 19). Devices read it right (linearRead). Models and extruded words were tuned by eye on the darker reading, so they keep it; a recording on an imported model's Screen surface is shown too dark today."
+    },
+    {
+      "t": "2026-12-07T06:23:24.507Z",
+      "note": "owns these walks: device-frame-walk"
+    },
+    {
+      "t": "2026-12-07T06:26:45.484Z",
+      "note": "left rough (no task, under the bar alone): the selection box is the device at rest, so a three quarter device in perspective draws past it, as imported models do; in a real-light (traced) document a device is drawn as a picture of itself rather than a mesh the room lights; iPhone and iPad fronts nearly vanish on a black backdrop, as real ones do; a camera Orbit still does not show a device's side (ModelView ignores Projection3D.turn, already logged here 2026-12-06)."
+    },
+    {
+      "t": "2026-12-07T06:26:45.566Z",
+      "note": "Filed a-recording-on-a-3d-model-s-screen-shows-at-its (p2): imported model screens and 3D words read back too dark; reproduced with a grey 77 picture on plain-laptop.usdz's Screen showing at 24-27."
     }
+  ],
+  "started": "2026-12-07T05:03:33.224Z",
+  "walks": [
+    "device-frame-walk"
   ]
 }

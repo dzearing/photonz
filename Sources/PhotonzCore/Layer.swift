@@ -2089,6 +2089,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// extrusions existed.
     public var extrusion: Extrusion?
 
+    /// The device this picture or clip is shown inside (`DeviceFrame.swift`):
+    /// a MacBook, a display, an iPhone or an iPad drawn by the model renderer
+    /// with this layer's picture on its screen. Nil is a plain picture, which
+    /// is every layer written before devices existed.
+    public var device: DeviceFrame?
+
     /// Clicks added to this clip by hand (`PointerTrack.swift`), in its
     /// recording's own time and pixels, for a recording made before clicks
     /// were kept or one the pointer missed. The clicks the recorder took down
@@ -2303,6 +2309,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.movie = movie
         copy.model = model
         copy.extrusion = extrusion
+        copy.device = device
         copy.addedClicks = addedClicks
         copy.zooms = zooms
         copy.clickEffect = clickEffect

@@ -1,0 +1,52 @@
+{
+  "feature": "Device frames: a recording inside a MacBook, iPhone, iPad or display",
+  "epic": "video-sizzle",
+  "summary": "Right-click a recording or a picture and choose Show in Device: it now plays on the screen of a MacBook Pro, Studio Display, iPhone or iPad that Photonz draws itself, lit, with a faint glass sheen and a soft floor shadow, and it turns in 3D with the same handles and keys as any turned layer.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open any recording (or File > New > Video and drop one in). Measured with DeviceFrameRenderTests and the walk device-frame-walk.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Right-click the recording on the canvas and choose Show in Device > MacBook Pro.",
+      "shot": "2026-12-07-device-frames-1-macbook-sc.png"
+    },
+    {
+      "do": "In the Model section on the right, set Device to iPhone: a wide recording is shown whole with black bars.",
+      "shot": "2026-12-07-device-frames-2-iphone-fit-sc.png"
+    },
+    {
+      "do": "Set Finish to Black and Screen to Fill: the recording's middle fills the phone, never squashed.",
+      "shot": "2026-12-07-device-frames-3-iphone-fill-sc.png"
+    },
+    {
+      "do": "Set Device back to MacBook Pro and drag the 3D turn handle above it to swing it the other way.",
+      "shot": "2026-12-07-device-frames-4-turned-sc.png"
+    },
+    {
+      "do": "Key Rotation Y at the start and again three seconds later at another angle, then press Space: the recording keeps playing on the screen while the device turns."
+    },
+    {
+      "do": "Right-click it and choose Remove from Device: the recording comes back flat where the screen was.",
+      "shot": "2026-12-07-device-frames-6-out-sc.png"
+    },
+    {
+      "do": "Watch the before and after reels on the Reels page.",
+      "shot": "2026-12-07-device-frames-after-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Does the MacBook read as a MacBook at a glance, in silver and in black, or does something about it look like a toy?",
+    "Is the glass sheen subtle enough to sit over a recording without washing it out, and visible enough that the turn looks real?",
+    "Is three fifths of the frame the right size for a device to land at, or would you rather it land smaller?",
+    "Is the Model section (Device, Finish, Screen) where you expected to change the device, or did you look on the right-click first?"
+  ],
+  "rough": [
+    "Reference: Apple's MacBook Pro and iPhone product tours and Rotato's slow three quarter orbit (named only; their footage stays out of the repo). How close: the shot and the motion match (three quarter, looking a little down, a slow turn that settles, a sheen sliding across the glass, a soft floor shadow); what still falls short of them is the materials: no anodised grain, no camera bump or ports, the black glass is uniform, the keyboard is printed, and the floor shadow does not follow the scene light. No mock covers devices.",
+    "Measured bar, before and after. Before: no device existed, so none of these could be measured. After, over a three second turn at 30 frames a second (91 frames, swing 0 to 30, tip 0 to -15): the recording's marks stayed within 0.20 px of where the device's screen puts them on every frame (bar 1 px). Contact shadow area: MacBook 19,425 px square on, 37,621 px tipped -30 (94 percent change; bar 15); iPhone 65,742 px to 39,419 px (40 percent, the tipped phone covers more of it). Glass reflection on a black screen: its brightest part sits at 0.24, 0.56, 0.07 and 0.73 of the screen's width at 0, 10, 20 and 30 degrees of swing (it travels 0.49 of the width; bar 0.1).",
+    "A turn that settles like a spring is keyed with the Ease out back curve: checked through set_keys (DeviceFrameTests: a swing keyed -30 to 10 passes 10 and comes back), not yet by clicking a curve on a key in the timeline.",
+    "The selection box is the device at rest, so a device turned three quarter in perspective draws past its box (the same as imported models today). Left in the task log: it did not clear the follow-up bar alone.",
+    "On a black background the iPhone and iPad fronts nearly vanish, as a real one's would: put a light or coloured backdrop behind them.",
+    "In a document using real light (the traced room), a device is drawn as a picture of itself, not as a mesh the room's light falls on.",
+    "The licence: every device is drawn by Photonz from published outside measurements (DeviceShape); no stock art, no downloaded model, nothing licensed.",
+    "Perf: 210 frames of a 1080p document holding a device rendered in 7.4 s including PNG encoding (debug build), under 35 ms a frame; the device itself is one SceneKit draw like an imported model."
+  ]
+}

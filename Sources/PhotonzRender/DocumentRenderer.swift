@@ -681,6 +681,22 @@ public final class DocumentRenderer: @unchecked Sendable {
         return ModelRenderer.shared.draw(model.asset, data: data, shot: shot)
     }
 
+    /// A picture or clip shown inside a device: its box grown by the room it
+    /// turns in, drawn from the document's camera, lit by the scene light,
+    /// `picture` on the screen. `frame` is the layer's box in the units of
+    /// this render.
+    private func deviceImage(_ device: DeviceFrame, picture: CGImage?, layer: Layer, frame: CGRect,
+                             in document: PhotonzDocument, projection: Projection3D?) -> CIImage? {
+        let room = layer.modelRoom
+        let region = frame.insetBy(dx: -room, dy: -room)
+        let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
+        let shot = ModelRenderer.Shot(region: region, box: frame,
+                                      pixelSize: CGSize(width: region.width.rounded(), height: region.height.rounded()),
+                                      pose: layer.modelPose, view: view, light: document.light ?? .standard,
+                                      screens: [:])
+        return ModelRenderer.shared.drawDevice(layer: layer.id, frame: device, shot: shot, picture: picture)
+    }
+
     /// The renderer a solid's layer is drawn flat with, to trace its outline:
     /// its own, so drawing it never waits on the frame that asked for it.
     private static let flatRenderer = DocumentRenderer(forStills: true)
@@ -2225,6 +2241,16 @@ public final class DocumentRenderer: @unchecked Sendable {
             if let model = layer.model,
                let drawn = modelImage(model, layer: layer, frame: frame, in: document, store: store,
                                       projection: projection) {
+                image = drawn
+                contentOutset = layer.modelRoom
+                break
+            }
+            // A picture or clip shown inside a device: the device drawn the
+            // same way, this layer's picture on its screen
+            // (`DeviceFrame.swift`).
+            if let device = layer.drawnDevice,
+               let drawn = deviceImage(device, picture: store.image(for: ref), layer: layer, frame: frame,
+                                       in: document, projection: projection) {
                 image = drawn
                 contentOutset = layer.modelRoom
                 break

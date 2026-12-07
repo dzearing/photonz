@@ -316,6 +316,9 @@ struct AgentReachTests {
         ModelInspector.swift › Model Edge | extrude.edge
         ModelInspector.swift › Model Finish | extrude.finish
         ModelInspector.swift › Model \\(title) Value | extrude.depth
+        ModelInspector.swift › Model Device | set_device.device
+        ModelInspector.swift › Model Device Finish | set_device.finish
+        ModelInspector.swift › Model Device Screen | set_device.fit
         MeasureInspector.swift › body: Slider(value: Binding( get: { Double(px) }, set: { edit) | notYet: how a measurement looks (role, unit, line, label)
         MeasureInspector.swift › Details | leftOut: look
         MeasureInspector.swift › Measurement name | set_layer.name
@@ -703,6 +706,7 @@ struct AgentReachTests {
         LayerCommandMenu.swift › rows :: operation.title | command: combine_shapes
         LayerCommandMenu.swift › rows :: ComposeShot.title | command: compose_shot
         LayerCommandMenu.swift › rows :: composition.title | command: compose_shot
+        LayerCommandMenu.swift › rows :: deviceKind.title | command: show_in_device
         LayerCommandMenu.swift › rows :: EditorState.putTextOnPathTitle | command: put_text_on_path
         LayerCommandMenu.swift › rows :: PathCombine.unionTitle | command: union
         LayerCommandMenu.swift › rows :: OutlineStroke.title | command: outline_stroke

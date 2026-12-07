@@ -247,7 +247,7 @@ extension Layer {
     /// a clear background extrudes as its shape). Not a clip, a model, a
     /// group or anything that draws what is below it.
     public var canExtrude: Bool {
-        guard model == nil, movie == nil else { return false }
+        guard model == nil, movie == nil, device == nil else { return false }
         switch content {
         case .text, .annotation, .path, .paint: return true
         case .image: return true
@@ -256,8 +256,8 @@ extension Layer {
     }
 
     /// Whether this layer is drawn as a solid by the model renderer: a model,
-    /// or a layer extruded into one.
-    public var isSolid: Bool { model != nil || (extrusion != nil && canExtrude) }
+    /// a layer extruded into one, or a picture shown inside a device.
+    public var isSolid: Bool { model != nil || (extrusion != nil && canExtrude) || drawnDevice != nil }
 
     /// The extrusion this layer is drawn with, nil where it cannot carry one.
     public var drawnExtrusion: Extrusion? { canExtrude ? extrusion : nil }

@@ -1,0 +1,53 @@
+{
+  "out": "/tmp/photonz-playtest/device-frame-walk",
+  "seed": "A recording shown inside a device, at Next defaults with no flag changed (task device-frames-show-a-recording-inside-a-macbook). On the sample recording the clip's right-click menu Show in Device > MacBook Pro puts the clip inside a silver MacBook Pro drawn by Photonz, turned three quarter and looking a little down on it, the recording playing on its screen under a faint glass sheen, a soft shadow on the floor under it, lit by the standard scene light that arrives with it. The Model section shows Device, Finish and Screen: Device is clicked on its face and set to iPhone (the 16:9 recording is shown whole with black bars, Screen reading Automatic), Finish to Black, Screen to Fill (the recording's middle fills the phone). Back to MacBook Pro, set_layer swings it to 25 degrees. A second on, the screen shows a later frame of the recording. Remove from Device on the same right-click puts the recording back where the screen was.",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "timelineOpen": true
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "action", "action": "videoSeekStart" },
+    { "do": "tool", "tool": "select" },
+    { "do": "rightClick", "at": [640, 420], "choose": "Show in Device > MacBook Pro" },
+    { "do": "wait", "seconds": 1.2 },
+    { "do": "describe", "stage": "1-in-a-macbook", "note": "the recording now plays on the screen of a silver MacBook Pro in the middle of the frame, turned three quarter to the left and seen a little from above so its keyboard shows, a soft shadow under it, the rest of the frame empty" },
+    { "do": "snapshot", "name": "1-in-a-macbook" },
+    { "do": "reveal", "control": "Model section" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expect", "menu": "Model Device", "reads": "MacBook Pro" },
+    { "do": "expect", "menu": "Model Device Screen", "reads": "Automatic" },
+    { "do": "panelMenu", "menu": "Model Device", "at": ["centre"], "choose": "iPhone" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "menu": "Model Device", "reads": "iPhone" },
+    { "do": "describe", "stage": "2-iphone-fit", "note": "an upright silver iPhone, the wide recording shown whole across its middle with black above and below" },
+    { "do": "snapshot", "name": "2-iphone-fit" },
+    { "do": "panelMenu", "menu": "Model Device Finish", "at": ["centre"], "choose": "Black" },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "expect", "menu": "Model Device Finish", "reads": "Black" },
+    { "do": "panelMenu", "menu": "Model Device Screen", "at": ["centre"], "choose": "Fill" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "menu": "Model Device Screen", "reads": "Fill" },
+    { "do": "describe", "stage": "3-iphone-fill", "note": "a black iPhone, the middle of the recording filling its whole screen, never squashed" },
+    { "do": "snapshot", "name": "3-iphone-black-fill" },
+    { "do": "panelMenu", "menu": "Model Device", "at": ["centre"], "choose": "MacBook Pro" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"swing\": 25, \"tip\": -14}" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "4-turned", "note": "a black MacBook Pro swung the other way, its right side toward the camera, the recording still sitting exactly inside its screen, a light sheen across the glass" },
+    { "do": "snapshot", "name": "4-macbook-turned" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "5-played", "note": "the screen shows a later frame of the recording" },
+    { "do": "snapshot", "name": "5-played-on" },
+    { "do": "rightClick", "at": [640, 420], "choose": "Remove from Device" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "6-out", "note": "the recording is flat again, where the screen was, its own shape" },
+    { "do": "snapshot", "name": "6-out-of-the-device" }
+  ]
+}

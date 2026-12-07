@@ -2129,6 +2129,17 @@ struct EditorCommands: Commands {
                 Button("New 3D Extrusion from Selected Layer") { editor?.run(.new3DExtrusion) }
                     .disabled(!(editor?.canRun(.new3DExtrusion) ?? false))
             }
+            // A picture or a recording shown inside a MacBook, a display, an
+            // iPhone or an iPad, turned in 3D (`DeviceFrame.swift`).
+            Menu("Show in Device") {
+                ForEach(DeviceKind.allCases, id: \.self) { kind in
+                    Button(kind.title) { editor?.run(.showInDevice, ["device": .string(kind.rawValue)]) }
+                        .disabled(!(editor?.canRun(.showInDevice) ?? false))
+                }
+            }
+            if editor?.canRun(.removeFromDevice) == true {
+                Button("Remove from Device") { editor?.run(.removeFromDevice) }
+            }
             // Photoshop ⌘J: copy the marquee selection to a new layer, or —
             // with no marquee — duplicate the selected layer. Which pixels the
             // marquee takes follows the copy rule (`newLayerViaCopy`): the

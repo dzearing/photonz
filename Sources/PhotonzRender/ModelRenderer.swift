@@ -185,7 +185,15 @@ public final class ModelRenderer: @unchecked Sendable {
     }
 
     /// One picture of a read model (a file's or a solid's). Caller holds `lock`.
-    private func render(_ model: Loaded, shot: Shot) -> CIImage? {
+    ///
+    /// `linearRead`: the picture is drawn into an sRGB texture, and Core
+    /// Image reading that texture gets its values already turned back to
+    /// linear light, so the picture must be tagged linear or every colour in
+    /// it comes out darker than drawn (a mid grey 77 read back as 19). A
+    /// device's screen shows a recording and has to match it, so devices
+    /// read it right; models and solids were tuned by eye on the darker
+    /// reading and keep it until they are re-tuned.
+    private func render(_ model: Loaded, shot: Shot, linearRead: Bool = false) -> CIImage? {
         guard let device, let queue else { return nil }
         let width = Int(shot.pixelSize.width.rounded()), height = Int(shot.pixelSize.height.rounded())
         drawCount += 1
@@ -245,7 +253,7 @@ public final class ModelRenderer: @unchecked Sendable {
         buffer.waitUntilCompleted()
         guard buffer.status == .completed,
               let image = CIImage(mtlTexture: resolved, options: [
-                  .colorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any,
+                  .colorSpace: CGColorSpace(name: linearRead ? CGColorSpace.linearSRGB : CGColorSpace.sRGB) as Any,
               ]) else { return nil }
         // The texture's first row is its top; Core Image counts from the
         // bottom.
@@ -552,4 +560,55 @@ extension ModelRenderer {
         guard let entry = solids[id]?.model else { return nil }
         return render(entry, shot: shot)
     }
+
+    /// A picture of a picture or clip shown inside a device
+    /// (`DeviceFrame.swift`), through the same camera, light and pose as a
+    /// model file. `picture` is what the layer shows now, put on the screen
+    /// fitted by `fit`'s window, never stretched; nil leaves the screen dark.
+    /// `shadow` false leaves the contact shadow out, for measuring it.
+    public func drawDevice(layer id: UUID, frame: DeviceFrame, shot: Shot, picture: CGImage?,
+                           shadow: Bool = true) -> CIImage? {
+        guard let device, Self.drawable(shot) else { return nil }
+        var hasher = Hasher()
+        hasher.combine("device")
+        hasher.combine(frame.kind)
+        hasher.combine(frame.finish)
+        hasher.combine(shadow)
+        let stamp = hasher.finalize()
+        lock.lock()
+        defer { lock.unlock() }
+        if solids[id]?.stamp != stamp {
+            let built = DeviceBuilder.build(frame, shadow: shadow)
+            let shape = frame.kind.shape
+            let e = shape.extent, m = shape.middle
+            guard let entry = assemble(built.root, extent: SIMD3(Float(e.x), Float(e.y), Float(e.z)),
+                                       middle: SIMD3(Float(m.x), Float(m.y), Float(m.z)), device: device,
+                                       room: DeviceBuilder.studio, roomIntensity: Self.deviceRoomIntensity)
+            else { return nil }
+            solids[id] = (stamp, entry)
+        }
+        guard let entry = solids[id]?.model else { return nil }
+        if let screen = entry.materials[DeviceBuilder.screenMaterial]?.first {
+            SCNTransaction.begin()
+            SCNTransaction.disableActions = true
+            if let picture, picture.width > 0, picture.height > 0 {
+                let aspect = Double(picture.width) / Double(picture.height)
+                let window = frame.fit(pictureAspect: aspect)
+                    .window(pictureAspect: aspect, screenAspect: frame.kind.shape.screenAspect)
+                screen.emission.contents = picture
+                screen.emission.contentsTransform = SCNMatrix4Mult(
+                    SCNMatrix4MakeScale(window.scale.x, window.scale.y, 1),
+                    SCNMatrix4MakeTranslation(window.offset.x, window.offset.y, 0))
+            } else {
+                screen.emission.contents = CGColor(gray: 0, alpha: 1)
+                screen.emission.contentsTransform = SCNMatrix4Identity
+            }
+            SCNTransaction.commit()
+            SCNTransaction.flush()
+        }
+        return render(entry, shot: shot, linearRead: true)
+    }
+
+    /// How bright a device's studio room is.
+    static let deviceRoomIntensity: CGFloat = 1.3
 }

@@ -18,6 +18,8 @@ enum AgentModelWork {
             return try setModel(AgentDocuments.editor(id).get(), call)
         case .extrude(let id, let call):
             return try extrude(AgentDocuments.editor(id).get(), call)
+        case .setDevice(let id, let call):
+            return try setDevice(AgentDocuments.editor(id).get(), call)
         default:
             throw Failure("not a model request")
         }
@@ -63,6 +65,30 @@ enum AgentModelWork {
             throw Failure("extrude: the layer went away.")
         }
         return .json(Extruded(layer: id.uuidString, name: layer.name, solid: AgentDocumentRead.solid(of: layer)))
+    }
+
+    private static func setDevice(_ editor: EditorState, _ call: AgentDeviceCall) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        if case .failure(let error) = probe.agentSetDevice(call) { throw Failure(error.message) }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentSetDevice(call) }
+        }
+        guard let id = UUID(uuidString: call.layer), let layer = editor.document?.layer(id: id) else {
+            throw Failure("set_device: the layer went away.")
+        }
+        return .json(InDevice(layer: id.uuidString, name: layer.name,
+                              frame: AgentDocumentRead.Rect(x: Double(layer.frame.minX), y: Double(layer.frame.minY),
+                                                            width: Double(layer.frame.width),
+                                                            height: Double(layer.frame.height)),
+                              device: AgentDocumentRead.device(of: layer)))
+    }
+
+    private struct InDevice: Encodable {
+        var layer: String
+        var name: String
+        var frame: AgentDocumentRead.Rect
+        /// Nil once it is out of its device.
+        var device: AgentDocumentRead.DeviceRead?
     }
 
     private struct Extruded: Encodable {

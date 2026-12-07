@@ -24199,3 +24199,11 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Writer: HEVC Main10 on 10-bit packed RGB (l10r) buffers; the CGImage path draws through Core Image for 10-bit.
 - Renderer: gradient fills bake at 16 bits a channel and keep a 16-bit GPU surface, so 10 bits really start in the composite (they did not: 33 steps either way before).
 - Measured: under every look, grain off, HEVC bands 36 to 50% of H.264's. Walk: export-in-10-bit-hevc-walk.
+
+## 2026-12-07: Device frames (device-frames-show-a-recording-inside-a-macbook)
+
+- A picture or clip layer can wear a device: Layer > Show in Device (MacBook Pro, Studio Display, iPhone, iPad), the same on its right-click, Remove from Device, and Device / Finish / Screen rows in the Model section. Agents: `set_device`; `read_document` reads `device` back. `Layer.device` (`PhotonzCore/DeviceFrame.swift`) holds kind, finish and fit; the clip keeps playing as itself.
+- Drawn by the one model renderer (`PhotonzRender/DeviceBuilder.swift`) from published measurements: rounded slabs, black glass, a screen with the picture fitted (fill or fit, never stretched, via the emission's contents transform), a faint sheen map fixed in the room, a soft contact shadow on the floor. Lands at most 60 percent of the canvas, three quarter, looking a little down.
+- Measured (`DeviceFrameRenderTests`): marks within 0.20 px of the screen over a 91-frame turn; shadow area changes 94 percent (MacBook) and 40 percent (iPhone) with a 30 degree tip; the sheen travels 0.49 of the screen's width over a 30 degree swing.
+- Found: the model renderer reads its Metal picture back gamma-decoded twice (77 grey shows as 19 to 27). Devices read it right; models and 3D words keep the old reading until re-tuned (filed a-recording-on-a-3d-model-s-screen-shows-at-its).
+- Next: materials closer to Apple's (grain, ports, camera bump), a shadow that follows the scene light, devices as meshes in real-light documents, a camera Orbit that shows a device's side.

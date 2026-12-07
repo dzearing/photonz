@@ -135,6 +135,39 @@ extension EditorState {
         perform { $0.extrude(id, extrusion) }
     }
 
+    // MARK: Devices
+
+    /// The one layer picked, when it is a picture or clip that can go in a device.
+    private var deviceWearingSelection: Layer? {
+        guard let id = selectedLayerID, let layer = document?.layer(id: id), layer.canWearDevice else { return nil }
+        return layer
+    }
+
+    var canShowSelectedLayerInDevice: Bool { deviceWearingSelection != nil }
+
+    var selectedLayerIsInDevice: Bool { deviceWearingSelection?.device != nil }
+
+    /// Layer > Show in Device: the picked picture or clip inside `kind`,
+    /// keeping its finish and fit if it was in a device already.
+    func showSelectedLayerInDevice(_ kind: DeviceKind) {
+        guard let layer = deviceWearingSelection else { return }
+        var device = layer.device ?? DeviceFrame(kind: kind)
+        device.kind = kind
+        setDevice(device, on: layer.id)
+    }
+
+    /// Layer > Remove from Device.
+    func removeSelectedLayerFromDevice() {
+        guard let layer = deviceWearingSelection, layer.device != nil else { return }
+        setDevice(nil, on: layer.id)
+    }
+
+    /// Shows `id` inside `device`, or takes it out with nil, as one undo step.
+    func setDevice(_ device: DeviceFrame?, on id: UUID) {
+        guard let layer = document?.layer(id: id), layer.canWearDevice, layer.device != device else { return }
+        perform { $0.putInDevice(id, device) }
+    }
+
     /// Changes one thing about the picked layer's extrusion, as one undo step.
     func changeExtrusion(of id: UUID, _ change: (inout Extrusion) -> Void) {
         guard let layer = document?.layer(id: id), var extrusion = layer.extrusion else { return }

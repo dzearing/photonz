@@ -57,7 +57,48 @@ public struct AgentExtrudeCall: Hashable, Sendable {
     }
 }
 
+/// A set_device call: a picture or a clip shown inside a device, changed, or
+/// taken out with `remove`. What it leaves out stays as it was (a MacBook in
+/// silver, fitted automatically, the first time).
+public struct AgentDeviceCall: Hashable, Sendable {
+    public var layer: String
+    public var device: DeviceKind?
+    public var remove: Bool
+    public var finish: DeviceFinish?
+    /// Nil leaves the fit alone; `.some(nil)` goes back to choosing for the picture.
+    public var fit: ScreenFit??
+
+    public init(layer: String, device: DeviceKind? = nil, remove: Bool = false, finish: DeviceFinish? = nil,
+                fit: ScreenFit?? = nil) {
+        self.layer = layer
+        self.device = device
+        self.remove = remove
+        self.finish = finish
+        self.fit = fit
+    }
+}
+
 extension PhotonzDocument {
+
+    /// A set_device call made on this document, or why not in words.
+    public mutating func agentSetDevice(_ call: AgentDeviceCall) -> Result<Void, AgentToolError> {
+        guard let id = UUID(uuidString: call.layer), let layer = layer(id: id) else {
+            return .failure(AgentToolError("set_device: no layer \(call.layer); read_document lists them."))
+        }
+        guard layer.canWearDevice else {
+            return .failure(AgentToolError("set_device: \(layer.name) cannot go in a device; give a picture or a clip layer."))
+        }
+        if call.remove {
+            putInDevice(id, nil)
+            return .success(())
+        }
+        var device = layer.device ?? DeviceFrame(kind: call.device ?? .macBookPro)
+        if let kind = call.device { device.kind = kind }
+        if let finish = call.finish { device.finish = finish }
+        if let fit = call.fit { device.fit = fit }
+        putInDevice(id, device)
+        return .success(())
+    }
 
     /// An extrude call made on this document, or why not in words.
     public mutating func agentExtrude(_ call: AgentExtrudeCall) -> Result<Void, AgentToolError> {
@@ -144,12 +185,55 @@ extension AgentTools {
             "finish": ["type": "string", "enum": .array(ExtrusionFinish.allCases.map { .string($0.rawValue) }), "description": "The surface alone: satin, brushed, glass, graphite, matte, gloss (a clear coat, rarely right for type) or metal (polished)."],
         ], required: ["layer"]))
 
-    static let modelToolNames: Set<String> = Set((modelTools + [extrudeTool]).map(\.name))
+    static let deviceTool = AgentTool(
+        name: "set_device",
+        description: "Show a picture or clip layer inside a device Photonz draws (MacBook Pro, Studio Display, iPhone, iPad), lit by the scene light, its screen playing the clip under faint glass, with a soft contact shadow. It lands turned three quarter; turn it with set_layer tip and swing, key those with set_keys (Ease out back settles like a spring). The frame becomes the device. remove: true takes it out.",
+        inputSchema: schema([
+            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+            "layer": ["type": "string", "description": "The picture or clip layer's id from read_document."],
+            "device": ["type": "string", "enum": .array(DeviceKind.allCases.map { .string($0.rawValue) }), "description": "macbook-pro (the standard), display (Studio Display on its stand), iphone (upright) or ipad (landscape)."],
+            "finish": ["type": "string", "enum": .array(DeviceFinish.allCases.map { .string($0.rawValue) }), "description": "light (silver, the standard) or dark (near black)."],
+            "fit": ["type": "string", "enum": ["auto", "fill", "fit"], "description": "How a picture whose shape is not the screen's sits on it, never stretched: fill (its middle kept, the overhang cut), fit (shown whole with black bars) or auto (fill unless that cuts more than a fifth, the standard)."],
+            "remove": ["type": "boolean", "description": "true takes the picture out of its device, back where the screen was."],
+        ], required: ["layer"]))
+
+    static let modelToolNames: Set<String> = Set((modelTools + [extrudeTool, deviceTool]).map(\.name))
 
     static func modelRequest(_ name: String, _ args: [String: AgentJSON],
                              document: String?) -> Result<AgentRequest, AgentToolError> {
         func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
         switch name {
+        case "set_device":
+            guard let layer = args["layer"]?.stringValue, !layer.isEmpty else {
+                return fail("say layer: the id of the picture or clip from read_document.")
+            }
+            var kind: DeviceKind?
+            if let said = args["device"]?.stringValue {
+                guard let known = DeviceKind(rawValue: said.lowercased()) else {
+                    let kinds = DeviceKind.allCases.map(\.rawValue).joined(separator: ", ")
+                    return fail("device is one of \(kinds), not \(said).")
+                }
+                kind = known
+            }
+            var finish: DeviceFinish?
+            if let said = args["finish"]?.stringValue {
+                guard let known = DeviceFinish(rawValue: said.lowercased()) else {
+                    return fail("finish is light or dark, not \(said).")
+                }
+                finish = known
+            }
+            var fit: ScreenFit??
+            if let said = args["fit"]?.stringValue?.lowercased() {
+                if said == "auto" {
+                    fit = .some(nil)
+                } else if let known = ScreenFit(rawValue: said) {
+                    fit = .some(known)
+                } else {
+                    return fail("fit is auto, fill or fit, not \(said).")
+                }
+            }
+            return .success(.setDevice(document: document, call: AgentDeviceCall(
+                layer: layer, device: kind, remove: args["remove"]?.boolValue ?? false, finish: finish, fit: fit)))
         case "extrude":
             guard let layer = args["layer"]?.stringValue, !layer.isEmpty else {
                 return fail("say layer: the id of the words, shape or picture from read_document.")
@@ -242,6 +326,34 @@ extension AgentDocumentRead {
         public var edge: String?
         public var tip: Double?
         public var swing: Double?
+    }
+
+    /// A picture or clip shown inside a device, in set_device's words.
+    public struct DeviceRead: Codable, Hashable, Sendable {
+        public var device: String
+        public var finish: String
+        /// fill or fit, as it is drawn now; `auto` says it is chosen for the picture.
+        public var fit: String
+        public var auto: Bool?
+        /// Where the screen lies inside the layer's frame at rest, in canvas points.
+        public var screen: Rect
+        public var tip: Double?
+        public var swing: Double?
+    }
+
+    public static func device(of layer: PhotonzCore.Layer) -> DeviceRead? {
+        guard let device = layer.drawnDevice else { return nil }
+        func said(_ value: Double?) -> Double? {
+            guard let value, abs(value) > 1e-9 else { return nil }
+            return tidy(value)
+        }
+        let screen = device.kind.shape.screenRect(in: layer.frame)
+        let fit = device.fit(pictureAspect: layer.devicePictureAspect ?? device.kind.shape.screenAspect)
+        return DeviceRead(device: device.kind.rawValue, finish: device.finish.rawValue, fit: fit.rawValue,
+                          auto: device.fit == nil ? true : nil,
+                          screen: Rect(x: tidy(Double(screen.minX)), y: tidy(Double(screen.minY)),
+                                       width: tidy(Double(screen.width)), height: tidy(Double(screen.height))),
+                          tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY))
     }
 
     public static func solid(of layer: PhotonzCore.Layer) -> SolidRead? {

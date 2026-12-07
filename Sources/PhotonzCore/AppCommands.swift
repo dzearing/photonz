@@ -207,6 +207,8 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case new3DLayerFromFile = "new_3d_layer_from_file"
     case new3DExtrusion = "new_3d_extrusion"
     case remove3DExtrusion = "remove_3d_extrusion"
+    case showInDevice = "show_in_device"
+    case removeFromDevice = "remove_from_device"
     case newLayerViaCopy = "new_layer_via_copy"
     case newLayerViaCut = "new_layer_via_cut"
     case blurBehindSelection = "blur_behind_selection"
@@ -842,6 +844,13 @@ public enum AppCommandTable {
                                  "The model file's full path (USDZ, USD, OBJ, PLY, STL). Left out, an Open panel asks.")]),
             make(.new3DExtrusion, "New 3D Extrusion from Selected Layer", layer, .layers,
                  needs: "words, a shape or a still picture picked", picks: .layers),
+            make(.showInDevice, "Show in Device", "Layer > Show in Device", .layers,
+                 needs: "a picture or a clip picked", picks: .layers,
+                 options: [.init("device", .choice(DeviceKind.allCases.map(\.rawValue)),
+                                 "The device: macbook-pro, display, iphone or ipad, its screen showing the picture.",
+                                 required: true)]),
+            make(.removeFromDevice, "Remove from Device", layer, .layers,
+                 needs: "a picture or clip in a device picked", picks: .layers),
             make(.remove3DExtrusion, "Remove 3D Extrusion", layer, .layers,
                  needs: "an extruded layer picked", picks: .layers),
             make(.newLayerViaCopy, "New Layer via Copy", layer, .layers, needs: "a selection or layers picked",

@@ -11,11 +11,15 @@ struct ModelInspector: View {
     /// shows something, else one named like a screen, else the first.
     @State private var chosenSurface: String?
 
-    static let sectionHelp = "A real 3D object, lit by the scene light: a model file, or words and shapes "
-        + "extruded with Layer > New 3D Extrusion. Show a picture or a clip on a model's surface."
+    static let sectionHelp = "A real 3D object, lit by the scene light: a model file, words and shapes "
+        + "extruded with Layer > New 3D Extrusion, or a picture or clip in a device from Layer > Show in Device. "
+        + "Show a picture or a clip on a model's surface."
 
     var body: some View {
         if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }),
+           let device = layer.drawnDevice {
+            DeviceRows(layer: layer.id, device: device)
+        } else if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }),
            layer.model == nil, let extrusion = layer.drawnExtrusion {
             ExtrusionRows(layer: layer.id, extrusion: extrusion)
         } else if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }), let model = layer.model, !model.materials.isEmpty {
@@ -71,6 +75,51 @@ extension EditorState {
         let call = AgentModelScreenCall(layer: layer.uuidString, surface: surface, show: source?.uuidString)
         guard var probe = document, case .success = probe.agentSetModel(call), probe != document else { return }
         perform { doc in _ = doc.agentSetModel(call) }
+    }
+}
+
+/// A picture or clip in a device, in the Model section: which device, its
+/// finish, and how the picture fits the screen (`DeviceFrame.swift`). Turning
+/// it is the 3D handles' and the keys' job, as for any model.
+private struct DeviceRows: View {
+    @Environment(EditorState.self) private var editorState
+    let layer: UUID
+    let device: DeviceFrame
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            VideoKit.DropdownRow(
+                label: "Device", value: device.kind.title,
+                choices: DeviceKind.allCases.map { kind in
+                    .item(kind.title, isOn: kind == device.kind) { change { $0.kind = kind } }
+                })
+            .playtestField("Model Device")
+            .panelHelp("The device the picture is shown in.")
+            VideoKit.DropdownRow(
+                label: "Finish", value: device.finish.title,
+                choices: DeviceFinish.allCases.map { finish in
+                    .item(finish.title, isOn: finish == device.finish) { change { $0.finish = finish } }
+                })
+            .playtestField("Model Device Finish")
+            .panelHelp("The colour of its body.")
+            let automatic = "Automatic"
+            VideoKit.DropdownRow(
+                label: "Screen", value: device.fit?.title ?? automatic,
+                choices: [.item(automatic, isOn: device.fit == nil) { change { $0.fit = nil } }, .divider]
+                    + ScreenFit.allCases.map { fit in
+                        .item(fit.title, isOn: fit == device.fit) { change { $0.fit = fit } }
+                    })
+            .playtestField("Model Device Screen")
+            .panelHelp("Fill keeps the picture's middle and cuts its edges; Fit shows it whole with black bars.")
+        }
+        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+        .padding(.vertical, 6)
+    }
+
+    private func change(_ edit: (inout DeviceFrame) -> Void) {
+        var changed = device
+        edit(&changed)
+        editorState.setDevice(changed, on: layer)
     }
 }
 

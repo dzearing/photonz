@@ -435,6 +435,15 @@ for these, each a technique that works on any footage:
    it with `set_layer` `swing`, `tip` and `depth` like any layer; `set_model`
    `surface` (from read_document's `model.surfaces`) and `show` (a clip's id)
    plays a recording on its screen. Only use models the person has the right to.
+   To show the app itself inside a device (the Apple feature film shot), use
+   `set_device` on the clip: `device` macbook-pro, display, iphone or ipad,
+   `finish` light or dark. Photonz draws the device, so no file is needed; the
+   clip keeps playing on its screen, fitted without stretching (`fit` auto,
+   fill or fit), under a faint glass sheen with a soft floor shadow. It lands
+   three quarter, looking a little down; key a slow turn with `set_keys` on
+   `rotationY` (and `rotationX`, negative looks down on it) over three or four
+   seconds, curve Ease out back for a turn that settles like a spring.
+   `remove` true takes it out again.
    Words, a shape or a logo on a clear background become a real block with
    `extrude`: `look` satin (the standard), brushed, glass or graphite sizes the
    depth and a thin chamfer to the letters in one call; `depth`, `bevel`, `edge`

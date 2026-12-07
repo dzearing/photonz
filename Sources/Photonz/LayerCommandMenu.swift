@@ -282,6 +282,17 @@ enum LayerCommandList {
                     })
                 }
             }
+            // A picture or clip shown inside a device, or out of it again
+            // (`DeviceFrame.swift`), the Layer menu's Show in Device.
+            if Experiments.shared.droppingMedia, let layer = editorState.document?.layer(id: id), layer.canWearDevice {
+                if layer.device != nil {
+                    rows.append(.command("Remove from Device") { editorState.setDevice(nil, on: id) })
+                } else {
+                    rows.append(.submenu("Show in Device", DeviceKind.allCases.map { deviceKind in
+                        .command(deviceKind.title) { editorState.setDevice(DeviceFrame(kind: deviceKind), on: id) }
+                    }))
+                }
+            }
             // A set of pieces (a rebuilt capture, any group) comes apart in
             // depth, or goes back together if it is apart.
             if let document = editorState.document, document.canPullApart(groupID: id) {

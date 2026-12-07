@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-07T04:29:26.307Z",
+  "updated": "2026-12-07T05:04:02.156Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -148,6 +148,10 @@
     {
       "t": "2026-12-07T04:29:26.306Z",
       "note": "CI run 47738500703 (e19314721), slice 1: LitMeshTests still red on the runner (aMeshBoxThrowsTheSameShadowAsTheBuiltInBox, aSphereIsLitOnTheLightsSideAndShadesItself, aMeshWearsItsPicture, aScreenGlowsWithNoLightOnIt); slice 3 failed at actions/checkout. Noted by the 10-bit HEVC export runner, which does not touch them."
+    },
+    {
+      "t": "2026-12-07T05:04:02.155Z",
+      "note": "CI run 47746111839 (f663dc868): same LitMeshTests (slice 1) and RealLightSolidDocumentTests (slice 3) failures, nothing new. Noted by the device-frames runner, which builds on model layers but does not touch the lit Metal path."
     }
   ],
   "started": "2026-12-06T18:12:31.467Z",

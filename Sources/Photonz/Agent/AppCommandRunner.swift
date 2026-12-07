@@ -363,6 +363,8 @@ extension EditorState {
             if let path = call.word("path") { addModel(from: URL(fileURLWithPath: path)) } else { addModelFromPanel() }
         case .new3DExtrusion: extrudeSelectedLayer()
         case .remove3DExtrusion: removeExtrusionFromSelectedLayer()
+        case .showInDevice: if let kind = call.word("device").flatMap(DeviceKind.init(rawValue:)) { showSelectedLayerInDevice(kind) }
+        case .removeFromDevice: removeSelectedLayerFromDevice()
         case .newLayerViaCopy: newLayerViaCopy()
         case .newLayerViaCut: newLayerViaCut()
         case .blurBehindSelection: blurBehindSelection()
@@ -632,6 +634,8 @@ extension EditorState {
         case .new3DLayerFromFile: return hasDocument && Experiments.shared.droppingMedia
         case .new3DExtrusion: return Experiments.shared.droppingMedia && canExtrudeSelectedLayer
         case .remove3DExtrusion: return Experiments.shared.droppingMedia && selectedLayerIsExtruded
+        case .showInDevice: return Experiments.shared.droppingMedia && canShowSelectedLayerInDevice
+        case .removeFromDevice: return Experiments.shared.droppingMedia && selectedLayerIsInDevice
         case .swapFillColors: return true
         case .flipHorizontal, .flipVertical: return canFlipSelection
         case .skew, .distort, .keystone: return canReshapePicked

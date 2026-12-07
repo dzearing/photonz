@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-07-device-frames-after-the-recording-inside-a-macbook-pro.mp4",
+    "title": "Device frames, after: the recording inside a MacBook Pro",
+    "added": "2026-12-07T06:23:05.806Z",
+    "task": "device-frames-show-a-recording-inside-a-macbook",
+    "madeOn": "main after 0.28.0, rendered by DeviceFrameRenderTests",
+    "kind": "after",
+    "notes": "The same turn inside a MacBook Pro drawn by Photonz, settling on Ease out back: watch the screen stay pinned, the sheen slide across the glass and the floor shadow."
+  },
+  {
+    "file": "2026-12-07-device-frames-before-the-recording-turned-as-a-flat-card.mp4",
+    "title": "Device frames, before: the recording turned as a flat card",
+    "added": "2026-12-07T06:23:05.750Z",
+    "task": "device-frames-show-a-recording-inside-a-macbook",
+    "madeOn": "main after 0.28.0, rendered by DeviceFrameRenderTests",
+    "kind": "before",
+    "notes": "What Photonz could do until now: the same three and a half second turn on a flat card, no device, no shadow, no glass."
+  },
+  {
     "file": "2026-12-07-dark-gradient-under-a-look-h-264-left-against-10-bit-hevc-ri.mp4",
     "title": "Dark gradient under a look: H.264 (left) against 10-bit HEVC (right)",
     "added": "2026-12-07T04:58:57.926Z",
