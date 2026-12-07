@@ -24192,3 +24192,10 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Color Grade grew Lift, Gamma, Gain, Accent hue, Accent and Vignette (keyable, one Metal colour kernel in `ColorGradeFilter.swift`); Bloom (Amount, Halation, Fringe) reuses `LensGlow` and adds a fringe mix kernel (`BloomFilter.swift`).
 - Measured: look grain survives 1080p H.264 High under every look (`FinishLookBandingExportTests`); a look costs about 3 to 4 ms a 1080p frame (debug).
 - Still open on the task: 10-bit export (none exists), keyable fringe/bloom for transitions and beats, playback on the reference edit, side-by-side with reference frames.
+
+## 2026-12-06 — Export in 10-bit HEVC (export-a-video-in-10-bit-hevc-so-a-dark-gradient)
+
+- Export sheet: a Codec row (H.264 / HEVC 10-bit) under Quality on MP4, remembered; the weigh, size line and copy rules know the codec (copies stay H.264 only). Agent `export` takes `codec`; walk `writeVideo` takes `codec` and checks the file's codec and bit depth.
+- Writer: HEVC Main10 on 10-bit packed RGB (l10r) buffers; the CGImage path draws through Core Image for 10-bit.
+- Renderer: gradient fills bake at 16 bits a channel and keep a 16-bit GPU surface, so 10 bits really start in the composite (they did not: 33 steps either way before).
+- Measured: under every look, grain off, HEVC bands 36 to 50% of H.264's. Walk: export-in-10-bit-hevc-walk.

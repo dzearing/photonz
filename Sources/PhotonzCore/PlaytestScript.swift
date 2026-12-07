@@ -2273,6 +2273,8 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     case exportDialogAsVideo, exportDialogAsSmallGIF
     /// ...and on MP4 at 1080p, the Size row's middle answer.
     case exportDialogAsVideo1080p
+    /// ...and on MP4 in 10-bit HEVC, the Codec row's second answer.
+    case exportDialogAsHEVC
     /// ...and on MP4 at the Small preset, the choice somebody under a chat
     /// limit makes.
     case exportDialogAsSmallVideo
@@ -3673,14 +3675,16 @@ public enum PlaytestStep: Sendable, Equatable {
     /// keeps (true) or was drawn frame by frame (false) (`CutCopy.swift`).
     /// `drawn` writes it frame by frame even where it could be copied, the way
     /// every edit was written before the copy existed: what the copy is timed
-    /// and compared against.
+    /// and compared against. `codec` is the sheet's Codec row (`h264` or
+    /// `hevc`); the file that lands is opened and its codec and bit depth
+    /// checked against it.
     case writeVideo(name: String, format: String, quality: String?,
                     seconds: Double?, within: Double,
                     width: Double?, height: Double?, sound: Bool?, copied: Bool?,
                     size: String? = nil, estimateFactor: Double? = nil,
                     range: String? = nil, startsAtMS: Int? = nil,
                     paceShare: Double? = nil, piecesCopied: Bool? = nil,
-                    drawn: Bool = false)
+                    drawn: Bool = false, codec: String? = nil)
     /// Write ONE FRAME of the document out as a picture, exactly as choosing
     /// PNG on that same sheet and picking a place would, then read the file
     /// back and check it (`EditorState.exportStillFrame`).
@@ -6022,7 +6026,8 @@ public enum PlaytestStep: Sendable, Equatable {
                                startsAtMS: try f.optionalNumber("startsAtMS").map { Int($0) },
                                paceShare: try f.optionalNumber("paceShare"),
                                piecesCopied: try f.optionalFlag("piecesCopied"),
-                               drawn: try f.optionalFlag("drawn") ?? false)
+                               drawn: try f.optionalFlag("drawn") ?? false,
+                               codec: try f.optionalString("codec"))
         case "measureFade":
             self = .measureFade(name: try f.string("name"),
                                 atMS: try f.optionalNumbers("atMS").map { Int($0) },

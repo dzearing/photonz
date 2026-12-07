@@ -1,0 +1,31 @@
+{
+  "feature": "Export a video in 10-bit HEVC",
+  "epic": "video-sizzle",
+  "summary": "The Export sheet now offers an MP4 as H.264 or as HEVC 10-bit, the two Final Cut offers. A dark gradient under a look comes out of a 10-bit file without the rings an 8-bit file shows, with no grain needed to hide them.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured by HEVCTenBitExportTests and GradientDepthTests and walked by export-in-10-bit-hevc-walk in the probe.",
+  "switched": {},
+  "try": [
+    { "do": "Open any video edit, or a title on a dark gradient background, and add a look with Sequence > Add Look > Warm Film." },
+    { "do": "Choose File > Export… and leave Format on MP4.", "shot": "2026-12-07-hevc-10-bit-export-1-sheet-sc.png" },
+    { "do": "In the Codec row under Quality, click HEVC 10-bit and watch the size line settle.", "shot": "2026-12-07-hevc-10-bit-export-2-hevc-sc.png" },
+    { "do": "Click Export…, save it, and open the file in QuickTime Player." },
+    { "do": "Export the same edit again as H.264 and compare the dark gradient of the two files side by side on a big screen.", "shot": "2026-12-07-hevc-10-bit-export-bands-contact.png" },
+    { "do": "Open Export again: the Codec row opens on the codec you last exported in." }
+  ],
+  "evaluate": [
+    "Does the Codec row belong under Quality, or would you look for it next to Format as Final Cut puts it?",
+    "In the comparison picture (contrast stretched the same on both halves), are the rings on the H.264 side gone on the HEVC side?",
+    "Is H.264 the right first choice for someone who has never touched the row, since it plays everywhere?",
+    "Is it clear enough that an untouched recording or an edit of only cuts takes longer as HEVC, because it is drawn rather than copied?"
+  ],
+  "rough": [
+    "No mock draws a codec choice; the row's place (under Quality, MP4 only) and its two labels follow Final Cut's Video codec choice.",
+    "HEVC gets the same bit budget as H.264 at each Quality, so the size line means the same on both and HEVC spends it on a cleaner picture. The HEVC file of the graded sample came out 3.2 MB, as the sheet said.",
+    "An untouched recording or an edit of only cuts is drawn, not copied, as HEVC: a copy would be the 8-bit recording. It takes longer to write than the H.264 copy does.",
+    "The codec is remembered when you press Export…, exactly as Quality is. No walk can press Export (the save box stops it), so that one is checked by reading the code, not by a walk.",
+    "The walk sets the Codec row through the sheet's own test hook, not with a pointer click. The row is the same segmented control as Format, Size and Quality, which walks already click by point.",
+    "Edit > Copy Video and saves into history stay H.264: they go to chat apps and other players, where 8-bit H.264 is the safe choice.",
+    "Found and fixed on the way: a shape's gradient fill was baked at 8 bits, so even a 10-bit file got 8-bit steps. Gradient fills now bake at 16 bits (and bake faster: 2.8 ms against 6 to 7 ms at 1080p); flat fills are unchanged.",
+    "Cinematic Dark, Neon Night and Mono Accent take the darkest third of Midnight's ramp to pure black in both codecs. That is the look crushing its shadows, not banding, and the band measure skips it."
+  ]
+}

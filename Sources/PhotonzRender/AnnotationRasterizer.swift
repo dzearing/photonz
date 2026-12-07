@@ -30,10 +30,18 @@ public enum AnnotationRasterizer {
         let height = placing?.height ?? Int(((size.height + 2 * pad) * scale).rounded())
         guard width >= 1, height >= 1 else { return nil }
 
+        // A gradient is baked at 16 bits a channel. At 8 a slow dark ramp
+        // reaches the composite already in steps (sRGB 16 to 48 down a 1080
+        // row frame is 33 steps, each 33 rows tall), and nothing after it,
+        // not a look's grade and not a 10-bit HEVC export, can put back what
+        // was lost here (`GradientDepthTests`). A flat colour has no steps to
+        // lose and stays 8 bits, so only a gradient costs the doubled memory.
+        let deep = annotation.paint.isGradient || annotation.fill?.isGradient == true
         guard let context = CGContext(data: nil, width: width, height: height,
-                                      bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      bitsPerComponent: deep ? 16 : 8, bytesPerRow: width * (deep ? 8 : 4),
                                       space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                                        | (deep ? CGBitmapInfo.byteOrder16Little.rawValue : 0)) else {
             return nil
         }
 

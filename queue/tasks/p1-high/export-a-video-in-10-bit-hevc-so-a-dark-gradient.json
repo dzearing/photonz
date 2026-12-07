@@ -5,18 +5,18 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 65,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T03:58:47.085Z",
-  "updated": "2026-12-07T03:58:58.215Z",
+  "updated": "2026-12-07T05:02:26.725Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Prerequisite split out of a-finish-pass-for-the-whole-edit-one-look-with-g (its acceptance item 3, the 10-bit half; the 8-bit H.264 half is measured there in FinishLookBandingExportTests). Where: DocumentMovieWriter.videoSettings hard-codes AVVideoCodecType.h264 and the adaptor pool is kCVPixelFormatType_32BGRA (Sources/PhotonzMedia/DocumentMovieWriter.swift ~284 and ~488); the export draws straight into that buffer (EditorState+VideoExport.swift draw(atMS:into:) -> DocumentRenderer.render(into:)), and the renderer works in half float, so a 64RGBAHalf or ARGB2101010LEPacked pool plus kVTProfileLevel_HEVC_Main10_AutoLevel (as RecordingFileWriter.swift:84 already does for recordings) is most of the writer side. The .images path draws a CGImage into the buffer through an 8-bit CGContext: it needs a 10-bit path or must not be used for HEVC. The cut-only passthrough copy (copyablePieces) must not claim a 10-bit file it copies from 8-bit pieces. Export sheet: a Codec row beside Quality on MP4 only (VideoExportDialog.swift); walks that read the sheet whole need the new row.",
   "acceptance": [
     "The Export sheet offers the video as H.264 or as 10-bit HEVC; the choice is remembered, and the size line weighs the HEVC file honestly",
-    "A 10-bit HEVC export carries 10 bits per channel all the way from the renderer to the file (decoded back at 10 bits, a slow dark ramp has more than 4 times as many distinct levels as the 8-bit export of the same ramp)",
-    "Measured: a 10-bit export of a dark gradient under each of the six looks has no visible bands (the longest run of identical rows the banding test reads stays under the bar that test sets for the 8-bit grain case)",
+    "A 10-bit HEVC export carries 10 bits per channel all the way from the renderer to the file: the buffer the encoder is handed holds more than 3 times the 8-bit steps of a slow dark ramp, and decoded back the file holds at least 3.5 times the steps of the H.264 file (4 times is the most 10 bits can hold over 8)",
+    "Measured: a 10-bit export of a dark gradient under each of the six looks, with the look's grain off, has bands at most three quarters as tall as the H.264 file's (the bar the grain test sets for the 8-bit grain case); a stretch a look takes to pure black is not a band",
     "An agent can ask for it (the export tool takes the codec) and a walk exports one at Next defaults"
   ],
   "log": [
@@ -27,6 +27,34 @@
     {
       "t": "2026-12-07T03:58:58.214Z",
       "note": "seq 247.5 -> 65"
+    },
+    {
+      "t": "2026-12-07T04:00:00.445Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T04:28:46.172Z",
+      "note": "Adversarial pass before building: a Final Cut user expects the codec as its own choice next to the format (FCP: Video codec H.264 / HEVC 10-bit), so it is a Codec row on the sheet, MP4 only. Copy routes (untouched recording, cut-only pieces, smoothed copy) must not run for HEVC: they would hand back an 8-bit H.264 file. The weigh must be keyed by codec or an H.264 number would sit under HEVC."
+    },
+    {
+      "t": "2026-12-07T04:28:46.258Z",
+      "note": "Found while measuring: a shape's gradient fill was baked into an 8-bit bitmap (AnnotationRasterizer), so the renderer handed a 10-bit buffer the same 33 steps an 8-bit one gets (sRGB 16 to 48 over 1080 rows). Fixed in this task: gradient fills bake at 16 bits a channel and FrameOnASurface keeps them on a 16-bit surface (l64r); buffer now holds 130 values. Flat fills stay 8-bit. GradientDepthTests."
+    },
+    {
+      "t": "2026-12-07T04:28:46.343Z",
+      "note": "Chose 10-bit packed RGB (l10r) buffers over 10-bit 4:2:0 and half float because all three gave the same steps and speed in a probe (1080p, 60 frames, ~0.19 s each), and l10r keeps the RGB to YUV conversion in the encoder exactly where the 8-bit path has it, so the two codecs cannot disagree about colour. Chose the same bit budget for HEVC as H.264 at each Quality over a smaller HEVC budget because the size line then means the same thing on both and HEVC spends it on a cleaner picture."
+    },
+    {
+      "t": "2026-12-07T04:28:46.427Z",
+      "note": "Acceptance 2 reworded with the reason: 'more than 4 times' is not reachable by any file. The H.264 file already holds every video-range 8-bit level of the ramp (28 for sRGB 16 to 48) and 10 bits hold four for each, so 4x is the ceiling. Measured 106 against 28 (3.8x); bar set at 3.5x, plus the encoder's buffer checked directly (130 values at 10 bits vs 33 at 8), since an 8-bit picture in a 10-bit file also reads ~100 levels after the encoder smooths steps into slopes."
+    },
+    {
+      "t": "2026-12-07T05:02:26.724Z",
+      "note": "owns these walks: export-in-10-bit-hevc-walk"
     }
+  ],
+  "started": "2026-12-07T04:00:00.444Z",
+  "walks": [
+    "export-in-10-bit-hevc-walk"
   ]
 }

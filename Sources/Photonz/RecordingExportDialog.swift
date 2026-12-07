@@ -64,6 +64,20 @@ enum RecordingExportMemory {
             ?? (format == .mp4 ? .high : .standard)
     }
 
+    /// Where the MP4's codec is kept: the document sheet's choice of H.264 or
+    /// 10-bit HEVC (`VideoCodec`).
+    static let codecKey = "export.recording.codec.mp4"
+
+    /// The codec an MP4 was last exported in: H.264 the first time, since it
+    /// plays everywhere.
+    static var codec: VideoCodec {
+        VideoCodec(rawValue: UserDefaults.standard.string(forKey: codecKey) ?? "") ?? .h264
+    }
+
+    static func remember(codec: VideoCodec) {
+        UserDefaults.standard.set(codec.rawValue, forKey: codecKey)
+    }
+
     static func remember(format: RecordingFormat, quality: VideoExportQuality,
                          size: VideoExportSize? = nil) {
         UserDefaults.standard.set(format.rawValue, forKey: formatKey)

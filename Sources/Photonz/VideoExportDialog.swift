@@ -47,6 +47,10 @@ struct VideoExportDialog: View {
     /// and what Premiere offers. It owns the pixels; Quality keeps the frame
     /// rate and the budget.
     @State private var size: VideoExportSize = .full
+    /// How an MP4's picture is compressed: H.264, which plays everywhere, or
+    /// 10-bit HEVC, which keeps a soft dark gradient smooth (`VideoCodec`).
+    /// Final Cut offers the same two. Offered on an MP4 only.
+    @State private var codec: VideoCodec = .h264
     /// Words on the picture, or in a file beside it. Offered only on a film
     /// with captions in it.
     @State private var captions: CaptionExport = .burnedIn
@@ -75,6 +79,11 @@ struct VideoExportDialog: View {
 
     /// The name a walk finds the Range row by.
     static let rangeLabel = "Export range"
+    /// The name a walk finds the Codec row by.
+    static let codecLabel = "Export codec"
+
+    /// The codec this export is written in: the row's, on an MP4.
+    private var chosenCodec: VideoCodec { choice == .video(.mp4) ? codec : .h264 }
 
     private var offersQuality: Bool { RecordingExport.offersQuality(choice) }
 
@@ -108,13 +117,13 @@ struct VideoExportDialog: View {
 
     private var shapeLine: String {
         RecordingExport.shapeLine(choice: choice, quality: quality, source: described,
-                                  size: chosenSize)
+                                  size: chosenSize, codec: chosenCodec)
     }
 
     private var sizeLine: String {
         RecordingExport.sizeLine(choice: choice, quality: quality, source: described,
                                  stillBytes: stillFile?.count, weighing: weigh.result,
-                                 size: chosenSize)
+                                 size: chosenSize, codec: chosenCodec)
     }
 
     private var purposeLine: String {
@@ -153,6 +162,13 @@ struct VideoExportDialog: View {
                                          options: VideoExportQuality.allCases.map { .init($0, $0.shortLabel) })
                         purpose
                     }
+                }
+            }
+            if choice == .video(.mp4) {
+                ExportSheetRow("Codec") {
+                    SegmentedControl("Codec", selection: $codec,
+                                     options: VideoCodec.allCases.map { .init($0, $0.shortLabel) })
+                    .playtestControl(Self.codecLabel, detail: codec.shortLabel)
                 }
             }
             if editor.hasCaptions, choice == .video(.mp4) {
@@ -195,6 +211,7 @@ struct VideoExportDialog: View {
         .onAppear {
             choice = RecordingExportMemory.choice
             quality = RecordingExportMemory.quality(for: choice.format ?? .mp4)
+            codec = RecordingExportMemory.codec
             offersRange = editor.document?.offersMarkedExport ?? false
             range = .marked
             source = editor.videoExportSource(range)
@@ -217,6 +234,10 @@ struct VideoExportDialog: View {
                 range = .whole
                 source = editor.videoExportSource(range)
                 editor.playtestOpensExportOnWholeVideo = false
+            }
+            if let asked = editor.playtestOpensExportInCodec {
+                codec = asked
+                editor.playtestOpensExportInCodec = nil
             }
             if let asked = editor.playtestOpensExportAtSize {
                 size = asked.offeredOrFull(for: source.sourceSize, format: choice.format ?? .mp4)
@@ -241,6 +262,7 @@ struct VideoExportDialog: View {
             weighTheAnimation()
         }
         .onChange(of: quality) { _, _ in weighTheAnimation() }
+        .onChange(of: codec) { _, _ in weighTheAnimation() }
         .onChange(of: range) { _, now in
             source = editor.videoExportSource(now)
             weighTheAnimation()
@@ -291,16 +313,17 @@ struct VideoExportDialog: View {
         let quality = quality
         let size = chosenSize
         let range = range
+        let codec = chosenCodec
         guard format.isAnimatedImage else {
             guard !RecordingExport.copiesVerbatim(format: format, quality: quality,
-                                                  source: described, size: size)
+                                                  source: described, size: size, codec: codec)
             else { weigh.stop(); return }
             let captions = captions
             // Copied in pieces, the file itself is a second or two of work:
             // write it, say what it weighs to the byte, and Export moves it
             // into place rather than writing it again.
             if RecordingExport.copiesPieces(format: format, quality: quality,
-                                            source: described, size: size) {
+                                            source: described, size: size, codec: codec) {
                 weigh.weigh(format: format, quality: quality, size: size) { [editor] url, onProgress in
                     try await editor.writeVideo(format: format, quality: quality, size: size,
                                                 to: url, captions: captions, range: range,
@@ -308,8 +331,8 @@ struct VideoExportDialog: View {
                 }
                 return
             }
-            weigh.measure(format: format, quality: quality, size: size) { [editor] onProgress in
-                try await editor.weighVideo(quality: quality, size: size, captions: captions,
+            weigh.measure(format: format, quality: quality, size: size, codec: codec) { [editor] onProgress in
+                try await editor.weighVideo(quality: quality, size: size, codec: codec, captions: captions,
                                             range: range, onProgress: onProgress)
             }
             return
@@ -326,13 +349,15 @@ struct VideoExportDialog: View {
         // small for any keeps whatever was picked on the last one.
         RecordingExportMemory.remember(choice: choice, quality: quality,
                                        size: sizes.count > 1 ? size : nil)
+        if choice == .video(.mp4) { RecordingExportMemory.remember(codec: codec) }
         let size = chosenSize
+        let codec = chosenCodec
         // Taken before dismissing: dismissing stops the weigh and throws its
         // scratch file away, and that file is the export.
-        let weighed = choice.format.flatMap { weigh.take(format: $0, quality: quality, size: size) }
+        let weighed = choice.format.flatMap { weigh.take(format: $0, quality: quality, size: size, codec: codec) }
         dismiss()
         if let format = choice.format {
-            editor.exportVideo(format: format, quality: quality, size: size, weighed: weighed,
+            editor.exportVideo(format: format, quality: quality, size: size, codec: codec, weighed: weighed,
                                captions: format == .mp4 ? captions : .burnedIn, range: range)
         } else {
             editor.exportStillFrame(atMS: momentMS, weighed: stillFile)

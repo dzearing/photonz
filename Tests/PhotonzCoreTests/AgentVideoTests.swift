@@ -102,6 +102,13 @@ struct AgentVideoTests {
         #expect(try Self.refusal("export", #"{"format": "png", "path": "/tmp/m.png", "size": "720p"}"#) != nil)
         #expect(try Self.request("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "size": "4K"}"#).get()
                 == .exportVideo(document: nil, path: "/tmp/m.mp4", size: .p2160, quality: .high))
+        // 10-bit HEVC on asking, H.264 otherwise; a picture has no codec.
+        #expect(try Self.request("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "codec": "hevc"}"#).get()
+                == .exportVideo(document: nil, path: "/tmp/m.mp4", size: .full, quality: .high, codec: .hevc10))
+        #expect(try Self.request("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "codec": "h264"}"#).get()
+                == .exportVideo(document: nil, path: "/tmp/m.mp4", size: .full, quality: .high, codec: .h264))
+        #expect(try Self.refusal("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "codec": "prores"}"#) != nil)
+        #expect(try Self.refusal("export", #"{"format": "png", "path": "/tmp/m.png", "codec": "hevc"}"#) != nil)
     }
 
     // MARK: The timeline arithmetic

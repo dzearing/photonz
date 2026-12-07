@@ -3201,7 +3201,7 @@ private final class Run {
         case .writeVideo(let name, let format, let quality, let seconds, let within,
                          let width, let height, let sound, let copied, let size,
                          let estimateFactor, let range, let startsAtMS, let paceShare,
-                         let piecesCopied, let drawn):
+                         let piecesCopied, let drawn, let codec):
             note(number, step.name,
                  try await writeVideoFile(name: name, format: format, quality: quality,
                                           seconds: seconds, within: within,
@@ -3210,7 +3210,7 @@ private final class Run {
                                           estimateFactor: estimateFactor,
                                           range: range, startsAtMS: startsAtMS,
                                           paceShare: paceShare, piecesCopied: piecesCopied,
-                                          drawn: drawn),
+                                          drawn: drawn, codec: codec),
                  state: describe())
 
         case .measureFade(let name, let atMS, let within, let smooth):
@@ -8880,6 +8880,10 @@ private final class Run {
             case .exportDialogAsVideo1080p:
                 editor.playtestOpensExportOnRecordingFormat = .mp4
                 editor.playtestOpensExportAtSize = .p1080
+                editor.isExportDialogPresented = true
+            case .exportDialogAsHEVC:
+                editor.playtestOpensExportOnRecordingFormat = .mp4
+                editor.playtestOpensExportInCodec = .hevc10
                 editor.isExportDialogPresented = true
             case .exportDialogAsSmallVideo:
                 editor.playtestOpensExportOnRecordingFormat = .mp4
@@ -19579,12 +19583,12 @@ private final class Run {
     /// checks the number a person reads. Nil for anything else, and for a
     /// video copied as it is, which is never weighed.
     private func weighMovie(_ format: RecordingFormat, quality: VideoExportQuality,
-                            size: VideoExportSize? = nil, copied: Bool,
+                            size: VideoExportSize? = nil, codec: VideoCodec = .h264, copied: Bool,
                             measure: @escaping ExportWeigh.Measure) async throws
         -> RecordingExport.Weighing? {
         guard format == .mp4, !copied else { return nil }
         let weigher = ExportWeigh()
-        weigher.measure(format: format, quality: quality, size: size, measure: measure)
+        weigher.measure(format: format, quality: quality, size: size, codec: codec, measure: measure)
         defer { weigher.stop() }
         let deadline = Date().addingTimeInterval(180)
         while weigher.result?.bytes == nil {
@@ -19818,7 +19822,8 @@ private final class Run {
                                 sound: Bool?, copied: Bool?, size: String? = nil,
                                 estimateFactor: Double? = nil, range: String? = nil,
                                 startsAtMS: Int? = nil, paceShare: Double? = nil,
-                                piecesCopied: Bool? = nil, drawn: Bool = false) async throws -> String {
+                                piecesCopied: Bool? = nil, drawn: Bool = false,
+                                codec: String? = nil) async throws -> String {
         let editor = try requireEditor()
         guard let document = editor.document, document.hasTime else {
             throw Failure(description: "this window holds no document with time in it, "
@@ -19864,12 +19869,24 @@ private final class Run {
             pickedSize = RecordingExportMemory.size(for: recordingFormat)
         }
         let chosenSize = pickedSize.offeredOrFull(for: source.sourceSize, format: recordingFormat)
+        // The Codec row as the sheet would hand it: what was asked, or what an
+        // MP4 was last exported in.
+        let chosenCodec: VideoCodec
+        if let codec {
+            guard let named = VideoCodec(rawValue: codec) else {
+                throw Failure(description: "\(codec) is not a codec on the sheet: "
+                    + VideoCodec.allCases.map(\.rawValue).joined(separator: ", "))
+            }
+            chosenCodec = recordingFormat == .mp4 ? named : .h264
+        } else {
+            chosenCodec = recordingFormat == .mp4 ? RecordingExportMemory.codec : .h264
+        }
         let destination = out.appendingPathComponent("\(name).\(recordingFormat.fileExtension)")
         // An edit copied in pieces is weighed the way the sheet weighs it: by
         // writing the copy, which is the file Export then puts in place.
         let copiesPieces = !drawn && RecordingExport.copiesPieces(format: recordingFormat,
                                                                   quality: preset, source: source,
-                                                                  size: chosenSize)
+                                                                  size: chosenSize, codec: chosenCodec)
         let animation = try await weighAnimated(recordingFormat, quality: preset, size: chosenSize,
                                                 writesTheFile: copiesPieces) {
             [editor] url, onProgress in
@@ -19877,19 +19894,21 @@ private final class Run {
                                         to: url, range: stretch, onProgress: onProgress)
         }
         let movie = try await weighMovie(recordingFormat, quality: preset, size: chosenSize,
+                        codec: chosenCodec,
                         copied: copiesPieces || RecordingExport.copiesVerbatim(
                             format: recordingFormat, quality: preset, source: source,
-                            size: chosenSize)) {
+                            size: chosenSize, codec: chosenCodec)) {
             [editor] onProgress in
-            try await editor.weighVideo(quality: preset, size: chosenSize, range: stretch,
-                                        onProgress: onProgress)
+            try await editor.weighVideo(quality: preset, size: chosenSize, codec: chosenCodec,
+                                        range: stretch, onProgress: onProgress)
         }
         let weighed = animation ?? movie
         let said = RecordingExport.sizeLine(format: recordingFormat, quality: preset,
-                                            source: source, weighing: weighed, size: chosenSize)
+                                            source: source, weighing: weighed, size: chosenSize,
+                                            codec: chosenCodec)
         let claimed = promisedBytes(RecordingExport.weight(format: recordingFormat, quality: preset,
                                                            source: source, weighing: weighed,
-                                                           size: chosenSize))
+                                                           size: chosenSize, codec: chosenCodec))
         // What the write cost the window while it ran: the export is off the
         // main thread, so the editor should stay free to draw and answer.
         MainThreadMeter.shared.install()
@@ -19898,7 +19917,8 @@ private final class Run {
         let route: VideoWriteRoute
         do {
             route = try await editor.writeVideo(format: recordingFormat, quality: preset,
-                                                size: chosenSize, to: destination, range: stretch,
+                                                size: chosenSize, codec: chosenCodec,
+                                                to: destination, range: stretch,
                                                 mayCopyPieces: !drawn)
         } catch {
             throw Failure(description: "writing the document as \(format) failed: \(error)")
@@ -19970,6 +19990,25 @@ private final class Run {
                 wrong.append(sound
                     ? "the document has a mix in it and the file that landed is silent"
                     : "the document makes no sound and the file that landed has a sound track")
+            }
+            // What the file says it is: its codec and how many bits a
+            // channel, read off the track, never the app's idea of it.
+            if let tracks = try? await asset.loadTracks(withMediaType: .video), let track = tracks.first,
+               let description = try? await track.load(.formatDescriptions).first {
+                let subtype = CMFormatDescriptionGetMediaSubType(description)
+                let isHEVC = subtype == kCMVideoCodecType_HEVC
+                let bits = (CMFormatDescriptionGetExtension(description,
+                                                            extensionKey: kCMFormatDescriptionExtension_BitsPerComponent)
+                            as? NSNumber)?.intValue ?? 8
+                facts.append("its picture is \(isHEVC ? "HEVC" : "H.264") at \(bits) bits a channel")
+                if codec != nil {
+                    if (chosenCodec == .hevc10) != isHEVC || bits != chosenCodec.bitsPerChannel {
+                        wrong.append("the Codec row said \(chosenCodec.shortLabel) and the file that landed is "
+                            + "\(isHEVC ? "HEVC" : "H.264") at \(bits) bits")
+                    }
+                }
+            } else if codec != nil {
+                wrong.append("the file that landed has no picture track to read the codec off")
             }
             if let startsAtMS {
                 let (fact, trouble) = await firstPicture(of: destination, isTheDocumentAt: startsAtMS,

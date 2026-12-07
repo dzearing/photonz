@@ -70,12 +70,14 @@ public enum FrameOnASurface {
     /// between frames, was copied in at 30 MB a frame, about half of every
     /// composite's time on the render thread (2026-11-18). On a surface it is
     /// copied once. The same pixels exactly: drawn across with no blending
-    /// and no change of colours. Nil for anything but 8 bit colour, which is
-    /// left as it was.
+    /// and no change of colours. Nil for anything but 8 bit colour or a
+    /// 16 bit picture with its alpha last (a baked gradient,
+    /// `AnnotationRasterizer`), which are left as they were.
     public static func keep(_ cg: CGImage) -> CIImage? {
-        guard let space = cg.colorSpace, space.model == .rgb, cg.bitsPerComponent == 8,
-              cg.width >= 1, cg.height >= 1
+        guard let space = cg.colorSpace, space.model == .rgb, cg.width >= 1, cg.height >= 1
         else { return nil }
+        if cg.bitsPerComponent == 16 { return keepDeep(cg, in: space) }
+        guard cg.bitsPerComponent == 8 else { return nil }
         var made: CVPixelBuffer?
         let attributes: [String: Any] = [
             kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
@@ -107,6 +109,36 @@ public enum FrameOnASurface {
                 for x in 0..<cg.width { row[x * 4 + 3] = 255 }
             }
         }
+        return CIImage(cvPixelBuffer: buffer, options: [.colorSpace: space])
+    }
+
+    /// A 16 bit picture on a 16 bit surface, so a baked gradient keeps the
+    /// steps it was baked with: on an 8 bit surface a slow dark ramp would
+    /// lose three quarters of them again (`GradientDepthTests`). Only a
+    /// picture with real alpha last, which is how one is baked; anything
+    /// else is left as it was.
+    private static func keepDeep(_ cg: CGImage, in space: CGColorSpace) -> CIImage? {
+        guard [.premultipliedLast, .last].contains(cg.alphaInfo) else { return nil }
+        var made: CVPixelBuffer?
+        let attributes: [String: Any] = [
+            kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+            kCVPixelBufferMetalCompatibilityKey as String: true,
+        ]
+        guard CVPixelBufferCreate(nil, cg.width, cg.height, kCVPixelFormatType_64RGBALE,
+                                  attributes as CFDictionary, &made) == kCVReturnSuccess,
+              let buffer = made
+        else { return nil }
+        CVPixelBufferLockBaseAddress(buffer, [])
+        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+        guard let base = CVPixelBufferGetBaseAddress(buffer),
+              let context = CGContext(data: base, width: cg.width, height: cg.height, bitsPerComponent: 16,
+                                      bytesPerRow: CVPixelBufferGetBytesPerRow(buffer), space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                                        | CGBitmapInfo.byteOrder16Little.rawValue)
+        else { return nil }
+        context.setBlendMode(.copy)
+        context.interpolationQuality = .none
+        context.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
         return CIImage(cvPixelBuffer: buffer, options: [.colorSpace: space])
     }
 }

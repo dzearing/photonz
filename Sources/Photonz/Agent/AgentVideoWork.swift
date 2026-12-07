@@ -80,8 +80,9 @@ enum AgentVideoWork {
             }
             editor.moveDocumentPlayhead(toMS: atMS)
             return .json(["playheadSeconds": Double(editor.documentTimeMS) / 1000])
-        case .exportVideo(let id, let path, let size, let quality):
-            return try await exportVideo(AgentDocuments.editor(id).get(), path: path, size: size, quality: quality)
+        case .exportVideo(let id, let path, let size, let quality, let codec):
+            return try await exportVideo(AgentDocuments.editor(id).get(), path: path, size: size, quality: quality,
+                                         codec: codec)
         default:
             throw Failure("That is not a video tool.")
         }
@@ -748,7 +749,7 @@ enum AgentVideoWork {
     }
 
     private static func exportVideo(_ editor: EditorState, path: String, size: VideoExportSize,
-                                    quality: VideoExportQuality) async throws -> Answer {
+                                    quality: VideoExportQuality, codec: VideoCodec) async throws -> Answer {
         let document = try AgentWork.document(of: editor)
         guard document.hasTime else {
             throw Failure("\(AgentWork.title(of: editor)) is a picture; export it as png or svg.")
@@ -761,7 +762,7 @@ enum AgentVideoWork {
         }
         guard editor.videoExport == nil else { throw Failure("This video is already being exported. Try again when it is done.") }
         editor.pauseDocument()
-        try await editor.writeVideo(format: .mp4, quality: quality, size: size, to: url)
+        try await editor.writeVideo(format: .mp4, quality: quality, size: size, codec: codec, to: url)
         let bytes = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
         let plan = DocumentVideoExport.plan(range: document.exportRangeMS(.whole), canvasSize: document.canvasSize,
                                             format: .mp4, quality: quality, size: size)

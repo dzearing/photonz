@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import PhotonzCore
 import VideoToolbox
 
 /// What the H.264 encoder is asked for when an MP4 is written with a budget,
@@ -45,7 +46,7 @@ enum MovieCompression {
     /// The compression properties for a stream of `bitsPerSecond` at `fps`,
     /// held to that budget when `holdsToBudget`.
     static func properties(bitsPerSecond: Int, fps: Double,
-                           holdsToBudget: Bool) -> [String: Any] {
+                           holdsToBudget: Bool, codec: VideoCodec = .h264) -> [String: Any] {
         var properties: [String: Any] = [
             AVVideoAverageBitRateKey: bitsPerSecond,
             AVVideoExpectedSourceFrameRateKey: Int(fps.rounded()),
@@ -53,7 +54,11 @@ enum MovieCompression {
             // chat app builds both land quickly. The sheet's weigh writes
             // two second stretches for the same reason (`VideoExportSample`).
             AVVideoMaxKeyFrameIntervalDurationKey: 2,
-            AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
+            // H.264 High, or HEVC Main10: the profile is what makes a 10-bit
+            // file 10 bits deep, since Main would round it back to 8.
+            AVVideoProfileLevelKey: codec == .hevc10
+                ? kVTProfileLevel_HEVC_Main10_AutoLevel as String
+                : AVVideoProfileLevelH264HighAutoLevel,
             // Frame reordering stays ON, and it was worth measuring rather
             // than assuming. Turning it off makes a short export reproducible
             // to the byte, which the Export sheet would like to be able to

@@ -346,7 +346,15 @@ extension AgentTools {
         }
         let size = args["size"]?.stringValue.flatMap(AgentVideoSize.init(rawValue:)) ?? .full
         let quality = args["quality"]?.stringValue.flatMap(VideoExportQuality.init(rawValue:)) ?? .high
-        return .success(.exportVideo(document: document, path: path, size: size.exportSize, quality: quality))
+        var codec = VideoCodec.h264
+        if let asked = args["codec"]?.stringValue {
+            guard let named = VideoCodec(rawValue: asked) else {
+                return .failure(AgentToolError("export: codec is h264 or hevc."))
+            }
+            codec = named
+        }
+        return .success(.exportVideo(document: document, path: path, size: size.exportSize, quality: quality,
+                                     codec: codec))
     }
 }
 

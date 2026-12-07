@@ -39,11 +39,15 @@ public struct VideoFramePlan: Hashable, Sendable {
     /// The moment of the document the file starts at: the In, where an
     /// export keeps to the marks (`VideoExportRange`), and nought otherwise.
     public let startMS: Int
+    /// How an MP4's picture is compressed (`VideoCodec`). H.264 for an
+    /// animated picture, which has no video codec of its own.
+    public let codec: VideoCodec
 
     public init(frameCount: Int, fps: Double, size: CGSize, durationMS: Int,
                 videoBitsPerSecond: Int = 0, audioBitsPerSecond: Int = 128_000,
-                startMS: Int = 0) {
+                startMS: Int = 0, codec: VideoCodec = .h264) {
         self.startMS = max(0, startMS)
+        self.codec = codec
         self.frameCount = max(0, frameCount)
         self.fps = max(1, fps)
         self.size = size
@@ -103,9 +107,10 @@ public enum DocumentVideoExport {
     public static func plan(durationMS: Int, canvasSize: CGSize,
                             format: RecordingFormat,
                             quality: VideoExportQuality,
-                            size chosen: VideoExportSize? = nil) -> VideoFramePlan {
+                            size chosen: VideoExportSize? = nil,
+                            codec: VideoCodec = .h264) -> VideoFramePlan {
         plan(range: 0..<max(0, durationMS), canvasSize: canvasSize, format: format,
-             quality: quality, size: chosen)
+             quality: quality, size: chosen, codec: codec)
     }
 
     /// The same, for a stretch of the document: the file runs as long as the
@@ -113,8 +118,11 @@ public enum DocumentVideoExport {
     public static func plan(range: Range<Int>, canvasSize: CGSize,
                             format: RecordingFormat,
                             quality: VideoExportQuality,
-                            size chosen: VideoExportSize? = nil) -> VideoFramePlan {
+                            size chosen: VideoExportSize? = nil,
+                            codec chosenCodec: VideoCodec = .h264) -> VideoFramePlan {
         let start = max(0, range.lowerBound)
+        // Only an MP4 has a video codec; an animated picture is ImageIO's.
+        let codec = format == .mp4 ? chosenCodec : .h264
         let length = max(0, range.upperBound - start)
         // A movie is photographed on the document's own frame grid and then
         // encoded within the budget the choice allows, so the choice means the
@@ -127,7 +135,7 @@ public enum DocumentVideoExport {
             return VideoFramePlan(frameCount: 0, fps: fps, size: size, durationMS: 0,
                                   videoBitsPerSecond: recipe.videoBitsPerSecond,
                                   audioBitsPerSecond: recipe.audioBitsPerSecond,
-                                  startMS: start)
+                                  startMS: start, codec: codec)
         }
         // At least one picture for anything with any length at all: a held
         // frame lasting a tenth of a second is still a thing somebody made.
@@ -135,7 +143,7 @@ public enum DocumentVideoExport {
         return VideoFramePlan(frameCount: count, fps: fps, size: size, durationMS: length,
                               videoBitsPerSecond: recipe.videoBitsPerSecond,
                               audioBitsPerSecond: recipe.audioBitsPerSecond,
-                              startMS: start)
+                              startMS: start, codec: codec)
     }
 
     /// The nearest size with an even number of pixels on each side, never

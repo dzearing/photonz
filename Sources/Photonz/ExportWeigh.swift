@@ -65,20 +65,21 @@ final class ExportWeigh {
     /// on the sheet belongs to the choice showing on the sheet, and a High
     /// number left sitting under Small would be a lie told by omission.
     func weigh(format: RecordingFormat, quality: VideoExportQuality,
-               size: VideoExportSize? = nil, write: @escaping Write) {
+               size: VideoExportSize? = nil, codec: VideoCodec = .h264, write: @escaping Write) {
         stop()
         Self.onScreen = self
         let file = FileManager.default.temporaryDirectory
             .appendingPathComponent("photonz-weigh-\(UUID().uuidString).\(format.fileExtension)")
         scratch = file
         result = RecordingExport.Weighing(format: format, quality: quality, size: size,
-                                          fraction: 0)
+                                          codec: codec, fraction: 0)
         job = Task { @MainActor [weak self] in
             guard let self else { return }
             do {
                 try await write(file) { done in
                     Task { @MainActor [weak self] in
-                        self?.reached(done, format: format, quality: quality, size: size)
+                        self?.reached(done, format: format, quality: quality, size: size,
+                                      codec: codec)
                     }
                 }
             } catch {
@@ -92,7 +93,7 @@ final class ExportWeigh {
             guard !Task.isCancelled else { return }
             let landed = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             result = RecordingExport.Weighing(format: format, quality: quality, size: size,
-                                              fraction: 1, bytes: landed)
+                                              codec: codec, fraction: 1, bytes: landed)
             job = nil
         }
     }
@@ -116,18 +117,20 @@ final class ExportWeigh {
     /// after the sheet opens. A few seconds of work on a document, well under
     /// one on a recording.
     func measure(format: RecordingFormat, quality: VideoExportQuality,
-                 size: VideoExportSize? = nil, measure: @escaping Measure) {
+                 size: VideoExportSize? = nil, codec: VideoCodec = .h264,
+                 measure: @escaping Measure) {
         stop()
         Self.onScreen = self
         result = RecordingExport.Weighing(format: format, quality: quality, size: size,
-                                          fraction: 0)
+                                          codec: codec, fraction: 0)
         job = Task { @MainActor [weak self] in
             guard let self else { return }
             let bytes: Int
             do {
                 bytes = try await measure { done in
                     Task { @MainActor [weak self] in
-                        self?.reached(done, format: format, quality: quality, size: size)
+                        self?.reached(done, format: format, quality: quality, size: size,
+                                      codec: codec)
                     }
                 }
             } catch {
@@ -139,7 +142,7 @@ final class ExportWeigh {
             }
             guard !Task.isCancelled else { return }
             result = RecordingExport.Weighing(format: format, quality: quality, size: size,
-                                              fraction: 1, bytes: bytes)
+                                              codec: codec, fraction: 1, bytes: bytes)
             job = nil
         }
     }
@@ -174,8 +177,8 @@ final class ExportWeigh {
     /// Nil for a weigh still running: what has been written so far is a piece
     /// of a GIF, not a small one.
     func take(format: RecordingFormat, quality: VideoExportQuality,
-              size: VideoExportSize? = nil) -> URL? {
-        guard let result, result.answers(format: format, quality: quality, size: size),
+              size: VideoExportSize? = nil, codec: VideoCodec = .h264) -> URL? {
+        guard let result, result.answers(format: format, quality: quality, size: size, codec: codec),
               let bytes = result.bytes, bytes > 0, let file = scratch,
               FileManager.default.fileExists(atPath: file.path) else { return nil }
         scratch = nil
@@ -197,8 +200,8 @@ final class ExportWeigh {
     /// and they cost real milliseconds on the main thread of a window somebody
     /// is looking at.
     private func reached(_ done: Double, format: RecordingFormat,
-                         quality: VideoExportQuality, size: VideoExportSize?) {
-        guard var live = result, live.answers(format: format, quality: quality, size: size),
+                         quality: VideoExportQuality, size: VideoExportSize?, codec: VideoCodec) {
+        guard var live = result, live.answers(format: format, quality: quality, size: size, codec: codec),
               live.bytes == nil else { return }
         let shown = Int((min(max(live.fraction, 0), 1) * 100).rounded())
         let now = Int((min(max(done, 0), 1) * 100).rounded())

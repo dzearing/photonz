@@ -106,7 +106,7 @@ extension EditorState {
     ///   place rather than written again: the number the sheet showed is the
     ///   file that lands, which a second write could not promise for a HEIC.
     func exportVideo(format: RecordingFormat, quality: VideoExportQuality,
-                     size: VideoExportSize? = nil,
+                     size: VideoExportSize? = nil, codec: VideoCodec = .h264,
                      weighed: URL? = nil, captions: CaptionExport = .burnedIn,
                      range: VideoExportRange = .marked) {
         guard let document, document.hasTime else { return }
@@ -123,7 +123,7 @@ extension EditorState {
             if let weighed { try? FileManager.default.removeItem(at: weighed) }
             return
         }
-        startVideoExport(format: format, quality: quality, size: size, to: url,
+        startVideoExport(format: format, quality: quality, size: size, codec: codec, to: url,
                          weighed: weighed, captions: captions, range: range)
     }
 
@@ -139,7 +139,7 @@ extension EditorState {
     /// compositing, and a playhead running through it would be fighting for the
     /// same frames.
     func startVideoExport(format: RecordingFormat, quality: VideoExportQuality,
-                          size: VideoExportSize? = nil, to url: URL,
+                          size: VideoExportSize? = nil, codec: VideoCodec = .h264, to url: URL,
                           weighed: URL? = nil, captions: CaptionExport = .burnedIn,
                           range: VideoExportRange = .marked) {
         guard videoExport == nil else { return }
@@ -165,7 +165,7 @@ extension EditorState {
         videoExportTask = Task { [weak self] in
             guard let self else { return }
             do {
-                try await writeVideo(format: format, quality: quality, size: size, to: url,
+                try await writeVideo(format: format, quality: quality, size: size, codec: codec, to: url,
                                      captions: captions, range: range) { done in
                     guard steps.isNewStep(done) else { return }
                     Task { @MainActor in run.fraction = done }
@@ -334,14 +334,15 @@ extension EditorState {
     /// wrote.
     @discardableResult
     func writeVideo(format: RecordingFormat, quality: VideoExportQuality,
-                    size: VideoExportSize? = nil, to url: URL,
+                    size: VideoExportSize? = nil, codec: VideoCodec = .h264, to url: URL,
                     captions: CaptionExport = .burnedIn,
                     range: VideoExportRange = .marked,
                     mayCopyPieces: Bool = true,
                     onProgress: (@Sendable (Double) -> Void)? = nil) async throws -> VideoWriteRoute {
         guard let document else { throw CocoaError(.fileNoSuchFile) }
         return try await Self.writeVideo(of: document, pictures: store, format: format,
-                                         quality: quality, size: size, to: url, captions: captions,
+                                         quality: quality, size: size, codec: codec, to: url,
+                                         captions: captions,
                                          range: range, mayCopyPieces: mayCopyPieces,
                                          onProgress: onProgress)
     }
@@ -358,7 +359,7 @@ extension EditorState {
     @discardableResult
     static func writeVideo(of document: PhotonzDocument, pictures store: ImageStore,
                            format: RecordingFormat, quality: VideoExportQuality,
-                           size: VideoExportSize? = nil, to url: URL,
+                           size: VideoExportSize? = nil, codec: VideoCodec = .h264, to url: URL,
                            captions: CaptionExport = .burnedIn,
                            range: VideoExportRange = .marked,
                            mayCopyPieces: Bool = true,
@@ -377,14 +378,14 @@ extension EditorState {
         return try await FileSwap.write(to: url) { scratch in
             try await writeVideoUnswapped(
                 of: document, pictures: store, format: format, quality: quality, size: size,
-                to: scratch, captions: captions, range: range, mayCopyPieces: mayCopyPieces,
+                codec: codec, to: scratch, captions: captions, range: range, mayCopyPieces: mayCopyPieces,
                 throughPictures: throughPictures, onProgress: onProgress)
         }
     }
 
     private static func writeVideoUnswapped(of document: PhotonzDocument, pictures store: ImageStore,
                                             format: RecordingFormat, quality: VideoExportQuality,
-                                            size: VideoExportSize?, to url: URL,
+                                            size: VideoExportSize?, codec: VideoCodec, to url: URL,
                                             captions: CaptionExport, range: VideoExportRange,
                                             mayCopyPieces: Bool,
                                             throughPictures: Bool,
@@ -404,7 +405,10 @@ extension EditorState {
         // (`RecordingExport.copiesVerbatim`), and neither is a size that
         // shrinks the picture.
         // A stretch of it cannot be copied either: the file is all of it.
-        if format == .mp4, quality == .high, whole,
+        // Nor can 10-bit HEVC: the recording is H.264 or 8 bits deep, and a
+        // copy of it would be a file that only says it is the one asked for.
+        let copies = format == .mp4 && quality == .high && codec == .h264
+        if copies, whole,
            !(size?.changes(document.canvasSize) ?? false),
            let movie = document.untouchedRecording,
            let source = MovieLibrary.shared.url(for: movie) {
@@ -430,7 +434,7 @@ extension EditorState {
         // only the few frames between a cut and the next key frame
         // (`PieceCopyWriter`). Same choice as the whole copy, for the same
         // reasons. A file it cannot copy from is drawn the ordinary way.
-        if mayCopyPieces, format == .mp4, quality == .high,
+        if mayCopyPieces, copies,
            !(size?.changes(document.canvasSize) ?? false),
            let pieces = document.copyablePieces(in: span),
            let source = MovieLibrary.shared.url(for: pieces.movie) {
@@ -455,7 +459,8 @@ extension EditorState {
 
         let plan = DocumentVideoExport.plan(range: span,
                                             canvasSize: document.canvasSize,
-                                            format: format, quality: quality, size: size)
+                                            format: format, quality: quality, size: size,
+                                            codec: codec)
         let mix = AudioMixSegment.windowed(document.audioMix(), to: span)
         let soundURLs = await SoundLibrary.shared.readyURLs(for: mix)
         // Drawn at the file's size rather than the canvas's: a 1080p file
@@ -494,6 +499,7 @@ extension EditorState {
     /// (`DocumentMovieWriter.weigh`). For the Export sheet, which quotes the
     /// budget until this answers.
     func weighVideo(quality: VideoExportQuality, size: VideoExportSize? = nil,
+                    codec: VideoCodec = .h264,
                     captions: CaptionExport = .burnedIn,
                     range: VideoExportRange = .marked,
                     onProgress: (@Sendable (Double) -> Void)? = nil) async throws -> Int {
@@ -501,7 +507,7 @@ extension EditorState {
         else { throw CocoaError(.fileNoSuchFile) }
         let span = document.exportRangeMS(range)
         let plan = DocumentVideoExport.plan(range: span, canvasSize: document.canvasSize,
-                                            format: .mp4, quality: quality, size: size)
+                                            format: .mp4, quality: quality, size: size, codec: codec)
         let mix = AudioMixSegment.windowed(document.audioMix(), to: span)
         // Weighed with the same frames the write draws, grain and all.
         let pictures = DocumentFrames(document: document, store: store,
@@ -511,7 +517,7 @@ extension EditorState {
         defer { pictures.putTheStoreBack() }
         return try await DocumentMovieWriter.weigh(
             span: span, canvasSize: document.canvasSize, quality: quality, size: size,
-            mix: mix, soundURLs: await SoundLibrary.shared.readyURLs(for: mix),
+            codec: codec, mix: mix, soundURLs: await SoundLibrary.shared.readyURLs(for: mix),
             pictures: .drawnInto { ms, buffer in await pictures.draw(atMS: ms, into: buffer) },
             onProgress: onProgress)
     }
@@ -756,7 +762,9 @@ final class DocumentFrames: @unchecked Sendable {
     }
 
     /// What the document looks like at a moment, drawn straight into `buffer`
-    /// (a 32BGRA buffer the size the pictures come out at) rather than handed
+    /// (the encoder's own buffer the size the pictures come out at: 8-bit
+    /// BGRA for H.264, 10-bit packed RGB for HEVC,
+    /// `DocumentMovieWriter.pixelFormat(for:)`) rather than handed
     /// back as a picture: what an MP4 is written from, so the frame never
     /// leaves the GPU between being drawn and being encoded
     /// (`DocumentRenderer.render(_:store:scale:into:)`). The same pixels

@@ -210,24 +210,29 @@ public enum RecordingExport {
         public var quality: VideoExportQuality
         /// The size it was written at, where the sheet has a Size row.
         public var size: VideoExportSize?
+        /// The codec an MP4 was written in.
+        public var codec: VideoCodec
         /// How far through writing it is, nought to one.
         public var fraction: Double
         /// What it weighed, once it finished. Nil while it is still running.
         public var bytes: Int?
 
         public init(format: RecordingFormat, quality: VideoExportQuality,
-                    size: VideoExportSize? = nil, fraction: Double, bytes: Int? = nil) {
+                    size: VideoExportSize? = nil, codec: VideoCodec = .h264,
+                    fraction: Double, bytes: Int? = nil) {
             self.format = format
             self.quality = quality
             self.size = size
+            self.codec = codec
             self.fraction = fraction
             self.bytes = bytes
         }
 
         /// Whether this is the answer to the choice showing on the sheet.
         public func answers(format: RecordingFormat, quality: VideoExportQuality,
-                            size: VideoExportSize? = nil) -> Bool {
+                            size: VideoExportSize? = nil, codec: VideoCodec = .h264) -> Bool {
             self.format == format && self.quality == quality && self.size == size
+                && (format != .mp4 || self.codec == codec)
         }
     }
 
@@ -270,10 +275,12 @@ public enum RecordingExport {
     /// big to send.
     ///
     /// A Size row that shrinks the picture is the same kind of ask: a copy is
-    /// only ever the whole picture.
+    /// only ever the whole picture. So is 10-bit HEVC: the recording on disk
+    /// is H.264 or 8 bits deep, and a copy of it is never the file asked for.
     public static func copiesVerbatim(format: RecordingFormat, quality: VideoExportQuality,
-                                      source: Source, size: VideoExportSize? = nil) -> Bool {
-        format == .mp4 && quality == .high && !source.isEdited
+                                      source: Source, size: VideoExportSize? = nil,
+                                      codec: VideoCodec = .h264) -> Bool {
+        format == .mp4 && quality == .high && codec == .h264 && !source.isEdited
             && !(size?.changes(source.cropSize ?? source.sourceSize) ?? false)
     }
 
@@ -285,27 +292,30 @@ public enum RecordingExport {
     /// preset, the whole picture. A smaller file or a smaller picture has to be
     /// encoded, which is what asking for one means.
     public static func copiesPieces(format: RecordingFormat, quality: VideoExportQuality,
-                                    source: Source, size: VideoExportSize? = nil) -> Bool {
-        format == .mp4 && quality == .high && source.isEdited && source.isCutOnly
+                                    source: Source, size: VideoExportSize? = nil,
+                                    codec: VideoCodec = .h264) -> Bool {
+        format == .mp4 && quality == .high && codec == .h264 && source.isEdited && source.isCutOnly
             && !(size?.changes(source.cropSize ?? source.sourceSize) ?? false)
     }
 
     /// Whether the file is copied out of what the recording holds, whole or in
     /// pieces, rather than encoded at the choice's budget.
     static func copiesAsRecorded(format: RecordingFormat, quality: VideoExportQuality,
-                                 source: Source, size: VideoExportSize?) -> Bool {
-        copiesVerbatim(format: format, quality: quality, source: source, size: size)
-            || copiesPieces(format: format, quality: quality, source: source, size: size)
+                                 source: Source, size: VideoExportSize?,
+                                 codec: VideoCodec = .h264) -> Bool {
+        copiesVerbatim(format: format, quality: quality, source: source, size: size, codec: codec)
+            || copiesPieces(format: format, quality: quality, source: source, size: size, codec: codec)
     }
 
     /// The pixel size the written file will really have.
     public static func outputSize(format: RecordingFormat, quality: VideoExportQuality,
-                                  source: Source, size: VideoExportSize? = nil) -> CGSize {
+                                  source: Source, size: VideoExportSize? = nil,
+                                  codec: VideoCodec = .h264) -> CGSize {
         let base = source.cropSize ?? source.sourceSize
         guard base.width > 0, base.height > 0 else { return base }
         // An untouched recording going out as MP4 is copied, so its picture is
         // whatever it already was, whichever choice the row is showing.
-        if copiesAsRecorded(format: format, quality: quality, source: source, size: size) {
+        if copiesAsRecorded(format: format, quality: quality, source: source, size: size, codec: codec) {
             return base
         }
         return recipe(format: format, quality: quality, source: source, size: size).size
@@ -331,7 +341,8 @@ public enum RecordingExport {
     ///   finished, which is the only thing that can answer for a GIF or a HEIC.
     public static func weight(format: RecordingFormat, quality: VideoExportQuality,
                               source: Source, weighing: Weighing? = nil,
-                              size: VideoExportSize? = nil) -> Weight {
+                              size: VideoExportSize? = nil,
+                              codec: VideoCodec = .h264) -> Weight {
         // A different container, written frame by frame. The MP4's weight says
         // nothing about it, so the answer is whatever the scratch copy has got
         // to, and nothing at all when none is being written.
@@ -346,7 +357,7 @@ public enum RecordingExport {
             // nothing. Say what is said when there is no answer.
             return bytes > 0 ? .exact(bytes) : .unknown
         }
-        if copiesVerbatim(format: format, quality: quality, source: source, size: size) {
+        if copiesVerbatim(format: format, quality: quality, source: source, size: size, codec: codec) {
             guard source.fileBytes > 0 else { return .unknown }
             // Smoothed, the user's recording came out a quarter of the copy
             // (32 MB against 121, measured 2026-11-16), so the copy's size
@@ -356,13 +367,13 @@ public enum RecordingExport {
         }
         // Copied in pieces: what the recording already costs for the seconds
         // kept, and the very file once the sheet has written it to find out.
-        if copiesPieces(format: format, quality: quality, source: source, size: size) {
-            if let weighing, weighing.answers(format: format, quality: quality, size: size),
+        if copiesPieces(format: format, quality: quality, source: source, size: size, codec: codec) {
+            if let weighing, weighing.answers(format: format, quality: quality, size: size, codec: codec),
                let bytes = weighing.bytes, bytes > 0 {
                 return .exact(bytes)
             }
             if let measured = measuredCost(format: format, quality: quality, source: source,
-                                           size: size), measured > 0 {
+                                           size: size, codec: codec), measured > 0 {
                 return .about(measured)
             }
         }
@@ -370,7 +381,7 @@ public enum RecordingExport {
         // written them: what the encoder really spends on this picture, which
         // on a busy one is well over what it was asked for
         // (`VideoExportSample`).
-        if let weighing, weighing.answers(format: format, quality: quality, size: size),
+        if let weighing, weighing.answers(format: format, quality: quality, size: size, codec: codec),
            let bytes = weighing.bytes, bytes > 0 {
             return .about(bytes)
         }
@@ -378,7 +389,7 @@ public enum RecordingExport {
             .expectedBytes(seconds: source.keptDuration, hasAudio: source.hasAudio)
         let estimate: Int
         if let measured = measuredCost(format: format, quality: quality, source: source,
-                                       size: size) {
+                                       size: size, codec: codec) {
             estimate = budget > 0 ? min(budget, measured) : measured
         } else {
             estimate = budget
@@ -393,8 +404,10 @@ public enum RecordingExport {
     /// An edited document has no one file to measure, so it is measured off
     /// the footage it is made of, a second at a time, for as long as it runs.
     private static func measuredCost(format: RecordingFormat, quality: VideoExportQuality,
-                                     source: Source, size: VideoExportSize?) -> Int? {
-        let pixels = pixelShare(format: format, quality: quality, source: source, size: size)
+                                     source: Source, size: VideoExportSize?,
+                                     codec: VideoCodec = .h264) -> Int? {
+        let pixels = pixelShare(format: format, quality: quality, source: source, size: size,
+                                codec: codec)
         let footage: Double
         if source.fileBytes > 0, source.sourceDuration > 0 {
             let seconds = min(max(0, source.keptDuration) / source.sourceDuration, 1)
@@ -439,10 +452,12 @@ public enum RecordingExport {
     /// promised 83 KB against 108 KB landing, a third light; with the power it
     /// promises 95 KB, and the line says "about" for the rest.
     private static func pixelShare(format: RecordingFormat, quality: VideoExportQuality,
-                                   source: Source, size: VideoExportSize?) -> Double {
+                                   source: Source, size: VideoExportSize?,
+                                   codec: VideoCodec = .h264) -> Double {
         let whole = source.sourceSize.width * source.sourceSize.height
         guard whole > 0 else { return 1 }
-        let out = outputSize(format: format, quality: quality, source: source, size: size)
+        let out = outputSize(format: format, quality: quality, source: source, size: size,
+                             codec: codec)
         let kept = out.width * out.height
         guard kept > 0 else { return 1 }
         return min(pow(Double(kept / whole), 0.75), 1)
@@ -454,10 +469,11 @@ public enum RecordingExport {
     /// size finds it in the same place and reads it in the same words.
     public static func sizeLine(format: RecordingFormat, quality: VideoExportQuality,
                                 source: Source, weighing: Weighing? = nil,
-                                size: VideoExportSize? = nil) -> String {
+                                size: VideoExportSize? = nil,
+                                codec: VideoCodec = .h264) -> String {
         let name = format.displayName
         switch weight(format: format, quality: quality, source: source, weighing: weighing,
-                      size: size) {
+                      size: size, codec: codec) {
         case .exact(let bytes):
             return "\(name) · \(ExportQuality.fileSize(bytes: bytes))"
         case .about(let bytes):
@@ -477,9 +493,11 @@ public enum RecordingExport {
     /// file's picture is, how fast it runs where that is chosen, and how much
     /// of the recording is in it.
     public static func shapeLine(format: RecordingFormat, quality: VideoExportQuality,
-                                 source: Source, size chosen: VideoExportSize? = nil) -> String {
+                                 source: Source, size chosen: VideoExportSize? = nil,
+                                 codec: VideoCodec = .h264) -> String {
         var parts: [String] = []
-        let size = outputSize(format: format, quality: quality, source: source, size: chosen)
+        let size = outputSize(format: format, quality: quality, source: source, size: chosen,
+                              codec: codec)
         if size.width >= 1, size.height >= 1 {
             parts.append("\(Int(size.width.rounded())) × \(Int(size.height.rounded())) px")
         }
@@ -488,7 +506,8 @@ public enum RecordingExport {
         // frame rate is whatever it was recorded at and no choice touched it.
         if format.isAnimatedImage {
             parts.append("\(Int(quality.targetFPS.rounded())) fps")
-        } else if !copiesAsRecorded(format: format, quality: quality, source: source, size: chosen),
+        } else if !copiesAsRecorded(format: format, quality: quality, source: source, size: chosen,
+                                    codec: codec),
                   size.width >= 1, size.height >= 1 {
             let fps = recipe(format: format, quality: quality, source: source, size: chosen).fps
             parts.append("\(Int(fps.rounded())) fps")
@@ -575,10 +594,11 @@ public enum RecordingExport {
     /// How big the file's picture is, and how much of the recording is in it.
     /// For one frame, that last part is the moment it was taken at.
     public static func shapeLine(choice: Choice, quality: VideoExportQuality,
-                                 source: Source, size chosen: VideoExportSize? = nil) -> String {
+                                 source: Source, size chosen: VideoExportSize? = nil,
+                                 codec: VideoCodec = .h264) -> String {
         guard case .still = choice else {
             return shapeLine(format: choice.format ?? .mp4, quality: quality, source: source,
-                             size: chosen)
+                             size: chosen, codec: codec)
         }
         var parts: [String] = []
         let size = outputSize(choice: choice, quality: quality, source: source)
@@ -599,10 +619,11 @@ public enum RecordingExport {
     public static func sizeLine(choice: Choice, quality: VideoExportQuality,
                                 source: Source, stillBytes: Int? = nil,
                                 weighing: Weighing? = nil,
-                                size: VideoExportSize? = nil) -> String {
+                                size: VideoExportSize? = nil,
+                                codec: VideoCodec = .h264) -> String {
         guard case .still = choice else {
             return sizeLine(format: choice.format ?? .mp4, quality: quality, source: source,
-                            weighing: weighing, size: size)
+                            weighing: weighing, size: size, codec: codec)
         }
         let name = displayName(choice)
         guard let stillBytes, stillBytes > 0 else {

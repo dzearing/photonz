@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreGraphics
+import CoreImage
 import Foundation
 import ImageIO
 import PhotonzCore
@@ -42,8 +43,9 @@ public enum DocumentMovieWriter {
     public typealias FrameSource = @Sendable (Int) async -> CGImage?
 
     /// A moment of the document drawn straight into the buffer the encoder
-    /// reads (32BGRA, the plan's size). False means it could not be drawn,
-    /// and the frame before it stands in.
+    /// reads (the plan's size, in `pixelFormat(for:)` of its codec: 32BGRA
+    /// for H.264, 10-bit packed RGB for HEVC). False means it could not be
+    /// drawn, and the frame before it stands in.
     public typealias FrameDrawer = @Sendable (Int, CVPixelBuffer) async -> Bool
 
     /// Where the pictures of an MP4 come from.
@@ -164,22 +166,24 @@ public enum DocumentMovieWriter {
     /// disk.
     public static func weigh(span: Range<Int>, canvasSize: CGSize,
                              quality: VideoExportQuality, size: VideoExportSize? = nil,
+                             codec: VideoCodec = .h264,
                              mix: [AudioMixSegment] = [], soundURLs: [UUID: URL] = [:],
                              frames: @escaping FrameSource,
                              onProgress: (@Sendable (Double) -> Void)? = nil) async throws -> Int {
         try await weigh(span: span, canvasSize: canvasSize, quality: quality, size: size,
-                        mix: mix, soundURLs: soundURLs, pictures: .images(frames),
+                        codec: codec, mix: mix, soundURLs: soundURLs, pictures: .images(frames),
                         onProgress: onProgress)
     }
 
     /// The same, with the pictures drawn however `pictures` says.
     public static func weigh(span: Range<Int>, canvasSize: CGSize,
                              quality: VideoExportQuality, size: VideoExportSize? = nil,
+                             codec: VideoCodec = .h264,
                              mix: [AudioMixSegment] = [], soundURLs: [UUID: URL] = [:],
                              pictures frames: Pictures,
                              onProgress: (@Sendable (Double) -> Void)? = nil) async throws -> Int {
         let plan = DocumentVideoExport.plan(range: span, canvasSize: canvasSize, format: .mp4,
-                                            quality: quality, size: size)
+                                            quality: quality, size: size, codec: codec)
         guard !plan.isEmpty else { return 0 }
         var picture = try await pictureEstimate(plan: plan, frames: frames,
                                                 holdsToBudget: false, onProgress: onProgress)
@@ -250,7 +254,7 @@ public enum DocumentMovieWriter {
                 frameCount: max(1, Int((Double(written) / 1000 * plan.fps).rounded())),
                 fps: plan.fps, size: plan.size, durationMS: written,
                 videoBitsPerSecond: plan.videoBitsPerSecond,
-                audioBitsPerSecond: plan.audioBitsPerSecond, startMS: 0)
+                audioBitsPerSecond: plan.audioBitsPerSecond, startMS: 0, codec: plan.codec)
             try await writeSilentMovie(plan: run, to: scratch, frames: joined,
                                        holdsToBudget: holdsToBudget, onProgress: onProgress)
         }
@@ -281,7 +285,7 @@ public enum DocumentMovieWriter {
             let adaptor = AVAssetWriterInputPixelBufferAdaptor(
                 assetWriterInput: input,
                 sourcePixelBufferAttributes: [
-                    kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+                    kCVPixelBufferPixelFormatTypeKey as String: pixelFormat(for: plan.codec),
                     kCVPixelBufferWidthKey as String: Int(plan.size.width),
                     kCVPixelBufferHeightKey as String: Int(plan.size.height),
                     // On a surface the GPU can draw into, so a frame drawn
@@ -427,7 +431,9 @@ public enum DocumentMovieWriter {
                 last = picture
                 try await waitUntilHungry(input, writer: writer)
                 guard let pool = framePool,
-                      let drawn = pixelBuffer(from: picture, pool: pool, width: width, height: height)
+                      let drawn = plan.codec == .h264
+                        ? pixelBuffer(from: picture, pool: pool, width: width, height: height)
+                        : deepPixelBuffer(from: picture, pool: pool)
                 else { continue }
                 buffer = drawn
             case .drawnInto(let draw):
@@ -485,7 +491,7 @@ public enum DocumentMovieWriter {
     static func videoSettings(plan: VideoFramePlan,
                               holdsToBudget: Bool) -> [String: Any] {
         var settings: [String: Any] = [
-            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoCodecKey: plan.codec == .hevc10 ? AVVideoCodecType.hevc : AVVideoCodecType.h264,
             AVVideoWidthKey: Int(plan.size.width),
             AVVideoHeightKey: Int(plan.size.height),
             // The pictures are drawn in sRGB, and the file says so (`MovieColour`).
@@ -493,8 +499,55 @@ public enum DocumentMovieWriter {
         ]
         guard plan.videoBitsPerSecond > 0 else { return settings }
         settings[AVVideoCompressionPropertiesKey] = MovieCompression.properties(
-            bitsPerSecond: plan.videoBitsPerSecond, fps: plan.fps, holdsToBudget: holdsToBudget)
+            bitsPerSecond: plan.videoBitsPerSecond, fps: plan.fps, holdsToBudget: holdsToBudget,
+            codec: plan.codec)
         return settings
+    }
+
+    /// What the encoder's buffers hold for each codec.
+    ///
+    /// H.264 takes 8-bit BGRA, as it always has. 10-bit HEVC takes 10-bit
+    /// packed RGB: the same four bytes a pixel, so a frame costs no more
+    /// memory or bandwidth, and Core Image draws its half-float composite
+    /// straight into it, so the 10 bits run from the renderer into the file
+    /// (`HEVCTenBitExportTests`). Measured 2026-12-06 against 10-bit 4:2:0
+    /// and half float: all three gave the same steps in the file and the same
+    /// speed, and this one leaves the colour conversion to the encoder exactly
+    /// where the 8-bit path leaves it, so the two files cannot disagree about
+    /// colour.
+    public static func pixelFormat(for codec: VideoCodec) -> OSType {
+        switch codec {
+        case .h264: return kCVPixelFormatType_32BGRA
+        case .hevc10: return kCVPixelFormatType_ARGB2101010LEPacked
+        }
+    }
+
+    /// Draws a picture into a 10-bit buffer. A CGContext cannot write 10-bit
+    /// packed pixels, so Core Image does it, laid on black and fitted to the
+    /// buffer as `pixelBuffer(from:)` does for 8 bits. A picture that is only
+    /// 8 bits deep stays 8 bits of detail in a 10-bit file; the deep path is
+    /// `Pictures.drawnInto`.
+    private static let deepContext = CIContext(options: [.cacheIntermediates: false])
+
+    private static func deepPixelBuffer(from image: CGImage, pool: CVPixelBufferPool) -> CVPixelBuffer? {
+        var buffer: CVPixelBuffer?
+        guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer) == kCVReturnSuccess,
+              let buffer else { return nil }
+        let target = CGRect(x: 0, y: 0, width: CVPixelBufferGetWidth(buffer),
+                            height: CVPixelBufferGetHeight(buffer))
+        guard image.width > 0, image.height > 0 else { return nil }
+        let picture = CIImage(cgImage: image)
+            .transformed(by: CGAffineTransform(scaleX: target.width / CGFloat(image.width),
+                                               y: target.height / CGFloat(image.height)))
+            .composited(over: CIImage(color: .black).cropped(to: target))
+            .cropped(to: target)
+        let destination = CIRenderDestination(pixelBuffer: buffer)
+        destination.colorSpace = CGColorSpace(name: CGColorSpace.sRGB)
+        destination.alphaMode = .none
+        guard let task = try? deepContext.startTask(toRender: picture, to: destination),
+              (try? task.waitUntilCompleted()) != nil
+        else { return nil }
+        return buffer
     }
 
     private static func pixelBuffer(from image: CGImage, pool: CVPixelBufferPool,
