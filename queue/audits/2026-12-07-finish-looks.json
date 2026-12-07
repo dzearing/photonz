@@ -1,8 +1,8 @@
 {
   "feature": "Looks: one finish over the whole edit",
   "epic": "video-sizzle",
-  "summary": "Sequence > Add Look puts one finish over the whole video in one step: a colour grade with lifted blacks, one kept accent colour and a vignette, a bloom on the highlights and fine grain, on a Look track at the top. Six looks; every value is an ordinary row you can tune, and now the Bloom's Amount, Halation and Fringe key too, so a look can flare at a cut.",
-  "setup": "Photonz Dev, release Next, no switch changed from its default. Open any recording (File > Open) or the tutorial sample. Reels were filmed with the app's own 1080p export from the render tests (FinishLookReelTests); the walks are a-look-over-the-whole-edit-walk and a-look-from-the-sequence-menu-walk. Second pass: playback measured with Scripts/perf/walks/look-play-cinematic-dark.json against framing-play-plain.json on the 6 minute reference edit; looks compared with frames of the reference films (private, queue/reels/private/2026-12-07-finish-looks-beside-their-references.png and the reel 'Looks beside their reference films'). Third pass: the same playback walk with the look picked, before and after the panel fix.",
+  "summary": "Sequence > Add Look puts one finish over the whole video in one step: a colour grade with lifted blacks, one kept accent colour and a vignette, a bloom on the highlights and fine grain, on a Look track at the top. Six looks; every value is an ordinary row you can tune, and now the Bloom's Amount, Halation and Fringe key too, so a look can flare at a cut. Exported as 10-bit HEVC, a dark gradient under any look keeps no visible bands.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Open any recording (File > Open) or the tutorial sample. Reels were filmed with the app's own 1080p export from the render tests (FinishLookReelTests); the walks are a-look-over-the-whole-edit-walk and a-look-from-the-sequence-menu-walk. Second pass: playback measured with Scripts/perf/walks/look-play-cinematic-dark.json against framing-play-plain.json on the 6 minute reference edit; looks compared with frames of the reference films (private, queue/reels/private/2026-12-07-finish-looks-beside-their-references.png and the reel 'Looks beside their reference films'). Third pass: the same playback walk with the look picked, before and after the panel fix. Fourth pass: the 10-bit banding read on real 1080p files at High from the export's own writer (HEVCTenBitExportTests), and a still of each file with its shadows lifted four times (2026-12-07-finish-looks-10-bit-banding.png).",
   "switched": {},
   "try": [
     {
@@ -38,6 +38,10 @@
       "shot": "2026-12-07-finish-looks-6-reference-edit-sc.png"
     },
     {
+      "do": "With a look on, choose File > Export, pick Codec HEVC 10-bit and export; open the file and look at the dark parts.",
+      "shot": "2026-12-07-finish-looks-10-bit-banding.png"
+    },
+    {
       "do": "Press Space to play: the grain moves every frame, the bloom follows the brightest parts."
     }
   ],
@@ -56,7 +60,7 @@
     "Playback on the 6 minute reference edit, a minute at 1x, with the look just added (so picked): 0 of 1817 frames dropped in two runs, as with no look (third pass). The drops (3 to 21 a minute before) were never the picture: with the look unpicked the same minute dropped none. Every row of a picked look read the playhead for its key diamond and was rebuilt 30 times a second; a row with no keys no longer reads it. A frame under the look still draws in 8 to 9 ms at the median against 4 to 5 with none. Rows you have keyed still follow the playhead, so a look with many keyed rows, picked while it plays, is not yet measured.",
     "Editorial Paper cannot turn a dark blue backdrop into beige paper: on dark footage it reads as warm grey, low contrast. It reads as paper only over light footage.",
     "Grain had to be 28 to 32 to survive the H.264 encoder under a graded dark ramp (measured, every look: bands of 80 to 294 rows broke to 21 to 43). On the canvas at fit zoom it reads coarser than the 1 to 3 percent the research asks for.",
-    "There is no 10-bit document export yet, so the '10-bit export of a dark gradient' bar is not measured; the 8-bit H.264 High export is. Filed as its own task, export-a-video-in-10-bit-hevc-so-a-dark-gradient, sequenced ahead of this one, which waits on it.",
+    "10-bit banding, measured on a 1080p export at High of Midnight's dark ramp under each look, as the tallest run of one blue value: with the look as it comes, grain on, H.264 leaves runs of 19 to 47 rows and HEVC 10-bit 5 to 27 (Clean Bright 5, Warm Film 6, Editorial Paper 6, Mono Accent 20, Neon Night 21, Cinematic Dark 27); with grain off, 30 to 96 against 80 to 208. The picture (shadows lifted four times; H.264 left, HEVC 10-bit right, Cinematic Dark above, Neon Night below) shows no stripe in either. A stretch a look takes to pure black is not counted as a band.",
     "Warm Film and Editorial Paper lower the contrast of light text on light cards (the sample's '0 of 240 files' goes pale), as a lifted, faded grade does.",
     "A Fringe or Bloom flare is keyed by hand at each cut; nothing puts one on every transition or beat in one step yet."
   ]

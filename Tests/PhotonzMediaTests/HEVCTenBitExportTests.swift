@@ -237,4 +237,29 @@ struct HEVCTenBitExportTests {
               + lines.joined(separator: "\n  "))
         #expect(failing.isEmpty, "bands survived 10 bits under \(failing)")
     }
+
+    /// The whole finish as a person picks it, grain and all (task
+    /// `a-finish-pass-for-the-whole-edit-one-look-with-g`, "a 10-bit export of
+    /// a dark gradient under the finish has no visible bands"). The grain is
+    /// fine at 10 bits: the runs left are a few rows of one value, as short as
+    /// the 8-bit grain gets them or shorter, never a stripe.
+    @Test("Under every look as it comes, grain on, a 10-bit HEVC file's bands are no taller than H.264's")
+    func everyLookAsItComes() async throws {
+        var lines: [String] = []
+        var failing: [String] = []
+        for look in FinishLook.allCases {
+            let drawing = FinishLookBandingExportTests.ramp(look, grain: true)
+            var heights: [VideoCodec: Int] = [:]
+            for codec in VideoCodec.allCases {
+                let url = try await Self.write(drawing, codec: codec, to: "finish-\(look.rawValue)-\(codec.rawValue).mp4")
+                heights[codec] = try await Self.typicalBandHeight(of: url, channel: 2)
+            }
+            let plain = heights[.h264] ?? 0, deep = heights[.hevc10] ?? 0
+            lines.append("\(look.title): H.264 \(plain) rows, HEVC 10-bit \(deep)")
+            if deep > plain { failing.append(look.title) }
+        }
+        print("[10-bit] 1080p MP4 High, Midnight's ramp under each look as it comes (grain on), tallest run of one blue value above black:\n  "
+              + lines.joined(separator: "\n  "))
+        #expect(failing.isEmpty, "the finish banded more at 10 bits than at 8 under \(failing)")
+    }
 }
