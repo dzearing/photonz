@@ -22136,3 +22136,15 @@
 {"t":"2026-12-06T22:22:58.369Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-06T22:22:58.443Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-06T22:22:58.517Z","ev":"task_pending","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":"in_progress","note":"Second held-out eval run: variety bar met (0.50, was 0.80), craft bar not (blind judge 1.85 to 2.88 against 3.5, no better than the first eval). Skill reworded where it taught the shared end card and coloured word; waits on the new_video id race and the trim fix before a third eval."}
+{"t":"2026-12-06T22:33:17.369Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-06T22:35:34.922Z","ev":"slice_pass","walks":29,"passed":27,"failed":2,"seconds":554,"of":1258,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1034,"to":1056,"moved":22}
+{"t":"2026-12-06T22:35:35.116Z","ev":"task_started","id":"transitions-that-feel-expensive-a-modern-set-wit","title":"Transitions that feel expensive: a modern set with motion blur, light and sound, not slideshow effects","priority":"p1-high"}
+{"t":"2026-12-07T00:00:44.475Z","ev":"task_walks","id":"transitions-that-feel-expensive-a-modern-set-wit","walks":["modern-transitions-at-a-cut-walk"]}
+{"t":"2026-12-07T00:01:02.398Z","ev":"task_note","id":"sound-effects-made-from-the-video-s-own-music-a"}
+{"t":"2026-12-07T00:01:02.511Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-12-07T00:01:02.596Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-12-07T00:01:02.680Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-12-07T00:01:02.762Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-12-07T00:01:02.846Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-12-07T00:01:02.930Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-12-07T00:04:58.211Z","ev":"task_pending","id":"transitions-that-feel-expensive-a-modern-set-wit","from":"in_progress","note":"Eight modern transitions built, measured (ModernTransitionRenderTests), walked at Next defaults (modern-transitions-at-a-cut-walk) and reeled; audit queue/audits/2026-12-06-modern-transitions.json. Still open: a sound with each and in set_transition (waits on sound-effects-made-from-the-video-s-own-music-a, now a dep) and the re-cut agent reel."}
