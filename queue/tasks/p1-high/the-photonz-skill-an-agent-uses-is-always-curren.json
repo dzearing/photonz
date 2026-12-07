@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 4,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.745Z",
-  "updated": "2026-12-07T15:52:41.176Z",
+  "updated": "2026-12-07T17:01:32.984Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'also consider how we keep the skills updated that register with photonz so that when we ask claude to create a sizzle reel on a thing, it can leverage these awesome new features to build brilliant results.'\n\nFound: Sources/Photonz/Agent/AgentInstaller.swift copies plugin/skills/photonz (bundled at Contents/Resources/AgentSkill/photonz by Scripts/build-app.sh:199) into ~/.claude/skills/photonz as a copy, never a link (comment at line ~197). Sources/PhotonzCore/AgentSetup.swift:216 skillSlot marks a changed bundled skill .stale and rowState .needsUpdate, but nothing updates it until the person presses Install in Settings. The copy here is from 2026-10-27.\n\nA standing rule now in queue/bin/runner-prompt.md says any agent-facing change updates SKILL.md in the same commit. This task adds the drill that enforces it and the automatic install. Related: a-sizzle-reel-skill-how-an-agent-plans-paces-and (the reel recipe itself) and the native reel path task filed beside this one.",
@@ -29,6 +29,33 @@
     {
       "t": "2026-12-07T15:52:41.174Z",
       "note": "seq 4100 -> 4"
+    },
+    {
+      "t": "2026-12-07T16:08:33.242Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T17:00:58.084Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-07T17:00:58.157Z",
+      "note": "Reproduced: ~/.claude/skills/photonz is the 16,063 byte copy from 2026-10-27 (marker /Applications/Photonz.app); this session's own skill list carries its old description; Settings in 0.27 reads skill stale + server current = needsUpdate. 0.27's bundled skill (35 KB) teaches no light/camera/pieces either."
+    },
+    {
+      "t": "2026-12-07T17:00:58.228Z",
+      "note": "Chose: a launch refreshes only when THIS build's server is the one the tool runs (plus a stamp so it never downgrades) over newest-build-wins, because the skill must describe the tools the agent actually talks to; on this Mac Claude Code runs the 0.27 shipping server, so the copy here updates when a release with this change is opened, not from Dev or the probe."
+    },
+    {
+      "t": "2026-12-07T17:00:58.300Z",
+      "note": "Coverage check on today's tree before the skill edits: 0 tools missing, 113 arguments missing; after the first teaching pass the kinds check found 21 more (devices, framing looks, calm transitions). All taught or ledgered now (69 in plugin/skill-ledger.json). Rough items: device frames/Lift Out unused in plans -> logged on a-sizzle-reel-made-in-photonz-itself-not-as-an-h; plan-only eval vs rendered comparison -> that task's baseline; nothing else cleared the follow-up bar."
+    },
+    {
+      "t": "2026-12-07T17:01:32.982Z",
+      "note": "Every launch now replaces a skill copy Photonz installed (Claude Code and Copilot) with its own when this build's server is the one the tool runs and the copy is older (AgentSkillRefresh, stamp from build-app.sh); others' skills, the repo link and other builds' copies untouched. Unit tested on real folders, drilled with the real probe on 4 scratch homes (queue/bin/skill-refresh-drill.sh, all ok). AgentSkillCoverageTests fails on any tool/argument/kind the skill never names (113 args missing on today's tree before; now taught or ledgered) and holds size budgets. Skill split: SKILL.md 72 KB -> 16 KB up front, recipes/ on demand, HTML kit how-to moved to demo-reel/README.md. Eval: fresh agent planning a Ghoztty reel hit 0/9 newest features with this Mac's installed copy and with 0.27's skill, 6/9 twice with the new one. Full Scripts/test.sh green. Commit 843903428. Audit queue/audits/2026-12-07-the-photonz-skill-an-agent-uses-is-always-curren.json."
     }
-  ]
+  ],
+  "started": "2026-12-07T16:08:33.241Z",
+  "walks": [],
+  "completed": "2026-12-07T17:01:32.983Z"
 }

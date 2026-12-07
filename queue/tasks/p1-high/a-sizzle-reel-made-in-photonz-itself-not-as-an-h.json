@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-07T15:52:41.295Z",
+  "updated": "2026-12-07T17:00:57.996Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -28,6 +28,10 @@
     {
       "t": "2026-12-07T15:52:41.294Z",
       "note": "seq 35 -> 5"
+    },
+    {
+      "t": "2026-12-07T17:00:57.995Z",
+      "note": "from the-photonz-skill-an-agent-uses-is-always-curren (2026-12-07): the skill is now split (SKILL.md map + recipes/reels.md), the HTML kit's how-to moved to demo-reel/README.md marked as a fallback (retiring it is still this task's). Scripts/skill-plan-eval.sh <skill folder> <out> has a fresh agent plan a reel as calls and scores the newest tools it reaches for: the new skill reached 6 of 9 twice (real light, camera moves, modern transitions, pieces via move_piece, pointer); neither plan used set_device (would fit a Mac app reel) or lift_out (no recording in the brief). Plans in queue/audits/2026-12-07-skill-currency-plan-*.jsonl."
     }
   ]
 }
