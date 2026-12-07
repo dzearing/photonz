@@ -1,30 +1,43 @@
 {
-  "feature": "A sizzle reel made in Photonz itself: the whole storyboard in one call",
+  "feature": "A sizzle reel made in Photonz itself: the whole storyboard in one call, with beats that vary and move",
   "epic": "video-sizzle",
-  "summary": "An agent asked for a reel of an app from its screenshots now lays the whole thing out with one make_reel call: a moving backdrop, music, one lit and moving beat per feature cut on the music's beats, the words beside each, and an end card. Measured on fresh agents it costs about a fifth of the tokens it did this morning (0.9M to 1.5M against 5.2M to 7.1M) and the blind judge scores it ahead of the hand-written web page kit in every run, a full point ahead in two of four.",
-  "setup": "Agent-facing: nothing to switch. Photonz Dev installs the updated skill on its next launch. Measured with Scripts/sizzle-cost-eval.sh (a fresh agent, one prompt, on the probe) and judged blind with Scripts/sizzle-judge.sh, all six films in each session, three sessions averaged. The whole table is queue/audits/2026-12-07-sizzle-native/README.md.",
+  "summary": "An agent asked for a reel of an app from its screenshots lays the whole thing out with one make_reel call. Its beats now take turns between three layouts on their own, and each one ends with the camera diving in on the feature once the words are read. On three briefs (two public, one private) fresh agents used 0.7M to 1.1M tokens and 19 to 23 calls, against 4.5M and 53 for the web page kit, and the blind judge put it ahead of the kit on all three: by 1.7 and 2.0 points on the public two, by 0.3 on the private one.",
+  "setup": "Agent-facing: nothing to switch. Photonz Dev installs the updated skill on its next launch. Measured with Scripts/sizzle-cost-eval.sh (a fresh agent, one prompt, on the probe) and judged blind with Scripts/sizzle-judge.sh, six films per session, three sessions averaged. Tables: queue/audits/2026-12-07-sizzle-native/README.md.",
   "switched": {},
   "try": [
-    { "do": "With Photonz Dev open, ask an agent in a terminal: make a 30 second sizzle reel of <an app> from these four screenshots." },
-    { "do": "Watch one new video appear with its whole timeline at once: backdrop, music, a beat per feature, the end card.", "shot": "2026-12-07-sizzle-native-ghoztty-make-reel-sheet.png" },
-    { "do": "Play it from the start: each headline lands on the cut, each screen arrives turned and keeps pushing in through its beat." },
-    { "do": "Press Command Z once: the whole reel the call laid out goes in one step, leaving the empty video." },
-    { "do": "Press Command Shift Z, click one beat's headline and retype it: every part is an ordinary layer." },
-    { "do": "On the Reels page, play the Photonz reel made with make_reel beside the web page kit's.", "shot": "2026-12-07-sizzle-native-photonz-make-reel-sheet.png" }
+    {
+      "do": "With Photonz Dev open, ask an agent in a terminal: make a 30 second sizzle reel of <an app> from these four screenshots."
+    },
+    {
+      "do": "Watch one new video appear with its whole timeline at once: backdrop, music, a beat per feature, the end card.",
+      "shot": "2026-12-07-sizzle-native-photonz-make-reel-dive-sheet.png"
+    },
+    {
+      "do": "Play it: the third beat stands big across the frame under its words, a wide strip stands in the middle, the rest take turns right and left."
+    },
+    {
+      "do": "Watch any beat past its second half: the words fade and the camera dives in on the spot the pointer pressed.",
+      "shot": "2026-12-07-sizzle-native-ghoztty-make-reel-dive-sheet.png"
+    },
+    {
+      "do": "Press Command Z once: the whole reel the call laid out goes in one step, leaving the empty video."
+    },
+    {
+      "do": "On the Reels page, play the Ghoztty and Photonz reels with close beats and dives beside the earlier make_reel ones."
+    }
   ],
   "evaluate": [
     "Would you now ask for a reel this way instead of the web page kit?",
-    "Every beat stands words left, screen right (or the mirror): does that read as a system or as repetition by the third beat?",
-    "Is the push through each beat enough motion, or does a beat need something to happen in it (a press that changes the screen, a camera move)?",
-    "Is a 3 s end card long enough to land, now it is shorter?"
+    "Does the close beat (big, running off the bottom) read as a hero shot or as a screen cropped by mistake?",
+    "Is the dive at the end of each beat the right second moment, or should something happen on the screen instead (a press that changes it)?",
+    "Do the words leave too soon once the dive starts?"
   ],
   "rough": [
-    "Not at every bar yet: tokens are under 1.95M in all four runs, but calls were 19, 21, 28 and 32 against 20, and the judge put make_reel a point over the kit in two of four runs (+1.3, +1.0, +0.7, +0.3). The third brief (a private product) is not run. The task stays open with these numbers.",
-    "Judges in every session: the beats share one layout, words on one side and the screen on the other. The recipe now asks for one centre beat; make_reel does not vary it on its own.",
-    "watch_video reads every launch-film handover (whipPan, zoomThrough, lightSweep, flash) as a blink, so an agent swaps kinds chasing it: folded into transitions-that-feel-expensive-a-modern-set-wit.",
-    "A title part's fill answers success and does not change its colour while a theme holds it; the end card now takes a theme instead. Folded into recolouring-a-part-of-a-title-page-changes-it-in.",
-    "Some calls in every run were Bash calls the eval refuses: the person's own terminal banner hook, which every agent session on this Mac loads, and ffprobe. They count against the bar but are not Photonz's.",
-    "Ghoztty's maroon screenshots are maroon in the capture itself, not a cast from the light: the earlier rough line about a brown cast was wrong.",
-    "The HTML kit stays in the skill, marked as the fallback, until native beats it on every brief by the bar."
+    "Not at every bar yet, so the task stays open: tokens are under the bar on every brief; calls were 19, 22 and 23 against 20 (two or three per run are the harness refusing the terminal banner hook); the judge put native a point over the kit on Ghoztty (+1.7) and Photonz (+2.0) but only +0.3 on the private brief.",
+    "On the private brief most dives went to the middle of a page of small text, because its agent gave few clicks. The dive aims at the first click or the screen's upper middle; it does not yet find a legible detail by itself.",
+    "The dive slides only as far as keeps the backdrop filling the frame, so a detail near a corner is dived toward, not centred. An earlier build slid further and showed a hard black strip at the frame's edge; that is fixed and tested.",
+    "A beat whose cut out is a designed handover holds instead of diving: the camera springing back inside a whip read as a blink. watch_video still reads every launch-film handover as a blink on its own, folded into transitions-that-feel-expensive-a-modern-set-wit.",
+    "Judges still name content inside the screenshots (placeholder '~' rows in Ghoztty's lists, selection handles and a test pattern in Photonz's): that is what the agent chose to crop, not the tool.",
+    "The HTML kit stays in the skill, marked as the fallback, until native is a point over it on every brief."
   ]
 }

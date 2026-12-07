@@ -92,7 +92,7 @@ struct AgentShotTests {
         #expect(middle.depth == 0 && right.depth > 0)
         // However it is turned and pushed in, the screen stays inside the
         // frame: a wide panel on the left once ran off its near edge.
-        for side in ShotSide.allCases {
+        for side in ShotSide.allCases where side != .close {
             for focus in [CGRect(x: 300, y: 60, width: 1800, height: 1000), CGRect(x: 0, y: 60, width: 760, height: 1500), nil] {
                 let plan = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: side,
                                            headline: "Every pane reports in", line: "Goal and status", lit: true)
@@ -106,6 +106,52 @@ struct AgentShotTests {
         let lost = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: CGRect(x: 9000, y: 0, width: 10, height: 10),
                                    side: .right, headline: nil, line: nil, lit: true)
         #expect(lost.crop == CGRect(origin: .zero, size: Self.shot))
+    }
+
+    @Test("A close shot stands big and runs off the frame's bottom edge, under words at the top left it never covers")
+    func closeLayout() throws {
+        let focus = CGRect(x: 300, y: 60, width: 1800, height: 1000)
+        let words = (headline: "Every pane reports in", line: "Goal and status")
+        let close = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: .close,
+                                    headline: words.headline, line: words.line, lit: true)
+        let right = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: .right,
+                                    headline: words.headline, line: words.line, lit: true)
+        #expect(close.box.width > right.box.width * 1.4)
+        #expect(close.textAlignment == "left" && close.textOrigin.x < Self.canvas.width * 0.1)
+        #expect(close.textOrigin.y < Self.canvas.height * 0.15)
+        #expect(abs(close.box.midX - Self.canvas.width / 2) < Self.canvas.width * 0.08)
+        // The words' bottom: the line set under the headline.
+        let wordsBottom = close.lineTop + ShotLayout.height(of: words.line, size: close.lineSize, width: close.textWidth, leading: 1.25)
+        var bleeds = false
+        for focus in [focus, CGRect(x: 0, y: 60, width: 760, height: 1500), nil] {
+            let plan = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: .close,
+                                       headline: words.headline, line: words.line, lit: true)
+            let bottom = plan.lineTop + ShotLayout.height(of: words.line, size: plan.lineSize, width: plan.textWidth, leading: 1.25)
+            for pose in plan.poses {
+                let seen = try #require(ShotLayout.seenBounds(of: plan.box, turn: pose, canvas: Self.canvas))
+                // Never over the words, never off the sides.
+                #expect(seen.minY > bottom, "\(String(describing: focus)): \(seen) under words ending \(bottom)")
+                #expect(seen.minX >= 0 && seen.maxX <= Self.canvas.width, "\(String(describing: focus)): \(seen)")
+                if seen.maxY > Self.canvas.height { bleeds = true }
+            }
+        }
+        #expect(bleeds)
+        #expect(wordsBottom < close.box.minY)
+        // It moves through the whole beat: a glide across as it pushes in.
+        #expect(close.swing.from != close.swing.end && close.tip.settle > 0)
+    }
+
+    @Test("Left to choose, beats take turns right, left and close, and a wide focus stands in the middle")
+    func usualSides() {
+        let panel = CGRect(x: 0, y: 0, width: 1200, height: 1000)
+        #expect((1...6).map { ShotLayout.usualSide(number: $0, crop: panel) } == [.right, .left, .close, .right, .left, .close])
+        let strip = CGRect(x: 0, y: 0, width: 2400, height: 700)
+        #expect(ShotLayout.usualSide(number: 1, crop: strip) == .center)
+        #expect(ShotLayout.usualSide(number: 3, crop: strip) == .center)
+        // A tall sidebar run off the frame's bottom loses most of what it
+        // shows: its close turn stands at the right instead.
+        let sidebar = CGRect(x: 0, y: 0, width: 700, height: 1500)
+        #expect(ShotLayout.usualSide(number: 3, crop: sidebar) == .right)
     }
 
     // MARK: - Framing
@@ -152,9 +198,9 @@ struct AgentShotTests {
         else { Issue.record("a fraction focus in pixels was accepted"); return }
     }
 
-    @Test("Shots take turns right and left, and the light is asked for once")
+    @Test("Shots take turns right, left and close, and the light is asked for once")
     func takesTurns() throws {
-        var (document, ids) = Self.video(pictures: 2)
+        var (document, ids) = Self.video(pictures: 3)
         let (first, firstCalls) = try document.agentFrameShot(
             AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, headline: "One"), picture: ids[0]).get()
         #expect(firstCalls.contains { $0.tool == "set_light" })
@@ -164,6 +210,9 @@ struct AgentShotTests {
         #expect(first.side == "right" && second.side == "left")
         #expect(second.name.hasPrefix("Shot 2"))
         #expect(!secondCalls.contains { $0.tool == "set_light" })
+        let (third, _) = try document.agentFrameShot(
+            AgentShot(source: .path("/c.png"), atMS: 8000, lengthMS: 4000, headline: "Three"), picture: ids[2]).get()
+        #expect(third.side == "close")
     }
 
     @Test("Every call it hands on is one the tools accept")

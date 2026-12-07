@@ -22,9 +22,12 @@ import Foundation
 // screenshot, the box and the words the agent gives.
 
 /// Where a shot's screen stands in the frame. Its words take the other side;
-/// in the middle they stand above it.
+/// in the middle they stand above it. A close shot stands big across the
+/// frame and runs off its bottom edge, tipped back under words at the top
+/// left: the beat that breaks the side-to-side rhythm (every blind judge of
+/// the reel-cost eval named one layout repeated beat after beat).
 public enum ShotSide: String, CaseIterable, Hashable, Sendable {
-    case left, right, center
+    case left, right, center, close
 }
 
 /// One press the pointer makes on a shot: a point in the screenshot's own
@@ -139,13 +142,33 @@ public struct ShotLayout: Hashable, Sendable {
         case .right: (-30, -14, -4)
         case .left: (30, 14, 4)
         case .center: (0, 0, 0)
+        // A glide across: it arrives turned one way and has opened past
+        // square the other way by the end.
+        case .close: (-14, -6, 6)
         }
     }
     public var tip: (from: Double, settle: Double, end: Double) {
         switch side {
         case .right, .left: (8, 6, 2)
         case .center: (26, 14, 5)
+        case .close: (32, 20, 11)
         }
+    }
+
+    /// A focus this much wider than tall reads only across the middle: at a
+    /// side it stood a third of the frame wide (a status strip, 2026-12-07).
+    public static let wideAspect: CGFloat = 2.1
+
+    /// The side a shot takes when the agent leaves it out: right, left and
+    /// close in turn, and the middle for a wide strip. A tall focus takes the
+    /// right in its close turn, since running off the bottom would cut most
+    /// of it away (a sidebar, 2026-12-07).
+    public static func usualSide(number: Int, crop: CGRect) -> ShotSide {
+        guard crop.height > 0 else { return .right }
+        let aspect = crop.width / crop.height
+        if aspect >= wideAspect { return .center }
+        let turn = [ShotSide.right, .left, .close][((number - 1) % 3 + 3) % 3]
+        return turn == .close && aspect < 1.2 ? .right : turn
     }
     /// How far behind its settled depth it arrives from, and how far past it
     /// the slow push has carried it by the end. The push and the turn
@@ -190,6 +213,9 @@ public struct ShotLayout: Hashable, Sendable {
         case .center:
             room = CGSize(width: w * 0.78, height: h * (hasWords ? 0.58 : 0.72))
             middle = CGPoint(x: w * 0.5, y: hasWords ? h * 0.61 : h * 0.5)
+        case .close:
+            room = CGSize(width: w * 0.86, height: h * (hasWords ? 0.86 : 0.92))
+            middle = CGPoint(x: w * 0.5, y: h * 0.5)
         }
         let fit = min(room.width / crop.width, room.height / crop.height)
         let size = CGSize(width: (crop.width * fit).rounded(), height: (crop.height * fit).rounded())
@@ -202,6 +228,12 @@ public struct ShotLayout: Hashable, Sendable {
         let sample = ShotLayout(side: side, box: box, crop: crop, textOrigin: .zero, textWidth: 0, textAlignment: "",
                                 headlineSize: 0, lineSize: 0, lineTop: 0, depth: depth, cornerRadius: 0)
         let inside = CGRect(origin: .zero, size: canvas).insetBy(dx: min(w, h) * 0.04, dy: min(w, h) * 0.04)
+        let headlineSize = (h * 0.085).rounded()
+        let lineSize = (h * 0.032).rounded()
+        if side == .close {
+            return closePlan(canvas: canvas, crop: crop, box: box, sample: sample, inside: inside,
+                             headline: headline, line: line, headlineSize: headlineSize, lineSize: lineSize)
+        }
         for _ in 0..<4 {
             let seen = sample.poses.compactMap { Self.seenBounds(of: box, turn: $0, canvas: canvas) }
                 .reduce(CGRect.null) { $0.union($1) }
@@ -215,13 +247,11 @@ public struct ShotLayout: Hashable, Sendable {
                          width: (box.width * k).rounded(), height: (box.height * k).rounded())
         }
 
-        let headlineSize = (h * 0.085).rounded()
-        let lineSize = (h * 0.032).rounded()
         let textWidth: CGFloat, textX: CGFloat, alignment: String
         switch side {
         case .right: textWidth = w * 0.29; textX = w * 0.06; alignment = "left"
         case .left: textWidth = w * 0.28; textX = w * 0.66; alignment = "left"
-        case .center: textWidth = w * 0.80; textX = w * 0.10; alignment = "center"
+        case .center, .close: textWidth = w * 0.80; textX = w * 0.10; alignment = "center"
         }
         let headlineHeight = Self.height(of: headline, size: headlineSize, width: textWidth, leading: 1.0)
         let gap = (headline ?? "").isEmpty || (line ?? "").isEmpty ? 0 : (headlineSize * 0.35).rounded()
@@ -233,6 +263,46 @@ public struct ShotLayout: Hashable, Sendable {
         return ShotLayout(side: side, box: box, crop: crop, textOrigin: CGPoint(x: textX.rounded(), y: top),
                           textWidth: textWidth.rounded(), textAlignment: alignment, headlineSize: headlineSize,
                           lineSize: lineSize, lineTop: top + headlineHeight + gap, depth: depth,
+                          cornerRadius: max(8, (min(box.width, box.height) * 0.022).rounded()))
+    }
+
+    /// A close shot: the words at the top left, the screen big across the
+    /// middle below them, its top kept under the words and its sides inside
+    /// the frame in every pose, its bottom free to run off the frame.
+    private static func closePlan(canvas: CGSize, crop: CGRect, box start: CGRect, sample: ShotLayout, inside: CGRect,
+                                  headline: String?, line: String?, headlineSize: CGFloat, lineSize: CGFloat) -> ShotLayout {
+        let w = canvas.width, h = canvas.height
+        let textX = (w * 0.06).rounded(), textWidth = (w * 0.62).rounded()
+        let top = (h * 0.07).rounded()
+        let headlineHeight = Self.height(of: headline, size: headlineSize, width: textWidth, leading: 1.0)
+        let gap = (headline ?? "").isEmpty || (line ?? "").isEmpty ? 0 : (headlineSize * 0.35).rounded()
+        let lineHeight = Self.height(of: line, size: lineSize, width: textWidth, leading: 1.25)
+        let wordsBottom = headlineHeight + lineHeight > 0 ? top + headlineHeight + gap + lineHeight : inside.minY
+        let floor = wordsBottom + (h * 0.035).rounded()
+        var box = start
+        box.origin.y = floor
+        for _ in 0..<8 {
+            let seen = sample.poses.compactMap { Self.seenBounds(of: box, turn: $0, canvas: canvas) }
+                .reduce(CGRect.null) { $0.union($1) }
+            guard !seen.isNull else { break }
+            var settled = true
+            let mid = box.midX
+            let reach = max((mid - seen.minX) / max(1, mid - inside.minX), (seen.maxX - mid) / max(1, inside.maxX - mid))
+            if reach > 1.001 {
+                let k = 1 / reach
+                box = CGRect(x: (mid - box.width * k / 2).rounded(), y: box.minY,
+                             width: (box.width * k).rounded(), height: (box.height * k).rounded())
+                settled = false
+            }
+            if seen.minY < floor {
+                box.origin.y = (box.minY + floor - seen.minY + 1).rounded()
+                settled = false
+            }
+            if settled { break }
+        }
+        return ShotLayout(side: .close, box: box, crop: crop, textOrigin: CGPoint(x: textX, y: top),
+                          textWidth: textWidth, textAlignment: "left", headlineSize: headlineSize, lineSize: lineSize,
+                          lineTop: top + headlineHeight + gap, depth: sample.depth,
                           cornerRadius: max(8, (min(box.width, box.height) * 0.022).rounded()))
     }
 
@@ -320,7 +390,7 @@ extension PhotonzDocument {
             return fail("a click at \(Int(click.x)), \(Int(click.y)) is outside the screenshot (\(Int(pixels.width)) by \(Int(pixels.height))).")
         }
         let number = shotCount + (layer.name.hasPrefix("Shot ") ? 0 : 1)
-        let side = call.side ?? (number % 2 == 1 ? .right : .left)
+        let side = call.side ?? ShotLayout.usualSide(number: number, crop: call.focus ?? CGRect(origin: .zero, size: pixels))
         let plan = ShotLayout.plan(canvas: canvasSize, pictureSize: pixels, focus: call.focus, side: side,
                                    headline: call.headline, line: call.line, lit: call.lit)
         let start = call.atMS, end = call.atMS + call.lengthMS
@@ -436,7 +506,7 @@ extension AgentTools {
     static let shotTools: [AgentTool] = [
         AgentTool(
             name: "add_shot",
-            description: "One beat of a demo or sizzle reel from a screenshot, in one call: the part of it that matters (focus) stands on a lit set, turned toward the frame's middle, and settles as the beat plays; the headline and line are set big beside it; the pointer presses each click, given in the screenshot's own pixels. Shots take turns right and left. Ordinary layers and keys. One undo step.",
+            description: "One beat of a demo or sizzle reel from a screenshot, in one call: the part of it that matters (focus) stands on a lit set, turned toward the frame's middle, and settles as the beat plays; the headline and line are set big beside it; the pointer presses each click, given in the screenshot's own pixels. Shots take turns right, left and close. Ordinary layers and keys. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "path": ["type": "string", "description": "The screenshot: an absolute path to a PNG, JPEG or HEIC."],
@@ -448,7 +518,7 @@ extension AgentTools {
                                          "width": ["type": "number"], "height": ["type": "number"]],
                           "required": ["x", "y", "width", "height"], "additionalProperties": false],
                 "side": ["type": "string", "enum": .array(ShotSide.allCases.map { .string($0.rawValue) }),
-                         "description": "Where the screen stands; the words take the other side (above it for center). Takes turns right and left when left out."],
+                         "description": "Where the screen stands; the words take the other side (above it for center; at the top left for close, where the screen stands big and runs off the bottom). Left out, shots take turns right, left and close, and a wide focus stands in the center."],
                 "headline": ["type": "string", "description": "Four words or so, set big and heavy. Leave out for a beat with no words."],
                 "line": ["type": "string", "description": "One short line under the headline."],
                 "clicks": ["type": "array", "description": "Presses the pointer makes, each a spot in the screenshot's own pixels, with seconds on the video's clock or left out to spread them through the beat.",
@@ -488,7 +558,7 @@ extension AgentTools {
         }
         var side: ShotSide?
         if let word = args["side"]?.stringValue {
-            guard let named = ShotSide(rawValue: word) else { return fail("side is left, right or center.") }
+            guard let named = ShotSide(rawValue: word) else { return fail("side is left, right, center or close.") }
             side = named
         }
         let fractions: Bool

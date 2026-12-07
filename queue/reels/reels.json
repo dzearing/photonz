@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-07-photonz-reel-make-reel-with-close-beats-and-dives.mp4",
+    "title": "Photonz reel, make_reel with close beats and dives",
+    "added": "2026-12-07T22:19:45.434Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "0.28.0 probe, main + make_reel layouts and dive",
+    "kind": "after",
+    "notes": "Watch the callout beat at about 3 s: the camera dives in on the click once the headline has been read"
+  },
+  {
+    "file": "2026-12-07-ghoztty-reel-make-reel-with-close-beats-and-dives.mp4",
+    "title": "Ghoztty reel, make_reel with close beats and dives",
+    "added": "2026-12-07T22:19:45.373Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "0.28.0 probe, main + make_reel layouts and dive",
+    "kind": "after",
+    "notes": "One make_reel call by a fresh agent: layouts take turns, and each beat's camera dives in on its detail once the words are read"
+  },
+  {
     "file": "2026-12-07-photonz-reel-native-with-make-reel-after.mp4",
     "title": "Photonz reel: native with make_reel (after)",
     "added": "2026-12-07T20:15:27.375Z",

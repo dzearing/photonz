@@ -28,6 +28,8 @@ enum AgentMakeReelWork {
         let backdrop: String?
         let endCard: String?
         let endCardFromSeconds: Double?
+        /// How many beats end with the camera diving in on their detail.
+        let dives: Int
         let next: String
     }
 
@@ -85,6 +87,7 @@ enum AgentMakeReelWork {
                 backdrop = laid?["clip"]?.stringValue ?? laid?["layer"]?.stringValue
             }
             var beats: [Beat] = []
+            var dives = 0
             for index in call.shots.indices {
                 let shot = try await run("add_shot", call.shotArguments(index, plan: plan, document: pinned).objectValue ?? [:])
                 let beat = plan.beats[index]
@@ -94,6 +97,21 @@ enum AgentMakeReelWork {
                                   toSeconds: Double(beat.atMS + beat.lengthMS) / 1000,
                                   headline: call.shots[index].headline,
                                   picture: shot?["shot"]?["picture"]?.stringValue, made: made))
+                // Its second moment: the words fade once read and the camera
+                // dives in on its first click, or its screen's upper middle.
+                if call.divesInto(index), let framed = shot?["shot"], let canvas = editor.document?.canvasSize,
+                   let target = Self.diveTarget(framed),
+                   let dive = AgentMakeReel.dive(beat: beat, target: target,
+                                                 side: framed["side"]?.stringValue.flatMap(ShotSide.init(rawValue:)) ?? .right,
+                                                 canvas: canvas) {
+                    for keys in AgentMakeReel.cameraCalls(for: dive, document: pinned) {
+                        _ = try await run("set_camera", keys.objectValue ?? [:])
+                    }
+                    for words in [made["headline"], made["line"]].compactMap({ $0 }) {
+                        _ = try? await run("set_keys", AgentMakeReel.wordsFade(for: dive, layer: words, document: pinned).objectValue ?? [:])
+                    }
+                    dives += 1
+                }
             }
             var handovers: [String] = []
             for (atMS, kind) in call.handovers(plan: plan) {
@@ -149,9 +167,23 @@ enum AgentMakeReelWork {
             result = Made(document: pinned, seconds: Double(plan.totalMS) / 1000, beats: beats, handovers: handovers,
                           music: music, backdrop: backdrop, endCard: endCard,
                           endCardFromSeconds: call.end == nil ? nil : Double(plan.endAtMS) / 1000,
-                          next: "watch_video, fix what it names, then export.")
+                          dives: dives, next: "watch_video, fix what it names, then export.")
         }
         return .json(result)
+    }
+
+    /// Where a beat dives: its first press as add_shot landed it, else the
+    /// upper middle of the box its screen settles in.
+    static func diveTarget(_ framed: AgentJSON) -> CGPoint? {
+        if let click = framed["clicks"]?.arrayValue?.first, let x = click["x"]?.doubleValue, let y = click["y"]?.doubleValue {
+            return CGPoint(x: x, y: y)
+        }
+        // A CGRect is written as [[x, y], [width, height]].
+        guard let parts = framed["box"]?.arrayValue, parts.count == 2,
+              let origin = parts[0].arrayValue, let size = parts[1].arrayValue, origin.count == 2, size.count == 2,
+              let x = origin[0].doubleValue, let y = origin[1].doubleValue,
+              let w = size[0].doubleValue, let h = size[1].doubleValue else { return nil }
+        return CGPoint(x: x + w / 2, y: y + h * 0.4)
     }
 
     /// Whether the beats' words are light (white when none was given), so

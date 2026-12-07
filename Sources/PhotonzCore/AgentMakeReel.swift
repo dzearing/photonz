@@ -71,6 +71,9 @@ public struct AgentMakeReel: Hashable, Sendable {
     public var textColorHex: String?
     /// Every focus and click is a fraction of its screenshot (add_shot's units).
     public var fractions: Bool = false
+    /// Each beat long enough ends with the camera diving in on its detail
+    /// once its words are read (`dive(beat:target:side:canvas:)`).
+    public var dive: Bool = true
 
     /// The shortest a beat may be and still be read.
     public static let shortestBeatMS = 1500
@@ -205,6 +208,104 @@ public struct AgentMakeReel: Hashable, Sendable {
     }
 }
 
+/// A beat's second moment: once its words have been read they fade, and the
+/// camera dives in on the beat's detail (its first click, or the screen's
+/// upper middle) until the cut, where it is back for the next beat. Without
+/// it every blind judge of the reel-cost eval (2026-12-07, three briefs,
+/// three sessions) scored the camera 4 of 10: "each beat is a static tilted
+/// card", "push in close on one readable detail".
+public struct ReelDive: Hashable, Sendable {
+    public var fromMS: Int
+    public var toMS: Int
+    /// The camera's push, slide across and slide down at the end of the dive.
+    public var depth: Double
+    public var x: Double
+    public var y: Double
+}
+
+extension AgentMakeReel {
+
+    /// Whether beat `index` may end in a dive: only when dives are on and the
+    /// cut out of it is plain. The camera springing back inside a designed
+    /// handover read as a blink (watch_video, 2026-12-07: 9 to 12 times the
+    /// median frame change against about 5 without the dive).
+    public func divesInto(_ index: Int) -> Bool {
+        guard dive, shots.indices.contains(index) else { return false }
+        return index + 1 >= shots.count || shots[index + 1].handover == nil
+    }
+
+    /// The shortest beat that reads its words and then dives.
+    public static let diveShortestBeatMS = 3200
+
+    /// The dive at the end of one beat toward `target` on the canvas, or nil
+    /// for a beat too short to read and dive.
+    public static func dive(beat: Plan.Beat, target: CGPoint, side: ShotSide, canvas: CGSize) -> ReelDive? {
+        guard beat.lengthMS >= diveShortestBeatMS, canvas.width > 0, canvas.height > 0 else { return nil }
+        let from = beat.atMS + max(2000, beat.lengthMS * 55 / 100)
+        let to = beat.atMS + beat.lengthMS
+        guard to - from >= 1000 else { return nil }
+        // The camera the reel is seen through: 45 degrees as standard.
+        let eye = Projection3D(camera: nil, canvas: canvas).eyeDistance
+        let reach = eye.isFinite ? eye : Double(canvas.height) * 1.2
+        // Aimed at from inside the frame, so it never heads off the edge.
+        let aim = CGPoint(x: min(max(target.x, canvas.width * 0.15), canvas.width * 0.85),
+                          y: min(max(target.y, canvas.height * 0.2), canvas.height * 0.8))
+        let depth = ((side == .close ? 0.12 : 0.22) * reach).rounded()
+        var x = Double(aim.x - canvas.width / 2) * 0.75, y = Double(aim.y - canvas.height / 2) * 0.75
+        // Slid no further than the push leaves the canvas (and the backdrop
+        // on it) filling the frame: a dive toward a far corner once showed
+        // a hard black strip down the frame's side.
+        for _ in 0..<40 where !covers(canvas: canvas, depth: depth, x: x, y: y) {
+            x *= 0.9
+            y *= 0.9
+        }
+        if !covers(canvas: canvas, depth: depth, x: x, y: y) { x = 0; y = 0 }
+        return ReelDive(fromMS: from, toMS: to, depth: depth, x: x.rounded(.towardZero), y: y.rounded(.towardZero))
+    }
+
+    /// Whether the canvas, seen by a camera pushed `depth` in and slid by
+    /// `x` and `y`, still fills the whole frame.
+    static func covers(canvas: CGSize, depth: Double, x: Double, y: Double) -> Bool {
+        var camera = SceneCamera.default
+        camera.depth = depth
+        camera.x = x
+        camera.y = y
+        let seen = Projection3D(camera: camera, canvas: canvas)
+        let corners = [CGPoint.zero, CGPoint(x: canvas.width, y: 0), CGPoint(x: 0, y: canvas.height),
+                       CGPoint(x: canvas.width, y: canvas.height)]
+            .compactMap { seen.project(Point3D(x: Double($0.x), y: Double($0.y), z: 0)) }
+        guard corners.count == 4 else { return false }
+        let covered = corners.reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
+        return covered.insetBy(dx: 2, dy: 2).contains(CGRect(origin: .zero, size: canvas))
+    }
+
+    /// The dive as set_camera calls: still until it starts, easing in to the
+    /// detail, held there to the cut and back at the cut.
+    public static func cameraCalls(for dive: ReelDive, document: String?) -> [AgentJSON] {
+        func key(_ ms: Int, _ depth: Double, _ x: Double, _ y: Double, ease: String?) -> AgentJSON {
+            var args: [String: AgentJSON] = ["seconds": .number(Double(ms) / 1000), "depth": .number(depth),
+                                             "x": .number(x), "y": .number(y)]
+            if let ease { args["ease"] = .string(ease) }
+            if let document { args["document"] = .string(document) }
+            return .object(args)
+        }
+        return [key(dive.fromMS, 0, 0, 0, ease: KeyEase.easeInAndOut.rawValue),
+                key(dive.toMS - 40, dive.depth, dive.x, dive.y, ease: KeyEase.hold.rawValue),
+                key(dive.toMS, 0, 0, 0, ease: nil)]
+    }
+
+    /// A beat's words fading as its dive starts, as a set_keys call.
+    public static func wordsFade(for dive: ReelDive, layer: String, document: String?) -> AgentJSON {
+        var args: [String: AgentJSON] = [
+            "layer": .string(layer), "property": .string("opacity"),
+            "keys": .array([.object(["seconds": .number(Double(dive.fromMS - 250) / 1000), "value": .number(100)]),
+                            .object(["seconds": .number(Double(dive.fromMS + 150) / 1000), "value": .number(0)])]),
+        ]
+        if let document { args["document"] = .string(document) }
+        return .object(args)
+    }
+}
+
 extension AgentTools {
 
     static let makeReelTools: [AgentTool] = [
@@ -228,7 +329,7 @@ extension AgentTools {
                                                        "width": ["type": "number"], "height": ["type": "number"]],
                                         "required": ["x", "y", "width", "height"], "additionalProperties": false],
                               "side": ["type": "string", "enum": .array(ShotSide.allCases.map { .string($0.rawValue) }),
-                                       "description": "Where the screen stands; takes turns right and left when left out. center for a wide one, words above."],
+                                       "description": "Where the screen stands: right, left, center (words above) or close (big, running off the bottom, words at the top left). Left out, beats take turns right, left and close, and a wide focus stands in the center."],
                               "headline": ["type": "string", "description": "Four words or so."],
                               "line": ["type": "string", "description": "One short line under it."],
                               "clicks": ["type": "array", "description": "Spots in the screenshot's own pixels the pointer presses, spread through the beat.",
@@ -247,6 +348,7 @@ extension AgentTools {
                 "textColor": ["type": "string", "description": "#RRGGBB for every beat's words. White when left out, for a dark backdrop."],
                 "units": ["type": "string", "enum": ["pixels", "fraction"],
                           "description": "fraction: every focus and click is a fraction of its screenshot's width and height, 0 to 1. pixels when left out."],
+                "dive": ["type": "boolean", "description": "false: each beat holds on its screen to the cut. Left out, a beat of 3.2 s or more fades its words once read and the camera dives in on its first click (or its screen) until the cut; a beat whose cut out is a handover holds."],
             ], required: ["shots"])),
     ]
 
@@ -277,7 +379,7 @@ extension AgentTools {
                 shot.focus = CGRect(x: x, y: y, width: w, height: h)
             }
             if let word = item["side"]?.stringValue {
-                guard let side = ShotSide(rawValue: word) else { return fail("shot \(number): side is left, right or center.") }
+                guard let side = ShotSide(rawValue: word) else { return fail("shot \(number): side is left, right, center or close.") }
                 shot.side = side
             }
             for click in item["clicks"]?.arrayValue ?? [] {
@@ -333,6 +435,7 @@ extension AgentTools {
         default: return fail("units is pixels or fraction.")
         }
         call.lit = args["lit"]?.boolValue ?? true
+        call.dive = args["dive"]?.boolValue ?? true
         call.textColorHex = args["textColor"]?.stringValue
         let plan = call.plan()
         if let short = plan.beats.firstIndex(where: { $0.lengthMS < AgentMakeReel.shortestBeatMS }) {

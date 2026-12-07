@@ -88,3 +88,55 @@ tokens; a point over the kit on the judge):
   carry.
 
 Contact sheets: `ghoztty-make-reel-sheet.png`, `photonz-make-reel-sheet.png`.
+
+## Run 3: layouts that vary, and a second moment in every beat
+
+Two changes, each from what the judges kept saying:
+
+- **Layouts vary by themselves.** Left to choose, beats take turns right,
+  left and `close` (the screen big across the frame, running off its bottom
+  edge under words at the top left), and a focus more than 2.1 times wider
+  than tall stands in the `center`. A tall focus skips its close turn.
+- **A dive.** A beat of 3.2 s or more fades its words once they have been on
+  screen two seconds or more, and the camera dives in on the beat's first
+  click (or its screen) until the cut, slid only as far as keeps the backdrop
+  filling the frame. A beat whose cut out is a designed handover holds, since
+  the camera springing back inside a whip read as a blink.
+
+Same harness, fresh agents, the probe built from this commit. The third brief
+is a private one: four screenshots of a well-known branded web product's
+pages, run through both the kit and native. Its reels are on the Reels page as
+this Mac only; no frame of it is in this folder.
+
+| Run | Calls | Input tokens | Minutes | Judge overall (3 runs) | HTML kit in the same sessions | Margin |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| Ghoztty, round 9 | 22 | 0.98M | 2.1 | 5.3 (6,5,5) | 3.7 | +1.7 |
+| Photonz, round 9 | 23 | 1.12M | 2.1 | 5.3 (6,5,5) | 3.3 | +2.0 |
+| Private brief, round 9 | 19 | 0.74M | 1.7 | 5.3 (5,6,5) | 5.0 | +0.3 |
+| Private brief, HTML kit | 53 | 4.47M | 10.2 | (above) | | |
+
+Earlier rounds of this run, for the spread (all judged against the same three
+kit films): round 6 (variety only) +2.0 / +0.3 / +0.3; round 8 (variety and
+the dive, before the backdrop fix) +1.7 / +1.0 / +0.0. The kit's own score
+moves a point between sessions (the private kit film: 4.7, 4.3, 5.0), so one
+round is about a point of noise.
+
+Against the bar:
+
+- Tokens: met on every brief in every round (0.74M to 1.79M against 1.95M).
+- Calls: 19, 22 and 23 in round 9 against 20. Two or three of each are the
+  harness refusing the person's terminal banner hook; without them every
+  brief is at or under 20. Round 7 and 8 runs that chased `watch_video`'s
+  handover blink reading took 24 to 34.
+- Judge: a point over the kit on Ghoztty and Photonz in every round with the
+  dive; not on the private brief (+0.3, +0.0, +0.3). Its judges ask for the
+  dive to land on one legible detail (that brief's agent gave few clicks, so
+  most dives went to the middle of a page of small text) and name the
+  backdrop: round 8's agent chose Energy Streams and all three judges called
+  it a screensaver; the recipe now says to keep a calm one.
+
+Camera, the judges' lowest mark before (4 on every native reel), is 5.3 to 5.7
+with the dive.
+
+Contact sheets: `ghoztty-make-reel-dive-sheet.png`,
+`photonz-make-reel-dive-sheet.png`.

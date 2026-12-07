@@ -24260,3 +24260,11 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Skill: `recipes/reel-from-screenshots.md` (about 40 lines) is where the map sends a reel of an app from screenshots; `reels.md` keeps the rest.
 - Fresh agents, same briefs: tokens 0.92M to 1.55M in four runs (5.2M with `add_shot` alone, 7.1M before); calls 19, 21, 28, 32 (bar 20); blind judge ahead of the HTML kit every time, by a point in two of four (+1.3, +1.0, +0.7, +0.3). Table: `queue/audits/2026-12-07-sizzle-native/README.md`.
 - Still open on the task: calls on every run, a point over the kit reliably, the third (private) brief, then retiring the kit. Judges' common note: the same words-left, screen-right layout every beat.
+
+## 2026-12-07 — reels whose beats vary and move: close beats and the dive
+
+- Left to choose, `add_shot`/`make_reel` beats take turns right, left and `close` (the screen big across the frame, running off its bottom, words at the top left); a wide focus stands in the `center`, a tall one skips its close turn (`ShotLayout.usualSide`).
+- `make_reel` gives each beat of 3.2 s or more a second moment: the words fade once read and the camera dives in on the beat's first click (or its screen) until the cut, slid only as far as keeps the backdrop filling the frame; no dive into a designed handover; `dive: false` holds (`AgentMakeReel.dive`, `ReelDive`).
+- Measured on three briefs (Ghoztty, Photonz, and a private branded web product): 19 to 23 calls and 0.74M to 1.12M tokens per reel against the HTML kit's 40 to 57 calls and 3.9M to 5.7M; blind judge over the kit by +1.7, +2.0 and +0.3. The judges' camera mark went from 4 to 5.3 to 5.7.
+- Main was red on `LightTransportPerfTests` (a nil render on CI); folded into the real-light task.
+- Next: the dive finding a legible detail when no click is given, and the private brief to a point over the kit; then retire the kit.

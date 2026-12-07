@@ -147,4 +147,87 @@ struct AgentMakeReelTests {
         #expect(handovers.map(\.kind) == [.whipPan, .zoomThrough])
         #expect(handovers.map(\.atMS) == [plan.beats[1].atMS, plan.beats[3].atMS])
     }
+
+    // MARK: - The dive
+
+    @Test("Once its words are read, a beat's camera dives in on its detail until the cut, and is back for the next beat")
+    func dives() throws {
+        let canvas = CGSize(width: 1920, height: 1080)
+        let beat = AgentMakeReel.Plan.Beat(atMS: 4000, lengthMS: 4400)
+        let target = CGPoint(x: 1400, y: 420)
+        let dive = try #require(AgentMakeReel.dive(beat: beat, target: target, side: .right, canvas: canvas))
+        // The words have had two seconds or more on screen first.
+        #expect(dive.fromMS >= beat.atMS + 2000 && dive.toMS == beat.atMS + beat.lengthMS)
+        #expect(dive.toMS - dive.fromMS >= 1000)
+        // In toward the detail: nearer, and slid its way, short of centring it.
+        #expect(dive.depth > 200)
+        #expect(dive.x > 0 && dive.x < target.x - canvas.width / 2)
+        #expect(dive.y < 0 && dive.y > target.y - canvas.height / 2)
+        // A close beat is already big: it dives less far.
+        let close = try #require(AgentMakeReel.dive(beat: beat, target: target, side: .close, canvas: canvas))
+        #expect(close.depth < dive.depth)
+        // A detail at the frame's edge is aimed at from inside it.
+        let edge = try #require(AgentMakeReel.dive(beat: beat, target: CGPoint(x: 1915, y: 1075), side: .right, canvas: canvas))
+        #expect(edge.x > 0 && edge.y > 0 && edge.x < 0.36 * canvas.width && edge.y < 0.31 * canvas.height)
+        // However far it slides, the frame never sees past the canvas's own
+        // edge (the backdrop), on any beat or detail: a dive aimed at a far
+        // corner once showed a hard black strip down the frame's side.
+        for side in [ShotSide.right, .close] {
+            for spot in [target, CGPoint(x: 1915, y: 1075), CGPoint(x: 0, y: 0), CGPoint(x: 1800, y: 100)] {
+                let far = try #require(AgentMakeReel.dive(beat: beat, target: spot, side: side, canvas: canvas))
+                var camera = SceneCamera.default
+                camera.depth = far.depth
+                camera.x = far.x
+                camera.y = far.y
+                let seen = Projection3D(camera: camera, canvas: canvas)
+                let corners = [CGPoint.zero, CGPoint(x: canvas.width, y: 0), CGPoint(x: 0, y: canvas.height),
+                               CGPoint(x: canvas.width, y: canvas.height)]
+                    .compactMap { seen.project(Point3D(x: Double($0.x), y: Double($0.y), z: 0)) }
+                let covered = corners.reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
+                #expect(covered.contains(CGRect(origin: .zero, size: canvas)), "\(side) at \(spot): \(covered)")
+            }
+        }
+        // Too short a beat to read and then dive just holds.
+        #expect(AgentMakeReel.dive(beat: .init(atMS: 0, lengthMS: 3000), target: target, side: .right, canvas: canvas) == nil)
+
+        // As set_camera calls, on a 12 s video: still until the dive, all the
+        // way in just before the cut, and back at the cut.
+        var document = PhotonzDocument(canvasSize: canvas, layers: [])
+        document.durationMS = 12000
+        for args in AgentMakeReel.cameraCalls(for: dive, document: "d1") {
+            guard case .setCamera(let named, let call) = try AgentTools.request(tool: "set_camera", arguments: args).get() else {
+                Issue.record("not set_camera"); continue
+            }
+            #expect(named == "d1")
+            _ = try document.agentSetCamera(call).get()
+        }
+        func depth(_ ms: Int) -> Double { document.cameraValue(.cameraDepth, atDocumentTimeMS: ms) ?? 0 }
+        #expect(depth(beat.atMS + 500) == 0 && depth(dive.fromMS) == 0)
+        let midway = depth((dive.fromMS + dive.toMS) / 2)
+        #expect(midway > 0 && midway < dive.depth)
+        #expect(abs(depth(dive.toMS - 41) - dive.depth) < dive.depth * 0.05)
+        #expect(depth(dive.toMS) == 0 && depth(dive.toMS + 1500) == 0)
+        #expect(abs((document.cameraValue(.cameraX, atDocumentTimeMS: dive.toMS - 41) ?? 0) - dive.x) < 12)
+
+        // The words fade out as the dive starts, through set_keys.
+        let fade = AgentMakeReel.wordsFade(for: dive, layer: UUID().uuidString, document: "d1")
+        guard case .setKeys(_, let keys) = try AgentTools.request(tool: "set_keys", arguments: fade).get() else {
+            Issue.record("not set_keys"); return
+        }
+        #expect(keys.property == .opacity && keys.keys.count == 2)
+        #expect(keys.keys.allSatisfy { $0.atMS >= dive.fromMS - 400 && $0.atMS <= dive.fromMS + 400 })
+    }
+
+    @Test("make_reel dives by default, holds with dive false, and never dives into a handover")
+    func diveSwitch() throws {
+        #expect(try Self.call(#"{"shots": [{"path": "/a.png"}]}"#).dive)
+        #expect(try !Self.call(#"{"dive": false, "shots": [{"path": "/a.png"}]}"#).dive)
+        // The camera springing back inside a whip read as a blink: the beat
+        // before a designed handover holds instead.
+        let call = try Self.call(#"{"shots": [{"path": "/a.png"}, {"path": "/b.png", "handover": "whipPan"}, {"path": "/c.png"}]}"#)
+        #expect(call.divesInto(0) == false && call.divesInto(1) && call.divesInto(2))
+        var off = call
+        off.dive = false
+        #expect(!off.divesInto(2))
+    }
 }

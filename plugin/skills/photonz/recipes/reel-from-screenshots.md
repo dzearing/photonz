@@ -16,16 +16,15 @@ reads as a dark slab. Words: a headline of four words or so, a line under it.
    about. Say `units: "fraction"` and give every box and click as fractions of
    the screenshot's width and height (0 to 1, read off what you see), so its
    real size never matters. `seconds` for the whole reel (a 30 s reel holds
-   five or six beats and the end card), `music` (the preset's id), `backdrop`
-   (a moving one: Aurora, Light Rays, Liquid Gradient, Energy Streams...),
-   `end` (`text` the product's name, `subtitle` its one line), and `handover`
-   on the one or two beats where the story turns (`whipPan`, `zoomThrough`,
-   `lightSweep`); every other cut stays plain. Beats take turns right and
-   left; give the widest feature `side: "center"` (words above it) so the
-   rhythm breaks once, and let the last feature be the biggest. It makes the video, lays the
-   beats end to end and cuts them on the music's beats, stands each part on a
-   lit set, moving through its beat, sets the words, aims the pointer, and
-   adds the end card.
+   five or six beats and the end card), `music` (the preset's id),
+   `backdrop` (a calm one; Aurora when left out: busy ones like Energy
+   Streams read as a screensaver), `end` (`text` the product's name,
+   `subtitle` its one line), and `handover` on the one or two beats where
+   the story turns (`whipPan`, `zoomThrough`, `lightSweep`). Leave `side`
+   out: beats take turns right, left and `close` (big, running off the
+   bottom), a wide strip goes `center`. A beat of 3.2 s or more fades its
+   words and dives the camera in on its FIRST click, so make that click the
+   detail worth filling the frame (`dive: false` holds).
 3. `watch_video` the reel it answers with, and fix each line of its
    `problems` with the one tool that changes that part (`set_layer` on a
    beat's words or picture by the ids in the answer, `trim`, `set_transition`,
