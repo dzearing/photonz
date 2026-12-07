@@ -22429,3 +22429,19 @@
 {"t":"2026-12-07T22:20:41.506Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
 {"t":"2026-12-07T22:20:41.576Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
 {"t":"2026-12-07T22:21:45.230Z","ev":"task_pending","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","from":"in_progress","note":"Slice 3 landed (4c4f1c451): beats vary their layout by themselves (close beats) and dive in on their detail once the words are read. Fresh agents on three briefs: 19-23 calls, 0.74M-1.12M tokens (kit 40-57 calls, 3.9M-5.7M); blind judge over the kit +1.7, +2.0, +0.3. Not yet: the private brief a point over the kit, calls at 20 on every brief, retiring the kit. Next steps in the log."}
+{"t":"2026-12-07T22:22:11.989Z","ev":"task_started","id":"studio-effects-photonz-lacks-take-reels-and-comm","title":"Studio effects Photonz lacks: take reels and commercial films apart, list every effect a production studio would add, and queue each one","priority":"p1-high"}
+{"t":"2026-12-07T22:22:46.569Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T22:31:30.921Z","ev":"task_created","id":"particles-that-belong-to-a-shot-a-burst-of-confe","priority":"p1-high","title":"Particles that belong to a shot: a burst of confetti, emoji or sprinkles from a point, and petals or flakes drifting round a subject"}
+{"t":"2026-12-07T22:31:42.784Z","ev":"task_created","id":"energy-ribbons-a-swoosh-or-paint-stroke-that-tra","priority":"p1-high","title":"Energy ribbons: a swoosh or paint stroke that trails a moving piece and a line of light that runs along an outline"}
+{"t":"2026-12-07T22:32:01.190Z","ev":"task_created","id":"an-iridescent-finish-a-solid-whose-colour-shifts","priority":"p1-high","title":"An iridescent finish: a solid whose colour shifts through the spectrum as it turns, for logos, ribbons and spheres"}
+{"t":"2026-12-07T22:32:01.349Z","ev":"task_created","id":"a-press-that-ripples-the-surface-under-a-click-o","priority":"p1-high","title":"A press that ripples: the surface under a click or a landing piece sends soft rings outward"}
+{"t":"2026-12-07T22:32:22.596Z","ev":"task_created","id":"chromatic-aberration-can-be-found-by-its-name-in","priority":"p2-normal","title":"Chromatic aberration can be found by its name, in the Effects menu and in the Photonz skill"}
+{"t":"2026-12-07T22:32:22.738Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T22:32:22.834Z","ev":"task_note","id":"motion-that-feels-like-apple-springs-speed-ramps"}
+{"t":"2026-12-07T22:32:22.930Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-12-07T22:33:35.815Z","ev":"task_walks","id":"studio-effects-photonz-lacks-take-reels-and-comm","walks":[]}
+{"t":"2026-12-07T22:33:35.894Z","ev":"task_note","id":"studio-effects-photonz-lacks-take-reels-and-comm"}
+{"t":"2026-12-07T22:33:35.979Z","ev":"task_note","id":"studio-effects-photonz-lacks-take-reels-and-comm"}
+{"t":"2026-12-07T22:33:36.061Z","ev":"task_note","id":"studio-effects-photonz-lacks-take-reels-and-comm"}
+{"t":"2026-12-07T22:33:36.156Z","ev":"task_note","id":"studio-effects-photonz-lacks-take-reels-and-comm"}
+{"t":"2026-12-07T22:33:42.121Z","ev":"task_done","id":"studio-effects-photonz-lacks-take-reels-and-comm","from":"in_progress","note":"Catalogue of 33 studio effects from 8 commercial films and 5 Photonz reels in queue/audits/2026-12-07-studio-effects-catalogue.json (private sheets and samples in queue/reels/private/studio-effects/, reference reel on the Reels page). Filed p1: particles (5 films), energy ribbons (3), iridescent finish (3, measured 4.3 deg hue spread max today vs bar 90), press ripple (2); p2 discoverability: chromatic aberration hidden as Bloom > Fringe. Folded glints into real-light, lens-pass wipe into transitions, squash into motion."}
