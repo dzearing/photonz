@@ -24229,3 +24229,10 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Shadow rays march strongly rounded boxes (a glass ball had thrown a square shadow). Meshes carry transmission, so an extruded layer with the Glass look is real glass under Light > Kind (Spot, Bulb, Sun, Window).
 - Measured: an edge through a 45 degree pane moves 17.0 px against 16.4 predicted; a glass ball's patch is 5.3 times the lit floor, sits on its symmetry line and moves with the light. Glass document canvas look 19 ms at 1080p; no-glass scenes unchanged. New walk real-light-glass-walk, reel on the Reels page, audit 2026-12-07-real-light-glass.json.
 - Next on this task: the blind look bar (spot in a visible room, blown-out window daylight), the Window kind's grainy square, the word distance field speed, turned flat layers.
+
+## 2026-12-07 — real light, look climb 3
+
+- Plain surfaces in the light renderer vary in shade and polish (plaster, paint), and paths through any diffuse bounce join the smoothed light, so dark glossy floors lose their bright specks (df7797744).
+- Window test room exposed for the interior: panes blow out with bloom. Spot room gains walls, ceiling and a lamp housing.
+- Blind ranking: window 5 (was 4-5), spot 3 (unchanged), photographs 9-10. Every judge names the empty set first; the audit asks whether the bar should be judged on a furnished scene.
+- Next on this task: the look bar, the Window kind's grainy square, word distance field speed, turned flat layers.

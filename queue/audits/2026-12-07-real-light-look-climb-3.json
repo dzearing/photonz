@@ -1,0 +1,29 @@
+{
+  "feature": "Real light: walls that look like plaster and a window that blows out",
+  "epic": "",
+  "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+  "summary": "Plain surfaces in a real-light scene now vary in shade and polish like paint and plaster, a window exposed for the room blows out with a glow, and the bright specks on dark glossy floors are gone. Under a real light in your own picture nothing changes except those specks.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Stills and reels from the light renderer's test scenes; window captures from real-light-walk (screen unlocked, real pictures). Blind ranking: four fresh agents, each shown shuffled unlabelled frames (two photographs of dusty sunlight among them) with the same prompt as the last climb.",
+  "switched": {},
+  "try": [
+    { "do": "Watch the sun-through-a-window reel on the Reels page: the panes glow white and the walls are mottled.", "shot": "2026-12-07-real-light-window-final.png" },
+    { "do": "Compare it with the earlier window reel on the same page.", "shot": "2026-12-07-real-light-window-sun-sheet-3.png" },
+    { "do": "Watch the spotlight sweep reel: the beam comes out of a dark lamp housing now.", "shot": "2026-12-07-real-light-spot-final.png" },
+    { "do": "Open a picture with a few layers in Photonz Dev, turn on Light in the Light section and set Kind to Spot.", "shot": "2026-12-07-real-light-look-3-doc-spot-sc.png" },
+    { "do": "Set Kind to Window and look at the floor and shadows for stray bright specks.", "shot": "2026-12-07-real-light-look-3-doc-window-sc.png" }
+  ],
+  "evaluate": [
+    "Does the window room now read more like a photograph of a room than yesterday's?",
+    "Is the mottling on the walls subtle enough, or does it read as dirty?",
+    "Every blind judge named the empty box rooms and the floating screenshot first, not the light. Should the look bar be judged on a furnished scene built from real models and pictures rather than on these test rooms?",
+    "Is the spotlight scene's dark theatre the look you want, or would you trade some of the measured shadow sheets in the haze for a room you can see?"
+  ],
+  "rough": [
+    "The look bar is NOT met. Four blind rounds: photographs 9 to 10 every time; the window room 5, 5, 5, 5 (it was 4 or 5); the spotlight 3, 3, 3, 2 to 3 (unchanged). The task stays open.",
+    "Tried and reverted: haze lit by the room's fill light (a soft veil). It made a dark room read as air, but judges called the veiled frames flat grey fog, it filled the thin shadow sheets the cards leave in the beam until the measured gap shape failed, and it lifted a model's shaded side.",
+    "Tried and dropped: thinner haze and a brighter spot so the spotlight room's walls show. It scored no better blind (3, 2 to 3) and failed the measured gap shape (the cards' shadow sheets read 77 to 80 percent of the lit haze, bar is 60).",
+    "What the judges ask for next, in their order: a real place (texture, furniture, scale), bounce light lifting the walls round a bright pool, beams that vary along their length, dust in mixed sizes with soft out-of-focus specks, camera cues (fine grain, lens falloff).",
+    "The lit card faces still blow out to flat white in the spotlight scene, and the cards' reflections on the floor are slightly sandy.",
+    "No mock covers this surface; the Light section is unchanged."
+  ]
+}

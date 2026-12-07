@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-07-real-light-spotlight-sweep-with-a-lamp-housing.mp4",
+    "title": "Real light: spotlight sweep with a lamp housing",
+    "added": "2026-12-07T11:50:26.035Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "0.28.0 main df7797744, light renderer test scene",
+    "kind": "after",
+    "notes": "Nearly the same as before: the spot scene's dark room is kept so the cards' shadow sheets in the haze stay measurable."
+  },
+  {
+    "file": "2026-12-07-real-light-sun-through-a-window-blown-out-daylight-and-plast.mp4",
+    "title": "Real light: sun through a window, blown-out daylight and plaster walls",
+    "added": "2026-12-07T11:50:25.981Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "0.28.0 main df7797744, light renderer test scene",
+    "kind": "after",
+    "notes": "The panes now blow out with a glow and the walls are mottled like plaster; compare with yesterday's flat blue panes."
+  },
+  {
     "file": "2026-12-07-real-light-a-spotlight-sweeping-past-a-glass-ball-and-a-glas.mp4",
     "title": "Real light: a spotlight sweeping past a glass ball and a glass block",
     "added": "2026-12-07T10:36:04.669Z",
