@@ -60,6 +60,9 @@ public final class LightTransport {
     private var meshPipes: (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
                             lens: MTLComputePipelineState)?
     private var triedMeshPipes = false
+    /// Meshes are found by walking `LitMeshBVH` in the shader, not by the
+    /// graphics chip's ray tracing.
+    public let softMeshes: Bool
     private let brightPipe: MTLComputePipelineState
     private let composePipe: MTLComputePipelineState
     private let atrousPipe: MTLComputePipelineState
@@ -71,8 +74,14 @@ public final class LightTransport {
     private var fieldCache: [String: TextField] = [:]
     private var pictureCache: [ObjectIdentifier: MTLTexture] = [:]
 
-    public init?(device: MTLDevice? = MTLCreateSystemDefaultDevice()) {
+    /// `meshesInSoftware` walks meshes through a tree of boxes in the shader
+    /// rather than the graphics chip's own ray tracing; nil does that only
+    /// where the chip has none (a Mac in a virtual machine), or when
+    /// `PHOTONZ_LIGHT_SOFT_MESH=1` asks for it.
+    public init?(device: MTLDevice? = MTLCreateSystemDefaultDevice(), meshesInSoftware: Bool? = nil) {
         guard let device, let queue = device.makeCommandQueue() else { return nil }
+        self.softMeshes = meshesInSoftware
+            ?? (!device.supportsRaytracing || ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_SOFT_MESH"] == "1")
         let options = MTLCompileOptions()
         options.mathMode = .fast
         guard let library = try? device.makeLibrary(source: LightTransportShaders.source, options: options) else {
@@ -179,10 +188,11 @@ public final class LightTransport {
                                      lens: MTLComputePipelineState)? {
         if triedMeshPipes { return meshPipes }
         triedMeshPipes = true
-        guard device.supportsRaytracing else { return nil }
+        if !softMeshes && !device.supportsRaytracing { return nil }
         let options = MTLCompileOptions()
         options.mathMode = .fast
-        guard let library = try? device.makeLibrary(source: "#define HAS_MESH 1\n" + LightTransportShaders.source,
+        let defines = softMeshes ? "#define HAS_MESH 1\n#define SOFT_MESH 1\n" : "#define HAS_MESH 1\n"
+        guard let library = try? device.makeLibrary(source: defines + LightTransportShaders.source,
                                                     options: options) else { return nil }
         func pipe(_ name: String) -> MTLComputePipelineState? {
             guard let fn = library.makeFunction(name: name) else { return nil }
@@ -198,8 +208,11 @@ public final class LightTransport {
     /// Every mesh solid's triangles in the world, ready for the shader, and
     /// the acceleration structure the graphics chip finds them through.
     struct MeshWorld {
-        let accel: MTLAccelerationStructure
+        /// The graphics chip's own structure; nil when meshes are walked in
+        /// software, through `soft`.
+        let accel: MTLAccelerationStructure?
         let triangles: MTLBuffer
+        var soft: SoftWorld?
         let atlas: MTLTexture?
         let key: [MeshKey]
         /// The meshes it was made from, held so their pictures' identities
@@ -238,6 +251,8 @@ public final class LightTransport {
     struct LocalMesh {
         let buffer: MTLBuffer
         let triangles: Int
+        /// The mesh it was made from, for its software tree.
+        var source: LitMesh?
     }
     struct LocalMeshKey: Hashable {
         let name: String
@@ -281,7 +296,7 @@ public final class LightTransport {
             }
         }
         if localMeshes.count >= Self.mostLocalMeshes { localMeshes.removeAll() }
-        let made = LocalMesh(buffer: buffer, triangles: n)
+        let made = LocalMesh(buffer: buffer, triangles: n, source: softMeshes ? mesh : nil)
         localMeshes[key] = made
         return made
     }
@@ -357,6 +372,15 @@ public final class LightTransport {
         }
         place.endEncoding()
 
+        if softMeshes {
+            // Each mesh's tree, made once in its own frame, and where each
+            // stands this frame.
+            guard let soft = softWorld(places) else { return nil }
+            let made = MeshWorld(accel: nil, triangles: tbuf, soft: soft,
+                                 atlas: atlas?.texture, key: key, held: solids.map(\.1))
+            lastMeshWorld = made
+            return made
+        }
         let geometry = MTLAccelerationStructureTriangleGeometryDescriptor()
         geometry.vertexBuffer = vbuf
         geometry.vertexStride = 12
@@ -374,6 +398,86 @@ public final class LightTransport {
         let made = MeshWorld(accel: accel, triangles: tbuf, atlas: atlas?.texture, key: key, held: solids.map(\.1))
         lastMeshWorld = made
         return made
+    }
+
+    // MARK: Meshes without the chip's ray tracing
+
+    /// One mesh's tree of boxes, in its own frame, made once.
+    struct SoftTree {
+        /// Two `float4`s a node (`LitMeshBVH.packed`).
+        let nodes: [SIMD4<Float>]
+        let order: [UInt32]
+        /// Three corners a triangle, in the mesh's own frame, unscaled.
+        let corners: [SIMD4<Float>]
+    }
+    /// The meshes' trees side by side in three buffers, and each one's place
+    /// in the room this frame: the shader turns a ray into each mesh's own
+    /// frame and walks its tree there.
+    struct SoftWorld {
+        let nodes: MTLBuffer
+        let order: MTLBuffer
+        let corners: MTLBuffer
+        /// A header (count in `info.x`), then a `GPUPlace` a mesh: its turn,
+        /// place and scale, and in `info` its first triangle, first node and
+        /// triangle count.
+        let instances: MTLBuffer
+    }
+    private var softTrees: [ObjectIdentifier: SoftTree] = [:]
+    private var lastSoftLibrary: (key: [ObjectIdentifier], nodes: MTLBuffer, order: MTLBuffer, corners: MTLBuffer,
+                                  nodeBases: [UInt32])?
+
+    private func softTree(_ local: LocalMesh, mesh: LitMesh) -> SoftTree? {
+        let id = ObjectIdentifier(local.buffer)
+        if let hit = softTrees[id] { return hit }
+        guard let tree = LitMeshBVH(corners: mesh.positions) else { return nil }
+        let made = SoftTree(nodes: tree.packed, order: tree.order,
+                            corners: mesh.positions.map { SIMD4($0, 0) })
+        if softTrees.count >= Self.mostLocalMeshes { softTrees.removeAll() }
+        softTrees[id] = made
+        return made
+    }
+
+    private func softWorld(_ places: [(LocalMesh, GPUPlace)]) -> SoftWorld? {
+        var trees: [SoftTree] = []
+        for (local, _) in places {
+            guard let mesh = local.source, let tree = softTree(local, mesh: mesh) else { return nil }
+            trees.append(tree)
+        }
+        let key = places.map { ObjectIdentifier($0.0.buffer) }
+        let library: (nodes: MTLBuffer, order: MTLBuffer, corners: MTLBuffer, nodeBases: [UInt32])
+        if let last = lastSoftLibrary, last.key == key {
+            library = (last.nodes, last.order, last.corners, last.nodeBases)
+        } else {
+            var nodes: [SIMD4<Float>] = [], order: [UInt32] = [], corners: [SIMD4<Float>] = []
+            var bases: [UInt32] = []
+            for tree in trees {
+                bases.append(UInt32(nodes.count / 2))
+                nodes += tree.nodes
+                order += tree.order
+                corners += tree.corners
+            }
+            func buffer<T>(_ a: [T]) -> MTLBuffer? {
+                a.withUnsafeBytes { r in
+                    r.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: max(r.count, 16), options: .storageModeShared) }
+                }
+            }
+            guard let nb = buffer(nodes), let ob = buffer(order), let cb = buffer(corners) else { return nil }
+            lastSoftLibrary = (key, nb, ob, cb, bases)
+            library = (nb, ob, cb, bases)
+        }
+        // Instances: where each mesh's triangles start (the same numbering as
+        // the placed triangles the shader reads), and where its tree starts.
+        var instances: [GPUPlace] = [GPUPlace(r0: .zero, r1: .zero, r2: .zero, pos: .zero,
+                                              info: SIMD4(UInt32(places.count), 0, 0, 0))]
+        for (k, (local, place)) in places.enumerated() {
+            var p = place
+            p.info = SIMD4(place.info.y, library.nodeBases[k], UInt32(local.triangles), 0)
+            instances.append(p)
+        }
+        guard let ib = instances.withUnsafeBytes({ r in
+            r.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: r.count, options: .storageModeShared) }
+        }) else { return nil }
+        return SoftWorld(nodes: library.nodes, order: library.order, corners: library.corners, instances: ib)
     }
 
     // MARK: Text as a solid
@@ -588,7 +692,14 @@ public final class LightTransport {
         let lensP = world == nil ? lensPipe : (meshPipes?.lens ?? lensPipe)
         func bindMeshes(_ enc: MTLComputeCommandEncoder) {
             guard let world else { return }
-            enc.setAccelerationStructure(world.accel, bufferIndex: 10)
+            if let accel = world.accel {
+                enc.setAccelerationStructure(accel, bufferIndex: 10)
+            } else if let soft = world.soft {
+                enc.setBuffer(soft.nodes, offset: 0, index: 10)
+                enc.setBuffer(soft.corners, offset: 0, index: 12)
+                enc.setBuffer(soft.order, offset: 0, index: 13)
+                enc.setBuffer(soft.instances, offset: 0, index: 14)
+            }
             enc.setBuffer(world.triangles, offset: 0, index: 11)
         }
         for solid in scene.solids {

@@ -24,7 +24,10 @@ using namespace metal;
 #ifndef HAS_MESH
 #define HAS_MESH 0
 #endif
-#if HAS_MESH
+#ifndef SOFT_MESH
+#define SOFT_MESH 0
+#endif
+#if HAS_MESH && !SOFT_MESH
 #include <metal_raytracing>
 using namespace raytracing;
 #endif
@@ -61,7 +64,19 @@ struct Uniforms {
 // rectangle in the mesh atlas (zero size: none); base colour and roughness;
 // metal, clear coat, glow.
 struct MeshTri { float4 n0, n1, n2, uv01, uv2, rect, color, mat; };
-#if HAS_MESH
+#if HAS_MESH && SOFT_MESH
+// A graphics chip with no ray tracing of its own (a Mac in a virtual
+// machine) walks each mesh's tree of boxes, built once on the processor in
+// the mesh's own frame (`LitMeshBVH`): two float4s a node, low corner with
+// the first child or leaf start in w, high corner with the leaf's triangle
+// count (0: inner) in w, as raw bits. `insts[0].info.x` counts the meshes;
+// each after it is placed by its rows and pos (w scale), and its info holds
+// its first triangle, first node and triangle count.
+struct SoftInst { float4 r0, r1, r2, pos; uint4 info; };
+#define MESH_PARAMS , device const float4 *nodes, constant MeshTri *tris, device const float4 *corners, device const uint *order, device const SoftInst *insts
+#define MESH_ARGS , nodes, tris, corners, order, insts
+#define MESH_KERNEL , device const float4 *nodes [[buffer(10)]], constant MeshTri *tris [[buffer(11)]], device const float4 *corners [[buffer(12)]], device const uint *order [[buffer(13)]], device const SoftInst *insts [[buffer(14)]]
+#elif HAS_MESH
 #define MESH_PARAMS , primitive_acceleration_structure accel, constant MeshTri *tris
 #define MESH_ARGS , accel, tris
 #define MESH_KERNEL , primitive_acceleration_structure accel [[buffer(10)]], constant MeshTri *tris [[buffer(11)]]
@@ -197,10 +212,76 @@ inline float marchSolid(constant Solid &s, float3 o, float3 d, float t0, float t
     return -1;
 }
 
+#if HAS_MESH && SOFT_MESH
+/// The nearest mesh triangle from `o` along `d` between EPS and `tMax`
+/// (or any one, with `any`), by walking each mesh's tree in its own frame:
+/// its distance, or -1. The ray is turned into the mesh's frame but not
+/// made unit length there, so distances along it stay the room's.
+inline float softMeshHit(float3 o, float3 dW, float tMax, bool any, thread uint &prim, thread float2 &bary,
+                         device const float4 *nodes, device const float4 *corners,
+                         device const uint *order, device const SoftInst *insts) {
+    float best = -1, limit = tMax;
+    uint meshes = insts[0].info.x;
+    for (uint m = 1; m <= meshes; m++) {
+        SoftInst in = insts[m];
+        float s = max(in.pos.w, 1e-9);
+        float3 rel = o - in.pos.xyz;
+        float3 oL = (in.r0.xyz * rel.x + in.r1.xyz * rel.y + in.r2.xyz * rel.z) / s;
+        float3 d = (in.r0.xyz * dW.x + in.r1.xyz * dW.y + in.r2.xyz * dW.z) / s;
+        float3 inv = 1.0 / d;
+        uint triBase = in.info.x, nodeBase = in.info.y;
+        uint stack[48];
+        int sp = 0;
+        stack[sp++] = 0;
+        while (sp > 0) {
+            uint i = nodeBase + stack[--sp];
+            float4 lo = nodes[i * 2], hi = nodes[i * 2 + 1];
+            float3 t0 = (lo.xyz - oL) * inv, t1 = (hi.xyz - oL) * inv;
+            float3 tn = min(t0, t1), tf = max(t0, t1);
+            float near = max(max(tn.x, tn.y), tn.z), far = min(min(tf.x, tf.y), tf.z);
+            if (!(far >= max(near, 0.0)) || near >= limit) continue;
+            uint first = as_type<uint>(lo.w), count = as_type<uint>(hi.w);
+            if (count > 0) {
+                for (uint k = 0; k < count; k++) {
+                    uint t = order[triBase + first + k];
+                    uint c0 = (triBase + t) * 3;
+                    float3 a = corners[c0].xyz, b = corners[c0 + 1].xyz, c = corners[c0 + 2].xyz;
+                    float3 e1 = b - a, e2 = c - a, p = cross(d, e2);
+                    float det = dot(e1, p);
+                    if (abs(det) < 1e-14) continue;
+                    float id = 1.0 / det;
+                    float3 sv = oL - a;
+                    float uu = dot(sv, p) * id;
+                    if (uu < 0 || uu > 1) continue;
+                    float3 q = cross(sv, e1);
+                    float vv = dot(d, q) * id;
+                    if (vv < 0 || uu + vv > 1) continue;
+                    float tt = dot(e2, q) * id;
+                    if (tt > EPS && tt < limit) {
+                        limit = tt; best = tt; prim = triBase + t; bary = float2(uu, vv);
+                        if (any) return best;
+                    }
+                }
+            } else if (sp < 47) {
+                stack[sp++] = first;
+                stack[sp++] = first + 1;
+            }
+        }
+    }
+    return best;
+}
+#endif
+
 inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
                           Fields fields MESH_PARAMS) {
     Hit h; h.t = tMax; h.id = -1; h.prim = 0; h.bary = float2(0);
-#if HAS_MESH
+#if HAS_MESH && SOFT_MESH
+    {
+        uint prim = 0; float2 bary = float2(0);
+        float t = softMeshHit(o, d, tMax, false, prim, bary, nodes, corners, order, insts);
+        if (t > 0) { h.t = t; h.id = -2; h.prim = prim; h.bary = bary; }
+    }
+#elif HAS_MESH
     {
         intersector<triangle_data> isect;
         isect.assume_geometry_type(geometry_type::triangle);
@@ -242,7 +323,12 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
 inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
                      Fields fields MESH_PARAMS) {
     float3 vis = float3(1);
-#if HAS_MESH
+#if HAS_MESH && SOFT_MESH
+    if (tMax > EPS) {
+        uint prim = 0; float2 bary = float2(0);
+        if (softMeshHit(o, d, tMax, true, prim, bary, nodes, corners, order, insts) > 0) return float3(0);
+    }
+#elif HAS_MESH
     if (tMax > EPS) {
         intersector<triangle_data> isect;
         isect.assume_geometry_type(geometry_type::triangle);

@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Metal
 import SceneKit
 import Testing
 import PhotonzCore
@@ -129,6 +130,39 @@ struct LitMeshTests {
         let inShade = s.mean(try LightTransportMeasureTests.onScreen(shade, camera))
         let open = s.mean(try LightTransportMeasureTests.onScreen(Vec3(shade.x, shade.y + 1.6, shade.z), camera))
         #expect(inShade < open * 0.3, "shadow \(inShade) vs open wall \(open)")
+    }
+
+    /// A graphics chip with no ray tracing of its own (GitHub's runners, any
+    /// Mac in a virtual machine) walks a tree of boxes instead, and draws the
+    /// same sphere, lit side, shade and shadow, as the chip's own ray tracing.
+    /// Before 2026-12-07 such a chip dropped every mesh from the picture.
+    @Test func walkingTheTreeInSoftwareDrawsTheSamePicture() throws {
+        let sphere = try Self.mesh(SCNSphere(radius: 1))
+        let camera = LitCamera(position: Vec3(0, 0, 6), target: .zero, fieldOfView: 40)
+        let scene = LitScene(camera: camera,
+                             lights: [.omni(at: Vec3(-4, 0.5, 2.5), colorHex: "#FFFFFF", intensity: 60, size: 0.05)],
+                             solids: [.box(size: Vec3(20, 20, 0.1), at: Vec3(0, 0, -1.6), material: LitStudio.floorMatte,
+                                           name: "Wall"),
+                                      LitSolid(name: "Ball", shape: .mesh("ball", size: Vec3(1.2, 1.2, 1.2)),
+                                               position: .zero, material: LitStudio.card)],
+                             air: LitAir(density: 0, dust: 0), lens: LitLens(bloom: 0, flare: 0), ambient: 0.004)
+        let quality = LightTransport.Quality(samples: 24, airSteps: 1, bounces: 1, samplesPerPass: 8)
+        let soft = try #require(LightTransport(meshesInSoftware: true))
+        #expect(soft.softMeshes)
+        let s = Shot(try #require(soft.render(scene, size: Self.size, quality: quality, meshes: ["ball": sphere])).image)
+        let left = s.mean(try LightTransportMeasureTests.onScreen(Vec3(-0.4, 0, 0.4), camera))
+        let right = s.mean(try LightTransportMeasureTests.onScreen(Vec3(0.4, 0, 0.4), camera))
+        #expect(left > right * 4, "software: lit side \(left) vs shaded side \(right)")
+        // Beside the chip's own, where it has one: the same picture.
+        if let device = MTLCreateSystemDefaultDevice(), device.supportsRaytracing {
+            let chip = try #require(LightTransport(device: device, meshesInSoftware: false))
+            let c = Shot(try #require(chip.render(scene, size: Self.size, quality: quality,
+                                                  meshes: ["ball": sphere])).image)
+            var diff = 0.0
+            for i in 0..<s.linear.count { diff += Double(abs(s.linear[i] - c.linear[i])) }
+            diff /= Double(s.linear.count)
+            #expect(diff < 0.004, "mean difference \(diff)")
+        }
     }
 
     /// A picture on a mesh's surface shows on it, at its texture places.
