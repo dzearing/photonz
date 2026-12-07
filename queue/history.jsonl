@@ -22208,3 +22208,11 @@
 {"t":"2026-12-07T10:04:27.521Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T10:04:27.605Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T10:04:27.685Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 4: main's red CI fixed (meshes on a chip with no ray tracing, 1e65fd649, CI green); dust, haze, soft shadows and floor improved (9bba17ca5). Blind look score up a point (window 4-5, spot 3-4) but far from the photographs (9-10); glass not built. Stays open."}
+{"t":"2026-12-07T10:05:01.934Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
+{"t":"2026-12-07T10:57:58.465Z","ev":"task_walks","id":"real-light-a-scene-rendered-by-modelled-light-wi","walks":["real-light-walk","real-light-solids-walk","real-light-glass-walk"]}
+{"t":"2026-12-07T11:05:23.896Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:05:23.977Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:05:24.059Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:05:24.141Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:05:24.239Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T11:05:28.019Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 5: glass built and measured (ddb07e7f8): refraction, reflection and caustics in the tracer, the Glass extrusion look is real glass under a real light, walk real-light-glass-walk green, reel on the Reels page, audit 2026-12-07-real-light-glass.json. Glass item met. Still open: the blind look bar (3-5 against the photographs' 9-10), the Window kind's grainy square, the word distance field's first-draw time, turned flat layers."}

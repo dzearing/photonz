@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-07T10:04:27.684Z",
+  "updated": "2026-12-07T11:05:28.018Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -184,11 +184,44 @@
     {
       "t": "2026-12-07T10:04:27.683Z",
       "note": "Slice 4: main's red CI fixed (meshes on a chip with no ray tracing, 1e65fd649, CI green); dust, haze, soft shadows and floor improved (9bba17ca5). Blind look score up a point (window 4-5, spot 3-4) but far from the photographs (9-10); glass not built. Stays open."
+    },
+    {
+      "t": "2026-12-07T10:05:01.929Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T10:57:58.463Z",
+      "note": "walks real-light-walk, real-light-solids-walk -> real-light-walk, real-light-solids-walk, real-light-glass-walk"
+    },
+    {
+      "t": "2026-12-07T11:05:23.894Z",
+      "note": "Adversarial review before glass: a Blender/C4D user expects glass to bend what is behind it, reflect at a glance and throw bright patches (caustics) that move with the light. The app could not: transmission only tinted rays straight through, and shadow rays went through glass tinted, so a glass ball threw a tinted square. Nothing in the document model was missing: the Glass extrusion look and Light > Kind already existed, so the glass finish under a real light becomes real glass with no new control."
+    },
+    {
+      "t": "2026-12-07T11:05:23.975Z",
+      "note": "Glass slice shipped in ddb07e7f8 (glass acceptance item met): Fresnel/Snell glass in the tracer, photon pass for caustics (shootCaustics, fixed-point gather, smoothed 3 a-trous passes), shadow rays stop at glass, rounded boxes marched in shadows, mesh transmission, Glass extrusion look is real glass under a real light. Measured in LightTransportGlassTests: pane shift 17.0 px vs 16.4 predicted, straight; ball patch 5.3x lit floor, 4-6 mm off the symmetry line, moves 0.12 m with the light; stone ball dark. RealLightSolidDocumentTests: glass words' shadow 0.29 vs Gloss 0.17. Perf: glass doc canvas 19 ms at 1080p; no-glass scenes unchanged (42.4 vs 42.0 ms beside each other). Walk real-light-glass-walk green, 3 real captures, no flags. Full test.sh green (18,216 tests)."
+    },
+    {
+      "t": "2026-12-07T11:05:24.057Z",
+      "note": "Chose photons aimed at a sphere round each glass piece over tracing caustics from the eye because a point or spot light can never be hit by a path through smooth glass; chose glass to stop straight shadow rays (light comes only by photons) because a tinted straight shadow is the wrong place for the light. Chose 65,536 photons a sample and 3 smoothing passes after the canvas look of glass words read blotchy at 16,384 and 2 (19 ms either way)."
+    },
+    {
+      "t": "2026-12-07T11:05:24.139Z",
+      "note": "Pictures I opened: pane.png (post shifted through the pane), ball.png before (square shadow, the bug) and after (round shadow with the gathered patch), a crop of the ball's face (cross-hatch from interleaved noise, then plain grain after switching to a hash), the three document pictures (bare, Gloss, Glass: the glass shadow lit through the letters), the glass table still and the reel's sheet (the patch follows the light), the walk's 2-spot (first run caught before the trace: wait raised to 5 s) and 3-angle captures (glass letters, lit shadow swinging)."
+    },
+    {
+      "t": "2026-12-07T11:05:24.230Z",
+      "note": "left rough (no new task, this task covers the look): haze and dust see light straight through glass, so a beam does not bend or focus behind glass in the air; light reflected off glass into the dark shows as a few faint specks beside a spot on the canvas; the glass ball's face is lightly grainy at canvas quality."
+    },
+    {
+      "t": "2026-12-07T11:05:28.017Z",
+      "note": "Slice 5: glass built and measured (ddb07e7f8): refraction, reflection and caustics in the tracer, the Glass extrusion look is real glass under a real light, walk real-light-glass-walk green, reel on the Reels page, audit 2026-12-07-real-light-glass.json. Glass item met. Still open: the blind look bar (3-5 against the photographs' 9-10), the Window kind's grainy square, the word distance field's first-draw time, turned flat layers."
     }
   ],
-  "started": "2026-12-07T08:52:37.522Z",
+  "started": "2026-12-07T10:05:01.928Z",
   "walks": [
     "real-light-walk",
-    "real-light-solids-walk"
+    "real-light-solids-walk",
+    "real-light-glass-walk"
   ]
 }
