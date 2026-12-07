@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 70,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.385Z",
-  "updated": "2026-12-07T03:59:22.794Z",
+  "updated": "2026-12-07T12:37:18.172Z",
   "deps": [
     "export-a-video-in-10-bit-hevc-so-a-dark-gradient"
   ],
@@ -146,11 +146,24 @@
     {
       "t": "2026-12-07T03:59:22.793Z",
       "note": "Playback fixed (b8a576267): a picked look now drops 0 frames/min on the 6 min edit (was 3-21). Waits on export-a-video-in-10-bit-hevc-so-a-dark-gradient for the last item, the 10-bit banding measurement."
+    },
+    {
+      "t": "2026-12-07T12:27:07.288Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T12:36:55.701Z",
+      "note": "Slice 4: the 10-bit export landed (export-a-video-in-10-bit-hevc-so-a-dark-gradient, done), so the last item is measured. New test HEVCTenBitExportTests.everyLookAsItComes: Midnight's dark ramp under each look as it comes (grain on), 1080p High, tallest run of one blue value: H.264 19-47 rows, HEVC 10-bit 5-27 (Clean Bright 5, Warm Film 6, Editorial Paper 6, Mono Accent 20, Neon Night 21, Cinematic Dark 27); grain off (the dep's test) 30-96 vs 80-208. Looked at a still of each file with shadows lifted 4x (queue/audits/2026-12-07-finish-looks-10-bit-banding.png): no stripe in either. Checked the HEVC black floor is not lifted: luma of the black stretch averages 69/1023 (17.25 in 8-bit units) against H.264's 17.26; the grey I first saw was my own ffmpeg preview's range conversion. Full Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-07T12:37:18.170Z",
+      "note": "Every item met. Six looks (Sequence > Add Look) on a top Look track built from Color Grade (lift/gamma/gain/accent/vignette, keyable), Bloom (amount/halation/fringe, keyable, reuses LensGlow) and Grain; agent reach via add_look/set_effect/set_keys/read_document. Banding: 8-bit H.264 High grain breaks bands under every look (FinishLookBandingExportTests); 10-bit HEVC under every look as it comes 5-27 rows vs H.264 19-47, no visible stripe (HEVCTenBitExportTests, b8b80cee4). Playback on the 6 min reference edit 0 dropped/min with a look picked (b8a576267). Reels before/after/sample and beside-reference (private) added; audit queue/audits/2026-12-07-finish-looks.json. Walks a-look-over-the-whole-edit-walk, a-look-from-the-sequence-menu-walk green at Next defaults. Full Scripts/test.sh green."
     }
   ],
-  "started": "2026-12-07T03:04:30.788Z",
+  "started": "2026-12-07T12:27:07.287Z",
   "walks": [
     "a-look-over-the-whole-edit-walk",
     "a-look-from-the-sequence-menu-walk"
-  ]
+  ],
+  "completed": "2026-12-07T12:37:18.171Z"
 }
