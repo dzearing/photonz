@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-07T08:30:26.834Z",
+  "updated": "2026-12-07T10:04:27.684Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -156,9 +156,37 @@
     {
       "t": "2026-12-07T08:30:26.833Z",
       "note": "Noted by the lift-out runner on 2026-12-07: CI run 47753486124 (eef07a32c) is still red in LitMeshTests / RealLightSolidDocumentTests, slices 1 and 3. The lift-out change does not touch lighting or meshes; full Scripts/test.sh was green locally."
+    },
+    {
+      "t": "2026-12-07T08:52:37.523Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T09:14:59.678Z",
+      "note": "Main's red CI was this task's: GitHub's runners are virtual Macs with no Metal ray tracing, so every mesh was dropped from the picture. Reproduced by turning the mesh pipelines off locally: same nine failures, same values to the digit as run 47765705656. Fixed in 1e65fd649: a software walk (LitMeshBVH, per-mesh trees built once in the mesh's own frame, instanced in the shader), 58.7 ms vs 56.9 ms on the chip for the meshes perf scene. Full test.sh green."
+    },
+    {
+      "t": "2026-12-07T10:04:27.358Z",
+      "note": "CI green again: run 47788007390 on 1e65fd649 passed all three slices (the mesh tests that had kept main red for 13 hours)."
+    },
+    {
+      "t": "2026-12-07T10:04:27.438Z",
+      "note": "Look climb (9bba17ca5): dust heavy-tailed, tumbling and drawn as soft blurs; haze two-lobe phase and three-octave billows; soft shadows ramp (low-discrepancy light samples at the first hit); reflected haze smoothed; clear coat 0.075; test scenes exposed photographically, lighter surfaces, a bench in the window shaft. Bars (a)-(f) still pass; perf unchanged. Pictures I opened: the stills at each step, the dust crops before/after, all three reel sheets, the walk's 2-spot and 7-window captures (the Window step's blizzard of discs from yesterday is gone)."
+    },
+    {
+      "t": "2026-12-07T10:04:27.519Z",
+      "note": "Blind look ranking, 3 rounds of 7 shuffled frames (fresh agent each, prompt: score 1-10 how convincingly each shows real light through dusty or hazy air in a real place; one line each with the strongest reason it is not higher and what sells it; rank; up to five Fix first lines). Photos 10/9 every round; today window 5,5,4; today spot 3,4,3; yesterday window 4,4,3; yesterday spot 2,3,2; old shafts 1,2,1. Not within reach, so the item stays open. Next climb, named every round: put the spotlight in a room you can see (walls, ceiling) without breaking bar (b)'s measuring point; blow the window's daylight out with bloom; fewer, mixed-size motes in the window scene; grain in dark areas."
+    },
+    {
+      "t": "2026-12-07T10:04:27.603Z",
+      "note": "Still open, so the task stays pending: (1) the look bar above; (2) glass: refraction and caustics, not built; (3) Window kind's grainy square near the light's face on the canvas; (4) the slice-1 word distance field still takes ~5 s on first draw in a debug build; (5) turned flat layers stand flat and a group is one card. Audit: queue/audits/2026-12-07-real-light-look-climb.json; reels on the Reels page."
+    },
+    {
+      "t": "2026-12-07T10:04:27.683Z",
+      "note": "Slice 4: main's red CI fixed (meshes on a chip with no ray tracing, 1e65fd649, CI green); dust, haze, soft shadows and floor improved (9bba17ca5). Blind look score up a point (window 4-5, spot 3-4) but far from the photographs (9-10); glass not built. Stays open."
     }
   ],
-  "started": "2026-12-06T18:12:31.467Z",
+  "started": "2026-12-07T08:52:37.522Z",
   "walks": [
     "real-light-walk",
     "real-light-solids-walk"
