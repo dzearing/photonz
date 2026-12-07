@@ -1,0 +1,33 @@
+{
+  "id": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+  "title": "A sizzle reel made in Photonz itself, not as an HTML page: one native path that looks better and takes fewer tokens and prompts",
+  "goal": "When an agent is asked for a sizzle reel today, it often takes the app apart into a hand-written 3D web page and renders it frame by frame. That costs a lot of tokens and prompting and still looks less polished than it should. Make the native Photonz path (rebuild the screens as pieces, light them, move them, cut to the music) good and simple enough that it wins on both looks and cost, and retire the HTML kit once it does.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T15:52:34.957Z",
+  "updated": "2026-12-07T15:52:41.295Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
+  "acceptance": [
+    "Reproduce first: run a fixed brief, 'make a 30 second sizzle reel of Ghoztty's features' with the same four screenshots, through a fresh agent session three ways: (a) the HTML kit in plugin/skills/photonz/demo-reel/, (b) today's native Photonz tools, (c) the user's current setup as it is on this Mac. For each, record input and output tokens, tool calls, wall time, the number of follow-up prompts it needed, and a blind judge score (lighting, materials, camera, pacing, type, polish out of 10). Put the table in the audit. That is the baseline.",
+    "Find where the native path loses: steps an agent repeats, calls that take many tries, things it cannot express in Photonz so it falls back to HTML. Fix them in the tools: high-level calls that do in one step what takes many today (for example a storyboard call that lays a whole reel out from a brief and screenshots, which the agent then refines, or a shot call that rebuilds, lights and moves one feature). Each fix is measured by how many calls and tokens it saves.",
+    "After: the native path beats the HTML kit on the blind judge score by at least 1 point overall, and uses at least 50 per cent fewer tokens and at least 50 per cent fewer tool calls than the baseline's best, with no follow-up prompt needed. Run three different briefs (two products we can show publicly, one private) so it is not tuned to one.",
+    "The skill says to use the native path. The HTML kit is removed from plugin/skills/photonz once native beats it on every brief; until then it is clearly marked as the fallback, with the specific motion it is still needed for.",
+    "The reels from each brief, before and after, go through queue/bin/reel-add.mjs (--private for brands). Audit under queue/audits/ with the cost table. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T15:52:34.959Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-07T15:52:41.294Z",
+      "note": "seq 35 -> 5"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "studio-effects-photonz-lacks-take-reels-and-comm",
+  "title": "Studio effects Photonz lacks: take reels and commercial films apart, list every effect a production studio would add, and queue each one",
+  "goal": "Find the finishing touches that make a commercial product film look made by a rendering studio (pixel effects, sheen and glints, energy and speed lines, sparkles and particles, whimsical little details, lens effects, materials) and that Photonz cannot make yet, makes poorly, or hides. Each becomes its own task, so every reel after it can use it.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 6,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T15:52:34.554Z",
+  "updated": "2026-12-07T15:52:41.430Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-07: 'as you go through sizzle reels, evaluate what features are missing or lacking or confusing, and queue them so that reel quality can improve - pixel effects, sheen, whimsical details, energy lines and things which might take a production rendering studio to create'.\n\nThe ongoing part of this ask is now a standing rule in queue/bin/runner-prompt.md ('Every reel is also a review of the app'): every reel a runner makes or judges files its gaps. This task is the one-off sweep that seeds the queue now, so the gaps do not trickle in one reel at a time.\n\nRelated, do not duplicate: real-light-a-scene-rendered-by-modelled-light-wi (volumetric light, gleam, reflections), sizzle-reels-that-compete-with-commercial-vfx-or (the reels themselves), motion-that-feels-like-apple-springs-speed-ramps (springs, ramps, motion blur). Recently shipped and worth checking before filing: Looks (grade, bloom, grain, vignette), modern transitions (whip pan, light leak, light sweep), Lift Out, device frames, depth of field. Brand footage stays in queue/reels/private/ or ~/Movies/Photonz Sizzle Masters.",
+  "acceptance": [
+    "Reproduce first: take apart frame by frame the strongest Photonz reels to date (~/Movies/Photonz Sizzle Masters photonz-reel-1 to -4, the 2026-12-06 sizzle-eval-2 reels, the newest real-light reels) and at least six commercial product films (kept in queue/reels/private/, never committed). For each film, list every effect in it with its timestamp: what it is, what it is doing for the shot, and whether Photonz can make it today (yes / poorly / no / yes but hard to find).",
+    "The catalogue covers at least: pixel and shader effects (glints, sheen sweeps across glass and metal, chromatic edges, light wraps, glow passes); energy lines (speed lines, motion trails, arcs, swooshes following a move); particles (sparkles, dust, confetti, embers, bokeh); whimsical details (a bounce, a wink, a squash on landing, a tiny character in a control, a pop of colour); lens and camera (flares, anamorphic streaks, focus breathing, rack focus, shake); materials (brushed metal, frosted glass, iridescence, soft plastic). The catalogue table goes in the audit with a frame for each entry.",
+    "Each effect that Photonz lacks or does poorly, and that shows up in at least two of the commercial films, is filed as its own p1 task (search open tasks first and extend the one that covers it). Each has a measured bar today's app fails and a one-shot sample of the reference moment. The filed tasks are listed in the audit, most used first.",
+    "Anything Photonz has but an agent or a person could not find or reach in one step is filed as a discoverability task naming where the user and the agent expected it.",
+    "Audit under queue/audits/ with the catalogue, the contact sheets (private ones referenced by path only) and the list of filed tasks. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T15:52:34.556Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-07T15:52:41.429Z",
+      "note": "seq 30 -> 6"
+    }
+  ]
+}

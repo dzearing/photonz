@@ -1,0 +1,34 @@
+{
+  "id": "the-photonz-skill-an-agent-uses-is-always-curren",
+  "title": "The Photonz skill an agent uses is always current: it updates itself with the app, and it knows every feature an agent can reach",
+  "goal": "When someone asks Claude (or another agent) to make a sizzle reel or anything else in Photonz, the skill it reads should know about everything Photonz can do today, so it uses the new 3D, light, looks and transitions instead of older, harder ways. Today the copy on this Mac is weeks out of date and nothing checks that the skill keeps up with the app.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T15:52:34.745Z",
+  "updated": "2026-12-07T15:52:41.176Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-07: 'also consider how we keep the skills updated that register with photonz so that when we ask claude to create a sizzle reel on a thing, it can leverage these awesome new features to build brilliant results.'\n\nFound: Sources/Photonz/Agent/AgentInstaller.swift copies plugin/skills/photonz (bundled at Contents/Resources/AgentSkill/photonz by Scripts/build-app.sh:199) into ~/.claude/skills/photonz as a copy, never a link (comment at line ~197). Sources/PhotonzCore/AgentSetup.swift:216 skillSlot marks a changed bundled skill .stale and rowState .needsUpdate, but nothing updates it until the person presses Install in Settings. The copy here is from 2026-10-27.\n\nA standing rule now in queue/bin/runner-prompt.md says any agent-facing change updates SKILL.md in the same commit. This task adds the drill that enforces it and the automatic install. Related: a-sizzle-reel-skill-how-an-agent-plans-paces-and (the reel recipe itself) and the native reel path task filed beside this one.",
+  "acceptance": [
+    "Reproduce first: on this Mac, ~/.claude/skills/photonz/SKILL.md is the copy installed 2026-10-27 (16 KB, no demo-reel folder), while plugin/skills/photonz/SKILL.md in the app is 72 KB and changed 57 times since. Confirm what Settings shows for it (AgentSetup.skillSlot reads it as .stale, which only says Install updates it), and that an agent in a new session reads the old copy.",
+    "A copy Photonz installed (marked .installed-by-photonz) is brought up to date by the app itself when a new version launches, with no click, for Claude Code and Copilot alike. A skill that is not Photonz's is still never touched. If the app is updated while an agent session is open, the next session gets the new skill. Unit tested in PhotonzCore, and drilled on a real home folder.",
+    "A drill fails when the skill falls behind the app: every MCP tool the server lists, and every agent-reachable argument added since the last skill edit, is named in SKILL.md (or on a list of tools deliberately left out, with the reason). It runs in Scripts/test.sh or the loop's checks, and fails on today's tree if anything is missing (record which).",
+    "The skill stays short enough to read: its size and the share of it an agent reads before its first useful call are measured and put in the audit. Sections that are obsolete (old ways a newer tool replaced) are cut, not kept beside the new way.",
+    "An eval: a fresh agent session given only the installed skill and the brief 'make a 30 second sizzle reel of Ghoztty's features' uses the newest tools (real light, looks, modern transitions, device frames, Lift Out, camera moves) where they fit, rather than the HTML kit or flat slides. The calls it made are listed in the audit.",
+    "Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T15:52:34.747Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-07T15:52:41.174Z",
+      "note": "seq 4100 -> 4"
+    }
+  ]
+}
