@@ -1,0 +1,30 @@
+{
+  "feature": "A sizzle reel made in Photonz itself: one call a beat",
+  "epic": "video-sizzle",
+  "summary": "An agent asked for a reel of an app now builds each feature with one add_shot call: the part of the screenshot that matters on a lit set, turned and settling, a big headline beside it and the pointer pressing the control. Measured on fresh agents: 30 per cent fewer calls and 27 per cent fewer tokens than the native path before, and level with the hand-written web page kit on a blind judge, but not yet a point over it.",
+  "setup": "Agent-facing: nothing to switch. Photonz Dev installs the updated skill on its next launch. Measured with Scripts/sizzle-cost-eval.sh (a fresh agent, one prompt, on the probe) and judged blind with Scripts/sizzle-judge.sh, three sessions averaged. The whole table is queue/audits/2026-12-07-sizzle-native/README.md.",
+  "switched": {},
+  "try": [
+    { "do": "In a terminal agent session with Photonz Dev open, ask: make a 30 second sizzle reel of <an app> from these four screenshots.", "shot": "2026-12-07-add-shot-two-beats.png" },
+    { "do": "Watch the new video's timeline fill: one picture, a headline, a line and the pointer per feature." },
+    { "do": "Play the reel from the start and watch each screen arrive turned and settle beside its words.", "shot": "2026-12-07-sizzle-native-ghoztty-after-sheet.png" },
+    { "do": "Click one shot's picture and look at its Animating rows: swing, tip and depth keys you can drag." },
+    { "do": "Press Command Z once: the whole last beat (picture, words, pointer press) goes in one step." },
+    { "do": "Compare with the web page kit's reel on the Reels page: Ghoztty reel, the 3D web page kit (before).", "shot": "2026-12-07-sizzle-native-ghoztty-html-sheet.png" }
+  ],
+  "evaluate": [
+    "Does a lit, turned screen beside a big headline read as a launch film beat to you, or still as a screenshot with words?",
+    "Is the gentle settle enough motion for a four second beat, or does each beat need a second thing to happen (a press that changes the screen, a camera move)?",
+    "Do the dark Ghoztty screenshots look right under the light, or do they read brown?",
+    "Is the agent's reel something you would now ask for instead of the web page kit?"
+  ],
+  "rough": [
+    "Not at the task's bar yet: calls 70 and 67 against a bar of 20, input tokens 5.2M and 4.2M against 1.95M, judge 4.7 and 4.3 against the kit's 5.0 and 4.3 plus a point. The task stays open with these numbers.",
+    "Most tokens are context read again every turn: the 700-line reel recipe and four full-size screenshots, about 70k tokens a turn. A shorter quick-path file and a smaller screenshot read are the next cut.",
+    "The judge called the after reels static: each beat settles and then holds for three seconds with nothing new in it.",
+    "Dark screenshots on a dark set pick up a brown cast from the warm scene light (the first two Ghoztty beats).",
+    "One headline read garbled for a frame as a whip transition carried it into the next beat's words (Ghoztty after, about 22 s).",
+    "Running two agents on one app at once, the one that left out the document id put four shots into the other agent's video. add_shot now keeps all its parts in one document and the skill says to name the document; the cause is filed as an-agent-call-with-no-document-named-lands-in-th.",
+    "The third brief (a private product) is not run yet; Ghoztty and Photonz are the two public ones. The HTML kit stays in the skill, marked as the fallback, until native beats it."
+  ]
+}

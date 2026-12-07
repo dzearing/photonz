@@ -144,6 +144,8 @@ public enum AgentRequest: Hashable, Sendable {
     case addPointer(document: String?, call: AgentPointerCall)
     // A named move for a lifted piece (`AgentPieceMove.swift`)
     case movePiece(document: String?, call: AgentMovePiece)
+    // One beat of a reel from a screenshot (`AgentShot.swift`)
+    case addShot(document: String?, call: AgentShot)
     // Watching a stretch of video (`AgentWatch.swift`)
     case watchVideo(document: String?, call: AgentWatchCall)
 }
@@ -363,7 +365,7 @@ public enum AgentTools {
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
     ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + lightTools + modelTools + [extrudeTool, deviceTool] + maskTools
-        + musicTools + musicPresetTools + pointerTools + pieceMoveTools + framingTools + watchTools
+        + musicTools + musicPresetTools + pointerTools + pieceMoveTools + framingTools + watchTools + shotTools
 
     /// Slice 3: build a picture out of real layers and export it.
     static let drawingTools: [AgentTool] = [
@@ -734,6 +736,8 @@ public enum AgentTools {
             return pointerRequest(name, args, document: document)
         case _ where pieceMoveToolNames.contains(name):
             return pieceMoveRequest(name, args, document: document)
+        case _ where shotToolNames.contains(name):
+            return shotRequest(name, args, document: document)
         case _ where framingToolNames.contains(name):
             return framingRequest(name, args, document: document)
         case _ where watchToolNames.contains(name):

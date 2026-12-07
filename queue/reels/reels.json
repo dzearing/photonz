@@ -1,5 +1,59 @@
 [
   {
+    "file": "2026-12-07-photonz-reel-the-3d-web-page-kit.mp4",
+    "title": "Photonz reel, the 3D web page kit",
+    "added": "2026-12-07T18:41:12.325Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "this task's build, probe for music",
+    "kind": "sample",
+    "notes": "Second brief through the HTML kit for comparison: 57 calls, 5.7M tokens, 13 minutes. Judge 4.3."
+  },
+  {
+    "file": "2026-12-07-photonz-reel-native-with-add-shot-after.mp4",
+    "title": "Photonz reel, native with add_shot (after)",
+    "added": "2026-12-07T18:41:12.267Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "this task's build, probe",
+    "kind": "after",
+    "notes": "Second brief. 67 calls, 4.2M tokens. Judge 4.3, tied with the kit."
+  },
+  {
+    "file": "2026-12-07-ghoztty-reel-native-with-add-shot-after.mp4",
+    "title": "Ghoztty reel, native with add_shot (after)",
+    "added": "2026-12-07T18:41:12.208Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "this task's build, probe",
+    "kind": "after",
+    "notes": "One add_shot a feature: lit, turned screens with headlines and a pointer. 70 calls, 5.2M tokens. Judge 4.7. Watch the static holds and the brown first shots."
+  },
+  {
+    "file": "2026-12-07-ghoztty-reel-the-skill-installed-on-this-mac-october-copy.mp4",
+    "title": "Ghoztty reel, the skill installed on this Mac (October copy)",
+    "added": "2026-12-07T18:41:12.149Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "skill of 2026-10-27, probe of b696a72b3",
+    "kind": "before",
+    "notes": "What a session on this Mac gets today: caption pills on flat screenshots. Blind judge 3.0."
+  },
+  {
+    "file": "2026-12-07-ghoztty-reel-the-3d-web-page-kit-before.mp4",
+    "title": "Ghoztty reel, the 3D web page kit (before)",
+    "added": "2026-12-07T18:41:12.091Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "main b696a72b3, probe for music",
+    "kind": "before",
+    "notes": "Same brief through the HTML kit: 40 calls, 3.9M tokens. Blind judge 5.0 averaged."
+  },
+  {
+    "file": "2026-12-07-ghoztty-reel-native-photonz-tools-before-add-shot.mp4",
+    "title": "Ghoztty reel, native Photonz tools (before add_shot)",
+    "added": "2026-12-07T18:41:08.756Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "main b696a72b3, probe",
+    "kind": "before",
+    "notes": "A fresh agent, one prompt, 101 calls: flat crops with push-ins. Blind judge 5.0 averaged."
+  },
+  {
     "file": "2026-12-07-callout-after-pinned-to-its-spot-with-keycaps.mp4",
     "title": "Callout after: pinned to its spot, with keycaps",
     "added": "2026-12-07T13:38:22.335Z",

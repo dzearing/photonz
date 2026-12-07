@@ -51,6 +51,7 @@ checked.
 | Music | `make_music` (an original instrumental, or a looping sound bed with no music, from the music model on this Mac: a `genre` by id or name from `list_music_genres` (48 in nine families: Piano, Ambient, Soundscapes such as wind, waves, rain and room tone, Lo-fi and chill, Acoustic and folk, Cinematic underscore, Corporate and tech, Epic, Electronic and dance) or `prompt` in words, `seconds` (the edit's length or its In to Out range when left out), `bpm`, `peakSeconds` where its biggest moment lands (or `steady: true` for none), `takes`; the best take lands on a sound track as one undo step, and each take's `bpm` and `beats` come back), `list_music_takes`, `place_music` (another `take` in place of the one there); ready made with no model and no wait: `list_music_presets` (each preset's id, name, tempo, key, sections), `place_music_preset` (`preset` by id or name, `seconds`, `peakSeconds`: one clip arranged to the length from its own bars, ending on its final hit; answers its sections, bars, beats, moment and final hit) |
 | Framing a recording | `set_framing` (`look` `cleanLight`, `deepDark`, `aurora`, `blurred` or `floating`, or your own picture as `backdrop`: every recording, or the `clips` named, becomes a card with rounded corners and a soft shadow on a moving backdrop that fills the frame, so no black bars; `none` takes it off; `inset` 0 to 25 sets the room round the card as a percent of the frame; `zoom` inside keeps zooms inside the card, fill grows the card to fill the frame while a zoom holds; the backdrop always runs the whole edit; one undo step) |
 | Pointer | `add_pointer` (a product-shot pointer that flies in and presses each of its `clicks`, or a recording's own with `fromClip`; `look` glass, white or black; `layer` adds clicks to one already there) |
+| A reel's beat | `add_shot` (one feature from a screenshot in one call: the `focus` box of it on a lit set, turned and settling, `headline` and `line` beside it, the pointer pressing its `clicks`; see `recipes/reels.md`, "The quick path") |
 | Moving pieces | `move_piece` (one named move for a piece on a video: `deal`, `drawer`, `hinge`, `flip`, `press`, `extrude`, `fly-to`, `spring-open`, `lift`; `seconds` and `untilSeconds` may be bars, `beats` counts its length on the music; `edge` for a hinge, flip, drawer or spring-open; `click: true` has the pointer press it on its first moment. Landings slow into place and never dip behind the surface) |
 | Camera | `set_camera` (the one camera every frame is seen through: `depth` pushes in, `x`, `y`, `zoom` (a percent, 100 standard), `roll`, `tip`, `swing`, `perspective`, depth of field with `focus`/`focusOn` and `blur`, `bloom`, `halation`; keyed at `seconds`; `move` writes a whole move in one call: `drift`, `pushIn`, `pullOut`, `whipLeft`/`whipRight`/`whipUp`/`whipDown`, `orbit`, `shake`, for `duration` seconds) |
 | Light | `set_light` (`on`, `angle`, `altitude`, `softness`, `strength`, `shadowColor`; `kind` `spot`, `bulb`, `sun` or `window` lights the set with a real light through dusty air, with real shadows and a beam each piece cuts; atmosphere `window`, `shimmer`, `bounce`, `haze`, `shafts`, `dust`; keyed at `seconds` like the camera) |
@@ -90,7 +91,8 @@ takes it there, so you never click.
 - If a call is refused, its one sentence says why and what to do instead. Read it.
 - The person may be working in the app while you do. Never close their windows or
   touch documents they did not mention; `new_picture` and `new_video` give you
-  your own.
+  your own. Pass its id as `document` on every call after: left out, a call
+  goes to whichever window is in front, which may be theirs.
 
 ## The house look
 
@@ -118,7 +120,7 @@ the file before the first call of that kind of work**; this page is only the map
 
 | Asked for | Read first |
 | --- | --- |
-| A sizzle, demo, launch or feature reel; a film from screenshots; anything with a camera, light, 3D pieces or music cut to the beat | `recipes/reels.md` |
+| A sizzle, demo, launch or feature reel; a film from screenshots; anything with a camera, light, 3D pieces or music cut to the beat | `recipes/reels.md` (its first section is the quick path from screenshots) |
 | Base components, a UI kit, controls in their states, a website's design system | `recipes/design-systems.md` |
 | A photo, a painting, an icon or drawing as SVG, an animated SVG | `recipes/pictures.md` |
 | Measurements or misalignments on a screenshot | `recipes/screenshots.md` |

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-07T17:00:57.996Z",
+  "updated": "2026-12-07T18:43:04.532Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -32,6 +32,44 @@
     {
       "t": "2026-12-07T17:00:57.995Z",
       "note": "from the-photonz-skill-an-agent-uses-is-always-curren (2026-12-07): the skill is now split (SKILL.md map + recipes/reels.md), the HTML kit's how-to moved to demo-reel/README.md marked as a fallback (retiring it is still this task's). Scripts/skill-plan-eval.sh <skill folder> <out> has a fresh agent plan a reel as calls and scores the newest tools it reaches for: the new skill reached 6 of 9 twice (real light, camera moves, modern transitions, pieces via move_piece, pointer); neither plan used set_device (would fit a Mac app reel) or lift_out (no recording in the brief). Plans in queue/audits/2026-12-07-skill-currency-plan-*.jsonl."
+    },
+    {
+      "t": "2026-12-07T17:02:02.980Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T18:43:04.014Z",
+      "note": "Baseline (2026-12-07, fresh claude -p each, one prompt, probe of b696a72b3, Scripts/sizzle-cost-eval.sh with four Ghoztty stills from the user's recordings): HTML kit 40 calls / 3.89M input tokens / 9.1 min; native 101 / 7.12M / 7.5 min; installed Oct-27 skill (c, run against the probe, not the user's release app) 68 / 2.88M / 4.1 min. No run needed a follow-up prompt. Blind judge (Scripts/sizzle-judge.sh, all six films in one session, 3 sessions averaged): HTML 5.0, native 5.0, installed 3.0; a first single session on the three gave 6/4/3. Table: queue/audits/2026-12-07-sizzle-native/README.md."
+    },
+    {
+      "t": "2026-12-07T18:43:04.085Z",
+      "note": "Where native lost: the agent never reached for pieces, light or camera; each beat cost add_clip+trim+move_clip+set_layer+set_keys+add_lens, and a lit turned window with a pointer needed ~15 calls plus a hand projection to aim the click (Scripts/product-shot-reel.mjs does exactly that). Context per turn ~70k (700-line recipe + four full screenshots) x ~70-100 turns is most of the input tokens."
+    },
+    {
+      "t": "2026-12-07T18:43:04.159Z",
+      "note": "Built add_shot (PhotonzCore/AgentShot.swift, app glue Photonz/Agent/AgentShotWork.swift): one feature from a screenshot in one call: focus crop (static crop in pixels), box fitted beside the words and shrunk until every pose stays inside the frame through the camera, swing/tip/depth keyed to arrive and settle toward the middle, headline + line via add_text, set_light once, pointer clicks given in screenshot pixels and aimed from the keyed pose via drawn(atTimeMS:) + projection. All parts pinned to one document, one undo step (verified: 4 layers, one undo -> 0). Tests: AgentShotTests (8). Skill: reels.md opens with 'The quick path' on add_shot; SKILL.md map row; demo-reel README points to it; SKILL.md says to pass document on every call."
+    },
+    {
+      "t": "2026-12-07T18:43:04.232Z",
+      "note": "After (same harness, probe with add_shot): Ghoztty native 70 calls / 5.19M / 4.5 min, judge 4.7; Photonz native 67 / 4.25M / 4.2 min, judge 4.3; Photonz HTML 57 / 5.74M / 12.9 min, judge 4.3. So: -30% calls, -27% tokens vs native before; look level with the kit, not +1. Bars NOT reached: calls <=20, tokens <=1.95M, judge kit+1. Third (private) brief not run yet. Task stays pending."
+    },
+    {
+      "t": "2026-12-07T18:43:04.302Z",
+      "note": "Next steps to climb: (1) tokens: put the quick path in its own short recipe file the map points to, and teach a smaller screenshot read (agents Read four 3456px stills, ~5k tokens each, kept in context every turn); (2) look: each beat holds still after settling (judge: slideshow) -> add_shot gets a second moment (camera push or a press reaction) by default; (3) dark screenshots go brown under the warm light -> a cooler/neutral default for a dark set; (4) rerun both briefs plus a private one and re-judge."
+    },
+    {
+      "t": "2026-12-07T18:43:04.373Z",
+      "note": "Reel gaps (reel review): beat holds static 3 s after settling (fold: this task, next step 2); brown cast on dark stills under the default light (this task, step 3); a headline read garbled for a frame when a whip transition carried it into the next beat's words (Ghoztty after ~22 s; not reproduced alone, left here); video_frame once returned a black frame at 7.5 s of an 8 s edit while the export was fine there (seen once, not reproduced, left here); calls with no document went to another agent's front window (filed: an-agent-call-with-no-document-named-lands-in-th)."
+    },
+    {
+      "t": "2026-12-07T18:43:04.457Z",
+      "note": "Chose to judge with all six films in one blind session, averaged over three sessions, over one session per brief, because a single session swung the same film from 4 to 5 and the old native reel from 4 to 5."
+    },
+    {
+      "t": "2026-12-07T18:43:04.531Z",
+      "note": "owns no walks; the ones it names are examples"
     }
-  ]
+  ],
+  "started": "2026-12-07T17:02:02.979Z",
+  "walks": []
 }

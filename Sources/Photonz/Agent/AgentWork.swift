@@ -145,6 +145,8 @@ enum AgentWork {
             return try await AgentMusicWork.answer(request)
         case .watchVideo(let id, let call):
             return try await AgentWatchWork.answer(id, call)
+        case .addShot(let id, let call):
+            return try await AgentShotWork.answer(id, call)
         }
     }
 

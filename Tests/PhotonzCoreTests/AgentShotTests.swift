@@ -1,0 +1,207 @@
+import CoreGraphics
+import Foundation
+import Testing
+@testable import PhotonzCore
+
+/// add_shot: one beat of a reel from a screenshot in one call
+/// (task `a-sizzle-reel-made-in-photonz-itself-not-as-an-h`).
+@Suite("A reel's beat in one call")
+struct AgentShotTests {
+
+    static let canvas = CGSize(width: 1920, height: 1080)
+    static let shot = CGSize(width: 3456, height: 2234)
+
+    /// A 12 second video with one screenshot already on it, as add_clip
+    /// lands one: fitted to the frame for five seconds from `atMS`.
+    static func video(pictures: Int = 1) -> (PhotonzDocument, [UUID]) {
+        var layers: [Layer] = []
+        for index in 0..<pictures {
+            var picture = Layer(name: "screenshot-\(index + 1)", content: .image(ImageRef(pixelSize: shot)),
+                                frame: CGRect(x: 125, y: 0, width: 1671, height: 1080))
+            picture.time = LayerTime(inMS: index * 4000, outMS: index * 4000 + 4000)
+            layers.append(picture)
+        }
+        var document = PhotonzDocument(canvasSize: canvas, layers: layers)
+        document.durationMS = 12000
+        return (document, layers.map(\.id))
+    }
+
+    static func call(_ json: String) throws -> AgentShot {
+        guard case .addShot(_, let call) = try AgentTools.request(
+            tool: "add_shot", arguments: AgentJSON.parse(Data(json.utf8))).get() else {
+            throw AgentToolError("not add_shot")
+        }
+        return call
+    }
+
+    // MARK: - The call
+
+    @Test("add_shot is read into a shot: the screenshot, the beat, the focus, the words and the clicks")
+    func reads() throws {
+        let call = try Self.call("""
+            {"path": "/tmp/a.png", "seconds": 4, "lengthSeconds": 4, "focus": {"x": 10, "y": 20, "width": 900, "height": 600},
+             "side": "left", "headline": "Every pane", "line": "One list", "clicks": [{"x": 50, "y": 60}, {"x": 70, "y": 80, "seconds": 6.5}]}
+            """)
+        #expect(call.source == .path("/tmp/a.png"))
+        #expect(call.atMS == 4000 && call.lengthMS == 4000)
+        #expect(call.focus == CGRect(x: 10, y: 20, width: 900, height: 600))
+        #expect(call.side == .left && call.headline == "Every pane" && call.line == "One list")
+        #expect(call.clicks == [AgentShotClick(x: 50, y: 60), AgentShotClick(x: 70, y: 80, atMS: 6500)])
+        #expect(call.lit)
+        #expect(try Self.call(#"{"historyIndex": 2, "seconds": 0, "lengthSeconds": 3}"#).source == .history(index: 2))
+        for bad in [
+            #"{"seconds": 0, "lengthSeconds": 3}"#,
+            #"{"path": "/a.png", "historyIndex": 1, "seconds": 0, "lengthSeconds": 3}"#,
+            #"{"path": "/a.png", "seconds": 0, "lengthSeconds": 0.2}"#,
+            #"{"path": "/a.png", "seconds": 0, "lengthSeconds": 3, "side": "up"}"#,
+            #"{"path": "/a.png", "seconds": 0, "lengthSeconds": 3, "clicks": [{"x": 1, "y": 1, "seconds": 9}]}"#,
+            #"{"path": "/a.png", "seconds": 0, "lengthSeconds": 3, "focus": {"x": 1, "y": 1}}"#,
+        ] {
+            guard case .failure(let error) = AgentTools.request(tool: "add_shot", arguments: try AgentJSON.parse(Data(bad.utf8))) else {
+                Issue.record("accepted \(bad)"); continue
+            }
+            #expect(error.message.hasPrefix("add_shot"))
+        }
+    }
+
+    @Test("add_shot is on the tool list an agent is handed")
+    func listed() {
+        #expect(AgentTools.all.contains { $0.name == "add_shot" })
+    }
+
+    // MARK: - The layout
+
+    @Test("The screen keeps the focus's shape, fills its side, and leaves the other side to the words")
+    func layout() throws {
+        let focus = CGRect(x: 0, y: 80, width: 1200, height: 1400)
+        let right = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: .right,
+                                    headline: "Every window, one list", line: "Rename or close from the sidebar", lit: true)
+        #expect(abs(right.box.width / right.box.height - focus.width / focus.height) < 0.01)
+        #expect(right.box.minX > Self.canvas.width * 0.35 && right.box.maxX <= Self.canvas.width)
+        #expect(right.box.minY >= 0 && right.box.maxY <= Self.canvas.height)
+        #expect(right.textOrigin.x + right.textWidth < right.box.minX)
+        #expect(right.headlineSize >= 75 && right.lineSize >= 30)
+        #expect(right.lineTop > right.textOrigin.y)
+        let left = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: .left,
+                                   headline: "Every window, one list", line: nil, lit: true)
+        #expect(left.box.maxX < Self.canvas.width * 0.65 && left.textOrigin.x > left.box.maxX)
+        #expect(left.swing.settle > 0 && right.swing.settle < 0)
+        let middle = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: nil, side: .center,
+                                     headline: "Panes side by side", line: nil, lit: false)
+        #expect(middle.textAlignment == "center" && middle.textOrigin.y < middle.box.minY)
+        #expect(middle.depth == 0 && right.depth > 0)
+        // However it is turned and pushed in, the screen stays inside the
+        // frame: a wide panel on the left once ran off its near edge.
+        for side in ShotSide.allCases {
+            for focus in [CGRect(x: 300, y: 60, width: 1800, height: 1000), CGRect(x: 0, y: 60, width: 760, height: 1500), nil] {
+                let plan = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: side,
+                                           headline: "Every pane reports in", line: "Goal and status", lit: true)
+                for pose in plan.poses {
+                    let seen = try #require(ShotLayout.seenBounds(of: plan.box, turn: pose, canvas: Self.canvas))
+                    #expect(CGRect(origin: .zero, size: Self.canvas).contains(seen), "\(side) \(String(describing: focus)): \(seen)")
+                }
+            }
+        }
+        // A focus outside the picture falls back to the whole of it.
+        let lost = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: CGRect(x: 9000, y: 0, width: 10, height: 10),
+                                   side: .right, headline: nil, line: nil, lit: true)
+        #expect(lost.crop == CGRect(origin: .zero, size: Self.shot))
+    }
+
+    // MARK: - Framing
+
+    @Test("Framing crops the picture to the focus, rounds it, and keys it arriving and settling turned to the middle")
+    func frames() throws {
+        var (document, ids) = Self.video()
+        let focus = CGRect(x: 0, y: 80, width: 1200, height: 1400)
+        let call = AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, focus: focus,
+                             headline: "Every window, one list")
+        let (framed, _) = try document.agentFrameShot(call, picture: ids[0]).get()
+        let layer = try #require(document.layer(id: ids[0]))
+        #expect(layer.crop == focus)
+        #expect(layer.frame == framed.box)
+        #expect(layer.style.cornerRadius > 0)
+        #expect(layer.name == "Shot 1: Every window, one list" && framed.side == "right")
+        let keyed = Set((layer.motions ?? []).map(\.property))
+        #expect(keyed.isSuperset(of: [.rotationY, .rotationX, .depth]))
+        // Turned toward the middle at every moment, more at the start than settled.
+        let early = try #require(document.drawn(atTimeMS: 0).layers.first { $0.id == ids[0] }?.turn3D)
+        let late = try #require(document.drawn(atTimeMS: 3900).layers.first { $0.id == ids[0] }?.turn3D)
+        #expect(early.rotationY < late.rotationY && late.rotationY < 0)
+        #expect(early.depth < late.depth)
+    }
+
+    @Test("Shots take turns right and left, and the light is asked for once")
+    func takesTurns() throws {
+        var (document, ids) = Self.video(pictures: 2)
+        let (first, firstCalls) = try document.agentFrameShot(
+            AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, headline: "One"), picture: ids[0]).get()
+        #expect(firstCalls.contains { $0.tool == "set_light" })
+        document.light = SceneLight()
+        let (second, secondCalls) = try document.agentFrameShot(
+            AgentShot(source: .path("/b.png"), atMS: 4000, lengthMS: 4000, headline: "Two"), picture: ids[1]).get()
+        #expect(first.side == "right" && second.side == "left")
+        #expect(second.name.hasPrefix("Shot 2"))
+        #expect(!secondCalls.contains { $0.tool == "set_light" })
+    }
+
+    @Test("Every call it hands on is one the tools accept")
+    func followUpsParse() throws {
+        var (document, ids) = Self.video()
+        let (_, calls) = try document.agentFrameShot(
+            AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, headline: "Every pane reports in",
+                      line: "Goal, prompt and status", clicks: [AgentShotClick(x: 1700, y: 900)]),
+            picture: ids[0]).get()
+        #expect(calls.map(\.tool) == ["add_text", "add_text", "set_light", "add_pointer"])
+        for call in calls {
+            guard case .success = AgentTools.request(tool: call.tool, arguments: call.arguments) else {
+                Issue.record("\(call.tool) refused \(call.arguments)"); continue
+            }
+        }
+    }
+
+    @Test("A press lands on the spot it names in the screenshot, wherever the turn has carried it then")
+    func clicksLandOnTheSpot() throws {
+        var (document, ids) = Self.video()
+        let focus = CGRect(x: 400, y: 300, width: 1600, height: 1000)
+        let spots = [AgentShotClick(x: 600, y: 500), AgentShotClick(x: 1800, y: 1200), AgentShotClick(x: 1000, y: 800, atMS: 600)]
+        let (framed, _) = try document.agentFrameShot(
+            AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, focus: focus, clicks: spots), picture: ids[0]).get()
+        #expect(framed.clicks.count == 3)
+        #expect(framed.clicks[2].seconds == 0.6)
+        let projection = document.projection
+        for (spot, click) in zip(spots, framed.clicks) {
+            let ms = Int((click.seconds * 1000).rounded())
+            let drawn = try #require(document.drawn(atTimeMS: ms).layers.first { $0.id == ids[0] })
+            let box = drawn.frame
+            let onBox = CGPoint(x: box.minX + (spot.x - focus.minX) / focus.width * box.width,
+                                y: box.minY + (spot.y - focus.minY) / focus.height * box.height)
+            let affine = try #require(drawn.spaceAffine())
+            let seen = try #require(projection.project(affine.apply(Point3D(x: onBox.x, y: onBox.y, z: 0))))
+            // The pointer stands just in front of the screen: where its tip
+            // is put is seen bigger by the same camera.
+            let pointerDepth = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: .right,
+                                               headline: nil, line: nil, lit: true).depth + ShotLayout.pushBy + 6
+            let tip = try #require(projection.project(Point3D(x: click.x, y: click.y, z: pointerDepth)))
+            #expect(abs(tip.x - seen.x) < 1.5 && abs(tip.y - seen.y) < 1.5, "at \(click.seconds) s: \(tip) vs \(seen)")
+        }
+    }
+
+    @Test("A shot is refused off a video, and a click outside the screenshot is named")
+    func refusals() throws {
+        var (document, ids) = Self.video()
+        let outside = AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, clicks: [AgentShotClick(x: 9000, y: 10)])
+        guard case .failure(let error) = document.agentFrameShot(outside, picture: ids[0]) else {
+            Issue.record("took a click outside"); return
+        }
+        #expect(error.message.contains("outside the screenshot"))
+        #expect(document.layer(id: ids[0])?.name == "screenshot-1")
+        var still = document
+        still.durationMS = nil
+        still.layers = still.layers.map { var layer = $0; layer.time = nil; return layer }
+        guard case .failure = still.agentFrameShot(AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000),
+                                                    picture: ids[0]) else {
+            Issue.record("framed a shot on a picture"); return
+        }
+    }
+}

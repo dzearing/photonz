@@ -1,0 +1,480 @@
+import CoreGraphics
+import Foundation
+
+// add_shot: one beat of a demo or sizzle reel in one call (task
+// `a-sizzle-reel-made-in-photonz-itself-not-as-an-h`).
+//
+// An agent asked for a reel of an app reached for a hand-written 3D web page,
+// because getting the look launch films have out of Photonz took about fifteen
+// calls a beat (a still placed and cropped by hand, turned in space, keyed so
+// it settles, a light, words set as a headline beside it, and a pointer aimed
+// at where a button lands on a TURNED window, which meant doing the
+// projection by hand). On 2026-12-07 a fresh agent given the native recipe
+// built flat crops in 101 calls and a blind judge scored it 4 out of 10 to
+// the web page's 6. This is the beat as one call: the part of the screenshot
+// that matters, standing on a lit set, turned toward the frame's middle and
+// settling as the beat plays, the words beside it, and the pointer pressing
+// where the agent pointed in the screenshot's own pixels.
+//
+// Everything it makes is an ordinary layer with ordinary keys: a person picks
+// the picture, the words or the pointer afterwards and changes them like any
+// other. Nothing here knows any product: it is layout and motion fed by the
+// screenshot, the box and the words the agent gives.
+
+/// Where a shot's screen stands in the frame. Its words take the other side;
+/// in the middle they stand above it.
+public enum ShotSide: String, CaseIterable, Hashable, Sendable {
+    case left, right, center
+}
+
+/// One press the pointer makes on a shot: a point in the screenshot's own
+/// pixels, and when (nil spreads the presses through the beat).
+public struct AgentShotClick: Hashable, Sendable {
+    public var x: Double
+    public var y: Double
+    public var atMS: Int?
+
+    public init(x: Double, y: Double, atMS: Int? = nil) {
+        self.x = x
+        self.y = y
+        self.atMS = atMS
+    }
+}
+
+/// An add_shot call.
+public struct AgentShot: Hashable, Sendable {
+    public var source: AgentClipSource
+    public var atMS: Int
+    public var lengthMS: Int
+    /// The part of the screenshot the beat is about, in its own pixels. The
+    /// whole picture when nil.
+    public var focus: CGRect?
+    /// Nil takes turns: right, then left, then right.
+    public var side: ShotSide?
+    public var headline: String?
+    public var line: String?
+    public var clicks: [AgentShotClick]
+    /// Whether the set is lit (the screen stands forward and casts on what is
+    /// behind it). True when left out.
+    public var lit: Bool
+    public var textColorHex: String?
+
+    public init(source: AgentClipSource, atMS: Int, lengthMS: Int, focus: CGRect? = nil, side: ShotSide? = nil,
+                headline: String? = nil, line: String? = nil, clicks: [AgentShotClick] = [], lit: Bool = true,
+                textColorHex: String? = nil) {
+        self.source = source
+        self.atMS = atMS
+        self.lengthMS = lengthMS
+        self.focus = focus
+        self.side = side
+        self.headline = headline
+        self.line = line
+        self.clicks = clicks
+        self.lit = lit
+        self.textColorHex = textColorHex
+    }
+}
+
+/// One more call the shot makes through the tools' own door (words, the
+/// light, the pointer), in the shape an agent would send it.
+public struct AgentShotFollowUp: Hashable, Sendable {
+    public var tool: String
+    public var arguments: AgentJSON
+}
+
+/// What add_shot answers, and what is left for the app to land after it.
+public struct AgentShotFramed: Encodable, Hashable, Sendable {
+    public let picture: String
+    public let name: String
+    public let side: String
+    /// The box the screen settles in, before it is turned, in canvas points.
+    public let box: CGRect
+    public let fromSeconds: Double
+    public let toSeconds: Double
+    /// Where each press lands on the canvas, and when.
+    public let clicks: [Click]
+    public struct Click: Encodable, Hashable, Sendable {
+        public let seconds: Double
+        public let x: Double
+        public let y: Double
+    }
+}
+
+/// The plan of one shot: the numbers it is laid out by. Pure, so a test can
+/// read every one.
+public struct ShotLayout: Hashable, Sendable {
+    public var side: ShotSide
+    public var box: CGRect
+    /// The crop of the screenshot, in its pixels.
+    public var crop: CGRect
+    public var textOrigin: CGPoint
+    public var textWidth: CGFloat
+    public var textAlignment: String
+    public var headlineSize: CGFloat
+    public var lineSize: CGFloat
+    public var lineTop: CGFloat
+    /// How far forward the screen stands, settled.
+    public var depth: Double
+    public var cornerRadius: CGFloat
+
+    /// The turn it arrives with, the turn it settles to, and the one it has
+    /// drifted to by the end, about the upright (swing) and across (tip).
+    public var swing: (from: Double, settle: Double, end: Double) {
+        switch side {
+        case .right: (-30, -14, -9)
+        case .left: (30, 14, 9)
+        case .center: (0, 0, 0)
+        }
+    }
+    public var tip: (from: Double, settle: Double, end: Double) {
+        switch side {
+        case .right, .left: (8, 6, 5)
+        case .center: (26, 14, 10)
+        }
+    }
+    /// How far behind its settled depth it arrives from, and how far past it
+    /// the slow push has carried it by the end.
+    public static let arriveFrom: Double = -90
+    public static let pushBy: Double = 36
+    /// When the arrival has settled, from the shot's start.
+    public static func settleMS(lengthMS: Int) -> Int { min(1000, max(300, lengthMS * 3 / 10)) }
+
+    public static func == (a: ShotLayout, b: ShotLayout) -> Bool {
+        a.side == b.side && a.box == b.box && a.crop == b.crop && a.textOrigin == b.textOrigin
+            && a.textWidth == b.textWidth && a.textAlignment == b.textAlignment && a.headlineSize == b.headlineSize
+            && a.lineSize == b.lineSize && a.lineTop == b.lineTop && a.depth == b.depth && a.cornerRadius == b.cornerRadius
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(side)
+        hasher.combine(box.origin.x); hasher.combine(box.origin.y); hasher.combine(box.width); hasher.combine(box.height)
+    }
+
+    /// Lays a shot out on a canvas: the screen fitted beside its words, the
+    /// words' size and place, from the canvas alone so any frame size works.
+    public static func plan(canvas: CGSize, pictureSize: CGSize, focus: CGRect?, side: ShotSide,
+                            headline: String?, line: String?, lit: Bool) -> ShotLayout {
+        let w = canvas.width, h = canvas.height
+        let whole = CGRect(origin: .zero, size: pictureSize)
+        var crop = (focus ?? whole).standardized.intersection(whole)
+        if crop.isNull || crop.width < 1 || crop.height < 1 { crop = whole }
+        let hasWords = !(headline ?? "").isEmpty || !(line ?? "").isEmpty
+        // The room the screen may fill, and where its middle sits.
+        let room: CGSize
+        let middle: CGPoint
+        switch side {
+        case .right:
+            room = CGSize(width: w * (hasWords ? 0.56 : 0.78), height: h * 0.70)
+            middle = CGPoint(x: hasWords ? w * 0.655 : w * 0.5, y: h * 0.5)
+        case .left:
+            room = CGSize(width: w * (hasWords ? 0.56 : 0.78), height: h * 0.70)
+            middle = CGPoint(x: hasWords ? w * 0.345 : w * 0.5, y: h * 0.5)
+        case .center:
+            room = CGSize(width: w * 0.78, height: h * (hasWords ? 0.58 : 0.72))
+            middle = CGPoint(x: w * 0.5, y: hasWords ? h * 0.61 : h * 0.5)
+        }
+        let fit = min(room.width / crop.width, room.height / crop.height)
+        let size = CGSize(width: (crop.width * fit).rounded(), height: (crop.height * fit).rounded())
+        var box = CGRect(x: (middle.x - size.width / 2).rounded(), y: (middle.y - size.height / 2).rounded(),
+                         width: size.width, height: size.height)
+        // Turned and standing forward, its near edge is seen bigger than its
+        // box: shrink it about its middle until every pose it takes stays
+        // inside the frame, with a margin.
+        let depth: Double = lit ? 120 : 0
+        let sample = ShotLayout(side: side, box: box, crop: crop, textOrigin: .zero, textWidth: 0, textAlignment: "",
+                                headlineSize: 0, lineSize: 0, lineTop: 0, depth: depth, cornerRadius: 0)
+        let inside = CGRect(origin: .zero, size: canvas).insetBy(dx: min(w, h) * 0.04, dy: min(w, h) * 0.04)
+        for _ in 0..<4 {
+            let seen = sample.poses.compactMap { Self.seenBounds(of: box, turn: $0, canvas: canvas) }
+                .reduce(CGRect.null) { $0.union($1) }
+            guard !seen.isNull, !inside.contains(seen) else { break }
+            let mid = CGPoint(x: box.midX, y: box.midY)
+            let reach = max((mid.x - seen.minX) / max(1, mid.x - inside.minX), (seen.maxX - mid.x) / max(1, inside.maxX - mid.x),
+                            (mid.y - seen.minY) / max(1, mid.y - inside.minY), (seen.maxY - mid.y) / max(1, inside.maxY - mid.y))
+            guard reach > 1 else { break }
+            let k = 1 / reach
+            box = CGRect(x: (mid.x - box.width * k / 2).rounded(), y: (mid.y - box.height * k / 2).rounded(),
+                         width: (box.width * k).rounded(), height: (box.height * k).rounded())
+        }
+
+        let headlineSize = (h * 0.085).rounded()
+        let lineSize = (h * 0.032).rounded()
+        let textWidth: CGFloat, textX: CGFloat, alignment: String
+        switch side {
+        case .right: textWidth = w * 0.29; textX = w * 0.06; alignment = "left"
+        case .left: textWidth = w * 0.28; textX = w * 0.66; alignment = "left"
+        case .center: textWidth = w * 0.80; textX = w * 0.10; alignment = "center"
+        }
+        let headlineHeight = Self.height(of: headline, size: headlineSize, width: textWidth, leading: 1.0)
+        let gap = (headline ?? "").isEmpty || (line ?? "").isEmpty ? 0 : (headlineSize * 0.35).rounded()
+        let lineHeight = Self.height(of: line, size: lineSize, width: textWidth, leading: 1.25)
+        let total = headlineHeight + gap + lineHeight
+        let top: CGFloat = side == .center
+            ? max(h * 0.06, (box.minY - h * 0.04 - total).rounded())
+            : (h * 0.5 - total / 2).rounded()
+        return ShotLayout(side: side, box: box, crop: crop, textOrigin: CGPoint(x: textX.rounded(), y: top),
+                          textWidth: textWidth.rounded(), textAlignment: alignment, headlineSize: headlineSize,
+                          lineSize: lineSize, lineTop: top + headlineHeight + gap, depth: depth,
+                          cornerRadius: max(8, (min(box.width, box.height) * 0.022).rounded()))
+    }
+
+    /// The three turns the screen passes through: arriving, settled, and
+    /// pushed in at the end.
+    var poses: [LayerTurn3D] {
+        [LayerTurn3D(rotationX: tip.from, rotationY: swing.from, depth: depth + Self.arriveFrom),
+         LayerTurn3D(rotationX: tip.settle, rotationY: swing.settle, depth: depth),
+         LayerTurn3D(rotationX: tip.end, rotationY: swing.end, depth: depth + Self.pushBy)]
+    }
+
+    /// Where a box turned about its middle lands, seen by the standard camera.
+    static func seenBounds(of box: CGRect, turn: LayerTurn3D, canvas: CGSize) -> CGRect? {
+        let projection = Projection3D(camera: nil, canvas: canvas)
+        let affine = turn.affine(pivot: CGPoint(x: box.midX, y: box.midY))
+        let corners = [CGPoint(x: box.minX, y: box.minY), CGPoint(x: box.maxX, y: box.minY),
+                       CGPoint(x: box.minX, y: box.maxY), CGPoint(x: box.maxX, y: box.maxY)]
+            .compactMap { projection.project(affine.apply(Point3D(x: Double($0.x), y: Double($0.y), z: 0))) }
+        guard corners.count == 4 else { return nil }
+        return corners.reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
+    }
+
+    /// About how tall words set at `size` stand when wrapped at `width`: a
+    /// guess from their length, since the face is only measured in the app.
+    static func height(of words: String?, size: CGFloat, width: CGFloat, leading: CGFloat) -> CGFloat {
+        guard let words, !words.isEmpty else { return 0 }
+        var lines = 0
+        for part in words.split(separator: "\n", omittingEmptySubsequences: false) {
+            let across = CGFloat(max(1, part.count)) * size * 0.56
+            lines += max(1, Int((across / max(1, width)).rounded(.up)))
+        }
+        return (CGFloat(min(lines, 6)) * size * leading).rounded()
+    }
+
+    /// When each press lands: the ones given, else spread through the beat
+    /// once the screen has settled, at least half a second apart.
+    public static func clickTimes(_ clicks: [AgentShotClick], atMS start: Int, lengthMS: Int) -> [Int] {
+        guard !clicks.isEmpty else { return [] }
+        let first = start + min(lengthMS / 2, settleMS(lengthMS: lengthMS) + 300)
+        let last = start + max(lengthMS - 700, lengthMS / 2)
+        let step = clicks.count > 1 ? max(500, (last - first) / (clicks.count - 1)) : 0
+        return clicks.enumerated().map { index, click in click.atMS ?? first + index * step }
+    }
+}
+
+extension PhotonzDocument {
+
+    /// How many shots this video already has: the side of the next one
+    /// takes turns from there.
+    public var shotCount: Int {
+        allLayers.filter { $0.name.hasPrefix("Shot ") && $0.supportsContentCrop }.count
+    }
+
+    /// Frames a picture already on a video as a shot (`AgentShot`): its crop,
+    /// box, corners, its turn and depth keyed so it arrives and settles, and
+    /// answers the calls left for the words, the light and the pointer.
+    /// Nothing changes where it is refused.
+    public mutating func agentFrameShot(_ call: AgentShot, picture id: UUID)
+        -> Result<(framed: AgentShotFramed, followUps: [AgentShotFollowUp]), AgentToolError> {
+        func fail(_ words: String) -> Result<(framed: AgentShotFramed, followUps: [AgentShotFollowUp]), AgentToolError> {
+            .failure(AgentToolError("add_shot: \(words)"))
+        }
+        guard hasTime else { return fail("a shot plays in time, so it goes on a video (new_video).") }
+        guard call.lengthMS >= 500 else { return fail("a shot lasts at least 0.5 s.") }
+        guard let layer = layer(id: id), case .image(let ref) = layer.content else {
+            return fail("the screenshot did not land as a picture.")
+        }
+        let pixels = ref.pixelSize
+        if let focus = call.focus {
+            let whole = CGRect(origin: .zero, size: pixels)
+            guard focus.width >= 8, focus.height >= 8, focus.standardized.intersects(whole) else {
+                return fail("focus is a box inside the screenshot, in its pixels (it is \(Int(pixels.width)) by \(Int(pixels.height))).")
+            }
+        }
+        for click in call.clicks where click.x < 0 || click.y < 0 || click.x > pixels.width || click.y > pixels.height {
+            return fail("a click at \(Int(click.x)), \(Int(click.y)) is outside the screenshot (\(Int(pixels.width)) by \(Int(pixels.height))).")
+        }
+        let number = shotCount + (layer.name.hasPrefix("Shot ") ? 0 : 1)
+        let side = call.side ?? (number % 2 == 1 ? .right : .left)
+        let plan = ShotLayout.plan(canvas: canvasSize, pictureSize: pixels, focus: call.focus, side: side,
+                                   headline: call.headline, line: call.line, lit: call.lit)
+        let start = call.atMS, end = call.atMS + call.lengthMS
+        let settle = start + ShotLayout.settleMS(lengthMS: call.lengthMS)
+        let words = [call.headline, call.line].compactMap { $0 }.first { !$0.isEmpty }
+        let name = "Shot \(number)" + (words.map { ": " + $0.replacingOccurrences(of: "\n", with: " ") } ?? "")
+
+        var changed = self
+        changed.updateLayer(id: id) { edited in
+            edited.name = name
+            edited.crop = plan.crop
+            edited.frame = plan.box
+            edited.style.cornerRadius = plan.cornerRadius
+            if !call.lit {
+                edited.style.shadows = [ShadowStyle(radius: 48, offset: CGSize(width: 0, height: 28),
+                                                    colorHex: "#000000", opacity: 0.45)]
+            }
+            edited.turn3D = LayerTurn3D(rotationX: plan.tip.from, rotationY: plan.swing.from,
+                                        depth: plan.depth + ShotLayout.arriveFrom)
+        }
+        let id8 = id.uuidString
+        let keyed: [(MotionProperty, [AgentKey])] = [
+            (.rotationY, [AgentKey(atMS: start, value: .number(plan.swing.from), curve: .easeOutExpo),
+                          AgentKey(atMS: settle, value: .number(plan.swing.settle), curve: .easeInOut),
+                          AgentKey(atMS: end, value: .number(plan.swing.end))]),
+            (.rotationX, [AgentKey(atMS: start, value: .number(plan.tip.from), curve: .easeOutExpo),
+                          AgentKey(atMS: settle, value: .number(plan.tip.settle), curve: .easeInOut),
+                          AgentKey(atMS: end, value: .number(plan.tip.end))]),
+            (.depth, [AgentKey(atMS: start, value: .number(plan.depth + ShotLayout.arriveFrom), curve: .easeOutExpo),
+                      AgentKey(atMS: settle, value: .number(plan.depth), curve: .easeInOut),
+                      AgentKey(atMS: end, value: .number(plan.depth + ShotLayout.pushBy))]),
+        ]
+        for (property, keys) in keyed {
+            if case .failure(let refused) = changed.agentSetKeys(AgentSetKeys(layer: id8, property: property, keys: keys)) {
+                return fail(refused.message.replacingOccurrences(of: "set_keys: ", with: ""))
+            }
+        }
+
+        // Where each press lands: the spot in the screenshot, on the box,
+        // turned and pushed as the keys have it then, seen by the camera, and
+        // handed to a pointer that stands just in front of the screen.
+        let times = ShotLayout.clickTimes(call.clicks, atMS: start, lengthMS: call.lengthMS)
+        let projection = changed.projection
+        let pointerDepth = plan.depth + ShotLayout.pushBy + 6
+        var landed: [AgentShotFramed.Click] = []
+        for (click, ms) in zip(call.clicks, times) {
+            // The layer as the keys have it at that moment, read the way the
+            // renderer reads it, so the press follows the curve it is drawn on.
+            guard let posed = changed.drawn(atTimeMS: ms).layers.first(where: { $0.id == id }) else { continue }
+            let box = posed.frame.standardized
+            let onBox = CGPoint(x: box.minX + (click.x - plan.crop.minX) / plan.crop.width * box.width,
+                                y: box.minY + (click.y - plan.crop.minY) / plan.crop.height * box.height)
+            let point = Point3D(x: Double(onBox.x), y: Double(onBox.y), z: 0)
+            guard let seen = projection.project(posed.spaceAffine()?.apply(point) ?? point) else { continue }
+            // The pointer's own depth is seen bigger too: give it the spot
+            // that lands there once the camera has seen it.
+            let pointerScale = projection.eyeDistance.isFinite
+                ? projection.eyeDistance / (projection.eyeDistance - pointerDepth) : 1
+            let c = projection.centre
+            landed.append(AgentShotFramed.Click(seconds: Double(ms) / 1000,
+                                                x: Double(c.x) + (Double(seen.x) - Double(c.x)) / pointerScale,
+                                                y: Double(c.y) + (Double(seen.y) - Double(c.y)) / pointerScale))
+        }
+
+        var followUps: [AgentShotFollowUp] = []
+        let ink = call.textColorHex ?? "#FFFFFF"
+        if let headline = call.headline, !headline.isEmpty {
+            followUps.append(AgentShotFollowUp(tool: "add_text", arguments: .object([
+                "text": .string(headline), "x": .number(Double(plan.textOrigin.x)), "y": .number(Double(plan.textOrigin.y)),
+                "width": .number(Double(plan.textWidth)), "alignment": .string(plan.textAlignment),
+                "fontSize": .number(Double(plan.headlineSize)), "weight": .string("heavy"),
+                "tracking": .number(-0.02), "lineHeight": .number(0.95), "color": .string(ink), "shadow": .bool(false),
+                "seconds": .number(Double(start + 150) / 1000), "lengthSeconds": .number(Double(call.lengthMS - 150) / 1000),
+                "reveal": .object(["style": .string("maskReveal"), "unit": .string("word")]),
+                "name": .string("Shot \(number) headline"),
+            ])))
+        }
+        if let line = call.line, !line.isEmpty {
+            followUps.append(AgentShotFollowUp(tool: "add_text", arguments: .object([
+                "text": .string(line), "x": .number(Double(plan.textOrigin.x)), "y": .number(Double(plan.lineTop)),
+                "width": .number(Double(plan.textWidth)), "alignment": .string(plan.textAlignment),
+                "fontSize": .number(Double(plan.lineSize)), "weight": .string("regular"),
+                "color": .string(call.textColorHex == nil ? "#C9CDD8" : ink), "shadow": .bool(false),
+                "seconds": .number(Double(start + 450) / 1000), "lengthSeconds": .number(Double(call.lengthMS - 450) / 1000),
+                "reveal": .object(["style": .string("riseAndFade"), "unit": .string("line")]),
+                "name": .string("Shot \(number) line"),
+            ])))
+        }
+        if call.lit, light == nil {
+            followUps.append(AgentShotFollowUp(tool: "set_light", arguments: .object([
+                "on": .bool(true), "angle": .number(128), "altitude": .number(50), "softness": .number(0.5),
+                "strength": .number(0.85), "shadowColor": .string("#05060F"), "haze": .number(0.2),
+                "bounce": .number(0.3),
+            ])))
+        }
+        if !landed.isEmpty {
+            var pointer: [String: AgentJSON] = [
+                "clicks": .array(landed.map { .object(["seconds": .number($0.seconds), "x": .number($0.x), "y": .number($0.y)]) }),
+            ]
+            if let there = pointerLayers.last { pointer["layer"] = .string(there.id.uuidString) }
+            followUps.append(AgentShotFollowUp(tool: "add_pointer", arguments: .object(pointer)))
+        }
+        self = changed
+        return .success((AgentShotFramed(picture: id8, name: name, side: side.rawValue, box: plan.box,
+                                         fromSeconds: Double(start) / 1000, toSeconds: Double(end) / 1000,
+                                         clicks: landed), followUps))
+    }
+}
+
+extension AgentTools {
+
+    static let shotTools: [AgentTool] = [
+        AgentTool(
+            name: "add_shot",
+            description: "One beat of a demo or sizzle reel from a screenshot, in one call: the part of it that matters (focus) stands on a lit set, turned toward the frame's middle, and settles as the beat plays; the headline and line are set big beside it; the pointer presses each click, given in the screenshot's own pixels. Shots take turns right and left. Ordinary layers and keys. One undo step.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "path": ["type": "string", "description": "The screenshot: an absolute path to a PNG, JPEG or HEIC."],
+                "historyIndex": ["type": "integer", "minimum": 0, "description": "Or the screenshot by its place in list_history."],
+                "seconds": ["type": "number", "minimum": 0, "description": "When the beat starts, on the video's clock."],
+                "lengthSeconds": ["type": "number", "minimum": .number(0.5), "description": "How long the beat lasts."],
+                "focus": ["type": "object", "description": "The part of the screenshot the beat is about, in its own pixels (a panel, a dialog, a sidebar). The whole screenshot when left out; a full-screen capture reads far better cropped to one feature.",
+                          "properties": ["x": ["type": "number"], "y": ["type": "number"],
+                                         "width": ["type": "number"], "height": ["type": "number"]],
+                          "required": ["x", "y", "width", "height"], "additionalProperties": false],
+                "side": ["type": "string", "enum": .array(ShotSide.allCases.map { .string($0.rawValue) }),
+                         "description": "Where the screen stands; the words take the other side (above it for center). Takes turns right and left when left out."],
+                "headline": ["type": "string", "description": "Four words or so, set big and heavy. Leave out for a beat with no words."],
+                "line": ["type": "string", "description": "One short line under the headline."],
+                "clicks": ["type": "array", "description": "Presses the pointer makes, each a spot in the screenshot's own pixels, with seconds on the video's clock or left out to spread them through the beat.",
+                           "items": ["type": "object", "properties": ["x": ["type": "number"], "y": ["type": "number"],
+                                                                      "seconds": ["type": "number", "minimum": 0]],
+                                     "required": ["x", "y"], "additionalProperties": false]],
+                "lit": ["type": "boolean", "description": "false: no scene light, a soft drop shadow instead. The first lit shot switches the light on."],
+                "textColor": ["type": "string", "description": "#RRGGBB for the words. White when left out, for a dark backdrop."],
+            ], required: ["seconds", "lengthSeconds"])),
+    ]
+
+    static let shotToolNames: Set<String> = Set(shotTools.map(\.name))
+
+    static func shotRequest(_ name: String, _ args: [String: AgentJSON],
+                            document: String?) -> Result<AgentRequest, AgentToolError> {
+        func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
+        let source: AgentClipSource
+        switch (args["path"]?.stringValue, args["historyIndex"]?.intValue) {
+        case (let path?, nil): source = .path(path)
+        case (nil, let index?): source = .history(index: index)
+        case (nil, nil): return fail("give the screenshot's path or its historyIndex.")
+        default: return fail("give a path or a historyIndex, not both.")
+        }
+        guard let seconds = args["seconds"]?.doubleValue, seconds >= 0 else { return fail("say when it starts, in seconds.") }
+        guard let length = args["lengthSeconds"]?.doubleValue, length >= 0.5 else {
+            return fail("lengthSeconds is how long the beat lasts, 0.5 or more.")
+        }
+        var focus: CGRect?
+        if let box = args["focus"] {
+            guard let x = box["x"]?.doubleValue, let y = box["y"]?.doubleValue,
+                  let w = box["width"]?.doubleValue, let h = box["height"]?.doubleValue, w > 0, h > 0 else {
+                return fail("focus is x, y, width and height in the screenshot's pixels.")
+            }
+            focus = CGRect(x: x, y: y, width: w, height: h)
+        }
+        var side: ShotSide?
+        if let word = args["side"]?.stringValue {
+            guard let named = ShotSide(rawValue: word) else { return fail("side is left, right or center.") }
+            side = named
+        }
+        var clicks: [AgentShotClick] = []
+        for item in args["clicks"]?.arrayValue ?? [] {
+            guard let x = item["x"]?.doubleValue, let y = item["y"]?.doubleValue else {
+                return fail("each click is an x and y in the screenshot's pixels.")
+            }
+            let at = item["seconds"]?.doubleValue
+            if let at, at < seconds || at > seconds + length {
+                return fail("a click at \(at) s is outside the beat (\(seconds) to \(seconds + length) s).")
+            }
+            clicks.append(AgentShotClick(x: x, y: y, atMS: at.map { Int(($0 * 1000).rounded()) }))
+        }
+        return .success(.addShot(document: document, call: AgentShot(
+            source: source, atMS: Int((seconds * 1000).rounded()), lengthMS: Int((length * 1000).rounded()),
+            focus: focus, side: side, headline: args["headline"]?.stringValue, line: args["line"]?.stringValue,
+            clicks: clicks, lit: args["lit"]?.boolValue ?? true, textColorHex: args["textColor"]?.stringValue)))
+    }
+}

@@ -1,7 +1,8 @@
 # The 3D web page kit: a fallback
 
-Build a reel in Photonz itself (`recipes/reels.md`). This kit is for one case
-only: a motion none of Photonz's tools can make. Before you use it, say which
+Build a reel in Photonz itself (`recipes/reels.md`, "The quick path": one
+`add_shot` a feature). This kit is for one case only: a motion none of
+Photonz's tools can make. Before you use it, say which
 motion that is, and build everything else in Photonz. It costs far more calls
 and tokens than the native path and its result is harder to change.
 

@@ -1,0 +1,27 @@
+{
+  "id": "an-agent-call-with-no-document-named-lands-in-th",
+  "title": "An agent call with no document named lands in the document the agent last made, not whatever window is in front",
+  "goal": "When an agent leaves out which document a call is for, Photonz uses the window in front. If the person, or a second agent, has brought another window forward meanwhile, the agent's edits land in that window instead of its own. Calls with no document named should go to the document that agent session made or opened last.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 355,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T18:42:12.790Z",
+  "updated": "2026-12-07T18:42:12.793Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-07 in the reel-cost eval (task a-sizzle-reel-made-in-photonz-itself-not-as-an-h): two claude -p sessions on the probe at once (Scripts/sizzle-cost-eval.sh). The Photonz session ran new_video (d1), then four add_shot calls with no document; the Ghoztty session's new_video had brought d3 forward, so the four shots landed in d3, and the agent said so in its final words, deleted them by hand and rebuilt in d1. Transcript: ~/Library/Caches/photonz-sizzle-eval/2026-12-07-after/photonz-native/transcript.jsonl (add_shot doc= undefined, then list_documents shows d3 front). Sources/Photonz/Agent/AgentDocuments.swift editor(nil) returns open.first. A fix could have the MCP bridge (Sources/PhotonzMCP) remember the id new_video/new_picture/open_document answered for its connection and fill document when a call leaves it out. Mitigated in the skill (SKILL.md, the person may be working: pass document on every call) and add_shot pins all its parts to one document.",
+  "acceptance": [
+    "Two agent sessions on one Photonz, each making its own video and then calling add_shot or add_text with no document: every layer lands in that session's own video (a drill shows it)",
+    "A person bringing their own window to the front while an agent works gets no layers from the agent in it",
+    "A session that has made or opened nothing still gets the front window, as today"
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T18:42:12.792Z",
+      "note": "created (manual)"
+    }
+  ]
+}
