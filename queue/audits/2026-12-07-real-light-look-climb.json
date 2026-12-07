@@ -1,0 +1,30 @@
+{
+  "feature": "Real light: dust, haze and exposure that read more like a photograph",
+  "epic": "",
+  "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+  "summary": "A picture under a real light now has faint dust with a few glinting specks instead of a field of bright dots, soft shadow edges that ramp instead of speckling, and a satin floor instead of a mirror. Main's red CI (meshes missing on GitHub's virtual graphics chip) is fixed too.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Pictures from real-light-walk (8 real window captures, screen unlocked). Reels rendered by the light renderer's test scenes at reel quality. The blind ranking: a fresh agent scored seven unlabelled frames, three times, reshuffled each time; prompt in this task's log.",
+  "switched": {},
+  "try": [
+    { "do": "Open any picture with a few layers in Photonz Dev and turn on Light in the Light section.", "shot": "2026-12-07-real-light-doc-2-spot-sc.png" },
+    { "do": "Set Kind to Spot and raise Dust: the specks are faint and only a few glint, and only inside the beam." },
+    { "do": "Set Kind to Window: the room fills with soft light and the shadows' edges are smooth ramps.", "shot": "2026-12-07-real-light-doc-7-window-sc.png" },
+    { "do": "Set Kind to Bulb and drag Angle: the shadows swing with the bulb.", "shot": "2026-12-07-real-light-doc-5-bulb-sc.png" },
+    { "do": "Watch the sun-through-a-window reel on the Reels page: the bench and the wall pick up the shaft as the sun moves.", "shot": "2026-12-07-real-light-window-sun-sheet.png" },
+    { "do": "Compare the dust close up, before and after.", "shot": "2026-12-07-real-light-dust-after.png" }
+  ],
+  "evaluate": [
+    "Does the dust now read as dust in the air rather than dots pasted on top?",
+    "Under Window, is the room too bright and foggy for your taste, or about right?",
+    "Is the floor's reflection in the reels glossy enough, now that it is no longer a mirror?",
+    "Would you rather the spotlight reel be set in a room with walls you can see, even if it changes the measured test scene?"
+  ],
+  "rough": [
+    "The look bar is NOT met. Three blind rounds, seven frames each: the photographs scored 10 and 9 every time; today's window frame 5, 5, 4; today's spotlight frame 3, 4, 3; yesterday's window 4, 4, 3; yesterday's spotlight 2, 3, 2; the old screen-space shafts 1, 2, 1. Better than yesterday by about a point, far from the photographs. The task stays open.",
+    "What the judges named every round, the climb for next time: the spotlight hangs in a black void with no room; dust still reads as too uniform in the window frame; the window panes are flat blue with no blown-out daylight outside; dark areas still carry some grain.",
+    "The spotlight test scene keeps its low camera: raising it put the lit floor pool behind the haze point that bar (b) measures, so the floor pool is still a thin sliver.",
+    "The Window kind on the canvas still shows a grainy square near the top right where the window light's face is (noted in an earlier slice; this task covers it).",
+    "Glass (bending what is behind it, caustic patches) is not built yet; it is still an open item on this task.",
+    "No mock covers this surface; the Light section's rows are unchanged from the earlier slice."
+  ]
+}

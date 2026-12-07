@@ -161,6 +161,35 @@ struct LitSceneTests {
                 "more dust is more motes")
     }
 
+    /// Real dust in a beam is mostly faint specks with a few bright glints,
+    /// not a field of equally bright dots (the blind look ranking of
+    /// 2026-12-06 read ours as "pasted dots"): the brightest twentieth of the
+    /// motes shine many times brighter than the middle one.
+    @Test func mostMotesAreFaintAndAFewGlint() {
+        let air = LitAir(density: 0.3, dust: 1)
+        let box = LitBounds(min: Vec3(-3, 0, -3), max: Vec3(3, 3, 3))
+        let sheens = air.motes(in: box, atSeconds: 2).map(\.sheen).sorted()
+        #expect(sheens.count > 200)
+        let median = sheens[sheens.count / 2]
+        let top = sheens[sheens.count * 19 / 20]
+        #expect(median < 0.2, "the middle mote is faint: \(median)")
+        #expect(top > median * 5, "the brightest glint well above the middle: \(top) vs \(median)")
+        #expect(sheens.allSatisfy { $0 >= 0 && $0 <= 1 })
+    }
+
+    /// A flake tumbles as it drifts, so it flashes and fades: the same mote
+    /// shines differently a second later, and the dust as a whole does not.
+    @Test func aMoteGlintsAsItTumbles() {
+        let air = LitAir(density: 0.3, dust: 1)
+        let box = LitBounds(min: Vec3(-3, 0, -3), max: Vec3(3, 3, 3))
+        let a = air.motes(in: box, atSeconds: 2), b = air.motes(in: box, atSeconds: 3)
+        let changed = zip(a, b).filter { abs($0.sheen - $1.sheen) > 0.05 }.count
+        #expect(changed > a.count / 4, "\(changed) of \(a.count) motes changed their shine")
+        let meanA = a.map(\.sheen).reduce(0, +) / Double(a.count)
+        let meanB = b.map(\.sheen).reduce(0, +) / Double(b.count)
+        #expect(abs(meanA - meanB) < meanA * 0.25, "the dust overall keeps its shine: \(meanA) vs \(meanB)")
+    }
+
     // MARK: A scene on disk
 
     @Test func aSceneRoundTripsThroughJSON() throws {

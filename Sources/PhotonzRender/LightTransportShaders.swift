@@ -120,9 +120,11 @@ inline float vnoise(float3 x) {
 inline float airDensity(float3 p, constant Uniforms &u) {
     float d = u.air.x;
     if (u.air.z <= 0) return d;
-    float3 q = p * 1.3 + float3(0.07, 0.025, 0.04) * u.air.w;
-    float n = vnoise(q) * 0.65 + vnoise(q * 2.7 + 11.0) * 0.35;
-    return d * max(0.0, 1.0 + u.air.z * (n - 0.5) * 2.2);
+    // Haze drifts in slow billows with finer curls through them: three
+    // octaves, pushed apart so a beam has thick and thin parts.
+    float3 q = p * 1.1 + float3(0.07, 0.025, 0.04) * u.air.w;
+    float n = vnoise(q) * 0.55 + vnoise(q * 2.3 + 11.0) * 0.3 + vnoise(q * 5.1 + 23.0) * 0.15;
+    return d * max(0.0, 1.0 + u.air.z * (n - 0.5) * 3.0);
 }
 
 // MARK: Frames
@@ -416,7 +418,7 @@ inline float G_Smith(float nv, float nl, float a) {
     return (nv / (nv * (1 - k) + k)) * (nl / (nl * (1 - k) + k));
 }
 inline float3 F_Schlick(float3 f0, float vh) { return f0 + (1 - f0) * pow(1 - vh, 5.0); }
-constant float COAT_ROUGH = 0.045;
+constant float COAT_ROUGH = 0.075;
 
 struct Surface { float3 base; float rough; float metal; float coat; float trans; };
 
@@ -481,9 +483,14 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
 
 // MARK: The air
 
-inline float phaseHG(float c, float g) {
+inline float phaseHG1(float c, float g) {
     float g2 = g * g;
     return (1 - g2) / (4 * PI * pow(max(1 + g2 - 2 * g * c, 1e-4), 1.5));
+}
+/// Dust and smoke scatter mostly forward with a weaker lobe back toward
+/// the light, so a beam seen from the side or behind still glows.
+inline float phaseHG(float c, float g) {
+    return mix(phaseHG1(c, g), phaseHG1(c, -0.3), 0.22);
 }
 
 /// The light the haze sends toward the eye along a ray segment, and how much
@@ -616,7 +623,15 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 ? marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields MESH_ARGS)
                 : float3(0);
             float3 add = haze + (sharp ? seenLights(o, d, tEnd, u, lights) : float3(0));
-            if (bounce > 0) { float m = max(add.r, max(add.g, add.b)); if (m > clampMax) add *= clampMax / m; }
+            if (bounce > 0) {
+                float m = max(add.r, max(add.g, add.b));
+                if (m > clampMax) { add *= clampMax / m; haze *= clampMax / m; }
+                // Haze seen in a reflection is soft by nature and grainy by
+                // sampling: it goes with the smoothed light, while the
+                // reflected lights themselves stay sharp.
+                Lb += T * haze;
+                add -= haze;
+            }
             if (soft) Lb += T * add; else L += T * add;
             T *= airT;
             if (h.id == -1) { if (soft) Lb += T * u.background.rgb; else L += T * u.background.rgb; break; }
@@ -673,7 +688,15 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float3 direct = float3(0);
             for (uint li = 0; li < u.counts.y; li++) {
                 constant Light &l = lights[li];
-                LightSample ls = sampleLight(l, p, rnd2(rng), far);
+                // Where the eye first lands, the samples on a light are spread
+                // evenly over it from one sample to the next (a shifted
+                // low-discrepancy sequence), so a soft shadow's edge is a
+                // smooth ramp rather than speckle.
+                float2 lr = bounce == 0
+                    ? fract(float2(ign(float2(gid)), ign(float2(gid.yx) + 31.7)) + float(sIdx + u.extra.y + li * 7u)
+                            * float2(0.7548776662, 0.5698402910))
+                    : rnd2(rng);
+                LightSample ls = sampleLight(l, p, lr, far);
                 if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
                 float nl = dot(n, ls.wi);
                 if (nl <= 0) continue;
@@ -754,21 +777,24 @@ kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
         LightSample s = sampleLight(l, p, float2(0.5, 0.5), u.background.w);
         if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
         float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields MESH_ARGS);
-        c += s.li * vis * (0.35 + 2.5 * phaseHG(dot(s.wi, view), u.air.y));
+        // A speck shows mostly when the light behind it scatters toward the
+        // eye: dust is brightest looking into the beam, faint across it.
+        c += s.li * vis * (0.1 + 3.2 * phaseHG(dot(s.wi, view), max(u.air.y, 0.6)));
     }
     c *= motes[id].info.x;
     if (max(c.r, max(c.g, c.b)) < 0.02) return;
     float H = float(u.counts.w), W = float(u.counts.z);
     float core = motes[id].pos.w / (depth * th) * (H * 0.5);
     float coc = u.camU.w * abs(depth - u.camR.w) / max(depth, 0.05);
-    float radius = min(sqrt(core * core + coc * coc + 0.36), H * 0.018);
+    // Never a hard one-pixel dot: a speck is at least a soft blur.
+    float radius = min(sqrt(core * core + coc * coc + 1.4), H * 0.018);
     // A mote's light spreads over its blur: the same total, thinner.
     float spread = (max(core, 0.6) * max(core, 0.6)) / (radius * radius);
     uint slot = atomic_fetch_add_explicit(litCount, 1u, memory_order_relaxed);
     if (slot >= u.extra.x) return;
     MoteOut m;
     m.screen = float4((nx + 1) * 0.5 * W, (1 - ny) * 0.5 * H, radius, depth);
-    m.color = float4(c * spread * 1.6, 0);
+    m.color = float4(c * spread * 1.1, 0);
     lit[slot] = m;
 }
 
@@ -919,8 +945,10 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
         if (abs(dv.x) > rr || abs(dv.y) > rr) continue;
         if (s.w > depth + 0.01) continue;
         float dist = length(dv);
-        float w = s.z < 1.6 ? exp(-dist * dist / (2 * max(s.z * s.z * 0.45, 0.25)))
-                            : smoothstep(s.z + 0.8, s.z - 0.8, dist) * (0.75 + 0.25 * smoothstep(s.z * 0.4, s.z, dist));
+        // A speck is a soft blur; only a big out-of-focus one near the lens
+        // opens into a disc, and that disc has a soft edge, not a rim.
+        float w = s.z < 3.0 ? exp(-dist * dist / (2 * max(s.z * s.z * 0.3, 0.3)))
+                            : smoothstep(s.z + 1.5, s.z - 1.5, dist) * 0.85;
         c += motes[i].color.rgb * w;
     }
     c *= u.lens.z;

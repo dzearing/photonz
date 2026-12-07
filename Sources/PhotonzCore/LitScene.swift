@@ -462,8 +462,16 @@ public struct LitAir: Hashable, Codable, Sendable {
             let base = Vec3(rng.unit(), rng.unit(), rng.unit())
             let phase = Vec3(rng.unit(), rng.unit(), rng.unit()) * (2 * .pi)
             let rate = Vec3(0.08 + 0.12 * rng.unit(), 0.05 + 0.08 * rng.unit(), 0.08 + 0.12 * rng.unit())
-            let radius = 0.0015 + 0.0035 * rng.unit() * rng.unit()
-            let sheen = 0.35 + 0.65 * rng.unit()
+            // Sizes and shine heavy-tailed: most specks are small and faint,
+            // a few are big flakes that catch the light.
+            let big = rng.unit()
+            let radius = 0.0012 + 0.004 * big * big * big
+            let shine = rng.unit()
+            let flake = 0.05 + 0.95 * shine * shine * shine * shine
+            // A flake tumbles as it drifts, flashing when it faces the light.
+            let spin = 0.6 + 1.8 * rng.unit(), spinPhase = rng.unit() * 2 * .pi
+            let face = 0.5 + 0.5 * sin(spin * t + spinPhase)
+            let sheen = min(1, flake * (0.25 + 1.1 * face * face * face))
             let shrink = Vec3(max(size.x - 2 * wander, 0), max(size.y - 2 * wander, 0),
                               max(size.z - 2 * wander, 0))
             let start = bounds.min + Vec3(min(wander, size.x / 2), min(wander, size.y / 2), min(wander, size.z / 2))

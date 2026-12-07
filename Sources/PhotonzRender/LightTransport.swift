@@ -789,7 +789,7 @@ public final class LightTransport {
             camPos: Self.v4(cam.position, tanHalf),
             camF: Self.v4(f, Double(W) / Double(H)),
             camR: Self.v4(r, focus),
-            camU: Self.v4(u, Double(H) * 0.007),
+            camU: Self.v4(u, Double(H) * 0.012),
             air: SIMD4(Float(max(air.density, 0)), Float(min(max(air.forwardScatter, -0.95), 0.95)),
                        Float(min(max(air.wisps, 0), 1)), Float(scene.seconds)),
             airColor: { let c = Self.linear(air.rgb); return SIMD4(c.x, c.y, c.z, Float(max(scene.ambient, 0))) }(),

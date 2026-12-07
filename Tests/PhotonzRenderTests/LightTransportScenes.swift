@@ -7,9 +7,9 @@ import PhotonzCore
 /// words like any scene a person would make: nothing here is drawn by hand.
 enum LitStudio {
 
-    static let floorDark = LitMaterial(colorHex: "#5E554D", roughness: 0.16, metalness: 0, clearcoat: 0.9)
+    static let floorDark = LitMaterial(colorHex: "#8C8276", roughness: 0.3, metalness: 0, clearcoat: 0.45)
     static let floorMatte = LitMaterial(colorHex: "#5E554D", roughness: 1, metalness: 0, clearcoat: 0)
-    static let wall = LitMaterial(colorHex: "#3B3530", roughness: 0.92)
+    static let wall = LitMaterial(colorHex: "#6A6058", roughness: 0.92)
     static let card = LitMaterial(colorHex: "#D8D2C8", roughness: 0.42, clearcoat: 0.25)
 
     /// A room: a floor and a back wall, a left wall, and a ceiling, closed
@@ -66,7 +66,7 @@ enum LitStudio {
         LitScene(camera: camera, lights: [light],
                  solids: room(floor: floor) + (withCards ? cards() : []),
                  air: LitAir(density: density, forwardScatter: 0.45, colorHex: "#FFFFFF", dust: dust, wisps: 0.35),
-                 lens: LitLens(bloom: 0.35, flare: 0.5, exposure: 0),
+                 lens: LitLens(bloom: 0.35, flare: 0.5, exposure: 1.6),
                  ambient: 0.004, seconds: seconds)
     }
 
@@ -119,7 +119,7 @@ enum LitStudio {
         let wallMat = LitMaterial(colorHex: "#CFC6BA", roughness: 0.9)
         let winMin = (y: 1.0, z: -2.2), winMax = (y: 3.0, z: 0.6)
         var solids: [LitSolid] = [
-            .box(size: Vec3(12, 0.1, 14), at: Vec3(3.4, -0.05, 2.5), material: LitMaterial(colorHex: "#6B5848", roughness: 0.35, clearcoat: 0.6), name: "Floor"),
+            .box(size: Vec3(12, 0.1, 14), at: Vec3(3.4, -0.05, 2.5), material: LitMaterial(colorHex: "#6B5848", roughness: 0.55, clearcoat: 0.15), name: "Floor"),
             .box(size: Vec3(12, 6, 0.1), at: Vec3(1, 3, -3.6), material: wallMat, name: "Back wall"),
             // Wall round the window: below, above, behind and in front.
             .box(size: Vec3(t, winMin.y, 14), at: Vec3(wallX, winMin.y / 2, 2.5), material: wallMat, name: "Sill"),
@@ -134,6 +134,11 @@ enum LitStudio {
             // Ceiling, so the room is dark but for the window.
             .box(size: Vec3(12, 0.1, 14), at: Vec3(3.4, 4.2, 2.5), material: wallMat, name: "Ceiling"),
         ]
+        // A low bench under it, in the sun's path, so the light has
+        // something in the room to land on and throw a shadow from.
+        solids.append(.box(size: Vec3(1.9, 0.42, 0.55), at: Vec3(1.2, 0.21, -2.9), bevel: 0.02,
+                           material: LitMaterial(colorHex: "#8A6A4E", roughness: 0.5, clearcoat: 0.2),
+                           name: "Bench"))
         // The screenshot, as a slab leaning on the back wall like a print.
         solids.append(.box(size: Vec3(2.9, 1.853, 0.05), at: Vec3(0.9, 1.45, -3.5), bevel: 0.012,
                            material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.3, clearcoat: 0.7),
@@ -144,7 +149,7 @@ enum LitStudio {
             solids: solids,
             air: LitAir(density: 0.38, forwardScatter: 0.55, colorHex: "#FFFFFF", dust: 0.35, wisps: 0.5,
                        room: LitBounds(min: Vec3(wallX + t / 2, 0, -3.5), max: Vec3(9.4, 4.15, 9.4))),
-            lens: LitLens(bloom: 0.3, flare: 0.25, exposure: 0.35),
-            backgroundHex: "#BFD8FF", backgroundIntensity: 0.9, ambient: 0.015, seconds: seconds)
+            lens: LitLens(bloom: 0.3, flare: 0.25, exposure: 1.4),
+            backgroundHex: "#BFD8FF", backgroundIntensity: 0.9, ambient: 0.035, seconds: seconds)
     }
 }

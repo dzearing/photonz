@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-07-real-light-a-bulb-past-a-bevelled-gold-word-look-climb-2026-.mp4",
+    "title": "Real light: a bulb past a bevelled gold word (look climb 2026-12-07)",
+    "added": "2026-12-07T10:03:19.608Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main after 1e65fd649, light renderer test scenes",
+    "kind": "after",
+    "notes": "Gold bevels gleam in turn; the air reads milky when the bulb is in view"
+  },
+  {
+    "file": "2026-12-07-real-light-sun-through-a-window-onto-the-rebuilt-app-look-cl.mp4",
+    "title": "Real light: sun through a window onto the rebuilt app (look climb 2026-12-07)",
+    "added": "2026-12-07T10:03:19.553Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main after 1e65fd649, light renderer test scenes",
+    "kind": "after",
+    "notes": "Bounce fill in the room, smooth patch edges, satin floor, a bench catching the shaft (blind score 4-5 against photos 9-10)"
+  },
+  {
+    "file": "2026-12-07-real-light-spotlight-sweeping-across-three-cards-through-dus.mp4",
+    "title": "Real light: spotlight sweeping across three cards through dust (look climb 2026-12-07)",
+    "added": "2026-12-07T10:03:19.498Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main after 1e65fd649, light renderer test scenes",
+    "kind": "after",
+    "notes": "Dust is faint specks with a few glints now; the room is still a dark void (blind score 3-4 against photos 9-10)"
+  },
+  {
     "file": "2026-12-07-lift-out-exploded-three-parts-of-the-app-lift-at-their-own-d.mp4",
     "title": "Lift Out, exploded: three parts of the app lift at their own depths",
     "added": "2026-12-07T08:05:33.390Z",
