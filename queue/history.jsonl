@@ -22410,3 +22410,14 @@
 {"t":"2026-12-07T18:43:04.459Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
 {"t":"2026-12-07T18:43:04.533Z","ev":"task_walks","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","walks":[]}
 {"t":"2026-12-07T18:45:12.944Z","ev":"task_pending","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","from":"in_progress","note":"Slice landed (daca98450): add_shot, one beat from a screenshot in one call, plus the reel-cost eval (Scripts/sizzle-cost-eval.sh, Scripts/sizzle-judge.sh) and the skill's quick path. Baseline and after measured on fresh agents: native 101 calls/7.1M tokens -> 70/5.2M (Ghoztty) and 67/4.2M (Photonz); blind judge level with the HTML kit (4.7 vs 5.0, 4.3 vs 4.3). Not reached: calls <=20, tokens <=1.95M, judge kit+1, the private third brief. Next steps in the log. Audit queue/audits/2026-12-07-sizzle-native.json."}
+{"t":"2026-12-07T18:57:41.706Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-07T18:57:41.750Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-07T18:59:58.880Z","ev":"slice_pass","walks":22,"passed":20,"failed":2,"seconds":491,"of":1269,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1104,"to":1121,"moved":17}
+{"t":"2026-12-07T18:59:59.086Z","ev":"task_started","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","title":"A sizzle reel made in Photonz itself, not as an HTML page: one native path that looks better and takes fewer tokens and prompts","priority":"p1-high"}
+{"t":"2026-12-07T19:23:25.825Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T19:59:20.844Z","ev":"task_note","id":"recolouring-a-part-of-a-title-page-changes-it-in"}
+{"t":"2026-12-07T20:13:12.458Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
+{"t":"2026-12-07T20:28:29.720Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T20:28:29.794Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T20:28:29.866Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T20:29:36.197Z","ev":"task_pending","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","from":"in_progress","note":"Slice 2 landed (af00a6398): make_reel, the whole reel in one call. Fresh agents: tokens 0.92M-1.55M (bar 1.95M met in 4 of 4), calls 19/21/28/32 (bar 20 met in 1 of 4), blind judge over the HTML kit by +0.7/+1.3/+1.0/+0.3 (bar +1 met in 2 of 4). Not yet: calls and look reliably at the bar, the private third brief, retiring the kit. Next steps in the log; audit queue/audits/2026-12-07-sizzle-native.json."}
