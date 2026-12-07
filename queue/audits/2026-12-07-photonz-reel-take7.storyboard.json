@@ -1,0 +1,45 @@
+{
+ "reel": "The Photonz reel, take 7: take 6's cut with real depth of field across every turned shot, a focus pull across the finished editor, and the timeline beat recut as three shots",
+ "length": "31 s, 1920 x 1080 and 3840 x 2160, 30 fps, both exported from one edit",
+ "status": "Not posted. Blind score 2.91 against the reference's 4.00 (take 6: 2.64 on the same sheet), under the 3.5 bar the user set on 2026-12-04. Files: ~/Movies/Photonz Sizzle Masters/photonz-reel-7/photonz-reel-take7-1080p30.mp4 and -2160p30.mp4, edit reel-1080.photonz, opening.photonz, features-lit.photonz, scripts/ for every step.",
+ "madeOn": "Photonz Probe 0.28.0 at main 56b58f4d0, through the agent tools only",
+ "idea": "Unchanged from take 3: the app assembles itself out of flying pieces on the user's storyboard of 2026-12-05, then each feature happens for real.",
+ "changes": [
+  "Opening: after the hit, focus racks from the near corner of the turned editor (timeline and inspector sharp, canvas soft at 7.8 s) to the canvas with 'Built to move' (sharp by 9.3 s), the words the next shot opens on. Blur 4 during the build, 6 through the rack, easing to 3 by 9.3 s.",
+  "Redline shot: the settings form, tipped for the flat lay, is sharp along the Save Changes row and softens toward its far edge (focus on the button, blur 4), easing in from the moment it starts to turn at 3.2 s.",
+  "Timeline beat: three shots, not one 7 s move. A (19.6-21.83 s) a low push across the middle of the strip, pulling into focus; B (21.83-24.6 s) a close tracking shot on the transport, the Drop marker and 'Music, take 1', swung so the near end fills the frame, with soft foreground and a soft far end; C (24.6-27.09 s) the Outro end swung the other way and pulling back, sharp on the end and melting to the left. The light swings to a new angle on each cut.",
+  "The 21.83 s cut moved onto the beat (watch_video: on beat, 0.00 s)."
+ ],
+ "beats": [
+  {"seconds": "0.0-10.0", "shows": "Circle, blue arrow, the bar and its tools, the glass plate, three waves of panels, the finished editor.", "camera": "One smooth flying path, settling on a three-quarter view.", "new": "Focus rack from the near corner to the canvas after the hit.", "handover": "The canvas's 'Built to move' becomes the full-frame title."},
+  {"seconds": "10.0-14.0", "shows": "'Built to move', a live title on Aurora.", "camera": "none", "new": "none", "handover": "Cut on the bar to the settings form."},
+  {"seconds": "14.0-19.6", "shows": "The settings form rebuilt as pieces, Click It on Save Changes, then the flat lay with 'Every gap, measured.'", "camera": "Close on the press, then the form tips back into a flat lay.", "new": "Tilt-shift depth: the button row sharp, the far rows soft.", "handover": "Cut on the beat to the timeline."},
+  {"seconds": "19.6-21.83", "shows": "The score's lanes, middle of the strip.", "camera": "Low push in, arriving soft.", "new": "Shorter, faster push.", "handover": "Cut on the beat to the close."},
+  {"seconds": "21.83-24.6", "shows": "Transport, Drop marker, 'Music, take 1'.", "camera": "Close, near end swung toward the lens, tracking along the lanes.", "new": "New shot.", "handover": "Cut to the other end of the strip."},
+  {"seconds": "24.6-27.09", "shows": "The Outro end of the score.", "camera": "Swung the other way, pulling back.", "new": "Depth sharp on the end; shafts fade out at the cut (see rough).", "handover": "Cut on the outro bar to the end card."},
+  {"seconds": "27.09-31.0", "shows": "Flat wordmark 'Photonz' and 'Edit anything that moves.'", "camera": "none", "new": "none", "handover": "Rings out."}
+ ],
+ "review": {
+  "watch_video (the edit)": "No blanks, no hitches, -14.7 LUFS, no level jumps, rings out. Cuts at 19.6, 21.83 and 27.09 s on the beat; 24.6 s is 0.09 s early. Still its known reading that no hit lands at 6.9 s (the detector, folded into the music task).",
+  "the files": "blackdetect: no black frame in either file. Frame-difference scan of the opening and redline exports: no jumps.",
+  "found and worked round": [
+   "Light shafts flip in one frame when depth of field grows a piece's drawn box past 96% of the frame (the opening at 8.9 s with blur 6 or more, shot C at 25.5 s). Worked round by easing the opening's blur to 3 by 9.3 s and fading the shafts out at the start of shot C. Logged on light-shafts-do-not-flash-off-a-piece-the-moment.",
+   "A glass strip turning toward square-on went about 30% darker in one frame (shot C at 26.93 s, swing about 10 degrees). Worked round by ending its swing at 16 degrees. Filed as a follow-up.",
+   "The redline form went soft in one frame as it began to turn (a flat layer is outside depth of field; turned, it is in it). Worked round by keying focus and blur to start from nothing at 3.2 s."
+  ],
+  "pictures looked at": "2026-12-07-photonz-reel-take7-sheet.png (24 frames of the final 1080 file) and -take7-before-after.png (take 6 against 7 at 8.0, 9.5, 18.6, 22.6, 25.2 s): the rack soft at 8.0 and sharp at 9.5; the form sharp at its button row and soft at its far rows; B a close on the Drop marker with a soft foreground; C sharp on the Outro end."
+ },
+ "scores": {
+  "how": "Blind: a separate judge saw three 24-frame sheets as F1 to F3 with no names (F1 take 6, F2 the reference, Introducing Screen Studio 4.0, F3 take 7) and scored the nine ingredients of queue/audits/2026-12-01-product-shots-study.md plus pacing and type, 0 to 5. The reference's frames are not in the repo.",
+  "reference": "pointer 3, camera 5, depth 5, light 5, materials 5, press 3.5, springs 4, set by light 5, clean UI 3, pacing 4.5, type 1 = 4.00",
+  "take 7": "pointer 2.5, camera 4, depth 3.5, light 3, materials 3, press 2, springs 2.5, set by light 3, clean UI 2.5, pacing 3, type 3 = 2.91",
+  "take 6": "pointer 2.5, camera 3.5, depth 1.5, light 3, materials 3, press 2, springs 2.5, set by light 3, clean UI 2.5, pacing 2.5, type 3 = 2.64",
+  "what it means": "Depth (+2), camera (+0.5) and pacing (+0.5) moved. Light, materials and set stay at 3: beside the reference it 'still looks like flat cards under stage lights rather than a scene that was filmed'. The judge's biggest raise for take 7: cut the held 4 s title, and spend the time on more push-ins on bright, simplified UI shown larger. (It also suggested cutting the dark opener; that opener is the user's own storyboard of 2026-12-05, so it stays.)"
+ },
+ "next": [
+  "Light, materials and set: real modelled light on the set (real-light-a-scene-rendered-by-modelled-light-wi, now a dep of this task) is what moves the three rows stuck at 3.",
+  "Pacing: the 'Built to move' title holds 4 s and repeats the words just seen on the canvas; shorten it to about 2 s and give the time to a push-in on a bright, simplified piece of UI, shown larger.",
+  "Clean UI: recapture the editor simpler and brighter."
+ ],
+ "originality": "Every frame is our own: captures of Photonz, Photonz titles, music made by Photonz for this edit. No brand footage, music or layouts; the reference only set the bar."
+}

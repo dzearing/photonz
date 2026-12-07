@@ -9,11 +9,12 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-06T19:53:44.194Z",
+  "updated": "2026-12-07T12:26:26.315Z",
   "deps": [
     "a-camera-for-the-whole-edit-drift-push-in-whip-p",
     "light-shafts-and-lens-effects-drawn-per-pixel-go",
-    "depth-of-field-softens-a-turned-window-toward-it"
+    "depth-of-field-softens-a-turned-window-toward-it",
+    "real-light-a-scene-rendered-by-modelled-light-wi"
   ],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -200,8 +201,24 @@
     {
       "t": "2026-12-06T19:53:44.193Z",
       "note": "Take 6 (light shafts, lens glow, focus pulls, clean 4K) scored 2.77 blind against the reference's 3.45, so not posted; waits on depth of field across a turned window (see log)"
+    },
+    {
+      "t": "2026-12-07T11:51:40.443Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T12:26:23.626Z",
+      "note": "Take 7 made and NOT posted: blind score 2.91 against the reference's 4.00 (take 6 scored 2.64 on the same sheet), under the 3.5 bar. 31 s at 1080p30 and 4K30, both exported from one edit, probe 0.28.0 at main 56b58f4d0, agent tools only. Built on the three deps that landed (keyable focus, per-point depth of field across a turned window, shafts): (1) the opening racks focus after the hit from the editor's near corner (7.8 s) to the canvas's 'Built to move' (sharp by 9.3 s), the words the title opens on; (2) the redline flat lay is sharp along the Save Changes row and softens to its far rows (focusOn the button, blur 4), easing in from 3.2 s when it starts to turn; (3) the 7 s timeline beat is three shots: a low push across the middle (19.6-21.83), a close tracking shot on the transport and Drop marker with the near end swung at the lens and soft foreground (21.83-24.6), and the Outro end swung the other way pulling back (24.6-27.09), the light re-angled per shot; (4) the 21.83 cut on the beat. watch_video: no blanks, no hitches, -14.7 LUFS, no level jumps, rings out; 24.6 cut 0.09 s early (left); its known no-hit reading at 6.9 s. blackdetect clean in both files. Judge: depth 1.5->3.5, camera 3.5->4, pacing 2.5->3; light, materials and set by light stuck at 3 ('flat cards under stage lights rather than a scene that was filmed'); biggest raise: cut the held 4 s title and spend it on bright, simplified UI shown larger. Found and worked round: shafts flip when depth of field grows a piece's box past the 96% set line (logged on light-shafts-do-not-flash-off-a-piece-the-moment); a glass strip near square-on drops 30% brightness in one frame (filed a-glass-pane-turning-toward-square-on-keeps-its, p2, reproduced); the form going soft in one frame as it starts to turn (keyed focus and blur from nothing). Seven recipe notes folded into a-sizzle-reel-skill-how-an-agent-plans-paces-and. Pictures looked at: queue/audits/2026-12-07-photonz-reel-take7-sheet.png (24 frames of the final 1080 file) and -take7-before-after.png (take 6 vs 7 at 8.0, 9.5, 18.6, 22.6, 25.2 s): rack soft at 8.0 and sharp at 9.5, form sharp on its button row, B a close on Drop with a soft foreground, C sharp on the Outro end. Storyboard and scores: queue/audits/2026-12-07-photonz-reel-take7.storyboard.json; files ~/Movies/Photonz Sizzle Masters/photonz-reel-7 (scripts/ for every step). Added real-light-a-scene-rendered-by-modelled-light-wi as a dep: light, materials and set are the three rows a recut on today's tools cannot move, so the loop stops re-cutting until the modelled light lands. Next take also: shorten the title to about 2 s and recapture the editor simpler and brighter. Left rough, logged here not filed: the judge read some settings rows as too soft to read in the flat lay (only the measured button row is meant to read)."
+    },
+    {
+      "t": "2026-12-07T12:26:23.698Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-07T12:26:26.314Z",
+      "note": "Take 7 (depth of field across every turned shot, a focus rack, the timeline beat as three shots) scored 2.91 blind against the reference's 4.00, so not posted; waits on real modelled light for the light, materials and set rows (see log)"
     }
   ],
-  "started": "2026-12-06T19:31:34.964Z",
+  "started": "2026-12-07T11:51:40.442Z",
   "walks": []
 }

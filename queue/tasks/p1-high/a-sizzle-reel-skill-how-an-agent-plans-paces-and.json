@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-06T22:22:58.516Z",
+  "updated": "2026-12-07T12:26:09.703Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -251,6 +251,10 @@
     {
       "t": "2026-12-06T22:22:58.515Z",
       "note": "Second held-out eval run: variety bar met (0.50, was 0.80), craft bar not (blind judge 1.85 to 2.88 against 3.5, no better than the first eval). Skill reworded where it taught the shared end card and coloured word; waits on the new_video id race and the trim fix before a third eval."
+    },
+    {
+      "t": "2026-12-07T12:26:09.702Z",
+      "note": "Recipe notes from Photonz reel take 7 (2026-12-07): (1) focusOn answers a turned layer's centre depth; for a strip swung 30 degrees the near end sat about 550 points nearer, so a close on its near end needs focus set by sweeping values (render a frame at 3 or 4 values) not focusOn. (2) Blur 4 per 100 points reads as tilt-shift on a tipped form; 7 to 10 leaves too thin a sharp band to read anything. (3) A flat layer is outside depth of field until it turns, so key focus and blur from nothing at the moment it starts to turn or it goes soft in one frame. (4) A focus or light key moved onto a cut that is now mid-shot jumps; when recutting, re-key camera and light per shot. (5) Keys within 20 ms merge; place a hold key 25 ms before a cut. (6) Re-keying an existing moment with a value keeps its old curve; set_light with seconds and ease alone (no value) reshapes it. (7) Run a frame-difference scan of each shot (video_frame every frame) before exporting: watch_video names jumps but not what moved."
     }
   ],
   "source": "user",
