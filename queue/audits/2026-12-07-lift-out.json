@@ -1,0 +1,30 @@
+{
+  "feature": "Lift Out: a part of the recording floats forward off it",
+  "epic": "video-sizzle",
+  "task": "lift-a-part-of-the-app-out-of-the-recording-floa",
+  "summary": "Draw a spotlight round a card or control in a recording, then Lift Out: that part of the recording becomes its own layer that springs forward with a soft shadow and a rim of light, over its own spot, while the rest dims and softens, then settles back flat. Two to five spotlights lift together as an exploded view with the camera swaying round them.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open any screen recording. Proved by the walk lift-out-on-a-video-walk (no flags) and the RegionLift unit tests. The reels are a real Photonz window: four of today's window captures joined into a 5.6 s 3456 by 1980 clip, lifted and exported by the probe through the agent's own tools.",
+  "switched": {},
+  "try": [
+    { "do": "Open a screen recording and pause on a moment where a card, a bar or a button you want to show is on screen.", "shot": "2026-12-07-lift-out-1-spotlight-sc.png" },
+    { "do": "Pick the Lens tool, choose Spotlight in its capsule, and drag a box tightly round that card. Set its Corner Radius in Appearance to the card's own." },
+    { "do": "On the timeline, drag the spotlight's bar to cover the seconds the card should be up." },
+    { "do": "Right-click the spotlight on the canvas (or its bar) and choose Lift Out. Layer > Lift Out does the same.", "shot": "2026-12-07-lift-out-app-lifted-sc.png" },
+    { "do": "Press Space and watch the card spring up, hold, and settle back flat as the spotlight ends.", "shot": "2026-12-07-lift-out-after-sheet.png" },
+    { "do": "Undo, draw two more spotlights round other parts, ⌘-click all three in the Layers list, and Lift Out again for the exploded view.", "shot": "2026-12-07-lift-out-exploded-frame.png" }
+  ],
+  "evaluate": [
+    "Does the lifted card read as coming toward you rather than just getting bigger?",
+    "Is the rim of light round its edge the right strength, or should it be fainter or gone?",
+    "Is the spring at the start (a small overshoot) about right, or too bouncy for a calm product film?",
+    "In the exploded view, is a five degree sway enough to read the depths, or do you want more?",
+    "Would you rather pick the area with its own tool than draw a spotlight first?"
+  ],
+  "rough": [
+    "Judged against the reel kit the user named as the reference on 2026-12-02 (plugin/skills/photonz/demo-reel/reel-example.html, scenes 1, 2 and 5: translateZ 110 to 150, scale 1.04 to 1.07, a 0 40px 80px shadow at 0.65), not the user's own 3d-v3 reel, which is no longer on this Mac. Ours lifts to 108% with a 36 point shadow at 55% and one depth step: close to the kit's card lift, a little bigger and a little softer in the shadow.",
+    "Lift Out refuses a recording that set_framing has made a card, that zooms (apply_zooms, punch-ins) or that moves on its own keys, with that reason in words: a piece cut from it would not stay on its spot. Filed as lift-out-works-on-a-recording-framed-as-a-card-z.",
+    "The empty spot left behind is one flat colour, the middle of a thin ring just outside the box at the moment the spotlight starts. Because the piece now comes up over its own spot, the spot is hidden behind it almost all the time; on a busy surface it would show as a flat patch at the edges. Left in the task log.",
+    "Fidelity: the lifted bar is as sharp as the recording at 2x (see 2026-12-07-lift-out-fidelity-2x.png, recording on top, lifted under it), and once it lands the box matches the recording at 38.30 dB against 38.29 dB for the same box with no lift at all, so there is no seam beyond the export's own compression.",
+    "No mock page covers lifting or exploding a recording; the look follows the kit above."
+  ]
+}

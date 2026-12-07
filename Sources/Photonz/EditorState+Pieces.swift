@@ -129,6 +129,78 @@ extension EditorState {
         perform { $0.pullOut(pieceID: id, atDocumentTimeMS: time) }
     }
 
+    // MARK: Lift Out
+
+    /// The spotlights Lift Out lifts: every picked layer that is a spotlight,
+    /// back to front, so the nearest of an exploded view is the one on top.
+    var liftOutTargets: [UUID] {
+        // Several picked at once are all in the multi-pick, with no single
+        // layer in hand.
+        guard let document else { return [] }
+        let picked = multiSelectedLayerIDs.union(selectedLayerID.map { [$0] } ?? [])
+        return document.layers.filter { picked.contains($0.id) && $0.lens?.adjustment == .spotlight }.map(\.id)
+    }
+
+    var canLiftOut: Bool {
+        let ids = liftOutTargets
+        return !ids.isEmpty && document?.canLiftOut(lensIDs: ids) == true
+    }
+
+    /// Layer > Lift Out: each picked spotlight's area of the recording floats
+    /// forward off it for as long as the spotlight lasts, leaving an empty
+    /// spot the colour round it, while the rest dims (`RegionLift.swift`).
+    func liftOut() {
+        Task { @MainActor [weak self] in await self?.liftOutAwaiting() }
+    }
+
+    /// Lift Out, returning once it has landed: the colour round each spot is
+    /// read off the recording as the spotlight starts, first.
+    func liftOutAwaiting() async {
+        let ids = liftOutTargets
+        guard let document, document.canLiftOut(lensIDs: ids) else { return }
+        var holes: [UUID: String] = [:]
+        for id in ids {
+            if let hex = await liftHoleHex(forLens: id, in: document) { holes[id] = hex }
+        }
+        guard let now = self.document, now.canLiftOut(lensIDs: ids) else { return }
+        var made: [UUID] = []
+        perform { made = $0.liftOut(lensIDs: ids, holeHexes: holes) }
+        if let first = made.last { selectLayer(first) }
+    }
+
+    /// The colour of the surface round a spotlight's spot, read off the
+    /// recording under it alone (so the spotlight's own dimming is not in it)
+    /// as the spotlight starts.
+    private func liftHoleHex(forLens id: UUID, in document: PhotonzDocument) async -> String? {
+        guard let lens = document.layer(id: id), let source = document.liftSource(forLens: id) else { return nil }
+        var alone = document
+        alone.layers = [source]
+        // Half size is plenty for a ring a few pixels wide, and half the work.
+        let scale: CGFloat = 0.5
+        guard let picture = await AgentWork.frame(of: alone, store: store, atMS: lens.time?.inMS ?? 0, scale: scale),
+              let rgba = Self.rgbaPixels(picture) else { return nil }
+        let region = lens.frame.standardized
+        let read = CGRect(x: region.minX * scale, y: region.minY * scale,
+                          width: region.width * scale, height: region.height * scale)
+        return RegionLift.surroundingHex(rgba: rgba, width: picture.width, height: picture.height, region: read)
+    }
+
+    /// A picture's pixels as 8-bit RGBA, top row first.
+    private static func rgbaPixels(_ picture: CGImage) -> [UInt8]? {
+        let width = picture.width, height = picture.height
+        guard width > 0, height > 0 else { return nil }
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)
+                                              ?? CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(picture, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        return drawn ? bytes : nil
+    }
+
     // MARK: Click It
 
     /// The piece Click It presses for what is picked: a piece of a rebuilt

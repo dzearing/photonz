@@ -668,6 +668,10 @@ enum AgentWork {
                let end = call.word("end").flatMap(FadeEnd.init(rawValue:)) {
                 " It offers " + editor.pictureFadeStops(end, layer: layer).map { "\($0)" }.joined(separator: ", ") + " ms."
             } else { "" }
+        case .liftOut:
+            if let document = editor.document {
+                document.liftOutRefusal(lensIDs: editor.liftOutTargets).map { " " + $0.prefix(1).uppercased() + $0.dropFirst() } ?? ""
+            } else { "" }
         case .fillTheStack: editor.flowFillCommand.reason.map { " " + $0 } ?? ""
         case .surfaceBehind, .inFrontOfTheRest: editor.surfaceCommand.reason.map { " " + $0 } ?? ""
         case .save where editor.saveAsksWhere:

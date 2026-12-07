@@ -74,6 +74,8 @@ extension EditorState {
             }
         case .section where call.word("operation") == SectionOperation.normalizeSection.rawValue:
             await normalizeRangeSection()
+        case .liftOut:
+            await liftOutAwaiting()
         case .copyVideo, .copyAsGIF:
             run(call)
             await videoExportTask?.value
@@ -386,6 +388,7 @@ extension EditorState {
         case .rebuildAsPieces: if let id = selectedLayerID { rebuildAsPieces(id: id) }
         case .pullApart: pullApart()
         case .pullOut: pullOut()
+        case .liftOut: liftOut()
         case .composeShot:
             if let kind = call.word("composition").flatMap(ShotComposition.init(rawValue:)) {
                 composeShot(kind, lastingMS: call.amount("lasting").map { Int(($0 * 1000).rounded()) })
@@ -663,6 +666,7 @@ extension EditorState {
         case .rebuildAsPieces: return selectedLayerID.map { canRebuildAsPieces(id: $0) } ?? false
         case .pullApart: return canPullApart
         case .pullOut: return canPullOut
+        case .liftOut: return canLiftOut
         case .composeShot:
             guard let kind = call.word("composition").flatMap(ShotComposition.init(rawValue:)) else {
                 return call.options.isEmpty && canComposeAnyShot

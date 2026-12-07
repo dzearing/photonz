@@ -118,6 +118,7 @@ enum AgentReelWork {
                 $0.content = .lens(changed)
                 $0.frame = frame
                 if let name = call.name { $0.name = name }
+                if let radius = call.cornerRadius { $0.style.cornerRadius = max(0, radius) }
             }
         }
         return AgentDrawingWork.drawn(id, in: editor)

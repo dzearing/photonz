@@ -309,6 +309,11 @@ enum LayerCommandList {
                                         atDocumentTimeMS: editorState.documentTimeMS) {
                 rows.append(.command("Pull Out") { editorState.pullOut(pieceID: id) })
             }
+            // A spotlight's area of the recording floats forward off it, or
+            // several picked spotlights' areas as an exploded view.
+            if editorState.liftOutTargets.contains(id), editorState.canLiftOut {
+                rows.append(.command("Lift Out") { editorState.liftOut() })
+            }
             // The piece clicked as a performance: the pointer dances in and
             // presses it, it pops, the pieces like it step back.
             if let document = editorState.document, Experiments.shared.turnInDepthEnabled,

@@ -224,6 +224,7 @@ extension AppCommandID {
         case .rebuildAsPieces: "rectangle.3.offgrid"
         case .pullApart: "square.stack.3d.forward.dottedline"
         case .pullOut: "rectangle.on.rectangle.angled"
+        case .liftOut: "square.3.layers.3d.middle.filled"
         case .composeShot: "camera.viewfinder"
         case .clickIt: "cursorarrow.motionlines.click"
         case .putBackTogether: "square.stack.3d.down.forward"

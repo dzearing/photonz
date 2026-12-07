@@ -2389,6 +2389,10 @@ public enum PlaytestAction: String, CaseIterable, Hashable, Codable, Sendable {
     case putBackTogether
     /// Layer ▸ Pull Out: the picked piece of a set comes forward whole.
     case pullOut
+    /// Layer ▸ Lift Out: the picked spotlights' areas of the recording float
+    /// forward off it, the rest dimming. Samples the frame first, so a walk
+    /// waits a beat after it.
+    case liftOut
     /// Layer ▸ Simplify: the picked pieces hidden, the set's words a quarter bigger.
     case simplifyPieces
     /// Layer ▸ Turn into Text on the SELECTED layer (Next,

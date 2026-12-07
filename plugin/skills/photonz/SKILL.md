@@ -380,7 +380,16 @@ for these, each a technique that works on any footage:
    matters. `run_command punch_in` or `add_zoom` push in on it; `apply_zooms` follows
    the recorded clicks; `set_clip` `clicks: true` marks each click a recording kept,
    in the brand's accent (`clickColor`), `clickStyle` ripple for a tap, pulse for a
-   press that matters, spotlight to dim the rest round it. For a
+   press that matters, spotlight to dim the rest round it. To lift a card, a
+   field or a control OUT of a recording (it floats forward with a soft shadow
+   and a rim of light while the rest dims, then settles back), draw a
+   `spotlight` exactly round it with `add_lens` (`radius` its own corner radius,
+   `seconds`/`lengthSeconds` the stretch it stays up, 2 to 4 s), then
+   `run_command lift_out` with that lens in `layers`. Two to five spotlights in
+   `layers` lift together as an exploded view, each at its own depth, while the
+   camera sways slowly round them. It cuts from a recording filling the frame
+   flat: not one `set_framing` has made a card, zoomed, or moved by keys, and
+   do not `set_framing` the edit after a lift. For a
    product shot (a window turned in space on a set, the way launch films show an
    app), `add_pointer` puts a big glass pointer over it that flies in turning,
    presses each spot and sends a ring out: give `clicks` (`seconds`, `x`, `y`, the

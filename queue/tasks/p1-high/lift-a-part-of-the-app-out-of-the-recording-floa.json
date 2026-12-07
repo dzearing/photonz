@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 90,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.803Z",
-  "updated": "2026-12-06T13:07:29.459Z",
+  "updated": "2026-12-07T08:30:56.730Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #17 and #18; Stripe, Linear, Perplexity, Liquid Glass. Spotlight exists (Lens.swift, LensFilter.swift).",
@@ -79,6 +79,39 @@
     {
       "t": "2026-12-06T13:07:29.458Z",
       "note": "seq 150 -> 90"
+    },
+    {
+      "t": "2026-12-07T06:41:09.749Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T07:08:29.560Z",
+      "note": "Before building (adversarial pass): a first-time user has no 'lift' tool to find, so the pick is the spotlight they already draw with the Lens tool (box + stretch of time), and Lift Out is a verb on it: right-click on the spotlight (canvas, Layers list, its timeline bar) and Layer > Lift Out, plus run_command lift_out for an agent. A Premiere/AE user would expect a duplicate-and-mask of the clip with keys: that is exactly what it makes, as ordinary layers they can retime and re-key. Mock: no mock page covers this (searched docs/design/mocks/pages for lift/explode); reference is the user's reel kit (plugin/skills/photonz/demo-reel) whose pieces lift with translateZ + scale + shadow and leave a painted-out hole. Cannot deliver yet: a recording that moves on its own keys, zooms (apply_zooms) or is framed/in a device would leave the piece behind; refused with a reason rather than drifting."
+    },
+    {
+      "t": "2026-12-07T07:08:29.653Z",
+      "note": "Chose a spotlight-plus-verb over a new Lift tool because the acceptance asks for one shared picking UI and the spotlight already IS the pick (area + time) and the dimming. Chose a flat hole colour (median of a 4 px ring just outside the box, read off the recording alone at the spotlight's start) over a per-frame fill, because a reel's surface under a card is nearly always flat and a per-frame membrane fill would cost a pixel pass every frame."
+    },
+    {
+      "t": "2026-12-07T08:30:15.660Z",
+      "note": "owns these walks: lift-out-on-a-video-walk"
+    },
+    {
+      "t": "2026-12-07T08:30:26.578Z",
+      "note": "Left rough, by choice: the empty spot left behind is one flat colour (median of a 4 px ring 3 px outside the box, sampled at the spotlight's start). The piece lands back over its own spot, so the hole only shows mid-lift. A content-aware fill would need the frames around the time; not filed, below the follow-up bar since it is hidden nearly all the time."
+    },
+    {
+      "t": "2026-12-07T08:30:26.663Z",
+      "note": "Reference: the user's ~/Movies/copilot-next-sizzle-2026-12-02-3d-v3.mp4 is not on this Mac, so I judged against the kit it was made with (plugin/skills/photonz/demo-reel/reel-example.html: translateZ 110-150, scale 1.04-1.07, 0 40px 80px shadow at 0.65). Ours: 108%, one depth step, a 36 pt shadow at 55%, a white glow at 45%, easeOutBack rise and easeInOut landing with no dip below the surface (tested). Measured: landed box PSNR 38.30 dB vs 38.29 dB with no lift (no seam); 2x crop looked at (queue/audits/2026-12-07-lift-out-fidelity-2x.png). Reels: before (spotlight), after (single lift), after (exploded three parts with a 5 degree sway). Pictures looked at: before/after/exploded contact sheets, exploded frame, the walk's three captures."
+    },
+    {
+      "t": "2026-12-07T08:30:56.728Z",
+      "note": "Lift Out (Layer menu, Layers/timeline right click, run_command lift_out): one to five spotlights over a recording become their own tracked clip layers cut to the spotlight's rounded box, keeping its corner radius, that spring up to 108% and one depth step with a shadow and white glow edge while the rest dims under the spotlight veil, then land back with no dip; the spot left behind is filled with the surface colour. Two to five pick an exploded view: staggered depths, shared dimming, a 5 degree camera sway that returns. Core in Sources/PhotonzCore/RegionLift.swift (10 tests in RegionLiftTests), app in EditorState+Pieces.swift, add_lens gained radius, skill documents it. Verified: Scripts/test.sh green, walk lift-out-on-a-video-walk green, before/after/exploded reels, landed box 38.30 dB vs 38.29 dB unlifted (no seam), 2x crop looked at. Follow-up for framed/zoomed recordings: lift-out-works-on-a-recording-framed-as-a-card-z."
     }
-  ]
+  ],
+  "started": "2026-12-07T06:41:09.748Z",
+  "walks": [
+    "lift-out-on-a-video-walk"
+  ],
+  "completed": "2026-12-07T08:30:56.729Z"
 }

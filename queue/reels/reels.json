@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-07-lift-out-exploded-three-parts-of-the-app-lift-at-their-own-d.mp4",
+    "title": "Lift Out, exploded: three parts of the app lift at their own depths",
+    "added": "2026-12-07T08:05:33.390Z",
+    "task": "lift-a-part-of-the-app-out-of-the-recording-floa",
+    "madeOn": "0.28.0 main + this task, Photonz Probe, exported with the export tool",
+    "kind": "after",
+    "notes": "Tool bar, Properties and the Ask button lifted together, a beat apart, each nearer the camera than the last, while the camera sways five degrees each way and back."
+  },
+  {
+    "file": "2026-12-07-lift-out-after-the-tool-bar-floats-forward-off-the-recording.mp4",
+    "title": "Lift Out, after: the tool bar floats forward off the recording",
+    "added": "2026-12-07T08:05:33.332Z",
+    "task": "lift-a-part-of-the-app-out-of-the-recording-floa",
+    "madeOn": "0.28.0 main + this task, Photonz Probe, exported with the export tool",
+    "kind": "after",
+    "notes": "Same spotlight, then Lift Out: watch the bar spring up over its own spot with a soft shadow and a rim of light at 0.6 s, the rest dim, and the bar settle back flat at 5 s with no seam."
+  },
+  {
+    "file": "2026-12-07-lift-out-before-a-spotlight-on-the-tool-bar-of-a-photonz-rec.mp4",
+    "title": "Lift Out, before: a spotlight on the tool bar of a Photonz recording",
+    "added": "2026-12-07T08:05:33.275Z",
+    "task": "lift-a-part-of-the-app-out-of-the-recording-floa",
+    "madeOn": "0.28.0 main + this task, Photonz Probe, exported with the export tool",
+    "kind": "before",
+    "notes": "What a reel could do until now: the rest dims and softens round the tool bar, but nothing comes off the screen."
+  },
+  {
     "file": "2026-12-07-device-frames-after-the-recording-inside-a-macbook-pro.mp4",
     "title": "Device frames, after: the recording inside a MacBook Pro",
     "added": "2026-12-07T06:23:05.806Z",

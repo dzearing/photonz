@@ -2599,6 +2599,8 @@ struct EditorCommands: Commands {
                     .disabled(!(editor?.canRun(.pullApart) ?? false))
                 Button("Pull Out") { editor?.run(.pullOut) }
                     .disabled(!(editor?.canRun(.pullOut) ?? false))
+                Button("Lift Out") { editor?.run(.liftOut) }
+                    .disabled(!(editor?.canRun(.liftOut) ?? false))
                 Button("Click It") { editor?.run(.clickIt) }
                     .disabled(!(editor?.canRun(.clickIt) ?? false))
                 Button("Put Back Together") { editor?.run(.putBackTogether) }

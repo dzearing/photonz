@@ -130,6 +130,11 @@ extension EditorState {
                                    targets: clipMenuTargets(layerID),
                                    plan: ClipMenuPlan(hasPicture: layer.movie != nil,
                                                       hasSound: layer.sound != nil, onTheSound: onTheSound))
+        // A spotlight's bar leads with what it is for in a reel: its area of
+        // the recording floating forward (`RegionLift.swift`).
+        if layer.lens?.adjustment == .spotlight, liftOutTargets.contains(layerID), canLiftOut {
+            rows += [.command("Lift Out") { self.liftOut() }, .separator]
+        }
         return rows + timelineMenu(thing) { self.clipMenuRows($0, clip: clip, layer: layer) }
     }
 

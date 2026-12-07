@@ -1,0 +1,31 @@
+{
+  "id": "lift-out-works-on-a-recording-framed-as-a-card-z",
+  "title": "Lift Out works on a recording framed as a card, zoomed in, or moving on keys",
+  "goal": "Lift Out floats a part of a recording forward, but only off a recording that fills the frame and sits still. Reels usually frame recordings as cards on a backdrop and zoom in on them, and there Lift Out refuses, so an agent or a person has to choose between the framing and the lift.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 299.6875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T08:28:39.747Z",
+  "updated": "2026-12-07T08:28:39.750Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by lift-a-part-of-the-app-out-of-the-recording-floa. Reproduce: RegionLiftTests.liftOutSaysWhyItCannot frames the clip with frameRecordings(.cleanLight, clips:) and liftOutRefusal answers: Take is drawn inside a frame of its own; Lift Out cuts from a plain recording. (Scripts/test.sh --filter RegionLiftTests: 10 tests pass, that expectation among them.) Code: PhotonzDocument.liftSourceRefusal in RegionLift.swift refuses framing, device, merged, zoomWindow, zooms, and position/scale/rotation/depth/crop keys. A lifted piece is a clip whose crop is the box, so it needs the drawn rect of its source (the RecordingFraming card rect and zoom window at each moment) carried as keys on its position, scale and crop, or a lens-like read of the composite under the box. frameableRecordingIDs in RecordingFraming.swift would frame a lifted piece too, since it is a clip with a movie.",
+  "acceptance": [
+    "A spotlight over a recording framed by set_framing (any look, including floating) lifts the part of the card under it, and the piece stays on that part as the card drifts",
+    "A spotlight over a clip that zooms (apply_zooms or a punch-in) lifts the part under it at every moment of the zoom",
+    "set_framing with no clips named leaves lifted pieces alone instead of framing them as cards of their own",
+    "The walk lift-out-on-a-video-walk gains a framed and a zoomed case, both green"
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T08:28:39.749Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": [
+    "lift-out-on-a-video-walk"
+  ]
+}

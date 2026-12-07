@@ -460,6 +460,8 @@ extension AgentTools {
                 "feather": ["type": "number", "minimum": 0, "maximum": 120, "description": "A spotlight: how soft its edge is, in points. 0 is hard."],
                 "shape": ["type": "string", "enum": .array(SpotlightShape.allCases.map { .string($0.rawValue) }),
                           "description": "A spotlight's outline. rectangle when left out."],
+                "radius": ["type": "number", "minimum": 0, "maximum": 400,
+                           "description": "How round the box's corners are, in points: a spotlight lights, and Lift Out lifts, a box with these corners. Match the card or control under it."],
                 "name": ["type": "string", "description": "The layer's name in the Layers list."],
             ]) { $1 })),
         AgentTool(
@@ -568,6 +570,7 @@ extension AgentTools {
                                      feather: args["feather"]?.doubleValue.map { CGFloat($0) },
                                      shape: args["shape"]?.stringValue.flatMap(SpotlightShape.init(rawValue:)),
                                      name: args["name"]?.stringValue)
+            call.cornerRadius = args["radius"]?.doubleValue.map { CGFloat($0) }
             call.placement = timePlacement(args)
             if layer == nil {
                 guard let frame = call.frame else { return fail("a new lens needs a frame.") }
@@ -619,6 +622,8 @@ public struct AgentLensCall: Hashable, Sendable {
     public var feather: CGFloat?
     public var shape: SpotlightShape?
     public var name: String?
+    /// How round the box's corners are, in points.
+    public var cornerRadius: CGFloat?
     public var placement = AgentTimePlacement()
 
     public init(layer: String? = nil, frame: CGRect? = nil, adjustment: LensAdjustment? = nil, amount: CGFloat? = nil,
@@ -655,6 +660,7 @@ public struct AgentLensCall: Hashable, Sendable {
         guard var layer = LensBuilder.layer(from: frame.origin, to: CGPoint(x: frame.maxX, y: frame.maxY), canvas: canvas,
                                             adjustment: content.adjustment, content: content) else { return nil }
         if let name { layer.name = name }
+        if let cornerRadius { layer.style.cornerRadius = max(0, cornerRadius) }
         return layer
     }
 }

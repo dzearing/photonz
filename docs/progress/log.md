@@ -24207,3 +24207,12 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Measured (`DeviceFrameRenderTests`): marks within 0.20 px of the screen over a 91-frame turn; shadow area changes 94 percent (MacBook) and 40 percent (iPhone) with a 30 degree tip; the sheen travels 0.49 of the screen's width over a 30 degree swing.
 - Found: the model renderer reads its Metal picture back gamma-decoded twice (77 grey shows as 19 to 27). Devices read it right; models and 3D words keep the old reading until re-tuned (filed a-recording-on-a-3d-model-s-screen-shows-at-its).
 - Next: materials closer to Apple's (grain, ports, camera bump), a shadow that follows the scene light, devices as meshes in real-light documents, a camera Orbit that shows a device's side.
+
+## 2026-12-07: Lift Out (lift-a-part-of-the-app-out-of-the-recording-floa)
+
+- Layer > Lift Out (also on the Layers and timeline right click, agents `run_command lift_out`): one to five spotlights picked over a recording each become their own clip layer cut to the spotlight's rounded box, same frame at every moment (cut and sped-up clips included), on a new track just above the spotlight, with the spot left behind filled by the surface colour on a track below. The piece springs to 108% and one depth step with a shadow and white glow edge while the spotlight's veil dims the rest, then lands back on its spot with no dip below the surface; a position key cancels the perspective drift so it rises straight up.
+- Two to five spotlights make an exploded view: depths staggered by stack order, starts staggered 120 ms, the dimming shared so it reads as one, and the camera sways 5 degrees and back.
+- Core: `Sources/PhotonzCore/RegionLift.swift` (10 tests, `RegionLiftTests`). App: `EditorState+Pieces.swift` samples the hole colour from the source frame. `add_lens` takes `radius`. Skill documents the agent path.
+- Refuses recordings that are framed, zoomed, devices or moving on keys, in words; filed lift-out-works-on-a-recording-framed-as-a-card-z.
+- Measured: landed box 38.30 dB against the recording vs 38.29 dB unlifted (no seam), 2x crop sharp. Reels: before, after, exploded. Walk: lift-out-on-a-video-walk.
+- CI on main still red in LitMeshTests (owned by real-light-a-scene-rendered-by-modelled-light-wi, noted there).
