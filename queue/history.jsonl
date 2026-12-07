@@ -22148,3 +22148,10 @@
 {"t":"2026-12-07T00:01:02.846Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
 {"t":"2026-12-07T00:01:02.930Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
 {"t":"2026-12-07T00:04:58.211Z","ev":"task_pending","id":"transitions-that-feel-expensive-a-modern-set-wit","from":"in_progress","note":"Eight modern transitions built, measured (ModernTransitionRenderTests), walked at Next defaults (modern-transitions-at-a-cut-walk) and reeled; audit queue/audits/2026-12-06-modern-transitions.json. Still open: a sound with each and in set_transition (waits on sound-effects-made-from-the-video-s-own-music-a, now a dep) and the re-cut agent reel."}
+{"t":"2026-12-07T00:05:50.290Z","ev":"task_started","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light","priority":"p1-high"}
+{"t":"2026-12-07T00:09:10.096Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T01:04:12.025Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-07T01:09:37.863Z","ev":"task_walks","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","walks":["a-look-over-the-whole-edit-walk","a-look-from-the-sequence-menu-walk"]}
+{"t":"2026-12-07T01:10:27.692Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T01:10:27.775Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T01:10:27.859Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Slice 1 shipped in 1c65b8828 (six looks, grade wheels/accent/vignette, Bloom effect, agent reach, banding measured, reels, audit); 10-bit export, keyable fringe for transitions, reference-edit playback and reference side-by-side still open"}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.385Z",
-  "updated": "2026-12-06T13:07:29.300Z",
+  "updated": "2026-12-07T01:10:27.858Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #21 to #23. Existing: LayerEffects grain, glow, colorGrade, motionBlur (Sources/PhotonzCore/LayerEffects.swift) and the colour grade track; reuse them.",
@@ -80,6 +80,35 @@
     {
       "t": "2026-12-06T13:07:29.299Z",
       "note": "seq 130 -> 70"
+    },
+    {
+      "t": "2026-12-07T00:05:50.281Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T00:09:10.094Z",
+      "note": "Adversarial review before building: no mock covers looks (grep of mocks/pages for vignette, bloom, look finds only the icon sheet), so Premiere is the bar: Lumetri puts lift/gamma/gain (Color Wheels), an HSL secondary (one hue kept) and Vignette INSIDE Lumetri Color on an adjustment layer, and ships named Looks. So: the grade effect grows Lift, Gamma, Gain, Accent Hue, Accent and Vignette rows (keyable like its five); one new effect, Bloom (Bloom, Halation, Fringe), reusing LensGlow.glow for bloom and halation; Grain is the existing effect. A look is a preset that puts one colour grade layer on its own track at the very top, 0 to the end, wearing those three effects. Chose the word Look (Sequence > Add Look > Cinematic Dark ...) over Finish because Premiere and Final Cut both call these Looks. Choosing a look when the edit already has one replaces it in place (one step), never stacks a second. Gaps the app cannot deliver this run: the document movie export is 8-bit H.264 only (no 10-bit export to measure), and light sweeps at transitions already exist as the Light Sweep transition (7faf3d0cf), so the look does not draw a second one."
+    },
+    {
+      "t": "2026-12-07T01:09:37.861Z",
+      "note": "owns these walks: a-look-over-the-whole-edit-walk, a-look-from-the-sequence-menu-walk"
+    },
+    {
+      "t": "2026-12-07T01:10:27.690Z",
+      "note": "Slice 1 shipped (1c65b8828): Sequence > Add Look with six looks on a Look grade track at the top; Color Grade gained Lift, Gamma, Gain, Accent hue, Accent, Vignette (keyable); new Bloom effect (Amount, Halation, Fringe) reusing LensGlow; agents via run_command add_look, set_effect halation/fringe, read_document. Measured: under every look its grain breaks a dark ramp's bands in a 1080p H.264 High export (80-294 rows -> 21-43, FinishLookBandingExportTests); grain had to go to 28-32 (22 left 294->238, 14 left 80->80). A look costs ~3-4 ms per 1080p frame (debug, 10.5 plain vs 13.1-14.9). Walks a-look-over-the-whole-edit-walk and a-look-from-the-sequence-menu-walk green at Next defaults. Reels before/after/sample added; audit queue/audits/2026-12-07-finish-looks.json. Looked at every audit picture and the contact sheet: each look is visibly distinct, bloom shows round the title and white cards, Mono Accent keeps only blue; Editorial Paper reads warm grey (not beige) on dark footage."
+    },
+    {
+      "t": "2026-12-07T01:10:27.773Z",
+      "note": "Still open, so the task stays pending: (1) the 10-bit export item cannot be measured: the document movie export is 8-bit H.264 only (DocumentMovieWriter); needs a 10-bit/HEVC export first. (2) chromatic aberration and bloom keyed to transitions or beats: fringe and bloom are not MotionProperties yet (the grade's values are); light sweeps at transitions exist as the Light Sweep transition. (3) playback cost on the reference edit (speed walk with a look added), only a 1080p two-layer frame measured. (4) looks judged by eye against the research's films, not side by side with frames of them: how close each got is unmeasured. Left rough, kept here: grain at 28-32 reads coarse on the canvas at fit zoom; Warm Film and Editorial Paper fade light text on light cards; RenderPerfTests flaked under the 3-at-once perf stage (82 ms) and read 11.9 ms alone."
+    },
+    {
+      "t": "2026-12-07T01:10:27.857Z",
+      "note": "Slice 1 shipped in 1c65b8828 (six looks, grade wheels/accent/vignette, Bloom effect, agent reach, banding measured, reels, audit); 10-bit export, keyable fringe for transitions, reference-edit playback and reference side-by-side still open"
     }
+  ],
+  "started": "2026-12-07T00:05:50.280Z",
+  "walks": [
+    "a-look-over-the-whole-edit-walk",
+    "a-look-from-the-sequence-menu-walk"
   ]
 }
