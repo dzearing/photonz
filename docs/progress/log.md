@@ -24244,3 +24244,11 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - The skill is split: SKILL.md is the loop and the map (16 KB, read up front), each method is a recipe under `recipes/`; the HTML kit's how-to moved to `demo-reel/README.md`. Taught camera `move`, real light `kind`, the modern transitions, `autoBezier`.
 - Eval (`Scripts/skill-plan-eval.sh`): a fresh agent planning a Ghoztty reel reached 0 of 9 newest features with the copy installed here and with 0.27's bundled skill, 6 of 9 twice with the new one.
 - Next: the copy on this Mac updates itself once a release with this change is installed and opened. Device frames and Lift Out still go unused in the plans (noted on the native reel task).
+
+## 2026-12-07 — a sizzle reel made in Photonz itself: add_shot and a measured baseline
+
+- `Scripts/sizzle-cost-eval.sh` runs a fresh agent on one reel brief against the probe (native, the HTML kit, or a skill as installed) and records calls, tokens, time and the export; `Scripts/sizzle-judge.sh` scores reels blind from contact sheets.
+- Baseline on a Ghoztty brief: HTML kit 40 calls / 3.9M input tokens, native 101 / 7.1M, the October skill installed on this Mac 68 / 2.9M; judged 5.0, 5.0 and 3.0 (three blind sessions averaged). The native agent never used pieces, light or the camera.
+- `add_shot` (PhotonzCore `AgentShot.swift`, app `AgentShotWork.swift`): one feature from a screenshot in one call, lit, turned, settling, words beside it, the pointer aimed from the keyed pose. The reel recipe opens with a quick path on it.
+- After: Ghoztty 70 calls / 5.2M, judge 4.7; Photonz 67 / 4.2M, judge 4.3 (the kit 4.3). The task's bars (half the calls and tokens, a point over the kit) are not met; it stays open. Audit: `queue/audits/2026-12-07-sizzle-native.json`.
+- Next: a short quick-path file and smaller screenshot reads for tokens; a second moment in each beat and a neutral light on dark sets for the look; a third, private brief.
