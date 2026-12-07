@@ -524,6 +524,17 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
         m.base = lin * s.color.rgb;
         return m;
     }
+    if (m.trans <= 0) {
+        // No real surface is one even colour and sheen: broad blotches, finer
+        // mottling and a faint grain, fixed to the solid so they move with
+        // it. Paint and plaster vary in shade; anything varies in polish.
+        float3 q = pL * 1.4 + s.pos.xyz * 0.37;
+        float broad = vnoise(q) * 0.6 + vnoise(q * 3.1 + 7.0) * 0.4;
+        float fine = vnoise(pL * 22.0 + 3.0) * 0.6 + vnoise(pL * 71.0 + 5.0) * 0.4;
+        float shade = 1.0 + (broad - 0.5) * 0.30 + (fine - 0.5) * 0.10;
+        m.base *= mix(shade, 1.0, m.metal * 0.6);
+        m.rough = clamp(m.rough + (vnoise(q * 2.2 + 13.0) - 0.5) * 0.18 * (0.4 + m.rough), 0.02, 1.0);
+    }
     int pi = int(s.mat.w);
     if (pi >= 0 && nL.z > 0.7 && int(s.pos.w) == 0) {
         float bev = s.half_.w;
@@ -811,7 +822,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (pdf <= 1e-6) break;
             T *= brdf(n, v, l, m) * nl / pdf;
             sharp = pick >= wDiff && (pick < wDiff + wSpec ? m.rough < 0.2 : true);
-            if (bounce == 0) soft = !sharp;
+            // Once a path has gone through any diffuse or rough bounce, all
+            // it gathers after is soft light and goes with the smoothed
+            // share: a mirror bounce, then a diffuse one into a bright pool,
+            // was a rare and far too bright speck on a dark glossy floor.
+            soft = soft || !sharp;
             o = p + n * 2e-3;
             d = l;
             inGlass = false;

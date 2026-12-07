@@ -12,12 +12,17 @@ enum LitStudio {
     static let wall = LitMaterial(colorHex: "#6A6058", roughness: 0.92)
     static let card = LitMaterial(colorHex: "#D8D2C8", roughness: 0.42, clearcoat: 0.25)
 
-    /// A room: a floor and a back wall, a left wall, and a ceiling, closed
-    /// enough that a beam has dark air round it.
-    static func room(floor: LitMaterial = floorDark, width: Double = 16, depth: Double = 18) -> [LitSolid] {
+    /// A room: a floor, a back wall, two side walls and a ceiling, closed
+    /// enough that a beam has dark air round it and the light it throws
+    /// about has somewhere to land.
+    static func room(floor: LitMaterial = floorDark, width: Double = 16, depth: Double = 18,
+                     back: Double = -4.5) -> [LitSolid] {
         [
             .box(size: Vec3(width, 0.1, depth), at: Vec3(0, -0.05, 0), material: floor, name: "Floor"),
-            .box(size: Vec3(width, 7, 0.1), at: Vec3(0, 3.5, -4.5), material: wall, name: "Back wall"),
+            .box(size: Vec3(width, 7, 0.1), at: Vec3(0, 3.5, back), material: wall, name: "Back wall"),
+            .box(size: Vec3(0.1, 7, depth), at: Vec3(-width / 2, 3.5, 0), material: wall, name: "Left wall"),
+            .box(size: Vec3(0.1, 7, depth), at: Vec3(width / 2, 3.5, 0), material: wall, name: "Right wall"),
+            .box(size: Vec3(width, 0.1, depth), at: Vec3(0, 7, 0), material: wall, name: "Ceiling"),
         ]
     }
 
@@ -60,14 +65,28 @@ enum LitStudio {
               intensity: 220, size: 0.06)
     }
 
+    /// The lamp's can: a dark metal housing just behind the light, so the
+    /// beam comes out of a fixture rather than out of a point in the air.
+    static func housing(for light: LitLight) -> LitSolid {
+        let back = -light.direction
+        return .box(size: Vec3(0.26, 0.26, 0.34), at: light.position + back * 0.2, bevel: 0.1,
+                    rotation: LitSolid.rotation(facing: back, up: Vec3(0, 1, 0)),
+                    material: LitMaterial(colorHex: "#2A2826", roughness: 0.35, metalness: 0.8), name: "Lamp")
+    }
+
+    /// The light the room throws about, lighting walls and air evenly.
+    /// Low: haze lit by it veils the thin shadow sheets the cards leave in
+    /// the beam (bar b), so the room stays a dark theatre.
+    static let spotFill = 0.004
+
     /// A spotlight through dusty air with three cards in the beam.
     static func spotScene(light: LitLight = spot(), floor: LitMaterial = floorDark, seconds: Double = 0,
                           density: Double = 0.22, dust: Double = 0.5, cards withCards: Bool = true) -> LitScene {
         LitScene(camera: camera, lights: [light],
-                 solids: room(floor: floor) + (withCards ? cards() : []),
+                 solids: room(floor: floor, width: 16) + [housing(for: light)] + (withCards ? cards() : []),
                  air: LitAir(density: density, forwardScatter: 0.45, colorHex: "#FFFFFF", dust: dust, wisps: 0.35),
-                 lens: LitLens(bloom: 0.35, flare: 0.5, exposure: 1.6),
-                 ambient: 0.004, seconds: seconds)
+                 lens: LitLens(bloom: 0.3, flare: 0.5, exposure: 1.6),
+                 ambient: spotFill, seconds: seconds)
     }
 
     // MARK: A post and its shadow, for measuring where a shadow falls
@@ -112,6 +131,9 @@ enum LitStudio {
 
     // MARK: Sun through a window onto a screenshot
 
+    /// Daylight outside, bright enough to blow the panes out at the room's
+    /// exposure the way a camera indoors does; it also fills the room.
+    static let skyIntensity = 9.0
     static func windowScene(sunFrom: Vec3, seconds: Double = 0, picture: String = "app") -> LitScene {
         // A wall on the left with a four-paned window cut in it.
         let wallX = -2.6
@@ -145,12 +167,12 @@ enum LitStudio {
                            name: "Screenshot", pictureName: picture))
         return LitScene(
             camera: LitCamera(position: Vec3(1.6, 1.6, 3.6), target: Vec3(0.2, 1.35, -2.4), fieldOfView: 50),
-            lights: [.sun(from: sunFrom, colorHex: "#FFE7C2", intensity: 12, angularSize: 1.2)],
+            lights: [.sun(from: sunFrom, colorHex: "#FFE7C2", intensity: 36, angularSize: 1.2)],
             solids: solids,
-            air: LitAir(density: 0.38, forwardScatter: 0.55, colorHex: "#FFFFFF", dust: 0.35, wisps: 0.5,
+            air: LitAir(density: 0.5, forwardScatter: 0.55, colorHex: "#FFFFFF", dust: 0.12, wisps: 0.5,
                        room: LitBounds(min: Vec3(wallX + t / 2, 0, -3.5), max: Vec3(9.4, 4.15, 9.4))),
-            lens: LitLens(bloom: 0.3, flare: 0.25, exposure: 1.4),
-            backgroundHex: "#BFD8FF", backgroundIntensity: 0.9, ambient: 0.035, seconds: seconds)
+            lens: LitLens(bloom: 0.5, flare: 0.25, exposure: 0.1),
+            backgroundHex: "#E4ECF8", backgroundIntensity: skyIntensity, ambient: 0.004, seconds: seconds)
     }
 
     // MARK: Glass
@@ -215,3 +237,4 @@ enum LitStudio {
         return scene
     }
 }
+
