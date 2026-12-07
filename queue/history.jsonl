@@ -22155,3 +22155,10 @@
 {"t":"2026-12-07T01:10:27.692Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T01:10:27.775Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T01:10:27.859Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Slice 1 shipped in 1c65b8828 (six looks, grade wheels/accent/vignette, Bloom effect, agent reach, banding measured, reels, audit); 10-bit export, keyable fringe for transitions, reference-edit playback and reference side-by-side still open"}
+{"t":"2026-12-07T01:10:54.217Z","ev":"task_started","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light","priority":"p1-high"}
+{"t":"2026-12-07T01:11:20.218Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T02:47:27.576Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T02:47:27.661Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T02:47:27.744Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T02:51:27.527Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T02:52:06.456Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Slice 2 shipped in 5287b52d7: Bloom Amount/Halation/Fringe keyable (diamond, right-click, lane, set_keys), glow 14 ms -> 1 ms at reference size, looks measured beside frames of their reference films (private sheet and reel), Cinematic Dark retuned toward Linear, walks green. Still open: (1) playback on the 6 min reference edit drops 15-21 frames/min under a look vs 0 plain (draw 8-9 ms median, 16-18 worst); (2) no 10-bit document export to measure banding on. Not at the bar, so pending."}

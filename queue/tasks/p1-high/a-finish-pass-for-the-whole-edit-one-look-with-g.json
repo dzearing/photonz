@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.385Z",
-  "updated": "2026-12-07T01:10:27.858Z",
+  "updated": "2026-12-07T02:52:06.455Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #21 to #23. Existing: LayerEffects grain, glow, colorGrade, motionBlur (Sources/PhotonzCore/LayerEffects.swift) and the colour grade track; reuse them.",
@@ -104,9 +104,33 @@
     {
       "t": "2026-12-07T01:10:27.857Z",
       "note": "Slice 1 shipped in 1c65b8828 (six looks, grade wheels/accent/vignette, Bloom effect, agent reach, banding measured, reels, audit); 10-bit export, keyable fringe for transitions, reference-edit playback and reference side-by-side still open"
+    },
+    {
+      "t": "2026-12-07T01:10:54.212Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T02:47:27.574Z",
+      "note": "Slice 2 adversarial: a Premiere editor keys Lumetri's values on an adjustment layer to flare at a cut, so the Bloom's three values became keyable rows (diamond, right-click Add Key Here, set_keys bloomAmount/bloomHalation/bloomFringe, a Fringe lane under the Look track) rather than a new one-step verb. Chose keyable rows over a 'Flare at Every Cut' command because the acceptance asks that fringe can be keyed to transitions or beats, and keys are what both tools use; the one-step verb is asked in the audit's evaluate list."
+    },
+    {
+      "t": "2026-12-07T02:47:27.659Z",
+      "note": "Playback on the 6 min reference edit (Scripts/perf/walks/look-play-cinematic-dark.json vs framing-play-plain.json, 60 s at 1x): no look 0/1817 dropped (3 runs), Cinematic Dark 7-16 dropped/min. Cause found by dropping effects one at a time: grade + bloom together; the bloom's 9-tap bright pass re-evaluated the whole lensed composite (every track under the Look) per tap. Fix in LensGlow: draw the frame once (insertingIntermediate) and spread the middle/wide glows from a Lanczos half-size copy of the bright map (glow at 3456x2234: 14 ms -> ~1 ms headless). After: 1-4 dropped/min (Neon Night 4), draw 8 ms median vs 5 ms plain. CameraBloomGlideTests wobble 0.0036 -> 0.0039 (bar 0.005). Good enough: a dropped frame every 15-60 s."
+    },
+    {
+      "t": "2026-12-07T02:47:27.742Z",
+      "note": "Reference side by side: found the November research's films cached in ~/Library/Caches/photonz-sizzle-refs/films (slice 1 said none were here). Measured floor/ceiling/saturation/warmth/corner falloff on 24 frames of each film and on the every-look reel: Mono Accent ~ Vercel Ship 2024 on every measure; Neon Night matches Raycast 2026's floor and highlights, keeps colour by design; Cinematic Dark matches Linear's floor and corners but carries more colour; Clean Bright cannot brighten dark footage like Liquid Glass/Cursor. The research had Cursor 2.0 as a dark grade (its film is white) and Linear/Raycast as violet/red (they are neutral black). Retuned Cinematic Dark saturation 88->70, vignette 40->50 toward Linear; corrected FinishLook.reference. Private sheet and reel in queue/reels/private (2026-12-07-finish-looks-beside-their-references.png/.json, 'Looks beside their reference films'). Pictures I opened: the reel grid of all looks, the 16-frame side-by-side sheet, the fringe-keyed walk capture (red/blue split on the card, two keys), the reference-edit capture."
+    },
+    {
+      "t": "2026-12-07T02:51:27.525Z",
+      "note": "Correction, measured after: on a quiet Mac Cinematic Dark still drops 15, 20, 21 frames/min on the 6 min edit (plain 0, four runs); the 1 and 4 after the LensGlow change were lucky runs. Draw under the look 8-9 ms median, max 16-18 ms vs plain 4-5/11-12: drops look like frames over one 60 Hz refresh. Earlier breakdown (before the fix, one run each): without bloom 1 dropped, without grade 0, without grain 11. Next: re-run that breakdown on today's code (temporary env switch in FinishLook.effects that filters by EffectKind, then Scripts/build-app.sh --probe and the look walk), and profile the lens path (the grade layer reads the whole composite under it as one backdrop). The half-size wide glow and the single draw of the bloom's input stay: the glow fell 14 ms -> 1 ms at 3456x2234 headless, and the 1080p look frame is 13.5-14.8 ms (unchanged)."
+    },
+    {
+      "t": "2026-12-07T02:52:06.454Z",
+      "note": "Slice 2 shipped in 5287b52d7: Bloom Amount/Halation/Fringe keyable (diamond, right-click, lane, set_keys), glow 14 ms -> 1 ms at reference size, looks measured beside frames of their reference films (private sheet and reel), Cinematic Dark retuned toward Linear, walks green. Still open: (1) playback on the 6 min reference edit drops 15-21 frames/min under a look vs 0 plain (draw 8-9 ms median, 16-18 worst); (2) no 10-bit document export to measure banding on. Not at the bar, so pending."
     }
   ],
-  "started": "2026-12-07T00:05:50.280Z",
+  "started": "2026-12-07T01:10:54.211Z",
   "walks": [
     "a-look-over-the-whole-edit-walk",
     "a-look-from-the-sequence-menu-walk"
