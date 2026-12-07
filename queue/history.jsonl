@@ -22421,3 +22421,11 @@
 {"t":"2026-12-07T20:28:29.794Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
 {"t":"2026-12-07T20:28:29.866Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
 {"t":"2026-12-07T20:29:36.197Z","ev":"task_pending","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","from":"in_progress","note":"Slice 2 landed (af00a6398): make_reel, the whole reel in one call. Fresh agents: tokens 0.92M-1.55M (bar 1.95M met in 4 of 4), calls 19/21/28/32 (bar 20 met in 1 of 4), blind judge over the HTML kit by +0.7/+1.3/+1.0/+0.3 (bar +1 met in 2 of 4). Not yet: calls and look reliably at the bar, the private third brief, retiring the kit. Next steps in the log; audit queue/audits/2026-12-07-sizzle-native.json."}
+{"t":"2026-12-07T20:38:13.801Z","ev":"task_started","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","title":"A sizzle reel made in Photonz itself, not as an HTML page: one native path that looks better and takes fewer tokens and prompts","priority":"p1-high"}
+{"t":"2026-12-07T20:38:50.143Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T22:20:41.291Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T22:20:41.363Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T22:20:41.434Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T22:20:41.506Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T22:20:41.576Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-07T22:21:45.230Z","ev":"task_pending","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","from":"in_progress","note":"Slice 3 landed (4c4f1c451): beats vary their layout by themselves (close beats) and dive in on their detail once the words are read. Fresh agents on three briefs: 19-23 calls, 0.74M-1.12M tokens (kit 40-57 calls, 3.9M-5.7M); blind judge over the kit +1.7, +2.0, +0.3. Not yet: the private brief a point over the kit, calls at 20 on every brief, retiring the kit. Next steps in the log."}
