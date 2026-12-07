@@ -84,6 +84,14 @@ extension EditorState {
 
     func keyDiamond(_ property: KeyedProperty) -> KeyDiamond {
         guard let layer = keyLayer, let document else { return .dormant }
+        // A value with no keys is dormant wherever the playhead is, so the
+        // playhead is not read for it: read, every row that draws a diamond
+        // was built again on every tick of a playing video. A look picked
+        // over the 6 minute reference edit is sixteen such rows (its grade,
+        // bloom and grain), and they took the main thread's longest pass from
+        // 4 ms to 13 and dropped 3 to 17 frames a minute, none with the look
+        // left unpicked (`a-finish-pass-for-the-whole-edit-one-look-with-g`).
+        guard document.keyCount(layerID: layer.id, property) > 0 else { return .dormant }
         return document.keyDiamond(layerID: layer.id, property, atDocumentTimeMS: documentTimeMS)
     }
 
