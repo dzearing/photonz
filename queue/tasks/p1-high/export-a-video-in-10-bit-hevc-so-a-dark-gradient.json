@@ -1,0 +1,32 @@
+{
+  "id": "export-a-video-in-10-bit-hevc-so-a-dark-gradient",
+  "title": "Export a video in 10-bit HEVC, so a dark gradient under a look comes out without bands",
+  "goal": "Photonz writes every edit as an 8-bit H.264 file, so a soft dark gradient (the floor of most launch-film looks) can only be kept smooth by grain. Add a 10-bit HEVC choice to the Export sheet, as Final Cut offers next to H.264, so a graded edit keeps its smooth dark gradients in the file.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 65,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T03:58:47.085Z",
+  "updated": "2026-12-07T03:58:58.215Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Prerequisite split out of a-finish-pass-for-the-whole-edit-one-look-with-g (its acceptance item 3, the 10-bit half; the 8-bit H.264 half is measured there in FinishLookBandingExportTests). Where: DocumentMovieWriter.videoSettings hard-codes AVVideoCodecType.h264 and the adaptor pool is kCVPixelFormatType_32BGRA (Sources/PhotonzMedia/DocumentMovieWriter.swift ~284 and ~488); the export draws straight into that buffer (EditorState+VideoExport.swift draw(atMS:into:) -> DocumentRenderer.render(into:)), and the renderer works in half float, so a 64RGBAHalf or ARGB2101010LEPacked pool plus kVTProfileLevel_HEVC_Main10_AutoLevel (as RecordingFileWriter.swift:84 already does for recordings) is most of the writer side. The .images path draws a CGImage into the buffer through an 8-bit CGContext: it needs a 10-bit path or must not be used for HEVC. The cut-only passthrough copy (copyablePieces) must not claim a 10-bit file it copies from 8-bit pieces. Export sheet: a Codec row beside Quality on MP4 only (VideoExportDialog.swift); walks that read the sheet whole need the new row.",
+  "acceptance": [
+    "The Export sheet offers the video as H.264 or as 10-bit HEVC; the choice is remembered, and the size line weighs the HEVC file honestly",
+    "A 10-bit HEVC export carries 10 bits per channel all the way from the renderer to the file (decoded back at 10 bits, a slow dark ramp has more than 4 times as many distinct levels as the 8-bit export of the same ramp)",
+    "Measured: a 10-bit export of a dark gradient under each of the six looks has no visible bands (the longest run of identical rows the banding test reads stays under the bar that test sets for the 8-bit grain case)",
+    "An agent can ask for it (the export tool takes the codec) and a walk exports one at Next defaults"
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T03:58:47.087Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-07T03:58:58.214Z",
+      "note": "seq 247.5 -> 65"
+    }
+  ]
+}

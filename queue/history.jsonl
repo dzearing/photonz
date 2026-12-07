@@ -22162,3 +22162,13 @@
 {"t":"2026-12-07T02:47:27.744Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T02:51:27.527Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T02:52:06.456Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Slice 2 shipped in 5287b52d7: Bloom Amount/Halation/Fringe keyable (diamond, right-click, lane, set_keys), glow 14 ms -> 1 ms at reference size, looks measured beside frames of their reference films (private sheet and reel), Cinematic Dark retuned toward Linear, walks green. Still open: (1) playback on the 6 min reference edit drops 15-21 frames/min under a look vs 0 plain (draw 8-9 ms median, 16-18 worst); (2) no 10-bit document export to measure banding on. Not at the bar, so pending."}
+{"t":"2026-12-07T03:02:14.248Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-07T03:04:30.593Z","ev":"slice_pass","walks":23,"passed":22,"failed":1,"seconds":578,"of":1261,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1056,"to":1071,"moved":15}
+{"t":"2026-12-07T03:04:30.794Z","ev":"task_started","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light","priority":"p1-high"}
+{"t":"2026-12-07T03:04:59.789Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T03:58:30.975Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
+{"t":"2026-12-07T03:58:47.089Z","ev":"task_created","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","priority":"p1-high","title":"Export a video in 10-bit HEVC, so a dark gradient under a look comes out without bands"}
+{"t":"2026-12-07T03:58:58.216Z","ev":"task_resequenced","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","from":247.5,"to":65}
+{"t":"2026-12-07T03:59:22.630Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T03:59:22.712Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
+{"t":"2026-12-07T03:59:22.795Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Playback fixed (b8a576267): a picked look now drops 0 frames/min on the 6 min edit (was 3-21). Waits on export-a-video-in-10-bit-hevc-so-a-dark-gradient for the last item, the 10-bit banding measurement."}
