@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 6,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.554Z",
-  "updated": "2026-12-07T15:52:41.430Z",
+  "updated": "2026-12-07T22:33:42.120Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'as you go through sizzle reels, evaluate what features are missing or lacking or confusing, and queue them so that reel quality can improve - pixel effects, sheen, whimsical details, energy lines and things which might take a production rendering studio to create'.\n\nThe ongoing part of this ask is now a standing rule in queue/bin/runner-prompt.md ('Every reel is also a review of the app'): every reel a runner makes or judges files its gaps. This task is the one-off sweep that seeds the queue now, so the gaps do not trickle in one reel at a time.\n\nRelated, do not duplicate: real-light-a-scene-rendered-by-modelled-light-wi (volumetric light, gleam, reflections), sizzle-reels-that-compete-with-commercial-vfx-or (the reels themselves), motion-that-feels-like-apple-springs-speed-ramps (springs, ramps, motion blur). Recently shipped and worth checking before filing: Looks (grade, bloom, grain, vignette), modern transitions (whip pan, light leak, light sweep), Lift Out, device frames, depth of field. Brand footage stays in queue/reels/private/ or ~/Movies/Photonz Sizzle Masters.",
@@ -28,6 +28,37 @@
     {
       "t": "2026-12-07T15:52:41.429Z",
       "note": "seq 30 -> 6"
+    },
+    {
+      "t": "2026-12-07T22:22:11.980Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T22:33:35.813Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-07T22:33:35.892Z",
+      "note": "Main red checked first: LightTransportPerfTests preview render returned nil on the CI runner; folded into real-light-a-scene-rendered-by-modelled-light-wi with the run ids."
+    },
+    {
+      "t": "2026-12-07T22:33:35.977Z",
+      "note": "Took apart 8 commercial films (contact sheets of 30 frames each, plus 5-frame strips of 21 key moments) and 5 Photonz reels; sheets and 13 one-shot samples in queue/reels/private/studio-effects/ (never committed); 39 s reference reel on the Reels page as private. Catalogue of 33 entries in queue/audits/2026-12-07-studio-effects-catalogue.json."
+    },
+    {
+      "t": "2026-12-07T22:33:36.059Z",
+      "note": "Filed p1: particles-that-belong-to-a-shot-a-burst-of-confe (5 films), energy-ribbons-a-swoosh-or-paint-stroke-that-tra (3), an-iridescent-finish-a-solid-whose-colour-shifts (3, measured: hue spread 0.8 to 4.3 degrees for every finish today, bar 90), a-press-that-ripples-the-surface-under-a-click-o (2). Discoverability p2: chromatic-aberration-can-be-found-by-its-name-in (hidden as Bloom > Fringe, the skill never says chromatic). Folded: glints into real-light, object-past-the-lens wipe into transitions, squash on a pop into motion."
+    },
+    {
+      "t": "2026-12-07T22:33:36.154Z",
+      "note": "left rough (one film each, under the bar): a tiny creature on a control (Outlook 1:04), disc bokeh from dew (OneDrive 0:21-0:25), soft plastic (frosted already gives a broad soft highlight: 90%-of-peak share 0.11, peak 251; matte dark/lit 0.73). No lens flare, anamorphic streak or shake in any of the eight films. Chose to keep the edge light with the energy ribbons rather than the glints because it is a keyed line effect on any outline, not a lit 3D surface. Checked and not a bug: set_effect roundness -1 is mapped to nil (sphere) by AgentReelReach before MaterialEffect clamps negatives to 0."
+    },
+    {
+      "t": "2026-12-07T22:33:42.118Z",
+      "note": "Catalogue of 33 studio effects from 8 commercial films and 5 Photonz reels in queue/audits/2026-12-07-studio-effects-catalogue.json (private sheets and samples in queue/reels/private/studio-effects/, reference reel on the Reels page). Filed p1: particles (5 films), energy ribbons (3), iridescent finish (3, measured 4.3 deg hue spread max today vs bar 90), press ripple (2); p2 discoverability: chromatic aberration hidden as Bloom > Fringe. Folded glints into real-light, lens-pass wipe into transitions, squash into motion."
     }
-  ]
+  ],
+  "started": "2026-12-07T22:22:11.979Z",
+  "walks": [],
+  "completed": "2026-12-07T22:33:42.119Z"
 }

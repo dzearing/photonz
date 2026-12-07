@@ -1,0 +1,29 @@
+{
+  "id": "energy-ribbons-a-swoosh-or-paint-stroke-that-tra",
+  "title": "Energy ribbons: a swoosh or paint stroke that trails a moving piece and a line of light that runs along an outline",
+  "goal": "Launch films carry the eye with a ribbon: a painted swoosh that wraps round a card as it arrives, a brush stroke that sweeps under a prompt bar, a line of light racing along the edge of a chip. Photonz has nothing that follows a move or an outline, so moves read as plain slides. Let a piece leave a ribbon behind it as it moves, and let light run along any shape's edge, both keyed in time.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 237.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T22:31:42.780Z",
+  "updated": "2026-12-07T22:31:42.783Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Seen in 3 of 8 commercial films: Microsoft Designer 0:02-0:05 a paint swoosh wraps the logo then the app card, 0:16-0:18 again round the result card; Copilot+ PCs 1:01-1:05 ribbon and brush stroke sweeping round the prompt bar, 0:18 a line of light along the chip's edge (also 0:07 a neon rim round a ribbon); Outlook 0:04-0:07 a swirling portal of light streaks, 1:01-1:03 glass ribbons flying past the lens. Private samples (never commit): queue/reels/private/studio-effects/sample-ribbon-designer-swoosh.mp4, sample-ribbon-copilot-brush.mp4, sample-ribbon-outlook-portal.mp4, sample-glint-copilot-edge-line.mp4; sheet queue/reels/private/studio-effects/moments-m2.png. Today: LiveLook.energyStreams is a full-frame background only; motionBlur smears a piece but leaves nothing behind it; set_transition lightSweep is between clips only.",
+  "acceptance": [
+    "Measured bar a trail must clear (today 0: no effect draws along a path): a piece moving 600 px in 0.5 s with its ribbon on leaves colour along at least 40 percent of the path behind it at the move's midpoint, compared pixel by pixel with the same frame with the ribbon off, and the ribbon has faded to under 10 percent of its peak 0.6 s after the move ends.",
+    "Measured bar an edge light must clear (today 0): on a rounded rectangle with the light running for 1 s, the brightest point on the outline moves at least half the perimeter between frames 0.5 s apart and stands at least 60 levels above the rest of the outline.",
+    "A ribbon has a colour or gradient (iridescent where the materials task makes that possible), a width that tapers, a soft painted or a clean neon look, and turns with the piece in 3D; it takes motion blur and bloom like any piece.",
+    "Reached from the right-click menu of a moving piece and from the menu bar, and by an agent in one call; the Photonz skill names it in SKILL.md and recipes/reels.md.",
+    "A before and after reel beside the reference moments go through reel-add.mjs, and the audit's frames are opened and checked against the goal."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T22:31:42.782Z",
+      "note": "created (manual)"
+    }
+  ]
+}

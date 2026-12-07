@@ -1,0 +1,28 @@
+{
+  "id": "a-press-that-ripples-the-surface-under-a-click-o",
+  "title": "A press that ripples: the surface under a click or a landing piece sends soft rings outward",
+  "goal": "In launch films a toggle switched on or a sphere landing on a surface sends soft ripples through it, like a finger on water: it makes a press feel physical and delightful. Photonz draws a thin ring over a click, which reads as a cursor effect rather than the surface moving. Let a press or a landing bend the surface under it in rings that spread and fade.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 239.375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T22:32:01.345Z",
+  "updated": "2026-12-07T22:32:01.348Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Seen in 2 of 8 commercial films: Outlook 0:02.5-0:04 the toggle switched on sends rings through the soft surface; OneDrive 0:34-0:37 a sphere lands on water and rings spread, then rings round the app icons. Private samples (never commit): queue/reels/private/studio-effects/sample-ripple-outlook-toggle.mp4, sample-ripple-onedrive-sphere.mp4; sheet moments-m3.png. Today: ClickPerformance clickStyle ripple is an outline ring drawn over the frame; nothing displaces the picture under it.",
+  "acceptance": [
+    "Measured bar (today 0: the click ring is drawn over the picture and moves none of it): on a screenshot of a settings window pressed at a button, pixels of the screenshot itself within 250 px of the press are displaced by at least 3 px at the ring's crest 0.3 s after the press, compared with the same frame with the ripple off, and by under 0.5 px 1.2 s after it.",
+    "The rings follow the surface: on a turned window or a lit set the ripple bends in perspective and the light catches its crests.",
+    "Reached as a style of the click (beside ripple and pulse) and for a piece landing with move_piece, and by an agent in one call; the Photonz skill names it.",
+    "A before and after reel beside the reference moments go through reel-add.mjs, and the audit's frames are opened and checked against the goal."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T22:32:01.347Z",
+      "note": "created (manual)"
+    }
+  ]
+}

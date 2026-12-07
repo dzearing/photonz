@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.407Z",
-  "updated": "2026-12-07T20:13:12.457Z",
+  "updated": "2026-12-07T22:32:22.929Z",
   "deps": [
     "sound-effects-made-from-the-video-s-own-music-a"
   ],
@@ -163,6 +163,10 @@
     {
       "t": "2026-12-07T20:13:12.456Z",
       "note": "From the reel-cost eval 2026-12-07 (~/Library/Caches/photonz-sizzle-eval/2026-12-07-after4/photonz-native/transcript.jsonl): watch_video flags every launch-film handover on a make_reel cut as a blink: zoomThrough 4.1x and 3.8x median, lightSweep 3.2x, whipPan 5.3x, flash 9.4x (bar 3). An agent swapped kinds four times chasing it. Either the transitions really jump a frame (this task's 'no single frame jumps' bar) or the blink rule needs to know a flash or whip is meant to; decide which and make them agree."
+    },
+    {
+      "t": "2026-12-07T22:32:22.928Z",
+      "note": "From studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07): a handover the commercial films use that the set lacks, an object passing the lens as the wipe. Pixel 11 Pro 0:09.5 the phone's dark edge sweeps across the frame and the next shot is behind it; Outlook 1:01-1:03 glass ribbons fly past the camera into the next scene; Copilot+ PCs 1:21 the device whips past with motion blur. Photonz can approximate it by keying a piece through the camera with depth of field, but no transition does it in one step. Sheets: queue/reels/private/studio-effects/sheet-1xw8-y4duDQ.png, sheet-dfWTGgi7xAs.png, sheet-5JmkWJNng2I.png."
     }
   ],
   "started": "2026-12-06T22:35:35.106Z",

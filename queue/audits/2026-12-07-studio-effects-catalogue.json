@@ -1,0 +1,400 @@
+{
+ "feature": "Studio effects Photonz lacks",
+ "epic": "video-sizzle",
+ "summary": "Eight commercial product films and our best reels, taken apart frame by frame. The touches that make the films look made by a rendering studio, and Photonz cannot make, are now four tasks, plus one to make a hidden effect findable.",
+ "setup": "Nothing to switch. The commercial films stay private on this Mac: sheets and samples are under queue/reels/private/studio-effects/ and the 39 second reel of reference moments is on the Reels page (this Mac only). Films: Copilot+ PCs, Pixel 11, Pixel 11 Pro, Outlook (a Microsoft Design video), Office apps on Windows 11, OneDrive next generation, Microsoft Designer launch, Teams new era. Ours: photonz-reel-4, the 2026-12-07 make_reel reel, sizzle-eval-2 Photonz 60 s, the 2026-12-07 real-light reels.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Open the Reels page and play 'Studio effects Photonz lacks: the reference moments'."
+  },
+  {
+   "do": "Look at a contact sheet of Photonz's own newest reel: aurora behind flat tilted cards, no particles, no glints, no ribbons.",
+   "shot": "2026-12-07-studio-effects-ours-make-reel-sheet.png"
+  },
+  {
+   "do": "Compare photonz-reel-4: one glass slab with an edge sheen is its only studio material.",
+   "shot": "2026-12-07-studio-effects-ours-reel-4-sheet.png"
+  },
+  {
+   "do": "Open the four new p1 tasks on the dashboard, most used first: particles, energy ribbons, iridescent finish, press ripple."
+  },
+  {
+   "do": "Open the p2 task that makes chromatic aberration findable, and the notes added to the real-light, motion and transitions tasks."
+  }
+ ],
+ "evaluate": [
+  "Is particles (confetti, emoji, petals bursting or drifting round a subject) the right one to build first?",
+  "Should the edge light that runs along an outline stay with the energy ribbons, or go with the glints in the real-light task?",
+  "Is it right to leave soft plastic out, given that frosted and matte already come close?",
+  "Should an object passing the lens as a wipe be a transition of its own?"
+ ],
+ "filed": [
+  {
+   "task": "particles-that-belong-to-a-shot-a-burst-of-confe",
+   "films": 5,
+   "priority": "p1-high"
+  },
+  {
+   "task": "energy-ribbons-a-swoosh-or-paint-stroke-that-tra",
+   "films": 3,
+   "priority": "p1-high"
+  },
+  {
+   "task": "an-iridescent-finish-a-solid-whose-colour-shifts",
+   "films": 3,
+   "priority": "p1-high"
+  },
+  {
+   "task": "a-press-that-ripples-the-surface-under-a-click-o",
+   "films": 2,
+   "priority": "p1-high"
+  },
+  {
+   "task": "chromatic-aberration-can-be-found-by-its-name-in",
+   "films": 1,
+   "priority": "p2-normal",
+   "kind": "discoverability"
+  },
+  {
+   "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+   "films": 3,
+   "kind": "folded: glints along metal edges"
+  },
+  {
+   "task": "transitions-that-feel-expensive-a-modern-set-wit",
+   "films": 3,
+   "kind": "folded: an object passing the lens as the wipe"
+  },
+  {
+   "task": "motion-that-feels-like-apple-springs-speed-ramps",
+   "films": 3,
+   "kind": "folded: squash and settle on a pop"
+  }
+ ],
+ "catalogue": [
+  {
+   "category": "particles",
+   "effect": "Confetti burst over a finished design",
+   "film": "Microsoft Designer launch",
+   "at": "0:24-0:26",
+   "doing": "Celebrates the share moment; the eye lands on the card",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m1.png row 2",
+   "task": "particles-that-belong-to-a-shot-a-burst-of-confe"
+  },
+  {
+   "category": "particles",
+   "effect": "Sprinkles falling off a pastry",
+   "film": "Microsoft Designer launch",
+   "at": "0:09-0:10",
+   "doing": "Makes a macro shot feel physical and alive",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m1.png row 1",
+   "task": "particles-that-belong-to-a-shot-a-burst-of-confe"
+  },
+  {
+   "category": "particles",
+   "effect": "Flakes drifting past the prompt bar",
+   "film": "OneDrive",
+   "at": "0:02-0:06",
+   "doing": "Keeps a held typing shot moving",
+   "photonz": "poorly (Particles is a full-frame title background only)",
+   "frame": "queue/reels/private/studio-effects/moments-m1.png row 3",
+   "task": "particles-that-belong-to-a-shot-a-burst-of-confe"
+  },
+  {
+   "category": "particles",
+   "effect": "Petals swirling round a grid of folders",
+   "film": "OneDrive",
+   "at": "0:48-0:56",
+   "doing": "Carries the folders into the logo end card",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m1.png row 4",
+   "task": "particles-that-belong-to-a-shot-a-burst-of-confe"
+  },
+  {
+   "category": "whimsy",
+   "effect": "Emoji burst from a reaction",
+   "film": "Outlook",
+   "at": "0:44-0:47",
+   "doing": "A pop of colour and fun on a dark UI shot",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m1.png row 5",
+   "task": "particles-that-belong-to-a-shot-a-burst-of-confe"
+  },
+  {
+   "category": "whimsy",
+   "effect": "Emoji burst with a squash and settle",
+   "film": "Teams (new era)",
+   "at": "1:25-1:28",
+   "doing": "Celebrates a chat message",
+   "photonz": "no (burst); bounce yes via Ease out back",
+   "frame": "queue/reels/private/studio-effects/moments-m1.png row 6",
+   "task": "particles-that-belong-to-a-shot-a-burst-of-confe"
+  },
+  {
+   "category": "whimsy",
+   "effect": "Props and streamers springing round the prompt bar",
+   "film": "Copilot+ PCs",
+   "at": "1:00-1:03",
+   "doing": "Shows what you can ask for, playfully",
+   "photonz": "no (no emitter; props would need models)",
+   "frame": "queue/reels/private/studio-effects/moments-m1.png row 7",
+   "task": "particles-that-belong-to-a-shot-a-burst-of-confe"
+  },
+  {
+   "category": "energy lines",
+   "effect": "Paint swoosh wrapping the logo, then the app card",
+   "film": "Microsoft Designer launch",
+   "at": "0:02-0:05, 0:16-0:18",
+   "doing": "Carries the eye and the brand colour across the cut",
+   "photonz": "no (Energy Streams is a full-frame background only)",
+   "frame": "queue/reels/private/studio-effects/moments-m2.png rows 1-2",
+   "task": "energy-ribbons-a-swoosh-or-paint-stroke-that-tra"
+  },
+  {
+   "category": "energy lines",
+   "effect": "Brush stroke sweeping round the prompt bar",
+   "film": "Copilot+ PCs",
+   "at": "1:03-1:05",
+   "doing": "Draws the 'create an image' idea",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m2.png row 3",
+   "task": "energy-ribbons-a-swoosh-or-paint-stroke-that-tra"
+  },
+  {
+   "category": "energy lines",
+   "effect": "Light streak portal",
+   "film": "Outlook",
+   "at": "0:04-0:07",
+   "doing": "An energetic way into the app world",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m2.png row 5",
+   "task": "energy-ribbons-a-swoosh-or-paint-stroke-that-tra"
+  },
+  {
+   "category": "pixel and shader",
+   "effect": "Line of light running along the chip's edge",
+   "film": "Copilot+ PCs",
+   "at": "0:17-0:20",
+   "doing": "Says power; makes the chip feel precious",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m2.png row 4",
+   "task": "energy-ribbons-a-swoosh-or-paint-stroke-that-tra"
+  },
+  {
+   "category": "pixel and shader",
+   "effect": "Glint running down a polished metal corner",
+   "film": "Pixel 11",
+   "at": "0:05.6-0:07.6",
+   "doing": "Sells the material and the finish",
+   "photonz": "poorly (real light gleam is still open)",
+   "frame": "queue/reels/private/studio-effects/moments-m3.png row 7",
+   "task": "real-light-a-scene-rendered-by-modelled-light-wi"
+  },
+  {
+   "category": "pixel and shader",
+   "effect": "Rim highlights sliding round the camera bar",
+   "film": "Pixel 11 Pro",
+   "at": "0:04-0:08",
+   "doing": "The product turns and the metal catches the light",
+   "photonz": "poorly (real light gleam is still open)",
+   "frame": "queue/reels/private/studio-effects/moments-m3.png row 8",
+   "task": "real-light-a-scene-rendered-by-modelled-light-wi"
+  },
+  {
+   "category": "pixel and shader",
+   "effect": "Neon rim with a red and blue split",
+   "film": "Copilot+ PCs",
+   "at": "0:07",
+   "doing": "Energy on the 'begins' beat",
+   "photonz": "yes but hard to find (Bloom > Fringe)",
+   "frame": "queue/reels/private/studio-effects/sheet-5JmkWJNng2I.png 0:07.2",
+   "task": "chromatic-aberration-can-be-found-by-its-name-in"
+  },
+  {
+   "category": "pixel and shader",
+   "effect": "Soft glow round bright words and cards",
+   "film": "Copilot+ PCs, Office",
+   "at": "throughout",
+   "doing": "Expensive finish on light sets",
+   "photonz": "yes (set_camera bloom)",
+   "frame": "queue/reels/private/studio-effects/sheet-5JmkWJNng2I.png"
+  },
+  {
+   "category": "materials",
+   "effect": "Iridescent logo turning",
+   "film": "Copilot+ PCs",
+   "at": "0:10, 0:58-1:00",
+   "doing": "The hero object reads as studio-made",
+   "photonz": "no (hue spread 4.3 degrees at most)",
+   "frame": "queue/reels/private/studio-effects/moments-m3.png rows 1-2",
+   "task": "an-iridescent-finish-a-solid-whose-colour-shifts"
+  },
+  {
+   "category": "materials",
+   "effect": "Iridescent logo and swoosh",
+   "film": "Microsoft Designer launch",
+   "at": "0:01-0:02",
+   "doing": "Brand colour as a material",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m3.png row 3",
+   "task": "an-iridescent-finish-a-solid-whose-colour-shifts"
+  },
+  {
+   "category": "materials",
+   "effect": "Iridescent sphere on water",
+   "film": "OneDrive",
+   "at": "0:34-0:37",
+   "doing": "A calm, delightful transition object",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m3.png row 4",
+   "task": "an-iridescent-finish-a-solid-whose-colour-shifts"
+  },
+  {
+   "category": "materials",
+   "effect": "Soft plastic toggle and clay button",
+   "film": "Outlook",
+   "at": "0:01-0:04, 0:10-0:13",
+   "doing": "Makes UI tactile",
+   "photonz": "poorly (frosted and matte are close)",
+   "frame": "queue/reels/private/studio-effects/moments-m3.png rows 5-6"
+  },
+  {
+   "category": "materials",
+   "effect": "Frosted glass panes stacked in depth",
+   "film": "Office apps, Copilot+ PCs",
+   "at": "Office 0:30, 1:07; Copilot+ 0:27",
+   "doing": "UI as physical glass",
+   "photonz": "yes (Material glass and frosted, Lift Out)",
+   "frame": "queue/reels/private/studio-effects/sheet-R1JEJbQAME8.png"
+  },
+  {
+   "category": "materials",
+   "effect": "Brushed gold and metal",
+   "film": "Copilot+ PCs",
+   "at": "0:12-0:21",
+   "doing": "Hardware feels premium",
+   "photonz": "yes (extrude brushed)",
+   "frame": "queue/reels/private/studio-effects/sheet-5JmkWJNng2I.png"
+  },
+  {
+   "category": "materials",
+   "effect": "Glass sphere bending the UI behind it",
+   "film": "Office apps",
+   "at": "0:18-0:24",
+   "doing": "Magnifies a feature playfully",
+   "photonz": "yes under a real light (glass refracts)",
+   "frame": "queue/reels/private/studio-effects/sheet-R1JEJbQAME8.png"
+  },
+  {
+   "category": "whimsy",
+   "effect": "Press that ripples the surface",
+   "film": "Outlook",
+   "at": "0:02.5-0:04",
+   "doing": "A switch you can feel",
+   "photonz": "poorly (click ripple is a ring drawn on top)",
+   "frame": "queue/reels/private/studio-effects/moments-m3.png row 5",
+   "task": "a-press-that-ripples-the-surface-under-a-click-o"
+  },
+  {
+   "category": "whimsy",
+   "effect": "Sphere landing in rippling water",
+   "film": "OneDrive",
+   "at": "0:34-0:37",
+   "doing": "Soft, delightful landing",
+   "photonz": "no",
+   "frame": "queue/reels/private/studio-effects/moments-m3.png row 4",
+   "task": "a-press-that-ripples-the-surface-under-a-click-o"
+  },
+  {
+   "category": "whimsy",
+   "effect": "A tiny creature on the toggle",
+   "film": "Outlook",
+   "at": "1:04",
+   "doing": "A wink at the end",
+   "photonz": "no (one film only: logged, not filed)",
+   "frame": "queue/reels/private/studio-effects/sheet-dfWTGgi7xAs.png 1:04.1"
+  },
+  {
+   "category": "lens and camera",
+   "effect": "Rack focus and shallow depth of field on macro",
+   "film": "Pixel 11, Pixel 11 Pro, OneDrive",
+   "at": "throughout",
+   "doing": "Directs the eye",
+   "photonz": "yes (focusOn keyed)",
+   "frame": "queue/reels/private/studio-effects/sheet-Yj_pnXsTrpA.png"
+  },
+  {
+   "category": "lens and camera",
+   "effect": "Bokeh discs from dew",
+   "film": "OneDrive",
+   "at": "0:21-0:25",
+   "doing": "Texture and depth",
+   "photonz": "poorly (depth blur, not disc bokeh; one film only)",
+   "frame": "queue/reels/private/studio-effects/sheet-DzXBdc8Dfmg.png"
+  },
+  {
+   "category": "lens and camera",
+   "effect": "Object passing the lens as the wipe",
+   "film": "Pixel 11 Pro, Outlook, Copilot+ PCs",
+   "at": "0:09.5; 1:01-1:03; 1:21",
+   "doing": "Hides the cut with energy",
+   "photonz": "poorly (keyable by hand, no transition)",
+   "frame": "queue/reels/private/studio-effects/sheet-1xw8-y4duDQ.png",
+   "task": "transitions-that-feel-expensive-a-modern-set-wit"
+  },
+  {
+   "category": "lens and camera",
+   "effect": "Motion-blurred kinetic type",
+   "film": "Copilot+ PCs, Pixel 11 Pro, Teams",
+   "at": "1:15; 0:19; 0:15",
+   "doing": "Words with speed",
+   "photonz": "yes (title entrances, shutter)",
+   "frame": "queue/reels/private/studio-effects/sheet-5JmkWJNng2I.png"
+  },
+  {
+   "category": "lens and camera",
+   "effect": "Lens flare, anamorphic streak, shake",
+   "film": "none of the eight",
+   "at": "-",
+   "doing": "-",
+   "photonz": "flare open in the real-light task; shake yes",
+   "frame": "queue/reels/private/studio-effects/-"
+  },
+  {
+   "category": "lens and camera",
+   "effect": "Words on a turned plane that follows the product",
+   "film": "Pixel 11, Pixel 11 Pro",
+   "at": "0:12-0:20; 0:10",
+   "doing": "Labels feel part of the object",
+   "photonz": "yes (text with swing, tip, depth)",
+   "frame": "queue/reels/private/studio-effects/sheet-Yj_pnXsTrpA.png"
+  },
+  {
+   "category": "light",
+   "effect": "Window blind shadows across the set",
+   "film": "Microsoft Designer launch, Office apps",
+   "at": "0:00-0:01; throughout",
+   "doing": "Morning studio light",
+   "photonz": "yes (set_light window)",
+   "frame": "queue/reels/private/studio-effects/sheet-LPBC-lP-LQM.png"
+  },
+  {
+   "category": "light",
+   "effect": "Exploded chip layers in depth",
+   "film": "Copilot+ PCs",
+   "at": "0:17.5",
+   "doing": "Shows inside the product",
+   "photonz": "yes (rebuild_as_pieces, lift_out)",
+   "frame": "queue/reels/private/studio-effects/moments-m2.png row 4"
+  }
+ ],
+ "rough": [
+  "The films were read from contact sheets every one to three seconds plus five-frame strips of each key moment, not every frame; effects shorter than a second between samples may be missing.",
+  "No film among the eight used a lens flare, an anamorphic streak or camera shake, so none was filed; the flare stays in the real-light task.",
+  "Left in this task's log, not filed (one film each): a tiny creature on the Outlook toggle, disc bokeh from dew in OneDrive, soft plastic (frosted and matte come close).",
+  "The bars for particles, ribbons and the press ripple are 0 today because nothing in Photonz draws them (checked in the effect and background lists, not by rendering); the iridescent bar was measured with a throwaway render test, and the most any finish managed was 4.3 degrees."
+ ]
+}

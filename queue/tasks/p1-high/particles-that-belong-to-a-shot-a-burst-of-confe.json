@@ -1,0 +1,29 @@
+{
+  "id": "particles-that-belong-to-a-shot-a-burst-of-confe",
+  "title": "Particles that belong to a shot: a burst of confetti, emoji or sprinkles from a point, and petals or flakes drifting round a subject",
+  "goal": "Product films throw little pieces into the moment: confetti popping out of a finished design, emoji bursting from a reaction, sprinkles falling off a cake, petals swirling round a grid of folders. Photonz can only put drifting specks behind a title as a full-frame background, so nothing can burst from a button or drift round a piece. Let a person or an agent add a burst or a drift to any moment and any layer, with pieces they choose.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 235,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T22:31:30.917Z",
+  "updated": "2026-12-07T22:31:30.920Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Seen in 5 of 8 commercial films taken apart: Microsoft Designer launch 0:09-0:10 sprinkles off pastry, 0:24-0:26 confetti over the share stage; OneDrive 0:02-0:06 flakes past the prompt, 0:48-0:56 petals swirling round the folder grid; Outlook 0:44-0:47 emoji burst from a reaction; Teams 1:25-1:28 emoji burst in a chat; Copilot+ PCs 1:00-1:03 props and streamers popping round the prompt bar. Private one-shot samples (never commit): queue/reels/private/studio-effects/sample-particles-designer-confetti.mp4, sample-particles-onedrive-petals.mp4, sample-particles-teams-emoji.mp4, sample-particles-copilot-props.mp4; sheet queue/reels/private/studio-effects/moments-m1.png. Today: LiveLook.particles is a full-frame title/clip background only (LiveBackdrops.swift live_particles); EffectKind has no emitter; real-light dust motes live only in a lit set's beam (real-light task). Not in any Photonz reel so far (ours-reel4.png, ours-make-reel.png, ours-eval2.png in the same folder).",
+  "acceptance": [
+    "Measured bar a burst must clear (today 0: no tool places particles at a point): 0.25 s after a burst starts, at least 25 separate pieces are visible inside 300 px of its source that were not there 0.1 s before it, their centres move at least 8 px between frames 0.1 s apart, and by 1.5 s fewer than 5 remain (they settle or leave). Measured on an exported 1080p frame sequence, numbers in the audit.",
+    "Measured bar a drift must clear (today 0): pieces drift round a chosen layer for the whole length set, at least 15 visible in every frame, none covering the layer's middle third, mean motion between frames 0.5 s apart at least 20 px.",
+    "The pieces are whatever the person picks: confetti shapes in chosen colours, any emoji or glyph, any shape or small picture on the canvas; they spin, fall with gravity or float, and take motion blur and depth of field like any piece. Nothing is a stored drawing of a subject.",
+    "Reached in one step from the right-click menu of a layer or of a moment on the timeline and from the menu bar with a shortcut, and by an agent in one call; the Photonz skill names it in SKILL.md and recipes/reels.md.",
+    "A reel and contact sheet beside the reference moments (private samples below) go through reel-add.mjs as before and after, and the audit's frames are opened and checked against the goal."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T22:31:30.919Z",
+      "note": "created (manual)"
+    }
+  ]
+}

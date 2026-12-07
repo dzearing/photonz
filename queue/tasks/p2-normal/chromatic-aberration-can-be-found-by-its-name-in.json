@@ -1,0 +1,28 @@
+{
+  "id": "chromatic-aberration-can-be-found-by-its-name-in",
+  "title": "Chromatic aberration can be found by its name, in the Effects menu and in the Photonz skill",
+  "goal": "Photonz already draws a lens's red and blue colour split, the look launch films put on a neon rim or a fast type move, but it hides as a row called Fringe inside Bloom. A person looking under Effects for chromatic aberration, and an agent reading the Photonz skill for it, both come away thinking Photonz cannot do it.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 357.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-07T22:32:22.592Z",
+  "updated": "2026-12-07T22:32:22.595Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Where it is today: BloomEffect fringe (EffectsListInspector .fringe 'Fringe'; set_effect schema fringe 'red and blue split toward the corners (chromatic aberration)'). grep -i chromatic plugin/skills/photonz finds nothing; grep fringe finds only 'a bloom's fringe' as a key example and halation's 'warm red fringe'. Where the person expected it: Effects > Add Effect (Blur, Shadow, Border, Glow, Grain, Motion Blur, Color Grade, Bloom, Material: no lens entry). Where the agent expected it: the Looks row of SKILL.md's tool map. Reference moments: Copilot+ PCs 0:07 neon rim with a red and blue split, 1:15 type smeared with a colour split (queue/reels/private/studio-effects/sheet-5JmkWJNng2I.png).",
+  "acceptance": [
+    "Effects in the menu bar and the Add Effect list offer Chromatic Aberration; choosing it adds a Bloom with its Fringe turned up (or a lens effect of its own), in one step, and the panel row says Chromatic Aberration or Fringe with that tip.",
+    "The menu's search finds it for 'chromatic', 'aberration' and 'fringe'.",
+    "SKILL.md and recipes/reels.md name chromatic aberration in words and give the one call that makes it; an agent asked for it reaches it on its first call.",
+    "A walk adds it from the menu by a pointer click at Next defaults and photographs the result."
+  ],
+  "log": [
+    {
+      "t": "2026-12-07T22:32:22.594Z",
+      "note": "created (manual)"
+    }
+  ]
+}
