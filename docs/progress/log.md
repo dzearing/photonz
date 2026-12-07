@@ -24252,3 +24252,11 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - `add_shot` (PhotonzCore `AgentShot.swift`, app `AgentShotWork.swift`): one feature from a screenshot in one call, lit, turned, settling, words beside it, the pointer aimed from the keyed pose. The reel recipe opens with a quick path on it.
 - After: Ghoztty 70 calls / 5.2M, judge 4.7; Photonz 67 / 4.2M, judge 4.3 (the kit 4.3). The task's bars (half the calls and tokens, a point over the kit) are not met; it stays open. Audit: `queue/audits/2026-12-07-sizzle-native.json`.
 - Next: a short quick-path file and smaller screenshot reads for tokens; a second moment in each beat and a neutral light on dark sets for the look; a third, private brief.
+
+## 2026-12-07 — a whole reel in one call: make_reel
+
+- `make_reel` (PhotonzCore `AgentMakeReel.swift`, app `AgentMakeReelWork.swift`): the storyboard in one call. A new video, a moving backdrop, a music preset, one `add_shot` per beat laid end to end with the cuts moved onto the music's beats, the handovers asked for, and an end card in a theme that matches the beats' ink. One undo step after the video is made. Refuses an unknown preset before any window opens.
+- `add_shot` and `make_reel` take `units: "fraction"`, so an agent never needs a screenshot's pixel size. `add_shot`'s words come in on the cut with the legibility shadow, the line goes under the headline as actually set, and the screen keeps pushing in through the whole beat.
+- Skill: `recipes/reel-from-screenshots.md` (about 40 lines) is where the map sends a reel of an app from screenshots; `reels.md` keeps the rest.
+- Fresh agents, same briefs: tokens 0.92M to 1.55M in four runs (5.2M with `add_shot` alone, 7.1M before); calls 19, 21, 28, 32 (bar 20); blind judge ahead of the HTML kit every time, by a point in two of four (+1.3, +1.0, +0.7, +0.3). Table: `queue/audits/2026-12-07-sizzle-native/README.md`.
+- Still open on the task: calls on every run, a point over the kit reliably, the third (private) brief, then retiring the kit. Judges' common note: the same words-left, screen-right layout every beat.

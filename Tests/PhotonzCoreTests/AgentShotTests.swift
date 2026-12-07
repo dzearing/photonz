@@ -131,6 +131,27 @@ struct AgentShotTests {
         #expect(early.depth < late.depth)
     }
 
+    @Test("A focus and clicks given as fractions of the screenshot land where the same pixels would")
+    func fractions() throws {
+        var (inPixels, a) = Self.video()
+        var (inFractions, b) = Self.video()
+        let w = Self.shot.width, h = Self.shot.height
+        let pixels = AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000,
+                               focus: CGRect(x: w * 0.25, y: h * 0.1, width: w * 0.5, height: h * 0.6),
+                               clicks: [AgentShotClick(x: w * 0.5, y: h * 0.4)])
+        var fraction = pixels
+        fraction.focus = CGRect(x: 0.25, y: 0.1, width: 0.5, height: 0.6)
+        fraction.clicks = [AgentShotClick(x: 0.5, y: 0.4)]
+        fraction.fractions = true
+        let (one, _) = try inPixels.agentFrameShot(pixels, picture: a[0]).get()
+        let (two, _) = try inFractions.agentFrameShot(fraction, picture: b[0]).get()
+        #expect(inPixels.layer(id: a[0])?.crop == inFractions.layer(id: b[0])?.crop)
+        #expect(one.box == two.box && one.clicks == two.clicks)
+        guard case .failure = AgentTools.request(tool: "add_shot", arguments: try AgentJSON.parse(Data(
+            #"{"path": "/a.png", "seconds": 0, "lengthSeconds": 3, "units": "fraction", "focus": {"x": 10, "y": 1, "width": 900, "height": 600}}"#.utf8)))
+        else { Issue.record("a fraction focus in pixels was accepted"); return }
+    }
+
     @Test("Shots take turns right and left, and the light is asked for once")
     func takesTurns() throws {
         var (document, ids) = Self.video(pictures: 2)

@@ -58,10 +58,15 @@ public struct AgentShot: Hashable, Sendable {
     /// behind it). True when left out.
     public var lit: Bool
     public var textColorHex: String?
+    /// The focus and clicks are fractions of the screenshot's width and
+    /// height (0 to 1) rather than its pixels, so an agent that saw a scaled
+    /// copy never has to learn its real size.
+    public var fractions: Bool
 
     public init(source: AgentClipSource, atMS: Int, lengthMS: Int, focus: CGRect? = nil, side: ShotSide? = nil,
                 headline: String? = nil, line: String? = nil, clicks: [AgentShotClick] = [], lit: Bool = true,
-                textColorHex: String? = nil) {
+                textColorHex: String? = nil, fractions: Bool = false) {
+        self.fractions = fractions
         self.source = source
         self.atMS = atMS
         self.lengthMS = lengthMS
@@ -80,6 +85,16 @@ public struct AgentShot: Hashable, Sendable {
 public struct AgentShotFollowUp: Hashable, Sendable {
     public var tool: String
     public var arguments: AgentJSON
+    /// For the line under a headline: the gap to leave under the headline as
+    /// the app actually set it, since a headline's height is only a guess
+    /// until its face is measured (a wrapped headline once ran into its line).
+    public var gapBelowHeadline: Double?
+
+    public init(tool: String, arguments: AgentJSON, gapBelowHeadline: Double? = nil) {
+        self.tool = tool
+        self.arguments = arguments
+        self.gapBelowHeadline = gapBelowHeadline
+    }
 }
 
 /// What add_shot answers, and what is left for the app to land after it.
@@ -121,21 +136,24 @@ public struct ShotLayout: Hashable, Sendable {
     /// drifted to by the end, about the upright (swing) and across (tip).
     public var swing: (from: Double, settle: Double, end: Double) {
         switch side {
-        case .right: (-30, -14, -9)
-        case .left: (30, 14, 9)
+        case .right: (-30, -14, -4)
+        case .left: (30, 14, 4)
         case .center: (0, 0, 0)
         }
     }
     public var tip: (from: Double, settle: Double, end: Double) {
         switch side {
-        case .right, .left: (8, 6, 5)
-        case .center: (26, 14, 10)
+        case .right, .left: (8, 6, 2)
+        case .center: (26, 14, 5)
         }
     }
     /// How far behind its settled depth it arrives from, and how far past it
-    /// the slow push has carried it by the end.
+    /// the slow push has carried it by the end. The push and the turn
+    /// opening toward the viewer keep the screen moving through the whole
+    /// beat: at 36 points and five degrees a blind judge read the hold after
+    /// it settled as a slideshow (the reel-cost eval, 2026-12-07).
     public static let arriveFrom: Double = -90
-    public static let pushBy: Double = 36
+    public static let pushBy: Double = 100
     /// When the arrival has settled, from the shot's start.
     public static func settleMS(lengthMS: Int) -> Int { min(1000, max(300, lengthMS * 3 / 10)) }
 
@@ -283,6 +301,15 @@ extension PhotonzDocument {
             return fail("the screenshot did not land as a picture.")
         }
         let pixels = ref.pixelSize
+        var call = call
+        if call.fractions {
+            if let box = call.focus {
+                call.focus = CGRect(x: box.minX * pixels.width, y: box.minY * pixels.height,
+                                    width: box.width * pixels.width, height: box.height * pixels.height)
+            }
+            call.clicks = call.clicks.map { AgentShotClick(x: $0.x * pixels.width, y: $0.y * pixels.height, atMS: $0.atMS) }
+            call.fractions = false
+        }
         if let focus = call.focus {
             let whole = CGRect(origin: .zero, size: pixels)
             guard focus.width >= 8, focus.height >= 8, focus.standardized.intersects(whole) else {
@@ -365,22 +392,23 @@ extension PhotonzDocument {
                 "text": .string(headline), "x": .number(Double(plan.textOrigin.x)), "y": .number(Double(plan.textOrigin.y)),
                 "width": .number(Double(plan.textWidth)), "alignment": .string(plan.textAlignment),
                 "fontSize": .number(Double(plan.headlineSize)), "weight": .string("heavy"),
-                "tracking": .number(-0.02), "lineHeight": .number(0.95), "color": .string(ink), "shadow": .bool(false),
-                "seconds": .number(Double(start + 150) / 1000), "lengthSeconds": .number(Double(call.lengthMS - 150) / 1000),
+                "tracking": .number(-0.02), "lineHeight": .number(0.95), "color": .string(ink), "shadow": .bool(true),
+                "seconds": .number(Double(start) / 1000), "lengthSeconds": .number(Double(call.lengthMS) / 1000),
                 "reveal": .object(["style": .string("maskReveal"), "unit": .string("word")]),
                 "name": .string("Shot \(number) headline"),
             ])))
         }
         if let line = call.line, !line.isEmpty {
+            let hasHeadline = !(call.headline ?? "").isEmpty
             followUps.append(AgentShotFollowUp(tool: "add_text", arguments: .object([
                 "text": .string(line), "x": .number(Double(plan.textOrigin.x)), "y": .number(Double(plan.lineTop)),
                 "width": .number(Double(plan.textWidth)), "alignment": .string(plan.textAlignment),
                 "fontSize": .number(Double(plan.lineSize)), "weight": .string("regular"),
-                "color": .string(call.textColorHex == nil ? "#C9CDD8" : ink), "shadow": .bool(false),
-                "seconds": .number(Double(start + 450) / 1000), "lengthSeconds": .number(Double(call.lengthMS - 450) / 1000),
+                "color": .string(call.textColorHex == nil ? "#E9ECF3" : ink), "shadow": .bool(true),
+                "seconds": .number(Double(start) / 1000), "lengthSeconds": .number(Double(call.lengthMS) / 1000),
                 "reveal": .object(["style": .string("riseAndFade"), "unit": .string("line")]),
                 "name": .string("Shot \(number) line"),
-            ])))
+            ]), gapBelowHeadline: hasHeadline ? Double((plan.headlineSize * 0.35).rounded()) : nil))
         }
         if call.lit, light == nil {
             followUps.append(AgentShotFollowUp(tool: "set_light", arguments: .object([
@@ -429,6 +457,8 @@ extension AgentTools {
                                      "required": ["x", "y"], "additionalProperties": false]],
                 "lit": ["type": "boolean", "description": "false: no scene light, a soft drop shadow instead. The first lit shot switches the light on."],
                 "textColor": ["type": "string", "description": "#RRGGBB for the words. White when left out, for a dark backdrop."],
+                "units": ["type": "string", "enum": ["pixels", "fraction"],
+                          "description": "fraction: focus and clicks are fractions of the screenshot's width and height, 0 to 1, so its real size does not matter. pixels when left out."],
             ], required: ["seconds", "lengthSeconds"])),
     ]
 
@@ -461,6 +491,15 @@ extension AgentTools {
             guard let named = ShotSide(rawValue: word) else { return fail("side is left, right or center.") }
             side = named
         }
+        let fractions: Bool
+        switch args["units"]?.stringValue {
+        case nil, "pixels": fractions = false
+        case "fraction": fractions = true
+        default: return fail("units is pixels or fraction.")
+        }
+        if fractions, let box = focus, box.minX < 0 || box.minY < 0 || box.maxX > 1.0001 || box.maxY > 1.0001 {
+            return fail("with units fraction, focus is x, y, width and height from 0 to 1.")
+        }
         var clicks: [AgentShotClick] = []
         for item in args["clicks"]?.arrayValue ?? [] {
             guard let x = item["x"]?.doubleValue, let y = item["y"]?.doubleValue else {
@@ -475,6 +514,7 @@ extension AgentTools {
         return .success(.addShot(document: document, call: AgentShot(
             source: source, atMS: Int((seconds * 1000).rounded()), lengthMS: Int((length * 1000).rounded()),
             focus: focus, side: side, headline: args["headline"]?.stringValue, line: args["line"]?.stringValue,
-            clicks: clicks, lit: args["lit"]?.boolValue ?? true, textColorHex: args["textColor"]?.stringValue)))
+            clicks: clicks, lit: args["lit"]?.boolValue ?? true, textColorHex: args["textColor"]?.stringValue,
+            fractions: fractions)))
     }
 }

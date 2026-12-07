@@ -31,6 +31,10 @@
       "stroke",
       "strokeWidth"
     ],
+    "add_shot": [
+      "lit",
+      "textColor"
+    ],
     "add_style": [
       "font"
     ],
@@ -55,6 +59,10 @@
     ],
     "list_history": [
       "limit"
+    ],
+    "make_reel": [
+      "lit",
+      "textColor"
     ],
     "mark_measurements": [
       "marks"

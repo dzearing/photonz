@@ -1,0 +1,180 @@
+import Foundation
+import PhotonzCore
+
+/// make_reel in the running app (`AgentMakeReel.swift`): the storyboard laid
+/// down through the tools' own door, call by call, the way an agent would
+/// have sent them (new_video, add_clip background, place_music_preset,
+/// add_shot per beat, set_transition, add_title), with the cuts moved onto the
+/// music's beats once the music has landed. After the video is made, all of
+/// it is ONE undo step. Nothing it makes is special.
+@MainActor
+enum AgentMakeReelWork {
+
+    struct Beat: Encodable {
+        let beat: Int
+        let fromSeconds: Double
+        let toSeconds: Double
+        let headline: String?
+        let picture: String?
+        let made: [String: String]
+    }
+
+    struct Made: Encodable {
+        let document: String
+        let seconds: Double
+        let beats: [Beat]
+        let handovers: [String]
+        let music: String?
+        let backdrop: String?
+        let endCard: String?
+        let endCardFromSeconds: Double?
+        let next: String
+    }
+
+    static func answer(_ id: String?, _ call: AgentMakeReel) async throws -> AgentWork.Answer {
+        var plan = call.plan()
+        // What can be refused is refused before a window opens for it.
+        if let preset = call.music, MusicPresets.library.preset(named: preset) == nil {
+            throw AgentWork.Failure("make_reel: there is no music preset called \(preset). list_music_presets lists them: "
+                                    + MusicPresets.library.presets.map(\.id).joined(separator: ", ") + ".")
+        }
+        // The video: the one named, or a new one at the reel's length.
+        let document: String
+        if let id {
+            document = id
+        } else {
+            var made: [String: AgentJSON] = ["seconds": .number(Double(plan.totalMS) / 1000)]
+            if let size = call.size {
+                made["width"] = .number(Double(size.width))
+                made["height"] = .number(Double(size.height))
+            }
+            let opened = try await run("new_video", made)
+            guard let named = opened?["video"]?["id"]?.stringValue else {
+                throw AgentWork.Failure("make_reel: the new video did not open.")
+            }
+            document = named
+        }
+        let editor = try AgentDocuments.editor(document).get()
+        guard editor.document?.hasTime == true else {
+            throw AgentWork.Failure("make_reel: \(AgentWork.title(of: editor)) is a picture; a reel goes on a video. Leave document out to make one.")
+        }
+        let pinned = editor.agentID ?? document
+        var result: Made?
+        try await editor.agentStep {
+            if editor.document.map({ $0.documentDurationMS < plan.totalMS }) == true {
+                editor.perform { $0.durationMS = plan.totalMS }
+            }
+            // Music first, so the cuts land on its beats.
+            var music: String?
+            if let preset = call.music {
+                var args: [String: AgentJSON] = ["document": .string(pinned), "preset": .string(preset),
+                                                 "seconds": .number(Double(plan.totalMS) / 1000)]
+                if call.end != nil { args["peakSeconds"] = .number(Double(plan.endAtMS) / 1000) }
+                let placed = try await run("place_music_preset", args)
+                music = placed?["clip"]?.stringValue
+                let offset = placed?["startSeconds"]?.doubleValue ?? 0
+                let beats = (placed?["beats"]?.arrayValue ?? []).compactMap(\.doubleValue).map { $0 + offset }
+                plan = plan.snapped(toBeats: beats)
+            }
+            var backdrop: String?
+            if let look = call.backdrop {
+                let laid = try await run("add_clip", [
+                    "document": .string(pinned), "background": .string(look.title), "behind": .bool(true),
+                    "seconds": .number(0), "lengthSeconds": .number(Double(plan.totalMS) / 1000),
+                ])
+                backdrop = laid?["clip"]?.stringValue ?? laid?["layer"]?.stringValue
+            }
+            var beats: [Beat] = []
+            for index in call.shots.indices {
+                let shot = try await run("add_shot", call.shotArguments(index, plan: plan, document: pinned).objectValue ?? [:])
+                let beat = plan.beats[index]
+                var made: [String: String] = [:]
+                for (key, value) in shot?["made"]?.objectValue ?? [:] { made[key] = value.stringValue }
+                beats.append(Beat(beat: index + 1, fromSeconds: Double(beat.atMS) / 1000,
+                                  toSeconds: Double(beat.atMS + beat.lengthMS) / 1000,
+                                  headline: call.shots[index].headline,
+                                  picture: shot?["shot"]?["picture"]?.stringValue, made: made))
+            }
+            var handovers: [String] = []
+            for (atMS, kind) in call.handovers(plan: plan) {
+                let at = Double(atMS) / 1000
+                do {
+                    _ = try await run("set_transition", ["document": .string(pinned), "seconds": .number(at),
+                                                         "kind": .string(kind.rawValue)])
+                    handovers.append("\(kind.rawValue) at \(at) s")
+                } catch {
+                    handovers.append("\(kind.rawValue) at \(at) s refused: \(error.localizedDescription)")
+                }
+            }
+            var endCard: String?
+            if let end = call.end {
+                var args: [String: AgentJSON] = ["document": .string(pinned), "kind": .string("titlePage"),
+                                                 "text": .string(end.text), "seconds": .number(Double(plan.endAtMS) / 1000)]
+                if let subtitle = end.subtitle { args["subtitle"] = .string(subtitle) }
+                if let style = end.style { args["style"] = .string(style) }
+                let titled = try await run("add_title", args)
+                endCard = titled?["title"]?.stringValue
+                if let endCard {
+                    // It holds to the end, over the backdrop when there is one.
+                    _ = try? await run("trim", ["document": .string(pinned), "clip": .string(endCard),
+                                                "fromSeconds": .number(0),
+                                                "toSeconds": .number(Double(plan.totalMS - plan.endAtMS) / 1000)])
+                    if call.backdrop != nil {
+                        // Its words in the beats' ink: a style's own theme
+                        // can set a grey subtitle that reads 4.2:1 over a
+                        // bright backdrop, and a part's fill does not
+                        // override a theme (the reel-cost eval, 2026-12-07).
+                        _ = try? await run("restyle_title", ["document": .string(pinned), "layer": .string(endCard),
+                                                             "showBackground": .bool(false),
+                                                             "theme": .string(Self.lightInk(call.textColorHex) ? "Night" : "Daylight")])
+                        // Its words over a moving backdrop with no card of
+                        // their own: a soft shadow keeps them legible where
+                        // the backdrop runs bright (a small subtitle read
+                        // 4.2:1 over Aurora without one).
+                        for part in titled?["parts"]?.arrayValue ?? [] {
+                            guard let layer = part["layer"]?.stringValue else { continue }
+                            _ = try? await run("set_layer", [
+                                "document": .string(pinned), "layer": .string(layer),
+                                "shadow": .object(["color": .string("#000000"), "opacity": .number(0.55),
+                                                   "radius": .number(18), "y": .number(2)]),
+                            ])
+                        }
+                    }
+                }
+            }
+            if let length = editor.document?.documentDurationMS, length > plan.totalMS {
+                editor.perform { $0.durationMS = plan.totalMS }
+            }
+            editor.moveDocumentPlayhead(toMS: 0)
+            result = Made(document: pinned, seconds: Double(plan.totalMS) / 1000, beats: beats, handovers: handovers,
+                          music: music, backdrop: backdrop, endCard: endCard,
+                          endCardFromSeconds: call.end == nil ? nil : Double(plan.endAtMS) / 1000,
+                          next: "watch_video, fix what it names, then export.")
+        }
+        return .json(result)
+    }
+
+    /// Whether the beats' words are light (white when none was given), so
+    /// the end card takes a dark theme's light words to match.
+    static func lightInk(_ hex: String?) -> Bool {
+        guard let hex else { return true }
+        let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard digits.count >= 6, let value = UInt32(digits.prefix(6), radix: 16) else { return true }
+        let r = Double((value >> 16) & 0xFF), g = Double((value >> 8) & 0xFF), b = Double(value & 0xFF)
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5
+    }
+
+    /// One tool call through the tools' own door, its answer read as JSON or
+    /// its refusal thrown under make_reel's name.
+    private static func run(_ tool: String, _ arguments: [String: AgentJSON]) async throws -> AgentJSON? {
+        let request: AgentRequest
+        switch AgentTools.request(tool: tool, arguments: .object(arguments)) {
+        case .failure(let refused): throw AgentWork.Failure("make_reel: " + refused.message)
+        case .success(let read): request = read
+        }
+        let answer = await AgentWork.run(request)
+        let text = answer.content.compactMap { if case .text(let words) = $0 { words } else { nil } }.joined()
+        if answer.isError { throw AgentWork.Failure("make_reel: " + text) }
+        return try? AgentJSON.parse(Data(text.utf8))
+    }
+}

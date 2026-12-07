@@ -53,3 +53,38 @@ one undo step. The reel recipe now opens with a quick path built on it.
   four full-size screenshots, about 70k tokens, times 70 turns.
 - Look: level with the HTML kit (4.7 to 5.0, 4.3 to 4.3); the bar is a point
   over it, not met.
+
+## Run 2: `make_reel`, the whole storyboard in one call
+
+Same harness, same two briefs, fresh agents, probe built from this commit's
+source. Round 3 is `make_reel` with words on the cut, legibility shadows and
+the line set under the headline's real height; round 4 adds the end card's
+theme (its words were grey and a part's fill could not override it), a shorter
+end card and the centre-beat hint. Each round was judged blind with all six
+films (both HTML kit reels, both `add_shot` reels, both `make_reel` reels),
+three sessions averaged.
+
+| Run | Calls | Input tokens | Minutes | Cost | Follow-ups | Judge overall (3 runs) | HTML kit in the same sessions |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Ghoztty, `make_reel` (round 3) | 32 | 1.55M | 2.3 | $1.04 | 0 | 5.0 (5,6,4) | 4.3 |
+| Photonz, `make_reel` (round 3) | 21 | 0.92M | 1.7 | $0.92 | 0 | 5.3 (5,6,5) | 4.0 |
+| **Ghoztty, `make_reel` (round 4)** | **19** | **0.95M** | 2.0 | $0.92 | 0 | **5.3 (5,5,6)** | 4.3 |
+| **Photonz, `make_reel` (round 4)** | **28** | **1.38M** | 2.1 | $1.05 | 0 | **5.0 (5,5,5)** | 4.7 |
+
+Against the bar (50 per cent under the baseline's best: 20 calls, 1.95M
+tokens; a point over the kit on the judge):
+
+- Tokens: met in all four runs (0.92M to 1.55M, from 5.2M with `add_shot`
+  alone and 7.1M before).
+- Calls: met once (Ghoztty round 4, 19); 21, 28 and 32 otherwise. Of the 28,
+  five were Bash calls the harness refused (the person's own terminal banner
+  hook, which every `claude -p` session on this Mac loads, and `ffprobe`) and
+  four were handover swaps chasing `watch_video`'s blink reading.
+- Judge: a point over the kit in two of four runs (Photonz round 3 +1.3,
+  Ghoztty round 4 +1.0); +0.7 and +0.3 in the others. Averaged over both
+  rounds, about +0.85 for each product. The judges' remaining notes: every
+  beat has the same words-left, screen-right layout; holds read calm, not
+  eventful; placeholder rows and selection boxes the screenshots themselves
+  carry.
+
+Contact sheets: `ghoztty-make-reel-sheet.png`, `photonz-make-reel-sheet.png`.

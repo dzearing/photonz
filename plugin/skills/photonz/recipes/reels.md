@@ -2,39 +2,13 @@
 
 ## The quick path: a reel of an app from its screenshots
 
-When the ask is a short reel of an app's features and what you have is
-screenshots, this is the whole build, about fifteen calls. Read "A sizzle reel"
-below for the thinking (who it is for, the one message, which two or three
-features carry it); do that first, in writing, and keep it short.
-
-1. `new_video` at the planned length (1920 by 1080), then one moving backdrop
-   under everything: `add_clip` `background` (Aurora, Light Rays, Liquid
-   Gradient...) with `behind: true`, `seconds` 0 and `lengthSeconds` the whole reel.
-2. Music first, so the beats set the cuts: `place_music_preset` (no wait) or
-   `make_music` with `peakSeconds` where the end card lands.
-3. One `add_shot` per feature, end to end on the beats. Each is one call:
-   the screenshot's `path`, `seconds`, `lengthSeconds` (3 to 5 s), `focus` (the
-   box of the screenshot that shows this feature, in its own pixels: a
-   full-screen capture cropped to one panel, dialog or sidebar reads; the
-   whole desktop does not), `headline` (four words or so) and `line` (one short
-   line), and `clicks` (spots in the screenshot's pixels the pointer presses,
-   the control the feature is about). It stands the part on a lit set turned
-   toward the middle, settles it as the beat plays, sets the words big beside
-   it and aims the pointer at where the spot lands on the turned screen. Shots
-   take turns right and left; `side` `center` puts a wide one in the middle
-   with its words above. `lit` false drops the light; `textColor` for a light
-   backdrop. Its answer names the picture, the words and the pointer, so
-   anything can be changed afterwards with `set_layer` or `set_keys`.
-4. Where the story turns, a handover from the frames (`set_transition`
-   `whipPan`, `zoomThrough` or `lightSweep` on that cut); plain cuts elsewhere.
-5. The end card: `add_title` with a style from `list_titles`, then
-   `restyle_title` in the backdrop's colours.
-6. `watch_video` the whole reel and fix each line of its `problems`; then
-   `contact_sheet`, `export` and `run_command save_as`.
-
-Reach for the rest of this page only for what this path does not make: a
-recording (`set_framing`, `lift_out`), a screen rebuilt as pieces that move on
-their own (`move_piece`), a device, a camera move across the whole set.
+`recipes/reel-from-screenshots.md` is the whole build, about six calls:
+`make_reel` lays a backdrop, music, one `add_shot` per feature cut on the
+music's beats, the handovers and an end card in one call. Use this page for
+what it does not make: a recording (`set_framing`, `lift_out`), a screen rebuilt
+as pieces that move on their own (`move_piece`), a device, a camera move across
+the whole set, and the thinking below when the brief is more than a feature
+tour.
 
 ## A sizzle reel: the brief, the storyboard, the build, the review
 
@@ -507,9 +481,7 @@ a motion from the real world. Photonz lifts the pieces itself: `rebuild_as_piece
 in "A sizzle reel" above), lit by `set_light` under `set_camera`. Each piece then moves by
 `move_piece`, the pointer presses with `run_command click_it`, a part of a
 recording floats out with `lift_out`, and the app itself sits in a device with
-`set_device`. For a beat from a screenshot, `add_shot` does the screen, its
-light, its turn, its words and its pointer in one call ("The quick path" at the
-top). Build it all in Photonz. The hand-written 3D web page kit in
+`set_device`. For a beat from a screenshot, `add_shot`. Build it all in Photonz. The hand-written 3D web page kit in
 `demo-reel/` is a fallback only for a motion none of these can make: say which
 motion first, and read `demo-reel/README.md` before you use it.
 

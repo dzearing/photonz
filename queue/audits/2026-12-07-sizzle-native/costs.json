@@ -176,6 +176,93 @@
     "run_command save_as": 1,
     "open_document": 1
    }
+  },
+  "ghoztty native with make_reel (round 3)": {
+   "seconds": 138,
+   "toolCalls": 32,
+   "inputTokens": 1549069,
+   "outputTokens": 7541,
+   "costUSD": 1.04,
+   "followUpPrompts": 0,
+   "calls": {
+    "watch_video": 6,
+    "Bash": 5,
+    "Read": 5,
+    "video_frame": 4,
+    "set_layer": 3,
+    "ToolSearch": 2,
+    "restyle_title": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "read_document": 1,
+    "export": 1,
+    "run_command save_as": 1
+   }
+  },
+  "photonz native with make_reel (round 3)": {
+   "seconds": 104,
+   "toolCalls": 21,
+   "inputTokens": 917752,
+   "outputTokens": 5882,
+   "costUSD": 0.92,
+   "followUpPrompts": 0,
+   "calls": {
+    "Read": 5,
+    "watch_video": 3,
+    "Bash": 2,
+    "ToolSearch": 2,
+    "set_transition": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "set_layer": 1,
+    "read_document": 1,
+    "restyle_title": 1,
+    "export": 1,
+    "run_command save_as": 1
+   }
+  },
+  "ghoztty native with make_reel (round 4)": {
+   "seconds": 119,
+   "toolCalls": 19,
+   "inputTokens": 947924,
+   "outputTokens": 6422,
+   "costUSD": 0.92,
+   "followUpPrompts": 0,
+   "calls": {
+    "Read": 6,
+    "Bash": 2,
+    "ToolSearch": 2,
+    "watch_video": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "read_document": 1,
+    "set_transition": 1,
+    "export": 1,
+    "run_command save_as": 1,
+    "contact_sheet": 1
+   }
+  },
+  "photonz native with make_reel (round 4)": {
+   "seconds": 128,
+   "toolCalls": 28,
+   "inputTokens": 1377048,
+   "outputTokens": 7189,
+   "costUSD": 1.05,
+   "followUpPrompts": 0,
+   "calls": {
+    "Read": 6,
+    "Bash": 5,
+    "set_transition": 4,
+    "watch_video": 3,
+    "ToolSearch": 2,
+    "read_document": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "set_layer": 1,
+    "contact_sheet": 1,
+    "export": 1,
+    "run_command save_as": 1
+   }
   }
  },
  "judges": [
@@ -231,7 +318,7 @@
      "type": 6,
      "polish": 5,
      "overall": 4,
-     "fix": "Drop the loud green sunburst backdrop and add camera motion. Each shot holds static for 4–5 frames, so it plays like a slideshow."
+     "fix": "Drop the loud green sunburst backdrop and add camera motion. Each shot holds static for 4\u20135 frames, so it plays like a slideshow."
     },
     "ghoztty-asis": {
      "label": "F5",
@@ -413,5 +500,479 @@
     }
    }
   }
- ]
+ ],
+ "judgesMakeReel": {
+  "2026-12-07-after3": [
+   {
+    "labels": {
+     "F1": "ghoztty-addshot",
+     "F2": "ghoztty-makereel",
+     "F3": "photonz-html",
+     "F4": "photonz-addshot",
+     "F5": "photonz-makereel",
+     "F6": "ghoztty-html"
+    },
+    "scores": {
+     "ghoztty-addshot": {
+      "label": "F1",
+      "lighting": 4,
+      "materials": 3,
+      "camera": 4,
+      "pacing": 4,
+      "type": 4,
+      "polish": 3,
+      "overall": 3,
+      "fix": "Replace the empty brown placeholder panes in the opening with real populated UI, and fix the 'All of it, one window' title transition where the old and new words overlap into garbled text ('Albfit,ne')"
+     },
+     "ghoztty-makereel": {
+      "label": "F2",
+      "lighting": 4,
+      "materials": 4,
+      "camera": 4,
+      "pacing": 5,
+      "type": 6,
+      "polish": 5,
+      "overall": 5,
+      "fix": "Fill the 'Stash panes' list with real session names instead of empty '\u2013' rows, and give each shot a camera move with real depth instead of a flat card drifting on the same backdrop"
+     },
+     "photonz-html": {
+      "label": "F3",
+      "lighting": 6,
+      "materials": 5,
+      "camera": 4,
+      "pacing": 4,
+      "type": 4,
+      "polish": 3,
+      "overall": 4,
+      "fix": "Pull the camera back so each feature reads as one framed object instead of cropped editor chrome, and stop headlines from colliding with UI and disappearing mid-shot (the opening frames and the doubled 'Real light.' text)"
+     },
+     "photonz-addshot": {
+      "label": "F4",
+      "lighting": 4,
+      "materials": 4,
+      "camera": 4,
+      "pacing": 5,
+      "type": 5,
+      "polish": 4,
+      "overall": 4,
+      "fix": "Swap the cheap green light-ray background for something restrained, and fix the blurry headline-less transition frame in the 'Parts lift in depth' section"
+     },
+     "photonz-makereel": {
+      "label": "F5",
+      "lighting": 5,
+      "materials": 5,
+      "camera": 4,
+      "pacing": 5,
+      "type": 6,
+      "polish": 5,
+      "overall": 5,
+      "fix": "Add real camera motion between beats (push-ins, parallax across the lifted layers) so it's more than the same left-text/right-card layout repeated five times, and clean up the ghosted double 'Real light.' text"
+     },
+     "ghoztty-html": {
+      "label": "F6",
+      "lighting": 5,
+      "materials": 4,
+      "camera": 6,
+      "pacing": 6,
+      "type": 5,
+      "polish": 4,
+      "overall": 5,
+      "fix": "Replace the blank dark panes and empty '\u2013' sidebar rows with real content, and put a scrim behind headlines that sit over busy terminal text so they stay legible"
+     }
+    }
+   },
+   {
+    "labels": {
+     "F1": "ghoztty-html",
+     "F2": "ghoztty-addshot",
+     "F3": "ghoztty-makereel",
+     "F4": "photonz-html",
+     "F5": "photonz-makereel",
+     "F6": "photonz-addshot"
+    },
+    "scores": {
+     "ghoztty-html": {
+      "label": "F1",
+      "lighting": 3,
+      "materials": 3,
+      "camera": 4,
+      "pacing": 4,
+      "type": 5,
+      "polish": 3,
+      "overall": 3,
+      "fix": "Replace the empty, near-black pane strips in the 'Panes in a row' and 'Every window' sections with lit, populated windows, and stop putting headlines on top of busy terminal text, where they compete and ghost."
+     },
+     "ghoztty-addshot": {
+      "label": "F2",
+      "lighting": 6,
+      "materials": 5,
+      "camera": 6,
+      "pacing": 5,
+      "type": 4,
+      "polish": 4,
+      "overall": 5,
+      "fix": "Fix the broken type transitions: the 'Albfit,ne' morph and the clipped 'beside your shell' headline. Also fill the blank brown panes in the opening shot and cut the end card to about 3 s."
+     },
+     "ghoztty-makereel": {
+      "label": "F3",
+      "lighting": 6,
+      "materials": 6,
+      "camera": 6,
+      "pacing": 6,
+      "type": 7,
+      "polish": 6,
+      "overall": 6,
+      "fix": "Give each beat a stronger camera move and a payoff, since several shots are near-static holds. Shorten the 4\u20135 s end card so the film lands sooner."
+     },
+     "photonz-html": {
+      "label": "F4",
+      "lighting": 4,
+      "materials": 4,
+      "camera": 5,
+      "pacing": 4,
+      "type": 4,
+      "polish": 3,
+      "overall": 3,
+      "fix": "Put the shots on a designed backdrop instead of the raw editor canvas and grid. Frame the subjects so panels aren't cropped at the edges, and keep headlines off the UI. There are also caption-less gaps to fix and a 'Real light.' double image to fix or commit to."
+     },
+     "photonz-makereel": {
+      "label": "F5",
+      "lighting": 6,
+      "materials": 6,
+      "camera": 6,
+      "pacing": 6,
+      "type": 7,
+      "polish": 6,
+      "overall": 6,
+      "fix": "Add more motion and escalation inside each shot, because each section holds one static angle for about 4 s. Build to the light reveal as a real climax rather than one beat among equals."
+     },
+     "photonz-addshot": {
+      "label": "F6",
+      "lighting": 5,
+      "materials": 5,
+      "camera": 5,
+      "pacing": 5,
+      "type": 6,
+      "polish": 4,
+      "overall": 4,
+      "fix": "Fix the blurry mid-transition frame where the headline is missing (around 9 s), and the truncated 'Inside a real Mac' subline. Replace the saturated green ray backdrop with something that flatters the UI."
+     }
+    }
+   },
+   {
+    "labels": {
+     "F1": "ghoztty-makereel",
+     "F2": "photonz-addshot",
+     "F3": "ghoztty-html",
+     "F4": "photonz-html",
+     "F5": "photonz-makereel",
+     "F6": "ghoztty-addshot"
+    },
+    "scores": {
+     "ghoztty-makereel": {
+      "label": "F1",
+      "lighting": 4,
+      "materials": 4,
+      "camera": 4,
+      "pacing": 4,
+      "type": 6,
+      "polish": 5,
+      "overall": 4,
+      "fix": "Make the UI cards larger and fill them with real content (the stash-panes list is mostly empty placeholder rows), and cut the end card shorter. Right now it holds about 4.5 s of static logo, so the film fades out instead of landing."
+     },
+     "photonz-addshot": {
+      "label": "F2",
+      "lighting": 4,
+      "materials": 4,
+      "camera": 4,
+      "pacing": 4,
+      "type": 5,
+      "polish": 3,
+      "overall": 3,
+      "fix": "Fix the broken framing. The callout card is cropped at its left edge, one frame mid-transition is a blurry colour smear, and the 'Inside a real Mac' subtitle runs off the frame. Also swap the busy green ray background for something quieter so it stops fighting the product."
+     },
+     "ghoztty-html": {
+      "label": "F3",
+      "lighting": 5,
+      "materials": 5,
+      "camera": 6,
+      "pacing": 5,
+      "type": 5,
+      "polish": 4,
+      "overall": 5,
+      "fix": "Put the headlines on a darkened or blurred band so they stay readable ('A browser, in a pane' disappears into the UI behind it), and remove the near-empty dark shots of blank panes in the first third."
+     },
+     "photonz-html": {
+      "label": "F4",
+      "lighting": 6,
+      "materials": 5,
+      "camera": 6,
+      "pacing": 5,
+      "type": 5,
+      "polish": 4,
+      "overall": 5,
+      "fix": "Clean up the type glitches. 'Real light.' is drawn twice as a ghost, and the subtitles cut off mid-word ('made on ...', 'or bulb, ...'). Also frame the shots so the inspector panels aren't cropped at the edge of the screen."
+     },
+     "photonz-makereel": {
+      "label": "F5",
+      "lighting": 5,
+      "materials": 5,
+      "camera": 5,
+      "pacing": 5,
+      "type": 6,
+      "polish": 6,
+      "overall": 5,
+      "fix": "Break the repeating 'text left, card right' layout with at least one full-bleed, close-up camera move on the product, and use the hold on the end card to land on a stronger beat."
+     },
+     "ghoztty-addshot": {
+      "label": "F6",
+      "lighting": 4,
+      "materials": 4,
+      "camera": 5,
+      "pacing": 4,
+      "type": 3,
+      "polish": 3,
+      "overall": 3,
+      "fix": "Fix the broken headline transitions. 'All of it, one' renders as garbled overlapping letters ('Albfit,one'), and 'A browser beside your shell' is clipped at the bottom. Also replace the opening shots of empty brown panes with real content."
+     }
+    }
+   }
+  ],
+  "2026-12-07-after4": [
+   {
+    "labels": {
+     "F1": "ghoztty-addshot",
+     "F2": "photonz-addshot",
+     "F3": "photonz-makereel",
+     "F4": "photonz-html",
+     "F5": "ghoztty-makereel",
+     "F6": "ghoztty-html"
+    },
+    "scores": {
+     "ghoztty-addshot": {
+      "label": "F1",
+      "lighting": 4,
+      "materials": 3,
+      "camera": 4,
+      "pacing": 3,
+      "type": 4,
+      "polish": 2,
+      "overall": 3,
+      "fix": "Fix the garbled crossfade where 'All of it, one window' turns into 'Albfit,one', put real content in the empty brown pane slabs, and cut the 6-second end card in half."
+     },
+     "photonz-addshot": {
+      "label": "F2",
+      "lighting": 4,
+      "materials": 3,
+      "camera": 4,
+      "pacing": 4,
+      "type": 5,
+      "polish": 3,
+      "overall": 3,
+      "fix": "Replace the loud green sunburst background with something calmer, and remove the blurry blank transition frame and the doubled 'Real light.' text."
+     },
+     "photonz-makereel": {
+      "label": "F3",
+      "lighting": 5,
+      "materials": 4,
+      "camera": 5,
+      "pacing": 6,
+      "type": 6,
+      "polish": 5,
+      "overall": 5,
+      "fix": "Use real app content instead of the colour-bar test card, and stop the 'Light it for real' headline from appearing half-typed."
+     },
+     "photonz-html": {
+      "label": "F4",
+      "lighting": 6,
+      "materials": 5,
+      "camera": 6,
+      "pacing": 5,
+      "type": 6,
+      "polish": 4,
+      "overall": 5,
+      "fix": "Reframe the cropped inspector-panel shots and the ghosted 'Real light.' text, and shorten the long end card so the light reveal lands as the climax."
+     },
+     "ghoztty-makereel": {
+      "label": "F5",
+      "lighting": 5,
+      "materials": 5,
+      "camera": 5,
+      "pacing": 6,
+      "type": 7,
+      "polish": 6,
+      "overall": 5,
+      "fix": "Fill the pane list with real session names instead of '-' placeholders, and add depth and light to the flat floating panels."
+     },
+     "ghoztty-html": {
+      "label": "F6",
+      "lighting": 5,
+      "materials": 5,
+      "camera": 6,
+      "pacing": 5,
+      "type": 5,
+      "polish": 4,
+      "overall": 5,
+      "fix": "Brighten or remove the near-empty dark 'Panes in a row' shots, and give headlines a clean backing so they stay readable over busy terminal text."
+     }
+    }
+   },
+   {
+    "labels": {
+     "F1": "photonz-addshot",
+     "F2": "ghoztty-addshot",
+     "F3": "photonz-makereel",
+     "F4": "photonz-html",
+     "F5": "ghoztty-html",
+     "F6": "ghoztty-makereel"
+    },
+    "scores": {
+     "photonz-addshot": {
+      "label": "F1",
+      "lighting": 4,
+      "materials": 3,
+      "camera": 3,
+      "pacing": 3,
+      "type": 5,
+      "polish": 3,
+      "overall": 3,
+      "fix": "Cut the end card from about 7.5 s to 2 s and replace the blurry, smeared transition into 'Parts lift in depth' with a clean motivated move. Also keep the cursor off the headlines and stop the subhead from appearing cut off ('Devices drawn for you, no')."
+     },
+     "ghoztty-addshot": {
+      "label": "F2",
+      "lighting": 4,
+      "materials": 3,
+      "camera": 4,
+      "pacing": 4,
+      "type": 4,
+      "polish": 2,
+      "overall": 3,
+      "fix": "Fix the broken type morph that shows 'Albfit,ne' and the cut-off 'A browser beside your shell' line. Replace the empty brown placeholder panes in the opening with real, readable content."
+     },
+     "photonz-makereel": {
+      "label": "F3",
+      "lighting": 5,
+      "materials": 4,
+      "camera": 4,
+      "pacing": 5,
+      "type": 6,
+      "polish": 5,
+      "overall": 5,
+      "fix": "Every beat uses the same headline-left, tilted-card-right layout. Vary the framing and camera move from beat to beat, and push in closer so each feature fills the frame instead of floating small at the side."
+     },
+     "photonz-html": {
+      "label": "F4",
+      "lighting": 6,
+      "materials": 5,
+      "camera": 6,
+      "pacing": 5,
+      "type": 4,
+      "polish": 4,
+      "overall": 5,
+      "fix": "Give the headlines a clean, darkened zone or a scrim instead of setting them over busy UI. Tighten the 'Real light' section and the long end card so the film lands on a strong beat."
+     },
+     "ghoztty-html": {
+      "label": "F5",
+      "lighting": 4,
+      "materials": 4,
+      "camera": 5,
+      "pacing": 4,
+      "type": 4,
+      "polish": 3,
+      "overall": 4,
+      "fix": "Remove the dim, empty brown 'Panes in a row' shots and stop putting headlines over dense terminal text. Show one clear, legible hero shot per beat."
+     },
+     "ghoztty-makereel": {
+      "label": "F6",
+      "lighting": 5,
+      "materials": 5,
+      "camera": 4,
+      "pacing": 6,
+      "type": 6,
+      "polish": 5,
+      "overall": 5,
+      "fix": "Fill the sidebar and pane lists with real, believable data instead of placeholder rows ('b', '\u2013'). Add a stronger push-in on each feature so the shots feel shot, not just placed."
+     }
+    }
+   },
+   {
+    "labels": {
+     "F1": "ghoztty-html",
+     "F2": "photonz-html",
+     "F3": "photonz-makereel",
+     "F4": "ghoztty-makereel",
+     "F5": "photonz-addshot",
+     "F6": "ghoztty-addshot"
+    },
+    "scores": {
+     "ghoztty-html": {
+      "label": "F1",
+      "lighting": 4,
+      "materials": 4,
+      "camera": 5,
+      "pacing": 4,
+      "type": 5,
+      "polish": 3,
+      "overall": 4,
+      "fix": "Replace the empty, unreadable dark-brown pane shots (frames 3\u20137, where the 'Panes in a row' and 'Every window, one list' content is blank placeholder rows) with populated UI, and stop headlines overlapping busy UI text (the 'Every pane reports in' title sits on top of terminal text)"
+     },
+     "photonz-html": {
+      "label": "F2",
+      "lighting": 6,
+      "materials": 5,
+      "camera": 5,
+      "pacing": 5,
+      "type": 5,
+      "polish": 3,
+      "overall": 4,
+      "fix": "Remove the editor chrome that shows in the shots (selection handles, inspector panels, toolbars, playhead bars) and fix the doubled/ghosted 'Real light.' text so the film shows finished output, not the authoring app"
+     },
+     "photonz-makereel": {
+      "label": "F3",
+      "lighting": 6,
+      "materials": 6,
+      "camera": 5,
+      "pacing": 6,
+      "type": 6,
+      "polish": 5,
+      "overall": 5,
+      "fix": "Hide the selection boxes and size badges on the MacBook and 3D-panel shots, and add real camera moves (push-ins, parallax) so each feature isn't the same static left-text/right-card layout"
+     },
+     "ghoztty-makereel": {
+      "label": "F4",
+      "lighting": 6,
+      "materials": 6,
+      "camera": 6,
+      "pacing": 6,
+      "type": 7,
+      "polish": 6,
+      "overall": 6,
+      "fix": "Fill the empty 'Every pane, one list' sidebar rows with real session names, and finish the 'A browser beside\u2026' title animation without the clipped or partial text"
+     },
+     "photonz-addshot": {
+      "label": "F5",
+      "lighting": 5,
+      "materials": 5,
+      "camera": 5,
+      "pacing": 5,
+      "type": 5,
+      "polish": 3,
+      "overall": 4,
+      "fix": "Fix the broken transition at ~8 s (blurred, empty frame with text bleeding through), hide the selection handles in the shots, and change the flat green ray background to one that suits the dark UI"
+     },
+     "ghoztty-addshot": {
+      "label": "F6",
+      "lighting": 6,
+      "materials": 5,
+      "camera": 6,
+      "pacing": 6,
+      "type": 4,
+      "polish": 3,
+      "overall": 4,
+      "fix": "Fix the garbled 'All of it, one window' headline morph ('Albfit,one') and the half-rendered 'A browser beside your shell' text, and fill the empty placeholder pane list in the opening shots"
+     }
+    }
+   }
+  ]
+ }
 }

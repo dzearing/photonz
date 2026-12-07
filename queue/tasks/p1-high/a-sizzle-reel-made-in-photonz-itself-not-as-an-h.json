@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-07T18:45:12.943Z",
+  "updated": "2026-12-07T20:28:29.865Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -72,8 +72,28 @@
     {
       "t": "2026-12-07T18:45:12.942Z",
       "note": "Slice landed (daca98450): add_shot, one beat from a screenshot in one call, plus the reel-cost eval (Scripts/sizzle-cost-eval.sh, Scripts/sizzle-judge.sh) and the skill's quick path. Baseline and after measured on fresh agents: native 101 calls/7.1M tokens -> 70/5.2M (Ghoztty) and 67/4.2M (Photonz); blind judge level with the HTML kit (4.7 vs 5.0, 4.3 vs 4.3). Not reached: calls <=20, tokens <=1.95M, judge kit+1, the private third brief. Next steps in the log. Audit queue/audits/2026-12-07-sizzle-native.json."
+    },
+    {
+      "t": "2026-12-07T18:59:59.076Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T19:23:25.823Z",
+      "note": "Run 2: built make_reel (PhotonzCore/AgentMakeReel.swift, app glue Photonz/Agent/AgentMakeReelWork.swift): the whole storyboard in one call (new video, backdrop, music preset, add_shot per beat with cuts snapped to the music's beats, handovers, end card), one undo step. add_shot/make_reel take units:fraction so an agent never needs a screenshot's pixel size (baseline agents spent refused Bash calls on that). add_shot's hold now keeps moving (push 36->100, turn opens to 4 deg): the judge called the settled hold a slideshow. Skill: recipes/reel-from-screenshots.md (40 lines) is what the map sends a screenshot reel to, instead of the 700-line reels.md. Brown cast on dark stills: not the light, the Ghoztty panes are maroon in the screenshot itself; dropped that step."
+    },
+    {
+      "t": "2026-12-07T20:28:29.718Z",
+      "note": "Run 2 measured (fresh agents, same harness; README table under queue/audits/2026-12-07-sizzle-native/). make_reel rounds 3 and 4: Ghoztty 32 calls/1.55M -> 19/0.95M, Photonz 21/0.92M -> 28/1.38M. Tokens bar (<=1.95M) met in all four; calls bar (<=20) met once; blind judge vs the HTML kit in the same sessions: +0.7, +1.3, +1.0, +0.3 (bar +1). Round 4 judges: Ghoztty 5.3 vs kit 4.3, Photonz 5.0 vs 4.7. Pictures looked at: both make-reel contact sheets (every beat settles and keeps pushing, words beside, end card readable; still one layout every beat, holds calm, Ghoztty opens on the empty maroon pane list the agent chose)."
+    },
+    {
+      "t": "2026-12-07T20:28:29.792Z",
+      "note": "Next to climb: (1) make_reel varies the layout itself (a centre beat, one beat full-bleed close) since judges name the repeat every session; (2) a second moment in each beat (a press that changes the screen, a camera push on the click); (3) the watch_video blink reading on handovers (folded into transitions-that-feel-expensive-a-modern-set-wit) costs up to four calls a run; (4) the private third brief; (5) eval calls include harness-refused Bash (the person's banner hook from the global CLAUDE.md, ffprobe): consider --setting-sources project in sizzle-cost-eval.sh, noting it changes comparability with the baseline. Left rough, no task: words of the outgoing beat read on screen 0.2 s into a zoomThrough/whipPan (watch_video 'on screen 0.20 s'), seen on two runs; a full suite run once failed a stopwatch suite while eval sessions loaded the Mac, green on rerun."
+    },
+    {
+      "t": "2026-12-07T20:28:29.864Z",
+      "note": "Folded, not filed: title part fill silently ignored under a theme -> recolouring-a-part-of-a-title-page-changes-it-in; handover blink readings -> transitions-that-feel-expensive-a-modern-set-wit. Chose fractions as an opt-in unit over guessing pixel vs fraction from the numbers, because a box of 0 to 1 pixels is legal."
     }
   ],
-  "started": "2026-12-07T17:02:02.979Z",
+  "started": "2026-12-07T18:59:59.075Z",
   "walks": []
 }

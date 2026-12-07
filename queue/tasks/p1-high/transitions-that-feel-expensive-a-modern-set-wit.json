@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.407Z",
-  "updated": "2026-12-07T14:21:14.347Z",
+  "updated": "2026-12-07T20:13:12.457Z",
   "deps": [
     "sound-effects-made-from-the-video-s-own-music-a"
   ],
@@ -159,6 +159,10 @@
     {
       "t": "2026-12-07T14:21:14.346Z",
       "note": "seq 60 -> 70"
+    },
+    {
+      "t": "2026-12-07T20:13:12.456Z",
+      "note": "From the reel-cost eval 2026-12-07 (~/Library/Caches/photonz-sizzle-eval/2026-12-07-after4/photonz-native/transcript.jsonl): watch_video flags every launch-film handover on a make_reel cut as a blink: zoomThrough 4.1x and 3.8x median, lightSweep 3.2x, whipPan 5.3x, flash 9.4x (bar 3). An agent swapped kinds four times chasing it. Either the transitions really jump a frame (this task's 'no single frame jumps' bar) or the blink rule needs to know a flash or whip is meant to; decide which and make them agree."
     }
   ],
   "started": "2026-12-06T22:35:35.106Z",

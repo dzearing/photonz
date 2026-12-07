@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-07-photonz-reel-native-with-make-reel-after.mp4",
+    "title": "Photonz reel: native with make_reel (after)",
+    "added": "2026-12-07T20:15:27.375Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "main + make_reel (uncommitted at the time), Photonz Probe",
+    "kind": "after",
+    "notes": "A fresh agent, one prompt, 28 calls and 1.38M tokens. Judge said: same text-left, card-right layout every beat."
+  },
+  {
+    "file": "2026-12-07-ghoztty-reel-native-with-make-reel-after.mp4",
+    "title": "Ghoztty reel: native with make_reel (after)",
+    "added": "2026-12-07T20:15:27.303Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "main + make_reel (uncommitted at the time), Photonz Probe",
+    "kind": "after",
+    "notes": "A fresh agent, one prompt, 19 calls and 0.95M tokens: the whole storyboard in one make_reel call. Watch the words land on the cut and each screen keep moving through its beat."
+  },
+  {
     "file": "2026-12-07-photonz-reel-the-3d-web-page-kit.mp4",
     "title": "Photonz reel, the 3D web page kit",
     "added": "2026-12-07T18:41:12.325Z",

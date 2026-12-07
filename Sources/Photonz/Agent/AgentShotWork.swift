@@ -45,6 +45,12 @@ enum AgentShotWork {
             for followUp in followUps {
                 var arguments = followUp.arguments.objectValue ?? [:]
                 if let pinned { arguments["document"] = .string(pinned) }
+                // The line goes under the headline as it was really set: its
+                // height was only a guess from its length until now.
+                if let gap = followUp.gapBelowHeadline, let headline = made["headline"].flatMap(UUID.init(uuidString:)),
+                   let set = editor.document?.layer(id: headline) {
+                    arguments["y"] = .number((Double(set.frame.standardized.maxY) + gap).rounded())
+                }
                 let request: AgentRequest
                 switch AgentTools.request(tool: followUp.tool, arguments: .object(arguments)) {
                 case .failure(let refused): throw AgentWork.Failure("add_shot: " + refused.message)
