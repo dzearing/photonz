@@ -8,20 +8,47 @@
 <style>
   /* Page-local, prefixed `rl-`. Reels from queue/reels/reels.json, newest first:
      every sizzle, title and transition reel made for the user to watch. */
-  #reels .rl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:var(--gap)}
-  #reels .rl-card{border:1px solid var(--line-soft);border-radius:var(--r4);background:var(--panel-2);overflow:hidden;display:flex;flex-direction:column}
-  #reels video{display:block;width:100%;aspect-ratio:16/9;background:#000}
-  #reels .rl-body{padding:var(--pad-sm) var(--pad);display:flex;flex-direction:column;gap:6px}
-  #reels .rl-title{font-size:14px;font-weight:640;margin:0;color:var(--ink)}
+  #reels .rl-wrap{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:var(--gap);align-items:start}
+  #reels .rl-side{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;max-height:calc(100vh - 90px);min-height:0}
+  #reels .rl-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #reels .rl-search{flex:1 1 100%;font:inherit;font-size:12.5px;padding:6px 9px;border-radius:7px;border:1px solid var(--line-soft);background:var(--panel);color:var(--ink)}
+  #reels .rl-chip{font:inherit;font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line-soft);background:none;color:var(--dim);cursor:pointer}
+  #reels .rl-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  #reels .rl-count{font-size:11.5px;color:var(--faint);margin-left:auto}
+  #reels .rl-list{overflow:auto;min-height:0;border:1px solid var(--line-soft);border-radius:var(--r4);background:var(--panel-2)}
+  #reels .rl-day{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--faint);padding:10px 12px 4px}
+  #reels .rl-row{display:grid;grid-template-columns:8px 1fr;gap:8px;align-items:start;width:100%;text-align:left;font:inherit;background:none;border:0;
+    border-top:1px solid var(--line-soft);padding:8px 12px;cursor:pointer;color:var(--ink)}
+  #reels .rl-row:hover{background:var(--panel)}
+  #reels .rl-row[aria-current="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+  #reels .rl-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;background:var(--accent)}
+  #reels .rl-row.seen .rl-dot{background:transparent}
+  #reels .rl-rt{font-size:12.5px;font-weight:600;line-height:1.35;display:block}
+  #reels .rl-row.seen .rl-rt{font-weight:500;color:var(--dim)}
+  #reels .rl-rm{font-size:11px;color:var(--faint);display:block;margin-top:2px}
+  #reels .rl-view{min-width:0;display:flex;flex-direction:column;gap:10px}
+  #reels .rl-player{position:relative;background:#000;border-radius:var(--r4);overflow:hidden}
+  #reels .rl-player video{display:block;width:100%;max-height:calc(100vh - 230px);aspect-ratio:16/9;background:#000}
+  #reels .rl-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  #reels .rl-btn{font:inherit;font-size:12.5px;padding:4px 12px;border-radius:6px;border:1px solid var(--line-soft);background:var(--panel);color:var(--ink);cursor:pointer}
+  #reels .rl-btn:disabled{opacity:.4;cursor:default}
+  #reels .rl-keys{font-size:11px;color:var(--faint);margin-left:auto}
+  #reels .rl-body{display:flex;flex-direction:column;gap:6px}
+  #reels .rl-title{font-size:16px;font-weight:660;margin:0;color:var(--ink)}
   #reels .rl-meta{display:flex;gap:var(--gap-sm);flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
   #reels .rl-kind{font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--faint);
     border:1px solid var(--line-soft);border-radius:999px;padding:1px 8px}
-  #reels .rl-notes{font-size:12.5px;color:var(--dim);line-height:1.45;margin:0}
+  #reels .rl-notes{font-size:13px;color:var(--dim);line-height:1.5;margin:0}
   #reels .rl-task{font-family:var(--mono);font-size:11px;color:var(--accent);cursor:pointer;background:none;border:0;padding:0;text-align:left}
   #reels .rl-note summary{font-size:12.5px;color:var(--accent);cursor:pointer}
   #reels .rl-note[open] summary{margin-bottom:6px}
-  #reels .rl-empty{color:var(--dim);font-size:13px}
-  @media (max-width:520px){#reels .rl-grid{grid-template-columns:1fr}}
+  #reels .rl-empty{color:var(--dim);font-size:13px;padding:12px}
+  /* Maximized: the player fills the whole page, Esc or the button brings it back. */
+  #reels .rl-player.max{position:fixed;inset:0;z-index:60;border-radius:0;display:flex;align-items:center;justify-content:center}
+  #reels .rl-player.max video{width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain}
+  #reels .rl-unmax{display:none;position:absolute;top:12px;right:12px;z-index:2}
+  #reels .rl-player.max .rl-unmax{display:block}
+  @media (max-width:760px){#reels .rl-wrap{grid-template-columns:1fr}#reels .rl-side{position:static;max-height:40vh}}
   /* References (queue/bin/reel-refs.mjs): the films a reel was judged against,
      where each second of its picture came from, and how ours differs. */
   #reels .rf{border-top:1px solid var(--line-soft);margin-top:4px;padding-top:8px;display:flex;flex-direction:column;gap:8px}
@@ -69,14 +96,26 @@
 <body class="page">
 <main class="stage">
 <section class="screen on" id="reels">
-  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Reels</h2><span class="k">· every reel made for you to watch, newest first</span></div>
-  <div class="rl-grid" id="rl-grid"><p class="rl-empty">Loading…</p></div>
+  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Reels</h2><span class="k">· one at a time, newest first</span></div>
+  <div class="rl-wrap">
+    <div class="rl-side">
+      <div class="rl-tools">
+        <input class="rl-search" id="rl-search" type="search" placeholder="Find a reel or task" aria-label="Find a reel or task">
+        <button class="rl-chip" data-f="all" aria-pressed="true">All</button>
+        <button class="rl-chip" data-f="unseen" aria-pressed="false">Not watched</button>
+        <button class="rl-chip" data-f="after" aria-pressed="false">After</button>
+        <button class="rl-chip" data-f="sample" aria-pressed="false">Samples</button>
+        <span class="rl-count" id="rl-count"></span>
+      </div>
+      <div class="rl-list" id="rl-list" role="listbox" aria-label="Reels"><p class="rl-empty">Loading…</p></div>
+    </div>
+    <div class="rl-view" id="rl-view"></div>
+  </div>
 </section>
 </main>
 <script src="/shared/media-notes.js"></script>
 <script>
 (function () {
-  var grid = document.getElementById('rl-grid');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   // ---- References: what this reel was made from and how ours differs ----
@@ -193,41 +232,147 @@
     wrap.appendChild(boxx);
     document.body.appendChild(wrap);
   }
-  fetch('/api/reels', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
-    grid.textContent = '';
-    if (!list.length) { grid.appendChild(el('p', 'rl-empty', 'No reels yet.')); return; }
-    list.forEach(function (r) {
-      var card = el('div', 'rl-card');
-      var v = document.createElement('video');
-      v.controls = true; v.preload = 'metadata'; v.playsInline = true;
-      v.src = '/reels/' + encodeURIComponent(r.file) + '#t=0.5';
-      card.appendChild(v);
-      var body = el('div', 'rl-body');
-      body.appendChild(el('h3', 'rl-title', r.title));
-      var meta = el('div', 'rl-meta');
-      meta.appendChild(el('span', 'rl-kind', r.kind || 'sample'));
-      if (r.private) meta.appendChild(el('span', 'rl-kind', 'this Mac only'));
-      meta.appendChild(el('span', null, new Date(r.added).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })));
-      if (r.madeOn) meta.appendChild(el('span', null, 'made on ' + r.madeOn));
-      body.appendChild(meta);
-      if (r.notes) body.appendChild(el('p', 'rl-notes', r.notes));
-      if (r.refs && r.refs.share) body.appendChild(refsSection(r, v));
-      // Notes in the user's own words, pinned to a moment if they like.
-      var nb = el('details', 'rl-note');
-      nb.appendChild(el('summary', null, 'Leave a note'));
-      nb.appendChild(PhotonzNotes.box({ media: v, where: 'reel', ref: r.file, title: r.title, task: r.task || null,
-        placeholder: 'What works or what is wrong, in your words: "the music changes song at the drop", "this transition blinks". Mark this moment adds the time.' }));
-      body.appendChild(nb);
-      if (r.task) {
-        var t = el('button', 'rl-task', r.task);
-        t.title = 'Open this task';
-        t.addEventListener('click', function () { parent.postMessage({ photonzNav: 'dashboard@tasks/' + r.task }, '*'); });
-        body.appendChild(t);
-      }
-      card.appendChild(body);
-      grid.appendChild(card);
+  // ---- One reel at a time: a list on the left, one player on the right ----
+  var listEl = document.getElementById('rl-list'), view = document.getElementById('rl-view');
+  var search = document.getElementById('rl-search'), count = document.getElementById('rl-count');
+  var all = [], shown = [], cur = null, filter = 'all';
+  var seen = {};
+  try { seen = JSON.parse(localStorage.getItem('rl-seen') || '{}'); } catch (e) { seen = {}; }
+  function markSeen(f) { seen[f] = 1; try { localStorage.setItem('rl-seen', JSON.stringify(seen)); } catch (e) {} }
+  function day(iso) { return new Date(iso).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function time(iso) { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  function matches(r) {
+    if (filter === 'unseen' && seen[r.file]) return false;
+    if (filter === 'after' && r.kind !== 'after') return false;
+    if (filter === 'sample' && r.kind !== 'sample') return false;
+    var q = search.value.trim().toLowerCase();
+    return !q || [r.title, r.task, r.notes].some(function (x) { return x && x.toLowerCase().indexOf(q) >= 0; });
+  }
+  function renderList() {
+    shown = all.filter(matches);
+    listEl.textContent = '';
+    count.textContent = shown.length + ' of ' + all.length;
+    if (!shown.length) { listEl.appendChild(el('p', 'rl-empty', 'Nothing matches.')); return; }
+    var last = '';
+    shown.forEach(function (r) {
+      var d = day(r.added);
+      if (d !== last) { listEl.appendChild(el('div', 'rl-day', d)); last = d; }
+      var row = el('button', 'rl-row' + (seen[r.file] ? ' seen' : ''));
+      row.setAttribute('role', 'option');
+      row.dataset.file = r.file;
+      if (cur && cur.file === r.file) row.setAttribute('aria-current', 'true');
+      row.appendChild(el('span', 'rl-dot'));
+      var t = el('span');
+      t.appendChild(el('span', 'rl-rt', r.title));
+      t.appendChild(el('span', 'rl-rm', [time(r.added), r.kind || 'sample', r.private ? 'this Mac only' : ''].filter(Boolean).join(' · ')));
+      row.appendChild(t);
+      row.addEventListener('click', function () { open(r); });
+      listEl.appendChild(row);
     });
-  }).catch(function () { grid.textContent = ''; grid.appendChild(el('p', 'rl-empty', 'Could not read the reels list.')); });
+  }
+  // Real full screen where the browser allows it; where it does not (a pane or
+  // a frame that blocks it), the player still fills the whole page.
+  function setMax(player, on) {
+    player.classList.toggle('max', on);
+    if (on && document.fullscreenEnabled && !document.fullscreenElement) player.requestFullscreen().catch(function () {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+  }
+  document.addEventListener('fullscreenchange', function () {
+    var p = view.querySelector('.rl-player');
+    if (!document.fullscreenElement && p) p.classList.remove('max');
+  });
+  function open(r, keepTime) {
+    var old = view.querySelector('video'), t = keepTime && old ? old.currentTime : 0, wasMax = Boolean(view.querySelector('.rl-player.max'));
+    if (old) old.pause();
+    cur = r; markSeen(r.file);
+    try { history.replaceState(null, '', '#' + encodeURIComponent(r.file)); } catch (e) {}
+    listEl.querySelectorAll('.rl-row').forEach(function (row) {
+      var on = row.dataset.file === r.file;
+      row.toggleAttribute('aria-current', on); if (on) { row.setAttribute('aria-current', 'true'); row.classList.add('seen'); row.scrollIntoView({ block: 'nearest' }); }
+    });
+    view.textContent = '';
+    var player = el('div', 'rl-player');
+    var v = document.createElement('video');
+    v.controls = true; v.preload = 'auto'; v.playsInline = true;
+    v.src = '/reels/' + encodeURIComponent(r.file) + (t ? '' : '#t=0.5');
+    if (t) v.addEventListener('loadedmetadata', function () { v.currentTime = t; }, { once: true });
+    v.addEventListener('dblclick', function (e) { e.preventDefault(); setMax(player, !player.classList.contains('max')); });
+    player.appendChild(v);
+    var un = el('button', 'rl-btn rl-unmax', 'Exit (Esc)');
+    un.addEventListener('click', function () { setMax(player, false); });
+    player.appendChild(un);
+    if (wasMax) player.classList.add('max');
+    view.appendChild(player);
+    var bar = el('div', 'rl-bar');
+    var i = shown.indexOf(r);
+    var prev = el('button', 'rl-btn', '← Newer'), next = el('button', 'rl-btn', 'Older →');
+    prev.disabled = i <= 0; next.disabled = i < 0 || i >= shown.length - 1;
+    prev.addEventListener('click', function () { step(-1); }); next.addEventListener('click', function () { step(1); });
+    var max = el('button', 'rl-btn', 'Maximize');
+    max.addEventListener('click', function () { setMax(player, true); });
+    bar.appendChild(prev); bar.appendChild(next); bar.appendChild(max);
+    // Its pair: the before or after made for the same task.
+    if (r.task && (r.kind === 'before' || r.kind === 'after')) {
+      var want = r.kind === 'before' ? 'after' : 'before';
+      var pair = all.filter(function (x) { return x.task === r.task && x.kind === want; })[0];
+      if (pair) { var pb = el('button', 'rl-btn', 'Show the ' + want); pb.addEventListener('click', function () { open(pair, true); }); bar.appendChild(pb); }
+    }
+    bar.appendChild(el('span', 'rl-keys', '↑ ↓ move · Space plays · F maximizes'));
+    view.appendChild(bar);
+    var body = el('div', 'rl-body');
+    body.appendChild(el('h3', 'rl-title', r.title));
+    var meta = el('div', 'rl-meta');
+    meta.appendChild(el('span', 'rl-kind', r.kind || 'sample'));
+    if (r.private) meta.appendChild(el('span', 'rl-kind', 'this Mac only'));
+    meta.appendChild(el('span', null, new Date(r.added).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })));
+    if (r.madeOn) meta.appendChild(el('span', null, 'made on ' + r.madeOn));
+    body.appendChild(meta);
+    if (r.notes) body.appendChild(el('p', 'rl-notes', r.notes));
+    if (r.task) {
+      var tb = el('button', 'rl-task', r.task);
+      tb.title = 'Open this task';
+      tb.addEventListener('click', function () { parent.postMessage({ photonzNav: 'dashboard@tasks/' + r.task }, '*'); });
+      body.appendChild(tb);
+    }
+    // Notes in the user's own words, pinned to a moment if they like.
+    var nb = el('details', 'rl-note');
+    nb.appendChild(el('summary', null, 'Leave a note'));
+    nb.appendChild(PhotonzNotes.box({ media: v, where: 'reel', ref: r.file, title: r.title, task: r.task || null,
+      placeholder: 'What works or what is wrong, in your words: "the music changes song at the drop", "this transition blinks". Mark this moment adds the time.' }));
+    body.appendChild(nb);
+    if (r.refs && r.refs.share) body.appendChild(refsSection(r, v));
+    view.appendChild(body);
+  }
+  function step(d) {
+    var i = cur ? shown.indexOf(cur) : -1, n = shown[Math.max(0, Math.min(shown.length - 1, i + d))];
+    if (n && n !== cur) open(n);
+  }
+  document.querySelectorAll('.rl-chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      filter = c.dataset.f;
+      document.querySelectorAll('.rl-chip').forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
+      renderList();
+    });
+  });
+  search.addEventListener('input', renderList);
+  document.addEventListener('keydown', function (e) {
+    var typing = /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '');
+    var player = view.querySelector('.rl-player'), v = view.querySelector('video');
+    if (e.key === 'Escape' && player && player.classList.contains('max')) { setMax(player, false); return; }
+    if (typing || document.querySelector('.rf-cmp')) return;
+    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); step(-1); }
+    else if ((e.key === 'f' || e.key === 'F') && player) { e.preventDefault(); setMax(player, !player.classList.contains('max')); }
+    else if (e.key === ' ' && v && e.target.tagName !== 'VIDEO' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (v.paused) v.play(); else v.pause(); }
+  });
+  fetch('/api/reels', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
+    all = list;
+    if (!list.length) { listEl.textContent = ''; listEl.appendChild(el('p', 'rl-empty', 'No reels yet.')); return; }
+    var want = decodeURIComponent((location.hash || '').slice(1));
+    var first = list.filter(function (r) { return r.file === want; })[0] || list[0];
+    renderList();
+    open(first);
+  }).catch(function () { listEl.textContent = ''; listEl.appendChild(el('p', 'rl-empty', 'Could not read the reels list.')); });
   // A playing reel holds the page's live reload.
   window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('video'), function (v) { return !v.paused; }) || Boolean(document.querySelector('.rf-cmp'))
     || Array.prototype.some.call(document.querySelectorAll('textarea'), function (t) { return t.value.trim(); }); };
