@@ -261,6 +261,8 @@ private struct EffectRowView: View {
             MotionBlurEffectRow(row: row)
         case .colorGrade:
             ColorGradeEffectRows(row: row)
+        case .bloom:
+            BloomEffectRows(row: row)
         case .material:
             // What it is made of, then how round: the finish is what a person
             // reaches for, the curve is the fine tuning.
@@ -797,6 +799,61 @@ private struct GrainEffectRow: View {
                 $0.amount = min(max(v * 100, 0), 100)
                 if v > 0 { $0.isOn = true }
             }
+        }
+    }
+}
+
+/// A bloom's three values, each a percent: how much glow, how much of film's
+/// red halation round a bright edge, and how far red and blue split toward
+/// the corners.
+private struct BloomEffectRows: View {
+    @Environment(EditorState.self) private var editorState
+    let row: LayerEffectRow
+
+    var body: some View {
+        let blooms = editorState.layerStyleSelection.blooms(at: row.index)
+        let index = row.index
+        ForEach(BloomRows.rows, id: \.label) { value in
+            LayerStyleSlider(layerIDs: blooms.layerIDs, label: value.label,
+                             reading: blooms.reading { ($0.bloomEffect(at: index).map(value.read) ?? 0) / 100 },
+                             range: 0...1, typing: .percent) { style, v in
+                style.updateBloomEffect(at: index) {
+                    value.write(&$0, BloomEffect.held(v * 100))
+                    if v > 0 { $0.isOn = true }
+                }
+            }
+        }
+    }
+}
+
+/// The rows a Bloom's section holds, read by the Effects list and a saved
+/// bloom's own panel alike.
+enum BloomRows: CaseIterable {
+    case amount, halation, fringe
+
+    static var rows: [BloomRows] { allCases }
+
+    var label: String {
+        switch self {
+        case .amount: "Amount"
+        case .halation: "Halation"
+        case .fringe: "Fringe"
+        }
+    }
+
+    func read(_ bloom: BloomEffect) -> Double {
+        switch self {
+        case .amount: bloom.amount
+        case .halation: bloom.halation
+        case .fringe: bloom.fringe
+        }
+    }
+
+    func write(_ bloom: inout BloomEffect, _ value: Double) {
+        switch self {
+        case .amount: bloom.amount = value
+        case .halation: bloom.halation = value
+        case .fringe: bloom.fringe = value
         }
     }
 }

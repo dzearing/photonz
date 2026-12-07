@@ -159,6 +159,9 @@ extension LayerEffect {
         // ...and a grade is a change of colour, at any size.
         case .colorGrade:
             return self
+        // ...and a bloom spreads by a share of the picture's own height.
+        case .bloom:
+            return self
         // A material's curve and thickness are lengths; its finish is not.
         case .material(var material):
             material.roundness = material.roundness.map { $0 * Double(scale) }

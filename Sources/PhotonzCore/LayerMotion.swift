@@ -194,6 +194,15 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     case gradeExposure
     case gradeContrast
     case gradeSaturation
+    /// The rest of a grade's values, the ones a look sets
+    /// (`ColorGradeEffect.lift` and on): the three tone wheels, the one
+    /// colour kept, how far the rest fall to grey, and the vignette.
+    case gradeLift
+    case gradeGamma
+    case gradeGain
+    case gradeAccentHue
+    case gradeAccent
+    case gradeVignette
 
     /// What the menu item and the row are called.
     public var title: String {
@@ -262,6 +271,12 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .gradeExposure: "Exposure"
         case .gradeContrast: "Contrast"
         case .gradeSaturation: "Saturation"
+        case .gradeLift: "Lift"
+        case .gradeGamma: "Gamma"
+        case .gradeGain: "Gain"
+        case .gradeAccentHue: "Accent hue"
+        case .gradeAccent: "Accent"
+        case .gradeVignette: "Vignette"
         }
     }
 
@@ -554,7 +569,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
              .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
             // The scene light's (`SceneLight.current`).
             return nil
-        case .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation:
+        case .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation,
+             .gradeLift, .gradeGamma, .gradeGain, .gradeAccentHue, .gradeAccent, .gradeVignette:
             // The layer's grade, on or off. A picture with none is still
             // offered Saturation at its middle (`keyStill`), as the video
             // mock's catalogue has it, and a key off it brings one in.
@@ -610,6 +626,7 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case let (.cropLeft, .number(percent)), let (.cropTop, .number(percent)),
              let (.cropRight, .number(percent)), let (.cropBottom, .number(percent)),
              let (.gradeSaturation, .number(percent)), let (.gradientShift, .number(percent)),
+             let (.gradeAccent, .number(percent)), let (.gradeVignette, .number(percent)),
              let (.pathStart, .number(percent)):
             return "\(MotionNumber.text(percent))%"
         case let (.strokeWidth, .number(points)): return "\(MotionNumber.text(points)) pt"
@@ -1705,7 +1722,8 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             return LayerMotion(property: property, from: .number(now), to: .number(0),
                                timing: MotionTiming(startMS: 0, durationMS: 600),
                                curve: .easeInOut, repeats: plays)
-        case .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation:
+        case .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation,
+             .gradeLift, .gradeGamma, .gradeGain, .gradeAccentHue, .gradeAccent, .gradeVignette:
             // A look arriving: from its middle to where the grade has it now,
             // or to a clear step past the middle where it has none yet (a
             // clip draining to grey is Saturation from 100 to nought).
@@ -2128,7 +2146,10 @@ extension MotionProperty {
             moved.turn3D = turn
         case let (.gradeTemperature, .number(number)), let (.gradeTint, .number(number)),
              let (.gradeExposure, .number(number)), let (.gradeContrast, .number(number)),
-             let (.gradeSaturation, .number(number)):
+             let (.gradeSaturation, .number(number)), let (.gradeLift, .number(number)),
+             let (.gradeGamma, .number(number)), let (.gradeGain, .number(number)),
+             let (.gradeAccentHue, .number(number)), let (.gradeAccent, .number(number)),
+             let (.gradeVignette, .number(number)):
             // The layer's grade. None yet: a value off its middle brings one
             // in, every other value at its middle, the way a shadow's size
             // brings a shadow (Saturation keyed down to grey on a clip that

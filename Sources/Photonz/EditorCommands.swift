@@ -1290,6 +1290,18 @@ struct EditorCommands: Commands {
             .disabled(!(editor?.canAddColorGrade ?? false))
     }
 
+    /// Add Look ▸ and its six looks (`FinishLook.swift`): one finish over the
+    /// whole edit, Lumetri's Looks. Choosing one where the edit has a look
+    /// changes that look.
+    @ViewBuilder private var addLookRows: some View {
+        Menu("Add Look") {
+            ForEach(FinishLook.allCases, id: \.self) { look in
+                Button(look.title) { editor?.run(.addLook, ["look": .string(look.rawValue)]) }
+            }
+        }
+        .disabled(!(editor?.canAddColorGrade ?? false))
+    }
+
     /// Save as Preset…: the picked title page or name card, kept as your own.
     @ViewBuilder private var saveTitlePresetRow: some View {
         // Replay Title: the picked title's in, played again.
@@ -1929,6 +1941,7 @@ struct EditorCommands: Commands {
             }
             if Experiments.shared.colorGradeEnabled {
                 addColorGradeRow
+                addLookRows
             }
             if Experiments.shared.productPointerEnabled {
                 addPointerClickRow

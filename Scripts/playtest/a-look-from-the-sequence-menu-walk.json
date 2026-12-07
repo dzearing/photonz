@@ -1,0 +1,114 @@
+{
+  "out": "/tmp/photonz-playtest/a-look-from-the-sequence-menu-walk",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "timelineOpen": true,
+    "front": true
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording",
+      "comment": "Sequence > Add Look from the menu bar, the way a person reaches it. Front, because a menu bar row is only there for the app in front. Next defaults, no switch."
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "action",
+      "action": "videoSeekStart"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "1-plain"
+    },
+    {
+      "do": "menus",
+      "stage": "2-add-look",
+      "menu": "Sequence",
+      "choose": "Sequence > Add Look > Warm Film"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expectClip",
+      "clip": "Warm Film",
+      "track": "Look",
+      "startsAt": 0.0
+    },
+    {
+      "do": "describe",
+      "stage": "2-warm-film",
+      "note": "THE TEST: Sequence > Add Look > Warm Film at 0:00 puts a Warm Film grade over the whole recording on a new Look track at the top, picked, with Color Grade (Lift, Gamma, Gain, Accent, Vignette), Bloom and Grain rows in the panel."
+    },
+    {
+      "do": "panel",
+      "stage": "2-warm-film"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-warm-film"
+    },
+    {
+      "do": "menus",
+      "stage": "3-another-look",
+      "menu": "Sequence",
+      "choose": "Sequence > Add Look > Neon Night"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expectClip",
+      "clip": "Neon Night",
+      "track": "Look",
+      "startsAt": 0.0
+    },
+    {
+      "do": "describe",
+      "stage": "3-neon-night",
+      "note": "Choosing another look changed the one there in place: still one Look track, its clip now Neon Night."
+    },
+    {
+      "do": "snapshot",
+      "name": "3-neon-night"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"add_look\", \"arguments\": {\"look\": \"monoAccent\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expectClip",
+      "clip": "Mono Accent",
+      "track": "Look",
+      "startsAt": 0.0
+    },
+    {
+      "do": "snapshot",
+      "name": "4-mono-accent"
+    }
+  ]
+}

@@ -1911,7 +1911,10 @@ public final class DocumentRenderer: @unchecked Sendable {
         // A group has no pixels of its own, so its grade takes the whole card
         // it makes, before the grain laid over it.
         if let grade = layer.style.colorGrade {
-            image = ColorGradeFilter.graded(image, by: grade)
+            image = ColorGradeFilter.graded(image, by: grade, linearLight: compositing == .linearLight)
+        }
+        if let bloom = layer.style.bloom {
+            image = BloomFilter.bloomed(image, by: bloom)
         }
         if let grain = layer.style.grain {
             image = GrainFilter.grained(image, amount: grain.amount, atMS: layer.drawnAtMS,
@@ -2554,7 +2557,14 @@ public final class DocumentRenderer: @unchecked Sendable {
         // (`ColorGradeFilter.swift`). Nothing at all when every value is at
         // its middle.
         if let grade = layer.style.colorGrade {
-            image = ColorGradeFilter.graded(image, by: grade)
+            image = ColorGradeFilter.graded(image, by: grade, linearLight: compositing == .linearLight)
+        }
+        // ...and the glow a lens puts round its brightest parts, from the
+        // graded picture, so a look's bloom glows in the look's colours
+        // (`BloomFilter.swift`). The grain laid over everything later stays
+        // crisp on top of it.
+        if let bloom = layer.style.bloom {
+            image = BloomFilter.bloomed(image, by: bloom)
         }
 
         // The part of the picture that is shown, in its own pixels, where a

@@ -29,4 +29,19 @@ extension EditorState {
         switchToEditForAnEdit()
         rerender()
     }
+
+    /// A look over the whole edit (`FinishLook.swift`), one step to undo: a
+    /// grade on a Look track at the very top from the first frame to the last
+    /// with the look's grade, bloom and grain on it, or the look already there
+    /// changed to this one. Picked, so its rows are in the panel at once.
+    func addLook(_ look: FinishLook) {
+        guard canAddColorGrade else { return }
+        pauseDocument()
+        var added: UUID?
+        perform { added = $0.addLook(look) }
+        guard let added else { return }
+        selectLayer(added)
+        switchToEditForAnEdit()
+        rerender()
+    }
 }

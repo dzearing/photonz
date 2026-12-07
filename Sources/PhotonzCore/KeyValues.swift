@@ -59,10 +59,10 @@ extension MotionProperty {
     public var keyValueUnit: String? {
         switch self {
         case .opacity, .scale, .shadowOpacity, .glowOpacity, .cropLeft, .cropTop, .cropRight, .cropBottom,
-             .trimStart, .trimEnd, .backgroundZoom, .gradeSaturation, .cameraZoom:
+             .trimStart, .trimEnd, .backgroundZoom, .gradeSaturation, .gradeAccent, .gradeVignette, .cameraZoom:
             "%"
         case .rotation, .rotationX, .rotationY, .shadowDirection, .cameraPerspective, .cameraRoll, .cameraTip,
-             .cameraSwing:
+             .cameraSwing, .gradeAccentHue:
             "°"
         default:
             nil
@@ -78,7 +78,8 @@ extension MotionProperty {
             .number(100)
         case .rotation, .rotationX, .rotationY, .depth, .pivotDepth, .blur, .backgroundBlur,
              .cropLeft, .cropTop, .cropRight, .cropBottom, .trimStart,
-             .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast:
+             .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast,
+             .gradeLift, .gradeGamma, .gradeGain, .gradeAccentHue, .gradeAccent, .gradeVignette:
             .number(0)
         default:
             nil

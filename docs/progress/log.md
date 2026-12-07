@@ -24185,3 +24185,10 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Measured bar in `ModernTransitionRenderTests`; study and numbers in `queue/audits/2026-12-06-modern-transitions-study.md`; walk `modern-transitions-at-a-cut-walk`.
 - `set_transition` takes `direction` and `motionBlur`; `read_document` cuts read them back.
 - Next: a sound with each (waits on `sound-effects-made-from-the-video-s-own-music-a`), re-cut the 2026-11-26 agent reel once a release carries the kinds.
+
+## 2026-12-07: Looks, one finish over the whole edit (first slice)
+
+- Sequence > Add Look (six looks) puts a colour grade layer on a Look track at the very top, 0 to the end, wearing a Color Grade, a new Bloom effect and Grain; choosing another look replaces it in place (`PhotonzCore/FinishLook.swift`). Agents: `run_command add_look`, `set_effect` halation/fringe, read_document reads it all back.
+- Color Grade grew Lift, Gamma, Gain, Accent hue, Accent and Vignette (keyable, one Metal colour kernel in `ColorGradeFilter.swift`); Bloom (Amount, Halation, Fringe) reuses `LensGlow` and adds a fringe mix kernel (`BloomFilter.swift`).
+- Measured: look grain survives 1080p H.264 High under every look (`FinishLookBandingExportTests`); a look costs about 3 to 4 ms a 1080p frame (debug).
+- Still open on the task: 10-bit export (none exists), keyable fringe/bloom for transitions and beats, playback on the reference edit, side-by-side with reference frames.

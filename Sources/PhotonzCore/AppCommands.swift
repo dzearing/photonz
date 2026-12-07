@@ -112,6 +112,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case addMediaAtPlayhead = "add_media_at_playhead"
     case insertTitle = "insert_title"
     case addColorGrade = "add_color_grade"
+    case addLook = "add_look"
     case addPointerClick = "add_pointer_click"
     case addPointerFromClicks = "add_pointer_from_clicks"
     case saveTitlePreset = "save_title_preset"
@@ -689,6 +690,13 @@ public enum AppCommandTable {
             // A colour grade on a track of its own, from the playhead to the end
             // (`ColorGradeLayer.swift`): Premiere's adjustment layer.
             make(.addColorGrade, "Add Color Grade", "Sequence", .timeline, needs: aVideo, picks: [.playhead, .track]),
+            // A look over the whole edit (`FinishLook.swift`): a grade track
+            // at the very top with a grade, a bloom and grain on it, or the
+            // one already there changed to this look.
+            make(.addLook, "Add Look", "Sequence > Add Look", .timeline, needs: aVideo,
+                 options: [.init("look", .choice(FinishLook.allCases.map(\.rawValue)),
+                                 "Which look: \(FinishLook.allCases.map { "\($0.rawValue) (\($0.title))" }.joined(separator: ", ")).",
+                                 required: true)]),
             // The product-shot pointer (`PointerRig.swift`): a click at the
             // playhead, on the picked pointer or a new one.
             make(.addPointerClick, "Add Pointer Click", "Sequence", .timeline, needs: aVideo,

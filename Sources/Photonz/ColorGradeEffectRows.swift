@@ -26,8 +26,15 @@ enum ColorGradeRows {
         Row(property: .gradeTint, range: ColorGradeEffect.tintRange, typing: SliderNumber()),
         Row(property: .gradeExposure, range: ColorGradeEffect.exposureRange, typing: SliderNumber(decimals: 1)),
         Row(property: .gradeContrast, range: ColorGradeEffect.contrastRange, typing: SliderNumber()),
+        Row(property: .gradeLift, range: ColorGradeEffect.liftRange, typing: SliderNumber()),
+        Row(property: .gradeGamma, range: ColorGradeEffect.gammaRange, typing: SliderNumber()),
+        Row(property: .gradeGain, range: ColorGradeEffect.gainRange, typing: SliderNumber()),
         Row(property: .gradeSaturation, range: ColorGradeEffect.saturationRange,
             typing: SliderNumber(suffix: "%")),
+        Row(property: .gradeAccentHue, range: ColorGradeEffect.accentHueRange,
+            typing: SliderNumber(suffix: "°")),
+        Row(property: .gradeAccent, range: ColorGradeEffect.accentRange, typing: SliderNumber(suffix: "%")),
+        Row(property: .gradeVignette, range: ColorGradeEffect.vignetteRange, typing: SliderNumber(suffix: "%")),
     ]
 }
 

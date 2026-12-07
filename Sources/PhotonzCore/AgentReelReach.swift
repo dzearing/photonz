@@ -464,13 +464,13 @@ extension AgentTools {
             ]) { $1 })),
         AgentTool(
             name: "set_effect",
-            description: "Change an effect added with run_command add_effect, as its row in the panel does: a material's finish, roundness and thickness, grain's amount, motion blur's shutter, a glow's colour, size, softness and strength, a blur's radius and whether it blurs the layer or what is behind it. effect counts from 0 in read_document's effects. One undo step.",
+            description: "Change an effect added with run_command add_effect, as its row in the panel does: a material's finish, roundness and thickness, a bloom's amount, halation and fringe, grain's amount, motion blur's shutter, a glow's colour, size, softness and strength, a blur's radius and whether it blurs the layer or what is behind it. effect counts from 0 in read_document's effects. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The layer's id from read_document."],
                 "effect": ["type": "integer", "minimum": 0, "maximum": 99, "description": "Which effect, counting from 0 in the order read_document lists them."],
                 "on": ["type": "boolean", "description": "Switch it on or off; off keeps its settings. Works on a shadow, border or colour grade too."],
-                "amount": ["type": "number", "minimum": 0, "maximum": 100, "description": "Grain: how much, 0 to 100."],
+                "amount": ["type": "number", "minimum": 0, "maximum": 100, "description": "Grain: how much, 0 to 100. Bloom: how much glow spreads round the brightest parts, 0 to 100."],
                 "shutter": ["type": "number", "minimum": 0, "maximum": 360, "description": "Motion blur: the shutter angle in degrees, 180 a film camera's, 360 the most smear."],
                 "radius": ["type": "number", "minimum": 0, "maximum": 100, "description": "Blur: how soft, in points. Glow: its softness, 0 to 40."],
                 "size": ["type": "number", "minimum": 0, "maximum": 40, "description": "Glow: how far it spreads, in points."],
@@ -478,6 +478,8 @@ extension AgentTools {
                 "opacity": ["type": "number", "minimum": 0, "maximum": 100, "description": "Glow: how strong, in percent."],
                 "behind": ["type": "boolean", "description": "Blur: true blurs what is behind the layer (frosted glass), false the layer itself."],
                 "zoom": ["type": "number", "minimum": 100, "maximum": 150, "description": "Blur behind: how much bigger what is behind is drawn, in percent."],
+                "halation": ["type": "number", "minimum": 0, "maximum": 100, "description": "Bloom: film's warm red fringe round bright edges, in percent."],
+                "fringe": ["type": "number", "minimum": 0, "maximum": 100, "description": "Bloom: red and blue split toward the corners (chromatic aberration), in percent."],
                 "finish": ["type": "string", "enum": .array(MaterialFinish.allCases.map { .string($0.rawValue) }),
                            "description": "Material: what the solid is made of, lit by the scene light (set_light)."],
                 "roundness": ["type": "number", "minimum": -1, "maximum": 400,
@@ -594,7 +596,9 @@ extension AgentTools {
             }
             change.roundness = args["roundness"]?.doubleValue
             change.thickness = args["thickness"]?.doubleValue
-            guard !change.changesNothing else { return fail("say what changes: on, amount, shutter, radius, size, color, opacity, behind, zoom, finish, roundness or thickness.") }
+            change.halation = args["halation"]?.doubleValue
+            change.fringe = args["fringe"]?.doubleValue
+            guard !change.changesNothing else { return fail("say what changes: on, amount, shutter, radius, size, color, opacity, behind, zoom, finish, roundness, thickness, halation or fringe.") }
             return .success(.setEffect(document: document, change: change))
         default:
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
@@ -677,6 +681,10 @@ public struct AgentEffectChange: Hashable, Sendable {
     /// Material: how thick it stands once turned, in points; below nought
     /// is the finish's own.
     public var thickness: Double?
+    /// Bloom: film's red fringe round a bright edge, in percent.
+    public var halation: Double?
+    /// Bloom: red and blue split toward the corners, in percent.
+    public var fringe: Double?
 
     public init(layer: String, index: Int, on: Bool? = nil, amount: Double? = nil, shutter: Double? = nil,
                 radius: Double? = nil, size: Double? = nil, colorHex: String? = nil, opacity: Double? = nil,
@@ -697,7 +705,7 @@ public struct AgentEffectChange: Hashable, Sendable {
     var changesNothing: Bool {
         on == nil && amount == nil && shutter == nil && radius == nil && size == nil && colorHex == nil
             && opacity == nil && behind == nil && zoom == nil && finish == nil && roundness == nil
-            && thickness == nil
+            && thickness == nil && halation == nil && fringe == nil
     }
 }
 
@@ -720,7 +728,18 @@ extension LayerStyle {
         if effect.kind != .material,
            let words = refuse([("finish", change.finish != nil), ("roundness", change.roundness != nil),
                                ("thickness", change.thickness != nil)]) { return fail(words) }
+        if effect.kind != .bloom,
+           let words = refuse([("halation", change.halation != nil), ("fringe", change.fringe != nil)]) { return fail(words) }
         switch effect {
+        case .bloom(var bloom):
+            if let words = refuse([("shutter", change.shutter != nil), ("radius", change.radius != nil),
+                                   ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                                   ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
+            if let amount = change.amount { bloom.amount = BloomEffect.held(amount) }
+            if let halation = change.halation { bloom.halation = BloomEffect.held(halation) }
+            if let fringe = change.fringe { bloom.fringe = BloomEffect.held(fringe) }
+            if let on = change.on { bloom.isOn = on }
+            style.effects[change.index] = .bloom(bloom)
         case .material(var material):
             if let words = refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("radius", change.radius != nil),
                                    ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
@@ -776,7 +795,7 @@ extension LayerStyle {
                   refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("radius", change.radius != nil),
                           ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
                           ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) == nil else {
-                let how = effect.kind == .colorGrade ? "set_keys with gradeTemperature, gradeTint, gradeExposure, gradeContrast or gradeSaturation"
+                let how = effect.kind == .colorGrade ? "set_keys with \(MotionProperty.gradeProperties.map(\.rawValue).joined(separator: ", "))"
                     : "set_layer's shadow and border fields"
                 return fail("\(title)'s settings are set with \(how); set_effect only switches it on or off.")
             }
@@ -855,6 +874,18 @@ extension AgentDocumentRead {
         public var gradeExposure: Double?
         public var gradeContrast: Double?
         public var gradeSaturation: Double?
+        /// The values a look sets, each read only when off its middle: the
+        /// three tone wheels -100 to 100, the kept hue in degrees with how
+        /// far the rest fall to grey in percent, and the vignette in percent.
+        public var gradeLift: Double?
+        public var gradeGamma: Double?
+        public var gradeGain: Double?
+        public var gradeAccentHue: Double?
+        public var gradeAccent: Double?
+        public var gradeVignette: Double?
+        /// A bloom's halation and fringe in percent (its glow is `amount`).
+        public var halation: Double?
+        public var fringe: Double?
         /// A material's finish (matte, glossy, frosted, glass) and its curve
         /// in points, nil where it curves the whole of its shorter half (a
         /// thin bevel on glass), and its thickness, nil where it is the
@@ -915,6 +946,18 @@ extension AgentDocumentRead {
                 read.gradeExposure = tidy(grade.exposure)
                 read.gradeContrast = tidy(grade.contrast)
                 read.gradeSaturation = tidy(grade.saturation)
+                func offMiddle(_ value: Double) -> Double? { value == 0 ? nil : tidy(value) }
+                read.gradeLift = offMiddle(grade.lift)
+                read.gradeGamma = offMiddle(grade.gamma)
+                read.gradeGain = offMiddle(grade.gain)
+                read.gradeAccent = offMiddle(grade.accent)
+                read.gradeAccentHue = grade.accent == 0 ? nil : tidy(grade.accentHue)
+                read.gradeVignette = offMiddle(grade.vignette)
+                return read
+            case .bloom(let bloom):
+                var read = EffectSettings(effect: index, kind: "bloom", on: bloom.isOn ? nil : false, amount: tidy(bloom.amount))
+                read.halation = bloom.halation == 0 ? nil : tidy(bloom.halation)
+                read.fringe = bloom.fringe == 0 ? nil : tidy(bloom.fringe)
                 return read
             case .shadow(let shadow):
                 return shadow.isOn ? nil : EffectSettings(effect: index, kind: "shadow", on: false)

@@ -392,6 +392,13 @@ struct EffectSample: View {
                     .fill(RadialGradient(colors: [.white.opacity(0.9), .white.opacity(0.15), .black.opacity(0.35)],
                                          center: UnitPoint(x: 0.35, y: 0.3), startRadius: 1, endRadius: side * 0.45))
                     .padding(8))
+        case .bloom:
+            // A bright dot glowing on the plate.
+            base.overlay(
+                Circle()
+                    .fill(RadialGradient(colors: [.white, .white.opacity(0.35), .clear],
+                                         center: .center, startRadius: 1, endRadius: side * 0.3))
+                    .padding(6))
         case .motionBlur:
             base.overlay(
                 Image(systemName: "wind")
@@ -562,6 +569,14 @@ struct LibraryEffectStyleInspector: View {
             }
             slider(style, "Thickness", CGFloat(material.thickness ?? 0), 0...200, .points) {
                 $0.material?.thickness = Double($1)
+            }
+        case .bloom(let bloom):
+            ForEach(BloomRows.rows, id: \.label) { row in
+                slider(style, row.label, CGFloat(row.read(bloom) / 100), 0...1, .percent) {
+                    var changed = $0.bloom ?? bloom
+                    row.write(&changed, BloomEffect.held(Double($1) * 100))
+                    $0 = .bloom(changed)
+                }
             }
         case .motionBlur(let blur):
             slider(style, "Shutter", CGFloat(blur.shutterAngle), 0...360, .degrees) {

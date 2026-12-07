@@ -111,7 +111,8 @@ public enum PropertyPicker {
             case .blur, .shadow, .shadowDistance, .shadowDirection, .shadowColor, .shadowOpacity,
                  .glow, .glowColor, .glowOpacity, .borderWidth, .borderColor,
                  .backgroundBlur, .backgroundZoom,
-                 .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation:
+                 .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation,
+                 .gradeLift, .gradeGamma, .gradeGain, .gradeAccentHue, .gradeAccent, .gradeVignette:
                 return "Effects"
             case .trimStart, .trimEnd: return "Appearance"
             case .rotationX, .rotationY, .depth, .pivotDepth: return "3D"

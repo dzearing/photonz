@@ -1,5 +1,41 @@
 [
   {
+    "file": "2026-12-07-finish-looks-every-look-on-one-screenshot.mp4",
+    "title": "Finish looks: every look on one screenshot",
+    "added": "2026-12-07T01:04:31.643Z",
+    "task": "a-finish-pass-for-the-whole-edit-one-look-with-g",
+    "madeOn": "main after 0.28.0, render tests' export",
+    "kind": "sample",
+    "notes": "Plain, then Cinematic Dark, Clean Bright, Warm Film, Neon Night, Editorial Paper, Mono Accent, a second and a half each."
+  },
+  {
+    "file": "2026-12-07-finish-looks-after-warm-film-over-the-same-edit.mp4",
+    "title": "Finish looks: after, Warm Film over the same edit",
+    "added": "2026-12-07T01:04:31.582Z",
+    "task": "a-finish-pass-for-the-whole-edit-one-look-with-g",
+    "madeOn": "main after 0.28.0, render tests' export",
+    "kind": "after",
+    "notes": "Warm Film: warmer, faded, red halation round the title, grain you can feel. Judged against Apple Vision Pro intro and Anthropic launches."
+  },
+  {
+    "file": "2026-12-07-finish-looks-after-cinematic-dark-over-the-same-edit.mp4",
+    "title": "Finish looks: after, Cinematic Dark over the same edit",
+    "added": "2026-12-07T01:04:31.518Z",
+    "task": "a-finish-pass-for-the-whole-edit-one-look-with-g",
+    "madeOn": "main after 0.28.0, render tests' export",
+    "kind": "after",
+    "notes": "Same six seconds under Cinematic Dark: lifted-then-crushed blacks, a cool accent, bloom round the title, vignette, fine grain. Judged against Cursor 2.0 and Linear launches."
+  },
+  {
+    "file": "2026-12-07-finish-looks-before-the-edit-with-no-look.mp4",
+    "title": "Finish looks: before, the edit with no look",
+    "added": "2026-12-07T01:04:31.461Z",
+    "task": "a-finish-pass-for-the-whole-edit-one-look-with-g",
+    "madeOn": "main after 0.28.0, render tests' export",
+    "kind": "before",
+    "notes": "A Midnight title then a real app screenshot, plain: flat dark blue, no glow, the gradient bands once encoded."
+  },
+  {
     "file": "2026-12-06-today-s-flat-transitions-full-and-quarter-speed-2.mp4",
     "title": "Today's flat transitions, full and quarter speed",
     "added": "2026-12-06T23:59:52.619Z",

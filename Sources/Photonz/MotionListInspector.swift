@@ -769,12 +769,12 @@ enum MotionEntry {
     static func suffix(_ property: MotionProperty) -> String? {
         switch property {
         case .rotation, .shadowDirection, .rotationX, .rotationY, .cameraPerspective,
-             .cameraRoll, .cameraTip, .cameraSwing, .lightAngle, .lightAltitude: "°"
+             .cameraRoll, .cameraTip, .cameraSwing, .lightAngle, .lightAltitude, .gradeAccentHue: "°"
         case .lightSoftness, .lightStrength, .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength,
              .cameraBloom, .cameraHalation: "%"
         case .scale, .opacity, .shadowOpacity, .glowOpacity,
              .cropLeft, .cropTop, .cropRight, .cropBottom,
-             .backgroundZoom, .trimStart, .trimEnd, .gradeSaturation, .gradientShift, .pathStart, .cameraZoom: "%"
+             .backgroundZoom, .trimStart, .trimEnd, .gradeSaturation, .gradeAccent, .gradeVignette, .gradientShift, .pathStart, .cameraZoom: "%"
         // The app's ONE word for a length (`DocumentUnit`), not a second one
         // of this panel's own: a thickness on a motion row and a thickness in
         // Appearance are the same distance.
@@ -783,7 +783,8 @@ enum MotionEntry {
             DocumentUnit.word
         case .cameraBlur: nil
         case .position, .color, .shadowColor, .glowColor, .borderColor, .tracking, .fontWeight, .fontStretch, .lineHeight,
-             .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast: nil
+             .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast,
+             .gradeLift, .gradeGamma, .gradeGain: nil
         }
     }
 }
