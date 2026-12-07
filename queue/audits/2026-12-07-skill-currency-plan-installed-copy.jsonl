@@ -1,0 +1,38 @@
+{"tool":"list_documents","args":{},"why":"find the empty video I was given"}
+{"tool":"read_document","args":{"document":"Untitled Video"},"why":"confirm it is empty, see tracks and frame"}
+{"tool":"list_history","args":{},"why":"confirm the four Ghoztty screenshots and their indexes"}
+{"tool":"add_clip","args":{"document":"Untitled Video","history":0,"track":"V1","duration":4},"why":"feature 1: three split panes"}
+{"tool":"add_clip","args":{"document":"Untitled Video","history":1,"track":"V1","duration":4},"why":"feature 2: viewer pane beside shell"}
+{"tool":"add_clip","args":{"document":"Untitled Video","history":3,"track":"V1","duration":4},"why":"feature 3: command palette"}
+{"tool":"add_clip","args":{"document":"Untitled Video","history":2,"track":"V1","duration":4},"why":"feature 4: status banner, the closer"}
+{"tool":"read_document","args":{"document":"Untitled Video"},"why":"check four clips end to end, frame size, clip ids"}
+{"tool":"video_frame","args":{"document":"Untitled Video","seconds":2},"why":"look: first screenshot fills the frame cleanly"}
+{"tool":"recommended_zooms","args":{"document":"Untitled Video"},"why":"see suggested zooms for each screenshot"}
+{"tool":"apply_zooms","args":{"document":"Untitled Video","zooms":"all recommended"},"why":"apply suggested zooms in one step"}
+{"tool":"contact_sheet","args":{"document":"Untitled Video","start":0,"end":16},"why":"look: zooms land on each feature"}
+{"tool":"list_titles","args":{},"why":"pick ONE title page style"}
+{"tool":"add_title","args":{"document":"Untitled Video","style":"<chosen style>","clip":1,"duration":2,"lines":{"title":"Split panes","subtitle":"Three shells, one window"}},"why":"feature page before clip 1"}
+{"tool":"add_title","args":{"document":"Untitled Video","style":"<chosen style>","clip":2,"duration":2,"lines":{"title":"Viewer pane","subtitle":"Read the README beside your shell"}},"why":"feature page before clip 2"}
+{"tool":"add_title","args":{"document":"Untitled Video","style":"<chosen style>","clip":3,"duration":2,"lines":{"title":"Command palette","subtitle":"Every action, one keystroke away"}},"why":"feature page before clip 3"}
+{"tool":"add_title","args":{"document":"Untitled Video","style":"<chosen style>","clip":4,"duration":2,"lines":{"title":"Status banner","subtitle":"The task and its progress, always in view"}},"why":"feature page before clip 4"}
+{"tool":"add_title","args":{"document":"Untitled Video","style":"<chosen style>","seconds":0,"duration":3,"lines":{"title":"Ghoztty","subtitle":"The terminal for Mac, reimagined"}},"why":"opening page in front of everything"}
+{"tool":"add_title","args":{"document":"Untitled Video","style":"<chosen style>","seconds":27,"duration":3,"lines":{"title":"Ghoztty","subtitle":"Get it for your Mac"}},"why":"closing page at the end"}
+{"tool":"read_document","args":{"document":"Untitled Video"},"why":"get the cuts and check total is 30 s"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":1,"kind":"dissolve","duration":0.5},"why":"opening page into feature 1 page"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":2,"kind":"dissolve","duration":0.5},"why":"same transition on every cut"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":3,"kind":"dissolve","duration":0.5},"why":"same transition on every cut"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":4,"kind":"dissolve","duration":0.5},"why":"same transition on every cut"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":5,"kind":"dissolve","duration":0.5},"why":"same transition on every cut"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":6,"kind":"dissolve","duration":0.5},"why":"same transition on every cut"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":7,"kind":"dissolve","duration":0.5},"why":"same transition on every cut"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":8,"kind":"dissolve","duration":0.5},"why":"same transition on every cut"}
+{"tool":"set_transition","args":{"document":"Untitled Video","cut":9,"kind":"dissolve","duration":0.5},"why":"last clip into closing page"}
+{"tool":"read_document","args":{"document":"Untitled Video"},"why":"confirm 9 identical dissolves and total length 30 s"}
+{"tool":"contact_sheet","args":{"document":"Untitled Video","start":0,"end":30},"why":"look at the whole reel: order, pacing, same layout"}
+{"tool":"video_frame","args":{"document":"Untitled Video","seconds":1.5},"why":"check opening page words legible"}
+{"tool":"video_frame","args":{"document":"Untitled Video","seconds":4},"why":"check Split panes page"}
+{"tool":"video_frame","args":{"document":"Untitled Video","seconds":10},"why":"check Viewer pane page"}
+{"tool":"video_frame","args":{"document":"Untitled Video","seconds":16},"why":"check Command palette page"}
+{"tool":"video_frame","args":{"document":"Untitled Video","seconds":22},"why":"check Status banner page"}
+{"tool":"video_frame","args":{"document":"Untitled Video","seconds":28.5},"why":"check closing page"}
+{"tool":"export","args":{"document":"Untitled Video","format":"mp4","path":"/Users/dzearing/Movies/Ghoztty Sizzle Reel.mp4"},"why":"export the finished 30 s reel"}

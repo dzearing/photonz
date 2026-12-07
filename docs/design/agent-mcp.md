@@ -41,6 +41,23 @@ work is `AgentInstaller` in the app):
   after the app moves and Uninstall knows it is Photonz's. The repo's link
   (below) counts as Photonz's too. Uninstall keeps the skill while another
   build's Photonz server is still set up in that tool, since it reads it too.
+* **The skill keeps itself current** (`AgentSkillRefresh`, PhotonzCore, run
+  by `AgentSkillKeeper` on every launch, off the main thread, no window). A
+  copy only goes stale when the app is updated, and until 2026-12-07 nothing
+  replaced it unless the person pressed Install again: the copy on the user's
+  Mac was six weeks old and an agent given it planned a flat slideshow. Now a
+  launch swaps its own skill in, whole and in one move (a session starting at
+  that moment reads the old copy or the new one, never half), when all of these
+  hold: the folder is Photonz's marked copy and not the repo's link; this
+  build's own server is the one the tool runs, so the skill always describes
+  the tools the agent will be talking to (the loop's probe or a second copy
+  never touches the person's skill); and the copy there is not newer. Newer is
+  the stamp `Scripts/build-app.sh` writes into the bundled skill
+  (`.photonz-skill-stamp`: the time of the last commit to the skill, or the
+  build's own time when the skill has uncommitted changes); a copy from before
+  stamps is older than any. The next agent session reads the new one.
+  `queue/bin/skill-refresh-drill.sh` drills it with the real probe on homes made
+  for it (`--agent-skill-diag <home>`).
 * **The bundled bridge reaches the app it ships in**, and launches it with
   `open -g -a <that bundle>` when it is closed, unless `PHOTONZ_APP` names
   another; a go loop session still gets the probe.
@@ -670,15 +687,29 @@ in the twin.
 ### The skill and the plugin
 
 `plugin/` is a Claude Code plugin: the Photonz skill
-(`plugin/skills/photonz/SKILL.md`) and the server (`plugin/.mcp.json`, which
+(`plugin/skills/photonz`) and the server (`plugin/.mcp.json`, which
 runs `Scripts/photonz-mcp.sh`). The skill is the part an agent reads before it
 starts: the do, look, fix loop (read, do one thing, render it, judge it against
 the ask, fix), which tool serves which area, the facts that cost a wasted step
 when missed (top-left points, a group's children measured from its corner,
 the Text tool's legibility shadow, absolute export paths), the house look (one
 8 point grid, one of each: accent, radius, stroke, family; the app's own title
-styles and transitions, the same throughout; legible always) and a recipe for
-each of the user's four scenarios.
+styles and transitions, the same throughout; legible always) and a map of
+the recipes. `SKILL.md` is read whole the moment the skill is picked, so it
+holds only that (about 16 KB, under a 24 KB budget); each method lives in its
+own file under `recipes/` (reels, design systems, pictures, screenshots) and
+is read when that kind of work starts. The hand-written 3D web page kit lives
+in `demo-reel/` with its own README, as a fallback for a motion the tools
+cannot make.
+
+The skill cannot fall behind the app quietly. `AgentSkillCoverageTests` fails
+when a tool is not on the map in `SKILL.md`, when an argument is named nowhere
+in the skill and is not in `plugin/skill-ledger.json` as left to the tool's
+own schema on purpose, when a kind the app offers for a transition, camera
+move, light, piece move, framing look or device is never named, and when the
+skill outgrows its budgets. `Scripts/skill-plan-eval.sh <skill folder> <out>`
+asks a fresh agent, holding only that copy of the skill, to plan a reel as the
+calls it would make, and scores which of the newest tools it reaches for.
 
 `Scripts/install-mcp.sh` registers the server and links the skill into the
 user's skills folder (`~/.claude/skills/photonz`, a link so it follows the

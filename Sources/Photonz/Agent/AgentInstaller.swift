@@ -195,17 +195,17 @@ struct AgentInstaller: Sendable {
     }
 
     /// A copy, never a link: the skill keeps working if this copy of the app
-    /// moves, and Install puts the newer one in place after an update.
+    /// moves, and every launch puts a newer one in place after an update
+    /// (`AgentSkillRefresh`). Swapped in whole, the same way the launch does.
     private func placeSkill(in skills: String) throws {
         try checkSkillIsFree(in: skills)
-        let manager = FileManager.default
-        let folder = skills + "/" + AgentSetup.skillName
-        try manager.createDirectory(atPath: skills, withIntermediateDirectories: true)
-        if (try? manager.destinationOfSymbolicLink(atPath: folder)) != nil || manager.fileExists(atPath: folder) {
-            try manager.removeItem(atPath: folder)
-        }
-        try manager.copyItem(atPath: bundledSkill, toPath: folder)
-        try Data((bundlePath + "\n").utf8).write(to: URL(fileURLWithPath: folder + "/" + AgentSetup.markerName))
+        try refresher.place(in: skills)
+    }
+
+    /// What every launch runs to keep a skill Photonz installed current.
+    var refresher: AgentSkillRefresh {
+        AgentSkillRefresh(home: home, bundledSkill: bundledSkill, bundlePath: bundlePath,
+                          helperPath: helperPath, serverName: serverName)
     }
 
     private func removeSkill(in skills: String) throws {

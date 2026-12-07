@@ -1,0 +1,138 @@
+{
+  "_about": "What the Photonz skill (plugin/skills/photonz) does not teach, on purpose. AgentSkillCoverageTests fails for any tool or argument the skill never names unless it is here. An argument goes in argumentsLeftToTheSchema only when the tool's own schema description (which an agent always receives with the tool) says all an agent needs: a fill, a limit, a caption's styling. One that changes HOW an agent should build something is taught in the skill instead. everyValueTaught lists the arguments whose every choice the skill must name, so a new kind of transition, camera move or light reaches the skill the day it ships.",
+  "toolsLeftOut": {},
+  "argumentsLeftToTheSchema": {
+    "add_component": [
+      "step"
+    ],
+    "add_drawing": [
+      "asked",
+      "plan"
+    ],
+    "add_measurement": [
+      "axis"
+    ],
+    "add_path": [
+      "brush",
+      "closed",
+      "fill",
+      "stroke",
+      "strokeWidth"
+    ],
+    "add_photo": [
+      "asked"
+    ],
+    "add_shape": [
+      "arrowStyle",
+      "caption",
+      "chip",
+      "fill",
+      "marker",
+      "stroke",
+      "strokeWidth"
+    ],
+    "add_style": [
+      "font"
+    ],
+    "add_title": [
+      "subtitle"
+    ],
+    "contact_sheet": [
+      "cellWidth",
+      "columns",
+      "count",
+      "toSeconds"
+    ],
+    "export": [
+      "codec",
+      "quality"
+    ],
+    "find_elements": [
+      "limit"
+    ],
+    "list_commands": [
+      "readyOnly"
+    ],
+    "list_history": [
+      "limit"
+    ],
+    "mark_measurements": [
+      "marks"
+    ],
+    "mark_misalignments": [
+      "findings"
+    ],
+    "paint_stroke": [
+      "mode",
+      "newLayer"
+    ],
+    "place_component": [
+      "component"
+    ],
+    "redo": [
+      "steps"
+    ],
+    "run_command": [
+      "command"
+    ],
+    "set_brush": [
+      "mode"
+    ],
+    "set_captions": [
+      "animation",
+      "coming",
+      "font",
+      "glow",
+      "lines",
+      "said",
+      "speedSeconds",
+      "stroke",
+      "wordGlow",
+      "wordPill",
+      "wordScale",
+      "wordShadow",
+      "wordStroke"
+    ],
+    "set_layer": [
+      "arrowStyle",
+      "brush",
+      "caption",
+      "chip",
+      "fill",
+      "marker",
+      "stroke",
+      "strokeWidth",
+      "visible"
+    ],
+    "set_layout": [
+      "arrange",
+      "columns",
+      "padding",
+      "rowGap",
+      "wraps"
+    ],
+    "set_sound": [
+      "muted",
+      "soloed",
+      "stem"
+    ],
+    "trim": [
+      "toSeconds"
+    ],
+    "undo": [
+      "steps"
+    ],
+    "watch_video": [
+      "toSeconds"
+    ]
+  },
+  "everyValueTaught": [
+    "set_transition.kind",
+    "set_transition.direction",
+    "set_camera.move",
+    "set_light.kind",
+    "move_piece.move",
+    "set_framing.look",
+    "set_device.device"
+  ]
+}

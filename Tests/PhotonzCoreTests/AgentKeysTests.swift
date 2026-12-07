@@ -406,13 +406,6 @@ struct AgentKeysTests {
         #expect(!plain.doingTools.contains("set_keys"))
     }
 
-    @Test("The skill's reference lists every tool the channel offers")
-    func skillListsThem() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let skill = try String(contentsOf: root.appendingPathComponent("plugin/skills/photonz/SKILL.md"), encoding: .utf8)
-        for tool in AgentTools.all { #expect(skill.contains(tool.name), "\(tool.name) is not in the skill") }
-    }
-
     @Test("A plan's key step names the layer an earlier step made, and says what it did")
     func inAPlan() throws {
         let step = AskStep(tool: "set_keys", arguments: try Self.args(

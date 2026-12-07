@@ -1,0 +1,32 @@
+{
+  "feature": "The Photonz skill an agent reads keeps up with the app",
+  "epic": "agent-mcp",
+  "summary": "Every launch of Photonz now puts its own skill in place of an older copy it installed for Claude Code or Copilot, with no click, and the test suite fails when the skill stops naming a tool, an argument or a kind of transition, camera move or light. The skill was also rewritten so an agent asked for a reel uses real light, camera moves, modern transitions and pieces moving in 3D.",
+  "setup": "Photonz (the shipping app, whose server Claude Code runs on this Mac), from the first release that carries this change. Nothing to switch on. The launch refresh was drilled with the real probe app on four home folders made for it (queue/bin/skill-refresh-drill.sh); the eval was a fresh Claude Code session holding only a copy of the skill (Scripts/skill-plan-eval.sh).",
+  "switched": {},
+  "try": [
+    { "do": "Install the next Photonz release and open it once." },
+    { "do": "Open Photonz Settings > Agents: the Claude Code row reads Installed, with no Update button." },
+    { "do": "Start a new Claude Code session and ask it to make a 30 second sizzle reel of Ghoztty's features." },
+    { "do": "Watch the calls it makes: a real light on the set, camera moves, panes dealt or swung open as pieces, a pointer press, a modern transition on the reveal." },
+    { "do": "Compare with the plan the old copy on this Mac produced: 2026-12-07-skill-currency-plan-installed-copy.jsonl in the audits folder (stills, titles and a dissolve, nothing else)." }
+  ],
+  "evaluate": [
+    "Is it right that the skill follows the build whose server the agent talks to, so a Dev build never changes the skill your shipping app's server uses?",
+    "Does the reel an agent plans now look like a launch film rather than a slideshow?",
+    "Is it acceptable that the copy on this Mac stays at 27 October until a release with this change is installed and opened?",
+    "Should device frames and Lift Out be pushed harder in the reel recipe, given neither eval plan used them?"
+  ],
+  "rough": [
+    "No mock covers this: it changes no surface in the app. No walk was run and there are no screenshots; the proof is the drill's output and the eval's call lists below.",
+    "Reproduced first: ~/.claude/skills/photonz/SKILL.md on this Mac is the 16,063 byte copy installed on 27 October (marker says /Applications/Photonz.app), no demo-reel folder, while the repo's was 72,126 bytes after 72 commits. This very session's skill list carries that old copy's description (no 'sizzle reel' in it). Settings > Agents in 0.27 reads it as needing an update (skill slot stale, server current), which only Install fixes.",
+    "Even pressing Install today would not help: the shipping 0.27 app's own bundled skill (35 KB) never mentions light, camera or pieces, and an agent given it planned 0 of 9 of the newest features, the same as the old copy. The fix reaches agents with the next release; until then the copy here is left alone on purpose, since the new skill describes tools newer than the 0.27 server.",
+    "Eval, a fresh agent holding only the skill and the brief 'make a 30 second sizzle reel of Ghoztty's features', planning its calls (four Ghoztty screenshots in History). Installed copy (27 Oct): 38 calls, 0 of 9 newest features, stills plus titles plus a dissolve, no music. Shipping 0.27's skill: 79 calls, 0 of 9, typed cards over stills. New skill, two runs: 96 and 84 calls, 6 of 9 each: a window-kind real light with haze and dust, light swept on autoBezier keys, camera pushIn and whipUp/whipDown moves, bloom, panes dealt, hinged and drawn out with move_piece, a pointer press, lightSweep or zoomThrough on the reveal, music, watch_video. Neither used the HTML kit. Plans: 2026-12-07-skill-currency-plan-*.jsonl.",
+    "Not used by either new-skill plan: set_device (it would fit a Mac app), lift_out (needs a recording, and the brief gave screenshots) and extrude (the skill says rarely, on purpose). Logged on a-sizzle-reel-made-in-photonz-itself-not-as-an-h, which owns making the native reel path win.",
+    "The eval plans calls, it does not build the reel in the app, so it measures what the skill teaches, not what renders. The rendered three-way comparison (HTML kit, native, this Mac's setup) with a blind judge is a-sizzle-reel-made-in-photonz-itself-not-as-an-h's own baseline.",
+    "The plans showed two argument mix-ups the skill invited: a transition's time passed as the length, and camera zoom as a factor. Both are now spelled out with one exact call in the skill.",
+    "Size: before, SKILL.md was 72,126 bytes (about 18,000 tokens) and an agent read all of it before its first call, for any kind of work. Now SKILL.md is 15,727 bytes (about 3,900 tokens, 20 per cent of the skill) and each method is its own recipe read when that work starts. For a reel an agent reads SKILL.md plus recipes/reels.md, 63,734 bytes, 88 per cent of what it read before; for a picture, a redline or a UI kit about a quarter. The whole skill is 78,490 bytes with the new teaching, under its 80,000 byte budget; SKILL.md is under its 24,000.",
+    "Cut as obsolete: the hand-written 3D web page kit's instructions (cutting plates, CSS that flattens depth, render.mjs and ffmpeg) left the reel recipe for demo-reel/README.md, read only when the kit is the one way to make a motion; the 'key a drift as many keys a tenth of a second apart' workaround gave way to set_camera move drift and ease autoBezier. Retiring the kit outright belongs to a-sizzle-reel-made-in-photonz-itself-not-as-an-h.",
+    "On today's tree before this change the new check failed with 113 arguments the skill never named (among them set_camera move, set_light's dust and shaftLength, set_transition direction and motionBlur); its check of kinds, added after the first teaching pass, still found 21 unnamed (set_device's devices, the framing looks, the calm transitions). The skill now teaches the reel-relevant ones; 69 basics whose schema says it all (a fill, a limit, caption styling) are listed in plugin/skill-ledger.json on purpose."
+  ]
+}

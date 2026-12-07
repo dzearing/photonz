@@ -24236,3 +24236,11 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Window test room exposed for the interior: panes blow out with bloom. Spot room gains walls, ceiling and a lamp housing.
 - Blind ranking: window 5 (was 4-5), spot 3 (unchanged), photographs 9-10. Every judge names the empty set first; the audit asks whether the bar should be judged on a furnished scene.
 - Next on this task: the look bar, the Window kind's grainy square, word distance field speed, turned flat layers.
+
+## 2026-12-07 — the Photonz skill keeps up with the app
+
+- Every launch now replaces a skill copy Photonz installed for Claude Code or Copilot with its own when this build's server is the one that tool runs and the copy there is older (`AgentSkillRefresh` in PhotonzCore, `AgentSkillKeeper` at launch; `.photonz-skill-stamp` written by build-app.sh). Someone else's skill, the repo's link and other builds' copies are never touched. Drilled with the real probe on scratch homes: `queue/bin/skill-refresh-drill.sh`.
+- `AgentSkillCoverageTests` fails when the skill stops naming a tool, an argument (unless `plugin/skill-ledger.json` leaves it to the schema on purpose) or a kind of transition, camera move, light, piece move, framing look or device, and holds SKILL.md under 24 KB.
+- The skill is split: SKILL.md is the loop and the map (16 KB, read up front), each method is a recipe under `recipes/`; the HTML kit's how-to moved to `demo-reel/README.md`. Taught camera `move`, real light `kind`, the modern transitions, `autoBezier`.
+- Eval (`Scripts/skill-plan-eval.sh`): a fresh agent planning a Ghoztty reel reached 0 of 9 newest features with the copy installed here and with 0.27's bundled skill, 6 of 9 twice with the new one.
+- Next: the copy on this Mac updates itself once a release with this change is installed and opened. Device frames and Lift Out still go unused in the plans (noted on the native reel task).

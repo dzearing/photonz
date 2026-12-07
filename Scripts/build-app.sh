@@ -197,6 +197,15 @@ MCP_BIN=.build/arm64-apple-macosx/release/PhotonzMCP
 mkdir -p "$APP/Contents/Helpers" "$APP/Contents/Resources/AgentSkill"
 cp "$MCP_BIN" "$APP/Contents/Helpers/photonz-mcp"
 cp -R plugin/skills/photonz "$APP/Contents/Resources/AgentSkill/photonz"
+# When the skill last changed, in seconds since 1970: every launch puts this
+# build's skill in place of an older copy it installed (AgentSkillRefresh), and
+# the stamp is how two builds tell which skill is newer. Uncommitted changes to
+# the skill are newer than any commit, so they stamp the build's own time.
+SKILL_STAMP="$(git log -1 --format=%ct -- plugin/skills/photonz 2>/dev/null || true)"
+if [[ -z "$SKILL_STAMP" ]] || [[ -n "$(git status --porcelain -- plugin/skills/photonz 2>/dev/null)" ]]; then
+  SKILL_STAMP="$(date +%s)"
+fi
+echo "$SKILL_STAMP" > "$APP/Contents/Resources/AgentSkill/photonz/.photonz-skill-stamp"
 
 # The type a component tile carries while it is being dragged. EVERY variant
 # declares it, the probe included: a type identifier the system has never heard

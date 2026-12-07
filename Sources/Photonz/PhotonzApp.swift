@@ -116,6 +116,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             LoginItem.applyDefaultOnLaunch()
             if let coordinator = AppDelegate.coordinator { EditorWarmUp.run(coordinator: coordinator) }
             if let coordinator = AppDelegate.coordinator { AgentChannel.startIfEnabled(coordinator: coordinator) }
+            // The skill an agent reads keeps up with this copy of the app.
+            #if PHOTONZ_PLAYTEST
+            if !AgentSkillDiag.requested { AgentSkillKeeper.refreshOnLaunch() }
+            #else
+            AgentSkillKeeper.refreshOnLaunch()
+            #endif
             MemoryRelief.watchForPressure { EditorState.liveEditors }
             #if PHOTONZ_PLAYTEST
             // Non-shipping builds only; the probe alone acts on either of these.
@@ -128,6 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             RecordingColourDiag.runIfRequested()
             ShortcutDiag.runIfRequested()
             UpdateCheckerDiag.runIfRequested()
+            AgentSkillDiag.runIfRequested()
             WindowPeekDiag.runIfRequested()
             if let coordinator = AppDelegate.coordinator {
                 PlaytestHarness.startIfRequested(coordinator: coordinator)

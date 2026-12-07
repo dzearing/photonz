@@ -1,0 +1,84 @@
+{"tool":"list_documents","args":{},"why":"find the empty video"}
+{"tool":"read_document","args":{},"why":"size, length, tracks"}
+{"tool":"list_history","args":{},"why":"confirm four Ghoztty stills"}
+{"tool":"open_document","args":{"historyIndex":0},"why":"look at three-pane still"}
+{"tool":"render_picture","args":{},"why":"see panes and chrome"}
+{"tool":"open_document","args":{"historyIndex":1},"why":"look at viewer still"}
+{"tool":"render_picture","args":{},"why":"find viewer/shell split"}
+{"tool":"open_document","args":{"historyIndex":2},"why":"look at banner still"}
+{"tool":"render_picture","args":{},"why":"find banner strip height"}
+{"tool":"open_document","args":{"historyIndex":3},"why":"look at palette still"}
+{"tool":"render_picture","args":{},"why":"find palette rows"}
+{"tool":"add_clip","args":{"background":"Aurora","behind":true,"seconds":0,"lengthSeconds":30},"why":"moving dark backdrop under all"}
+{"tool":"set_layer","args":{"layer":"Backdrop","scale":140,"depth":-40},"why":"camera never sees its edge"}
+{"tool":"add_clip","args":{"historyIndex":3,"seconds":0,"lengthSeconds":6},"why":"palette beat 0-6"}
+{"tool":"add_clip","args":{"historyIndex":1,"seconds":6,"lengthSeconds":6},"why":"viewer beat 6-12"}
+{"tool":"add_clip","args":{"historyIndex":2,"seconds":12,"lengthSeconds":6},"why":"banner beat 12-18"}
+{"tool":"add_clip","args":{"historyIndex":0,"seconds":18,"lengthSeconds":12},"why":"three panes reveal and end"}
+{"tool":"run_command","args":{"command":"rename_layer","arguments":{"layers":["<palette clip id>"],"name":"Palette Shot"}},"why":"readable layer names"}
+{"tool":"run_command","args":{"command":"rename_layer","arguments":{"layers":["<viewer clip id>"],"name":"Viewer Shot"}},"why":"readable layer names"}
+{"tool":"run_command","args":{"command":"rename_layer","arguments":{"layers":["<banner clip id>"],"name":"Banner Shot"}},"why":"readable layer names"}
+{"tool":"run_command","args":{"command":"rename_layer","arguments":{"layers":["<three-pane clip id>"],"name":"Three Panes Shot"}},"why":"readable layer names"}
+{"tool":"make_music","args":{"prompt":"driving strings and piano, deep cello, orchestral percussion, brass swells, a quiet opening that builds to a heroic climax, wide dynamic range","seconds":30,"bpm":120,"peakSeconds":22,"takes":3},"why":"music before motion, hit at reveal"}
+{"tool":"list_music_takes","args":{},"why":"pick take climbing to 22s"}
+{"tool":"watch_video","args":{"fromSeconds":0,"untilSeconds":30,"revealSeconds":22},"why":"does the sound lift at 22"}
+{"tool":"read_document","args":{},"why":"bars, beats, sections on clock"}
+{"tool":"run_command","args":{"command":"rebuild_as_pieces","arguments":{"layers":["Palette Shot","Viewer Shot","Banner Shot","Three Panes Shot"]}},"why":"real pieces from each still"}
+{"tool":"run_command","args":{"command":"simplify_pieces","arguments":{"layers":["Palette Shot","Viewer Shot","Banner Shot","Three Panes Shot"]}},"why":"drop window chrome pieces"}
+{"tool":"read_document","args":{},"why":"names of palette row, README heading, banner text"}
+{"tool":"contact_sheet","args":{"fromSeconds":0,"untilSeconds":30},"why":"check pieces line up"}
+{"tool":"set_light","args":{"seconds":0,"on":true,"kind":"window","angle":130,"altitude":55,"softness":0.6,"window":0.5,"haze":0.25,"dust":0.3,"shadowColor":"#05070d"},"why":"soft lit set, real shadows"}
+{"tool":"set_camera","args":{"seconds":0,"bloom":25},"why":"glow on bright text, dark set"}
+{"tool":"set_playhead","args":{"seconds":0},"why":"hook shot starts at 0"}
+{"tool":"run_command","args":{"command":"compose_shot","arguments":{"layers":["<palette search field piece>"],"composition":"macro","lasting":2}},"why":"frame 1 full, already moving"}
+{"tool":"add_text","args":{"text":"Every command, one keystroke","seconds":2,"lengthSeconds":3.5,"x":96,"y":96,"fontSize":110,"weight":"heavy","tracking":-0.03,"color":"#FFFFFF","emphasis":[{"text":"keystroke","fontName":"New York","weight":"black","scale":1.2}],"reveal":{"style":"maskReveal","unit":"line","landSeconds":2.5}},"why":"palette headline, top left"}
+{"tool":"set_playhead","args":{"seconds":2.5},"why":"click_it lands 1.5s later on 4.0"}
+{"tool":"run_command","args":{"command":"click_it","arguments":{"layers":["<palette row that opens the viewer>"]}},"why":"pointer presses command on beat"}
+{"tool":"video_frame","args":{"seconds":1},"why":"check hook"}
+{"tool":"video_frame","args":{"seconds":4.2},"why":"check press and headline"}
+{"tool":"run_command","args":{"command":"duplicate_layer","arguments":{"layers":["Viewer Shot"]}},"why":"viewer pane as its own piece"}
+{"tool":"run_command","args":{"command":"rename_layer","arguments":{"layers":["<viewer copy id>"],"name":"Viewer Pane"}},"why":"name it"}
+{"tool":"set_keys","args":{"layer":"Viewer Pane","property":"cropLeft","keys":[{"seconds":6,"value":50,"curve":"Linear"}]},"why":"keep only the viewer pane"}
+{"tool":"set_keys","args":{"layer":"Viewer Shot","property":"cropRight","keys":[{"seconds":6,"value":50,"curve":"Linear"}]},"why":"no copy left behind"}
+{"tool":"set_layer","args":{"layer":"Viewer Pane","cornerRadius":10},"why":"match real pane corners"}
+{"tool":"move_piece","args":{"layer":"Viewer Pane","move":"hinge","edge":"left","seconds":6,"beats":2},"why":"pressed command swings viewer open"}
+{"tool":"move_piece","args":{"layer":"<README heading piece>","move":"lift","seconds":9.5,"hold":1.5},"why":"something new mid-hold"}
+{"tool":"add_text","args":{"text":"The viewer, beside the shell","seconds":7,"lengthSeconds":4.5,"x":96,"y":860,"fontSize":110,"weight":"heavy","tracking":-0.03,"color":"#FFFFFF","reveal":{"style":"riseAndFade","unit":"word","curve":"Ease out back","landSeconds":8}},"why":"viewer headline, bottom left"}
+{"tool":"set_camera","args":{"seconds":11.75,"move":"whipDown","duration":0.5},"why":"whip hides cut, leads drawer"}
+{"tool":"video_frame","args":{"seconds":7},"why":"check hinge lands, no gap"}
+{"tool":"video_frame","args":{"seconds":10.5},"why":"check lift and legibility"}
+{"tool":"run_command","args":{"command":"duplicate_layer","arguments":{"layers":["Banner Shot"]}},"why":"banner strip as own piece"}
+{"tool":"run_command","args":{"command":"rename_layer","arguments":{"layers":["<banner copy id>"],"name":"Banner Strip"}},"why":"name it"}
+{"tool":"set_keys","args":{"layer":"Banner Strip","property":"cropBottom","keys":[{"seconds":12,"value":88,"curve":"Linear"}]},"why":"keep only the banner strip"}
+{"tool":"set_keys","args":{"layer":"Banner Shot","property":"cropTop","keys":[{"seconds":12,"value":12,"curve":"Linear"}]},"why":"no banner copy behind"}
+{"tool":"set_layer","args":{"layer":"Banner Strip","cornerRadius":10},"why":"match pane corners"}
+{"tool":"move_piece","args":{"layer":"Banner Strip","move":"drawer","edge":"top","seconds":12,"beats":2},"why":"banner slides down, continues whip"}
+{"tool":"set_playhead","args":{"seconds":14},"why":"shot after drawer settles"}
+{"tool":"run_command","args":{"command":"compose_shot","arguments":{"layers":["Banner Strip"],"composition":"spotlight","lasting":4}},"why":"read task and progress"}
+{"tool":"add_text","args":{"text":"Progress, always in view","seconds":13,"lengthSeconds":4.5,"x":960,"y":720,"align":"center","fontSize":110,"weight":"heavy","tracking":-0.03,"color":"#FFFFFF","reveal":{"style":"trackIn","unit":"letter","landSeconds":14}},"why":"banner headline, centre low"}
+{"tool":"set_transition","args":{"atSeconds":18,"kind":"zoomThrough","seconds":0.5},"why":"story turns: one pane to many"}
+{"tool":"set_camera","args":{"seconds":18,"x":-560,"y":0,"zoom":2.6,"ease":"autoBezier"},"why":"start tight on one pane"}
+{"tool":"set_camera","args":{"seconds":22,"x":0,"y":0,"zoom":1,"curve":"Ease out expo"},"why":"pull out reveals three panes on hit"}
+{"tool":"add_text","args":{"text":"Every task. One window.","seconds":21.6,"lengthSeconds":4.2,"x":960,"y":900,"align":"center","fontSize":190,"weight":"black","tracking":-0.04,"color":"#FFFFFF","reveal":{"style":"slamIn","unit":"word","fromWeight":"thin","landSeconds":22}},"why":"hero line slams on the hit"}
+{"tool":"set_light","args":{"seconds":22,"angle":150},"why":"light sweep starts at reveal"}
+{"tool":"set_light","args":{"seconds":26,"angle":60,"ease":"autoBezier"},"why":"shadows sweep through hold"}
+{"tool":"watch_video","args":{"fromSeconds":0,"untilSeconds":30,"revealSeconds":22},"why":"measure beats, type, sound"}
+{"tool":"set_keys","args":{"layer":"Three Panes Shot","property":"scale","keys":[{"seconds":26,"value":100,"curve":"Ease out expo"},{"seconds":27.5,"value":22,"curve":"Ease out expo"}]},"why":"window becomes the mark's icon"}
+{"tool":"set_keys","args":{"layer":"Three Panes Shot","property":"position","keys":[{"seconds":26,"value":[960,540],"curve":"Ease out expo"},{"seconds":27.5,"value":[700,540],"curve":"Ease out expo"}]},"why":"settles left of wordmark"}
+{"tool":"add_text","args":{"text":"Ghoztty","seconds":27,"lengthSeconds":3,"x":840,"y":500,"fontSize":150,"weight":"semibold","tracking":-0.02,"color":"#FFFFFF","reveal":{"style":"maskReveal","unit":"line"}},"why":"small crisp wordmark"}
+{"tool":"add_text","args":{"text":"for macOS","seconds":27.5,"lengthSeconds":2.5,"x":846,"y":620,"fontSize":40,"weight":"light","tracking":0.12,"color":"#C9CED8","reveal":{"style":"maskReveal","unit":"line"}},"why":"one quiet line under"}
+{"tool":"set_keys","args":{"layer":"Ghoztty","property":"scale","keys":[{"seconds":27,"value":100,"curve":"Linear"},{"seconds":30,"value":104,"curve":"Linear"}]},"why":"end card keeps breathing"}
+{"tool":"watch_video","args":{"fromSeconds":0,"untilSeconds":30,"revealSeconds":22},"why":"check ending and music ring-out"}
+{"tool":"run_command","args":{"command":"add_color_grade","arguments":{}},"why":"one look across shots"}
+{"tool":"run_command","args":{"command":"add_effect","arguments":{"kind":"grain"}},"why":"take digital edge off"}
+{"tool":"set_effect","args":{"effect":0,"amount":12},"why":"subtle grain"}
+{"tool":"watch_video","args":{"fromSeconds":0,"untilSeconds":30,"revealSeconds":22},"why":"fix every listed problem"}
+{"tool":"contact_sheet","args":{"fromSeconds":0,"untilSeconds":30},"why":"judge as a first-time viewer"}
+{"tool":"video_frame","args":{"seconds":0.5},"why":"hook frame"}
+{"tool":"video_frame","args":{"seconds":22.2},"why":"peak frame, hero legibility"}
+{"tool":"video_frame","args":{"seconds":28.5},"why":"end card"}
+{"tool":"read_document","args":{},"why":"confirm times, camera, music, titles"}
+{"tool":"export","args":{"format":"mp4","path":"/Users/dzearing/Movies/Ghoztty Sizzle/Ghoztty Sizzle.mp4"},"why":"the reel"}
+{"tool":"open_document","args":{"path":"/Users/dzearing/Movies/Ghoztty Sizzle/Ghoztty Sizzle.mp4"},"why":"check the exported file"}
+{"tool":"watch_video","args":{"fromSeconds":0,"untilSeconds":30,"revealSeconds":22},"why":"blank/held frames, sound in file"}
+{"tool":"run_command","args":{"command":"save_as","arguments":{"path":"/Users/dzearing/Movies/Ghoztty Sizzle/Ghoztty Sizzle.photonz"}},"why":"keep the editable edit"}
