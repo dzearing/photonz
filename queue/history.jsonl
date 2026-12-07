@@ -22222,3 +22222,10 @@
 {"t":"2026-12-07T11:50:47.654Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:50:47.739Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:50:56.437Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Look climb 3 shipped (df7797744): surfaces vary like plaster and paint, specks on dark glossy floors gone, window room blows out with bloom; blind score window 5 (was 4-5), spot 3, photos 9-10, so the look bar is still not met. Audit 2026-12-07-real-light-look-climb-3.json asks whether to judge the bar on a furnished scene."}
+{"t":"2026-12-07T11:51:40.449Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
+{"t":"2026-12-07T12:25:59.617Z","ev":"task_created","id":"a-glass-pane-turning-toward-square-on-keeps-its","priority":"p2-normal","title":"A glass pane turning toward square-on keeps its brightness instead of dropping in one frame"}
+{"t":"2026-12-07T12:26:09.633Z","ev":"task_note","id":"light-shafts-do-not-flash-off-a-piece-the-moment"}
+{"t":"2026-12-07T12:26:09.705Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-07T12:26:23.628Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
+{"t":"2026-12-07T12:26:23.700Z","ev":"task_walks","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","walks":[]}
+{"t":"2026-12-07T12:26:26.316Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 7 (depth of field across every turned shot, a focus rack, the timeline beat as three shots) scored 2.91 blind against the reference's 4.00, so not posted; waits on real modelled light for the light, materials and set rows (see log)"}
