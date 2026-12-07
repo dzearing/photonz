@@ -22375,3 +22375,20 @@
 {"t":"2026-12-07T14:46:39.580Z","ev":"task_walks","id":"two-agents-making-a-video-at-the-same-moment-eac","walks":[]}
 {"t":"2026-12-07T14:46:39.665Z","ev":"task_note","id":"two-agents-making-a-video-at-the-same-moment-eac"}
 {"t":"2026-12-07T14:46:48.843Z","ev":"task_done","id":"two-agents-making-a-video-at-the-same-moment-eac","from":"in_progress","note":"new_video and new_picture now find the editor seeded from the exact window they opened (EditorWindowID.madeID kept as EditorState.seededFrom), never the first new window; open_document's fallback skips made-from-nothing windows and windows holding another file. Integration test Scripts/agent-new-race-drill.mjs (4 bridges at once): 14 of 20 wrong on the old probe, 30 of 30 right after, each id the asker's size and length. Vanished-videos task re-checked: the race does not explain it, logged there. Scripts/test.sh green. Commit e63e48a28."}
+{"t":"2026-12-07T14:47:09.658Z","ev":"task_started","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","title":"Trimming a slowed or sped-up clip keeps its speed and the length you asked for","priority":"p1-high"}
+{"t":"2026-12-07T15:06:41.390Z","ev":"task_note","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee"}
+{"t":"2026-12-07T15:06:41.475Z","ev":"task_note","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee"}
+{"t":"2026-12-07T15:48:04.586Z","ev":"task_created","id":"sizzle-reels-that-compete-with-commercial-vfx-or","priority":"p1-high","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels"}
+{"t":"2026-12-07T15:48:04.722Z","ev":"task_resequenced","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":30,"to":11}
+{"t":"2026-12-07T15:52:34.558Z","ev":"task_created","id":"studio-effects-photonz-lacks-take-reels-and-comm","priority":"p1-high","title":"Studio effects Photonz lacks: take reels and commercial films apart, list every effect a production studio would add, and queue each one"}
+{"t":"2026-12-07T15:52:34.749Z","ev":"task_created","id":"the-photonz-skill-an-agent-uses-is-always-curren","priority":"p1-high","title":"The Photonz skill an agent uses is always current: it updates itself with the app, and it knows every feature an agent can reach"}
+{"t":"2026-12-07T15:52:34.961Z","ev":"task_created","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","priority":"p1-high","title":"A sizzle reel made in Photonz itself, not as an HTML page: one native path that looks better and takes fewer tokens and prompts"}
+{"t":"2026-12-07T15:52:41.177Z","ev":"task_resequenced","id":"the-photonz-skill-an-agent-uses-is-always-curren","from":4100,"to":4}
+{"t":"2026-12-07T15:52:41.296Z","ev":"task_resequenced","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h","from":35,"to":5}
+{"t":"2026-12-07T15:52:41.431Z","ev":"task_resequenced","id":"studio-effects-photonz-lacks-take-reels-and-comm","from":30,"to":6}
+{"t":"2026-12-07T15:58:46.623Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
+{"t":"2026-12-07T15:59:37.930Z","ev":"task_note","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee"}
+{"t":"2026-12-07T15:59:38.012Z","ev":"task_note","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee"}
+{"t":"2026-12-07T15:59:38.095Z","ev":"task_note","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee"}
+{"t":"2026-12-07T15:59:38.174Z","ev":"task_walks","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","walks":[]}
+{"t":"2026-12-07T15:59:41.225Z","ev":"task_done","id":"trimming-a-slowed-or-sped-up-clip-keeps-its-spee","from":"in_progress","note":"Trim on a retimed clip keeps its speed and the recording's own times (50% 0.5..2.5 -> 4.0 s, sourceIn 0.5); a both-ends trim past the old end lands exactly (2.5 s clip -> 4.9..7.4); trim answers sourceIn/OutSeconds; set_speed at the current speed answers changed:false. Commit 86e85f8b3. Verified on the probe via the MCP with real recordings, 4 new unit tests, 20 trim/speed walks green."}

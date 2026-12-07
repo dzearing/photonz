@@ -5,11 +5,11 @@
   "epic": "video-cutting",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:13:17.306Z",
-  "updated": "2026-12-07T14:21:14.187Z",
+  "updated": "2026-12-07T15:59:41.224Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 through the MCP on the probe (main 0cd452d1c, 0.25.0), clean document d3: add_clip Recording 2026-09-18 at 21.46.28.mp4 at 8 s (3.198 s long, out 11.198); run_command set_speed {layers:[clip], percent:50} -> ran; trim {fromSeconds:0.5,toSeconds:2.5} -> outSeconds 10 (2.0 s, expected 4.0 s); run_command set_speed percent 50 (with and without layers/seconds) -> 'Speed cannot run now: it needs a clip picked, or under the playhead.' while list_commands readyOnly lists set_speed ready:true; set_speed percent 200 -> ran, clip becomes 8 to 8.5 and read_document shows sourceInSeconds 0.25 (half of the 0.5 asked). Same thing happened in the sizzle benchmark reel (d1, Recording 2026-09-18 at 21.46.28 at 7.5 s), where the agent fell back to a freeze frame. Related but not yet isolated: trim {fromSeconds:6.3,toSeconds:7.2375} on an unsped 120 fps 1548x1092 recording (Recording 2026-09-02 at 13.25.33.mp4) landed at sourceIn 5.904 and length 1.334 s; and trim fromSeconds 0.2 landed at 0.15. Check whether trim snaps to the recording's own frame timestamps (variable frame rate) before treating that as the same bug. Found by an-agent-makes-a-sizzle-reel-of-a-real-app-end-t.",
@@ -96,6 +96,41 @@
     {
       "t": "2026-12-07T14:21:14.186Z",
       "note": "seq 260 -> 40"
+    },
+    {
+      "t": "2026-12-07T14:47:09.653Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T15:06:41.388Z",
+      "note": "Cause, read and then shown by new unit tests: (1) ClipTrimSession measured the spare before a clip in FILE ms (its sourceIn) beside a kept window in TIMELINE ms, and agentTrim handed recording times straight to its handles, so a 50% clip trimmed 0.5 to 2.5 kept 2 s of timeline (1 s of recording). (2) agentTrim dragged the in handle before the out, and the in stops at the old out: a 2.5 s clip trimmed to 4.9..7.4 pulled its in to 2.467 (the 3 Dec and Windy reports). (3) applyTrim trimmed the front before extending the back, so even a correct window past the old end was refused. (4) set_speed at the speed the clip already plays at went through canRun, which is false for the current speed (the menu greys that row), and the refusal text said no clip was picked."
+    },
+    {
+      "t": "2026-12-07T15:06:41.473Z",
+      "note": "Adversarial pass: a person in Premiere expects a slowed clip trimmed to a stretch of the source to run that stretch's slowed length; the trim handles on the strip had the same mixed clock (spare drawn at source length on a retimed clip), so the session now measures spare on the timeline at each end's own speed, which fixes the handles too and leaves an unretimed clip exactly as before. Chose to answer set_speed at the current speed as ran with changed:false over a clearer refusal, because the acceptance asks that it runs and an agent should not have to special-case it."
+    },
+    {
+      "t": "2026-12-07T15:59:37.928Z",
+      "note": "Verified on the probe (main 86e85f8b3) through Scripts/mcp-call.mjs with real recordings: 50% then trim 0.5..2.5 -> clip 8 to 12 s (4.0 s), sourceInSeconds 0.5, speedPercent 50; set_speed 50 again -> ran, changed:false. 200% fromSeconds 0.5 then toSeconds 2.5 alone -> 1.0 s, 0.5..2.5. add_clip lengthSeconds 2.5 then trim 4.9..7.4 -> 4.9..7.4, 2.5 s. 120 fps recording 6.3..7.2375 -> 6.3..7.238 (ms rounding), then fromSeconds 0.2 -> 0.2: the 5.904 and 0.15 readings were the same handle-order bug, not frame snapping. 1000% fromSeconds 2 alone -> 2..13.15, 1.115 s. 50% ripple 0.5..2.5 -> 4.0 s. video_frame on the slowed clip draws the picture. Walks: 15 trim walks and 5 speed walks green. Unit tests: 4 new in AgentVideoTests (slowed both ends, sped each end alone plus 1000%, short clip to a later stretch plain and ripple, the session's spare on a slowed clip)."
+    },
+    {
+      "t": "2026-12-07T15:59:38.010Z",
+      "note": "The reel-6 report (freeze_frame on a 50% clip draws nothing) does not reproduce: Recording 2026-09-18 at 21.46.28 at 50%, freeze_frame seconds 2.6 for 1780 ms -> 3 pieces, video_frame at 2.9 s shows the recording's frame. Nothing filed."
+    },
+    {
+      "t": "2026-12-07T15:59:38.093Z",
+      "note": "Full Scripts/test.sh: every functional suite green twice (16152 core, 1648, 113, 294); the stopwatch phase flaked once each run on a different RenderPerfTests budget (800% crisp tile 79 ms, frame composite 137 ms), both well inside budget alone. Folded into the-crisp-tile-speed-budgets-hold-on-a-full-test. No audit: a bug fix with no new surface. Side effect worth knowing: the trim tool's handles on a retimed clip now reach the whole recording (the session's spare is measured at each end's speed)."
+    },
+    {
+      "t": "2026-12-07T15:59:38.172Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-07T15:59:41.222Z",
+      "note": "Trim on a retimed clip keeps its speed and the recording's own times (50% 0.5..2.5 -> 4.0 s, sourceIn 0.5); a both-ends trim past the old end lands exactly (2.5 s clip -> 4.9..7.4); trim answers sourceIn/OutSeconds; set_speed at the current speed answers changed:false. Commit 86e85f8b3. Verified on the probe via the MCP with real recordings, 4 new unit tests, 20 trim/speed walks green."
     }
-  ]
+  ],
+  "started": "2026-12-07T14:47:09.652Z",
+  "walks": [],
+  "completed": "2026-12-07T15:59:41.223Z"
 }
