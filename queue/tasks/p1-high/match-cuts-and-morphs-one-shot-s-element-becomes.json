@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 90,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:24.223Z",
-  "updated": "2026-12-08T08:11:39.201Z",
+  "updated": "2026-12-08T08:12:20.207Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #16; Apple Intelligence films and Stripe. transitions-that-feel-expensive-a-modern-set-wit covers whole-frame kinds; this is the element-level one.",
@@ -123,11 +123,16 @@
     {
       "t": "2026-12-08T08:11:39.200Z",
       "note": "Test runs: one full run failed two things under load and both were green alone: the 12MP/10-layer video composite budget (83.1 ms with the whole suite running, 16.0 ms alone against 53; picking the moment, where the held-page step lives, 0.12 ms) and SmoothedCopyWriterTests (a temp file gone after 216 s; 7 tests in 2 s alone). The next full run passed: 18355 tests, exit 0."
+    },
+    {
+      "t": "2026-12-08T08:12:20.205Z",
+      "note": "Match cut shipped (Next): transition kind matchCut carries a region or same-named layers from one shot into its place in the next, two pictures summed so the element stays fully opaque, spring curve 600 ms, motion blur, lift shadow, soft dissolve around it; title pages Magic Move every shared part and hold their parts settled near the join. Code: PhotonzCore/MatchCutTransitions.swift, Carries row in TransitionInspector, set_transition from/to/fromLayer/toLayer, read_document carries, skill updated. Verified: MatchCutTransitionTests + MatchCutRenderTests (0 of 255 at the midpoint, smooth path), walks match-cut-at-a-cut-walk and match-cut-between-title-pages-walk green, four reels, audit 2026-12-08-match-cut.json judged against the reference board's morphs, full test.sh green. Follow-ups filed: pick-what-a-match-cut-carries-by-drawing-a-box-o, a-match-cut-handover-in-make-reel-carries-the-th. Commit 290ac9e5d."
     }
   ],
   "started": "2026-12-08T06:12:33.827Z",
   "walks": [
     "match-cut-at-a-cut-walk",
     "match-cut-between-title-pages-walk"
-  ]
+  ],
+  "completed": "2026-12-08T08:12:20.206Z"
 }
