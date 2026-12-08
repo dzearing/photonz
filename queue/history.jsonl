@@ -22662,3 +22662,12 @@
 {"t":"2026-12-08T14:41:11.232Z","ev":"task_note","id":"syncopated-hip-hop-and-played-drums-are-heard-on"}
 {"t":"2026-12-08T14:44:08.413Z","ev":"triage","summary":"merged 0, dropped 0, priority moved 0, reset 0; 2 new p1 bugs spot-checked and reproduced (CI graphics memory, real light flattening turned layers); user music-endings ask tagged video-sizzle and marked source user; p1 head reordered (user asks, then CI, then real light on a finished edit, then the reel); 129 open tasks renumbered to steps of 10; 2 beat-tempo tasks cross-referenced"}
 {"t":"2026-12-08T14:45:08.268Z","ev":"digest","file":"2026-12-08.md"}
+{"t":"2026-12-08T14:45:32.330Z","ev":"task_started","id":"music-endings-hold-their-chord-in-tune-instead-o","title":"Music endings hold their chord in tune instead of sagging and wobbling as they ring out","priority":"p1-high"}
+{"t":"2026-12-08T14:49:39.701Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
+{"t":"2026-12-08T15:59:24.858Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-12-08T15:59:24.949Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
+{"t":"2026-12-08T15:59:25.036Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
+{"t":"2026-12-08T15:59:25.121Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
+{"t":"2026-12-08T15:59:25.205Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
+{"t":"2026-12-08T15:59:25.290Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
+{"t":"2026-12-08T15:59:50.498Z","ev":"task_done","id":"music-endings-hold-their-chord-in-tune-instead-o","from":"in_progress","note":"Shipped in 23f0e1a08: Make Music endings now hold the last chord in tune (phase-locked freeze, or a stop with the room ringing, or the model's own held chord, chosen by the music) through a real 2 s room. Verified: the task's repro went from 51 cents of wobble to 1 cent and its brightness fall from 49 to 20 percent; on five fresh takes, 14 of 15 tracked notes sit within 6 cents until 40 dB down (before 44 to 60); tense epic's low note reads 28.5 because the music itself beats there, steady not sliding. Tails unchanged; four takes hold, energetic stops. Tests in test_shape.py; Scripts/test.sh green. Audit queue/audits/2026-12-08-music-endings-hold-in-tune.json, before/after reels on the Reels page. Shipped presets still carry the old ring baked in: logged on music-presets-that-build-a-library-of-scored-tra."}
