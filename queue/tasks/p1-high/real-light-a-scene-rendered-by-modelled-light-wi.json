@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-08T17:30:28.633Z",
+  "updated": "2026-12-08T18:15:58.457Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -280,6 +280,42 @@
     {
       "t": "2026-12-08T17:30:28.629Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T18:15:52.287Z",
+      "note": "CI flake fixed (05a688fa1): LightTransport.render tries a frame once more when the graphics chip drops a command buffer (the nil on GitHub's loaded runners, runs 47894393654 / 47912077358) and keeps lastFailure with the chip's own error; the preview speed test prints it. LightTransportRetryTests drops 1 (drawn) and 2 (nil, says why) buffers on purpose."
+    },
+    {
+      "t": "2026-12-08T18:15:52.369Z",
+      "note": "Adversarial review before this climb: every earlier blind judge named the empty box room first, and triage (2026-12-07) said judge on a furnished scene. A C4D/Blender user would set up an interior with furniture before judging the light; the renderer met that with no new feature, since meshes already go through the search structure (a hundred boxes as built-in solids would cost every ray a hundred tests)."
+    },
+    {
+      "t": "2026-12-08T18:15:52.451Z",
+      "note": "Built LitFurnishedRoom (69c12817c, Tests/PhotonzRenderTests/LightTransportFurnishedRoom.swift): the sunlit room with a staggered plank floor, skirting, sill, rug, table with books and a mug, chair, a shelf of seeded random books, a framed print (the app picture), the laptop fixture with the app on its screen; all furniture one SceneKit-built mesh (42,592 triangles), twelve-pane lattice window with 0.14 m bars, sun 70, air 0.35, sky 3, dust 0.07, exposure -0.6. 1280x720 at 48 spp: 0.9 s on the chip. Run: PHOTONZ_LIGHT_DUMP=<dir> PHOTONZ_LIGHT_Q=export PHOTONZ_LIGHT_PICTURE=<png> Scripts/test.sh --filter LightTransportFurnishedRoomTests (PHOTONZ_LIGHT_REEL=1 for the reel; PHOTONZ_SUN_*, BAR, AIR, SKY, DUST, EXPOSURE, CAM_* to vary)."
+    },
+    {
+      "t": "2026-12-08T18:15:52.532Z",
+      "note": "LitLens gains vignette and grain (0 by default, old JSON decodes with both off; LitSceneTests.aLensFallsOffAndGrainsOnlyWhenAsked); compose applies cos^4 falloff before tone mapping and a mid-tone weighted grain after. Only the furnished scene uses them (0.45, 0.35); documents unchanged. Full Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-08T18:15:52.625Z",
+      "note": "Blind ranking round 1 (3 fresh agents, 6 shuffled frames, same prompt as before): photos 10/10/10 and 9/9/9; furnished low sun 6,5,6; furnished high sun 5,6,5; bare window room 3,4,4; old shafts 2,2,2. Round 2: photos 10/10/10 and 8/9/9; thick-bar lattice, pool on wall 6,6,6; pool on floor 5,6,6; round-1 furnished 4,4,5; old shafts 2. Up from 5 to 6, NOT within reach of 9-10: the look item stays open."
+    },
+    {
+      "t": "2026-12-08T18:15:52.712Z",
+      "note": "Next climb, named by all six judges: (1) panes blown to white with glare where the beams start; today a sky bright enough to blow them lights the haze into fog, so the sky seen through the window needs to brighten toward the sun (an aureole) without lighting the room's air evenly; (2) the beam's wisps read as brushed streaks, want smooth slow density; (3) air in shade darker; (4) dust only in the beam, mixed sizes, defocused; (5) surface wear on walls and furniture."
+    },
+    {
+      "t": "2026-12-08T18:15:52.794Z",
+      "note": "Chose the thick-bar lattice with the pool on the wall as the room's default over the pool on the floor because it scored 6,6,6 against 5,6,6 and nobody called its beam streaky. Pictures I opened: furnished first try (room too big, rug flat), low/high sun at export, v1/v2 (thin bars; stronger sun blew the wall), v3/v4 side by side, the reel's contact sheet (pool slides down the wall onto the table; first sheet had an empty tile, redone)."
+    },
+    {
+      "t": "2026-12-08T18:15:52.879Z",
+      "note": "left rough (no new task, the look item here covers it): the furnished room is a renderer test set; a document under real light still stands its pieces as cards in front of the back wall, so a person cannot build a room like it (turned pieces are real-light-lights-a-finished-edit-turned-windows). Still open from before: the Window kind's grainy square on the canvas, the slice-1 word distance field's first-draw time."
+    },
+    {
+      "t": "2026-12-08T18:15:58.456Z",
+      "note": "Slice 6: the intermittent red CI is fixed (a dropped GPU command buffer is retried, 05a688fa1). The look bar is now judged on a furnished sunlit room with a lattice window (69c12817c): blind score 6, up from 5, against photographs at 9 to 10, so the task stays open. Audit 2026-12-08-real-light-furnished-room.json, reel on the Reels page. Next: panes that blow out without fogging the haze, smoother shafts, darker air in shade."
     }
   ],
   "started": "2026-12-08T17:30:28.628Z",
