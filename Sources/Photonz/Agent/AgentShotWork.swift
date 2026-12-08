@@ -27,7 +27,9 @@ enum AgentShotWork {
         let pinned = editor.agentID ?? id
         var result: Made?
         try await editor.agentStep {
-            let landed = await AgentWork.run(.addClip(document: pinned, clip: call.source, atMS: call.atMS, track: nil,
+            // After another beat's screen, on its track, so the two meet at a cut.
+            let after = editor.document?.agentShotTrack(atMS: call.atMS)?.uuidString
+            let landed = await AgentWork.run(.addClip(document: pinned, clip: call.source, atMS: call.atMS, track: after,
                                                       lengthMS: call.lengthMS))
             let placed = try reply(landed, "add_shot")
             guard let clip = placed?["clip"]?.stringValue, let picture = UUID(uuidString: clip) else {
@@ -60,7 +62,16 @@ enum AgentShotWork {
                 let key = followUp.tool == "add_text"
                     ? (made["headline"] == nil && call.headline?.isEmpty == false ? "headline" : "line")
                     : followUp.tool == "add_pointer" ? "pointer" : "light"
-                if let made1 = answer?["layer"]?.stringValue ?? answer?["id"]?.stringValue { made[key] = made1 }
+                if let made1 = answer?["layer"]?.stringValue ?? answer?["id"]?.stringValue {
+                    made[key] = made1
+                    if let shadow = followUp.shadow {
+                        var firm: [String: AgentJSON] = ["layer": .string(made1), "shadow": shadow]
+                        if let pinned { firm["document"] = .string(pinned) }
+                        if case .success(let set) = AgentTools.request(tool: "set_layer", arguments: .object(firm)) {
+                            _ = await AgentWork.run(set)
+                        }
+                    }
+                }
             }
             editor.selectLayer(picture)
             result = Made(shot: framed, made: made)

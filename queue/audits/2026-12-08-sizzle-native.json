@@ -1,0 +1,38 @@
+{
+  "feature": "A sizzle reel in one call that checks itself: make_reel fixes what its own watch finds",
+  "epic": "video-sizzle",
+  "summary": "make_reel now watches the reel it made and fixes most of what the watch finds before it answers: lines that did not read over the backdrop, words cut short by the camera's dive, an end card that missed the music's hit or could not be read, a quiet mix, and a handover that flashed the last beat's line. Replaying the same calls, the problems it hands an agent fell from 8 and 10 to 2 each.",
+  "setup": "Agent-facing: nothing to switch. Photonz Dev installs the updated skill on its next launch. Measured with Scripts/sizzle-cost-eval.sh (a fresh agent, one prompt, on the probe), judged blind with Scripts/sizzle-judge.sh, and replayed call for call over the probe's MCP. Tables: queue/audits/2026-12-07-sizzle-native/README.md, Run 4.",
+  "switched": {},
+  "try": [
+    {
+      "do": "With Photonz Dev open, ask an agent in a terminal: make a 30 second sizzle reel of <an app> from these four screenshots."
+    },
+    {
+      "do": "When it answers, read its problems: what is left should be timing a viewer would not notice.",
+      "shot": "2026-12-08-sizzle-native-ghoztty-sheet.png"
+    },
+    {
+      "do": "Play a beat to its end: the words stay until they have been read, then the camera dives in on the row the pointer pressed, close enough to read it.",
+      "shot": "2026-12-08-sizzle-native-photonz-sheet.png"
+    },
+    {
+      "do": "Scrub to the end card: it starts on the music's hit, and its line reads over the backdrop."
+    },
+    {
+      "do": "On the Reels page, play the round 13 Ghoztty and Photonz reels beside the earlier make_reel ones."
+    }
+  ],
+  "evaluate": [
+    "Do the deeper dives bring one readable detail in, or do they crop the screen too much?",
+    "Is the end card's own dark background (when the backdrop is too bright for its words) the right fallback, or should the words change instead?",
+    "Are white lines with a firm shadow over the moving backdrop easy on the eye, or too heavy?"
+  ],
+  "rough": [
+    "Not at the bars, so the task stays open: fresh agents took 19 to 43 reel calls (bar 20) and the blind judge put native +0.3, +0.3 and -1.3 against the kit (bar +1). Most of the extra calls are agents fighting a quiet mix that no fader can fix while a transition sound is in it: a-short-transition-sound-no-longer-turns-a-whole.",
+    "With the tense-epic preset every cut reads as off the beat, because the watch and the preset disagree about its tempo: find-out-why-watch-video-hears-the-tense-epic-mu.",
+    "Headlines are still caught half revealed in sampled frames ('Each', 'A browser beside'); judges name it every round. Left in this task's log.",
+    "On the private brief the pages still read as small cards of dense text; the dive now goes about twice as deep, but a whole web page is still the agent's usual focus.",
+    "The HTML kit stays in the skill as the fallback, since native does not yet beat it on every brief."
+  ]
+}

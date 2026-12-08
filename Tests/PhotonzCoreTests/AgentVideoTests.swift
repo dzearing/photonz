@@ -156,6 +156,36 @@ struct AgentVideoTests {
         return (doc, take, next)
     }
 
+    @Test("Where a line of words ends on the same frame as two pictures meet, the transition goes between the pictures")
+    func cutBetweenPicturesWins() throws {
+        // make_reel, 2026-12-08: the next beat's screenshot landed on the
+        // track where the last beat's line ended, so a dissolve asked for at
+        // that moment went between the line and the screenshot, and the line
+        // came back for two frames as a copy over the cut.
+        var (doc, take, next) = Self.edit()
+        for index in [0, nil] as [Int?] {
+            var edit = doc
+            let above = edit.addTrack(.video, at: index)
+            var words = Layer(name: "Line", content: .text(TextContent(string: "Every pane")),
+                              frame: CGRect(x: 100, y: 100, width: 800, height: 60))
+            words.time = LayerTime(inMS: 8000, outMS: 12_000)
+            let wordsLanding = edit.clipLanding(kind: .video, lengthMS: 4000, atMS: 8000, over: .onto(above), edit: .overwrite)
+            let landedLine = edit.land(words, at: wordsLanding)
+            let line = try #require(landedLine)
+            let still = Self.movie(durationMS: 5000)
+            var picture = Layer(name: "Shot", content: .image(still.frameRef(atSourceMS: 0)),
+                                frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+            picture.movie = still
+            picture.time = LayerTime(inMS: 12_000, outMS: 17_000, sourceInMS: 0, sourceLengthMS: 5000)
+            let pictureLanding = edit.clipLanding(kind: .video, lengthMS: 5000, atMS: 12_000, over: .onto(above), edit: .overwrite)
+            #expect(edit.land(picture, at: pictureLanding) != nil)
+            #expect(edit.transitionCuts().filter { $0.atMS == 12_000 }.count == 2, "two cuts at 12 s: \(edit.transitionCuts().map(\.place))")
+            let cut = try #require(edit.agentCut(nearMS: 12_000))
+            #expect(cut.place == .edit(outgoing: take, incoming: next), "track at \(String(describing: index)): \(cut.place), line \(line)")
+        }
+        doc.durationMS = 17_000
+    }
+
     @Test("A clip goes after the last one on V1, and the cut between them is found from its rounded time")
     func placesAndCuts() throws {
         let (doc, take, next) = Self.edit()

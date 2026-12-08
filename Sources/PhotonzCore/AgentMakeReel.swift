@@ -132,6 +132,19 @@ public struct AgentMakeReel: Hashable, Sendable {
             if hasEnd, let last = moved.last { plan.endAtMS = last }
             return plan
         }
+
+        /// The end card moved onto the music's own peak (its hit), when that
+        /// is near and leaves the last beat and the card long enough: the
+        /// music is built to hit at the card, and a card a beat away from the
+        /// hit read as a hit that missed (watch_video, 2026-12-08).
+        public func endingOn(peakMS: Int) -> Plan {
+            guard endAtMS < totalMS, let last = beats.last, abs(peakMS - endAtMS) <= 700,
+                  peakMS - last.atMS >= AgentMakeReel.shortestBeatMS, totalMS - peakMS >= 1500 else { return self }
+            var plan = self
+            plan.beats[plan.beats.count - 1].lengthMS = peakMS - last.atMS
+            plan.endAtMS = peakMS
+            return plan
+        }
     }
 
     /// The end card's share of a reel: long enough to read, short enough to
@@ -237,11 +250,34 @@ extension AgentMakeReel {
     /// The shortest beat that reads its words and then dives.
     public static let diveShortestBeatMS = 3200
 
+    /// How long a beat's words need on screen before its dive fades them:
+    /// the longer of its headline and line by watch_video's own reading rule,
+    /// plus the moment their reveal takes to bring them in.
+    public static func readMS(headline: String?, line: String?) -> Int {
+        let needs = [headline, line].compactMap { $0 }
+            .map { VideoWatch.secondsToRead(words: VideoWatch.wordCount($0)) }.max() ?? 0
+        return needs > 0 ? Int((needs * 1000).rounded()) + 400 : 0
+    }
+
+    /// How far forward a beat's screen stands at the end of its beat, where
+    /// the dive is deepest.
+    public static let screenDepth: Double = ShotLayout.standDepth + ShotLayout.pushBy
+    /// The most a dive grows the screen: twice its size brings one row of a
+    /// page of small text in to be read.
+    public static let deepestDive: Double = 2.0
+
     /// The dive at the end of one beat toward `target` on the canvas, or nil
-    /// for a beat too short to read and dive.
-    public static func dive(beat: Plan.Beat, target: CGPoint, side: ShotSide, canvas: CGSize) -> ReelDive? {
+    /// for a beat too short to read and dive. With the screen's `sharpZoom`
+    /// (add_shot answers it), it goes as deep as the screenshot stays sharp,
+    /// up to `deepestDive`: on a page of small text the usual push of about
+    /// a quarter left every row still too small to read (the private brief
+    /// of the reel-cost eval, 2026-12-07).
+    /// `readMS` is how long the beat's words need on screen first
+    /// (`readMS(headline:line:)`): the words fade as the dive starts.
+    public static func dive(beat: Plan.Beat, target: CGPoint, side: ShotSide, canvas: CGSize,
+                            sharpZoom: Double? = nil, readMS: Int = 0) -> ReelDive? {
         guard beat.lengthMS >= diveShortestBeatMS, canvas.width > 0, canvas.height > 0 else { return nil }
-        let from = beat.atMS + max(2000, beat.lengthMS * 55 / 100)
+        let from = beat.atMS + max(2000, beat.lengthMS * 55 / 100, readMS + 250)
         let to = beat.atMS + beat.lengthMS
         guard to - from >= 1000 else { return nil }
         // The camera the reel is seen through: 45 degrees as standard.
@@ -250,8 +286,16 @@ extension AgentMakeReel {
         // Aimed at from inside the frame, so it never heads off the edge.
         let aim = CGPoint(x: min(max(target.x, canvas.width * 0.15), canvas.width * 0.85),
                           y: min(max(target.y, canvas.height * 0.2), canvas.height * 0.8))
-        let depth = ((side == .close ? 0.12 : 0.22) * reach).rounded()
-        var x = Double(aim.x - canvas.width / 2) * 0.75, y = Double(aim.y - canvas.height / 2) * 0.75
+        var depth = ((side == .close ? 0.12 : 0.22) * reach).rounded()
+        var centring = 0.75
+        if let sharpZoom, sharpZoom.isFinite, reach > screenDepth {
+            let zoom = min(deepestDive, max(1.08, sharpZoom * ShotLayout.softestStretch))
+            depth = ((reach - screenDepth) * (1 - 1 / zoom)).rounded()
+            // The deeper it goes, the nearer the middle the detail must be
+            // to stay in the frame.
+            centring = min(0.95, max(0.6, 0.75 + (zoom - 1.28) * 0.3))
+        }
+        var x = Double(aim.x - canvas.width / 2) * centring, y = Double(aim.y - canvas.height / 2) * centring
         // Slid no further than the push leaves the canvas (and the backdrop
         // on it) filling the frame: a dive toward a far corner once showed
         // a hard black strip down the frame's side.
@@ -311,7 +355,7 @@ extension AgentTools {
     static let makeReelTools: [AgentTool] = [
         AgentTool(
             name: "make_reel",
-            description: "A whole sizzle or demo reel of an app from its screenshots in one call: a video, a moving backdrop, a music preset, one add_shot per beat cut on the music's beats, the handovers asked for, and an end card. Ordinary clips, layers and keys, so any part can be refined afterwards. One undo step. Answers each beat's times and ids.",
+            description: "A whole sizzle or demo reel of an app from its screenshots in one call: a video, a moving backdrop, a music preset, one add_shot per beat cut on the music's beats, the handovers asked for, and an end card. Ordinary clips, layers and keys, so any part can be refined afterwards. One undo step. Answers each beat's times and ids, and what watch_video finds in it (problems).",
             inputSchema: schema([
                 "document": ["type": "string", "description": "A video's id to lay the reel on, from its start. Left out, a new video is made for it."],
                 "seconds": ["type": "number", "minimum": 4, "maximum": 300, "description": "The whole reel. Left out: about 4 s a beat plus the end card."],

@@ -62,9 +62,13 @@ enum AgentVideoWork {
         case .addTitle(let id, let title):
             return try addTitle(video(id), title)
         case .listTitles(let id):
-            let editor = try video(id)
-            return .json(["titlePage": editor.titlePresetNames(.titlePage),
-                          "nameCard": editor.titlePresetNames(.nameCard)])
+            // The styles are the app's: with no video open yet (an agent
+            // choosing an end card before make_reel) it still answers. Every
+            // agent of the reel-cost eval asked it before any document was
+            // open and spent a second call on the refusal (2026-12-08).
+            if id != nil { _ = try video(id) }
+            return .json(["titlePage": EditorState.titlePresetNames(.titlePage),
+                          "nameCard": EditorState.titlePresetNames(.nameCard)])
         case .recommendedZooms(let id, let clip):
             return try recommendedZooms(video(id), clip: clip)
         case .applyZooms(let id, let clip):

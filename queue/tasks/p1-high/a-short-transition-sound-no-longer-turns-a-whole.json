@@ -1,0 +1,28 @@
+{
+  "id": "a-short-transition-sound-no-longer-turns-a-whole",
+  "title": "A short transition sound no longer turns a whole reel down, and the music's fader works under it",
+  "goal": "In a video with music and a transition whoosh, the whole mix is pulled down about 3 dB for its entire length and turning the music up does nothing, so reels come out quiet and agents (and people) chase the loudness with no way to fix it. A brief sound over the music should only lower the mix where it actually would clip, if at all.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 239.921875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-08T10:20:14.966Z",
+  "updated": "2026-12-08T10:20:14.969Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-08 by the sizzle-reel runner on the probe (MCP over Scripts/photonz-mcp.sh, PHOTONZ_APP=probe), document d5 = make_reel of the Ghoztty brief (electronic preset, Liquid Gradient, a slide handover that laid a 'Whoosh' 19.2-20.9 s on 'Sound Effects'):\n- set_sound music volumeDB 0 -> watch_video: loudnessLUFS -18, peakDB -3\n- set_sound music volumeDB 4 -> watch_video: -18, peak -3 (no change)\n- set_sound music volumeDB -6 -> -21.5, peak -6.5\n- run_command delete_layer the Whoosh, volumeDB 0 -> -15.5, peak -1.6; volumeDB 4 -> -14, peak 0\nSame preset alone on a fresh video: 0 dB -15.5, +4 dB -14 (limited at 0 dBFS).\nLikely cause: AudioHeadroom (Sources/PhotonzCore/AudioHeadroom.swift, reading(of:peaks:) + limited(_:by:) in PhotonzMedia/AudioMixdown.swift) trims EVERY level by one factor worked from the summed peak shapes of overlapping sounds, so a short whoosh's worst case drags the whole mix down; the real mixed peak was -3 dBFS. Cost seen: the r13 reel-cost agent spent 8 set_sound + 6 watch_video calls chasing 'The mix is -18 LUFS ... too quiet' and gave up. Transition sounds landed with 26d0e44b8 (Transitions carry a sound cut from the music), so every make_reel handover now carries one.",
+  "acceptance": [
+    "A 30 s reel with music and one 1.7 s transition whoosh measures within 1 LU of the same reel without the whoosh (watch_video's loudness).",
+    "Raising the music's volume by 4 dB in that reel raises the measured loudness by at least 3 LU, as it does without the whoosh.",
+    "The exported file still never goes past full scale where the whoosh lands on a loud bar.",
+    "make_reel's own loudness step (it sets the music fader to land on -14 LUFS) lands within 1 LU on a reel with a handover sound."
+  ],
+  "log": [
+    {
+      "t": "2026-12-08T10:20:14.968Z",
+      "note": "created (manual)"
+    }
+  ]
+}

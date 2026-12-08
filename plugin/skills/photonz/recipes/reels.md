@@ -2,14 +2,10 @@
 
 ## The quick path: a reel of an app from its screenshots
 
-`recipes/reel-from-screenshots.md` is the whole build, about ten calls: a
-written plan, then `make_reel` lays a backdrop, music, one `add_shot` per
-feature cut on the music's beats, the handovers and an end card in one call,
-every choice taken from the plan rather than its defaults. Use this page for
-what it does not make: a recording (`set_framing`, `lift_out`), a screen rebuilt
-as pieces that move on their own (`move_piece`), a device, a camera move across
-the whole set, and the thinking below when the brief is more than a feature
-tour.
+`recipes/reel-from-screenshots.md` is the whole build: a written plan, then
+`make_reel` in one call. This page is for what it does not make: a recording
+(`set_framing`, `lift_out`), pieces that move on their own (`move_piece`), a
+device, a camera move across the set, and a brief that is more than a tour.
 
 ## A sizzle reel: the brief, the storyboard, the build, the review
 

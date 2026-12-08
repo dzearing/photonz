@@ -155,7 +155,10 @@ extension EditorState {
     }
 
     /// Every style Insert lists for a kind, the person's own first.
-    func titlePresetNames(_ kind: TitleKind) -> [String] {
+    func titlePresetNames(_ kind: TitleKind) -> [String] { Self.titlePresetNames(kind) }
+
+    /// The title styles on offer, which belong to the app, not to a document.
+    static func titlePresetNames(_ kind: TitleKind) -> [String] {
         TitlePresetStore.shared.presets(of: kind).map(\.name)
             + TitlePreset.builtIn(of: kind, movingBackdrops: Experiments.shared.titleBackgroundsEnabled).map(\.name)
     }

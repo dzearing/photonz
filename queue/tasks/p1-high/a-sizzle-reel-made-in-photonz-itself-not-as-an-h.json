@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-08T00:56:49.638Z",
+  "updated": "2026-12-08T10:40:27.367Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -128,8 +128,40 @@
     {
       "t": "2026-12-08T00:56:49.637Z",
       "note": "From the sizzle skill's third eval (queue/audits/2026-12-07-sizzle-eval-3/README.md, 28 make_reel reels by fresh agents on 7 briefs, two blind judges a round): the lowest craft lines every round are what make_reel lays from a still, not the agent's choices: button press 1.1-1.5, light 1.5-2.1, materials 1.5-2.0, depth of field 1.4-2.1 (0-5, nine-ingredient rubric). The judges' worst moments are claims a still cannot show (tldraw 'Restyle the lot' with no colour change; Photopea's beats over one blank canvas; Mermaid's diagram already drawn). That is this task's 'second moment in each beat (a press that changes the screen)'; also seen: a close beat pushes a screenshot past its sharp size and crops panels off the frame edge (Mermaid code card soft and upscaled, regex explanation cut both sides), and headlines caught half-revealed at sampled frames. With make_reel's defaults six of seven agents took Aurora, all seven the default sides and end style: the recipe now has the agent choose them (reel-from-screenshots.md)."
+    },
+    {
+      "t": "2026-12-08T08:12:49.681Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T08:13:29.092Z",
+      "note": "Run 4: main red (run 48000302705, TransitionExportTests cross dissolve + RecordingFileWriterTests swatch, 833 GPU out-of-memory lines) is not this task's code; folded into main-goes-green-again-ci-slice-2-stops-running-o."
+    },
+    {
+      "t": "2026-12-08T10:40:16.634Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-08T10:40:27.015Z",
+      "note": "Run 4 built: make_reel watches what it made and answers watch_video's problems; fixes the causes the watch named: lines white with a firm shadow (were 3.9-4.4:1 vs 4.5), end card on the Aurora theme's lighter subtitle plus its own background when its watch still finds it hard to read, the dive waits for the words' reading time (VideoWatch.secondsToRead) and dives as deep as the screenshot stays sharp (ShotLayout.sharpZoom, softestStretch 1.25, deepestDive 2x), close beats capped at 1.25x their pixels and no close turn for a small focus, the end card starts on the music's hit as heard and is marked Reveal, the music fader set toward -14 LUFS. Replays of round 10's own make_reel calls: problems 8 -> 2 (Ghoztty), 10 -> 2 (Photonz)."
+    },
+    {
+      "t": "2026-12-08T10:40:27.101Z",
+      "note": "Bug found and fixed in run 4: the next beat's screenshot could land on the track where the last beat's line ended, so a handover went between line and screen and flashed the old line for 0.07 s. add_shot now continues the last screen's track (PhotonzDocument.agentShotTrack), and set_transition picks the picture cut over a words cut at the same frame (agentCut). Tests: shotsShareATrack, cutBetweenPicturesWins. list_titles answers with no video open (agents spent a refused call on it every run)."
+    },
+    {
+      "t": "2026-12-08T10:40:27.185Z",
+      "note": "Run 4 measured, fresh agents: reel calls 19/43 (r11), 31/22 (r12), 32/28/34 (r13 Ghoztty/Photonz/private), tokens 0.69M-2.41M. Judge r13 vs the kit, 3 sessions: +0.3, +0.3, -1.3. Worse than round 9 because agents now spend 10-14 calls on a quiet mix no fader fixes: a transition whoosh (landed 2026-12-07) makes the headroom trim hold the whole mix ~3 dB down (reproduced: -18 LUFS at 0 and +4 dB with the whoosh, -15.5/-14 without). Filed a-short-transition-sound-no-longer-turns-a-whole (p1); the calls bar waits on it. Also filed find-out-why-watch-video-hears-the-tense-epic-mu (p2, 120 vs 96.5 bpm). Task stays pending: calls, judge and kit retirement not reached."
+    },
+    {
+      "t": "2026-12-08T10:40:27.270Z",
+      "note": "Chose answering watch_video's problems inside make_reel over leaving the agent to call it, because every agent called it next; but listing them made agents chase tenths of a second, so the recipe now says which are worth a call. Chose giving the end card its own background (the fix agents reached for by hand) over recolouring its words, because a title part's fill is ignored under a theme (recolouring-a-part-of-a-title-page-changes-it-in). Pictures looked at: r13 judge sheets for all three briefs (Ghoztty's dive brings the status panel in readable; private pages still dense cards; Photonz's doubled 'Real light.' is the screenshot's own reflection)."
+    },
+    {
+      "t": "2026-12-08T10:40:27.366Z",
+      "note": "Left rough, no task: headlines caught half revealed in sampled frames ('Each', 'A browser beside'), named by judges every round; the deeper dive cropped the Photonz light scene for one judge; title parts' staggered entrances read as 'type off the beat' (+/-0.1-0.2 s) to the watch; with the card on the heard hit, watch's 'sound does not lift' fired once at +1.0 LU. Next: rerun after the headroom fix; the private brief's focus is a whole page (teach a narrower focus or find the readable detail)."
     }
   ],
-  "started": "2026-12-07T20:38:13.792Z",
+  "started": "2026-12-08T08:12:49.680Z",
   "walks": []
 }

@@ -1,0 +1,26 @@
+{
+  "id": "find-out-why-watch-video-hears-the-tense-epic-mu",
+  "title": "Find out why watch_video hears the tense-epic music preset at 96.5 bpm when it says 120",
+  "goal": "With the tense-epic preset under a reel, every cut make_reel places on the preset's own beat grid is reported as off the beat, because watch_video hears the music at 96.5 bpm while the preset says 120. One of the two is wrong, and agents spend calls moving cuts to satisfy it.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 359.9609375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-08T10:20:21.214Z",
+  "updated": "2026-12-08T10:20:21.220Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-08 (sizzle-reel runner, probe): new_video 30 s; place_music_preset tense-epic seconds 30 peakSeconds 25 -> answers bpm 120, beats every 0.5 s; watch_video on that video -> beats {bpm 96.5, count 48, source music}. Same check for electronic (122), epic (109.9), energetic (128) agrees with presets.json. make_reel replay with tense-epic: '5 of 5 cuts off the beat: 6.00 s (-0.24 s), 12.00 s (+0.12 s), ...' on cuts placed exactly on the preset's grid.",
+  "acceptance": [
+    "watch_video and place_music_preset agree on tense-epic's tempo within 1 bpm, or the preset's declared tempo and beats are corrected to what the audio plays.",
+    "A make_reel with tense-epic reports no cut off the beat on its own snapped cuts."
+  ],
+  "log": [
+    {
+      "t": "2026-12-08T10:20:21.219Z",
+      "note": "created (manual)"
+    }
+  ]
+}

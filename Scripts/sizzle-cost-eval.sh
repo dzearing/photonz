@@ -77,6 +77,10 @@ const fs = require('fs'), path = require('path');
 const [out, seconds, status, way] = process.argv.slice(2);
 const lines = fs.readFileSync(path.join(out, 'transcript.jsonl'), 'utf8').split('\n').filter(Boolean);
 const calls = {}; let result = null; let refused = 0; let assistantTurns = 0;
+// Calls the person's own terminal setup asks every session for (the Ghoztty
+// status banner a UserPromptSubmit hook requests), not the reel: counted, and
+// reported apart so the reel's own count can be read beside it.
+let hostCalls = 0;
 const usage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
 const seen = new Set();
 for (const l of lines) {
@@ -92,6 +96,7 @@ for (const l of lines) {
       usage.output += msg.usage.output_tokens || 0;
     }
     for (const part of msg.content || []) if (part.type === 'tool_use') {
+      if (part.name === 'Bash' && /ghoztty\/hooks\//.test(part.input?.command || '')) hostCalls++;
       let name = part.name.replace(/^mcp__photonz__/, '');
       if (name === 'run_command' && part.input?.command) name += ' ' + part.input.command;
       calls[name] = (calls[name] || 0) + 1;
@@ -104,7 +109,7 @@ const total = Object.values(calls).reduce((a, b) => a + b, 0);
 const u = result?.usage;
 const cost = {
   way, seconds: Number(seconds), exit: Number(status), timedOut: Number(status) === 142,
-  toolCalls: total, refusedCalls: refused,
+  toolCalls: total, refusedCalls: refused, hostCalls, reelCalls: total - hostCalls,
   calls: Object.fromEntries(Object.entries(calls).sort((a, b) => b[1] - a[1])),
   tokens: u ? {
     input: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0),

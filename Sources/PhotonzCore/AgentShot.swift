@@ -83,6 +83,33 @@ public struct AgentShot: Hashable, Sendable {
     }
 }
 
+extension PhotonzDocument {
+    /// The track a shot starting at `ms` lands on: the one whose still
+    /// picture ends there, so two beats' screens meet at a cut a transition
+    /// can go on. Nil when no still ends there (the first beat, or a gap).
+    public func agentShotTrack(atMS ms: Int) -> UUID? {
+        for track in timelineTracks where track.kind == .video {
+            for id in clipIDs(onTrack: track.id) {
+                guard let clip = layer(id: id), clip.movie == nil, let time = clip.time,
+                      abs(time.outMS - ms) <= 2, ms > time.inMS, case .image = clip.content else { continue }
+                return track.id
+            }
+        }
+        return nil
+    }
+}
+
+extension AgentShot {
+    /// Whether words in `hex` are light (white when it does not read).
+    public static func lightInk(_ hex: String?) -> Bool {
+        guard let hex else { return true }
+        let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard digits.count >= 6, let value = UInt32(digits.prefix(6), radix: 16) else { return true }
+        let r = Double((value >> 16) & 0xFF), g = Double((value >> 8) & 0xFF), b = Double(value & 0xFF)
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5
+    }
+}
+
 /// One more call the shot makes through the tools' own door (words, the
 /// light, the pointer), in the shape an agent would send it.
 public struct AgentShotFollowUp: Hashable, Sendable {
@@ -92,12 +119,24 @@ public struct AgentShotFollowUp: Hashable, Sendable {
     /// the app actually set it, since a headline's height is only a guess
     /// until its face is measured (a wrapped headline once ran into its line).
     public var gapBelowHeadline: Double?
+    /// For words: a firmer shadow than the Text tool's own, set on them with
+    /// set_layer once they land, so they read over a bright moving backdrop.
+    public var shadow: AgentJSON?
 
-    public init(tool: String, arguments: AgentJSON, gapBelowHeadline: Double? = nil) {
+    public init(tool: String, arguments: AgentJSON, gapBelowHeadline: Double? = nil, shadow: AgentJSON? = nil) {
         self.tool = tool
         self.arguments = arguments
         self.gapBelowHeadline = gapBelowHeadline
+        self.shadow = shadow
     }
+
+    /// The shadow under light words on a reel's beat: the Text tool's soft
+    /// one left lines at 3.9 to 4.4:1 over bright backdrops against
+    /// watch_video's 4.5 (the reel-cost eval, 2026-12-08), and agents set
+    /// about this one by hand on every line.
+    public static let firmShadow: AgentJSON = .object([
+        "color": .string("#000000"), "opacity": .number(0.75), "radius": .number(18), "y": .number(2),
+    ])
 }
 
 /// What add_shot answers, and what is left for the app to land after it.
@@ -111,6 +150,10 @@ public struct AgentShotFramed: Encodable, Hashable, Sendable {
     public let toSeconds: Double
     /// Where each press lands on the canvas, and when.
     public let clicks: [Click]
+    /// How many times bigger the screen may be seen before its screenshot
+    /// goes soft (ShotLayout.sharpZoom), so a camera move knows how far in
+    /// it may go.
+    public let sharpZoom: Double
     public struct Click: Encodable, Hashable, Sendable {
         public let seconds: Double
         public let x: Double
@@ -163,12 +206,45 @@ public struct ShotLayout: Hashable, Sendable {
     /// close in turn, and the middle for a wide strip. A tall focus takes the
     /// right in its close turn, since running off the bottom would cut most
     /// of it away (a sidebar, 2026-12-07).
-    public static func usualSide(number: Int, crop: CGRect) -> ShotSide {
+    /// With the `canvas`, a focus too small to stand big without being
+    /// stretched past `softestStretch` takes the right in its close turn too.
+    public static func usualSide(number: Int, crop: CGRect, canvas: CGSize? = nil) -> ShotSide {
         guard crop.height > 0 else { return .right }
         let aspect = crop.width / crop.height
         if aspect >= wideAspect { return .center }
         let turn = [ShotSide.right, .left, .close][((number - 1) % 3 + 3) % 3]
-        return turn == .close && aspect < 1.2 ? .right : turn
+        guard turn == .close else { return turn }
+        if aspect < 1.2 { return .right }
+        if let canvas, canvas.width > 0,
+           Double(crop.width) * softestStretch / endScale(canvas: canvas, depth: standDepth) < Double(canvas.width) * 0.6 {
+            return .right
+        }
+        return turn
+    }
+
+    /// How far forward a lit screen stands, settled.
+    public static let standDepth: Double = 120
+    /// The most a screenshot's pixel is stretched where the frame shows it:
+    /// a quarter over its own size still reads crisp, while a close beat of
+    /// a small dialog drawn at three times its pixels read "soft and
+    /// upscaled" to the sizzle skill's judges (2026-12-08).
+    public static let softestStretch: Double = 1.25
+
+    /// How much bigger than its box a screen standing at `depth` is seen at
+    /// the end of its beat, pushed in by `pushBy`.
+    static func endScale(canvas: CGSize, depth: Double) -> Double {
+        let eye = Projection3D(camera: nil, canvas: canvas).eyeDistance
+        guard eye.isFinite, eye > depth + pushBy else { return 1 }
+        return eye / (eye - depth - pushBy)
+    }
+
+    /// How many times bigger the screen may still be seen (by a camera
+    /// diving in) before its screenshot's pixels are stretched past
+    /// `softestStretch`'s own measure, at the end of its beat: 2 for a
+    /// retina panel shown at half its pixels, under 1 for one already big.
+    public func sharpZoom(canvas: CGSize) -> Double {
+        guard box.width > 0 else { return 1 }
+        return Double(crop.width / box.width) / Self.endScale(canvas: canvas, depth: depth)
     }
     /// How far behind its settled depth it arrives from, and how far past it
     /// the slow push has carried it by the end. The push and the turn
@@ -224,7 +300,7 @@ public struct ShotLayout: Hashable, Sendable {
         // Turned and standing forward, its near edge is seen bigger than its
         // box: shrink it about its middle until every pose it takes stays
         // inside the frame, with a margin.
-        let depth: Double = lit ? 120 : 0
+        let depth: Double = lit ? standDepth : 0
         let sample = ShotLayout(side: side, box: box, crop: crop, textOrigin: .zero, textWidth: 0, textAlignment: "",
                                 headlineSize: 0, lineSize: 0, lineTop: 0, depth: depth, cornerRadius: 0)
         let inside = CGRect(origin: .zero, size: canvas).insetBy(dx: min(w, h) * 0.04, dy: min(w, h) * 0.04)
@@ -280,6 +356,13 @@ public struct ShotLayout: Hashable, Sendable {
         let wordsBottom = headlineHeight + lineHeight > 0 ? top + headlineHeight + gap + lineHeight : inside.minY
         let floor = wordsBottom + (h * 0.035).rounded()
         var box = start
+        // Never bigger than its pixels allow, seen at its end.
+        let widest = Double(crop.width) * softestStretch / endScale(canvas: canvas, depth: sample.depth)
+        if Double(box.width) > widest, box.width > 0 {
+            let k = CGFloat(widest) / box.width
+            box = CGRect(x: (box.midX - box.width * k / 2).rounded(), y: box.minY,
+                         width: (box.width * k).rounded(.down), height: (box.height * k).rounded(.down))
+        }
         box.origin.y = floor
         for _ in 0..<8 {
             let seen = sample.poses.compactMap { Self.seenBounds(of: box, turn: $0, canvas: canvas) }
@@ -390,7 +473,8 @@ extension PhotonzDocument {
             return fail("a click at \(Int(click.x)), \(Int(click.y)) is outside the screenshot (\(Int(pixels.width)) by \(Int(pixels.height))).")
         }
         let number = shotCount + (layer.name.hasPrefix("Shot ") ? 0 : 1)
-        let side = call.side ?? ShotLayout.usualSide(number: number, crop: call.focus ?? CGRect(origin: .zero, size: pixels))
+        let side = call.side ?? ShotLayout.usualSide(number: number, crop: call.focus ?? CGRect(origin: .zero, size: pixels),
+                                                     canvas: canvasSize)
         let plan = ShotLayout.plan(canvas: canvasSize, pictureSize: pixels, focus: call.focus, side: side,
                                    headline: call.headline, line: call.line, lit: call.lit)
         let start = call.atMS, end = call.atMS + call.lengthMS
@@ -457,6 +541,8 @@ extension PhotonzDocument {
 
         var followUps: [AgentShotFollowUp] = []
         let ink = call.textColorHex ?? "#FFFFFF"
+        // Light words get a firm dark shadow; dark ones keep their own look.
+        let firm = AgentShot.lightInk(ink) ? AgentShotFollowUp.firmShadow : nil
         if let headline = call.headline, !headline.isEmpty {
             followUps.append(AgentShotFollowUp(tool: "add_text", arguments: .object([
                 "text": .string(headline), "x": .number(Double(plan.textOrigin.x)), "y": .number(Double(plan.textOrigin.y)),
@@ -466,7 +552,7 @@ extension PhotonzDocument {
                 "seconds": .number(Double(start) / 1000), "lengthSeconds": .number(Double(call.lengthMS) / 1000),
                 "reveal": .object(["style": .string("maskReveal"), "unit": .string("word")]),
                 "name": .string("Shot \(number) headline"),
-            ])))
+            ]), shadow: firm))
         }
         if let line = call.line, !line.isEmpty {
             let hasHeadline = !(call.headline ?? "").isEmpty
@@ -474,11 +560,11 @@ extension PhotonzDocument {
                 "text": .string(line), "x": .number(Double(plan.textOrigin.x)), "y": .number(Double(plan.lineTop)),
                 "width": .number(Double(plan.textWidth)), "alignment": .string(plan.textAlignment),
                 "fontSize": .number(Double(plan.lineSize)), "weight": .string("regular"),
-                "color": .string(call.textColorHex == nil ? "#E9ECF3" : ink), "shadow": .bool(true),
+                "color": .string(ink), "shadow": .bool(true),
                 "seconds": .number(Double(start) / 1000), "lengthSeconds": .number(Double(call.lengthMS) / 1000),
                 "reveal": .object(["style": .string("riseAndFade"), "unit": .string("line")]),
                 "name": .string("Shot \(number) line"),
-            ]), gapBelowHeadline: hasHeadline ? Double((plan.headlineSize * 0.35).rounded()) : nil))
+            ]), gapBelowHeadline: hasHeadline ? Double((plan.headlineSize * 0.35).rounded()) : nil, shadow: firm))
         }
         if call.lit, light == nil {
             followUps.append(AgentShotFollowUp(tool: "set_light", arguments: .object([
@@ -497,7 +583,8 @@ extension PhotonzDocument {
         self = changed
         return .success((AgentShotFramed(picture: id8, name: name, side: side.rawValue, box: plan.box,
                                          fromSeconds: Double(start) / 1000, toSeconds: Double(end) / 1000,
-                                         clicks: landed), followUps))
+                                         clicks: landed,
+                                         sharpZoom: (plan.sharpZoom(canvas: canvasSize) * 100).rounded() / 100), followUps))
     }
 }
 

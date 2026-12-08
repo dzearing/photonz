@@ -137,6 +137,18 @@ struct AgentSkillCoverageTests {
         for name in pointed { #expect(skill.recipes[String(name)] != nil, "SKILL.md points to recipes/\(name), which is not there") }
     }
 
+    @Test("The screenshot reel recipe names every music preset the app ships, so an agent picks one without listing them")
+    func reelRecipeNamesTheMusic() throws {
+        let recipe = try String(contentsOf: Self.skillFolder.appendingPathComponent("recipes/reel-from-screenshots.md"), encoding: .utf8)
+        let shipped = try JSONSerialization.jsonObject(
+            with: Data(contentsOf: Self.root.appendingPathComponent("Resources/MusicPresets/presets.json"))) as? [String: Any]
+        let ids = (shipped?["presets"] as? [[String: Any]] ?? []).compactMap { $0["id"] as? String }
+        #expect(!ids.isEmpty)
+        let named = AgentSkillCoverage.namesInCode(recipe)
+        let missing = ids.filter { !named.contains($0) }
+        #expect(missing.isEmpty, "Presets recipes/reel-from-screenshots.md never names in code type: \(missing)")
+    }
+
     @Test("The skill stays short enough to read")
     func skillStaysShort() throws {
         let skill = try AgentSkillCoverage.readSkill(folder: Self.skillFolder)

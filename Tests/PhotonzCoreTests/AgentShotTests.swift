@@ -141,6 +141,33 @@ struct AgentShotTests {
         #expect(close.swing.from != close.swing.end && close.tip.settle > 0)
     }
 
+    @Test("A close shot never stretches its screenshot past its sharp size, and a small focus is not given a close turn")
+    func closeStaysSharp() throws {
+        // A small dialog, 600 pixels wide: big across the frame it would be
+        // drawn at three times its pixels and read soft (the sizzle skill's
+        // third eval, 2026-12-08: a code card "soft and upscaled").
+        let dialog = CGRect(x: 400, y: 300, width: 600, height: 420)
+        let close = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: dialog, side: .close,
+                                    headline: "One card", line: "Every step", lit: true)
+        #expect(close.sharpZoom(canvas: Self.canvas) >= 1 / ShotLayout.softestStretch - 0.01,
+                "seen \(close.box.width) wide at its end from \(dialog.width) pixels")
+        // A big panel, 1800 pixels wide, still stands big.
+        let panel = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: CGRect(x: 300, y: 60, width: 1800, height: 1000),
+                                    side: .close, headline: "One card", line: nil, lit: true)
+        #expect(panel.box.width > Self.canvas.width * 0.6)
+        // Left to choose, the small dialog's close turn stands at the right.
+        #expect(ShotLayout.usualSide(number: 3, crop: dialog, canvas: Self.canvas) == .right)
+        #expect(ShotLayout.usualSide(number: 3, crop: CGRect(x: 0, y: 0, width: 1800, height: 1000), canvas: Self.canvas) == .close)
+        // A retina panel at the side has room to be dived into before it
+        // goes soft; the same panel captured at half the pixels has less.
+        let side = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: CGRect(x: 0, y: 0, width: 1800, height: 1200),
+                                   side: .right, headline: "A", line: nil, lit: true)
+        let half = ShotLayout.plan(canvas: Self.canvas, pictureSize: CGSize(width: 1728, height: 1117),
+                                   focus: CGRect(x: 0, y: 0, width: 900, height: 600), side: .right, headline: "A", line: nil, lit: true)
+        #expect(side.sharpZoom(canvas: Self.canvas) > 1.4)
+        #expect(half.sharpZoom(canvas: Self.canvas) < side.sharpZoom(canvas: Self.canvas) * 0.6)
+    }
+
     @Test("Left to choose, beats take turns right, left and close, and a wide focus stands in the middle")
     func usualSides() {
         let panel = CGRect(x: 0, y: 0, width: 1200, height: 1000)
@@ -196,6 +223,58 @@ struct AgentShotTests {
         guard case .failure = AgentTools.request(tool: "add_shot", arguments: try AgentJSON.parse(Data(
             #"{"path": "/a.png", "seconds": 0, "lengthSeconds": 3, "units": "fraction", "focus": {"x": 10, "y": 1, "width": 900, "height": 600}}"#.utf8)))
         else { Issue.record("a fraction focus in pixels was accepted"); return }
+    }
+
+    @Test("A beat's words are white with a firm shadow over a moving backdrop, and keep a dark ink's own look")
+    func wordsReadOverTheBackdrop() throws {
+        // The reel-cost eval (2026-12-08): lines in a pale grey with the soft
+        // shadow read 3.9 to 4.4:1 over a bright backdrop against watch's
+        // 4.5, and every agent spent four or five set_layer calls on them.
+        var (document, ids) = Self.video()
+        let (_, calls) = try document.agentFrameShot(
+            AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, headline: "One", line: "Two words"), picture: ids[0]).get()
+        let words = calls.filter { $0.tool == "add_text" }
+        #expect(words.count == 2)
+        for call in words {
+            #expect(call.arguments["color"]?.stringValue == "#FFFFFF")
+            let shadow = try #require(call.shadow?.objectValue)
+            #expect((shadow["opacity"]?.doubleValue ?? 0) >= 0.7)
+            // What it hands on is a shadow set_layer takes.
+            guard case .success = AgentTools.request(tool: "set_layer", arguments: .object(
+                ["layer": .string(UUID().uuidString), "shadow": .object(shadow)])) else {
+                Issue.record("set_layer refused the shadow"); return
+            }
+        }
+        // Dark words on a light backdrop keep their ink and no dark shadow.
+        var (light, more) = Self.video()
+        var dark = AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, headline: "One", line: "Two words")
+        dark.textColorHex = "#111111"
+        let (_, darkCalls) = try light.agentFrameShot(dark, picture: more[0]).get()
+        #expect(darkCalls.filter { $0.tool == "add_text" }.allSatisfy { $0.arguments["color"]?.stringValue == "#111111" && $0.shadow == nil })
+    }
+
+    @Test("A beat that starts where the last beat's screen ends goes on that screen's track, never after its words")
+    func shotsShareATrack() throws {
+        // make_reel, 2026-12-08: beat 4's screenshot landed on the track
+        // where beat 3's line ended, so no cut joined the two screens and the
+        // dissolve asked for between them went onto the line.
+        var doc = PhotonzDocument.emptyVideo(size: Self.canvas, lengthMS: 12_000)
+        let screens = doc.addTrack(.video)
+        let words = doc.addTrack(.video, at: 0)
+        var picture = Layer(name: "Shot 1", content: .image(ImageRef(pixelSize: Self.shot)),
+                            frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        picture.time = LayerTime(inMS: 0, outMS: 4000)
+        let pictureLanding = doc.clipLanding(kind: .video, lengthMS: 4000, atMS: 0, over: .onto(screens), edit: .overwrite)
+        #expect(doc.land(picture, at: pictureLanding) != nil)
+        var line = Layer(name: "Shot 1 line", content: .text(TextContent(string: "Every pane")),
+                         frame: CGRect(x: 100, y: 100, width: 800, height: 60))
+        line.time = LayerTime(inMS: 0, outMS: 4000)
+        let lineLanding = doc.clipLanding(kind: .video, lengthMS: 4000, atMS: 0, over: .onto(words), edit: .overwrite)
+        #expect(doc.land(line, at: lineLanding) != nil)
+        #expect(doc.agentShotTrack(atMS: 4000) == screens)
+        #expect(doc.agentShotTrack(atMS: 4001) == screens, "a millisecond of rounding")
+        #expect(doc.agentShotTrack(atMS: 6000) == nil)
+        #expect(doc.agentShotTrack(atMS: 0) == nil)
     }
 
     @Test("Shots take turns right, left and close, and the light is asked for once")

@@ -30,7 +30,12 @@ enum AgentMakeReelWork {
         let endCardFromSeconds: Double?
         /// How many beats end with the camera diving in on their detail.
         let dives: Int
-        let next: String
+        /// What watch_video found in the reel just made, worst first, so an
+        /// agent fixes those first rather than spending a call to ask
+        /// (every agent in the reel-cost eval called watch_video next).
+        /// Nil when the watch could not run.
+        var problems: [String]?
+        var next: String
     }
 
     static func answer(_ id: String?, _ call: AgentMakeReel) async throws -> AgentWork.Answer {
@@ -77,6 +82,22 @@ enum AgentMakeReelWork {
                 let offset = placed?["startSeconds"]?.doubleValue ?? 0
                 let beats = (placed?["beats"]?.arrayValue ?? []).compactMap(\.doubleValue).map { $0 + offset }
                 plan = plan.snapped(toBeats: beats)
+                if call.end != nil, plan.endAtMS < plan.totalMS {
+                    // The card lands on the hit as it is HEARD near where it
+                    // was planned: the preset's answered peak is rounded to a
+                    // bar, and its audible hit sat 120 ms before the card in
+                    // every watch (2026-12-08).
+                    var peakMS = plan.endAtMS
+                    let at = Double(peakMS) / 1000
+                    if let heard = try? await run("watch_video", [
+                        "document": .string(pinned), "pictures": .bool(false), "revealSeconds": .number(at),
+                        "fromSeconds": .number(max(0, at - 2)),
+                        "toSeconds": .number(min(Double(plan.totalMS) / 1000, at + 2)),
+                    ]), let hit = heard["sound"]?["reveal"]?["nearestHitSeconds"]?.doubleValue, abs(hit - at) <= 0.3 {
+                        peakMS = Int((hit * 1000).rounded())
+                    }
+                    plan = plan.endingOn(peakMS: peakMS)
+                }
             }
             var backdrop: String?
             if let look = call.backdrop {
@@ -103,7 +124,9 @@ enum AgentMakeReelWork {
                    let target = Self.diveTarget(framed),
                    let dive = AgentMakeReel.dive(beat: beat, target: target,
                                                  side: framed["side"]?.stringValue.flatMap(ShotSide.init(rawValue:)) ?? .right,
-                                                 canvas: canvas) {
+                                                 canvas: canvas, sharpZoom: framed["sharpZoom"]?.doubleValue,
+                                                 readMS: AgentMakeReel.readMS(headline: call.shots[index].headline,
+                                                                              line: call.shots[index].line)) {
                     for keys in AgentMakeReel.cameraCalls(for: dive, document: pinned) {
                         _ = try await run("set_camera", keys.objectValue ?? [:])
                     }
@@ -144,20 +167,29 @@ enum AgentMakeReelWork {
                         // override a theme (the reel-cost eval, 2026-12-07).
                         _ = try? await run("restyle_title", ["document": .string(pinned), "layer": .string(endCard),
                                                              "showBackground": .bool(false),
-                                                             "theme": .string(Self.lightInk(call.textColorHex) ? "Night" : "Daylight")])
+                                                             "theme": .string(AgentShot.lightInk(call.textColorHex) ? "Aurora" : "Daylight")])
                         // Its words over a moving backdrop with no card of
-                        // their own: a soft shadow keeps them legible where
+                        // their own: a firm shadow keeps them legible where
                         // the backdrop runs bright (a small subtitle read
-                        // 4.2:1 over Aurora without one).
+                        // 4.2:1 over Aurora without one, and 3.2:1 under a
+                        // softer one over Light Rays, 2026-12-08).
                         for part in titled?["parts"]?.arrayValue ?? [] {
                             guard let layer = part["layer"]?.stringValue else { continue }
                             _ = try? await run("set_layer", [
                                 "document": .string(pinned), "layer": .string(layer),
-                                "shadow": .object(["color": .string("#000000"), "opacity": .number(0.55),
-                                                   "radius": .number(18), "y": .number(2)]),
+                                "shadow": .object(["color": .string("#000000"), "opacity": .number(0.8),
+                                                   "radius": .number(20), "y": .number(2)]),
                             ])
                         }
                     }
+                }
+            }
+            // The moment the music builds to is the reveal watch_video
+            // judges the sound by; left unmarked, it judged the preset's own
+            // drop, seconds from where this reel lands (2026-12-08).
+            if music != nil, call.end != nil {
+                editor.perform { document in
+                    if let marker = document.addMarker(atMS: plan.endAtMS) { document.nameMarker(marker, "Reveal") }
                 }
             }
             if let length = editor.document?.documentDurationMS, length > plan.totalMS {
@@ -168,6 +200,43 @@ enum AgentMakeReelWork {
                           music: music, backdrop: backdrop, endCard: endCard,
                           endCardFromSeconds: call.end == nil ? nil : Double(plan.endAtMS) / 1000,
                           dives: dives, next: "watch_video, fix what it names, then export.")
+        }
+        // It watches what it made, as the agent's next call would have.
+        if result != nil {
+            var watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)])
+            // A preset fitted to the reel's length is no longer at the
+            // loudness it was made at (tense-epic cut to 30 s measured -16.6
+            // LUFS): set the music's fader to land the mix on the target.
+            if let clip = result?.music, let sound = watched?["sound"],
+               let loudness = sound["loudnessLUFS"]?.doubleValue, let target = sound["targetLUFS"]?.doubleValue,
+               abs(loudness - target) > 0.75 {
+                let fader = min(6, max(-20, ((target - loudness) * 10).rounded() / 10))
+                if (try? await run("set_sound", ["document": .string(pinned), "layer": .string(clip),
+                                                 "volumeDB": .number(fader)])) != nil {
+                    watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
+                }
+            }
+            // An end card whose words its watch finds hard to read over the
+            // backdrop gets its own background, the fix agents reached for
+            // by hand (a subtitle at 3.2 to 3.7:1 over Light Rays and Liquid
+            // Gradient, 2026-12-08), and is watched again.
+            if let card = result?.endCard, let end = call.end {
+                let words = [end.text, end.subtitle].compactMap { $0 }.map { String($0.prefix(20)) }
+                let unread = (watched?["problems"]?.arrayValue ?? []).compactMap(\.stringValue).contains { said in
+                    said.contains("hard to read") && words.contains { said.contains($0) }
+                }
+                if unread, (try? await run("restyle_title", ["document": .string(pinned), "layer": .string(card),
+                                                             "showBackground": .bool(true)])) != nil {
+                    watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
+                }
+            }
+            if let watched {
+                let problems = (watched["problems"]?.arrayValue ?? []).compactMap(\.stringValue)
+                result?.problems = problems
+                result?.next = problems.isEmpty
+                    ? "watch_video found nothing to fix. contact_sheet to see it as the viewer, then export."
+                    : "Fix each of problems with the tool that changes that part, then export."
+            }
         }
         return .json(result)
     }
@@ -184,16 +253,6 @@ enum AgentMakeReelWork {
               let x = origin[0].doubleValue, let y = origin[1].doubleValue,
               let w = size[0].doubleValue, let h = size[1].doubleValue else { return nil }
         return CGPoint(x: x + w / 2, y: y + h * 0.4)
-    }
-
-    /// Whether the beats' words are light (white when none was given), so
-    /// the end card takes a dark theme's light words to match.
-    static func lightInk(_ hex: String?) -> Bool {
-        guard let hex else { return true }
-        let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-        guard digits.count >= 6, let value = UInt32(digits.prefix(6), radix: 16) else { return true }
-        let r = Double((value >> 16) & 0xFF), g = Double((value >> 8) & 0xFF), b = Double(value & 0xFF)
-        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5
     }
 
     /// One tool call through the tools' own door, its answer read as JSON or

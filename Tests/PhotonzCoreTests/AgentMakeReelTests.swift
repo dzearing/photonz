@@ -117,6 +117,25 @@ struct AgentMakeReelTests {
         #expect(plan.snapped(toBeats: []) == plan)
     }
 
+    @Test("the end card lands on the music's own peak, wherever the beats put it")
+    func endOnThePeak() throws {
+        let plan = try Self.call(Self.four).plan()
+        let beats = stride(from: 0.13, through: 30, by: 0.5).map { $0 }
+        let snapped = plan.snapped(toBeats: beats)
+        // The music's hit came out 120 ms before the snapped end card start
+        // (watch_video: "No hit lands on the reveal ... -0.12 s off").
+        let peak = snapped.endAtMS - 120
+        let landed = snapped.endingOn(peakMS: peak)
+        #expect(landed.endAtMS == peak)
+        let last = try #require(landed.beats.last)
+        #expect(last.atMS + last.lengthMS == peak)
+        #expect(landed.beats.dropLast() == snapped.beats.dropLast())
+        // A peak too far away, or one that would crush the last beat or the
+        // card, leaves the plan alone.
+        #expect(snapped.endingOn(peakMS: snapped.endAtMS - 3000) == snapped)
+        #expect(snapped.endingOn(peakMS: snapped.totalMS - 200) == snapped)
+    }
+
     @Test("each beat becomes the add_shot an agent would have sent, and its handover a transition on the cut")
     func shotCalls() throws {
         let call = try Self.call(Self.four)
@@ -216,6 +235,53 @@ struct AgentMakeReelTests {
         }
         #expect(keys.property == .opacity && keys.keys.count == 2)
         #expect(keys.keys.allSatisfy { $0.atMS >= dive.fromMS - 400 && $0.atMS <= dive.fromMS + 400 })
+    }
+
+    @Test("A dive goes as deep as its screenshot stays sharp: deeper on a sharp one, short of soft on a small one")
+    func divesAsFarAsSharp() throws {
+        let canvas = CGSize(width: 1920, height: 1080)
+        let beat = AgentMakeReel.Plan.Beat(atMS: 4000, lengthMS: 4400)
+        let target = CGPoint(x: 1300, y: 460)
+        let usual = try #require(AgentMakeReel.dive(beat: beat, target: target, side: .right, canvas: canvas))
+        let eye = Projection3D(camera: nil, canvas: canvas).eyeDistance
+        // How much bigger the screen is seen at the dive's deepest.
+        func zoom(_ dive: ReelDive) -> Double {
+            (eye - AgentMakeReel.screenDepth) / (eye - AgentMakeReel.screenDepth - dive.depth)
+        }
+        // A retina panel with room to grow: the detail is brought in close
+        // enough to read (the judges of a page of small text, 2026-12-07:
+        // "push in close on one readable detail"), never past soft.
+        let sharp = try #require(AgentMakeReel.dive(beat: beat, target: target, side: .right, canvas: canvas, sharpZoom: 2.4))
+        #expect(sharp.depth > usual.depth)
+        #expect(zoom(sharp) >= 1.6 && zoom(sharp) <= AgentMakeReel.deepestDive + 0.01)
+        let roomy = try #require(AgentMakeReel.dive(beat: beat, target: target, side: .right, canvas: canvas, sharpZoom: 1.5))
+        #expect(zoom(roomy) <= 1.5 * ShotLayout.softestStretch + 0.01 && roomy.depth < sharp.depth)
+        // A screen already at its sharp size still moves, a little.
+        let soft = try #require(AgentMakeReel.dive(beat: beat, target: target, side: .right, canvas: canvas, sharpZoom: 0.8))
+        #expect(soft.depth > 0 && soft.depth < usual.depth)
+        // Deeper, it centres the detail more nearly, and still never sees
+        // past the canvas's edge.
+        #expect(sharp.x > usual.x)
+        for spot in [target, CGPoint(x: 1915, y: 1075), CGPoint(x: 0, y: 0)] {
+            let far = try #require(AgentMakeReel.dive(beat: beat, target: spot, side: .right, canvas: canvas, sharpZoom: 2.4))
+            #expect(AgentMakeReel.covers(canvas: canvas, depth: far.depth, x: far.x, y: far.y))
+        }
+    }
+
+    @Test("A dive waits until the beat's words have been on screen long enough to read")
+    func diveWaitsForTheWords() throws {
+        let canvas = CGSize(width: 1920, height: 1080)
+        let beat = AgentMakeReel.Plan.Beat(atMS: 10000, lengthMS: 5000)
+        // Nine words need 0.35 + 9 x 0.25 = 2.6 s by watch_video's own rule;
+        // the dive's fade at 2 s cut such lines short (2026-12-08).
+        let read = AgentMakeReel.readMS(headline: "Every pane, in order", line: "The banner keeps up as the work moves on")
+        #expect(read >= Int(VideoWatch.secondsToRead(words: 9) * 1000))
+        let dive = try #require(AgentMakeReel.dive(beat: beat, target: CGPoint(x: 1200, y: 500), side: .right,
+                                                   canvas: canvas, readMS: read))
+        #expect(dive.fromMS - 250 >= beat.atMS + read)
+        // Words too long to read and then dive: it holds instead.
+        #expect(AgentMakeReel.dive(beat: .init(atMS: 0, lengthMS: 3400), target: CGPoint(x: 1200, y: 500), side: .right,
+                                   canvas: canvas, readMS: read) == nil)
     }
 
     @Test("make_reel dives by default, holds with dive false, and never dives into a handover")

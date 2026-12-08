@@ -436,10 +436,31 @@ extension PhotonzDocument {
     }
 
     /// The cut nearest `ms` within `reachMS`, so a time read off read_document
-    /// (rounded to a millisecond) finds the cut it was read from.
+    /// (rounded to a millisecond) finds the cut it was read from. Where words
+    /// end on the same frame as two pictures meet, the cut between the
+    /// pictures: a transition asked for there is the shot changing, and on
+    /// the words' cut it brought the old line back over the new shot
+    /// (make_reel, 2026-12-08).
     public func agentCut(nearMS ms: Int, reachMS: Int = 60) -> DocumentCut? {
-        transitionCuts().filter { abs($0.atMS - ms) <= reachMS }
-            .min { abs($0.atMS - ms) < abs($1.atMS - ms) }
+        func words(_ id: UUID) -> Bool {
+            if case .text = layer(id: id)?.content { return true }
+            return false
+        }
+        func touchesWords(_ cut: DocumentCut) -> Bool {
+            switch cut.place {
+            case let .join(clip, _): words(clip)
+            case let .edit(outgoing, incoming): words(outgoing) || words(incoming)
+            }
+        }
+        let near = transitionCuts().filter { abs($0.atMS - ms) <= reachMS }
+        guard let nearest = near.map({ abs($0.atMS - ms) }).min() else { return nil }
+        // Same frame as the nearest (within one at 60 fps): pictures first.
+        let tied = near.filter { abs($0.atMS - ms) <= nearest + 17 }
+        return tied.min { a, b in
+            let (wa, wb) = (touchesWords(a), touchesWords(b))
+            if wa != wb { return !wa }
+            return abs(a.atMS - ms) < abs(b.atMS - ms)
+        }
     }
 
     /// The clip under `ms` on the highest picture track that has one, which is

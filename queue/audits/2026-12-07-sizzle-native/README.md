@@ -140,3 +140,86 @@ with the dive.
 
 Contact sheets: `ghoztty-make-reel-dive-sheet.png`,
 `photonz-make-reel-dive-sheet.png`.
+
+## Run 4 (2026-12-08): make_reel fixes what its own watch finds
+
+`make_reel` now watches the reel it made and answers the watch's `problems`,
+so an agent does not spend a call asking. Replaying the round 10 agents' own
+`make_reel` calls on the new build (same arguments, same screenshots) is the
+clean before and after, since a fresh agent's choices move every number:
+
+| Replay | Problems before | Problems after |
+| --- | ---: | ---: |
+| Ghoztty | 8 (two lines and the end card under 4.5:1, three lines cut short by the dive, off-beat words, the reveal) | 2 (off-beat words, a hit 0.12 s off) |
+| Photonz | 10 (four lines under 4.5:1, a line gone in 0.4 s, cuts and words off the beat, -16.6 LUFS, the hit and lift) | 2 (off-beat words, the lift) |
+
+What changed in the tool, each from a problem the watch named:
+
+- Words read over the backdrop: a beat's line is white like its headline and
+  both get a firm shadow (lines were 3.9 to 4.4:1 against 4.5); the end card
+  takes the Aurora theme's lighter subtitle and, when its watch still finds it
+  hard to read, its own background.
+- The dive waits until the words have had their reading time (watch_video's
+  own rule), and goes as deep as the screenshot stays sharp (a retina panel
+  shown at half its pixels now dives to about 2x instead of 1.3x); a close
+  beat never stretches a screenshot more than a quarter past its pixels, and
+  a small dialog is not given a close turn.
+- A beat that starts where the last beat's screen ends lands on that screen's
+  track. Before, the next screenshot could land after the last beat's line,
+  so a handover went between the line and the screen and flashed the old line
+  for two frames; a transition asked for where words and pictures both cut
+  now goes between the pictures.
+- The end card starts on the music's hit as heard (the preset's answered peak
+  is rounded to a bar), marked Reveal so the watch judges the sound there.
+- The music's fader is set to land the mix on -14 LUFS.
+- `list_titles` answers with no video open (every agent asked it first and
+  spent a second call on the refusal); the recipe names the music presets and
+  the tools to load in one search, and says which problems are worth a call.
+
+Fresh agents on the new build (one prompt each, no follow-ups):
+
+| Round | Brief | Calls (reel) | Input tokens | Minutes |
+| --- | --- | ---: | ---: | ---: |
+| 11 | Ghoztty | 19 | 0.69M | 1.7 |
+| 11 | Photonz | 43 | 2.41M | 3.6 |
+| 12 | Ghoztty | 31 | 1.37M | 3.1 |
+| 12 | Photonz | 22 | 1.09M | 2.5 |
+| 13 | Ghoztty | 32 | 1.39M | 4.1 |
+| 13 | Photonz | 28 | 1.54M | 2.9 |
+| 13 | Private brief | 34 | 1.63M | 3.6 |
+
+"Reel" calls leave out the person's own terminal banner hook, which every
+session on this Mac is asked to run (`Scripts/sizzle-cost-eval.sh` now
+reports both). Tokens stay under the 1.95M bar except the one 43-call run.
+
+Calls are worse than round 9, and the transcripts say why: agents spend 10
+to 14 calls on the sound. In rounds 12 and 13 every handover carries a
+transition sound (landed on main 2026-12-07), and the mix's headroom trim
+holds the WHOLE reel about 3 dB down for a 1.7 s whoosh, so the music's fader
+does nothing upward (reproduced: -18 LUFS at 0 dB and at +4 dB with the
+whoosh, -15.5 and -14 without it). The watch then says "too quiet" and no
+fader move fixes it; the round 13 Ghoztty agent ended at -23 LUFS and every
+judge named the quiet mix. Filed as
+`a-short-transition-sound-no-longer-turns-a-whole` (p1). The tense-epic
+preset also disagrees with the watch about its own tempo (120 against 96.5
+bpm), so every cut on it reads off the beat:
+`find-out-why-watch-video-hears-the-tense-epic-mu` (p2).
+
+Blind judge, round 13 against the same three HTML kit films, three sessions:
+
+| Brief | make_reel | HTML kit | Margin |
+| --- | --- | --- | ---: |
+| Ghoztty | 4.3 (5,3,5) | 4.0 (4,4,4) | +0.3 |
+| Photonz | 4.3 (5,4,4) | 4.0 (3,5,4) | +0.3 |
+| Private brief | 4.0 (5,4,3) | 5.3 (4,6,6) | -1.3 |
+
+Lower than round 9 (+1.7, +2.0, +0.3). The judges' notes: the quiet mix
+(Ghoztty, all three), the private brief's pages still reading as small cards
+of dense text over a "busy sunburst" (its agent chose Light Rays, which the
+recipe called calm; it no longer does), and content inside the screenshots
+(placeholder rows, a test pattern, a word with its own reflection that reads
+as doubled). The kit films are the same files every round, and the kit's own
+score moved from 3.3 to 5.3 between rounds 9 and 13 on the private brief.
+
+Contact sheets: `../2026-12-08-sizzle-native-ghoztty-sheet.png`,
+`../2026-12-08-sizzle-native-photonz-sheet.png`.
