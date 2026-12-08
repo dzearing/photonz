@@ -19,12 +19,15 @@ struct LightTransportPerfTests {
     @Test func aPreviewFrameAt1080pStaysInsideItsBudget() throws {
         let lt = try #require(LightTransport())
         let scene = LitStudio.spotScene()
-        var failed = false
+        var failed = false, why = ""
         let median = MachineSpeed.checkInterleaved("Real light preview, 1080p", baselineMS: 38,
                                                    yardstick: .pixelPush, rounds: 7) {
-            if lt.render(scene, size: Self.hd, quality: .preview) == nil { failed = true }
+            if lt.render(scene, size: Self.hd, quality: .preview) == nil {
+                failed = true
+                why = lt.lastFailure ?? "no reason given"
+            }
         }
-        #expect(!failed)
+        #expect(!failed, "a preview frame came back empty: \(why)")
         print(String(format: "[light] preview 1080p: median %.1f ms", median))
     }
 

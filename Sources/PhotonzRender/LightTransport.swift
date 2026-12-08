@@ -674,11 +674,53 @@ public final class LightTransport {
 
     // MARK: Render
 
+    /// Why the last render came back empty, or nil when it drew.
+    public private(set) var lastFailure: String?
+    /// Set by a command buffer that ended in error during this attempt.
+    private var droppedBuffer: String?
+    /// Tests only: this many command buffers are treated as dropped by the
+    /// graphics chip, the way a loaded machine's GPU times one out.
+    var dropNextCommandBuffers = 0
+
+    /// True when `cb` ended in error (or a test said to drop it), noting why.
+    private func dropped(_ cb: MTLCommandBuffer) -> Bool {
+        if dropNextCommandBuffers > 0 {
+            dropNextCommandBuffers -= 1
+            droppedBuffer = "the graphics chip dropped a command buffer (a test asked it to)"
+            return true
+        }
+        guard cb.status == .error else { return false }
+        droppedBuffer = "the graphics chip dropped a command buffer: "
+            + (cb.error.map { "\($0)" } ?? "no error given")
+        return true
+    }
+
     /// Renders `scene` at `size` pixels. `pictures` are the images solids
-    /// name for their front faces. Nil when the graphics chip cannot.
+    /// name for their front faces. Nil when the graphics chip cannot; then
+    /// `lastFailure` says why. A command buffer the chip drops (it times one
+    /// out when the machine is loaded) is tried once more before giving up.
     public func render(_ scene: LitScene, size: CGSize, quality: Quality = .preview,
                        pictures: [String: CGImage] = [:], meshes: [String: LitMesh] = [:],
                        depths: Bool = false) -> Frame? {
+        for attempt in 0..<2 {
+            droppedBuffer = nil
+            if let frame = renderOnce(scene, size: size, quality: quality, pictures: pictures,
+                                      meshes: meshes, depths: depths) {
+                lastFailure = nil
+                return frame
+            }
+            guard let why = droppedBuffer else {
+                lastFailure = "nothing drawn (the graphics chip could not make what the scene needs)"
+                return nil
+            }
+            lastFailure = attempt == 0 ? why : why + ", twice in a row"
+        }
+        return nil
+    }
+
+    private func renderOnce(_ scene: LitScene, size: CGSize, quality: Quality,
+                            pictures: [String: CGImage], meshes: [String: LitMesh],
+                            depths: Bool) -> Frame? {
         let started = CFAbsoluteTimeGetCurrent()
         let W = max(Int(size.width.rounded()), 8), H = max(Int(size.height.rounded()), 8)
         let bounds = Self.bounds(of: scene)
@@ -709,7 +751,7 @@ public final class LightTransport {
             world = meshWorld(for: meshSolids, cb: cb)
             cb.commit()
             cb.waitUntilCompleted()
-            if cb.status == .error { world = nil; lastMeshWorld = nil }
+            if dropped(cb) { lastMeshWorld = nil; return nil }
         }
         let trace = world == nil ? tracePipe : (meshPipes?.trace ?? tracePipe)
         let motesP = world == nil ? motesPipe : (meshPipes?.motes ?? motesPipe)
@@ -929,7 +971,7 @@ public final class LightTransport {
             }
             cb.commit()
             cb.waitUntilCompleted()
-            if cb.status == .error { return nil }
+            if dropped(cb) { return nil }
             gpuMS += (cb.gpuEndTime - cb.gpuStartTime) * 1000
         }
 
@@ -1083,7 +1125,7 @@ public final class LightTransport {
         }
         cb.commit()
         cb.waitUntilCompleted()
-        if cb.status == .error { return nil }
+        if dropped(cb) { return nil }
         gpuMS += (cb.gpuEndTime - cb.gpuStartTime) * 1000
 
         guard let image = Self.image(from: outTex, width: W, height: H) else { return nil }
