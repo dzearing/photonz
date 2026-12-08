@@ -67,8 +67,10 @@ enum LitFurnishedRoom {
         // A plank floor, laid away from the camera, joints staggered, every
         // board its own tone and polish.
         let tones = ["#8A6A4C", "#7C5D42", "#94735A", "#6F5239", "#86664A", "#7E6248"]
-        let boards = tones.map { material($0, roughness: 0.42, clearcoat: 0.35) }
-        let worn = tones.map { material($0, roughness: 0.62, clearcoat: 0.18) }
+        let env = ProcessInfo.processInfo.environment
+        let polish = Double(env["PHOTONZ_FLOOR_COAT"] ?? "") ?? 0.35
+        let boards = tones.map { material($0, roughness: 0.42 + (0.35 - polish) * 0.6, clearcoat: polish) }
+        let worn = tones.map { material($0, roughness: 0.62 + (0.35 - polish) * 0.4, clearcoat: polish * 0.5) }
         let plank = 0.15, gap = 0.004, near = 4.2, far = -3.55
         var x = -2.5
         while x < 5.4 {
@@ -246,6 +248,7 @@ enum LitFurnishedRoom {
                                      name: "Transom \(k)"))
         }
         scene.lights[0].intensity = n("PHOTONZ_SUN_I", 70)
+        scene.lights[0].size = n("PHOTONZ_SUN_SIZE", 1.2)
         scene.air.density = n("PHOTONZ_AIR", 0.35)
         scene.air.dust = n("PHOTONZ_DUST", 0.07)
         scene.backgroundIntensity = n("PHOTONZ_SKY", 3)
@@ -253,6 +256,9 @@ enum LitFurnishedRoom {
         scene.camera = LitCamera(position: Vec3(n("PHOTONZ_CAM_X", 2.1), n("PHOTONZ_CAM_Y", 1.3), n("PHOTONZ_CAM_Z", 1.0)),
                                  target: Vec3(n("PHOTONZ_TGT_X", 0.3), n("PHOTONZ_TGT_Y", 1.0), -2.9),
                                  fieldOfView: n("PHOTONZ_FOV", 50))
+        scene.lens.bloom = n("PHOTONZ_BLOOM", scene.lens.bloom)
+        scene.air.forwardScatter = n("PHOTONZ_G", scene.air.forwardScatter)
+        scene.air.wisps = n("PHOTONZ_WISPS", scene.air.wisps)
         scene.lens.vignette = 0.45
         scene.lens.grain = 0.35
         return scene

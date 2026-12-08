@@ -601,14 +601,35 @@ inline float3 marchAir(float3 o, float3 d, float tEnd, uint steps, float jitter,
     return sum * u.airColor.rgb;
 }
 
+/// How likely a sample on a light (`sampleLight`) is to come from direction
+/// `wi`, per unit of solid angle, from a point `dist` off; the sun's is not
+/// weighed (its disc is only ever met by mirrors).
+inline float lightPdf(constant Light &l, float3 wi, float dist) {
+    int kind = int(l.pos.w);
+    if (kind == 3) {
+        float area = 4 * l.extra.y * l.extra.y;
+        return dist * dist / (max(dot(l.dir.xyz, -wi), 1e-4) * max(area, 1e-6));
+    }
+    float r = max(l.dir.w, 0.005);
+    return dist * dist / (PI * r * r);
+}
+/// A light met by a bounce is weighed against the samples taken on it from
+/// the same surface (the power heuristic), so a glossy reflection of a big
+/// light is found by whichever way finds it better and never counted twice.
+inline float misWeight(float a, float b) { float a2 = a * a; return a2 / max(a2 + b * b, 1e-20); }
+
 /// Lights you can look straight at: a bulb's glowing ball, a spot's lens when
-/// you stand in its beam, a window light's face, the sun's disc.
-inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, constant Light *lights) {
+/// you stand in its beam, a window light's face, the sun's disc. `pdfB` is
+/// how likely the bounce that sent the ray was to go this way (below zero:
+/// the eye, a mirror or glass, which no sample on a light can stand in for).
+inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, constant Light *lights,
+                         float pdfB, bool sharp) {
     float3 sum = float3(0);
     for (uint li = 0; li < u.counts.y; li++) {
         constant Light &l = lights[li];
         int kind = int(l.pos.w);
         if (kind == 2) {
+            if (!sharp) continue;
             if (tEnd < u.background.w * 0.99) continue;
             float c = dot(d, -l.dir.xyz);
             float edge = cos(max(l.dir.w, 0.002));
@@ -622,7 +643,8 @@ inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, c
             if (t <= 0 || t > tEnd) continue;
             float3 q = o + d * t - l.pos.xyz;
             if (abs(dot(q, l.u.xyz)) > l.extra.y || abs(dot(q, l.v.xyz)) > l.extra.y) continue;
-            sum += min(l.color.rgb / (4 * l.extra.y * l.extra.y), float3(40));
+            float w = pdfB < 0 ? 1.0 : misWeight(pdfB, lightPdf(l, d, t));
+            sum += min(l.color.rgb / (4 * l.extra.y * l.extra.y), float3(40)) * w;
             continue;
         }
         float r = max(l.dir.w, 0.005);
@@ -633,7 +655,8 @@ inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, c
         float t = -b - sqrt(disc);
         if (t <= 0 || t > tEnd) continue;
         float face = kind == 0 ? smoothstep(l.color.w, l.extra.x, dot(-d, l.dir.xyz)) : 1.0;
-        sum += min(l.color.rgb / (PI * r * r) * 0.05, float3(80)) * face;
+        float w = pdfB < 0 ? 1.0 : misWeight(pdfB, lightPdf(l, d, length(oc)));
+        sum += min(l.color.rgb / (PI * r * r) * 0.05, float3(80)) * face * w;
     }
     return sum;
 }
@@ -680,6 +703,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         // inside it there is no haze.
         uint glassLeft = 12;
         bool inGlass = false, first = true;
+        float lastPdf = -1;
         for (uint bounce = 0; bounce <= u.quality.z; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
@@ -694,7 +718,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float3 haze = !inGlass && (bounce == 0 || sharp)
                 ? marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields MESH_ARGS)
                 : float3(0);
-            float3 add = haze + (sharp && !inGlass ? seenLights(o, d, tEnd, u, lights) : float3(0));
+            float3 add = haze + (!inGlass ? seenLights(o, d, tEnd, u, lights, lastPdf, sharp) : float3(0));
             if (bounce > 0) {
                 float m = max(add.r, max(add.g, add.b));
                 if (m > clampMax) { add *= clampMax / m; haze *= clampMax / m; }
@@ -766,6 +790,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 }
                 o = g.o;
                 d = g.d;
+                lastPdf = -1;
                 continue;
             }
             if (bounce == 0) {
@@ -773,6 +798,14 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (sIdx == 0) firstNormal = n;
             }
             if (glow > 0) { if (soft) Lb += T * m.base * glow; else L += T * m.base * glow; }
+            // How the next bounce picks its way: diffuse, glossy or the coat.
+            float a = m.rough * m.rough;
+            float wDiff = (1 - m.metal) * 0.7 * (1 - m.coat * 0.3);
+            float wSpec = mix(0.3, 1.0, m.metal) * (1.0 - 0.5 * m.rough * (1 - m.metal));
+            float wCoat = m.coat * 0.5;
+            float wSum = wDiff + wSpec + wCoat;
+            wDiff /= wSum; wSpec /= wSum; wCoat /= wSum;
+            bool bounces = bounce < u.quality.z;
             // Light from each light, from a sample on it, through the scene.
             float3 direct = float3(0);
             for (uint li = 0; li < u.counts.y; li++) {
@@ -781,9 +814,13 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // evenly over it from one sample to the next (a shifted
                 // low-discrepancy sequence), so a soft shadow's edge is a
                 // smooth ramp rather than speckle.
+                // Each pixel's sequence starts from a hashed offset: a
+                // gradient pattern there drew a cross-hatch in a glossy
+                // reflection of a big light.
                 float2 lr = bounce == 0
-                    ? fract(float2(ign(float2(gid)), ign(float2(gid.yx) + 31.7)) + float(sIdx + u.extra.y + li * 7u)
-                            * float2(0.7548776662, 0.5698402910))
+                    ? fract(float2(float(pcg(gid.x * 7919u + gid.y * 104729u + li * 31u)),
+                                   float(pcg(gid.y * 7919u + gid.x * 104729u + li * 31u + 17u))) * (1.0 / 4294967296.0)
+                            + float(sIdx + u.extra.y + li * 7u) * float2(0.7548776662, 0.5698402910))
                     : rnd2(rng);
                 LightSample ls = sampleLight(l, p, lr, far);
                 if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
@@ -792,19 +829,20 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
-                direct += ls.li * vis * brdf(n, v, ls.wi, m) * nl * exp(-u.air.x * toLight);
+                // Weighed against the next bounce finding the same light.
+                float wl = 1.0;
+                if (bounces && int(l.pos.w) != 2) {
+                    float pb = wDiff * nl / PI + wSpec * pdfGGX(n, v, ls.wi, a)
+                        + wCoat * pdfGGX(n, v, ls.wi, COAT_ROUGH * COAT_ROUGH);
+                    wl = misWeight(lightPdf(l, ls.wi, ls.dist), pb);
+                }
+                direct += ls.li * vis * brdf(n, v, ls.wi, m) * nl * exp(-u.air.x * toLight) * wl;
             }
             direct += u.airColor.w * m.base * (1 - m.metal);
             if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
             if (soft) Lb += T * direct; else L += T * direct;
             if (bounce == u.quality.z) break;
             // The next direction: a diffuse bounce, a glossy one, or the coat.
-            float a = m.rough * m.rough;
-            float wDiff = (1 - m.metal) * 0.7 * (1 - m.coat * 0.3);
-            float wSpec = mix(0.3, 1.0, m.metal) * (1.0 - 0.5 * m.rough * (1 - m.metal));
-            float wCoat = m.coat * 0.5;
-            float wSum = wDiff + wSpec + wCoat;
-            wDiff /= wSum; wSpec /= wSum; wCoat /= wSum;
             float pick = rnd(rng);
             float3 l;
             float2 r2 = rnd2(rng);
@@ -821,6 +859,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float pdf = wDiff * nl / PI + wSpec * pdfGGX(n, v, l, a) + wCoat * pdfGGX(n, v, l, COAT_ROUGH * COAT_ROUGH);
             if (pdf <= 1e-6) break;
             T *= brdf(n, v, l, m) * nl / pdf;
+            lastPdf = pdf;
             sharp = pick >= wDiff && (pick < wDiff + wSpec ? m.rough < 0.2 : true);
             // Once a path has gone through any diffuse or rough bounce, all
             // it gathers after is soft light and goes with the smoothed

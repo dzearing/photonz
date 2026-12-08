@@ -1,0 +1,27 @@
+{
+  "feature": "Real light: a window light's reflection without the square of specks",
+  "epic": "video-sizzle",
+  "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+  "summary": "With the Light's Kind set to Window, the canvas showed a square of bright specks where the set reflects the window. It is now a soft sheen. Bulb and Spot reflections get the same fix, and soft shadow edges lose a faint cross-hatch they had.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured by the real-light walk (real-light-walk, 8 real window captures) and a new test that counts specks on the canvas look.",
+  "switched": {},
+  "try": [
+    { "do": "Make a new 1920 by 1080 picture, fill it with a dark rectangle, and add two pale rectangles and some words." },
+    { "do": "Click an empty part of the canvas so the canvas is picked, and turn on Light in the panel." },
+    { "do": "Set the Light's Angle to 60." },
+    { "do": "Pick Window from the Light's Kind menu, and look at the top of the set above the cards.", "shot": "2026-12-08-real-light-window-after-sc.png" },
+    { "do": "Compare that patch with how it looked before.", "shot": "2026-12-08-real-light-window-specks-before.png" },
+    { "do": "And after the fix, at the same place and size.", "shot": "2026-12-08-real-light-window-specks-after.png" }
+  ],
+  "evaluate": [
+    "Does the window's reflection now read as a soft sheen on the set rather than grain?",
+    "Do the cards' soft shadow edges look smooth to you?",
+    "Is the fine grain still left in the reflection on the canvas small enough to ignore?"
+  ],
+  "rough": [
+    "Measured: specks per 1000 pixels on the canvas look under a Window light went from 6.4 to 0.7 (bar: under 1). Under a Spot, 0.44 to 0.24. Average brightness unchanged (129.5 to 129.4 of 255), so no light was lost.",
+    "The reflection still has a fine even grain on the canvas look at 12 samples; the finished export has more samples and is smooth.",
+    "The look bar is still NOT met. This claim tried the camera looking into the sun (beams scatter forward, panes blow out): blind judges scored it 4 to 6, never above the existing room's 6 (two rounds of three judges, photographs 9 to 10). They called the backlit air a milky fog. A sharper sun and less bloom kept the room at 5 to 6. The judges now mostly name the set (clean surfaces, no wear, no clutter, no people), not the light.",
+    "No mock covers this surface."
+  ]
+}
