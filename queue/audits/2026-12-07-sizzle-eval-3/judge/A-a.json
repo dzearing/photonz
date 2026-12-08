@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "5",
+  "B": "3",
+  "C": "6",
+  "D": "4",
+  "E": "7",
+  "F": "1",
+  "G": "2"
+ },
+ "scores": {
+  "1": {
+   "label": "F",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "tldraw is a free infinite canvas in the browser for quickly sketching boxes, arrows and labels.",
+   "best": [
+    "The extra cut at 4.3 s gets off the toolbar sooner, and the pointer travels along the tools with some purpose",
+    "Short punchy copy ('Say it in ink.', 'Make it pop.', 'Room for the next idea.') is closer to the reference card length"
+   ],
+   "worst": [
+    "At 45% 'Make it pop.': the colour panel is shown but nothing pops; every shape stays black outline",
+    "At 74% 'Room for the next idea': the 'infinite canvas' is shown as one small bounded slab with a stray line and an empty box; there is no pull-back to show scale",
+    "Around 70%: the whole canvas dims to grey with a pointer in the corner, a muddy move that looks like an error state"
+   ],
+   "average": 2.38,
+   "min": 1
+  },
+  "2": {
+   "label": "G",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": "n/a",
+    "Not a slideshow": 2
+   },
+   "message": "regex101 highlights regex matches in your text and explains each token in plain English, for free.",
+   "best": [
+    "At 45% 'Every token explained': the explanation tree for a real email regex is crisp and readable even muted, which is the tool's strongest feature",
+    "Opening: real coloured match highlights on order emails are strong enough to stop a developer scrolling"
+   ],
+   "worst": [
+    "At 15%: the large pointer sits right on top of the highlighted emails it is meant to show off, and the pattern is never typed, so 'light up live' is not shown",
+    "At 74% 'No match? Debug it.': a 'No matches' panel appears with no pattern or test string, right after the same regex matched, so it is confusing and nothing gets debugged",
+    "The end card stacks the wordmark in the top third of a vertical frame and leaves the bottom half empty; on a muted loop it reads as dead air"
+   ],
+   "average": 2.42,
+   "min": 1
+  },
+  "3": {
+   "label": "B",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Song Maker is a free grid in Chrome Music Lab where children click squares to make a melody and a beat, then press play to hear it.",
+   "best": [
+    "Frame at 74% 'Press play. Hear it.': the full rebuilt grid tilted in space, with the playhead column lit and bokeh behind, reads well on a big screen",
+    "Clean rebuilt UI throughout: big coloured note blocks and blue beat triangles are simple and legible for teachers"
+   ],
+   "worst": [
+    "'Click to make a melody': the pointer from the empty grid never clicks; the next cut shows notes already placed, so the one thing that sells the tool, a click making a sound, is missing",
+    "'Pick sounds and speed': three near-identical holds of a flat control strip with nothing changing, a screenshot plus a caption",
+    "Gap after 'Add a beat': an empty beat strip with no caption drifts across the frame, dead time in a 30 s film"
+   ],
+   "average": 2.62,
+   "min": 1
+  },
+  "4": {
+   "label": "D",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 2,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 1
+   },
+   "message": "Photopea is a free photo editor in the browser that opens PSD, Figma and Sketch files and has layers and history.",
+   "best": [
+    "Opening 'Pro editing. Zero dollars.': the right hook for students who cannot pay, with the Photopea start screen and a pointer on New Project",
+    "'Opens what class sends': the strip of file types (.PSD .AI .FIG .sketch RAW) answers the student's real question in one glance"
+   ],
+   "worst": [
+    "At 74% 'Type stays editable': there is no type on the canvas at all, just an empty dark document and a white rectangle, so the claim is contradicted",
+    "'Real vector shapes': a white and a black rectangle on a grey canvas is the only work shown in a photo editor's ad; no photo is ever edited",
+    "One hard cut in 60 s, long holds on dark grey Photoshop-style panels, and a 'Layers. Full history.' panel cropped off-frame: slow, dim and unlikely to hold a viewer on pre-roll"
+   ],
+   "average": 2,
+   "min": 1
+  },
+  "5": {
+   "label": "A",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Mermaid Live Editor turns a few lines of plain text into a flowchart, and one more line adds a branch.",
+   "best": [
+    "7.4 s 'Edit text, not boxes': the tilted strip of three branches pushes in until 'iPhone' and 'Car' fill the frame, the one shot where the camera has a purpose",
+    "Opening code card: real, readable syntax-coloured Mermaid on a tilted card is enough for a developer audience to get the idea at once"
+   ],
+   "worst": [
+    "0 to 3.5 s: a plain system arrow wanders across the code under the subtitle 'No mouse required', which contradicts it, and no line is ever typed, so the text-to-diagram link is never shown happening",
+    "3.5 s cut: the finished diagram appears whole on a hard cut, so 'Rendered live as you type' is a claim, not something we watch",
+    "End card from 10.8 s: about 4 s of a 15 s film, over a quarter of it, sits on a wordmark in front of a generic aurora with no props and no light on the cards"
+   ],
+   "average": 2.31,
+   "min": 1
+  },
+  "6": {
+   "label": "C",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 1
+   },
+   "message": "Photonz is a Mac app with a lot of panels for measuring, labelling, keyframing, camera, music and captions.",
+   "best": [
+    "'Measure every point': a redline with a '121 pt' chip over a real settings panel is a concrete, quickly read use",
+    "'Recordings, cut fast': a tilted multitrack timeline with coloured clips is the one shot that hints at video editing"
+   ],
+   "worst": [
+    "At 45% 'A pointer that presses': the pointer shows up with the editor's own selection handles, '60 x 81' size chip and dotted motion path, so the film shows its own working UI and the claim is broken on screen",
+    "The whole 60 s alternates a headline with an inspector panel (Camera, Light, Time, Captions, Audio): forms full of numbers on a feature list, with no screenshot or recording ever edited from start to finish",
+    "Type: three-line headlines in a bold sans at about 8% of frame height, each with a paragraph-long subline, nine cards in a row, far more words than the references"
+   ],
+   "average": 2,
+   "min": 1
+  },
+  "7": {
+   "label": "E",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "tldraw is a free whiteboard in the browser where you draw boxes, arrows and hand-lettered labels.",
+   "best": [
+    "'Words with a hand-drawn feel': the 'Sketch the idea' label in tldraw's hand font, with selection handles, shows the product's character",
+    "'Boxes, arrows, flow': a box, an arrow and a circle on a tilted canvas read instantly"
+   ],
+   "worst": [
+    "At 45% 'Color it in, one click': the style panel is shown but nothing is ever coloured, and no shape changes",
+    "At 74% 'Your next idea, sketched': the payoff board is a box, a circle, one label, a stray diagonal line and an empty box, which looks unfinished, not like a team's plan",
+    "Around 70%: a smeared, half-rendered transition frame with a floating pointer and a blank white slab, which reads as a glitch"
+   ],
+   "average": 2.23,
+   "min": 1
+  }
+ }
+}

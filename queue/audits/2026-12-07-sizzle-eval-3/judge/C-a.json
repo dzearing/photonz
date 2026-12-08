@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "1",
+  "B": "4",
+  "C": "7",
+  "D": "2",
+  "E": "6",
+  "F": "5",
+  "G": "3"
+ },
+ "scores": {
+  "1": {
+   "label": "A",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 2,
+    "Not a slideshow": 3
+   },
+   "message": "tldraw is a free whiteboard in the browser where you can quickly sketch a box, an arrow, a circle and a label before a meeting.",
+   "best": [
+    "0-4 s: a blank canvas with the real toolbar, tilted on a warm sweep, a calm and honest hook that says free and nothing to install",
+    "8-14 s: the same sketch carries on from shot to shot, so the film reads as one board growing rather than separate cards"
+   ],
+   "worst": [
+    "15%: the headline wipe 'Boxes and arrows, fast' is caught half-masked with its last word cut off, and nothing new is drawn while it plays",
+    "45%: the card is pushed so far in that it runs off the right edge, and the selected line is cut off at the frame instead of being framed",
+    "74-100%: about 7 s of a static end card and a tagline with no URL, and the 'infinite canvas' beat only adds one small box, so the scale is never shown and product teams never see anyone else on the board"
+   ],
+   "average": 2.15,
+   "min": 1
+  },
+  "2": {
+   "label": "D",
+   "scores": {
+    "Pointer": "n/a",
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": "n/a",
+    "Spring timing": 3,
+    "Set": 1,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": "n/a",
+    "Not a slideshow": 3
+   },
+   "message": "regex101 is a free regex tester that explains every token of your pattern in plain English, highlights matches live and lists every captured group with its position.",
+   "best": [
+    "0-3 s: 'No match. Again.' over a red-flagged pattern is a pain every developer knows, and it works muted in a feed",
+    "74-100%: the Match Information table, large and legible, makes the payoff obvious on a phone"
+   ],
+   "worst": [
+    "45%: the token explanation panel bleeds off both sides, so lines start mid-word and it looks cropped rather than composed",
+    "74%: the headline is caught as 'Everv', a half-drawn word frozen in the middle of the frame",
+    "7.4 s: the fix is never shown: the pattern just gets swapped for a shorter one, so the 'no match' to '3 matches' turn doesn't land"
+   ],
+   "average": 2.2,
+   "min": 1
+  },
+  "3": {
+   "label": "G",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Song Maker is a free browser grid where pupils place coloured squares for a melody, add a beat along the bottom and press play to hear it together.",
+   "best": [
+    "10-17 s: notes appear on the tilted grid in colour by pitch, and 'Colour is the tune' explains the idea a teacher needs in one look",
+    "74%: the playhead column sweeps the tune with the play control and instrument buttons visible, which is the moment the class hears its song"
+   ],
+   "worst": [
+    "0-5 s: the blank grid and pointer hold for three sheet frames with nothing placed, a slow hook on a big screen",
+    "45%: the beat row is a thin strip floating on bokeh with no tune above it, so the link between melody and rhythm is lost",
+    "74%: the grid is pushed hard left and cropped at the top, so it is cut by the frame rather than composed, and the press of play is never shown"
+   ],
+   "average": 2.77,
+   "min": 2
+  },
+  "4": {
+   "label": "B",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 1,
+    "Spring timing": 2,
+    "Set": 1,
+    "Clean UI": 2,
+    "Pacing": 1,
+    "Type": 2,
+    "Sound": 2,
+    "Not a slideshow": 2
+   },
+   "message": "Photopea is a free browser editor that opens PSD and other class files and has Photoshop-style tools, layers and text.",
+   "best": [
+    "15%: the row of file icons (.PSD, .AI, .FIG, RAW) is the one shot a student instantly understands: it opens what your class sends",
+    "95%: a clean end card, 'Free at photopea.com. No install, no card.', is the right promise for this audience"
+   ],
+   "worst": [
+    "45-74%: for a photo editor, about 30 s shows only a white and a black rectangle on a grey canvas, with no photo ever edited",
+    "45%: the headline 'Real layers' is caught mid-wipe, cut in half, over a window that is cropped off the bottom of the frame",
+    "26-55 s: tiny, illegible toolbars tilted on flat black with no light or set, held far too long for a 60 s pre-roll that has to win the skip button"
+   ],
+   "average": 1.62,
+   "min": 1
+  },
+  "5": {
+   "label": "F",
+   "scores": {
+    "Pointer": "n/a",
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": "n/a",
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 2,
+    "Not a slideshow": 3
+   },
+   "message": "Mermaid Live Editor turns six lines of flowchart text into a live diagram, from Christmas to Car.",
+   "best": [
+    "4.4-10.3 s: code on one shot, the rendered flowchart on the next, a clear text-to-diagram story for a developer room in under 10 s",
+    "10.3-15 s: the monospaced title typing on with a cursor fits the product and sets up a talk"
+   ],
+   "worst": [
+    "15%: the code pane is a soft, upscaled capture with visible blur, and it doesn't look crisp on a conference screen",
+    "4-10 s: the diagram never draws as you type: it is shown already finished, so 'drawn as you type' is only a caption",
+    "74%: the title card is caught as 'Mermaid L', and the end card takes about a third of a 15 s film"
+   ],
+   "average": 2.18,
+   "min": 1
+  },
+  "6": {
+   "label": "E",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 2,
+    "Not a slideshow": 3
+   },
+   "message": "Photonz is a Mac app that lets you measure, annotate and animate screenshots with a pointer, a camera and a light, and cut whole videos on a multi-track timeline.",
+   "best": [
+    "15%: the redline reading '121 pt' on a real settings panel is a concrete, specific claim a screenshot maker cares about",
+    "95%: the glowing 'Photonz' wordmark with a short tagline is a calm, well-held end card"
+   ],
+   "worst": [
+    "45%: 'A camera and a light' shows a plain white rectangle inside its own editor, with no perspective or shadow visible on the shot, so the film tells you about a feature it does not show",
+    "74%: 'Fifty tracks, still calm' is caught mid-wipe with the second half sliced off, over a timeline of tiny, unreadable clips",
+    "35-45 s: 'Music made on this Mac' over a two-track timeline is off-message for a screenshot editor and holds too long"
+   ],
+   "average": 2.31,
+   "min": 2
+  },
+  "7": {
+   "label": "C",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 2,
+    "Not a slideshow": 3
+   },
+   "message": "tldraw is a free whiteboard in your browser where you drag out shapes, connect them with arrows, label them in a hand-drawn style and restyle everything at once, at tldraw.com.",
+   "best": [
+    "74%: the style panel appears beside the selected sketch, so you see real colour and size controls, a feature and not just a caption",
+    "95%: the end card gives a newcomer what they need: free, in the browser, and the URL"
+   ],
+   "worst": [
+    "15%: the headline wipe is caught half-masked with 'fast' sliced off at the baseline",
+    "74%: the selection box and the board run off the bottom and right edges, so the restyle has no clean frame and the colour change is barely visible",
+    "whole film: one sparse four-shape sketch for 30 s, with no infinite-canvas pull-back and no teammates, so it doesn't show why a product team would choose it"
+   ],
+   "average": 2.23,
+   "min": 1
+  }
+ }
+}

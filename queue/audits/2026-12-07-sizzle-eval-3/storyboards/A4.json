@@ -1,0 +1,45 @@
+{
+ "idea": "(not written by the builder; read from its make_reel call)",
+ "beats": [
+  {
+   "seconds": null,
+   "shows": "Pro editing. Zero dollars.",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Opens what class sends",
+   "handover": "zoomThrough",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Any size, one click",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Real vector shapes",
+   "handover": "lightSweep",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Type stays editable",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Layers. Full history.",
+   "handover": "cut",
+   "side": "auto"
+  }
+ ],
+ "endCard": {
+  "text": "Photopea",
+  "subtitle": "Free at photopea.com. No download, no card."
+ }
+}

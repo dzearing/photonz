@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "5",
+  "B": "1",
+  "C": "2",
+  "D": "3",
+  "E": "4",
+  "F": "7",
+  "G": "6"
+ },
+ "scores": {
+  "1": {
+   "label": "B",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 2,
+    "Not a slideshow": 2
+   },
+   "message": "tldraw is a free whiteboard in your browser where you can draw boxes and arrows, add labels and move things around.",
+   "best": [
+    "0-4 s: the empty canvas with the pointer waiting fits 'already open' and makes it simple to try",
+    "28 s end card: the wordmark on a perspective grid with 'Free, infinite, and already open' is calm and on message"
+   ],
+   "worst": [
+    "22 s 'There's always more room': the infinite canvas is promised, but no pull-back or pan ever shows the space",
+    "8-20 s: the same sparse board (one box, one circle, a stray line) sits under each caption, so it reads as a captioned slide sequence",
+    "After 3 s the pointer disappears, so drawing, typing and selecting happen with no hand doing them"
+   ],
+   "average": 2.15,
+   "min": 1
+  },
+  "2": {
+   "label": "C",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 2,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": "n/a",
+    "Spring timing": 2,
+    "Set": 1,
+    "Clean UI": 2,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": "n/a",
+    "Not a slideshow": 1
+   },
+   "message": "regex101 is a free browser tool that highlights your regex matches, explains each token in plain English and lists every captured group.",
+   "best": [
+    "4-8 s 'Regex, in plain English': the explanation tree is large and legible, the strongest proof for a developer scrolling past",
+    "0-4 s: big bold headline over the live-highlighted email matches makes a readable, thumb-stopping first frame"
+   ],
+   "worst": [
+    "11-15 s 'No match? See why.': it shows a failing pattern but never shows the why, so the payoff line is empty",
+    "Throughout: soft, upscaled screenshots cropped at the right edge ('3 matche'), sitting flat on black",
+    "Four headline-plus-screenshot cards with no pointer, no typing and no change of camera: a slideshow"
+   ],
+   "average": 1.73,
+   "min": 1
+  },
+  "3": {
+   "label": "D",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 4,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Song Maker is a free grid in any browser where you click squares to make a tune, add a beat below, and press play for the whole class to hear.",
+   "best": [
+    "0-5 s: the glass pointer with a soft shadow over the empty grid, with drifting bokeh behind, is the closest of these films to a rendered shot",
+    "11-17 s 'Add a beat below': the camera tips into the grid as the triangles land, clear enough for teachers on a big screen"
+   ],
+   "worst": [
+    "17-25 s 'The whole class hears it': playback is squeezed into a narrow, cut-off portrait strip, so the moment the song plays is the smallest picture in the film",
+    "5-11 s: notes appear between frames, with no visible click landing or note lighting up",
+    "The melody is a few scattered blocks, too thin to feel like a song a child would be proud of"
+   ],
+   "average": 2.92,
+   "min": 2
+  },
+  "4": {
+   "label": "E",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 2,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 1
+   },
+   "message": "Photopea is a free editor in the browser that opens PSD, AI and Figma files and has templates and social sizes, with no download or sign-up.",
+   "best": [
+    "8-15 s file-format strip: the PSD/AI/FIG/sketch icons tell a student at a glance that the files they get sent will open",
+    "57 s end card: 'Free at photopea.com. No download, no sign-up.' is the right closing promise for students with no money"
+   ],
+   "worst": [
+    "34-55 s: a photo editor ad never edits a photo; 'Real layers' and 'Type, shapes' show a black square on a white canvas",
+    "45 s: the 'Type, shapes, brushes' title is caught mid-wipe as broken fragments and dashes",
+    "Throughout: dim, cropped real screenshots on a generic green-ray backdrop, one caption per panel, with no pointer doing anything"
+   ],
+   "average": 1.85,
+   "min": 1
+  },
+  "5": {
+   "label": "A",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": "n/a",
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "You write six short lines of text and Mermaid Live Editor turns them into a flowchart.",
+   "best": [
+    "4.4 s cut to the flowchart: the text-to-diagram payoff is clear and easy to read from the back of a room",
+    "0-4 s code panel: syntax colours are sharp and the tilted slab gives some depth"
+   ],
+   "worst": [
+    "10.3-15 s end card: almost a third of a 15 s film goes to typing out the wordmark, and the cursor floats far to the right of the letters",
+    "4.4 s: the diagram arrives already finished in a hard cut, so the 'laid out live' moment that sells the tool is never shown",
+    "Throughout: the generic green light-ray backdrop and the tiny pointer have nothing to do with diagrams or text"
+   ],
+   "average": 2.33,
+   "min": 1
+  },
+  "6": {
+   "label": "G",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 1
+   },
+   "message": "Photonz is a Mac app with redline measuring, animated pointers, a camera and light and a multi-track timeline for finishing screenshots and recordings.",
+   "best": [
+    "5-10 s 'Measured to the point': the large motion-blurred pointer lands on a 121 pt redline, and that one beat shows what the tool does",
+    "60 s end card: 'Screenshots and recordings, finished on your Mac.' tells a Mac screenshot-maker exactly who this is for"
+   ],
+   "worst": [
+    "24-30 s 'Lit like a set': it shows a settings panel of numbers rather than a lit shot, describing the effect without showing it",
+    "15-22 s 'A pointer that presses': a tiny card on a dark canvas, too small and dim to see any press",
+    "The whole film is a run of feature cards (headline, panel, next), with no before-and-after of one screenshot being finished"
+   ],
+   "average": 2.38,
+   "min": 1
+  },
+  "7": {
+   "label": "F",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 1,
+    "Clean UI": 2,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 2,
+    "Not a slideshow": 2
+   },
+   "message": "tldraw lets you sketch a flow with hand-drawn boxes, arrows and labels in a free browser tab with no account.",
+   "best": [
+    "7-12 s 'Typed, yet hand-drawn': the push-in on the handwritten 'Sketch the idea' label is a real product detail, shot large",
+    "26 s end card: the serif wordmark and italic 'Every sketch starts as a blank tab' feel crafted"
+   ],
+   "worst": [
+    "23 s 'It started blank': the toolbar is upscaled until soft and is cropped off the left edge of the frame",
+    "Throughout: the canvas floats in a black void with no light or set, so a whiteboard reads as cold",
+    "The rewind conceit ('Now rewind it') never pays off: we never see the canvas empty out or go back to blank, only cards about a finished sketch"
+   ],
+   "average": 1.92,
+   "min": 1
+  }
+ }
+}

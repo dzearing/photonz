@@ -1,0 +1,27 @@
+{
+ "idea": "(not written by the builder; read from its make_reel call)",
+ "beats": [
+  {
+   "seconds": null,
+   "shows": "Write a few lines",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Get a real diagram",
+   "handover": "zoomThrough",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Edit text, not boxes",
+   "handover": "cut",
+   "side": "auto"
+  }
+ ],
+ "endCard": {
+  "text": "Mermaid Live Editor",
+  "subtitle": "Diagrams from text. mermaid.live"
+ }
+}

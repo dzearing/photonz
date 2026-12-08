@@ -1,0 +1,40 @@
+{
+  "who": "Developers in a conference hall, on the big screen, sound on, opening a five minute lightning talk. Plays once, then the speaker starts talking.",
+  "oneThing": "A diagram in Mermaid is a few lines of text: write it like code, and the picture draws itself.",
+  "idea": "Text in, picture out: six plain lines of code turn into a finished flowchart, then the same syntax opens onto every other kind of diagram. Turned down: (a) 'whiteboard pain answered' - needs a before shot we don't have; (b) a tour of the toolbar (Share, Save, History) - features, not the point, and too much for 15 s.",
+  "beats": [
+    {
+      "shows": "The Code pane: flowchart TD and its six lines",
+      "side": "close",
+      "seconds": 3.5,
+      "words": { "headline": "Six lines of text", "line": "flowchart TD, plain enough to diff" },
+      "handover": "none (opening)",
+      "why": "Starts where a developer is comfortable: code."
+    },
+    {
+      "shows": "The rendered flowchart: Christmas, Go shopping, Let me think, Laptop / iPhone / Car",
+      "side": "right",
+      "seconds": 4.5,
+      "words": { "headline": "Become this diagram", "line": "Rendered live as you type" },
+      "handover": "zoomThrough - we go through the text into what it draws",
+      "why": "The payoff: the same content, now a picture. Gets the most time."
+    },
+    {
+      "shows": "Sample Diagrams panel: 22 diagram kinds",
+      "side": "left",
+      "seconds": 3,
+      "words": { "headline": "22 kinds, one syntax", "line": "Sequence, Gantt, ER, C4, Git and more" },
+      "handover": "whipPan - the story moves sideways from one diagram to all of them",
+      "why": "Widens it from one flowchart to whatever the talk is about."
+    }
+  ],
+  "opening": "Straight onto the code, no logo first: the room reads text before it reads brand.",
+  "ending": "End card 'Mermaid Live Editor' / 'Diagrams as code, at mermaid.live' in the Command Line style, landing on the music's hit as the speaker steps in.",
+  "look": {
+    "backdrop": "Grid Horizon - precise and technical, for builders",
+    "music": "Electronic (122 bpm) - modern, driving, not cheesy; builds to the end card",
+    "textColor": "white on the dark grid",
+    "why": "A developer audience: engineered rather than glossy, with enough energy to open a talk."
+  },
+  "notes": "Screenshot-1 has an upsell modal over everything, so it is not used. Screenshots 2-4 all carry a select-all highlight from the capture; screenshot-2 is used and the highlight is a known blemish of the source."
+}

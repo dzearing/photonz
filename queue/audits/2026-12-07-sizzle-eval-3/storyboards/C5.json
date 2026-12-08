@@ -1,0 +1,26 @@
+{
+  "who": "A room of developers at a conference, on the big screen with sound on, in the first 15 seconds of a five-minute lightning talk. It plays once and ends; the speaker talks next.",
+  "oneThing": "In Mermaid Live Editor, a few lines of plain text are the diagram, so diagrams can live in the repo like code.",
+  "idea": "Text becomes picture: the same flowchart seen first as six lines of code, then as the drawing they render. Turned down: a tour of the 25 sample diagram types (the samples panel capture has a select-all highlight on every label, and a list of types is a slideshow, not a claim); the 'Do more with this diagram' upsell dialog (it is about other products, not this one).",
+  "beats": [
+    {
+      "shows": "screenshot-2: the Code pane, lines 1-6 'flowchart TD ... C -->|Three| F[fa:fa-car Car]', line numbers cropped off",
+      "side": "close",
+      "seconds": 4.5,
+      "words": { "headline": "Six lines of text", "line": "flowchart TD, typed in the Code pane" },
+      "handover": "none (first beat; the code is already moving on frame 1)",
+      "why": "Sets up the input: something every developer already writes, plain text."
+    },
+    {
+      "shows": "screenshot-3: the rendered flowchart, Christmas to Go shopping to Let me think to Laptop / iPhone / Car",
+      "side": "left",
+      "seconds": 6,
+      "words": { "headline": "One live diagram", "line": "Christmas to Car, drawn as you type" },
+      "handover": "cut on the action: the code ends, its result lands on the hard cut",
+      "why": "The payoff: the same nodes from beat 1 drawn, proving text is the diagram."
+    }
+  ],
+  "opening": "Close on the Mermaid code itself, already drifting, with the music's open.",
+  "ending": "Command Line title card 'Mermaid Live Editor' / 'Diagrams from plain text' on the music's hit, handing the room to the speaker.",
+  "look": "Plain lit studio set (backdrop none) so the white UI and black diagram are the subject; Electronic preset at 122 bpm, a clean tech pulse that builds to the end card for a conference room; white words on the dark set; end card in Command Line style because the audience lives in terminals."
+}

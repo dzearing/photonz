@@ -1,0 +1,39 @@
+{
+ "idea": "(not written by the builder; read from its make_reel call)",
+ "beats": [
+  {
+   "seconds": null,
+   "shows": "Start with a grid",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Click to make a melody",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Add a beat",
+   "handover": "lightSweep",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Pick sounds and speed",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Press play. Hear it.",
+   "handover": "zoomThrough",
+   "side": "auto"
+  }
+ ],
+ "endCard": {
+  "text": "Song Maker",
+  "subtitle": "Free in Chrome Music Lab. Let's make music!"
+ }
+}

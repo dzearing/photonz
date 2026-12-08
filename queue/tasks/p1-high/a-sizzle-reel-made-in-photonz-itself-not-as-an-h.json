@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-07T22:21:45.229Z",
+  "updated": "2026-12-08T00:56:49.638Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -124,6 +124,10 @@
     {
       "t": "2026-12-07T22:21:45.228Z",
       "note": "Slice 3 landed (4c4f1c451): beats vary their layout by themselves (close beats) and dive in on their detail once the words are read. Fresh agents on three briefs: 19-23 calls, 0.74M-1.12M tokens (kit 40-57 calls, 3.9M-5.7M); blind judge over the kit +1.7, +2.0, +0.3. Not yet: the private brief a point over the kit, calls at 20 on every brief, retiring the kit. Next steps in the log."
+    },
+    {
+      "t": "2026-12-08T00:56:49.637Z",
+      "note": "From the sizzle skill's third eval (queue/audits/2026-12-07-sizzle-eval-3/README.md, 28 make_reel reels by fresh agents on 7 briefs, two blind judges a round): the lowest craft lines every round are what make_reel lays from a still, not the agent's choices: button press 1.1-1.5, light 1.5-2.1, materials 1.5-2.0, depth of field 1.4-2.1 (0-5, nine-ingredient rubric). The judges' worst moments are claims a still cannot show (tldraw 'Restyle the lot' with no colour change; Photopea's beats over one blank canvas; Mermaid's diagram already drawn). That is this task's 'second moment in each beat (a press that changes the screen)'; also seen: a close beat pushes a screenshot past its sharp size and crops panels off the frame edge (Mermaid code card soft and upscaled, regex explanation cut both sides), and headlines caught half-revealed at sampled frames. With make_reel's defaults six of seven agents took Aurora, all seven the default sides and end style: the recipe now has the agent choose them (reel-from-screenshots.md)."
     }
   ],
   "started": "2026-12-07T20:38:13.792Z",

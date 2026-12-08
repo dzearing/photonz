@@ -1,0 +1,16 @@
+{
+  "who": "Mac users who take screenshots and screen recordings every day, on the Photonz App Store page; sound on; plays once and ends.",
+  "oneThing": "Photonz is the one Mac app that takes a raw capture all the way to a finished, measured, scored film.",
+  "idea": "One day's captures carried through: a plain screenshot gets measured, a recording gets a pointer, camera, light and music, and ends as a full multi-track edit. Turned down: a feature checklist (no thread, every beat equal) and a before/after split screen (only proves stills, never reaches video).",
+  "beats": [
+    {"shows": "screenshot-5: the raw General settings screenshot", "side": "center", "seconds": 6, "words": ["A screenshot, as taken", "You make dozens of these a day."], "handover": "none (opening)", "why": "Starts where the viewer already is."},
+    {"shows": "screenshot-3: the same settings card with a 121 pt redline on Copy to clipboard", "side": "close", "seconds": 9, "words": ["Measured to the point", "Redlines read straight off the pixels."], "handover": "plain cut: same screen, now measured, reads as before/after", "why": "First proof it is more than a viewer."},
+    {"shows": "screenshot-4: recording canvas with the glass pointer and its keyed path", "side": "right", "seconds": 9, "words": ["A pointer that presses", "Glass pointer flies in and clicks on cue."], "handover": "whipPan: the story moves sideways from stills to recordings", "why": "Recordings get the same care."},
+    {"shows": "screenshot-6: Camera and Light inspector", "side": "left", "seconds": 9, "words": ["Camera and light, in depth", "Push in, swing the light, cast real shadows."], "handover": "pushInDepth: a deeper level, into 3D", "why": "The premium look, without a motion app."},
+    {"shows": "screenshot-2: timeline with Music, take 1 on the Audio track", "side": "center", "seconds": 8, "words": ["A score made on your Mac", "Original music, cut to your edit's length."], "handover": "plain cut", "why": "Sound on: the film the viewer is hearing is the feature."},
+    {"shows": "screenshot-1: the 50-track Reference Edit timeline", "side": "center", "seconds": 10, "words": ["Fifty tracks, still smooth", "Titles, B-roll and keys on one timeline."], "handover": "zoomThrough: out of the one clip into the whole edit", "why": "Scale: it holds up on big work too."}
+  ],
+  "opening": "A plain settings screenshot, the thing every viewer made today.",
+  "ending": "End card: Photonz, 'From capture to finished, on your Mac.' on the music's biggest hit.",
+  "look": {"backdrop": "Grid Horizon: precise and technical, for people who measure pixels", "music": "Energetic preset (128 bpm, 60 s native, builds to the end)", "textColor": "white on the dark set", "endStyle": "Gradient Glow"}
+}

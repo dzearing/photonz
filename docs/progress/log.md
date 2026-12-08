@@ -24286,3 +24286,10 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Under a real light a camera move's smear is the frame's (`SceneCamera.frameSmear`), applied once to the traced frame rather than baked into each piece.
 - Tests: `LitStageCameraTests`, `RealLightLensTests`, `RealLightLensExportTests` (a real MP4: wall 30.8 to 2.8, card 2.0 to 40.7), focus speed budgets in `LightTransportPerfTests`. Walk `real-light-focus-walk`. Reel on the Reels page; audit `queue/audits/2026-12-07-real-light-lens.json`.
 - Next: a piece's own motion blur under real light is still baked into its card; true per-piece velocity would need the tracer.
+
+## 2026-12-07 — the sizzle skill's third held-out eval: the one-call path made one film
+
+- Reproduced: with the skill as shipped, seven fresh agents (five products never seen, Photonz, and one brief twice) all went straight to `make_reel` on its defaults: six on Aurora, the same screen turns and end card, the example handovers, a muted loop with music and an end card, and the second take the same film (variety 1.00 / 0.98 / 1.00).
+- `recipes/reel-from-screenshots.md` now starts from a written storyboard and chooses every `make_reel` setting from it (sides, backdrop by tone, music or none, end or none, handovers from what the screens share); three more rounds: every agent writes the plan, openings and end cards differ (0.44, 0.70), a second take that reads the first differs (0.33 / 0.17 / 0.04).
+- The craft score did not move (blind judge 2.15 to 2.63 against 3.5, inside the judges' spread): press, light, materials and depth are what `make_reel` lays from a still. Folded into the make_reel task; this task waits on it. Skill trimmed back under its 80 KB budget. Audit `queue/audits/2026-12-07-sizzle-reel-skill.json`, tables `queue/audits/2026-12-07-sizzle-eval-3/README.md`.
+- Three full test runs each failed one different render speed budget, each green alone (logged on the crisp-tile flake task).

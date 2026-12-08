@@ -1,0 +1,17 @@
+{
+  "who": "Students who can't pay for design software, seeing a 60 s YouTube pre-roll with the sound on. It plays once and ends. The skip button shows at 5 s, so the price has to land before then.",
+  "oneThing": "Photopea is a real photo editor, free in the browser, and it opens the files and does the work my classes ask for.",
+  "idea": "Answering a doubt: 'free' usually means a toy. Each beat shows one more thing the paid tools do (opens their files, has the presets, has layers, type and brushes) until the doubt is gone. Turned down: (a) a single task carried from a blank page to a finished poster, because the screenshots only show one rectangle and never a finished piece; (b) a price comparison against named paid apps, because that needs other brands' prices and logos that aren't in the material.",
+  "adsNote": "The column to the right of x = 0.833 in every screenshot holds third-party ads. Every focus box ends left of x = 0.82, so no ad is ever in frame.",
+  "beats": [
+    {"shows": "screenshot-1: the Photopea logo with New Project / Open From Computer / Templates / Generate", "side": "center", "seconds": 7, "words": {"headline": "Costs $0. Runs in a tab.", "line": "Photopea is a full photo editor in your browser"}, "handover": "none", "why": "Price and name inside the first 5 s, before the skip button"},
+    {"shows": "screenshot-1: the row of file formats, PSD AI XD FIG sketch PDF RAW ANY", "side": "center", "seconds": 9, "words": {"headline": "Opens the files class sends", "line": "PSD, AI, XD, Figma, Sketch, PDF and RAW"}, "handover": "plain cut: same page, the camera continues down it", "why": "Answers the first doubt: will it open my files"},
+    {"shows": "screenshot-2: the New Project dialog, preset grid and size panel", "side": "close", "seconds": 11, "words": {"headline": "Every size, already set", "line": "YouTube thumbnails, posts, print, ready to start"}, "handover": "pushInDepth: we go into the app, a level deeper", "why": "It's made for the real work students are given"},
+    {"shows": "screenshot-3: toolbar and canvas with a shape being drawn", "side": "close", "seconds": 10, "words": {"headline": "Real layers, real shapes", "line": "The pro tools, in the places you'd expect"}, "handover": "plain cut on the Create press: the dialog's result", "why": "Proves it's a real editor"},
+    {"shows": "screenshot-4: the same canvas, Text tool picked, font options on the bar", "side": "close", "seconds": 9, "words": {"headline": "Type with real fonts", "line": "Size, weight, alignment and warp"}, "handover": "plain cut: same focus, a different tool pressed", "why": "Breadth: type"},
+    {"shows": "screenshot-5: the Layers and History panels while painting", "side": "right", "seconds": 9, "words": {"headline": "Paint on its own layer", "line": "Brushes with opacity, flow and smoothing"}, "handover": "plain cut: the brush pressed, then the panel it paints into", "why": "Breadth: painting, and history to step back"}
+  ],
+  "opening": "The price, $0, inside the first second, over the Photopea name.",
+  "ending": "End card 'Photopea' with 'Free at photopea.com. No install, no card.', 5 s, on the music's final hit.",
+  "look": "Liquid Gradient backdrop (calm, so the screens lead), the Energetic preset at 128 bpm, 60 s with its own lift and end (a young audience, sound on), white words on the dark set."
+}

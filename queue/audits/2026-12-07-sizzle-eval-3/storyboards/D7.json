@@ -1,0 +1,19 @@
+{
+  "who": "Product people (PMs, designers, engineers) landing on tldraw's homepage for the first time; plays at the top with sound on, plays once and ends on the name.",
+  "oneThing": "A finished-looking sketch in tldraw came from a blank browser tab with nothing to set up, so the next idea should start there.",
+  "idea": "Rewind: open on the finished sketch and peel it back layer by layer (note, shapes) to the empty canvas it came from, so the last thing seen before the name is the blank page waiting for them. Turned down: (a) take one's build-up from blank to diagram, told forwards - the same film with new words; (b) a 'which tool would you open?' quiz against other tools - needs screenshots of other products we do not have and makes the film about them.",
+  "beats": [
+    {"shows": "the whole finished sketch: box, arrow, oval, 'Sketch the idea' note, a line, a second box (shot 5)", "side": "center", "seconds": 6.5,
+     "words": ["A flow, sketched", "Boxes, an arrow, a note. Now rewind it."], "handover": "none", "why": "shows the payoff first so the rest reads as how little it took"},
+    {"shows": "close on the first box and its hand-lettered note 'Sketch the idea' (shot 3)", "side": "close", "seconds": 5,
+     "words": ["Typed, yet hand-drawn", "Labels read like a whiteboard, not a spec."], "handover": "camera continues: the pull-in on the finished sketch carries on into the note", "why": "the hand-drawn feel that makes rough ideas welcome"},
+    {"shows": "box, arrow and oval with no words yet (shot 2)", "side": "center", "seconds": 5.5,
+     "words": ["Shapes before words", "A box, an arrow, an oval: the flow comes first."], "handover": "dissolve: the one device, time running backwards as the note fades off", "why": "the core verb: sketch a flow in three strokes"},
+    {"shows": "the empty canvas's toolbar, pointer pressing the rectangle tool (shot 1)", "side": "center", "seconds": 6,
+     "words": ["It started blank", "Free in the browser. No account, nothing to install."], "handover": "cut on the action: the shapes vanish and the pointer is already on the rectangle tool that drew them", "why": "removes the cost of trying it, last thing before the name"},
+    {"end": "tldraw / Every sketch starts as a blank tab.", "seconds": 7}
+  ],
+  "opening": "Cold open on the finished diagram, already drawn, as if someone left it on the whiteboard.",
+  "ending": "The blank toolbar gives way to the name in an editorial serif on a plain studio set as the music peaks.",
+  "look": "No moving backdrop: a plain dark lit studio so the white canvases and hand-drawn shapes are the only drawing on screen (take one used the Architectural Sketch paper). White text #FFFFFF on the dark set (dark ink did not read there); the end card turns to warm paper, the blank page arriving. Electronic preset at 122 bpm: brighter and more modern than take one's Fun, still light for a curious product audience. End card in Editorial Serif."
+}

@@ -1,0 +1,15 @@
+{
+  "who": "Product people (PMs, designers, engineers) landing on the tldraw homepage who have never tried it. Plays at the top of the page with sound on, once, 30 s, ending on the name.",
+  "oneThing": "tldraw turns a blank browser tab into a readable sketch in seconds, free, so my next idea should start there.",
+  "idea": "One sketch grows across the film: blank page, then a flow, then words, then restyled, then room for more. Every beat adds to the same drawing, so the viewer watches an idea take shape. Turned down: a feature tour of the toolbar (reads like a manual, no feeling of making), and a team-collaboration story (the screenshots show no collaborators, so it would be a claim without proof).",
+  "beats": [
+    {"shows": "screenshot-1: the empty canvas and the bottom toolbar", "side": "center", "seconds": 4, "words": {"headline": "A blank page, already open", "line": "No install. No account. Just a browser tab."}, "handover": "none (opening)", "why": "Removes the first doubt: it costs nothing to start."},
+    {"shows": "screenshot-2: box, arrow, ellipse", "side": "right", "seconds": 5.5, "words": {"headline": "Box, arrow, outcome", "line": "A flow takes three strokes."}, "handover": "plain cut, the same canvas continuing", "why": "First proof of speed: a real diagram appears."},
+    {"shows": "screenshot-3: the hand-lettered 'Sketch the idea' under the box", "side": "close", "seconds": 6, "words": {"headline": "Words that look drawn", "line": "Type a label and it reads like a whiteboard."}, "handover": "plain cut", "why": "The hero detail: the hand-drawn feel that makes it inviting, not a diagram tool."},
+    {"shows": "screenshot-4: the style panel beside the selected sketch", "side": "left", "seconds": 5, "words": {"headline": "Restyle all of it at once", "line": "Pick a colour, size or font for the whole selection."}, "handover": "zoomThrough into the style panel", "why": "Sketch rough, tidy later: low commitment."},
+    {"shows": "screenshot-5: the sketch with a new box below, more canvas around", "side": "center", "seconds": 4, "words": {"headline": "Room for what comes next", "line": "An infinite canvas, free."}, "handover": "whipPan, the story moves sideways onto more canvas", "why": "Leaves the viewer with space for their own idea."}
+  ],
+  "opening": "Blank canvas, quiet first bar, the headline lands on the first downbeat.",
+  "ending": "End card 'tldraw' with 'Free in your browser at tldraw.com' on the music's final hit.",
+  "look": {"backdrop": "Architectural Sketch: pencil-and-grid feel matches tldraw's hand-drawn character and reads as 'for builders' to product teams.", "music": "Fun preset, 118 bpm, light and playful, builds to the end card.", "textColor": "#1D1D1D dark on the light sketch backdrop, like tldraw's own ink."}
+}

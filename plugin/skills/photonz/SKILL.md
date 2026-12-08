@@ -121,7 +121,7 @@ the file before the first call of that kind of work**; this page is only the map
 
 | Asked for | Read first |
 | --- | --- |
-| A sizzle, demo or feature reel of an app from its screenshots | `recipes/reel-from-screenshots.md` (short: the whole build is `make_reel`) |
+| A sizzle, demo or feature reel of an app from its screenshots | `recipes/reel-from-screenshots.md` (short: a written plan, then `make_reel` built from it) |
 | Any other reel or launch film; recordings in a reel; anything with a camera, light, 3D pieces or music cut to the beat | `recipes/reels.md` |
 | Base components, a UI kit, controls in their states, a website's design system | `recipes/design-systems.md` |
 | A photo, a painting, an icon or drawing as SVG, an animated SVG | `recipes/pictures.md` |

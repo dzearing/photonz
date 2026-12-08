@@ -1,0 +1,42 @@
+{
+  "who": "Developers thumbing a social feed (4:5, 1080x1350). Plays muted, autoplays, loops forever. Words on screen carry everything.",
+  "oneThing": "When a regex doesn't match, paste it into regex101: it explains every token and shows exactly what matches.",
+  "idea": "A doubt answered: 'No match' -> read what each token really means -> 3 matches, every group accounted for. The last beat (a working match list) loops back into the next 'No match', the everyday cycle of writing regex. Turned down: a feature tour of the sidebar (reads as a menu, not a story); the empty editor turning into a filled one (the empty screen is a blank slab and proves nothing).",
+  "beats": [
+    {
+      "shows": "screenshot-3: the regex bar with the long date+email pattern, the 'No match' counter and the unhighlighted test lines",
+      "side": "center",
+      "seconds": 3.4,
+      "words": { "headline": "No match. Again.", "line": "#(\\d{4}).*?… looked right to you" },
+      "handover": "none (loop lands here from the match list)",
+      "why": "The pain every dev scrolling knows; the hook in the first second."
+    },
+    {
+      "shows": "screenshot-3: Explanation panel, each group and token spelled out in English",
+      "side": "right",
+      "seconds": 4.0,
+      "words": { "headline": "Every token, explained", "line": "Groups, quantifiers and literals in plain English" },
+      "handover": "cut on the action: pointer presses the regex, the explanation it produces follows",
+      "why": "The product's unique thing: it tells you what your pattern actually says."
+    },
+    {
+      "shows": "screenshot-2: same regex bar + test string framing as beat 1, now '3 matches' and every email underlined",
+      "side": "center",
+      "seconds": 3.6,
+      "words": { "headline": "3 matches. Live.", "line": "Highlights update as you type" },
+      "handover": "match: identical focus box to beat 1, plain cut, so only the result changes",
+      "why": "The payoff, shown as a before/after on the same frame."
+    },
+    {
+      "shows": "screenshot-2: Match Information list, Match 1-3 with Group 1/2 and their indexes",
+      "side": "right",
+      "seconds": 4.0,
+      "words": { "headline": "Every group, indexed", "line": "regex101.com · free, in 9 flavors" },
+      "handover": "cut on the action: pointer presses a highlighted email, its match row follows",
+      "why": "Proof of depth plus the name and where to go, since a looping film has no end card."
+    }
+  ],
+  "opening": "Straight into the red 'No match' — no logo, no intro, the scroll-stopper is the familiar failure.",
+  "ending": "No end card: the match list cuts back to 'No match' on loop. The product name rides as a small persistent tag the whole time so any frame identifies it.",
+  "look": "Backdrop none (plain lit studio) so the code reads; music none (muted reel); white text on the dark set, regex101 blue #4A90E2 as the one accent on the name tag."
+}

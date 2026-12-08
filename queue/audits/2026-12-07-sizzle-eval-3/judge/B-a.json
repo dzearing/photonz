@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "6",
+  "B": "7",
+  "C": "3",
+  "D": "4",
+  "E": "2",
+  "F": "1",
+  "G": "5"
+ },
+ "scores": {
+  "1": {
+   "label": "F",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "tldraw is a free whiteboard in your browser where you quickly sketch boxes, arrows and friendly hand-drawn labels and restyle them together.",
+   "best": [
+    "Hook: a large, crisp, tilted toolbar with the pointer moving across the tools shows it is a drawing tool from the first frame",
+    "45% 'Words in your hand': the hand-lettered label in its selection box sells the friendly feel"
+   ],
+   "worst": [
+    "74% 'Room for one more': the headline fades out behind the canvas, and the promised endless canvas is never shown with a pull-back",
+    "Restyle panel at about 55 to 70%: the style panel drifts alone with no caption and no sketch changing colour, so 'restyle the lot' is never shown",
+    "End card holds about 7 s of a 30 s film, and the shapes appear rather than being drawn"
+   ],
+   "average": 2.69,
+   "min": 1
+  },
+  "2": {
+   "label": "E",
+   "scores": {
+    "Pointer": "n/a",
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": "n/a",
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": "n/a",
+    "Not a slideshow": 3
+   },
+   "message": "regex101 explains a regex token by token, highlights matches as you type and lists every capture group, free at regex101.com.",
+   "best": [
+    "15% 'No match. Again. 290 steps, zero results.': a pain every developer knows, in big type that reads with the sound off in a feed",
+    "45% '3 matches. Lit up.': the real, sharp highlighted emails are the payoff and are legible at phone size"
+   ],
+   "worst": [
+    "95%: the Match Information panel overflows the frame edge on a bare background, so the loop restarts on a cropped, unfinished frame",
+    "Middle wipe: the transition into '3 matches' smears half-drawn text and a ghosted panel",
+    "Set: the generic synthwave grid and sun add nothing to regex and give the UI no depth of field or lit edges"
+   ],
+   "average": 2.7,
+   "min": 1
+  },
+  "3": {
+   "label": "C",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Song Maker is a free grid in the browser where you click squares to place notes, add drums along the bottom and press play to hear your song.",
+   "best": [
+    "74% 'Press play. It's a song.': the playhead column sweeps across the real coloured notes and drum triangles, which is the whole idea in one shot",
+    "Hook to build: an empty grid, then notes, then a beat teaches the tool in the order a teacher would teach it"
+   ],
+   "worst": [
+    "End card: the bokeh 'Song Maker' card holds for about 7.5 s of 30 s, a quarter of the film, which drags on a big screen",
+    "Play button: the film never shows the big play button being pressed, so 'press play' is only stated",
+    "15% hook: the pointer is a heavily blurred blob on an empty, washed-out grid for almost 5 s, which is weak for a room of teachers"
+   ],
+   "average": 2.69,
+   "min": 1
+  },
+  "4": {
+   "label": "D",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photopea is a free browser photo editor that opens PSD, AI, XD, Figma and other class files and has a Photoshop-style toolbox, but I never saw it edit a picture.",
+   "best": [
+    "15% open: the logo slab with the pointer over 'New Project', close and tilted, reads as polished and immediately says what it is",
+    "'Opens what class sends': a row of file-type icons speaks straight to a student's real problem"
+   ],
+   "worst": [
+    "74% 'Type for Friday's poster': the canvas holds only a white and a black rectangle, and no type, brush or photo ever appears, so the claims are words over an empty editor",
+    "From about 28 s to 52 s, near-identical tilted views of the same blank canvas repeat under four different headlines, which plays like a slideshow",
+    "45% presets panel: the panel itself is soft and grey on bokeh, so it looks out of focus rather than shot with depth"
+   ],
+   "average": 2.38,
+   "min": 2
+  },
+  "5": {
+   "label": "G",
+   "scores": {
+    "Pointer": "n/a",
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": "n/a",
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Mermaid Live Editor turns six lines of flowchart text into a rendered diagram and supports 22 diagram types with one syntax, at mermaid.live.",
+   "best": [
+    "15% to 45%: six readable lines of code, then the diagram they make, is the product in two shots and right for a developer audience",
+    "End card: a monospace type-on 'Mermaid Live Editor' with 'Diagrams as code' suits a developer talk"
+   ],
+   "worst": [
+    "74%: after the hard cut at 10.8 s the screen holds the bare synthwave background with no product and no text, which is dead air in 15 s",
+    "Code and diagram are shown as separate cards, so 'rendered live as you type' is never seen happening",
+    "The '22 kinds' panel enters as a heavy smear and is too small and dense to read from a conference hall"
+   ],
+   "average": 2.45,
+   "min": 1
+  },
+  "6": {
+   "label": "A",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac app with a pointer, camera and light controls and a multi-track timeline, but I never saw anyone take a screenshot or a recording and finish it.",
+   "best": [
+    "15% 'Measured to the point': a sharp, tilted settings card with a 121 pt redline and a large pointer shows one real capability clearly",
+    "74% 'Fifty tracks, still smooth': the tilted timeline with coloured clips and keyframes gives a sense of scale"
+   ],
+   "worst": [
+    "Whole film: a generic synthwave grid and sun has nothing to do with Mac screenshots, and there is no depth of field, no sheen and no slab thickness, so it never looks rendered",
+    "45% 'Camera and light, in depth': the film shows an inspector full of numbers instead of what camera and light do to a capture, so it is a screenshot with words",
+    "Pacing: 60 s with only two hard cuts, two-line headlines with sublines on every card, and a long stretch of timeline with no new idea between about 45 and 55 s"
+   ],
+   "average": 2.15,
+   "min": 1
+  },
+  "7": {
+   "label": "B",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "tldraw is a free whiteboard in the browser where you sketch boxes and arrows, add hand-drawn labels and restyle everything at once.",
+   "best": [
+    "45% 'Words that look drawn': the blue serif accent and the selected hand-lettered label make the product's character obvious",
+    "Set: the warm paper tone and perspective grid suit a sketching tool, and the canvas floats with a soft, believable shadow"
+   ],
+   "worst": [
+    "74% 'Room for what comes next': the film claims an infinite canvas but adds a stray line and a box instead of pulling back to show scale",
+    "The shapes appear already drawn: no stroke is shown being drawn, so 'a flow takes three strokes' is never shown",
+    "End card from about 75% to 100%: about 7 s of a static wordmark is a quarter of a 30 s homepage film, and its subline is faint while it fades in"
+   ],
+   "average": 2.69,
+   "min": 1
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "who": "Developers scrolling a social feed on a phone. Muted, autoplay, loops forever. Every idea must land through on-screen words and the screenshots alone.",
+  "oneThing": "regex101 shows you what your regex matches, explains it token by token, and helps when it doesn't match - free, in the browser.",
+  "idea": "A regex you can finally read: the familiar wall of symbols turns into highlighted matches, plain-English explanation and named captures, and the loop's last beat (no match) cuts straight back to the first (matches lit up), so the repeat itself is the before/after.",
+  "rejected": [
+    "Feature tour of the sidebar (Substitution, Unit Tests, Code Generator): a list, not a story, and the captures only show menu names, not content.",
+    "Open on the empty editor (screenshot 1): an empty pane reads as nothing in the first second of a feed, where the hook must be."
+  ],
+  "beats": [
+    {"shows": "Regex bar with (\\w[\\w.+]*)@(\\w+\\.\\w+) and the test string with three emails highlighted, '3 matches' badge (screenshot-2)", "side": "center", "seconds": 4, "words": {"headline": "Every match, lit up", "line": "Your pattern and test text, highlighted live."}, "handover": "none (on loop: the cut from beat 4 lands on the same framing, failure to success)", "why": "The hook: colour on code, instantly recognisable to a developer."},
+    {"shows": "Explanation tree: Group 1, character class, literals in plain English (screenshot-2)", "side": "center", "seconds": 4, "words": {"headline": "Regex, in plain English", "line": "Every token, group and quantifier explained."}, "handover": "plain cut on the same screenshot: the eye moves from the pattern to what it means", "why": "The reason to open regex101 instead of guessing."},
+    {"shows": "Match Information: Match 1-3 with Group 1 / Group 2 positions and values (screenshot-2)", "side": "center", "seconds": 3, "words": {"headline": "Every group, captured", "line": "Positions and values for each capture."}, "handover": "plain cut, same screenshot, next panel down", "why": "Proves the explanation is precise, not decorative."},
+    {"shows": "A longer pattern with 'No match' badge, same framing as beat 1 (screenshot-3)", "side": "center", "seconds": 4, "words": {"headline": "No match? See why.", "line": "regex101.com - free regex tester and debugger"}, "handover": "plain cut", "why": "The pain every dev knows; ends on the name and URL, and loops into beat 1 as the fix."}
+  ],
+  "opening": "Straight onto colour-highlighted matches, no logo intro: the feed gives one second.",
+  "ending": "No end card (it repeats); the last beat carries the name and URL and cuts back to the matches.",
+  "look": {"backdrop": "none (plain lit studio) so the code is the subject", "music": "none - plays muted", "textColor": "white, large, on the dark set", "format": "1080x1920 vertical for a phone feed"}
+}

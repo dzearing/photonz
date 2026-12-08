@@ -1,0 +1,37 @@
+{
+  "way": "asis",
+  "seconds": 209,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 33,
+  "refusedCalls": 1,
+  "calls": {
+    "Read": 5,
+    "set_layer": 5,
+    "Bash": 3,
+    "ToolSearch": 3,
+    "watch_video": 3,
+    "make_reel": 2,
+    "list_music_presets": 1,
+    "list_titles": 1,
+    "Write": 1,
+    "contact_sheet": 1,
+    "set_camera": 1,
+    "undo": 1,
+    "set_transition": 1,
+    "read_document": 1,
+    "video_frame": 1,
+    "export": 1,
+    "Edit": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1465011,
+    "output": 11747
+  },
+  "costUSD": 1.191359,
+  "turns": 39,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "arrow, oval: the flow comes first.\" |\n| 17–23 s | The empty canvas's toolbar, with the pointer pressing the rectangle tool | **It started blank**: \"Free in the browser. No account, nothing to install.\" |\n| 23–30 s | End card in a serif type on warm paper, on the music's peak | **tldraw**: \"Every sketch starts as a blank tab.\" |\n\n**Look:** a plain dark studio set instead of the drawn-paper backdrop, white text, and the Electronic music at 122 bpm instead of Fun.\n\n**Fixes after watching it:**\n- **Text colour:** dark ink didn't show on the dark set, so I rebuilt the reel with white text.\n- **Close-up:** the first version cropped the note out of the close-up, so I moved it onto the note.\n- **Dissolve:** it flickered, so I lengthened it to 0.8 s.\n- **Short line:** the line on the shapes shot was on screen too briefly to read, so I shortened it.\n- **End-card line:** it was too faint, so I darkened it. Its contrast went from 3.5:1 to 10.6:1.\n\nThe last check found no flicker, blank frames or clipped sound. Two small timing misses are left: the music's hit comes 0.12 s before the end card, and the end-card line comes in 0.07 s ahead of the beat. Both are a few frames, and I left them alone."
+}

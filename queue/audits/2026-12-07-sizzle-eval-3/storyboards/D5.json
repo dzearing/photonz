@@ -1,0 +1,26 @@
+{
+  "who": "Developers in a conference hall, big screen, sound on; plays once as the cold open of a five minute lightning talk, then the speaker takes over.",
+  "oneThing": "A diagram can be six lines of text: Mermaid Live Editor draws it as you type.",
+  "idea": "Text in, picture out: the same six lines are shown first as code, then as the flowchart they become. Turned down: a tour of the 24 sample diagram types (a list of buttons, reads as a menu not a promise, and the captures carry stray selection highlights there); the 'Do more with this diagram' upsell dialog (it is marketing for other products and pulls the talk off topic).",
+  "beats": [
+    {
+      "shows": "screenshot-2: the Code panel with the six-line flowchart TD source",
+      "side": "left",
+      "seconds": 4.5,
+      "words": { "headline": "Six lines of text", "line": "flowchart TD, a few arrows, nothing to drag" },
+      "handover": "none",
+      "why": "Sets up the input: plain, diffable text a developer already knows how to write."
+    },
+    {
+      "shows": "screenshot-3: the rendered flowchart, Christmas to Let me think to Laptop, iPhone, Car",
+      "side": "right",
+      "seconds": 6,
+      "words": { "headline": "Mermaid draws the rest", "line": "Boxes, a decision, three branches, laid out live" },
+      "handover": "cut on the action: the code leaves on the left, its diagram lands on the right, a plain cut on the downbeat; a slow push-in on the diagram carries the payoff",
+      "why": "The payoff: the text became a real diagram with no layout work."
+    }
+  ],
+  "opening": "Cold open straight on the code, no logo first: the room reads the six lines before anything else.",
+  "ending": "End card 'Mermaid Live Editor' with 'Diagrams from text. mermaid.live' in the Command Line title style, the music's final hit landing as the speaker steps in.",
+  "look": "Light Rays backdrop (calm, lets the light screenshots be the subject) with white words; Electronic preset at 122 bpm for a developer stage opener with energy but no drama; Command Line end card for a developer audience."
+}

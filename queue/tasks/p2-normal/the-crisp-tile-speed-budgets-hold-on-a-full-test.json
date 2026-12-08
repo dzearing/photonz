@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T20:48:30.316Z",
-  "updated": "2026-12-07T15:58:46.622Z",
+  "updated": "2026-12-08T01:21:27.056Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Three sightings, all on full runs, none reproducible alone: real-light task log (400% at 58.5 ms, budget 36); 2026-12-06 depth-of-field runner, run 1: crispTileWhileZoomedInMeetsBudget 400% at 78.4 ms (budget 36), min fine, reruns alone 7.0 to 8.1 ms x3; run 2: crispTileOnARedlinedCaptureMeetsBudget 54.9 ms median, min 2.4, max 127.3 (budget 28); run 3 passed at 5.3 ms. The documents have no camera or turn in space. Median of 10 with a max 50x the min reads like a stall inside the sample window; RenderPerfTests.swift ~270-350. Measure with: Scripts/test.sh (full) and grep \"crisp tile.*budget\".",
@@ -33,6 +33,18 @@
     {
       "t": "2026-12-07T15:58:46.621Z",
       "note": "2026-12-07, trim task runner, two more full-run sightings on code that touches no renderer: run 1 crispTileWhileZoomedInMeetsBudget 800% at 79.4 ms (budget 36), alone 8.2 ms; run 2 compositesAFrameOfVideoWithinBudget at 137.1 ms (budget 53), alone 13.8 ms (Scripts/test.sh --filter RenderPerfTests, exit 0). So it is not only the crisp tile: any RenderPerfTests budget can spike once in the stopwatch phase."
+    },
+    {
+      "t": "2026-12-07T23:00:48.107Z",
+      "note": "Seen again 2026-12-07 ~15:00 on a full local Scripts/test.sh (stopwatch stage): RenderPerfTests.crispTileWhileZoomedInMeetsBudget recorded an issue at RenderPerfTests.swift:302 after 0.968 s; the run just before it on the same tree (no Swift change, only node scripts and docs) was green."
+    },
+    {
+      "t": "2026-12-08T00:13:26.984Z",
+      "note": "Seen again 2026-12-07 ~16:10 on a full Scripts/test.sh run (depth-of-field-and-motion-blur-on-a-scene-lit-by): crispTileWhileZoomedInMeetsBudget failed at RenderPerfTests.swift:301 in the stopwatch phase; the same suite alone passed straight after (PHOTONZ_TEST_ONE_RUN=1 --filter RenderPerfTests)."
+    },
+    {
+      "t": "2026-12-08T01:21:27.055Z",
+      "note": "2026-12-07 ~17:00, sizzle skill runner (change: skill markdown and a node script only): three full Scripts/test.sh runs in a row each failed ONE different RenderPerfTests budget in the stopwatch stage, every other suite green: crispTileOnARedlinedCaptureMeetsBudget (RenderPerfTests.swift:347), compositesAFrameOfVideoWithinBudget 67.4 ms vs 53 (:146), renders12MPDocumentWithAGroupOfFiveWithinBudget (:190). PHOTONZ_TEST_ONE_RUN=1 Scripts/test.sh --filter RenderPerfTests passed 8 of 8 straight after. Three of three red today means every commit now meets it: worth more than p2."
     }
   ]
 }

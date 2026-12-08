@@ -1,0 +1,31 @@
+{
+  "way": "asis",
+  "seconds": 214,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 22,
+  "refusedCalls": 0,
+  "calls": {
+    "Read": 5,
+    "Bash": 3,
+    "watch_video": 3,
+    "ToolSearch": 2,
+    "set_transition": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "read_document": 1,
+    "set_layer": 1,
+    "contact_sheet": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1132160,
+    "output": 6375
+  },
+  "costUSD": 1.0478399999999999,
+  "turns": 28,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "your browser. | End card |\n\nEach feature is a cropped piece of your screenshots shown at an angle in 3D, with a pointer pressing the control being described. Most beats then zoom in on it. The background is a calm dark-blue moving gradient, and the music is the upbeat \"Fun\" ready-made track.\n\n**Fixes after playback checks:**\n- The zoom transition into the last feature beat flickered, so I replaced it with a 0.4 s fade.\n- The caption on the boxes-and-arrows beat was too long to read in time, so I shortened it.\n- I re-checked the frames and they look right: text is readable against the background, nothing goes blank, and the music ends cleanly.\n\n**Known flaws I left:**\n- The four cuts between beats land about a tenth of a second before the musical beat. Fixing that means moving every beat's picture, text, pointer and camera timing, and that could put the motion out of sync. Most viewers won't notice.\n- The music's loudest moment comes a little before the tldraw end card, rather than hitting exactly when the logo appears.\n- The screenshots only show simple shapes on a blank canvas, so the board never looks busy or collaborative. Screenshots of a real team board would make it stronger."
+}

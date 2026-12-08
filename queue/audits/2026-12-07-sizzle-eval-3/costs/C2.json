@@ -1,0 +1,31 @@
+{
+  "way": "asis",
+  "seconds": 153,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 22,
+  "refusedCalls": 0,
+  "calls": {
+    "Read": 4,
+    "Bash": 3,
+    "make_reel": 3,
+    "contact_sheet": 3,
+    "ToolSearch": 2,
+    "Write": 1,
+    "video_frame": 1,
+    "add_text": 1,
+    "watch_video": 1,
+    "set_layer": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1367933,
+    "output": 10249
+  },
+  "costUSD": 1.0705432000000001,
+  "turns": 27,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": " what the product is.\n- **Plain dark background, no music,** so the code stays readable.\n- **Crops:** every beat uses a crop of one panel full of real content. I dropped the empty starting screen, and two of the four screenshots were identical.\n\n**Checks:** the video review reported no problems: no blank frames or stutters, and every line stays up long enough to read with strong contrast. I fixed two things I saw along the way:\n- My first layout put the words beside the screenshots. In a 4:5 frame the headlines broke mid-word and the screenshots came out tiny, so I rebuilt it with everything centred and tighter crops.\n- The name tag started at the bottom and ran under the Match Information panel, so I moved it to the top.\n\n**Still imperfect:**\n- The name tag slides off the top for a moment near the end of each beat, when the camera pushes in. It's back at the start of every beat, so I left it.\n- On the \"No match\" and \"3 matches\" beats I cropped tighter to make the code bigger. That cut out the app's own \"No match\" and \"3 matches\" counters, so the headlines say it instead.\n\nI also saved the plan as `reel.storyboard.json` and the editable project as `reel.photonz` in the same folder."
+}

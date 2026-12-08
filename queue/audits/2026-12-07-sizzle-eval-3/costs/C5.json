@@ -1,0 +1,32 @@
+{
+  "way": "asis",
+  "seconds": 127,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 22,
+  "refusedCalls": 0,
+  "calls": {
+    "Bash": 4,
+    "video_frame": 4,
+    "Read": 3,
+    "watch_video": 2,
+    "ToolSearch": 1,
+    "list_music_presets": 1,
+    "list_titles": 1,
+    "Write": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "set_layer": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 982568,
+    "output": 6350
+  },
+  "costUSD": 0.8043956,
+  "turns": 26,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "ont | **Mermaid Live Editor** / Diagrams from plain text |\n\n**Choices I made:**\n- **Look:** a plain dark set, so the white app screens are the only bright thing in the room.\n- **Music:** the app's ready-made \"Electronic\" track (122 bpm). It builds up to the end card, and the last note dies away just before 15s so you can start talking.\n- **Screenshots left out:** screenshot 1 is mostly a sales pop-up for other products. Its Sample Diagrams list has a blue select-all highlight on every label (so do screenshots 2 and 3), so I left that list out too. I cropped both beats to avoid those highlights. Screenshots 3 and 4 are the same file.\n\n**What I checked:**\n- Stills of each beat and the end card, plus a 16-frame sheet of the whole reel.\n- A full playback check found no problems: no blank frames or stutters, the cut and every caption land on the beat, and the sound doesn't clip.\n- The end card's tagline was too small to read from the back of a room, so I made it bigger.\n- Every caption passes the contrast check. The tagline is the faintest, at 5.1 against a minimum of 4.5.\n\nThe written plan is saved next to the video as `reel.storyboard.json`, and the editable project as `reel.photonz`."
+}

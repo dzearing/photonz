@@ -1,0 +1,33 @@
+{
+  "way": "asis",
+  "seconds": 225,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 27,
+  "refusedCalls": 0,
+  "calls": {
+    "set_layer": 6,
+    "Read": 5,
+    "Bash": 3,
+    "watch_video": 2,
+    "video_frame": 2,
+    "ToolSearch": 1,
+    "list_music_presets": 1,
+    "list_titles": 1,
+    "Write": 1,
+    "make_reel": 1,
+    "read_document": 1,
+    "contact_sheet": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1309998,
+    "output": 8491
+  },
+  "costUSD": 1.0297948,
+  "turns": 33,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": " builds to the end card and fades out by the last frame.\n\n**What I checked and fixed:** I played the reel back with Photonz's video check and looked at frames across the whole film.\n- The end-card subtitle was pale grey on the light background and hard to read. Setting its colour the normal way didn't work, so I darkened it another way and checked a frame to confirm it now reads.\n- I shortened two supporting lines so there's time to read them.\n\n**Issues I left as they are:**\n- **Cuts slightly off the beat:** all three cuts land about 0.1 s before a beat.\n- **Bright frame on each transition:** the zoom-in and the sideways pan each have a single bright frame, which is normal for those effects.\n- **Weak opening hit:** the music doesn't get noticeably louder on its first big moment at 1.8 s.\n- **Text left over in the pan:** the restyle line stays on screen for about 0.2 s during the pan into the next shot. It's a blur, not something you'd try to read.\n- **Small supporting lines:** they read fine at 1080p but will be small if the homepage plays the video in a small frame.\n\nThe supporting lines and the URL on the end card are my own wording, so check them against tldraw's real messaging."
+}

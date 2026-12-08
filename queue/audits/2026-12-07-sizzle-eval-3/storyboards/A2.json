@@ -1,0 +1,27 @@
+{
+ "idea": "(not written by the builder; read from its make_reel call)",
+ "beats": [
+  {
+   "seconds": null,
+   "shows": "Matches light up live",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Every token explained",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "No match? Debug it.",
+   "handover": "whipPan",
+   "side": "auto"
+  }
+ ],
+ "endCard": {
+  "text": "regex101",
+  "subtitle": "Free regex tester and explainer"
+ }
+}

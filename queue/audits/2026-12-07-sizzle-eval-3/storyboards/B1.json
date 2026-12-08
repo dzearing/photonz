@@ -1,0 +1,15 @@
+{
+  "who": "Product people (PMs, designers, engineers) landing on tldraw's homepage who have never tried it; autoplays at the top of the page with sound on; plays once and ends on the name.",
+  "oneThing": "Sketching an idea in tldraw is instant, free and fun, so the next idea should start there.",
+  "idea": "One idea grows on a single canvas, from a blank page to a small flow worth sharing. Turned down: a feature tour of the tool palette (reads as a manual, not a feeling); a before/after of messy whiteboard photos vs tldraw (we have no 'before' material, and it would be a complaint film instead of a delight film).",
+  "beats": [
+    {"shows": "screenshot-1: the bottom toolbar on an empty canvas", "side": "close", "seconds": 4, "words": {"headline": "A blank canvas, waiting", "line": "Free, in the browser. No setup."}, "handover": "none (opening)", "why": "Sets the start: nothing between you and drawing."},
+    {"shows": "screenshot-2: box, arrow, ellipse", "side": "center", "seconds": 6, "words": {"headline": "Box, arrow, bubble", "line": "A rough flow takes shape in seconds."}, "handover": "plain cut", "why": "The core promise: thinking at the speed of a pen. Longest beat."},
+    {"shows": "screenshot-3: hand-lettered label 'Sketch the idea' under the box", "side": "close", "seconds": 5, "words": {"headline": "Words in your hand", "line": "Labels keep the sketchy, friendly feel."}, "handover": "zoomThrough, into the label on the canvas", "why": "The charm: it looks like a napkin, not a spec, which keeps ideas loose."},
+    {"shows": "screenshot-4: everything selected with the style panel open", "side": "left", "seconds": 5, "words": {"headline": "Restyle the lot", "line": "Color, dash, fill and size for every shape at once."}, "handover": "whipPan, the story moves sideways to the panel", "why": "Shows there is depth when the sketch needs polish."},
+    {"shows": "screenshot-5: another box joins the sketch", "side": "center", "seconds": 4, "words": {"headline": "Room for one more", "line": "The canvas never runs out."}, "handover": "plain cut", "why": "The idea keeps growing; hands off to the end card."}
+  ],
+  "opening": "An empty tldraw canvas and its toolbar, quiet music starting.",
+  "ending": "End card on the music's lift: tldraw, with 'Free, in your browser. Start sketching.'",
+  "look": "Architectural Sketch backdrop (pencil-on-paper feel matches a hand-drawn whiteboard), Fun preset at 118 bpm (light, playful, not corporate), near-black text #1d1d1d on the light backdrop."
+}

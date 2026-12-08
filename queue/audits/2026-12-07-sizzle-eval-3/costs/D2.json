@@ -1,0 +1,30 @@
+{
+  "way": "asis",
+  "seconds": 158,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 25,
+  "refusedCalls": 0,
+  "calls": {
+    "Read": 4,
+    "set_layer": 4,
+    "video_frame": 4,
+    "Bash": 3,
+    "make_reel": 2,
+    "watch_video": 2,
+    "contact_sheet": 2,
+    "ToolSearch": 1,
+    "Write": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1251965,
+    "output": 10088
+  },
+  "costUSD": 1.0240452,
+  "turns": 30,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "rts over, \"No match\" cuts straight to \"3 matches\" on the same screen. Because of that there's no end card. The name and URL sit on the last beat instead.\n\n**Choices I made:**\n- **Size:** I first tried 9:16 vertical, but the wide screenshots came out too small to read, so I switched to 4:5, a common size for feed posts.\n- **Motion:** each screen holds still so the words have time to be read. The default push-in faded the words and blurred the code.\n- **Background:** a plain dark set, so the code is what you look at.\n- **First frame:** the opening words are already on screen at the first frame, in case the feed uses it as the thumbnail.\n\n**What I checked:** Photonz's playback check reported no problems: all text passes contrast and stays up long enough to read. I also looked at frames from every beat and fixed two awkward headline line breaks.\n\n**Two limits:** the \"3 matches\" badge in the first beat is slightly cut off on the right. The fourth screenshot was nearly the same as the third, so I didn't use it, and I left out the first one because the editor in it is empty.\n\nThe written plan is in `reel.storyboard.json` and the editable project is `reel.photonz`, both in the same folder."
+}

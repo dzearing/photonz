@@ -1,0 +1,14 @@
+{
+  "who": "Developers thumbing a social feed; plays muted, autoplays and loops. Every word must be on screen; nothing relies on sound. Format 4:5 (1080x1350) to own the feed.",
+  "oneThing": "When a regex won't match, regex101 tells you why in plain English and shows every match live, free.",
+  "idea": "A doubt answered: the familiar 'No match' frustration, then the explanation, then the hit. The loop restarts on the next stubborn regex. Turned down: a feature tour of the sidebar tools (a list, not a story), and 'learn regex' for beginners (the audience already writes them).",
+  "beats": [
+    {"shows": "screenshot-3 regex bar with 'No match · 290 steps'", "side": "center", "seconds": 2.5, "words": ["No match. Again.", "290 steps and nothing to show."], "handover": "none (loop entry)", "why": "The hook: a pain every dev recognises in one glance."},
+    {"shows": "screenshot-3 Explanation panel, groups and quantifiers spelled out", "side": "close", "seconds": 3.5, "words": ["Read it token by token", "Every group and quantifier in plain English."], "handover": "pushInDepth: we go one level deeper into the pattern", "why": "The answer to why: regex101 explains the pattern."},
+    {"shows": "screenshot-2 fixed regex with highlighted emails in the test string, '3 matches'", "side": "close", "seconds": 4.5, "words": ["3 matches. Lit up.", "Highlights land as you type."], "handover": "flash: the hit", "why": "The payoff, gets the most time."},
+    {"shows": "screenshot-2 Match Information list of groups with indices", "side": "right", "seconds": 4.5, "words": ["Every group, captured", "Free at regex101.com"], "handover": "plain cut (continues the same screen)", "why": "Depth plus where to go; leads back to the next 'No match'."}
+  ],
+  "opening": "Cold open on the red 'No match' bar, no logo.",
+  "ending": "No end card; the URL sits on the last beat so the loop is seamless.",
+  "look": "Grid Horizon backdrop (precise, technical, for builders), white words, music none because it plays muted."
+}

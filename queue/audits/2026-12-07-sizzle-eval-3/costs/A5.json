@@ -1,0 +1,32 @@
+{
+  "way": "asis",
+  "seconds": 154,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 27,
+  "refusedCalls": 2,
+  "calls": {
+    "Bash": 6,
+    "Read": 5,
+    "set_transition": 3,
+    "ToolSearch": 2,
+    "watch_video": 2,
+    "set_keys": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "read_document": 1,
+    "set_layer": 1,
+    "contact_sheet": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1010347,
+    "output": 7617
+  },
+  "costUSD": 0.8967240000000003,
+  "turns": 31,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "ction highlighting across much of the page, so I framed only the code and the diagram, which are clean in that shot.\n- **No diagram-types beat.** The Sample Diagrams list (Sequence, Gantt, Mindmap…) would show what the tool can do, but it's completely covered in that blue highlighting. If you take a clean screenshot of it, it can go in as a fourth beat.\n\n**Fixes after the automated playback check:**\n- The subtitle on the third beat was hard to read against the backdrop, so I made it white and gave it a stronger shadow. It now passes the contrast check.\n- The end-card subtitle was slightly early, so I moved it onto the beat.\n- The zoom transition I planned from the code to the diagram didn't take. I tried it between the second and third beats instead, but it flickered for a frame, so those beats now join with a plain cut on the beat.\n\nThe only remaining flag is the end-card title, which comes in 0.08 s after the beat. I left it because it's too small to notice.\n\nI looked at a 12-frame contact sheet after the last change. I didn't re-run the full playback check on the final version, but the sound results from the earlier run still apply because no change since then touched the audio."
+}

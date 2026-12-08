@@ -1,0 +1,16 @@
+{
+  "who": "Mac people browsing the App Store who take screenshots and screen recordings every day. Plays sound on, once, 60 s, ends on the name.",
+  "oneThing": "Photonz takes a capture from raw to finished — measured, animated, lit, scored and cut — without leaving one Mac app.",
+  "idea": "A day's captures carried from raw to finished: a still gets measured, then recordings get a pointer, a camera, music and the whole cut. Turned down: a feature checklist (reads as a slideshow, no thread) and 'before Photonz / after Photonz' pain story (needs a 'before' screen we don't have).",
+  "beats": [
+    {"shows": "screenshot-5: the raw General settings panel, bottom card", "side": "close", "seconds": 7, "words": ["Fresh off the capture", "Every screenshot opens ready to work on."], "handover": "none", "why": "Starts where the viewer's day starts: a plain capture."},
+    {"shows": "screenshot-3: same panel, 121 pt redline across Copy to clipboard", "side": "close", "seconds": 10, "words": ["Measured to the point", "Redlines that read 121 pt, not roughly."], "handover": "the press and its result: same focus and side, the click in beat 1 lands on the spot the redline appears", "why": "The first proof: real precision tools for the screenshot people."},
+    {"shows": "screenshot-4: pointer on its keyed path, Animating panel", "side": "center", "seconds": 9, "words": ["The pointer performs", "Key its path, its press, its settle."], "handover": "flip: the still turns over into motion", "why": "Turns from stills to recordings."},
+    {"shows": "screenshot-6: same canvas under Camera and Light panels", "side": "center", "seconds": 9, "words": ["A camera and a light", "Perspective, depth and real shadows on any recording."], "handover": "match: same canvas in the same place, plain cut", "why": "Recordings become product films."},
+    {"shows": "screenshot-2: music take landed on the audio track", "side": "center", "seconds": 9, "words": ["Music made on this Mac", "Original takes, sized to your edit."], "handover": "cut on the action (the 'Sound added' moment)", "why": "Sound answered without a stock library."},
+    {"shows": "screenshot-1: the 50-track timeline", "side": "center", "seconds": 11.5, "words": ["Fifty tracks, still calm", "Cut the whole film where you made the shots."], "handover": "camera continues: timeline to bigger timeline, camera pulls out", "why": "Peak: it scales to a whole film."}
+  ],
+  "opening": "A plain settings screenshot, the most ordinary capture there is.",
+  "ending": "Photonz — screenshots and recordings, finished on your Mac.",
+  "look": {"backdrop": "Light Rays: calm and premium, keeps the dark app UI the subject", "music": "Energetic (128 bpm, a 60 s arrangement with a lift at 40 s) for a sound-on store page", "textColor": "white on the dark backdrop"}
+}

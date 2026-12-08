@@ -1,0 +1,14 @@
+{
+  "who": "Primary school music teachers at the start of a workshop, in a room, on a big screen with sound on. Plays once and ends; it opens the session.",
+  "oneThing": "Song Maker lets any child make a real song in minutes just by clicking squares, so I can use it in my class tomorrow.",
+  "idea": "One song built in front of them: an empty grid fills with a melody, gets a beat, then plays. Turned down: a tour of every control (reads like a manual, not a classroom); a teacher-and-pupils story (no screenshots of people, would be faked).",
+  "beats": [
+    {"shows": "screenshot-1, the empty grid", "side": "right", "seconds": 5, "words": ["An empty grid", "Every square is a note waiting"], "handover": "none", "why": "Sets the starting point: nothing, no notation needed."},
+    {"shows": "screenshot-2, the same framing with the melody drawn", "side": "right", "seconds": 6, "words": ["Click, and it sings", "Colours climb with the pitch"], "handover": "cut on the action: the click in beat 1 lands the notes", "why": "The core claim: clicking makes music."},
+    {"shows": "screenshot-3, the rhythm row under the melody", "side": "center", "seconds": 6, "words": ["Add a beat below", "Triangles and dots keep time"], "handover": "plain cut, the camera widens to the strip", "why": "It is a whole song, not just a tune."},
+    {"shows": "screenshot-4, play pressed, the playhead column lit", "side": "close", "seconds": 8, "words": ["The whole class hears it", "Press play and follow the light"], "handover": "plain cut on the press", "why": "The payoff the room will feel on the big speakers."}
+  ],
+  "opening": "The blank grid, quiet and bright, before a single note.",
+  "ending": "Song Maker, Chrome Music Lab, free in any browser.",
+  "look": "Color Bubbles backdrop (playful, classroom), Fun music preset at 118 bpm (close to Song Maker's own 120), text colour chosen against the rendered backdrop."
+}

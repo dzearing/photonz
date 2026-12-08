@@ -1,0 +1,14 @@
+{
+  "who": "Primary school music teachers at the opening of a workshop; big screen in a hall, sound on, plays once.",
+  "oneThing": "Any child can compose a real song in Song Maker just by clicking squares, and we are about to try it.",
+  "idea": "A song built from nothing: blank grid -> melody -> beat -> the class presses play. Turned down: a feature tour of every button (reads like a manual, not an invitation); a classroom-montage story (we have no classroom footage, only screens).",
+  "beats": [
+    {"shows": "the empty note grid", "side": "close", "seconds": 5, "words": ["A blank grid", "Every square is a note waiting to be heard."], "handover": "none", "why": "Starts where every pupil starts: nothing, no notation needed."},
+    {"shows": "same grid region, now with coloured notes", "side": "close", "seconds": 6.5, "words": ["Colour is the tune", "Higher squares, higher notes. Pupils see the melody."], "handover": "cut on the action: the click in beat 1 lands as the melody here (same focus, same side)", "why": "Shows that pitch is visible, so it can be taught."},
+    {"shows": "the rhythm row of triangles and dots", "side": "center", "seconds": 6, "words": ["Then add a beat", "Triangles and dots along the bottom keep time."], "handover": "plain cut down the screen to the strip under the melody", "why": "Pulse and rhythm, the second thing a music lesson needs."},
+    {"shows": "playback: playhead column lit, stop button", "side": "left", "seconds": 7, "words": ["Press play together", "The whole class hears what it just made."], "handover": "plain cut on the press of Play", "why": "The payoff: the song exists and is the class's own."}
+  ],
+  "opening": "A quiet blank grid, a single click.",
+  "ending": "End card: Song Maker, free in any browser, from Chrome Music Lab.",
+  "look": "Color Bubbles backdrop (playful, matches the app's colours) with dark words; the Fun preset at 118 bpm in C major, close to Song Maker's own 120, peaking on the end card."
+}

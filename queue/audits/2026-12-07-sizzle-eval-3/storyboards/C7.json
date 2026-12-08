@@ -1,0 +1,14 @@
+{
+  "who": "People on product teams who have never tried tldraw, landing on its homepage; the reel plays at the top with sound on, once, ending on the name.",
+  "oneThing": "Sketching an idea in tldraw is as quick and loose as a real whiteboard, free in the browser, so they open it for the next thing they need to explain.",
+  "idea": "One board filling up: the same blank canvas becomes a small flow diagram beat by beat, so the viewer watches an idea get sketched in seconds. Turned down: a feature tour (reads as a checklist, not a feeling) and a before/after of a messy doc vs. a board (we have no doc screenshot, it would be faked).",
+  "beats": [
+    {"shows": "screenshot-1: the blank canvas with its toolbar", "side": "close", "seconds": 4, "words": ["A blank, endless canvas", "Free in the browser. Nothing to install."], "handover": "none", "why": "Sets the stakes: the empty page, and that it costs nothing to start."},
+    {"shows": "screenshot-2: a box, an arrow, an ellipse", "side": "center", "seconds": 6, "words": ["Boxes and arrows, fast", "Drag out a shape, then point it somewhere."], "handover": "cut on the action: the rectangle tool pressed in beat 1, the shapes land here", "why": "The first proof: a diagram appears in a couple of moves."},
+    {"shows": "screenshot-3: the same shapes plus a hand-lettered label", "side": "center", "seconds": 7, "words": ["Words in your own hand", "Labels read like marker on a whiteboard."], "handover": "match: same focus box, the box and ellipse stay put and the label appears under them", "why": "The look that makes it feel like sketching, not diagramming software."},
+    {"shows": "screenshot-4: everything selected with the style panel open", "side": "center", "seconds": 7, "words": ["Restyle it all at once", "Pick a colour, fill or dash for every shape."], "handover": "camera continues: pull out from the matched board to reveal the style panel", "why": "Rough is not messy: it tidies up when you need it to show someone."}
+  ],
+  "opening": "Cold open on the empty board with the toolbar, the pointer reaching for the rectangle.",
+  "ending": "End card: tldraw, with 'A free whiteboard in your browser. Start sketching at tldraw.com.' as the music lands its final hit.",
+  "look": "Architectural Sketch backdrop (drawn, paper, matches a whiteboard), Fun preset at 118 bpm (light, playful, not corporate), dark #1D1D1D text on the light backdrop, Editorial end card."
+}

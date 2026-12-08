@@ -1,0 +1,63 @@
+{
+ "idea": "(not written by the builder; read from its make_reel call)",
+ "beats": [
+  {
+   "seconds": null,
+   "shows": "Every capture, made better",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Measure every point",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Labels that look designed",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Recordings, cut fast",
+   "handover": "lightSweep",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "A pointer that presses",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Every move, keyed",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Real camera, real light",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Music made on your Mac",
+   "handover": "zoomThrough",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Captions in one click",
+   "handover": "cut",
+   "side": "auto"
+  }
+ ],
+ "endCard": {
+  "text": "Photonz",
+  "subtitle": "Edit every screenshot and recording you make."
+ }
+}

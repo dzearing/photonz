@@ -1,0 +1,30 @@
+{
+  "way": "asis",
+  "seconds": 167,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 23,
+  "refusedCalls": 0,
+  "calls": {
+    "Bash": 4,
+    "Read": 4,
+    "watch_video": 3,
+    "ToolSearch": 2,
+    "make_reel": 2,
+    "set_layer": 2,
+    "video_frame": 2,
+    "undo": 1,
+    "export": 1,
+    "run_command save_as": 1,
+    "contact_sheet": 1
+  },
+  "tokens": {
+    "input": 1200015,
+    "output": 8157
+  },
+  "costUSD": 0.927057,
+  "turns": 28,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "d fixed:**\n- **First version:** I played it through Photonz's video checker. It showed a headline breaking mid-word (\"captu / red\"), flickering transitions, and match highlights too small to read. I rebuilt it with tighter crops and calmer transitions.\n- **Second version:** the flicker and the broken word are gone, and the highlighted emails are readable.\n- **First beat's line:** \"290 steps, zero results.\" sits over a bright glow. I made it bold and gave it a dark shadow, and in a close-up frame it now reads clearly. The checker still scores it at 4.0:1 against its 4.5:1 target, so it's slightly below that bar.\n\n**Things you might want to change:**\n- **The web address disappears early.** \"Free at regex101.com\" leaves the screen at about 12.9s, when the camera moves in on the match list. It's on screen for about 2.4s each time the reel plays.\n- **The opening has a moment with no words.** The first frame is just the background before \"No match. Again.\" appears, so for a split second at each repeat there's no text.\n- **Words carry briefly into the next beat.** During the first two transitions, the previous beat's line stays visible for a tenth to a quarter of a second as it fades out."
+}

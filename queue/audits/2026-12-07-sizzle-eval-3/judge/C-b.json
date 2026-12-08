@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "4",
+  "B": "7",
+  "C": "3",
+  "D": "5",
+  "E": "1",
+  "F": "6",
+  "G": "2"
+ },
+ "scores": {
+  "1": {
+   "label": "E",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 2,
+    "Not a slideshow": 2
+   },
+   "message": "tldraw is a free whiteboard in the browser for quickly sketching boxes, arrows and hand-lettered notes, with room to keep adding, so you can sketch an idea before the meeting starts.",
+   "best": [
+    "End line 'Sketch it before the meeting starts.': it speaks straight to people on product teams and gives the film a reason",
+    "'Room for the next box': a new box appears, the one beat where the sketch grows"
+   ],
+   "worst": [
+    "At 15%, the headline is caught mid-reveal with broken baselines, and the shapes arrive pre-drawn",
+    "At 45%, the board is cropped off the right edge and the stray diagonal line is still unexplained",
+    "'Infinite canvas' is claimed but the camera never pulls back to show it; the same sketch fills most of the 30 s"
+   ],
+   "average": 2.31,
+   "min": 1
+  },
+  "2": {
+   "label": "G",
+   "scores": {
+    "Pointer": "n/a",
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": "n/a",
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 4,
+    "Type": 4,
+    "Sound": "n/a",
+    "Not a slideshow": 3
+   },
+   "message": "regex101 is a free regex tester that shows why your pattern fails, explains every token in plain English, highlights matches live and lists each group's start, end and value.",
+   "best": [
+    "Opening hook 'No match. Again. The pattern looked right to you': a pain every developer scrolling a feed recognises, readable muted",
+    "The story arc of failing pattern, then token explanation, then 3 live matches, then indexed groups, which loops cleanly, with large readable headlines for a phone feed"
+   ],
+   "worst": [
+    "At 45%, the push-in crops the explanation panel off the left edge and shows soft, upscaled screenshot text",
+    "Every scene repeats the same title-over-card layout, then pushes in until the title is lost; the push-ins drift rather than point at anything",
+    "No pointer or typing: 'highlights update as you type' is shown with the pattern already complete"
+   ],
+   "average": 2.4,
+   "min": 1
+  },
+  "3": {
+   "label": "C",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Song Maker is a free browser grid where coloured squares become a tune, a beat row keeps time, and the whole class can press play and hear it together.",
+   "best": [
+    "The build from a blank grid to coloured notes to a beat row to the full grid playing, with a playhead column: a clear, teachable sequence for teachers",
+    "Soft purple bokeh behind a white grid that turns in space: the only film with real depth behind the product"
+   ],
+   "worst": [
+    "The pointer hovers over the blank grid and never places a note; the notes just appear between shots",
+    "'Press play together' shows the play button already as a stop button, with no press and no visible class",
+    "The beat row in its own shot floats with no context and repeats for two sixteenths of the film"
+   ],
+   "average": 2.77,
+   "min": 1
+  },
+  "4": {
+   "label": "A",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 1,
+    "Spring timing": 2,
+    "Set": 1,
+    "Clean UI": 2,
+    "Pacing": 1,
+    "Type": 3,
+    "Sound": 2,
+    "Not a slideshow": 1
+   },
+   "message": "Photopea is a free editor in your browser that opens PSD and other class files and has layers, shapes, type and brushes, but I never saw anyone make anything with it.",
+   "best": [
+    "0-7 s, the start screen tilted under 'Costs $0. Runs in a tab.': the price and the place are clear right away",
+    "10-15 s, the file-type strip: a student sees at once that the files from class (.PSD, .AI, .FIG, RAW) will open"
+   ],
+   "worst": [
+    "27-55 s, the same empty canvas with one white rectangle under four different captions: nothing is painted, typed or edited, so 'Real layers', 'Type with real fonts' and 'Paint on its own layer' are claims with no proof",
+    "At 45%, the 'Real layers, real shapes' title is clipped by its own mask and the shot is a flat dark grey crop of a real screenshot with no light, focus or set",
+    "For a 60 s film there are only four cuts and no peak or pull-back; the pointer turns up once on the presets grid and then disappears"
+   ],
+   "average": 1.62,
+   "min": 1
+  },
+  "5": {
+   "label": "D",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": "n/a",
+    "Spring timing": 2,
+    "Set": 1,
+    "Clean UI": 2,
+    "Pacing": 3,
+    "Type": 2,
+    "Sound": 2,
+    "Not a slideshow": 2
+   },
+   "message": "Mermaid Live Editor turns six lines of flowchart text into a diagram.",
+   "best": [
+    "The code card followed by the diagram it draws: text to picture in two shots, which is the whole idea, and fast",
+    "The title types out in monospace, which suits a developer audience"
+   ],
+   "worst": [
+    "At 15%, the code card is a soft, upscaled screenshot with jagged, smeared glyphs",
+    "The diagram appears already finished beside 'drawn as you type': nothing is typed and nothing grows",
+    "The type-on title's cursor sits at the far right edge, away from the letters it is typing, which looks broken, and the end card's last word is still being typed at 95%"
+   ],
+   "average": 1.75,
+   "min": 1
+  },
+  "6": {
+   "label": "F",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 2,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac editor where you measure screenshots, animate a pointer, add camera, perspective and lighting to recordings, and cut a many-track video timeline.",
+   "best": [
+    "At 15%, the redline reading '121 pt' over a real settings panel: concrete and believable for people who make screenshots every day",
+    "At 45%, the camera and light inspector beside a turned canvas: it shows the tool's real controls"
+   ],
+   "worst": [
+    "'A camera and a light' shows a flat blank white card: no perspective, depth or shadow is visible as the line promises",
+    "At 74%, the 'Fifty tracks, still calm' title is mid-reveal and broken, and the timeline is a dim, tiny screenshot you can't read on an App Store page",
+    "The 'Music made on this Mac' shots are a static timeline crop for about 8 s with nothing playing, and the green bokeh set feels generic"
+   ],
+   "average": 2.46,
+   "min": 2
+  },
+  "7": {
+   "label": "B",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 1,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 2,
+    "Not a slideshow": 2
+   },
+   "message": "tldraw is a free whiteboard in the browser where you drag out boxes and arrows, add hand-lettered labels and restyle everything at once.",
+   "best": [
+    "At 74%, the style panel opens beside the selected sketch: the one moment a feature visibly acts on the drawing",
+    "The end card, a serif wordmark over a faint perspective grid in warm paper tones: calm and on brand"
+   ],
+   "worst": [
+    "At 15%, the 'Boxes and arrows, fast' headline is caught mid-reveal and broken across baselines, and the box and arrow are already drawn rather than seen being drawn",
+    "Mid-film, a stray diagonal line sits in the corner and never means anything; the same four shapes are re-shown for 20 s",
+    "No pointer after the toolbar shot, and the 'endless' canvas never moves or pulls back"
+   ],
+   "average": 2.31,
+   "min": 1
+  }
+ }
+}

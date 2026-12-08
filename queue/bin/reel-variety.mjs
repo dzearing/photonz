@@ -45,10 +45,16 @@ const DESCRIBED = [
   ['dissolve', /\bdissolve|\bblur.?through|\bcrossfade|\bcross.?dissolve/],
   ['whip', /\bwhip|\bswish|\bslide/],
 ];
+const TRANSITIONS = new Set(['dissolve', 'dipToBlack', 'dipToWhite', 'push', 'wipe', 'blurThrough', 'flip', 'cube',
+  'swing', 'doorway', 'revolve', 'pushInDepth', 'whipPan', 'zoomThrough', 'spin', 'flash', 'lightLeak', 'lightSweep',
+  'circleReveal', 'slide']);
 function kindOf(raw) {
   if (raw && typeof raw === 'object') raw = raw.kind ?? raw.type ?? raw.how ?? JSON.stringify(raw);
   const s = String(raw ?? '').trim();
   if (!s || /^end\b/i.test(s)) return null;
+  // A reel laid by make_reel names each handover by set_transition's own kind.
+  const first = s.split(/[\s:;,(]/)[0];
+  if (TRANSITIONS.has(first)) return first;
   const squashed = s.replace(/[^a-z]/gi, '').toLowerCase();
   for (const k of KINDS) if (squashed.startsWith(k.toLowerCase())) {
     // "cut on the action ..." squashes to "cutonthe...": only a bare cut is a plain cut.
@@ -115,7 +121,11 @@ function lengthOf(mp4) {
 const reels = args.map((dir) => {
   const name = path.basename(dir);
   const board = JSON.parse(fs.readFileSync(path.join(dir, 'reel.storyboard.json'), 'utf8'));
-  const all = (board.beats ?? []).map((b) => kindOf(b.handover)).filter(Boolean);
+  // A storyboard that writes each beat's handover as the way INTO it (the
+  // make_reel recipe) says "none (opening)" on the first beat: that is no handover.
+  const all = (board.beats ?? []).map((b, i) =>
+    (i === 0 && /^(none|n\/a|-)\b/i.test(String(b.handover?.kind ?? b.handover ?? '').trim()) ? null : kindOf(b.handover)))
+    .filter(Boolean);
   const mp4 = path.join(dir, 'reel.mp4');
   const len = lengthOf(mp4);
   // The end card's middle: the skill holds it for the last 2.5 to 5 s.

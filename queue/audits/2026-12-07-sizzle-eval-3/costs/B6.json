@@ -1,0 +1,33 @@
+{
+  "way": "asis",
+  "seconds": 272,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 25,
+  "refusedCalls": 1,
+  "calls": {
+    "Read": 7,
+    "watch_video": 3,
+    "Bash": 2,
+    "read_document": 2,
+    "set_layer": 2,
+    "ToolSearch": 1,
+    "list_music_presets": 1,
+    "list_titles": 1,
+    "Write": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "set_camera": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1189965,
+    "output": 9023
+  },
+  "costUSD": 1.0467081999999999,
+  "turns": 32,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "capture to finished, on your Mac.\" |\n\n- **Look:** a neon grid backdrop (Grid Horizon), to suit people who care about exact pixels, with white text.\n- **Sound:** Photonz's ready-made \"Energetic\" track at 128 bpm, which builds to the end card. There's a musical hit at 28.75 s, and the sound fades out cleanly at the end with no clipping.\n- **Transitions:** most cuts are plain. Three mark the turns in the story: a fast sideways camera swing from stills to recordings, a push into depth for the 3D beat, and a zoom-through into the big timeline.\n\n**What I fixed after watching it:**\n- The sideways-swing transition between beats 2 and 3 was refused by Photonz, so I made the same move with the camera instead.\n- The end-card line was too faint against the purple sun behind it. I made it white, larger and shadowed, and it now passes the legibility check.\n\n**Small flaws still in the export:**\n- For about 0.4 s at 24 s, a faint copy of beat 3's line shows through the push-into-depth transition.\n- A few headlines arrive 0.1–0.2 s off the beat.\n- Beat 4 zooms close enough on the Camera panel that its top edge is cut off for a moment.\n- Overall loudness is −15.7 LUFS, slightly under the −14 target."
+}

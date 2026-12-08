@@ -1,0 +1,77 @@
+{
+  "who": "Students on YouTube who see this as a skippable pre-roll, sound on, played once. They can't pay for Photoshop-class software and decide in the first five seconds whether to skip.",
+  "oneThing": "A full photo editor that opens their PSDs costs nothing and runs in the browser they already have, so they open photopea.com instead of going without.",
+  "idea": "A doubt answered: 'pro tools cost money' is disproved one proof at a time (it opens real files, gives templates and sizes, has real layers and tools), with the price ($0) named in the first five seconds so even skippers get it. Turned down: 'a class assignment carried from blank to done' (the shots hold no finished piece, so the payoff would be faked); 'side by side against a paid app' (we have no footage of another app and naming it is risky).",
+  "ads": "The right-hand ad column (x > 0.84 of every screenshot) is never inside any focus box.",
+  "beats": [
+    {
+      "shows": "screenshot-1: Photopea logo with New Project / Open From Computer / Templates / Generate buttons",
+      "side": "right",
+      "seconds": 6,
+      "words": [
+        "A pro photo editor. $0.",
+        "Photopea runs right in your browser."
+      ],
+      "handover": "none",
+      "why": "The hook: name and price before the skip button appears."
+    },
+    {
+      "shows": "screenshot-1: the file-format row .PSD .AI .XD .FIG .sketch .PDF RAW ANY",
+      "side": "center",
+      "seconds": 8,
+      "words": [
+        "Opens PSD, AI and Figma",
+        "The files your class sends you open here too."
+      ],
+      "handover": "camera continues: same screenshot, plain cut down the page",
+      "why": "Answers 'will it work with my coursework files?'"
+    },
+    {
+      "shows": "screenshot-2: New Project templates column (poster-style cards)",
+      "side": "right",
+      "seconds": 11,
+      "words": [
+        "Templates to start from",
+        "Posters and covers ready to remix."
+      ],
+      "handover": "plain cut on the music's hit: from 'it opens' to 'it makes'",
+      "why": "Shows you can start making, not just viewing."
+    },
+    {
+      "shows": "screenshot-2: preset sizes grid and the Width/Height panel with Create",
+      "side": "left",
+      "seconds": 9,
+      "words": [
+        "Sized for YouTube and Instagram",
+        "Pick Youtube Thumbnail, press Create."
+      ],
+      "handover": "plain cut: the pointer carries straight across from the template it pressed to Youtube Thumbnail (the planned slide could not be placed, since beats 3 and 4 sit on separate tracks with no shared cut)",
+      "why": "Ties to what students actually make (thumbnails, stories)."
+    },
+    {
+      "shows": "screenshot-3: canvas with a drawn rectangle and the Layers + History panels",
+      "side": "close",
+      "seconds": 10,
+      "words": [
+        "Real layers. Real history.",
+        "The tools you'd otherwise pay for."
+      ],
+      "handover": "cut on the action: Create pressed, the canvas appears",
+      "why": "The peak: proof it is a real editor, on the music's lift."
+    },
+    {
+      "shows": "screenshot-4: the same canvas with the Type tool's font, size and Warp bar",
+      "side": "close",
+      "seconds": 11,
+      "words": [
+        "Type, shapes, brushes",
+        "Every tool in one free tab."
+      ],
+      "handover": "match: same framing, only the toolbar changes",
+      "why": "Breadth without another screen change."
+    }
+  ],
+  "opening": "Frame 1 is Photopea's teal logo already moving, with the $0 claim beside it.",
+  "ending": "End card: 'Photopea' / 'Free at photopea.com. No download, no sign-up.' for 5 s as the music lands.",
+  "look": "Light Rays backdrop (calm, lets the dark UI lead), white type, the Energetic preset at 128 bpm whose 60 s arc matches the length: confident, young, not corporate."
+}

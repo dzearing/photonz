@@ -1,0 +1,35 @@
+{
+  "way": "asis",
+  "seconds": 248,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 43,
+  "refusedCalls": 0,
+  "calls": {
+    "set_layer": 9,
+    "watch_video": 5,
+    "video_frame": 5,
+    "Bash": 4,
+    "set_camera": 4,
+    "Read": 3,
+    "ToolSearch": 2,
+    "make_reel": 2,
+    "contact_sheet": 2,
+    "list_music_presets": 1,
+    "list_titles": 1,
+    "Write": 1,
+    "undo": 1,
+    "read_document": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 2196143,
+    "output": 11402
+  },
+  "costUSD": 1.3329144000000002,
+  "turns": 47,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "d pull the talk off topic.\n- `screenshot-4` is a byte-for-byte copy of `screenshot-3`.\n- All the captures have a blue text-selection highlight. I cropped to the code and the diagram so it mostly doesn't show, but it's still faintly visible on the code panel's line numbers.\n\n**What I fixed after watching it:**\n- In the first version the camera zoomed into the diagram until it went soft, and the code was too small to read. I rebuilt it with a still camera and a close-up on the code.\n- The camera drift was spilling into the end card and leaving a black strip down its right edge.\n- The end card's title wrapped onto two lines, leaving its blinking cursor floating far to the right. It's now on one line with the cursor beside it.\n- The end card's subtitle was small and hard to read; I made it bigger and white.\n\n**Still slightly under the readability target:** the small line under the first headline. At its worst moment (about 2.2 s, over a bright ray) the playback check measures 4.3:1 against a 4.5:1 target, and 5.2:1 most of the time. It reads clearly in the frames I looked at.\n\nThe plan is saved as `reel.storyboard.json`, and the editable project as `reel.photonz`, both next to the MP4."
+}

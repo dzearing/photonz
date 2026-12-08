@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "4",
+  "B": "5",
+  "C": "6",
+  "D": "7",
+  "E": "1",
+  "F": "2",
+  "G": "3"
+ },
+ "scores": {
+  "1": {
+   "label": "E",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "tldraw is a free whiteboard in the browser for quick box-and-arrow sketches with hand-drawn labels.",
+   "best": [
+    "0-3 s: the toolbar is pushed in close, with the pointer heading for the tools, so the product reads right away",
+    "About 13 s: 'Words in your hand' with the selected hand-written label is a warm, readable moment"
+   ],
+   "worst": [
+    "For two of the three restyle frames the style panel floats alone with no caption and no change on the canvas: dead air",
+    "The pointer drops out after the hook, so the shapes appear with no sense of anyone drawing them",
+    "The end card puts the wordmark top left and the tagline far below it in tracked caps, leaving an awkward gap; the canvas content is as thin as a box, an arrow and a circle"
+   ],
+   "average": 2.85,
+   "min": 2
+  },
+  "2": {
+   "label": "F",
+   "scores": {
+    "Pointer": "n/a",
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": "n/a",
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": "n/a",
+    "Not a slideshow": 3
+   },
+   "message": "regex101 explains your regex token by token, highlights matches as you type and lists each capture group, free at regex101.com.",
+   "best": [
+    "0-2 s: 'No match. Again.' over a failing regex with '290 steps' is a painfully familiar hook that stops a developer scrolling",
+    "About 7 s: three email addresses light up in the test text with the caret in the regex, the payoff in one frame"
+   ],
+   "worst": [
+    "The last 3 s: the match panel slides off the frame edge and there is no regex101 name or lockup, so a muted loop ends without a brand",
+    "The regex that fixes it is a different, simpler pattern; the film never links the token explanation to the fix",
+    "The synthwave sun and grid are generic and fight the light UI for attention on a small phone screen"
+   ],
+   "average": 2.9,
+   "min": 2
+  },
+  "3": {
+   "label": "G",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 4,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Song Maker is a free browser grid where you click squares for notes, add drums at the bottom and press play to hear a song.",
+   "best": [
+    "About 6 s: coloured note blocks on a tilted grid with 'Click a square, hear a note' explains it so any teacher gets it at once",
+    "About 15 s: the play bar sweeping across the notes and drums ('Press play. It's a song.'), the moment the music should land"
+   ],
+   "worst": [
+    "The end card holds about 7 s, a quarter of a 30 s film, while the song itself plays for only a few seconds",
+    "The big pointer is soft and blurred, appears only in the empty-grid hook and is never seen clicking a square",
+    "At 74% the grid is cropped hard at the top and left, cutting off the melody just as it should be shown whole; no children or classroom suggest how it is used"
+   ],
+   "average": 2.69,
+   "min": 1
+  },
+  "4": {
+   "label": "A",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 4,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photopea is a free editor in the browser that opens PSD, AI, Figma and Sketch files and has layers and tools like Photoshop.",
+   "best": [
+    "0-4 s: the glass pointer moves over a tilted Photopea start screen against bokeh, a clear and inviting hook",
+    "8-14 s: the row of file-format icons (.PSD .AI .XD .FIG .sketch .PDF RAW) answers a student's first worry in one image"
+   ],
+   "worst": [
+    "24-50 s: 'Real layers. Real tools.', 'Type for Friday's poster' and 'Brush, blend, flow' all play over the same empty canvas with a white and a black rectangle, so no poster, brush stroke or blend is ever shown",
+    "74%: the editor is cropped into a corner and stays blank and grey, so the build has nothing to build",
+    "End card: the condensed wordmark sits in a different font from the green logo seen at the start, and it is pushed to the top left"
+   ],
+   "average": 2.62,
+   "min": 2
+  },
+  "5": {
+   "label": "B",
+   "scores": {
+    "Pointer": 1,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": "n/a",
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Mermaid Live Editor turns a few lines of text into a flowchart and supports 22 kinds of diagram.",
+   "best": [
+    "0-3 s: six lines of colour-coded Mermaid code on a tilted card, readable from the back of a hall",
+    "4-7 s: the finished flowchart swings in with 'Become this diagram'; the jump from text to picture is the whole pitch"
+   ],
+   "worst": [
+    "At about 11 s (74%): a dead frame of just the synthwave grid and sun, with no product, at the moment a reveal should land",
+    "Code and diagram are never on screen together, so 'Rendered live as you type' is said but never shown",
+    "The Code, Config and Docs tabs carry blue text-selection highlight boxes, and the diagram is cropped off the right edge"
+   ],
+   "average": 2.42,
+   "min": 1
+  },
+  "6": {
+   "label": "C",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac app with measuring redlines, camera and light controls and a multi-track timeline.",
+   "best": [
+    "About 9 s: the big glass pointer drags a '121 pt' redline across a label, a real, specific tool caught in action",
+    "About 44 s: the timeline with coloured B-roll clips and keyframes gives the video-editing side something to see"
+   ],
+   "worst": [
+    "The 'screenshot' it opens with is a plain settings panel, so a Mac user who records every day never sees their own kind of capture made beautiful",
+    "'A pointer that presses' shows a tiny, far-off card in which the pointer can hardly be seen, so the claim undercuts itself",
+    "The synthwave grid and sun have nothing to do with a Mac app; 'Camera and light, in depth' is shown as a static inspector of numbers, and 'Fifty tracks' shows three"
+   ],
+   "average": 2.54,
+   "min": 2
+  },
+  "7": {
+   "label": "D",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "tldraw is a free whiteboard in the browser where you sketch a box, an arrow and a circle, add hand-drawn labels and restyle them.",
+   "best": [
+    "0-4 s: a clean, tilted blank canvas with the toolbar and pointer, plus 'No install, no account', a quick, honest hook for a homepage",
+    "At 45%: 'Sketch the idea' in tldraw's hand-drawn font with its selection handles is crisp and clearly the product"
+   ],
+   "worst": [
+    "The diagram never grows past a box, an arrow and an empty circle, so there is no team use case for product people to see themselves in",
+    "'Restyle all of it at once' shows the style panel, but nothing on the canvas ever changes colour or font",
+    "'Room for what comes next' adds just a stray line and a box: the infinite-canvas pull-back is too small to feel infinite"
+   ],
+   "average": 3,
+   "min": 2
+  }
+ }
+}

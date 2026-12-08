@@ -1,0 +1,31 @@
+{
+  "way": "asis",
+  "seconds": 299,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 29,
+  "refusedCalls": 0,
+  "calls": {
+    "Read": 7,
+    "watch_video": 4,
+    "set_keys": 4,
+    "Bash": 3,
+    "ToolSearch": 3,
+    "set_transition": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "set_sound": 1,
+    "video_frame": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1405864,
+    "output": 8992
+  },
+  "costUSD": 1.1556297999999998,
+  "turns": 36,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "t and recording you make.\" | |\n\n**Choices I made:**\n- **Music:** Photonz's built-in \"Energetic\" track (128 bpm). It's the only ready-made track that runs a full 60 seconds. Its big moment lands at 0:32, and it rings out at the end instead of cutting off.\n- **Background and words:** a calm Aurora backdrop with white words. Each beat zooms in on the panel that shows its feature, and a pointer clicks the control the feature is about.\n\n**What the full check found, and what I changed:**\n- Both big transitions made a visible bright flash for one frame. I changed them to quick whip pans. Rechecking the first one showed no flash.\n- During those transitions, the outgoing caption showed up again for a moment. I now fade the old words out just before each cut.\n- The music was quieter than typical online video. I raised it, and it now measures -15 LUFS against the usual -14. I left that last 1 dB because the loudest moments already reach 0 dB.\n\n**Still there, both small:**\n- On the two whip-pan beats, the words arrive about 0.09 seconds after the music's beat.\n- The end card's words are off the beat by 0.06 to 0.14 seconds.\n\nAll text passed the app's readability check against what's behind it."
+}

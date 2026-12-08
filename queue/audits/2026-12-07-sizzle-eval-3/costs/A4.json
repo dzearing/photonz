@@ -1,0 +1,31 @@
+{
+  "way": "asis",
+  "seconds": 300,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 25,
+  "refusedCalls": 1,
+  "calls": {
+    "Read": 7,
+    "watch_video": 3,
+    "set_transition": 3,
+    "Bash": 2,
+    "ToolSearch": 2,
+    "set_sound": 2,
+    "Grep": 1,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "video_frame": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1117740,
+    "output": 7050
+  },
+  "costUSD": 0.9666575999999999,
+  "turns": 31,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": ", no card.\" | End card |\n\nThe music is the upbeat 60-second \"Energetic\" track. Cuts land on its beats and its biggest moment comes at 32.5 s.\n\n**Ads:** every shot is cropped to stop before the right-hand ad column. I looked at frames across the whole film, including the close camera moves, and no ad shows. On the New Project screen I also cropped out the template previews on the left, because their sample text is song lyrics.\n\n**Fixes after checking the playback:**\n- I asked for a \"light sweep\" transition at 27.8 s, but it flashed and left a stray copy of the previous line on screen. A whip pan did the same, so that change is now a plain cut.\n- I asked for a \"zoom through\" transition into the second shot, but the app refused it, so that change is also a plain cut.\n- I raised the music level. The last check measured -15 loudness against YouTube's usual -14, and I raised it about one more decibel before exporting. I didn't measure it again.\n\n**Left as is:** the end-card text comes in up to 0.14 s off the beat, which I judged too small to fix. I didn't watch the exported MP4 itself; the checks ran on the edit in the app, which draws frames and mixes sound the same way the export does."
+}

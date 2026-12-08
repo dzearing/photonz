@@ -1,0 +1,16 @@
+{
+  "who": "Mac people who make screenshots and screen recordings every day, browsing Photonz's App Store page; sound on; plays once and ends.",
+  "oneThing": "Photonz takes a raw capture all the way to a finished, measured, animated, scored film without leaving one Mac app.",
+  "idea": "One capture carried through: the plain settings screenshot is measured, then the reel grows around it (a pointer, a lit set, music) until it is a fifty-track edit. Turned down: 'a day of captures' (a clock montage; the shots hold no times) and 'before/after on every feature' (only one pair of screens is a true before and after).",
+  "beats": [
+    {"shows": "screenshot-5: the General settings panel, as captured", "side": "left", "seconds": 6, "words": ["A screenshot, as taken", "The settings pane you just grabbed."], "handover": "none", "why": "Starts where the viewer's day starts: a plain capture."},
+    {"shows": "screenshot-3: the same panel, a 121 pt redline on it", "side": "left", "seconds": 10, "words": ["Measured to the point", "Redlines that read 121 pt, not a guess."], "handover": "cut on the action: same panel, same side, the measurement appears", "why": "First proof it is more than a viewer: precise markup."},
+    {"shows": "screenshot-4: the pointer mid-flight over the copy card, its keyed path", "side": "right", "seconds": 10, "words": ["A pointer that presses", "Clicks keyed and eased like a real hand."], "handover": "plain cut: the screen swaps sides as the story moves from pictures to motion", "why": "Turns screenshots into demos."},
+    {"shows": "screenshot-6: Camera and Light inspector", "side": "right", "seconds": 10, "words": ["Lit like a set", "A camera and a light, keyed on the timeline."], "handover": "lightSweep: literally the light turning on", "why": "Polish a recording-maker cannot get from a screen recorder."},
+    {"shows": "screenshot-2: the timeline with Music, take 1 under the recording", "side": "center", "seconds": 9, "words": ["Music that fits the cut", "An original score on its own track."], "handover": "plain cut", "why": "Sound on: the film the viewer is hearing is the feature."},
+    {"shows": "screenshot-1: Reference Edit, 50 tracks on the timeline", "side": "close", "seconds": 10, "words": ["Fifty tracks, no stutter", "The whole edit, in one Mac app."], "handover": "flash on the build's hit", "why": "Peak: scale, everything stacked together."}
+  ],
+  "opening": "A plain settings screenshot, held still, the way every capture begins.",
+  "ending": "Photonz, and a line naming both screenshots and recordings.",
+  "look": {"backdrop": "Light Rays: calm, premium, keeps the product the subject", "music": "Energetic preset (128 bpm, 60 s native, build and hit) because sound is on and the reel runs a full minute", "textColor": "white on the dark rays"}
+}

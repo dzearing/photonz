@@ -1,0 +1,17 @@
+{
+  "who": "Students who can't pay for design software, seeing a 60 s YouTube pre-roll with sound on, plays once and ends",
+  "oneThing": "A full photo editor costs nothing: Photopea runs in the browser and opens the files their class uses.",
+  "idea": "The price tag answered: every beat removes one reason a student thought they needed a paid subscription (cost, install, file formats, real tools). Turned down: 'a poster carried from blank to done' (the screenshots never show a finished piece) and 'a day in a student's week' (it needs footage we don't have).",
+  "adsPolicy": "Every screenshot is cropped to x 0-3184 px of 3840 before use, so the third-party ad column never enters the film.",
+  "beats": [
+    {"shows": "Home screen: Photopea logo and New Project / Open / Templates buttons", "side": "center", "seconds": 9, "words": ["Free. Right in your browser.", "No install, no account, no trial running out."], "handover": "none (opening)", "why": "Answers the cost doubt first"},
+    {"shows": "Format strip: PSD, AI, XD, FIG, sketch, PDF, RAW", "side": "center", "seconds": 9, "words": ["Opens what class sends", ".PSD, .AI, .XD, .FIG, .sketch, PDF and RAW."], "handover": "plain", "why": "Answers 'but my files need the paid app'"},
+    {"shows": "New Project dialog with size presets", "side": "left", "seconds": 10, "words": ["The right size, ready", "Presets for Instagram, YouTube, print and more."], "handover": "zoomThrough: from the New Project button into its dialog", "why": "Starts real work quickly"},
+    {"shows": "Toolbar, canvas and a drawn shape", "side": "close", "seconds": 9, "words": ["Real layers. Real tools.", "Shapes, selections, layers: the full toolbox."], "handover": "plain", "why": "Proves it is a serious editor"},
+    {"shows": "Text tool with font options bar", "side": "right", "seconds": 8, "words": ["Type for Friday's poster", "Fonts, sizes and alignment up top."], "handover": "whipPan: sideways to the next tool", "why": "Ties it to a student task"},
+    {"shows": "Brush tool with blend, opacity, flow", "side": "left", "seconds": 7, "words": ["Brush, blend, flow", "Paint and retouch with full control."], "handover": "plain", "why": "Closes the toolbox proof"}
+  ],
+  "opening": "The Photopea logo, with 'Free' as the first word heard and read.",
+  "ending": "End card: Photopea / photopea.com, free for every assignment.",
+  "look": {"backdrop": "Color Bubbles: playful and warm for students", "music": "Energetic preset, 128 bpm, a 60 s source that builds to the end card", "textColor": "white"}
+}

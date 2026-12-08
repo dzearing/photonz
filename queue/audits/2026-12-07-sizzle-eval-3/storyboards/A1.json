@@ -1,0 +1,45 @@
+{
+ "idea": "(not written by the builder; read from its make_reel call)",
+ "beats": [
+  {
+   "seconds": null,
+   "shows": "Open a tab. Draw.",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Boxes, arrows, flow.",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Say it in ink.",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Make it pop.",
+   "handover": "whipPan",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Grab it all. Rearrange.",
+   "handover": "cut",
+   "side": "auto"
+  },
+  {
+   "seconds": null,
+   "shows": "Room for the next idea.",
+   "handover": "zoomThrough",
+   "side": "auto"
+  }
+ ],
+ "endCard": {
+  "text": "tldraw",
+  "subtitle": "Sketch your next idea. Free, right in your browser."
+ }
+}

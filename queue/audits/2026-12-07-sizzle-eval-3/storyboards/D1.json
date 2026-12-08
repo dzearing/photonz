@@ -1,0 +1,15 @@
+{
+  "who": "Product people (PMs, designers, engineers) landing on tldraw's homepage who have never tried it; autoplay at the top of the page, sound on, plays once and ends on the name.",
+  "oneThing": "Sketching an idea in tldraw is instant, free and feels like pen on paper, so they open it for the next thing they need to think through.",
+  "idea": "One canvas fills up in front of you: the same framing on every beat, so plain cuts read like a flipbook of a sketch being drawn, from empty page to a diagram with room to grow. Turned down: (a) a feature tour of the style panel, colours and sizes, which sells settings instead of the feeling of drawing; (b) a 'messy whiteboard vs tldraw' before/after, which needs a competitor screen we don't have and reads as an attack.",
+  "beats": [
+    {"shows": "The empty canvas with its toolbar", "side": "center", "seconds": 3.5, "words": ["An empty page, already open", "tldraw runs in your browser, free."], "handover": "none", "why": "Zero setup is the first objection for someone who has never tried it."},
+    {"shows": "A box, an arrow and a circle, hand-drawn", "side": "center", "seconds": 5.5, "words": ["Boxes, arrows, a flow", "Shapes land with a hand-drawn line."], "handover": "cut on the action: same framing, the shapes appear where the page was empty", "why": "The core gesture of product thinking: this leads to that."},
+    {"shows": "The label 'Sketch the idea' and a free line", "side": "center", "seconds": 5.5, "words": ["Name the thought", "Type a label right where it belongs."], "handover": "cut on the action: same framing, words appear under the box", "why": "Turns shapes into meaning; the screenshot's own words carry the message."},
+    {"shows": "Everything selected in one box", "side": "center", "seconds": 5, "words": ["Move the whole idea", "Select it all and rearrange in one drag."], "handover": "cut on the action: the selection box wraps what was just drawn", "why": "Ideas change; rearranging is cheap."},
+    {"shows": "A new box added below, the sketch growing", "side": "center", "seconds": 6, "words": ["There's always more room", "An infinite canvas for the next step."], "handover": "cut on the action: selection drops, a new box appears", "why": "Infinite canvas: the sketch keeps growing, which is the invitation."}
+  ],
+  "opening": "The blank tldraw page, with the pointer heading straight for the rectangle tool.",
+  "ending": "The name over paper: tldraw, 'Free, infinite, and already open.'",
+  "look": "Architectural Sketch backdrop (drawn, paper) echoes tldraw's hand-drawn line; dark ink text #1d1d1d on it; the playful 'Fun' preset at 118 bpm, light rather than epic, because this is a tool you pick up casually."
+}

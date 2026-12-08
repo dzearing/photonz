@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "4",
+  "B": "2",
+  "C": "6",
+  "D": "3",
+  "E": "5",
+  "F": "1",
+  "G": "7"
+ },
+ "scores": {
+  "1": {
+   "label": "F",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "tldraw is a free browser whiteboard where you draw boxes and arrows, add hand-drawn labels, style them and rearrange everything on an infinite canvas.",
+   "best": [
+    "8.8 to 13 s, the hand-drawn 'Sketch the idea' label selected under a box beside 'Say it in ink.': the one detail that gives tldraw its own character",
+    "13 to 17.5 s, the style panel with colours, fills, dashes and S to XL, crisp and tilted: rebuilt UI at its cleanest"
+   ],
+   "worst": [
+    "22 to 26 s, after 'Grab it all. Rearrange.' the canvas goes grey and dim with the headline faded: it reads as a broken frame, not a move",
+    "Across the whole film nothing is ever drawn: a box, arrow and circle just appear, so a newcomer never sees how easy drawing is",
+    "22 to 30 s, 'Room for the next idea / An infinite canvas' shows the same small canvas with no pull-back, so the scale claim goes unseen at the one moment the film needed it"
+   ],
+   "average": 2.31,
+   "min": 1
+  },
+  "2": {
+   "label": "B",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": "n/a",
+    "Not a slideshow": 2
+   },
+   "message": "regex101 is a free site that highlights regex matches as you type, explains each token in plain English, and helps you debug when nothing matches.",
+   "best": [
+    "0 to 4 s, the email pattern with green and orange groups lit across three real order lines and a big glass pointer clicking a match: a developer reads it in a second, muted",
+    "4 to 8 s, the 'Every token explained' tree beside the headline: crisp, readable on a phone, and it is the product's real edge"
+   ],
+   "worst": [
+    "8 to 9 s, the transition into 'No match? Debug it.': half-faded headline, ghost pointer and a smeared, unreadable card, a broken-looking frame in a 15 s loop",
+    "9 to 12 s, the Match Information card is cut off at the right edge, and no failing pattern is shown, so 'Debug it' shows only a link",
+    "11.8 to 15 s, almost a third of a looping muted clip is a still wordmark on a blurred backdrop, and on a repeat it reads as dead air"
+   ],
+   "average": 2.33,
+   "min": 1
+  },
+  "3": {
+   "label": "D",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Song Maker is a free Chrome Music Lab grid where a child clicks squares to make a melody, adds a beat, picks sounds and tempo, and presses play to hear it.",
+   "best": [
+    "20 to 26 s, the assembled grid with the playhead column lit and 'Press play. Hear it. / Every child is a composer.': the payoff for teachers, in a picture the room understands",
+    "7 to 13 s, the melody blocks and then the beat row lifted out on their own: the film takes the tool apart one layer at a time"
+   ],
+   "worst": [
+    "0 to 6 s, the hook is an empty white grid with a soft, blurry pointer hovering over it: three sampled frames of nothing for a room of teachers",
+    "8 to 10 s, the notes are already there: the pointer never clicks a square, so 'Click to make a melody' is never seen happening",
+    "13 to 18 s, 'Pick sounds and speed' holds a thin control bar whose Marimba, Electronic and tempo labels are too small to read even on a big screen, and nothing is swapped or slid"
+   ],
+   "average": 2.54,
+   "min": 1
+  },
+  "4": {
+   "label": "A",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photopea is a free photo editor that runs in your browser, opens Photoshop, Illustrator, Figma and Sketch files, and has presets, layers and history.",
+   "best": [
+    "8 to 15 s, the file-format row (PSD, AI, XD, FIG, sketch, PDF, RAW, ANY) under 'Opens what class sends': the one shot that speaks straight to a student and shows something a screenshot alone could not",
+    "0 to 8 s, the launch panel with the glass pointer on New Project beside 'Pro editing. Zero dollars.': it makes the claim and shows the product in one held, readable frame"
+   ],
+   "worst": [
+    "22 to 44 s, 'Real vector shapes' and 'Type stays editable': twenty seconds of an almost empty dark canvas with a white bar and a black square, no photo, and no text ever typed under the type headline",
+    "Across the whole film there is one hard cut in 60 s: panels fade into one another with no build, peak or reveal, so the minute plays at one flat level",
+    "48 to 56 s, 'Layers. Full history.': a zoom into a history list with 'Open' and 'Rectangle' and two layers. For a photo editor sold on 'pro editing', not one image is edited anywhere in the film"
+   ],
+   "average": 2.08,
+   "min": 1
+  },
+  "5": {
+   "label": "E",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Mermaid Live Editor turns a few lines of plain text into a rendered flowchart, free at mermaid.live.",
+   "best": [
+    "0 to 7 s, the syntax-coloured flowchart code followed by the rendered diagram from the same lines: text to diagram is the whole pitch, and it lands in seven seconds",
+    "4 to 7 s, the full flowchart, tilted and readable, with the 'Let me think' decision branching to Laptop, iPhone and Car"
+   ],
+   "worst": [
+    "0 to 3.5 s, a large mouse pointer moves over the code under the line 'No mouse required', contradicting the card on screen",
+    "7.4 to 10.8 s, 'Edit text, not boxes / One line adds a branch' shows only a zoom into the existing boxes: no line is typed and no branch appears",
+    "10.8 to 15 s, nearly a third of a 15 s opener is the wordmark, and the frame at 11 s is soft and upscaled"
+   ],
+   "average": 2.31,
+   "min": 1
+  },
+  "6": {
+   "label": "C",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac app with redline measuring, labels, a multitrack timeline, keyframes, camera and light settings, audio and one-click captions for screenshots and recordings.",
+   "best": [
+    "8 to 12 s, the redline on 'Copy to clipboard' reading 121 pt over a clean settings sheet: one feature, shown working, that a screenshot-maker immediately understands",
+    "40 to 52 s, 'Captions in one click' with the Add Captions button and language menu tilted toward camera: clear, useful, and readable"
+   ],
+   "worst": [
+    "22 to 34 s, 'Every move, keyed' and 'Real camera, real light' show only a tiny keyframe strip and a column of numeric fields: the claimed perspective, depth and shadows are never seen on a shot",
+    "26 to 30 s, 'A pointer that presses' shows the pointer as a selected object with handles and a dotted path inside an editor, an insider feature that means nothing to someone buying a screenshot tool",
+    "Across the whole film no screenshot or screen recording is ever captured or improved: twelve panels with headlines, one after another, with no before and after"
+   ],
+   "average": 2.31,
+   "min": 1
+  },
+  "7": {
+   "label": "G",
+   "scores": {
+    "Pointer": 2,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 1,
+    "Materials": 1,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "tldraw is a free browser whiteboard for sketching boxes, arrows and hand-drawn labels, colouring them in and moving the whole sketch at once.",
+   "best": [
+    "4 to 8.8 s, 'Boxes, arrows, flow / Map the idea before the meeting ends': the one line in the film written for a product team, over a clean box-to-circle sketch",
+    "13 to 17.5 s, 'Color it in, one click' beside the tilted style panel: sharp, simple, readable"
+   ],
+   "worst": [
+    "8.8 to 13 s, 'Words with a hand-drawn feel' is a six-word, three-line headline crowding the frame, the heaviest card in the film",
+    "22 to 24 s, a whip-smear transition with a stray pointer and streaked canvas: a muddy frame between two clean ones",
+    "24 to 30 s, 'Blank canvas to shared plan' claims sharing, but no second person, cursor or link ever appears, and nothing is ever drawn by hand"
+   ],
+   "average": 2.23,
+   "min": 1
+  }
+ }
+}

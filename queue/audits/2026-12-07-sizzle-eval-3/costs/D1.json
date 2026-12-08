@@ -1,0 +1,33 @@
+{
+  "way": "asis",
+  "seconds": 252,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 31,
+  "refusedCalls": 0,
+  "calls": {
+    "Read": 5,
+    "Bash": 4,
+    "ToolSearch": 3,
+    "watch_video": 3,
+    "read_document": 3,
+    "video_frame": 3,
+    "make_reel": 2,
+    "set_layer": 2,
+    "list_music_presets": 1,
+    "list_titles": 1,
+    "trim": 1,
+    "set_camera": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1767128,
+    "output": 10635
+  },
+  "costUSD": 1.317401,
+  "turns": 37,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": " | Select it all and rearrange in one drag. |\n| 19.5–25.6 s | There's always more room | An infinite canvas for the next step. |\n| 25.6–30 s | **tldraw** | Free, infinite, and already open. |\n\n**Look and sound:** a warm, paper-like drafting-grid background, which suits tldraw's hand-drawn line, with dark text. The music is the upbeat \"Fun\" preset (118 bpm) rather than anything epic, because tldraw is something you pick up casually.\n\n**Fixed after reviewing the first pass:**\n- The drawings were too small to read, so I rebuilt with tighter framing on the drawing area. \"Sketch the idea\" is now legible.\n- Every cut landed about 0.1 s before the beat. I shifted the music, and all cuts and headlines now land on the beat.\n- The end-card subtitle was hard to read against the background (contrast 2.4:1). It's now dark text at 9.4:1.\n\n**Left as they are:**\n- The end-card subtitle fades in 0.2 s after the beat.\n- The last 0.3 s is silent while the picture fades out.\n- The music's opening hit at 1.7 s doesn't get noticeably louder.\n\nNone of these seemed worth more changes.\n\nMy first, discarded draft is still open in Photonz as a separate window (\"Untitled 29\"); the final reel is \"Untitled 36\"."
+}

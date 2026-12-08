@@ -1,0 +1,14 @@
+{
+  "who": "Primary school music teachers at the start of a workshop, on a big screen in a room, sound on, plays once then the presenter talks.",
+  "oneThing": "Any child can make a real song in Song Maker in minutes, just by clicking squares, and it's free.",
+  "idea": "One song carried from an empty grid to playing: the blank page filling up, note by note. Turned down: a feature tour of the toolbar (Mic, Settings, instruments) reads as software training, not musical joy; a classroom before/after doubt-answered story needs classroom footage we don't have.",
+  "beats": [
+    {"shows": "the empty grid", "side": "center", "seconds": 5, "words": "Every song starts here", "line": "An empty grid. Each square is a note.", "handover": "none (opening)", "why": "Sets the blank page teachers recognise from their own lessons."},
+    {"shows": "the melody notes on the grid", "side": "close", "seconds": 7, "words": "Click a square, hear a note", "line": "Higher squares sing higher. Longer rows hold longer.", "handover": "zoomThrough into the grid, where the notes appear", "why": "The core idea: pitch is up, time is across, no notation needed."},
+    {"shows": "the rhythm row of triangles and dots", "side": "center", "seconds": 5, "words": "Add a beat underneath", "line": "Drums sit on the bottom rows.", "handover": "plain cut, the story continues on the same grid", "why": "Shows layering melody and rhythm, a real curriculum idea."},
+    {"shows": "the play button and the moving playhead column", "side": "left", "seconds": 6, "words": "Press play. It's a song.", "line": "The bar sweeps across and plays every note.", "handover": "lightSweep, echoing the playhead sweeping the grid", "why": "The payoff: their song plays back."}
+  ],
+  "opening": "A blank grid, waiting.",
+  "ending": "End card: Song Maker / Free in any browser at musiclab.chromeexperiments.com",
+  "look": "Color Bubbles backdrop (playful, warm, primary-school), Fun music preset at 118 bpm (close to Song Maker's own 120), white words on the coloured backdrop; end card style Gradient Word."
+}

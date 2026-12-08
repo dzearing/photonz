@@ -1,0 +1,30 @@
+{
+  "way": "asis",
+  "seconds": 199,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 20,
+  "refusedCalls": 0,
+  "calls": {
+    "Read": 5,
+    "Bash": 3,
+    "ToolSearch": 2,
+    "watch_video": 2,
+    "set_layer": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "set_transition": 1,
+    "video_frame": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 830815,
+    "output": 5359
+  },
+  "costUSD": 0.7826174000000001,
+  "turns": 26,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "*Color it in, one click.** The style panel, introduced with a sweep of light.\n5. **Grab it all, move on.** Everything selected at once.\n6. **Your next idea, sketched.** The finished board, introduced with a whip pan.\n- **End card:** \"tldraw / Sketch your next idea. Free, right in your browser.\"\n\n**What I checked:** Photonz has a playback check that flags timing, readability and sound problems. Its first pass found:\n- Two lines that weren't on screen long enough to read. I shortened them.\n- A transition that flashed (the frame jumped sharply). I replaced it with a whip pan.\n\nOn the second pass every line had time to be read, the type was readable over the background throughout, the sound never clipped or went silent, and the ending fades out cleanly. I also looked at the end card frame myself.\n\n**Left as is, all minor:**\n- The cuts land about 0.1 s ahead of the beat.\n- The whip pan still has a slight jump on one frame.\n- At the two transitions, the previous shot's line stays visible for about 0.2 s. Each line was already on screen for about 4 s before that.\n- The music doesn't get noticeably louder at its first big hit, about 2 s in.\n\nYou can fix any of these in the `.photonz` file."
+}
