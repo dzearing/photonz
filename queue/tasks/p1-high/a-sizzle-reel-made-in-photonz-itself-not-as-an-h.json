@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 5,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-08T10:40:27.367Z",
+  "updated": "2026-12-08T10:42:15.024Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -160,6 +160,10 @@
     {
       "t": "2026-12-08T10:40:27.366Z",
       "note": "Left rough, no task: headlines caught half revealed in sampled frames ('Each', 'A browser beside'), named by judges every round; the deeper dive cropped the Photonz light scene for one judge; title parts' staggered entrances read as 'type off the beat' (+/-0.1-0.2 s) to the watch; with the card on the heard hit, watch's 'sound does not lift' fired once at +1.0 LU. Next: rerun after the headroom fix; the private brief's focus is a whole page (teach a narrower focus or find the readable detail)."
+    },
+    {
+      "t": "2026-12-08T10:42:15.023Z",
+      "note": "Slice landed (59b94618e): make_reel watches its own reel and fixes contrast, reading time, dive depth, line flashes, end card on the heard hit, loudness. Replays of round 10: problems 8->2 and 10->2. Fresh agents (r13): 28-34 reel calls (bar 20), 0.69-2.41M tokens (bar 1.95M), judge +0.3/+0.3/-1.3 vs kit (bar +1). Left: the headroom trim that quiets the whole mix when a whoosh is present (filed p1 a-short-transition-sound-no-longer-turns-a-whole), which agents chase for 10-14 calls; private pages still read as dense cards. Kit not retired. Main red in CI slice 2 is unrelated; not verified by CI."
     }
   ],
   "started": "2026-12-08T08:12:49.680Z",
