@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 80,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T04:41:52.735Z",
-  "updated": "2026-12-07T14:21:14.392Z",
+  "updated": "2026-12-08T04:24:11.344Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by reel-sound-effects-that-belong-to-the-music-vari (2026-11-30). The method is proven offline in Scripts/reel-sfx/ (derive.py cuts the bank from a take with the production chain's own percussive split; score.py voices, rooms and levels each against the music; measure.py is the bar). On the Edge ad the take's own material beat the music model and a CC0 library on key fit and tone for every kind (audit 2026-11-30-reel-sound-effects-that-belong-to-the-music-vari.json). Titles today: Sources/PhotonzMedia/TitleSoundSynth.swift synthesises noise and two tones, which by construction fails the user's rule (never a bare synthesised sound) whenever a video has music; transitions-that-feel-expensive-a-modern-set-wit asks for whoosh and hit sounds from music presets and should take them from here. Port the derive/level logic to Swift (PhotonzMedia, Accelerate) with tests in PhotonzCore for the pure parts (which onset, which level).",
@@ -68,7 +68,34 @@
     {
       "t": "2026-12-07T14:21:14.391Z",
       "note": "seq 220 -> 80"
+    },
+    {
+      "t": "2026-12-08T02:33:46.183Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T02:45:45.987Z",
+      "note": "Adversarial pass before building: a person right-clicks the ruler at a moment (the one place a right click means 'here'), picks Add Sound Effect > Whoosh; they need music on the timeline first, so with none the row is absent rather than offering a synthesised beep (the user's rule). Premiere/FCP editors expect a library browser of effects; Photonz goes further by cutting them from the song, so four kinds in a submenu is the whole UI. Risk: an effect laid on the music's own track would cut the song; it goes on its own 'Sound Effects' track. Risk: the music file may be long; only a 12 s stretch round the moment is read. Main red is owned by main-goes-green-again-ci-slice-2-stops-running-o (encoder/graphics failures in RecordingFileWriter, HEVC, BusyVideoSize, RealLightLens tests), not this task."
+    },
+    {
+      "t": "2026-12-08T04:15:19.056Z",
+      "note": "walks none -> sound-effects-from-the-music-walk"
+    },
+    {
+      "t": "2026-12-08T04:24:11.174Z",
+      "note": "Decided: Add Sound Effect is one submenu on the scrub bar/ruler right-click (and Sequence menu), not four top-level rows, because the ruler menu is already long."
+    },
+    {
+      "t": "2026-12-08T04:24:11.259Z",
+      "note": "Decided: with no music the row is absent and the tool refuses, rather than falling back to synthesised effects; titles keep their made sounds without music as the task says."
+    },
+    {
+      "t": "2026-12-08T04:24:11.343Z",
+      "note": "Measured on Edge export: over tap -5.0/-4.9, whoosh -4.0/-3.9, riser +0.1 alone, hit +2.0; bright <=2.9; like <=0.53. Found: export headroom trim drops whole mix 5.5 dB when effects are added; AAC priming shifts export audio 48 ms. Both pre-existing, noted in the audit."
     }
   ],
-  "walks": []
+  "walks": [
+    "sound-effects-from-the-music-walk"
+  ],
+  "started": "2026-12-08T02:33:46.182Z"
 }

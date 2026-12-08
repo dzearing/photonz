@@ -595,6 +595,7 @@ struct AgentReachTests {
         "EditorState+TransitionTargets.swift › clipTransitionMenuRows": "A clip ▸ Transition",
         "EditorState+TransitionTargets.swift › transitionPickerMenuRow": "A cut ▸ Transition…",
         "EditorState+Zoom.swift › addZoomMenuRows": "A clip ▸ Add Zoom",
+        "EditorState+MusicEffects.swift › addSoundEffectMenuRows": "The timeline ruler ▸ Add Sound Effect",
         "EditorState+Zoom.swift › zoomMenuRows": "A zoom on the Zoom lane",
         "LayerCommandMenu.swift › rows": "A layer, in the layers list and on the canvas",
         "LibraryCatalogTiles.swift › body (right-click)": "A Library background or transition tile",
@@ -687,6 +688,8 @@ struct AgentReachTests {
         EditorState+TimelineMenus.swift › cutTransitionMenuRows :: ClipTransitionCopy.lengthChoice(ms, of: kind) | command: set_transition_length
         EditorState+TimelineMenus.swift › cutTransitionMenuRows :: curve.title | command: set_transition_curve
         EditorState+TimelineMenus.swift › soundGainMenuRows :: target.title | command: normalize_loudness
+        EditorState+TimelineMenus.swift › timelineRulerMenuRows :: "Add Sound Effect" | leftOut: submenu
+        EditorState+MusicEffects.swift › addSoundEffectMenuRows :: kind.title | add_sound_effect.kind
         EditorState+TimelineMenus.swift › speedStopMenuRows :: TimelinePointing.atPlayhead(SpeedStopNames.add, ms: documentTimeMS) | command: add_speed_stop
         EditorState+TimelineMenus.swift › speedStopMenuRows :: SpeedStopNames.delete | command: delete_speed_stop
         EditorState+TimelineMenus.swift › speedStopMenuRows :: SpeedStopNames.reset | command: reset_ramp

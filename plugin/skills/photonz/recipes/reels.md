@@ -416,14 +416,12 @@ Each technique below works on any footage:
    60 or more on a 1080 frame.
    **Sound effects belong to the music.** Use few: the reveal, a send, a press
    that matters, a change of scene, never every tap, and at most one a bar
-   outside the build into the reveal. Never lay the same sound twice. Make them
-   from the song: `make_music` asked for the effect ("one fast airy whoosh",
-   "a rising riser into a drop", "one big impact hit") in the song's own genre
-   words and key, a few seconds long, a different take for each use; never a
-   bare synthesised beep, click or noise burst. Sit them in the music: a tap
-   about 5 dB under it, a whoosh about 4 under, the hit about 2 over, never
-   more than 3 over and never so low it is lost, and no brighter than the
-   music round it (`set_sound` `volumeDB`, then listen to the export).
+   outside the build into the reveal. `add_sound_effect` cuts each from the
+   music under the video, in its key and sound, never the same twice, at its
+   level against the song: `kind` tap (a press, a send), whoosh (a cut: it
+   peaks on `seconds`), riser (it ends on `seconds`) or hit (the reveal). Lay
+   the music first. Never `make_music` an effect or synthesise a beep or noise
+   burst; a title's `sounds: true` cuts its whoosh and taps from the music too.
 8. **Watch it, every time.** After every meaningful change to a reel (a cut moved,
    music placed, titles added or retimed, a transition or a camera move), run
    `watch_video` on the whole reel, or on the stretch you changed (at most 120 s a

@@ -56,6 +56,24 @@ enum AgentMusicWork {
                 sections: fit.sections.map { PresetSection(kind: $0.kind, atSeconds: Self.round($0.at)) },
                 bars: fit.bars.map(Self.round), beats: fit.beats.map(Self.round),
                 joins: fit.joins.map(Self.round)))
+        case .addSoundEffect(let id, let kind, let seconds):
+            let editor = try video(id)
+            guard editor.musicForEffects != nil else {
+                throw Failure("add_sound_effect: there is no music under this video to cut one from. "
+                              + "make_music, place_music_preset or add_clip with a song puts some there first.")
+            }
+            let at = seconds.map { Int(($0 * 1000).rounded()) } ?? editor.documentTimeMS
+            guard let id = await editor.addMusicEffect(kind, atMS: at), let document = editor.document,
+                  let layer = document.layer(id: id), let time = layer.time else {
+                throw Failure("add_sound_effect: no \(kind.rawValue) could be cut from the music at that moment.")
+            }
+            let track = document.trackID(ofClip: id)
+            return .json(EffectPlaced(
+                clip: id.uuidString, kind: kind.rawValue, track: track.flatMap { document.track(id: $0)?.name },
+                startSeconds: Self.round(Double(time.inMS) / 1000), endSeconds: Self.round(Double(time.outMS) / 1000),
+                landsAtSeconds: Self.round(Double(at) / 1000),
+                gainDB: Self.round(layer.soundLevel?.clipGainDB ?? 0),
+                fromSongSeconds: layer.musicEffect.map { Self.round(Double($0.sourceMS) / 1000) }))
         default:
             throw Failure("That is not a music tool.")
         }
@@ -156,6 +174,18 @@ enum AgentMusicWork {
 
     struct PresetList: Encodable {
         let presets: [PresetInfo]
+    }
+
+    /// What add_sound_effect answers.
+    struct EffectPlaced: Encodable {
+        let clip: String
+        let kind: String
+        let track: String?
+        let startSeconds: Double
+        let endSeconds: Double
+        let landsAtSeconds: Double
+        let gainDB: Double
+        let fromSongSeconds: Double?
     }
 
     struct PresetPlaced: Encodable {

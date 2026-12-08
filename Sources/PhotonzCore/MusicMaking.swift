@@ -195,6 +195,14 @@ extension AgentTools {
                 "seconds": ["type": "number", "minimum": 4, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
                 "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts. Left out: a marker named Drop, else the start of the end card, else where it falls in the preset."],
             ], required: ["preset"])),
+        AgentTool(
+            name: "add_sound_effect",
+            description: "A sound effect cut from the music under the video, so it is in the song's key and sound and never the same twice: tap (a press, a send), whoosh (a cut), riser (a swell into a reveal) or hit (the reveal). Lands on seconds (a whoosh peaks there, a riser ends there) on a Sound Effects track at its level against the music, as one undo step. Needs music first.",
+            inputSchema: schema([
+                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+                "kind": ["type": "string", "enum": ["tap", "whoosh", "riser", "hit"], "description": "Which effect."],
+                "seconds": AgentMusicTime.property("The moment it lands on, from the video's start. The playhead when left out."),
+            ], required: ["kind"])),
     ]
 
     static let musicToolNames: Set<String> = Set((musicTools + musicPresetTools).map(\.name))
@@ -254,6 +262,13 @@ extension AgentTools {
             if let seconds, seconds > MusicRequest.longestSeconds { return fail("seconds is at most 380.") }
             return .success(.placeMusicPreset(document: document, call: AgentMusicPresetCall(
                 preset: preset, seconds: seconds, peakSeconds: args["peakSeconds"]?.doubleValue)))
+        case "add_sound_effect":
+            guard let words = args["kind"]?.stringValue, let kind = MusicEffectKind(said: words) else {
+                return fail("kind is tap, whoosh, riser or hit.")
+            }
+            let seconds = args["seconds"]?.doubleValue
+            if let seconds, seconds < 0 || !seconds.isFinite { return fail("seconds is a moment of the video, 0 or later.") }
+            return .success(.addSoundEffect(document: document, kind: kind, seconds: seconds))
         case "place_music":
             guard let take = args["take"]?.intValue, take >= 1 else { return fail("say which take, counting from 1.") }
             let seconds = args["seconds"]?.doubleValue

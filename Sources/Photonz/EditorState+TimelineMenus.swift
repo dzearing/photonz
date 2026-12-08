@@ -920,6 +920,11 @@ extension EditorState {
         if let paste = pasteRangeRow(atMS: ms) { rows.append(paste) }
         // A transition on the cut the click was at, where two clips meet.
         rows.append(contentsOf: rulerTransitionMenuRows(atMS: ms))
+        // A tap, whoosh, riser or hit cut from the music, landing here
+        // (`EditorState+MusicEffects`). Absent with no music to cut from.
+        if musicForEffects != nil {
+            rows.append(.submenu("Add Sound Effect", addSoundEffectMenuRows(atMS: ms)))
+        }
         // A zoom on the recording playing here, starting here.
         if canWorkWithZooms, let clip = clipToAddZoom(atMS: ms) {
             rows.append(.command("Add Zoom") {

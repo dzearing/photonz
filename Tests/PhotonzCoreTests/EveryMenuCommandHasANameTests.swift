@@ -168,6 +168,8 @@ struct EveryMenuCommandHasANameTests {
     // MARK: The lists
 
     static let leftOut: [String: String] = [
+        "addSoundEffectRow: kind.title":
+            "a sound effect cut from the music at the playhead; add_sound_effect lays any kind at any moment",
         "sceneRows: move.title":
             "a camera move keyed at the playhead; set_camera move writes the same keys at any moment",
         "tutorialMenu: row.title":

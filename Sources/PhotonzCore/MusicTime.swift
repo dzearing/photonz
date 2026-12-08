@@ -245,6 +245,7 @@ public enum AgentMusicTime {
         "set_transition": ["seconds"],
         "move_piece": ["seconds", "untilSeconds"],
         "add_pointer": ["clicks[].seconds"],
+        "add_sound_effect": ["seconds"],
     ]
 
     /// What a moment field says to an agent, after its own words.

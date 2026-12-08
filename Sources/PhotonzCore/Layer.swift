@@ -2215,6 +2215,13 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// document written before this existed.
     public var titleSound: TitleSoundLink?
 
+    /// Set on a sound effect cut from the video's own music
+    /// (`MusicSoundEffects.swift`): its kind and where in the song it came
+    /// from, so the next one is cut from somewhere else. Nil is every other
+    /// layer, which is every layer in every document written before this
+    /// existed.
+    public var musicEffect: MusicEffectLink?
+
     /// Set on a picture that Separate into Layers lifted off a screenshot as a
     /// RUN OF TEXT: the label on a button, a row's caption, a heading. It is
     /// still a picture, because reading the words is a separate step, and this
@@ -2347,6 +2354,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         // its own already, so the copy goes on the next step
         // (`keepTitleSoundsInStep`); a copy of the title gets its own.
         copy.titleSound = titleSound
+        copy.musicEffect = musicEffect
         // A copy of a run of text is still a run of text, so double clicking it
         // still offers to read the words.
         copy.isARunOfText = isARunOfText
@@ -2391,6 +2399,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.time = time
         copy.pointer = pointer
         copy.pieceMoves = pieceMoves
+        copy.musicEffect = musicEffect
         copy.isARunOfText = isARunOfText
         copy.labelledBy = labelledBy
         copy.screenStructure = screenStructure

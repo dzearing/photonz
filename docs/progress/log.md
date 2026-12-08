@@ -24293,3 +24293,13 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - `recipes/reel-from-screenshots.md` now starts from a written storyboard and chooses every `make_reel` setting from it (sides, backdrop by tone, music or none, end or none, handovers from what the screens share); three more rounds: every agent writes the plan, openings and end cards differ (0.44, 0.70), a second take that reads the first differs (0.33 / 0.17 / 0.04).
 - The craft score did not move (blind judge 2.15 to 2.63 against 3.5, inside the judges' spread): press, light, materials and depth are what `make_reel` lays from a still. Folded into the make_reel task; this task waits on it. Skill trimmed back under its 80 KB budget. Audit `queue/audits/2026-12-07-sizzle-reel-skill.json`, tables `queue/audits/2026-12-07-sizzle-eval-3/README.md`.
 - Three full test runs each failed one different render speed budget, each green alone (logged on the crisp-tile flake task).
+
+## 2026-12-08 — sound effects cut from the video's own music
+
+- Right-click the scrub bar or ruler (or Sequence menu) > Add Sound Effect > Tap, Whoosh, Riser or Hit: cut from the music under the moment, placed on a Sound Effects track as one undo step (Next, only once a video has music with beats heard). Tap and hit start on the moment, a whoosh peaks there, a riser ends there.
+- `PhotonzMedia/MusicEffectMaker.swift` is `Scripts/reel-sfx/derive.py` in Swift with vDSP: a drums/bass/rest split (median percussive mask), onsets, four kinds, voicing toward the music's six bands, a seeded room, a brightness shelf, and a K-weighted loudest-400 ms level against the music. `PhotonzCore/MusicSoundEffects.swift` holds the kinds, the link on the layer, placement and track choice (no empty track left behind), and the level arithmetic.
+- `add_sound_effect` (kind, seconds) for agents; the skill's sound step names it in place of make_music. A title's Sounds switch cuts its whoosh and ticks from the music when there is music (`TitleSoundFiles`).
+- Measured on an export over the Edge music with `measure.py`: taps -5.0/-4.9, whooshes -4.0/-3.9, riser +0.1 alone, hit +2.0; brightness at most 2.9 dB; no two alike above 0.53. Walk `sound-effects-from-the-music-walk`. Audit `queue/audits/2026-12-08-sound-effects-from-the-music.json`.
+- Found, not changed: the export's headroom rule dropped the whole mix 5.5 dB once a hit was added (worst-case summed peaks), and exported audio sits 48 ms late (AAC priming, no edit list).
+- One full test run failed the group-edit speed budget (84 ms with max 175 ms, under load); green alone twice (6.4 ms) and every stopwatch suite green after.
+- Next: transitions' sounds use these effects (the transitions task).

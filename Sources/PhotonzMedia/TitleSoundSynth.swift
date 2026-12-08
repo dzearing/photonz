@@ -18,6 +18,8 @@ public enum TitleSoundSynth {
     /// The loudest any sample gets: about 14 dB under full scale, a soft bed
     /// under somebody's own recording rather than a sound effect over it.
     public static let peak: Float = 0.2
+    /// How far through a whoosh it is loudest: where the headline arrives.
+    public static let whooshCrest = 0.6
 
     /// The score as mono samples, `score.lengthMS` long.
     public static func samples(for score: TitleSoundScore) -> [Float] {
@@ -88,7 +90,7 @@ public enum TitleSoundSynth {
         // A state variable filter, band output, its centre moved every sample.
         var lowpass = 0.0, band = 0.0
         let damping = 1 / 1.4
-        let crest = 0.6
+        let crest = whooshCrest
         var made = [Float](repeating: 0, count: count)
         for index in 0..<count {
             let t = Double(index) / Double(count)

@@ -1,0 +1,34 @@
+{
+  "feature": "Sound effects cut from the video's own music",
+  "epic": "video-sizzle",
+  "task": "sound-effects-made-from-the-video-s-own-music-a",
+  "summary": "Right-click the timeline's scrub bar or ruler and choose Add Sound Effect > Tap, Whoosh, Riser or Hit. Each one is cut from the music under the video, so it is in the song's key and sound, never the same twice, and lands at a level that sits in the song. It goes on a Sound Effects track as one undo step. Agents get add_sound_effect, and a title's Sounds switch cuts its whoosh and taps from the music too when there is music.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default (the menu shows once a video has music with beats heard). Walk: sound-effects-from-the-music-walk, green, 34 steps. Levels measured on a real export of six effects over the Edge re-cut music with Scripts/reel-sfx/measure.py (2026-12-08-sound-effects-edge-measure.json).",
+  "switched": {},
+  "try": [
+    { "do": "Open a recording, add music to it (Sequence > Make Music, or drop a song on the timeline), and move the playhead to a moment you want a sound on." },
+    { "do": "Right-click the scrub bar over the timeline and choose Add Sound Effect > Whoosh: a Whoosh clip lands on a new Sound Effects track with its loudest point on the playhead.", "shot": "2026-12-08-sound-effects-1-a-whoosh-from-the-song-sc.png" },
+    { "do": "Press Cmd-Z: the whoosh and its track go in one step. Cmd-Shift-Z puts them back." },
+    { "do": "Add a Tap, a Hit and a Riser at other moments: taps and hits start on the moment, a riser ends on it. They share the Sound Effects track, and one that would overlap goes on a second one.", "shot": "2026-12-08-sound-effects-2-five-effects-from-the-song-sc.png" },
+    { "do": "Add two Taps and listen: they are different cuts of the song, not one sample twice." },
+    { "do": "Play it through: the taps sit a little under the music, the whooshes a touch more, the riser level with it and the hit just over it." },
+    { "do": "Add a title with Sounds on: its whoosh and ticks are cut from the music too. In a video with no music the title keeps the made sounds." }
+  ],
+  "evaluate": [
+    "Do the effects sound like they belong to the song, or do any stand out as foreign?",
+    "Is each effect at the right level: heard, but not louder than the moment calls for?",
+    "Is a submenu on the scrub bar's right-click the place you would look for this, or would you want it on the Sequence menu only?",
+    "Should a riser land so it ENDS on the playhead (as now), or start there?"
+  ],
+  "rough": [
+    "Measured on the Edge plan export: taps -5.0 and -4.9 dB against the music (target about -5), whooshes -4.0 and -3.9 (target -4), hit +2.0 (target +2), brightness at most 2.9 dB over the music above 4 kHz (bar 6), and no two effects alike above 0.53 (bar 0.9). The riser reads +2.0 in the full mix because the hit begins inside its loudest window; on its own it reads +0.1 (target 0).",
+    "The effects stem for that measurement was built from the app's own effect files at their placed gains and starts, aligned against the export (the walk cannot mute the music by id, since ids change on every run). Each effect was found in the exported mix at its placed gain (correlation 0.94 to 0.99).",
+    "Adding effects lowered that whole export by 5.5 dB: the existing mix headroom rule sums worst-case peaks and scales everything down together, so the balance holds but the video is quieter. Not changed here.",
+    "Exports place all their audio 2112 samples (48 ms) late: AAC priming with no edit list. Music and effects move together, so effects stay on their moments. Not changed here.",
+    "Transitions do not make sounds yet; the transitions task will use these effects and depends on this one.",
+    "The Sequence menu's Add Sound Effect row is not walk-proven, because the probe's menu bar is frozen. The scrub bar row and the agent tool are both walked.",
+    "A cut takes about a quarter of a second to arrive after the menu pick. A walk waiting on it needs onTheClock, because the app reads as quiet before it lands.",
+    "No design mock covers this surface; it is a submenu in the existing timeline right-click.",
+    "A title's cut-from-the-music sound files are made in the background, so the first playback right after turning Sounds on can still have the made sound for a moment."
+  ]
+}

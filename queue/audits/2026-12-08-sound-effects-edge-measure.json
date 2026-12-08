@@ -1,0 +1,101 @@
+{
+ "effects": [
+  {
+   "name": "tap-0",
+   "kind": "tap",
+   "at": 7.468,
+   "length": 0.85,
+   "effectLUFS": -25.1,
+   "musicLUFS": -20.1,
+   "over": -5.0,
+   "bright": 2.8,
+   "from": "",
+   "bar": 4,
+   "like": 0.2,
+   "likeWith": "tap-2"
+  },
+  {
+   "name": "whoosh-1",
+   "kind": "whoosh",
+   "at": 8.803,
+   "length": 1.485,
+   "effectLUFS": -23.4,
+   "musicLUFS": -19.4,
+   "over": -4.0,
+   "bright": 2.9,
+   "from": "",
+   "bar": 5,
+   "like": 0.53,
+   "likeWith": "whoosh-3"
+  },
+  {
+   "name": "tap-2",
+   "kind": "tap",
+   "at": 15.008,
+   "length": 0.743,
+   "effectLUFS": -24.3,
+   "musicLUFS": -19.4,
+   "over": -4.9,
+   "bright": 0.9,
+   "from": "",
+   "bar": 9,
+   "like": 0.2,
+   "likeWith": "tap-0"
+  },
+  {
+   "name": "whoosh-3",
+   "kind": "whoosh",
+   "at": 18.677,
+   "length": 1.397,
+   "effectLUFS": -22.9,
+   "musicLUFS": -19.0,
+   "over": -3.9,
+   "bright": -0.3,
+   "from": "",
+   "bar": 10,
+   "like": 0.53,
+   "likeWith": "whoosh-1"
+  },
+  {
+   "name": "riser-4",
+   "kind": "riser",
+   "at": 20.548,
+   "length": 2.65,
+   "effectLUFS": -14.4,
+   "musicLUFS": -16.4,
+   "over": 2.0,
+   "bright": -2.2,
+   "from": "",
+   "bar": 11,
+   "like": 0.01,
+   "likeWith": "whoosh-1"
+  },
+  {
+   "name": "hit-5",
+   "kind": "hit",
+   "at": 22.548,
+   "length": 3.15,
+   "effectLUFS": -14.4,
+   "musicLUFS": -16.4,
+   "over": 2.0,
+   "bright": -2.2,
+   "from": "",
+   "bar": 13,
+   "like": 0.07,
+   "likeWith": "tap-0"
+  }
+ ],
+ "count": 6,
+ "worstOver": 2.0,
+ "worstBright": 2.9,
+ "worstLike": 0.53,
+ "quietest": -5.0,
+ "crowdedBars": [],
+ "passes": {
+  "notIdentical": true,
+  "sparse": true,
+  "level": true,
+  "bright": true,
+  "heard": true
+ }
+}

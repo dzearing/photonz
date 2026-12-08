@@ -1321,6 +1321,23 @@ struct EditorCommands: Commands {
             .disabled(!(editor?.canMakeMusic ?? false))
     }
 
+    /// Add Sound Effect: a tap, whoosh, riser or hit cut from the music on
+    /// the timeline, at the playhead (`EditorState+MusicEffects`). The ruler's
+    /// right click offers the same four at the moment it was clicked. On no
+    /// key: neither Premiere nor Final Cut gives one.
+    @ViewBuilder private var addSoundEffectRow: some View {
+        Menu("Add Sound Effect") {
+            ForEach(MusicEffectKind.allCases) { kind in
+                Button(kind.title) {
+                    guard let editor else { return }
+                    Task { await editor.addMusicEffect(kind, atMS: editor.documentTimeMS) }
+                }
+                .disabled(!(editor?.canAddMusicEffect ?? false))
+            }
+        }
+        .disabled(editor?.musicForEffects == nil)
+    }
+
     @ViewBuilder private var exportSoundRow: some View {
         Button("Export Sound…") { editor?.run(.exportSound) }
             .disabled(!(editor?.documentHasAudio ?? false))
@@ -1933,6 +1950,7 @@ struct EditorCommands: Commands {
             if Experiments.shared.soundOnTheTimelineEnabled {
                 addMediaRow
                 if Experiments.shared.makeMusicEnabled { makeMusicRow }
+                addSoundEffectRow
                 exportSoundRow
                 Divider()
             }

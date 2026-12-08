@@ -140,6 +140,9 @@ public enum AgentRequest: Hashable, Sendable {
     case listMusicPresets
     case listMusicGenres
     case placeMusicPreset(document: String?, call: AgentMusicPresetCall)
+    /// A tap, whoosh, riser or hit cut from the music, landing at `seconds`
+    /// (the playhead when nil) (`MusicSoundEffects.swift`).
+    case addSoundEffect(document: String?, kind: MusicEffectKind, seconds: Double?)
     // The product-shot pointer (`AgentPointer.swift`)
     case addPointer(document: String?, call: AgentPointerCall)
     // A named move for a lifted piece (`AgentPieceMove.swift`)
