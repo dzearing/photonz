@@ -6,13 +6,29 @@
   "setup": "Photonz Dev, release Next, no flag changed from its default (the menu shows once a video has music with beats heard). Walk: sound-effects-from-the-music-walk, green, 34 steps. Levels measured on a real export of six effects over the Edge re-cut music with Scripts/reel-sfx/measure.py (2026-12-08-sound-effects-edge-measure.json).",
   "switched": {},
   "try": [
-    { "do": "Open a recording, add music to it (Sequence > Make Music, or drop a song on the timeline), and move the playhead to a moment you want a sound on." },
-    { "do": "Right-click the scrub bar over the timeline and choose Add Sound Effect > Whoosh: a Whoosh clip lands on a new Sound Effects track with its loudest point on the playhead.", "shot": "2026-12-08-sound-effects-1-a-whoosh-from-the-song-sc.png" },
-    { "do": "Press Cmd-Z: the whoosh and its track go in one step. Cmd-Shift-Z puts them back." },
-    { "do": "Add a Tap, a Hit and a Riser at other moments: taps and hits start on the moment, a riser ends on it. They share the Sound Effects track, and one that would overlap goes on a second one.", "shot": "2026-12-08-sound-effects-2-five-effects-from-the-song-sc.png" },
-    { "do": "Add two Taps and listen: they are different cuts of the song, not one sample twice." },
-    { "do": "Play it through: the taps sit a little under the music, the whooshes a touch more, the riser level with it and the hit just over it." },
-    { "do": "Add a title with Sounds on: its whoosh and ticks are cut from the music too. In a video with no music the title keeps the made sounds." }
+    {
+      "do": "Open a recording, add music to it (Sequence > Make Music, or drop a song on the timeline), and move the playhead to a moment you want a sound on."
+    },
+    {
+      "do": "Right-click the scrub bar over the timeline and choose Add Sound Effect > Whoosh: a Whoosh clip lands on a new Sound Effects track with its loudest point on the playhead.",
+      "shot": "2026-12-08-sound-effects-1-a-whoosh-from-the-song-sc.png"
+    },
+    {
+      "do": "Press Cmd-Z: the whoosh and its track go in one step. Cmd-Shift-Z puts them back."
+    },
+    {
+      "do": "Add a Tap, a Hit and a Riser at other moments: taps and hits start on the moment, a riser ends on it. They share the Sound Effects track, and one that would overlap goes on a second one.",
+      "shot": "2026-12-08-sound-effects-2-five-effects-from-the-song-sc.png"
+    },
+    {
+      "do": "Add two Taps and listen: they are different cuts of the song, not one sample twice."
+    },
+    {
+      "do": "Play it through: the taps sit a little under the music, the whooshes a touch more, the riser level with it and the hit just over it."
+    },
+    {
+      "do": "Add a title with Sounds on: its whoosh and ticks are cut from the music too. In a video with no music the title keeps the made sounds."
+    }
   ],
   "evaluate": [
     "Do the effects sound like they belong to the song, or do any stand out as foreign?",
@@ -28,7 +44,6 @@
     "Transitions do not make sounds yet; the transitions task will use these effects and depends on this one.",
     "The Sequence menu's Add Sound Effect row is not walk-proven, because the probe's menu bar is frozen. The scrub bar row and the agent tool are both walked.",
     "A cut takes about a quarter of a second to arrive after the menu pick. A walk waiting on it needs onTheClock, because the app reads as quiet before it lands.",
-    "No design mock covers this surface; it is a submenu in the existing timeline right-click.",
     "A title's cut-from-the-music sound files are made in the background, so the first playback right after turning Sounds on can still have the made sound for a moment."
   ]
 }
