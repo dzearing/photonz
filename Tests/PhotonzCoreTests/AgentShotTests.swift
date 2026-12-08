@@ -116,7 +116,9 @@ struct AgentShotTests {
                                     headline: words.headline, line: words.line, lit: true)
         let right = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: .right,
                                     headline: words.headline, line: words.line, lit: true)
-        #expect(close.box.width > right.box.width * 1.4)
+        // Big, though kept whole in the frame once settled (it stood 1.4
+        // times the side's screen when it ran its bottom off the frame).
+        #expect(close.box.width > right.box.width * 1.25)
         #expect(close.textAlignment == "left" && close.textOrigin.x < Self.canvas.width * 0.1)
         #expect(close.textOrigin.y < Self.canvas.height * 0.15)
         #expect(abs(close.box.midX - Self.canvas.width / 2) < Self.canvas.width * 0.08)
@@ -137,6 +139,16 @@ struct AgentShotTests {
         }
         #expect(bleeds)
         #expect(wordsBottom < close.box.minY)
+        // Settled, the whole focus is in the frame: what the agent framed at
+        // its bottom (a headline inside the screenshot) was cut off for the
+        // whole beat, and every judge of round 16 named it (2026-12-08).
+        // Only the slow push at the end carries it past the bottom edge.
+        for focus in [focus, CGRect(x: 600, y: 600, width: 1520, height: 940), nil] {
+            let plan = ShotLayout.plan(canvas: Self.canvas, pictureSize: Self.shot, focus: focus, side: .close,
+                                       headline: words.headline, line: words.line, lit: true)
+            let settled = try #require(ShotLayout.seenBounds(of: plan.box, turn: plan.poses[1], canvas: Self.canvas))
+            #expect(settled.maxY <= Self.canvas.height + 2, "\(String(describing: focus)): settled to \(settled.maxY)")
+        }
         // It moves through the whole beat: a glide across as it pushes in.
         #expect(close.swing.from != close.swing.end && close.tip.settle > 0)
     }
@@ -166,6 +178,71 @@ struct AgentShotTests {
                                    focus: CGRect(x: 0, y: 0, width: 900, height: 600), side: .right, headline: "A", line: nil, lit: true)
         #expect(side.sharpZoom(canvas: Self.canvas) > 1.4)
         #expect(half.sharpZoom(canvas: Self.canvas) < side.sharpZoom(canvas: Self.canvas) * 0.6)
+    }
+
+    @Test("A focus too wide to read is narrowed about its click until its type reads, and a readable one is left alone")
+    func narrowsAWholePage() throws {
+        // Round 15's private brief: a whole web page (0.71 of a 3456 pixel
+        // capture) as the focus stood at about 0.8 frame points a point and
+        // every judge called it tiny.
+        let page = CGRect(x: 0.145 * 3456, y: 0.205 * 1770, width: 0.71 * 3456, height: 0.795 * 1770)
+        let size = CGSize(width: 3456, height: 1770)
+        let click = CGPoint(x: 0.639 * 3456, y: 0.312 * 1770)
+        let asked = ShotLayout.plan(canvas: Self.canvas, pictureSize: size, focus: page, side: .right,
+                                    headline: "Every project, one home", line: "Code on one page", lit: true)
+        #expect(asked.shownScale < ShotLayout.readableScale)
+        let narrowed = try #require(ShotLayout.readableFocus(canvas: Self.canvas, pictureSize: size, focus: page, side: .right,
+                                                             headline: "Every project, one home", line: "Code on one page",
+                                                             lit: true, clicks: [click]))
+        #expect(page.contains(narrowed) && narrowed.contains(click))
+        // It keeps the left edge rows start at, as far as the click allows.
+        #expect(abs(narrowed.minX - page.minX) < 1 || narrowed.maxX - click.x <= page.width * 0.04 + 1,
+                "\(narrowed) for a click at \(click)")
+        let leftClick = CGPoint(x: page.minX + page.width * 0.4, y: page.minY + page.height * 0.3)
+        let keepsLeft = try #require(ShotLayout.readableFocus(canvas: Self.canvas, pictureSize: size, focus: page, side: .right,
+                                                              headline: nil, line: nil, lit: true, clicks: [leftClick]))
+        #expect(abs(keepsLeft.minX - page.minX) < 1)
+        #expect(abs(narrowed.width / narrowed.height - page.width / page.height) < 0.01, "keeps the focus's shape")
+        #expect(narrowed.width >= page.width * ShotLayout.narrowestShare - 1)
+        let shown = ShotLayout.plan(canvas: Self.canvas, pictureSize: size, focus: narrowed, side: .right,
+                                    headline: "Every project, one home", line: "Code on one page", lit: true)
+        #expect(shown.shownScale >= ShotLayout.readableScale, "shown at \(shown.shownScale)")
+        // Presses far apart are all kept, even if the type then reads smaller.
+        let apart = [CGPoint(x: page.minX + 40, y: page.minY + 40), CGPoint(x: page.maxX - 40, y: page.midY)]
+        let wide = ShotLayout.readableFocus(canvas: Self.canvas, pictureSize: size, focus: page, side: .right,
+                                            headline: nil, line: nil, lit: true, clicks: apart)
+        if let wide { for point in apart { #expect(wide.contains(point)) } }
+        // A panel that already reads is not touched.
+        #expect(ShotLayout.readableFocus(canvas: Self.canvas, pictureSize: Self.shot, focus: CGRect(x: 0, y: 80, width: 1200, height: 1400),
+                                         side: .right, headline: "Every window, one list", line: nil, lit: true, clicks: []) == nil)
+
+        // Framing it says so, and crops to the narrowed part.
+        var (document, ids) = Self.video()
+        let (framed, _) = try document.agentFrameShot(
+            AgentShot(source: .path("/a.png"), atMS: 0, lengthMS: 4000, focus: nil, side: .right, headline: "All of it"),
+            picture: ids[0]).get()
+        let crop = try #require(document.layer(id: ids[0])?.crop)
+        #expect(crop.width < Self.shot.width && framed.narrowed != nil)
+    }
+
+    @Test("A strip asked to stand beside its words is grown taller inside the screenshot, and stands bigger for it")
+    func growsAStripBesideWords() throws {
+        // Round 17's private brief: 0.585 by 0.33 of a 3456 by 1770 capture,
+        // on the left, stood a thin strip in a void.
+        let size = CGSize(width: 3456, height: 1770)
+        let strip = CGRect(x: 0.3 * 3456, y: 0.41 * 1770, width: 0.585 * 3456, height: 0.33 * 1770)
+        let grown = try #require(ShotLayout.grownStrip(pictureSize: size, focus: strip, side: .left))
+        #expect(grown.minX == strip.minX && grown.width == strip.width)
+        #expect(grown.contains(CGPoint(x: strip.midX, y: strip.midY)) && grown.height > strip.height)
+        #expect(CGRect(origin: .zero, size: size).contains(grown))
+        let before = ShotLayout.plan(canvas: Self.canvas, pictureSize: size, focus: strip, side: .left,
+                                     headline: "Docs beside the code", line: nil, lit: true)
+        let after = ShotLayout.plan(canvas: Self.canvas, pictureSize: size, focus: grown, side: .left,
+                                    headline: "Docs beside the code", line: nil, lit: true)
+        #expect(after.box.height > before.box.height * 1.6, "\(before.box) -> \(after.box)")
+        // A strip in the middle, and a panel beside words, are left alone.
+        #expect(ShotLayout.grownStrip(pictureSize: size, focus: strip, side: .center) == nil)
+        #expect(ShotLayout.grownStrip(pictureSize: size, focus: CGRect(x: 0, y: 0, width: 1200, height: 900), side: .left) == nil)
     }
 
     @Test("Left to choose, beats take turns right, left and close, and a wide focus stands in the middle")
@@ -292,6 +369,22 @@ struct AgentShotTests {
         let (third, _) = try document.agentFrameShot(
             AgentShot(source: .path("/c.png"), atMS: 8000, lengthMS: 4000, headline: "Three"), picture: ids[2]).get()
         #expect(third.side == "close")
+    }
+
+    @Test("Each beat's pointer is its own, so it is gone a moment after its press rather than parked on the words")
+    func pointerPerBeat() throws {
+        var (document, ids) = Self.video(pictures: 2)
+        _ = try document.addPointer(clicks: [PointerRigClick(atMS: 1500, point: CGPoint(x: 900, y: 500))]).get()
+        #expect(!document.pointerLayers.isEmpty)
+        let (_, calls) = try document.agentFrameShot(
+            AgentShot(source: .path("/b.png"), atMS: 4000, lengthMS: 4000, headline: "Two",
+                      clicks: [AgentShotClick(x: 1700, y: 900)]), picture: ids[1]).get()
+        let pointer = try #require(calls.first { $0.tool == "add_pointer" })
+        #expect(pointer.arguments["layer"] == nil, "a new pointer, not the last beat's")
+        // A pointer leaves soon after its last release, whatever comes next.
+        let rig = try #require(document.pointerLayers.last?.pointer)
+        let gone = try #require(rig.span).outMS
+        #expect(gone - 1500 <= PointerRig.releaseMS + PointerRig.holdAfterMS)
     }
 
     @Test("Every call it hands on is one the tools accept")

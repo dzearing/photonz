@@ -291,3 +291,99 @@ stays as the fallback.
 
 Contact sheets: `../2026-12-08-sizzle-native-r15-ghoztty-sheet.png`,
 `../2026-12-08-sizzle-native-r15-photonz-sheet.png`.
+
+## Run 6 (2026-12-08): the card keeps its share, a wide focus is narrowed, each beat's pointer leaves
+
+Round 15's judges named four things the app made, not the agents: an end card
+of 4.5 to 5.6 s (every agent timed its beats to about 25 s of a 30 s reel and
+the card took what was left), whole web pages as the focus standing at about
+0.8 frame points a screenshot point ("tiny and unreadable"), agents' own
+end-card restyles (one to four calls), and `list_titles` called only to pick
+a card style.
+
+Built for round 16:
+
+- Beats that are all timed and fall short of the reel stretch together so
+  the card keeps its 2 to 4 s (`AgentMakeReel.plan`).
+- A focus that would stand under 1.0 frame point a screenshot point is
+  narrowed about its clicks to stand at 1.15, never past half, every click
+  kept in (`ShotLayout.readableFocus`); add_shot says so in `narrowed`.
+- `make_reel`'s `end` takes `theme` and `background`, and its schema names the
+  built-in card styles, so no `list_titles` and no restyle after.
+- The recipe loads every tool in one search and asks for ONE addition.
+
+Round 16, fresh agents:
+
+| Brief | Calls (reel) | Input tokens | Minutes | make_reel judge | HTML kit | Margin |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| Ghoztty | 25 | 1.13M | 4.2 | 4.3 (4,4,5) | 4.0 (4,5,3) | +0.3 |
+| Photonz | 25 | 1.26M | 4.3 | 4.3 (5,4,4) | 4.3 (4,5,4) | 0.0 |
+| Private brief | 26 | 1.56M | 5.4 | 4.7 (5,4,5) | 4.0 (4,4,4) | +0.7 |
+
+Agents now chose a third to half of the page themselves, so the narrowing
+rarely fired; the private brief moved from -0.3 to +0.7. What the calls went
+to: two agents laid a `set_camera` push on a beat that already dives, saw it
+fight the dive and undid it (4 to 6 calls); one rebuilt the reel to use the
+new end-card look; one spent four calls making the end card's sound lift.
+What every judge named: the pointer parked on the very status text the beat
+showed off (Ghoztty, all three), and the close beat's in-screenshot headline
+cut off at the bottom of the frame (Photonz, all three).
+
+Built for round 17:
+
+- Each beat's pointer is its own layer, so it flies in, presses and is gone
+  0.65 s after its release, instead of one pointer sitting on its last press
+  until the next beat's.
+- A close beat settles with the whole focus inside the frame; only the slow
+  push at the end runs it past the bottom edge (it stands 1.31 times the
+  side layout's screen, was 1.4).
+- `make_reel` answers "the sound does not lift at the reveal" itself: the
+  music sinks 4 dB over the two seconds before the card and is back on it
+  (the agent's own fix that watch_video passed).
+- The recipe says the camera is make_reel's: a push on a diving beat fights it.
+
+Round 17, fresh agents, same harness:
+
+| Brief | Calls (reel) | Input tokens | Minutes | make_reel judge | HTML kit | Margin |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| Ghoztty | 18 | 0.75M | 3.1 | 5.3 (6,5,5) | 3.7 (3,4,4) | +1.7 |
+| Photonz | 15 | 0.50M | 2.3 | 4.7 (4,5,5) | 3.7 (3,4,4) | +1.0 |
+| Private brief | 15 | 0.57M | 2.6 | 3.3 (4,3,3) | 5.0 (4,5,6) | -1.7 |
+
+The first round with every brief under the calls bar (20) and the tokens bar
+(1.95M), and with no agent undoing a camera move. The pointer complaint and
+the cut-off headline are gone from every judge's notes. The private brief
+fell: its agent chose `backdrop: none` and gave a strip 3.5 times wider than
+tall a side (0.585 by 0.33 as fractions), so its dark pages stood as thin
+strips in a black void.
+
+Built for round 18: a strip given a side is grown taller inside the
+screenshot to 1.6 to 1 (`ShotLayout.grownStrip`), and the recipe no longer
+offers `none` as a studio (judges called it a void in rounds 15, 16 and 17).
+
+Round 18:
+
+| Brief | Calls (reel) | Input tokens | Minutes | make_reel judge | HTML kit | Margin |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| Ghoztty | 25 | 1.53M | 4.7 | 4.7 (5,4,5) | 4.0 (4,4,4) | +0.7 |
+| Photonz | 17 | 0.75M | 3.2 | 3.7 (4,4,3) | 4.0 (5,4,3) | -0.3 |
+| Private brief | 26 | 1.49M | 4.0 | 4.3 (5,4,4) | 4.7 (5,5,4) | -0.3 |
+
+Two causes, both fixed after the round (not yet measured by a round):
+`make_reel`'s own fix for an end card its watch found hard to read showed the
+style's own background, a magenta or pink card over a blue set that every
+Photonz judge named and that the Ghoztty agent spent eight calls replacing
+with the Night theme's gradient; it now lays exactly that gradient. And the
+narrowing centred on a click in the middle of a list of commits, which cut
+the start of every row and cost the agent two add_shot rebuilds; it now keeps
+the focus's left edge and top as far as the clicks allow.
+
+The same kit film scores 3.7 in one round and 4.0 to 5.0 in the next, and the
+same build's Ghoztty reel +1.7 then +0.7: a margin under a point is inside
+the judge's noise. Across rounds 15 to 18 the judges' remaining notes are
+mostly the screenshots' own content (placeholder rows of "~", the editor's
+selection handles and size badges, a test pattern, a headline reflected in
+its own floor), which a reel cannot change.
+
+Contact sheets: `../2026-12-08-sizzle-native-r17-ghoztty-sheet.png`,
+`../2026-12-08-sizzle-native-r17-photonz-sheet.png`.

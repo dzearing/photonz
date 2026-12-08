@@ -44,6 +44,10 @@ struct AgentMakeReelTests {
         #expect(call.end == AgentReelEnd(text: "Ghoztty", subtitle: "The terminal for many sessions", style: nil))
         #expect(call.lit)
 
+        // The card's own look in the same call, rather than restyled after.
+        let styled = try Self.call(#"{"shots": [{"path": "/a.png"}], "end": {"text": "X", "theme": "Night", "background": "lightRays"}}"#)
+        #expect(styled.end?.theme == "Night" && styled.end?.background == "lightRays")
+
         let bare = try Self.call(#"{"shots": [{"path": "/a.png"}], "backdrop": "none", "music": "none"}"#)
         #expect(bare.backdrop == nil && bare.music == nil && bare.end == nil && bare.lengthMS == nil)
 
@@ -54,6 +58,8 @@ struct AgentMakeReelTests {
             #"{"shots": [{"path": "/a.png", "handover": "melt"}]}"#,
             #"{"shots": [{"path": "/a.png"}], "seconds": 400}"#,
             #"{"shots": [{"path": "/a.png"}], "end": {"subtitle": "no title"}}"#,
+            #"{"shots": [{"path": "/a.png"}], "end": {"text": "X", "theme": "Plaid"}}"#,
+            #"{"shots": [{"path": "/a.png"}], "end": {"text": "X", "background": "fog"}}"#,
             #"{"shots": [{"path": "/a.png", "clicks": [{"x": 1}]}]}"#,
             #"{"shots": [{"path": "/a.png", "clicks": [{"x": 1, "y": 2, "seconds": 3}]}]}"#,
         ] {
@@ -62,6 +68,22 @@ struct AgentMakeReelTests {
             }
             #expect(error.message.hasPrefix("make_reel: "))
         }
+    }
+
+    @Test("a card the sound does not lift gets the music sunk before it and back on it, in a call set_sound takes")
+    func liftDip() throws {
+        #expect(AgentMakeReel.saysNoLift(["2 lines of type off the beat: 26.47 s (+0.06 s).",
+                                          "The sound does not lift at the reveal at 26.41 s: the second after it is -0.4 LU against the two before."]))
+        #expect(!AgentMakeReel.saysNoLift(["The mix is -11.5 LUFS; online video sits at -14 (too loud)."]))
+        let dip = try #require(AgentMakeReel.liftDip(cardMS: 26410, document: "d1", clip: "C"))
+        let level = try #require(dip["level"]?.arrayValue)
+        let at = level.compactMap { $0["seconds"]?.doubleValue }, dB = level.compactMap { $0["dB"]?.doubleValue }
+        #expect(at == at.sorted() && at.last == 26.41)
+        #expect(dB.last == 0 && (dB.min() ?? 0) <= -3, "back to full on the card, a few dB under before it")
+        guard case .success = AgentTools.request(tool: "set_sound", arguments: dip) else {
+            Issue.record("set_sound refused \(dip)"); return
+        }
+        #expect(AgentMakeReel.liftDip(cardMS: 1000, document: "d1", clip: "C") == nil)
     }
 
     @Test("the beats tile the reel end to end, the end card last, a beat's own length kept")
@@ -83,6 +105,19 @@ struct AgentMakeReelTests {
         // The rest share what is left evenly.
         let others = [plan.beats[0], plan.beats[1], plan.beats[3]].map(\.lengthMS)
         #expect((others.max() ?? 0) - (others.min() ?? 0) <= 1)
+
+        // Every beat timed, together short of the reel: they stretch in
+        // proportion so the card keeps its share (round 15's agents timed
+        // 24.5 s of a 30 s reel and left a 5.5 s card judges called long).
+        let timed = try Self.call("""
+            {"seconds": 30, "end": {"text": "GitHub", "subtitle": "Where software is built together"},
+             "shots": [{"path": "/a.png", "lengthSeconds": 6.5}, {"path": "/b.png", "lengthSeconds": 5.5},
+                       {"path": "/c.png", "lengthSeconds": 6}, {"path": "/d.png", "lengthSeconds": 6.5}]}
+            """).plan()
+        #expect((2000...4000).contains(timed.totalMS - timed.endAtMS), "card \(timed.totalMS - timed.endAtMS) ms")
+        #expect(timed.beats.map(\.lengthMS).reduce(0, +) == timed.endAtMS)
+        #expect(timed.beats[0].lengthMS > timed.beats[1].lengthMS && timed.beats[1].lengthMS < timed.beats[2].lengthMS)
+        #expect(abs(Double(timed.beats[0].lengthMS) / Double(timed.beats[1].lengthMS) - 6.5 / 5.5) < 0.01)
 
         // No end card: the beats run to the end.
         let open = try Self.call(#"{"seconds": 12, "shots": [{"path": "/a.png"}, {"path": "/b.png"}]}"#).plan()

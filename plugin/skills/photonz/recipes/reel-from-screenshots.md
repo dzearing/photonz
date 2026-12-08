@@ -1,10 +1,11 @@
 # A reel of an app from its screenshots
 
-About ten calls: a written plan, `make_reel` built from it, a touch or two that
-make it this film's own, a look, the export. For a recording, pieces that move
-on their own or a device, read `recipes/reels.md`. Tools that load on demand
-load in ONE search: `make_reel`, `list_titles`, `set_layer`, `set_camera`,
-`watch_video`, `contact_sheet`, `export`, `run_command`.
+About ten calls: a written plan, `make_reel` built from it, one touch that
+makes it this film's own, a look, the export. For a recording, pieces that
+move on their own or a device, read `recipes/reels.md`. Load tools in ONE
+search: `make_reel`, `set_layer`, `set_camera`, `restyle_title`,
+`watch_video`, `contact_sheet`, `video_frame`, `undo`, `export`, `run_command`
+(make_reel names the card styles itself).
 
 **make_reel's defaults are the reel every agent makes**, and a second take
 that is the same film. Every choice comes from your plan instead.
@@ -18,8 +19,8 @@ that is the same film. Every choice comes from your plan instead.
 - `beats`, two to six, each needing the one before: `shows` (one panel,
   dialog, list or region FULL of real content; a whole desktop reads as
   nothing, an empty pane as a slab, one screen under two headlines as a
-  slideshow), `side`, `seconds` (the beats that matter get the time, leaving
-  3 to 5 s for an end card), `words` (a headline of about four words in the
+  slideshow), `side`, `seconds` (the beats that matter get the time; the
+  card keeps 2 to 4 s), `words` (a headline of about four words in the
   product's own language, a line under it), `handover` (the way in: the
   device first, "cut on the action", "match", "word holds", "camera
   continues" or a make_reel kind, then its reason) and `why`.
@@ -30,14 +31,14 @@ next idea", "in one click", "Your turn."
 
 **2. Choose every knob from the plan.**
 - `focus`: just the part the line is about (a panel, a few rows), a third to
-  half the width; a whole page reads as small dense text.
-- `side`: `left` or `right` for a panel beside its words, `center` for a wide
-  strip or a before and after, `close` (big, off the frame) for at most one
-  beat, never for a small dialog.
-- `backdrop`, quiet, since the product is the subject: `none` with the lit set
-  (a studio), Liquid Gradient (calm), Light Leaks (warm), Color Bubbles
-  (playful), Architectural Sketch (paper), Aurora (dreamy), Light Rays,
-  Particles or Energy Streams (a burst; busy behind a page). Grid Horizon only for retro synthwave. `textColor` dark on a light one.
+  half the width (a whole page is narrowed about its click).
+- `side`: `left` or `right` for a panel beside its words, `center` for a
+  wide strip or a before and after, `close` (big) for at most one beat,
+  never for a small dialog.
+- `backdrop`, quiet (`none` is a black void judges mark down): Liquid
+  Gradient (calm), Light Leaks (warm), Color Bubbles (playful),
+  Architectural Sketch (paper), Aurora (dreamy), Light Rays, Particles or
+  Energy Streams (busy behind a page). `textColor` dark on a light one.
 - `music` by mood: `energetic`, `epic`, `tense-epic`, `dance`, `fun`,
   `electronic`, `trance`, `dubstep`, `drum-and-bass`, `ambient`
   or `"none"` for a muted film.
@@ -54,11 +55,12 @@ next idea", "in one click", "Your turn."
   passing), `lightSweep` (the light turns), `zoomThrough` (into the very
   control the next beat is inside), `whipPan` (sideways to another place).
   `zoomThrough` and `whipPan` only when the screens literally do that.
-- `end`: the name and a line in the film's words, a `style` from
-  `list_titles` that fits (not the first), for an introduction; the action
+- `end`: the name and a line in the film's words, a `style` that fits (not
+  the first), and its `theme` and `background` in the same call if the card
+  needs its own look (never restyled after), for an introduction; the action
   to take for people who have it; none for a film that loops.
 - `dive: false` on a beat that should hold for reading; `units: "fraction"`
-  for every box and click as fractions of the screenshot (0 to 1).
+  for every box and click as fractions of the screenshot.
 
 **3. `make_reel`** in ONE call: `shots` in story order (`path`, `focus`,
 `headline`, `line`, `clicks`, `side`, `lengthSeconds`, `handover`),
@@ -66,10 +68,10 @@ next idea", "in one click", "Your turn."
 or row its line is about: the camera dives in on it once the words are read.
 It answers the `problems` `watch_video` finds in it.
 
-**4. Make it this film's own** with one or two of these where the idea lives,
-not on every beat (`recipes/reels.md` has the detail): a `set_camera` `move`
-(`pushIn` on the moment that matters, `whipLeft` centred on a cut, `orbit`);
-one line held across two beats (`add_text` spanning both, `headline` left out
+**4. Make it this film's own** with ONE of these where the idea lives, not
+on every beat (`recipes/reels.md` has the detail). Beats already dive, so
+a `set_camera` move only on a `dive: false` beat or the end card. One line
+held across two beats (`add_text` spanning both, `headline` left out
 of each); the peak's headline set apart ("Type that hits"); `set_light` swung
 across the reveal; a `spotlight` `add_lens` on the control a muted viewer must
 find.
@@ -85,6 +87,6 @@ beat that misleads.
 **6. `export`** the MP4, and `run_command save_as` the `.photonz` beside it.
 
 **Another take** reads the earlier storyboard and changes the idea, opening,
-ending, order, backdrop and most handovers.
+ending, order, backdrop and handovers.
 
 `add_shot` adds or replaces one beat later.

@@ -163,7 +163,19 @@ enum AgentMakeReelWork {
                     _ = try? await run("trim", ["document": .string(pinned), "clip": .string(endCard),
                                                 "fromSeconds": .number(0),
                                                 "toSeconds": .number(Double(plan.totalMS - plan.endAtMS) / 1000)])
-                    if call.backdrop != nil {
+                    // The card's own look, when the agent chose one: what
+                    // it restyled by hand afterwards, in one to four calls.
+                    if let end = call.end, end.theme != nil || end.background != nil {
+                        var restyle: [String: AgentJSON] = ["document": .string(pinned), "layer": .string(endCard)]
+                        if let theme = end.theme { restyle["theme"] = .string(theme) }
+                        if let background = end.background {
+                            restyle["background"] = .string(background)
+                            restyle["showBackground"] = .bool(true)
+                        } else if call.backdrop != nil {
+                            restyle["showBackground"] = .bool(false)
+                        }
+                        _ = try? await run("restyle_title", restyle)
+                    } else if call.backdrop != nil {
                         // Its words in the beats' ink: a style's own theme
                         // can set a grey subtitle that reads 4.2:1 over a
                         // bright backdrop, and a part's fill does not
@@ -171,6 +183,8 @@ enum AgentMakeReelWork {
                         _ = try? await run("restyle_title", ["document": .string(pinned), "layer": .string(endCard),
                                                              "showBackground": .bool(false),
                                                              "theme": .string(AgentShot.lightInk(call.textColorHex) ? "Aurora" : "Daylight")])
+                    }
+                    if call.backdrop != nil, call.end?.background == nil {
                         // Its words over a moving backdrop with no card of
                         // their own: a firm shadow keeps them legible where
                         // the backdrop runs bright (a small subtitle read
@@ -219,6 +233,14 @@ enum AgentMakeReelWork {
                     watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
                 }
             }
+            // A card the sound does not lift: the music sinks before it and
+            // comes back on it, the fix an agent reached by hand.
+            if let clip = result?.music, let card = result?.endCardFromSeconds,
+               AgentMakeReel.saysNoLift((watched?["problems"]?.arrayValue ?? []).compactMap(\.stringValue)),
+               let dip = AgentMakeReel.liftDip(cardMS: Int((card * 1000).rounded()), document: pinned, clip: clip),
+               (try? await run("set_sound", dip.objectValue ?? [:])) != nil {
+                watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
+            }
             // An end card whose words its watch finds hard to read over the
             // backdrop gets its own background, the fix agents reached for
             // by hand (a subtitle at 3.2 to 3.7:1 over Light Rays and Liquid
@@ -228,8 +250,13 @@ enum AgentMakeReelWork {
                 let unread = (watched?["problems"]?.arrayValue ?? []).compactMap(\.stringValue).contains { said in
                     said.contains("hard to read") && words.contains { said.contains($0) }
                 }
+                // A dark gradient of its own (light ink) or a pale one: the
+                // style's own background clashed with the set (a pink card
+                // over a blue one, round 18), and the agent then spent eight
+                // calls landing on exactly this.
                 if unread, (try? await run("restyle_title", ["document": .string(pinned), "layer": .string(card),
-                                                             "showBackground": .bool(true)])) != nil {
+                                                             "showBackground": .bool(true), "background": .string("gradient"),
+                                                             "theme": .string(AgentShot.lightInk(call.textColorHex) ? "Night" : "Daylight")])) != nil {
                     watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
                 }
             }

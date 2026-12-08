@@ -154,6 +154,8 @@ public struct AgentShotFramed: Encodable, Hashable, Sendable {
     /// goes soft (ShotLayout.sharpZoom), so a camera move knows how far in
     /// it may go.
     public let sharpZoom: Double
+    /// Said when a focus too wide to read was narrowed (ShotLayout.readableFocus).
+    public var narrowed: String? = nil
     public struct Click: Encodable, Hashable, Sendable {
         public let seconds: Double
         public let x: Double
@@ -381,12 +383,96 @@ public struct ShotLayout: Hashable, Sendable {
                 box.origin.y = (box.minY + floor - seen.minY + 1).rounded()
                 settled = false
             }
+            // Settled, its bottom stays in the frame: what was framed at the
+            // focus's bottom was cut off for the whole beat (round 16 of the
+            // reel-cost eval, 2026-12-08). The push at the end still runs it
+            // past the edge.
+            if let rest = Self.seenBounds(of: box, turn: sample.poses[1], canvas: canvas), rest.maxY > h,
+               rest.maxY - box.minY > 1 {
+                let k = max(0.5, (h - 1 - box.minY) / (rest.maxY - box.minY))
+                box = CGRect(x: (box.midX - box.width * k / 2).rounded(), y: box.minY,
+                             width: (box.width * k).rounded(.down), height: (box.height * k).rounded(.down))
+                settled = false
+            }
             if settled { break }
         }
         return ShotLayout(side: .close, box: box, crop: crop, textOrigin: CGPoint(x: textX, y: top),
                           textWidth: textWidth, textAlignment: "left", headlineSize: headlineSize, lineSize: lineSize,
                           lineTop: top + headlineHeight + gap, depth: sample.depth,
                           cornerRadius: max(8, (min(box.width, box.height) * 0.022).rounded()))
+    }
+
+    /// Frame points a screenshot's own point is shown at, settled, below
+    /// which its small type reads as noise. A whole web page given as the
+    /// focus stood at about 0.8 and every blind judge of the reel-cost eval
+    /// called its screens "tiny and unreadable" (2026-12-08, round 15).
+    /// A screenshot is taken as a retina capture (two pixels a point), so a
+    /// plain one is never narrowed more than it was.
+    public static let readableScale: Double = 1.0
+    /// What a narrowed focus is shown at: a little over the floor.
+    public static let narrowedScale: Double = 1.15
+    /// A focus is never narrowed past half its width and height.
+    public static let narrowestShare: CGFloat = 0.5
+
+    /// Frame points per screenshot point the screen is shown at, settled.
+    public var shownScale: Double {
+        guard crop.width > 0 else { return 1 }
+        return Double(box.width) / Double(crop.width / 2)
+    }
+
+    /// The shape a strip is grown to beside its words.
+    public static let sideStripAspect: CGFloat = 1.6
+
+    /// A strip asked to stand beside its words (left or right) is grown
+    /// taller about its middle, inside the screenshot, to `sideStripAspect`:
+    /// a focus of 0.585 by 0.33 of a wide capture reads moderate as
+    /// fractions but is 3.5 times wider than tall, and stood a thin strip in
+    /// a void that every judge of round 17 called "tiny" (2026-12-08). Nil
+    /// for any other focus or side.
+    public static func grownStrip(pictureSize: CGSize, focus: CGRect?, side: ShotSide) -> CGRect? {
+        guard side == .left || side == .right, let focus = focus?.standardized, focus.height > 0,
+              focus.width / focus.height > wideAspect else { return nil }
+        let height = min(pictureSize.height, (focus.width / sideStripAspect).rounded(.down))
+        guard height > focus.height + 1 else { return nil }
+        let y = min(max(0, focus.midY - height / 2), pictureSize.height - height)
+        return CGRect(x: focus.minX, y: y, width: focus.width, height: height)
+    }
+
+    /// The focus to frame instead when the one asked for would stand too
+    /// small to read: the same shape, narrowed about the presses (or the
+    /// upper middle, where a page's subject usually is) until its type
+    /// reads, never past half, and always keeping every press inside. Nil
+    /// when the focus reads as it is.
+    public static func readableFocus(canvas: CGSize, pictureSize: CGSize, focus: CGRect?, side: ShotSide,
+                                     headline: String?, line: String?, lit: Bool, clicks: [CGPoint]) -> CGRect? {
+        let asked = plan(canvas: canvas, pictureSize: pictureSize, focus: focus, side: side,
+                         headline: headline, line: line, lit: lit)
+        let scale = asked.shownScale
+        guard scale < readableScale, scale > 0 else { return nil }
+        let crop = asked.crop
+        let inside = clicks.filter { crop.insetBy(dx: -1, dy: -1).contains($0) }
+        var share = max(narrowestShare, CGFloat(scale / narrowedScale))
+        // Every press stays in view, with a little room round it.
+        if let first = inside.first {
+            let span = inside.reduce(CGRect(origin: first, size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }
+            share = max(share, (span.width + crop.width * 0.08) / crop.width, (span.height + crop.height * 0.08) / crop.height)
+        }
+        guard share < 0.97 else { return nil }
+        let size = CGSize(width: (crop.width * share).rounded(.down), height: (crop.height * share).rounded(.down))
+        // Rows read from their left: it keeps the focus's left edge, and its
+        // top, as far as the presses allow (narrowed about a press in its
+        // middle, a list of commits lost the start of every message, round
+        // 18). With no press, the upper middle down the page.
+        var x = crop.minX, y = crop.minY + crop.height * 0.4 - size.height / 2
+        if let first = inside.first {
+            let span = inside.reduce(CGRect(origin: first, size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }
+            let margin = CGSize(width: crop.width * 0.04, height: crop.height * 0.04)
+            x = max(crop.minX, span.maxX + margin.width - size.width)
+            y = max(crop.minY, span.maxY + margin.height - size.height)
+        }
+        x = min(max(crop.minX, x), crop.maxX - size.width)
+        y = min(max(crop.minY, y), crop.maxY - size.height)
+        return CGRect(x: x, y: y, width: size.width, height: size.height)
     }
 
     /// The three turns the screen passes through: arriving, settled, and
@@ -475,8 +561,26 @@ extension PhotonzDocument {
         let number = shotCount + (layer.name.hasPrefix("Shot ") ? 0 : 1)
         let side = call.side ?? ShotLayout.usualSide(number: number, crop: call.focus ?? CGRect(origin: .zero, size: pixels),
                                                      canvas: canvasSize)
+        // A strip beside its words is grown taller, and a focus too wide to
+        // read is narrowed about its presses.
+        let asked = call.focus
+        if let grown = ShotLayout.grownStrip(pictureSize: pixels, focus: call.focus, side: side) {
+            call.focus = grown
+        }
+        if let readable = ShotLayout.readableFocus(canvas: canvasSize, pictureSize: pixels, focus: call.focus, side: side,
+                                                   headline: call.headline, line: call.line, lit: call.lit,
+                                                   clicks: call.clicks.map { CGPoint(x: $0.x, y: $0.y) }) {
+            call.focus = readable
+        }
         let plan = ShotLayout.plan(canvas: canvasSize, pictureSize: pixels, focus: call.focus, side: side,
                                    headline: call.headline, line: call.line, lit: call.lit)
+        var narrowed: String?
+        if call.focus != asked, let focus = call.focus {
+            let share = Int((focus.width / (asked?.width ?? pixels.width) * 100).rounded())
+            narrowed = share < 100
+                ? "The focus was narrowed to \(share)% of its width about its clicks, so the screen's type reads; give a smaller focus to choose the part yourself."
+                : "The focus, a strip, was grown taller to stand beside its words; side center shows a strip as it is."
+        }
         let start = call.atMS, end = call.atMS + call.lengthMS
         let settle = start + ShotLayout.settleMS(lengthMS: call.lengthMS)
         let words = [call.headline, call.line].compactMap { $0 }.first { !$0.isEmpty }
@@ -574,17 +678,23 @@ extension PhotonzDocument {
             ])))
         }
         if !landed.isEmpty {
-            var pointer: [String: AgentJSON] = [
+            let pointer: [String: AgentJSON] = [
                 "clicks": .array(landed.map { .object(["seconds": .number($0.seconds), "x": .number($0.x), "y": .number($0.y)]) }),
             ]
-            if let there = pointerLayers.last { pointer["layer"] = .string(there.id.uuidString) }
+            // Each beat's pointer is its own: it flies in, presses and is
+            // gone a moment after its last release. One pointer shared by
+            // every beat sat on its last press until the next beat's, over
+            // the very words the beat showed off (every judge of round 16 of
+            // the reel-cost eval, 2026-12-08: "keep the cursor off the status
+            // text").
             followUps.append(AgentShotFollowUp(tool: "add_pointer", arguments: .object(pointer)))
         }
         self = changed
         return .success((AgentShotFramed(picture: id8, name: name, side: side.rawValue, box: plan.box,
                                          fromSeconds: Double(start) / 1000, toSeconds: Double(end) / 1000,
                                          clicks: landed,
-                                         sharpZoom: (plan.sharpZoom(canvas: canvasSize) * 100).rounded() / 100), followUps))
+                                         sharpZoom: (plan.sharpZoom(canvas: canvasSize) * 100).rounded() / 100,
+                                         narrowed: narrowed), followUps))
     }
 }
 

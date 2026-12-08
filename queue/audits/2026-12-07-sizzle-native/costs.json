@@ -1116,6 +1116,309 @@
    "followUpPrompts": 0,
    "reel": true,
    "finalWords": " Actions runs your tests the moment you commit |\n| 24.5\u201330 s | End card | **GitHub** \u00b7 Where software is built together |\n\nEach screen tilts into place on a calm blue moving background, and a pointer presses the relevant control before the camera moves in. \"every push\" is set apart in a light green. The music is the built-in energetic track, and its biggest hit lands where the end card starts. All cuts fall on the beat.\n\n**Fixes after reviewing the playback:**\n- The default end card was magenta and clashed with the blue background. I changed it to a dark indigo card.\n- The end card's words disappeared before the last frame, so I made them stay up until the end.\n- The green \"every push\" and the end card's tagline were hard to read at first. I lightened the green and darkened the card, and both now pass the readability check.\n\n**Left as is:**\n- Three lines of text come in up to 0.1 s off the beat. The recipe says that isn't worth fixing.\n- The loudness check said \"too loud\" only when I checked the closing seconds. Over the whole film it measured \u221214.1 LUFS, right on the \u221214 target for online video.\n\nI didn't update the terminal status banner because that command needed your approval."
+  },
+  "ghoztty native with make_reel (round 16)": {
+   "way": "native",
+   "seconds": 249,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 26,
+   "refusedCalls": 1,
+   "hostCalls": 1,
+   "reelCalls": 25,
+   "calls": {
+    "Read": 6,
+    "set_camera": 4,
+    "video_frame": 4,
+    "Bash": 2,
+    "undo": 2,
+    "ToolSearch": 1,
+    "Write": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "watch_video": 1,
+    "set_layer": 1,
+    "export": 1,
+    "run_command save_as": 1
+   },
+   "tokens": {
+    "input": 1133838,
+    "output": 8675
+   },
+   "costUSD": 0.9872296,
+   "turns": 31,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": " the \"electronic\" music preset at 122 BPM. Every cut lands on a beat, and the music hits as the end card starts. The fourth beat uses the same framing as the third, so the banner visibly changes across a plain cut. The word \"current\" is set apart in mint green.\n\n**What I checked:**\n- **Frames:** I looked at a sheet of frames across the whole reel and up close at the banner and end card.\n- **Readability:** all type stays on screen long enough to read and passes the contrast check.\n- **Playback and sound:** Photonz found no blank frames, flicker or stutter, and no clipping. Loudness is \u221214 LUFS and the ending rings out.\n\n**Things to know:**\n- **Dropped camera push:** I first tried a slow camera push-in across the banner update. It cropped and blurred the banner, so I took it out and that beat holds still.\n- **One small timing slip:** one subtitle under \"A browser in the next pane\" comes in 0.11 s after the beat. That's too small to notice, so I left it.\n- **Pointer covers a word:** in the banner beats, the pointer partly covers the word \"recording\" in the Status line.\n- **Placeholder music:** there was no music, so it uses a ready-made Photonz track. Replace it if you get real music."
+  },
+  "photonz native with make_reel (round 16)": {
+   "way": "native",
+   "seconds": 255,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 26,
+   "refusedCalls": 1,
+   "hostCalls": 1,
+   "reelCalls": 25,
+   "calls": {
+    "Read": 6,
+    "ToolSearch": 3,
+    "watch_video": 3,
+    "Bash": 2,
+    "undo": 2,
+    "Write": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "set_camera": 1,
+    "set_layer": 1,
+    "video_frame": 1,
+    "add_sound_effect": 1,
+    "set_sound": 1,
+    "export": 1,
+    "run_command save_as": 1
+   },
+   "tokens": {
+    "input": 1261482,
+    "output": 8428
+   },
+   "costUSD": 0.9686536000000001,
+   "turns": 31,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": "c\" preset (128 BPM). Every cut lands on its beat.\n- **Finishing touch:** \"light.\" in the peak headline is set in warm orange, the colour of the sphere in that shot.\n- **Sound:** Photonz's check said the sound didn't lift when the end card arrives. Adding a hit made the mix too loud and still didn't fix it, so I removed it. Instead I lowered the music by 4 dB in the two seconds before the end card. The check now shows a +2.6 dB lift there, and overall loudness is \u221214.7 LUFS, close to the \u221214 online target.\n\n**What I checked:**\n- I looked at a sheet of frames across the whole film and a close frame of the peak beat.\n- Photonz's full playback check found no blank frames, stutters or clipping. All text has strong contrast and stays up long enough to read.\n- The check still lists three lines of text up to 0.11 s off the beat. The recipe says that isn't worth fixing, so I left them.\n- I tried a camera push across the second cut, but it clashed with the reel's own camera moves and would have left the third beat zoomed in, so I undid it.\n\nTwo more files are in the same folder: `reel.storyboard.json`, the written plan, and `reel.photonz`, the project, which you can open and edit in Photonz."
+  },
+  "private brief native with make_reel (round 16)": {
+   "way": "native",
+   "seconds": 324,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 27,
+   "refusedCalls": 1,
+   "hostCalls": 1,
+   "reelCalls": 26,
+   "calls": {
+    "Read": 5,
+    "Bash": 3,
+    "video_frame": 3,
+    "watch_video": 3,
+    "ToolSearch": 2,
+    "make_reel": 2,
+    "Write": 1,
+    "undo": 1,
+    "contact_sheet": 1,
+    "set_camera": 1,
+    "read_document": 1,
+    "run_command delete_layer": 1,
+    "restyle_title": 1,
+    "export": 1,
+    "run_command save_as": 1
+   },
+   "tokens": {
+    "input": 1562756,
+    "output": 9782
+   },
+   "costUSD": 1.2578911999999995,
+   "turns": 32,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": "ter presses the thing the words are about, then the camera moves in on it.\n- **Transitions:** the first three beats change with plain cuts; there's one light-sweep where the story turns to shipping.\n\n**What I checked and fixed:**\n- **Duplicate layers:** my first end card's subtitle was hard to read, so I undid that build and made it again. The undo only removed the music, which left a full second copy of the reel underneath. I found that in the document and deleted the copy, so there's now one of everything.\n- **End card subtitle:** it was only on screen for exactly the time needed to read it, so I made it appear with the name instead of 0.4 s later.\n- **Final check of the whole film:** no blank or flashing frames, every line of text is readable against what's behind it, the music lands its hit on the end card, and the mix is at the usual online loudness (\u221214 LUFS). Only the last 5 s measure louder (\u221210.6 LUFS), where the music builds to its peak.\n- **Not fixed:** a few lines of text come in a tenth or two of a second off the beat, which the recipe says isn't worth changing.\n\nThe reel is built from the screenshots provided, so the GitHub pages it shows are the Photonz repository's."
+  },
+  "ghoztty native with make_reel (round 17)": {
+   "way": "native",
+   "seconds": 187,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 20,
+   "refusedCalls": 4,
+   "hostCalls": 2,
+   "reelCalls": 18,
+   "calls": {
+    "Bash": 5,
+    "Read": 5,
+    "set_layer": 2,
+    "watch_video": 2,
+    "Write": 1,
+    "ToolSearch": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "export": 1,
+    "run_command save_as": 1
+   },
+   "tokens": {
+    "input": 748649,
+    "output": 7974
+   },
+   "costUSD": 0.8202938000000001,
+   "turns": 25,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": "ples and greens match Ghoztty's own panes. There's no music of your own yet, so it uses Photonz's built-in \"electronic\" track at 122 BPM; its big hit lands on the end card.\n- **One custom touch:** \"what it's doing\" is set apart in a heavier, pale-mint weight.\n\n**What I checked:** a contact sheet of the whole film and Photonz's playback check. Every cut is on the beat. There are no blank or flashing frames and no clipping, and the audio rings out at the end. My first green for the accent words failed the contrast check (2.9:1). I lightened it and it now passes (4.1:1).\n\n**Left as is:**\n- Four lines of text start 0.1\u20130.2 s off the beat, which the recipe says isn't worth fixing.\n- The end card fades out about 0.3 s before the film ends, so the last moment is just the backdrop.\n\n**Before you share it:** the last three beats show real screens from your work: an agent conversation about Photonz recordings and your Photonz project dashboard with task names. The crops leave out the \"debug build\" warning bar in the first two screenshots, but you may want cleaner screenshots for a public version.\n\nI couldn't update the Ghoztty status banner because that command needed approval I didn't have."
+  },
+  "photonz native with make_reel (round 17)": {
+   "way": "native",
+   "seconds": 136,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 16,
+   "refusedCalls": 1,
+   "hostCalls": 1,
+   "reelCalls": 15,
+   "calls": {
+    "Read": 6,
+    "Bash": 1,
+    "Glob": 1,
+    "Write": 1,
+    "ToolSearch": 1,
+    "make_reel": 1,
+    "set_layer": 1,
+    "contact_sheet": 1,
+    "watch_video": 1,
+    "export": 1,
+    "run_command save_as": 1
+   },
+   "tokens": {
+    "input": 495065,
+    "output": 5423
+   },
+   "costUSD": 0.6709858,
+   "turns": 21,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": "ith a light-sweep transition, and I coloured \"light.\" orange to match the lit sphere in the shot.\n5. **End card** (26.4\u201330 s): \"Photonz\", with \"Pictures, screenshots and video on your Mac\" under it.\n\nThere was no music, so the reel uses Photonz's ready-made \"electronic\" track (122 bpm), with its biggest hit on the end card. The background is the plain dark studio set, so the screenshots stand out.\n\n**What I checked.** I looked at a 16-frame contact sheet and ran Photonz's playback check on the whole film:\n- All three cuts land on the beat, with no blank or flashing frames and no stutters.\n- Every line stays on screen long enough to read and contrasts well with what's behind it.\n- The sound has no clipping, sits at \u221214 LUFS (a standard streaming loudness), and rings out at the end.\n\n**Left as is:**\n- Six lines of text start about 0.1 s off the beat. The recipe says that isn't worth fixing.\n- The first beat crops the left edge of its screenshot, cutting off part of the words. That crop is in the original screenshot.\n- The last fraction of a second fades to black.\n\nI also wrote my plan to `reel.storyboard.json` and saved the editable project as `reel.photonz`, both in the same folder."
+  },
+  "private brief native with make_reel (round 17)": {
+   "way": "native",
+   "seconds": 158,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 16,
+   "refusedCalls": 2,
+   "hostCalls": 1,
+   "reelCalls": 15,
+   "calls": {
+    "Read": 5,
+    "Bash": 2,
+    "Write": 1,
+    "ToolSearch": 1,
+    "make_reel": 1,
+    "set_layer": 1,
+    "contact_sheet": 1,
+    "watch_video": 1,
+    "export": 1,
+    "run_command save_as": 1,
+    "Edit": 1
+   },
+   "tokens": {
+    "input": 572220,
+    "output": 5857
+   },
+   "costUSD": 0.6860094,
+   "turns": 21,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": "gress | Actions **ships** it (the word \"ships\" in GitHub green) |\n| 26.4\u201330 s | End card | GitHub, \"Where code is built, reviewed and shipped.\" |\n\nIt uses a dark studio set with no moving backdrop, because the screenshots are dark and should stay the focus. The music is the electronic preset at 122 bpm.\n\n**What I checked** (one contact sheet and one full playback check in Photonz):\n- All three cuts land on the beat.\n- Every headline and line stays up long enough to read, with strong contrast.\n- There are no blank or flashing frames and no clipping.\n- The music's big hit lands on the end card, and the sound rings out at the end.\n\n**Small things left as they are:**\n- Some text arrives slightly off the beat: up to 0.14 s on the commits beat and 0.12 s on the end card. The skill's recipe says offsets about this size aren't worth fixing, so I left them.\n- The plan file `reel.storyboard.json` is next to the export, but one update to it was blocked by a permission prompt. It still describes the last beat as standing on the right at 7 s. In the actual reel it stands on the left, in the same spot as the commits beat so the shared top-row commit lines up across the cut, and runs about 7.4 s."
+  },
+  "ghoztty native with make_reel (round 18)": {
+   "way": "native",
+   "seconds": 279,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 26,
+   "refusedCalls": 1,
+   "hostCalls": 1,
+   "reelCalls": 25,
+   "calls": {
+    "Read": 5,
+    "watch_video": 5,
+    "restyle_title": 3,
+    "Bash": 2,
+    "video_frame": 2,
+    "set_layer": 2,
+    "ToolSearch": 1,
+    "Write": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "set_camera": 1,
+    "export": 1,
+    "run_command save_as": 1
+   },
+   "tokens": {
+    "input": 1532654,
+    "output": 9531
+   },
+   "costUSD": 1.1218872,
+   "turns": 31,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": " depth (going into one pane) and the browser beat slides in sideways.\n- **Ending:** a slow camera push-in on the name.\n\n**Fixes after watching it:**\n- The end card's built-in pink background clashed with the reel and made the line under the name hard to read (3.1:1 contrast, below the 4.5:1 target). I switched it to a dark navy gradient, which brings it to 8.3:1.\n- Making that line bigger and bolder had no visible effect.\n\n**Final check of the whole reel:**\n- Every line is on screen long enough to read and has enough contrast.\n- There are no blank frames or stutters, and every cut lands on the beat.\n- The sound peaks at \u22120.1 dB without clipping, its volume is at the \u221214 LUFS standard for online video, and the music rings out at the end.\n- Six headlines land 0.07\u20130.14 s off the beat. The recipe says not to fix that.\n\nThings to know:\n- **Debug-build warning:** the screenshots are from a debug build, but the \"You're running a debug build\" bar is outside every cropped area, so it never appears.\n- **Pane contents:** screenshots 3 and 4 show real conversation text and a local dashboard address (127.0.0.1). They appear small and blurred in the reel, but check you're happy publishing them."
+  },
+  "photonz native with make_reel (round 18)": {
+   "way": "native",
+   "seconds": 192,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 18,
+   "refusedCalls": 1,
+   "hostCalls": 1,
+   "reelCalls": 17,
+   "calls": {
+    "Read": 6,
+    "ToolSearch": 2,
+    "set_light": 2,
+    "Bash": 1,
+    "Glob": 1,
+    "Write": 1,
+    "make_reel": 1,
+    "watch_video": 1,
+    "contact_sheet": 1,
+    "export": 1,
+    "run_command save_as": 1
+   },
+   "tokens": {
+    "input": 745793,
+    "output": 5854
+   },
+   "costUSD": 0.7794053999999999,
+   "turns": 23,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": "own big. I also swung the scene light from one side to the other during this beat, as the recipe's one personal touch.\n5. **End card** (26.9\u201330 s): \"Photonz / From screenshot to lit scene.\"\n\nThere was no music, so I used Photonz's ready-made electronic track (122 bpm) over a calm, moving gradient background, with white text.\n\n**What I checked** with Photonz's video check and a contact sheet of the whole reel:\n- All three cuts land on the beat.\n- There are no blank or flashing frames.\n- Every line of text passes the contrast check and stays on screen long enough to read.\n- The sound peaks at \u22120.1 dB without clipping, at a normal loudness, and the music hits exactly when the end card appears.\n\nWatched as a viewer, it reads as a clear progression ending on the name.\n\n**Left as is:**\n- Four text entrances are 0.08\u20130.16 s off the beat. The recipe says that isn't worth fixing.\n- The end-card subtitle passes the contrast check but looks small on the magenta card in thumbnails.\n- In beat 1 the actual callout is small next to the large empty canvas in that screenshot. A tighter crop of screenshot 1 would make it stronger.\n\nI also saved the editable project next to the MP4 as `reel.photonz`."
+  },
+  "private brief native with make_reel (round 18)": {
+   "way": "native",
+   "seconds": 241,
+   "exit": 0,
+   "timedOut": false,
+   "toolCalls": 27,
+   "refusedCalls": 1,
+   "hostCalls": 1,
+   "reelCalls": 26,
+   "calls": {
+    "Read": 5,
+    "contact_sheet": 3,
+    "Bash": 2,
+    "ToolSearch": 2,
+    "video_frame": 2,
+    "add_shot": 2,
+    "run_command delete_layer": 2,
+    "watch_video": 2,
+    "Write": 1,
+    "make_reel": 1,
+    "set_layer": 1,
+    "read_document": 1,
+    "undo": 1,
+    "export": 1,
+    "run_command save_as": 1
+   },
+   "tokens": {
+    "input": 1485876,
+    "output": 8723
+   },
+   "costUSD": 1.1768519999999998,
+   "turns": 32,
+   "followUpPrompts": 0,
+   "reel": true,
+   "finalWords": "change, on record\"\n4. **19.5\u201327 s, Actions building commit 67c5289:** \"Shipped by Actions\", with \"Actions\" in GitHub green. That green word is the one touch of my own on top of the recipe.\n5. **27\u201330 s, end card:** \"GitHub / Host, review and ship your code.\" in the Command Line style.\n\nThe backdrop is a calm blue gradient, the type is white, and the music is the electronic preset at 122 bpm. Every cut falls on a beat and the music's final hit lands on the end card.\n\n**One fix:** the first version of the commits beat cut off the start of every commit message. I rebuilt that beat with a tighter crop and checked it in frames: the messages now read from their first word.\n\n**Checks:** the final whole-video check found no problems. There are no blank or flashing frames, every line stays up long enough to read and has enough contrast, the volume is at target, and the music fades out at the end rather than being cut off.\n\n**One weaker spot:** the plan was for commit 67c5289 to sit in the same spot on the commits screen and on the Actions screen, so it reads as one continuous shot. The tighter commits crop moved it, so that cut now plays as a plain cut on the beat rather than a clean match."
   }
  },
  "judges": [
@@ -2394,6 +2697,714 @@
      "polish": 6,
      "overall": 5,
      "fix": "Give the screenshot cards real depth and lighting (shadow, rim, reflections) and push in closer, so the GitHub pages stop looking like small flat images pasted on a busy marble background."
+    }
+   }
+  }
+ },
+ "judgesRun6r16": {
+  "session1": {
+   "labels": {
+    "F1": "ghoztty-makereel",
+    "F2": "private-html",
+    "F3": "photonz-makereel",
+    "F4": "photonz-html",
+    "F5": "ghoztty-html",
+    "F6": "private-makereel"
+   },
+   "scores": {
+    "ghoztty-makereel": {
+     "label": "F1",
+     "lighting": 3,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Fill the pane list and window search with real session names instead of rows of '~', and keep the cursor off the status text so the hero UI looks like a real, working product"
+    },
+    "private-html": {
+     "label": "F2",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Raise contrast and add light to separate the dark UI from the dark background; right now the shots are murky screenshots, and the README and commit views run off the frame edges"
+    },
+    "photonz-makereel": {
+     "label": "F3",
+     "lighting": 6,
+     "materials": 5,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 5,
+     "fix": "Fix the framing on the 'Real light' section (the in-scene headline is cut off at the bottom of the frame) and replace the colour-bar test pattern with real app content"
+    },
+    "photonz-html": {
+     "label": "F4",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 4,
+     "pacing": 5,
+     "type": 5,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Render the shots clean instead of from inside the editor; remove the inspector panels, selection handles and timeline chrome, and fix the doubled/ghosted 'Real light.' text"
+    },
+    "ghoztty-html": {
+     "label": "F5",
+     "lighting": 3,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Replace the nearly blank, dark 'Panes in a row' and sidebar shots with populated panes, and add key light so the panels stand out from the background"
+    },
+    "private-makereel": {
+     "label": "F6",
+     "lighting": 3,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 5,
+     "overall": 5,
+     "fix": "Frame the cards so they sit fully in shot (the README, sidebar and commit cards crop at the edges) and swap the busy marble background for something with real depth and light"
+    }
+   }
+  },
+  "session2": {
+   "labels": {
+    "F1": "private-html",
+    "F2": "ghoztty-makereel",
+    "F3": "private-makereel",
+    "F4": "photonz-makereel",
+    "F5": "ghoztty-html",
+    "F6": "photonz-html"
+   },
+   "scores": {
+    "private-html": {
+     "label": "F1",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 5,
+     "overall": 4,
+     "fix": "Add directional light and real depth to the flat screenshot cards. Also cut the end card from about 6 s to about 2.5 s, because the film currently ends on a static logo."
+    },
+    "ghoztty-makereel": {
+     "label": "F2",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Fill the panes with real content instead of rows of empty '~' items. Keep the cursor from parking over the status text it is supposed to show off."
+    },
+    "private-makereel": {
+     "label": "F3",
+     "lighting": 3,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 5,
+     "overall": 4,
+     "fix": "Move the camera closer so the GitHub panels are readable, and stop them drifting off-frame. Then swap the busy marble background for a calmer lit stage so the UI stands out."
+    },
+    "photonz-makereel": {
+     "label": "F4",
+     "lighting": 6,
+     "materials": 5,
+     "camera": 5,
+     "pacing": 4,
+     "type": 5,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Fix the 'Real light' shots, where the big headline is cut off at the bottom of the frame. Fill the empty black space, and replace the hard cut to the flat purple end card with a lit transition."
+    },
+    "ghoztty-html": {
+     "label": "F5",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 6,
+     "pacing": 6,
+     "type": 6,
+     "polish": 5,
+     "overall": 5,
+     "fix": "Light the scene. The opening pane scroll plays as near-black, empty grey slabs. Give the panes rim light and visible content so the continuous camera move has something to show."
+    },
+    "photonz-html": {
+     "label": "F6",
+     "lighting": 6,
+     "materials": 5,
+     "camera": 6,
+     "pacing": 6,
+     "type": 5,
+     "polish": 4,
+     "overall": 5,
+     "fix": "Fix the doubled, ghosted 'Real light.' text and the headlines that sit on top of the editor chrome. Frame the spotlight scene cleanly without the app UI borders showing through."
+    }
+   }
+  },
+  "session3": {
+   "labels": {
+    "F1": "private-html",
+    "F2": "ghoztty-html",
+    "F3": "photonz-makereel",
+    "F4": "photonz-html",
+    "F5": "private-makereel",
+    "F6": "ghoztty-makereel"
+   },
+   "scores": {
+    "private-html": {
+     "label": "F1",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 4,
+     "type": 6,
+     "polish": 5,
+     "overall": 4,
+     "fix": "Add a light source and depth to the flat, grey-on-black screenshots, and cut the ending: the static logo holds for about a fifth of the film."
+    },
+    "ghoztty-html": {
+     "label": "F2",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 4,
+     "pacing": 4,
+     "type": 5,
+     "polish": 3,
+     "overall": 3,
+     "fix": "Replace the near-empty dark pane shots in the opening third with real content, and give headlines a clean backing so they don't sit on busy terminal text."
+    },
+    "photonz-makereel": {
+     "label": "F3",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 4,
+     "pacing": 5,
+     "type": 5,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Reframe the 'Real light' scene so its headline isn't cut off at the bottom of frame, and fill the empty black space by scaling the small hero cards up."
+    },
+    "photonz-html": {
+     "label": "F4",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 4,
+     "pacing": 5,
+     "type": 5,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Hide the editor chrome and selection handles, and fix the doubled, ghosted 'Real light.' text so the shots read as finished renders, not a screen recording of the tool."
+    },
+    "private-makereel": {
+     "label": "F5",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 5,
+     "overall": 5,
+     "fix": "Give the cards real material and lighting (glass edges, a key light, depth of field) instead of flat screenshots on a busy fluid wallpaper, and stop headlines and cards clipping at the frame edges."
+    },
+    "ghoztty-makereel": {
+     "label": "F6",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 5,
+     "fix": "Fill the sidebar's empty '~' placeholder rows with believable content, and keep the cursor off the status text it currently covers."
+    }
+   }
+  }
+ },
+ "judgesRun6r17": {
+  "session1": {
+   "labels": {
+    "F1": "photonz-makereel",
+    "F2": "photonz-html",
+    "F3": "private-html",
+    "F4": "ghoztty-html",
+    "F5": "private-makereel",
+    "F6": "ghoztty-makereel"
+   },
+   "scores": {
+    "photonz-makereel": {
+     "label": "F1",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 4,
+     "pacing": 4,
+     "type": 6,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Reframe the opening card so its left edge isn't cropped off-frame (the 'pying'/'34' cut), remove the doubled ghost 'Real light.' text, and shorten the long static holds on each section."
+    },
+    "photonz-html": {
+     "label": "F2",
+     "lighting": 4,
+     "materials": 3,
+     "camera": 4,
+     "pacing": 5,
+     "type": 5,
+     "polish": 3,
+     "overall": 3,
+     "fix": "Remove the editor UI (inspector panels, toolbars, selection handles, scrubber) from the shots so the product is shown full-frame instead of a screen recording of the authoring tool."
+    },
+    "private-html": {
+     "label": "F3",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 6,
+     "type": 6,
+     "polish": 5,
+     "overall": 4,
+     "fix": "Light the screens and give them depth (glow, falloff, a lit backdrop) so they don't look like dim flat screenshots on a near-black field, and keep headlines off busy UI."
+    },
+    "ghoztty-html": {
+     "label": "F4",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 4,
+     "pacing": 4,
+     "type": 5,
+     "polish": 3,
+     "overall": 3,
+     "fix": "Cut the near-empty dark pane shots in the first third (frames 3\u20137) and open on a readable hero shot of the app with real content."
+    },
+    "private-makereel": {
+     "label": "F5",
+     "lighting": 2,
+     "materials": 3,
+     "camera": 4,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Scale the tiny screenshot strips up to fill the frame and add an environment or light, rather than leaving small flat cards floating in a black void with blank transition frames."
+    },
+    "ghoztty-makereel": {
+     "label": "F6",
+     "lighting": 6,
+     "materials": 6,
+     "camera": 5,
+     "pacing": 6,
+     "type": 7,
+     "polish": 6,
+     "overall": 6,
+     "fix": "Clean up the 'The page, right beside it' transition where the headline is cropped and overlaps a half-visible panel, and add a stronger camera move into the final browser hero shot."
+    }
+   }
+  },
+  "session2": {
+   "labels": {
+    "F1": "ghoztty-html",
+    "F2": "ghoztty-makereel",
+    "F3": "photonz-html",
+    "F4": "private-makereel",
+    "F5": "private-html",
+    "F6": "photonz-makereel"
+   },
+   "scores": {
+    "ghoztty-html": {
+     "label": "F1",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Fill the 'Panes in a row' and sidebar shots with real content. Right now they show blank dark slabs and '~' placeholder rows. Also stop headlines from overlapping busy, half-dissolved UI."
+    },
+    "ghoztty-makereel": {
+     "label": "F2",
+     "lighting": 5,
+     "materials": 5,
+     "camera": 5,
+     "pacing": 6,
+     "type": 6,
+     "polish": 4,
+     "overall": 5,
+     "fix": "Put real session names in the sidebar instead of '~' placeholders. Fix the cross-dissolve where 'The page, right' text collides with the outgoing card."
+    },
+    "photonz-html": {
+     "label": "F3",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 4,
+     "pacing": 5,
+     "type": 5,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Hide the editor chrome (inspector panels, selection handles, toolbars, timeline) and reframe the cropped first card, so each shot shows only the finished render."
+    },
+    "private-makereel": {
+     "label": "F4",
+     "lighting": 2,
+     "materials": 3,
+     "camera": 3,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 3,
+     "fix": "Push in so the UI fills the frame. The cards are tiny strips on a huge black void with nothing lighting them, so add a lit backdrop and bigger, readable screens."
+    },
+    "private-html": {
+     "label": "F5",
+     "lighting": 3,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 6,
+     "type": 6,
+     "polish": 5,
+     "overall": 5,
+     "fix": "Add directional light and glass or depth treatment to the screens. Right now they are flat dim screenshots on near-black, and the long logo hold at the end stalls."
+    },
+    "photonz-makereel": {
+     "label": "F6",
+     "lighting": 5,
+     "materials": 5,
+     "camera": 5,
+     "pacing": 6,
+     "type": 6,
+     "polish": 5,
+     "overall": 5,
+     "fix": "Remove the editor selection boxes and handles from the MacBook shots and fix the cropped 'pying/34' card. Add camera movement within each held beat so the four near-identical frames per section don't feel static."
+    }
+   }
+  },
+  "session3": {
+   "labels": {
+    "F1": "ghoztty-makereel",
+    "F2": "photonz-html",
+    "F3": "photonz-makereel",
+    "F4": "ghoztty-html",
+    "F5": "private-makereel",
+    "F6": "private-html"
+   },
+   "scores": {
+    "ghoztty-makereel": {
+     "label": "F1",
+     "lighting": 5,
+     "materials": 5,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 5,
+     "fix": "Fill the sidebar and pane rows with real session names; the '~' placeholder rows look blank. Also fix the clipped 'The page, right' headline mid-reveal."
+    },
+    "photonz-html": {
+     "label": "F2",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 4,
+     "pacing": 4,
+     "type": 5,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Stop showing the editor chrome (toolbars, inspectors, selection handles, timeline) in the shots, and frame the product content so it isn't cropped ('pying', '34')."
+    },
+    "photonz-makereel": {
+     "label": "F3",
+     "lighting": 6,
+     "materials": 5,
+     "camera": 4,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 5,
+     "fix": "Re-frame the opening card so its content isn't cut off at the left edge, and remove the doubled ghost text under 'Real light.'"
+    },
+    "ghoztty-html": {
+     "label": "F4",
+     "lighting": 4,
+     "materials": 5,
+     "camera": 5,
+     "pacing": 4,
+     "type": 6,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Replace the long run of near-empty dark pane slabs in the first third with one readable hero composition, and cut the stacked overlapping panes behind each headline so the type sits on clear space."
+    },
+    "private-makereel": {
+     "label": "F5",
+     "lighting": 2,
+     "materials": 3,
+     "camera": 3,
+     "pacing": 4,
+     "type": 6,
+     "polish": 4,
+     "overall": 3,
+     "fix": "Scale the screenshots up to fill the frame and give them depth and light. Right now they are tiny flat strips floating in empty black."
+    },
+    "private-html": {
+     "label": "F6",
+     "lighting": 4,
+     "materials": 5,
+     "camera": 6,
+     "pacing": 6,
+     "type": 7,
+     "polish": 6,
+     "overall": 6,
+     "fix": "Add real light and material to the UI planes (a key light, falloff, reflections) so the shots stop reading as tilted flat screenshots on a gray-black field."
+    }
+   }
+  }
+ },
+ "judgesRun6r18": {
+  "session1": {
+   "labels": {
+    "F1": "photonz-makereel",
+    "F2": "private-html",
+    "F3": "ghoztty-makereel",
+    "F4": "photonz-html",
+    "F5": "ghoztty-html",
+    "F6": "private-makereel"
+   },
+   "scores": {
+    "photonz-makereel": {
+     "label": "F1",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 4,
+     "pacing": 4,
+     "type": 6,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Replace the placeholder content (the empty dark callout canvas and the test-pattern color bars) with real product shots. Also fix the doubled, ghosted 'Real light.' text and the jarring magenta end card."
+    },
+    "private-html": {
+     "label": "F2",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 4,
+     "type": 7,
+     "polish": 5,
+     "overall": 5,
+     "fix": "Cut the roughly 6 s hold on the GitHub logo end card and use that time for a lit hero moment. Right now every shot is flat dark UI with no light or depth on the surfaces."
+    },
+    "ghoztty-makereel": {
+     "label": "F3",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 6,
+     "type": 7,
+     "polish": 5,
+     "overall": 5,
+     "fix": "Fill the window and pane lists with real, recognizable content instead of '~' placeholder rows. Add light and specular detail so the panels read as glass rather than flat screenshots on a busy marbled backdrop."
+    },
+    "photonz-html": {
+     "label": "F4",
+     "lighting": 6,
+     "materials": 5,
+     "camera": 5,
+     "pacing": 4,
+     "type": 6,
+     "polish": 4,
+     "overall": 5,
+     "fix": "Remove the duplicated, ghosted 'Real light.' text and the near-blank or headline-less frames in the opening. Shorten the long Photonz end card hold so the spotlight scene lands as the climax."
+    },
+    "ghoztty-html": {
+     "label": "F5",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 4,
+     "type": 6,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Stop putting headlines over dense, illegible UI and nearly empty dark panes. Frame one clear, readable product moment per beat, with contrast behind the type."
+    },
+    "private-makereel": {
+     "label": "F6",
+     "lighting": 3,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 6,
+     "overall": 5,
+     "fix": "Vary the shots. Every beat is the same tilted dark card beside a left-aligned headline on the marble. Add light and depth, and match the monospace typewriter end card to the headline type system."
+    }
+   }
+  },
+  "session2": {
+   "labels": {
+    "F1": "ghoztty-html",
+    "F2": "private-makereel",
+    "F3": "ghoztty-makereel",
+    "F4": "photonz-makereel",
+    "F5": "private-html",
+    "F6": "photonz-html"
+   },
+   "scores": {
+    "ghoztty-html": {
+     "label": "F1",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 4,
+     "type": 6,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Replace the 'Panes in a row' and 'Every window, one list' sections, which show empty dark slabs and a sidebar of blank '~' placeholder rows, with real populated content, and light the scene so the panes stand out from the murky purple background."
+    },
+    "private-makereel": {
+     "label": "F2",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 4,
+     "pacing": 4,
+     "type": 6,
+     "polish": 6,
+     "overall": 4,
+     "fix": "Drop the screenshot-left/caption-right template that repeats every 7 seconds. Give the cards real lighting and material (reflections, shadow, glass edge) and vary the framing with close-ups on the details that matter, so it stops reading as flat screenshots floating on a stock fluid background."
+    },
+    "ghoztty-makereel": {
+     "label": "F3",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Fill the window list with real window names instead of blank '~' rows, and tighten the end card. The UI is the hero, but the empty placeholder content makes it look unfinished."
+    },
+    "photonz-makereel": {
+     "label": "F4",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 5,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Remove the editor chrome leaking into the shots (blue selection boxes, resize handles, '533 x 375' size chips) and fix the doubled ghost 'Real light.' text. Also replace the clashing magenta end card with one that matches the film's palette."
+    },
+    "private-html": {
+     "label": "F5",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 6,
+     "pacing": 5,
+     "type": 7,
+     "polish": 6,
+     "overall": 5,
+     "fix": "Cut the end card from about 6 seconds to 2 and spend that time on one hero close-up with a strong light falloff. The middle has good type and camera drift but needs a peak before it lands."
+    },
+    "photonz-html": {
+     "label": "F6",
+     "lighting": 6,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 6,
+     "polish": 3,
+     "overall": 4,
+     "fix": "Hide the editor's selection handles, toolbars and inspector panels in the hero shots so the content reads as a finished render, not a screen recording of the tool. Also fix the doubled 'Real light.' shadow text."
+    }
+   }
+  },
+  "session3": {
+   "labels": {
+    "F1": "private-html",
+    "F2": "private-makereel",
+    "F3": "photonz-html",
+    "F4": "photonz-makereel",
+    "F5": "ghoztty-makereel",
+    "F6": "ghoztty-html"
+   },
+   "scores": {
+    "private-html": {
+     "label": "F1",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 4,
+     "type": 6,
+     "polish": 5,
+     "overall": 4,
+     "fix": "Cut the 6+ second static logo ending in half and use the time on one hero shot with real directional light and depth. Right now it is a run of flat, dark screenshots that never builds to a peak."
+    },
+    "private-makereel": {
+     "label": "F2",
+     "lighting": 3,
+     "materials": 3,
+     "camera": 5,
+     "pacing": 5,
+     "type": 4,
+     "polish": 5,
+     "overall": 4,
+     "fix": "Give the floating screenshot cards real material (bevel, specular edge, a contact shadow on the background) and replace the plain monospace typewriter end card with type that matches the bold headline system."
+    },
+    "photonz-html": {
+     "label": "F3",
+     "lighting": 5,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 5,
+     "polish": 2,
+     "overall": 3,
+     "fix": "Hide the editor chrome that leaks into the shots: selection handles, size badges, inspector panels and toolbars. Also fix the doubled, ghosted 'Real light.' text so the product shots read as final renders, not as screen captures of the tool."
+    },
+    "photonz-makereel": {
+     "label": "F4",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 5,
+     "polish": 2,
+     "overall": 3,
+     "fix": "Remove the visible selection boxes and '533 \u00d7 375' size badges on the device shots, fix the doubled 'Real light.' text, and make the clashing magenta end card match the blue palette."
+    },
+    "ghoztty-makereel": {
+     "label": "F5",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 6,
+     "pacing": 6,
+     "type": 6,
+     "polish": 6,
+     "overall": 5,
+     "fix": "Fill the sidebar with real, legible content instead of rows of placeholder '~' items, and add one strong lit hero moment before the end card so the film has a climax."
+    },
+    "ghoztty-html": {
+     "label": "F6",
+     "lighting": 4,
+     "materials": 4,
+     "camera": 5,
+     "pacing": 5,
+     "type": 5,
+     "polish": 4,
+     "overall": 4,
+     "fix": "Replace the near-empty dark 'Panes in a row' shots with populated panes, and put a scrim or clear space behind headlines like 'Every pane reports in' so they don't sit on top of busy text."
     }
    }
   }

@@ -47,11 +47,20 @@ public struct AgentReelEnd: Hashable, Sendable {
     public var text: String
     public var subtitle: String?
     public var style: String?
+    /// The card's colours (restyle_title's theme). Left out, its words take
+    /// the beats' ink over a backdrop.
+    public var theme: String?
+    /// The card's own background (restyle_title's background kind), shown.
+    /// Agents restyled the card by hand in one to four calls on every run of
+    /// the reel-cost eval's round 15 (2026-12-08).
+    public var background: String?
 
-    public init(text: String, subtitle: String? = nil, style: String? = nil) {
+    public init(text: String, subtitle: String? = nil, style: String? = nil, theme: String? = nil, background: String? = nil) {
         self.text = text
         self.subtitle = subtitle
         self.style = style
+        self.theme = theme
+        self.background = background
     }
 }
 
@@ -174,10 +183,25 @@ public struct AgentMakeReel: Hashable, Sendable {
         let region = total - endMS
         let share = free > 0 ? max(0, region - given) / free : 0
         var extra = free > 0 ? max(0, region - given) - share * free : 0
+        // Every beat timed and the beats short of the reel: they stretch
+        // together so the end card keeps its share, rather than the card
+        // taking what is left. Every agent of round 15 timed its beats to
+        // about 25 s of a 30 s reel and left a 4.5 to 5.6 s card, which
+        // blind judges called long (2026-12-08).
+        var stretched: [Int?] = shots.map(\.lengthMS)
+        if free == 0, lengthMS != nil, end != nil, given > 0, given < region {
+            var left = region
+            for index in stretched.indices {
+                let own = stretched[index] ?? 0
+                let length = index == stretched.count - 1 ? left : Int((Double(own) * Double(region) / Double(given)).rounded())
+                stretched[index] = length
+                left -= length
+            }
+        }
         var beats: [Plan.Beat] = []
         var at = 0
-        for shot in shots {
-            var length = shot.lengthMS ?? share
+        for (index, shot) in shots.enumerated() {
+            var length = stretched[index] ?? share
             if shot.lengthMS == nil, extra > 0 { length += 1; extra -= 1 }
             beats.append(Plan.Beat(atMS: at, lengthMS: length))
             at += length
@@ -237,6 +261,26 @@ public struct ReelDive: Hashable, Sendable {
 }
 
 extension AgentMakeReel {
+
+    /// The music's level line that makes the end card land: the music sinks
+    /// 4 dB over the two seconds before the card and comes back on it, so the
+    /// second after the reveal stands over the two before. What a round 16
+    /// agent did by hand after a laid hit only made the mix louder, and what
+    /// watch_video then passed (2026-12-08). Nil when the card is too early.
+    public static func liftDip(cardMS: Int, document: String, clip: String) -> AgentJSON? {
+        guard cardMS >= 3000 else { return nil }
+        let card = Double(cardMS) / 1000
+        let points: [(Double, Double)] = [(0, 0), (card - 2.6, 0), (card - 1.8, -4), (card - 0.06, -4), (card, 0)]
+        return .object([
+            "document": .string(document), "layer": .string(clip),
+            "level": .array(points.map { .object(["seconds": .number(($0.0 * 1000).rounded() / 1000), "dB": .number($0.1)]) }),
+        ])
+    }
+
+    /// Whether watch_video's problems say the sound does not lift at the reveal.
+    public static func saysNoLift(_ problems: [String]) -> Bool {
+        problems.contains { $0.hasPrefix("The sound does not lift at the reveal") }
+    }
 
     /// Whether beat `index` may end in a dive: only when dives are on and the
     /// cut out of it is plain. The camera springing back inside a designed
@@ -386,7 +430,10 @@ extension AgentTools {
                 "end": ["type": "object", "description": "The end card: a title page over the backdrop. None when left out.",
                         "properties": ["text": ["type": "string", "description": "The product's name, or the action to take."],
                                        "subtitle": ["type": "string", "description": "One line under it."],
-                                       "style": ["type": "string", "description": "A style's name from list_titles. The first when left out."]],
+                                       "style": ["type": "string", "description": .string("A title page style: " + BuiltInTitle.presets(of: .titlePage).map(\.name).joined(separator: ", ") + ", or one of the person's own from list_titles. The first when left out.")],
+                                       "theme": ["type": "string", "description": .string("Its colours: original (the style's own), " + AgentTitleRestyle.themeNames.joined(separator: ", ") + ". Left out over a backdrop, its words take the beats' ink.")],
+                                       "background": ["type": "string", "enum": .array(TitleBackgroundKind.offered(glass: true).map { .string($0.rawValue) }),
+                                                      "description": "Its own background, shown. Left out over a backdrop, the words stand on the backdrop."]],
                         "required": ["text"], "additionalProperties": false],
                 "lit": ["type": "boolean", "description": "false: no scene light, a soft drop shadow under each screen."],
                 "textColor": ["type": "string", "description": "#RRGGBB for every beat's words. White when left out, for a dark backdrop."],
@@ -471,7 +518,16 @@ extension AgentTools {
             guard let text = end["text"]?.stringValue, !text.isEmpty else {
                 return fail("the end card needs its text: the product's name or the action to take.")
             }
-            call.end = AgentReelEnd(text: text, subtitle: end["subtitle"]?.stringValue, style: end["style"]?.stringValue)
+            let theme = end["theme"]?.stringValue
+            if let theme, theme != "original", !AgentTitleRestyle.themeNames.contains(where: { $0.caseInsensitiveCompare(theme) == .orderedSame }) {
+                return fail("the end card's theme is original or one of " + AgentTitleRestyle.themeNames.joined(separator: ", ") + ".")
+            }
+            let background = end["background"]?.stringValue
+            if let background, !TitleBackgroundKind.offered(glass: true).map(\.rawValue).contains(background) {
+                return fail("the end card's background is one of " + TitleBackgroundKind.offered(glass: true).map(\.rawValue).joined(separator: ", ") + ".")
+            }
+            call.end = AgentReelEnd(text: text, subtitle: end["subtitle"]?.stringValue, style: end["style"]?.stringValue,
+                                    theme: theme, background: background)
         }
         switch args["units"]?.stringValue {
         case nil, "pixels": break
