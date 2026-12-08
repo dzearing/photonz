@@ -1,0 +1,27 @@
+{
+  "id": "add-callout-is-in-the-menu-bar-as-well-as-on-a-r",
+  "title": "Add Callout is in the menu bar as well as on a recording's right-click",
+  "goal": "Pinning a callout to a spot in a screen recording can only be found by right-clicking the recording. Every command is also meant to be in the menu bar with its shortcut, so a person who looks under Clip for it finds it there too, pinned at the middle of the frame or at the picked spot.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 359.375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-08T02:03:56.416Z",
+  "updated": "2026-12-08T02:03:56.419Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by task the-3d-scene-controls-live-where-a-video-editor (pages/scene-controls.html, table row Add Callout). Evidence 2026-12-08: grep -rn \"Add Callout\\|addCallout\" Sources/Photonz prints only LayerCommandMenu.swift:62 (the right-click row, Callout.title) and EditorState+Keycaps.swift; EditorCommands.swift has no row. UX-PATTERNS placement contract, Menu bar row: a command reachable only from a right-click is a bug. Needs a spot: use the frame middle, as Add Pointer Click does at the playhead.",
+  "acceptance": [
+    "Clip menu holds Add Callout, enabled when a recording is under the playhead, and it pins a callout as the right-click row does",
+    "A walk at Next defaults chooses Clip > Add Callout and sees the callout land",
+    "EveryMenuCommandHasANameTests and AgentReachTests stay green"
+  ],
+  "log": [
+    {
+      "t": "2026-12-08T02:03:56.418Z",
+      "note": "created (manual)"
+    }
+  ]
+}

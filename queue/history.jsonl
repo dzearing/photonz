@@ -22440,3 +22440,16 @@
 {"t":"2026-12-08T01:40:18.050Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-08T01:41:04.891Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-08T01:41:04.963Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 8 (short title, a close switch pressed on, the redline shot meeting it) scored 3.09 blind against the reference's 3.41, so not posted; real light cannot light the edit yet (filed p1 dep)"}
+{"t":"2026-12-08T01:41:59.655Z","ev":"task_started","id":"the-3d-scene-controls-live-where-a-video-editor","title":"The 3D scene controls live where a video editor expects them, drawn on one page first","priority":"p1-high"}
+{"t":"2026-12-08T02:03:56.420Z","ev":"task_created","id":"add-callout-is-in-the-menu-bar-as-well-as-on-a-r","priority":"p2-normal","title":"Add Callout is in the menu bar as well as on a recording's right-click"}
+{"t":"2026-12-08T02:32:24.573Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
+{"t":"2026-12-08T02:32:39.519Z","ev":"task_walks","id":"the-3d-scene-controls-live-where-a-video-editor","walks":["light-settings-from-the-layer-menu-walk","camera-settings-on-the-frame-walk","camera-move-menu-walk"]}
+{"t":"2026-12-08T02:32:54.276Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-08T02:32:54.360Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-08T02:32:54.442Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-08T02:32:54.527Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-08T02:32:54.617Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-08T02:32:54.701Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-08T02:32:54.785Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-08T02:32:54.867Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
+{"t":"2026-12-08T02:32:54.962Z","ev":"task_done","id":"the-3d-scene-controls-live-where-a-video-editor","from":"in_progress","note":"Drew pages/scene-controls.html (every scene control placed against After Effects, Premiere or Photoshop, with the move list) and built its moves: Show Camera Settings, Add Camera Move and Reset Camera moved from View to the Layer menu with a new Show Light Settings (also on the Camera row's right-click) that opens the Light section on screen; Bloom's one home is a Look, the camera's Bloom/Halation rows show only where already used; Remove 3D Extrusion and Remove from Device always on the menu. Verified by light-settings-from-the-layer-menu-walk at Next defaults with real pictures and 27 other walks green; full test suite green apart from one flaky speed budget folded into its task. Audit queue/audits/2026-12-08-scene-controls.json. Commit f63a8c922."}

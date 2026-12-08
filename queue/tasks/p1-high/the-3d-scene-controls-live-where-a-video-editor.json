@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 60,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T13:18:10.241Z",
-  "updated": "2026-12-07T14:21:14.292Z",
+  "updated": "2026-12-08T02:32:54.961Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Evidence (digest 2026-12-04): audits saying 'No mock covers' this surface: 2026-12-03-3d-models-as-layers-a-real-object-in-the-scene-l, -3d-models-pass2-extruded-words, -framed-transition, -2026-12-04-one-take-cut-to-every-length; plus the Light section, Material effect, Layer > New Prop and Pull Apart from 2026-12-03 (digest of that day). Clumsy already seen: the Light switch is only under Camera after clicking empty canvas (digest 2026-12-03); Layer > New 3D Extrusion swaps to Remove 3D Extrusion instead of showing both (pass2 audit rough 3); the music clip's right-click menu is full at eleven rows, so Repeat Piece hides under More (2026-12-03-music-bar-played-again rough 4); the light's keys share the Camera row's single curve (folded onto a-camera-for-the-whole-edit-drift-push-in-whip-p). Follow UX-PATTERNS sections 1 to 3 and the one-purpose-per-area principle.",
@@ -49,6 +49,57 @@
     {
       "t": "2026-12-07T14:21:14.291Z",
       "note": "seq 210 -> 60"
+    },
+    {
+      "t": "2026-12-08T01:41:59.647Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T02:32:39.517Z",
+      "note": "owns these walks: light-settings-from-the-layer-menu-walk, camera-settings-on-the-frame-walk, camera-move-menu-walk"
+    },
+    {
+      "t": "2026-12-08T02:32:54.274Z",
+      "note": "Adversarial pass before building: on a video the canvas is filled by the recording, so 'click empty canvas' means clicking off the frame, which nobody finds; the Camera row only exists once the camera is keyed; the View menu held the camera although the camera is in every exported frame (placement contract: View is how you look). An After Effects user looks under Layer for Camera Settings and Light Settings."
+    },
+    {
+      "t": "2026-12-08T02:32:54.358Z",
+      "note": "Chose Layer menu over View for the camera and light rows because After Effects keeps them there and the camera changes the export. Chose a menu door (plus the Camera row's right-click) over an always-on Light row on the timeline because the user chose Camera A (a setting of the frame, video-depth.html) and a permanent timeline row would move every track under it; the audit asks the user about a light row."
+    },
+    {
+      "t": "2026-12-08T02:32:54.440Z",
+      "note": "Chose Bloom's home = a Look (and the Bloom effect) over the camera because Premiere and After Effects both make glow an effect on a layer and neither camera glows. Camera Bloom/Halation rows now show only where a document already uses them, so old edits can still be read and taken out; set_camera bloom/halation still render for agents and old edits, the skill teaches the Look."
+    },
+    {
+      "t": "2026-12-08T02:32:54.525Z",
+      "note": "Review after building: first build put the scene group after Send to Back, which was below the fold of a Layer menu that scrolls at the probe's window size (picture 1-layer-menu-sc.png). Moved it straight under Show in Device / Remove from Device; the walk's picture now shows it on screen."
+    },
+    {
+      "t": "2026-12-08T02:32:54.615Z",
+      "note": "Verified: light-settings-from-the-layer-menu-walk ok (5 real pictures, no flags), plus 27 more walks ok (camera-settings-on-the-frame, camera-move-menu, camera-keys-ease, extrude-words, device-frame, light-shafts, real-light, pro-menu-bar, menu-checkmarks, show-transform-values-menu and others that read the View or Layer menu). Scripts/test.sh: every functional test passes (18,259); one RenderPerfTests budget missed by a hair per run, a different one each time, both pass alone; folded into the-crisp-tile-speed-budgets-hold-on-a-full-test."
+    },
+    {
+      "t": "2026-12-08T02:32:54.699Z",
+      "note": "Pictures looked at: 1-layer-menu-sc (scene group on screen under Show in Device), 2-light-shown-sc (Light section open on screen, Camera section without Bloom/Halation), 3-light-on-sc (Kind Global and painted rows), the page shot (all tables legible), and the 2026-12-07 before still (Bloom 0%, Halation 0% at the Camera section's foot)."
+    },
+    {
+      "t": "2026-12-08T02:32:54.783Z",
+      "note": "Left rough, not filed (below the bar, as on 2026-12-03 and 12-06): the light's keys share the Camera row's one curve. Left rough, not filed: the music clip's right-click is full at eleven rows so Repeat Piece is under More; it is not a scene control, and nothing is unreachable (Clip > Repeat Piece exists). Filed: add-callout-is-in-the-menu-bar-as-well-as-on-a-r (Add Callout has no menu bar row; reproduced by grep, notes carry it)."
+    },
+    {
+      "t": "2026-12-08T02:32:54.865Z",
+      "note": "Not built from the page: Material stays an effect (Photoshop Layer Style precedent) and New Prop / New 3D Layer from File / Show in Device stay where they are; the page says why for each."
+    },
+    {
+      "t": "2026-12-08T02:32:54.959Z",
+      "note": "Drew pages/scene-controls.html (every scene control placed against After Effects, Premiere or Photoshop, with the move list) and built its moves: Show Camera Settings, Add Camera Move and Reset Camera moved from View to the Layer menu with a new Show Light Settings (also on the Camera row's right-click) that opens the Light section on screen; Bloom's one home is a Look, the camera's Bloom/Halation rows show only where already used; Remove 3D Extrusion and Remove from Device always on the menu. Verified by light-settings-from-the-layer-menu-walk at Next defaults with real pictures and 27 other walks green; full test suite green apart from one flaky speed budget folded into its task. Audit queue/audits/2026-12-08-scene-controls.json. Commit f63a8c922."
     }
-  ]
+  ],
+  "started": "2026-12-08T01:41:59.646Z",
+  "walks": [
+    "light-settings-from-the-layer-menu-walk",
+    "camera-settings-on-the-frame-walk",
+    "camera-move-menu-walk"
+  ],
+  "completed": "2026-12-08T02:32:54.960Z"
 }
