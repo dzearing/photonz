@@ -1,0 +1,45 @@
+{
+  "reel": "The Photonz reel, take 8: take 7 with the held title cut to 1.8 s and a new close, bright shot of a switch turned on under the pointer",
+  "length": "31 s, 1920 x 1080 and 3840 x 2160, 30 fps, both exported from one edit",
+  "status": "Not posted. Blind score 3.09 against the reference's 3.41 (take 7: 2.95 on the same sheet), under the 3.5 bar the user set on 2026-12-04. Files: ~/Movies/Photonz Sizzle Masters/photonz-reel-8/photonz-reel-take8-1080p30.mp4 and -2160p30.mp4, edit reel-1080.photonz, switch.photonz (the new shot), features-lit.photonz (the redline shot), scripts/ for every step.",
+  "madeOn": "Photonz Probe at main 362b8cfb5, through the agent tools only",
+  "idea": "Unchanged from take 3: the app assembles itself out of flying pieces on the user's storyboard of 2026-12-05, then each feature happens for real.",
+  "tried": "Real light, as the 2026-12-07 triage asked. It cannot light this reel yet: under a spot the turned editor window and every turned timeline picture draw flat and face-on, and in the finished edit everything but the beam vanishes. Reproduced and filed as real-light-lights-a-finished-edit-turned-windows (p1), now a dep of this task. Take 8 stays on the painted light.",
+  "changes": [
+    "'Built to move' holds 1.8 s (10.0 to 11.79 s, cut on the beat) instead of 4 s, the judge's biggest raise for take 7.",
+    "New shot, 11.79 to 14.17 s: the settings form rebuilt as pieces, framed so close the switches fill the frame, turned a little and lit, focus on the 'Play sound on capture' switch. The pointer glides in and presses it on the bar at 12.78 s; the switch pops forward and turns on.",
+    "The redline shot starts on the next beat (14.17 s) pulled back to the whole form, so the switch just pressed is seen in place, then pushes in to Save Changes as before. Its switch was turned on in its own document and the shot re-exported, so the two shots agree."
+  ],
+  "beats": [
+    { "seconds": "0.0-10.0", "shows": "Circle, blue arrow, the bar and its tools, the glass plate, three waves of panels, the finished editor.", "camera": "One smooth flying path, focus racking to the canvas after the hit.", "handover": "The canvas's 'Built to move' becomes the full-frame title." },
+    { "seconds": "10.0-11.79", "shows": "'Built to move', a live title on Aurora.", "camera": "none", "handover": "Cut on the beat into the switches, close." },
+    { "seconds": "11.79-14.17", "shows": "Three switches in the General section of a settings form; the third is off.", "camera": "Close, turned about 10 degrees, drifting; focus on the off switch.", "moves": "The pointer arrives, presses on the bar, the switch pops and turns on.", "handover": "Cut on the beat to the whole form with that switch now on: a piece of one shot is the start of the next." },
+    { "seconds": "14.17-19.6", "shows": "The form measured: Click It on Save Changes, then the flat lay with 'Every gap, measured.'", "camera": "Push in to the press, then the form tips back into a flat lay.", "handover": "Cut on the beat to the timeline." },
+    { "seconds": "19.6-27.09", "shows": "The score's lanes in three shots (middle, transport and Drop, the Outro end).", "camera": "Low push, close track, pull back.", "handover": "Cut on the outro bar to the end card." },
+    { "seconds": "27.09-31.0", "shows": "Flat wordmark 'Photonz' and 'Edit anything that moves.'", "camera": "none", "handover": "Rings out." }
+  ],
+  "review": {
+    "watch_video (the edit)": "No blanks, no hitches, -14.7 LUFS, no level jumps, rings out. The new cut at 14.17 s on the beat; 24.6 s still 0.09 s early (from take 7); its known no-hit reading at 6.9 s.",
+    "the files": "blackdetect: no black frame in either file. mpdecimate finds near-repeats only in slow moments (the dark open, the title's fade at 11.4 s, the redline settle at 16.7 s, the end card at 27.1 s), not stutters.",
+    "words": "'Built to move' readable 10.0 to about 11.5 s (1.5 s, over the 0.8 s floor); the other labels unchanged from take 7.",
+    "pictures looked at": "2026-12-08-photonz-reel-take8-sheet.png (24 frames of the final 1080 file): the switch off under the pointer at 12.27 s and on at 13.56 s, the form at 14.85 s with Save Changes; and -take8-before-after.png (take 7 against take 8 at 10.3 to 14.9 s): three title frames become one title frame and two switch frames."
+  },
+  "scores": {
+    "how": "Blind: a fresh judge saw three 24-frame sheets as F1 to F3 with no names (F1 the reference, Introducing Screen Studio 4.0, F2 take 8, F3 take 7) and scored the nine ingredients of queue/audits/2026-12-01-product-shots-study.md plus pacing and type, 0 to 5. The reference's frames are not in the repo.",
+    "reference": "pointer 2, camera 4.5, depth 5, light 4.5, materials 4, press 2, springs 3.5, set by light 5, clean UI 2, pacing 4, type 1 = 3.41",
+    "take 8": "pointer 3.5, camera 3.5, depth 3, light 3, materials 3, press 3.5, springs 3, set by light 3.5, clean UI 3, pacing 3, type 3 = 3.09",
+    "take 7": "pointer 3.5, camera 3.5, depth 3, light 3, materials 3, press 2.5, springs 3, set by light 3.5, clean UI 3, pacing 2.5, type 3 = 2.95",
+    "what it means": "Press (+1) and pacing (+0.5) moved, from the switch shot and the shorter title. Light, materials and depth stay at 3 ('competent CG rather than top-tier'). This judge scored the reference lower than take 7's judge (3.41 against 4.00), so compare takes on one sheet, not across judges."
+  },
+  "next": [
+    "The judge's biggest raise for take 8: the timeline section runs about 7 s on one caption; make it two shots and give the time to a close push-in with a real focus pull and a stronger key light and sheen.",
+    "Light, materials and set: real light on the edit, once real-light-lights-a-finished-edit-turned-windows lands.",
+    "The opening's overview (3 to 7 s) reads small and dim to the judge."
+  ],
+  "gaps": [
+    "Real light flattens turned windows and hides an edit's clips: filed real-light-lights-a-finished-edit-turned-windows (p1).",
+    "Click It on a switch presses it but never turns it on: filed clicking-a-rebuilt-switch-checkbox-or-segment-tu (p2); worked round with a crossfade to a duplicate of the switch above.",
+    "trim reads the clip's own time while add_clip and move_clip read the timeline's; add_clip overwrites what lies under its full length; no crop for a still before rebuild: folded into a-sizzle-reel-skill-how-an-agent-plans-paces-and."
+  ],
+  "originality": "Every frame is our own: captures of Photonz, Photonz titles, music made by Photonz for this edit. No brand footage, music or layouts; the reference only set the bar."
+}

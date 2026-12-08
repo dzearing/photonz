@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-08T01:22:20.747Z",
+  "updated": "2026-12-08T01:40:18.049Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -292,6 +292,10 @@
     {
       "t": "2026-12-08T01:22:20.746Z",
       "note": "Third held-out eval (7dd5402f9): the shipped skill's one-call path made one film seven times (variety 1.00/0.98/1.00); the recipe now plans first and chooses every make_reel setting, so openings, end cards and a remake differ (0.44, 0.70; remake 0.33/0.17/0.04). Still open: the craft bar (blind judge 2.15-2.63 vs 3.5, press/light/materials are make_reel's) and handover order (1.00, one shared cut on the action). Now waits on a-sizzle-reel-made-in-photonz-itself-not-as-an-h. Audit queue/audits/2026-12-07-sizzle-reel-skill.json."
+    },
+    {
+      "t": "2026-12-08T01:40:18.048Z",
+      "note": "From the Photonz reel take 8 (2026-12-08): (1) trim fromSeconds/toSeconds are the clip's own time (a title trimmed with toSeconds 11.786 ran to 21.8 s; a recording's fromSeconds is source time), while add_clip and move_clip take timeline seconds; the recipe should say so in one line. (2) add_clip at a time overwrites whatever is on that track under the clip's full length (it cut the start of the redline clip and moved a 'Timeline light' shape's start), so add with lengthSeconds at the final length, then trim. (3) There is no crop for a still before rebuild_as_pieces; compose_shot / click_it framing a macro was the workaround. (4) delete is 'delete_layer' for a clip; 'delete' needs a piece in hand. (5) A macro on a 1x capture at 4.5x reads soft with camera blur 3.5; blur 1.5 kept it crisp."
     }
   ],
   "source": "user",

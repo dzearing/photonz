@@ -1,0 +1,29 @@
+{
+  "id": "real-light-lights-a-finished-edit-turned-windows",
+  "title": "Real light lights a finished edit: turned windows stay turned, and clips and words stay in the shot",
+  "goal": "Turning on a real light (Spot, Bulb, Sun or Window) in a video edit should light the same shot a person built: windows and pictures they turned in 3D stay turned, groups stay groups, and the clips and words in the edit stay on screen and readable. Today a real light flattens every turned piece and, in the Photonz reel edit, hides everything but the beam, so no reel can use it.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 239.84375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-08T01:30:18.053Z",
+  "updated": "2026-12-08T01:30:18.056Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-08 by the Photonz reel runner (take 8), probe at main 362b8cfb5, through the agent tools (scripts in ~/Movies/Photonz Sizzle Masters/photonz-reel-8/scripts: rl.mjs, op2.mjs, repro-turn.mjs, repro-file.mjs, repro-file2.mjs).\n\n1. A turned layer stands flat. New 1920x1080 video, a 500x300 rectangle, set_layer swing 50 tip 20 depth 120. video_frame at 1 s: under kind global it is a turned quad; under set_light kind spot it is the same square rectangle facing the camera, only its shadow offset changes. Picture: queue/audits/2026-12-08-real-light-on-an-edit-repro.png (left global, middle spot, right spot with the backdrop at depth -60). Same in the reel's opening document (opening.photonz from take 7): the editor window, a group tipped back three-quarter, draws flat and face-on under the spot, and the glass slab edge is gone (queue/audits/2026-12-08-real-light-on-the-opening-repro.png, top row global, bottom row spot at 1, 3, 4.6, 6, 7.5, 9.5 s). This is the open item 'turned flat layers stand flat, a group is one card' on real-light-a-scene-rendered-by-modelled-light-wi, pulled out here because it, not the look climb, is what stops a reel from using real light.\n2. In a finished edit everything but the beam vanishes. Open take 7's edit (~/Movies/Photonz Sizzle Masters/photonz-reel-7/reel-1080.photonz; layers top to bottom: titles, lens layers, three turned stems pictures, two clips, an overscanned #0B0C10 Backdrop shape 2320x1320 at -200,-120 on the bottom track), set_light kind spot, video_frame at 5, 15.5, 21, 22.8, 25.8 s: every frame is the spot's pool on a black wall with dust; the opening clip, the redline clip, the turned stems pictures and the 'Music, scored to the cut.' label are all gone (queue/audits/2026-12-08-real-light-on-the-reel-edit-repro.png, top row global, bottom row spot). set_layer Backdrop depth -60 brings the clips and the label back (but the stems pictures flat and soft). A fresh document with the same backdrop, a clip and a word did NOT vanish, so something else in that edit (keyed camera focus and blur, perspective 45, lens layers, tracks) is involved; start from the file.\n3. A white word over a lit clip reads faint and doubled under the spot ('Every gap, measured.' in the repro picture, middle and right): its cast shadow lands right beside it at the same size.\n",
+  "acceptance": [
+    "A layer turned with swing and tip, and a group turned as a whole, draw turned under every real light kind, matching their outline under the painted light within a few points, each piece casting its turned shadow",
+    "Take 7 of the Photonz reel (reel-1080.photonz) under a spot light shows its clips, turned pictures and labels at 5, 15.5, 21, 22.8 and 25.8 s, with no setting changed but the light kind",
+    "A white word standing over a lit clip stays legible under a spot: its shadow does not double it at the same size",
+    "A walk at Next defaults turns a window in 3D, sets the light to Spot, and its window capture shows the window turned"
+  ],
+  "log": [
+    {
+      "t": "2026-12-08T01:30:18.055Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": []
+}

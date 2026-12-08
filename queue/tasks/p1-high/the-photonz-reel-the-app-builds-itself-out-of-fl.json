@@ -9,11 +9,12 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-07T14:21:14.233Z",
+  "updated": "2026-12-08T01:41:04.962Z",
   "deps": [
     "a-camera-for-the-whole-edit-drift-push-in-whip-p",
     "light-shafts-and-lens-effects-drawn-per-pixel-go",
-    "depth-of-field-softens-a-turned-window-toward-it"
+    "depth-of-field-softens-a-turned-window-toward-it",
+    "real-light-lights-a-finished-edit-turned-windows"
   ],
   "blockedBy": [],
   "notes": "User, 2026-12-03: 'i would like a sizzle real showing pieces of things flowing into photonz as it were being built. Something that epicly reveals a bunch of segments of highly polished segments of deconstructed photonz app showing off features'.\n\nWhat it can use today (done): Rebuild as Pieces and Pull Apart (take-an-app-s-screen-apart-into-clean-pieces-tha, a-rebuilt-screen-stays-whole-and-readable-when-i), the lit scene with keyed light and cast shadows (photonz-renders-a-lit-scene-one-light-real-shado), the product-shot pointer (product-shots-that-look-rendered-ui-as-physical), 3D turn and depth keys, music with beats, bars and sections, the four-stage master. Pending and useful, do not wait on them: pieces-lifted-from-an-app-move-like-real-things (seq 60, object-like motion of pieces), a-camera-for-the-whole-edit-drift-push-in-whip-p (seq 70), the stems, models and light shafts. The sizzle recipe is in plugin/skills/photonz/SKILL.md (a9c2b386f, 3604531d0); follow it and log where it falls short onto a-sizzle-reel-skill-how-an-agent-plans-paces-and. Runners drive the probe app, never the user's dev app; captures are of Photonz itself, so nothing private. Earlier attempts to compare against: queue/reels/2026-11-26-agent-sizzle-attempt-on-0-25-0.mp4 and the 2026-11-28 benchmark reel (scored 5 of 10 blind).",
@@ -224,8 +225,24 @@
     {
       "t": "2026-12-07T14:21:14.232Z",
       "note": "seq 40 -> 50"
+    },
+    {
+      "t": "2026-12-08T01:22:44.708Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T01:30:24.321Z",
+      "note": "Take 8: tried real light as the triage asked. It cannot light this reel yet: under kind spot the turned window and every turned picture draw flat and face-on, and in the edit everything but the beam vanishes. Reproduced and filed as real-light-lights-a-finished-edit-turned-windows (p1), added as a dep. Take 8 goes ahead on the painted light with the triage's other change: a short title and a bright UI shot shown larger."
+    },
+    {
+      "t": "2026-12-08T01:41:04.889Z",
+      "note": "Take 8 made and NOT posted: blind score 3.09 against the reference's 3.41 (take 7 scored 2.95 on the same sheet), under the 3.5 bar. 31 s at 1080p30 and 4K30, both exported from one edit, probe at main 362b8cfb5, agent tools only. Changed from take 7: (1) 'Built to move' held 1.8 s instead of 4 (cut on the beat at 11.79 s); (2) a new close, bright shot 11.79-14.17 s: the settings form rebuilt as pieces (rebuild_as_pieces on cap/redline.png), Click It on the off 'Play sound on capture' switch landing on the bar at 12.78 s, camera turned about 10 degrees with focus on the switch (blur 1.5), painted light with shafts; the switch turns on by a keyed crossfade to a duplicate of the on switch above it (Click It leaves it off: filed clicking-a-rebuilt-switch-checkbox-or-segment-tu, p2, reproduced); (3) the redline shot now starts on the beat at 14.17 s, pulled back to the whole form, with its own switch turned on and the shot re-exported so the two agree. watch_video clean (no blanks, no hitches, -14.7 LUFS, no level jumps, rings out; 14.17 cut on the beat; still 24.6 s 0.09 s early and the known no-hit reading at 6.9 s); blackdetect clean in both files. Judge: press 2.5->3.5, pacing 2.5->3, the rest unchanged; light, materials, depth at 3 ('competent CG rather than top-tier'). Judge's biggest raise for take 8: the timeline section is about 7 s on one caption; make it two shots and give the time to a close push-in with a real focus pull and a stronger key light and sheen; the opening's overview at 3-7 s reads small and dim. Real light tried first and cannot light this edit (turned windows draw flat, the edit's clips vanish): filed real-light-lights-a-finished-edit-turned-windows (p1), added as a dep. Recipe notes (trim's clip-local time, add_clip overwriting, no crop before rebuild) folded into a-sizzle-reel-skill-how-an-agent-plans-paces-and. Pictures looked at: queue/audits/2026-12-08-photonz-reel-take8-sheet.png (24 frames of the final 1080 file: switch off under the pointer at 12.27 s, on at 13.56 s, the form at 14.85 s) and -take8-before-after.png (take 7 vs 8 at 10.3-14.9 s: three title frames become one title and two switch frames). Storyboard and scores: queue/audits/2026-12-08-photonz-reel-take8.storyboard.json; files ~/Movies/Photonz Sizzle Masters/photonz-reel-8 (scripts/ for every step). Left rough, logged not filed: the switch shot's frame keeps a dark strip of the set at its right edge; the switch turns on by crossfade, not a slide."
+    },
+    {
+      "t": "2026-12-08T01:41:04.961Z",
+      "note": "Take 8 (short title, a close switch pressed on, the redline shot meeting it) scored 3.09 blind against the reference's 3.41, so not posted; real light cannot light the edit yet (filed p1 dep)"
     }
   ],
-  "started": "2026-12-07T11:51:40.442Z",
+  "started": "2026-12-08T01:22:44.707Z",
   "walks": []
 }
