@@ -4,12 +4,12 @@
   "goal": "A match cut between two recordings carries nothing until an agent gives it two regions, so a person who picks Match cut sees only a soft dissolve. Let them draw a box round the thing on the frame before the cut and round where it lands on the frame after, the way they would mark a region anywhere else in the app.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 359.84375,
+  "seq": 410,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T07:05:38.178Z",
-  "updated": "2026-12-08T07:05:38.181Z",
+  "updated": "2026-12-08T14:41:00.527Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by match-cuts-and-morphs-one-shot-s-element-becomes (2026-12-08). Model: ClipTransition.match = TransitionMatch(from:to:) as shares of each shot box (MatchCutTransitions.swift); setter EditorState.setClipTransitionMatch; panel row TransitionInspector.carries reads Nothing when there are no names and no region. Today only set_transition from/to (agents) sets regions. The canvas has to show the frame either side of the cut while marking (the playhead just before / just after the cut).",
@@ -23,6 +23,10 @@
     {
       "t": "2026-12-08T07:05:38.180Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-08T14:41:00.526Z",
+      "note": "seq 359.84375 -> 410"
     }
   ]
 }

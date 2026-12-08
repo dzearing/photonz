@@ -4,12 +4,12 @@
   "goal": "When a reel made by an agent dives in on a beat's detail or pushes in at the end, the screen it is showing should stay inside the frame. Today the move carries part of it off an edge (a list of commits off the right, a headline off the bottom), and every blind judge of the last round named that first.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 359.98046875,
+  "seq": 440,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T14:17:51.702Z",
-  "updated": "2026-12-08T14:17:51.705Z",
+  "updated": "2026-12-08T14:41:00.785Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From a-sizzle-reel-made-in-photonz-itself-not-as-an-h, round 20 (2026-12-08, ~/Library/Caches/photonz-sizzle-eval/2026-12-08-r20/judge-*/judge.json). Judges: private 'cards pushing past the frame edge and covering the headlines (the commit list runs off the right edge)', 'panels drift off the top and bottom edges'; Photonz 'the spotlight close-up crops Real light. at the bottom', 'closing push-in'; Ghoztty 'browser panel bleed off the bottom edge'. Contact sheet: queue/audits/2026-12-08-sizzle-native-r20-photonz-sheet.png (row 3 frames 2-3 and row 4 frame 3: the dive pushes the screen past the frame). Where: AgentMakeReel.dive (depth 0.22 of eye distance, 0.12 on a close beat, slide clamped only so the backdrop still fills the frame: AgentMakeReel.covers), ShotLayout.pushBy (100 at the beat's end), ShotLayout.plan/closePlan (settled pose kept inside since run 6, the push is not). Measure with ShotLayout.seenBounds on the drawn pose at the dive's end. The private brief is the one with the smallest margin over the kit (+0.3) and this is its judges' top note. Measured from: make_reel call JSON in each round's transcript.jsonl (round 19's Ghoztty one is at /tmp/r19-ghoztty-make-reel.json until the next reboot).",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-08T14:17:51.704Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-08T14:41:00.784Z",
+      "note": "seq 359.98046875 -> 440"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "An agent asking make_reel for a matchCut handover today gets a soft dissolve, because nothing says what to carry. The two beats already say where they look (each beat focus box), so the match cut should carry the first beat focus into the second, the morph a launch film makes at a reveal.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 359.921875,
+  "seq": 420,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T07:05:38.325Z",
-  "updated": "2026-12-08T07:05:38.328Z",
+  "updated": "2026-12-08T14:41:00.611Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by match-cuts-and-morphs-one-shot-s-element-becomes (2026-12-08) reviewing the reel gaps. make_reel handover enum is ClipTransitionKind.allCases (AgentMakeReel.swift:339) so matchCut is already accepted; AgentMakeReelWork runs set_transition per handover with seconds and kind only. The shots are add_shot pictures possibly dived/zoomed by camera keys, so the focus box has to be mapped into each shot layer box at the cut moment before becoming TransitionMatch shares.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-08T07:05:38.327Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-08T14:41:00.610Z",
+      "note": "seq 359.921875 -> 420"
     }
   ]
 }

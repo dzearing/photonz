@@ -4,12 +4,12 @@
   "goal": "Make a set of sizzle reels that use everything Photonz now has in 3D (real light, spot and omni lights, dusty beams, shadows that move, gleaming bevels, reflections, 3D models, extruded type, the camera and its moves) and that stand next to high-end commercial product films and hold up. Each reel starts from its own original idea for its product, not from the layout, beats or look of an earlier Photonz reel or a reference ad.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 11,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-07T23:07:36.492Z",
+  "updated": "2026-12-08T14:40:55.081Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by"
@@ -78,6 +78,10 @@
     {
       "t": "2026-12-07T23:07:36.491Z",
       "note": "Floor, bars and treatments done; waits on real light and on depth of field + motion blur under real light (deps) before shooting the reels. Floor: best ours 5 overall vs films 8-9 (audit 2026-12-07-sizzle-vfx-floor.json); originality bar Scripts/reel-likeness.mjs (0.70), craft bar Scripts/reel-craft.mjs; four treatments in queue/reels/treatments/."
+    },
+    {
+      "t": "2026-12-08T14:40:55.080Z",
+      "note": "seq 11 -> 30"
     }
   ],
   "started": "2026-12-07T22:34:29.984Z",

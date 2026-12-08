@@ -4,12 +4,12 @@
   "goal": "Exporting the Photonz reel opening at 4K spends 11 seconds and about 24 GB of memory on a single frame (1.8 s in), where 1080p takes about a second and 6 GB. On a Mac with less memory that one frame can push the whole machine into swapping or get the export killed.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 290,
+  "seq": 300,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:53:16.575Z",
-  "updated": "2026-12-07T14:21:16.393Z",
+  "updated": "2026-12-08T14:40:59.597Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-06 (runner on a-4k-export-never-shows-the-same-frame-twice-in), same numbers before and after that task's fix, so it is not from it. Command: /usr/bin/time -l .build/release/ReferenceEditTool pace ~/Movies/Photonz\\ Sizzle\\ Masters/photonz-reel-4/opening.photonz 1.8 1.81 30 --width 3840  -> one frame 11501.9 ms, drawn=1, peak memory footprint 23594601520. Same at --width 1920: 1165.7 ms, 6409275888. Frames 0-1.7 s at 4K peak 4.4 GB; 2-3 s 6.7 GB. So it is that frame (the World group starts its move at 1.8 s with keys every 100 ms, ~80 motion-blurred cropped pieces at ~210% scale, glass on the rig). The memory guard (24 GB) killed a 0-10 s pace run at 4K at this frame. The probe export of the whole opening at 4K still finished (205 s), so it is a cost, not a failure. Start by bisecting with the pace tool and hiding layers.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-07T14:21:16.392Z",
       "note": "seq 295 -> 290"
+    },
+    {
+      "t": "2026-12-08T14:40:59.596Z",
+      "note": "seq 290 -> 300"
     }
   ]
 }

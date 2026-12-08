@@ -4,12 +4,12 @@
   "goal": "When every pair of a new listening round is turned away as too close to hear, nothing should change on the Listen page. Today the empty round's name still becomes the page's current round, and without --append the rounds already waiting for the user would be moved off the page with nothing put up in their place.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 270,
+  "seq": 280,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T06:17:33.085Z",
-  "updated": "2026-12-07T14:21:16.306Z",
+  "updated": "2026-12-08T14:40:59.429Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-06: node queue/bin/listen.mjs round ~/Library/Caches/photonz-music-quality/sets/clip-1/round.json --task mastering-matched-to-the-genre-s-references-one --append printed five 'refused clip-...: the sides never part by 3 dB ... too close to hear' lines and '0 pairs up on the Listen page', yet pairs.json's top-level round/task/made became the empty round's and rounds{} gained its entry (put back by hand). Code: queue/bin/listen.mjs ~line 189 onward writes PAIRS (and without --append moves every other round's pairs to RETIRED) regardless of pairs.length. Fix: return before the write when pairs.length === 0.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-07T14:21:16.305Z",
       "note": "seq 280 -> 270"
+    },
+    {
+      "t": "2026-12-08T14:40:59.428Z",
+      "note": "seq 270 -> 280"
     }
   ]
 }

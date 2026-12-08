@@ -4,12 +4,12 @@
   "goal": "In launch films a toggle switched on or a sphere landing on a surface sends soft ripples through it, like a finger on water: it makes a press feel physical and delightful. Photonz draws a thin ring over a click, which reads as a cursor effect rather than the surface moving. Let a press or a landing bend the surface under it in rings that spread and fade.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 239.375,
+  "seq": 250,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:32:01.345Z",
-  "updated": "2026-12-07T22:32:01.348Z",
+  "updated": "2026-12-08T14:40:56.960Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Seen in 2 of 8 commercial films: Outlook 0:02.5-0:04 the toggle switched on sends rings through the soft surface; OneDrive 0:34-0:37 a sphere lands on water and rings spread, then rings round the app icons. Private samples (never commit): queue/reels/private/studio-effects/sample-ripple-outlook-toggle.mp4, sample-ripple-onedrive-sphere.mp4; sheet moments-m3.png. Today: ClickPerformance clickStyle ripple is an outline ring drawn over the frame; nothing displaces the picture under it.",
@@ -23,6 +23,10 @@
     {
       "t": "2026-12-07T22:32:01.347Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-08T14:40:56.959Z",
+      "note": "seq 239.375 -> 250"
     }
   ]
 }

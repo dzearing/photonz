@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 20,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-08T01:40:18.049Z",
+  "updated": "2026-12-08T14:40:55.164Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -296,6 +296,10 @@
     {
       "t": "2026-12-08T01:40:18.048Z",
       "note": "From the Photonz reel take 8 (2026-12-08): (1) trim fromSeconds/toSeconds are the clip's own time (a title trimmed with toSeconds 11.786 ran to 21.8 s; a recording's fromSeconds is source time), while add_clip and move_clip take timeline seconds; the recipe should say so in one line. (2) add_clip at a time overwrites whatever is on that track under the clip's full length (it cut the start of the redline clip and moved a 'Timeline light' shape's start), so add with lengthSeconds at the final length, then trim. (3) There is no crop for a still before rebuild_as_pieces; compose_shot / click_it framing a macro was the workaround. (4) delete is 'delete_layer' for a clip; 'delete' needs a piece in hand. (5) A macro on a 1x capture at 4.5x reads soft with camera blur 3.5; blur 1.5 kept it crisp."
+    },
+    {
+      "t": "2026-12-08T14:40:55.163Z",
+      "note": "seq 20 -> 40"
     }
   ],
   "source": "user",

@@ -4,12 +4,12 @@
   "goal": "The 2026-12-05 sizzle climb ended with plan scores level (4.10 to 4.17) while a film's message score fell (duolingo-vague 4.4 to 3.8). What the plans promised and the films did not show was the same both times: captured app screens readable and a clear thing to tap at the end, where the films showed screens too small to read inside the frame and a long hold on one picture. program.md says to stop and fix the judge before climbing on. Fix judge-plan.md so a plan that leans on reading a capture at a size the frame cannot hold, or ends on an action the viewer cannot see, loses points, then run the next climb from the current section.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 230,
+  "seq": 240,
   "status": "pending",
   "release": "next",
   "area": "skill",
   "created": "2026-12-05T12:37:53.671Z",
-  "updated": "2026-12-07T14:21:16.133Z",
+  "updated": "2026-12-08T14:40:59.091Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Evidence: queue/audits/2026-12-05-sizzle-reel-climb.json (film rounds f1, f2 and the holdout films, viewer notes in ~/.photonz-climb/sizzle-reel/runs/f*/<case>/viewer-notes.md). The runner of the climb never opens judge-plan.md, so this is a separate task: whoever edits the grader does not climb with it in the same task.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-07T14:21:16.132Z",
       "note": "seq 240 -> 230"
+    },
+    {
+      "t": "2026-12-08T14:40:59.090Z",
+      "note": "seq 230 -> 240"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "A clip of a recording should show the recording's first picture from its first frame. A sizzle reel built on 2026-12-05 opened on black and flashed black at every restart of one recording, in video_frame and in the export, so the film's first frame (the one that matters most) was black.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 240,
+  "seq": 250,
   "status": "pending",
   "release": "next",
   "area": "video",
   "created": "2026-12-05T12:44:41.190Z",
-  "updated": "2026-12-07T14:21:16.177Z",
+  "updated": "2026-12-08T14:40:59.175Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 in Photonz Probe 0.27.0, document d11, export ~/.photonz-climb/sizzle-reel/runs/hf/spotify-vertical-teaser/reel.mp4: ffmpeg signalstats reads YAVG 16 (black) at 0.000 to 0.100 s, 1.900 to 2.067 s, 2.833 to 3.000 s and 3.300 to 3.467 s, the starts of four clips of ~/.photonz-climb/sizzle-reel/captures/spotify/v02-dance-party-scroll.mp4. Reproduce: add_clip that recording at 0, video_frame at 0.03 s gives black. Trimming fromSeconds 0.1 did not help (builder's report). Theory, not proven: that recording's video stream has start_time 0.266016 (ffprobe; H.264 with B-frames, first packet pts 0.266), and the clip may read source time 0 as a frame that does not exist yet instead of the first decoded frame. watch_video flagged only two of the four black runs.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-07T14:21:16.176Z",
       "note": "seq 250 -> 240"
+    },
+    {
+      "t": "2026-12-08T14:40:59.174Z",
+      "note": "seq 240 -> 250"
     }
   ]
 }

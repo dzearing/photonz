@@ -4,12 +4,12 @@
   "goal": "Some speed checks (headlines flipping up letter by letter, the strip of moving icon previews) sit in ordinary test groups, so they are timed while the rest of the suite loads the machine. A busy run then fails them on code that is fine, and the runner cannot commit finished work. Move every such check to where speed checks are timed on their own.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 260,
+  "seq": 270,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-07T14:21:16.264Z",
+  "updated": "2026-12-08T14:40:59.346Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-07T14:21:16.263Z",
       "note": "seq 270 -> 260"
+    },
+    {
+      "t": "2026-12-08T14:40:59.345Z",
+      "note": "seq 260 -> 270"
     }
   ]
 }
