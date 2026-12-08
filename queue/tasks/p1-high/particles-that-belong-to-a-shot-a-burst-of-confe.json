@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:31:30.917Z",
-  "updated": "2026-12-07T22:31:30.920Z",
+  "updated": "2026-12-07T22:47:27.215Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Seen in 5 of 8 commercial films taken apart: Microsoft Designer launch 0:09-0:10 sprinkles off pastry, 0:24-0:26 confetti over the share stage; OneDrive 0:02-0:06 flakes past the prompt, 0:48-0:56 petals swirling round the folder grid; Outlook 0:44-0:47 emoji burst from a reaction; Teams 1:25-1:28 emoji burst in a chat; Copilot+ PCs 1:00-1:03 props and streamers popping round the prompt bar. Private one-shot samples (never commit): queue/reels/private/studio-effects/sample-particles-designer-confetti.mp4, sample-particles-onedrive-petals.mp4, sample-particles-teams-emoji.mp4, sample-particles-copilot-props.mp4; sheet queue/reels/private/studio-effects/moments-m1.png. Today: LiveLook.particles is a full-frame title/clip background only (LiveBackdrops.swift live_particles); EffectKind has no emitter; real-light dust motes live only in a lit set's beam (real-light task). Not in any Photonz reel so far (ours-reel4.png, ours-make-reel.png, ours-eval2.png in the same folder).",
@@ -24,6 +24,10 @@
     {
       "t": "2026-12-07T22:31:30.919Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-07T22:47:27.214Z",
+      "note": "From sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-07): the Zecho treatment (queue/reels/treatments/zecho-spoken-into-light.md) needs dust in a real-light beam that swirls and then settles out of the air onto the floor, i.e. particles that live in the lit room and are lit by the beam, not drawn over the frame."
     }
   ]
 }

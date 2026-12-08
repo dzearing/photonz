@@ -22445,3 +22445,42 @@
 {"t":"2026-12-07T22:33:36.061Z","ev":"task_note","id":"studio-effects-photonz-lacks-take-reels-and-comm"}
 {"t":"2026-12-07T22:33:36.156Z","ev":"task_note","id":"studio-effects-photonz-lacks-take-reels-and-comm"}
 {"t":"2026-12-07T22:33:42.121Z","ev":"task_done","id":"studio-effects-photonz-lacks-take-reels-and-comm","from":"in_progress","note":"Catalogue of 33 studio effects from 8 commercial films and 5 Photonz reels in queue/audits/2026-12-07-studio-effects-catalogue.json (private sheets and samples in queue/reels/private/studio-effects/, reference reel on the Reels page). Filed p1: particles (5 films), energy ribbons (3), iridescent finish (3, measured 4.3 deg hue spread max today vs bar 90), press ripple (2); p2 discoverability: chromatic aberration hidden as Bloom > Fringe. Folded glints into real-light, lens-pass wipe into transitions, squash into motion."}
+{"t":"2026-12-07T22:34:29.990Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-07T22:47:09.429Z","ev":"task_created","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by","priority":"p1-high","title":"Depth of field and motion blur on a scene lit by real light"}
+{"t":"2026-12-07T22:47:18.790Z","ev":"task_resequenced","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by","from":239.6875,"to":10.5}
+{"t":"2026-12-07T22:47:18.860Z","ev":"task_walks","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by","walks":[]}
+{"t":"2026-12-07T22:47:18.930Z","ev":"task_note","id":"motion-that-feels-like-apple-springs-speed-ramps"}
+{"t":"2026-12-07T22:47:18.999Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T22:47:27.216Z","ev":"task_note","id":"particles-that-belong-to-a-shot-a-burst-of-confe"}
+{"t":"2026-12-07T22:48:26.081Z","ev":"task_walks","id":"sizzle-reels-that-compete-with-commercial-vfx-or","walks":[]}
+{"t":"2026-12-07T22:48:26.154Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-07T22:48:26.225Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-07T22:48:26.301Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-07T22:48:26.374Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-07T22:48:26.463Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-07T22:48:26.534Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-07T22:48:26.605Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-07T22:48:26.675Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-07T23:00:48.109Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
+{"t":"2026-12-07T23:07:36.493Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Floor, bars and treatments done; waits on real light and on depth of field + motion blur under real light (deps) before shooting the reels. Floor: best ours 5 overall vs films 8-9 (audit 2026-12-07-sizzle-vfx-floor.json); originality bar Scripts/reel-likeness.mjs (0.70), craft bar Scripts/reel-craft.mjs; four treatments in queue/reels/treatments/."}
+{"t":"2026-12-07T23:18:03.017Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-07T23:18:03.060Z","ev":"task_note","id":"a-picked-transition-shows-its-own-settings-in-th"}
+{"t":"2026-12-07T23:20:19.030Z","ev":"slice_pass","walks":31,"passed":29,"failed":2,"seconds":569,"of":1269,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1121,"to":1147,"moved":26}
+{"t":"2026-12-07T23:20:19.235Z","ev":"task_started","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by","title":"Depth of field and motion blur on a scene lit by real light","priority":"p1-high"}
+{"t":"2026-12-07T23:25:41.510Z","ev":"task_note","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by"}
+{"t":"2026-12-07T23:40:52.784Z","ev":"task_note","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by"}
+{"t":"2026-12-07T23:57:34.982Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-07T23:59:22.674Z","ev":"task_walks","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by","walks":["real-light-focus-walk"]}
+{"t":"2026-12-08T00:13:26.986Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
+{"t":"2026-12-08T00:20:12.124Z","ev":"task_note","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by"}
+{"t":"2026-12-08T00:20:17.562Z","ev":"task_done","id":"depth-of-field-and-motion-blur-on-a-scene-lit-by","from":"in_progress","note":"Shipped in 259e9213a. Under a real light the camera now acts on the lit frame: the room is seen through the document camera (pan/push/zoom/roll exact against the unlit projection, tip/swing orbit), the tracer reads back depth and RealLightFocus softens the frame by distance from the focus (card in focus 39.1 of 39.1 kept, wall 150 pt behind 2.6 of 32.7), and a whip smears the traced frame once by the shutter (columns 14.8 -> 1.1 against shutter 0, rows kept). Exported MP4 with focus keyed wall -> card: wall 30.8 -> 2.8, card 2.0 -> 40.7. Skill camera line updated. LightTransportPerfTests green with two new focus budgets (23 ms focus drag, 76.9 ms traced). Full Scripts/test.sh green; walks real-light-focus-walk (new, no flags, 4 real captures) and the three other real-light walks pass. Audit 2026-12-07-real-light-lens.json, reel on the Reels page."}
+{"t":"2026-12-08T00:20:44.835Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high"}
+{"t":"2026-12-08T00:56:49.639Z","ev":"task_note","id":"a-sizzle-reel-made-in-photonz-itself-not-as-an-h"}
+{"t":"2026-12-08T00:56:49.710Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-08T00:56:49.781Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-08T00:56:49.854Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-08T00:56:49.939Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-08T00:56:50.012Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-08T00:56:50.108Z","ev":"task_walks","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","walks":[]}
+{"t":"2026-12-08T01:21:27.057Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
+{"t":"2026-12-08T01:22:20.748Z","ev":"task_pending","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":"in_progress","note":"Third held-out eval (7dd5402f9): the shipped skill's one-call path made one film seven times (variety 1.00/0.98/1.00); the recipe now plans first and chooses every make_reel setting, so openings, end cards and a remake differ (0.44, 0.70; remake 0.33/0.17/0.04). Still open: the craft bar (blind judge 2.15-2.63 vs 3.5, press/light/materials are make_reel's) and handover order (1.00, one shared cut on the action). Now waits on a-sizzle-reel-made-in-photonz-itself-not-as-an-h. Audit queue/audits/2026-12-07-sizzle-reel-skill.json."}

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10.5,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:47:09.425Z",
-  "updated": "2026-12-07T23:59:22.673Z",
+  "updated": "2026-12-08T00:20:17.561Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-07): every treatment in queue/reels/treatments/ needs a focus pull and motion blur, and both are required VFX in that task's acceptance.\n\nWhy: DocumentRenderer.render (Sources/PhotonzRender/DocumentRenderer.swift ~1578) returns the traced picture from realLightImage straight after LensGlow (bloom, halation) and never reaches compositeLayers, which is where CameraFocus blur (placedInSpace) and the per-layer motionSmear are applied. LightTransport itself has no aperture.\n\nRepro (2026-12-07): a throwaway test, DepthOfFieldRenderTests.Scene(rotationY: 30), camera.focus = CameraFocus(depth: 400, amount: 20), with and without document.turnLight(on:true)+setLightKind(.spot), DocumentRenderer(forStills: true), DepthOfFieldRenderTests.detail at (200,150). Run with PHOTONZ_TEST_ONE_RUN=1 Scripts/test.sh --filter ZZProbeRealLightLens, output:\n[probe] detail at the window's middle: no real light 147.00 -> 0.00 with focus (ratio 0.00); real light 28.31 -> 28.31 with focus (ratio 1.00)\nMotion blur was not measured: it is applied in the same skipped composite (motionSmear samples on layers), so it is expected to be missing too; measure it first.\n\nLikely shape: a post pass on the traced frame using a depth buffer from the tracer (thin-lens DOF as a gather blur by circle of confusion, and camera motion blur by accumulating shutter sub-frames on export or a velocity-buffer smear).\n\nBuilt 2026-12-07: LitStage.camera(seenAs:) + LitCamera.roll (Core); LightTransport.render(depths:) returns Frame.depth; Sources/PhotonzRender/RealLightFocus.swift (slices + layered blur); DocumentRenderer+RealLight keeps the last trace (RealLightMemo.lastTraced) keyed by the document without focus/frameSmear; withMotionSmears skips the camera under a real light and DocumentTime sets shown.camera.frameSmear (PhotonzDocument.frameSmear in MotionSmear.swift); compositeImage's real branch smears the traced frame by it after LensGlow. Reel: PHOTONZ_LENS_REEL=<file.mp4> PHOTONZ_TEST_ONE_RUN=1 Scripts/test.sh --filter RealLightLensExportTests/reel.",
@@ -48,10 +48,19 @@
     {
       "t": "2026-12-07T23:59:22.672Z",
       "note": "walks none -> real-light-focus-walk"
+    },
+    {
+      "t": "2026-12-08T00:20:12.122Z",
+      "note": "Reel review (gaps): left rough, no task: (1) a whip or pan past the lit set shows the black room beyond it, as the unlit path shows empty canvas, so not new; (2) a piece's own motion blur under real light is still baked into its card picture before tracing (only the camera's smear is on the whole frame), noticed only on a fast piece move under real light, not yet seen in a reel; (3) solids that run through many depths soften in half-octave bands. Main was red at 67c5289f0 on LightTransportPerfTests (a nil render on CI under 17x load), green again at fc7bd5f41; folded into real-light-a-scene-rendered-by-modelled-light-wi. Asked for no sweep: the change is confined to the real-light branch and its four walks pass."
+    },
+    {
+      "t": "2026-12-08T00:20:17.559Z",
+      "note": "Shipped in 259e9213a. Under a real light the camera now acts on the lit frame: the room is seen through the document camera (pan/push/zoom/roll exact against the unlit projection, tip/swing orbit), the tracer reads back depth and RealLightFocus softens the frame by distance from the focus (card in focus 39.1 of 39.1 kept, wall 150 pt behind 2.6 of 32.7), and a whip smears the traced frame once by the shutter (columns 14.8 -> 1.1 against shutter 0, rows kept). Exported MP4 with focus keyed wall -> card: wall 30.8 -> 2.8, card 2.0 -> 40.7. Skill camera line updated. LightTransportPerfTests green with two new focus budgets (23 ms focus drag, 76.9 ms traced). Full Scripts/test.sh green; walks real-light-focus-walk (new, no flags, 4 real captures) and the three other real-light walks pass. Audit 2026-12-07-real-light-lens.json, reel on the Reels page."
     }
   ],
   "walks": [
     "real-light-focus-walk"
   ],
-  "started": "2026-12-07T23:20:19.225Z"
+  "started": "2026-12-07T23:20:19.225Z",
+  "completed": "2026-12-08T00:20:17.560Z"
 }

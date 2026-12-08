@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.488Z",
-  "updated": "2026-12-07T22:32:22.833Z",
+  "updated": "2026-12-07T22:47:18.929Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nVideo quality is part of the video-perf focus: none of this may add jitter or dropped frames; land after or alongside the fidelity tasks.",
@@ -122,6 +122,10 @@
     {
       "t": "2026-12-07T22:32:22.832Z",
       "note": "From studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07): reference moments for springs with whimsy. Outlook 0:01-0:04 a toggle switches with a soft overshoot as the camera pushes in; Teams 1:25-1:28 emoji pop in with a squash and settle; Copilot+ PCs 1:00-1:03 props spring out round the prompt bar. Photonz has Ease out back and spring-open; what none of our reels shows yet is a squash on landing. Private samples: queue/reels/private/studio-effects/sample-particles-teams-emoji.mp4, sample-particles-copilot-props.mp4."
+    },
+    {
+      "t": "2026-12-07T22:47:18.928Z",
+      "note": "From sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-07): under a real light the camera's motion blur and depth of field are skipped altogether (the traced frame returns before the composite). Filed as depth-of-field-and-motion-blur-on-a-scene-lit-by; this task's motion blur on camera moves does not reach lit scenes until that lands."
     }
   ]
 }
