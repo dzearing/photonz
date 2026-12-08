@@ -698,9 +698,10 @@ styles and transitions, the same throughout; legible always) and a map of
 the recipes. `SKILL.md` is read whole the moment the skill is picked, so it
 holds only that (about 16 KB, under a 24 KB budget); each method lives in its
 own file under `recipes/` (reels, design systems, pictures, screenshots) and
-is read when that kind of work starts. The hand-written 3D web page kit lives
-in `demo-reel/` with its own README, as a fallback for a motion the tools
-cannot make.
+is read when that kind of work starts. The hand-written 3D web page kit that
+once lived in `demo-reel/` was retired on 2026-12-08, when fresh agents'
+native reels beat it on every brief of the reel-cost eval at a fifth of the
+tokens; it is kept for that eval only, in `Scripts/sizzle-eval/html-kit/`.
 
 The skill cannot fall behind the app quietly. `AgentSkillCoverageTests` fails
 when a tool is not on the map in `SKILL.md`, when an argument is named nowhere

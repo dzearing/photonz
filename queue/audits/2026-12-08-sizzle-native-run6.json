@@ -1,0 +1,45 @@
+{
+  "feature": "A sizzle reel made in Photonz itself: cheaper than the web page kit and ahead of it on every brief",
+  "epic": "video-sizzle",
+  "summary": "An agent asked for a reel of an app from its screenshots now makes it in about 16 calls and 0.7M tokens, a fifth of what the hand-written 3D web page kit took, with no follow-up prompt, and blind judges put it ahead of the kit on all three briefs (+1.3, +1.0, +0.3). The kit has left the skill. The beats now keep their screens readable and whole, the pointer presses and leaves, the end card keeps 2 to 4 seconds, and one undo takes the whole reel back.",
+  "setup": "Agent-facing: nothing to switch. Photonz Dev installs the updated skill on its next launch. Measured with Scripts/sizzle-cost-eval.sh (a fresh agent, one prompt, on the probe) and judged blind with Scripts/sizzle-judge.sh, six films per session, three sessions averaged. Tables: queue/audits/2026-12-07-sizzle-native/README.md, Run 6.",
+  "switched": {},
+  "try": [
+    {
+      "do": "With Photonz Dev open, ask an agent in a terminal: make a 30 second sizzle reel of <an app> from these four screenshots."
+    },
+    {
+      "do": "Watch one new video appear with its whole timeline: backdrop, music, a beat per feature, the end card.",
+      "shot": "2026-12-08-sizzle-native-r20-photonz-sheet.png"
+    },
+    {
+      "do": "Play a beat with a press: the pointer flies in, presses, and is gone a moment later, leaving the words it pressed clear.",
+      "shot": "2026-12-08-sizzle-native-r17-ghoztty-sheet.png"
+    },
+    {
+      "do": "Look at the close beat (big under its words): settled, the whole screen sits in the frame."
+    },
+    {
+      "do": "Look at the last 3 seconds: the end card holds 2 to 4 s and the music lifts on it."
+    },
+    {
+      "do": "Press Command Z once: the whole reel goes, leaving the empty video; Shift Command Z brings it all back."
+    },
+    {
+      "do": "On the Reels page, play the round 17 Ghoztty and Photonz reels beside the earlier make_reel ones."
+    }
+  ],
+  "evaluate": [
+    "Would you ask for a reel this way rather than have an agent write a 3D web page?",
+    "Does the pointer leaving after its press read better than one that stays on the screen?",
+    "Is a whole page given as the focus better narrowed to the part around its click, or should it stay whole?",
+    "Is the close beat still big enough now that it keeps its whole screen in the frame?"
+  ],
+  "rough": [
+    "The dive at the end of a beat and the push still carry a screen past the frame's edge (the commit list off the right, 'Real light.' off the bottom); every round 20 judge named it first. Filed: a-reel-s-dive-and-push-keep-the-whole-screen-in.",
+    "The private brief is ahead of the kit by +0.3, not a full point; the judge's own noise is about a point (the same kit film has scored 3.3 to 5.3), and the dive above is its judges' top note.",
+    "Judges still mark content inside the screenshots: placeholder '~' rows in Ghoztty's lists, the editor's selection handles, size badges and test pattern in the Photonz stills. A reel cannot change what was captured.",
+    "A title page's subtitle colour is not changed by fill while a theme is on (an agent tried, then used emphasis); covered by recolouring-a-part-of-a-title-page-changes-it-in.",
+    "Particles reads bright behind white words (1.3:1 in round 19); the recipe now lists it with the busy backdrops rather than measuring which ones are light."
+  ]
+}

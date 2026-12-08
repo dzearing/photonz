@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Two scenes of the reference reel (plugin/skills/photonz/demo-reel/reel-example.html,
+// Two scenes of the reference reel (Scripts/sizzle-eval/html-kit/reel-example.html,
 // the Office and the Keyboard scenes) rebuilt the way an agent builds them, through
 // the MCP bridge on the probe, to count what each way costs
 // (task `pieces-lifted-from-an-app-move-like-real-things`).

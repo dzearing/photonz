@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The reference reel's Office and Keyboard scenes (plugin/skills/photonz/demo-reel/reel-example.html,
+// The reference reel's Office and Keyboard scenes (Scripts/sizzle-eval/html-kit/reel-example.html,
 // ofUpdate and scUpdate), played by the reference's OWN motion code in Chrome on the same stand-in
 // pieces the native rebuild uses (Scripts/piece-moves-reel.mjs), so the two can be watched side by
 // side frame for frame (task `pieces-lifted-from-an-app-move-like-real-things`). The user's own film
@@ -59,7 +59,7 @@ const ay = (ourWin[1] - ourCard[1]) / (refWin[1] - refCard[1]), by = ourCard[1] 
 const keyX = Math.min(...keys.map((k) => k.b[0])), keyX1 = Math.max(...keys.map((k) => k.b[0] + k.b[2]));
 const keyY = Math.min(...keys.map((k) => k.b[1])), keyY1 = Math.max(...keys.map((k) => k.b[1] + k.b[3]));
 
-const reference = readFileSync(path.join(repo, "plugin/skills/photonz/demo-reel/reel-example.html"), "utf8");
+const reference = readFileSync(path.join(repo, "Scripts/sizzle-eval/html-kit/reel-example.html"), "utf8");
 // The reference's style and helpers, unchanged: everything up to its first scene.
 const head = reference.slice(0, reference.indexOf("// ======================= Title scenes"));
 

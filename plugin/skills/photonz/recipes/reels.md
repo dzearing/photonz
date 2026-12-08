@@ -446,9 +446,7 @@ reacts with a motion from the real world. Pieces come from `rebuild_as_pieces`
 ("Pieces, shots and clicks" above), lit by `set_light` under `set_camera`; each
 moves by `move_piece`, the pointer presses with `run_command click_it`, a part of
 a recording floats out with `lift_out`, the app sits in a device with
-`set_device`, and a beat from a screenshot is `add_shot`. The hand-written 3D web
-page kit in `demo-reel/` is a fallback only for a motion none of these makes:
-name the motion first, and read `demo-reel/README.md`.
+`set_device`, and a beat from a screenshot is `add_shot`.
 
 1. **Screens first.** One screenshot per feature, the feature in its most telling
    state (the menu open, the picker showing, the dialog up), all at one size.

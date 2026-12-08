@@ -1,5 +1,41 @@
 [
   {
+    "file": "2026-12-08-photonz-sizzle-fresh-agent-with-make-reel-round-20-final.mp4",
+    "title": "Photonz sizzle, fresh agent with make_reel (round 20, final)",
+    "added": "2026-12-08T14:18:16.135Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "main after 1fa318859 with the undo fix, Photonz Probe",
+    "kind": "after",
+    "notes": "17 calls, 0.66M tokens, judge +1.0; the close beat keeps Real light in frame until the dive"
+  },
+  {
+    "file": "2026-12-08-ghoztty-sizzle-fresh-agent-with-make-reel-round-20-final.mp4",
+    "title": "Ghoztty sizzle, fresh agent with make_reel (round 20, final)",
+    "added": "2026-12-08T14:18:16.070Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "main after 1fa318859 with the undo fix, Photonz Probe",
+    "kind": "after",
+    "notes": "17 calls, 0.78M tokens, judge +1.3 over the kit; look at the pointer leaving and the dives"
+  },
+  {
+    "file": "2026-12-08-photonz-sizzle-made-by-a-fresh-agent-with-make-reel-round-17.mp4",
+    "title": "Photonz sizzle, made by a fresh agent with make_reel (round 17)",
+    "added": "2026-12-08T13:45:15.021Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "main 1fa318859, Photonz Probe",
+    "kind": "after",
+    "notes": "15 calls, 0.50M tokens; the close beat now keeps its whole focus in frame"
+  },
+  {
+    "file": "2026-12-08-ghoztty-sizzle-made-by-a-fresh-agent-with-make-reel-round-17.mp4",
+    "title": "Ghoztty sizzle, made by a fresh agent with make_reel (round 17)",
+    "added": "2026-12-08T13:45:14.958Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "main 1fa318859, Photonz Probe",
+    "kind": "after",
+    "notes": "18 calls, 0.75M tokens; watch the pointer press and leave, and the dive into each beat's detail"
+  },
+  {
     "file": "2026-12-08-photonz-sizzle-reel-round-15.mp4",
     "title": "Photonz sizzle reel, round 15",
     "added": "2026-12-08T12:06:56.875Z",

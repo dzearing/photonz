@@ -387,3 +387,44 @@ its own floor), which a reel cannot change.
 
 Contact sheets: `../2026-12-08-sizzle-native-r17-ghoztty-sheet.png`,
 `../2026-12-08-sizzle-native-r17-photonz-sheet.png`.
+
+## Round 19 and 20: one undo takes the whole reel, and the kit is retired
+
+Round 19 (the left-kept narrowing and the dark card): Ghoztty 16 calls, 0.63M,
+judge +1.3 over the kit; Photonz 18, 0.78M, +1.7; private 33, 2.21M, +0.3.
+The private agent's 33 calls came from a bug: `make_reel` says it is one
+undo step, but its fixes after its own watch (the music fader, the card's
+background, the lift) landed as separate steps, so the agent's one undo took
+off only the last fix, left both reels stacked in one video, and it rebuilt
+in a new one. Reproduced on the probe by replaying round 19's Ghoztty call:
+one undo left all 49 items. Fixed (the watch and its fixes run inside the
+step): one undo now leaves the empty video (3 items, nothing left to undo),
+and redo brings back all 49. Judges in rounds 16, 18 and 19 called Liquid
+Gradient "busy marbled", which the recipe had called calm; it now leads with
+Aurora as the calm one.
+
+Round 20, the final build, fresh agents, one prompt each:
+
+| Brief | Calls (reel) | Input tokens | Minutes | Follow-ups | make_reel judge | HTML kit | Margin |
+| --- | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| Ghoztty | 17 | 0.78M | 3.2 | 0 | 5.0 (5,6,4) | 3.7 (3,4,4) | +1.3 |
+| Photonz | 17 | 0.66M | 2.9 | 0 | 5.0 (5,5,5) | 4.0 (4,4,4) | +1.0 |
+| Private brief | 15 | 0.56M | 2.7 | 0 | 5.0 (4,6,5) | 4.7 (5,4,5) | +0.3 |
+
+Against the task's bars (50 per cent under the baseline's best, the kit's 40
+calls and 3.89M tokens): calls 15 to 17 (bar 20) and tokens 0.56 to 0.78M
+(bar 1.95M) on every brief, no follow-up prompt; the judge puts native over
+the kit on every brief in rounds 19 and 20, by a point or more on two of
+three. The private brief's +0.3 is inside the judge's own noise (the same
+kit film has scored 3.3 to 5.3). What every round 20 judge named first is the
+dive and the push carrying a screen past the frame's edge (the commit list
+off the right, "Real light." off the bottom), filed as
+`a-reel-s-dive-and-push-keep-the-whole-screen-in`.
+
+The 3D web page kit has left the skill (it beat the kit on every brief in
+rounds 19 and 20) and is kept for this eval only, in
+`Scripts/sizzle-eval/html-kit/`; `Scripts/sizzle-cost-eval.sh html` copies
+it back into the session's skill as `demo-reel/`.
+
+Contact sheets: `../2026-12-08-sizzle-native-r20-ghoztty-sheet.png`,
+`../2026-12-08-sizzle-native-r20-photonz-sheet.png`.

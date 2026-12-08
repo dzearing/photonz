@@ -217,55 +217,57 @@ enum AgentMakeReelWork {
                           music: music, backdrop: backdrop, endCard: endCard,
                           endCardFromSeconds: call.end == nil ? nil : Double(plan.endAtMS) / 1000,
                           dives: dives, next: "watch_video, fix what it names, then export.")
-        }
-        // It watches what it made, as the agent's next call would have.
-        if result != nil {
-            var watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)])
-            // A preset fitted to the reel's length is no longer at the
-            // loudness it was made at (tense-epic cut to 30 s measured -16.6
-            // LUFS): set the music's fader to land the mix on the target.
-            if let clip = result?.music, let sound = watched?["sound"],
-               let loudness = sound["loudnessLUFS"]?.doubleValue, let target = sound["targetLUFS"]?.doubleValue,
-               abs(loudness - target) > 0.75 {
-                let fader = min(6, max(-20, ((target - loudness) * 10).rounded() / 10))
-                if (try? await run("set_sound", ["document": .string(pinned), "layer": .string(clip),
-                                                 "volumeDB": .number(fader)])) != nil {
+            // It watches what it made, as the agent's next call would have, and its
+            // fixes go in the same undo step: an agent's one undo once took off
+            // only the last fix and left the whole reel (round 19, 2026-12-08).
+            if result != nil {
+                var watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)])
+                // A preset fitted to the reel's length is no longer at the
+                // loudness it was made at (tense-epic cut to 30 s measured -16.6
+                // LUFS): set the music's fader to land the mix on the target.
+                if let clip = result?.music, let sound = watched?["sound"],
+                   let loudness = sound["loudnessLUFS"]?.doubleValue, let target = sound["targetLUFS"]?.doubleValue,
+                   abs(loudness - target) > 0.75 {
+                    let fader = min(6, max(-20, ((target - loudness) * 10).rounded() / 10))
+                    if (try? await run("set_sound", ["document": .string(pinned), "layer": .string(clip),
+                                                     "volumeDB": .number(fader)])) != nil {
+                        watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
+                    }
+                }
+                // A card the sound does not lift: the music sinks before it and
+                // comes back on it, the fix an agent reached by hand.
+                if let clip = result?.music, let card = result?.endCardFromSeconds,
+                   AgentMakeReel.saysNoLift((watched?["problems"]?.arrayValue ?? []).compactMap(\.stringValue)),
+                   let dip = AgentMakeReel.liftDip(cardMS: Int((card * 1000).rounded()), document: pinned, clip: clip),
+                   (try? await run("set_sound", dip.objectValue ?? [:])) != nil {
                     watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
                 }
-            }
-            // A card the sound does not lift: the music sinks before it and
-            // comes back on it, the fix an agent reached by hand.
-            if let clip = result?.music, let card = result?.endCardFromSeconds,
-               AgentMakeReel.saysNoLift((watched?["problems"]?.arrayValue ?? []).compactMap(\.stringValue)),
-               let dip = AgentMakeReel.liftDip(cardMS: Int((card * 1000).rounded()), document: pinned, clip: clip),
-               (try? await run("set_sound", dip.objectValue ?? [:])) != nil {
-                watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
-            }
-            // An end card whose words its watch finds hard to read over the
-            // backdrop gets its own background, the fix agents reached for
-            // by hand (a subtitle at 3.2 to 3.7:1 over Light Rays and Liquid
-            // Gradient, 2026-12-08), and is watched again.
-            if let card = result?.endCard, let end = call.end {
-                let words = [end.text, end.subtitle].compactMap { $0 }.map { String($0.prefix(20)) }
-                let unread = (watched?["problems"]?.arrayValue ?? []).compactMap(\.stringValue).contains { said in
-                    said.contains("hard to read") && words.contains { said.contains($0) }
+                // An end card whose words its watch finds hard to read over the
+                // backdrop gets its own background, the fix agents reached for
+                // by hand (a subtitle at 3.2 to 3.7:1 over Light Rays and Liquid
+                // Gradient, 2026-12-08), and is watched again.
+                if let card = result?.endCard, let end = call.end {
+                    let words = [end.text, end.subtitle].compactMap { $0 }.map { String($0.prefix(20)) }
+                    let unread = (watched?["problems"]?.arrayValue ?? []).compactMap(\.stringValue).contains { said in
+                        said.contains("hard to read") && words.contains { said.contains($0) }
+                    }
+                    // A dark gradient of its own (light ink) or a pale one: the
+                    // style's own background clashed with the set (a pink card
+                    // over a blue one, round 18), and the agent then spent eight
+                    // calls landing on exactly this.
+                    if unread, (try? await run("restyle_title", ["document": .string(pinned), "layer": .string(card),
+                                                                 "showBackground": .bool(true), "background": .string("gradient"),
+                                                                 "theme": .string(AgentShot.lightInk(call.textColorHex) ? "Night" : "Daylight")])) != nil {
+                        watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
+                    }
                 }
-                // A dark gradient of its own (light ink) or a pale one: the
-                // style's own background clashed with the set (a pink card
-                // over a blue one, round 18), and the agent then spent eight
-                // calls landing on exactly this.
-                if unread, (try? await run("restyle_title", ["document": .string(pinned), "layer": .string(card),
-                                                             "showBackground": .bool(true), "background": .string("gradient"),
-                                                             "theme": .string(AgentShot.lightInk(call.textColorHex) ? "Night" : "Daylight")])) != nil {
-                    watched = try? await run("watch_video", ["document": .string(pinned), "pictures": .bool(false)]) ?? watched
+                if let watched {
+                    let problems = (watched["problems"]?.arrayValue ?? []).compactMap(\.stringValue)
+                    result?.problems = problems
+                    result?.next = problems.isEmpty
+                        ? "watch_video found nothing to fix. contact_sheet to see it as the viewer, then export."
+                        : "Fix each of problems with the tool that changes that part, then export."
                 }
-            }
-            if let watched {
-                let problems = (watched["problems"]?.arrayValue ?? []).compactMap(\.stringValue)
-                result?.problems = problems
-                result?.next = problems.isEmpty
-                    ? "watch_video found nothing to fix. contact_sheet to see it as the viewer, then export."
-                    : "Fix each of problems with the tool that changes that part, then export."
             }
         }
         return .json(result)

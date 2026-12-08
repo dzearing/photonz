@@ -35,10 +35,10 @@ next idea", "in one click", "Your turn."
 - `side`: `left` or `right` for a panel beside its words, `center` for a
   wide strip or a before and after, `close` (big) for at most one beat,
   never for a small dialog.
-- `backdrop`, quiet (`none` is a black void judges mark down): Liquid
-  Gradient (calm), Light Leaks (warm), Color Bubbles (playful),
-  Architectural Sketch (paper), Aurora (dreamy), Light Rays, Particles or
-  Energy Streams (busy behind a page). `textColor` dark on a light one.
+- `backdrop`, quiet (`none` is a black void judges mark down): Aurora
+  (calm), Light Leaks (warm), Color Bubbles (playful), Architectural Sketch
+  (paper); Liquid Gradient, Light Rays, Particles or Energy Streams read
+  busy behind a page. `textColor` dark on a light one.
 - `music` by mood: `energetic`, `epic`, `tense-epic`, `dance`, `fun`,
   `electronic`, `trance`, `dubstep`, `drum-and-bass`, `ambient`
   or `"none"` for a muted film.

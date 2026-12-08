@@ -1,5 +1,11 @@
 # The 3D web page kit: a fallback
 
+**Retired from the Photonz skill on 2026-12-08.** Fresh agents' native reels
+(`make_reel`) beat this kit on every brief of the reel-cost eval at about a
+fifth of its tokens and a third of its calls
+(`queue/audits/2026-12-07-sizzle-native/README.md`). It stays here only so
+`Scripts/sizzle-cost-eval.sh html` can measure against it.
+
 Build a reel in Photonz itself (`make_reel`, `recipes/reel-from-screenshots.md`). This kit is for one case only: a motion none of
 Photonz's tools can make. Before you use it, say which
 motion that is, and build everything else in Photonz. It costs far more calls

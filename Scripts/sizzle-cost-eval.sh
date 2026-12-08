@@ -5,7 +5,8 @@
 #   Scripts/sizzle-cost-eval.sh <way> <skill folder> <out dir> [shot.png ...]
 #
 #   way   native   build it in Photonz with the skill's own recipe
-#         html     build it with the skill's 3D web page kit (demo-reel/)
+#         html     build it with the 3D web page kit (Scripts/sizzle-eval/html-kit,
+#                  copied into the session's skill as demo-reel/)
 #         asis     the skill folder as given, no instruction about the way
 #
 # Starts a NEW `claude -p` session in an empty folder, with the Photonz MCP
@@ -40,6 +41,9 @@ cp -R "$SKILL" "$WORK/photonz-skill"
 mkdir -p "$WORK/session" "$WORK/shots"
 i=0
 for s in "${SHOTS[@]}"; do i=$((i+1)); cp "$s" "$WORK/shots/screenshot-$i.png"; done
+# The 3D web page kit left the skill on 2026-12-08; the html way puts it back
+# into the session's copy, where the baseline agents found it.
+[[ "$WAY" == html ]] && cp -R "$REPO/Scripts/sizzle-eval/html-kit" "$WORK/photonz-skill/demo-reel"
 
 case "$WAY" in
   native) HOW="Build it in Photonz with the skill's own reel recipe, the way the skill says to." ;;

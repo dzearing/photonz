@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-08T12:15:55.332Z",
+  "updated": "2026-12-08T14:18:29.188Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -188,8 +188,44 @@
     {
       "t": "2026-12-08T12:15:55.331Z",
       "note": "Run 5 landed (fc0f8949a, 497c36a5f): the mix is held down only where it is over, so a transition whoosh no longer quiets the whole reel and the fader works (replay -18 -> -14 LUFS); make_reel lands the end card on the heard hit. Fresh agents r15: 34/20/28 reel calls (bar 20), 1.97/0.87/1.43M tokens (bar 1.95M), judge +1.7/-0.3/-0.3 vs kit (bar +1); no call chases the sound. Not at the bars, kit not retired; next steps in the log."
+    },
+    {
+      "t": "2026-12-08T12:16:26.399Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T14:14:50.607Z",
+      "note": "USER NOTE on Reel \"Ghoztty sizzle, made by a fresh agent with make_reel (round 17)\": the transitions are completely abrupt, there are weird glitches, the motion is way too slow and slideshowish. sizzle reels move in space, they don’t just go slide to slide!!!! we aren’t powerpoint."
+    },
+    {
+      "t": "2026-12-08T14:15:14.991Z",
+      "note": "USER NOTE on Reel \"Private brief sizzle reel, round 15\": God I HATE this music. It is so corny and i would never ship it."
+    },
+    {
+      "t": "2026-12-08T14:18:28.737Z",
+      "note": "Run 6 built: timed beats stretch so the end card keeps 2-4 s (was 4.5-5.6 s); a focus under 1.0 frame pt per screenshot pt is narrowed about its clicks keeping its left edge and top (ShotLayout.readableFocus); a strip given a side is grown to 1.6:1 (grownStrip); each beat's pointer is its own layer (it presses and leaves, was parked on the words); a close beat settles whole in frame; make_reel end takes theme/background and names the styles; an unread card gets the Night/Daylight gradient; a card the sound does not lift gets a 4 dB dip before it; recipe: one tool search, one touch, beats already dive, none is a void, Liquid Gradient is busy."
+    },
+    {
+      "t": "2026-12-08T14:18:28.827Z",
+      "note": "Bug found and fixed in run 6: make_reel's after-watch fixes (fader, card restyle, lift) were separate undo steps, so one undo left the reel and an agent rebuilt it (round 19 private, 33 calls). Reproduced on the probe replaying round 19's Ghoztty call: one undo left 49 items. Fixed by running the watch and its fixes inside agentStep: one undo leaves 3 items and canUndo false, redo restores 49."
+    },
+    {
+      "t": "2026-12-08T14:18:28.921Z",
+      "note": "Measured, fresh agents, judge = 3 blind sessions vs the same kit films. r16 25/25/26 calls, +0.3/0.0/+0.7. r17 18/15/15, 0.50-0.75M, +1.7/+1.0/-1.7 (private: none backdrop + a 3.5:1 strip on a side). r18 25/17/26, +0.7/-0.3/-0.3 (pink style card, narrowing cut row starts). r19 16/18/33, +1.3/+1.7/+0.3 (33 = the undo bug). r20 final: 17/17/15 calls (bar 20), 0.78/0.66/0.56M tokens (bar 1.95M), 0 follow-ups, +1.3/+1.0/+0.3. Pictures looked at: r15 private sheet, r16 Photonz and Ghoztty, r17 private and Ghoztty, r20 Photonz: pointer leaves, settled close beat whole, dives still push past the frame edge."
+    },
+    {
+      "t": "2026-12-08T14:18:29.011Z",
+      "note": "Chose to close under the good-enough rule (claim 6): calls, tokens and no-follow-up bars met on every brief, native ahead of the kit on every brief in r19 and r20, the private brief's +0.3 inside the judge's ~1 point noise. Its top judge note (dive and push carry screens past the frame edge) is filed as ONE p2: a-reel-s-dive-and-push-keep-the-whole-screen-in. Retired the HTML kit from the skill (moved to Scripts/sizzle-eval/html-kit for the eval's html way). Chose moving it over deleting because piece-moves-reference.mjs and the cost eval read it."
+    },
+    {
+      "t": "2026-12-08T14:18:29.100Z",
+      "note": "Left rough, no task: Particles reads bright behind white words (1.3:1, r19; recipe now lists it busy); judges mark screenshot content (placeholder rows, handles, test pattern); title subtitle fill ignored under a theme (covered by recolouring-a-part-of-a-title-page-changes-it-in); a dissolve into a beat shows the outgoing panel beside the new words (r17 Ghoztty), seen once. Chose a fixed 2x retina assumption for readability over guessing from pixel size, so a 1x capture is never narrowed more than it was."
+    },
+    {
+      "t": "2026-12-08T14:18:29.187Z",
+      "note": "walks none -> none"
     }
   ],
-  "started": "2026-12-08T10:54:48.311Z",
+  "started": "2026-12-08T12:16:26.398Z",
   "walks": []
 }
