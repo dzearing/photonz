@@ -24303,3 +24303,12 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Found, not changed: the export's headroom rule dropped the whole mix 5.5 dB once a hit was added (worst-case summed peaks), and exported audio sits 48 ms late (AAC priming, no edit list).
 - One full test run failed the group-edit speed budget (84 ms with max 175 ms, under load); green alone twice (6.4 ms) and every stopwatch suite green after.
 - Next: transitions' sounds use these effects (the transitions task).
+
+## 2026-12-08 — transitions carry a sound cut from the music
+
+- Each transition has a Sound (panel row under Motion blur; `set_transition` `sound`; read back in `read_document` cuts). The modern kinds whoosh by default (flash hits, light leak swells), the older set is silent; a chosen sound, None included, stays through a change of Type.
+- `PhotonzCore/TransitionSoundBars.swift`: `keepTransitionSoundsInStep(music:since:)` runs at the end of every edit (after title sounds) and keeps one bar per sounding transition on a Sound Effects track, its file's anchor on the transition's middle; a bar deleted by hand turns that transition's sound off; no music, no bar. `Sources/Photonz/TransitionSoundFiles.swift` cuts each file with `MusicEffectMaker` and lays it on the anchor; exports wait for it.
+- Edit-point transitions were rebuilt field by field in three places (edit point read, hold on colour, paste) and dropped the sound: each now carries it.
+- `watch_video`'s blink is read from the frames (`VideoWatch.blink(frames:...)`): a frame out of the move and back, or one frame doing 0.8 of a hard cut's change (dips exempt). The old median ratio called every whip and flash a blink.
+- Measured: files land on their anchors within 20 ms; exports of one cut with each kind put the added sound within 50 ms of the cut; the Photonz reel take 8 re-cut through `set_transition` put each within -173 to +110 ms. Walk `transition-sounds-from-the-music-walk`; audit `queue/audits/2026-12-08-transition-sounds.json`; two reels on the Reels page.
+- Found and filed: a light sweep between big shots in a lit 3D scene sits still and then crosses most of the frame in one frame (`a-light-sweep-between-big-shots-in-a-3d-scene-cr`).

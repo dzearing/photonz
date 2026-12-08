@@ -73,6 +73,13 @@ struct AgentVideoTests {
                                   direction: .up, motionBlur: false))
         #expect(try Self.refusal("set_transition", #"{"seconds": 4, "kind": "whipPan", "direction": "sideways"}"#) != nil)
         #expect(try Self.refusal("set_transition", #"{"seconds": 4, "kind": "none", "motionBlur": true}"#) != nil)
+        // ...and the sound that lands with it, or none.
+        #expect(try Self.request("set_transition", #"{"seconds": 4, "kind": "flash", "sound": "riser"}"#).get()
+                == .setTransition(document: nil, atMS: 4000, kind: .flash, lengthMS: nil, sound: .effect(.riser)))
+        #expect(try Self.request("set_transition", #"{"seconds": 4, "kind": "whipPan", "sound": "none"}"#).get()
+                == .setTransition(document: nil, atMS: 4000, kind: .whipPan, lengthMS: nil, sound: .off))
+        #expect(try Self.refusal("set_transition", #"{"seconds": 4, "kind": "whipPan", "sound": "kazoo"}"#) != nil)
+        #expect(try Self.refusal("set_transition", #"{"seconds": 4, "kind": "none", "sound": "hit"}"#) != nil)
         let schema = try #require(AgentTools.tool(named: "set_transition")?.inputSchema)
         let kinds = schema["properties"]?["kind"]?["enum"]?.arrayValue?.compactMap(\.stringValue) ?? []
         #expect(Set(kinds) == Set(ClipTransitionKind.allCases.map(\.rawValue) + ["none"]))

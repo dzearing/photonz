@@ -191,6 +191,73 @@ struct VideoWatchTests {
         #expect(bad.peakAtMS == 12 * Self.frameMS || bad.peakAtMS == 13 * Self.frameMS)
     }
 
+    /// A quick move the way a whip pan makes one: a bar that leaves its rest
+    /// slowly, tears across the frame in a few big steps and lands soft.
+    /// The whole frame is a soft texture that slides, as a shot does.
+    static func whip() -> [VideoWatch.Grey] {
+        let steps = [0, 0, 0, 1, 1, 1, 2, 4, 10, 16, 10, 4, 2, 1, 1, 1, 0, 0, 0]
+        var at = 0
+        return steps.map { step in
+            at += step
+            let values = (0..<(width * height)).map { index -> UInt8 in
+                let x = Double(index % width + at)
+                return UInt8((128 + 100 * sin(2 * Double.pi * x / 128)).rounded())
+            }
+            return VideoWatch.Grey(values: values, width: width, height: height)
+        }
+    }
+
+    @Test("A quick move with energy is not a blink, though its fastest step is far over its median (watch_video agrees with the renderer)")
+    func quickMoveIsNotABlink() throws {
+        let frames = Self.whip()
+        let cut = 9 * Self.frameMS, length = 8 * Self.frameMS
+        // The old reading: the fastest step against the median, over the bar.
+        let old = try #require(VideoWatch.blink(changes: Self.changes(frames), timesMS: Self.times(frames.count),
+                                                cutMS: cut, lengthMS: length))
+        #expect(old.ratio > VideoWatch.blinkBar)
+        // Read from the frames: no frame leaves the path and comes back, and
+        // no one step does what a hard cut would.
+        let read = try #require(VideoWatch.blink(frames: frames, timesMS: Self.times(frames.count),
+                                                 cutMS: cut, lengthMS: length))
+        #expect(read.passes)
+    }
+
+    @Test("Read from the frames, a frame blinking out of a dissolve still fails, and an even one passes")
+    func blinkFromFrames() throws {
+        let cut = 10 * Self.frameMS, length = 12 * Self.frameMS
+        let even = Self.dissolve()
+        let clean = try #require(VideoWatch.blink(frames: even, timesMS: Self.times(even.count), cutMS: cut, lengthMS: length))
+        #expect(clean.passes)
+        let blinking = Self.dissolve(blinkAt: 8)
+        let bad = try #require(VideoWatch.blink(frames: blinking, timesMS: Self.times(blinking.count),
+                                                cutMS: cut, lengthMS: length))
+        #expect(!bad.passes)
+        #expect(bad.peakAtMS == 11 * Self.frameMS || bad.peakAtMS == 12 * Self.frameMS)
+    }
+
+    @Test("A transition that does all its changing in one frame reads as the hard cut it is")
+    func oneFrameTransitionFails() throws {
+        // A dissolve that sits on the outgoing picture and then jumps to the
+        // incoming one: the 3D kinds' old 'covers at once' bug.
+        let from = Self.bar(at: 4, ground: 40), to = Self.bar(at: 40, ground: 200)
+        var frames = [VideoWatch.Grey](repeating: from, count: 4)
+        for i in 1...12 {
+            let t = i < 7 ? Double(i) * 0.01 : 0.94 + Double(i - 7) * 0.01
+            frames.append(VideoWatch.Grey(values: zip(from.values, to.values).map {
+                UInt8((Double($0) * (1 - t) + Double($1) * t).rounded()) }, width: Self.width, height: Self.height))
+        }
+        frames += [VideoWatch.Grey](repeating: to, count: 4)
+        let read = try #require(VideoWatch.blink(frames: frames, timesMS: Self.times(frames.count),
+                                                 cutMS: 10 * Self.frameMS, lengthMS: 12 * Self.frameMS))
+        #expect(!read.passes)
+        #expect(read.cutShare > 0.8)
+        // A dip goes through its colour on purpose: that clause is not asked.
+        let dip = try #require(VideoWatch.blink(frames: frames, timesMS: Self.times(frames.count),
+                                                cutMS: 10 * Self.frameMS, lengthMS: 12 * Self.frameMS,
+                                                throughColour: true))
+        #expect(dip.passes)
+    }
+
     @Test("A hard cut is one big change and always passes")
     func hardCut() throws {
         let frames = [VideoWatch.Grey](repeating: Self.bar(at: 4), count: 6) + [VideoWatch.Grey](repeating: Self.flat(220), count: 6)

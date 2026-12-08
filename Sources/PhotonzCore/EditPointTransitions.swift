@@ -92,9 +92,11 @@ extension PhotonzDocument {
         // what was written: a held clip dragged back against the other still
         // meets it, and holds nothing.
         first.transitionIn = into.arrivalTransition.map {
-            ClipTransition(kind: $0.kind, lengthMS: $0.lengthMS, alignment: $0.alignment,
-                           holdMS: start - at, curve: $0.curve, direction: $0.direction,
-                           motionBlur: $0.motionBlur)
+            var read = ClipTransition(kind: $0.kind, lengthMS: $0.lengthMS, alignment: $0.alignment,
+                                      holdMS: start - at, curve: $0.curve, direction: $0.direction,
+                                      motionBlur: $0.motionBlur)
+            read.sound = $0.sound
+            return read
         }
         let sameFile = out.movie != nil && out.movie?.id == into.movie?.id
         return ClipCut(index: 0, atMS: at, outgoing: last, incoming: first,
@@ -166,9 +168,10 @@ extension PhotonzDocument {
               let existing = documentCut(at: place)?.cut.transition else { return nil }
         let hold = max(0, holdMS)
         guard hold != existing.holdMS else { return nil }
-        let held = ClipTransition(kind: existing.kind, lengthMS: existing.lengthMS,
+        var held = ClipTransition(kind: existing.kind, lengthMS: existing.lengthMS,
                                   alignment: existing.alignment, holdMS: hold, curve: existing.curve,
                                   direction: existing.direction, motionBlur: existing.motionBlur)
+        held.sound = existing.sound
         guard case let .join(clip, index) = place else {
             return setTransition(held, at: place) ? place : nil
         }

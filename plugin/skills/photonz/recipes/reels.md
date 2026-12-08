@@ -103,7 +103,8 @@ means something; a film where every cut is a device is decoration.
 one a reason, never a default on every cut: one call per cut, `seconds` the
 cut's own time from `read_document`'s `cuts`, `lengthSeconds` about 0.4,
 `direction` (`left`, `right`, `up`, `down`) the way the outgoing shot leaves,
-`motionBlur` false to keep it crisp. Turns in depth (`flip`, `cube`, `swing`,
+`motionBlur` false to keep it crisp, `sound` its effect cut from the music (quick
+kinds whoosh unless `none`). Turns in depth (`flip`, `cube`, `swing`,
 `doorway`, `revolve`, `pushInDepth`) read as a set changing; `dissolve`,
 `blurThrough`, `dipToBlack` and `dipToWhite` as calm; `push` and `wipe` as plain. A word card
 meant to hold across a transition keeps its strength with `set_layer`
@@ -427,8 +428,8 @@ Each technique below works on any footage:
    `watch_video` on the whole reel, or on the stretch you changed (at most 120 s a
    call), and fix each line of its `problems` before you export. Stills cannot show
    what it measures: a frame that stutters or jumps, letters that jitter apart, blank
-   or flashing frames, a transition that blinks (one frame changing more than 3 times
-   its median), cuts and lines of type off the beat, a line gone before it can be read
+   or flashing frames, a transition that blinks (a frame out and back, or a
+   cut in one frame), cuts and lines of type off the beat, a line gone before it can be read
    or too faint over what is behind it (3:1 at its worst tenth for display type), and
    the sound: silent stretches, clipping, loudness against -14 LUFS, whether the
    music rings out or is cut off at the end, and whether a hit lands and the sound

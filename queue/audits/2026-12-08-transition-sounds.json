@@ -1,0 +1,31 @@
+{
+  "feature": "Transitions carry a sound cut from the music",
+  "epic": "video-sizzle",
+  "summary": "A whip pan, zoom through, spin, slide, light sweep or circle reveal now lands with a whoosh, a flash with a hit and a light leak with a swell, each cut from the video's own music and laid on a Sound Effects track that follows the cut. A dissolve stays silent, and any transition's Sound can be changed or turned off in the panel.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Needs a video with music under it: a video with no music has nothing to cut a sound from and stays silent. Measured with the walk transition-sounds-from-the-music-walk and exports of the same cut with each kind; watch_video was run on a copy of the Photonz reel take 8 re-cut with the modern kinds.",
+  "switched": {},
+  "try": [
+    { "do": "Open a video with two clips meeting on a track and lay music under both (drag a song or an Apple loop onto the Audio track)." },
+    { "do": "Stand on the cut and press Command T: a cross dissolve goes on and the panel's Sound reads None." },
+    { "do": "In the panel set Type to Whip pan: Sound reads Whoosh and a Whoosh clip appears on a Sound Effects track, its loudest moment under the cut.", "shot": "2026-12-08-transition-sounds-1-whip-whoosh-sc.png" },
+    { "do": "Press Space just before the cut and listen to the whoosh land with the move." },
+    { "do": "Set Type to Flash: the whoosh becomes a hit that starts on the white.", "shot": "2026-12-08-transition-sounds-2-flash-hit-sc.png" },
+    { "do": "Click Sound and choose None: the hit goes; Command Z brings it back." },
+    { "do": "Trim either clip so the cut moves: the sound moves with it." }
+  ],
+  "evaluate": [
+    "Does each sound feel like part of the music rather than an effect laid on top?",
+    "Is a whoosh on by default for the quick kinds the right call, or should every transition start silent?",
+    "Does the whoosh peak where the picture moves fastest, or does it feel early or late?",
+    "Is the Sound row where you would look for it, under Motion blur?"
+  ],
+  "rough": [
+    "No mock covers the Sound row: video-transition-wt.html draws Type, Length and the overlap only, so the app goes further than the mock here, as it already did with Direction and Motion blur.",
+    "A sound somebody chose (None included) stays when Type changes, the way a chosen curve or motion blur does; only an untouched one follows the kind.",
+    "The sound needs the music to have been heard first: a transition put on in the first second after music is laid gets its sound on the next edit, not at once.",
+    "Reels on the Reels page: 'Transitions with their sound, cut from the music' (one cut, six takes, the first silent) and 'Photonz reel take 8, re-cut with the modern transitions and their sounds' (five cuts). Contact sheets: 2026-12-08-transition-sounds-sheet.png, 2026-12-08-transition-sounds-reel8-cuts.png.",
+    "The re-cut is of the Photonz reel take 8, not the 2026-11-26 intake reel: that reel's recordings are in your own History, which the loop's probe app cannot open.",
+    "On take 8's big lit shots the light sweep sits still for half its length and then crosses most of the picture in one frame, and the zoom through dims for three frames (2026-12-08-transition-sounds-light-sweep-frames.png): filed as a-light-sweep-between-big-shots-in-a-3d-scene-cr.",
+    "watch_video no longer calls every quick transition a blink: it now flags a frame that leaves the move and comes back, or one frame doing 80% of a hard cut's change (the renderer's own bar), so the light sweep above is reported and the whip, zoom, slide and flash are not."
+  ]
+}

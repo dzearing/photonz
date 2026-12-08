@@ -65,9 +65,18 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
         public var atSeconds: Double
         public var transition: String?
         public var transitionSeconds: Double?
-        /// The transition's largest frame change against its median; bar 3.
+        /// The transition's largest frame change against its median: how
+        /// sharp its fastest moment is. Not a fault on its own; a quick move
+        /// is meant to be sharp.
         public var blinkRatio: Double?
         public var blinkAtSeconds: Double?
+        /// Whether a frame of it blinks: leaves the move and comes back, or
+        /// does the whole change at once like a hard cut
+        /// (`VideoWatch.blink(frames:...)`).
+        public var blinks: Bool?
+        /// Its biggest step against a hard cut's between the same shots.
+        public var cutShare: Double?
+        public var blinkOutAndBack: Bool?
         public var offBeatSeconds: Double?
         public var offBarSeconds: Double?
         public var onBeat: Bool?
@@ -193,7 +202,16 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
                 : "Blank \(blank.kind) frames from \(s(blank.fromSeconds)) to \(s(blank.toSeconds)).")
         }
         for cut in cuts {
-            if let ratio = cut.blinkRatio, let transition = cut.transition, ratio > VideoWatch.blinkBar {
+            guard let transition = cut.transition else { continue }
+            if let blinks = cut.blinks {
+                if blinks {
+                    let at = cut.blinkAtSeconds.map { " at \(s($0))" } ?? ""
+                    said.append(cut.blinkOutAndBack == true
+                        ? "The \(transition) at \(s(cut.atSeconds)) blinks\(at): one frame leaves the move and comes back."
+                        : "The \(transition) at \(s(cut.atSeconds)) jumps\(at): one frame does "
+                            + String(format: "%.0f", (cut.cutShare ?? 1) * 100) + "% of the change, like a hard cut.")
+                }
+            } else if let ratio = cut.blinkRatio, ratio > VideoWatch.blinkBar {
                 said.append("The \(transition) at \(s(cut.atSeconds)) blinks: one frame changes "
                     + String(format: "%.1f", ratio) + " times its median (bar 3).")
             }
@@ -336,10 +354,13 @@ extension VideoWatchReport {
             public var atMS: Int
             public var transition: String?
             public var lengthMS: Int
-            public init(atMS: Int, transition: String?, lengthMS: Int) {
+            /// The blink read from the frames, where the frames were at hand.
+            public var blink: VideoWatch.Blink?
+            public init(atMS: Int, transition: String?, lengthMS: Int, blink: VideoWatch.Blink? = nil) {
                 self.atMS = atMS
                 self.transition = transition
                 self.lengthMS = lengthMS
+                self.blink = blink
             }
         }
         public var fromMS: Int
@@ -421,11 +442,13 @@ extension VideoWatchReport {
         }
         let cuts: [Cut] = m.cuts.map { cut in
             let blink = cut.transition == nil ? nil
-                : VideoWatch.blink(changes: m.changes, timesMS: m.timesMS, cutMS: cut.atMS, lengthMS: cut.lengthMS)
+                : cut.blink ?? VideoWatch.blink(changes: m.changes, timesMS: m.timesMS, cutMS: cut.atMS, lengthMS: cut.lengthMS)
             let beat = judge(cut.atMS)
             return Cut(atSeconds: s(cut.atMS), transition: cut.transition,
                        transitionSeconds: cut.transition == nil ? nil : s(cut.lengthMS),
                        blinkRatio: blink.map { tidy($0.ratio) }, blinkAtSeconds: blink.map { s($0.peakAtMS) },
+                       blinks: cut.blink.map { !$0.passes }, cutShare: cut.blink.map { tidy($0.cutShare) },
+                       blinkOutAndBack: cut.blink.flatMap { $0.passes ? nil : $0.outAndBack },
                        offBeatSeconds: beat?.offBeatMS.map(s), offBarSeconds: beat?.offBarMS.map(s), onBeat: beat?.onBeat)
         }
         let lines: [Line] = m.lines.map { line in

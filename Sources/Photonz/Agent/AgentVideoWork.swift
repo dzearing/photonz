@@ -55,9 +55,9 @@ enum AgentVideoWork {
             return try trim(video(id), clip: clip, fromMS: from, toMS: to, ripple: ripple)
         case .moveClip(let id, let clip, let toMS, let track):
             return try moveClip(video(id), clip: clip, toMS: toMS, track: track)
-        case .setTransition(let id, let atMS, let kind, let lengthMS, let direction, let motionBlur):
+        case .setTransition(let id, let atMS, let kind, let lengthMS, let direction, let motionBlur, let sound):
             return try setTransition(video(id), atMS: atMS, kind: kind, lengthMS: lengthMS,
-                                     direction: direction, motionBlur: motionBlur)
+                                     direction: direction, motionBlur: motionBlur, sound: sound)
         case .addTitle(let id, let title):
             return try addTitle(video(id), title)
         case .listTitles(let id):
@@ -461,11 +461,12 @@ enum AgentVideoWork {
         let lengthSeconds: Double?
         let direction: String?
         let motionBlur: Bool?
+        let sound: String?
     }
 
     private static func setTransition(_ editor: EditorState, atMS: Int, kind: ClipTransitionKind?,
                                       lengthMS: Int?, direction: TitleDirection? = nil,
-                                      motionBlur: Bool? = nil) throws -> Answer {
+                                      motionBlur: Bool? = nil, sound: AgentTransitionSound? = nil) throws -> Answer {
         guard Experiments.shared.transitionsAtACutEnabled else { throw Failure("This release has no transitions at a cut.") }
         guard let document = editor.document, let cut = document.agentCut(nearMS: atMS) else {
             let cuts = editor.document?.transitionCuts().map { seconds($0.atMS) } ?? []
@@ -486,19 +487,29 @@ enum AgentVideoWork {
                     editor.perform { $0.setTransition(existing.withLength(length), at: cut.place) }
                 }
             }
-            // Which way and whether it smears: the panel's Direction and
-            // Motion blur rows, in the same undo step.
-            guard direction != nil || motionBlur != nil,
+            // Which way, whether it smears and what it sounds like: the
+            // panel's Direction, Motion blur and Sound rows, in the same undo
+            // step.
+            guard direction != nil || motionBlur != nil || sound != nil,
                   let now = editor.document?.documentCut(at: cut.place), var shaped = now.cut.transition else { return }
             if let direction, shaped.kind.hasDirection { shaped.direction = direction }
             if let motionBlur { shaped.motionBlur = motionBlur }
+            if let sound { shaped.sound = sound.kind }
             if shaped != now.cut.transition { editor.perform { $0.setTransition(shaped, at: cut.place) } }
         }
         let landed = editor.document?.documentCut(at: cut.place)?.cut.transition
         return .json(Transitioned(atSeconds: seconds(cut.atMS), kind: landed?.kind.rawValue ?? "none",
                                   lengthSeconds: landed.map { seconds($0.lengthMS) },
                                   direction: landed.flatMap { $0.kind.hasDirection ? $0.direction.rawValue : nil },
-                                  motionBlur: landed.flatMap { $0.kind.needsOverlap ? $0.motionBlur : nil }))
+                                  motionBlur: landed.flatMap { $0.kind.needsOverlap ? $0.motionBlur : nil },
+                                  sound: Self.soundSaid(landed, in: editor)))
+    }
+
+    /// The transition's sound as an agent reads it back: its kind, or, where
+    /// the video has no music to cut it from, that it is waiting for some.
+    private static func soundSaid(_ transition: ClipTransition?, in editor: EditorState) -> String? {
+        guard let kind = transition?.sound else { return nil }
+        return editor.musicForEffects == nil ? "\(kind.rawValue) (silent until the video has music)" : kind.rawValue
     }
 
     // MARK: Titles

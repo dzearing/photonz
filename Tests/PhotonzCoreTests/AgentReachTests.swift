@@ -502,6 +502,7 @@ struct AgentReachTests {
         TransitionInspector.swift › hold: VideoKit.DropdownRow(label: label) | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › Length | set_transition.lengthSeconds
         TransitionInspector.swift › Motion blur | set_transition.motionBlur
+        TransitionInspector.swift › Sound | set_transition.sound
         TransitionInspector.swift › Or | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › The overlap sits | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › Transition Menu | leftOut: look

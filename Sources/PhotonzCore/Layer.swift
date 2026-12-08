@@ -2222,6 +2222,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// existed.
     public var musicEffect: MusicEffectLink?
 
+    /// Set on the sound a transition carries (`TransitionSoundBars.swift`):
+    /// which cut it belongs to and what was cut from the music for it. Nil is
+    /// every other layer, which is every layer in every document written
+    /// before this existed.
+    public var transitionSound: TransitionSoundLink?
+
     /// Set on a picture that Separate into Layers lifted off a screenshot as a
     /// RUN OF TEXT: the label on a button, a row's caption, a heading. It is
     /// still a picture, because reading the words is a separate step, and this
@@ -2355,6 +2361,9 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         // (`keepTitleSoundsInStep`); a copy of the title gets its own.
         copy.titleSound = titleSound
         copy.musicEffect = musicEffect
+        // A copy of a transition's sound still names that cut, which has its
+        // own, so the copy goes on the next step (`keepTransitionSoundsInStep`).
+        copy.transitionSound = transitionSound
         // A copy of a run of text is still a run of text, so double clicking it
         // still offers to read the words.
         copy.isARunOfText = isARunOfText

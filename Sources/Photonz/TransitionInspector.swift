@@ -114,6 +114,7 @@ struct TransitionInspector: View {
                                 direction(transition.direction)
                             }
                             motionBlur(transition.motionBlur)
+                            sound(transition.sound)
                             if transition.kind.needsOverlap, inHand.cut.drawnTransition != nil {
                                 VideoKit.FieldRow(label: "Paid with") {
                                     VideoKit.ValueFace(value: ClipTransitionCopy.paidWith(inHand.cut, display: editorState.timeDisplay))
@@ -255,6 +256,25 @@ struct TransitionInspector: View {
         .panelReadout(isOn ? "On" : "Off")
         .playtestField("Motion blur")
         .panelHelp("Smears what moves while the shutter is open.")
+    }
+
+    /// **Sound**: a whoosh, hit or riser that lands with the move, cut from
+    /// the video's own music (`TransitionSoundBars.swift`). The quick kinds
+    /// carry one unless turned off; with no music under the video there is
+    /// nothing to cut one from and the choice waits until there is.
+    private func sound(_ current: MusicEffectKind?) -> some View {
+        let order: [MusicEffectKind?] = [nil, .whoosh, .hit, .riser, .tap]
+        let title: (MusicEffectKind?) -> String = { $0?.title ?? "None" }
+        return VideoKit.DropdownRow(
+            label: "Sound", value: title(current),
+            choices: .picking(order, current: current, title: title) {
+                editorState.setClipTransitionSound($0)
+            })
+        .panelReadout(title(current))
+        .playtestField("Sound")
+        .panelHelp(editorState.musicForEffects == nil
+                   ? "Cut from the video's music. Add music to hear it."
+                   : "Cut from the video's music, landing with the move.")
     }
 
     /// **Length** (`#rowLen`): the mock's "1.0s" on the row, and on a dip

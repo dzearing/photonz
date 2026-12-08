@@ -154,6 +154,19 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
         }
     }
 
+    /// The sound it carries unless somebody changes it: a whoosh for the
+    /// quick moves, a hit under a flash, a swell into a light leak, cut from
+    /// the video's own music (`TransitionSoundBars.swift`). The older set is
+    /// silent, so nothing written before sounds existed starts making one.
+    public var defaultSound: MusicEffectKind? {
+        switch self {
+        case .whipPan, .zoomThrough, .spin, .lightSweep, .slide, .circleReveal: .whoosh
+        case .flash: .hit
+        case .lightLeak: .riser
+        default: nil
+        }
+    }
+
     /// How the colour a dip goes through meets the picture: laid over it for
     /// the dips, added to it for a flash, so the picture burns out to white
     /// rather than being covered by a white card.
@@ -314,6 +327,12 @@ public struct ClipTransition: Hashable, Codable, Sendable {
     /// is open (`MotionSmear.swift`), the way a camera would film it. Off
     /// unless asked for, so every transition written before it plays as it did.
     public var motionBlur: Bool
+    /// The sound that lands with it, cut from the video's own music
+    /// (`TransitionSoundBars.swift`), or nil for none. The kind's own
+    /// (`ClipTransitionKind.defaultSound`) until somebody changes it. Where
+    /// the video has no music there is nothing to cut one from, and it is
+    /// silent whatever this says: never a synthesised stand-in.
+    public var sound: MusicEffectKind?
 
     public init(kind: ClipTransitionKind, lengthMS: Int? = nil,
                 alignment: ClipTransitionAlignment = .across, holdMS: Int = 0,
@@ -326,11 +345,15 @@ public struct ClipTransition: Hashable, Codable, Sendable {
         self.curve = curve ?? kind.defaultCurve
         self.direction = direction
         self.motionBlur = motionBlur ?? kind.defaultMotionBlur
+        self.sound = kind.defaultSound
     }
 
     private enum CodingKeys: String, CodingKey {
-        case kind, lengthMS, alignment, holdMS, curve, direction, motionBlur
+        case kind, lengthMS, alignment, holdMS, curve, direction, motionBlur, sound
     }
+
+    /// What a sound turned off is written as.
+    static let soundOff = "off"
 
     /// Every transition written before placement and holds existed sat across
     /// its cut and held nothing, and every one written before curves ran
@@ -346,6 +369,11 @@ public struct ClipTransition: Hashable, Codable, Sendable {
                   // Missing is the kind's own default: off for every kind
                   // written before the modern set, so those read as they did.
                   motionBlur: try c.decodeIfPresent(Bool.self, forKey: .motionBlur))
+        // Missing is the kind's own; "off" is none; a word nobody knows is
+        // the kind's own too, rather than a document that will not open.
+        if let word = try c.decodeIfPresent(String.self, forKey: .sound) {
+            sound = word == Self.soundOff ? nil : (MusicEffectKind(rawValue: word) ?? kind.defaultSound)
+        }
     }
 
     /// ...and one that still does writes exactly what it always wrote.
@@ -358,6 +386,7 @@ public struct ClipTransition: Hashable, Codable, Sendable {
         if curve != .linear { try c.encode(curve, forKey: .curve) }
         if direction != .left { try c.encode(direction, forKey: .direction) }
         if motionBlur != kind.defaultMotionBlur { try c.encode(motionBlur, forKey: .motionBlur) }
+        if sound != kind.defaultSound { try c.encode(sound?.rawValue ?? Self.soundOff, forKey: .sound) }
     }
 
     /// Where it is drawn: where it was put for a kind that overlaps, across

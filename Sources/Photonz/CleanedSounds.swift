@@ -132,6 +132,7 @@ extension SoundLibrary {
         // A title's sounds still being cut from the music are waited for,
         // so an export never goes out without them (`TitleSoundFiles`).
         await TitleSoundFiles.settle()
+        await TransitionSoundFiles.settle()
         var found: [UUID: URL] = [:]
         for segment in mix where found[segment.sound.id] == nil {
             if segment.sound.cleaning != nil {

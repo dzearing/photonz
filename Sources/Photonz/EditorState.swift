@@ -6328,6 +6328,8 @@ final class EditorState {
         // An alignment guide this edit moved or stretched is measured again
         // in the same step, however it moved (`AlignmentRemeasure.swift`).
         let guidePicture = alignmentPicture
+        // The music a transition's sound is cut from, read before the edit.
+        let effectsMusic = documentHasTime ? musicForEffects?.layerID : nil
         if let prepared = history?.preparing({ document in
             let was = document
             mutate(&document)
@@ -6337,6 +6339,9 @@ final class EditorState {
             // A title's whoosh and ticks follow it wherever the edit took it,
             // and go with it, in the same step (`TitleSounds.swift`).
             document.keepTitleSoundsInStep(since: was)
+            // ...and a transition's whoosh or hit follows its cut
+            // (`TransitionSoundBars.swift`).
+            document.keepTransitionSoundsInStep(music: effectsMusic, since: was)
             // A measurement's name says what it reads ("Gap 16", "Size 320 ×
             // 48"), so the edit that adds or changes one names it in the same
             // step (`MeasureNaming`).
@@ -6643,6 +6648,8 @@ final class EditorState {
         // A title's sounds are made, not shipped: any score this document
         // plays that has no file yet gets one now (`TitleSoundFiles`).
         TitleSoundFiles.prepare(for: document, music: musicForEffects)
+        // ...and so are a transition's, cut from the music (`TransitionSoundFiles`).
+        TransitionSoundFiles.prepare(for: document)
         // Thumbnails for layers that no longer exist are dead weight. Each
         // cache is written only when a picture in it has died: they are
         // watched, and until 2026-11-14 the prune ran whenever the cache's

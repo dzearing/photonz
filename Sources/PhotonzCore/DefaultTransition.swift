@@ -52,12 +52,15 @@ extension ClipCut {
         // so a flat dissolve turned into a cube eases in and out.
         let curve = transition.map { $0.curve == $0.kind.defaultCurve ? kind.defaultCurve : $0.curve }
             ?? kind.defaultCurve
-        return ClipTransition(kind: kind, lengthMS: placed.lengthMS, alignment: placed.alignment,
-                              holdMS: hold, curve: curve, direction: transition?.direction ?? .left,
-                              // ...and so does a motion blur nobody switched.
-                              motionBlur: transition.flatMap {
-                                  $0.motionBlur == $0.kind.defaultMotionBlur ? nil : $0.motionBlur
-                              })
+        var fitted = ClipTransition(kind: kind, lengthMS: placed.lengthMS, alignment: placed.alignment,
+                                    holdMS: hold, curve: curve, direction: transition?.direction ?? .left,
+                                    // ...and so does a motion blur nobody switched.
+                                    motionBlur: transition.flatMap {
+                                        $0.motionBlur == $0.kind.defaultMotionBlur ? nil : $0.motionBlur
+                                    })
+        // ...and a sound: a whip pan nobody touched turned into a flash hits.
+        if let transition, transition.sound != transition.kind.defaultSound { fitted.sound = transition.sound }
+        return fitted
     }
 }
 

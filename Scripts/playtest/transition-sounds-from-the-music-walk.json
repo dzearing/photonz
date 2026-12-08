@@ -1,0 +1,272 @@
+{
+  "out": "/tmp/photonz-playtest/transition-sounds-from-the-music-walk",
+  "seed": "At Next defaults with no switch touched: two clips meet at 7 s with an Apple loop (Classic Anthem Music) laid under both. Command T puts a cross dissolve on the cut, which is silent (Sound reads None). Type to Whip pan and the panel's Sound reads Whoosh and a whoosh cut from the song lands on a Sound Effects track, its loudest moment on the cut. Type to Flash swaps it for a hit; Sound, clicked open with the pointer, None takes it away and undo brings it back. set_transition puts a light leak on (a riser) and a whip pan with its whoosh, and the mix is written out to be heard. Task transitions-that-feel-expensive-a-modern-set-wit.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ],
+    "scratch": [
+      "sample:recording as b-roll.mp4"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "action",
+      "action": "clipDragEndIn"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expectClip",
+      "clip": "Tutorial Sample",
+      "track": "V1",
+      "startsAt": 0.0,
+      "endsAt": 7.0,
+      "count": 1
+    },
+    {
+      "do": "dropOnTimeline",
+      "file": "scratch/b-roll.mp4",
+      "track": "V1",
+      "seconds": 6.95
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expectClip",
+      "clip": "b-roll",
+      "track": "V1",
+      "startsAt": 7.0,
+      "count": 1
+    },
+    {
+      "do": "action",
+      "action": "clipDragStartIn"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "snapshot",
+      "name": "0-two-clips-meet"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_clip",
+      "arguments": "{\"path\": \"/Library/Audio/Apple Loops/Apple/02 Electro House/Classic Anthem Music.caf\", \"seconds\": 0, \"untilSeconds\": 12}"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "agentTool",
+      "tool": "read_document"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "clickRuler",
+      "seconds": 7.0
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "key",
+      "key": "t",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Sound",
+      "reads": "None"
+    },
+    {
+      "do": "expectClip",
+      "clip": "Whoosh",
+      "count": 0
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Type",
+      "choose": "Whip pan"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "menu": "Type",
+      "reads": "Whip pan"
+    },
+    {
+      "do": "expect",
+      "menu": "Sound",
+      "reads": "Whoosh"
+    },
+    {
+      "do": "expectClip",
+      "clip": "Whoosh",
+      "track": "Sound Effects",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5,
+      "onTheClock": true
+    },
+    {
+      "do": "describe",
+      "stage": "1-whip-whoosh",
+      "note": "A whip pan on the cut at 7 s carries a whoosh cut from the song, on a Sound Effects track under the music, its loudest moment on the cut; the panel's Sound reads Whoosh"
+    },
+    {
+      "do": "panel",
+      "stage": "1-whip-whoosh"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-a-whip-pan-with-its-whoosh"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Type",
+      "choose": "Flash"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "menu": "Sound",
+      "reads": "Hit"
+    },
+    {
+      "do": "expectClip",
+      "clip": "Hit",
+      "track": "Sound Effects",
+      "count": 1
+    },
+    {
+      "do": "expectClip",
+      "clip": "Whoosh",
+      "count": 0
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5,
+      "onTheClock": true
+    },
+    {
+      "do": "snapshot",
+      "name": "2-a-flash-with-its-hit"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Sound",
+      "choose": "None",
+      "at": [
+        "centre"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expectClip",
+      "clip": "Hit",
+      "count": 0
+    },
+    {
+      "do": "agentTool",
+      "tool": "undo",
+      "arguments": "{}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expectClip",
+      "clip": "Hit",
+      "count": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_transition",
+      "arguments": "{\"seconds\": 7, \"kind\": \"lightLeak\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expectClip",
+      "clip": "Riser",
+      "track": "Sound Effects",
+      "count": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_transition",
+      "arguments": "{\"seconds\": 7, \"kind\": \"whipPan\", \"sound\": \"whoosh\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0,
+      "onTheClock": true
+    },
+    {
+      "do": "agentTool",
+      "tool": "read_document"
+    },
+    {
+      "do": "expectClip",
+      "clip": "Whoosh",
+      "count": 1
+    },
+    {
+      "do": "action",
+      "action": "soundExportMix"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    }
+  ]
+}

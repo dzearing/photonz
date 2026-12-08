@@ -238,6 +238,18 @@ extension EditorState {
         documentMomentChanged()
     }
 
+    /// The sound the transition on the cut in hand carries, or none: cut
+    /// from the music and laid with the move in the same step
+    /// (`TransitionSoundBars.swift`).
+    func setClipTransitionSound(_ sound: MusicEffectKind?) {
+        guard canWorkWithClipTransitions, let inHand = cutInHand,
+              var existing = inHand.cut.transition, existing.sound != sound else { return }
+        existing.sound = sound
+        pauseDocument()
+        perform { $0.setTransition(existing, at: inHand.place) }
+        documentMomentChanged()
+    }
+
     /// How long the transition on the cut in hand is asked to be.
     func setClipTransitionLength(_ ms: Int) {
         guard canWorkWithClipTransitions, let inHand = cutInHand,

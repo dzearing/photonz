@@ -1,0 +1,28 @@
+{
+  "id": "a-light-sweep-between-big-shots-in-a-3d-scene-cr",
+  "title": "A light sweep between big shots in a 3D scene crosses the picture through its whole length, not in three frames at the end",
+  "goal": "On the Photonz reel's tilted, lit shots a light sweep sits still for half its length and then its band crosses most of the picture in one frame, so it reads as a glitchy wipe. The band should travel across what the viewer actually sees, from the first frame of the transition to the last.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 359.6875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-08T05:37:14.420Z",
+  "updated": "2026-12-08T05:37:14.423Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-08 by the transitions runner: walk /tmp/tsm/reel8-recut.json (open the copy, set_transition 21.83 lightSweep, export 720p) then ffmpeg -ss 21.55 -t 0.6 -vf fps=30 frames: frames 21.55 to 21.82 show no band at all, at 21.85 the band is already ~70% across, done by 21.92 (queue/audits/2026-12-08-transition-sounds-light-sweep-frames.png). watch_video's new frame-read blink: lightSweep cutShare 0.88 (bar 0.8, VideoWatch.oneFrameShare), whipPan 0.69, zoomThrough 0.19, slide 0.53. Theory, not confirmed: the shots are planes larger than the frame under the scene camera (stems layers with a lens), and ModernTransitions draws the band across the layer's own box, so only the end of its travel is in frame; the same may darken the zoom through, which zooms on the layer's centre. Check Layer bounds vs the camera's view in ModernTransitions.swift (lightSweep, zoomThrough). The curve (0.65,0,0.35,1) alone does not explain 70% in one frame.",
+  "acceptance": [
+    "On a copy of Photonz reel take 8 (~/Movies/Photonz Sizzle Masters/photonz-reel-8/reel-1080.photonz) with a light sweep on the cut at 21.83 s, the band is visible moving in every frame of the transition at 30 fps",
+    "watch_video on 21.0 to 22.7 s reports the light sweep with blinks false and cutShare under 0.8 (today 0.88)",
+    "The zoom through on the cut at 19.6 s of the same copy keeps every frame's mean brightness at or above the darker of its two shots (today 21 to 22 of 255 against 38 for the incoming shot), or the audit says why the darker frames are right"
+  ],
+  "log": [
+    {
+      "t": "2026-12-08T05:37:14.422Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": []
+}

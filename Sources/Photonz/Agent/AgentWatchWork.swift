@@ -61,11 +61,18 @@ enum AgentWatchWork {
         frames.putTheStoreBack()
         let changes = [0] + zip(greys, greys.dropFirst()).map { VideoWatch.change($0, $1) }
         let tones = greys.map(VideoWatch.tone)
-        greys.removeAll()
-
         // Where a step is the edit's own: a cut and its transition, and a
         // picture or line coming on or going off.
         let cuts = document.transitionCuts().filter { $0.atMS > from && $0.atMS < to }
+        // A transition's blink is read from its own frames while they are at
+        // hand: a frame that leaves the move and comes back, or one that does
+        // the whole change at once (`VideoWatch.blink(frames:...)`).
+        let blinks: [VideoWatch.Blink?] = cuts.map { cut in
+            guard let transition = cut.cut.transition else { return nil }
+            return VideoWatch.blink(frames: greys, timesMS: times, cutMS: cut.atMS, lengthMS: transition.lengthMS,
+                                    throughColour: !transition.kind.needsOverlap)
+        }
+        greys.removeAll()
         var meant: [ClosedRange<Int>] = cuts.map { cut in
             let reach = (cut.cut.transition?.lengthMS ?? 0) + frameMS
             return (cut.atMS - reach)...(cut.atMS + reach)
@@ -137,8 +144,10 @@ enum AgentWatchWork {
         var measured = VideoWatchReport.Measured(
             fromMS: from, toMS: to, fps: plan.fps, frameMS: frameMS, timesMS: times, changes: changes, tones: tones,
             meant: meant,
-            cuts: cuts.map { .init(atMS: $0.atMS, transition: $0.cut.transition?.kind.rawValue,
-                                   lengthMS: $0.cut.transition?.lengthMS ?? 0) },
+            cuts: zip(cuts, blinks).map { cut, blink in
+                .init(atMS: cut.atMS, transition: cut.cut.transition?.kind.rawValue,
+                      lengthMS: cut.cut.transition?.lengthMS ?? 0, blink: blink)
+            },
             beatsMS: grid.map { $0.beats.map(\.ms) } ?? call.beatsMS ?? [],
             barsMS: grid.map { $0.bars.map(\.ms) } ?? call.barsMS ?? [],
             beatSource: grid != nil ? "music" : (call.beatsMS?.isEmpty == false ? "supplied" : "none"),

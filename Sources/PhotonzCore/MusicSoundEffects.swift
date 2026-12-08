@@ -194,7 +194,7 @@ extension PhotonzDocument {
 
     /// The first Sound Effects track with nothing on it over `span`, or a
     /// new one under the rest.
-    private mutating func effectsTrack(for span: Range<Int>) -> UUID {
+    mutating func effectsTrack(for span: Range<Int>) -> UUID {
         materializeTracks()
         let layout = trackLayout()
         let free = timelineTracks.first { track in

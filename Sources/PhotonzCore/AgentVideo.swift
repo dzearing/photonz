@@ -169,6 +169,8 @@ extension AgentTools {
                                "description": "Whether what moves is smeared by the shutter. The kind's own default when left out: on for whipPan, zoomThrough, spin and slide."],
                 "lengthSeconds": ["type": "number", "minimum": .number(0.05), "maximum": 10,
                                   "description": "How long it takes. The kind's usual length when left out, shortened to what the cut can pay for."],
+                "sound": ["type": "string", "enum": .array((MusicEffectKind.allCases.map(\.rawValue) + ["none"]).map(AgentJSON.string)),
+                          "description": "The sound that lands with it, cut from the video's own music and laid on a Sound Effects track that follows the cut. The kind's own when left out: whoosh for whipPan, zoomThrough, spin, lightSweep, slide and circleReveal, hit for flash, riser for lightLeak, none for the rest. Silent until the video has music."],
             ], required: ["seconds", "kind"])),
         AgentTool(
             name: "add_title",
@@ -298,8 +300,18 @@ extension AgentTools {
             let kind = ClipTransitionKind(rawValue: word)
             if kind == nil, word != "none" { return fail("kind is required.") }
             if kind == nil, args["lengthSeconds"] != nil { return fail("a plain cut has no length.") }
-            if kind == nil, args["direction"] != nil || args["motionBlur"] != nil {
-                return fail("a plain cut has no direction or motion blur.")
+            if kind == nil, args["direction"] != nil || args["motionBlur"] != nil || args["sound"] != nil {
+                return fail("a plain cut has no direction, motion blur or sound.")
+            }
+            var sound: AgentTransitionSound?
+            if let word = args["sound"]?.stringValue {
+                if word == "none" {
+                    sound = .off
+                } else if let effect = MusicEffectKind(rawValue: word) {
+                    sound = .effect(effect)
+                } else {
+                    return fail("sound is one of \((MusicEffectKind.allCases.map(\.rawValue) + ["none"]).joined(separator: ", ")).")
+                }
             }
             var direction: TitleDirection?
             if let word = args["direction"]?.stringValue {
@@ -310,7 +322,8 @@ extension AgentTools {
             }
             return .success(.setTransition(document: document, atMS: milliseconds(args["seconds"]) ?? 0,
                                            kind: kind, lengthMS: milliseconds(args["lengthSeconds"]),
-                                           direction: direction, motionBlur: args["motionBlur"]?.boolValue))
+                                           direction: direction, motionBlur: args["motionBlur"]?.boolValue,
+                                           sound: sound))
         case "add_title":
             let words = args["text"]?.stringValue ?? ""
             guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return fail("text is empty.") }

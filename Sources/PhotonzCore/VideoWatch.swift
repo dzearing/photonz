@@ -232,6 +232,12 @@ public enum VideoWatch {
         public var ratio: Double
         /// A hard cut always passes: its one big change IS the cut.
         public var passes: Bool
+        /// Read from the frames (`blink(frames:...)`): the biggest step
+        /// against what a hard cut between the settled shots would change.
+        public var cutShare: Double = 0
+        /// ...and whether a frame left the move and came back, rather than
+        /// the move doing its changing all in one frame.
+        public var outAndBack: Bool = false
     }
 
     /// The largest frame change inside a transition may be this many times its median.
@@ -258,6 +264,74 @@ public enum VideoWatch {
                      peakAtMS: timesMS[peakIndex],
                      ratio: ratio, passes: lengthMS == 0 || ratio <= blinkBar)
     }
+
+    /// **A blink read from the frames themselves**, which is what
+    /// `watch_video` asks. The median rule above calls every quick move a
+    /// blink: a whip pan or a flash is MEANT to change fastest in its middle,
+    /// and over a 0.4 s move with still shots either side its fastest step is
+    /// always several times the median (the reel-cost eval, 2026-12-07: whip
+    /// 5.3, zoom 4.1, flash 9.4, and an agent swapped kinds four times chasing
+    /// it). So a transition blinks only where one of two things is seen:
+    ///
+    /// * **a frame leaves the move and comes back**: it is far from both its
+    ///   neighbours (each step more than `blinkBar` times the median) while
+    ///   those neighbours are close to each other (a layer drawn for one frame,
+    ///   or missing for one);
+    /// * **one frame does the whole change**: its step is at least
+    ///   `oneFrameShare` of what a hard cut between the settled shots would
+    ///   change (a picture that covers the other at once: the 3D kinds' old
+    ///   bug; a sweep that crosses most of the frame in one step). Not asked
+    ///   of a dip (`throughColour`), whose colour is meant to be more change
+    ///   than the cut.
+    ///
+    /// The second is the renderer's own bar for the modern set
+    /// (`ModernTransitionRenderTests`: biggest step under 0.8 of a hard
+    /// cut's), so the tool an agent watches with and the tests agree.
+    public static func blink(frames: [Grey], timesMS: [Int], cutMS: Int, lengthMS: Int,
+                             throughColour: Bool = false) -> Blink? {
+        let n = min(frames.count, timesMS.count)
+        guard n > 2 else { return nil }
+        let changes = [0] + (1..<n).map { change(frames[$0 - 1], frames[$0]) }
+        guard var read = blink(changes: changes, timesMS: Array(timesMS.prefix(n)), cutMS: cutMS,
+                               lengthMS: lengthMS) else { return nil }
+        guard lengthMS > 0 else { return read }
+        let reach = lengthMS + 100
+        let inside = (1..<n).filter { abs(timesMS[$0] - cutMS) <= reach }
+        guard let first = inside.first, let last = inside.last else { return read }
+        let hardCut = change(frames[first - 1], frames[last])
+        let bar = blinkBar * max(read.median, 0.01)
+        var outAndBack: (index: Int, size: Double)?
+        var oneFrame: (index: Int, size: Double)?
+        for i in inside {
+            let step = changes[i]
+            // Out and back: frame i is far from both neighbours, which agree.
+            if i + 1 < n {
+                let near = min(step, changes[i + 1])
+                if near > bar, change(frames[i - 1], frames[i + 1]) < 0.5 * near,
+                   near > (outAndBack?.size ?? 0) {
+                    outAndBack = (i, near)
+                }
+            }
+            // All at once: most of the cut's change in one step.
+            if !throughColour, hardCut > 0, step >= oneFrameShare * hardCut, step > bar,
+               step > (oneFrame?.size ?? 0) {
+                oneFrame = (i, step)
+            }
+        }
+        read.cutShare = hardCut > 0 ? read.peak / hardCut : 0
+        if let hit = outAndBack ?? oneFrame {
+            read.passes = false
+            read.peakAtMS = timesMS[hit.index]
+            read.outAndBack = outAndBack != nil
+        } else {
+            read.passes = true
+        }
+        return read
+    }
+
+    /// The share of a hard cut's change one frame of a transition may make on
+    /// its own (`blink(frames:...)`).
+    public static let oneFrameShare = 0.8
 
     // MARK: - On the beat
 

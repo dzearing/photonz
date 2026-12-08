@@ -48,10 +48,12 @@ extension ClipCut {
         let kind = copied.kind
         guard let placed = placement(of: kind, lengthMS: copied.lengthMS,
                                      preferring: copied.alignment) else { return nil }
-        return ClipTransition(kind: kind, lengthMS: placed.lengthMS, alignment: placed.alignment,
-                              holdMS: kind.needsOverlap ? 0 : (transition?.holdMS ?? 0),
-                              curve: copied.curve, direction: copied.direction,
-                              motionBlur: copied.motionBlur)
+        var pasted = ClipTransition(kind: kind, lengthMS: placed.lengthMS, alignment: placed.alignment,
+                                    holdMS: kind.needsOverlap ? 0 : (transition?.holdMS ?? 0),
+                                    curve: copied.curve, direction: copied.direction,
+                                    motionBlur: copied.motionBlur)
+        pasted.sound = copied.sound
+        return pasted
     }
 }
 

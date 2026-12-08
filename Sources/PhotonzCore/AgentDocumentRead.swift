@@ -559,6 +559,9 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         public var direction: String?
         /// Whether what moves is smeared; said only for a kind that moves.
         public var motionBlur: Bool?
+        /// The sound that lands with it (whoosh, hit, riser, tap), cut from
+        /// the music; nil for none.
+        public var sound: String?
     }
 
     public struct Cut: Codable, Hashable, Sendable {
@@ -673,7 +676,8 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
                 transition: cut.cut.transition.map {
                     Transition(kind: $0.kind.rawValue, seconds: seconds($0.lengthMS),
                                direction: $0.kind.hasDirection ? $0.direction.rawValue : nil,
-                               motionBlur: $0.kind.needsOverlap ? $0.motionBlur : nil)
+                               motionBlur: $0.kind.needsOverlap ? $0.motionBlur : nil,
+                               sound: $0.sound?.rawValue)
                 })
         }
         read.cuts = cuts.isEmpty ? nil : cuts

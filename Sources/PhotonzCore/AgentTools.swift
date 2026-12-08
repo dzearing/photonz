@@ -17,6 +17,18 @@ public struct AgentTool: Hashable, Sendable {
 
 /// What an agent asked for, checked and typed: the only thing the app is ever
 /// handed to act on.
+/// What set_transition says about a transition's sound: one cut from the
+/// music, or none. Left out, the kind's own (`ClipTransitionKind.defaultSound`).
+public enum AgentTransitionSound: Hashable, Sendable {
+    case off
+    case effect(MusicEffectKind)
+
+    public var kind: MusicEffectKind? {
+        if case .effect(let kind) = self { return kind }
+        return nil
+    }
+}
+
 public enum AgentRequest: Hashable, Sendable {
     public enum OpenTarget: Hashable, Sendable {
         case path(String)
@@ -83,7 +95,8 @@ public enum AgentRequest: Hashable, Sendable {
     case moveClip(document: String?, clip: String, toMS: Int?, track: String?)
     /// Nil `kind` is a plain cut.
     case setTransition(document: String?, atMS: Int, kind: ClipTransitionKind?, lengthMS: Int?,
-                       direction: TitleDirection? = nil, motionBlur: Bool? = nil)
+                       direction: TitleDirection? = nil, motionBlur: Bool? = nil,
+                       sound: AgentTransitionSound? = nil)
     case addTitle(document: String?, title: AgentTitle)
     case listTitles(document: String?)
     case recommendedZooms(document: String?, clip: String?)

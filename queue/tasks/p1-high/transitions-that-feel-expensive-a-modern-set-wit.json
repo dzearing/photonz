@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 70,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.407Z",
-  "updated": "2026-12-07T22:32:22.929Z",
+  "updated": "2026-12-08T06:11:29.488Z",
   "deps": [
     "sound-effects-made-from-the-video-s-own-music-a"
   ],
@@ -167,10 +167,51 @@
     {
       "t": "2026-12-07T22:32:22.928Z",
       "note": "From studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07): a handover the commercial films use that the set lacks, an object passing the lens as the wipe. Pixel 11 Pro 0:09.5 the phone's dark edge sweeps across the frame and the next shot is behind it; Outlook 1:01-1:03 glass ribbons fly past the camera into the next scene; Copilot+ PCs 1:21 the device whips past with motion blur. Photonz can approximate it by keying a piece through the camera with depth of field, but no transition does it in one step. Sheets: queue/reels/private/studio-effects/sheet-1xw8-y4duDQ.png, sheet-dfWTGgi7xAs.png, sheet-5JmkWJNng2I.png."
+    },
+    {
+      "t": "2026-12-08T04:38:01.634Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T06:11:01.627Z",
+      "note": "walks modern-transitions-at-a-cut-walk -> modern-transitions-at-a-cut-walk, transition-sounds-from-the-music-walk"
+    },
+    {
+      "t": "2026-12-08T06:11:28.908Z",
+      "note": "Built (2026-12-08): each transition carries a sound (ClipTransition.sound; ClipTransitionKind.defaultSound: whoosh for whipPan, zoomThrough, spin, lightSweep, slide, circleReveal; hit for flash; riser for lightLeak; none for the older set). keepTransitionSoundsInStep (PhotonzCore/TransitionSoundBars.swift) keeps one bar per sounding transition on a Sound Effects track, its anchor on the transition's middle, after every edit, like title sounds; a bar deleted by hand turns that transition's sound off. TransitionSoundFiles cuts the file from the music with MusicEffectMaker. Panel row Sound (None, Whoosh, Hit, Riser, Tap); set_transition sound (kind or none), read_document cuts read it back."
+    },
+    {
+      "t": "2026-12-08T06:11:28.991Z",
+      "note": "Chose a sound only where there is music over a synthesised fallback because the user called synthesised effects jarring on 2026-11-30. Chose a chosen sound (None included) staying through a change of Type over resetting it because a chosen curve and motion blur already stay. Chose on by default for the modern kinds and off for the older set so no saved edit starts making sounds."
+    },
+    {
+      "t": "2026-12-08T06:11:29.073Z",
+      "note": "Measured: cut files land on their anchors (whoosh loudest 50 ms at 660 ms vs 640, hit onset 60 vs 60, riser last loud block 2490 vs 2500). App exports of one cut with each kind against a silent one: each added sound is loudest within 0 to 50 ms of the cut. Re-cut of Photonz reel take 8 (five cuts via set_transition): each effect loudest within -173 to +110 ms of its cut, nothing added away from the cuts."
+    },
+    {
+      "t": "2026-12-08T06:11:29.154Z",
+      "note": "watch_video blink rule (the 2026-12-07 note): decided the old rule was wrong, not the transitions. It divided the biggest step by the median of a window mostly made of still frames, so every quick move read 4 to 25x. Now VideoWatch.blink(frames:) flags a frame that leaves the move and comes back, or one frame doing 0.8 of a hard cut's change (the renderer's bar), dips exempt from the second. On take 8: whip 0.69, zoom 0.19, slide 0.53 pass; light sweep 0.88 really does cross most of the frame in one frame (frames looked at), filed as a-light-sweep-between-big-shots-in-a-3d-scene-cr."
+    },
+    {
+      "t": "2026-12-08T06:11:29.237Z",
+      "note": "Pictures looked at: 1-whip-whoosh capture (Sound reads Whoosh, the bar's swell peaks under the playhead at the cut), the six-take sheet (move at the fourth frame of each row), take 8 cut sheet (whip streak, zoom dark 3 frames, sweep band, slide, flash white), light sweep frames at 30 fps (still for 9 frames, then 70% in one). Reels registered: transitions with their sound (after), take 8 re-cut (after)."
+    },
+    {
+      "t": "2026-12-08T06:11:29.320Z",
+      "note": "Re-cut agent reel: chose re-cutting the Photonz reel take 8 (the newest agent-made reel, its document in ~/Movies/Photonz Sizzle Masters/photonz-reel-8) over the 2026-11-26 intake reel because the intake reel's Ghoztty recordings are in the user's History, which the probe cannot open, and a runner may not drive the Dev app."
+    },
+    {
+      "t": "2026-12-08T06:11:29.404Z",
+      "note": "Gaps from the reels (reel review): the sweep/zoom on shots larger than the frame (filed); a sound needs the music heard first, so a transition put on within a second of laying music gets its sound on the next edit (left rough: only the first second, and the next edit fixes it); still no word-mask reveal (left rough before)."
+    },
+    {
+      "t": "2026-12-08T06:11:29.487Z",
+      "note": "Walks: transition-sounds-from-the-music-walk (new, Next defaults, 54 steps, pointer click on Sound) ok; modern-transitions, cube, direction, placement-and-hold, in-depth, where-clips-meet, sound-effects walks ok. transition-picker-at-a-cut-walk and shorten-the-cut-for-a-dissolve-walk fail on panel fields unrelated to this change and were failing before it (a-picked-transition-shows-its-own-settings-in-th, walks-that-fail-in-the-full-sweep-28). Scripts/test.sh green."
     }
   ],
-  "started": "2026-12-06T22:35:35.106Z",
+  "started": "2026-12-08T04:38:01.633Z",
   "walks": [
-    "modern-transitions-at-a-cut-walk"
+    "modern-transitions-at-a-cut-walk",
+    "transition-sounds-from-the-music-walk"
   ]
 }
