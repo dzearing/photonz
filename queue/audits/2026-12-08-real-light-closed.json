@@ -1,0 +1,27 @@
+{
+  "feature": "Real light: a scene lit by modelled lights, closed",
+  "epic": "video-sizzle",
+  "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+  "summary": "A picture in Next can be lit by a real spot, bulb, sun or window light: beams show up in dusty air, stop at the pieces in their way, light what they land on, make edges gleam and glass bend, and shadows move with the light. Every measured bar still passes on today's build; the blind look score (6 against photographs at 9 to 10) moves to its own task.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured on 2026-12-08 with the light renderer's own tests on main (9196ef69d).",
+  "switched": {},
+  "try": [
+    { "do": "Open any picture with a few layers, pick Canvas, and in the panel's Light section set Kind to Spot.", "shot": "2026-12-07-real-light-look-3-doc-spot-sc.png" },
+    { "do": "Drag Angle and watch the pool and every shadow swing with the light." },
+    { "do": "Set Kind to Window and raise Haze and Dust to see shafts and motes in the air.", "shot": "2026-12-08-real-light-window-after-sc.png" },
+    { "do": "Give a word layer the Glass look and watch the light come through its shadow." },
+    { "do": "Look at the furnished test room the blind judges scored.", "shot": "2026-12-08-real-light-furnished-room.png" }
+  ],
+  "evaluate": [
+    "Does the spot read as light in a room rather than an effect painted over the picture?",
+    "Is a 6 out of 10 room good enough to stop tuning the renderer until a person can build a furnished set in a document?",
+    "Is the canvas fast enough while you drag Angle (about 50 to 70 ms a frame at 1080p)?"
+  ],
+  "rough": [
+    "Measured today: (a) haze in the beam 3,094 times the haze outside; (b) gaps behind the cards 70 to 85 per cent darker, in the card's shape; (c) a lit card face 860 to 1,160 times the same face in shade; (d) shadow moved 27.3 px against 27.6 predicted (1.0 per cent off); (e) the bevel's gleam lands within 0.04 m of where predicted at three bulb positions; (f) glossy floor reflects the cards and the beam 25 to 300 times a matte one; glass shifts a straight post 17.1 px (16.4 predicted) and its caustic patch is 2.9 to 5.0 times the lit floor and moves with the light; motes 94 in the beam, 0 outside; flare only with the bulb in view.",
+    "Speed today: preview 48 ms at 1080p (budget 103 ms on the ruler); document canvas look 70 to 73 ms; export frame 0.93 s at 1080p.",
+    "The look bar is NOT met: blind judges score the furnished room 6 against 9 to 10 for photographs, after about 14 variants across three claims all landed at 4 to 6. Closed under the good-enough rule (nine claims); the climb is real-light-in-a-furnished-room-scores-closer-to, after real-light-lights-a-finished-edit-turned-windows lets a person build a furnished set.",
+    "The slice-1 extruded word's distance field still takes seconds on first draw, but only the renderer's own test scenes use it; documents draw extruded words as real meshes, so nobody meets it.",
+    "No mock covers this surface."
+  ]
+}
