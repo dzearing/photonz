@@ -22671,3 +22671,15 @@
 {"t":"2026-12-08T15:59:25.205Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
 {"t":"2026-12-08T15:59:25.290Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
 {"t":"2026-12-08T15:59:50.498Z","ev":"task_done","id":"music-endings-hold-their-chord-in-tune-instead-o","from":"in_progress","note":"Shipped in 23f0e1a08: Make Music endings now hold the last chord in tune (phase-locked freeze, or a stop with the room ringing, or the model's own held chord, chosen by the music) through a real 2 s room. Verified: the task's repro went from 51 cents of wobble to 1 cent and its brightness fall from 49 to 20 percent; on five fresh takes, 14 of 15 tracked notes sit within 6 cents until 40 dB down (before 44 to 60); tense epic's low note reads 28.5 because the music itself beats there, steady not sliding. Tails unchanged; four takes hold, energetic stops. Tests in test_shape.py; Scripts/test.sh green. Audit queue/audits/2026-12-08-music-endings-hold-in-tune.json, before/after reels on the Reels page. Shipped presets still carry the old ring baked in: logged on music-presets-that-build-a-library-of-scored-tra."}
+{"t":"2026-12-08T17:30:28.431Z","ev":"sweep_pass","walks":180,"seconds":5406,"passed":173,"failed":7,"complete":false,"total":1275,"interrupted":true,"stoppedBy":"sitting"}
+{"t":"2026-12-08T17:30:28.635Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
+{"t":"2026-12-08T17:53:25.425Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
+{"t":"2026-12-08T18:15:52.289Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T18:15:52.371Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T18:15:52.453Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T18:15:52.534Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T18:15:52.628Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T18:15:52.714Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T18:15:52.796Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T18:15:52.881Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T18:15:58.458Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 6: the intermittent red CI is fixed (a dropped GPU command buffer is retried, 05a688fa1). The look bar is now judged on a furnished sunlit room with a lattice window (69c12817c): blind score 6, up from 5, against photographs at 9 to 10, so the task stays open. Audit 2026-12-08-real-light-furnished-room.json, reel on the Reels page. Next: panes that blow out without fogging the haze, smoother shafts, darker air in shade."}
