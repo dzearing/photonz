@@ -116,15 +116,29 @@ struct CameraInspector: View {
 
     static let sectionHelp = "Perspective is how strong the depth looks. Camera depth pushes in, "
         + "Camera X and Y move across, zoom grows the frame, roll, tip and swing turn round its middle. "
-        + "Focus and Blur level set depth of field. Bloom spreads a glow round the brightest parts of the frame "
-        + "and Halation gives bright edges film's red fringe. Each can be keyed like any value, and Add Camera Move "
-        + "on the right-click keys a whole move at the playhead."
+        + "Focus and Blur level set depth of field. Each can be keyed like any value, and Add Camera Move "
+        + "on the right-click keys a whole move at the playhead. Bloom and Halation are a Look's, "
+        + "under Sequence, Add Look, or the Bloom effect on any layer."
+
+    /// The camera's own glow, retired for the Bloom of a Look
+    /// (`pages/scene-controls.html`, "Bloom has one home"): its rows show
+    /// only on a document that already uses one, so it can be read and
+    /// taken out, and never on one that does not.
+    static let retiredGlow: Set<MotionProperty> = [.cameraBloom, .cameraHalation]
+
+    private var rows: [MotionProperty] {
+        MotionProperty.cameraProperties.filter { property in
+            guard Self.retiredGlow.contains(property) else { return true }
+            return (editorState.cameraValue(property) ?? 0) > 0
+                || editorState.cameraKeyDiamond(property) != .dormant
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             // Every camera value, depth of field's Focus and Blur level last,
             // each with its diamond so it keys on the Camera row.
-            ForEach(MotionProperty.cameraProperties, id: \.self) { property in
+            ForEach(rows, id: \.self) { property in
                 CameraValueRow(property: property)
             }
             // How it travels between two keys: the one Curve row a layer's

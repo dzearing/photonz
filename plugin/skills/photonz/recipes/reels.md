@@ -319,11 +319,15 @@ Each technique below works on any footage:
    `altitude` puts the light further off and the rays longer, `shaftColor` tints
    them). They key with `seconds` like the angle (key `angle` to sweep the rays
    and their gaps across the pieces), and keep the words over them legible. The
-   lens finishes it: `set_camera` `bloom` 25 to 40 spreads a soft glow round
-   whatever is brightest (white words and cards on a dark set, bright shafts),
-   and `halation` 20 to 30 adds film's thin warm red fringe round bright edges;
-   both key with `seconds` (a bloom swelling on a beat), and on a light set
-   leave them at 0, since white on white has nothing to glow against. That is
+   finish is a Look, the one home of Bloom a person also tunes:
+   `run_command` `add_look` with `look` (`cinematicDark`, `neonNight`,
+   `warmFilm`, `cleanBright`, `editorialPaper`, `monoAccent`) lays a grade, a
+   bloom and grain over the whole edit; `set_effect` on that track's Bloom sets
+   `amount` 25 to 40 (a soft glow round whatever is brightest), `halation` 20
+   to 30 (film's thin warm red fringe) and `fringe`, and `set_keys` swells it on
+   a beat. On a light set keep the bloom low, since white on white has nothing
+   to glow against. `set_camera` `bloom` and `halation` still render in older
+   edits; a new one uses the Look. That is
    the set's atmosphere; never add props to it. Any
    shape, word or picture becomes a lit solid with `run_command` `add_effect` `kind`
    `material`, then `set_effect` `finish` (matte, glossy, frosted) and `roundness`

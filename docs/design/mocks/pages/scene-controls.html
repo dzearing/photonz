@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photonz · scene-controls</title>
+<link rel="stylesheet" href="/shared/photonz-ds.css">
+<style>
+/* scene-controls · where every control for a lit 3D scene lives.
+   Written 2026-12-08 for task the-3d-scene-controls-live-where-a-video-editor:
+   a dozen scene controls had landed in three days with no page behind them.
+   This page places each one against the nearest thing in After Effects,
+   Premiere or Photoshop, and lists what moves. Every local class carries the
+   sc- prefix (AGENTS.md, "PREFIX every page-local class"). */
+
+#scene-controls .sc-grid{display:grid;grid-template-columns:300px 300px 1fr;gap:var(--s5);align-items:start;margin:var(--s4) 0}
+#scene-controls .sc-spec{background:var(--panel);border:1px solid var(--edge-lo);border-radius:var(--r4);overflow:hidden}
+#scene-controls .sc-spech{font-size:11px;color:var(--dim);padding:var(--s2) var(--pad-sm);border-bottom:1px solid var(--edge-lo)}
+#scene-controls .sc-sech{display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;padding:var(--s2) var(--pad-sm) 2px}
+#scene-controls .sc-sech .sc-q{margin-left:auto;width:16px;height:16px;border-radius:50%;border:1px solid var(--line-strong);font-size:10px;display:grid;place-items:center;color:var(--dim)}
+#scene-controls .sc-row{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px var(--pad-sm);min-height:24px}
+#scene-controls .sc-row .sc-k{width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--faint);flex:none}
+#scene-controls .sc-row .sc-v{margin-left:auto;min-width:64px;text-align:right;font-family:var(--mono);font-size:11px;background:var(--panel-2);border-radius:var(--r1);padding:2px 6px}
+#scene-controls .sc-row .sc-sw{margin-left:auto;width:26px;height:15px;border-radius:8px;background:var(--accent);position:relative}
+#scene-controls .sc-row .sc-sw::after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff}
+#scene-controls .sc-row.sc-gone{color:var(--faint);text-decoration:line-through}
+#scene-controls .sc-menu{background:var(--panel);border:1px solid var(--edge-lo);border-radius:var(--r2);padding:4px;font-size:12px}
+#scene-controls .sc-mi{display:flex;justify-content:space-between;padding:3px 10px;border-radius:5px}
+#scene-controls .sc-mi.sc-new{background:var(--accent-soft)}
+#scene-controls .sc-mi.sc-dim{color:var(--faint)}
+#scene-controls .sc-sep{height:1px;background:var(--edge-lo);margin:4px 8px}
+#scene-controls table.sc-tab{width:100%;border-collapse:collapse;font-size:12px;margin:var(--s3) 0 var(--s6)}
+#scene-controls table.sc-tab th{text-align:left;color:var(--dim);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line-strong)}
+#scene-controls table.sc-tab td{padding:6px 8px;border-bottom:1px solid var(--edge-lo);vertical-align:top}
+#scene-controls table.sc-tab td.sc-mv{color:var(--accent);font-weight:600;white-space:nowrap}
+#scene-controls table.sc-tab td.sc-st{color:var(--dim);white-space:nowrap}
+#scene-controls .sc-h3{font-size:13px;font-weight:600;margin:var(--s6) 0 var(--s2)}
+</style>
+</head>
+<body class="page">
+<main class="stage">
+<section class="screen on" id="scene-controls">
+  <div class="scen-head"><span class="pip" style="background:#ffb36b"></span><h2>Scene controls: where the light, the camera and the 3D things live</h2><span class="k">· one page for every 3D scene control, placed the way After Effects and Premiere place them</span></div>
+
+  <div class="caption">
+    <div class="c"><div class="lab">The rule</div><p>The <b>scene</b> is the frame's: one camera and one light, set on the frame (Camera A in <a href="video-depth.html">video-depth</a>). Things <b>in</b> the scene are layers: made from the Layer menu, tuned in the panel, their verbs on their right-click. The <b>finish over the whole edit</b> is a Look, a clip of its own on the timeline. Nothing about the scene is a tool, so the tool bar gets nothing.</p></div>
+    <div class="c"><div class="lab g2">What an After Effects user expects</div><p>Layer ▸ Camera Settings and Layer ▸ Light Settings; a camera and a light on the timeline; materials as a layer's own options. Premiere users expect a finish (Lumetri, a glow) on an adjustment layer over the edit, and Sequence to hold what acts on the whole edit.</p></div>
+    <div class="c"><div class="lab g2">Three ways to the light</div><p><b>Layer ▸ Show Light Settings</b>, from anywhere: the frame is picked and the Light section opens on screen. <b>Click empty canvas</b> (or off the frame on a video): the frame's sections. <b>Right-click the timeline's Camera row</b>: Show Light Settings beside Show Camera Settings.</p></div>
+  </div>
+
+  <div class="sc-grid">
+    <div class="sc-spec">
+      <div class="sc-spech">The frame picked · the panel</div>
+      <div class="sc-sech">Camera<span class="sc-q">?</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Perspective<span class="sc-v">40</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Camera depth<span class="sc-v">0 px</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Camera X<span class="sc-v">0 px</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Camera Y<span class="sc-v">0 px</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Camera zoom<span class="sc-v">100%</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Roll · Tip · Swing<span class="sc-v">0°</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Focus<span class="sc-v">Off</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Blur level<span class="sc-v">0%</span></div>
+      <div class="sc-row sc-gone"><span class="sc-k"></span>Bloom<span class="sc-v">0%</span></div>
+      <div class="sc-row sc-gone"><span class="sc-k"></span>Halation<span class="sc-v">0%</span></div>
+      <div class="sc-sech">Light<span class="sc-q">?</span></div>
+      <div class="sc-row"><span class="sc-k" style="visibility:hidden"></span>Light<span class="sc-sw"></span></div>
+      <div class="sc-row"><span class="sc-k" style="visibility:hidden"></span>Kind<span class="sc-v">Spot</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Angle<span class="sc-v">135°</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Altitude<span class="sc-v">40°</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Softness<span class="sc-v">40%</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Strength<span class="sc-v">60%</span></div>
+      <div class="sc-row"><span class="sc-k"></span>Haze<span class="sc-v">30%</span></div>
+      <div class="sc-row"><span class="sc-k" style="visibility:hidden"></span>Dust<span class="sc-v">Some</span></div>
+      <div class="sc-row"><span class="sc-k" style="visibility:hidden"></span>Colour<span class="sc-v">#FFF3E0</span></div>
+      <p class="note" style="padding:var(--s2) var(--pad-sm);margin:0">Struck through: Bloom and Halation leave the camera. They show here only on a document that already uses them, so they can be read and taken out. Under Kind Global the light keeps its painted rows: Shadow, Window, Shimmer, Bounce, Haze, Shafts with Length and Rays.</p>
+    </div>
+
+    <div>
+      <div class="sc-menu">
+        <div class="sc-mi"><span>New Layer</span><span>⇧⌘N</span></div>
+        <div class="sc-mi"><span>New Prop ▸</span></div>
+        <div class="sc-mi"><span>New 3D Layer from File…</span></div>
+        <div class="sc-mi"><span>New 3D Extrusion from Selected Layer</span></div>
+        <div class="sc-mi sc-new sc-dim"><span>Remove 3D Extrusion</span></div>
+        <div class="sc-mi"><span>Show in Device ▸</span></div>
+        <div class="sc-mi sc-new sc-dim"><span>Remove from Device</span></div>
+        <div class="sc-sep"></div>
+        <div class="sc-mi sc-new"><span>Show Camera Settings</span></div>
+        <div class="sc-mi sc-new"><span>Show Light Settings</span></div>
+        <div class="sc-mi sc-new"><span>Add Camera Move ▸</span></div>
+        <div class="sc-mi sc-new"><span>Reset Camera</span></div>
+        <div class="sc-sep"></div>
+        <div class="sc-mi"><span>New Layer via Copy … Send to Back</span></div>
+        <div class="sc-sep"></div>
+        <div class="sc-mi"><span>Bring Nearer</span><span>⌥⌘]</span></div>
+        <div class="sc-mi"><span>Send Further</span><span>⌥⌘[</span></div>
+        <div class="sc-mi"><span>Pull Apart · Pull Out · Lift Out · Click It</span></div>
+        <div class="sc-mi"><span>Put Back Together</span></div>
+        <div class="sc-mi"><span>Compose Shot ▸ · Simplify</span></div>
+      </div>
+      <p class="note" style="margin:var(--s2) 0 0">The Layer menu. Tinted: rows this page adds or moves. The scene group sits straight under the rows that put things in the scene, near the top of a menu long enough to scroll. The camera rows leave View, which is for how you look at the document; the camera is in every exported frame. Remove 3D Extrusion and Remove from Device stay on the menu, dimmed when they cannot act, rather than swapping in for their opposite.</p>
+    </div>
+
+    <div class="caption" style="display:block;margin:0">
+      <div class="c"><div class="lab">Bloom has one home</div><p>Bloom was in two places: Bloom and Halation at the foot of the Camera section, and a Look's Bloom section (Bloom, Halation, Fringe). A person tunes Bloom in the <b>Look</b> (Sequence ▸ Add Look), or with the Bloom effect on one layer, the way Premiere puts a glow on an adjustment layer and After Effects makes Glow an effect. No camera in either tool glows. The camera's rows retire: hidden unless a document already uses them, and the Camera section's question mark says where Bloom went.</p></div>
+      <div class="c"><div class="lab g2">A real light's lens stage</div><p>When real light grows lens effects of its own (flare, glow round the source), they are rows of the Light section, about that light, never a third Bloom.</p></div>
+    </div>
+  </div>
+
+  <div class="sc-h3">Every scene control, and where it lives</div>
+  <table class="sc-tab">
+    <tr><th>Control</th><th>Lives in</th><th>Nearest thing in the grown-up tool</th><th>Status</th></tr>
+    <tr><td>Camera: perspective, depth, X, Y, zoom, roll, tip, swing</td><td>Panel, Camera section, with the frame picked. Keys on the timeline's Camera row</td><td>After Effects: a camera layer's Transform and Camera Options; Layer ▸ Camera Settings</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Focus and Blur level (depth of field)</td><td>Panel, Camera section</td><td>After Effects Camera Options: Depth of Field, Focus Distance, Blur Level</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Show Camera Settings, Add Camera Move ▸, Reset Camera</td><td>Layer menu (scene group). Add Camera Move also on the empty canvas, the Camera row and its keys</td><td>After Effects Layer ▸ Camera Settings</td><td class="sc-mv">Moves from View</td></tr>
+    <tr><td>Show Light Settings</td><td>Layer menu (scene group); the Camera row's right-click</td><td>After Effects Layer ▸ Light Settings; Photoshop Layer Style ▸ Global Light</td><td class="sc-mv">New</td></tr>
+    <tr><td>Light: switch, Kind, Angle, Altitude, Softness, Strength</td><td>Panel, Light section under Camera, with the frame picked</td><td>After Effects Light Options: Light Type, Intensity; Photoshop Global Light: Angle, Altitude</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Light, painted kind: Shadow, Window, Shimmer, Bounce, Haze, Shafts, Length, Rays</td><td>Panel, Light section, only under Kind Global</td><td>After Effects Light Options: Shadow Darkness, Shadow Diffusion; CC Light Rays as the shafts</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Light, real kinds: Haze, Dust, Colour</td><td>Panel, Light section, only under Spot, Bulb, Sun or Window</td><td>After Effects Light Options: Color; the air is our own</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Bloom, Halation on the camera</td><td>Retired to a Look's Bloom; shown on the camera only where already used</td><td>Premiere: glow on an adjustment layer; After Effects: Glow effect</td><td class="sc-mv">Retires</td></tr>
+    <tr><td>Material: Finish (Matte, Gloss, Metal, Glass), Thickness</td><td>Panel, Effects list, the + menu's Material</td><td>Photoshop Layer Style (Bevel and Emboss, Satin) is how a layer's surface is set; After Effects Material Options</td><td class="sc-st">Stays</td></tr>
+    <tr><td>New Prop ▸</td><td>Layer menu</td><td>After Effects Layer ▸ New ▸ Shape Layer; Photoshop 3D ▸ New Mesh from Layer</td><td class="sc-st">Stays</td></tr>
+    <tr><td>New 3D Layer from File…</td><td>Layer menu. A model's Surface and Shows in the panel's Model section</td><td>Photoshop 3D ▸ New 3D Layer from File</td><td class="sc-st">Stays</td></tr>
+    <tr><td>New 3D Extrusion, Remove 3D Extrusion</td><td>Layer menu, both rows always; the layer's right-click. Depth, Bevel, Edge, Finish in the Model section</td><td>Photoshop 3D ▸ New 3D Extrusion from Selected Layer</td><td class="sc-mv">Both rows shown</td></tr>
+    <tr><td>Show in Device ▸, Remove from Device; Device, Finish, Screen</td><td>Layer menu, both rows always; the layer's right-click; the three rows in the Model section</td><td>Photoshop's mockup templates: a Smart Object placed in a device</td><td class="sc-mv">Both rows shown</td></tr>
+    <tr><td>Pull Apart, Pull Out, Lift Out, Click It, Put Back Together, Compose Shot ▸, Simplify</td><td>Layer menu; the right-click of a set or a piece. Lift Out also on the timeline's right-click</td><td>Verbs on the thing: After Effects' Layer menu and a layer's right-click</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Move ▸ (Deal, Drawer, Hinge, Flip, Press, Extrude, Fly To, Spring Open, Lift) and Click</td><td>Panel, Properties, under Add Key, for the picked piece at the playhead</td><td>After Effects Animation Presets, applied at the playhead</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Stems</td><td>A lane each under a music clip, opened by its track's arrow; mute and solo in the gutter</td><td>Final Cut's audio components, opened under the clip</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Add Look ▸ and a Look's Color Grade, Bloom, Grain</td><td>Sequence menu; the Look is a clip on a track of its own, its sections in the panel when it is picked</td><td>Premiere: an adjustment layer with Lumetri Color's Looks</td><td class="sc-st">Stays</td></tr>
+    <tr><td>Add Callout; Keycaps</td><td>A recording's right-click, at the spot clicked; Keycaps is a row under the recording's Clicks</td><td>Screen recording editors pin a callout where you click; keycaps are a setting of the recorded clicks</td><td class="sc-st">Stays. Not yet in the menu bar: filed</td></tr>
+    <tr><td>Codec (H.264, HEVC 10-bit)</td><td>The Export sheet</td><td>Premiere's Export Settings: Format</td><td class="sc-st">Stays</td></tr>
+  </table>
+
+  <div class="caption">
+    <div class="c"><div class="lab">What moves</div><p>1. Show Camera Settings, Add Camera Move and Reset Camera: View ▸ to Layer ▸. 2. Show Light Settings: new, on the Layer menu and the Camera row. 3. Bloom and Halation: out of the Camera section, kept only where a document uses them. 4. Remove 3D Extrusion and Remove from Device: always on the Layer menu, dimmed when they cannot act.</p></div>
+    <div class="c"><div class="lab g2">What does not</div><p>The Camera and Light sections stay settings of the frame, as the user chose (Camera A). Material stays an effect. Everything that is a verb on a layer stays on its right-click and the Layer menu.</p></div>
+    <div class="c"><div class="lab g2">Left open</div><p>The light's keys share the Camera row's one curve. The music clip's right-click is full, so Repeat Piece is under More. Add Callout has no menu bar row: filed as its own task. The first two are noted on this page's task.</p></div>
+  </div>
+</section>
+</main>
+<script src="/shared/photonz-ds.js"></script>
+</body>
+</html>

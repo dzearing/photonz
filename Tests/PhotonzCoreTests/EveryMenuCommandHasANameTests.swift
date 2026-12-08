@@ -168,7 +168,7 @@ struct EveryMenuCommandHasANameTests {
     // MARK: The lists
 
     static let leftOut: [String: String] = [
-        "viewMenuRows: move.title":
+        "sceneRows: move.title":
             "a camera move keyed at the playhead; set_camera move writes the same keys at any moment",
         "tutorialMenu: row.title":
             "starts a guided tutorial, which is for a person learning the app",
@@ -272,7 +272,9 @@ struct EveryMenuCommandHasANameTests {
             "how the window is laid out for a person; it changes nothing in the document",
         "viewMenuRows: WindowModeCopy.showEverything":
             "how the window is laid out for a person; it changes nothing in the document",
-        "viewMenuRows: \"Show Camera Settings\"":
+        "sceneRows: \"Show Camera Settings\"":
+            "opens a panel for a person",
+        "sceneRows: \"Show Light Settings\"":
             "opens a panel for a person",
         "viewMenuRows: MenuToggleNames.grid":
             "a guide drawn for a person's eye, or the snapping of a hand's drag; nothing an agent places is moved by it",

@@ -730,6 +730,7 @@ struct AgentReachTests {
         LibraryTitleTile.swift › body (right-click) :: "Delete Preset" | notYet: removing a saved title preset
         MeasurementsListView.swift › row (right-click) :: MenuToggleNames.layerVisible | set_layer.visible
         TimelineCameraRow.swift › lane :: "Show Camera Settings" | leftOut: look
+        TimelineCameraRow.swift › lane :: "Show Light Settings" | leftOut: look
         TimelineTrackRows.swift › TimelineTrackMenu :: TimelineMenuTable.title(.track, playheadMS: 0) ?? "Track" | leftOut: submenu
         TimelineTrackRows.swift › TimelineTrackMenu :: "Add Rectangle" | leftOut: draw
         TimelineTrackRows.swift › TimelineTrackMenu :: "Add Text" | leftOut: draw

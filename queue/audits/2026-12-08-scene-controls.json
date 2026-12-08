@@ -1,0 +1,31 @@
+{
+  "feature": "Scene controls where a video editor looks for them",
+  "epic": "video-sizzle",
+  "task": "the-3d-scene-controls-live-where-a-video-editor",
+  "summary": "Every control for a lit 3D scene is placed on one drawn page (Scene controls, under Video in the design mocks), and the moves it calls for are built: the light is found from Layer > Show Light Settings without clicking empty canvas, the camera rows moved from View to Layer, Bloom has one home in a Look, and both extrusion and device rows stay on the Layer menu.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The page is http://127.0.0.1:8791/index.html#scene-controls. Measured with light-settings-from-the-layer-menu-walk, camera-settings-on-the-frame-walk and camera-move-menu-walk, all green with real window pictures.",
+  "switched": {},
+  "try": [
+    { "do": "Open the page: Design mocks > Video > Scene controls. Read the table: every scene control, where it lives, and the After Effects, Premiere or Photoshop control it is placed against.", "shot": "2026-12-08-scene-controls-page.png" },
+    { "do": "Open any recording in Photonz Dev, pick the clip, and open the Layer menu: Show Camera Settings, Show Light Settings, Add Camera Move and Reset Camera sit together under Show in Device.", "shot": "2026-12-08-scene-controls-layer-menu-sc.png" },
+    { "do": "Choose Layer > Show Light Settings: the frame is picked and the Light section opens on screen with no scrolling.", "shot": "2026-12-08-scene-controls-light-shown-sc.png" },
+    { "do": "Turn on the Light switch: Kind, Angle, Altitude and the rest arrive.", "shot": "2026-12-08-scene-controls-light-on-sc.png" },
+    { "do": "Compare the Camera section with the one from yesterday: Bloom and Halation are gone from its foot.", "shot": "2026-12-08-scene-controls-panel-before-sc.png" },
+    { "do": "Open the View menu: it now holds only ways of looking at the document, no camera rows.", "shot": "2026-12-08-scene-controls-view-menu-sc.png" },
+    { "do": "Right-click the Camera row at the top of the timeline (it appears once a camera value is keyed): Show Light Settings is beside Show Camera Settings." }
+  ],
+  "evaluate": [
+    "Is the Layer menu where you would look for the light and the camera, as in After Effects, or would you rather they stayed under View?",
+    "Is it right that Bloom lives only in a Look (Sequence > Add Look) and the Bloom effect, and no longer on the camera?",
+    "Does any row in the page's table sit somewhere you would not look for it?",
+    "Should the light get a row of its own on the timeline, the way After Effects shows a light layer, rather than sharing the Camera row?"
+  ],
+  "rough": [
+    "The page is new (pages/scene-controls.html), so the side-by-side is with the page it draws: the shipped Layer menu, Camera section and Light section match it. The page draws Roll, Tip and Swing as one line to save room; the app has three rows, as it always had.",
+    "The page's picture was taken just before its last paragraph's wording changed from 'each is on a task of its own' to naming which one is filed.",
+    "The before picture of the panel is a still from 2026-12-07's real-light audit (a picture, not the recording), because rebuilding yesterday's app for one picture was not worth the build: it shows the same Camera section with Bloom and Halation at its foot.",
+    "The light's keys still share the Camera row's one curve, and the music clip's right-click is still full with Repeat Piece under More: both noted in this task's log, below the bar for a task of their own (the first was left the same way on 2026-12-03 and 12-06).",
+    "Add Callout is still reachable only from a recording's right-click; filed as add-callout-is-in-the-menu-bar-as-well-as-on-a-r.",
+    "Camera Bloom and Halation still render in documents that set them, and agents can still set them; the skill now teaches a Look's Bloom instead."
+  ]
+}

@@ -149,8 +149,26 @@ extension EditorState {
     /// is picked, in a document that runs over time or has something turned
     /// in space. A marked-up screenshot never shows it.
     var showsCameraSection: Bool {
-        guard Experiments.shared.turnInDepthEnabled, isCanvasSelected, let document else { return false }
+        isCanvasSelected && canShowSceneSettings
+    }
+
+    /// Whether the document has a scene for a camera and a light to act on:
+    /// it runs over time, or something in it is turned in space, or its
+    /// camera has been moved. What Layer ▸ Show Camera Settings and Show
+    /// Light Settings are offered by.
+    var canShowSceneSettings: Bool {
+        guard Experiments.shared.turnInDepthEnabled, let document else { return false }
         return documentHasTime || document.isSeenInSpace || document.hasCameraChanges
+    }
+
+    /// Layer ▸ Show Camera Settings and Show Light Settings
+    /// (`pages/scene-controls.html`): the frame picked, the panel brought out
+    /// if it was put away, and the section opened and scrolled on screen.
+    func openSceneSettings(_ section: InspectorSectionID) {
+        guard canShowSceneSettings else { return }
+        selectCanvas()
+        if !isInspectorShown { setInspectorVisible(true) }
+        sceneSectionRequest = SceneSectionRequest(section: section, pass: sceneSectionRequest.pass + 1)
     }
 
     func cameraValue(_ property: MotionProperty) -> Double? {
@@ -174,17 +192,17 @@ extension EditorState {
         perform { $0.toggleCameraKey(property, atDocumentTimeMS: time, ease: ease) }
     }
 
-    /// Whether View, Reset Camera has anything to put back.
+    /// Whether Layer ▸ Reset Camera has anything to put back.
     var canResetCamera: Bool { document?.hasCameraChanges ?? false }
 
-    /// View, Reset Camera.
+    /// Layer ▸ Reset Camera.
     func resetCamera() {
         guard canResetCamera else { return }
         perform { $0.resetCamera() }
     }
 
-    /// View, Show Camera Settings: picks the frame, so the panel shows its
-    /// Camera section.
+    /// Picks the frame, so the panel shows its Camera and Light sections:
+    /// what a click on the timeline's Camera row or one of its keys does.
     func showCameraSettings() {
         selectCanvas()
     }
@@ -201,4 +219,11 @@ extension LayerTurn3D {
         default: nil
         }
     }
+}
+
+/// Which scene section a menu row asked the panel to show, counted so the
+/// same ask twice is still a change the panel hears.
+struct SceneSectionRequest: Equatable {
+    var section: InspectorSectionID = .camera
+    var pass = 0
 }

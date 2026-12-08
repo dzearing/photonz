@@ -2123,12 +2123,13 @@ struct EditorCommands: Commands {
                 .disabled(!(editor?.canRun(.new3DLayerFromFile) ?? false))
             // Photoshop's 3D > New 3D Extrusion from Selected Layer: words, a
             // shape or a logo pushed back into a lit, bevelled block.
-            if editor?.canRun(.remove3DExtrusion) == true {
-                Button("Remove 3D Extrusion") { editor?.run(.remove3DExtrusion) }
-            } else {
-                Button("New 3D Extrusion from Selected Layer") { editor?.run(.new3DExtrusion) }
-                    .disabled(!(editor?.canRun(.new3DExtrusion) ?? false))
-            }
+            // Both rows, always, the one that cannot act dimmed: a row that
+            // swapped its words for its opposite moved under the pointer
+            // (`pages/scene-controls.html`).
+            Button("New 3D Extrusion from Selected Layer") { editor?.run(.new3DExtrusion) }
+                .disabled(!(editor?.canRun(.new3DExtrusion) ?? false))
+            Button("Remove 3D Extrusion") { editor?.run(.remove3DExtrusion) }
+                .disabled(!(editor?.canRun(.remove3DExtrusion) ?? false))
             // A picture or a recording shown inside a MacBook, a display, an
             // iPhone or an iPad, turned in 3D (`DeviceFrame.swift`).
             Menu("Show in Device") {
@@ -2137,8 +2138,13 @@ struct EditorCommands: Commands {
                         .disabled(!(editor?.canRun(.showInDevice) ?? false))
                 }
             }
-            if editor?.canRun(.removeFromDevice) == true {
-                Button("Remove from Device") { editor?.run(.removeFromDevice) }
+            Button("Remove from Device") { editor?.run(.removeFromDevice) }
+                .disabled(!(editor?.canRun(.removeFromDevice) ?? false))
+            // The scene's camera and light, right under the rows that put
+            // things in it, near the top of a menu long enough to scroll.
+            if Experiments.shared.turnInDepthEnabled {
+                sceneRows
+                Divider()
             }
             // Photoshop ⌘J: copy the marquee selection to a new layer, or —
             // with no marquee — duplicate the selected layer. Which pixels the
@@ -2625,6 +2631,32 @@ struct EditorCommands: Commands {
         }
     }
 
+    /// The scene's camera and light, After Effects' Layer ▸ Camera Settings
+    /// and Light Settings (`pages/scene-controls.html`): each picks the frame
+    /// and brings its section open and on screen, so the light is found from
+    /// the menu bar without first clicking empty canvas.
+    @ViewBuilder private var sceneRows: some View {
+        Divider()
+        Button("Show Camera Settings") { editor?.openSceneSettings(.camera) }
+            .disabled(!(editor?.canShowSceneSettings ?? false))
+        Button("Show Light Settings") { editor?.openSceneSettings(.light) }
+            .disabled(!(editor?.canShowSceneSettings ?? false))
+        // A whole camera move keyed at the playhead in one step
+        // (`CameraMoves.swift`); the same list the Camera row and the
+        // Camera section's right-click offer.
+        Menu("Add Camera Move") {
+            ForEach(Array(CameraMove.menuGroups.enumerated()), id: \.offset) { index, group in
+                if index > 0 { Divider() }
+                ForEach(group, id: \.self) { move in
+                    Button(move.title) { editor?.addCameraMove(move) }
+                }
+            }
+        }
+        .disabled(!(editor?.canAddCameraMove ?? false))
+        Button("Reset Camera") { editor?.run(.resetCamera) }
+            .disabled(!(editor?.canResetCamera ?? false))
+    }
+
     // MARK: Measure
 
     @CommandsBuilder private var measureMenu: some Commands {
@@ -2883,28 +2915,10 @@ struct EditorCommands: Commands {
                 .disabled(!(editor?.canRun(.zoomTimelineToFit) ?? false))
             timelineViewRows
         }
-        // The camera the frame is seen through (Next, `next-turn-in-depth`):
-        // a view of the picture, so it sits with the zooms. Show Camera
-        // Settings picks the frame, whose panel holds the Camera section.
-        if Experiments.shared.turnInDepthEnabled {
-            Divider()
-            Button("Show Camera Settings") { editor?.showCameraSettings() }
-                .disabled(editor?.document == nil)
-            // A whole camera move keyed at the playhead in one step
-            // (`CameraMoves.swift`); the same list the Camera row and the
-            // Camera section's right-click offer.
-            Menu("Add Camera Move") {
-                ForEach(Array(CameraMove.menuGroups.enumerated()), id: \.offset) { index, group in
-                    if index > 0 { Divider() }
-                    ForEach(group, id: \.self) { move in
-                        Button(move.title) { editor?.addCameraMove(move) }
-                    }
-                }
-            }
-            .disabled(!(editor?.canAddCameraMove ?? false))
-            Button("Reset Camera") { editor?.run(.resetCamera) }
-                .disabled(!(editor?.canResetCamera ?? false))
-        }
+        // The scene's camera and light moved to the Layer menu on 2026-12-08
+        // (`pages/scene-controls.html`): the camera is in every frame that is
+        // exported, so it is not a way of looking at the document, and After
+        // Effects keeps Camera Settings and Light Settings under Layer.
         // The grid you build against (Next, `next-canvas-grid`), on the key
         // Photoshop uses for its own. It is a view preference, not part of
         // the picture, so it belongs on this menu next to the zooms rather

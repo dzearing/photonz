@@ -602,6 +602,9 @@ struct InspectorPanel: View {
                 // A chart just landed and asks for its numbers: its Chart
                 // section open and at the top of the view (`EditorState+Charts`).
                 .onChange(of: editorState.chartDataRequest) { showChartSection(proxy) }
+                // Layer ▸ Show Camera Settings or Show Light Settings: that
+                // section open and on screen (`EditorState+Space3D`).
+                .onChange(of: editorState.sceneSectionRequest) { showSceneSection(proxy) }
                 .onAppear { if editorState.pendingClipSpeedChoices { showTimeSection(proxy) } }
                 // You opened an effect, or added one: put the settings that just
                 // appeared where you can see them. This is the LAST reveal the dock
@@ -2706,6 +2709,26 @@ struct InspectorPanel: View {
             }
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
                 proxy.scrollTo(InspectorSectionID.chart, anchor: .top)
+            }
+        }
+    }
+
+    /// The Camera or Light section a menu row asked for, opened if it was
+    /// folded and put at the top of the view if it is not wholly on screen.
+    /// Looked at twice: a panel the row has just brought out builds its
+    /// sections over a pass or two.
+    private func showSceneSection(_ proxy: ScrollViewProxy) {
+        let id = editorState.sceneSectionRequest.section
+        expand(id)
+        for wait in [0.08, 0.35] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+                expand(id)
+                if let frame = reveal.sectionFrames[id], frame.minY >= 0, frame.maxY <= reveal.viewportHeight {
+                    return
+                }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                    proxy.scrollTo(id, anchor: .top)
+                }
             }
         }
     }

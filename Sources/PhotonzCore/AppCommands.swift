@@ -1062,7 +1062,8 @@ public enum AppCommandTable {
             make(.zoomTimelineToFit, "Zoom Timeline to Fit", menu, .view, needs: "a timeline zoomed in"),
             make(.compactTracks, "Compact Tracks", menu, .view, needs: "tracks drawn taller than compact"),
             make(.captionSafeAreas, "Caption Safe Areas", menu, .view, needs: "captions", toggle: true),
-            make(.resetCamera, "Reset Camera", menu, .layers, needs: "a camera moved"),
+            // Layer ▸ Reset Camera since 2026-12-08 (`pages/scene-controls.html`).
+            make(.resetCamera, "Reset Camera", "Layer", .layers, needs: "a camera moved"),
         ]
     }()
 

@@ -564,6 +564,9 @@ final class EditorState {
     /// up once per ask; `chartFirstValueWaiting` is cleared by the cell that
     /// took the keyboard.
     var chartDataRequest = 0
+    /// Layer ▸ Show Camera Settings or Show Light Settings asked for its
+    /// section open and on screen (`EditorState+Space3D`).
+    var sceneSectionRequest = SceneSectionRequest()
     @ObservationIgnored var chartFirstValueWaiting = false
     /// The last few composites of a document with time: how long each took to
     /// draw and how long from the ask to the picture. A walk reads them to say

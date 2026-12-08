@@ -1,0 +1,39 @@
+{
+  "out": "/tmp/photonz-playtest/light-settings-from-the-layer-menu-walk",
+  "seed": "The scene's light is found from the menu bar without first clicking empty canvas (task the-3d-scene-controls-live-where-a-video-editor, page pages/scene-controls.html), at Next defaults with no flag changed. On the sample recording, with the recording picked so the panel shows the clip's own sections, the Layer menu holds Show Camera Settings, Show Light Settings, Add Camera Move and Reset Camera together, After Effects' Layer menu's Camera Settings and Light Settings, and the View menu no longer holds any of them. Layer > Show Light Settings picks the frame and brings the Light section open and on screen with no scroll by hand; its switch turns the light on and the Kind row arrives. The Camera section above it carries no Bloom or Halation rows: Bloom's one home is a Look. New 3D Extrusion from Selected Layer and Remove 3D Extrusion are both on the Layer menu, the one that cannot act dimmed. The menu bar is only live with the app in front, so this walk takes the front.",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "timelineOpen": true,
+    "front": true
+  },
+  "steps": [
+    { "do": "action", "action": "openSampleRecording" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "action", "action": "videoSeekStart" },
+    { "do": "action", "action": "videoStepOneSecond" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "click", "at": [520, 300] },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "control": "Scene Light", "present": false },
+    { "do": "snapshot", "name": "0-clip-picked" },
+    { "do": "menuShot", "name": "1-layer-menu", "menu": "Layer" },
+    { "do": "menuShot", "name": "1-view-menu", "menu": "View" },
+    { "do": "menus", "stage": "2-show-light", "menu": "Layer", "choose": "Layer > Show Light Settings" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "expect", "control": "Scene Light", "present": true },
+    { "do": "expect", "field": "Bloom", "present": false },
+    { "do": "expect", "field": "Halation", "present": false },
+    { "do": "describe", "stage": "2-light-shown", "note": "Layer, Show Light Settings: the frame is picked and the Light section is open and on screen under the Camera section, with no scroll by hand. Its one row is the Light switch, off. The Camera section has no Bloom or Halation rows" },
+    { "do": "panel", "stage": "2-light-shown" },
+    { "do": "snapshot", "name": "2-light-shown" },
+    { "do": "press", "control": "Scene Light" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "field": "Light Kind", "present": true },
+    { "do": "describe", "stage": "3-light-on", "note": "the switch pressed: the light is on and its rows arrive, Kind first" },
+    { "do": "panel", "stage": "3-light-on" },
+    { "do": "snapshot", "name": "3-light-on" }
+  ]
+}
