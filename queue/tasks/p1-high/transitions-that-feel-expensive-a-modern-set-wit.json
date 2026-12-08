@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 70,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.407Z",
-  "updated": "2026-12-08T06:11:29.488Z",
+  "updated": "2026-12-08T06:12:05.944Z",
   "deps": [
     "sound-effects-made-from-the-video-s-own-music-a"
   ],
@@ -207,11 +207,16 @@
     {
       "t": "2026-12-08T06:11:29.487Z",
       "note": "Walks: transition-sounds-from-the-music-walk (new, Next defaults, 54 steps, pointer click on Sound) ok; modern-transitions, cube, direction, placement-and-hold, in-depth, where-clips-meet, sound-effects walks ok. transition-picker-at-a-cut-walk and shorten-the-cut-for-a-dissolve-walk fail on panel fields unrelated to this change and were failing before it (a-picked-transition-shows-its-own-settings-in-th, walks-that-fail-in-the-full-sweep-28). Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-08T06:12:05.942Z",
+      "note": "Each transition now carries a sound cut from the video's own music (whoosh for the quick kinds, hit for flash, riser for light leak, none for the older set), on a Sound Effects bar that follows its cut; panel Sound row, set_transition sound, read_document reads it back. Verified: TransitionSoundBarTests, transition-sounds-from-the-music-walk at Next defaults (pointer click on Sound), exports with each sound landing within 50 ms of the cut, Photonz reel take 8 re-cut through set_transition (two reels on the Reels page). watch_video's blink now agrees with the renderer's bar; the light sweep it caught on big lit shots is filed (a-light-sweep-between-big-shots-in-a-3d-scene-cr). Audit queue/audits/2026-12-08-transition-sounds.json. Commit 26d0e44b8."
     }
   ],
   "started": "2026-12-08T04:38:01.633Z",
   "walks": [
     "modern-transitions-at-a-cut-walk",
     "transition-sounds-from-the-music-walk"
-  ]
+  ],
+  "completed": "2026-12-08T06:12:05.943Z"
 }
