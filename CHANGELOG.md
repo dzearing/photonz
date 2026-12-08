@@ -2,6 +2,20 @@
 
 All notable user-visible changes. Format: `## <version> — <date>`, newest first.
 
+## 0.29.0 — 2026-12-08
+
+**Real light (Next).** Scenes can be lit by modelled light instead of a painted effect. Spot lights, bulbs, sun and window light pour through dusty air, beams show up in the haze and are blocked by what stands in their way, shadows move with the light, and glossy edges and glass catch and bend it. 3D models and extruded words stand in the lit room as real solids, with depth of field, camera moves and motion blur.
+
+**Looks and modern transitions.** One finish over a whole edit, with grade, bloom, grain and vignette, that plays without dropping frames. New transitions: whip pan, zoom through, spin, flash, light leak, light sweep, circle reveal, slide and a match cut that carries one thing into the next shot, each with a sound cut from your music.
+
+**Recordings that present themselves.** Show a recording inside a MacBook, display, iPhone or iPad. Lift Out floats one part of a recording forward and dims the rest. Recorded shortcuts become keycaps, and callouts can pin to a spot in a recording. Short sounds lower the music only while they play.
+
+**Cleaner export.** MP4s can go out in 10-bit HEVC, so dark gradients under a look have no bands.
+
+**Agents make whole reels.** An agent can build a reel of an app in one step and checks its own work before it answers. The Photonz skill now updates itself with the app, and agents working at the same moment each get their own document.
+
+**Fixes.** Trimming a slowed or sped-up clip keeps its speed and the length you asked for.
+
 ## 0.28.0 — 2026-12-06
 
 **Music in stems (Next).** Every take of music splits into its parts on your Mac. A music clip opens into a lane per part, drums, bass, chords, lead and more, each with its own mute, solo, waveform and level. Bars can repeat or drop out with no click, and one take fits an edit of any length, cut on its bars with its big hit where your reveal is.
