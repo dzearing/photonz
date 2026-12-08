@@ -1,0 +1,37 @@
+{
+  "id": "music-endings-hold-their-chord-in-tune-instead-o",
+  "title": "Music endings hold their chord in tune instead of sagging and wobbling as they ring out",
+  "goal": "Every generated music cue ends the same way: the last chord rings out but drifts and sags in pitch, so each ending feels like it is falling and every cue shares one tell-tale signature. The last chord should hold its notes in tune while it decays, keeping the reverb and the natural fade the user likes, and endings should not all sound alike.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-08T14:39:16.728Z",
+  "updated": "2026-12-08T14:39:20.635Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-08: \"evry single music cut seems to have an odd 'trail off' at the end where the sounds gradually moves down a tone slightly. I want it to hold the tone more so it doesn't feel like you're falling. the reverb is usually nice. but right now it's telling because every music ending has the same odd signature.\"\n\nREPRODUCED in the intake window (2026-12-08). Every planned take ends through Scripts/music-model/shape.py ring_out (around line 730, called from _finish around line 712): it averages the MAGNITUDE spectrum of the half beat after the final downbeat and resynthesises it with a fresh RANDOM PHASE in every STFT frame (2048 FFT, hop 512), then fades it on end_curve (linear dB to -30 then END_FLOOR_DB -50). Random phase per frame is not a held tone: it turns each partial into narrow-band noise whose apparent pitch wanders. A pure A major chord (440/554/659 Hz) through ring_out reads 0 cents off before the hit and then, every 0.25 s: A -29 +34 -24 +27 -34 -26 -26 -21 -24 ..., C# down to -51, E -48; the root leans flat most of the ring. With the impact (impact(): a sub falling 75 to 38 Hz plus a hall noise tail) the centroid drops 1062 to 544 Hz over 3 s, a darkening that reads as falling. On real takes (~/Library/Application Support/Photonz/Music/music-20261207-130528-6.wav, preset-fun-30.000-cue22.03.wav) the ring's partials wobble +-5 percent between 0.1 s frames and sag 50 to 70 cents over the last second (370 to 355 Hz, 345 to 334 Hz).\n\nNOT confirmed: which share of the heard fall is the per-frame random phase, the 1/2 beat averaging (which also smears any bend in the source), the impact's falling sub, or the darkening. Measure each piece alone first.\n\nLikely direction (a suspect, not a prescription): hold the chord with phase that advances coherently per bin (a proper phase vocoder freeze, or the frozen frame's own phase rotated by each bin's frequency) or resynthesise the chord's peaks as decaying partials, so pitch stays put; keep a real reverb tail. compose.stretched (compose.py ~568) slows a whole take up to 2 percent (a third of a semitone): uniform, not a glide, but check it is not stacking with this. compose.py:505 also uses shape.end_curve.\n\nTraps: the measuring needs fine frequency resolution (8192 window zero padded x8, quarter-second steps); a cross-correlation of log spectra pins at its search edge and reads as -300 cents falsely. Use the music-tools env python at ~/Library/Application Support/Photonz/Models/music-tools/env/bin/python3 (system python has no numpy). Existing tests test_an_arranged_take_ends_with_a_ring_out_not_a_stop and test_stems_ring_out_with_no_drums must still hold.",
+  "acceptance": [
+    "The repro in queue/audits/2026-12-08-music-ending-repro.py (an in-tune A major chord run through the app's own ending, run from Scripts/music-model with the music-tools python) is first run unchanged and its numbers recorded in the audit as the before.",
+    "With the fix, the same repro measures every chord note within 8 cents of its pitch at every quarter second of the ring until it is 40 dB down (today: up to 51 cents off, wandering every quarter second and leaning flat on the root).",
+    "The ring's brightness (spectral centroid 60 Hz to 4 kHz) falls no more than 25 percent from the first quarter second after the final hit to 40 dB down, unless the take's own music darkened (today it halves, 1062 to 544 Hz, with the impact's hall tail).",
+    "On five fresh planned takes over different styles (the presets epic, fun, electronic, energetic, tense epic), the strongest three chord partials of the last chord, tracked every 0.1 s, stay within 15 cents of where they sat on the final downbeat until 40 dB down. Measured and tabled in the audit.",
+    "Not every ending is the same device: at least two ending kinds chosen by the music (for example a held chord ringing out, a hard stop on the last hit with only the room ringing, a sustained note that the model itself plays out), and the audit says which each of the five takes got.",
+    "Reverb stays: the room tail after the hit is still heard (tail length within 20 percent of today's at -40 dB).",
+    "A reel for the user: the five takes' last 8 seconds, before and after, as one audio file (or MP4 with a waveform) under queue/audits/, named in the audit.",
+    "Unit tests in Scripts/music-model/test_shape.py hold the pitch bar on the synthetic chord.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-08T14:39:16.730Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-08T14:39:20.634Z",
+      "note": "seq 4100 -> 3"
+    }
+  ]
+}
