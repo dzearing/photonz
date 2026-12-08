@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T14:19:59.662Z",
-  "updated": "2026-12-08T18:15:58.457Z",
+  "updated": "2026-12-08T20:36:18.333Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-06, after looking at the light-shafts reels: 'these are light shafts, yes, but they feel like a fake 3d surface. Consider how real sunlinght shines in a dusty room - light bounces off the dust particles and renders a volumetric ray that becomes occluded as it becomes blocked by physical objects casting shadows and sometimes creating lens flare. I'm not really looking for a fake background fx. I'm looking for real natural modeling and rendering that feels real... I want light sources to cast spotlights, omni light, and be able to have beveled edges gleam, shadows to move, rays to cast light reflections on shiny surfaces, etc. Not fake looking, really realistic, polished look.'\n\nChecked against the reel (sheet in audits): the rays come from off the top of the frame, the cards are not lit by the beams that cross them, and the drop shadows do not respond. Today's stack is 2.5D Core Image: Sources/PhotonzRender/LightShafts.swift (per-pixel screen-space shafts), SceneLighting.swift, MaterialShading.swift, SceneAmbience.swift, SolidExtruder.swift (outline-traced extrusion, a suspect for spiky corners), and ModelRenderer.swift (SceneKit offscreen, used only for imported USDZ and OBJ models). There is no shared 3D scene that all pieces live in yet. That is the real work, and the renderer sits on top of it.\n\nRelation to other tasks. This SUPERSEDES the screen-space approach in light-shafts-and-lens-effects-drawn-per-pixel-go. That task's remaining glass refraction and caustics should be built in this renderer, not as 2D filters, and its bloom and halation either become the lens stage here or are retired. Depends on, and should share the scene with, 3d-models-as-layers-a-real-object-in-the-scene-l (real textured meshes) and 3d-words-and-end-cards-that-look-designed-not-li (bevel gleam). The photonz reel task benefits once this lands. Do not keep extending LightShafts.swift.\n\nPerformance: CLAUDE.md wants under 16 ms for the editor composite path. This renderer is for scenes that opt into real light, so the normal composite path must stay untouched and fast.",
@@ -316,9 +316,33 @@
     {
       "t": "2026-12-08T18:15:58.456Z",
       "note": "Slice 6: the intermittent red CI is fixed (a dropped GPU command buffer is retried, 05a688fa1). The look bar is now judged on a furnished sunlit room with a lattice window (69c12817c): blind score 6, up from 5, against photographs at 9 to 10, so the task stays open. Audit 2026-12-08-real-light-furnished-room.json, reel on the Reels page. Next: panes that blow out without fogging the haze, smoother shafts, darker air in shade."
+    },
+    {
+      "t": "2026-12-08T19:55:55.091Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T20:36:17.993Z",
+      "note": "Look climb 4, tried and lost: the camera looking into the sun (sun behind the window's far side, beams scattering forward toward the lens, panes blown out with glare, as all six judges of round 2 asked). Blind round 1 (3 fresh judges, 6 shuffled frames, same prompt): today's room 6,6,6; three backlit stagings 4-5 each; photos 10/9. All three named a milky fog lifting every shadow. Round 2: bloom 0 on the backlit room 4-6; today's room with a 0.53 degree sun and bloom 0.15 5,6,6 (same as today 5,6,6); that plus darker exposure and a stronger sun 4-5 (shelf crushed black). Chose to keep the room's staging and lens as they were because nothing scored above them. Furnished room test gained knobs (PHOTONZ_SUN_SIZE, BLOOM, G, WISPS, FLOOR_COAT), defaults unchanged. Pictures I opened: base, A-C, B1-B4, C1-C4, D1-D4, E1-E2 stills and sheets."
+    },
+    {
+      "t": "2026-12-08T20:36:18.081Z",
+      "note": "What the judges name now, every round: the set, not the light (spotless props, plain walls, no clutter or people, glossy speckled floor), shafts that read as brushed streaks rather than shafts cut by the bars, crushed shadows when exposed darker. The look climb has sat at 6 for 3 claims and about 14 variants; another pass of renderer tuning on this room is unlikely to move it. Recommend triage weigh whether the look item is judged on a set a person can build in a document (real-light-lights-a-finished-edit-turned-windows) rather than this hand-built test room."
+    },
+    {
+      "t": "2026-12-08T20:36:18.168Z",
+      "note": "Fixed (a266c3765) the open item 'Window kind's grainy square near the light's face on the canvas': reproduced in the real-light walk's 7-window capture and in RealLightSpeckTests (6.4 specks per 1000 px against 0.44 under a Spot). Cause: a thin clear coat's reflection of the window was counted in full by both light samples and coat bounces. Now weighed by the power heuristic (bulb, spot, window; sun unchanged), and first-hit light samples start from a hashed per-pixel offset (the gradient offset drew a cross-hatch in the reflection and on soft shadow edges). After: 0.7 specks (bar < 1), Spot 0.24, mean brightness unchanged, furnished room unchanged (0.23/255). All 113 real-light tests and full Scripts/test.sh green; real-light-walk green with 8 real captures. Pictures I opened: speck-window before/after crops at 2x, shadow edge crops, the walk's 7-window crop before/after and the spot/bulb/sun/window sheet. Audit 2026-12-08-real-light-window-specks.json."
+    },
+    {
+      "t": "2026-12-08T20:36:18.250Z",
+      "note": "Still open, so the task stays pending: (1) the look bar (6 against photographs at 9-10); (2) the slice-1 word distance field's first-draw time. left rough (no task, covered here or by real-light-lights-a-finished-edit-turned-windows): a document can only light from the camera's side of its set, so the backlit look is not reachable from a document; it lost the blind ranking anyway. The window's reflection keeps a fine even grain on the 12-sample canvas look."
+    },
+    {
+      "t": "2026-12-08T20:36:18.332Z",
+      "note": "Window light's speckled square fixed (a266c3765, specks 6.4 to 0.7 per 1000 px, walk green). Look climb 4 tried the camera facing the sun: judges scored it 4-6, no gain over 6; look bar still open."
     }
   ],
-  "started": "2026-12-08T17:30:28.628Z",
+  "started": "2026-12-08T19:55:55.090Z",
   "walks": [
     "real-light-walk",
     "real-light-solids-walk",

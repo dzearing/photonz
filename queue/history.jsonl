@@ -22683,3 +22683,10 @@
 {"t":"2026-12-08T18:15:52.796Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T18:15:52.881Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T18:15:58.458Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 6: the intermittent red CI is fixed (a dropped GPU command buffer is retried, 05a688fa1). The look bar is now judged on a furnished sunlit room with a lattice window (69c12817c): blind score 6, up from 5, against photographs at 9 to 10, so the task stays open. Audit 2026-12-08-real-light-furnished-room.json, reel on the Reels page. Next: panes that blow out without fogging the haze, smoother shafts, darker air in shade."}
+{"t":"2026-12-08T19:55:54.863Z","ev":"sweep_pass","walks":57,"seconds":5403,"resumed":true,"answered":230,"parts":2,"passed":225,"failed":5,"complete":false,"total":1275,"interrupted":true,"stoppedBy":"sitting"}
+{"t":"2026-12-08T19:55:55.104Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
+{"t":"2026-12-08T20:36:17.995Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T20:36:18.083Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T20:36:18.170Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T20:36:18.252Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
+{"t":"2026-12-08T20:36:18.334Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Window light's speckled square fixed (a266c3765, specks 6.4 to 0.7 per 1000 px, walk green). Look climb 4 tried the camera facing the sun: judges scored it 4-6, no gain over 6; look bar still open."}
