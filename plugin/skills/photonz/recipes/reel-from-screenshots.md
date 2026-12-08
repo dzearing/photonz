@@ -29,14 +29,15 @@ No reel habits in the words: imperative pairs ("Open a tab. Draw."), "Your
 next idea", "in one click", "Your turn."
 
 **2. Choose every knob from the plan.**
+- `focus`: just the part the line is about (a panel, a few rows), a third to
+  half the width; a whole page reads as small dense text.
 - `side`: `left` or `right` for a panel beside its words, `center` for a wide
   strip or a before and after, `close` (big, off the frame) for at most one
   beat, never for a small dialog.
 - `backdrop`, quiet, since the product is the subject: `none` with the lit set
   (a studio), Liquid Gradient (calm), Light Leaks (warm), Color Bubbles
   (playful), Architectural Sketch (paper), Aurora (dreamy), Light Rays,
-  Particles or Energy Streams (a burst; busy behind a page). Grid Horizon is a retro synthwave floor and
-  sun, only for that era. `textColor` dark on a light one.
+  Particles or Energy Streams (a burst; busy behind a page). Grid Horizon only for retro synthwave. `textColor` dark on a light one.
 - `music` by mood: `energetic`, `epic`, `tense-epic`, `dance`, `fun`,
   `electronic`, `trance`, `dubstep`, `drum-and-bass`, `ambient`
   or `"none"` for a muted film.
@@ -52,12 +53,10 @@ next idea", "in one click", "Your turn."
   (a deeper level), `slide` (along a row), `flash` (a hit), `dissolve` (time
   passing), `lightSweep` (the light turns), `zoomThrough` (into the very
   control the next beat is inside), `whipPan` (sideways to another place).
-  Every reel reaches for `zoomThrough` then `whipPan`; use them only when
-  that is literally what the screens do.
+  `zoomThrough` and `whipPan` only when the screens literally do that.
 - `end`: the name and a line in the film's words, a `style` from
-  `list_titles` that fits (not the first), for a film that introduces the
-  product; the action to take for people who have it; none for a film that
-  repeats, whose last beat leads back into its first.
+  `list_titles` that fits (not the first), for an introduction; the action
+  to take for people who have it; none for a film that loops.
 - `dive: false` on a beat that should hold for reading; `units: "fraction"`
   for every box and click as fractions of the screenshot (0 to 1).
 

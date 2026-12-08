@@ -1,8 +1,8 @@
 {
-  "feature": "A sizzle reel in one call that checks itself: make_reel fixes what its own watch finds",
+  "feature": "A sizzle reel in one call that checks itself, with a mix that stays loud",
   "epic": "video-sizzle",
-  "summary": "make_reel now watches the reel it made and fixes most of what the watch finds before it answers: lines that did not read over the backdrop, words cut short by the camera's dive, an end card that missed the music's hit or could not be read, a quiet mix, and a handover that flashed the last beat's line. Replaying the same calls, the problems it hands an agent fell from 8 and 10 to 2 each.",
-  "setup": "Agent-facing: nothing to switch. Photonz Dev installs the updated skill on its next launch. Measured with Scripts/sizzle-cost-eval.sh (a fresh agent, one prompt, on the probe), judged blind with Scripts/sizzle-judge.sh, and replayed call for call over the probe's MCP. Tables: queue/audits/2026-12-07-sizzle-native/README.md, Run 4.",
+  "summary": "make_reel watches the reel it made and fixes most of what the watch finds before it answers. Since run 5 a short sound over the music (a transition whoosh, a hit) only holds the mix down where it is actually over, so a reel sits at the loudness online video expects and turning the music up is heard; the end card lands on the music's hit as heard.",
+  "setup": "Agent-facing: nothing to switch. Photonz Dev picks up the change and the updated skill on its next launch. Measured with Scripts/sizzle-cost-eval.sh (a fresh agent, one prompt, on the probe), judged blind with Scripts/sizzle-judge.sh, and replayed call for call over the probe's MCP. Tables: queue/audits/2026-12-07-sizzle-native/README.md, Runs 4 and 5.",
   "switched": {},
   "try": [
     {
@@ -10,29 +10,35 @@
     },
     {
       "do": "When it answers, read its problems: what is left should be timing a viewer would not notice.",
-      "shot": "2026-12-08-sizzle-native-ghoztty-sheet.png"
+      "shot": "2026-12-08-sizzle-native-r15-ghoztty-sheet.png"
     },
     {
-      "do": "Play a beat to its end: the words stay until they have been read, then the camera dives in on the row the pointer pressed, close enough to read it.",
-      "shot": "2026-12-08-sizzle-native-photonz-sheet.png"
+      "do": "Play it with sound: the music stays full through every handover's whoosh, not quiet for the whole reel."
     },
     {
-      "do": "Scrub to the end card: it starts on the music's hit, and its line reads over the backdrop."
+      "do": "Select the music clip and raise its level a few dB: the whole reel gets louder, except for a moment under a whoosh or hit."
     },
     {
-      "do": "On the Reels page, play the round 13 Ghoztty and Photonz reels beside the earlier make_reel ones."
+      "do": "Scrub to the end card: it starts on the music's hit, and its line reads over the backdrop.",
+      "shot": "2026-12-08-sizzle-native-r15-photonz-sheet.png"
+    },
+    {
+      "do": "On the Reels page, play the round 15 Ghoztty and Photonz reels beside round 13's."
     }
   ],
   "evaluate": [
+    "Does the music still sound full when a whoosh passes, or can you hear it dip?",
+    "Does a hit you lay on the end card by hand still sound like a hit over loud music?",
     "Do the deeper dives bring one readable detail in, or do they crop the screen too much?",
-    "Is the end card's own dark background (when the backdrop is too bright for its words) the right fallback, or should the words change instead?",
     "Are white lines with a firm shadow over the moving backdrop easy on the eye, or too heavy?"
   ],
   "rough": [
-    "Not at the bars, so the task stays open: fresh agents took 19 to 43 reel calls (bar 20) and the blind judge put native +0.3, +0.3 and -1.3 against the kit (bar +1). Most of the extra calls are agents fighting a quiet mix that no fader can fix while a transition sound is in it: a-short-transition-sound-no-longer-turns-a-whole.",
+    "Not at the bars, so the task stays open: round 15 took 34, 20 and 28 reel calls (bar 20) and the blind judge put native +1.7, -0.3 and -0.3 against the kit (bar +1). No call went to chasing the sound any more; the extra calls are agents' own additions (spotlights, camera pushes, end card restyles).",
+    "A hit laid by hand over music already at full level is held at its crack hard enough that the watch's hit finder misses it (the sound still lifts about 2 dB), because the guard assumes the music's and the hit's loudest instants coincide. Left in this task's log.",
     "With the tense-epic preset every cut reads as off the beat, because the watch and the preset disagree about its tempo: find-out-why-watch-video-hears-the-tense-epic-mu.",
-    "Headlines are still caught half revealed in sampled frames ('Each', 'A browser beside'); judges name it every round. Left in this task's log.",
-    "On the private brief the pages still read as small cards of dense text; the dive now goes about twice as deep, but a whole web page is still the agent's usual focus.",
+    "Judges mark down what is inside the screenshots (selection handles, a test pattern, placeholder rows, a reflection read as doubled type). The tool cannot clean those; a reel is only as good as its stills.",
+    "Headlines are still caught half revealed in some frames (Ghoztty 'Panes that report back' at its first frame). Left in this task's log.",
+    "On the private brief the pages still read as small cards of dense text: agents ask for a whole web page as the focus.",
     "The HTML kit stays in the skill as the fallback, since native does not yet beat it on every brief."
   ]
 }

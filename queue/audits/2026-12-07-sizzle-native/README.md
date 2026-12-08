@@ -223,3 +223,71 @@ score moved from 3.3 to 5.3 between rounds 9 and 13 on the private brief.
 
 Contact sheets: `../2026-12-08-sizzle-native-ghoztty-sheet.png`,
 `../2026-12-08-sizzle-native-photonz-sheet.png`.
+
+## Run 5 (2026-12-08): the mix is held down only where it is over
+
+Round 13's extra calls were agents chasing a quiet mix. The cause was in the
+app, not the agent: the mix's headroom guard multiplied the WHOLE reel by its
+worst moment, so a 1.7 s transition whoosh held thirty seconds of music 3 dB
+down and the music's fader did nothing upward. Now each twenty milliseconds is
+held only as far as it needs, coming down a few buckets ahead of a loud moment
+and climbing back at 30 dB a second as it passes (`AudioHeadroomHold`), the
+way a limiter follows a hit's tail. `make_reel` also lands its end card on the
+music's hit as heard up to a beat away (was 0.3 s; on the electronic preset the
+hit is heard 0.5 s after its answered peak, so every agent laid a hit of its
+own there and tuned around it).
+
+Replay of round 13's own Ghoztty `make_reel` call on the probe:
+
+| | Round 13 build | This build |
+| --- | ---: | ---: |
+| Loudness with the whoosh in | -18 LUFS | -14 LUFS |
+| Music fader +3 dB | no change | -13 LUFS |
+| Hit on the end card | 0.5 s off | lands, lifts +1.8 dB |
+| Problems handed back | 4 | 1 (a line 0.1 s off the beat) |
+
+Fresh agents, one prompt each, no follow-ups (reel calls leave out the
+person's own banner hook, which the harness refuses):
+
+| Round | Brief | Calls (reel) | Input tokens | Minutes | Calls on the sound |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 13 | Ghoztty | 32 | 1.39M | 4.1 | 14 |
+| 13 | Photonz | 28 | 1.54M | 2.9 | 4 |
+| 13 | Private brief | 34 | 1.63M | 3.6 | 8 |
+| 14 (mix fix only) | Ghoztty | 27 | 1.19M | 2.9 | 4 |
+| 14 | Photonz | 23 | 1.03M | 2.3 | 3 |
+| 14 | Private brief | 27 | 1.41M | 2.9 | 10 |
+| **15 (mix fix + card on the heard hit)** | **Ghoztty** | **34** | **1.97M** | 3.1 | 2 |
+| **15** | **Photonz** | **20** | **0.87M** | 2.2 | 0 |
+| **15** | **Private brief** | **28** | **1.43M** | 2.9 | 0 |
+
+In round 14 every agent still laid its own hit on the card (make_reel said
+"no hit lands, nearest +0.5 s"), and on the private brief that hit started a
+ten call chase. In round 15 nobody touched the sound past one look. What the
+calls go to now is the agent's own additions: Ghoztty's agent laid three
+spotlights, a camera push and a trim (13 calls of creative choice), and the
+private brief's spent nine calls restyling its end card and one line.
+
+Blind judge, round 15 against the same three HTML kit films, three sessions:
+
+| Brief | make_reel | HTML kit | Margin |
+| --- | --- | --- | ---: |
+| Ghoztty | 5.3 (5,5,6) | 3.7 (3,4,4) | +1.7 |
+| Photonz | 4.0 (5,3,4) | 4.3 (4,4,5) | -0.3 |
+| Private brief | 4.3 (4,4,5) | 4.7 (5,4,5) | -0.3 |
+
+No judge named the sound this round (every Ghoztty judge named it in round 13).
+What they named instead is mostly in the screenshots the agents were given:
+the Photonz stills carry the editor's own selection handles and size badges, a
+colour-bar test pattern and a "Real light." that reflects in its own floor
+(read as doubled type); Ghoztty's pane lists are rows of placeholder dashes.
+The private brief's agent asked for whole web pages as its focus (0.7 to 0.8 of
+the width), so its pages read small, and its four beats added to 24.5 s, which
+left a 5.5 s end card a judge called long.
+
+Against the bars: tokens under 1.95M on two of three (Ghoztty 1.97M); calls at
+20 on one of three; a point over the kit on one of three. Not met, so the kit
+stays as the fallback.
+
+Contact sheets: `../2026-12-08-sizzle-native-r15-ghoztty-sheet.png`,
+`../2026-12-08-sizzle-native-r15-photonz-sheet.png`.

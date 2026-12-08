@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-08-photonz-sizzle-reel-round-15.mp4",
+    "title": "Photonz sizzle reel, round 15",
+    "added": "2026-12-08T12:06:56.875Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "0.28.0 probe, main at fc0f8949a",
+    "kind": "after",
+    "notes": "20 calls, 0.87M tokens, no follow-up; the doubled Real light and selection handles are in the input screenshots"
+  },
+  {
+    "file": "2026-12-08-ghoztty-sizzle-reel-round-15-mix-held-only-where-it-is-over.mp4",
+    "title": "Ghoztty sizzle reel, round 15 (mix held only where it is over)",
+    "added": "2026-12-08T12:06:56.813Z",
+    "task": "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "madeOn": "0.28.0 probe, main at fc0f8949a",
+    "kind": "after",
+    "notes": "A fresh agent, one prompt: the mix sits at -14 LUFS with transition sounds in it; listen to the end card landing on the music's hit"
+  },
+  {
     "file": "2026-12-08-photonz-sizzle-make-reel-round-13.mp4",
     "title": "photonz sizzle, make_reel round 13",
     "added": "2026-12-08T10:39:07.543Z",
