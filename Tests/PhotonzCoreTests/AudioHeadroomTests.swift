@@ -185,21 +185,111 @@ struct AudioHeadroomTests {
         #expect(once == twice)
     }
 
-    @Test("Holding the mix down keeps the difference between one sound and three")
-    func trimmingKeepsTheBalance() {
+    @Test("Only where it is over is it held down: one sound alone plays as mixed, three together sit at the top")
+    func onlyTheOverStretchIsHeld() {
         let a = SoundRef(durationMS: 6000)
         let b = SoundRef(durationMS: 6000)
         let c = SoundRef(durationMS: 6000)
-        let mix = [Self.segment(a, startMS: 0, lengthMS: 6000),
-                   Self.segment(b, startMS: 2000, lengthMS: 6000),
-                   Self.segment(c, startMS: 4000, lengthMS: 6000)]
+        let mix = [Self.segment(a, startMS: 0, lengthMS: 6000, gain: 0.8),
+                   Self.segment(b, startMS: 2000, lengthMS: 6000, gain: 0.8),
+                   Self.segment(c, startMS: 4000, lengthMS: 6000, gain: 0.8)]
         let peaks = [a.id: Self.full(), b.id: Self.full(), c.id: Self.full()]
         let held = AudioHeadroom.limited(mix, peaks: peaks)
-        let alone = AudioHeadroom.level(of: held, peaks: peaks, atMS: 1000)
+        // Alone at the start and the end: exactly as mixed.
+        #expect(abs(AudioHeadroom.level(of: held, peaks: peaks, atMS: 1000) - 0.8) < 1e-9)
+        #expect(abs(AudioHeadroom.level(of: held, peaks: peaks, atMS: 9000) - 0.8) < 1e-9)
+        // Three together are at the top, not past it.
         let together = AudioHeadroom.level(of: held, peaks: peaks, atMS: 5000)
-        #expect(alone > 0.1)
-        #expect(together > alone * 2.5)
-        #expect(together <= AudioHeadroom.ceiling + 0.001)
+        #expect(together <= AudioHeadroom.ceiling + 1e-9)
+        #expect(together > 0.95)
+        // ...and the three playing at once keep their balance with each other.
+        let gains = held.map { $0.gain(atMS: 5000) }
+        #expect(abs(gains[0] - gains[1]) < 1e-9 && abs(gains[1] - gains[2]) < 1e-9)
+    }
+
+    @Test("A short whoosh over the music holds the music down only around the whoosh, and turning the music up is heard")
+    func aShortSoundOnlyDucksAroundItself() {
+        let music = SoundRef(durationMS: 30_000)
+        let whoosh = SoundRef(durationMS: 1700)
+        let peaks = [music.id: Self.flat(0.83, seconds: 30), whoosh.id: Self.flat(0.6, seconds: 1.7)]
+        func mix(musicGain: Double) -> [AudioMixSegment] {
+            [Self.segment(music, startMS: 0, lengthMS: 30_000, gain: musicGain),
+             Self.segment(whoosh, startMS: 19_200, lengthMS: 1700)]
+        }
+        let held = AudioHeadroom.limited(mix(musicGain: 1), peaks: peaks)
+        let reading = AudioHeadroom.reading(of: mix(musicGain: 1), peaks: peaks)
+        #expect(reading.holds.count == 1)
+        // Before and after the whoosh, with room for the glide, the music plays as mixed.
+        #expect(held[0].gain(atMS: 5000) == 1)
+        #expect(held[0].gain(atMS: 19_100) == 1)
+        #expect(held[0].gain(atMS: 21_300) == 1)
+        #expect(held[0].gain(atMS: 28_000) == 1)
+        // Under it, everything is brought to the top together.
+        #expect(abs(AudioHeadroom.level(of: held, peaks: peaks, atMS: 20_000) - 1) < 1e-6)
+        // Turned up a little (still under the top alone), the music is louder
+        // away from the whoosh: the fader does something.
+        let louder = AudioHeadroom.limited(mix(musicGain: 1.15), peaks: peaks)
+        #expect(AudioHeadroom.level(of: louder, peaks: peaks, atMS: 5000)
+                > AudioHeadroom.level(of: held, peaks: peaks, atMS: 5000) + 0.1)
+        #expect(!AudioHeadroom.reading(of: louder, peaks: peaks).isOver)
+    }
+
+    @Test("The hold glides down before the loud part and back up after it, with no step")
+    func theHoldGlides() {
+        let a = SoundRef(durationMS: 10_000)
+        let b = SoundRef(durationMS: 1000)
+        let peaks = [a.id: Self.full(), b.id: Self.full()]
+        let held = AudioHeadroom.limited(
+            [Self.segment(a, startMS: 0, lengthMS: 10_000, gain: 0.8),
+             Self.segment(b, startMS: 5000, lengthMS: 1000, gain: 0.8)], peaks: peaks)
+        let music = held[0]
+        // Never a jump between neighbouring ramps.
+        for (one, next) in zip(music.ramps, music.ramps.dropFirst()) {
+            #expect(one.toMS == next.fromMS)
+            #expect(abs(one.toGain - next.fromGain) < 1e-9)
+        }
+        // It starts down a little ahead, and climbs back over a few tenths.
+        let before = music.gain(atMS: 4990)
+        let after = music.gain(atMS: 6050)
+        #expect(before < 0.8 && before > 0.4)
+        #expect(after < 0.8 && after > 0.4)
+        #expect(music.gain(atMS: 4900) == 0.8)
+        #expect(music.gain(atMS: 6400) == 0.8)
+        #expect(abs(AudioHeadroom.level(of: held, peaks: peaks, atMS: 5500) - 1) < 1e-6)
+    }
+
+    @Test("A hit over the music is held at its crack and lets the music back up as its tail dies away")
+    func aHitIsHeldOnlyAtItsCrack() {
+        let music = SoundRef(durationMS: 10_000)
+        let hit = SoundRef(durationMS: 3000)
+        // A hit that cracks at full scale and dies away over a second.
+        let tail = Waveform(peaks: (0..<150).map { Float(max(0, 1 - Double($0) / 50)) })
+        let peaks = [music.id: Self.flat(0.9), hit.id: tail]
+        let held = AudioHeadroom.limited(
+            [Self.segment(music, startMS: 0, lengthMS: 10_000),
+             Self.segment(hit, startMS: 5000, lengthMS: 3000)], peaks: peaks)
+        let crack = held[0].gain(atMS: 5000)
+        let half = held[0].gain(atMS: 5500)
+        #expect(crack < 0.6)
+        // Half a second on, the tail needs far less: the music is most of the way back.
+        #expect(half > crack * 1.3)
+        #expect(abs(half - 1 / 1.4) < 0.03)
+        #expect(held[0].gain(atMS: 6500) == 1)
+        // ...and nowhere past the top.
+        for ms in stride(from: 4800, to: 6600, by: 20) {
+            #expect(AudioHeadroom.level(of: held, peaks: peaks, atMS: ms) <= AudioHeadroom.ceiling + 1e-6)
+        }
+    }
+
+    @Test("A mix already over at its very first moment is held from that moment")
+    func overFromTheStart() {
+        let a = SoundRef(durationMS: 2000)
+        let b = SoundRef(durationMS: 2000)
+        let peaks = [a.id: Self.full(), b.id: Self.full()]
+        let held = AudioHeadroom.limited([Self.segment(a, startMS: 0, lengthMS: 2000),
+                                          Self.segment(b, startMS: 0, lengthMS: 2000)], peaks: peaks)
+        #expect(abs(AudioHeadroom.level(of: held, peaks: peaks, atMS: 0) - 1) < 1e-6)
+        #expect(!AudioHeadroom.reading(of: held, peaks: peaks).isOver)
     }
 
     @Test("A shape is trimmed all the way along rather than flattened")
@@ -212,10 +302,15 @@ struct AudioHeadroomTests {
                     AudioGainRamp(fromMS: 2000, toMS: 4000, fromGain: 2, toGain: 2)])
         let held = AudioHeadroom.limited([segment], peaks: [sound.id: Self.full()])
         let ramps = try! #require(held.first).ramps
-        #expect(ramps.count == 2)
-        #expect(ramps[0].fromGain == 0)
-        #expect(ramps[0].toGain < 2)
-        #expect(abs(ramps[0].toGain - ramps[1].fromGain) < 0.0001)
+        // The fade still starts from silence, runs on with no step anywhere,
+        // and is held down only where it climbs past the top.
+        #expect(ramps.first?.fromGain == 0)
+        #expect(ramps.first?.fromMS == 0 && ramps.last?.toMS == 4000)
+        for (one, next) in zip(ramps, ramps.dropFirst()) {
+            #expect(abs(one.toGain - next.fromGain) < 0.0001)
+        }
+        #expect(abs(held[0].gain(atMS: 500) - 0.5) < 1e-9)
+        #expect(ramps.allSatisfy { $0.fromGain <= 1 + 1e-9 && $0.toGain <= 1 + 1e-9 })
     }
 
     // MARK: - Saying it

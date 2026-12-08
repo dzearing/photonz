@@ -44,7 +44,9 @@ public struct AudioHeadroomReader: Sendable {
         }
         var assumed: Set<UUID> = []
         for segment in mix where segment.lengthMS > 0 && shape(of: segment) == nil { assumed.insert(segment.sound.id) }
-        reading = AudioHeadroom(peak: loudest, atMS: loudestBucket * Waveform.bucketMS, assumedFiles: assumed.count)
+        let holds = sums.withUnsafeBufferPointer { AudioHeadroomHold.holds(sums: $0, ceiling: AudioHeadroom.ceiling) }
+        reading = AudioHeadroom(peak: loudest, atMS: loudestBucket * Waveform.bucketMS,
+                                assumedFiles: assumed.count, holds: holds)
         return reading
     }
 

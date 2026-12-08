@@ -422,13 +422,21 @@ AudioHeadroom.limited(mix, peaks:)       -> the same plan, held under the ceilin
 
 ### Holding it down
 
-`limited` multiplies every level by one number, so the balance between the
-layers and the shape of every fade survive: it is the whole mix brought down,
-not a limiter chewing at whichever layer happened to be loudest. A mix that
-already fits is handed back untouched — nothing is ever quietly turned down —
-and trimming an already-trimmed mix changes nothing, which is what lets it be
-applied wherever the plan is read without anybody tracking whether it was
-applied already.
+`limited` brings the mix down only where it is over. Each stretch whose
+summed peaks pass the ceiling (`AudioHeadroomHold`) has everything playing in
+it multiplied by one number, so the balance between the sounds at that moment
+survives; the level glides down over 40 ms before it and back up over 300 ms
+after, and stretches closer than a glide down and back up are held as one, so
+nothing clicks or pumps. Everywhere else the mix plays exactly as mixed. A mix
+that already fits is handed back untouched, and holding an already-held mix
+down changes nothing, which is what lets it be applied wherever the plan is
+read without anybody tracking whether it was applied already.
+
+Until 2026-12-08 it multiplied the WHOLE mix by its worst moment's number. A
+1.7 s transition whoosh over a reel's music then held the music 3 dB down for
+all thirty seconds, and turning the music up did nothing anybody could hear,
+because the trim grew with it (reels read -18 LUFS whatever the fader said,
+and agents spent ten calls chasing it).
 
 `EditorState.audioMix` hands over the held-down plan, so the player, the scrub
 and the export are all given a mix that cannot clip, and §2's promise stays

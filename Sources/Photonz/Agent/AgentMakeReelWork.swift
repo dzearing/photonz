@@ -86,14 +86,17 @@ enum AgentMakeReelWork {
                     // The card lands on the hit as it is HEARD near where it
                     // was planned: the preset's answered peak is rounded to a
                     // bar, and its audible hit sat 120 ms before the card in
-                    // every watch (2026-12-08).
+                    // every watch (2026-12-08). Up to a beat away: on the
+                    // electronic preset the hit is heard 0.5 s after its
+                    // answered peak, and every agent then laid a hit of its
+                    // own on the card and spent calls making it lift.
                     var peakMS = plan.endAtMS
                     let at = Double(peakMS) / 1000
                     if let heard = try? await run("watch_video", [
                         "document": .string(pinned), "pictures": .bool(false), "revealSeconds": .number(at),
                         "fromSeconds": .number(max(0, at - 2)),
                         "toSeconds": .number(min(Double(plan.totalMS) / 1000, at + 2)),
-                    ]), let hit = heard["sound"]?["reveal"]?["nearestHitSeconds"]?.doubleValue, abs(hit - at) <= 0.3 {
+                    ]), let hit = heard["sound"]?["reveal"]?["nearestHitSeconds"]?.doubleValue, abs(hit - at) <= 0.6 {
                         peakMS = Int((hit * 1000).rounded())
                     }
                     plan = plan.endingOn(peakMS: peakMS)

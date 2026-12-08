@@ -194,10 +194,11 @@ struct AudioMixdownTests {
         let alone = Self.loudness(out.wave, fromMS: 400, toMS: 1600)
         let together = Self.loudness(out.wave, fromMS: 4400, toMS: 5600)
         #expect(alone > 0.2)
-        // Three really is three times one. Clipped, it would be barely louder
-        // than one, because everything past the top is sheared off flat — which
-        // is exactly what this number caught before the mix was held down.
-        #expect(together > alone * 2.5)
+        // Alone it plays as mixed (the tone is written at 0.8); only where the
+        // three add up past the top is the mix held down, to the top and not
+        // past it. Clipped, the three would read as flat-topped noise.
+        #expect(alone > 0.7)
+        #expect(together > alone)
         // ...and nothing came out louder than a file can carry.
         #expect(together <= 1)
         #expect(out.wave.peaks.allSatisfy { $0 <= 1 })

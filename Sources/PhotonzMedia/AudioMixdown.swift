@@ -57,7 +57,7 @@ public enum AudioMixdown {
         var shapes: [UUID: Waveform]
         if let peaks { shapes = peaks } else { shapes = await Self.shapes(of: plan, urls: urls) }
         let headroom = AudioHeadroom.reading(of: plan, peaks: shapes)
-        let mix = AudioHeadroom.limited(plan, by: headroom.trim)
+        let mix = AudioHeadroom.limited(plan, by: headroom)
         let composition = AVMutableComposition()
         var tracks: [AVMutableCompositionTrack] = []
         /// Where each track has been filled up to, so a segment can be dealt

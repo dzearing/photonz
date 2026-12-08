@@ -612,7 +612,7 @@ extension EditorState {
     /// handed are both the held-down one, which keeps the promise this whole
     /// module is built on — what you hear is what exports — true of the
     /// holding down as well as of everything else.
-    var audioMix: [AudioMixSegment] { AudioHeadroom.limited(audioPlan, by: audioHeadroom.trim) }
+    var audioMix: [AudioMixSegment] { AudioHeadroom.limited(audioPlan, by: audioHeadroom) }
 
     /// The shape of every sound in the document, as far as the app has read
     /// them. Missing ones are counted at full scale, which is the safe guess.
