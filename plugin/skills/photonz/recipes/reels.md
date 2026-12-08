@@ -323,7 +323,8 @@ for these, each a technique that works on any footage:
    dusty air: the set becomes a wall, every piece stands in front of it by its
    depth and casts a real shadow shaped like it, the beam shows in the haze and
    each piece leaves a gap in it; `dust` 0.2 to 0.4 sets the motes, `shaftLength`
-   how far the beam reaches. `global` is the painted light again.
+   how far the beam reaches; the camera's moves, focus (the wall is depth 0)
+   and smear all work under it. `global` is the painted light again.
    The light keys like the camera: `set_light` `seconds` 0 `angle` 150, then
    `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps
    (`ease` as the camera's).

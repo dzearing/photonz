@@ -117,12 +117,34 @@ extension DocumentRenderer {
             pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0))
         }
 
+        // Seen through the document's own camera: a pan, push, zoom, roll,
+        // tip or swing moves the lit room on screen as it moves an unlit
+        // canvas (`LitStage.camera(seenAs:)`).
         let scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
-                                   seconds: Double(light.clockMS) / 1000)
-        guard let frame = RealLightMemo.shared.trace(scene, size: size, finished: finished, pictures: pictures,
-                                                     meshes: meshes)
+                                   seconds: Double(light.clockMS) / 1000, view: document.camera)
+        let focus = document.camera?.focus.flatMap { $0.amount > 0 ? $0 : nil }
+        // The trace is kept while only the focus changes, so pulling focus
+        // on a still softens the same frame again instead of tracing it.
+        var unfocused = document
+        unfocused.camera?.focus = nil
+        unfocused.camera?.frameSmear = nil
+        let traceKey = RealLightKey(document: unfocused, scale: contentScale, finished: finished)
+        let kept = keeps ? RealLightMemo.shared.traced(for: traceKey) : nil
+        guard let frame = kept.flatMap({ focus == nil || $0.depth != nil ? $0 : nil })
+                ?? RealLightMemo.shared.trace(scene, size: size, finished: finished, pictures: pictures,
+                                              meshes: meshes, depths: focus != nil)
         else { return nil }
-        let traced = CIImage(cgImage: frame)
+        if keeps { RealLightMemo.shared.keep(traced: frame, for: traceKey) }
+        var traced = CIImage(cgImage: frame.image)
+        // The camera's depth of field, by how far each pixel's point stands
+        // from the focus (`RealLightFocus`).
+        if let focus, let depth = frame.depth {
+            let w = frame.image.width, h = frame.image.height
+            let slices = RealLightFocus.slices(depth: depth, width: w, height: h, camera: scene.camera,
+                                               canvas: canvas, focus: focus,
+                                               pixelsPerPoint: Double(w) / Double(extent.width))
+            traced = RealLightFocus.focused(traced, slices: slices, width: w, height: h)
+        }
         let fitted = traced.transformed(by: CGAffineTransform(scaleX: extent.width / traced.extent.width,
                                                               y: extent.height / traced.extent.height))
         if keeps { RealLightMemo.shared.keep(fitted, for: key) }
@@ -191,6 +213,21 @@ final class RealLightMemo: @unchecked Sendable {
     private var transport: LightTransport?
     private var tried = false
     private var last: (key: RealLightKey, image: CIImage)?
+    /// The last frame as traced, before the lens: what a focus pull on a
+    /// still softens again.
+    private var lastTraced: (key: RealLightKey, frame: LightTransport.Frame)?
+
+    func traced(for key: RealLightKey) -> LightTransport.Frame? {
+        lock.lock()
+        defer { lock.unlock() }
+        return lastTraced?.key == key ? lastTraced?.frame : nil
+    }
+
+    func keep(traced frame: LightTransport.Frame, for key: RealLightKey) {
+        lock.lock()
+        defer { lock.unlock() }
+        lastTraced = (key, frame)
+    }
 
     /// A piece's picture as the stage draws it: what it is, on what canvas,
     /// at what magnification and traced at what size.
@@ -232,7 +269,7 @@ final class RealLightMemo: @unchecked Sendable {
     }
 
     func trace(_ scene: LitScene, size: CGSize, finished: Bool, pictures: [String: CGImage],
-               meshes: [String: LitMesh] = [:]) -> CGImage? {
+               meshes: [String: LitMesh] = [:], depths: Bool = false) -> LightTransport.Frame? {
         lock.lock()
         defer { lock.unlock() }
         if !tried {
@@ -240,7 +277,7 @@ final class RealLightMemo: @unchecked Sendable {
             transport = LightTransport()
         }
         return transport?.render(scene, size: size, quality: finished ? .export : .canvas,
-                                 pictures: pictures, meshes: meshes)?.image
+                                 pictures: pictures, meshes: meshes, depths: depths)
     }
 
     /// Which solid a mesh was read for: a model file, or a layer extruded
@@ -282,6 +319,7 @@ final class RealLightMemo: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         last = nil
+        lastTraced = nil
         pieces.removeAll()
         meshes.removeAll()
         meshOrder.removeAll()

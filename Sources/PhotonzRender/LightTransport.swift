@@ -48,6 +48,11 @@ public final class LightTransport {
         public var gpuMS: Double
         /// Wall time from asking to having the picture, in milliseconds.
         public var wallMS: Double
+        /// Where asked for (`render(..., depths: true)`): how far along the
+        /// camera's forward axis the first thing each pixel saw stands, in
+        /// metres, row by row from the top; far beyond the room where it saw
+        /// nothing. What depth of field is worked out from.
+        public var depth: [Float]?
     }
 
     private let device: MTLDevice
@@ -672,7 +677,8 @@ public final class LightTransport {
     /// Renders `scene` at `size` pixels. `pictures` are the images solids
     /// name for their front faces. Nil when the graphics chip cannot.
     public func render(_ scene: LitScene, size: CGSize, quality: Quality = .preview,
-                       pictures: [String: CGImage] = [:], meshes: [String: LitMesh] = [:]) -> Frame? {
+                       pictures: [String: CGImage] = [:], meshes: [String: LitMesh] = [:],
+                       depths: Bool = false) -> Frame? {
         let started = CFAbsoluteTimeGetCurrent()
         let W = max(Int(size.width.rounded()), 8), H = max(Int(size.height.rounded()), 8)
         let bounds = Self.bounds(of: scene)
@@ -1065,13 +1071,28 @@ public final class LightTransport {
         let (cg, cper) = groups(composePipe, W, H)
         enc2.dispatchThreadgroups(cg, threadsPerThreadgroup: cper)
         enc2.endEncoding()
+        // The first hit's depth, read back only where somebody asked.
+        var depthOut: MTLBuffer?
+        if depths, let readBack = device.makeBuffer(length: W * H * 4, options: .storageModeShared),
+           let blit = cb.makeBlitCommandEncoder() {
+            blit.copy(from: depth, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                      sourceSize: MTLSize(width: W, height: H, depth: 1), to: readBack, destinationOffset: 0,
+                      destinationBytesPerRow: W * 4, destinationBytesPerImage: W * H * 4)
+            blit.endEncoding()
+            depthOut = readBack
+        }
         cb.commit()
         cb.waitUntilCompleted()
         if cb.status == .error { return nil }
         gpuMS += (cb.gpuEndTime - cb.gpuStartTime) * 1000
 
         guard let image = Self.image(from: outTex, width: W, height: H) else { return nil }
-        return Frame(image: image, gpuMS: gpuMS, wallMS: (CFAbsoluteTimeGetCurrent() - started) * 1000)
+        let depthRead = depthOut.map { buffer in
+            Array(UnsafeBufferPointer(start: buffer.contents().bindMemory(to: Float.self, capacity: W * H),
+                                      count: W * H))
+        }
+        return Frame(image: image, gpuMS: gpuMS, wallMS: (CFAbsoluteTimeGetCurrent() - started) * 1000,
+                     depth: depthRead)
     }
 
     // MARK: The cutouts' atlas

@@ -24277,3 +24277,12 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Four treatments in `queue/reels/treatments/` (Photonz, Ghoztty, Ztabby, Zecho), each told with real light.
 - Depth of field is ignored under real light (measured) and motion blur takes the same skipped step: filed `depth-of-field-and-motion-blur-on-a-scene-lit-by`.
 - Next: the task waits on real light's look bar and that task, then shoots the treatments.
+
+## 2026-12-07 — the camera's focus, moves and motion blur under real light
+
+- Reproduced worse than filed: under a real light the lit frame ignored the document camera entirely (a 60 point pan changed nothing), so neither focus nor a whip could act on it.
+- The lit room is now seen through the document camera (`LitStage.camera(seenAs:)`, `LitCamera.roll`): pan, push, zoom and roll land the set exactly where the unlit canvas does; tip and swing orbit.
+- The tracer reads back its first-hit depth (`LightTransport.Frame.depth`); `RealLightFocus` softens the traced frame in half-octave slices, far to near, by `CameraFocus.blurRadius` (vDSP for the depth, Core Image masks). The trace is kept while only focus changes: a focus drag on a lit still is 23 ms at 1080p.
+- Under a real light a camera move's smear is the frame's (`SceneCamera.frameSmear`), applied once to the traced frame rather than baked into each piece.
+- Tests: `LitStageCameraTests`, `RealLightLensTests`, `RealLightLensExportTests` (a real MP4: wall 30.8 to 2.8, card 2.0 to 40.7), focus speed budgets in `LightTransportPerfTests`. Walk `real-light-focus-walk`. Reel on the Reels page; audit `queue/audits/2026-12-07-real-light-lens.json`.
+- Next: a piece's own motion blur under real light is still baked into its card; true per-piece velocity would need the tracer.

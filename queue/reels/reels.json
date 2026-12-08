@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-07-focus-rack-and-whip-under-a-real-spot-light.mp4",
+    "title": "Focus rack and whip under a real spot light",
+    "added": "2026-12-07T23:46:19.533Z",
+    "task": "depth-of-field-and-motion-blur-on-a-scene-lit-by",
+    "madeOn": "main after this task, export path (DocumentMovieWriter, every sample traced)",
+    "kind": "after",
+    "notes": "0.3 s wall and words sharp; 1.3 s the near dot sharp, wall soft; 2.3 s the card; 3.3 to 3.5 s a whip smears the lit frame sideways"
+  },
+  {
     "file": "2026-12-07-photonz-reel-make-reel-with-close-beats-and-dives.mp4",
     "title": "Photonz reel, make_reel with close beats and dives",
     "added": "2026-12-07T22:19:45.434Z",

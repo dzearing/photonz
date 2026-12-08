@@ -120,7 +120,9 @@ extension PhotonzDocument {
     func withMotionSmears(_ shown: [Layer], atMS moment: Int, cycleMS cycle: Int) -> [Layer] {
         // A camera moving fast smears everything it sees, by its own shutter
         // (`SceneCamera.shutterAngle`), read at the same whole milliseconds.
-        let camera = cameraSmear(atMS: moment, cycleMS: cycle)
+        // Under a real light the frame is traced whole, so the camera's smear
+        // is the frame's (`frameSmear`), never baked into a piece's picture.
+        let camera = light?.real == nil ? cameraSmear(atMS: moment, cycleMS: cycle) : nil
         return shown.map { drawn in
             guard drawn.isVisible, let authored = layer(id: drawn.id) else { return drawn }
             let own = authored.carriesMotionBlur ? authored.widestShutterMS(inheriting: nil) : 0
@@ -189,6 +191,27 @@ extension PhotonzDocument {
             abs(a.offset.x - b.offset.x) > Double(canvas.width) / 10
                 || abs(a.offset.y - b.offset.y) > Double(canvas.height) / 10
         }
+    }
+
+    /// Under a real light, where the camera's move carried the whole frame
+    /// while the shutter was open at `moment`: the canvas's corners seen
+    /// through the camera at each whole millisecond, as a piece flat on the
+    /// set would be. Nil where nothing is lit by a real light, the shutter is
+    /// shut, or the camera holds still.
+    func frameSmear(atMS moment: Int, cycleMS cycle: Int) -> MotionSmear? {
+        guard light?.real != nil, let camera = cameraSmear(atMS: moment, cycleMS: cycle) else { return nil }
+        let from = camera.fromMS
+        let to = Int((Double(moment) + camera.shutterMS / 2).rounded(.up))
+        guard to >= from else { return nil }
+        let box = [CGPoint.zero, CGPoint(x: canvasSize.width, y: 0),
+                   CGPoint(x: canvasSize.width, y: canvasSize.height), CGPoint(x: 0, y: canvasSize.height)]
+        let quads = (from...to).map { ms -> [CGPoint] in
+            let seen = camera.projection(atMS: ms)
+            let landed = box.compactMap { seen.project(Point3D($0)) }
+            return landed.count == 4 ? landed : box
+        }
+        return MotionSmear.across(quads: quads, clock: SmearClock(fromMS: from, moment: moment),
+                                  shutterMS: camera.shutterMS)
     }
 
     /// The camera's smear at `moment`, or nil where its shutter is shut or

@@ -87,13 +87,50 @@ public enum LitStage {
         LitCamera(position: Vec3(0, 0, eyeDistance()), target: .zero, fieldOfView: fieldOfView)
     }
 
+    /// The stage's camera seen as the document's camera `view` has it, so a
+    /// lit scene moves on screen as an unlit one does: on the set's plane a
+    /// pan, a push, a zoom and a roll land every point exactly where the
+    /// unlit canvas puts it (`Projection3D`). A pan slides the camera and
+    /// what it looks at across the wall; a push brings it nearer by the share
+    /// of the way to the canvas the document's own perspective says; a zoom
+    /// narrows its field of view; a tip or a swing goes round the point it
+    /// looks at. The pieces stand where they stand in the room, so the ones
+    /// lifted off the wall slide against it as the camera moves.
+    public static func camera(seenAs view: SceneCamera?, canvas: CGSize) -> LitCamera {
+        guard let view, !view.leavesTheCanvasAlone else { return camera() }
+        let unit = metresPerPoint(canvas)
+        func finite(_ v: Double, _ fallback: Double) -> Double { v.isFinite ? v : fallback }
+        let target = Vec3(finite(view.x, 0) * unit, -finite(view.y, 0) * unit, 0)
+        let eye = eyeDistance()
+        // The document's eye, in its points: where the canvas fills its view.
+        let perspective = min(max(view.perspective, 0), SceneCamera.widestPerspective) * .pi / 180
+        let documentEye = perspective > 1e-6 ? Double(canvas.height) / 2 / tan(perspective / 2) : .infinity
+        let pushed = documentEye.isFinite ? finite(view.depth, 0) / documentEye : 0
+        let distance = eye * max(1 - pushed, 0.02)
+        let tip = finite(view.tip, 0) * .pi / 180, swing = finite(view.swing, 0) * .pi / 180
+        let back = Vec3(distance * cos(tip) * sin(swing), distance * sin(tip), distance * cos(tip) * cos(swing))
+        let zoom = finite(view.zoom, 100) > 0 ? max(view.zoom, SceneCamera.narrowestZoom) / 100 : 1
+        let fov = 2 * atan(tan(fieldOfView * .pi / 360) / zoom) * 180 / .pi
+        let roll = finite(view.roll, 0)
+        return LitCamera(position: target + back, target: target, fieldOfView: fov, roll: roll == 0 ? nil : roll)
+    }
+
+    /// A height off the wall in the room, in metres, as a depth in the
+    /// document's own points toward the viewer: the wall, and a piece of no
+    /// depth of its own standing its standard way off it, are both at 0, as
+    /// they are in the document; a piece lifted further reads its own depth.
+    public static func documentDepth(ofSceneZ z: Double, canvas: CGSize) -> Double {
+        guard z.isFinite else { return 0 }
+        return max(z - standardLift * wallHeight, 0) / metresPerPoint(canvas)
+    }
+
     /// The scene for a document: its canvas, its light (rendered as
     /// `light.real`, a spot where that is nil), the set's picture by name
     /// (nil for a bare wall), the pieces in front of it bottom first, and the
     /// moment drawn.
     public static func scene(canvas: CGSize, light: SceneLight, setPicture: String?,
                              setColorHex: String = "#2A2724", pieces: [LitStagePiece],
-                             seconds: Double) -> LitScene {
+                             seconds: Double, view: SceneCamera? = nil) -> LitScene {
         let light = light.bounded
         let unit = metresPerPoint(canvas)
         let width = Double(max(canvas.width, 1)) * unit
@@ -134,7 +171,7 @@ public enum LitStage {
 
         let room = LitBounds(min: Vec3(-width * 0.75, -height * 0.75, -0.02),
                              max: Vec3(width * 0.75, height * 0.75, eye * 0.92))
-        return LitScene(camera: camera(), lights: [self.light(light, width: width, height: height)],
+        return LitScene(camera: camera(seenAs: view, canvas: canvas), lights: [self.light(light, width: width, height: height)],
                         solids: solids,
                         air: LitAir(density: light.haze * LitStage.hazeDensity, forwardScatter: 0.45, colorHex: "#FFFFFF",
                                     dust: light.dust, wisps: 0.35, room: room),

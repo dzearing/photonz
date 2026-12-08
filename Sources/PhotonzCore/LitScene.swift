@@ -81,11 +81,16 @@ public struct LitCamera: Hashable, Codable, Sendable {
     public var target: Vec3
     /// Degrees from the top of the frame to the bottom.
     public var fieldOfView: Double
+    /// How far it rolls about the way it looks, in degrees: positive turns
+    /// the picture clockwise on the screen, as `SceneCamera.roll` does. Nil
+    /// is level.
+    public var roll: Double?
 
-    public init(position: Vec3, target: Vec3, fieldOfView: Double = 40) {
+    public init(position: Vec3, target: Vec3, fieldOfView: Double = 40, roll: Double? = nil) {
         self.position = position
         self.target = target
         self.fieldOfView = fieldOfView
+        self.roll = roll
     }
 
     /// The camera's own axes: forward into the scene, right, and up.
@@ -94,7 +99,21 @@ public struct LitCamera: Hashable, Codable, Sendable {
         var right = forward.cross(Vec3(0, 1, 0)).normalized
         if right == .zero { right = Vec3(1, 0, 0) }
         let up = right.cross(forward)
-        return (forward, right, up)
+        guard let roll, roll != 0, roll.isFinite else { return (forward, right, up) }
+        // The camera turns the other way to the picture.
+        let a = roll * .pi / 180
+        return (forward, right * cos(a) + up * sin(a), up * cos(a) - right * sin(a))
+    }
+
+    /// The point in the scene seen at `pixel` (top-left origin, y down) that
+    /// lies `forwardDepth` along the camera's forward axis: what a depth read
+    /// off the tracer's first hit stands for.
+    public func point(atPixel pixel: CGPoint, forwardDepth: Double, in size: CGSize) -> Vec3 {
+        let (f, r, u) = basis
+        let aspect = Double(size.width / max(size.height, 1))
+        let nx = Double(pixel.x / max(size.width, 1)) * 2 - 1
+        let ny = 1 - Double(pixel.y / max(size.height, 1)) * 2
+        return position + (f + r * (nx * tanHalf * aspect) + u * (ny * tanHalf)) * forwardDepth
     }
 
     var tanHalf: Double { tan(min(max(fieldOfView, 1), 170) * .pi / 360) }

@@ -277,6 +277,7 @@ extension PhotonzDocument {
         // motions, which is what it measures.
         if hasMotionBlur || camera?.motions != nil {
             shown.layers = withMotionSmears(shown.layers, atMS: moment, cycleMS: cycle)
+            shown.camera?.frameSmear = frameSmear(atMS: moment, cycleMS: cycle)
         }
         // ...and a layer faded at either end of its bar is drawn as far up as
         // the fade is (`PictureFade.swift`). After the motions, so the fade

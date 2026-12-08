@@ -5,14 +5,14 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10.5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:47:09.425Z",
-  "updated": "2026-12-07T22:47:18.859Z",
+  "updated": "2026-12-07T23:59:22.673Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "Found by sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-07): every treatment in queue/reels/treatments/ needs a focus pull and motion blur, and both are required VFX in that task's acceptance.\n\nWhy: DocumentRenderer.render (Sources/PhotonzRender/DocumentRenderer.swift ~1578) returns the traced picture from realLightImage straight after LensGlow (bloom, halation) and never reaches compositeLayers, which is where CameraFocus blur (placedInSpace) and the per-layer motionSmear are applied. LightTransport itself has no aperture.\n\nRepro (2026-12-07): a throwaway test, DepthOfFieldRenderTests.Scene(rotationY: 30), camera.focus = CameraFocus(depth: 400, amount: 20), with and without document.turnLight(on:true)+setLightKind(.spot), DocumentRenderer(forStills: true), DepthOfFieldRenderTests.detail at (200,150). Run with PHOTONZ_TEST_ONE_RUN=1 Scripts/test.sh --filter ZZProbeRealLightLens, output:\n[probe] detail at the window's middle: no real light 147.00 -> 0.00 with focus (ratio 0.00); real light 28.31 -> 28.31 with focus (ratio 1.00)\nMotion blur was not measured: it is applied in the same skipped composite (motionSmear samples on layers), so it is expected to be missing too; measure it first.\n\nLikely shape: a post pass on the traced frame using a depth buffer from the tracer (thin-lens DOF as a gather blur by circle of confusion, and camera motion blur by accumulating shutter sub-frames on export or a velocity-buffer smear).",
+  "notes": "Found by sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-07): every treatment in queue/reels/treatments/ needs a focus pull and motion blur, and both are required VFX in that task's acceptance.\n\nWhy: DocumentRenderer.render (Sources/PhotonzRender/DocumentRenderer.swift ~1578) returns the traced picture from realLightImage straight after LensGlow (bloom, halation) and never reaches compositeLayers, which is where CameraFocus blur (placedInSpace) and the per-layer motionSmear are applied. LightTransport itself has no aperture.\n\nRepro (2026-12-07): a throwaway test, DepthOfFieldRenderTests.Scene(rotationY: 30), camera.focus = CameraFocus(depth: 400, amount: 20), with and without document.turnLight(on:true)+setLightKind(.spot), DocumentRenderer(forStills: true), DepthOfFieldRenderTests.detail at (200,150). Run with PHOTONZ_TEST_ONE_RUN=1 Scripts/test.sh --filter ZZProbeRealLightLens, output:\n[probe] detail at the window's middle: no real light 147.00 -> 0.00 with focus (ratio 0.00); real light 28.31 -> 28.31 with focus (ratio 1.00)\nMotion blur was not measured: it is applied in the same skipped composite (motionSmear samples on layers), so it is expected to be missing too; measure it first.\n\nLikely shape: a post pass on the traced frame using a depth buffer from the tracer (thin-lens DOF as a gather blur by circle of confusion, and camera motion blur by accumulating shutter sub-frames on export or a velocity-buffer smear).\n\nBuilt 2026-12-07: LitStage.camera(seenAs:) + LitCamera.roll (Core); LightTransport.render(depths:) returns Frame.depth; Sources/PhotonzRender/RealLightFocus.swift (slices + layered blur); DocumentRenderer+RealLight keeps the last trace (RealLightMemo.lastTraced) keyed by the document without focus/frameSmear; withMotionSmears skips the camera under a real light and DocumentTime sets shown.camera.frameSmear (PhotonzDocument.frameSmear in MotionSmear.swift); compositeImage's real branch smears the traced frame by it after LensGlow. Reel: PHOTONZ_LENS_REEL=<file.mp4> PHOTONZ_TEST_ONE_RUN=1 Scripts/test.sh --filter RealLightLensExportTests/reel.",
   "acceptance": [
     "Reproduce first: the turned checkerboard window of the depth-of-field render tests, under a real spot light with the camera focused 400 points away at amount 20, keeps the same detail as with no focus at all (28.31 both ways on 2026-12-07), while the same window with no real light drops from 147 to 0.",
     "Under a real light, depth of field softens each piece by its distance from the focus depth, measured: the far piece's detail with focus on is under half its detail with focus off, the piece at the focus depth keeps at least 90 per cent.",
@@ -32,7 +32,26 @@
     {
       "t": "2026-12-07T22:47:18.858Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-07T23:20:19.226Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-07T23:25:41.508Z",
+      "note": "Reproduced (ZZProbeRealLightLens, 480x270, checker wall + checker card at depth 300, spot): focus at 0 amount 20 changes nothing under real light (wall 42.1 -> 42.1, card 38.4 -> 38.4). Worse than filed: a camera pan of 60 points changes 0.0 of the lit frame (58.6 mean diff without real light), so the lit stage ignores the document camera entirely and a whip cannot smear because it does not move. Adversarial review: a Premiere/Resolve/C4D user expects the camera's move, focus and shutter to act on a lit scene exactly as on an unlit one; nothing in the panel changes. Plan: (1) the stage camera follows the document camera (pan, push, zoom as field of view, tip/swing orbit, roll), matched to the unlit projection on the set plane; (2) the tracer hands back its first-hit depth, and depth of field is a layered post pass by distance from the focus, far to near; (3) a camera move's smear under real light is worked out for the whole frame (not baked into each piece's picture) and applied to the traced frame. Chose a post pass over an aperture in the tracer because it reuses the unlit look's softness numbers exactly and costs no extra samples."
+    },
+    {
+      "t": "2026-12-07T23:40:52.782Z",
+      "note": "Built: stage camera follows the document camera (LitStage.camera(seenAs:), LitCamera.roll), tracer reads back first-hit depth (Frame.depth), RealLightFocus softens the traced frame in half-octave slices far to near (vDSP + Core Image masks), frameSmear on the drawn camera under real light smears the traced frame once. Measured (RealLightLensTests): focus on the card 150 pt out: card 39.1 of 39.1 kept, wall 2.6 of 32.7; on the wall: wall 32.7 kept, card 3.5; pull 0/75/150 moves the sharp plane monotonically; pan 60 moves the lit room 60 pt; whip at 4960 ms: columns 14.8 -> 1.1, rows 21.8 -> 22.5 (shutter 0 vs 180). Perf: focus pulled on a still 22.7 ms at 1080p (trace kept), traced again with focus 76.9 ms vs 70 without; existing real light budgets unchanged (preview 44.8, quick look 69.3)."
+    },
+    {
+      "t": "2026-12-07T23:59:22.672Z",
+      "note": "walks none -> real-light-focus-walk"
     }
   ],
-  "walks": []
+  "walks": [
+    "real-light-focus-walk"
+  ],
+  "started": "2026-12-07T23:20:19.225Z"
 }

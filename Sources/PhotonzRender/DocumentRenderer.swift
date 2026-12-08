@@ -1583,6 +1583,15 @@ public final class DocumentRenderer: @unchecked Sendable {
                 traced = LensGlow.glow(over: traced.cropped(to: extent), extent: extent,
                                        bloom: camera.bloom, halation: camera.halation)
             }
+            // A fast camera move smears the whole traced frame along the way
+            // it went while the shutter was open (`PhotonzDocument.frameSmear`),
+            // its edge held so the frame's own border is not smeared in.
+            if let smear = document.camera?.frameSmear {
+                let reach = ceil(smear.span) + 2
+                traced = MotionSmearFilter.smeared(
+                    traced.cropped(to: extent).clampedToExtent().cropped(to: extent.insetBy(dx: -reach, dy: -reach)),
+                    by: smear, canvasHeight: extent.height)
+            }
             return traced.cropped(to: extent)
         }
         let lighting = document.light.flatMap { light in

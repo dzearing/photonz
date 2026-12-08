@@ -192,6 +192,11 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     /// properties are the four camera ones (`MotionProperty.cameraProperties`),
     /// on the document's own clock.
     public var motions: [LayerMotion]?
+    /// On a drawn copy of a document under a real light only: where the
+    /// camera's move carried the whole frame while the shutter was open, so
+    /// the traced frame is smeared once rather than each piece's picture
+    /// before it is stood up in the room (`withMotionSmears`). Never written.
+    public var frameSmear: MotionSmear?
 
     /// Motion's default angle of view.
     public static let defaultPerspective: Double = 45
@@ -360,6 +365,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         moved.x *= scale
         moved.y *= scale
         moved.focus = focus?.magnified(by: scale)
+        moved.frameSmear = frameSmear?.magnified(by: CGFloat(scale))
         return moved
     }
 }

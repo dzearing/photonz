@@ -1,0 +1,39 @@
+{
+  "out": "/tmp/photonz-playtest/real-light-focus-walk",
+  "seed": "The camera's focus and moves on a scene lit by real light, at Next defaults with no flag changed (task depth-of-field-and-motion-blur-on-a-scene-lit-by). A dark set, two cards and a dot standing at three depths, and a headline, lit by a real Spot. With the camera focused on the far card (depth 0) the set and that card are sharp and the dot standing 160 points forward is soft. Focused on the dot, the dot is sharp and the set and back card go soft. A camera pan of 240 points moves the lit room to the left, its pool of light with it.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    { "do": "blank", "canvasWidth": 1920, "canvasHeight": 1080, "width": 1440, "height": 920 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#4A443D\", \"name\": \"Set\"}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 420, \"y\": 330, \"width\": 300, \"height\": 200}, \"fill\": \"#D8CDBB\", \"name\": \"Card A\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"cornerRadius\": 28}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 810, \"y\": 270, \"width\": 300, \"height\": 260}, \"fill\": \"#D8CDBB\", \"name\": \"Card B\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"cornerRadius\": 28, \"depth\": 80}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"ellipse\", \"frame\": {\"x\": 1240, \"y\": 300, \"width\": 230, \"height\": 230}, \"fill\": \"#E0703A\", \"name\": \"Dot\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"depth\": 160}" },
+    { "do": "agentTool", "tool": "add_text", "arguments": "{\"text\": \"Real light.\", \"x\": 600, \"y\": 700, \"fontSize\": 130, \"weight\": \"bold\", \"color\": \"#F4EFE6\", \"name\": \"Headline\"}" },
+    { "do": "agentTool", "tool": "set_light", "arguments": "{\"on\": true, \"kind\": \"spot\", \"angle\": 150, \"altitude\": 40}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "selectCanvas" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "describe", "stage": "1-lit", "note": "Lit by a real Spot, no focus: everything sharp" },
+    { "do": "snapshot", "name": "1-lit" },
+    { "do": "agentTool", "tool": "set_camera", "arguments": "{\"focus\": 0, \"blur\": 12}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "describe", "stage": "2-focus-back", "note": "Focus on the set's depth: the set, Card A and the headline are sharp; Card B (80 forward) is a little soft and the dot (160 forward) softer" },
+    { "do": "snapshot", "name": "2-focus-back" },
+    { "do": "agentTool", "tool": "set_camera", "arguments": "{\"focus\": 160}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "describe", "stage": "3-focus-dot", "note": "Focus pulled to the dot: the dot is sharp, the set, Card A and the headline are soft, the light's pool and the shadows soft with the set" },
+    { "do": "snapshot", "name": "3-focus-dot" },
+    { "do": "agentTool", "tool": "set_camera", "arguments": "{\"blur\": 0, \"x\": 240}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "describe", "stage": "4-panned", "note": "Focus off and the camera moved 240 points right: the lit room, its pool of light and every shadow, slides left on screen; the dot, standing forward, slides a little further than the set" },
+    { "do": "snapshot", "name": "4-panned" }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "feature": "The camera's focus, moves and motion blur on a scene lit by real light",
+  "epic": "video-sizzle",
+  "task": "depth-of-field-and-motion-blur-on-a-scene-lit-by",
+  "summary": "Under a real light (Light > Kind Spot, Bulb, Sun or Window) the camera now works as it does everywhere else: Focus and Blur soften the lit frame by how far each part stands from the focus, a pan, push, zoom, roll, tip or swing moves the lit room, and a whip smears the whole frame by the shutter. Before, a lit scene ignored the camera entirely.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured by RealLightLensTests and RealLightLensExportTests (a real MP4 written the way Export writes one) and by the walk real-light-focus-walk, which needs no flags. The reel was written through the export path at full quality.",
+  "switched": {},
+  "try": [
+    { "do": "File > New > Image. Add a rectangle that fills the canvas, a card, and a round shape; in the 3D section give the card Depth 80 and the round shape Depth 160." },
+    { "do": "Click an empty part of the canvas, switch Light on and set its Kind to Spot.", "shot": "2026-12-07-real-light-focus-walk-1-lit-sc.png" },
+    { "do": "In the Camera section set Blur level to 12 and leave Focus at 0: the set and anything without depth stay sharp, the card and the round shape soften by their depth.", "shot": "2026-12-07-real-light-focus-walk-2-focus-back-sc.png" },
+    { "do": "Set Focus to 160: the round shape is sharp and the set, its shadows and the headline melt.", "shot": "2026-12-07-real-light-focus-walk-3-focus-dot-sc.png" },
+    { "do": "Set Blur level to 0 and Camera X to 240: the whole lit room slides left, its pool of light and shadows with it.", "shot": "2026-12-07-real-light-focus-walk-4-panned-sc.png" },
+    { "do": "Watch the reel 'Focus rack and whip under a real spot light' on the Reels page: focus racks from the wall to the near dot to the card, then a whip smears the frame.", "shot": "2026-12-07-real-light-lens-sheet.png" }
+  ],
+  "evaluate": [
+    "Does a focus rack across the lit set read like a real lens, with the shadows on the wall going soft along with the wall?",
+    "Is the softness of a piece standing in front of a sharp wall convincing at its edge, or does it look cut out?",
+    "Does the whip in the reel feel like a fast camera move, or like a smudge laid over the picture?",
+    "When the camera pans past the end of the lit set, is the dark room beyond it what you expect to see?"
+  ],
+  "measured": [
+    "Focus on a card standing 150 points out, amount 20: the card keeps 39.1 of its 39.1 detail, the wall drops to 2.6 of 32.7; focused on the wall, the wall keeps 32.7 and the card drops to 3.5 (before: 38.4 either way).",
+    "In the exported MP4, focus keyed from the wall to the card: wall detail 30.8 to 2.8, card 2.0 to 40.7.",
+    "A 60 point pan moves the lit room 60 points (before: 0.0 change).",
+    "A whip at 4.96 s: vertical stripes 14.8 to 1.1 against shutter 0, horizontal stripes 21.8 to 22.5 (smeared along the move only).",
+    "Speed at 1080p: dragging Focus on a lit still 22.7 ms a frame (the trace is kept); a fresh trace with focus 76.9 ms against 70 without."
+  ],
+  "rough": [
+    "Panning past the end of the lit set shows the dark room beyond it, where an unlit scene shows the empty canvas; the reel's whip shows a black band for a few frames.",
+    "Pieces stand a little off the wall in the lit room, so under a pan they slide slightly further than the set (about 4 percent of the move): real parallax, but an unlit scene has none at depth 0.",
+    "Softness steps in half octaves, so a solid (a 3D model) that runs through many depths softens in bands rather than smoothly; flat cards are unaffected.",
+    "Very fast whips show faint copies along a sharp edge, the same as the unlit smear (it averages up to 64 copies).",
+    "A piece's own motion blur under a real light is still smeared into its picture before it is stood up; only the camera's smear is now taken on the whole frame."
+  ]
+}

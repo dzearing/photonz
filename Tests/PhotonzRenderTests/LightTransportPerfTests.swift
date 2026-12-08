@@ -116,4 +116,40 @@ struct LightTransportPerfTests {
         #expect(!failed)
         print(String(format: "[light] document with glass words, quick look 1080p: median %.1f ms", median))
     }
+    /// The same document with the camera's depth of field on, as the canvas
+    /// draws it while the focus is dragged: the trace is kept and only the
+    /// softening runs again (`RealLightFocus`), 23 ms median on 2026-12-07;
+    /// and while the light is dragged too, so the frame is traced again with
+    /// its depth read back every round, as each frame of a lit video is: 77 ms
+    /// against the same document's 70 with no focus.
+    @Test func aDocumentWithFocusStaysInsideItsBudget() throws {
+        var document = RealLightDocumentTests.layout(kind: .spot)
+        document.canvasSize = Self.hd
+        for index in document.layers.indices.dropFirst() {
+            document.layers[index].turn3D = LayerTurn3D(depth: Double(index) * 60)
+        }
+        document.camera = SceneCamera(focus: CameraFocus(depth: 60, amount: 8))
+        let renderer = DocumentRenderer()
+        let store = ImageStore()
+        _ = renderer.render(document, store: store)
+        var round = 0.0, failed = false
+        let median = MachineSpeed.checkInterleaved("Real light document, focus pulled, 1080p", baselineMS: 25,
+                                                   yardstick: .pixelPush, rounds: 7) {
+            round += 1
+            document.camera?.focus?.depth = 60 + round
+            if renderer.render(document, store: store) == nil { failed = true }
+        }
+        // And with the light moving too, so every frame is traced again with
+        // its depth, as a frame of a lit video under focus is.
+        let traced = MachineSpeed.checkInterleaved("Real light document with focus, traced, 1080p", baselineMS: 80,
+                                                   yardstick: .pixelPush, rounds: 7) {
+            round += 1
+            document.light?.angle = 140 + round
+            document.camera?.focus?.depth = 60 + round
+            if renderer.render(document, store: store) == nil { failed = true }
+        }
+        #expect(!failed)
+        print(String(format: "[light] document with focus, quick look 1080p: focus pulled %.1f ms, traced again %.1f ms",
+                     median, traced))
+    }
 }
