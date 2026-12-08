@@ -1229,7 +1229,24 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
             c += float3(0.65, 0.8, 1.0) * streak * 0.22 * k;
         }
     }
-    out.write(float4(toSRGB(aces(c)), 1), gid);
+    // A lens's corners fall off (cos^4 of the angle off its axis, eased in
+    // by how much the scene asks for).
+    float vig = as_type<float>(u.extra.z);
+    if (vig > 0) {
+        float2 off = (uv - 0.5) * float2(u.camF.w, 1) * 2 * u.camPos.w;
+        float c2 = 1 / (1 + dot(off, off));
+        c *= mix(1.0, c2 * c2, vig);
+    }
+    float3 sc = toSRGB(aces(c));
+    // A fine grain, strongest in the mid tones as film's is, fresh each frame.
+    float grain = as_type<float>(u.extra.w);
+    if (grain > 0) {
+        float l = dot(sc, float3(0.2126, 0.7152, 0.0722));
+        Rng g; g.s = pcg(gid.x * 7919u + gid.y * 104729u + u.quality.w * 2654435761u);
+        float n = rnd(g) + rnd(g) - 1;
+        sc = saturate(sc + n * grain * 0.06 * (0.35 + 2.6 * l * (1 - l)));
+    }
+    out.write(float4(sc, 1), gid);
 }
 """#
 

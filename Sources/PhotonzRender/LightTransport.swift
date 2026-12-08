@@ -882,7 +882,9 @@ public final class LightTransport {
             counts: SIMD4(UInt32(solids.count), UInt32(lights.count), UInt32(W), UInt32(H)),
             quality: SIMD4(UInt32(max(quality.samplesPerPass, 1)), UInt32(max(quality.airSteps, 1)),
                            UInt32(max(quality.bounces, 0)), UInt32(scene.seconds * 60) & 0xFFFF),
-            extra: SIMD4(UInt32(motes.count), 0, 0, 0),
+            // z, w: the lens's falloff and grain, as float bits.
+            extra: SIMD4(UInt32(motes.count), 0, Float(lens.bounded.vignette).bitPattern,
+                         Float(lens.bounded.grain).bitPattern),
             airLo: Self.v4(airBox.min), airHi: Self.v4(airBox.max))
 
         // Buffers (Metal will not bind an empty one).

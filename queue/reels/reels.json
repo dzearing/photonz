@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-08-real-light-sun-moving-across-a-furnished-room.mp4",
+    "title": "Real light: sun moving across a furnished room",
+    "added": "2026-12-08T18:08:03.742Z",
+    "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+    "madeOn": "main after 05a688fa1, light renderer test scene",
+    "kind": "after",
+    "notes": "Lattice shafts with dark air between them; the pool slides down the wall onto the table. Blind score 6 vs photographs 9-10."
+  },
+  {
     "file": "2026-12-08-music-endings-after-held-in-tune-or-stopped-with-the-room-ri.mp4",
     "title": "Music endings after: held in tune, or stopped with the room ringing",
     "added": "2026-12-08T15:46:52.729Z",

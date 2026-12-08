@@ -1,0 +1,26 @@
+{
+  "feature": "Real light: a furnished sunlit room for the look bar",
+  "epic": "video-sizzle",
+  "task": "real-light-a-scene-rendered-by-modelled-light-wi",
+  "summary": "The light renderer's look is now judged on a furnished room (plank floor, table, chair, books, a framed print, a laptop) instead of an empty box. Sun through a twelve-pane window cuts the haze into separate shafts with dark air between them. Blind judges now score it 6 out of 10, against 9 to 10 for real photographs.",
+  "setup": "Renderer test scene, not a document: nothing in Photonz Dev changed. Stills and the reel come from the light renderer's own test set, rendered at export quality. The blind ranking used fresh agents in two rounds of three, each shown six unlabelled, shuffled pictures (two real photographs of dusty sunlight among them), with the same prompt as earlier rounds.",
+  "switched": {},
+  "try": [
+    { "do": "Watch the reel 'Real light: sun moving across a furnished room' on the Reels page.", "shot": "2026-12-08-real-light-furnished-sun-sheet.png" },
+    { "do": "Look at the room as the blind judges saw it.", "shot": "2026-12-08-real-light-furnished-room.png" },
+    { "do": "Compare it with yesterday's empty sunlit room.", "shot": "2026-12-08-real-light-bare-room-before.png" }
+  ],
+  "evaluate": [
+    "Does the furnished room read as a real place with sun coming in?",
+    "Do the shafts in the air read as light through dust, or as stripes painted on?",
+    "Should the window panes blow out to white even if that means more haze in the shadows?"
+  ],
+  "rough": [
+    "The look bar is NOT met. Round 1: furnished room 5 to 6, empty room 3 to 4, old shafts 2, photographs 9 to 10. Round 2: furnished room with thick window bars 6, 6, 6 (pool on the wall) and 5 to 6 (pool on the floor), photographs 8 to 10. The task stays open.",
+    "All six judges asked for the same next things: window panes blown to white with glare where the beams start (they read pale blue, because a brighter sky also lights the haze into fog), smoother haze instead of brushed-looking streaks, and darker air in shade.",
+    "The furnished room is a renderer test set. A person cannot build it in a document yet: real light stands a document's pieces as cards in front of the back wall, not as furniture on a floor.",
+    "New lens settings (corners falling off, fine film grain) are only used by this test scene. Documents under real light look exactly as before.",
+    "Also in this slice: a GPU command buffer that the chip drops under load is now retried once, and an empty render says why. That was the intermittent red CI on the preview speed test.",
+    "No mock covers this surface."
+  ]
+}

@@ -589,11 +589,37 @@ public struct LitLens: Hashable, Codable, Sendable {
     public var flare: Double
     /// Brightness of the whole picture, in stops.
     public var exposure: Double
+    /// How far the corners fall off, as a real lens's do, 0 (none) to 1.
+    public var vignette: Double
+    /// A fine film grain over the finished picture, 0 (none) to 1.
+    public var grain: Double
 
-    public init(bloom: Double = 0.35, flare: Double = 0.5, exposure: Double = 0) {
+    public init(bloom: Double = 0.35, flare: Double = 0.5, exposure: Double = 0,
+                vignette: Double = 0, grain: Double = 0) {
         self.bloom = bloom
         self.flare = flare
         self.exposure = exposure
+        self.vignette = vignette
+        self.grain = grain
+    }
+
+    /// Falloff and grain held to 0...1.
+    public var bounded: LitLens {
+        var lens = self
+        lens.vignette = min(max(vignette, 0), 1)
+        lens.grain = min(max(grain, 0), 1)
+        return lens
+    }
+
+    private enum CodingKeys: String, CodingKey { case bloom, flare, exposure, vignette, grain }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        bloom = try c.decode(Double.self, forKey: .bloom)
+        flare = try c.decode(Double.self, forKey: .flare)
+        exposure = try c.decode(Double.self, forKey: .exposure)
+        vignette = try c.decodeIfPresent(Double.self, forKey: .vignette) ?? 0
+        grain = try c.decodeIfPresent(Double.self, forKey: .grain) ?? 0
     }
 }
 

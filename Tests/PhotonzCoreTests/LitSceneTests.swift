@@ -241,4 +241,23 @@ struct LitSceneTests {
         let back = try JSONDecoder().decode(LitScene.self, from: data)
         #expect(back == scene)
     }
+
+    // MARK: The lens
+
+    /// A camera's own marks, the corners falling off and a fine grain, are
+    /// off unless a scene asks; a lens written before they existed reads
+    /// back with both off.
+    @Test func aLensFallsOffAndGrainsOnlyWhenAsked() throws {
+        let plain = LitLens()
+        #expect(plain.vignette == 0 && plain.grain == 0)
+        let filmic = LitLens(bloom: 0.4, flare: 0.2, exposure: 0.3, vignette: 0.35, grain: 0.25)
+        let back = try JSONDecoder().decode(LitLens.self, from: JSONEncoder().encode(filmic))
+        #expect(back == filmic)
+        let old = Data(#"{"bloom":0.3,"flare":0.5,"exposure":1}"#.utf8)
+        let read = try JSONDecoder().decode(LitLens.self, from: old)
+        #expect(read == LitLens(bloom: 0.3, flare: 0.5, exposure: 1))
+        // Out of range is held to 0...1 where it is used.
+        #expect(LitLens(vignette: 3, grain: -1).bounded.vignette == 1)
+        #expect(LitLens(vignette: 3, grain: -1).bounded.grain == 0)
+    }
 }
