@@ -208,7 +208,7 @@ public enum DepthTransition {
                                            opacity: fadeIn(p, from: 0, to: 0.65))
             return [out, into]
         case .dissolve, .dipToBlack, .dipToWhite, .push, .wipe, .blurThrough,
-             .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slide:
+             .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slide, .matchCut:
             return []
         }
     }

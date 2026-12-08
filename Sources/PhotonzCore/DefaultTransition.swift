@@ -57,7 +57,10 @@ extension ClipCut {
                                     // ...and so does a motion blur nobody switched.
                                     motionBlur: transition.flatMap {
                                         $0.motionBlur == $0.kind.defaultMotionBlur ? nil : $0.motionBlur
-                                    })
+                                    },
+                                    // What a match cut carries is kept through
+                                    // a change of kind, so changing back finds it.
+                                    match: transition?.match)
         // ...and a sound: a whip pan nobody touched turned into a flash hits.
         if let transition, transition.sound != transition.kind.defaultSound { fitted.sound = transition.sound }
         return fitted

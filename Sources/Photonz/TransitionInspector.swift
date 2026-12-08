@@ -113,6 +113,9 @@ struct TransitionInspector: View {
                             if transition.kind.hasDirection {
                                 direction(transition.direction)
                             }
+                            if transition.kind.carriesAnElement {
+                                carries(inHand, current: transition.match)
+                            }
                             motionBlur(transition.motionBlur)
                             sound(transition.sound)
                             if transition.kind.needsOverlap, inHand.cut.drawnTransition != nil {
@@ -213,7 +216,7 @@ struct TransitionInspector: View {
     private func type(_ inHand: DocumentCut, current: ClipTransitionKind) -> some View {
         // The flat ones, then the ones that turn in depth, then the modern
         // set, then a hard cut.
-        let flat = ClipTransitionKind.allCases.filter { !$0.isInDepth && !$0.isModern }
+        let flat = ClipTransitionKind.allCases.filter { !$0.isInDepth && !$0.isModern && !$0.carriesAnElement }
         func pick(_ kinds: [ClipTransitionKind]) -> [VideoKit.Choice] {
             .picking(kinds, current: current, title: \.title, isEnabled: { inHand.cut.canAfford($0) }) { kind in
                 editorState.setTransition(kind, at: inHand.place)
@@ -223,6 +226,7 @@ struct TransitionInspector: View {
             label: "Type", value: current.title,
             choices: pick(flat) + [.divider] + pick(ClipTransitionKind.inDepth)
                 + [.divider] + pick(ClipTransitionKind.modern)
+                + [.divider] + pick(ClipTransitionKind.element)
                 + [.divider, .item("Hard Cut") { editorState.setTransition(nil, at: inHand.place) }])
         .playtestField("Type")
     }
@@ -239,6 +243,40 @@ struct TransitionInspector: View {
         .panelReadout(title(current))
         .playtestField("Direction")
         .panelHelp("Which way the outgoing shot leaves.")
+    }
+
+    /// **Carries**, for a match cut: what flies into the next shot. Every
+    /// layer the two shots share by name (Magic Move), or one of them. A
+    /// region an agent set is shown as one and kept until another is picked.
+    @ViewBuilder
+    private func carries(_ inHand: DocumentCut, current: TransitionMatch?) -> some View {
+        let names = editorState.document?.matchCutNames(at: inHand.place) ?? []
+        if names.isEmpty, current == nil {
+            // Two recordings share no layer names, so nothing is carried
+            // until a region is given: say so rather than offer a choice
+            // that changes nothing.
+            VideoKit.FieldRow(label: "Carries") {
+                VideoKit.ValueFace(value: "Nothing").panelReadout("Nothing")
+            }
+            .playtestField("Carries")
+            .panelHelp("Layers named alike, or a region.")
+        } else {
+            carriesChoice(names: names, current: current)
+        }
+    }
+
+    private func carriesChoice(names: [String], current: TransitionMatch?) -> some View {
+        var options: [TransitionMatch?] = [nil] + names.map { TransitionMatch(fromLayer: $0) }
+        if let current, !options.contains(current) { options.append(current) }
+        let title: (TransitionMatch?) -> String = { TransitionMatch.carriesTitle($0) }
+        return VideoKit.DropdownRow(
+            label: "Carries", value: title(current),
+            choices: .picking(options, current: current, title: title) {
+                editorState.setClipTransitionMatch($0)
+            })
+        .panelReadout(title(current))
+        .playtestField("Carries")
+        .panelHelp("What flies into its place in the next shot.")
     }
 
     /// **Motion blur**: what moves is smeared the way a camera films it.

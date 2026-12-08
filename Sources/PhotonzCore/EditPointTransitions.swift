@@ -94,7 +94,7 @@ extension PhotonzDocument {
         first.transitionIn = into.arrivalTransition.map {
             var read = ClipTransition(kind: $0.kind, lengthMS: $0.lengthMS, alignment: $0.alignment,
                                       holdMS: start - at, curve: $0.curve, direction: $0.direction,
-                                      motionBlur: $0.motionBlur)
+                                      motionBlur: $0.motionBlur, match: $0.match)
             read.sound = $0.sound
             return read
         }
@@ -170,7 +170,8 @@ extension PhotonzDocument {
         guard hold != existing.holdMS else { return nil }
         var held = ClipTransition(kind: existing.kind, lengthMS: existing.lengthMS,
                                   alignment: existing.alignment, holdMS: hold, curve: existing.curve,
-                                  direction: existing.direction, motionBlur: existing.motionBlur)
+                                  direction: existing.direction, motionBlur: existing.motionBlur,
+                                  match: existing.match)
         held.sound = existing.sound
         guard case let .join(clip, index) = place else {
             return setTransition(held, at: place) ? place : nil
@@ -234,6 +235,9 @@ extension PhotonzDocument {
         /// Inside a dip's hold, where neither clip is playing and all there is
         /// on screen is its colour.
         var isHolding = false
+        /// For a match cut, what it carries and how far through it is on
+        /// plain time.
+        var matching: MatchCutMoment?
     }
 
     /// Every edit point carrying a transition, in layer order: the clip
@@ -289,7 +293,8 @@ extension PhotonzDocument {
                 progress: ClipTransition.shownProgress(atMS: ms, cutAtMS: cut.atMS, drawn),
                 dipAmount: ClipTransition.shownDipAmount(atMS: ms, cutAtMS: cut.atMS, drawn),
                 borrowedSourceMS: source,
-                isHolding: ms >= cut.atMS && ms < cut.atMS + drawn.holdMS))
+                isHolding: ms >= cut.atMS && ms < cut.atMS + drawn.holdMS,
+                matching: drawn.matchingMoment(atMS: ms, cutAtMS: cut.atMS)))
         }
         return moments
     }
@@ -392,16 +397,16 @@ extension PhotonzDocument {
             // sits, so it is not a picture of the edit's own.
             let opens = shown.layers[..<index].contains { $0.id != moment.borrowed && $0.drawsAPicture }
                 ? nil : canvasSize
-            func pictures(at progress: Double) -> [Layer] {
+            func pictures(at progress: Double, _ matching: MatchCutMoment?) -> [Layer] {
                 Layer.transitionDrawn(transition.kind, progress: progress, outgoing: pair.0, incoming: pair.1,
-                                      direction: transition.direction, canvas: opens)
+                                      direction: transition.direction, canvas: opens, matching: matching)
             }
-            var drawn = pictures(at: moment.progress)
+            var drawn = pictures(at: moment.progress, moment.matching)
             if transition.motionBlur {
                 drawn = Layer.smearedTransition(drawn, atMS: ms, projection: projection,
                                                 kind: transition.kind) { other in
                     editPointMoments(atMS: other).first { $0.onScreen == moment.onScreen || $0.borrowed == moment.borrowed }
-                        .map { pictures(at: $0.progress) }
+                        .map { pictures(at: $0.progress, $0.matching) }
                 }
             }
             shown.layers.replaceSubrange(index...index, with: drawn)

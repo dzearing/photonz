@@ -1,5 +1,41 @@
 [
   {
+    "file": "2026-12-08-match-cut-between-two-of-the-app-s-own-title-pages.mp4",
+    "title": "Match cut between two of the app's own title pages",
+    "added": "2026-12-08T07:29:57.815Z",
+    "task": "match-cuts-and-morphs-one-shot-s-element-becomes",
+    "madeOn": "main 2026-12-07 (0.28.0), offscreen renderer",
+    "kind": "after",
+    "notes": "Keynote Section into Film Super, both inserted as Sequence > Insert Title Page does: the title and its line fly into their new places, the background cross-fades, and the new page does not replay its entrance. Second half a quarter speed."
+  },
+  {
+    "file": "2026-12-08-match-cut-between-two-title-pages-magic-move.mp4",
+    "title": "Match cut between two title pages (Magic Move)",
+    "added": "2026-12-08T06:57:22.779Z",
+    "task": "match-cuts-and-morphs-one-shot-s-element-becomes",
+    "madeOn": "main 2026-12-07 (0.28.0), offscreen renderer",
+    "kind": "sample",
+    "notes": "Same layer name on both pages: Photonz moves and grows into place; the old line fades out where it stands, the new one in. Second half a quarter speed."
+  },
+  {
+    "file": "2026-12-08-match-cut-after-the-tiles-lift-out-of-the-app-into-the-hero-.mp4",
+    "title": "Match cut, after: the tiles lift out of the app into the hero shot",
+    "added": "2026-12-08T06:57:22.715Z",
+    "task": "match-cuts-and-morphs-one-shot-s-element-becomes",
+    "madeOn": "main 2026-12-07 (0.28.0), offscreen renderer",
+    "kind": "after",
+    "notes": "Watch the tiles: they leave the panel, fly smeared and solid, and land as the hero while the rest dissolves softly. Second half is a quarter speed."
+  },
+  {
+    "file": "2026-12-08-match-cut-before-a-cross-dissolve-from-the-app-to-the-tiles.mp4",
+    "title": "Match cut, before: a cross dissolve from the app to the tiles",
+    "added": "2026-12-08T06:57:22.655Z",
+    "task": "match-cuts-and-morphs-one-shot-s-element-becomes",
+    "madeOn": "main 2026-12-07 (0.28.0), offscreen renderer",
+    "kind": "before",
+    "notes": "The same two shots on today's best whole-frame join: the panel's tiles and the hero ghost through each other, nothing travels."
+  },
+  {
     "file": "2026-12-08-photonz-reel-take-8-re-cut-with-the-modern-transitions-and-t.mp4",
     "title": "Photonz reel take 8, re-cut with the modern transitions and their sounds",
     "added": "2026-12-08T05:16:23.387Z",

@@ -1,0 +1,28 @@
+{
+  "id": "pick-what-a-match-cut-carries-by-drawing-a-box-o",
+  "title": "Pick what a match cut carries by drawing a box on each side of the cut",
+  "goal": "A match cut between two recordings carries nothing until an agent gives it two regions, so a person who picks Match cut sees only a soft dissolve. Let them draw a box round the thing on the frame before the cut and round where it lands on the frame after, the way they would mark a region anywhere else in the app.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 359.84375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-08T07:05:38.178Z",
+  "updated": "2026-12-08T07:05:38.181Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by match-cuts-and-morphs-one-shot-s-element-becomes (2026-12-08). Model: ClipTransition.match = TransitionMatch(from:to:) as shares of each shot box (MatchCutTransitions.swift); setter EditorState.setClipTransitionMatch; panel row TransitionInspector.carries reads Nothing when there are no names and no region. Today only set_transition from/to (agents) sets regions. The canvas has to show the frame either side of the cut while marking (the playhead just before / just after the cut).",
+  "acceptance": [
+    "With a match cut picked between two recordings, the panel offers a way to mark the region on the outgoing frame and then on the incoming frame, by dragging a box on the canvas",
+    "The Carries row then reads A region, and playing the cut shows the marked thing flying into place",
+    "Undo takes the marked regions back in one step",
+    "A walk at Next defaults marks both regions by pointer drags and photographs the cut half way"
+  ],
+  "log": [
+    {
+      "t": "2026-12-08T07:05:38.180Z",
+      "note": "created (manual)"
+    }
+  ]
+}

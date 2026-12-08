@@ -1,0 +1,56 @@
+{
+  "feature": "Match cut: one shot's element becomes the next shot",
+  "epic": "video-sizzle",
+  "task": "match-cuts-and-morphs-one-shot-s-element-becomes",
+  "summary": "A new transition, Match cut, carries one thing across a join: a part of the picture flies and grows into its place in the next shot, solid the whole way, while the rest of the frame dissolves softly. Between two title pages, layers with the same name move into place on their own (Magic Move); agents give two regions for recordings and screenshots.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Two clips meeting on V1, or two title pages one after the other. The walks are Scripts/playtest/match-cut-at-a-cut-walk.json (two recordings) and match-cut-between-title-pages-walk.json (two title pages laid by the agent tools, the Carries dropdown clicked with the pointer); the reels were drawn offscreen through the app's own renderer (MatchCutReelFrames, PHOTONZ_MATCH_CUT_REEL), from two real screenshots of the app and from two of the app's own title pages.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Drop a second clip so it meets the first on V1, click the join, and press Command T.",
+      "shot": "2026-12-08-match-cut-0-two-clips-meet-sc.png"
+    },
+    {
+      "do": "In the panel, set Type to Match cut (the last group of the list). Carries reads Nothing between two recordings and Motion blur is on.",
+      "shot": "2026-12-08-match-cut-1-half-way-sc.png"
+    },
+    {
+      "do": "Insert a Keynote Section title page and then a Film Super one in front of the recording (Sequence > Insert Title Page), and click the join between them."
+    },
+    {
+      "do": "Set Type to Match cut. Carries reads Same names; open it and pick Title to carry only the title.",
+      "shot": "2026-12-08-match-cut-carries-menu-sc.png"
+    },
+    {
+      "do": "Put the playhead just after the join (4.12 s): the title is in flight with its smear, the first page's background dissolving on its own.",
+      "shot": "2026-12-08-match-cut-title-flying-sc.png"
+    },
+    {
+      "do": "Set Carries back to Same names: the background travels too, so the ground stays put while the words fly.",
+      "shot": "2026-12-08-match-cut-every-shared-part-sc.png"
+    },
+    {
+      "do": "Play the join: the title and its line fly into their new places and the background cross-fades; the new page does not replay its entrance.",
+      "shot": "2026-12-08-match-cut-title-pages-sheet.png"
+    },
+    {
+      "do": "Watch the reels on the Reels page: before (a cross dissolve), after (the tiles lift out of the app into the hero shot), the two title pages, and the Magic Move sample.",
+      "shot": "2026-12-08-match-cut-after-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "In the after reel, does the tiles card read as one thing travelling from the panel to the hero, rather than as a zoom or a dissolve?",
+    "Is 0.6 s on a no-bounce spring the right feel, or should the element overshoot a touch the way some Apple morphs do?",
+    "Between two title pages, does the old line fading where it stands while the name flies feel like Keynote's Magic Move?",
+    "Is the light softening of the frame round the element right, or should the rest stay sharp?"
+  ],
+  "rough": [
+    "Judged against the reference board's morphs (Apple Intelligence films and Stripe Sessions openers, queue/audits/2026-11-28-sizzle-research.md and the modern transitions study): length and curve sit inside theirs (18 frames on a spring, theirs 12 to 20), the element stays solid and smeared while it flies. Not as close: theirs re-lay the interface live as it grows, while ours grows a picture, so a small region carried into a much larger one of another shape is a magnified crop until the hand-over; and Apple's glowing edge on the morphing card has no counterpart here.",
+    "Measured (MatchCutRenderTests): at the midpoint the element moves 0 of 255 between being drawn over black and over white (fully opaque) while the frame round it is half dissolved; a cross dissolve, the best join before this, shows the outgoing tiles at half strength there (128 of 255). The element's path only ever closes on where it lands, its biggest frame step 15.8 percent of the whole over 16 steps, and no frame of the whole picture is a hitch at 0.5, 0.6 or 0.7 s.",
+    "Real title pages animate their own words out at the end and in at the start, and their backgrounds fade in: under a match cut that left the title half gone before the move began and the carried background at nothing in its middle. While a match cut carries a part between two pages, that part now stands in its settled look from late in the outgoing page and until the incoming one would have settled (1.5 s at most from the join), so a part with a slow drift of its own stops drifting there.",
+    "A person cannot yet mark the regions between two recordings: Carries reads Nothing there and the cut plays as a soft dissolve; agents give them with set_transition from and to. Filed as pick-what-a-match-cut-carries-by-drawing-a-box-o.",
+    "make_reel accepts matchCut as a handover but gives it nothing to carry; filed as a-match-cut-handover-in-make-reel-carries-the-th, so a reel's two focus boxes become the regions.",
+    "No mock covers an element-level transition. The mock's Morph tile (video-transitions.html, scale and blend) is a whole-frame soft zoom, not this element kind; the panel's tile set, Morph included, was settled by the-panel-has-a-transitions-group-of-tiles-as-th, and this task leaves it as that task did. The Carries row is a panel row no mock draws.",
+    "The reels were drawn offscreen through the app's renderer, not filmed from the app's window; the walk's pictures are real captures of the probe at Next defaults."
+  ]
+}

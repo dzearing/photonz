@@ -51,7 +51,7 @@ extension ClipCut {
         var pasted = ClipTransition(kind: kind, lengthMS: placed.lengthMS, alignment: placed.alignment,
                                     holdMS: kind.needsOverlap ? 0 : (transition?.holdMS ?? 0),
                                     curve: copied.curve, direction: copied.direction,
-                                    motionBlur: copied.motionBlur)
+                                    motionBlur: copied.motionBlur, match: copied.match)
         pasted.sound = copied.sound
         return pasted
     }

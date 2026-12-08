@@ -347,3 +347,44 @@ unchanged).
 Not yet: a sound that lands with each (waits on
 `sound-effects-made-from-the-video-s-own-music-a`), and a mask reveal through a
 word.
+
+## The match cut (2026-12-08)
+
+Task `match-cuts-and-morphs-one-shot-s-element-becomes`; code in
+`Sources/PhotonzCore/MatchCutTransitions.swift`, measured bar in
+`Tests/PhotonzRenderTests/MatchCutRenderTests.swift`.
+
+The one transition that carries a THING rather than whole pictures: a button
+grows into the panel it opens, a card flies into its place in the next shot, a
+word on one title page slides and grows into the same word on the next. Listed
+on its own after the modern set (`ClipTransitionKind.element`).
+
+- **What it carries** is `ClipTransition.match` (`TransitionMatch`): two
+  regions, as shares of each shot's box, or a pair of layer names. Nil is
+  Magic Move: every layer name both shots hold exactly once. Kept through a
+  change of kind, paste, a hold and the edit-point read, so a match cut turned
+  into a dissolve and back still carries what it did.
+- **A region** is drawn through a window that travels from one region to the
+  other along the transition's curve, each side grown uniformly to COVER the
+  window (never stretched), the incoming side ADDED over the outgoing one
+  inside a card so the two always sum to the whole: solid at every frame. The
+  hand-over runs along the path while the box is near the size it left
+  (`handOver`), so neither side is seen blown up far past its own size. A soft
+  shadow lifts it while it flies.
+- **Layers by name** move and grow (`drawnLarger`, a real magnification, so
+  words stay crisp) from where they were to where they are; layers with no
+  partner fade where they stand, in the incoming shot's order (a matched
+  background stays behind the words that come and go).
+- **Two clocks.** The element travels on the curve (a critically damped
+  spring, `cubic-bezier(0.25, 0.25, 0.15, 1)`); the frame round it dissolves
+  on plain time, softened a little at its middle, so the dissolve is half way
+  at the midpoint whatever the curve does (`MatchCutMoment.time`).
+- Default 0.6 s (18 frames; the reference board's morphs, Apple Intelligence
+  and Stripe Sessions, take 12 to 20), motion blur on, no sound.
+- Agents: `set_transition` `from` / `to` (`{x, y, width, height}` shares) or
+  `fromLayer` / `toLayer`; `read_document`'s cuts say it back as `carries`.
+  The panel's Carries row offers Magic Move and each shared name, and reads
+  Nothing between two recordings.
+
+Not yet: a person picking a region on the canvas (filed), and finding the
+matching element automatically.

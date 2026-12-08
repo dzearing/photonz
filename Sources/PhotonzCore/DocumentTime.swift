@@ -279,6 +279,9 @@ extension PhotonzDocument {
             shown.layers = withMotionSmears(shown.layers, atMS: moment, cycleMS: cycle)
             shown.camera?.frameSmear = frameSmear(atMS: moment, cycleMS: cycle)
         }
+        // ...and the parts a match cut carries between two pages stand in
+        // their settled look while it carries them (`MatchCutTransitions.swift`).
+        shown.layers = withMatchCutPagesHeld(shown.layers, atMS: moment, cycleMS: cycle)
         // ...and a layer faded at either end of its bar is drawn as far up as
         // the fade is (`PictureFade.swift`). After the motions, so the fade
         // takes down whatever opacity its keys left it at.

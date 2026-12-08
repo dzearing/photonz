@@ -92,7 +92,8 @@ struct ModernTransitionTests {
 
     @Test("What moves is smeared by default, and what only lights or uncovers is not")
     func motionBlurByDefault() {
-        let moves: Set<ClipTransitionKind> = [.whipPan, .zoomThrough, .spin, .slide]
+        // ...and the match cut's element flying across (`MatchCutTransitionTests`).
+        let moves: Set<ClipTransitionKind> = [.whipPan, .zoomThrough, .spin, .slide, .matchCut]
         for kind in ClipTransitionKind.allCases {
             #expect(kind.defaultMotionBlur == moves.contains(kind), "\(kind)")
             #expect(ClipTransition(kind: kind).motionBlur == moves.contains(kind), "\(kind)")

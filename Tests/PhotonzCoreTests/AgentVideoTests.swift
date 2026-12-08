@@ -80,6 +80,18 @@ struct AgentVideoTests {
                 == .setTransition(document: nil, atMS: 4000, kind: .whipPan, lengthMS: nil, sound: .off))
         #expect(try Self.refusal("set_transition", #"{"seconds": 4, "kind": "whipPan", "sound": "kazoo"}"#) != nil)
         #expect(try Self.refusal("set_transition", #"{"seconds": 4, "kind": "none", "sound": "hit"}"#) != nil)
+        // A match cut: two regions, a layer by name, or nothing for Magic Move.
+        #expect(try Self.request("set_transition", #"{"seconds": 4, "kind": "matchCut", "from": {"x": 0.1, "y": 0.6, "width": 0.2, "height": 0.2}, "to": {"x": 0.4, "y": 0.1, "width": 0.5, "height": 0.6}}"#).get()
+                == .setTransition(document: nil, atMS: 4000, kind: .matchCut, lengthMS: nil,
+                                  match: TransitionMatch(from: CGRect(x: 0.1, y: 0.6, width: 0.2, height: 0.2),
+                                                         to: CGRect(x: 0.4, y: 0.1, width: 0.5, height: 0.6))))
+        #expect(try Self.request("set_transition", #"{"seconds": 4, "kind": "matchCut", "fromLayer": "Logo"}"#).get()
+                == .setTransition(document: nil, atMS: 4000, kind: .matchCut, lengthMS: nil,
+                                  match: TransitionMatch(fromLayer: "Logo")))
+        #expect(try Self.request("set_transition", #"{"seconds": 4, "kind": "matchCut"}"#).get()
+                == .setTransition(document: nil, atMS: 4000, kind: .matchCut, lengthMS: nil))
+        #expect(try Self.refusal("set_transition", #"{"seconds": 4, "kind": "dissolve", "fromLayer": "Logo"}"#) != nil)
+        #expect(try Self.refusal("set_transition", #"{"seconds": 4, "kind": "matchCut", "fromLayer": "Logo", "to": {"x": 0, "y": 0, "width": 1, "height": 1}}"#) != nil)
         let schema = try #require(AgentTools.tool(named: "set_transition")?.inputSchema)
         let kinds = schema["properties"]?["kind"]?["enum"]?.arrayValue?.compactMap(\.stringValue) ?? []
         #expect(Set(kinds) == Set(ClipTransitionKind.allCases.map(\.rawValue) + ["none"]))

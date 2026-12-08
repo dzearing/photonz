@@ -24312,3 +24312,13 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - `watch_video`'s blink is read from the frames (`VideoWatch.blink(frames:...)`): a frame out of the move and back, or one frame doing 0.8 of a hard cut's change (dips exempt). The old median ratio called every whip and flash a blink.
 - Measured: files land on their anchors within 20 ms; exports of one cut with each kind put the added sound within 50 ms of the cut; the Photonz reel take 8 re-cut through `set_transition` put each within -173 to +110 ms. Walk `transition-sounds-from-the-music-walk`; audit `queue/audits/2026-12-08-transition-sounds.json`; two reels on the Reels page.
 - Found and filed: a light sweep between big shots in a lit 3D scene sits still and then crosses most of the frame in one frame (`a-light-sweep-between-big-shots-in-a-3d-scene-cr`).
+
+## 2026-12-08 — the match cut: one thing carried into the next shot
+
+- New transition kind `matchCut` (Transition panel, last group of Type; Transition menu; VideoKit tile). It carries a region of the outgoing shot onto a region of the incoming one (`TransitionMatch.from`/`to`, 0..1), or layers by name; between two title pages or groups with same-named parts it Magic Moves every pair (`Carries` row: Same names, one name, or a region). Code: `PhotonzCore/MatchCutTransitions.swift`.
+- The element is a card of two pictures summed with plus-lighter, so it is fully opaque at every moment; it moves on the spring curve (cubic-bezier 0.25, 0.25, 0.15, 1; 600 ms) with motion blur and a lift shadow, its hand-over runs on the path, and the frame round it dissolves softly on raw time.
+- Plumbed through both cut paths (`ClipMoment.matching`, `EditPointMoment.matching`), smears, paste, change of kind and the four edit-point rebuild sites.
+- Real title pages ran their own exit and entrance keys at the join (title at 0.35 before the move, background at 0 mid-morph): `withMatchCutPagesHeld` in `drawn(atTimeMS:)` holds carried parts settled within 1.5 s of the join.
+- Agents: `set_transition` takes `from`/`to` regions or `fromLayer`/`toLayer`; `read_document` cuts say what a transition `carries`. Skill updated.
+- Measured (MatchCutRenderTests): element moves 0 of 255 between black and white grounds at the midpoint; path only closes on its landing, biggest step 15.8 percent. Reels: before, after, title pages, Magic Move sample. Walks `match-cut-at-a-cut-walk`, `match-cut-between-title-pages-walk`.
+- Filed: drawing a box to pick what is carried (`pick-what-a-match-cut-carries-by-drawing-a-box-o`), make_reel match-cut handovers (`a-match-cut-handover-in-make-reel-carries-the-th`).

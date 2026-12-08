@@ -1198,8 +1198,9 @@ struct EditorCommands: Commands {
             Divider()
             // The flat ones, the ones in depth and the modern set, each a
             // group of its own, the way the panel's Type lists them.
-            ForEach(Array([ClipTransitionKind.allCases.filter { !$0.isInDepth && !$0.isModern },
-                           ClipTransitionKind.inDepth, ClipTransitionKind.modern].enumerated()), id: \.offset) { group in
+            ForEach(Array([ClipTransitionKind.allCases.filter { !$0.isInDepth && !$0.isModern && !$0.carriesAnElement },
+                           ClipTransitionKind.inDepth, ClipTransitionKind.modern,
+                           ClipTransitionKind.element].enumerated()), id: \.offset) { group in
                 if group.offset > 0 { Divider() }
                 ForEach(group.element, id: \.self) { kind in
                     Button(kind.title) { editor?.run(.setTransition, ["kind": .string(kind.rawValue)]) }

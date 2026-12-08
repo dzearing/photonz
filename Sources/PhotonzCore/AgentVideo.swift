@@ -156,7 +156,7 @@ extension AgentTools {
             ], required: ["clip"])),
         AgentTool(
             name: "set_transition",
-            description: "Put a transition on a cut, as the transition picker does: the cut at seconds (read_document lists every cut with its time), the kind, how long, which way and whether it smears. A kind the cut cannot pay for is refused with the kinds it can take. whipPan to slide are the quick, energetic ones for a reel; flash needs no spare frames. One undo step.",
+            description: "Put a transition on a cut, as the transition picker does: the cut at seconds (read_document lists every cut with its time), the kind, how long, which way and whether it smears. A kind the cut cannot pay for is refused with the kinds it can take. whipPan to slide are the quick, energetic ones for a reel; flash needs no spare frames. matchCut carries one thing across. One undo step.",
             inputSchema: videoSchema([
                 "document": videoDocument,
                 "seconds": momentProperty("The cut's time from read_document's cuts."),
@@ -171,6 +171,12 @@ extension AgentTools {
                                   "description": "How long it takes. The kind's usual length when left out, shortened to what the cut can pay for."],
                 "sound": ["type": "string", "enum": .array((MusicEffectKind.allCases.map(\.rawValue) + ["none"]).map(AgentJSON.string)),
                           "description": "The sound that lands with it, cut from the video's own music and laid on a Sound Effects track that follows the cut. The kind's own when left out: whoosh for whipPan, zoomThrough, spin, lightSweep, slide and circleReveal, hit for flash, riser for lightLeak, none for the rest. Silent until the video has music."],
+                "from": matchRegion("For matchCut: where the element is in the outgoing shot (the frame before the cut), as shares of that shot from its top left, 0 to 1. It flies and grows into to while the rest of the frame dissolves softly. The same as to when left out."),
+                "to": matchRegion("For matchCut: where the element lands in the incoming shot, as shares of that shot from its top left, 0 to 1. The same as from when left out."),
+                "fromLayer": ["type": "string",
+                              "description": "For matchCut between title pages: the layer, by name, carried out of the outgoing page. Left out with from and to too, every name both pages share is carried."],
+                "toLayer": ["type": "string",
+                            "description": "For matchCut: the layer, by name, it becomes on the incoming page. fromLayer's name when left out."],
             ], required: ["seconds", "kind"])),
         AgentTool(
             name: "add_title",
@@ -320,10 +326,21 @@ extension AgentTools {
                 }
                 direction = way
             }
+            let from = AgentTools.region(args["from"]), to = AgentTools.region(args["to"])
+            if (args["from"] != nil && from == nil) || (args["to"] != nil && to == nil) {
+                return fail("from and to are each {x, y, width, height}, shares of the shot from 0 to 1.")
+            }
+            var match = TransitionMatch(from: from, to: to, fromLayer: args["fromLayer"]?.stringValue,
+                                        toLayer: args["toLayer"]?.stringValue)
+            if match.isRegion, match.fromLayer != nil || match.toLayer != nil {
+                return fail("say regions (from, to) or layers (fromLayer, toLayer), not both.")
+            }
+            if !match.isEmpty, kind != .matchCut { return fail("from, to, fromLayer and toLayer are for a matchCut.") }
+            if match.isEmpty { match = TransitionMatch() }
             return .success(.setTransition(document: document, atMS: milliseconds(args["seconds"]) ?? 0,
                                            kind: kind, lengthMS: milliseconds(args["lengthSeconds"]),
                                            direction: direction, motionBlur: args["motionBlur"]?.boolValue,
-                                           sound: sound))
+                                           sound: sound, match: match.isEmpty ? nil : match))
         case "add_title":
             let words = args["text"]?.stringValue ?? ""
             guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return fail("text is empty.") }
@@ -572,6 +589,18 @@ extension PhotonzDocument {
         if start != time.inMS { _ = moveLayerStart(id, toMS: start) }
         return nil
     }
+}
+
+/// A match cut's region, as set_transition takes it.
+private func matchRegion(_ description: String) -> AgentJSON {
+    ["type": "object",
+     "properties": ["x": ["type": "number", "minimum": 0, "maximum": 1],
+                    "y": ["type": "number", "minimum": 0, "maximum": 1],
+                    "width": ["type": "number", "minimum": 0, "maximum": 1],
+                    "height": ["type": "number", "minimum": 0, "maximum": 1]],
+     "required": ["x", "y", "width", "height"],
+     "additionalProperties": false,
+     "description": .string(description)]
 }
 
 /// What `set_transition`'s kind says about each kind: its word and what a

@@ -55,9 +55,10 @@ enum AgentVideoWork {
             return try trim(video(id), clip: clip, fromMS: from, toMS: to, ripple: ripple)
         case .moveClip(let id, let clip, let toMS, let track):
             return try moveClip(video(id), clip: clip, toMS: toMS, track: track)
-        case .setTransition(let id, let atMS, let kind, let lengthMS, let direction, let motionBlur, let sound):
+        case .setTransition(let id, let atMS, let kind, let lengthMS, let direction, let motionBlur, let sound,
+                            let match):
             return try setTransition(video(id), atMS: atMS, kind: kind, lengthMS: lengthMS,
-                                     direction: direction, motionBlur: motionBlur, sound: sound)
+                                     direction: direction, motionBlur: motionBlur, sound: sound, match: match)
         case .addTitle(let id, let title):
             return try addTitle(video(id), title)
         case .listTitles(let id):
@@ -462,11 +463,14 @@ enum AgentVideoWork {
         let direction: String?
         let motionBlur: Bool?
         let sound: String?
+        /// What a match cut carries, as read_document says it.
+        let carries: AgentDocumentRead.Carried?
     }
 
     private static func setTransition(_ editor: EditorState, atMS: Int, kind: ClipTransitionKind?,
                                       lengthMS: Int?, direction: TitleDirection? = nil,
-                                      motionBlur: Bool? = nil, sound: AgentTransitionSound? = nil) throws -> Answer {
+                                      motionBlur: Bool? = nil, sound: AgentTransitionSound? = nil,
+                                      match: TransitionMatch? = nil) throws -> Answer {
         guard Experiments.shared.transitionsAtACutEnabled else { throw Failure("This release has no transitions at a cut.") }
         guard let document = editor.document, let cut = document.agentCut(nearMS: atMS) else {
             let cuts = editor.document?.transitionCuts().map { seconds($0.atMS) } ?? []
@@ -490,11 +494,12 @@ enum AgentVideoWork {
             // Which way, whether it smears and what it sounds like: the
             // panel's Direction, Motion blur and Sound rows, in the same undo
             // step.
-            guard direction != nil || motionBlur != nil || sound != nil,
+            guard direction != nil || motionBlur != nil || sound != nil || match != nil,
                   let now = editor.document?.documentCut(at: cut.place), var shaped = now.cut.transition else { return }
             if let direction, shaped.kind.hasDirection { shaped.direction = direction }
             if let motionBlur { shaped.motionBlur = motionBlur }
             if let sound { shaped.sound = sound.kind }
+            if let match { shaped.match = match }
             if shaped != now.cut.transition { editor.perform { $0.setTransition(shaped, at: cut.place) } }
         }
         let landed = editor.document?.documentCut(at: cut.place)?.cut.transition
@@ -502,7 +507,8 @@ enum AgentVideoWork {
                                   lengthSeconds: landed.map { seconds($0.lengthMS) },
                                   direction: landed.flatMap { $0.kind.hasDirection ? $0.direction.rawValue : nil },
                                   motionBlur: landed.flatMap { $0.kind.needsOverlap ? $0.motionBlur : nil },
-                                  sound: Self.soundSaid(landed, in: editor)))
+                                  sound: Self.soundSaid(landed, in: editor),
+                                  carries: landed.flatMap(AgentDocumentRead.carried)))
     }
 
     /// The transition's sound as an agent reads it back: its kind, or, where

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 90,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:24.223Z",
-  "updated": "2026-12-07T14:21:14.438Z",
+  "updated": "2026-12-08T08:11:39.201Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #16; Apple Intelligence films and Stripe. transitions-that-feel-expensive-a-modern-set-wit covers whole-frame kinds; this is the element-level one.",
@@ -71,6 +71,63 @@
     {
       "t": "2026-12-07T14:21:14.437Z",
       "note": "seq 110 -> 90"
+    },
+    {
+      "t": "2026-12-08T06:12:33.828Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T07:48:34.577Z",
+      "note": "owns these walks: match-cut-at-a-cut-walk, match-cut-between-title-pages-walk"
+    },
+    {
+      "t": "2026-12-08T07:48:34.663Z",
+      "note": "Chose a 600 ms default over 700 because the reference board's morphs (Apple Intelligence, Stripe Sessions) run 12 to 20 frames; 18 sits in the middle."
+    },
+    {
+      "t": "2026-12-08T07:48:34.750Z",
+      "note": "Chose to run the hand-over of the element's two pictures on its path (0.1 to 0.55 of the move) over the raw clock, because on the clock the old picture was still showing at the landing in the reel sheet; the frame round it dissolves on raw time so the element leads the rest."
+    },
+    {
+      "t": "2026-12-08T07:48:34.836Z",
+      "note": "Chose no sound by default for the match cut over a whoosh, because a carried element reads as continuity rather than a hit; set_transition sound still adds one."
+    },
+    {
+      "t": "2026-12-08T07:48:34.923Z",
+      "note": "Chose a square-cornered element window over a rounded one, because the regions are free boxes on arbitrary footage and a guessed radius would cut corners off; left rough in the audit."
+    },
+    {
+      "t": "2026-12-08T07:48:35.008Z",
+      "note": "Chose to have Carries read Nothing between two recordings over offering Same names, because recordings have no named parts and Same names there played as a plain dissolve, which promised something it could not do. Drawing a box is filed as pick-what-a-match-cut-carries-by-drawing-a-box-o."
+    },
+    {
+      "t": "2026-12-08T07:48:35.092Z",
+      "note": "Found in the probe: real title pages run their own exit and entrance keys at the join, so the carried title was at 0.35 before the move and the carried background at 0 in the middle (a black flash). Fixed with withMatchCutPagesHeld in PhotonzDocument.drawn: carried parts stand in their settled look within 1.5 s of the join. Tested in 'A match cut between two real title pages'."
+    },
+    {
+      "t": "2026-12-08T07:48:35.178Z",
+      "note": "Found in review: the four edit-point rebuild sites (read, holdOnColour, clipboard paste, change of kind) dropped the new match field; all now carry it, with a test per path."
+    },
+    {
+      "t": "2026-12-08T07:48:35.262Z",
+      "note": "Left rough: no automatic finding of the element; square corners; no glow edge on the flying element; two different words overlap for a moment mid hand-over (Keynote does the same); a held page part with its own slow drift stops drifting near the join."
+    },
+    {
+      "t": "2026-12-08T07:48:35.347Z",
+      "note": "Looked at: before, after, magic-move and title-pages contact sheets (2026-12-08-match-cut-*-sheet.png) and the walk's captures (0-two-clips-meet-sc, 1-half-way-sc)."
+    },
+    {
+      "t": "2026-12-08T07:57:45.872Z",
+      "note": "Looked at the title-pages walk's captures: the Carries menu (Same names, Background, Title), the title in flight at 4.12 s with Carries Title and with Same names. A first try at 3.9 s caught nothing moving: the overlap sits after the cut, so the walk puts the playhead at 4.12 s with set_playhead (a ruler click puts the picked cut down)."
+    },
+    {
+      "t": "2026-12-08T08:11:39.200Z",
+      "note": "Test runs: one full run failed two things under load and both were green alone: the 12MP/10-layer video composite budget (83.1 ms with the whole suite running, 16.0 ms alone against 53; picking the moment, where the held-page step lives, 0.12 ms) and SmoothedCopyWriterTests (a temp file gone after 216 s; 7 tests in 2 s alone). The next full run passed: 18355 tests, exit 0."
     }
+  ],
+  "started": "2026-12-08T06:12:33.827Z",
+  "walks": [
+    "match-cut-at-a-cut-walk",
+    "match-cut-between-title-pages-walk"
   ]
 }

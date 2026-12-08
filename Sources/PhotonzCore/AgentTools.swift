@@ -96,7 +96,7 @@ public enum AgentRequest: Hashable, Sendable {
     /// Nil `kind` is a plain cut.
     case setTransition(document: String?, atMS: Int, kind: ClipTransitionKind?, lengthMS: Int?,
                        direction: TitleDirection? = nil, motionBlur: Bool? = nil,
-                       sound: AgentTransitionSound? = nil)
+                       sound: AgentTransitionSound? = nil, match: TransitionMatch? = nil)
     case addTitle(document: String?, title: AgentTitle)
     case listTitles(document: String?)
     case recommendedZooms(document: String?, clip: String?)

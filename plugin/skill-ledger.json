@@ -132,6 +132,9 @@
     ],
     "watch_video": [
       "toSeconds"
+    ],
+    "set_transition": [
+      "motionBlur"
     ]
   },
   "everyValueTaught": [

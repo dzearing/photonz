@@ -18,9 +18,8 @@ wants a film that carries one message to one audience. It is not screenshots
 with words, music and transitions; that is a slideshow, and a slideshow fails
 however polished each slide is. It is also not one shape refilled with new
 footage. Every reel is designed for what it has to say, to whom, and where, so
-two reels never come out the same. Do the understanding and the plan in
-writing, before any tool call. The tools are in "Making a reel", "A demo reel"
-and "Type that hits" below.
+two reels never come out the same. Plan in writing before any tool call; the
+tools are in the sections below.
 
 **First, understand what this film is for.** Look at everything you were given
 (`list_history`, the screenshots and recordings, the product's own site if they
@@ -100,18 +99,17 @@ cut is the right handover most of the time, with its reason ("the action
 carries on"). A designed handover is spent where the story turns, so that it
 means something; a film where every cut is a device is decoration.
 `set_transition`'s kinds (the table on the map) are for when the content gives
-one a reason, never a default on every cut: one call per cut, `seconds` the
-cut's own time from `read_document`'s `cuts`, `lengthSeconds` about 0.4,
-`direction` (`left`, `right`, `up`, `down`) the way the outgoing shot leaves,
-`motionBlur` false to keep it crisp, `sound` its effect cut from the music (quick
-kinds whoosh unless `none`). Turns in depth (`flip`, `cube`, `swing`,
-`doorway`, `revolve`, `pushInDepth`) read as a set changing; `dissolve`,
-`blurThrough`, `dipToBlack` and `dipToWhite` as calm; `push` and `wipe` as plain. A word card
-meant to hold across a transition keeps its strength with `set_layer`
-`keepThroughTransitions: true`. Left alone, reels fall into one order of
-devices (cut on the action, an early zoom through, a word that stays, a match
-at the reveal): read your handovers top to bottom and redesign any that came
-from habit rather than from the frames.
+one a reason, never a default on every cut: one call per cut, `seconds` from
+`read_document`'s `cuts`, `lengthSeconds` about 0.4, `direction` (`left`,
+`right`, `up`, `down`) the way the outgoing shot leaves. Turns in depth
+(`flip`, `cube`, `swing`, `doorway`, `revolve`, `pushInDepth`) read as a set
+changing; `matchCut` is the morph: one thing (a button, a card) flies and grows
+into its place in the next shot, solid, as the rest dissolves (`from`/`to` are
+shares of each shot; between title pages, layers named alike move into place).
+`dissolve`, `blurThrough`, `dipToBlack` and `dipToWhite` read as calm; `push`
+and `wipe` as plain. A word card meant to hold across a transition keeps its
+strength with `set_layer` `keepThroughTransitions: true`. Read your handovers
+top to bottom and redesign any that came from habit, not from the frames.
 
 **The look serves the message too.** Pieces in depth, lit, a glass pointer
 pressing and a moving camera are the look of a premium launch and say "new,

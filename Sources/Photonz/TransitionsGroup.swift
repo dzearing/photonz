@@ -48,6 +48,7 @@ struct TransitionsGroup: View {
         case .lightSweep: "a band of light"
         case .circleReveal: "opens in a circle"
         case .slide: "B slides over"
+        case .matchCut: "one thing carried over"
         }
     }
 

@@ -562,6 +562,41 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         /// The sound that lands with it (whoosh, hit, riser, tap), cut from
         /// the music; nil for none.
         public var sound: String?
+        /// What a match cut carries, in set_transition's words.
+        public var carries: Carried?
+    }
+
+    /// What a match cut carries: the two regions, or the two layers by name,
+    /// or `sameNames` for Magic Move over every name two pages share.
+    public struct Carried: Codable, Hashable, Sendable {
+        public var from: Region?
+        public var to: Region?
+        public var fromLayer: String?
+        public var toLayer: String?
+        public var sameNames: Bool?
+    }
+
+    public struct Region: Codable, Hashable, Sendable {
+        public var x: Double
+        public var y: Double
+        public var width: Double
+        public var height: Double
+
+        init(_ rect: CGRect) {
+            func round(_ v: CGFloat) -> Double { (Double(v) * 1000).rounded() / 1000 }
+            x = round(rect.minX)
+            y = round(rect.minY)
+            width = round(rect.width)
+            height = round(rect.height)
+        }
+    }
+
+    /// What `transition` carries, or nil for a kind that carries nothing.
+    public static func carried(_ transition: ClipTransition) -> Carried? {
+        guard transition.kind.carriesAnElement else { return nil }
+        guard let match = transition.match else { return Carried(sameNames: true) }
+        if let regions = match.regions { return Carried(from: Region(regions.from), to: Region(regions.to)) }
+        return Carried(fromLayer: match.names?.from, toLayer: match.names?.to)
     }
 
     public struct Cut: Codable, Hashable, Sendable {
@@ -677,7 +712,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
                     Transition(kind: $0.kind.rawValue, seconds: seconds($0.lengthMS),
                                direction: $0.kind.hasDirection ? $0.direction.rawValue : nil,
                                motionBlur: $0.kind.needsOverlap ? $0.motionBlur : nil,
-                               sound: $0.sound?.rawValue)
+                               sound: $0.sound?.rawValue, carries: Self.carried($0))
                 })
         }
         read.cuts = cuts.isEmpty ? nil : cuts

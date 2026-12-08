@@ -238,6 +238,17 @@ extension EditorState {
         documentMomentChanged()
     }
 
+    /// What the match cut on the cut in hand carries: a layer by name, or
+    /// nil for every name the two shots share (Magic Move).
+    func setClipTransitionMatch(_ match: TransitionMatch?) {
+        guard canWorkWithClipTransitions, let inHand = cutInHand,
+              var existing = inHand.cut.transition, existing.match != match else { return }
+        existing.match = match
+        pauseDocument()
+        perform { $0.setTransition(existing, at: inHand.place) }
+        documentMomentChanged()
+    }
+
     /// The sound the transition on the cut in hand carries, or none: cut
     /// from the music and laid with the move in the same step
     /// (`TransitionSoundBars.swift`).

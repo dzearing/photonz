@@ -82,6 +82,10 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
     /// The incoming shot slides over the outgoing one, which drifts back
     /// a third as far and darkens.
     case slide
+    /// One element of the outgoing shot (a region, or a layer by name) flies
+    /// and grows into its place in the incoming one while the rest of the
+    /// frame dissolves softly round it (`MatchCutTransitions.swift`).
+    case matchCut
 
     public var title: String {
         switch self {
@@ -105,6 +109,7 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
         case .lightSweep: "Light sweep"
         case .circleReveal: "Circle reveal"
         case .slide: "Slide"
+        case .matchCut: "Match cut"
         }
     }
 
@@ -133,6 +138,7 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
         case .lightSweep: "Light sweeps the next shot in"
         case .circleReveal: "Opens in a growing circle"
         case .slide: "Slides over the last shot"
+        case .matchCut: "Carries one thing into the next shot"
         }
     }
 
@@ -149,7 +155,7 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
     /// without a smear strobes, which is the cheap look the set replaces.
     public var defaultMotionBlur: Bool {
         switch self {
-        case .whipPan, .zoomThrough, .spin, .slide: true
+        case .whipPan, .zoomThrough, .spin, .slide, .matchCut: true
         default: false
         }
     }
@@ -201,7 +207,7 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
         case .dipToBlack: "#000000"
         case .dipToWhite, .flash: "#FFFFFF"
         case .dissolve, .push, .wipe, .blurThrough, .flip, .cube, .swing, .doorway, .revolve, .pushInDepth,
-             .whipPan, .zoomThrough, .spin, .lightLeak, .lightSweep, .circleReveal, .slide: nil
+             .whipPan, .zoomThrough, .spin, .lightLeak, .lightSweep, .circleReveal, .slide, .matchCut: nil
         }
     }
 
@@ -224,6 +230,9 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
         case .flash: return 300
         case .lightLeak: return 600
         case .lightSweep, .circleReveal, .slide: return 500
+        // Eighteen frames: the morphs of the reference board (Apple
+        // Intelligence, Stripe Sessions) take 12 to 20.
+        case .matchCut: return 600
         default: break
         }
         if isInDepth { return 800 }
@@ -244,6 +253,10 @@ public enum ClipTransitionKind: String, CaseIterable, Hashable, Codable, Sendabl
         // one, which reads as a jump, then a long soft landing.
         case .circleReveal, .slide: .custom(x1: 0.35, y1: 0, x2: 0.1, y2: 1)
         case .lightLeak: .easeInOut
+        // A spring with no bounce (critically damped, the way SwiftUI's
+        // smooth spring settles): away fast, landing long and soft. Fitted to
+        // 1 - (1 + 7t)e^(-7t) within 2 percent.
+        case .matchCut: .custom(x1: 0.25, y1: 0.25, x2: 0.15, y2: 1)
         default: isInDepth ? .easeInOut : .linear
         }
     }
@@ -333,11 +346,16 @@ public struct ClipTransition: Hashable, Codable, Sendable {
     /// the video has no music there is nothing to cut one from, and it is
     /// silent whatever this says: never a synthesised stand-in.
     public var sound: MusicEffectKind?
+    /// What a match cut carries across (`TransitionMatch`): a region of each
+    /// shot, or layers by name. Nil is Magic Move over every name the two
+    /// shots share. Kept whatever the kind, so a match cut changed to a
+    /// dissolve and back still carries what it did.
+    public var match: TransitionMatch?
 
     public init(kind: ClipTransitionKind, lengthMS: Int? = nil,
                 alignment: ClipTransitionAlignment = .across, holdMS: Int = 0,
                 curve: EasingCurve? = nil, direction: TitleDirection = .left,
-                motionBlur: Bool? = nil) {
+                motionBlur: Bool? = nil, match: TransitionMatch? = nil) {
         self.kind = kind
         self.lengthMS = max(Self.shortestMS, lengthMS ?? kind.defaultLengthMS)
         self.alignment = alignment
@@ -346,10 +364,11 @@ public struct ClipTransition: Hashable, Codable, Sendable {
         self.direction = direction
         self.motionBlur = motionBlur ?? kind.defaultMotionBlur
         self.sound = kind.defaultSound
+        self.match = match.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     private enum CodingKeys: String, CodingKey {
-        case kind, lengthMS, alignment, holdMS, curve, direction, motionBlur, sound
+        case kind, lengthMS, alignment, holdMS, curve, direction, motionBlur, sound, match
     }
 
     /// What a sound turned off is written as.
@@ -368,7 +387,8 @@ public struct ClipTransition: Hashable, Codable, Sendable {
                   direction: try c.decodeIfPresent(TitleDirection.self, forKey: .direction) ?? .left,
                   // Missing is the kind's own default: off for every kind
                   // written before the modern set, so those read as they did.
-                  motionBlur: try c.decodeIfPresent(Bool.self, forKey: .motionBlur))
+                  motionBlur: try c.decodeIfPresent(Bool.self, forKey: .motionBlur),
+                  match: try c.decodeIfPresent(TransitionMatch.self, forKey: .match))
         // Missing is the kind's own; "off" is none; a word nobody knows is
         // the kind's own too, rather than a document that will not open.
         if let word = try c.decodeIfPresent(String.self, forKey: .sound) {
@@ -387,6 +407,7 @@ public struct ClipTransition: Hashable, Codable, Sendable {
         if direction != .left { try c.encode(direction, forKey: .direction) }
         if motionBlur != kind.defaultMotionBlur { try c.encode(motionBlur, forKey: .motionBlur) }
         if sound != kind.defaultSound { try c.encode(sound?.rawValue ?? Self.soundOff, forKey: .sound) }
+        try c.encodeIfPresent(match, forKey: .match)
     }
 
     /// Where it is drawn: where it was put for a kind that overlaps, across
@@ -694,12 +715,16 @@ public struct ClipMoment: Hashable, Sendable {
     public let direction: TitleDirection
     /// Whether what moves is smeared while the shutter is open.
     public let motionBlur: Bool
+    /// For a match cut, what it carries and how far through it is on plain
+    /// time (`MatchCutMoment`). Nil for every other kind.
+    public let matching: MatchCutMoment?
 
     public init(sourceMS: Int, incomingSourceMS: Int? = nil, incomingOpacity: Double = 0,
                 dipColorHex: String? = nil, dipOpacity: Double = 0,
                 kind: ClipTransitionKind? = nil, progress: Double = 0, direction: TitleDirection = .left,
-                motionBlur: Bool = false) {
+                motionBlur: Bool = false, matching: MatchCutMoment? = nil) {
         self.motionBlur = motionBlur
+        self.matching = matching
         self.sourceMS = sourceMS
         self.incomingSourceMS = incomingSourceMS
         self.incomingOpacity = incomingOpacity
@@ -804,7 +829,8 @@ extension ClipPieces {
             return ClipMoment(sourceMS: out, incomingSourceMS: into,
                               incomingOpacity: min(max(progress, 0), 1), kind: transition.kind,
                               progress: progress, direction: transition.direction,
-                              motionBlur: transition.motionBlur)
+                              motionBlur: transition.motionBlur,
+                              matching: transition.matchingMoment(atMS: moment, cutAtMS: cut.atMS))
         }
         // A dip spends nothing: each piece plays the frames it already had, and
         // the picture goes through a colour and comes back. All the way through
@@ -873,12 +899,12 @@ extension Layer {
                                                of: movie)
             let pictures = Layer.transitionDrawn(kind, progress: moment.progress,
                                                  outgoing: drawn, incoming: over, direction: moment.direction,
-                                                 canvas: canvas)
+                                                 canvas: canvas, matching: moment.matching)
             guard moment.motionBlur, let projection else { return pictures }
             return Layer.smearedTransition(pictures, atMS: ms, projection: projection, kind: kind) { other in
                 guard let then = clipMoment(atTimeMS: other), then.kind == kind else { return nil }
                 return Layer.transitionDrawn(kind, progress: then.progress, outgoing: drawn, incoming: over,
-                                             direction: moment.direction, canvas: canvas)
+                                             direction: moment.direction, canvas: canvas, matching: then.matching)
             }
         }
         guard let hex = moment.dipColorHex else { return [drawn] }
@@ -974,7 +1000,7 @@ extension Layer {
     /// of the edit's own is drawn under them.
     static func transitionDrawn(_ kind: ClipTransitionKind, progress p: Double,
                                 outgoing: Layer, incoming: Layer, direction: TitleDirection = .left,
-                                canvas: CGSize? = nil) -> [Layer] {
+                                canvas: CGSize? = nil, matching: MatchCutMoment? = nil) -> [Layer] {
         let p = min(max(p, 0), 1)
         // Two shots in the same box turned differently are one card turning
         // from the first's tilt to the second's, so nothing of the outgoing
@@ -1006,6 +1032,8 @@ extension Layer {
         case .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slide:
             return modernTransitionDrawn(kind, direction: direction, progress: p,
                                          outgoing: outgoing, incoming: incoming)
+        case .matchCut:
+            return matchCutDrawn(outgoing, into: incoming, progress: p, moment: matching)
         }
     }
 

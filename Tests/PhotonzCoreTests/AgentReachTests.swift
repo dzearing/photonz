@@ -498,6 +498,7 @@ struct AgentReachTests {
         TrackInspector.swift › Solo | command: solo_track
         TransitionInspector.swift › At the cut | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › body: CurveRow(current: transition.curve) | command: set_transition_curve
+        TransitionInspector.swift › Carries | set_transition.fromLayer
         TransitionInspector.swift › Direction | set_transition.direction
         TransitionInspector.swift › hold: VideoKit.DropdownRow(label: label) | notYet: where a transition sits on its cut, its direction, hold and motion blur
         TransitionInspector.swift › Length | set_transition.lengthSeconds

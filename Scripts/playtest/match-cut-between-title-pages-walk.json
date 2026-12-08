@@ -1,0 +1,131 @@
+{
+  "out": "/tmp/photonz-playtest/match-cut-between-title-pages-walk",
+  "seed": "At Next defaults with no switch touched: two title pages in two styles (Keynote Section, then Film Super) in front of the sample recording, laid by the agent tools the way Sequence > Insert Title Page lays them, and a match cut on the join between them. Clicking the join shows Type Match cut and Carries Same names; the Carries dropdown, opened by a pointer click, offers each part both pages share, and picking Title narrows the move to the title. Half way through the join the title is flying from where it stood on the first page to where it stands on the second.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_title",
+      "arguments": "{\"kind\": \"titlePage\", \"style\": \"Keynote Section\", \"text\": \"Timeline\", \"clip\": \"$layer(Tutorial Sample)\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_title",
+      "arguments": "{\"kind\": \"titlePage\", \"style\": \"Film Super\", \"text\": \"Record. Redline. Ship.\", \"clip\": \"$layer(Tutorial Sample)\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_transition",
+      "arguments": "{\"seconds\": 4, \"kind\": \"matchCut\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "press",
+      "control": "Transition Title Page to Title Page"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "menu": "Type",
+      "reads": "Match cut"
+    },
+    {
+      "do": "expect",
+      "menu": "Carries",
+      "reads": "Same names"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Carries",
+      "at": [
+        "centre"
+      ],
+      "shot": "1-carries-menu",
+      "choose": "Title"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Carries",
+      "reads": "Title"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 4.12}",
+      "comment": "In flight, about two fifths of the way along its path (the spring travels early): the overlap sits after the cut, 4.0 to 4.6 s. Not a ruler click, which puts the picked cut down and the panel with it."
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "2-flying",
+      "note": "MATCH CUT between two title pages, in the middle of its move just after the cut: the title has left its place on the first page and is flying, growing or shrinking, toward its place on the second while the rest of the pages cross"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-the-title-flying"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Carries",
+      "at": [
+        "centre"
+      ],
+      "choose": "Same names"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Carries",
+      "reads": "Same names"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-every-shared-part-flying"
+    }
+  ]
+}

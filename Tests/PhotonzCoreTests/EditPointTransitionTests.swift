@@ -48,10 +48,12 @@ struct EditPointTransitionTests {
                     "Flip", "Cube", "Swing", "Doorway", "Revolve", "Push in depth",
                     // The modern set (`ModernTransitionTests`).
                     "Whip pan", "Zoom through", "Spin", "Flash", "Light leak", "Light sweep", "Circle reveal",
-                    "Slide"])
+                    "Slide",
+                    // The match cut (`MatchCutTransitionTests`).
+                    "Match cut"])
         #expect(ClipTransitionKind.allCases.filter(\.needsOverlap)
                 == [.dissolve, .push, .wipe, .blurThrough] + ClipTransitionKind.inDepth
-                    + ClipTransitionKind.modern.filter { $0 != .flash })
+                    + ClipTransitionKind.modern.filter { $0 != .flash } + ClipTransitionKind.element)
         #expect(ClipTransitionKind.push.note == "needs overlap")
         // A dip needs nothing, so its tile says nothing: no "no overlap"
         // (`no-sentences-or-debug-readouts-anywhere-in-the-c`, 2026-09-25).

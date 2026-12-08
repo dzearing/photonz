@@ -350,7 +350,8 @@ extension Layer {
         func pictures(at moment: Int) -> [Layer] {
             let p = ClipTransition.shownProgress(atMS: moment, cutAtMS: cutAtMS, transition)
             return transitionDrawn(kind, progress: p, outgoing: outgoing, incoming: incoming,
-                                   direction: transition.direction, canvas: canvas)
+                                   direction: transition.direction, canvas: canvas,
+                                   matching: transition.matchingMoment(atMS: moment, cutAtMS: cutAtMS))
         }
         let drawn = pictures(at: ms)
         guard transition.motionBlur else { return drawn }

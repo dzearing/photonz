@@ -173,6 +173,7 @@ struct TransitionPicker: View {
         case .lightSweep: .lightSweep
         case .circleReveal: .circleReveal
         case .slide: .slideOver
+        case .matchCut: .matchCut
         }
     }
 }
@@ -241,6 +242,8 @@ struct TransitionTileFace: View {
         case .flash: 0.3
         case .whipPan, .zoomThrough, .spin: 0.35
         case .circleReveal: 0.3
+        // A match cut shows its element mid-flight a third of the way in.
+        case .matchCut: 0.3
         default: 0.5
         }
     }

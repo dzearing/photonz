@@ -171,6 +171,9 @@ extension VideoKit {
             // The modern set (`ModernTransitions.swift`), drawn here the way
             // the renderer moves the shots, at a tile's size.
             case whipPan, zoomThrough, spin, flash, lightLeak, lightSweep, circleReveal, slideOver
+            // The match cut (`MatchCutTransitions.swift`): one element of the
+            // outgoing shot carried into its place in the incoming one.
+            case matchCut
         }
 
         let style: Style
@@ -225,7 +228,8 @@ extension VideoKit {
                 HStack(spacing: 0) { Self.from; Self.to }
                     .overlay { Rectangle().fill(rgb(0x05060A)).frame(width: 2) }
             case .dipToWhite, .wipe, .blurThrough, .flip, .cube, .swing, .doorway, .revolve, .pushInDepth,
-                 .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slideOver:
+                 .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slideOver,
+                 .matchCut:
                 TransitionMovie(style: style, progress: 0.5)
             }
         }
@@ -298,6 +302,10 @@ extension VideoKit {
                     }
                 case .cut:
                     if p < 0.5 { shotA(whole, in: context) } else { shotB(whole, in: context) }
+                case .matchCut:
+                    Self.matchCut(p: p, size: size, in: context,
+                                  shotA: { rect, ctx in shotA(rect, in: ctx) },
+                                  shotB: { rect, opacity, ctx in shotB(rect, opacity: opacity, in: ctx) })
                 case .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slideOver:
                     Self.modern(style, p: p, size: size, in: context,
                                 shotA: { rect, ctx in shotA(rect, in: ctx) },
@@ -454,6 +462,53 @@ extension VideoKit {
             default:
                 shotA(whole, clipped)
             }
+        }
+
+        /// A match cut at a tile's size: the frame dissolving softly while a
+        /// small card of the outgoing shot flies and grows into a large one
+        /// of the incoming shot, solid the whole way, on the same spring the
+        /// renderer gives it (`MatchCutTransitions.swift`). The two regions
+        /// are the tile's own, since a tile is drawn before anything is
+        /// matched.
+        nonisolated static func matchCut(p raw: Double, size: CGSize, in context: GraphicsContext,
+                                         shotA: (CGRect, GraphicsContext) -> Void,
+                                         shotB: (CGRect, Double, GraphicsContext) -> Void) {
+            let whole = CGRect(origin: .zero, size: size)
+            func smooth(_ a: Double, _ b: Double) -> Double {
+                let t = min(max((raw - a) / (b - a), 0), 1)
+                return t * t * (3 - 2 * t)
+            }
+            let fade = smooth(0.1, 0.9)
+            var soft = context
+            soft.addFilter(.blur(radius: 1.5 * sin(.pi * raw)))
+            shotA(whole, soft)
+            shotB(whole, fade, soft)
+            // The spring: 1 - (1 + 7t)e^(-7t), normalised to land on one.
+            let k = 7.0
+            let t = (1 - (1 + k * raw) * exp(-k * raw)) / (1 - (1 + k) * exp(-k))
+            let from = CGRect(x: size.width * 0.1, y: size.height * 0.58, width: size.width * 0.22,
+                              height: size.height * 0.26)
+            let to = CGRect(x: size.width * 0.38, y: size.height * 0.14, width: size.width * 0.52,
+                            height: size.height * 0.62)
+            func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * CGFloat(t) }
+            let w = mix(from.width, to.width), h = mix(from.height, to.height)
+            let box = CGRect(x: mix(from.midX, to.midX) - w / 2, y: mix(from.midY, to.midY) - h / 2,
+                             width: w, height: h)
+            let corner = min(w, h) * 0.06
+            var shadow = context
+            shadow.addFilter(.shadow(color: .black.opacity(0.4 * sin(.pi * raw)), radius: 4, y: 2))
+            shadow.fill(Path(roundedRect: box, cornerRadius: corner), with: .color(.black.opacity(0.01)))
+            var card = context
+            card.clip(to: Path(roundedRect: box, cornerRadius: corner))
+            // Each side's own region, grown to cover the card, the incoming
+            // one coming up over it.
+            func carried(_ region: CGRect) -> CGRect {
+                let s = max(box.width / region.width, box.height / region.height)
+                return CGRect(x: box.midX - (region.midX - whole.minX) * s, y: box.midY - (region.midY - whole.minY) * s,
+                              width: size.width * s, height: size.height * s)
+            }
+            shotA(carried(from), card)
+            shotB(carried(to), smooth(0.25, 0.75), card)
         }
 
         /// A picture filling `rect` the way the canvas fills the frame:
