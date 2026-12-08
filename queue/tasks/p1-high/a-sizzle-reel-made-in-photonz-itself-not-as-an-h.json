@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:52:34.957Z",
-  "updated": "2026-12-08T10:42:15.024Z",
+  "updated": "2026-12-08T12:15:55.332Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'Right now I have it decontructing into html animations and I wonder if we can maybe figure out how to simplify/refine that process so the outcome is even more polished and perhaps costs less tokens and prompting.'\n\nFound: plugin/skills/photonz/SKILL.md line ~558 'A demo reel of an app or a set of its features' says to build natively first, but offers the demo-reel/ kit (render.mjs, a 540-line reel-example.html engine, prep-example.py) 'for a motion those cannot make'. Agents reach for it because it is a whole working reel to copy. The section 'A sizzle reel' (line ~130) and 'Making a reel' (line ~351) are long, so an agent reads about 500 lines before building. The installed copy on this Mac is older still (see the skill-currency task filed beside this one), so the user's sessions may not even see the native tools.\n\nNative pieces that exist: rebuild_as_pieces, pull_apart, put_back_together, simplify_pieces, Compose Shot, Click It, set_light, set_camera, real light (the Light section's Kind), looks, modern transitions, device frames, Lift Out, make_music. Related tasks: a-sizzle-reel-skill-how-an-agent-plans-paces-and (planning and pacing: share the brief and judge with it, do not fork the recipe), sizzle-reels-that-compete-with-commercial-vfx-or (it should be made through this path), the skill-currency task. No hardcoded content: a storyboard call is a layout engine fed by the brief, never a stored template for a kind of product.",
@@ -164,8 +164,32 @@
     {
       "t": "2026-12-08T10:42:15.023Z",
       "note": "Slice landed (59b94618e): make_reel watches its own reel and fixes contrast, reading time, dive depth, line flashes, end card on the heard hit, loudness. Replays of round 10: problems 8->2 and 10->2. Fresh agents (r13): 28-34 reel calls (bar 20), 0.69-2.41M tokens (bar 1.95M), judge +0.3/+0.3/-1.3 vs kit (bar +1). Left: the headroom trim that quiets the whole mix when a whoosh is present (filed p1 a-short-transition-sound-no-longer-turns-a-whole), which agents chase for 10-14 calls; private pages still read as dense cards. Kit not retired. Main red in CI slice 2 is unrelated; not verified by CI."
+    },
+    {
+      "t": "2026-12-08T10:54:48.312Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T12:15:09.614Z",
+      "note": "Run 5 built (fc0f8949a): the headroom guard holds the mix down only where it is over, per 20 ms bucket (attack 3 dB/bucket ahead, release 30 dB/s), instead of the whole reel by its worst moment; make_reel lands the end card on the heard hit up to 0.6 s away (was 0.3; the electronic preset's hit is heard +0.5 s from its answered peak). Probe replay of r13 Ghoztty make_reel: -18 -> -14 LUFS with the whoosh in, +3 dB on the music -> -13 (was no change), card hit lands and lifts +1.8 dB, problems 4 -> 1. Closed a-short-transition-sound-no-longer-turns-a-whole with it."
+    },
+    {
+      "t": "2026-12-08T12:15:09.711Z",
+      "note": "Run 5 measured, fresh agents: r14 (mix fix only) 27/23/27 reel calls, 1.19/1.03/1.41M tokens, every agent still laid its own hit on the card (make_reel said +0.5 s off) and the private one spent 10 calls on the sound. r15 (both fixes): 34/20/28 calls, 1.97/0.87/1.43M, sound calls 2/0/0. Judge r15 vs kit, 3 sessions: Ghoztty 5.3 vs 3.7 (+1.7), Photonz 4.0 vs 4.3 (-0.3), private 4.3 vs 4.7 (-0.3). No judge named the sound (all three did for Ghoztty in r13). Bars: tokens 2 of 3, calls 1 of 3, judge 1 of 3. Task stays pending. README Run 5 in queue/audits/2026-12-07-sizzle-native/."
+    },
+    {
+      "t": "2026-12-08T12:15:09.796Z",
+      "note": "Pictures looked at: r15 Ghoztty and Photonz contact sheets. Ghoztty: beats settle with words beside, dive brings the status banner in readable, end card types in; one frame catches 'Panes that report back' before its headline is in, pane lists are placeholder dashes from the stills, the last browser dive crops the left edge. Photonz: selection handles, size badges, a test pattern and 'Real light.' reflected in its own floor are all in the input stills, which is what judges marked. Chose following each bucket (a limiter's shape) over one hold per over-stretch, because the flat hold squashed a hand-laid hit until watch_video heard no hit (r13 old build: hit landed; first fix: nearest hit -1.1 s)."
+    },
+    {
+      "t": "2026-12-08T12:15:09.884Z",
+      "note": "Left rough, no task: a hit laid by hand over music already at full level is still held at its crack hard enough that watch_video's onset finder misses it (lift +2.4 dB, music at -8 dB it lands), because the guard sums peaks as a worst case; make_reel no longer needs a hand hit so agents stop doing it. Next to climb: (1) calls: agents' own step-4 additions (3 spotlights, pushes) and end-card restyles are now most of the excess, so the recipe could say one addition and trust make_reel's card; (2) the private brief's whole-page focus: recipe now says a third to half the width (skill commit), unmeasured; (3) judges mark content inside the stills (handles, test pattern, placeholder rows), which a reel cannot fix."
+    },
+    {
+      "t": "2026-12-08T12:15:55.331Z",
+      "note": "Run 5 landed (fc0f8949a, 497c36a5f): the mix is held down only where it is over, so a transition whoosh no longer quiets the whole reel and the fader works (replay -18 -> -14 LUFS); make_reel lands the end card on the heard hit. Fresh agents r15: 34/20/28 reel calls (bar 20), 1.97/0.87/1.43M tokens (bar 1.95M), judge +1.7/-0.3/-0.3 vs kit (bar +1); no call chases the sound. Not at the bars, kit not retired; next steps in the log."
     }
   ],
-  "started": "2026-12-08T08:12:49.680Z",
+  "started": "2026-12-08T10:54:48.311Z",
   "walks": []
 }

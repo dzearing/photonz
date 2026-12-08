@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 239.921875,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T10:20:14.966Z",
-  "updated": "2026-12-08T10:20:14.969Z",
+  "updated": "2026-12-08T11:57:16.149Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-08 by the sizzle-reel runner on the probe (MCP over Scripts/photonz-mcp.sh, PHOTONZ_APP=probe), document d5 = make_reel of the Ghoztty brief (electronic preset, Liquid Gradient, a slide handover that laid a 'Whoosh' 19.2-20.9 s on 'Sound Effects'):\n- set_sound music volumeDB 0 -> watch_video: loudnessLUFS -18, peakDB -3\n- set_sound music volumeDB 4 -> watch_video: -18, peak -3 (no change)\n- set_sound music volumeDB -6 -> -21.5, peak -6.5\n- run_command delete_layer the Whoosh, volumeDB 0 -> -15.5, peak -1.6; volumeDB 4 -> -14, peak 0\nSame preset alone on a fresh video: 0 dB -15.5, +4 dB -14 (limited at 0 dBFS).\nLikely cause: AudioHeadroom (Sources/PhotonzCore/AudioHeadroom.swift, reading(of:peaks:) + limited(_:by:) in PhotonzMedia/AudioMixdown.swift) trims EVERY level by one factor worked from the summed peak shapes of overlapping sounds, so a short whoosh's worst case drags the whole mix down; the real mixed peak was -3 dBFS. Cost seen: the r13 reel-cost agent spent 8 set_sound + 6 watch_video calls chasing 'The mix is -18 LUFS ... too quiet' and gave up. Transition sounds landed with 26d0e44b8 (Transitions carry a sound cut from the music), so every make_reel handover now carries one.",
@@ -23,6 +23,15 @@
     {
       "t": "2026-12-08T10:20:14.968Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-08T11:57:16.056Z",
+      "note": "Fixed by the sizzle-reel runner in fc0f8949a while that task's calls bar waited on it: holds follow each 20 ms bucket (attack 3 dB/bucket, release 30 dB/s) instead of one whole-mix trim. Probe replay of the r13 Ghoztty make_reel: -18 -> -14 LUFS with the whoosh, +3 dB on the music -> -13. Tests: AudioHeadroomTests aShortSoundOnlyDucksAroundItself, aHitIsHeldOnlyAtItsCrack, theHoldGlides. Left: a hand-laid hit over music already at full level is held at its crack hard enough that watch_video's onset finder misses it (lift still +2.4 dB), because the peak sum is a worst case."
+    },
+    {
+      "t": "2026-12-08T11:57:16.147Z",
+      "note": "Landed in fc0f8949a (by the sizzle-reel runner): the mix is held down only where it is over, following each 20 ms; a whoosh no longer quiets the whole reel and the music fader works again (probe replay -18 -> -14 LUFS, +3 dB -> -13). Unit tests in AudioHeadroomTests and AudioMixdownTests."
     }
-  ]
+  ],
+  "completed": "2026-12-08T11:57:16.148Z"
 }
