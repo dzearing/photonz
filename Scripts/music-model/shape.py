@@ -90,6 +90,52 @@ END_IMPACT_DB = -8.0
 # The ending's ring out: the chord on the final downbeat held and falling to
 # END_FLOOR_DB under it by the edit's end, through -30 dB a little before.
 END_FLOOR_DB = -50.0
+# How the music ends is its own (`ending_kind`): a chord struck and dying
+# STOP_DECAY_DB inside the beat after the final downbeat stops there and the
+# room rings; a chord the music itself holds to the end, its shape within
+# PLAY_SAME and every note within PLAY_CENTS, is played out as written; any
+# other is held. Until 2026-12-08 every ending was the same held chord, frozen
+# with a fresh random phase every 12 ms, and every note of it wandered up to
+# 51 cents either way as it rang (the user: "every music ending has the same
+# odd signature ... moves down a tone").
+STOP_DECAY_DB = 12.0
+# A hit the drums carry (the music held under STOP_MUSIC_SHARE of its power
+# through the first beat: energetic's was 0.06, every other of five takes
+# 0.19 or more, 2026-12-08) also ends on the hit and its room: a held chord
+# under it was a pad nobody had heard until then.
+STOP_MUSIC_SHARE = 0.1
+PLAY_SAME = 0.95
+PLAY_CENTS = 10.0
+# The room the final hit rings in (`room`): its reverberation time, and its
+# level against the ring it is fed (ROOM_DB) or, on a stopped ending, against
+# the chord held at the level it had through the hit's first beat
+# (STOP_ROOM_DB: all that is heard after the stop).
+ROOM_RT60 = 2.0
+ROOM_DB = -6.0
+STOP_ROOM_DB = -4.0
+# A stopped ending rings the chord wide (each note a fixed phase apart in
+# the two ears, at most WIDE_TURN of a turn, so a mono sum loses a note
+# 3 dB at most) with the room STOP_WET_DB under it. Rung through the room
+# alone, about one note in ten sat in a notch of its response (10 dB down)
+# and read as noise: energetic's 736 Hz, 2026-12-08; with the chord dry
+# under the room the two cancelled a note as often (its 1174 Hz).
+WIDE_TURN = 0.25
+STOP_WET_DB = -9.0
+# How fast the music before the stop is taken out (s), and how long the
+# music as written takes to hand over to a held or played ring.
+STOP_FADE = 0.04
+HANDOVER = 0.15
+# The final impact's hall: its own time constant on top of the ring's fall
+# (None: it falls with the ring alone) and its share of the impact. At 0.9 s
+# the hall died faster than the chord and the ring lost a third of its
+# brightness as it fell (tense epic, 1031 to 700 Hz; a held A major, 1062 to
+# 544), heard as falling; falling with the ring alone, its noise covered a
+# quiet note of a held chord (energetic's 440 Hz, read off by 14 cents). At
+# 8 s the ring keeps four fifths of its brightness or more on a held A
+# major over three halls, and every note of five takes stands clear.
+# Measured 2026-12-08 (Scripts/music-model/ending_study.py).
+END_HALL = 8.0
+END_HALL_LEVEL = 0.3
 
 # The shape a reel cue is held to: the hit at least HIT_DB over the 4 bars
 # before it (heard as a hit), the breakdown at least BREAK_DB under the hit,
@@ -709,7 +755,8 @@ def _finish(out: np.ndarray, sections: list[dict], beat: float, seed: int, end_i
     end = next((s for s in sections if s["kind"] == "end"), None)
     if end is not None and ring is not None:
         specs, G, pm = ring
-        out = ring_out(out, specs, G, pm, end["start"], beat, level, rng, end_impact)
+        end["ring"] = ending_kind(specs, G, pm, end["start"], beat, full=out)
+        out = ring_out(out, specs, G, pm, end["start"], beat, level, rng, end_impact, kind=end["ring"])
     out = out.astype(np.float32)
     return out.T if stereo else out[0]
 
@@ -727,16 +774,206 @@ def end_curve(t: np.ndarray, t0: float, seconds: float, beat: float) -> np.ndarr
     return out
 
 
+def _harmonic(specs: list[np.ndarray], G: np.ndarray, pm: np.ndarray, rows) -> np.ndarray:
+    """The arranged music's sustained magnitude (frames `rows`, bins), the
+    channels averaged: what is left of it with the drums out."""
+    return sum(np.abs(S[rows]) for S in specs) / len(specs) * G[rows] * (1 - pm[rows])
+
+
+def _peak_bins(mag: np.ndarray, most: int, lo: float = 100.0, hi: float = 4000.0) -> np.ndarray:
+    """The `most` strongest local maxima of `mag` (bins of an N_FFT spectrum)
+    between `lo` and `hi` Hz, within 30 dB of the strongest."""
+    f = np.arange(len(mag)) * SR / N_FFT
+    i = np.where((mag[1:-1] >= mag[:-2]) & (mag[1:-1] > mag[2:]))[0] + 1
+    i = i[(f[i] >= lo) & (f[i] <= hi)]
+    if not len(i):
+        return i
+    i = i[mag[i] >= mag[i].max() * 10 ** (-30 / 20)]
+    return np.sort(i[np.argsort(mag[i])[::-1][:most]])
+
+
+def ending_kind(specs: list[np.ndarray], G: np.ndarray, pm: np.ndarray, at: float, beat: float,
+                full: np.ndarray | None = None) -> str:
+    """How the music ends after its final downbeat at `at`, chosen by the
+    music itself: "stop" when the chord it struck there dies STOP_DECAY_DB
+    within the beat (a stab: the music stops, and the room rings) or when
+    the drums carry the hit (the music under STOP_MUSIC_SHARE of the
+    arranged mix `full`, channels by samples, through that beat),
+    "play" when the music itself holds that chord to the edit's end (its
+    sustained spectrum within PLAY_SAME of the downbeat's, every note within
+    PLAY_CENTS), else "hold" (the chord held in tune while it rings out).
+    `specs` are the take's channels' spectra, `G` the arrangement's gains and
+    `pm` its drum share, as `ring_out` takes them."""
+    frames = len(G)
+    times = np.arange(frames) * HOP / SR
+    seconds = times[-1] if frames else 0.0
+    take = np.where((times >= at) & (times < at + beat / 2))[0]
+    if not len(take):
+        return "hold"
+    ref = _harmonic(specs, G, pm, take).mean(axis=0)
+    pk = _peak_bins(ref, 6)
+    if not len(pk):
+        return "hold"
+    near = np.unique(np.clip(np.concatenate([pk - 1, pk, pk + 1]), 0, len(ref) - 1))
+
+    def level(a: float, b: float) -> float | None:
+        rows = np.where((times >= a) & (times < b))[0]
+        return float(_harmonic(specs, G, pm, rows)[:, near].sum(axis=1).mean()) if len(rows) else None
+
+    attack = level(at + 0.02, at + 0.12)
+    late = level(at + 0.6 * beat, at + 0.95 * beat)
+    if attack and late is not None and late < attack * 10 ** (-STOP_DECAY_DB / 20):
+        return "stop"
+    a, b = int(at * SR), int((at + beat) * SR)
+    if full is not None and b <= full.shape[1]:
+        first = int(max(0.0, at - 0.1) * SR)
+        lo, hi = first // HOP, b // HOP + 4
+        played = np.stack([_istft(S[lo:hi] * G[lo:hi] * (1 - pm[lo:hi]), (hi - lo) * HOP) for S in specs])
+        # The frames' own clock: frame `lo` is centred on sample lo * HOP.
+        u, v = a - lo * HOP, b - lo * HOP
+        heard = float(np.mean(full[:, a:b] ** 2))
+        if heard > 0 and float(np.mean(played[:, u:v] ** 2)) < STOP_MUSIC_SHARE * heard:
+            return "stop"
+    # Held by the music itself to where the ring is 30 dB down: its shape
+    # the downbeat's, and its notes read as finely as `ring_pitch` reads
+    # the ring (the arrangement's 2048 sample frames read 12 to 38 cents of
+    # noise off a chord the model held steady).
+    t30 = max(at + beat + 0.6, seconds - max(0.35 * beat, 0.2))
+    band = (np.arange(len(ref)) * SR / N_FFT >= 100) & (np.arange(len(ref)) * SR / N_FFT <= 4000)
+    r = ref[band]
+    a = at + beat
+    while a + beat / 2 <= t30:
+        rows = np.where((times >= a) & (times < a + beat / 2))[0]
+        if len(rows) < 2:
+            break
+        h = _harmonic(specs, G, pm, rows).mean(axis=0)
+        if float(np.dot(h[band], r) / max(np.linalg.norm(h[band]) * np.linalg.norm(r), 1e-12)) < PLAY_SAME:
+            return "hold"
+        a += beat / 2
+    n = int(min(len(G) * HOP, (t30 + RING_N / SR) * SR))
+    music = np.stack([_istft(S[: n // HOP + 1] * G[: n // HOP + 1] * (1 - pm[: n // HOP + 1]), n) for S in specs])
+    read = ring_pitch(music.T, at, beat, gone=200.0)
+    if not read["partials"] or max(read["worstCents"]) > PLAY_CENTS:
+        return "hold"
+    return "play"
+
+
+# The held chord is read off the music over the hit's first beat in windows
+# of HOLD_N samples, every HOLD_HOP: fine enough to tell apart two notes 11 Hz
+# apart (the STFT the arrangement uses, 2048, blended a detuned pair 48
+# cents apart near 650 Hz into one note at the lower, 2026-12-08).
+HOLD_N = 8192
+HOLD_HOP = 1024
+
+
+def _held(music: np.ndarray, at: float, beat: float, n: int, struck: bool = False,
+          wide: np.random.Generator | None = None) -> np.ndarray:
+    """The chord the music (channels, `n` samples, drums out) struck at `at`
+    held in tune from its first beat to the end (channels, `n` samples; zero
+    before): its spectrum over that beat, every bin turning at the
+    frequency of the peak it belongs to, from the phase it had in the middle
+    of the beat (a phase vocoder freeze with each peak's bins locked to it,
+    so every note rings as the sinusoid it was rather than as noise around
+    it). `struck`: each note at its loudest in that beat (the chord as it
+    was hit, for a room to ring), else at its power through it. `wide`
+    (a random generator): each note turned a fixed random phase, up to
+    WIDE_TURN of a turn, between the ears (a still, wide image that never
+    moves a note's pitch). Either way
+    every note comes out at its own level, so nothing
+    is matched afterwards: matching the whole sound took the music's attacks
+    and the cymbal wash a median split leaves in it for chord, and pushed
+    the chord up 3 to 9 dB."""
+    w = np.hanning(HOLD_N + 1)[:-1]
+    a, e = int(at * SR), int((at + beat) * SR)
+    starts = list(range(a, max(a + 1, e - HOLD_N + 1), HOLD_HOP))
+    starts = [s0 for s0 in starts if s0 + HOLD_N <= n] or [max(0, n - HOLD_N)]
+    F = [np.stack([np.fft.rfft(c[s0:s0 + HOLD_N] * w) for s0 in starts]) for c in music]
+    mags = [np.abs(X).max(axis=0) if struck else np.sqrt((np.abs(X) ** 2).mean(axis=0)) for X in F]
+    mag = sum(mags)
+    k = np.arange(len(mag))
+    expected = 2 * np.pi * k * HOLD_HOP / HOLD_N
+    if len(starts) >= 2:
+        X = sum(F)
+        prod = (X[1:] * np.conj(X[:-1])).sum(axis=0)
+        adv = expected + np.angle(prod * np.exp(-1j * expected))
+    else:
+        adv = expected
+    peaks = np.where((mag[1:-1] >= mag[:-2]) & (mag[1:-1] > mag[2:]))[0] + 1
+    if len(peaks):
+        # Each bin to the peak whose lobe it is in: bounded by the lowest
+        # bin between neighbouring peaks.
+        cuts = np.array([p + int(np.argmin(mag[p:q + 1])) for p, q in zip(peaks[:-1], peaks[1:])], dtype=int)
+        owner = np.searchsorted(cuts, k, side="right")
+        adv = adv[peaks[owner]]
+    else:
+        owner = k
+    turn = (wide.uniform(-0.5, 0.5, int(owner.max()) + 1)[owner] * 2 * np.pi * WIDE_TURN if wide is not None
+            else np.zeros(len(mag)))
+    r = len(starts) // 2
+    # From a whole window before the downbeat, so every sample from it on
+    # is covered by as many windows as any other.
+    first = -((starts[r] - a) // HOLD_HOP) - HOLD_N // HOLD_HOP
+    begin = starts[r] + first * HOLD_HOP
+    frames = (n - begin) // HOLD_HOP + 1
+    out = np.zeros((len(music), max(0, begin) + frames * HOLD_HOP + HOLD_N))
+    norm = np.zeros(out.shape[1])
+    ww = w * w
+    for c, (X, mg) in enumerate(zip(F, mags)):
+        for lo in range(0, frames, 64):
+            rows = (first + np.arange(lo, min(frames, lo + 64)))[:, None]
+            side = turn * ((0.5 if c == 0 else -0.5) if len(F) == 2 else 0.0)
+            Y = np.fft.irfft(mg[None, :] * np.exp(1j * (np.angle(X[r])[None, :] + side[None, :] + rows * adv[None, :])),
+                             n=HOLD_N, axis=1) * w
+            for j, fr in enumerate(Y):
+                i = begin + (lo + j) * HOLD_HOP
+                cut = max(0, -i)
+                out[c, i + cut:i + HOLD_N] += fr[cut:]
+                if c == 0:
+                    norm[i + cut:i + HOLD_N] += ww[cut:]
+    out /= np.maximum(norm, 1e-8)
+    return out[:, :n]
+
+
+def room(x: np.ndarray, rng: np.random.Generator, envelope: np.ndarray | None = None) -> np.ndarray:
+    """`x` (channels, samples) as heard in a room: convolved with a stereo
+    impulse response of noise, a little different in each ear, 12 ms after
+    the sound and falling ROOM_RT60 to 60 dB down, or along `envelope` (its
+    level per sample, from the sound) when given. Each ear's response has
+    unit energy, so a steady sound comes back about as loud as it went in.
+    Same shape out. A room is linear: every note in it rings at its own
+    pitch."""
+    n = x.shape[1]
+    if envelope is None:
+        length = min(n, int(1.5 * ROOM_RT60 * SR))
+        envelope = 10 ** (-3.0 * np.arange(length) / SR / ROOM_RT60)
+    length = len(envelope)
+    pre = int(0.012 * SR)
+    t = np.arange(length) / SR
+    env = envelope * np.minimum(1.0, t / 0.02)
+    out = np.zeros_like(x)
+    size = 1 << int(np.ceil(np.log2(n + length + pre)))
+    for c in range(x.shape[0]):
+        h = np.zeros(length + pre)
+        h[pre:] = rng.standard_normal(length) * env
+        h /= max(float(np.sqrt(np.sum(h ** 2))), 1e-12)
+        out[c] = np.fft.irfft(np.fft.rfft(x[c], size) * np.fft.rfft(h, size), size)[:n]
+    return out
+
+
 def ring_out(out: np.ndarray, specs: list[np.ndarray], G: np.ndarray, pm: np.ndarray, at: float,
-             beat: float, level: float, rng: np.random.Generator, with_impact: bool = True) -> np.ndarray:
+             beat: float, level: float, rng: np.random.Generator, with_impact: bool = True,
+             kind: str | None = None) -> np.ndarray:
     """The final hit: the downbeat at `at` plays its first beat as written,
-    then the drums stop and the chord it struck is held (its sustained
-    spectrum frozen, the standard spectral freeze) and rings out to the
-    edit's end, with an impact under the downbeat (`with_impact`: never
-    under music asked to stay even, where a boom would be a hit nobody
-    asked for). `out` is (channels,
-    samples), already arranged; `specs` its channels' spectra before the
-    arrangement's gains `G`."""
+    then the drums stop and the music ends the way it chose
+    (`ending_kind`, or `kind`): the chord it struck there held in tune and
+    rung out ("hold"), the music as written rung out with the drums out
+    ("play"), or the music stopped with only the room ringing ("stop").
+    The ring falls on `end_curve` to the edit's end, in a room (`room`),
+    with an impact under the downbeat whose hall rings as long as the chord
+    (`with_impact`: never under music asked to stay even, where a boom would
+    be a hit nobody asked for). `out` is (channels, samples), already
+    arranged; `specs` its channels' spectra before the arrangement's gains
+    `G`, `pm` its drum share."""
     n = out.shape[1]
     seconds = n / SR
     times = np.arange(len(G)) * HOP / SR
@@ -746,35 +983,50 @@ def ring_out(out: np.ndarray, specs: list[np.ndarray], G: np.ndarray, pm: np.nda
     take = (times >= at) & (times < at + beat / 2)
     if not take.any():
         return out
+    kind = kind or ending_kind(specs, G, pm, at, beat)
     t = np.arange(n) / SR
-    xf = 0.15
-    # The music as written, out over 150 ms after the first beat.
-    u = np.clip((t - t0) / xf, 0.0, 1.0)
-    gate = np.cos(0.5 * np.pi * u)
-    held = []
-    frames = len(G)
-    for S in specs:
-        mag = (np.abs(S[take]) * G[take] * (1 - pm[take])).mean(axis=0)
-        phase = np.exp(2j * np.pi * rng.random((frames, len(mag))))
-        X = (mag[None, :] * phase).astype(np.complex64)
-        held.append(_istft(X, n))
-    held = np.stack(held)
-    # Random phase spreads the chord over every frame: matched to the
-    # level the chord had under the downbeat.
-    a, b = int(at * SR), int(min(n, (at + beat / 2) * SR))
-    mean_sq = lambda x: float(np.mean(x[:, a:b] ** 2)) if b > a else 0.0
-    want = mean_sq(np.stack([_istft(S * G * (1 - pm), n) for S in specs]))
-    have = mean_sq(held)
-    if have > 0:
-        held *= math.sqrt(want / have)
     curve = 10 ** (end_curve(t, t0, seconds, beat) / 20)
-    fade_in = np.sin(0.5 * np.pi * u)
-    out = out * gate[None, :] + held * (fade_in * curve)[None, :] * (t >= t0 - 1e-9)[None, :]
+    # The music as written, drums out: what the ring and the room are made of.
+    music = np.stack([_istft(S * G * (1 - pm), n) for S in specs])
+    if kind == "stop":
+        # Out by the end of the beat: the next one never starts.
+        u = np.clip((t - t0 + STOP_FADE) / STOP_FADE, 0.0, 1.0)
+        gate = np.cos(0.5 * np.pi * u)
+        # What rings is the chord struck on the downbeat, held in tune,
+        # wide, and falling on end_curve, in its room: a room fed only the
+        # hit rang each note as a band of noise around it as it died, which
+        # wandered 20 to 50 cents.
+        held = _held(music, at, beat, n, struck=True, wide=rng)
+        rung = held * (curve * (t >= at))[None, :]
+        out = (out * gate[None, :] + rung * (1 - gate)[None, :] * 10 ** (STOP_ROOM_DB / 20)
+               + room(rung, rng) * 10 ** ((STOP_ROOM_DB + STOP_WET_DB) / 20))
+    else:
+        # Handed over through the last HANDOVER s of the first beat, so the
+        # next beat (the music moving on, its kick) never starts under the
+        # ring: from the end of the beat it leaked 150 ms of the next one.
+        u = np.clip((t - t0 + HANDOVER) / HANDOVER, 0.0, 1.0)
+        gate = np.cos(0.5 * np.pi * u)
+        after = (t >= t0 - HANDOVER - 1e-9)[None, :]
+        if kind == "play":
+            # The same music on both sides of the join: a straight crossfade.
+            ring = music * (1 - gate)[None, :] * curve[None, :] * after
+        else:
+            held = _held(music, at, beat, n)
+            ring = held * (np.sin(0.5 * np.pi * u) * curve)[None, :] * after
+        # The room blooms as the music hands over to the ring: fed the
+        # first beat too, it rang the hit into the ring and held it up.
+        out = out * gate[None, :] + ring + room(ring, rng) * 10 ** (ROOM_DB / 20)
+    # Whatever still rings falls to the floor with the edit's end.
+    straight = -30.0 * np.maximum(0.0, t - t0) / max(1e-3, max(t0 + 0.6, seconds - max(0.35 * beat, 0.2)) - t0)
+    out *= 10 ** (np.minimum(0.0, end_curve(t, t0, seconds, beat) - straight) / 20)[None, :]
     if not with_impact:
         return out
-    # An impact on the downbeat, ending with the ring.
-    hit = impact(rng, beat) * level * 10 ** (END_IMPACT_DB / 20)
+    # An impact on the downbeat; its hall rings with the chord, so the ring
+    # keeps its brightness as it falls (a hall dying faster than the chord
+    # took half its brightness away, heard as falling).
     k = int(round(at * SR))
+    hit = impact(rng, beat, length=max(3.0, seconds - at), hall=END_HALL,
+                 hall_level=END_HALL_LEVEL) * level * 10 ** (END_IMPACT_DB / 20)
     span = min(hit.shape[1], n - k)
     if span > 0:
         out[:, k:k + span] += hit[:, :span] * np.minimum(1.0, curve[k:k + span])[None, :]
@@ -816,13 +1068,16 @@ def riser(seconds: float, rng: np.random.Generator) -> np.ndarray:
     return r / max(float(np.sqrt(np.mean(tail ** 2))), 1e-9)
 
 
-def impact(rng: np.random.Generator, beat: float) -> np.ndarray:
+def impact(rng: np.random.Generator, beat: float, length: float = 3.0, hall: float | None = 0.9,
+           hall_level: float = 0.3) -> np.ndarray:
     """An impact, stereo, RMS 1 over its first 300 ms: a sub drop (a sine
     falling from 75 to 38 Hz), a short burst of bright noise for the crack,
     and a long noise tail that rings like a hall, full band like the music
     it lands on (a crack low passed at 3.5 kHz under a loud sub made the
-    second of every hit read as muffled, 2026-11-30)."""
-    n = int(3.0 * SR)
+    second of every hit read as muffled, 2026-11-30). `length` s long, its
+    hall falling with a time constant of `hall` s (None: never on its own,
+    for a hall the caller fades), `hall_level` its share."""
+    n = int(length * SR)
     t = np.arange(n) / SR
     freq = 38.0 + 37.0 * np.exp(-t / 0.12)
     sub = np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-t / 0.7) * np.minimum(1, t / 0.002)
@@ -833,10 +1088,10 @@ def impact(rng: np.random.Generator, beat: float) -> np.ndarray:
     tail = rng.standard_normal((2, n))
     X = np.fft.rfft(tail, axis=1)
     tail = np.fft.irfft(X * np.exp(-0.5 * (np.log2(np.maximum(fr, 1) / 1500.0) / 2.2) ** 2), n=n, axis=1)
-    tail *= np.exp(-t / 0.9) * np.minimum(1, t / 0.03)
+    tail *= (np.exp(-t / hall) if hall else 1.0) * np.minimum(1, t / 0.03)
     def unit(v):
         return v / max(float(np.sqrt(np.mean(v[..., : int(0.3 * SR)] ** 2))), 1e-9)
-    out = 0.6 * unit(np.stack([sub, sub])) + 0.45 * unit(burst) + 0.3 * unit(tail)
+    out = 0.6 * unit(np.stack([sub, sub])) + 0.45 * unit(burst) + hall_level * unit(tail)
     # A 4 ms attack: hard enough to hit, soft enough for the limiter to catch.
     out *= np.minimum(1.0, t / 0.004)[None, :]
     return out / max(float(np.sqrt(np.mean(out[:, : int(0.3 * SR)] ** 2))), 1e-9)
@@ -1240,6 +1495,125 @@ def ending(y: np.ndarray) -> dict:
     ok = decay is not None and decay >= ENDING_DECAY and cut <= CUT_ABOVE
     return {"pass": bool(ok), "decay": decay, "cutDb": round(cut, 1),
             "lastLoud": round((last + 1) * 0.1, 2), "tail": [round(float(v), 1) for v in r[-25:]]}
+
+
+# How the ending's chord is read (`ring_pitch`): an 8192 sample window
+# zero padded eight times (a coarser one cannot tell 8 cents apart), a note
+# looked for within RING_SEARCH cents of where it sat (a reading at the edge
+# is as far off as can be told), and only while it stands RING_TONAL dB over
+# the spectrum around it (under that it is not a note any more).
+RING_N = 8192
+RING_SEARCH = 60.0
+RING_TONAL = 10.0
+
+
+def _ring_spectrum(mono: np.ndarray, t: float) -> tuple[np.ndarray, float]:
+    a = max(0, int(t * SR))
+    seg = mono[a:a + RING_N]
+    if len(seg) < RING_N:
+        seg = np.pad(seg, (0, RING_N - len(seg)))
+    S = np.abs(np.fft.rfft(seg * np.hanning(RING_N), 8 * RING_N))
+    return S, 20 * math.log10(float(np.sqrt(np.mean(seg ** 2))) + 1e-12)
+
+
+def _refined(S: np.ndarray, i: int) -> float:
+    """The frequency of the peak at bin `i` of a `_ring_spectrum`, between
+    bins (a parabola through the log magnitudes either side)."""
+    hz = SR / (8 * RING_N)
+    if 0 < i < len(S) - 1:
+        a, b, c = (math.log(max(float(v), 1e-20)) for v in S[i - 1:i + 2])
+        d = a - 2 * b + c
+        if d < 0:
+            return (i + 0.5 * (a - c) / d) * hz
+    return i * hz
+
+
+def ring_pitch(y: np.ndarray, at: float, beat: float, partials: int = 3, step: float = 0.1,
+               gone: float = 40.0, notes: list[float] | None = None) -> dict:
+    """Whether the ending holds its chord in tune as it rings: the strongest
+    `partials` notes of the final downbeat at `at` (peaks 120 Hz to 2 kHz
+    standing RING_TONAL dB over the spectrum around them through the hit's
+    first beat, so not a drum, and a semitone apart at least), found again
+    every `step` s from the end of that beat until the ring is `gone` dB
+    under the downbeat, and each one's worst distance from where it sat
+    (`worstCents`; `ringDrift`, how far apart its readings in the ring were;
+    `downbeatSpread`, how far apart they were through the hit's beat, all in
+    cents), every reading counted: a note smeared into noise reads
+    wherever its noise peaks, which is what is heard. `lost` counts the
+    readings where a note no longer stood over the spectrum around it. With
+    the ring's brightness (spectral centroid, 60 Hz to 4 kHz, by magnitude)
+    in the first quarter second after the hit and when last read
+    (`centroidFall`, the share it lost), and how long after the hit the
+    sound is `gone` dB under the hit's loudest 100 ms (`tail`, s). `notes`
+    (Hz) are the chord's notes when known (read off the music with its
+    drums out: a drum's ring reads as a note in the whole mix)."""
+    mono = _mono(y)
+    f = np.fft.rfftfreq(8 * RING_N, 1.0 / SR)
+    _, db0 = _ring_spectrum(mono, at)
+    starts = np.arange(at, max(at, at + beat - RING_N / SR) + 1e-9, 0.05)
+    S0 = np.mean([_ring_spectrum(mono, s)[0] for s in starts], axis=0)
+
+    def stands(S: np.ndarray, j: int) -> bool:
+        around = np.where((f >= f[j] * 2 ** (-1 / 3)) & (f <= f[j] * 2 ** (1 / 3)))[0]
+        return 20 * math.log10(max(float(S[j]), 1e-20) / max(float(np.median(S[around])), 1e-20)) >= RING_TONAL
+
+    band = np.where((f >= 120) & (f <= 2000))[0]
+    i = band[1:-1][(S0[band[1:-1]] >= S0[band[:-2]]) & (S0[band[1:-1]] > S0[band[2:]])]
+    chosen: list[float] = list(notes or [])
+    for j in ([] if notes else i[np.argsort(S0[i])[::-1]]):
+        if not stands(S0, int(j)):
+            continue
+        hz = _refined(S0, int(j))
+        if all(abs(1200 * math.log2(hz / c)) >= 100 for c in chosen):
+            chosen.append(hz)
+        if len(chosen) == partials:
+            break
+    def read(S: np.ndarray, hz: float) -> float:
+        k = np.where((f >= hz * 2 ** (-RING_SEARCH / 1200)) & (f <= hz * 2 ** (RING_SEARCH / 1200)))[0]
+        j = int(k[np.argmax(S[k])])
+        return _refined(S, j) if j not in (k[0], k[-1]) else float(f[j])
+
+    # How far apart each note's readings through the hit's beat were: a
+    # note the music itself wobbles there (a detuned pair beating 7 Hz
+    # apart reads 80 to 100 cents wide) has no one place it sat.
+    beat_spectra = [_ring_spectrum(mono, s)[0] for s in starts]
+    spread = []
+    for hz in chosen:
+        got = [read(S, hz) for S in beat_spectra]
+        spread.append(round(1200 * math.log2(max(got) / min(got)), 1))
+    ring: list[list[float]] = [[] for _ in chosen]
+    lo = (f > 60) & (f < 4000)
+    centroid = lambda S: float((S[lo] * f[lo]).sum() / max(float(S[lo].sum()), 1e-20))
+    first = centroid(_ring_spectrum(mono, at + 0.1)[0])
+    last = first
+    worst = [0.0] * len(chosen)
+    lost = [0] * len(chosen)
+    steps = 0
+    t = at + beat
+    while t + RING_N / SR <= len(mono) / SR:
+        S, db = _ring_spectrum(mono, t)
+        if db < db0 - gone:
+            break
+        steps += 1
+        last = centroid(S)
+        for p, hz in enumerate(chosen):
+            got = read(S, hz)
+            ring[p].append(got)
+            worst[p] = max(worst[p], abs(1200 * math.log2(got / hz)))
+            lost[p] += 0 if stands(S, int(np.argmin(np.abs(f - got)))) else 1
+        t += step
+    w = int(0.1 * SR)
+    blocks = mono[int(at * SR):]
+    nb = len(blocks) // w
+    rms = 20 * np.log10(np.sqrt((blocks[:nb * w].reshape(nb, w) ** 2).mean(axis=1)) + 1e-12)
+    hit = float(rms[:max(1, int(round(beat / 0.1)))].max()) if nb else 0.0
+    under = np.where(rms < hit - gone)[0]
+    tail = float(under[0] * 0.1) if len(under) else nb * 0.1
+    return {"partials": [round(h, 2) for h in chosen], "worstCents": [round(c, 1) for c in worst],
+            "downbeatSpread": spread,
+            "ringDrift": [round(1200 * math.log2(max(r) / min(r)), 1) if r else 0.0 for r in ring],
+            "lost": lost, "steps": steps, "centroidFirst": round(first), "centroidLast": round(last),
+            "centroidFall": round(max(0.0, 1 - last / max(first, 1e-9)), 3), "tail": round(tail, 2)}
 
 
 # ---------------------------------------------------------------- clarity

@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-08-music-endings-after-held-in-tune-or-stopped-with-the-room-ri.mp4",
+    "title": "Music endings after: held in tune, or stopped with the room ringing",
+    "added": "2026-12-08T15:46:52.729Z",
+    "task": "music-endings-hold-their-chord-in-tune-instead-o",
+    "madeOn": "0.28.0 main with this change, music tools",
+    "kind": "after",
+    "notes": "Same five generations. Four hold the chord in tune as it rings; energetic, a hit the drums carry, stops and its room rings. Spectrogram lines in the ring should stay flat."
+  },
+  {
+    "file": "2026-12-08-music-endings-before-the-old-ring-five-takes.mp4",
+    "title": "Music endings before: the old ring (five takes)",
+    "added": "2026-12-08T15:46:52.646Z",
+    "task": "music-endings-hold-their-chord-in-tune-instead-o",
+    "madeOn": "0.28.0 main before this change, music tools",
+    "kind": "before",
+    "notes": "Last 8 s of five fresh takes (epic, fun, electronic, energetic, tense epic). Listen to the ring after the final hit: each chord smears and sags."
+  },
+  {
     "file": "2026-12-08-photonz-sizzle-fresh-agent-with-make-reel-round-20-final.mp4",
     "title": "Photonz sizzle, fresh agent with make_reel (round 20, final)",
     "added": "2026-12-08T14:18:16.135Z",

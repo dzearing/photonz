@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T14:39:16.728Z",
-  "updated": "2026-12-08T14:40:54.914Z",
+  "updated": "2026-12-08T15:59:25.289Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-08: \"evry single music cut seems to have an odd 'trail off' at the end where the sounds gradually moves down a tone slightly. I want it to hold the tone more so it doesn't feel like you're falling. the reverb is usually nice. but right now it's telling because every music ending has the same odd signature.\"\n\nREPRODUCED in the intake window (2026-12-08). Every planned take ends through Scripts/music-model/shape.py ring_out (around line 730, called from _finish around line 712): it averages the MAGNITUDE spectrum of the half beat after the final downbeat and resynthesises it with a fresh RANDOM PHASE in every STFT frame (2048 FFT, hop 512), then fades it on end_curve (linear dB to -30 then END_FLOOR_DB -50). Random phase per frame is not a held tone: it turns each partial into narrow-band noise whose apparent pitch wanders. A pure A major chord (440/554/659 Hz) through ring_out reads 0 cents off before the hit and then, every 0.25 s: A -29 +34 -24 +27 -34 -26 -26 -21 -24 ..., C# down to -51, E -48; the root leans flat most of the ring. With the impact (impact(): a sub falling 75 to 38 Hz plus a hall noise tail) the centroid drops 1062 to 544 Hz over 3 s, a darkening that reads as falling. On real takes (~/Library/Application Support/Photonz/Music/music-20261207-130528-6.wav, preset-fun-30.000-cue22.03.wav) the ring's partials wobble +-5 percent between 0.1 s frames and sag 50 to 70 cents over the last second (370 to 355 Hz, 345 to 334 Hz).\n\nNOT confirmed: which share of the heard fall is the per-frame random phase, the 1/2 beat averaging (which also smears any bend in the source), the impact's falling sub, or the darkening. Measure each piece alone first.\n\nLikely direction (a suspect, not a prescription): hold the chord with phase that advances coherently per bin (a proper phase vocoder freeze, or the frozen frame's own phase rotated by each bin's frequency) or resynthesise the chord's peaks as decaying partials, so pitch stays put; keep a real reverb tail. compose.stretched (compose.py ~568) slows a whole take up to 2 percent (a third of a semitone): uniform, not a glide, but check it is not stacking with this. compose.py:505 also uses shape.end_curve.\n\nTraps: the measuring needs fine frequency resolution (8192 window zero padded x8, quarter-second steps); a cross-correlation of log spectra pins at its search edge and reads as -300 cents falsely. Use the music-tools env python at ~/Library/Application Support/Photonz/Models/music-tools/env/bin/python3 (system python has no numpy). Existing tests test_an_arranged_take_ends_with_a_ring_out_not_a_stop and test_stems_ring_out_with_no_drums must still hold.",
@@ -40,7 +40,36 @@
     {
       "t": "2026-12-08T14:40:54.913Z",
       "note": "seq 3 -> 10"
+    },
+    {
+      "t": "2026-12-08T14:45:32.325Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-08T14:49:39.699Z",
+      "note": "Before (repro unchanged): A/C#/E wander up to 51 cents every 0.25 s in the ring (A -29 +34 -24 +27 -34 ..., C# to -51, E to -48); centroid 1062 -> 544 Hz. Saved /tmp/ending-before.txt, will go in the audit."
+    },
+    {
+      "t": "2026-12-08T15:59:24.947Z",
+      "note": "Cause, measured: the random phase given to every 46 ms frame of the frozen spectrum is the wobble (it turns each note into narrow-band noise wandering up to 60 cents); the darkening is the hit's hall noise (centroid about 2.1 kHz) decaying with exp(-t/0.9) on top of the ring's curve, so it dies before the chord."
+    },
+    {
+      "t": "2026-12-08T15:59:25.034Z",
+      "note": "Chose a phase-vocoder freeze with identity phase locking (8192 windows, hop 1024, over the hit's first beat) over resynthesised sine partials because it keeps each note's own timbre and needs no rule for what a note is; a 2048 freeze blended electronic's pair 48 cents apart, 8192 separates them."
+    },
+    {
+      "t": "2026-12-08T15:59:25.119Z",
+      "note": "Chose a convolution room (stereo noise IR, RT60 2 s) for the reverb over the old frozen-noise ring because a linear room cannot move a pitch. Chose three endings picked by measurement (STOP when the struck chord dies 12 dB within the beat or the music is under 0.1 of the mix there; PLAY when the music itself holds the chord within 10 cents; HOLD otherwise) over a random pick, so the ending follows the music."
+    },
+    {
+      "t": "2026-12-08T15:59:25.203Z",
+      "note": "Dropped level matching of the hold to the music: attacks and cymbal wash inflated it by 4 to 8.7 dB and it failed test_stems_ring_out_with_no_drums. The raw freeze keeps each note at the level it was played. The hit's hall now decays over 8 s so the ring keeps its brightness (repro: a 26 percent fall at 5 s, 20 percent at 8 s)."
+    },
+    {
+      "t": "2026-12-08T15:59:25.288Z",
+      "note": "Left rough, not filed: tense epic's 148.55 Hz note reads 28.5 cents off its downbeat pitch because the music has two tones about 7 Hz apart beating there (downbeat spread 78 cents); the hold sits steady between them with 9 cents of drift. It does not slide. Presets: folded into music-presets-that-build-a-library-of-scored-tra (their endings are baked into the m4a files)."
     }
   ],
-  "source": "user"
+  "source": "user",
+  "started": "2026-12-08T14:45:32.324Z"
 }

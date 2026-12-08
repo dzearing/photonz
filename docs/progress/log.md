@@ -24322,3 +24322,10 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - Agents: `set_transition` takes `from`/`to` regions or `fromLayer`/`toLayer`; `read_document` cuts say what a transition `carries`. Skill updated.
 - Measured (MatchCutRenderTests): element moves 0 of 255 between black and white grounds at the midpoint; path only closes on its landing, biggest step 15.8 percent. Reels: before, after, title pages, Magic Move sample. Walks `match-cut-at-a-cut-walk`, `match-cut-between-title-pages-walk`.
 - Filed: drawing a box to pick what is carried (`pick-what-a-match-cut-carries-by-drawing-a-box-o`), make_reel match-cut handovers (`a-match-cut-handover-in-make-reel-carries-the-th`).
+
+## 2026-12-08 — music endings hold their last chord in tune
+
+- Cause: `shape.ring_out` froze the last chord's averaged spectrum and gave every 46 ms frame a random phase, so each note became noise wandering up to 60 cents; the hit's hall (exp(-t/0.9)) died before the chord and darkened the ring.
+- Now `ending_kind` picks one of three endings from the music: STOP (the struck chord dies 12 dB within the beat, or the drums carry the hit), PLAY (the music itself holds the chord within 10 cents), HOLD (otherwise). HOLD is a phase-locked freeze (`_held`, 8192 windows); every kind goes through a convolution `room` (RT60 2 s); the hit's hall decays over 8 s. Measure: `shape.ring_pitch`. Study: `Scripts/music-model/ending_study.py`.
+- Measured: repro 51 cents -> 1 cent, brightness fall 49 -> 20 percent; five takes 44 to 60 cents -> under 6 on 14 of 15 notes (tense epic's beating low pair reads 28.5, steady); tails unchanged. Audit `queue/audits/2026-12-08-music-endings-hold-in-tune.json`, reels before and after.
+- Open: the shipped presets still carry the old ring baked into their m4a files; written into `music-presets-that-build-a-library-of-scored-tra` (they need re-arranging, not just re-exporting).

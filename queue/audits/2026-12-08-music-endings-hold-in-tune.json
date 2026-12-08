@@ -1,0 +1,138 @@
+{
+  "feature": "Music endings hold their last chord in tune while the room rings it out",
+  "epic": "video-sizzle",
+  "summary": "Make Music used to end every cue the same way. It froze the last chord's average spectrum and gave every 46 ms slice a random phase, so each note turned into a band of noise whose pitch wandered up to 60 cents and leaned flat. The hit's hall then darkened about twice as fast as the chord, and the ending sounded like it was falling. Now the music picks one of three endings. A HOLD freezes the chord itself, every note at its own steady pitch, from long windows with each partial's phase locked to its peak. A STOP cuts the music on its last hit, and only the struck chord rings on in the room. A PLAY lets the model's own sustained chord ring out untouched. All three go through a real room (a 2 s reverb, a convolution that cannot move a pitch), and the hit's hall now decays as slowly as the chord.",
+  "setup": "Nothing to switch. Photonz Dev picks up Scripts/music-model/shape.py on its next build; it ships inside the app as Resources/MusicModel. Measured with the task's repro (queue/audits/2026-12-08-music-ending-repro.py, run unchanged before and after) and with Scripts/music-model/ending_study.py, which makes five planned takes and measures each ending before and after (<music tools python> Scripts/music-model/ending_study.py <out> --before <old shape.py>). The ready-made music presets are NOT changed yet: the old ending is recorded into their audio files, so it changes only when the presets are arranged again (written into music-presets-that-build-a-library-of-scored-tra).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open a video in Photonz Dev, open Make Music, pick Epic and make a 30 second cue."
+    },
+    {
+      "do": "Play the last eight seconds. The final chord should hold its notes where they were and fade into the room, with no slow slide down and no warble.",
+      "shot": "2026-12-08-music-endings-epic-after.png"
+    },
+    {
+      "do": "Compare it with the old ending of the same take: the lines in the old one smear and wander as the chord rings out.",
+      "shot": "2026-12-08-music-endings-epic-before.png"
+    },
+    {
+      "do": "Make an Energetic cue. Its drums carry the last hit, so the music should stop on the hit and only the room should ring on, a different ending from Epic's.",
+      "shot": "2026-12-08-music-endings-energetic-after.png"
+    },
+    {
+      "do": "Make two or three more cues in other styles (Fun, Electronic, Tense epic) and listen to how each one ends. They should not all share one fading signature."
+    },
+    {
+      "do": "Play the before and after reel: five takes, last eight seconds each, before then after, with the spectrogram running under the sound.",
+      "shot": "2026-12-08-music-endings-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Does the last chord now feel like it holds instead of falling away?",
+    "Is the reverb you liked still there and still as long?",
+    "Does the stop on Energetic (hit, then only the room) feel like a real ending, or too abrupt?",
+    "On Fun and Electronic the held chord is about 3 to 5 dB louder than the old ring was. Does it sit right, or does it stick out?"
+  ],
+  "measured": {
+    "repro": {
+      "command": "cd Scripts/music-model && <music tools python> ../../queue/audits/2026-12-08-music-ending-repro.py",
+      "before": "A/C#/E wander every quarter second up to 51 cents (A -29 +34 -24 +27 -34 -26 ..., C# to -51, E to -48); brightness 1062 to 544 Hz, a 49 percent fall.",
+      "after": "A/C#/E at 0 or +1 cent at every quarter second until -40 dB (the music chose PLAY for this steady synthetic chord); brightness 1073 to 856 Hz, a 20 percent fall. Forced to HOLD, the same chord reads at most 3.2 cents off (test_a_held_chord_rings_out_in_tune)."
+    },
+    "fiveTakes": {
+      "command": "<music tools python> Scripts/music-model/ending_study.py <out> --before <HEAD's shape.py>; numbers in 2026-12-08-music-endings-study.jsonl",
+      "how": "The three strongest chord partials of the drums-out music on the final downbeat, tracked every 0.1 s until 40 dB down; worst cents is the furthest a note sits from its downbeat pitch; drift is how far it moves within the ring; tail is seconds to -40 dB.",
+      "columns": [
+        "take",
+        "ending",
+        "partials Hz",
+        "worst cents after",
+        "worst cents before",
+        "drift after",
+        "drift before",
+        "brightness fall after",
+        "brightness fall before",
+        "tail after s",
+        "tail before s"
+      ],
+      "rows": [
+        [
+          "epic",
+          "hold",
+          "296 / 446 / 591",
+          "1.7 / 2.3 / 4.9",
+          "56 / 59 / 59",
+          "3 / 2 / 5",
+          "107 / 86 / 113",
+          "0%",
+          "0%",
+          2.4,
+          2.4
+        ],
+        [
+          "fun",
+          "hold",
+          "147 / 391 / 700",
+          "12.3 / 5.7 / 3.5",
+          "58 / 59 / 60",
+          "8 / 1 / 4",
+          "111 / 116 / 113",
+          "13%",
+          "5%",
+          2.8,
+          2.6
+        ],
+        [
+          "electronic",
+          "hold",
+          "664 / 326 / 259",
+          "2.8 / 5.7 / 3.4",
+          "59 / 60 / 56",
+          "2 / 3 / 2",
+          "75 / 118 / 112",
+          "0%",
+          "8%",
+          2.7,
+          2.4
+        ],
+        [
+          "energetic",
+          "stop",
+          "1174 / 440 / 736",
+          "0.9 / 4.2 / 3.9",
+          "44 / 59 / 58",
+          "1 / 5 / 3",
+          "76 / 97 / 75",
+          "0%",
+          "0%",
+          1.8,
+          1.8
+        ],
+        [
+          "tense-epic",
+          "hold",
+          "149 / 220 / 292",
+          "28.5 / 2.1 / 3.0",
+          "56 / 59 / 58",
+          "9 / 1 / 2",
+          "110 / 117 / 116",
+          "10%",
+          "31%",
+          2.8,
+          2.8
+        ]
+      ],
+      "kinds": "Four HOLD, one STOP (energetic: its music is 0.06 of the mix's power through the last beat, so the drums carry the hit; the other four sit at 0.19 or more). No take of the five chose PLAY; the repro's steady chord did, and test_the_music_chooses_how_it_ends drills all three.",
+      "endingCheck": "shape.ending passes on all ten (five before, five after)."
+    },
+    "reel": "2026-12-08-music-endings-before-after.mp4 (87 s: each take's last 8 s, before then after, spectrogram with a playhead). Also on the Reels page as two reels: the before and the after."
+  },
+  "rough": [
+    "The ready-made music presets still end the old way. Their endings are recorded into Resources/MusicPresets/*.m4a, and climb.py export alone re-encodes the old cached takes, so nothing changes until each preset's take is arranged again with today's shape.py. Written into music-presets-that-build-a-library-of-scored-tra, which re-makes the presets, rather than filed twice.",
+    "Tense epic's lowest note (148.55 Hz) reads 28.5 cents from its downbeat pitch, the one note of fifteen over the 15 cent bar. The music itself has two tones about 7 Hz apart beating there (its own spread on the downbeat is 78 cents), and the hold sits steady between them at 146.6 Hz with 9 cents of drift. It does not slide, so it is left in the task log, not filed.",
+    "Held rings come out louder than the old ring on Fun (+3 dB) and Electronic (+3.6 to +5.6 dB). The old ring copied the ducked first half beat, and Electronic's music swells 13 dB through that beat. The hold keeps each note at the level the music played it. Kept; the evaluate question asks whether it sticks out.",
+    "The measure reads one mono mix. The old decorrelated ring reads about 3 dB lower in mono than it sounds in stereo, so level comparisons were made in stereo.",
+    "Reel gaps: the before/after reel is a spectrogram with sound, made outside the app with ffmpeg. Photonz draws a sound lane's waveform but not its spectrum, and a pitch that slides 50 cents is invisible in a waveform, so inside the app an ending's tuning can only be judged by ear."
+  ]
+}

@@ -879,6 +879,129 @@ def test_stems_ring_out_with_no_drums():
     assert _tone_db(out, 25.5, 27.0, 440) > _tone_db(masked, 25.5, 27.0, 440) - 1.0
 
 
+
+# ---------------------------------------------------------------- the ending's pitch
+
+A_MAJOR = (440.0, 554.37, 659.26)
+D_MAJOR = (587.33, 739.99, 880.0)
+
+
+def _ringing(at=4.0, seconds=8.0, after=A_MAJOR, plucked=False):
+    """An in-tune A major chord to the final downbeat at `at` and through
+    its first beat (0.5 s), then `after` (the music moving on, or holding)
+    to the end; `plucked`, struck on every bar and dying within the beat.
+    Answers the take (channels, samples) and its spectra."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    first = t < at + 0.5
+    x = np.zeros(n)
+    for f in A_MAJOR:
+        x += np.where(first, np.sin(2 * np.pi * f * t), 0.0)
+    for f in after:
+        x += np.where(first, 0.0, np.sin(2 * np.pi * f * t))
+    if plucked:
+        since = np.mod(t - at, 2.0)
+        x *= np.exp(-since / 0.08)
+    x *= 0.2
+    out = np.stack([x, x])
+    return out, [shape._stft(c) for c in out]
+
+
+def _rung(out, specs, kind=None, impact=True, at=4.0, beat=0.5):
+    G = np.ones(specs[0].shape, np.float32)
+    pm = np.zeros(specs[0].shape, np.float32)
+    if kind is None:
+        kind = shape.ending_kind(specs, G, pm, at, beat)
+    y = shape.ring_out(out.copy(), specs, G, pm, at, beat, 0.2, np.random.default_rng(1), impact, kind=kind)
+    return y.T, kind
+
+
+def test_the_music_chooses_how_it_ends():
+    # A chord the music holds itself is played out by the music; a chord
+    # the music moves on from is held; a chord struck and dying inside the
+    # beat stops on the hit and the room rings.
+    G = lambda s: np.ones(s[0].shape, np.float32)
+    P = lambda s: np.zeros(s[0].shape, np.float32)
+    for after, plucked, want in ((A_MAJOR, False, "play"), (D_MAJOR, False, "hold"), (A_MAJOR, True, "stop")):
+        out, specs = _ringing(after=after, plucked=plucked)
+        assert shape.ending_kind(specs, G(specs), P(specs), 4.0, 0.5) == want, (after, plucked, want)
+
+
+def test_a_held_chord_rings_out_in_tune():
+    # Today's ring held the chord with a fresh random phase every 12 ms,
+    # and every note wandered up to 51 cents either way as it rang
+    # (the user, 2026-12-08: "the sounds gradually moves down a tone").
+    for after in (D_MAJOR, A_MAJOR):
+        out, specs = _ringing(after=after)
+        for kind in ("hold", "play"):
+            if kind == "play" and after is D_MAJOR:
+                continue
+            y, _ = _rung(out, specs, kind)
+            r = shape.ring_pitch(y, 4.0, 0.5)
+            assert sorted(round(f) for f in r["partials"]) == [440, 554, 659], r
+            assert max(r["worstCents"]) <= 8.0, (kind, r)
+            assert r["steps"] >= 20, r
+
+
+def test_the_old_ring_reads_out_of_tune():
+    # The measure catches what the user heard: the random phase freeze.
+    out, specs = _ringing(after=D_MAJOR)
+    G = np.ones(specs[0].shape, np.float32)
+    pm = np.zeros(specs[0].shape, np.float32)
+    rng = np.random.default_rng(1)
+    take = (np.arange(len(G)) * shape.HOP / SR >= 4.0) & (np.arange(len(G)) * shape.HOP / SR < 4.25)
+    mag = np.abs(specs[0][take]).mean(axis=0)
+    X = (mag[None, :] * np.exp(2j * np.pi * rng.random((len(G), len(mag))))).astype(np.complex64)
+    held = shape._istft(X, out.shape[1])
+    t = np.arange(out.shape[1]) / SR
+    g = 10 ** (shape.end_curve(t, 4.5, 8.0, 0.5) / 20)
+    y = np.where(t < 4.5, out[0], held * g * 0.5)
+    r = shape.ring_pitch(np.stack([y, y]).T, 4.0, 0.5)
+    assert max(r["worstCents"]) > 20.0, r
+
+
+def test_the_ring_keeps_its_brightness():
+    # The impact's hall died away faster than the chord, and the ring's
+    # brightness halved (1062 to 544 Hz) as it fell: heard as falling. Over
+    # several halls, since each is its own noise.
+    for after, kind in ((D_MAJOR, "hold"), (A_MAJOR, "play")):
+        out, specs = _ringing(after=after)
+        G = np.ones(specs[0].shape, np.float32)
+        pm = np.zeros(specs[0].shape, np.float32)
+        for seed in (1, 2, 3):
+            y = shape.ring_out(out.copy(), specs, G, pm, 4.0, 0.5, 0.2, np.random.default_rng(seed), kind=kind)
+            r = shape.ring_pitch(y.T, 4.0, 0.5)
+            assert r["centroidFall"] <= 0.25, (kind, seed, r)
+
+
+def test_a_stopped_ending_rings_in_the_room():
+    # Stopped on the hit: the music is out within the beat after it, and
+    # the room it rang in is heard all the way to the end, about as long as
+    # a held chord's ring, and is never a cut.
+    out, specs = _ringing(after=A_MAJOR, plucked=True)
+    y, kind = _rung(out, specs)
+    assert kind == "stop"
+    e = shape.ending(y)
+    assert e["pass"], e
+    # Today's ring of this chord fell 40 dB under the hit 3.8 s after it with
+    # its impact (0.4 s without one); the room is heard for most of the 4 s
+    # from the hit to the end.
+    for impact in (True, False):
+        y, _ = _rung(out, specs, impact=impact)
+        assert shape.ring_pitch(y, 4.0, 0.5)["tail"] >= 0.75 * 4.0, (impact, shape.ring_pitch(y, 4.0, 0.5))
+    y, _ = _rung(out, specs)
+    # The room is still in tune with the chord it carries.
+    assert max(shape.ring_pitch(y, 4.0, 0.5)["worstCents"]) <= 15.0, shape.ring_pitch(y, 4.0, 0.5)
+
+
+def test_every_kind_of_ending_passes_the_ending_check():
+    for after, plucked in ((A_MAJOR, False), (D_MAJOR, False), (A_MAJOR, True)):
+        out, specs = _ringing(after=after, plucked=plucked)
+        for impact in (True, False):
+            y, kind = _rung(out, specs, impact=impact)
+            e = shape.ending(y)
+            assert e["pass"], (kind, impact, e)
+
 if __name__ == "__main__":
     import time
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
