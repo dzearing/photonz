@@ -1,0 +1,50 @@
+{
+  "feature": "A lit set: a rim light, a glossy floor and a spot cone",
+  "epic": "video-sizzle",
+  "task": "a-lit-set-in-a-document-gets-a-key-and-a-rim-lig",
+  "summary": "Under a real light, the Light section now has a Cone for the spot, a Rim Light (a second light from the other side, so every piece throws a second shadow), and a Floor the pieces stand on that can be matte or a black glass that mirrors them. Agents get the same through set_light, and Measured in light was re-shot with both.",
+  "setup": "Photonz Dev, release Next, no switch changed. A picture with a dark rectangle filling the canvas and a pale shape or two near the bottom, one moved forward (Depth 40 in the 3D rows). Proof walk: Scripts/playtest/lit-set-rim-floor-cone-walk.json (green, 6 real window pictures).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Click empty canvas, switch Light on in the Light section and pick Spot from Kind.",
+      "shot": "2026-12-09-lit-set-1-key-sc.png"
+    },
+    {
+      "do": "Type 12 into Cone: the spot narrows to a tight pool.",
+      "shot": "2026-12-09-lit-set-2-cone-sc.png"
+    },
+    {
+      "do": "Set Cone back to 40 and switch Rim Light on: a cool light from the top right adds a second shadow to every piece.",
+      "shot": "2026-12-09-lit-set-3-rim-sc.png"
+    },
+    {
+      "do": "Pick Glossy from Floor: the pieces stand on black glass and each shows its reflection under it.",
+      "shot": "2026-12-09-lit-set-4-glossy-sc.png"
+    },
+    {
+      "do": "Pick Matte from Floor: the reflections go and the shadows lie on the floor.",
+      "shot": "2026-12-09-lit-set-5-matte-sc.png"
+    },
+    {
+      "do": "Watch Measured in light, pass 3, on the Reels page beside pass 2 (blocks on the glass at 10 s, the wordmark mirrored at 25 s).",
+      "shot": "2026-12-09-lit-set-measured-in-light-pass3-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Does Rim Light read as a second light on the set, or does it mostly lift the dark set to grey?",
+    "Is Floor standing at the foot of the lowest piece where you expect it, or do you want to set its height yourself?",
+    "Do the five floor choices (Off, Matte, Satin, Glossy, Mirror) cover what you reach for, or is a gloss number better?",
+    "Is the end card's mirrored wordmark a product-film look to you, or dated, as both blind judges said?"
+  ],
+  "rough": [
+    "No mock covers these rows: the scene-controls page lists a real light's Haze, Dust and Colour, and Cone, Rim Light and Floor go further than it, placed in the Light section as that page says a real light's own settings go.",
+    "Measured: each shadow takes over 60% of its own lamp's light on the wall and the key alone leaves the rim's shadow spot untouched (test frame 2026-12-09-lit-set-two-shadows-test-frame.png); under the card a glossy floor reads 0.881 against 0.079 matte, 11.2 times (bar 3; 2026-12-09-lit-set-glossy-floor-test-frame.png); the pool is 138 px wide at Cone 10 against 568 px at 40, 0.24 (bar under a third).",
+    "Blind judge, Measured in light: pass 3 scored lighting/materials 6/5 and 6/5 over two passes; pass 2 in the same two runs 6/4 and 5/4 (it scored 6/4 twice on 2026-12-08). Materials up one point, overall still 3 to 4 against films at 8. Private sheets: queue/reels/private/sizzle-vfx-reel-1/judge-3 and judge-4.",
+    "Both judges called the mirrored wordmark dated and its doubled shadow a ghost: a glossy floor's reflection does not fade with distance (task a-glossy-floor-s-reflection-fades-with-distance).",
+    "The rim light and the floor hold one value for a whole video, so the treatment's top light fading up for the reveal is still out of reach (task a-rim-light-and-a-floor-can-be-keyed-so-a-top-li).",
+    "The pass 3 export was made before the floor stopped moving: at 27.5 s, when the end line arrives, the floor drops to its foot. Fixed in this task after the export (the floor now stands under the lowest piece in the whole edit), and not re-exported (25 minutes).",
+    "On a dark set the standard rim (60 percent, 60 degrees wide) lifts the whole set toward grey as well as rimming the pieces; turn Rim Strength down for a moodier set.",
+    "In the canvas's quick look a glossy floor's reflection is grainy; a finished still or export is cleaner."
+  ]
+}

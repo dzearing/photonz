@@ -184,8 +184,21 @@ extension DocumentRenderer {
         // Seen through the document's own camera: a pan, push, zoom, roll,
         // tip or swing moves the lit room on screen as it moves an unlit
         // canvas (`LitStage.camera(seenAs:)`).
+        // A floor stands at the foot of the lowest piece the set holds at any
+        // moment, so it holds still while a video's pieces come and go: a
+        // piece off screen now is still in the list, switched off.
+        var floorPieces: [LitStagePiece]?
+        if light.floor != nil {
+            floorPieces = document.layers.compactMap { layer -> LitStagePiece? in
+                if case .sound = layer.content { return nil }
+                let box = layer.frame.intersection(whole)
+                guard !box.isNull, box.width * box.height < whole.width * whole.height * Self.setShare else { return nil }
+                return LitStagePiece(name: "", frame: layer.frame, lift: layer.turn3D?.depth ?? 0)
+            }
+        }
         let scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
-                                   seconds: Double(light.clockMS) / 1000, view: document.camera)
+                                   seconds: Double(light.clockMS) / 1000, view: document.camera,
+                                   floorPieces: floorPieces)
         let focus = document.camera?.focus.flatMap { $0.amount > 0 ? $0 : nil }
         // The trace is kept while only the focus changes, so pulling focus
         // on a still softens the same frame again instead of tracing it.

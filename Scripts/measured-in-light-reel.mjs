@@ -144,7 +144,7 @@ try {
   // the foot of the lowest mark, so every mark throws a second shadow and
   // mirrors in the floor. --one-light shoots pass 2.
   if (!flag("--one-light")) {
-    await must("set_light", on({ cone: 30, rim: true, rimAngle: 15, rimAltitude: 30, rimStrength: 0.45, rimColor: "#BFD4FF",
+    await must("set_light", on({ cone: 30, rim: true, rimAngle: 30, rimAltitude: 64, rimStrength: 0.4, rimColor: "#BFD4FF",
       floor: "mirror", floorColor: "#06070A" }));
   }
   // Altitude 36 to 42 for the sweep: lower read as ghost copies of the type

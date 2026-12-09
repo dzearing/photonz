@@ -121,6 +121,28 @@ struct LitStageSetTests {
         #expect(abs(try top(lit) - top(exact)) < 1e-9)
     }
 
+    /// In a video the floor stays where it is when a lower piece comes on
+    /// later: it stands at the foot of the lowest piece the set holds at
+    /// any moment, not only the ones drawn now.
+    @Test func theFloorHoldsStillWhenALowerPieceIsStillToCome() throws {
+        var light = realSpot()
+        light.floor = SceneFloor()
+        let now = LitStagePiece(name: "word", frame: CGRect(x: 400, y: 200, width: 600, height: 200), lift: 0)
+        let later = LitStagePiece(name: "line", frame: CGRect(x: 400, y: 600, width: 600, height: 80), lift: 0)
+        func top(_ s: LitScene) throws -> Double {
+            let floor = try #require(s.solids.first { $0.name == LitStage.floorName })
+            guard case let .box(size, _) = floor.shape else { return .nan }
+            return floor.position.y + size.y / 2
+        }
+        let before = LitStage.scene(canvas: canvas, light: light, setPicture: "set", pieces: [now], seconds: 0,
+                                    floorPieces: [now, later])
+        let after = LitStage.scene(canvas: canvas, light: light, setPicture: "set", pieces: [now, later], seconds: 0,
+                                   floorPieces: [now, later])
+        let alone = LitStage.scene(canvas: canvas, light: light, setPicture: "set", pieces: [later], seconds: 0)
+        #expect(abs(try top(before) - top(after)) < 1e-9)
+        #expect(abs(try top(before) - top(alone)) < 1e-9)
+    }
+
     @Test func theFloorStandsUnderASolidsLowestCorner() throws {
         var light = realSpot()
         light.floor = SceneFloor()

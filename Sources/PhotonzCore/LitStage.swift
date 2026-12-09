@@ -164,9 +164,13 @@ public enum LitStage {
     /// `light.real`, a spot where that is nil), the set's picture by name
     /// (nil for a bare wall), the pieces in front of it bottom first, and the
     /// moment drawn.
+    /// `floorPieces` are every piece the set holds at any moment of the
+    /// document, so a floor stays put while pieces come and go; nil is the
+    /// pieces drawn now.
     public static func scene(canvas: CGSize, light: SceneLight, setPicture: String?,
                              setColorHex: String = "#2A2724", pieces: [LitStagePiece],
-                             seconds: Double, view: SceneCamera? = nil) -> LitScene {
+                             seconds: Double, view: SceneCamera? = nil,
+                             floorPieces: [LitStagePiece]? = nil) -> LitScene {
         let light = light.bounded
         let unit = metresPerPoint(canvas)
         let width = Double(max(canvas.width, 1)) * unit
@@ -206,8 +210,10 @@ public enum LitStage {
                                    position: centre,
                                    material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5, clearcoat: 0.2),
                                    pictureName: piece.name, shinePictureName: piece.shines))
-            let foot = piece.foot.map { Double(min(max($0, frame.minY), frame.maxY)) } ?? Double(frame.maxY)
-            if foot.isFinite { lowestFoot = min(lowestFoot, (Double(canvas.height) / 2 - foot) * unit * shrink) }
+            lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
+        }
+        for piece in floorPieces ?? [] {
+            lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
         }
 
         if let floor = light.floor {
@@ -290,6 +296,18 @@ public enum LitStage {
     public static func direction(angle: Double, altitude: Double) -> Vec3 {
         let a = angle * .pi / 180, e = altitude * .pi / 180
         return Vec3(cos(a) * cos(e), sin(a) * cos(e), sin(e))
+    }
+
+    /// How low a card stood up for `piece` reaches in the room, in metres:
+    /// its own foot, or its frame's bottom.
+    static func cardFoot(_ piece: LitStagePiece, canvas: CGSize, unit: Double, standing: Double,
+                         eye: Double) -> Double {
+        let frame = piece.frame.standardized
+        guard frame.width > 0, frame.height > 0 else { return .infinity }
+        let lift = min(max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift), eye * 0.8)
+        let shrink = (eye - lift) / eye
+        let foot = piece.foot.map { Double(min(max($0, frame.minY), frame.maxY)) } ?? Double(frame.maxY)
+        return foot.isFinite ? (Double(canvas.height) / 2 - foot) * unit * shrink : .infinity
     }
 
     /// The floor solid's name in a lit scene.
