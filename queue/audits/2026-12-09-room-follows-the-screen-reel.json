@@ -1,0 +1,55 @@
+{
+  "feature": "Commercial-VFX reels: the second one shot, The room follows the screen (Photonz)",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "The second reel answers the judge's note on the first ('show the actual app'): real Photonz windows play on a near-black laptop in a dark studio, one real spot rakes the wall and follows the light on the screen, headlines lie on the wall and the wordmark closes on a last sweep. It reads far more like a product film than the slab reel, but the blind judge still scores it 3 out of 10 against films at 8, so it does not ship. Shooting it found why lit screens look washed out, filed as its own task.",
+  "setup": "Watch the reel on the Reels page (The room follows the screen, pass 2). Built through the agent tools on the probe by Scripts/room-follows-the-screen-reel.mjs, release Next, no switch changed, exported at 720p (about 10 minutes). Blind judge: Scripts/sizzle-judge.sh, two passes, beside Pixel 11 and Copilot+ PCs (private, this Mac only, queue/reels/private/sizzle-vfx-reel-2/).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play The room follows the screen, pass 2.", "shot": "2026-12-09-room-follows-the-screen-pass2-sheet.png" },
+    { "do": "Watch 0 to 8 s: the spot rakes the wall at a graze while the laptop shows Photonz lighting its own scene." },
+    { "do": "Watch 8.5 s for the whip onto Real light., revealed by the beam on the wall." },
+    { "do": "Watch 18 to 22 s: focus racks from In every frame. on the wall to the editor on the laptop." },
+    { "do": "Compare pass 1, lit from higher up: sepia, washed screens and shadow copies of each headline.", "shot": "2026-12-09-room-follows-the-screen-pass1-sheet.png" },
+    { "do": "Look at the same laptop unlit, under a spot at 40 degrees, from the right at a graze and from the left at a graze: only the grazing light keeps the screen's blacks.", "shot": "2026-12-09-device-screen-under-real-light.png" }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass1": { "room-follows-the-screen": "5/3/5/4/3/3/3", "measured-in-light pass 2": "5/4/3/3/4/3/3", "Pixel 11": "7/8/7/8/7/8/8", "Copilot+ PCs": "7/7/7/7/8/7/7" },
+    "pass2": { "room-follows-the-screen": "4/4/4/3/4/3/3", "pass 1 again": "4/3/4/3/3/2/3", "Pixel 11": "7/8/8/8/7/8/8", "Copilot+ PCs": "7/8/7/7/8/7/8" },
+    "pass2Changes": "The spot grazes (altitude 11 to 18) instead of shining from 30 to 40 degrees so the screens keep their blacks, its colour neutral instead of warm, haze 0.1; headlines lie flat on the wall (no shadow copy); the type shot stands alone; depth of field halved.",
+    "judgeSaid": [
+      "Pass 1: 'Remove the doubled ghost-shadow copies of the headlines, and stop the one spotlight from washing out the UI.'",
+      "Pass 2: 'Use more than one slow drift across a single blurry laptop. Add real shots of the app in use with cuts on a beat, light the device so the screen reads as glass, and stop In every frame. from cropping off the top edge.'"
+    ],
+    "gap": "Still 4 to 5 under the films overall and on every axis but lighting and type (3 to 4 under). The ship bar is within 1 point on every axis."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs at 0.70 (pass 1): closest earlier film is Measured in light at 0.655, the earlier Photonz reels 0.52 to 0.55, every commercial film 0.43 or less. Passes, closest to its own sibling.",
+    "craft": "Scripts/reel-craft.mjs. Pass 1: longest still hold 0.4 s, largest loudness rise 6.0 LU at 22.4 s (on the bar). Pass 2: FAILS both, a 2.4 s near-still at the end of the type shot (its push eases out to a stop) and a 12.5 LU rise at 15.7 s in the new music take.",
+    "vfx": [
+      "Beam: the wall inside the spot is 4.9 times the wall outside it at 10.5 s.",
+      "Motion blur: the whip at 8.5 s keeps 3.2 times less detail across its direction than a still frame.",
+      "Focus pull: from 19.5 to 21.9 s the headline goes from 23 to 8 sharpness and the laptop from 36 to 75.",
+      "Moving shadow: the wordmark's shadow moves 126 px (of 480) against the type between 26 and 28.5 s.",
+      "Depth of field at one moment: NOT met by the measure (19.5 s, the headline 23 against the laptop's busy screen 36); the pull above shows it working.",
+      "Travelling gleam: NOT met. The sheen on the screen glass moves 6 percent of the screen from 4.5 to 7.5 s (bar 10).",
+      "Reflection on a glossy surface: NOT in the reel; a document has no floor (a-lit-set-in-a-document-gets-a-key-and-a-rim-lig).",
+      "3D solids lit by the scene: the laptop (Photonz's own device) and the brushed wordmark."
+    ],
+    "checks": "queue/reels/private/sizzle-vfx-reel-2/checks.json, read by Scripts/reel-vfx.py; results vfx-pass2.json beside it."
+  },
+  "evaluate": [
+    "Is a laptop playing real Photonz windows the right hero for these reels, or should the screen fill the frame more often?",
+    "Does the grazing beam on a dark wall read as a studio, or as one torch in an empty room?",
+    "The judge reads three of the four cuts as one drift because the framings are alike. Would you rather see more, shorter shots on the beat than these five long ones?"
+  ],
+  "rough": [
+    "Not shipped: 3 overall against 8, two passes, the same score as Measured in light. The task stays open.",
+    "A device's screen under a real light is lit like paint as well as glowing, so any light facing it greys its blacks (22 unlit, 115 under a spot at 40 degrees, 210 from behind). Filed as a-device-s-screen-under-a-real-light-glows-like (p1); the reel works round it by grazing the light.",
+    "The screens show stills of Photonz windows, not the app in use. The next pass plays real recordings of Photonz on the laptop (set_device keeps a clip playing) and cuts on the music's beats.",
+    "Pass 2 breaks the craft bar: a 2.4 s near-still where the type shot's push eases out, and a 12.5 LU jump at 15.7 s in the new music take. Pass 1 passed both.",
+    "One light, no floor and no rim still limit every shot (a-lit-set-in-a-document-gets-a-key-and-a-rim-lig, p1, open).",
+    "No mock covers this surface."
+  ]
+}

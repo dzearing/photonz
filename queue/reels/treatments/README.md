@@ -14,6 +14,7 @@ features. The reference films are for the judge only, never a template.
 | Reel | Product | Idea in one line | Length |
 | --- | --- | --- | --- |
 | [Measured in light](photonz-measured-in-light.md) | Photonz | A single blade of light is the ruler: it sweeps a dark slab and every edge it touches is measured | 32 s |
+| [The room follows the screen](photonz-the-room-follows-the-screen.md) | Photonz | A laptop running Photonz in a dark studio; the room's one light follows the light set on its screen (written 2026-12-09 after the judge asked to see the app) | 30 s |
 | [Lamplighter](ghoztty-lamplighter.md) | Ghoztty | A lantern drifts through a foggy hall of glass panes and each one wakes as it passes | 30 s |
 | [Shadow play](ztabby-shadow-play.md) | Ztabby | The window switcher told first only in shadows on a sunlit wall, then turned round to show the windows | 28 s |
 | [Spoken into light](zecho-spoken-into-light.md) | Zecho | Speech is the dust in a beam; the beam narrows and the dust settles into one clean line of type | 30 s |

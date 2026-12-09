@@ -1,0 +1,28 @@
+{
+  "id": "a-device-s-screen-under-a-real-light-glows-like",
+  "title": "A device's screen under a real light glows like a display and keeps its blacks",
+  "goal": "When a laptop or phone that Photonz draws stands under a real spot, bulb or window light, its screen should look like a lit display: the picture at its own colours with only a glassy gleam on top. Today any light that faces the screen lights the picture as if it were paint, so a dark app window on screen turns milky grey and a product shot looks washed out.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 257.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T07:46:33.431Z",
+  "updated": "2026-12-09T07:46:33.434Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by the commercial-VFX reels, reel 2 (The room follows the screen, Scripts/room-follows-the-screen-reel.mjs, task sizzle-reels-that-compete-with-commercial-vfx-or). Blind judge pass 1: 'stop the one spotlight from washing out the UI'. Reproduction (probe running): node Scripts/device-screen-under-real-light.mjs /tmp/dsurl printed\n  global       screen darkest 5% / middle / brightest 5%: 22 56 149\n  spot         screen darkest 5% / middle / brightest 5%: 115 172 228\n  spot-haze    screen darkest 5% / middle / brightest 5%: 107 163 224\n  spot-behind  screen darkest 5% / middle / brightest 5%: 210 239 250\nA grazing spot (altitude 12) reads 12 38 114, which is the reel's workaround. Cause: LitMesh.surface(from:) turns an emission picture into color (1,1,1) + picture + emission 1 (and LitMesh.dressed does the same for model screens), and the path tracer (LightTransportShaders, the mesh hit: m.base *= picture; glow adds base*glow, then wDiff uses the same base) lights it diffusely as well as letting it glow. DeviceBuilder.screenSurface means diffuse black + emission picture + reflective sheen. Likely fix: a glowing triangle keeps its picture for the glow and has no diffuse lobe (base 0 for the bounce, coat/specular kept for the sheen). Renderer change on the composite path: needs a perf note. Tests first (PhotonzRender).",
+  "acceptance": [
+    "node Scripts/device-screen-under-real-light.mjs prints the screen's darkest twentieth under the spot at 40 degrees within 30 levels of the unlit frame (today 115 against 22) and under the spot behind within 40 (today 210)",
+    "The screen's brightest twentieth under a real light stays within 25 levels of the unlit frame, so the picture is not dimmed either (unlit 149)",
+    "A gleam still crosses the screen's glass as the light or the device turns (the sheen is kept), seen in a contact sheet of a keyed light sweep",
+    "Imported models' screens (set_model show) get the same: a glowing surface is not also lit as paint"
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T07:46:33.433Z",
+      "note": "created (manual)"
+    }
+  ]
+}

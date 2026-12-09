@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T03:52:54.661Z",
+  "updated": "2026-12-09T07:59:03.827Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by"
@@ -126,8 +126,48 @@
     {
       "t": "2026-12-09T03:52:54.660Z",
       "note": "Tests: full Scripts/test.sh green (exit 0). One earlier full run had ModelPerfTests' 1080p twelve-pieces-and-model budget fail under load; green on the rerun with nothing changed there, so not filed."
+    },
+    {
+      "t": "2026-12-09T07:26:11.314Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T07:58:53.030Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-09T07:59:03.259Z",
+      "note": "Claim 3: shot reel 2, The room follows the screen (Photonz): treatment queue/reels/treatments/photonz-the-room-follows-the-screen.md, built by Scripts/room-follows-the-screen-reel.mjs (shared MCP client Scripts/reel-mcp.mjs). Chose a product-led idea over shooting Lamplighter because both judges' first note on reel 1 was 'show the actual app', and Lamplighter still needs two lights and a floor."
+    },
+    {
+      "t": "2026-12-09T07:59:03.338Z",
+      "note": "Adversarial review before shooting: a product-film editor expects the hero device lit by a key and a rim with its screen glowing; Photonz has set_device (draws a MacBook whose screen plays a clip) under one real light and no floor, so the laptop stands in front of the wall and the single spot does key and rim in turn."
+    },
+    {
+      "t": "2026-12-09T07:59:03.416Z",
+      "note": "Blind judge (Scripts/sizzle-judge.sh, private queue/reels/private/sizzle-vfx-reel-2/): pass 1 5/3/5/4/3/3/3, pass 2 4/4/4/3/4/3/3 (lighting/materials/camera/pacing/type/polish/overall); Pixel 11 7-8, Copilot+ 7-8. Item 6 not met: 5 under overall. Pass 2 judge: 'Add real shots of the app in use with cuts on a beat, light the device so the screen reads as glass.'"
+    },
+    {
+      "t": "2026-12-09T07:59:03.496Z",
+      "note": "Measured: originality 0.655 max (Measured in light; bar 0.70) PASS. Craft pass 1 PASS (hold 0.4 s, jump 6.0 LU), pass 2 FAIL (2.4 s near-still at the end of the type shot's ease-out, 12.5 LU jump at 15.7 s in the new music take). VFX pass 2 (Scripts/reel-vfx.py): beam 4.9x, whip smear 3.2x, focus pull 23->8 / 36->75, wordmark shadow moves 126 px, all PASS; one-moment DoF read FAIL (busy screen), gleam travel FAIL (6%), no reflection (no floor)."
+    },
+    {
+      "t": "2026-12-09T07:59:03.573Z",
+      "note": "Gap found and filed: a device's screen under a real light is lit like paint as well as glowing, so any light facing it greys its blacks (darkest 5% of the screen: 22 unlit, 115 spot at 40 deg, 210 from behind, 12 at a graze). Filed a-device-s-screen-under-a-real-light-glows-like (p1) with Scripts/device-screen-under-real-light.mjs as its measure. Workaround in the reel: the spot grazes at altitude 11 to 18."
+    },
+    {
+      "t": "2026-12-09T07:59:03.654Z",
+      "note": "Learned and taught to the skill (recipes/reels.md): a camera key's curve is the move INTO it, so a cut is the next shot's first key with curve Hold (passing ease hold on the last key is overwritten by the next call's curve); and light a device at a graze under a real light. Chose cuts as Hold curves over 0.05 s hold keys because the curve is what the timeline stores."
+    },
+    {
+      "t": "2026-12-09T07:59:03.745Z",
+      "note": "left rough, not filed: the judge's cut detector (ffmpeg scene > 0.3) misses cuts between alike framings, so 4.0, 12.5 and 18.0 s read as one drift; the next pass cuts to framings that differ. Headlines flat on the wall at depth -68 still show a faint offset copy under a raking light."
+    },
+    {
+      "t": "2026-12-09T07:59:03.826Z",
+      "note": "Next pass (reel 2 pass 3 or a fresh product-led idea): real Photonz recordings playing on the laptop instead of stills, eight to ten shots cut on the music's beats (make_music answers the beats), the screen-glow fix once a-device-s-screen-under-a-real-light-glows-like lands, then Lamplighter once a-lit-set-in-a-document-gets-a-key-and-a-rim-lig lands."
     }
   ],
-  "started": "2026-12-09T01:45:15.466Z",
+  "started": "2026-12-09T07:26:11.313Z",
   "walks": []
 }

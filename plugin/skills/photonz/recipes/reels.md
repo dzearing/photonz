@@ -280,6 +280,8 @@ Each technique below works on any footage:
    themselves (`shutter`). Your own path is keys: `set_camera` `seconds` 1
    `depth` 0, then `seconds` 4 `depth` 300 with `curve` `Ease out`, and `roll`,
    `tip`, `swing` and `perspective` for the angle; `reset` puts the camera back.
+   A key's `curve` is the move into it: a cut is the next shot's first key
+   with `curve` `Hold`, to a framing that looks different.
    It pushes in on everything at once, and layers turned in 3D (`set_layer`
    `swing`, `tip`, `depth`) part around it. Pieces pulled apart in depth read as a real
    set once they are lit: `set_light` `on` true (or an `angle`, `altitude`,
@@ -298,14 +300,12 @@ Each technique below works on any footage:
    `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps
    (`ease` as the camera's). Depth 0 stands off the wall: lay words on it at
    depth -68 (1080p), solids -44 to -52. Solids ignore opacity keys here.
-   `set_camera` `focus` (a depth) and `blur` soften what is far from it, each
-   part of a turned window by its own depth, so a window swung away is sharp on
-   one line and melts toward its far edge. Focus on a piece with `focusOn` (its
+   `set_camera` `focus` (a depth) and `blur` soften what is far from it; a
+   window swung away melts toward its far edge. Focus on a piece with `focusOn` (its
    layer id) or its `focusDepth` from `read_document`, never its keyed depth: a
    grown group grows its pieces' depth too. A rack focus is `focusOn` keyed at
-   two `seconds` on a near piece and a far one. Only layers in space go soft: a
-   flat backdrop takes depth of field once it has a depth (`set_layer` `depth`
-   -40 puts it just behind). The same
+   two `seconds` on a near piece and a far one. A flat backdrop goes soft once
+   it has a depth (`set_layer` `depth` -40). The same
    light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
    across the set and bends them over every piece standing forward, `shimmer`
    0.25 to 0.4 a drifting caustic of light off glass or water, `bounce` 0.3 to 0.5
@@ -337,12 +337,13 @@ Each technique below works on any footage:
    it with `set_layer` `swing`, `tip` and `depth` like any layer; `set_model`
    `surface` (from read_document's `model.surfaces`) and `show` (a clip's id)
    plays a recording on its screen. Only use models the person has the right to.
-   To show the app itself inside a device (the Apple feature film shot), use
+   To show the app inside a device, use
    `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
-   `finish` light or dark. Photonz draws the device, so no file is needed; the
+   `finish` light or dark. Photonz draws the device; the
    clip keeps playing on its screen, fitted without stretching (`fit` auto,
    fill or fit), under a faint glass sheen with a soft floor shadow. It lands
-   three quarter, looking a little down; key a slow turn with `set_keys` on
+   three quarter, looking a little down. Under a real light, light it at a
+   graze (`altitude` 10 to 18): a light facing its screen greys its blacks. Key a slow turn with `set_keys` on
    `rotationY` (and `rotationX`, negative looks down on it) over three or four
    seconds, curve Ease out back for a turn that settles like a spring.
    `remove` true takes it out again.
