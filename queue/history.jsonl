@@ -22929,3 +22929,19 @@
 {"t":"2026-12-09T13:36:35.445Z","ev":"triage","summary":"merged 0, dropped 0, moved 2 (CI graphics memory p1->p2 not reproduced in 11 green runs; crisp tile full-suite flake p2->p1, six sightings), crash task retagged video-sizzle and moved to seq 30 after the two user asks, caption-preview CI check to head of p2, renumbered 25 p1 + 97 p2, groomed 3 titles/goals, VFX reel task marked source user, guard reset 0, leftovers 0"}
 {"t":"2026-12-09T13:37:28.856Z","ev":"task_note","id":"a-rim-light-and-a-floor-can-be-keyed-so-a-top-li"}
 {"t":"2026-12-09T13:37:28.896Z","ev":"digest","file":"2026-12-09.md"}
+{"t":"2026-12-09T13:37:47.921Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-09T13:41:31.868Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T14:05:20.566Z","ev":"task_created","id":"a-real-light-can-be-soft-like-a-studio-soft-box","priority":"p1-high","title":"A real light can be soft like a studio soft box: a broad gleam on glass instead of a hot dot, and soft shadows from the rim"}
+{"t":"2026-12-09T14:05:22.910Z","ev":"task_resequenced","id":"a-real-light-can-be-soft-like-a-studio-soft-box","from":245,"to":9}
+{"t":"2026-12-09T14:05:22.995Z","ev":"task_walks","id":"a-real-light-can-be-soft-like-a-studio-soft-box","walks":[]}
+{"t":"2026-12-09T14:52:55.653Z","ev":"task_created","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","priority":"p1-high","title":"The laptop Photonz draws looks like a real aluminium MacBook under a real light: machined keys, a neutral metal deck, a bevelled edge"}
+{"t":"2026-12-09T14:54:14.765Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T14:54:14.847Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T14:54:14.930Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T14:54:15.014Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T14:54:15.097Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T15:00:44.773Z","ev":"task_resequenced","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","from":245,"to":9.5}
+{"t":"2026-12-09T15:00:44.859Z","ev":"task_walks","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","walks":[]}
+{"t":"2026-12-09T15:00:44.944Z","ev":"task_walks","id":"a-real-light-can-be-soft-like-a-studio-soft-box","walks":[]}
+{"t":"2026-12-09T15:00:45.052Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T15:01:07.525Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 (The room follows the screen) passes 5-8 on key, rim, glossy floor and the sharp lit screen: 3-4 -> 5 overall against films at 8 (type 4 -> 6), ship bar not met. Bars pass (originality 0.579, hold 1.3 s, rise 5.4 LU, pool 66x, floor reflection 35x, whip 5x, moving shadow); focus pull soft half and glass gleam fail. Filed and sequenced ahead: a-real-light-can-be-soft-like-a-studio-soft-box, the-laptop-photonz-draws-looks-like-a-real-alumi. Commit 61757ca92, audit queue/audits/2026-12-09-room-follows-the-screen-pass8.json."}

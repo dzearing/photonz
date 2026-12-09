@@ -9,13 +9,15 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T13:36:09.254Z",
+  "updated": "2026-12-09T15:01:07.524Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
     "a-device-s-screen-stays-sharp-when-the-camera-pu",
     "a-device-s-screen-under-a-real-light-glows-like",
-    "a-lit-set-in-a-document-gets-a-key-and-a-rim-lig"
+    "a-lit-set-in-a-document-gets-a-key-and-a-rim-lig",
+    "a-real-light-can-be-soft-like-a-studio-soft-box",
+    "the-laptop-photonz-draws-looks-like-a-real-alumi"
   ],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'ok with all of the 3d controls and lighting, i'd like it encorporated into sizzle real examples that aren't just based on prior video art, but actually COMPETE with the vfx of commercial grade productions'.\n\nHow this fits with other tasks. It depends on real-light-a-scene-rendered-by-modelled-light-wi (the physically lit renderer: volumes, spot and omni lights, reflections), which is still pending. Until that lands, work on the treatments, the floor scoring and the judge only, and do not render final reels on the 2.5D screen-space look the user has already called fake (USER NOTE 2026-12-06 on light-shafts-and-lens-effects-drawn-per-pixel-go). Reuses what is shipped: 3D models and extrusion (3d-models-as-layers-a-real-object-in-the-scene-l, done), camera moves (a-camera-for-the-whole-edit-drift-push-in-whip-p, done), Compose Shot and Rebuild as Pieces (re-mocking-the-app-for-an-ad-hero-compositions-t, done), and music stems and mastering. Separate from the-photonz-reel-the-app-builds-itself-out-of-fl, which follows the user's own storyboard. Do not merge them. One of these reels may be for Photonz, but it must be a different idea from that one. The reel skill (a-sizzle-reel-skill-how-an-agent-plans-paces-and) should learn from what these reels needed.\n\n'Not based on prior video art': earlier reels and the reel-lab ads leaned on reference spots for their structure. Here the reference films are only for the judge, never a template. Brand material stays in queue/reels/private/ or ~/Movies/Photonz Sizzle Masters, never committed. No em dashes in any on-screen copy.",
@@ -225,9 +227,45 @@
     {
       "t": "2026-12-09T13:36:09.253Z",
       "note": "seq 30 -> 10"
+    },
+    {
+      "t": "2026-12-09T13:37:47.915Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T13:41:31.866Z",
+      "note": "Claim 5: all three deps landed (sharp device screen a0ce23278, lit screen keeps its blacks 09db34b0e, key/rim/floor/cone 9478b7c22), so this claim shoots reel 2 pass 5 (The room follows the screen) on them. Adversarial review: a product-film viewer expects the hero lit from above the eye line with a rim edge and a reflection under it, and a run of framings that each look different; pass 4 grazed the light (screen blacks), repeated the three-quarter hero four times, and its headlines were flat words with a ghost copy. Pass 5: key at 30-40 deg with a 22 deg cone, rim 24/72/0.25 cool, glossy floor, each laptop shot its own framing (macro on a turning lid, square-on screen, floor level with reflection, 50 deg turn, timeline pan, high angle), three keyed turns (rotationY) so the gleam travels along the lid, headlines brushed solids at depth -48, bloom 4 -> 2, pass 4's music reused (same bars)."
+    },
+    {
+      "t": "2026-12-09T14:54:14.763Z",
+      "note": "Passes 5-8 shot and judged (Scripts/sizzle-judge.sh, two runs each beside Pixel 11 and Copilot+ PCs, private queue/reels/private/sizzle-vfx-reel-2/judge-7..14), lighting/materials/camera/pacing/type/polish/overall: pass 5 5/3/5/5/3/3/3 and 6/5/5/5/4/3/4; pass 6 (rim 24/40/0.15, headline-free captures) 6/4/5/4/4/4/4 and 6/4/5/3/5/4/4; pass 7 (silver finish, rim 0.12) 6/5/5/5/4/4/5 and 7/6/6/5/4/5/5; pass 8 (flat type at -66 under a key at 66-70) 6/4/5/5/6/5/5 twice, pass 7 beside it 4 and 4. Films 7-9. Up from 4 to 5 overall, type 4 -> 6; ship bar (within 1 on every axis) not met."
+    },
+    {
+      "t": "2026-12-09T14:54:14.845Z",
+      "note": "Measured on pass 8: originality 0.579 max against any other reel (bar 0.70) PASS, 0.637 against its own pass 4; craft hold 1.3 s, rise 5.4 LU PASS; VFX (Scripts/reel-vfx.py, checks-pass8.json): beam pool 66x, floor reflection 35x, whip smear 5.0x, laptop shadow swings 64% of the width, deck-edge gleam travels 29% (weak, hand boxes) PASS; focus pull soft half 1.4x FAIL, gleam across the screen glass 5% FAIL (the gleam that travelled was the hot dot removed); hot dot on the screen 2,450 px -> 33 px at 13 s."
+    },
+    {
+      "t": "2026-12-09T14:54:14.928Z",
+      "note": "Chose silver over the near-black laptop because the dark finish read as a featureless slab (judge: base near-invisible) and silver shows keys and a lit edge. Chose flat type on the wall over brushed solids because every solid placement (depth -48, 0, +40, +120, top or side key) threw a rim or key shadow the judges read as doubled; an overhead rim cleaned the type but put the hot dot back on every screen and greyed the set, and the rim cannot be keyed per shot."
+    },
+    {
+      "t": "2026-12-09T14:54:15.012Z",
+      "note": "Gaps (every reel is a review): filed a-real-light-can-be-soft-like-a-studio-soft-box (p1, seq 9: lamp gleam on glass a 57x56 px clipped disk; rim has no softness, hard doubled shadows) and the-laptop-photonz-draws-looks-like-a-real-alumi (p1: grid keyboard, deck blue minus red 34; both judges' first note on pass 8). Rim/floor keying still a-rim-light-and-a-floor-can-be-keyed-so-a-top-li (p2), unchanged. Left rough, not filed: focus pull's soft half weak at blur 1.2 (type at -66, laptop at 140); judges read 7-22 s as one stretch since ffmpeg misses cuts between laptop framings; end card holds 6 s on pass 4's music; haze keyed to 0 on UI shots did not remove the vertical bright band on the glass (it reads as a soft streak, kept)."
+    },
+    {
+      "t": "2026-12-09T14:54:15.095Z",
+      "note": "Skill (recipes/reels.md, whole skill 79,991 of 80,000 bytes): device finish light reads as aluminium, dark as a slab; keep a rim by a device at 40 or lower or it is a hot dot on the glass; a headline reads clean flat on the wall under a key at 60+. Trimmed the device paragraph to pay for it. Audit queue/audits/2026-12-09-room-follows-the-screen-pass8.json; pass 8 on the Reels page."
+    },
+    {
+      "t": "2026-12-09T15:00:45.050Z",
+      "note": "Sequencing: deps now include a-real-light-can-be-soft-like-a-studio-soft-box (seq 9) and the-laptop-photonz-draws-looks-like-a-real-alumi (seq 9.5), both ahead of this task's 10. The next claim re-shoots The room follows the screen on the soft light and the new laptop (then Lamplighter, which needs no laptop), judged the same way."
+    },
+    {
+      "t": "2026-12-09T15:01:07.523Z",
+      "note": "Reel 2 (The room follows the screen) passes 5-8 on key, rim, glossy floor and the sharp lit screen: 3-4 -> 5 overall against films at 8 (type 4 -> 6), ship bar not met. Bars pass (originality 0.579, hold 1.3 s, rise 5.4 LU, pool 66x, floor reflection 35x, whip 5x, moving shadow); focus pull soft half and glass gleam fail. Filed and sequenced ahead: a-real-light-can-be-soft-like-a-studio-soft-box, the-laptop-photonz-draws-looks-like-a-real-alumi. Commit 61757ca92, audit queue/audits/2026-12-09-room-follows-the-screen-pass8.json."
     }
   ],
-  "started": "2026-12-09T08:30:46.448Z",
+  "started": "2026-12-09T13:37:47.914Z",
   "walks": [],
   "source": "user"
 }
