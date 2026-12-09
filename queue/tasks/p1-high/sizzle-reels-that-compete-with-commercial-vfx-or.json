@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T09:17:13.156Z",
+  "updated": "2026-12-09T09:17:19.665Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -213,6 +213,10 @@
     {
       "t": "2026-12-09T09:17:13.155Z",
       "note": "Tests: first full Scripts/test.sh failed the skill budget (80413 > 80000, my addition, trimmed) and crispTileWhileZoomedInMeetsBudget (known flake folded into the-crisp-tile-speed-budgets-hold-on-a-full-test; no renderer change here). Both green alone; full Scripts/test.sh green on the rerun (exit 0). Audit queue/audits/2026-12-09-room-follows-the-screen-pass4.json; reel on the Reels page (pass 4)."
+    },
+    {
+      "t": "2026-12-09T09:17:19.664Z",
+      "note": "Reel 2 climbed to 4 overall against films at 8 (passes 3 and 4: nine beat-cut shots, the editor playing on the laptop); ship bar not met. Close-up device screens measured soft (0.32 contrast, 0.031 lit): filed a-device-s-screen-stays-sharp-when-the-camera-pu. Waits on that, the lit-screen blacks and the key/rim/floor tasks (deps, sequenced ahead). Audit queue/audits/2026-12-09-room-follows-the-screen-pass4.json."
     }
   ],
   "started": "2026-12-09T08:30:46.448Z",
