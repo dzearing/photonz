@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T07:59:03.827Z",
+  "updated": "2026-12-09T08:19:27.840Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by"
@@ -166,6 +166,14 @@
     {
       "t": "2026-12-09T07:59:03.826Z",
       "note": "Next pass (reel 2 pass 3 or a fresh product-led idea): real Photonz recordings playing on the laptop instead of stills, eight to ten shots cut on the music's beats (make_music answers the beats), the screen-glow fix once a-device-s-screen-under-a-real-light-glows-like lands, then Lamplighter once a-lit-set-in-a-document-gets-a-key-and-a-rim-lig lands."
+    },
+    {
+      "t": "2026-12-09T08:19:27.756Z",
+      "note": "Tests: full Scripts/test.sh green (exit 0) on the third run; runs 1 and 2 each failed a different RenderPerfTests budget beside Real light speed (known flake, folded into the-crisp-tile-speed-budgets-hold-on-a-full-test), green alone. Also kept a stale pull --rebase autostash from 2026-12-08 22:12 (queue files only) in the stash list and cleared the .git/rebase-merge it had left, which blocked every pull. Committed 4bea5deb4 and pushed."
+    },
+    {
+      "t": "2026-12-09T08:19:27.839Z",
+      "note": "Reel 2 of 3-5 shot and judged: The room follows the screen (Photonz), the actual app on a laptop under a grazing real spot, 3 overall in both passes against films at 8 (audit queue/audits/2026-12-09-room-follows-the-screen-reel.json). Ship bar not met. Filed a-device-s-screen-under-a-real-light-glows-like (p1). Next: real recordings on the laptop and beat-cut shots, then Lamplighter once the key/rim/floor task lands."
     }
   ],
   "started": "2026-12-09T07:26:11.313Z",
