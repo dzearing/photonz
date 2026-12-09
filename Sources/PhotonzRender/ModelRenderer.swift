@@ -154,6 +154,10 @@ public final class ModelRenderer: @unchecked Sendable {
         public var light: SceneLight
         /// The picture on each surface that shows one, by material name.
         public var screens: [String: CGImage]
+        /// Clear pixels round the picture, outside `pixelSize`: what lets a
+        /// picture of part of the region be clamped out to the whole of it
+        /// with nothing but clear past its edge (`DocumentRenderer.seenPart`).
+        public var border = 0
 
         public init(region: CGRect, box: CGRect, pixelSize: CGSize, pose: ModelPose, view: ModelView,
                     light: SceneLight, screens: [String: CGImage]) {
@@ -195,7 +199,9 @@ public final class ModelRenderer: @unchecked Sendable {
     /// reading and keep it until they are re-tuned.
     private func render(_ model: Loaded, shot: Shot, linearRead: Bool = false) -> CIImage? {
         guard let device, let queue else { return nil }
-        let width = Int(shot.pixelSize.width.rounded()), height = Int(shot.pixelSize.height.rounded())
+        let inner = (width: Int(shot.pixelSize.width.rounded()), height: Int(shot.pixelSize.height.rounded()))
+        let border = max(0, shot.border)
+        let width = inner.width + 2 * border, height = inner.height + 2 * border
         drawCount += 1
         model.lastDrawn = drawCount
         letGoOfIdleModels()
@@ -245,7 +251,7 @@ public final class ModelRenderer: @unchecked Sendable {
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.clearDepth = 1
         pass.depthAttachment.storeAction = .dontCare
-        model.renderer.render(atTime: 0, viewport: CGRect(x: 0, y: 0, width: width, height: height),
+        model.renderer.render(atTime: 0, viewport: CGRect(x: border, y: border, width: inner.width, height: inner.height),
                               commandBuffer: buffer, passDescriptor: pass)
         buffer.commit()
         // Core Image reads the texture on a queue of its own, so the picture
@@ -425,6 +431,7 @@ public final class ModelRenderer: @unchecked Sendable {
                     material.lightingModel = .physicallyBased
                     material.diffuse.contents = CGColor(gray: 0, alpha: 1)
                     material.emission.contents = picture
+                    Self.filtersAsAScreen(material.emission)
                     material.emission.intensity = 1
                     material.roughness.contents = 0.2
                     material.metalness.contents = 0
@@ -596,6 +603,7 @@ extension ModelRenderer {
                 let window = frame.fit(pictureAspect: aspect)
                     .window(pictureAspect: aspect, screenAspect: frame.kind.shape.screenAspect)
                 screen.emission.contents = picture
+                Self.filtersAsAScreen(screen.emission)
                 screen.emission.contentsTransform = SCNMatrix4Mult(
                     SCNMatrix4MakeScale(window.scale.x, window.scale.y, 1),
                     SCNMatrix4MakeTranslation(window.offset.x, window.offset.y, 0))
@@ -607,6 +615,18 @@ extension ModelRenderer {
             SCNTransaction.flush()
         }
         return render(entry, shot: shot, linearRead: true)
+    }
+
+    /// A screen's picture is usually far bigger than the screen is drawn
+    /// (a Retina capture on a laptop a third of the frame across), and a
+    /// texture shrunk without its smaller copies shows a beat pattern across
+    /// fine detail (rows of text, a timeline's ticks): read it through its
+    /// mipmaps, and along a screen seen at a slant, anisotropically.
+    static func filtersAsAScreen(_ property: SCNMaterialProperty) {
+        property.minificationFilter = .linear
+        property.magnificationFilter = .linear
+        property.mipFilter = .linear
+        property.maxAnisotropy = 16
     }
 
     /// How bright a device's studio room is.

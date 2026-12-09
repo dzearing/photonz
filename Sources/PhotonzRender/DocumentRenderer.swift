@@ -662,7 +662,8 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// showing the picture its source layer shows now. `frame` is the layer's
     /// box in the units of this render.
     private func modelImage(_ model: ModelContent, layer: Layer, frame: CGRect, in document: PhotonzDocument,
-                            store: ImageStore, projection: Projection3D?) -> CIImage? {
+                            store: ImageStore, projection: Projection3D?,
+                            space: SpacePlacement?) -> (image: CIImage, detail: CGFloat)? {
         guard let data = store.modelData(for: model.asset) else { return nil }
         let room = layer.modelRoom
         let region = frame.insetBy(dx: -room, dy: -room)
@@ -674,11 +675,13 @@ public final class DocumentRenderer: @unchecked Sendable {
             screens[screen.material] = picture
         }
         let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
-        let shot = ModelRenderer.Shot(region: region, box: frame,
-                                      pixelSize: CGSize(width: region.width.rounded(), height: region.height.rounded()),
+        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize)
+        var shot = ModelRenderer.Shot(region: seen.part, box: frame, pixelSize: seen.pixels,
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: screens)
+        shot.border = seen.border
         return ModelRenderer.shared.draw(model.asset, data: data, shot: shot)
+            .map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail) }
     }
 
     /// A picture or clip shown inside a device: its box grown by the room it
@@ -686,15 +689,123 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// `picture` on the screen. `frame` is the layer's box in the units of
     /// this render.
     private func deviceImage(_ device: DeviceFrame, picture: CGImage?, layer: Layer, frame: CGRect,
-                             in document: PhotonzDocument, projection: Projection3D?) -> CIImage? {
+                             in document: PhotonzDocument, projection: Projection3D?,
+                             space: SpacePlacement?) -> (image: CIImage, detail: CGFloat)? {
         let room = layer.modelRoom
         let region = frame.insetBy(dx: -room, dy: -room)
         let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
-        let shot = ModelRenderer.Shot(region: region, box: frame,
-                                      pixelSize: CGSize(width: region.width.rounded(), height: region.height.rounded()),
+        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize)
+        var shot = ModelRenderer.Shot(region: seen.part, box: frame, pixelSize: seen.pixels,
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: [:])
+        shot.border = seen.border
         return ModelRenderer.shared.drawDevice(layer: layer.id, frame: device, shot: shot, picture: picture)
+            .map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail) }
+    }
+
+    /// The part of a model's plane picture the camera will show, and the
+    /// pixels to draw it with: drawn at the size the camera sees it rather
+    /// than at its flat size and then enlarged, so a laptop the camera pushes
+    /// in on gets sharper, the way a real close-up does, instead of soft with
+    /// a beat pattern across its screen (task
+    /// `a-device-s-screen-stays-sharp-when-the-camera-pu`, measured by
+    /// `DeviceScreenCloseUpTests`: the screen's stripes at 2x went from 0.32
+    /// to 0.9 contrast). Only the part that lands on the frame is drawn, so a
+    /// close-up with most of the laptop out of shot costs about what the wide
+    /// one did. Flat, or with no camera on it, it is the whole region at its
+    /// own size, exactly as before.
+    struct SeenPart: Equatable {
+        /// The part of the region drawn, same space as the region.
+        var part: CGRect
+        /// The picture's size in pixels.
+        var pixels: CGSize
+        /// How many of the picture's pixels there are to a unit of the
+        /// region: what the warp into space keeps (`placedInSpace`).
+        var detail: CGFloat { part.width > 0 ? max(1, pixels.width / part.width) : 1 }
+        /// Clear pixels drawn round it: one where it is only part of the
+        /// region, so it is clamped out to the region's size rather than laid
+        /// on a clear one (`placedInRegion`).
+        var border: Int
+    }
+
+    /// The most a model's plane picture is enlarged to be drawn as seen.
+    static let seenScaleCap: CGFloat = 4
+
+    static func seenPart(of region: CGRect, space: SpacePlacement?, canvas: CGSize) -> SeenPart {
+        let whole = SeenPart(part: region, pixels: CGSize(width: region.width.rounded(),
+                                                          height: region.height.rounded()), border: 0)
+        guard let space, region.width >= 1, region.height >= 1, canvas.width >= 1, canvas.height >= 1
+        else { return whole }
+        // A grid over the region, carried to the frame: how far apart its
+        // neighbours land is how much the camera enlarges the picture there,
+        // and which of them land on the frame is the part worth drawing.
+        let steps = 24
+        var points = [[CGPoint?]](repeating: [CGPoint?](repeating: nil, count: steps + 1), count: steps + 1)
+        for j in 0...steps {
+            for i in 0...steps {
+                let p = CGPoint(x: region.minX + region.width * CGFloat(i) / CGFloat(steps),
+                                y: region.minY + region.height * CGFloat(j) / CGFloat(steps))
+                points[j][i] = space.projection.project(space.turn.apply(Point3D(p)))
+            }
+        }
+        let frame = CGRect(origin: .zero, size: canvas)
+        let cellW = region.width / CGFloat(steps), cellH = region.height / CGFloat(steps)
+        var scale: CGFloat = 1
+        var lo = (i: steps, j: steps), hi = (i: -1, j: -1)
+        for j in 0..<steps {
+            for i in 0..<steps {
+                guard let a = points[j][i], let b = points[j][i + 1], let c = points[j + 1][i],
+                      let d = points[j + 1][i + 1] else { continue }
+                let cell = CGRect(x: min(a.x, b.x, c.x, d.x), y: min(a.y, b.y, c.y, d.y),
+                                  width: max(a.x, b.x, c.x, d.x) - min(a.x, b.x, c.x, d.x),
+                                  height: max(a.y, b.y, c.y, d.y) - min(a.y, b.y, c.y, d.y))
+                guard cell.intersects(frame) else { continue }
+                lo = (min(lo.i, i), min(lo.j, j))
+                hi = (max(hi.i, i), max(hi.j, j))
+                let across = max(hypot(b.x - a.x, b.y - a.y), hypot(d.x - c.x, d.y - c.y)) / cellW
+                let down = max(hypot(c.x - a.x, c.y - a.y), hypot(d.x - b.x, d.y - b.y)) / cellH
+                if across.isFinite, down.isFinite { scale = max(scale, across, down) }
+            }
+        }
+        // Nothing of it lands on the frame: the least there is to draw.
+        guard hi.i >= lo.i, hi.j >= lo.j else {
+            return SeenPart(part: CGRect(x: region.minX, y: region.minY, width: 1, height: 1),
+                            pixels: CGSize(width: 1, height: 1), border: 1)
+        }
+        let part = CGRect(x: region.minX + CGFloat(lo.i) * cellW, y: region.minY + CGFloat(lo.j) * cellH,
+                          width: CGFloat(hi.i - lo.i + 1) * cellW, height: CGFloat(hi.j - lo.j + 1) * cellH)
+            .intersection(region)
+        // Never past what the renderer draws, on a side or in all.
+        scale = min(scale, seenScaleCap,
+                    CGFloat(ModelRenderer.largestSide) / part.width,
+                    CGFloat(ModelRenderer.largestSide) / part.height,
+                    (crispRasterCap / (part.width * part.height)).squareRoot())
+        scale = max(scale, 1)
+        if part == region, scale < 1.01 { return whole }
+        return SeenPart(part: part, pixels: CGSize(width: max(1, (part.width * scale).rounded()),
+                                                   height: max(1, (part.height * scale).rounded())), border: 1)
+    }
+
+    /// A picture of `seen.part` brought back to the region's own size and
+    /// place (Core Image's y-up, the region's bottom left at the origin), clear
+    /// round it. Only moves and a clamp, never a composite: Core Image
+    /// shrinks a picture ahead of anything drawn between it and the warp
+    /// that enlarges it again, and the detail would go there.
+    static func placedInRegion(_ image: CIImage, seen: SeenPart, region: CGRect) -> CIImage {
+        guard seen.border > 0 else { return image }
+        let part = seen.part
+        let b = CGFloat(seen.border)
+        let sx = part.width / seen.pixels.width, sy = part.height / seen.pixels.height
+        let toRegion = CGAffineTransform(a: sx, b: 0, c: 0, d: sy,
+                                         tx: part.minX - region.minX - b * sx, ty: region.maxY - part.maxY - b * sy)
+        let whole = CGRect(x: 0, y: 0, width: region.width.rounded(), height: region.height.rounded())
+        // Clamped and cut at the picture's own scale, then shrunk last, so
+        // the shrink sits next to the warp's enlargement and the two cancel;
+        // never by Core Image's high quality shrink, which averages the
+        // picture down to the region's size first and loses exactly the
+        // detail it was drawn for.
+        return image.clampedToExtent().cropped(to: whole.applying(toRegion.inverted()))
+            .transformed(by: toRegion, highQualityDownsample: false)
     }
 
     /// The renderer a solid's layer is drawn flat with, to trace its outline:
@@ -2239,6 +2350,9 @@ public final class DocumentRenderer: @unchecked Sendable {
         // squashed back into the frame and the outside line lands inside again
         // (`BorderPosition.swift`).
         var contentOutset = layer.contentOutset * contentScale
+        // How much finer than its own box a model or device was drawn, to be
+        // kept through the warp into space (`seenPart`, `placedInSpace`).
+        var seenDetail: CGFloat = 1
         // The clear room round words drawn at the part of a pixel they land
         // on, and how far the middle of their picture is from the middle of
         // their box (`PixelPlacing`), both in the picture's own pixels.
@@ -2268,8 +2382,9 @@ public final class DocumentRenderer: @unchecked Sendable {
             // under `ref` is only the fallback (`ModelRenderer`).
             if let model = layer.model,
                let drawn = modelImage(model, layer: layer, frame: frame, in: document, store: store,
-                                      projection: projection) {
-                image = drawn
+                                      projection: projection, space: space) {
+                image = drawn.image
+                seenDetail = drawn.detail
                 contentOutset = layer.modelRoom
                 break
             }
@@ -2278,8 +2393,9 @@ public final class DocumentRenderer: @unchecked Sendable {
             // (`DeviceFrame.swift`).
             if let device = layer.drawnDevice,
                let drawn = deviceImage(device, picture: store.image(for: ref), layer: layer, frame: frame,
-                                       in: document, projection: projection) {
-                image = drawn
+                                       in: document, projection: projection, space: space) {
+                image = drawn.image
+                seenDetail = drawn.detail
                 contentOutset = layer.modelRoom
                 break
             }
@@ -2922,7 +3038,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         // bargain the 2D turn strikes (`Space3D.swift`).
         if let space, !facesCamera {
             guard let placed = placedInSpace(image, space, canvas: document.canvasSize,
-                                             fadesEdges: !isPhoto) else { return nil }
+                                             fadesEdges: !isPhoto, detail: seenDetail) else { return nil }
             image = slabbed(placed, layer: layer, space: space, canvasHeight: document.canvasSize.height,
                             in: document)
         }
@@ -4420,8 +4536,15 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// A flat card seen in perspective is exactly a plane-to-plane map, so
     /// four corners decide every pixel of it and one perspective warp is the
     /// whole of the drawing: no slicing, no approximation.
+    ///
+    /// `detail` is how much finer than its box the picture holds detail (a
+    /// model or device drawn at the size the camera sees it, `seenPart`). Core
+    /// Image draws a warp's input into a picture of its own first, at the
+    /// input's own scale, so a picture handed over at its box's size loses
+    /// whatever finer detail it had before the warp enlarges it: it is
+    /// handed over that much bigger, its corners landing where they did.
     private func placedInSpace(_ image: CIImage, _ space: SpacePlacement, canvas: CGSize,
-                               fadesEdges: Bool) -> CIImage? {
+                               fadesEdges: Bool, detail: CGFloat = 1) -> CIImage? {
         let canvasHeight = canvas.height
         guard let front = Space3D.quad(of: space.box, through: space.turn, space.projection) else { return nil }
         if !space.drawsBackFace, !Space3D.facesViewer(front) { return nil }
@@ -4434,7 +4557,16 @@ public final class DocumentRenderer: @unchecked Sendable {
         // instead of cutting it with a saw.
         let extent = picture.extent.integral.insetBy(dx: -2, dy: -2)
         guard !extent.isInfinite, !extent.isNull, extent.width >= 1, extent.height >= 1 else { return nil }
-        picture = picture.composited(over: CIImage(color: .clear).cropped(to: extent))
+        // Magnified BEFORE it is padded: Core Image takes an enlargement
+        // sitting directly under a warp into the warp's own sampling and
+        // draws what is below it at its own scale, which is the loss this
+        // is here to stop. Padded at the finer scale, the warp's input is
+        // drawn at it.
+        if detail > 1 {
+            picture = picture.transformed(by: CGAffineTransform(scaleX: detail, y: detail))
+        }
+        let scaled = extent.applying(CGAffineTransform(scaleX: max(detail, 1), y: max(detail, 1)))
+        picture = picture.composited(over: CIImage(color: .clear).cropped(to: scaled))
         // The extent's corners in the document's top-left space, carried, and
         // brought back to y-up.
         func landed(_ x: CGFloat, _ y: CGFloat) -> CIVector? {

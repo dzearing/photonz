@@ -137,4 +137,31 @@ struct LitStageCameraTests {
         #expect(!String(decoding: data, as: UTF8.self).contains("frameSmear"))
         #expect(try JSONDecoder().decode(SceneCamera.self, from: data).frameSmear == nil)
     }
+    /// How much bigger than its frame the camera shows a piece: what its
+    /// picture is drawn at, so a push in on it under a real light is sharper,
+    /// not the flat picture enlarged (`a-device-s-screen-stays-sharp-when-the-camera-pu`).
+    @Test(arguments: [
+        SceneCamera(depth: 760, y: 80), SceneCamera(depth: 400, x: -120, zoom: 150),
+        SceneCamera(depth: 300, tip: 8, swing: -12), SceneCamera(depth: -400),
+    ])
+    func aPieceIsSeenAsBigAsTheMagnificationSays(view: SceneCamera) throws {
+        let canvas = CGSize(width: 1920, height: 1080)
+        let frame = CGRect(x: 860, y: 480, width: 200, height: 120)
+        for lift in [0.0, 140, 400] {
+            var light = SceneLight()
+            light.real = .spot
+            let lit = LitStage.scene(canvas: canvas, light: light, setPicture: nil,
+                                     pieces: [LitStagePiece(name: "card", frame: frame, lift: lift)],
+                                     seconds: 0, view: view)
+            let card = try #require(lit.solids.first { $0.pictureName == "card" })
+            guard case let .cutout(w, h) = card.shape else { Issue.record("piece is not a cutout"); return }
+            let p = card.position
+            let left = try #require(lit.camera.project(Vec3(p.x - w / 2, p.y, p.z), in: canvas))
+            let right = try #require(lit.camera.project(Vec3(p.x + w / 2, p.y, p.z), in: canvas))
+            let seen = hypot(right.x - left.x, right.y - left.y) / frame.width
+            let said = LitStage.magnification(ofPieceLift: lift, view: view, canvas: canvas)
+            #expect(abs(said - seen) / seen < 0.06, "lift \(lift): said \(said), seen \(seen)")
+        }
+        #expect(LitStage.magnification(ofPieceLift: 140, view: nil, canvas: canvas) == 1)
+    }
 }

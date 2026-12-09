@@ -12,7 +12,11 @@
 // At depth 760 a stripe pair is about 7.5 px on the frame, which a sharp
 // screen resolves easily; at depth 0 it is about 3.5 px.
 //
-//   node Scripts/device-screen-close-up.mjs [out-folder]
+//   node Scripts/device-screen-close-up.mjs [out-folder] [--picture <png>]
+//
+// --picture plays that picture (a capture of the app) instead of the stripes,
+// for a before and after a person can look at; the contrasts it prints then
+// mean nothing.
 //
 // The probe must be running (Scripts/probe-app.sh).
 import { execFileSync } from "node:child_process";
@@ -20,12 +24,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { connect, idOf } from "./reel-mcp.mjs";
 
-const out = path.resolve(process.argv[2] ?? "/tmp/device-screen-close-up");
+const args = process.argv.slice(2);
+const pictureAt = args.indexOf("--picture");
+const picture = pictureAt >= 0 ? path.resolve(args[pictureAt + 1]) : null;
+const out = path.resolve(args.find((a, i) => !a.startsWith("--") && i !== pictureAt + 1) ?? "/tmp/device-screen-close-up");
 mkdirSync(out, { recursive: true });
 
 // The card: 3456 x 2234 (a 16 inch Retina screen), vertical stripes 8 px black, 8 px white.
-const card = path.join(out, "stripes.png");
-execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=3456x2234",
+const card = picture ?? path.join(out, "stripes.png");
+if (!picture) execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=3456x2234",
   "-vf", "geq=lum='if(lt(mod(X,16),8),16,235)':cb=128:cr=128", "-frames:v", "1", card]);
 
 // Contrast of the middle of the frame's screen: (p95 - p5) / (p95 + p5) of grey.

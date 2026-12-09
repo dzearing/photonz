@@ -115,6 +115,29 @@ public enum LitStage {
         return LitCamera(position: target + back, target: target, fieldOfView: fov, roll: roll == 0 ? nil : roll)
     }
 
+    /// How much bigger than its own frame the camera `view` shows a piece
+    /// lifted `lift` document points off the wall: 1 with no camera, where a
+    /// piece covers exactly its frame. A piece's picture is drawn this much
+    /// finer, so a push in on it is a sharper picture rather than the flat
+    /// one enlarged (`a-device-s-screen-stays-sharp-when-the-camera-pu`).
+    /// Read at the middle of the frame: a tip or a swing makes one side of a
+    /// piece a little nearer than the other.
+    public static func magnification(ofPieceLift lift: Double, view: SceneCamera?, canvas: CGSize) -> Double {
+        guard let view, !view.leavesTheCanvasAlone else { return 1 }
+        let unit = metresPerPoint(canvas)
+        let eye = eyeDistance()
+        let metres = min(max(standardLift * wallHeight + (lift.isFinite ? lift : 0) * unit, nearestLift), eye * 0.8)
+        let camera = self.camera(seenAs: view, canvas: canvas)
+        let forward = camera.basis.forward
+        // How far in front of the camera the piece's plane is, along its view.
+        let toPiece = Vec3(camera.target.x, camera.target.y, metres) - camera.position
+        let ahead = toPiece.x * forward.x + toPiece.y * forward.y + toPiece.z * forward.z
+        guard ahead > 1e-6, ahead.isFinite else { return 1 }
+        let zoom = tan(fieldOfView * .pi / 360) / tan(camera.fieldOfView * .pi / 360)
+        let seen = (eye - metres) * zoom / ahead
+        return seen.isFinite && seen > 0 ? seen : 1
+    }
+
     /// A height off the wall in the room, in metres, as a depth in the
     /// document's own points toward the viewer: the wall, and a piece of no
     /// depth of its own standing its standard way off it, are both at 0, as

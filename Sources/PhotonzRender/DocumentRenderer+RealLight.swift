@@ -26,6 +26,12 @@ import SceneKit
 extension DocumentRenderer {
     /// The longest side of the canvas's quick look, in pixels.
     static let previewLongestSide: CGFloat = 1280
+    /// The most a piece's picture is drawn finer than its frame for a camera
+    /// pushed in on it, the longest side it may have, and its most pixels:
+    /// the tracer packs every piece into one atlas no wider than 8192.
+    static let realLightPieceDetailCap: CGFloat = 4
+    static let realLightPieceSide = 4096
+    static let realLightPiecePixels: CGFloat = 16_000_000
     /// The share of the canvas a piece at the bottom of the stack must cover
     /// to be part of the set rather than a piece in front of it.
     static let setShare: CGFloat = 0.95
@@ -71,21 +77,44 @@ extension DocumentRenderer {
         }
         let shrink = CGAffineTransform(scaleX: size.width / extent.width, y: size.height / extent.height)
         let small = CGRect(origin: .zero, size: size)
-        func picture(of layers: [Layer]) -> (CGImage, CGRect)? {
-            let key = RealLightMemo.PieceKey(layers: layers, canvas: canvas, scale: contentScale, size: size)
+        // A piece is drawn as fine as the camera will see it: a push in on a
+        // laptop under the light is a sharper picture, not the flat one
+        // enlarged (`LitStage.magnification`), within what one piece may cost.
+        func detail(of layer: Layer, size: CGSize) -> CGFloat {
+            // In the render's own units, as the stage itself is built below.
+            let seen = CGFloat(LitStage.magnification(ofPieceLift: layer.turn3D?.depth ?? 0,
+                                                      view: document.camera, canvas: canvas))
+            // Everything it draws, the room a device or a model turns in
+            // included: a device past the model renderer's largest side is
+            // not drawn at all, and the bare picture shows in its place.
+            let reach = layer.contentOutset
+            let box = layer.frame.insetBy(dx: -reach, dy: -reach).applying(shrink)
+            guard seen > 1.01, box.width >= 1, box.height >= 1 else { return 1 }
+            let side = CGFloat(min(Self.realLightPieceSide, ModelRenderer.largestSide))
+            return max(1, min(seen, Self.realLightPieceDetailCap, side / box.width, side / box.height,
+                              (Self.realLightPiecePixels / (box.width * box.height)).squareRoot()))
+        }
+        func picture(of layers: [Layer], detail: CGFloat = 1) -> (CGImage, CGRect)? {
+            let fine = CGSize(width: (size.width * detail).rounded(), height: (size.height * detail).rounded())
+            let key = RealLightMemo.PieceKey(layers: layers, canvas: canvas, scale: contentScale, size: fine)
             if keeps, let hit = RealLightMemo.shared.piece(for: key) { return hit }
-            let image = compositeLayers(layers, origin: .zero, onto: CIImage(color: .clear).cropped(to: extent),
-                                        underlay: nil, in: document, store: store, clip: extent,
-                                        onDesignedSurface: false, contentScale: contentScale,
+            let k = fine.width / size.width
+            let drawnIn = k > 1 ? document.magnified(by: k) : document
+            let shown = k > 1 ? layers.map { $0.magnified(by: k) } : layers
+            let whole = CGRect(origin: .zero, size: drawnIn.canvasSize)
+            let smallFine = CGRect(origin: .zero, size: fine)
+            let image = compositeLayers(shown, origin: .zero, onto: CIImage(color: .clear).cropped(to: whole),
+                                        underlay: nil, in: drawnIn, store: store, clip: whole,
+                                        onDesignedSurface: false, contentScale: contentScale * k,
                                         magnifyNearest: magnifyNearest, projection: nil, playing: playing)
                 .transformed(by: shrink)
-            let box = image.extent.intersection(small).integral.intersection(small)
+            let box = image.extent.intersection(smallFine).integral.intersection(smallFine)
             guard !box.isNull, box.width >= 1, box.height >= 1,
                   let drawn = context.createCGImage(image, from: box) else { return nil }
             // Core Image's origin is the bottom left; the stage's frames are
             // the canvas's, top-left, in points.
-            let points = CGSize(width: canvas.width / size.width, height: canvas.height / size.height)
-            let frame = CGRect(x: box.minX * points.width, y: (size.height - box.maxY) * points.height,
+            let points = CGSize(width: canvas.width / fine.width, height: canvas.height / fine.height)
+            let frame = CGRect(x: box.minX * points.width, y: (fine.height - box.maxY) * points.height,
                                width: box.width * points.width, height: box.height * points.height)
             if keeps { RealLightMemo.shared.keep(piece: (drawn, frame), for: key) }
             return (drawn, frame)
@@ -132,7 +161,7 @@ extension DocumentRenderer {
             }
             var bare = layer
             bare.style.shadows = []
-            guard let (drawn, frame) = picture(of: [bare]) else { continue }
+            guard let (drawn, frame) = picture(of: [bare], detail: detail(of: layer, size: size)) else { continue }
             let name = "piece\(index)"
             pictures[name] = drawn
             pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0))

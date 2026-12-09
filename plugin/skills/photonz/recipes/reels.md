@@ -342,7 +342,7 @@ Each technique below works on any footage:
    `finish` light or dark. Photonz draws the device; the
    clip keeps playing on its screen, fitted without stretching (`fit` auto,
    fill or fit), under a faint glass sheen. It lands three quarter. Under a real light, light it at a
-   graze (`altitude` 10 to 18). Close up its screen goes soft: show the app full frame to be read. Key a slow turn with `set_keys` on
+   graze (`altitude` 10 to 18). A camera push in on it reads the screen sharper, lit or unlit. Key a slow turn with `set_keys` on
    `rotationY` (and `rotationX`, negative looks down on it) over three or four
    seconds, curve Ease out back for a turn that settles like a spring.
    `remove` true takes it out again.

@@ -1,0 +1,40 @@
+{
+  "feature": "A device's screen stays sharp when the camera pushes in on it",
+  "epic": "video-sizzle",
+  "summary": "A laptop or phone drawn around a recording now gets sharper as the camera pushes in on it, instead of soft with a beat pattern across the screen, and under a real light it no longer turns to mush.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured with Scripts/device-screen-close-up.mjs on the probe (stripes card, and --picture with a real capture of the app), the unit suite DeviceScreenCloseUpTests, and device-frame-walk (green, 6 real window pictures).",
+  "switched": {},
+  "try": [
+    {
+      "do": "File > New > Video, drag in a screenshot of the app, and in the inspector put it in a MacBook Pro (dark).",
+      "shot": "2026-12-09-device-close-up-app-unlit-before.png"
+    },
+    {
+      "do": "Move the camera in until the laptop's screen fills most of the frame (camera Depth about 760).",
+      "shot": "2026-12-09-device-close-up-app-unlit-after.png"
+    },
+    {
+      "do": "Read the tool bar icons and the clip names on the laptop's screen: top is before, bottom is now.",
+      "shot": "2026-12-09-device-close-up-app-unlit-before-after.png"
+    },
+    {
+      "do": "Set the light to a real spot at a low graze and look at the same close-up: top before, bottom now.",
+      "shot": "2026-12-09-device-close-up-app-lit-before-after.png"
+    },
+    {
+      "do": "Compare fine stripes on the screen at the same close-up: left before, right now; top unlit, bottom under the spot.",
+      "shot": "2026-12-09-device-close-up-stripes-before-after.png"
+    }
+  ],
+  "evaluate": [
+    "Does the app on the laptop read as a real close-up of a real screen when the camera pushes in?",
+    "Under the spot, is the close-up sharp enough that the timeline's clip names read without squinting?",
+    "Does the screen show no wavy beat pattern when the camera moves in or out?"
+  ],
+  "rough": [
+    "Under a real light the close-up is much sharper (stripes 0.031 to 0.62) but the smallest timeline text is still softer than unlit: the whole device must stay under the renderer's 4096 px side, which caps it near 2.2x of the 3x the camera needs. Folded into a-device-s-screen-under-a-real-light-glows-like, the open task on that same lit device path.",
+    "The wide shot reads 0.37 on the stripes card against 0.43 before: the screen picture is now read through its smaller copies, which trades a little contrast on detail finer than a pixel for no beat pattern. The wide capture of the app reads as crisp as before.",
+    "The lit screen's lifted blacks are a separate open task (a-device-s-screen-under-a-real-light-glows-like); this change does not touch them.",
+    "No mock covers this surface: it is how a device is drawn, not a control."
+  ]
+}
