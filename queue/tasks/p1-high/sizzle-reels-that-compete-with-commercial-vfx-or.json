@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T19:50:40.518Z",
+  "updated": "2026-12-09T21:42:08.966Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -275,9 +275,49 @@
     {
       "t": "2026-12-09T19:50:40.517Z",
       "note": "From the-laptop-photonz-draws-looks-like-a-real-alumi (2026-12-09): the laptop is machined aluminium under a real light (key caps, polished chamfer, neutral silver, lit as its own mesh, focus lands on its screen). Reel 2 passes 11 and 12 (queue/reels, commit b5b17ced0 and the one after): materials 5 and 5 (pass 8 4), overall 4 to 5; judges no longer name the laptop. Its bar of materials 6 moves here with what the judges ask for next: the one-frame flash at 9.9 s (shot 3 to 4, there since pass 8), the 6 s static wordmark end card, glow behind the headlines (pass 12 already halved bloom), the in-app 'Real light.' caption cut by the frame edge in shot 8. Judges in queue/reels/private/sizzle-vfx-reel-2/judge-16 to judge-21."
+    },
+    {
+      "t": "2026-12-09T20:03:43.212Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T21:41:54.844Z",
+      "note": "Claim 6: answered the USER NOTE on pass 4 ('Feels like every frame is blurry and fake'). Reproduced it first with a new measure, Scripts/reel-sharpness.py (median strongest edge, share of busy 60 px tiles holding a crisp edge, share of soft frames; 960 px, 1 fps). Films: Pixel 11 220/0.91/3%, Copilot+ 213/0.82/6%, Pixel 11 Pro 221/0.92/3%, Designer 232/0.90/3%. Ours: pass 4 73/0.36/37%, pass 12 132/0.53/13%. Bars where every film passes and the noted take fails: edge >= 180, crisp >= 0.75, soft <= 10%."
+    },
+    {
+      "t": "2026-12-09T21:41:54.940Z",
+      "note": "Diagnosed by rendering the same seven frames with one thing off at a time (--blur-scale, --bloom, --haze-scale/--dust, --shutter flags on the reel script): the camera shutter was the biggest thief (17 s: 115 with, 255 without), depth of field, bloom and haze each under 10. The smear was 12 px where the picture moved 7 px a frame (180 deg should be 3.5)."
+    },
+    {
+      "t": "2026-12-09T21:41:55.025Z",
+      "note": "Fixed in the app (commit 0703190fa, TDD): (1) under a real light frameSmear was fitted to the canvas corners, which a pushed-in swinging camera puts far off screen on a steep trapezoid; the affine fit carried on-screen content 1.4-2.3x as far as it moved (FrameSmearTravelTests reproduced: 8.0 px real vs 19.2 px smeared at 15.5 s). It now fits the frame's own corners traced back onto the focus plane (new Projection3D.unproject, round-trip tested). (2) A whip reached half the canvas, so on a camera pushed in to 320 it threw the laptop out of frame: the black flash every judge named at 9.9 s (CameraMovesTests reproduced: 1,326 px at depth 320, 1,992 at 600, 1,728 at zoom 180, against 960). It now reaches half the frame the camera sees. Full Scripts/test.sh green (exit 0)."
+    },
+    {
+      "t": "2026-12-09T21:41:55.110Z",
+      "note": "Reel 2 passes 13 and 14 (Scripts/room-follows-the-screen-reel.mjs): full-size captures on every screen (shot 3 was an 850 px clip, the softest frame), a different screen per shot (callout, lift-out, paused editor, keys, timeline, Glass render, match cut), rim back at 40 deg / 0.15 (at 72 its soft box lay on the glass as a big disc, judge 15's blob), haze x0.6, bloom 0.5 / halation 0.25, headline and end-card spot 0.35 (at 0.9-1.0 the pool burned the type to white on white, crisp 0.20), end card 4 s (was 6), shot 1 pulls back to the whole laptop, shots 2 and 8 framed so no UI or caption is cut by the frame edge."
+    },
+    {
+      "t": "2026-12-09T21:41:55.195Z",
+      "note": "Sharpness: pass 13 166/0.60/11%, pass 14 188/0.73/0% (bar 180/0.75/10%: crisp misses by 0.02). At 640 px (no enlarging the 720p export): films crisp 0.91-0.98, pass 4 0.55, pass 12 0.65, pass 14 0.74. Blind judge: pass 13 6/5/5/5/4/4/4 and 5/4/5/4/5/4/4; pass 14 6/4/5/5/5/5/5 and 6/5/5/4/5/4/4; films 7-8/8-9/8/7-8/7-8/7-8/8. Originality 0.562 max (bar 0.70) PASS; craft hold 0.1 s, rise 4.8 LU PASS. Ship bar (within 1 on every axis) not met."
+    },
+    {
+      "t": "2026-12-09T21:41:55.282Z",
+      "note": "USER NOTE answer: 'blurry' was real and is mostly fixed (crisp 0.36 -> 0.73, soft frames 37% -> 0%, two app bugs fixed for every reel); 'fake' is not yet answered by a measure. Pass 14's judges point at the next pass: real 3D shots instead of flat screen close-ups, open on a readable hero frame rather than a dark crop, a less mechanical 2 s cut grid, less glow on the type."
+    },
+    {
+      "t": "2026-12-09T21:41:55.368Z",
+      "note": "Gaps (every reel is a review): motion blur and whip both fixed here. Folded into an-agent-can-record-the-most-credible-moments-of: the only in-use footage is 850 px, too small for a device close-up. left rough, not filed: the key's gleam on the lid corner in shot 3 still blows out at 0.75 (a person would read it as a gleam); a spot's pool stays a soft blob at softness 0.06 with no blur or haze (a look, not a defect); the opening frame is mostly empty wall (craft, next pass); the reel script's frame grabs at 1920 run ~2 s each, a 28 s 720p export takes 15-17 min."
+    },
+    {
+      "t": "2026-12-09T21:41:55.469Z",
+      "note": "Skill (recipes/reels.md, 79,995 of 80,000 bytes): keep a rim by a screen at rimAltitude 40 or lower or it lies on the glass as a disc; feed set_device 1920 px or more. Audit queue/audits/2026-12-09-room-follows-the-screen-pass14.json; pass 14 on the Reels page."
+    },
+    {
+      "t": "2026-12-09T21:42:08.965Z",
+      "note": "Reel 2 passes 13-14 answer the user's 'every frame is blurry' note: crisp share 0.36 (pass 4) / 0.53 (pass 12) -> 0.73 (films 0.82-0.92, bar 0.75), soft frames 37% -> 0%. Two app bugs behind it fixed (0703190fa): real-light motion blur smeared close pans 1.4-2.3x too far; a whip on a pushed-in camera left a black flash. Judged 5 and 4 against films at 8; ship bar not met. Next: real 3D hero shots over flat screen close-ups, a readable opening frame, a less mechanical cut grid. Audit queue/audits/2026-12-09-room-follows-the-screen-pass14.json."
     }
   ],
-  "started": "2026-12-09T13:37:47.914Z",
+  "started": "2026-12-09T20:03:43.211Z",
   "walks": [],
   "source": "user"
 }

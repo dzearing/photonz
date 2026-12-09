@@ -1,0 +1,50 @@
+{
+  "feature": "Commercial-VFX reels: The room follows the screen, passes 13 and 14 (sharper frames: motion blur and whip fixed in the app)",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "Your note on pass 4, 'every frame is blurry and fake', measured true: the films keep a crisp edge in 82 to 92 per cent of their busy picture, our passes 36 to 53. Two of the causes were bugs in Photonz itself and are fixed for every reel: a camera's motion blur under a real light smeared close pans two to three times too far, and a whip on a pushed-in camera threw the subject out of frame and left a black flash. Pass 14 reads 73 per cent crisp and judged 5 and 4 against films at 8.",
+  "setup": "Watch it on the Reels page (The room follows the screen, pass 14). Built through the agent tools on the probe by Scripts/room-follows-the-screen-reel.mjs, release Next, no switch changed, 720p export, new 28 s music take. Sharpness: Scripts/reel-sharpness.py (per film: median strongest edge, share of busy 60 px tiles with a crisp edge, share of soft frames). Blind judge: Scripts/sizzle-judge.sh beside Pixel 11 and Copilot+ PCs (private, queue/reels/private/sizzle-vfx-reel-2/judge-22 to judge-25).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play The room follows the screen, pass 14.", "shot": "2026-12-09-room-follows-the-screen-pass14-sheet.png" },
+    { "do": "Watch 15 to 18 s, the close pan along the timeline: left is how pass 12 smeared it, right is the same frame with the smear fixed.", "shot": "2026-12-09-room-close-pan-smear-before-after.png" },
+    { "do": "Step through 9.8 to 10 s frame by frame: the whip into 'Real light.' keeps the laptop in frame, with no black frame at the cut.", "shot": "2026-12-09-room-whip-no-blank-frame.png" },
+    { "do": "Watch 10 to 12 s: 'Real light.' now sits on a dark wall instead of a pool burned to white (top: spot at 0.45, bottom: 0.3; the reel uses 0.35).", "shot": "2026-12-09-room-pass14-headline-pool.png" },
+    { "do": "Watch 4 to 7 s: the screen fills the frame with readable UI and no soft disc of the rim light on the glass.", "shot": "2026-12-09-room-pass13-rim-disc-gone.png" },
+    { "do": "Compare pass 12 on the Reels page for the same moments." }
+  ],
+  "sharpness": {
+    "measure": "Scripts/reel-sharpness.py at 960 px, one frame a second. Bars set where all four films pass and the noted pass 4 fails: median edge 180 or more, median crisp 0.75 or more, soft frames 10 per cent or fewer.",
+    "films": "Pixel 11 220 / 0.91 / 3%, Copilot+ PCs 213 / 0.82 / 6%, Pixel 11 Pro 221 / 0.92 / 3%, Designer 232 / 0.90 / 3%.",
+    "ours": "pass 4 (your note) 73 / 0.36 / 37%, pass 12 132 / 0.53 / 13%, pass 13 166 / 0.60 / 11%, pass 14 188 / 0.73 / 0%. Pass 14 clears edge and soft frames and misses crisp by 0.02.",
+    "at 640 px": "so a 720p export is not enlarged beside 1080p films: films crisp 0.91 to 0.98, pass 4 0.55, pass 12 0.65, pass 13 0.68, pass 14 0.74.",
+    "what made it soft": "Diagnosed by rendering the same frames with one thing off at a time: the camera shutter was the biggest (frame 17 s: 115 with it, 255 without), then the 850 px clip on shot 3's screen, the rim's soft box lying on the glass as a disc, and the spot's pool burning to white behind the type. Depth of field, bloom and haze each moved the number by under 10."
+  },
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass13": { "judge-22": "6/5/5/5/4/4/4", "judge-23": "5/4/5/4/5/4/4", "pass 12 beside it": "6/5/5/5/4/4/4 and 6/5/5/5/5/4/5", "said": "Blown highlights wash out the type; a 7 s editor hold from 15 to 22 s; the opening crops the UI at the frame edge; the Glass render is the only payoff shot." },
+    "pass14": { "judge-24": "6/4/5/5/5/5/5", "judge-25": "6/5/5/4/5/4/4", "pass 13 / 12 beside it": "6/4/5/5/5/4/4 and 6/5/5/4/4/3/4", "said": "Real 3D product shots instead of flat screen close-ups; open on a readable hero frame, not a dark crop; a less mechanical 2 s cut grid; less glow on the type." },
+    "references": "Pixel 11 7-8/8-9/8/8/7/8/8, Copilot+ PCs 8/8/8/7-8/8/7-8/8.",
+    "gap": "4 to 5 overall against 8. Polish rose to 5 in one run. Within 1 on no axis. Ship bar not met."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs (bar 0.70): pass 14 against every other reel and film 0.562 at most (photonz-reel-7); against its own pass 12 0.722, as a re-shoot reads. Passes (queue/reels/private/sizzle-vfx-reel-2/likeness-pass14.json).",
+    "craft": "Scripts/reel-craft.mjs: longest still hold 0.1 s, end card 1.8 s still, loudest rise 4.8 LU at 16.4 s, peak at 24.3 s on the reveal. Passes.",
+    "vfx": "Not re-measured: pass 14 carries pass 8's measured set (beam pool, glossy floor reflection, whip smear, moving shadow) with the same lights; the focus pull's soft half and a gleam across the glass still fail, as in pass 8."
+  },
+  "evaluate": [
+    "Does pass 14 still look blurry to you, or does the remaining softness read as depth?",
+    "Is 'fake' about the grey, glowing studio look, or about the laptop and the screens themselves?",
+    "Is the white 'Real light.' on a dark wall better than the bright pool behind it in pass 12?",
+    "Would you rather the next pass go full frame on the app for its close shots, the way the judges ask, or keep every shot on the laptop?"
+  ],
+  "rough": [
+    "Not shipped: 4 to 5 overall against films at 8, and crisp 0.73 against the 0.75 bar. The task stays open.",
+    "'Fake' is not answered by a number yet: the judges point at flat screen close-ups and a grey glowing studio, which is the next pass.",
+    "The only footage of the app in use is 850 px wide, so shot 3 is now a still: folded into an-agent-can-record-the-most-credible-moments-of.",
+    "The key's gleam on the lid corner in shot 3 is still blown out at 0.75. Left in the task log.",
+    "The end card's light pool stays a soft blob with the spot's softness at 0.06 and no depth of field or haze. Left in the task log.",
+    "The first frame is mostly empty dark wall (judge 25). Left in the task log for the next pass.",
+    "No mock covers this surface."
+  ]
+}

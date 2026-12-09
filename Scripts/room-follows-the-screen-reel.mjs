@@ -56,6 +56,12 @@
 // the rim is back down at 40 degrees and 0.15 (at 72 its soft box lay on the
 // screen glass as a big soft disc, judge 15's blob), and the haze is 0.6 of
 // what it was.
+// Pass 14: pass 13 judged 4 and 4 like pass 12. Its judges: blown highlights
+// wash out the type (the spot on the headline shots and the end card is 0.35,
+// was 0.9 to 1.0), a 7 s editor hold from 15 to 22 s (shot 7 now shows the
+// Glass render, the payoff, and shot 8 a match cut), and the opening crops the
+// UI at the frame edge (shot 1 pulls back to the whole laptop, shot 2 frames
+// the whole screen). Shot 3's key comes down to 0.75 (a blown gleam on the lid).
 //
 //   node Scripts/room-follows-the-screen-reel.mjs <out-folder> [--frames 2,6,12] [--sheet] [--export] [--size 720p] [--no-music] [--music <file.wav>]
 //
@@ -92,6 +98,8 @@ const SCREENS = {
   paused: capture("2026-12-09-real-light-plays-paused-sc.png"),
   glass: capture("2026-12-07-real-light-glass-walk-3-angle-sc.png"),
   callout: capture("2026-12-07-callouts-keycaps-2-callout-in-zoom-sc.png"),
+  lifted: capture("2026-12-07-lift-out-app-lifted-sc.png"),
+  matchCut: capture("2026-12-08-match-cut-every-shared-part-sc.png"),
 };
 
 const W = 1920, H = 1080, LENGTH = 28;
@@ -108,7 +116,7 @@ const DUST = Number(valueOf("--dust") ?? 0.1);
 // How strong the spot is on the headline shots and the end card. Pass 13:
 // at 0.9 to 1.0 the pool behind the type burned to near white, white type on
 // white (crisp 0.20 at 10 to 11 s); half that keeps the wall dark round it.
-const HEAD = Number(valueOf("--head") ?? 0.45);
+const HEAD = Number(valueOf("--head") ?? 0.35);
 // The rim: --rim angle,altitude,strength[,softness] to try another. Pass 9
 // (2026-12-09) puts it back up at 72 degrees and 0.25, where it outlines the
 // lid, as a soft box (softness 1): at pass 5 the same rim as small as the key
@@ -130,22 +138,22 @@ const SHOTS = [
   // spin: the laptop's own turn through the shot (rotationY keys), so the key's
   // gleam travels along the lid and the rim outlines it. light keys: angle,
   // altitude, softness, strength, haze (none where the screen must be read).
-  { name: "1 lid macro", from: 0, to: BAR(2), screen: "glossy", pose: { depth: 140, swing: -30, tip: -8 }, spin: [-40, -22],
-    cam: [[-120, -170, 700, -6, -20], [20, -140, 780, -4, -12]], blur: 0.4, light: [[60, 40, 0.4, 0.9, 0.04], [70, 44, 0.4, 0.95, 0.04]] },
+  { name: "1 lid macro", from: 0, to: BAR(2), screen: "lifted", pose: { depth: 140, swing: -30, tip: -8 }, spin: [-40, -22],
+    cam: [[-120, -170, 700, -6, -20], [0, -60, 380, -4, -10]], blur: 0.3, light: [[60, 40, 0.4, 0.9, 0.04], [70, 44, 0.4, 0.95, 0.04]] },
   { name: "2 screen fills", from: BAR(2), to: BAR(3) + 1, screen: "callout", pose: { depth: 140, swing: 0, tip: -4 },
-    cam: [[30, -60, 700, -2, 4], [0, -50, 800, -2, 0]], blur: 0.3, light: [[34, 32, 0.4, 0.9, 0], [42, 36, 0.4, 0.95, 0]] },
+    cam: [[30, -60, 560, -2, 4], [0, -50, 640, -2, 0]], blur: 0.3, light: [[34, 32, 0.4, 0.9, 0], [42, 36, 0.4, 0.95, 0]] },
   { name: "3 floor level, editor playing", from: BAR(3) + 1, to: BAR(5), screen: "paused", pose: { depth: 140, swing: -18, tip: -8 }, spin: [-26, -12], blur: 0.5,
-    cam: [[-160, 160, 200, 8, -12], [40, 140, 320, 6, 6]], light: [[150, 48, 0.35, 0.95, 0.03], [124, 52, 0.35, 1.0, 0.03]] },
+    cam: [[-160, 160, 200, 8, -12], [40, 140, 320, 6, 6]], light: [[150, 48, 0.35, 0.75, 0.03], [124, 52, 0.35, 0.8, 0.03]] },
   { name: "4 Real light.", from: BAR(5), to: BAR(6), headline: "realLight",
-    cam: [[-60, 20, 60, 0, -8], [40, 0, 200, -2, 4]], light: [[100, 66, 0.15, HEAD, 0.05], [84, 70, 0.15, HEAD, 0.05]], whip: true },
+    cam: [[-60, 20, 60, 0, -8], [40, 0, 200, -2, 4]], light: [[100, 66, 0.15, HEAD, 0.05], [84, 70, 0.15, HEAD, 0.05]], whip: true, blur: 0.6 },
   { name: "5 profile on the rim", from: BAR(6), to: BAR(7) + 1, screen: "keys", pose: { depth: 140, swing: 52, tip: -8 }, spin: [58, 44], blur: 0.5,
     cam: [[260, 40, 360, 2, -26], [140, 30, 460, 2, -16]], light: [[40, 40, 0.35, 0.75, 0.03], [60, 44, 0.35, 0.8, 0.03]] },
   { name: "6 timeline close", from: BAR(7) + 1, to: BAR(9), screen: "editor", pose: { depth: 140, swing: -6, tip: -2 },
     cam: [[-150, 150, 760, 4, 6], [130, 150, 760, 4, -2]], blur: 0.25, light: [[60, 40, 0.4, 0.9, 0], [70, 44, 0.4, 0.9, 0]] },
-  { name: "7 In every frame.", from: BAR(9), to: BAR(11), headline: "everyFrame", screen: "editor", pose: { depth: 120, swing: -14, tip: -12 },
+  { name: "7 In every frame.", from: BAR(9), to: BAR(11), headline: "everyFrame", screen: "glass", pose: { depth: 120, swing: -14, tip: -12 },
     cam: [[0, -120, 120, 6, 0], [90, -80, 240, 4, 4]], light: [[100, 66, 0.18, HEAD, 0.02], [86, 70, 0.18, HEAD, 0.02]], pull: true },
-  { name: "8 high angle, window light", from: BAR(11), to: BAR(12), screen: "glass", pose: { depth: 140, swing: 16, tip: -30 }, spin: [12, 22], blur: 0.5,
-    cam: [[180, -220, 420, -14, -10], [120, -240, 500, -16, -4]], light: [[60, 44, 0.35, 0.9, 0.03], [80, 50, 0.4, 0.95, 0.03]] },
+  { name: "8 high angle, window light", from: BAR(11), to: BAR(12), screen: "matchCut", pose: { depth: 140, swing: 16, tip: -30 }, spin: [12, 22], blur: 0.5,
+    cam: [[60, -220, 340, -14, -10], [20, -240, 410, -16, -4]], light: [[60, 44, 0.35, 0.9, 0.03], [80, 50, 0.4, 0.95, 0.03]] },
   { name: "9 wordmark", from: BAR(12), to: LENGTH, mark: true, blur: Number(valueOf("--mark-blur") ?? 0.3),
     cam: [[0, 0, 0, 0, 0], [0, 10, 180, 4, 0]] },
 ];
