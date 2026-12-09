@@ -3,7 +3,7 @@
   "epic": "video-sizzle",
   "task": "the-laptop-photonz-draws-looks-like-a-real-alumi",
   "summary": "The laptop Photonz draws is machined aluminium and glass: 78 separate key caps in a dark well, an etched glass trackpad, a polished chamfer on the deck and lid that catches the light as a thin bright line, and a neutral silver finish. Under a real light it now stands in the room as its own 3D parts, not a flat picture of itself, at the same size and place as it is drawn unlit. The camera's focus on it now lands on its screen.",
-  "setup": "Photonz Dev, release Next, no switch changed. Make a new video, drop in any screenshot, then Layer > Show in Device > MacBook Pro (finish Light). The reel is The room follows the screen, pass 11, on the Reels page, built through the agent tools on the probe by Scripts/room-follows-the-screen-reel.mjs. Blind judges: Scripts/sizzle-judge.sh, two runs, beside a phone film and a PC film (private, this Mac only, queue/reels/private/sizzle-vfx-reel-2/judge-18 and judge-19).",
+  "setup": "Photonz Dev, release Next, no switch changed. Make a new video, drop in any screenshot, then Layer > Show in Device > MacBook Pro (finish Light). The reels are The room follows the screen, passes 11 and 12, on the Reels page, built through the agent tools on the probe by Scripts/room-follows-the-screen-reel.mjs. Blind judges: Scripts/sizzle-judge.sh, two runs, beside a phone film and a PC film (private, this Mac only, queue/reels/private/sizzle-vfx-reel-2/judge-18 to judge-21).",
   "switched": {},
   "try": [
     {
@@ -33,9 +33,15 @@
     {
       "do": "Skim the whole of pass 11.",
       "shot": "2026-12-09-the-laptop-photonz-draws-looks-like-a-real-alumi-pass11-export-sheet.png"
+    },
+    {
+      "do": "Skim the whole of pass 12: the same laptop, half the glow, the timeline close framed off the editor's black canvas.",
+      "shot": "2026-12-09-the-laptop-photonz-draws-looks-like-a-real-alumi-pass12-sheet.png"
     }
   ],
   "judge": {
+    "pass 12 (judge-20)": "materials 5, lighting 6, polish 5, overall 5; pass 11 beside it: materials 5. Fix asked: a shorter end card, no flash frame at 9.9 s, calmer glow behind the type.",
+    "pass 12 (judge-21)": "materials 5, overall 4; pass 8 beside it: materials 4 and 'replace the plasticky blue CG laptop and its wireframe-looking keyboard'. Fix asked for pass 12: the flash frame, the caption off the left edge, a shorter end card, less glow.",
     "pass 11 (judge-18)": "materials 5, lighting 6, overall 4; pass 8 beside it: materials 4. Fix asked: the black canvas timeline shots, Real light. cropped at the edge, the one frame flash at 9.9 s, the glow on the wordmark.",
     "pass 11 (judge-19)": "materials 4, lighting 6, overall 4; pass 9 beside it: materials 4 and 'replace the laptop model, which looks like low-poly plastic'. Fix asked for pass 11: less bloom on the headlines, cut the blank black timeline shot.",
     "pass 10 (judge-16, judge-17)": "materials 4 and 3: 'grey plastic look and soft screen UI'. Every laptop shot was out of focus."
@@ -44,7 +50,7 @@
     "key caps at 720p": "met: 78 caps, every one its own rounded slab with a gap of 2.3 mm (MachinedLaptopTests keyCaps), and the 720p close shows them.",
     "deck neutral (blue minus red under 10)": "met under the reel's lights as re-shot: 6 at 8.4 s in the exported pass 11 (was 34 in pass 8). Under pass 8's own lights it is 23: there the key's pool falls on the wall above the laptop and only the cool rim reaches the deck, and metal shows the colour of what lights it. The reel now aims the key onto the laptop.",
     "polished chamfer catches the key": "met: chamfer on deck and lid, metal 1, roughness 0.2 against the body's 0.52 (MachinedLaptopTests polishedChamfer); the side-lit shot shows the line.",
-    "blind judge materials at least 6": "NOT met: 5 and 4. The judges stopped naming the laptop for pass 11 (they still name it for passes 8 and 9) and now ask for reel fixes: less bloom on the type, no black canvas shots, no flash frame."
+    "blind judge materials at least 6": "NOT met: pass 12 reads 5 and 5, pass 11 5 and 4 (pass 8 reads 4 in the same rounds, and was 4 when the task was filed). The judges no longer name the laptop for passes 11 and 12, while they still do for passes 8 and 9; what they ask for now is reel editing: the flash frame at 9.9 s, the six second end card, glow behind the headlines, a caption cut by the frame edge."
   },
   "evaluate": [
     "Does the laptop in pass 11 read to you as a real aluminium laptop, or still as a model?",
@@ -53,10 +59,15 @@
     "Is the bright line along the deck's edge visible enough in the reel, or only in the close shots?"
   ],
   "rough": [
-    "The materials score is 5 and 4, not the 6 asked for. What the judges now ask for is the reel's, not the laptop's: bloom behind the headlines, the timeline close that is mostly the editor's black canvas, the flash frame at 9.9 s.",
+    "The materials score is 5, not the 6 asked for. What the judges now ask for is the reel's editing, not the laptop: the flash frame at 9.9 s (there since pass 8), a six second end card, glow behind the headlines, the in-app caption cut by the frame's edge in the last laptop shot.",
     "A key from the front is mirrored in the screen's glass as a blown dot (pass 11 at 7 to 10 s, top left of the lid). That is the glass doing what glass does under a small hot lamp; a softer or side key avoids it.",
     "With the camera moved, the lit laptop can land up to about 50 px from where it is drawn unlit: the lit room sees through its own lens.",
     "A few key caps show a faint sparkle of grain in the close shot.",
     "Lit only by a cool rim, the silver deck reads the rim's colour, as real metal would."
+  ],
+  "gaps": [
+    "A focus keyed per shot eases into the next shot's focus like any key, so a film of cuts has to key each shot's focus again just before its cut. The skill says so now; a cut could hold it by itself.",
+    "One dark frame at the cut from shot 3 to shot 4 (9.9 s) in every pass since 8; not traced to its cause here, handed to the sizzle reel task.",
+    "A device's screen glass mirrors a small hot key as a blown dot; there is no matte screen finish to choose for a close shot keyed from the front."
   ]
 }

@@ -39,6 +39,8 @@
 // UI", and every laptop shot was out of focus. Each shot's focus now holds to
 // its last frame (it slid toward the next headline), the lit room focuses on
 // where a laptop really stands, and the laptop shots blur 0.5, not 1.2.
+// Pass 12: the timeline close frames lower (y 150), off the editor's black
+// canvas, which three of the four judges of passes 10 and 11 called dead.
 //
 //   node Scripts/room-follows-the-screen-reel.mjs <out-folder> [--frames 2,6,12] [--sheet] [--export] [--size 720p] [--no-music] [--music <file.wav>]
 //
@@ -109,7 +111,7 @@ const SHOTS = [
   { name: "5 profile on the rim", from: BAR(6), to: BAR(7) + 1, screen: "keys", pose: { depth: 140, swing: 52, tip: -8 }, spin: [58, 44], blur: 0.5,
     cam: [[260, 40, 360, 2, -26], [140, 30, 460, 2, -16]], light: [[40, 40, 0.35, 0.75, 0.03], [60, 44, 0.35, 0.8, 0.03]] },
   { name: "6 timeline close", from: BAR(7) + 1, to: BAR(9), screen: "editor", pose: { depth: 140, swing: -6, tip: -2 },
-    cam: [[-150, 80, 760, 4, 6], [130, 80, 760, 4, -2]], blur: 0.25, light: [[60, 40, 0.4, 0.9, 0], [70, 44, 0.4, 0.9, 0]] },
+    cam: [[-150, 150, 760, 4, 6], [130, 150, 760, 4, -2]], blur: 0.25, light: [[60, 40, 0.4, 0.9, 0], [70, 44, 0.4, 0.9, 0]] },
   { name: "7 In every frame.", from: BAR(9), to: BAR(11), headline: "everyFrame", screen: "editor", pose: { depth: 120, swing: -14, tip: -12 },
     cam: [[0, -120, 120, 6, 0], [90, -80, 240, 4, 4]], light: [[100, 66, 0.18, 0.9, 0.02], [86, 70, 0.18, 0.95, 0.02]], pull: true },
   { name: "8 high angle, window light", from: BAR(11), to: BAR(12), screen: "windowAfter", pose: { depth: 140, swing: 16, tip: -30 }, spin: [12, 22], blur: 0.5,
@@ -216,7 +218,9 @@ try {
     await must("set_camera", on({ seconds: shot.from, blur: shot.blur ?? 1.2 }));
     if (shot.to < LENGTH) await must("set_camera", on({ seconds: +(shot.to - 0.05).toFixed(2), blur: shot.blur ?? 1.2 }));
   }
-  await must("set_camera", on({ bloom: 2, halation: 1 }));
+  // Pass 12: bloom 1 and halation 0.5 (from 2 and 1): all four judges of
+  // passes 10 and 11 asked for less glow smearing the headlines.
+  await must("set_camera", on({ bloom: 1, halation: 0.5 }));
 
   if (valueOf("--music")) {
     await must("add_clip", on({ path: path.resolve(valueOf("--music")), seconds: 0, untilSeconds: LENGTH }));
