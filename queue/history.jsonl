@@ -22964,3 +22964,16 @@
 {"t":"2026-12-09T19:50:40.432Z","ev":"task_note","id":"the-laptop-photonz-draws-looks-like-a-real-alumi"}
 {"t":"2026-12-09T19:50:40.519Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T19:51:16.307Z","ev":"task_done","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","from":"in_progress","note":"Machined laptop landed (b5b17ced0, e285b5c0f): key caps, polished chamfer, neutral silver, lit as its own mesh where it is drawn, focus lands on its screen. Met: key caps, chamfer, deck blue minus red 6 under the reel's re-shot lights (23 under pass 8's literal lights, where only the blue rim reaches the deck). NOT met: blind materials 5 and 5 against 6 (pass 8 reads 4); moved to sizzle-reels-that-compete-with-commercial-vfx-or with the reel edits the judges now ask for, since that task owns the reel and depends on this one. Audit queue/audits/2026-12-09-the-laptop-photonz-draws-looks-like-a-real-alumi.json."}
+{"t":"2026-12-09T20:01:23.817Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-09T20:03:43.008Z","ev":"slice_pass","walks":36,"passed":34,"failed":2,"seconds":578,"of":1277,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1270,"to":24,"moved":30}
+{"t":"2026-12-09T20:03:43.217Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-09T21:23:50.220Z","ev":"task_note","id":"an-agent-can-record-the-most-credible-moments-of"}
+{"t":"2026-12-09T21:41:54.846Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T21:41:54.942Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T21:41:55.027Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T21:41:55.112Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T21:41:55.197Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T21:41:55.284Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T21:41:55.370Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T21:41:55.471Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T21:42:08.967Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 passes 13-14 answer the user's 'every frame is blurry' note: crisp share 0.36 (pass 4) / 0.53 (pass 12) -> 0.73 (films 0.82-0.92, bar 0.75), soft frames 37% -> 0%. Two app bugs behind it fixed (0703190fa): real-light motion blur smeared close pans 1.4-2.3x too far; a whip on a pushed-in camera left a black flash. Judged 5 and 4 against films at 8; ship bar not met. Next: real 3D hero shots over flat screen close-ups, a readable opening frame, a less mechanical cut grid. Audit queue/audits/2026-12-09-room-follows-the-screen-pass14.json."}
