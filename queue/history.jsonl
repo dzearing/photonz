@@ -22977,3 +22977,22 @@
 {"t":"2026-12-09T21:41:55.370Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T21:41:55.471Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T21:42:08.967Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 passes 13-14 answer the user's 'every frame is blurry' note: crisp share 0.36 (pass 4) / 0.53 (pass 12) -> 0.73 (films 0.82-0.92, bar 0.75), soft frames 37% -> 0%. Two app bugs behind it fixed (0703190fa): real-light motion blur smeared close pans 1.4-2.3x too far; a whip on a pushed-in camera left a black flash. Judged 5 and 4 against films at 8; ship bar not met. Next: real 3D hero shots over flat screen close-ups, a readable opening frame, a less mechanical cut grid. Audit queue/audits/2026-12-09-room-follows-the-screen-pass14.json."}
+{"t":"2026-12-09T21:43:12.496Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high"}
+{"t":"2026-12-09T21:56:18.208Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
+{"t":"2026-12-09T21:57:02.854Z","ev":"task_created","id":"a-camera-whip-across-a-reel-cut-sweeps-on-throug","priority":"p1-high","title":"A camera whip across a reel cut sweeps on through the backdrop instead of showing black past its edge"}
+{"t":"2026-12-09T22:18:06.964Z","ev":"task_created","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","priority":"p1-high","title":"A reel made from screenshots keeps moving in space from first frame to last, instead of going slide to slide"}
+{"t":"2026-12-09T22:18:07.100Z","ev":"task_created","id":"during-a-handover-between-two-reel-beats-the-nex","priority":"p1-high","title":"During a handover between two reel beats, the next beat's headline is never covered by the screen leaving"}
+{"t":"2026-12-09T22:18:15.610Z","ev":"task_note","id":"one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi"}
+{"t":"2026-12-09T22:18:15.705Z","ev":"task_note","id":"real-light-lights-a-finished-edit-turned-windows"}
+{"t":"2026-12-09T22:18:15.784Z","ev":"task_note","id":"the-library-and-title-restyle-stop-offering-back"}
+{"t":"2026-12-09T22:58:32.802Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:32.883Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:32.964Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:33.045Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:33.126Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:33.205Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:33.285Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:33.365Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:33.445Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:33.532Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-09T22:58:47.252Z","ev":"task_pending","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":"in_progress","note":"Claim 4: recipe paces a beat every 2.5-4 s, takes screenshots apart and moves on every turn with a signature handover; whip-across-a-cut fix; eval 4 (5 new products, 3 rounds) judged blind 2.84 (eval 3: 2.15-2.63) against 3.5, handover pairs over the bar 8 -> 4 but worst still 1.00. Open on those two numbers; waits on the three make_reel tasks filed (motion inside a beat, handover draw order, whip backdrop). Audit queue/audits/2026-12-09-sizzle-reel-skill.json."}
