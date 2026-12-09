@@ -1,0 +1,40 @@
+{
+  "id": "a-real-light-can-be-soft-like-a-studio-soft-box",
+  "title": "A real light can be soft like a studio soft box: a broad gleam on glass instead of a hot dot, and soft shadows from the rim",
+  "goal": "Product films light a laptop or phone with big soft boxes, so the screen glass shows a broad soft streak and shadows fade at their edges. In Photonz a real light, and the rim light especially, behaves like a bare bulb: its reflection on a device screen is a small blown-out white dot sitting over the app, and the rim throws a hard dark copy of every headline. Let a light be large and soft so a lit product shot looks like a studio shot.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 9,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T14:05:20.562Z",
+  "updated": "2026-12-09T15:00:44.943Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found on 2026-12-09 shooting The room follows the screen pass 5 for sizzle-reels-that-compete-with-commercial-vfx-or; both blind judges named it as the first fix: remove the floating lens-flare orb that sits on top of the UI in nearly every frame (judge-7, judge-8 under queue/reels/private/sizzle-vfx-reel-2/). Reproduce: node Scripts/room-follows-the-screen-reel.mjs /tmp/x --no-music --frames 13 with rim rimAngle 24 rimAltitude 72 rimStrength 0.25 (the pass 5 settings in git history), then python3 /tmp-style blob count: pixels with min(r,g,b) >= 245, largest 4-connected blob. Pass 5 export at 1280x720: 1.5 s blob 71x64 (3,571 px), 13.0 s 57x56 (2,450 px), 19.0 s 47x44 (1,703 px). A/B on one frame (key 150/34, laptop swing -6): rim on at altitude 72 puts the dot on the screen, rim off removes it and leaves the deck black, rim at altitude 40 moves it off the screen. Cause read in code: the display glass is a clear coat (DISPLAY_COAT 0.5, COAT_ROUGH 0.075 in Sources/PhotonzRender/LightTransportShaders.swift) lit by a point-like lamp, so the GGX lobe is a small hot spot that blooms; the rim has no softness at all (AgentSceneLight has rimAngle/rimAltitude/rimStrength/rimColor only). Rim shadow A/B: headline brushed solid at depth -48 under key 150/62: rim 0.25 shows a dark offset copy to the left; 0.15 fainter; moving the type to depth +40 or +120 only separates the copy, it stays hard (pictures /tmp, re-make with the same calls).",
+  "acceptance": [
+    "A device screen lit by a spot and a rim at the reel settings below shows no blown-out white blob over 400 pixels at 720p (today: a 57 x 56 px disk, 2,450 px, over the timeline at 13 s of The room follows the screen pass 5), while the light still visibly gleams on the glass (its brightest streak at least 1.5x the glass around it)",
+    "The rim light has a softness like the key (set_light, the Light section): at its softest, the rim shadow of a headline standing 20 units off the wall fades over at least 3 times the width it does today",
+    "The Photonz skill reels recipe names the soft settings and when to use them; The room follows the screen is re-shot without its workaround (rim lowered to 40 degrees at 0.15 strength) and judged"
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T14:05:20.564Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-09T14:05:22.908Z",
+      "note": "seq 245 -> 9"
+    },
+    {
+      "t": "2026-12-09T14:05:22.993Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-09T15:00:44.942Z",
+      "note": "walks none -> none"
+    }
+  ],
+  "walks": []
+}

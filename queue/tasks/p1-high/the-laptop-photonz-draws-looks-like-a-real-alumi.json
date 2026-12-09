@@ -1,0 +1,37 @@
+{
+  "id": "the-laptop-photonz-draws-looks-like-a-real-alumi",
+  "title": "The laptop Photonz draws looks like a real aluminium MacBook under a real light: machined keys, a neutral metal deck, a bevelled edge",
+  "goal": "When a product film shows the app on a laptop, the laptop Photonz draws is the hero object, and today it reads as a toy: a flat bluish slab with a keyboard drawn as a grid of lines. Make the drawn MacBook read as the real machined aluminium and glass laptop it stands for, so a lit device shot can stand beside a commercial product film.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 9.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T14:52:55.649Z",
+  "updated": "2026-12-09T15:00:44.858Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found 2026-12-09 shooting The room follows the screen pass 8 for sizzle-reels-that-compete-with-commercial-vfx-or. Both blind judges (queue/reels/private/sizzle-vfx-reel-2/judge-13, judge-14) put it first: Replace the low-detail laptop (flat blue base, wireframe-grid keyboard) with a realistic aluminum-and-glass model and Replace the low-poly, flat-blue plastic laptop with a properly shaded aluminum model. Materials 4 in both, against Pixel 11 at 9 and Copilot+ PCs at 8. Dark finish was worse (pass 6: a blue-grey slab, judge: the base renders dark and near-invisible). Reproduce: node Scripts/room-follows-the-screen-reel.mjs /tmp/x --no-music --frames 8.4 (key spot 150/32 rising to 120/36, rim 24/40/0.12 #BFD4FF, glossy floor, finish light), then the mean colour of the deck box [0.25,0.73,0.5,0.07] of the 480x270 frame. The device is built in Sources/PhotonzRender/DeviceBuilder.swift. The blue cast may be partly the cool rim; measure with the rim off as well before deciding the cause.",
+  "acceptance": [
+    "The keyboard is drawn as separate key caps with gaps and their own shading, not a grid of lines, visible in a close shot at 720p (today: a line grid, picture queue/audits/2026-12-09-room-pass8-laptop-model.png)",
+    "Under the reel lights below, the light finish deck reads as neutral metal: its mean colour has blue minus red under 10 levels (today 34: mean 65, 77, 99 on The room follows the screen pass 8 at 8.4 s)",
+    "The deck and lid show a polished chamfer that catches the key as a thin bright line along the front edge",
+    "A fresh blind judge (Scripts/sizzle-judge.sh) scores the materials of The room follows the screen, re-shot with the new laptop, at least 6 (today 4 in both judgings of pass 8)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T14:52:55.651Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-09T15:00:44.771Z",
+      "note": "seq 245 -> 9.5"
+    },
+    {
+      "t": "2026-12-09T15:00:44.857Z",
+      "note": "owns no walks; the ones it names are examples"
+    }
+  ],
+  "walks": []
+}

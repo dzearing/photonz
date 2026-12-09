@@ -1,0 +1,47 @@
+{
+  "feature": "Commercial-VFX reels: The room follows the screen, passes 5 to 8 (key, rim and glossy floor; sharp lit screens; clean type)",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "The second reel re-shot on the three tools it was waiting on: the laptop's screen is sharp and keeps its blacks under a key at 30 to 40 degrees, a cool rim edges it, and it stands on black glass that mirrors it. Four passes took it from 3 to 5 out of 10 against films at 8. Type rose from 4 to 6 once the doubled shadows were gone, and the judges now name the drawn laptop itself as the weakest thing.",
+  "setup": "Watch the reel on the Reels page (The room follows the screen, pass 8). Built through the agent tools on the probe by Scripts/room-follows-the-screen-reel.mjs, release Next, no switch changed, exported at 720p (about 15 minutes), music reused from pass 4 so the cuts stay on its bar lines. Blind judge: Scripts/sizzle-judge.sh, two runs per pass, beside Pixel 11 and Copilot+ PCs (private, this Mac only, queue/reels/private/sizzle-vfx-reel-2/judge-7 to judge-14).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play The room follows the screen, pass 8.", "shot": "2026-12-09-room-follows-the-screen-pass8-sheet.png" },
+    { "do": "Watch 4 to 7 s: the screen fills the frame and the app's Light panel is readable under the light." },
+    { "do": "Watch 7 to 10 s: floor level, the silver laptop turning on black glass, its shadow swinging across the wall." },
+    { "do": "Compare pass 5's sheet: the white dot on the screen glass in nearly every laptop shot, gone in pass 8.", "shot": "2026-12-09-room-follows-the-screen-pass5-sheet.png" },
+    { "do": "Compare the headline tests: type standing off the wall throws an offset copy (doubled), type flat on the wall under a high key reads clean.", "shot": "2026-12-09-headline-shadow-flat-clean.png" },
+    { "do": "Look at the laptop at 8.4 s: the grid keyboard and bluish deck both judges asked to replace.", "shot": "2026-12-09-room-pass8-laptop-model.png" }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass5": { "changes": "Key up to 30-40 deg with a 22 deg cone, rim 24/72/0.25, glossy floor, each laptop shot its own framing, three keyed turns, headlines brushed solids at depth -48, bloom 4 to 2.", "judge-7": "5/3/5/5/3/3/3", "judge-8": "6/5/5/5/4/3/4", "said": "Fix the doubled, ghosted headline text and remove the floating lens-flare orb that sits on top of the UI in nearly every frame." },
+    "pass6": { "changes": "Rim to altitude 40 at 0.15 (the orb was the rim's gleam on the glass), captures with no headline inside them.", "judge-9": "6/4/5/4/4/4/4", "judge-10": "6/4/5/3/5/4/4", "said": "Give the laptop a real metal body; remove the dark offset shadow that makes every headline look doubled." },
+    "pass7": { "changes": "Silver (light) finish instead of dark, rim 0.12.", "judge-11": "6/5/5/5/4/4/5", "judge-12": "7/6/6/5/4/5/5", "said": "Remove the doubled ghost-offset shadow on all headline type and the end card." },
+    "pass8": { "changes": "Headlines and wordmark flat on the wall at depth -66 under a key at 66-70 deg.", "judge-13": "6/4/5/5/6/5/5", "judge-14": "6/4/5/5/6/5/5", "pass 7 beside it": "6/4/5/4/4/4/4 and 6/4/5/4/4/3/4", "said": "Replace the low-detail laptop (flat blue base, wireframe-grid keyboard) with a realistic aluminum-and-glass model; vary the shots; tone down the bloom on the type." },
+    "references": "Pixel 11 8/9/8/8/7/8-9/8-9 in every run; Copilot+ PCs 7-8/8/7-8/7-9/8-9/7-8/7-9.",
+    "gap": "5 overall against 8. Within 1 on no axis: lighting 6 against 8, materials 4 against 8-9 (the widest), camera 5, pacing 5, type 6 against 7-8, polish 5. Ship bar not met."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs, bar 0.70: pass 8 against Measured in light 0.579, photonz-reel-3/4/7 0.51 to 0.53, every commercial film lower. Against its own pass 4 0.637, as a re-shoot of one treatment should read (queue/reels/private/sizzle-vfx-reel-2/likeness-pass8.json). Passes.",
+    "craft": "Scripts/reel-craft.mjs: pass 8 longest still hold 1.3 s (bar 1.5), largest loudness rise 5.4 LU at 2.2 s (bar 6), peak at 24.7 s on the reveal. Passes. Passes 5 to 7: holds 0.8 to 0.9 s, same music.",
+    "vfx": "Scripts/reel-vfx.py on pass 8 (checks-pass8.json): beam pool on the wall 66x; glossy floor mirrors the pool 35x; whip smear 5.0x; the laptop's shadow swings 64% of the frame width as it turns; a gleam travels 29% along the silver deck's front edge (hand-placed boxes, weak evidence). Fails: the focus pull sharpens the laptop 2.9x but softens the headline only 1.4x (bar 2x each way); the gleam across the screen glass no longer travels (5%), because the gleam that did was the hot dot taken out. The wordmark's shadow check reads 3.3% and passes, but flat type has almost no shadow, so it does not count.",
+    "orb": "Largest clipped-white blob on the screen at 13 s (1280x720): pass 5 57x56 px (2,450 px), pass 8 7x9 px (33 px)."
+  },
+  "evaluate": [
+    "Does pass 8 read as a product film to you, or still as a render test?",
+    "Is the silver laptop better than the near-black one, even though the film is dark?",
+    "Flat type on the wall lost its brushed solid look but lost the doubled shadow too. Is that the right trade?",
+    "Would you rather the next reel wait for the better laptop, or go full frame on the app for the close shots now?"
+  ],
+  "rough": [
+    "Not shipped: 5 overall against 8 after four more passes. The task stays open.",
+    "The drawn laptop reads as a toy (grid keyboard, bluish deck): filed as the-laptop-photonz-draws-looks-like-a-real-alumi (p1).",
+    "A real light's gleam on glass is a hot dot and the rim throws hard shadows; worked round by lowering the rim to 40 degrees at 0.12 and laying type flat. Filed as a-real-light-can-be-soft-like-a-studio-soft-box (p1).",
+    "The rim and floor cannot be keyed, so the rim that edges the laptop also lights every headline: a-rim-light-and-a-floor-can-be-keyed-so-a-top-li (p2), unchanged.",
+    "The focus pull's soft half is weak (1.4x): depth of field at this reel's blur levels barely softens type at depth -66 in front of a laptop at 140. Left in the task log.",
+    "Judges still read 7 to 22 s as long unbroken stretches: ffmpeg's cut finder misses cuts between laptop framings, and the shots still share one laptop. Left in the task log.",
+    "The end card holds about 6 s on pass 4's music; one judge asked for 2.5 s. Needs a new music take with an earlier peak.",
+    "No mock covers this surface."
+  ]
+}

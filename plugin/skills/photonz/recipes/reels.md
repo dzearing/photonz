@@ -295,14 +295,17 @@ Each technique below works on any footage:
    depth 0) and smear work under it. `global` is the painted light again.
    A product shot: `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
    light from the other side: a second shadow, a cool edge
-   (`rimAngle`, `rimAltitude` 90 is a top light, `rimStrength`, `rimColor`);
+   (`rimAngle`, `rimAltitude` 90 is a top light, `rimStrength`, `rimColor`;
+   by a device keep it 40 or lower at 0.15, or it is a hot dot on the glass);
    `floor` `glossy` or `mirror` is black glass under the lowest piece,
    mirroring every piece (`matte`, `satin`, `off`, `floorColor`, `floorGloss`).
    Keep the set dark.
    The light keys like the camera: `set_light` `seconds` 0 `angle` 150, then
    `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps
    (`ease` as the camera's). Depth 0 stands off the wall: words lie on it at
-   depth -68 (1080p), solids -44 to -52. Solids ignore opacity keys here.
+   depth -68 (1080p), solids -44 to -52; a headline reads clean flat on it
+   under a key at 60+ (off it, a doubled shadow).
+   Solids ignore opacity keys here.
    `set_camera` `focus` (a depth) and `blur` soften what is far from it; a
    window swung away melts toward its far edge. Focus on a piece with `focusOn` (its
    layer id) or its `focusDepth` from `read_document`, never its keyed depth: a
@@ -340,12 +343,10 @@ Each technique below works on any footage:
    plays a recording on its screen. Only use models the person has the right to.
    To show the app inside a device, use
    `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
-   `finish` light or dark. Photonz draws the device; the
-   clip keeps playing on its screen, fitted without stretching (`fit` auto,
-   fill or fit), under a faint glass sheen. It lands three quarter. Under a real light its screen
-   keeps its own colours; a light only gleams on its glass. A camera push in on it reads the screen sharper, lit or unlit. Key a slow turn with `set_keys` on
-   `rotationY` (and `rotationX`, negative looks down on it) over three or four
-   seconds, curve Ease out back for a turn that settles like a spring.
+   `finish` light (aluminium; dark reads as a slab under a real light). The
+   clip plays on its screen, never stretched (`fit` auto, fill or fit). It lands three quarter. Under a real light its screen
+   keeps its own colours; a light only gleams on its glass. A push in reads it sharper. Key a turn with `set_keys`
+   `rotationY` (`rotationX` negative looks down) over 3 to 4 s.
    `remove` true takes it out again.
    Words, a shape or a logo on a clear background become a real block with
    `extrude`: `look` satin (the standard), brushed, glass or graphite sizes the

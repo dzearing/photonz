@@ -55,3 +55,44 @@ Low pulse, a tick on each cut, a warm chord opening on the reveal at about
 No floating screenshot panels, no app assembling from flying pieces, no
 headline-left panel-right beats. Not Measured in light's raking marks on a
 slab: here the subject is a device and its screen.
+
+## Pass 5 (2026-12-09): shot on key, rim, floor and the sharp lit screen
+
+The three tools this reel waited on landed: the screen is drawn as sharp as the
+camera sees it, it keeps its blacks under a light facing it, and a set can hold
+a key, a rim and a glossy floor. So the key comes up off the graze to 30 to 40
+degrees with a 22 degree cone, a cool rim (angle 24, altitude 72, strength
+0.25) outlines the lid from behind, and the laptop stands on black glass.
+
+The judge's pass 4 note was "the same hero framing loops", so every laptop shot
+now has its own framing, and three of them turn the laptop through the light
+(keyed turn) so the gleam travels along the lid:
+
+| # | Shot | Framing |
+| --- | --- | --- |
+| 1 | Lid macro | Close on the top corner as the lid turns through the key |
+| 2 | Screen fills | Square on, the app's Light panel readable |
+| 3 | Editor playing | Floor level, the laptop and its reflection, turning |
+| 4 | Real light. | Brushed solid type off the wall, whip in |
+| 5 | Keys | The laptop turned 50 degrees, seen past its edge |
+| 6 | Timeline | Close pan along the timeline |
+| 7 | In every frame. | Type over the laptop, focus pulls back to it |
+| 8 | Window light | High angle down onto the keyboard and screen |
+| 9 | Wordmark | Brushed solid, tagline above the floor's reflection |
+
+Headlines are brushed solids standing off the wall (not flat words with a
+ghost shadow), bloom is down from 4 to 2, and the music is pass 4's take
+(same bar lines, it passed the loudness bar).
+
+### Passes 6 to 8 (same day)
+
+- Pass 6: the white dot on the screen glass was the rim's own gleam, so the rim
+  came down to altitude 40 at 0.15; the screens show captures with no headline
+  in them (the in-app "Real light." with its shadow read as doubled text).
+- Pass 7: the laptop in its silver finish (the near-black one read as a slab).
+- Pass 8: headlines and the wordmark lie flat on the wall (depth -66) under a
+  key at 66 to 70 degrees. Standing off the wall, or lit from low at the side,
+  type throws an offset copy that every judge read as a rendering glitch.
+
+Judged 3-4, 4, 5 and 5 overall against films at 8. The laptop model itself is
+now the first note (the-laptop-photonz-draws-looks-like-a-real-alumi).
