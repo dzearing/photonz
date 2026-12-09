@@ -1,0 +1,23 @@
+{
+  "who": "Web designers on YouTube, 60 s pre-roll, sound on, plays once and ends (skippable after 5 s, so the first beat must already show the product).",
+  "oneThing": "Haikei makes a finished, on-brand SVG background (wave, layered waves, blob) in seconds, free in the browser; go to haikei.app.",
+  "idea": "One empty hero section gets its background: pick a generator, shape the edge, set brand colours, roll variations, download SVG. Turned down: a before/after of a bare website (we have no site screenshots), and a tour of all nine generators (a list, not a story).",
+  "beats": [
+    {"shows":"generator list (shot 1)","side":"right","seconds":4,"words":"Backgrounds for every section","handover":null,"why":"open on the product inside 5 s skip window"},
+    {"shows":"wave strip on canvas","side":"center","seconds":3.5,"words":null,"why":"result of the pick"},
+    {"shows":"interpolation: wave/peak/step","side":"left","seconds":4,"words":"Shape the edge","handover":"pushInDepth","why":"a level deeper into controls"},
+    {"shows":"background + fill hex","side":"left","seconds":3.5,"words":null,"why":"detail of same panel"},
+    {"shows":"wave canvas, dice","side":"center","seconds":4,"words":"A new wave every roll","why":"randomize"},
+    {"shows":"generator list, Layered Waves (shot 2)","side":"right","seconds":4,"words":"Stack the layers","handover":"whipPan","why":"sideways to another generator"},
+    {"shows":"layered waves canvas","side":"center","seconds":3.5,"why":"result"},
+    {"shows":"wave colours + color direction","side":"left","seconds":4,"words":"Your brand's colours","why":"brand fit"},
+    {"shows":"balance/wave count/complexity","side":"left","seconds":3.5,"why":"detail"},
+    {"shows":"generator list, Blob Scene (shot 3)","side":"right","seconds":4,"words":"Blobs for the corners","handover":"lightSweep","why":"the light turns to warm orange"},
+    {"shows":"blob scene canvas","side":"close","seconds":3.5,"why":"the one big detail beat"},
+    {"shows":"complexity/contrast/gap","side":"left","seconds":4,"words":"Tune every curve","why":"control"},
+    {"shows":"download SVG/PNG","side":"center","seconds":4,"words":"Export clean SVG","handover":"slide","why":"payoff for a web designer"}
+  ],
+  "opening": "Straight into the generator list, no logo sting (pre-roll skip window).",
+  "ending": "End card: Haikei / free SVG backgrounds at haikei.app, Gradient Word style, Night theme, the music's final hit.",
+  "look": "Color Bubbles backdrop (soft blobs echo the product), white words on its dark ground, electronic music preset: modern, upbeat, web-tool feel."
+}

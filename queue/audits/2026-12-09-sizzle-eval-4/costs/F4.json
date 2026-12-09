@@ -1,0 +1,33 @@
+{
+  "way": "asis",
+  "seconds": 491,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 19,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 17,
+  "calls": {
+    "Read": 4,
+    "Bash": 3,
+    "read_document": 2,
+    "video_frame": 2,
+    "ToolSearch": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "set_layer": 1,
+    "add_text": 1,
+    "watch_video": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 900364,
+    "output": 9059
+  },
+  "costUSD": 0.9330132000000001,
+  "turns": 23,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "grounds, waves and blobs · haikei.app\".\n\n**Look and sound:** soft drifting pink and purple circles behind everything (they echo the product's blobs), white text, and a ready-made electronic track at 122 BPM. Four changes of scene use a camera move instead of a plain cut: push-in, whip-pan, light-sweep and slide.\n\n**What I fixed after watching it:**\n- The opening headline was breaking mid-word (\"Background / s\"), so I made the text smaller.\n- The end card style had no space for a second line, so I added the haikei.app line myself.\n\n**Final check:**\n- **Cuts:** every one lands on a beat and nothing goes blank.\n- **Text:** every line passes the readability and time-on-screen checks.\n- **Sound:** no silences or clipping, loudness at −14 LUFS (YouTube's normal level), and the music's big hit lands on the end card.\n\nA few text lines start about a tenth of a second after the beat; I left those because the difference is too small to notice.\n\n**One thing to check:** there were no real website screenshots, so the reel shows only Haikei's own screens and never a finished site using one of its backgrounds. The haikei.app address on the end card is my assumption, so check it before the ad runs."
+}

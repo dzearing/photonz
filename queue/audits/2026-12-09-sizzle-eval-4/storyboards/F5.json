@@ -1,0 +1,14 @@
+{
+  "who": "Designers at a typography meetup, on a projector with the room's speakers, sound on; plays once to open a talk, then the speaker starts.",
+  "oneThing": "Nearly two thousand open typefaces, free, each one alive enough to play with — so let's talk type.",
+  "idea": "From the crowd to one voice: the whole library scrolls past in every script, narrows by feeling, lands on one face (Fraunces), and that face turns out to be variable — then hand over to the speaker. Turned down: a how-to-download tour (wrong room, designers know Get font) and a font-pairing tutorial (too much for 15 s).",
+  "beats": [
+    {"shows": "the family list: Roboto, Devanagari, Ethiopic, Telugu specimens", "side": "center", "seconds": 3, "words": "1,961 families / Every script. All open source.", "handover": "slide", "why": "scale and range, the room's first wow"},
+    {"shows": "Feeling filter chips (Fancy, Playful, Vintage, Loud...)", "side": "left", "seconds": 2.8, "words": "Filter by feeling / Calm, Loud, Wonky, Rugged.", "handover": "zoomThrough", "why": "designers think in moods, and the chips are themselves type"},
+    {"shows": "Fraunces specimen headline", "side": "center", "seconds": 2.8, "words": null, "handover": "lightSweep", "why": "one face, big, held for its letterforms"},
+    {"shows": "Fraunces variable axes: Optical Size, Italic, Wonky, Weight, Softness", "side": "right", "seconds": 2.8, "words": "Turn it up to Wonky / Weight, Softness, Optical Size.", "handover": null, "why": "the face is alive: the hook into a typography talk"}
+  ],
+  "opening": "Straight into the list, music already moving, no title card.",
+  "ending": "End card 'Google Fonts' with 'Let's talk type.' handing to the speaker.",
+  "look": {"backdrop": "Architectural Sketch (paper, a type-specimen feel)", "music": "fun (playful, upbeat for a meetup)", "textColor": "dark on the paper backdrop"}
+}

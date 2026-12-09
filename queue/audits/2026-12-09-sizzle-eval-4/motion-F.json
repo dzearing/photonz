@@ -1,0 +1,116 @@
+[
+ {
+  "name": "F1",
+  "seconds": 27,
+  "moving": 0.13,
+  "medianStep": 0.72,
+  "cuts": 1,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 4.1,
+  "cutAt": [
+   26.2
+  ]
+ },
+ {
+  "name": "F2",
+  "seconds": 12,
+  "moving": 0.28,
+  "medianStep": 1.35,
+  "cuts": 2,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 2.3,
+  "cutAt": [
+   2.9,
+   6
+  ]
+ },
+ {
+  "name": "F3",
+  "seconds": 27,
+  "moving": 0.22,
+  "medianStep": 1.34,
+  "cuts": 1,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 3.6,
+  "cutAt": [
+   3.7
+  ]
+ },
+ {
+  "name": "F4",
+  "seconds": 57,
+  "moving": 0.26,
+  "medianStep": 0.99,
+  "cuts": 9,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 4.3,
+  "cutAt": [
+   4.4,
+   17.2,
+   26.1,
+   30,
+   34.4,
+   38.3,
+   42.8,
+   46.7,
+   56.6
+  ]
+ },
+ {
+  "name": "F5",
+  "seconds": 12.1,
+  "moving": 0.23,
+  "medianStep": 0.83,
+  "cuts": 0,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 2.5,
+  "cutAt": []
+ },
+ {
+  "name": "F6",
+  "seconds": 57,
+  "moving": 0.24,
+  "medianStep": 1.05,
+  "cuts": 12,
+  "abrupt": 1,
+  "abruptShare": 0.08,
+  "longestStill": 7,
+  "cutAt": [
+   3.6,
+   4,
+   7.9,
+   11.8,
+   16.2,
+   20.2,
+   24.1,
+   28,
+   36,
+   39.9,
+   48.2,
+   56.6
+  ]
+ },
+ {
+  "name": "F7",
+  "seconds": 27.1,
+  "moving": 0.23,
+  "medianStep": 1.19,
+  "cuts": 6,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 3.4,
+  "cutAt": [
+   3.9,
+   11.4,
+   15,
+   18.9,
+   22.5,
+   26.4
+  ]
+ }
+]

@@ -1,0 +1,23 @@
+{
+  "who": "Secondary school maths teachers at the start of a training afternoon; projected on a big screen in a room, sound on; plays once to open the session.",
+  "oneThing": "GeoGebra Graphing Calculator lets me build a whole lesson idea (graph, parameter, intersection) live in front of a class, free in the browser.",
+  "idea": {
+    "chosen": "One lesson built line by line: sin(x) typed on the maths keyboard, a slider a added, g(x) = a cos(x/a) laid over it, then Intersect finds where they meet at ±π. The three screenshots are three moments of the same board.",
+    "turnedDown": [
+      "Feature tour (keyboard, sliders, tables, spreadsheet) - reads like a product brochure and the screenshots only show the Algebra view anyway.",
+      "Doubt answered ('Do students really get trig?') - too preachy to open an afternoon for teachers who already teach it."
+    ]
+  },
+  "beats": [
+    {"n": 1, "shot": "screenshot-1", "shows": "On-screen maths keyboard (x, y, pi, e, powers, roots, digits)", "side": "right", "seconds": 3.5, "words": {"headline": "A maths keyboard", "line": "Powers, roots and π, right in the browser"}, "handover": null, "why": "Opens on the thing students touch first"},
+    {"n": 2, "shot": "screenshot-1", "shows": "f(x) = sin(x) drawn across the grid", "side": "center", "seconds": 3.5, "words": {"headline": "f(x) = sin(x)", "line": "Typed once, graphed instantly"}, "handover": "zoomThrough", "why": "The keyboard opens onto the graph it makes"},
+    {"n": 3, "shot": "screenshot-2", "shows": "Slider a = 2 on the graph", "side": "left", "seconds": 3.5, "words": {"headline": "Add a slider", "line": "Any letter becomes a parameter to drag"}, "handover": "whipPan", "why": "The lesson turns: a new idea enters"},
+    {"n": 4, "shot": "screenshot-2", "shows": "Algebra rows a = 2 and g(x) = a cos(x/a)", "side": "left", "seconds": 3, "words": null, "handover": null, "why": "Same thought: the slider feeds the function"},
+    {"n": 5, "shot": "screenshot-2", "shows": "sin and 2cos(x/2) together on the grid", "side": "center", "seconds": 3.5, "words": {"headline": "Compare families", "line": "Two curves, one board"}, "handover": "pushInDepth", "why": "The result, a level deeper"},
+    {"n": 6, "shot": "screenshot-3", "shows": "Intersect(f, g, -6, 6) rows giving A1 and A2", "side": "right", "seconds": 3.5, "words": {"headline": "Intersect(f, g)", "line": "Ask where they meet"}, "handover": "lightSweep", "why": "Question turns to answer"},
+    {"n": 7, "shot": "screenshot-3", "shows": "Points A1 and A2 at x = ±π on the curves", "side": "close", "seconds": 3, "words": null, "handover": null, "why": "The answer, close: they meet at ±π"}
+  ],
+  "opening": "Straight onto the keyboard beat; no title card, the room is already seated.",
+  "ending": "End card: 'GeoGebra Graphing Calculator' / 'Free in the browser. Let's build a lesson.' ~4 s, holds, since the training follows.",
+  "look": {"backdrop": "Architectural Sketch - paper and pencil reads as a maths classroom and keeps the white app screens calm", "music": "fun - upbeat but light for a teacher audience, not epic", "textColor": "dark, on the light paper backdrop"}
+}

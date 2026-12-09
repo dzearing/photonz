@@ -1,0 +1,279 @@
+{
+ "reels": [
+  {
+   "name": "1",
+   "handovers": [
+    "pushInDepth",
+    "whipPan",
+    "zoomThrough"
+   ]
+  },
+  {
+   "name": "2",
+   "handovers": [
+    "zoomThrough",
+    "slide"
+   ]
+  },
+  {
+   "name": "3",
+   "handovers": [
+    "zoomThrough",
+    "lightSweep",
+    "slide",
+    "flash",
+    "pushInDepth"
+   ]
+  },
+  {
+   "name": "4",
+   "handovers": [
+    "zoomThrough",
+    "whipPan",
+    "circleReveal",
+    "flash",
+    "lightSweep"
+   ]
+  },
+  {
+   "name": "5",
+   "handovers": [
+    "slide",
+    "zoomThrough",
+    "pushInDepth"
+   ]
+  },
+  {
+   "name": "6",
+   "handovers": [
+    "zoomThrough",
+    "whipPan",
+    "lightSweep",
+    "pushInDepth",
+    "slide",
+    "dissolve"
+   ]
+  },
+  {
+   "name": "7",
+   "handovers": [
+    "zoomThrough",
+    "whipPan",
+    "pushInDepth",
+    "dissolve"
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "a": "1",
+   "b": "2",
+   "handovers": 0.5,
+   "allKinds": 0.5,
+   "opening": 0.0725826402924389,
+   "endCard": 0.023987934710244165,
+   "openingLayout": 0,
+   "endCardLayout": 0.07416685923206608
+  },
+  {
+   "a": "1",
+   "b": "3",
+   "handovers": 0.3333333333333333,
+   "allKinds": 0.3333333333333333,
+   "opening": 0.05831843436059838,
+   "endCard": 0.17062349301385094,
+   "openingLayout": 0.010086985441609879,
+   "endCardLayout": 0.42257847348536165
+  },
+  {
+   "a": "1",
+   "b": "4",
+   "handovers": 0.3333333333333333,
+   "allKinds": 0.3333333333333333,
+   "opening": 0,
+   "endCard": 0.42978906962417723,
+   "openingLayout": 0.3042806249219033,
+   "endCardLayout": 0.4293359190015624
+  },
+  {
+   "a": "1",
+   "b": "5",
+   "handovers": 0.3333333333333333,
+   "allKinds": 0.3333333333333333,
+   "opening": 0,
+   "endCard": 0,
+   "openingLayout": 0.0026573752857074065,
+   "endCardLayout": 0.6069262167290118
+  },
+  {
+   "a": "1",
+   "b": "6",
+   "handovers": 0.3333333333333333,
+   "allKinds": 0.3333333333333333,
+   "opening": 0,
+   "endCard": 0.011673477326759617,
+   "openingLayout": 0.20774581339198656,
+   "endCardLayout": 0.4719495652242513
+  },
+  {
+   "a": "1",
+   "b": "7",
+   "handovers": 0.3333333333333333,
+   "allKinds": 0.3333333333333333,
+   "opening": 0,
+   "endCard": 0,
+   "openingLayout": 0,
+   "endCardLayout": 0.4494673997660517
+  },
+  {
+   "a": "2",
+   "b": "3",
+   "handovers": 1,
+   "allKinds": 1,
+   "opening": 0.021079078092321433,
+   "endCard": 0.07273700660227897,
+   "openingLayout": 0.045950828965735185,
+   "endCardLayout": 0.18997172154859376
+  },
+  {
+   "a": "2",
+   "b": "4",
+   "handovers": 0.5,
+   "allKinds": 0.5,
+   "opening": 0.07345148691740187,
+   "endCard": 0,
+   "openingLayout": 0.12856585073005078,
+   "endCardLayout": 0.070096921165675
+  },
+  {
+   "a": "2",
+   "b": "5",
+   "handovers": 0.5,
+   "allKinds": 0.5,
+   "opening": 0.07322820385775716,
+   "endCard": 0.009647709001426186,
+   "openingLayout": 0.18620351910399238,
+   "endCardLayout": 0.031041959985607995
+  },
+  {
+   "a": "2",
+   "b": "6",
+   "handovers": 1,
+   "allKinds": 1,
+   "opening": 0.32116658832194767,
+   "endCard": 0.20636637514594536,
+   "openingLayout": 0,
+   "endCardLayout": 0.1582863581819677
+  },
+  {
+   "a": "2",
+   "b": "7",
+   "handovers": 0.5,
+   "allKinds": 0.5,
+   "opening": 0.07542244479336539,
+   "endCard": 0,
+   "openingLayout": 0.04547604449196599,
+   "endCardLayout": 0.2118243335435698
+  },
+  {
+   "a": "3",
+   "b": "4",
+   "handovers": 0.4,
+   "allKinds": 0.4,
+   "opening": 0.3020465118171713,
+   "endCard": 0.11030024286836745,
+   "openingLayout": 0.1634692380030422,
+   "endCardLayout": 0.16949874942096985
+  },
+  {
+   "a": "3",
+   "b": "5",
+   "handovers": 0.6666666666666666,
+   "allKinds": 0.6666666666666666,
+   "opening": 0.029531592689998457,
+   "endCard": 0,
+   "openingLayout": 0.06710721034912148,
+   "endCardLayout": 0.41024851426575654
+  },
+  {
+   "a": "3",
+   "b": "6",
+   "handovers": 0.6,
+   "allKinds": 0.6,
+   "opening": 0.048407211575132184,
+   "endCard": 0.04222298897889344,
+   "openingLayout": 0.14153242272434371,
+   "endCardLayout": 0.26370645256897435
+  },
+  {
+   "a": "3",
+   "b": "7",
+   "handovers": 0.5,
+   "allKinds": 0.5,
+   "opening": 0.012822607813491435,
+   "endCard": 0,
+   "openingLayout": 0,
+   "endCardLayout": 0.4335071893141755
+  },
+  {
+   "a": "4",
+   "b": "5",
+   "handovers": 0.3333333333333333,
+   "allKinds": 0.3333333333333333,
+   "opening": 0.05022709977141845,
+   "endCard": 0,
+   "openingLayout": 0,
+   "endCardLayout": 0.1762137195836689
+  },
+  {
+   "a": "4",
+   "b": "6",
+   "handovers": 0.6,
+   "allKinds": 0.6,
+   "opening": 0.10439937960418279,
+   "endCard": 0.2332776697205321,
+   "openingLayout": 0.13018135642061987,
+   "endCardLayout": 0.6986932373185679
+  },
+  {
+   "a": "4",
+   "b": "7",
+   "handovers": 0.5,
+   "allKinds": 0.5,
+   "opening": 0.08871642227920763,
+   "endCard": 0,
+   "openingLayout": 0.11345220524125271,
+   "endCardLayout": 0.2635141082022252
+  },
+  {
+   "a": "5",
+   "b": "6",
+   "handovers": 0.6666666666666666,
+   "allKinds": 0.6666666666666666,
+   "opening": 0.11133975636820766,
+   "endCard": 0.07495445301293469,
+   "openingLayout": 0,
+   "endCardLayout": 0.2673721086020028
+  },
+  {
+   "a": "5",
+   "b": "7",
+   "handovers": 0.6666666666666666,
+   "allKinds": 0.6666666666666666,
+   "opening": 0.25382905011894935,
+   "endCard": 0.31765227916973565,
+   "openingLayout": 0.18509544022209784,
+   "endCardLayout": 0.2765743483193068
+  },
+  {
+   "a": "6",
+   "b": "7",
+   "handovers": 1,
+   "allKinds": 1,
+   "opening": 0.4023488341599016,
+   "endCard": 0.023636219123617096,
+   "openingLayout": 0,
+   "endCardLayout": 0.30638297901047246
+  }
+ ]
+}

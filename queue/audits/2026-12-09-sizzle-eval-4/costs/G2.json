@@ -1,0 +1,32 @@
+{
+  "way": "asis",
+  "seconds": 189,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 21,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 19,
+  "calls": {
+    "Read": 6,
+    "Bash": 3,
+    "make_reel": 2,
+    "contact_sheet": 2,
+    "video_frame": 2,
+    "ToolSearch": 1,
+    "undo": 1,
+    "set_layer": 1,
+    "watch_video": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 976718,
+    "output": 7767
+  },
+  "costUSD": 0.8813923999999999,
+  "turns": 26,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "11.8–15 s:** The screen slides along to the request tabs with **Headers** active, under **\"Headers, auth, scripts / Every request tab you need. Nothing to install.\"**\n\n**For the loop:** there's no end card, so the last beat cuts straight back to the URL bar and the name appears again right after it restarts. The background is a calm, dark Aurora so the white app screens and white text stand out.\n\n**What I checked:**\n- **First version:** I looked at frames across the whole reel and fixed two problems. The 4:5 frame made the screens too small, and \"Headers\" broke mid-word across lines in a narrow column. I rebuilt it with tighter crops, centred screens and shorter headlines.\n- **Final version:** Photonz's playback check reported no problems. There are no blank or flashing frames, every line stays up long enough to read, and the contrast is good: the weakest line is at 5.6:1 against the 4.5:1 minimum.\n- **Sample frames:** the URL and the response text are readable.\n\nThe beat 2 Send close-up has no caption, so a muted viewer reads it only from the pointer pressing the button.\n\nI also saved the plan as `reel.storyboard.json` and the editable project as `reel.photonz` in the same folder."
+}

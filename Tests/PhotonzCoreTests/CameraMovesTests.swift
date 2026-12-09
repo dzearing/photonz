@@ -268,6 +268,30 @@ let made2 = doc.addCameraMove(.pullOut, atMS: 5000)
         }
     }
 
+    @Test("A whip across a cut where the camera changes comes back to the camera the next shot has")
+    func whipAcrossACutLandsOnTheNextShotsCamera() throws {
+        // Sizzle eval 4 (2026-12-09): a whip laid over a make_reel cut, where
+        // the dive leaves the camera slid 235 across and pushed in before the
+        // cut and the next beat starts it at rest, came back to the slid
+        // camera: the next beat sat 235 off, a black strip down the frame's
+        // edge for a second, until the next key eased it home.
+        var doc = Self.video()
+        var camera = doc.camera ?? .default
+        camera.perspective = 50
+        doc.camera = camera
+        doc.writeCameraKeys(.cameraX, [(3000, 0, .easeInAndOut), (4990, 235, .hold), (5000, 0, .linear), (8000, 0, .linear)])
+        doc.writeCameraKeys(.cameraDepth, [(3000, 0, .easeInAndOut), (4990, 380, .hold), (5000, 0, .linear), (8000, 0, .linear)])
+        doc.addCameraMove(.whipLeft, atMS: 5000)
+        #expect(doc.cameraValue(.cameraX, atDocumentTimeMS: 4875).map { abs($0 - 235) < 40 } == true,
+                "it leaves from where the shot before has the camera")
+        #expect(doc.cameraValue(.cameraX, atDocumentTimeMS: 5125) == 0, "and lands where the next shot has it")
+        #expect(doc.cameraValue(.cameraX, atDocumentTimeMS: 6000) == 0, "and stays there")
+        // Each side still goes half the frame it sees.
+        let back = try Self.middleOnScreen(doc, 5000)
+        let rest = try Self.middleOnScreen(doc, 5125)
+        #expect(abs(abs(back.x - rest.x) - 960) < 20, "came in from \(back.x - rest.x) px")
+    }
+
     /// Where the middle of the canvas is on screen at `ms`.
     static func middleOnScreen(_ doc: PhotonzDocument, _ ms: Int) throws -> CGPoint {
         let seen = Projection3D(camera: doc.drawn(atTimeMS: ms).camera, canvas: doc.canvasSize)

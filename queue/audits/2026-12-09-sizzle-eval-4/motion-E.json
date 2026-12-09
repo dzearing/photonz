@@ -1,0 +1,121 @@
+[
+ {
+  "name": "E1",
+  "seconds": 27,
+  "moving": 0.17,
+  "medianStep": 0.77,
+  "cuts": 1,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 3.9,
+  "cutAt": [
+   26.5
+  ]
+ },
+ {
+  "name": "E2",
+  "seconds": 12,
+  "moving": 0.17,
+  "medianStep": 1.13,
+  "cuts": 4,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 2.7,
+  "cutAt": [
+   3,
+   6,
+   9,
+   11.9
+  ]
+ },
+ {
+  "name": "E3",
+  "seconds": 27,
+  "moving": 0.26,
+  "medianStep": 1.38,
+  "cuts": 4,
+  "abrupt": 1,
+  "abruptShare": 0.25,
+  "longestStill": 3.5,
+  "cutAt": [
+   3.2,
+   9.8,
+   19.4,
+   26.2
+  ]
+ },
+ {
+  "name": "E4",
+  "seconds": 57,
+  "moving": 0.13,
+  "medianStep": 1.06,
+  "cuts": 9,
+  "abrupt": 1,
+  "abruptShare": 0.11,
+  "longestStill": 7.1,
+  "cutAt": [
+   4,
+   20.2,
+   24.1,
+   28,
+   39.9,
+   48.1,
+   51.9,
+   52.2,
+   56.6
+  ]
+ },
+ {
+  "name": "E5",
+  "seconds": 12.1,
+  "moving": 0.26,
+  "medianStep": 0.94,
+  "cuts": 0,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 2.8,
+  "cutAt": []
+ },
+ {
+  "name": "E6",
+  "seconds": 57,
+  "moving": 0.22,
+  "medianStep": 0.98,
+  "cuts": 11,
+  "abrupt": 1,
+  "abruptShare": 0.09,
+  "longestStill": 6,
+  "cutAt": [
+   3.9,
+   8.2,
+   11.9,
+   19.9,
+   24.1,
+   32,
+   35.5,
+   48,
+   52.1,
+   52.3,
+   56.4
+  ]
+ },
+ {
+  "name": "E7",
+  "seconds": 27,
+  "moving": 0.25,
+  "medianStep": 1.14,
+  "cuts": 7,
+  "abrupt": 0,
+  "abruptShare": 0,
+  "longestStill": 4.1,
+  "cutAt": [
+   3.8,
+   7.7,
+   15.6,
+   18.4,
+   18.7,
+   22.5,
+   26.4
+  ]
+ }
+]

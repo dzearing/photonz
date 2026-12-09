@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T23:20:14.593Z",
-  "updated": "2026-12-09T13:36:11.694Z",
+  "updated": "2026-12-09T22:18:15.783Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while taking Wind Streams out (task no-title-has-the-wavy-line-background-wind-strea, 2026-11-26). Contact sheet of every remaining look at 1.0, 2.5 and 4.0 s in its Library tile colours (VideoCatalog.backgroundPaint): queue/audits/2026-11-26-wind-streams-other-looks-sheet.png; the Background picker as drawn: queue/audits/2026-11-26-wind-streams-picker-nine-looks-sc.png. Rows: aurora, energy streams, color bubbles, light rays, light leaks, sketch, particles, liquid gradient, grid horizon. Made by a throwaway render test calling DocumentRenderer on LiveBackdropRenderTests.document(VideoCatalog.backgroundPaint(look)). Judgement against the user words amateur, bland wood grain, clip art: Energy Streams is the same family as Wind Streams (glowing wavy lines); Grid Horizon is the synthwave sun the 2026-11-21 redesign already took off Command Line; Color Bubbles is flat discs (type rule 7: ornament is never a blob). Aurora, Light Leaks, Particles and Sketch read as light. Retiring a look: LiveLook.retiredLooks + TitleBackgroundKind decoding + Paint decoding, as Wind Streams did. Not reproduced as a user complaint, so p2.",
@@ -45,6 +45,10 @@
     {
       "t": "2026-12-09T13:36:11.693Z",
       "note": "seq 20 -> 30"
+    },
+    {
+      "t": "2026-12-09T22:18:15.782Z",
+      "note": "Sizzle eval 4 (2026-12-09): judges marked make_reel's Color Bubbles and Aurora backdrops as 'generic purple bokeh that would suit any product' on a chiptune maker and an SVG background generator (films 3 and 4); four of seven agents chose one of the two."
     }
   ]
 }

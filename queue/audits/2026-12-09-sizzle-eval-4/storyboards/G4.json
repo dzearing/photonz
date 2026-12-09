@@ -1,0 +1,31 @@
+{
+  "who": "Web designers on YouTube, seeing a skippable pre-roll before a design or front-end video. Sound on. Plays once and ends; the first 5 seconds must earn the skip.",
+  "oneThing": "Haikei makes unique, on-brand SVG backgrounds and shapes for a site in a few clicks, free in the browser: go to haikei.app.",
+  "idea": "One background made from start to finish: pick a generator, shape it, colour it to the brand, roll for a fresh take, and download the SVG. Each generator (Wave, Layered Waves, Blob Scene) is a new place the camera travels sideways to.",
+  "turnedDown": [
+    "A feature-by-feature tour of the generator list: reads as a slideshow of thumbnails, no thread.",
+    "Stock photo versus Haikei before-and-after: no stock imagery to show, and it would spend the opening on something that is not the product."
+  ],
+  "beats": [
+    {"n": 1, "shows": "Generator list (Blob, Wave, Blurry Gradient, Circle Scatter, Blob Scene) with the canvas edge", "side": "left", "seconds": 4.4, "words": "Unique SVG backgrounds / Waves, blobs and gradients, generated for your site.", "handover": null, "why": "Hook: names the product's promise in the first seconds."},
+    {"n": 2, "shows": "Wave canvas, full", "side": "center", "seconds": 3.4, "words": null, "handover": null, "why": "The result of picking Wave: a real background on screen."},
+    {"n": 3, "shows": "Variants panel: Solid/Outline, Wave/Peak/Step", "side": "right", "seconds": 4.4, "words": "Shape it your way / Solid or outline. A smooth wave, a sharp peak or steps.", "handover": "pushInDepth", "why": "A level deeper: from the picture into its controls."},
+    {"n": 4, "shows": "Shape sliders: Balance, Complexity", "side": "right", "seconds": 3.4, "words": null, "handover": null, "why": "The control the line is about, its detail."},
+    {"n": 5, "shows": "Colour panel with the hex fields", "side": "left", "seconds": 4.4, "words": "Your brand colours / Type the hex. The background follows.", "handover": null, "why": "Designers need on-brand, not random."},
+    {"n": 6, "shows": "Layered Waves canvas, the stacked coral waves", "side": "center", "seconds": 4.4, "words": "Layer the depth / Layered Waves blends one colour into the next.", "handover": "whipPan", "why": "Signature: sideways to another generator."},
+    {"n": 7, "shows": "Wave colour pair and colour direction", "side": "right", "seconds": 3.4, "words": null, "handover": null, "why": "Where the gradient of layers comes from."},
+    {"n": 8, "shows": "Shape sliders: Balance, Wave count, Complexity, Contrast", "side": "left", "seconds": 4.4, "words": "Count, curve, contrast / Every slider redraws the shape on the spot.", "handover": null, "why": "Control without drawing a single path."},
+    {"n": 9, "shows": "Blob Scene canvas, orange blobs in the corners", "side": "center", "seconds": 4.4, "words": "Blobs for bold sections / Blob Scene curls colour into the corners.", "handover": "lightSweep", "why": "The light turns with the palette: navy and orange."},
+    {"n": 10, "shows": "Position, Fixed ends and Blob colour", "side": "right", "seconds": 3.4, "words": null, "handover": null, "why": "The blob's own controls."},
+    {"n": 11, "shows": "The dice button over the canvas", "side": "close", "seconds": 3.4, "words": null, "handover": null, "why": "A fresh shape with one press: the generator is never the same twice."},
+    {"n": 12, "shows": "Shape sliders down to Download SVG / PNG", "side": "right", "seconds": 4.4, "words": "Download the SVG / Crisp at any size, light enough for the page.", "handover": "whipPan", "why": "Signature again: back to the Wave screen to take it home."},
+    {"n": 13, "shows": "Lower generator list: Layered Waves, Stacked Waves, Blob Scatter", "side": "left", "seconds": 4.4, "words": "And plenty more / Stacked waves, scatters, gradients and blobs.", "handover": "dissolve", "why": "Breadth before the name: there is one for every section."}
+  ],
+  "opening": "Straight onto the generator list with the promise as the headline; no logo sting, the skip button is 5 s away.",
+  "ending": "End Card style title: Haikei, subtitle with the URL, landing on the music's final hit.",
+  "look": {
+    "backdrop": "Color Bubbles: playful and round like the blobs Haikei makes, quiet enough behind a dark app.",
+    "music": "electronic: modern, product-y, matches a tool for web designers; sound on.",
+    "textColor": "#FFFFFF on the dark backdrop."
+  }
+}

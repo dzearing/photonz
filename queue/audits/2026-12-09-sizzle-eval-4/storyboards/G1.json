@@ -1,0 +1,18 @@
+{
+  "who": "Secondary school maths teachers at the start of a training afternoon; big projector screen, sound on, plays once then the session begins.",
+  "oneThing": "This free browser tool turns the curves we already teach into a live, explorable lesson, and this afternoon we will build one.",
+  "idea": "One lesson built line by line: start with sin(x), the curve every teacher knows, add a slider so it moves, then ask GeoGebra where two curves meet. The familiar turning new. Turned down: a tour of every view (Tools, Table, Spreadsheet) because the screenshots only show the Algebra view and it would read as a menu list; a 'before/after chalkboard' contrast because we have no chalkboard footage and it talks down to teachers.",
+  "beats": [
+    {"shows": "Algebra input row f(x) = sin(x)", "side": "left", "seconds": 3.2, "words": "Type it like maths / f(x) = sin(x), just as you'd write it", "why": "Opens on the thing every maths teacher writes on the board"},
+    {"shows": "The sine curve across the graph", "side": "center", "seconds": 3.2, "words": null, "why": "The result of typing: the curve appears"},
+    {"shows": "The on-screen maths keyboard", "side": "close", "seconds": 3.0, "handover": "slide", "words": "A keyboard for maths / π, powers, roots and fractions built in", "why": "Practical: works on a classroom tablet or touch screen"},
+    {"shows": "Slider a = 2", "side": "right", "seconds": 3.2, "handover": "zoomThrough", "words": "Add a slider / One letter becomes a dial students can turn", "why": "The turn: the curve becomes something to explore"},
+    {"shows": "g(x) = a cos(x/a) in the Algebra panel", "side": "left", "seconds": 3.0, "words": null, "why": "Detail of the same thought: the parameter in the formula"},
+    {"shows": "Both curves, sin and a cos(x/a)", "side": "center", "seconds": 3.2, "words": null, "why": "Its result: two families on one grid"},
+    {"shows": "Intersect(f, g, -6, 6) commands and results", "side": "right", "seconds": 3.2, "handover": "zoomThrough", "words": "Ask where they meet / Intersect gives the exact points", "why": "Second turn: from drawing to questioning"},
+    {"shows": "Points A1 and A2 at ±π on the graph", "side": "close", "seconds": 3.0, "words": null, "why": "The answer, π, a satisfying hit before the end card"}
+  ],
+  "opening": "Straight in on f(x) = sin(x): no logo first, the maths is the hook.",
+  "ending": "End card 'GeoGebra Graphing Calculator' / 'Free in your browser. Let's build a lesson.', Gradient Glow style, holding for the presenter to take over.",
+  "look": {"backdrop": "Aurora: calm and dark so the white screenshots pop on a projector", "music": "Fun preset: friendly and upbeat without being a nightclub, suits a staff room", "textColor": "white on the dark Aurora", "signature": "zoomThrough at the two story turns (slider, intersect); slide once for the keyboard"}
+}

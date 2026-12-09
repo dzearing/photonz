@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "1",
+  "B": "4",
+  "C": "6",
+  "D": "3",
+  "E": "2",
+  "F": "7",
+  "G": "5"
+ },
+ "scores": {
+  "1": {
+   "label": "A",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "GeoGebra's free browser calculator lets you type sin(x), add a slider and find where two curves meet.",
+   "best": [
+    "15%, the long sine strip: the graph is lifted out of the app as one tilted strip, with the blurred glass pointer flying under it",
+    "45%, g(x)=2cos(x/2) close-up: the slider value going into the formula is isolated big enough to read on a big screen"
+   ],
+   "worst": [
+    "74%, the Intersect panel: the second command ends on 'B = ?', so a broken result is the hero shot in front of maths teachers",
+    "95%, the end card: a left-aligned serif on dark grey with drifting dots and no logo looks like another film's slide after the warm pastel world",
+    "Throughout: the perspective-grid set is so faint that the panels float on a beige wash with no props, sheen or panel thickness"
+   ],
+   "average": 2.62,
+   "min": 2
+  },
+  "2": {
+   "label": "E",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 2,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": "n/a",
+    "Not a slideshow": 2
+   },
+   "message": "Hoppscotch is a free, open source API client in the browser: hit Send and you see 200 OK in 305 ms and the JSON.",
+   "best": [
+    "45%, '200 OK in 305 ms': a big, muted-readable payoff that tells a backend developer the result in one glance",
+    "Send press: the glass pointer with its ring clicking Send is a clear cause for the next shot"
+   ],
+   "worst": [
+    "Throughout the vertical frame: the bottom half is empty dark blue in almost every shot, wasting the feed's real estate",
+    "95%, 'Headers, auth, scripts': the proof shot is an empty Header List with one 'Key' placeholder",
+    "The cut at 9 s: the strips crop the request at 'Post-request' and 'Pre-request S', so the UI always looks clipped"
+   ],
+   "average": 2.5,
+   "min": 2
+  },
+  "3": {
+   "label": "D",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 4,
+    "Not a slideshow": 3
+   },
+   "message": "BeepBox is free in the browser: you click notes onto a grid, pick an instrument, and you have a looping chiptune for your jam by the weekend.",
+   "best": [
+    "15%, placing notes: the pointer clicks cyan notes onto a tight crop of the grid, and the press ring reads as a beat",
+    "74%, 'Playing at 150 BPM': the full app with a playhead sweeping the pattern pays off everything built so far, and on a sound-on stream the music itself is the demo"
+   ],
+   "worst": [
+    "The 'Your song lives in the URL' shot: a wall of tiny help text is the proof, not a URL being copied",
+    "45%, the Instrument Settings close-up: the volume slider is cropped off the panel's right edge",
+    "Throughout: the same generic purple bokeh with no link to chiptune or games"
+   ],
+   "average": 2.85,
+   "min": 2
+  },
+  "4": {
+   "label": "B",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Haikei is a free web app where you pick wave or blob styles, colours and complexity and download the result as an SVG.",
+   "best": [
+    "45%, the layered pink waves: the only big, full-bleed look at the actual output, tilted, with the dice button below it",
+    "15%, Wave / Peak / Step: the pointer pressing an interpolation choice is clear and readable"
+   ],
+   "worst": [
+    "The middle third: one dark inspector panel of hex fields and sliders after another, so a designer sees settings, not backgrounds",
+    "The 'Blend' card: the title is clipped ('Rlend') at the top of its box",
+    "Throughout: generic purple bokeh is the set for a product that makes backgrounds, a missed chance to build the set out of Haikei's own waves"
+   ],
+   "average": 2.46,
+   "min": 2
+  },
+  "5": {
+   "label": "G",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 2,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Google Fonts has 1,961 free families in every script, you can filter by feeling, and Fraunces has a 'Wonky' variable axis.",
+   "best": [
+    "15%, '1,961 families, free': Latin, Devanagari and Ethiopic rows together show the scale and the 'every script' claim in one shot",
+    "45%, the Fraunces specimen: big old-style serif type tilted in the frame suits a design meetup audience"
+   ],
+   "worst": [
+    "74%, 'Wonky is an axis': the pointer reaches the Wonky toggle but it never visibly turns on and the type never changes, so the variable-font payoff is missing",
+    "Around 85%, the blank frame: an almost empty beige screen with stray fragments, which is dead air in a 15 s film",
+    "The Feeling filter: tiny tag buttons in a narrow panel, and the click on 'Rugged' is too small to read on a projector"
+   ],
+   "average": 2.38,
+   "min": 2
+  },
+  "6": {
+   "label": "C",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 2,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac app with a lot of settings panels, a keyframe timeline and a ruler, but I never saw a screenshot or recording being made better.",
+   "best": [
+    "45%, 'Every key, in reach': a clean, wide keyframe timeline that reads instantly as motion editing",
+    "15%, the measure chip: '121 pt' appearing on a dragged ruler is a real, concrete action"
+   ],
+   "worst": [
+    "74%, 'Fifty tracks, no sweat': the timeline slides over its own title and the title is left half-covered and broken",
+    "The build: inspector after inspector (Camera, Light, Pointer, Audio gain), small and unreadable, which is a slideshow of property panels",
+    "The measure shot: the ruler is dragged over a preferences dialog, not a screenshot, so the most important ingredient (an image being edited) never appears"
+   ],
+   "average": 2.23,
+   "min": 2
+  },
+  "7": {
+   "label": "F",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Today we'll build, from just sin(x) in the free GeoGebra browser calculator, to the question 'where do these two curves meet?'.",
+   "best": [
+    "Opening 'Where do they meet?': it starts on the question a class asks, with the intersection points marked, then rewinds to how you get there, which is a real conceit that suits a teaching afternoon",
+    "74%, 'It began with sin(x)': the near-empty app with one line typed, pushing in with depth blur, lands the rewind before the title"
+   ],
+   "worst": [
+    "15%, 'Exact points': the claim says exact while the panel shows A2 = 3.1415927556583, which is visibly not π",
+    "95%, the end card: a bottom-heavy title in large type plus a nine-word line, with no logo, after the warm coral world cuts to beige",
+    "The middle: a flat coral wash and floating panels, with no light, sheen or depth on the slabs"
+   ],
+   "average": 2.77,
+   "min": 2
+  }
+ }
+}

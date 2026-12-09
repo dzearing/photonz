@@ -1,0 +1,15 @@
+{
+  "who": "Backend developers scrolling a social feed; plays muted, autoplays and loops. Every idea has to read from words and motion alone.",
+  "oneThing": "Hoppscotch is a free, open source API client that runs in a browser tab: type a URL, send, read the response.",
+  "idea": "One request carried through, from URL to Send to 200 OK to the JSON and the headers tab. Turned down: a feature list (reads like a slideshow with no thread); before/after against a desktop client (needs a second product's screens we don't have).",
+  "beats": [
+    {"shows": "shot 2 URL bar with GET and httpbin.org/json", "side": "center", "seconds": 3, "words": "Hoppscotch / An API client in a browser tab. Free and open source.", "handover": null, "why": "names the product and the promise first, since a loop can start anywhere"},
+    {"shows": "shot 2 Send button close", "side": "close", "seconds": 2.6, "words": null, "handover": "cut", "why": "the one control the story turns on"},
+    {"shows": "shot 3 status line plus top of the JSON", "side": "left", "seconds": 3.2, "words": "200 OK in 305 ms / Status, time and size the moment it lands.", "handover": "flash", "why": "the hit: the response arrives"},
+    {"shows": "shot 3 JSON body with folding", "side": "right", "seconds": 3, "words": null, "handover": "cut", "why": "real, readable, collapsible response"},
+    {"shows": "shot 4 request tabs with Headers active and header list", "side": "left", "seconds": 3.2, "words": "Headers, auth, scripts / Every request tab you need. Nothing to install.", "handover": "slide", "why": "depth beyond a single GET; slides along the tab row; loops back to the URL bar"}
+  ],
+  "opening": "Straight onto the URL bar with the product name, no title card, so a scroller sees the app in the first frame.",
+  "ending": "No end card: the film loops, and the last beat hands back to the URL bar.",
+  "look": {"backdrop": "Aurora, calm and dark so the white app UI pops", "music": "none, the film plays muted", "textColor": "light on the dark aurora"}
+}

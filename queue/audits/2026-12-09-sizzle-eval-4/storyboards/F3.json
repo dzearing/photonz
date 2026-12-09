@@ -1,0 +1,18 @@
+{
+  "who": "Indie game makers watching a game jam livestream, sound on, plays once mid-stream. They need music for their game this weekend and have no composer.",
+  "oneThing": "Open BeepBox in the browser tonight and make the game's loop yourself: free, no install, the song lives in a link.",
+  "idea": "One loop carried from a blank grid to a shareable song: click notes, hit play, tune it, chain patterns, save as a URL. Turned down: a feature list of the settings panel (reads like a manual, not a weekend); a 'no composer? no problem' problem-solution opener (spends a third of 30 s on a doubt the jam audience already has).",
+  "beats": [
+    {"shows": "the empty note grid (shot 1)", "side": "right", "seconds": 3.2, "words": "Click the gray rows / Every click is a note, and BeepBox plays it back.", "handover": "none (opening)", "why": "starts where a viewer starts: an empty grid"},
+    {"shows": "the four notes now placed (shot 2), close", "side": "close", "seconds": 2.6, "words": null, "handover": "plain cut", "why": "the result of the click, same screen"},
+    {"shows": "grid playing with playhead, Pause button (shot 3)", "side": "center", "seconds": 3.2, "words": "Hit Play, hear the loop / It repeats while you keep adding notes.", "handover": "lightSweep", "why": "the grid comes alive"},
+    {"shows": "Song Settings: scale easy :), key, tempo 150 (shot 4)", "side": "left", "seconds": 3.2, "words": "Scale: easy :) / Pick a key and tempo; every note stays in tune.", "handover": "whipPan", "why": "the fear of wrong notes answered"},
+    {"shows": "Instrument Settings: volume, type oboe", "side": "right", "seconds": 2.6, "words": null, "handover": "plain cut", "why": "detail of the same panel"},
+    {"shows": "pattern rows 1 1 1 1 0 0 across four channels", "side": "center", "seconds": 3.2, "words": "Patterns become a song / Numbered boxes chain your loops across four channels.", "handover": "slide", "why": "from a loop to a track"},
+    {"shows": "'All song data is contained in the URL' paragraph", "side": "center", "seconds": 3.2, "words": "The URL is the save / Paste the link to your team or into your build notes.", "handover": "pushInDepth", "why": "the practical worry for a jam: saving and sharing"},
+    {"shows": "'will always be free to use' paragraph", "side": "center", "seconds": 2.6, "words": null, "handover": "plain cut", "why": "free, read in its own words"}
+  ],
+  "opening": "Straight onto the empty grid with a click, no title card: the stream audience is already watching.",
+  "ending": "End card 'BeepBox' / 'beepbox.co · free in your browser', Condensed Poster, Night theme, music lands its final hit.",
+  "look": "Color Bubbles backdrop (playful, matches chiptune and the app's cyan/orange), white words on dark, 'fun' music preset for a bouncy retro feel; the peak lands on the end card."
+}

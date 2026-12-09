@@ -1,0 +1,24 @@
+{
+  "who": "Mac people who take screenshots and screen recordings every day, watching the Photonz App Store preview with sound on; it plays once and ends.",
+  "oneThing": "Whatever I capture, Photonz carries it all the way: mark it up, measure it, animate it, light it, score it, ship it.",
+  "idea": "One capture carried through: a settings screenshot is marked up and measured, then becomes a moving, lit, scored film. Turned down: a feature checklist (a slideshow, no thread) and a before/after of a messy screenshot (only covers markup, hides the video half).",
+  "beats": [
+    {"shows": "settings toggles panel (s1)", "side": "right", "seconds": 3.9, "words": "Every capture lands here / Screenshots and recordings open ready to edit.", "why": "starts where the viewer starts: a fresh screenshot"},
+    {"shows": "save-to and prefix fields (s1)", "side": "left", "seconds": 3.9, "handover": "cut", "why": "real content, same screen"},
+    {"shows": "markup toolbar strip (s1)", "side": "center", "seconds": 3.9, "words": "Tools for marking up", "why": "the tools the viewer reaches for"},
+    {"shows": "121 pt redline on a row (s2)", "side": "center", "seconds": 3.9, "handover": "zoomThrough", "words": "Measure in points", "why": "the ruler opens the measurement"},
+    {"shows": "measurement inspector (s2)", "side": "left", "seconds": 3.9, "why": "copy the number"},
+    {"shows": "chip styles (s2)", "side": "right", "seconds": 3.9, "words": "Redlines that match your spec", "why": "looks designed"},
+    {"shows": "pointer path on canvas (s3)", "side": "left", "seconds": 3.9, "handover": "whipPan", "words": "Then make it move", "why": "the turn from picture to video"},
+    {"shows": "keyframe timeline (s3)", "side": "center", "seconds": 3.9, "why": "real keys"},
+    {"shows": "pointer inspector (s3)", "side": "right", "seconds": 3.9, "why": "curve detail"},
+    {"shows": "lifted card on canvas (s4)", "side": "right", "seconds": 3.9, "handover": "pushInDepth", "words": "Light it like a set", "why": "a level deeper: 3D"},
+    {"shows": "camera and light panel (s4)", "side": "left", "seconds": 3.9, "why": "the knobs"},
+    {"shows": "music take on the timeline (s5)", "side": "center", "seconds": 3.9, "handover": "lightSweep", "words": "Music made on this Mac", "why": "sound on audience"},
+    {"shows": "fades and gain panel (s5)", "side": "right", "seconds": 3.9, "why": "mix detail"},
+    {"shows": "50-track timeline (s6)", "side": "center", "seconds": 3.9, "handover": "doorway", "words": "Fifty tracks, still quick", "why": "the peak: scale"}
+  ],
+  "opening": "Straight into the first real screen on the first beat; no logo intro.",
+  "ending": "End card on the music's peak: Photonz / Edit what you capture, every day.",
+  "look": "Aurora backdrop (calm, dark, lets busy UI read), white words, electronic preset (modern, Mac tool energy without being frantic), lit set."
+}

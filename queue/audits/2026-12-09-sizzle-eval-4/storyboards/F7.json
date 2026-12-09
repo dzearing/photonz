@@ -1,0 +1,23 @@
+{
+  "who": "Secondary school maths teachers at the start of a training afternoon; projected on a big screen, sound on; plays once to open the session.",
+  "oneThing": "GeoGebra Graphing Calculator turns a question I'd pose to a class into something we can build and answer live, in a few typed lines, free in the browser.",
+  "idea": {
+    "chosen": "Answer first, then rewind: open on two curves crossing and the question every teacher asks a class ('Where do they meet?'), reveal that Intersect returns exactly ±π, then rewind to show how few lines it took (sin(x) on the keyboard, a slider a, g(x) = a cos(x/a)), and land back on the finished board ready for a class to predict.",
+    "turnedDown": [
+      "Build-up in order (take 1): the keyboard first and the answer last - already made, and it saves the only surprise for the end.",
+      "Teacher-vs-chalkboard comparison - needs footage we don't have and talks down to the craft the room already has."
+    ]
+  },
+  "beats": [
+    {"n": 1, "shot": "screenshot-3", "shows": "Close on the crossing at A2, both curves meeting on the x-axis", "side": "close", "seconds": 3.5, "words": {"headline": "Where do they meet?", "line": "A question for any class"}, "handover": null, "why": "Opens cold on the puzzle, not the tool"},
+    {"n": 2, "shot": "screenshot-3", "shows": "Intersect(f, g, -6, 6) rows giving A1 = (-3.14159...) and A2 = (3.14159...)", "side": "right", "seconds": 3.5, "words": {"headline": "Exactly ±π", "line": "Intersect(f, g) finds both points"}, "handover": null, "why": "The answer, from the same board: a plain cut"},
+    {"n": 3, "shot": "screenshot-1", "shows": "f(x) = sin(x) alone across the grid", "side": "center", "seconds": 3.5, "words": {"headline": "It began with sin(x)", "line": "One line in the Algebra view"}, "handover": "dissolve", "why": "Rewind: time goes back to the empty board"},
+    {"n": 4, "shot": "screenshot-1", "shows": "On-screen maths keyboard with x, π, powers and roots", "side": "left", "seconds": 3, "words": null, "handover": null, "why": "Same thought: what it was typed on"},
+    {"n": 5, "shot": "screenshot-2", "shows": "Algebra rows a = 2 and g(x) = a cos(x/a) = 2cos(x/2)", "side": "right", "seconds": 3.5, "words": {"headline": "Any letter, a slider", "line": "g(x) = a cos(x/a) follows a"}, "handover": "slide", "why": "Next lines down the Algebra list"},
+    {"n": 6, "shot": "screenshot-2", "shows": "Slider a = 2 on the graph", "side": "left", "seconds": 3, "words": null, "handover": null, "why": "Same thought: the parameter the class can drag"},
+    {"n": 7, "shot": "screenshot-2", "shows": "sin(x) and 2cos(x/2) together on the grid", "side": "center", "seconds": 3.5, "words": {"headline": "Let them predict", "line": "Then check it on the board"}, "handover": "circleReveal", "why": "Out of the round slider knob onto the whole board: back where the film began, now with its question"}
+  ],
+  "opening": "Cold open on the crossing point with the question; no title, the room is seated.",
+  "ending": "End card 'GeoGebra Graphing Calculator' / 'Free in the browser. This afternoon, we build one.' in a different card style, ~5 s held since the training follows.",
+  "look": {"backdrop": "Light Leaks - warm, different from take 1's paper, keeps the white screens calm", "music": "energetic - livelier than take 1's fun, to wake a post-lunch room without going epic", "textColor": "checked in render against the warm backdrop"}
+}

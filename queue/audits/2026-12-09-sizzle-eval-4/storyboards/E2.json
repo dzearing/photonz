@@ -1,0 +1,15 @@
+{
+  "who": "Backend developers thumbing a vertical social feed. Plays muted and loops, so every idea is carried by words and motion; no sound, no end card that would stall the loop.",
+  "oneThing": "Hoppscotch is a free, open source API client that runs in the browser: type a URL, Send, read the response. Worth opening a tab for.",
+  "idea": "One request carried through, start to finish: URL -> Send -> 200 OK in 305 ms -> JSON body -> headers and auth tabs, then it loops back to a fresh URL. Turned down: (a) a feature tour of the sidebar icons (empty panels, reads as nothing muted); (b) a 'Postman alternative' comparison (needs words about another product, and no screenshot of it).",
+  "beats": [
+    {"shows": "screenshot-2 URL bar with GET https://httpbin.org/json and Send", "side": "center", "seconds": 3, "words": "Hoppscotch / Free, open source API client in your browser", "handover": null, "why": "Names the product and the promise in the first second, for a muted scroller"},
+    {"shows": "screenshot-2 Send button and Save, close", "side": "close", "seconds": 3, "words": null, "handover": null, "why": "The press; same thought as the URL, plain cut"},
+    {"shows": "screenshot-3 status line 200 OK, 305 ms, 487 B and top of JSON", "side": "center", "seconds": 3, "words": "200 OK in 305 ms / Status, time and size at a glance", "handover": "zoomThrough", "why": "The result: the story turns from request to response"},
+    {"shows": "screenshot-3 pretty-printed JSON response body", "side": "close", "seconds": 3, "words": null, "handover": null, "why": "Real content, the body a backend dev wants to read"},
+    {"shows": "screenshot-4 request tabs: Parameters, Body, Headers, Authorization, scripts", "side": "center", "seconds": 3, "words": "Headers, auth, scripts / Every part of the request, one tab away", "handover": "slide", "why": "Back along the tab row to depth; ends on the request editor so the loop to the URL bar reads continuous"}
+  ],
+  "opening": "Straight onto the URL bar with the name; no logo sting, the loop has no start.",
+  "ending": "No end card: a looping muted reel; the product name sits in the first beat.",
+  "look": "Vertical 1080x1920 for a feed. Aurora backdrop (calm, dark, lets the light UI pop), white words, music none since it plays muted."
+}

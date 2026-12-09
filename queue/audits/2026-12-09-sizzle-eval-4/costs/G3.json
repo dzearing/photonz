@@ -1,0 +1,35 @@
+{
+  "way": "asis",
+  "seconds": 377,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 28,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 26,
+  "calls": {
+    "Bash": 5,
+    "set_layer": 5,
+    "Read": 4,
+    "ToolSearch": 2,
+    "video_frame": 2,
+    "read_document": 2,
+    "list_music_presets": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "add_text": 1,
+    "add_sound_effect": 1,
+    "watch_video": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1193251,
+    "output": 8754
+  },
+  "costUSD": 1.0136711999999999,
+  "turns": 33,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "ays whip to \"Saved in the URL / Free, in any browser\".\n9. End card: **BeepBox**, then \"Your game's theme by Sunday · **beepbox.co**\".\n\n**Look and sound:** a soft background of moving colored bubbles, which suits the playful chiptune feel and the app's cyan, yellow and orange colors. The music is the \"Fun\" preset at 118 bpm, with a hit sound on the end card.\n\n**What I fixed after watching it back:**\n- The end card's style had no second line, so it silently dropped the \"beepbox.co\" call to action. I added that line as its own text.\n- The lines under the headlines were small at 35 pt, so I raised them to 44 pt.\n- I added the hit on the end card because the sound didn't rise there.\n\n**Known minor issues I left:**\n- Every cut lands about 0.12 s before the beat. The guide says that isn't worth fixing.\n- The end card is still about 1.5 dB quieter than the second before it. The music peaks around 20 s and fades out from about 24 s.\n- In beat 6 the pointer drifts just off the screen for a moment.\n- On the last frames, the \"beepbox.co\" line stays up for about 0.4 s after \"BeepBox\" fades out.\n\nThe plan and the editable Photonz file are in the same folder:\n- reel.storyboard.json\n- reel.photonz"
+}

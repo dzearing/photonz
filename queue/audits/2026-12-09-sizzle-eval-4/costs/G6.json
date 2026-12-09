@@ -1,0 +1,33 @@
+{
+  "way": "asis",
+  "seconds": 599,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 24,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 22,
+  "calls": {
+    "Read": 7,
+    "video_frame": 4,
+    "Bash": 2,
+    "ToolSearch": 2,
+    "make_reel": 2,
+    "Write": 1,
+    "undo": 1,
+    "set_transition": 1,
+    "watch_video": 1,
+    "set_layer": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1231356,
+    "output": 12856
+  },
+  "costUSD": 1.1953724000000001,
+  "turns": 31,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "- **Transitions:** the main turns push forward in depth, with a few other kinds used once each.\n- **One touch of its own:** the word \"move\" in \"Screenshots that move\" is picked out in light blue.\n\n**What I fixed:**\n- **Hard-to-read words:** my first version used a warm orange backdrop, and the white words failed the readability check on every scene. I rebuilt it on the dark backdrop.\n- **Cut-off labels:** the first scene was cropping off the setting names, so I re-centred it on the toggle card.\n- **A jumpy transition:** the one at 38.9 s looked like a hard cut, so I changed it to a door-opening transition.\n\n**What I checked:** the final review found no blank frames, stutters or audio clipping. The sound is at the target loudness and rings out cleanly at the end, and every line of text passes the contrast check and stays up long enough to read. Some headlines appear about a tenth of a second after the beat, which I left as is. I also looked at individual frames of the opening, the \"move\" scene and the end card.\n\nThe written plan and the editable project are saved next to the video.\n\nFiles are in `/private/tmp/sizzle-eval-4/roundG/6/`:\n- reel.mp4\n- reel.storyboard.json\n- reel.photonz"
+}

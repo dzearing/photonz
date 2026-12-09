@@ -1,0 +1,32 @@
+{
+  "way": "asis",
+  "seconds": 494,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 22,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 20,
+  "calls": {
+    "Read": 7,
+    "video_frame": 3,
+    "Bash": 2,
+    "set_layer": 2,
+    "watch_video": 2,
+    "ToolSearch": 1,
+    "Write": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 861470,
+    "output": 9230
+  },
+  "costUSD": 1.0077546000000002,
+  "turns": 29,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "l quick\".\n\n**Choices I made:**\n- **Backdrop:** a dark, slowly moving aurora, with white text.\n- **Music:** there wasn't any, so I used Photonz's built-in electronic preset at 122 BPM. It builds to its biggest hit right on the end card.\n- **Opening:** no logo intro. The first beat goes straight to a real screen, since App Store previews autoplay.\n\n**What I checked:**\n- **Frames:** I looked at a contact sheet of the whole reel plus single frames of the opening, the peak and the end card.\n- **Cuts:** all 13 cuts land on the beat, with no blank or flashing frames.\n- **Sound:** no clipping or silences, and the music hits exactly when the end card starts. Overall loudness is about -14 LUFS, a typical target for online video.\n- **Text contrast:** my first purple colour on \"Fifty tracks\" was too faint against the background (2.5:1). I changed it to white and it now passes (4.8:1). All other text passes.\n\n**Left as is:** Photonz's check flags a few headlines arriving 0.1–0.2 s after the beat. That's too small to notice, so I didn't change it.\n\nFiles are in `/private/tmp/sizzle-eval-4/roundF/6/`:\n- `reel.mp4`\n- `reel.photonz` — the editable project\n- `reel.storyboard.json` — the written plan"
+}

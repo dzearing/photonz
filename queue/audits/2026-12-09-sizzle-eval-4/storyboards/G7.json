@@ -1,0 +1,75 @@
+{
+  "who": "Secondary school maths teachers at the start of a training afternoon; big projector screen, sound on, plays once then the presenter takes over.",
+  "oneThing": "This free browser tool turns the curves we already teach into a live, explorable lesson, and this afternoon we will build one.",
+  "idea": "Answer first, then the build. Open on a question a teacher would put to a class (where do sin(x) and 2 cos(x/2) meet?), let GeoGebra answer it (±π), then rewind to the empty input row and show how little it took: sin(x), the maths keyboard, a slider. A puzzle answered, then 'and here is how you'd make it'. Turned down: the first take's line-by-line build in order (that film already exists); a 'students' view' told through pointer clicks alone, because the screenshots hold no student work and teachers would read it as staged.",
+  "beats": [
+    {
+      "shows": "The two curves crossing near ±π (screenshot 3 graph)",
+      "side": "center",
+      "seconds": 3.4,
+      "words": "Where do these meet? / sin(x) and 2 cos(x/2), a question for any class",
+      "why": "Opens on a question, the way a lesson does"
+    },
+    {
+      "shows": "Points A1 and A2 on the axis",
+      "side": "close",
+      "seconds": 2.8,
+      "words": null,
+      "why": "The two meeting points, seen before they are named"
+    },
+    {
+      "shows": "Intersect(f, g, -6, 6) with A1, A2 values",
+      "side": "left",
+      "seconds": 3.4,
+      "handover": "whipPan",
+      "words": "Ask GeoGebra / Intersect(f, g, −6, 6) gives x = ±π",
+      "why": "Turn: from looking to asking; the camera whips across the screen from the graph to the Algebra panel"
+    },
+    {
+      "shows": "The whole Algebra list: four lines",
+      "side": "right",
+      "seconds": 2.8,
+      "words": null,
+      "why": "The whole lesson is these few lines"
+    },
+    {
+      "shows": "f(x) = sin(x) row and the sine curve (screenshot 1)",
+      "side": "center",
+      "seconds": 3.4,
+      "handover": "dissolve",
+      "words": "It starts with sin(x) / Typed the way you write it on the board",
+      "why": "Rewind: time passes back to the first line"
+    },
+    {
+      "shows": "The on-screen maths keyboard",
+      "side": "right",
+      "seconds": 3.0,
+      "handover": "lightSweep",
+      "words": "Maths keys built in / π, powers and roots on a classroom touch screen",
+      "why": "Practical aside: works on tablets and boards"
+    },
+    {
+      "shows": "Slider a = 2 and g(x) = a cos(x/a) rows",
+      "side": "left",
+      "seconds": 3.4,
+      "handover": "whipPan",
+      "words": "One letter, a whole family / The slider a reshapes 2 cos(x/2) live",
+      "why": "Turn: the parameter makes it explorable; whips up from the keyboard to the slider"
+    },
+    {
+      "shows": "Both curves on one grid (screenshot 2)",
+      "side": "center",
+      "seconds": 3.0,
+      "words": null,
+      "why": "Result of the slider; closes the loop back to the opening picture"
+    }
+  ],
+  "opening": "Cold open on the crossing curves with a question; no logo, no typing yet.",
+  "ending": "End card 'GeoGebra Graphing Calculator' / 'Free in your browser. This afternoon, we build this lesson.' in Editorial Serif on a light card, held to the last frame for the presenter.",
+  "look": {
+    "backdrop": "Architectural Sketch: paper and pencil lines, the maths classroom's own material, a contrast to take one's dark Aurora",
+    "music": "Epic preset: a puzzle building to its answer and a warm lift into the end card",
+    "textColor": "#1E2430 ink on the light sketch paper",
+    "signature": "whipPan at the two turns into the algebra (Intersect, slider), moving across the same screen; dissolve once for the rewind, lightSweep once for the keyboard. (pushInDepth was tried first and flashed the incoming card grey.)"
+  }
+}

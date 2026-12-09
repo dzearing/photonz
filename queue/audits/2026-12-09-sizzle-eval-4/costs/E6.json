@@ -1,0 +1,32 @@
+{
+  "way": "asis",
+  "seconds": 499,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 21,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 19,
+  "calls": {
+    "Read": 6,
+    "Bash": 4,
+    "ToolSearch": 2,
+    "video_frame": 2,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "set_transition": 1,
+    "set_camera": 1,
+    "watch_video": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1079269,
+    "output": 9086
+  },
+  "costUSD": 1.0770752,
+  "turns": 28,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "\n6. **\"Fifty tracks, no sweat\"**: the 50-track edit's timeline, then its preview up close.\n7. **\"Then straight to clipboard\"**: the save, file name and copy-to-clipboard settings.\n8. **End card:** \"Photonz / Screenshots, recordings and edits on your Mac.\", with a slow camera push-in.\n\n**Look and sound:** a calm dark Aurora background with white text and upbeat preset music at 128 bpm. Every cut lands on a beat. Six transitions mark where the story turns, and no kind repeats back to back. The pointer presses the control each caption talks about.\n\n**What I checked:**\n- **Transition:** the first one jumped, so I swapped it for a different kind and confirmed the jump was gone.\n- **Text:** every caption passes the contrast check and stays on screen long enough to read.\n- **Frames:** no blank or flashing frames.\n- **Sound:** loudness is about −14 LUFS, normal for streaming, with no clipping. The music hits as the end card appears and fades out cleanly.\n- **Export:** ffprobe confirms the 60-second length and both video and audio streams.\n\n**Left as is:** a few captions come in 0.07 to 0.15 s after the beat. I left them because the Photonz guide says an offset that small isn't worth a fix."
+}

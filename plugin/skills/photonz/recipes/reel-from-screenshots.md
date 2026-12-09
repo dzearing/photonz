@@ -16,14 +16,14 @@ that is the same film. Every choice comes from your plan instead.
 - `oneThing`: what they should believe or do afterwards.
 - `idea`: the one thread the film follows (a task carried through, a doubt
   answered, the familiar turning new), and two you turned down and why.
-- `beats`, two to six, each needing the one before: `shows` (one panel,
-  dialog, list or region FULL of real content; a whole desktop reads as
-  nothing, an empty pane as a slab, one screen under two headlines as a
-  slideshow), `side`, `seconds` (the beats that matter get the time; the
-  card keeps 2 to 4 s), `words` (a headline of about four words in the
-  product's own language, a line under it), `handover` (the way in: the
-  device first, "cut on the action", "match", "word holds", "camera
-  continues" or a make_reel kind, then its reason) and `why`.
+- `beats`, one every 2.5 to 4 s (7 to 9 in 30 s, 12 to 16 in 60 s: launch
+  films cut about every 3 s; six beats in a minute is a slideshow). Take each
+  screenshot apart into two or three beats: the panel, the one control or value
+  the line is about, its result. Each: `shows` (a panel, dialog, list or region
+  FULL of real content; a whole desktop reads as nothing, an empty pane as a
+  slab), `side`, `seconds` (the card keeps 2 to 4 s), `words` only on a beat
+  that opens a thought, about every other one (a headline of about four words
+  in the product's own language, a line under it), `handover`, `why`.
 - `opening`, `ending` and `look` (backdrop, music, text colour, and why).
 
 No reel habits in the words: imperative pairs ("Open a tab. Draw."), "Your
@@ -33,8 +33,8 @@ next idea", "in one click", "Your turn."
 - `focus`: just the part the line is about (a panel, a few rows), a third to
   half the width (a whole page is narrowed about its click).
 - `side`: `left` or `right` for a panel beside its words, `center` for a
-  wide strip or a before and after, `close` (big) for at most one beat,
-  never for a small dialog.
+  wide strip or a before and after, `close` (big) for a detail, at most one
+  beat in four, never a small dialog.
 - `backdrop`, quiet (`none` is a black void judges mark down): Aurora
   (calm), Light Leaks (warm), Color Bubbles (playful), Architectural Sketch
   (paper); Liquid Gradient, Light Rays, Particles or Energy Streams read
@@ -42,19 +42,17 @@ next idea", "in one click", "Your turn."
 - `music` by mood: `energetic`, `epic`, `tense-epic`, `dance`, `fun`,
   `electronic`, `trance`, `dubstep`, `drum-and-bass`, `ambient`
   or `"none"` for a muted film.
-- **Handovers come from the screens, most with no transition**: find what the
-  last frame of one beat and the first of the next share. The press and its
-  result: a before and an after capture as two beats running with the same
-  `focus` and `side`, `dive: false` and the click on the control in the
-  first, a plain cut onto the result. A match: one shape put in the same spot
-  by the two `focus` boxes. A line held across both (step 4). The camera
-  carrying across the cut (step 4). A make_reel `handover` kind only for a
-  turn a device suits, one in 30 s, two in longer, named for what it does:
-  `circleReveal` (grows out of a round thing), `doorway` or `pushInDepth`
-  (a deeper level), `slide` (along a row), `flash` (a hit), `dissolve` (time
-  passing), `lightSweep` (the light turns), `zoomThrough` (into the very
-  control the next beat is inside), `whipPan` (sideways to another place).
-  `zoomThrough` and `whipPan` only when the screens literally do that.
+- **Every turn of the story moves in space, never slide to slide.** Inside
+  one thought (a panel to its detail, a press to its result) a plain cut, the
+  two `focus` boxes sharing a shape or a `side`. Where the thought turns, a
+  `handover` named for what the screens do: `whipPan` (sideways to another
+  place), `pushInDepth` or `doorway` (a level deeper), `zoomThrough` (into
+  another screen the control opens; a detail of the same screen is a plain cut), `slide` (along a row), `circleReveal` (out
+  of a round thing), `lightSweep` (the light turns), `flash` (a hit),
+  `dissolve` (time passing). Three to six a film: ONE kind is this film's
+  signature, chosen from its idea, at two or three of the biggest turns; the
+  rest once each, never one kind twice running. A `set_camera` whip across a make_reel
+  cut shows the backdrop's edge; use these.
 - `end`: the name and a line in the film's words, a `style` that fits (not
   the first), and its `theme` and `background` in the same call if the card
   needs its own look (never restyled after), for an introduction; the action
@@ -71,8 +69,7 @@ It answers the `problems` `watch_video` finds in it.
 **4. Make it this film's own** with ONE of these where the idea lives, not
 on every beat (`recipes/reels.md` has the detail). Beats already dive, so
 a `set_camera` move only on a `dive: false` beat or the end card. One line
-held across two beats (`add_text` spanning both, `headline` left out
-of each); the peak's headline set apart ("Type that hits"); `set_light` swung
+held across two beats (`add_text` spanning both); the peak's headline set apart ("Type that hits"); `set_light` swung
 across the reveal; a `spotlight` `add_lens` on the control a muted viewer must
 find.
 

@@ -1,0 +1,37 @@
+{
+  "way": "asis",
+  "seconds": 534,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 40,
+  "refusedCalls": 1,
+  "hostCalls": 3,
+  "reelCalls": 37,
+  "calls": {
+    "Bash": 6,
+    "contact_sheet": 5,
+    "ToolSearch": 4,
+    "Read": 3,
+    "set_layer": 3,
+    "read_document": 3,
+    "restyle_title": 3,
+    "run_command delete_layer": 3,
+    "add_shot": 2,
+    "video_frame": 2,
+    "make_reel": 1,
+    "list_commands": 1,
+    "run_command set_fade": 1,
+    "watch_video": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 2299335,
+    "output": 14627
+  },
+  "costUSD": 1.4933069999999997,
+  "turns": 44,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": " blank frames, all the text is readable and stays up long enough, every cut lands on the beat, the sound doesn't clip, and the loudness suits YouTube.\n\n**What I fixed along the way:**\n- Opening headline: it broke in the middle of \"Backgrounds\", so I gave it a manual line break and a smaller size.\n- Two shots that showed only the thin generator list: I widened them to include part of the canvas. Replacing them left the old words under the new ones, so I deleted the old layers.\n- End card: it faded out early, leaving the bubble background for the last half second. It now holds to the end, and I enlarged its tagline.\n\n**Not fixed:**\n- A few headlines come in about 0.1 s after the beat, which is too small to notice.\n- In the \"Blobs for the corners\" shot, the pointer clicks at the edge of the screen rather than on a control.\n\nThe haikei.app address is something I added; it isn't in your screenshots, so check it before this runs. Nobody has watched the whole reel straight through yet.\n\nThe storyboard and the editable project are in the same folder, so another version can start from them.\n\nFiles are in `/private/tmp/sizzle-eval-4/roundE/4`:\n- reel.mp4\n- reel.storyboard.json\n- reel.photonz"
+}

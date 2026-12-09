@@ -1,0 +1,37 @@
+{
+  "way": "asis",
+  "seconds": 326,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 39,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 37,
+  "calls": {
+    "video_frame": 6,
+    "set_layer": 6,
+    "restyle_title": 4,
+    "Bash": 3,
+    "Read": 3,
+    "ToolSearch": 3,
+    "watch_video": 3,
+    "read_document": 2,
+    "set_transition": 2,
+    "Write": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "add_sound_effect": 1,
+    "trim": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 2106090,
+    "output": 11063
+  },
+  "costUSD": 1.3571318,
+  "turns": 43,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": " panel and the pointer presses the Wonky switch. Headline: **\"Wonky is an axis\"**, with \"Tune weight, softness, optical size\" under it |\n| 12.3–15 s | End card with a sound hit on the cut: **Google Fonts**, with *\"Let's talk type.\"* under it. It holds to the end as the cue for the speaker |\n\n**What I checked and fixed:** I watched the whole reel with the app's review tool and looked at single frames.\n- The transition into the axes beat jumped like a hard cut, so I swapped it for a whip pan.\n- The end card faded out before the video ended; it now stays up to the last frame.\n- \"Let's talk type.\" was pale grey and hard to read. It's now dark, with a contrast of 9.7:1.\n- Nothing hit on the end card, so I added a sound hit there.\n- That hit had made the video 15.5 s long and left silence at the end, so I trimmed it back to 15 s.\n\n**What's still slightly off:**\n- Two headlines start about 0.1 s after the beat.\n- The music doesn't get louder on the end card, though the hit lands right on the cut.\n\n**About the screenshots:** `screenshot-1.png` and `screenshot-2.png` are the same file, so only three different screens were available. The first two beats are both cut from that one screenshot."
+}

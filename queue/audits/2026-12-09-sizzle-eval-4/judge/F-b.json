@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "5",
+  "B": "1",
+  "C": "2",
+  "D": "3",
+  "E": "4",
+  "F": "6",
+  "G": "7"
+ },
+ "scores": {
+  "1": {
+   "label": "B",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 4,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 4
+   },
+   "message": "GeoGebra is a free browser graphing calculator with a maths keyboard: type sin(x), turn a letter into a slider, compare two curves and find where they meet, a lesson built in thirty seconds.",
+   "best": [
+    "74%, the two curves on one tilted board with A1 and A2 marked where they cross: the lesson's payoff, clear even at the back of a hall",
+    "15%, 'f(x) = sin(x) / Typed once, graphed instantly' over a full-width sine strip: one idea, big enough for a projector"
+   ],
+   "worst": [
+    "Intersect panel: 'B = Intersect(f, g, 0, 3) = ?' is left on screen, an undefined result in front of maths teachers",
+    "'Add a slider': the slider is a tiny stub on the far right and never visibly drags, so the feature is only stated in text",
+    "95%, the end card switches to a dark purple set with a new grid, breaking from the warm cream world of the rest of the film"
+   ],
+   "average": 3.15,
+   "min": 2
+  },
+  "2": {
+   "label": "C",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 2,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 3,
+    "Type": 2,
+    "Sound": "n/a",
+    "Not a slideshow": 2
+   },
+   "message": "Hoppscotch is a free, open-source API client that runs in a browser tab, returns pretty JSON fast, handles headers, auth and scripts, and imports collections.",
+   "best": [
+    "15–30%, '200 OK in 305 ms' over the formatted JSON response: the one proof a backend developer will believe",
+    "Muted-feed fit: every claim is written large enough to read on a phone without sound"
+   ],
+   "worst": [
+    "First frame, 'An API client in a tab' wraps so 'tab' is cut off at the bottom, and '200 OK in 305' appears half-typed on the loop point: the type breaks on the frame a scroller sees first",
+    "45%, 'Headers, auth, scripts' over an empty Header List with no key or value: the feature is claimed but the panel is blank",
+    "74%, 'Import your collections' on 'Collections are empty': the hero shot is an empty state, and type fills the top half while the UI sits small and flat below"
+   ],
+   "average": 2.25,
+   "min": 2
+  },
+  "3": {
+   "label": "D",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 4,
+    "Not a slideshow": 3
+   },
+   "message": "BeepBox is a free in-browser chiptune maker where you click notes onto a grid, hit play, pick an easy scale so everything stays in tune, chain patterns into a song, and save it all in the URL.",
+   "best": [
+    "15%, the pointer clicks cyan notes onto the tilted grid in front of bokeh: the whole product in one gesture, and it implies the sound you'd hear",
+    "45%, the 'Scale: easy :)' settings panel tilted in space, with a line that reassures a non-musician"
+   ],
+   "worst": [
+    "74%, 'The URL is the save' is shown as a pasted three-line help paragraph, a wall of italic text you can't read on a stream",
+    "~85%, a donation and PayPal paragraph fills the frame just before the logo: off-message filler in the reveal slot",
+    "The magenta bokeh set has no connection to chiptune or games, and the panels have no lit edge or thickness"
+   ],
+   "average": 3.08,
+   "min": 2
+  },
+  "4": {
+   "label": "E",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 3,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 4
+   },
+   "message": "Haikei generates SVG backgrounds (waves, layered waves and blobs) that you shape, recolour with your brand hex codes, randomise and export as clean SVG.",
+   "best": [
+    "45%, the layered coral waves fill a tilted card while the glass pointer rides over them: colourful and immediate for a designer",
+    "74%, the bold orange-on-black blob filling the frame: the output itself is the hero"
+   ],
+   "worst": [
+    "15%, 'Shape the edge' with Wave/Peak/Step controls beside a blank teal preview: the edge you're told to shape is never drawn",
+    "Opening and 'Tune every curve' shots keep half the frame on an empty or partly drawn canvas, wasting the pre-roll's first seconds",
+    "At 60 s, the same tilt-panel-plus-caption beat repeats eight times with little escalation, and the bokeh set is generic rather than built from Haikei's own shapes"
+   ],
+   "average": 3.23,
+   "min": 2
+  },
+  "5": {
+   "label": "A",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 4,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Google Fonts is a free library of nearly two thousand open-source font families covering every script, and you can filter them by feeling and adjust variable fonts' settings, such as making Fraunces more wonky.",
+   "best": [
+    "0–3 s, '1,961 families' over Latin, Devanagari and Ethiopic lines on a tilted card: the reason the library matters, shown in the fonts themselves",
+    "95%, the 'Google Fonts / Let's talk type.' lockup in a serif on the perspective grid: a quiet, fitting handoff to the talk"
+   ],
+   "worst": [
+    "74–90%, 'Turn it up to Wonky': the pointer hovers but the Wonky toggle stays off in every frame, so the promise never pays off on screen",
+    "45%, the Fraunces sample sits still under the pointer and no axis changes the glyphs, so the most typographic moment shows no type moving",
+    "Throughout, panels are flat screenshots with only a drop shadow: no slab thickness, rim light or shallow depth of field"
+   ],
+   "average": 3.08,
+   "min": 2
+  },
+  "6": {
+   "label": "F",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac app that does many things, including markup tools, point measurements and redlines, animating a glass pointer, camera and light controls, and a multitrack video and audio timeline.",
+   "best": [
+    "15%, the floating 'Tools for marking up' toolbar under a clear title: legible and close to what a daily screenshotter needs",
+    "45%, the glass pointer selected on a canvas with its 60 × 81 handle and motion path: shows the app can make pointer animations"
+   ],
+   "worst": [
+    "0–4 s, 'Every capture lands here' over a preferences panel of toggles: the hook shows settings, not a capture, so nobody sees a screenshot or recording being edited",
+    "Build: settings, toolbar, measurements, redlines, keyframes, camera/light inspector, audio channel strip and timelines come in at about one per cut, a feature list with no story",
+    "74%, 'Music made on this Mac' and 'Fifty tracks, still quick' over thin timelines with one clip, and the dim 'Photonz' end card over the same aurora with almost no contrast"
+   ],
+   "average": 2.46,
+   "min": 2
+  },
+  "7": {
+   "label": "G",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 4
+   },
+   "message": "GeoGebra is a free browser graphing calculator, and the film works back from a classroom question (where do sin x and 2cos(x/2) meet?) through Intersect, a slider and the keyboard, ending on predicting and checking on the board.",
+   "best": [
+    "0–4 s, 'Where do they meet? / A question for any class' over two crossing curves: a teacher's hook, framed as a lesson rather than a feature list",
+    "15%, 'Exactly ±π' beside the Intersect result: a precise mathematical payoff that maths teachers will appreciate"
+   ],
+   "worst": [
+    "74%, a messy transition where the slider card and curve strip overlap with a white glowing ring and hard edges, the one moment that looks broken on a big screen",
+    "15%, the claim 'Exactly ±π' sits beside A2 = 3.14159275…, which is visibly not π to the digits shown, inviting a pedant in the room",
+    "95%, the end card sets dark serif type with a red glow on saturated coral, which is low contrast and muddy, and the hot red set fights the white UI throughout"
+   ],
+   "average": 2.92,
+   "min": 2
+  }
+ }
+}

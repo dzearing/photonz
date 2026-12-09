@@ -1,0 +1,18 @@
+{
+  "who": "Indie game makers watching a game jam livestream, sound on, plays once between segments; they need music for their game by Sunday and may never have written any.",
+  "oneThing": "BeepBox can get me a chiptune track for my jam game this weekend, free, in the browser, no music theory needed. Open beepbox.co.",
+  "idea": "One tune carried through: an empty grid becomes a playing game theme in the span of the reel. Turned down: (a) a feature tour of every menu - reads like a manual, not a jam pitch; (b) a 'no musician on the team?' doubt-answered framing - negative opener on a hype stream.",
+  "beats": [
+    {"shows": "empty note grid, shot 1", "side": "left", "seconds": 3.2, "words": "An empty grid / Your jam's soundtrack starts here", "handover": null, "why": "the blank page every jammer has"},
+    {"shows": "four notes placed on the grid, shot 2", "side": "left", "seconds": 3.0, "words": null, "handover": "cut", "why": "same panel, now with notes: the press and its result"},
+    {"shows": "Scale easy :) / Key / Tempo 150 panel, shot 2", "side": "right", "seconds": 3.4, "words": "Scale: easy :) / Every note you click fits the key", "handover": "whipPan", "why": "answers 'I can't write music'"},
+    {"shows": "Instrument settings: oboe, Customize Instrument", "side": "right", "seconds": 3.0, "words": null, "handover": "cut", "why": "the sound is yours to shape"},
+    {"shows": "four colored channel rows of patterns, shot 4", "side": "center", "seconds": 3.4, "words": "Four channels / Melody, harmony, bass and drums", "handover": "slide", "why": "it's a full track, not a jingle"},
+    {"shows": "playhead running over notes, Pause showing, shot 3", "side": "close", "seconds": 3.2, "words": null, "handover": "zoomThrough", "why": "the peak: it plays"},
+    {"shows": "Play controls and volume, shot 3", "side": "left", "seconds": 3.0, "words": "Hit Play / Hear it loop in your game", "handover": "cut", "why": "loops are what games need"},
+    {"shows": "about text: song lives in the URL, always free, shot 1", "side": "left", "seconds": 3.4, "words": "Saved in the URL / Free, in any browser", "handover": "whipPan", "why": "no install, no account, no cost: fits a weekend"}
+  ],
+  "opening": "Straight onto the empty grid, no title card: the blank page is the hook.",
+  "ending": "End card (Gradient Word): 'BeepBox', then the line 'Your game's theme by Sunday · beepbox.co' added as its own text with beepbox.co in cyan, 3.4s.",
+  "look": {"backdrop": "Color Bubbles - playful, matches chiptune and the app's cyan/yellow/orange channel colours; quiet enough behind a dark UI", "music": "Fun preset (118 bpm), bright and bouncy for a jam stream, the closest to chiptune; a hit lands on the end card", "textColor": "light", "signature handover": "whipPan, at the two big turns"}
+}

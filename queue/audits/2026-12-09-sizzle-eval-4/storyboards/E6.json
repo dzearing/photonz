@@ -1,0 +1,24 @@
+{
+  "who": "Mac people who screenshot and screen-record daily, browsing the Photonz App Store page; sound on; plays once and ends on the name.",
+  "oneThing": "Photonz takes a capture all the way from screenshot to finished, scored video edit without leaving one app.",
+  "idea": "One capture's journey: it lands, gets measured, gets a pointer, gets lit, gets music, joins a big edit, ships to the clipboard. Turned down: a feature checklist (reads as a slideshow); a before/after of messy vs clean screenshots (only one screenshot type to show it with).",
+  "beats": [
+    {"shows":"shot1 General settings panel","side":"center","words":"Every capture lands here","handover":null,"why":"start where captures start"},
+    {"shows":"shot1 tool bar","side":"center","words":null,"why":"the tools, one row"},
+    {"shows":"shot2 measured row with 121 pt chip","side":"left","words":"Measure to the point","handover":"zoomThrough","why":"into the pixels"},
+    {"shows":"shot2 measurement + chip styles panel","side":"right","why":"its result: styled readouts"},
+    {"shows":"shot3 canvas with glass pointer path","side":"left","words":"A pointer that performs","handover":"whipPan","why":"sideways to motion"},
+    {"shows":"shot3 pointer properties","side":"right","why":"the control behind it"},
+    {"shows":"shot3 keyframe timeline","side":"center","words":"Every key, in reach","why":"its result over time"},
+    {"shows":"shot4 camera and light panel","side":"right","words":"Light the scene","handover":"lightSweep","why":"the light turns"},
+    {"shows":"shot4 lit card canvas","side":"left","why":"its result"},
+    {"shows":"shot5 audio gain and fades panel","side":"right","words":"Score it in place","handover":"pushInDepth","why":"a level deeper: sound"},
+    {"shows":"shot5 timeline with music clip","side":"center","why":"music sits on its own track"},
+    {"shows":"shot6 fifty-track timeline","side":"center","words":"Fifty tracks, no sweat","handover":"slide","why":"along the timeline to the big edit"},
+    {"shows":"shot6 preview","side":"close","why":"the edit itself"},
+    {"shows":"shot1 save/prefix/clipboard rows","side":"center","words":"Then straight to clipboard","handover":"dissolve","why":"time passes; it ships"}
+  ],
+  "opening": "Straight into the settings panel on the first beat, no title card: the viewer already knows what a screenshot is.",
+  "ending": "Gradient Glow end card: Photonz / Screenshots, recordings and edits on your Mac.",
+  "look": {"backdrop":"Aurora (calm, lets busy UI read)","music":"energetic (daily-tool optimism, sound on)","textColor":"white on dark aurora"}
+}

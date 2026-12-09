@@ -1,0 +1,14 @@
+{
+  "who": "A room of designers at a meetup, projected on a big screen with sound on, as the opener before a typography talk. Plays once and ends on the talk's first slide.",
+  "oneThing": "Type is a whole voice you can tune, and 1,961 open-source families of it are free on Google Fonts. Get the room leaning in for a talk on type.",
+  "idea": "From a crowd of voices to one voice you can tune: the library of 1,961 families, narrowed by a feeling, down to one face (Fraunces), then its axes, ending on a cue to start the talk. Turned down: (a) a feature tour of search, sort and download, because it sells the website and not type, and designers already know the site; (b) a scripts and languages world tour, because it's a strong thread but too much for 15 s and belongs inside the talk.",
+  "beats": [
+    {"shows": "Font list: Roboto, Noto Sans Devanagari, Hibur Mono, Timmana specimens with the 1,961 of 1,961 families count", "side": "center", "seconds": 3.2, "words": {"headline": "1,961 families, free", "line": "Open source, in every script"}, "handover": null, "why": "Opens with the scale and the many scripts at once."},
+    {"shows": "Feeling filter grid: Business, Fancy, Calm, Playful, Vintage, Loud, Rugged ... each set in its own face", "side": "left", "seconds": 2.8, "words": null, "handover": "slide", "why": "Shows how the crowd gets narrowed. The buttons are type themselves, so no words are needed. Press Rugged."},
+    {"shows": "Fraunces specimen headline 'Whereas disregard and contempt for human rights have resulted'", "side": "close", "seconds": 3.0, "words": {"headline": "One face, Fraunces", "line": "Old Style, variable, rugged"}, "handover": "zoomThrough", "why": "Rugged leads to one face. Its big serif is the film's peak."},
+    {"shows": "Fraunces variable axes panel: Optical Size, Italic, Wonky, Weight, Softness", "side": "left", "seconds": 3.0, "words": {"headline": "Wonky is an axis", "line": "Tune weight, softness, optical size"}, "handover": "pushInDepth", "why": "A level deeper: a typeface is now a set of dials. That's the thing the talk will open up."}
+  ],
+  "opening": "Straight into the crowd of specimens on the beat. No logo card first, because the room is already looking at the screen.",
+  "ending": "End card: 'Google Fonts' / 'Let's talk type.', held about 3 s with a slow push-in, handing the stage to the speaker.",
+  "look": {"backdrop": "Architectural Sketch: paper and drafting lines, quiet behind white pages and suited to a design crowd", "music": "energetic: an opener that lifts a room, with the peak on the Fraunces close-up", "textColor": "dark, on the light paper"}
+}

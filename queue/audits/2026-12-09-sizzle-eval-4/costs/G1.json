@@ -1,0 +1,35 @@
+{
+  "way": "asis",
+  "seconds": 488,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 21,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 19,
+  "calls": {
+    "Bash": 3,
+    "Read": 3,
+    "ToolSearch": 2,
+    "make_reel": 2,
+    "contact_sheet": 2,
+    "list_music_presets": 1,
+    "Write": 1,
+    "undo": 1,
+    "video_frame": 1,
+    "add_sound_effect": 1,
+    "set_layer": 1,
+    "watch_video": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1208395,
+    "output": 9810
+  },
+  "costUSD": 0.9719564,
+  "turns": 25,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": ", which leaves the screen to whoever is presenting next.\n\n**The look and sound:** the screenshots sit on a dark, slowly moving background so they stand out on a projector, with white text. The music is the \"Fun\" track that comes with Photonz, at 118 bpm: friendly rather than intense, which suits a staff training session. There's a single hit sound as the end card appears.\n\n**What I checked:**\n- I looked at every shot in an overview of frames and at full size on a frame. My first version had a mostly empty opening shot, a cut-off header on the slider shot, and an end-card title that wrapped and was cut off, so I rebuilt it.\n- Photonz's own check found all text readable, with the smallest contrast at 4.7 and no blank or flashing frames.\n\n**Known issues I left:**\n- The cuts land about 0.1 s ahead of the beat, which isn't worth fixing.\n- The end card is about 1.5 dB quieter than the loudest part of the music, which comes at 20 s on \"Ask where they meet\". For an opener that hands over to a presenter, I think an ending that settles works better than a final peak.\n\nThe written plan is in `reel.storyboard.json` and the editable project in `reel.photonz`, both in the same folder as the MP4."
+}

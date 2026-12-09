@@ -1,0 +1,34 @@
+{
+  "way": "asis",
+  "seconds": 543,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 22,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 20,
+  "calls": {
+    "Bash": 3,
+    "Read": 3,
+    "ToolSearch": 2,
+    "make_reel": 2,
+    "video_frame": 2,
+    "set_transition": 2,
+    "watch_video": 2,
+    "Write": 1,
+    "contact_sheet": 1,
+    "undo": 1,
+    "add_sound_effect": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1053942,
+    "output": 9577
+  },
+  "costUSD": 0.947763,
+  "turns": 26,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": " **End card:** \"GeoGebra Graphing Calculator / Free in the browser. Let's build a lesson.\" This leads into the training session.\n\n**Look and sound:** the screens sit on a light, sketched-paper background that suits a maths classroom, and the headlines are dark navy. The music is the \"fun\" ready-made track, upbeat but not over the top for a room of teachers. The end card switches to white text on purple, with a hit sound as it lands.\n\n**What I fixed after checking it:**\n- The first end-card subtitle was too faint to read.\n- The \"Intersect(f, g)\" headline broke awkwardly across two lines, so I reworded it.\n- The slider shot showed mostly empty grid, so I widened it to include its Algebra row.\n- One transition jumped like a hard cut, so I replaced it with a plain cut.\n- The sound didn't lift at the end card, so I added the hit.\n\n**Still there, left as is:** the cuts land about 0.1 s before the beat. That's too small to notice in a room, and not worth fixing. The last fraction of a second fades to the background after the end card.\n\nI also saved the storyboard (`reel.storyboard.json`) and an editable Photonz project (`reel.photonz`) in the same folder, so the reel can be changed later."
+}

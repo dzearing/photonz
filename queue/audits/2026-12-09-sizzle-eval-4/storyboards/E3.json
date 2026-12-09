@@ -1,0 +1,18 @@
+{
+  "who": "Indie game makers watching a game jam livestream, sound on, plays once between segments; they have a game due this weekend and no music.",
+  "oneThing": "BeepBox is free in the browser and gets a looping chiptune track under your game today, no install, no account.",
+  "idea": "One tune carried through: blank grid -> notes placed -> kept in key -> tempo -> instrument -> patterns -> playing -> saved as a link. Turned down: (a) a feature tour of the menus (File/Edit/Preferences) - menus are empty buttons in these shots and say nothing; (b) a before/after of a silent vs scored game - we have no game footage, only BeepBox screens.",
+  "beats": [
+    {"shows": "the empty note grid (shot 1)", "side": "right", "seconds": 3.25, "words": "Sketch a tune in a tab / BeepBox is free and runs in the browser", "handover": null, "why": "open on the blank page every jammer starts with"},
+    {"shows": "four placed notes climbing the grid (shot 2)", "side": "close", "seconds": 3.25, "words": null, "handover": null, "why": "the result of clicking: the same grid now has a melody; plain cut inside one thought"},
+    {"shows": "Song Settings: Scale easy :), Key C (shot 4)", "side": "left", "seconds": 3.25, "words": "Scale set to easy :) / Every note you place lands in key", "handover": "zoomThrough", "why": "the doubt 'I can't write music' answered by the app's own scale control"},
+    {"shows": "Tempo 150 and Rhythm rows (shot 4)", "side": "left", "seconds": 3.25, "words": null, "handover": null, "why": "detail of the same panel; plain cut, same side"},
+    {"shows": "Instrument Settings: Type oboe, Customize Instrument (shot 4)", "side": "right", "seconds": 3.25, "words": "Pick the instrument / Then Customize Instrument to shape its sound", "handover": "lightSweep", "why": "the sound turns, so the light turns"},
+    {"shows": "the four channels of numbered pattern boxes (shot 4)", "side": "center", "seconds": 3.25, "words": "Four channels of patterns / Arrange the loop with the numbered boxes", "handover": "slide", "why": "a wide strip moves along its row"},
+    {"shows": "the whole editor playing, playhead across the notes (shot 3)", "side": "left", "seconds": 3.25, "words": "Playing at 150 BPM / Loop it under your title screen", "handover": "flash", "why": "the hit: the tune finally sounds"},
+    {"shows": "the About text: all song data lives in the URL (shot 1)", "side": "right", "seconds": 3.25, "words": "Your song lives in the URL / Copy the link to save it and share it", "handover": "pushInDepth", "why": "a level deeper: where the song is kept, no account"}
+  ],
+  "opening": "Cold open on the empty grid with the headline already landing; the music's open section under it.",
+  "ending": "End card 'BeepBox' / 'Free at beepbox.co. Music for your jam this weekend', Command Line style (computer-retro, fits chiptune), Night theme, landing on the music's final hit.",
+  "look": {"backdrop": "Color Bubbles - playful, matches chiptune and a jam crowd, calm enough behind dark screens", "music": "Fun preset (118 BPM, C major, same key as the song in the shots) - bouncy, not aggressive, sound on", "textColor": "#FFFFFF on the darker bubbles"}
+}

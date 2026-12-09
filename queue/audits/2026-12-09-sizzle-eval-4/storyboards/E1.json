@@ -1,0 +1,21 @@
+{
+  "who": "Secondary school maths teachers at the start of a training afternoon; big screen in a hall, sound on, plays once then the trainer speaks.",
+  "oneThing": "GeoGebra turns an equation you type into a live graph you can change, compare and question with a class - and it is free in the browser.",
+  "idea": "One lesson carried through: a single sine curve grows into a family with a slider, then a second curve, then the exact points where they meet - the way a teacher would build it at the board.",
+  "turnedDown": [
+    "A tour of the menu (Algebra, Tools, Table, Spreadsheet): lists features, shows no maths happening.",
+    "The keyboard as hero: true but it is the least surprising part for teachers who already use calculators."
+  ],
+  "beats": [
+    {"shows": "Algebra panel with f(x) = sin(x) and its curve", "side": "left", "seconds": 3.6, "words": "Type sin(x) / and the graph is already there", "why": "starts where every lesson starts: an equation"},
+    {"shows": "the sine wave across the axes", "side": "center", "seconds": 3.2, "why": "the result, big and clean on a big screen"},
+    {"shows": "slider a = 2 above the algebra rows", "side": "right", "seconds": 3.6, "words": "Add a slider / a = 2, then drag it live", "handover": "pushInDepth", "why": "the turn from static to dynamic"},
+    {"shows": "g(x) = a cos(x/a) = 2 cos(x/2)", "side": "close", "seconds": 3.0, "why": "the parameter substituted, maths shown not hidden"},
+    {"shows": "both curves on one set of axes", "side": "center", "seconds": 3.6, "words": "Two curves, one picture / compare a family side by side", "handover": "whipPan", "why": "the class discussion moment"},
+    {"shows": "Intersect(f, g, -6, 6) rows with A1, A2", "side": "left", "seconds": 3.6, "words": "Intersect(f, g) / exact points, ready to question", "handover": "zoomThrough", "why": "the precise answer teachers care about"},
+    {"shows": "A1 and A2 marked where the curves cross", "side": "close", "seconds": 3.2, "why": "the payoff: points on the graph"}
+  ],
+  "opening": "straight into the first equation, no logo card - teachers recognise the app by its graph",
+  "ending": "end card: GeoGebra Graphing Calculator / Free in any browser - let's build one together; leads the trainer into the session",
+  "look": {"backdrop": "Architectural Sketch - paper and lines, a maths classroom feel, quiet behind a white app", "music": "energetic - opens an afternoon, gets a hall's attention", "textColor": "dark, on the light paper backdrop"}
+}

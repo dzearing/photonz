@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "5",
+  "B": "7",
+  "C": "2",
+  "D": "1",
+  "E": "3",
+  "F": "4",
+  "G": "6"
+ },
+ "scores": {
+  "1": {
+   "label": "D",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 3,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 4,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 4
+   },
+   "message": "GeoGebra's free browser graphing calculator lets you type maths as you'd write it, use a maths keyboard, turn a letter into a slider and ask exactly where two graphs meet.",
+   "best": [
+    "74% Ask where they meet: the large tilted algebra panel with the green accent word builds clearly toward the payoff of the two curves crossing",
+    "95% End card: a glowing gradient wordmark on the aurora with a small tracked subtitle is a clean, held lockup"
+   ],
+   "worst": [
+    "Add a slider: the slider sits at a=2 in every frame and never visibly drags, so the key teaching feature is told, not shown",
+    "Opening: the first panel is small and nearly empty, a weak hook for a big screen",
+    "Panels are flat white cards with drop shadows: no thickness, rim light or sheen, unlike the references"
+   ],
+   "average": 3.31,
+   "min": 2
+  },
+  "2": {
+   "label": "C",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": "n/a",
+    "Not a slideshow": 3
+   },
+   "message": "Hoppscotch is an open source API client in your browser: send a GET, read the 200 OK and JSON the moment it lands, with headers, auth and scripts and nothing to install.",
+   "best": [
+    "15%: big white wordmark, a one-line promise and the request bar in one frame, which reads instantly on a muted feed",
+    "45% 200 OK: a huge status code beside the response panel, with the pointer turning over the tabs, gives a clear cause and effect"
+   ],
+   "worst": [
+    "8.8 s cut: a smeared blur of the code panel instead of a clean move",
+    "Ending: no brand lockup or URL, so it ends on a feature card and the loop never shows the name again until the restart",
+    "74%: the JSON panel just holds with sample WonderWidgets data, a screenshot moment with nothing happening"
+   ],
+   "average": 3.17,
+   "min": 2
+  },
+  "3": {
+   "label": "E",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "BeepBox is a free browser chiptune maker where you click notes onto a grid in an easy scale, use four channels, hit play to loop it, and keep it saved in the URL: your game's theme by Sunday.",
+   "best": [
+    "15%: the pointer drops cyan notes onto the tilted grid with a press ring, which reads as making music right away",
+    "95% End card: 'Your game's theme by Sunday · beepbox.co' speaks directly to the jam audience and has a URL"
+   ],
+   "worst": [
+    "Saved in the URL: shows the app's paragraph of help text, an unreadable wall of words",
+    "Instrument Settings: two near-identical holds on the oboe dropdown, nothing changes",
+    "Four channels: the pattern grid of 1s and 0s means nothing to a newcomer and isn't brought to life"
+   ],
+   "average": 3,
+   "min": 2
+  },
+  "4": {
+   "label": "F",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Haikei generates SVG wave and blob backgrounds you can shape, colour with your brand hexes, layer, randomise and download as SVG or PNG.",
+   "best": [
+    "Layer the depth: the coral-to-magenta layered waves are the one frame that shows the product's actual output at full colour",
+    "74%: the pointer presses the randomise die on a big yellow blob scene, a clear action with a visible result"
+   ],
+   "worst": [
+    "End card: a small, dim 'Haikei' at low contrast against the bokeh, a weak lockup for pre-roll",
+    "Pacing: 60 s of mostly dark settings panels (variants, colour, shape, position) when a colourful product could have filled the frame with generated art",
+    "Your brand / Download the: headlines caught mid-reveal and cropped across several frames, with small, faint subtitles"
+   ],
+   "average": 2.85,
+   "min": 2
+  },
+  "5": {
+   "label": "A",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Google Fonts lets you browse free typefaces by mood, open one like Fraunces and adjust its variable axes, and it's open type for everyone.",
+   "best": [
+    "15% Feeling panel: the mood chips are each set in their own typeface, so the product's idea reads at a glance",
+    "45% Fraunces card: the large serif specimen fills the frame at a tilt with a glass pointer on the designer credit, the closest this film gets to a rendered shot"
+   ],
+   "worst": [
+    "About 85%: an empty pastel grid with nothing on it, a dead beat in a 15 s film",
+    "About 40%: the whip blur smears the Devanagari and Ethiopic samples into an unreadable streak, so the multilingual point is lost",
+    "Turn the axes: the sliders barely move between frames, so the variable-font claim is told in words rather than shown"
+   ],
+   "average": 2.69,
+   "min": 2
+  },
+  "6": {
+   "label": "G",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Photonz is a Mac app that turns captures into editable layers, measures redlines, and animates and edits video, music and long timelines from capture to cut.",
+   "best": [
+    "45% Every key on one timeline: the keyframe tracks with the glass pointer on the playhead read clearly and show depth",
+    "15% Redlines, measured for you: a 121 pt measurement on a real settings panel is a concrete, specific capability"
+   ],
+   "worst": [
+    "Several shots (measurement, camera and light properties, timelines) show tiny, unreadable inspector panels, which feel like screenshots of settings",
+    "About 85%: a tablet-like device frame holding a blurry green screenshot, off-brand and unclear for a Mac app",
+    "No single story: it runs through eight features in 60 s with no person, capture or result, so it feels like a list"
+   ],
+   "average": 2.77,
+   "min": 2
+  },
+  "7": {
+   "label": "B",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "GeoGebra's free browser graphing calculator can type sin(x) like on the board, use a slider, and find exactly where two curves meet.",
+   "best": [
+    "Opening: 'Where do these meet?' over two crossing curves is a real classroom question, which suits a room of maths teachers",
+    "74% One letter, a whole family: the formula and slider share the frame with the graph, linking symbol to picture"
+   ],
+   "worst": [
+    "Order: the intersection answer comes at about 20% and then the film rewinds to 'It starts with sin(x)', which muddles the build",
+    "End card: the set switches to flat grey and a drop-shadowed serif with a 9-word subtitle, so it looks like a different film",
+    "Ask GeoGebra: the transition is a smeared, double-exposed blur where the headline can't be read"
+   ],
+   "average": 2.54,
+   "min": 2
+  }
+ }
+}

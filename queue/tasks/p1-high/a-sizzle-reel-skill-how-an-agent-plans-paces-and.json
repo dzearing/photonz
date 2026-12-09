@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-09T13:36:09.346Z",
+  "updated": "2026-12-09T22:58:47.251Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -17,7 +17,10 @@
     "a-window-turned-in-space-reads-as-a-lit-glass-sl",
     "two-agents-making-a-video-at-the-same-moment-eac",
     "trimming-a-slowed-or-sped-up-clip-keeps-its-spee",
-    "a-sizzle-reel-made-in-photonz-itself-not-as-an-h"
+    "a-sizzle-reel-made-in-photonz-itself-not-as-an-h",
+    "a-reel-made-from-screenshots-keeps-moving-in-spa",
+    "during-a-handover-between-two-reel-beats-the-nex",
+    "a-camera-whip-across-a-reel-cut-sweeps-on-throug"
   ],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nLands last: it depends on the beats, capture, review, motion and type tasks; until they land it writes the parts that do not depend on them and logs the rest. Reels are agent output, so the no-hardcoded-content principle applies: techniques, tools and request-time material, never a stored reel, a template keyed to one app, or a pass tuned to one eval case. Judge on a held-out set of different apps and briefs.",
@@ -304,9 +307,57 @@
     {
       "t": "2026-12-09T13:36:09.345Z",
       "note": "seq 40 -> 20"
+    },
+    {
+      "t": "2026-12-09T21:43:12.491Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T22:58:32.800Z",
+      "note": "Claim 4 (2026-12-09). Answered the user's note of 2026-12-08 on a make_reel film ('transitions completely abrupt ... motion way too slow and slideshowish. sizzle reels move in space') from the recipe's side, after reproducing it with a new measure, Scripts/reel-motion.mjs (moving share, longest still, abrupt cuts): eval 3 round D read moving 0.08-0.45 (median 0.16, still stretches to 9.9 s) against 0.17-0.90 (median 0.45) for the 20 cached launch films. The recipe had taught 'two to six beats' (a 60 s film of six 10 s beats) and 'most handovers no transition'."
+    },
+    {
+      "t": "2026-12-09T22:58:32.881Z",
+      "note": "Recipe (plugin/skills/photonz/recipes/reel-from-screenshots.md): a beat every 2.5 to 4 s (7-9 in 30 s, 12-16 in 60 s), each screenshot taken apart into panel / detail / result, words only on the beat that opens a thought, close beats up to one in four; every turn of the story moves in space with a make_reel handover named for what the screens do, plain cuts only inside one thought, a detail of the same screen is a plain cut (never zoomThrough), and one kind is the film's signature at two or three of its biggest turns. Whole skill 79,915 bytes (budget 80,000)."
+    },
+    {
+      "t": "2026-12-09T22:58:32.962Z",
+      "note": "Fixed (CameraMoves.swift, test 'A whip across a cut where the camera changes comes back to the camera the next shot has'): set_camera whip across a cut where the camera changes came back to the camera BEFORE the cut, so after a make_reel dive the next beat sat 235 px off with a black strip for about a second (reproduced on the probe, frames in /tmp/sz4/whip3.jpg). Each half now keeps its own shot's camera, half a frame as that camera sees it. Filed the other whip fault, the backdrop's black edge mid-whip, as a-camera-whip-across-a-reel-cut-sweeps-on-throug (p1, reproduced)."
+    },
+    {
+      "t": "2026-12-09T22:58:33.043Z",
+      "note": "Eval 4 (queue/audits/2026-12-09-sizzle-eval-4/README.md): 7 briefs (GeoGebra 30, Hoppscotch 15 muted 9:16 loop, BeepBox 30, Haikei 60, Google Fonts 15, Photonz 60, GeoGebra remake), five products never seen, fresh claude -p sessions with only the skill, two blind judges a round, three rounds E/F/G. Judge means 2.78 / 2.77 / 2.84 (G range 2.66-3.12, none under 2.66; eval 3 was 2.15-2.63). Lowest lines unchanged: materials 2.0, light 2.1-2.5, set 2.4-2.6, press 2.2-2.7. Craft bar 3.5 NOT reached: this item stays open."
+    },
+    {
+      "t": "2026-12-09T22:58:33.124Z",
+      "note": "Variety: handover pairs over 0.5 went 8 (E) / 6 (F) / 4 (G) (eval 3 D: 7), worst pair still 1.00 every round (two films sharing a signature, or a short list inside a longer one): bar not met. Openings 0.40/0.75/0.63 and end cards 0.43/0.34/0.73 under 0.9; remake vs take 1 0.33/0.00/0.00, 0.00/0.01/0.02, 0.00/0.08/0.00: met. Motion: agents followed the pace (7-8 beats in 30 s, 14 in 60 s, 3-6 handover kinds) but moving share only rose to median 0.22/0.23/0.26 (longest still 5.5 s in G); a hand test with the same six Photonz shots read 0.41-0.47. The stillness is inside make_reel's beats (fly in, then creep): filed a-reel-made-from-screenshots-keeps-moving-in-spa with the user's note as its evidence."
+    },
+    {
+      "t": "2026-12-09T22:58:33.203Z",
+      "note": "Chose round G's recipe over E's because it scored highest (2.84, narrowest range), had the fewest handover pairs over the bar (4) and the best 'Not a slideshow' (2.93 vs 2.57); the three rounds' means sit inside the judges' ~0.4 spread, so the variety number decided it. Chose to steer agents to make_reel's handover kinds over set_camera whips on a make_reel cut until the backdrop fix lands, rather than teach a move that shows black."
+    },
+    {
+      "t": "2026-12-09T22:58:33.283Z",
+      "note": "Filed: a-reel-made-from-screenshots-keeps-moving-in-spa (p1, the user note + measured bar), during-a-handover-between-two-reel-beats-the-nex (p1, outgoing screen over the incoming headline for ~3 frames, films E2 9 s and E6 44.3 s, both judges named it), a-camera-whip-across-a-reel-cut-sweeps-on-throug (p1). Folded: the 9:16 make_reel empty bottom 40% into one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi; materials/light 2.0/2.1-2.5 into real-light-lights-a-finished-edit-turned-windows; generic bokeh backdrops into the-library-and-title-restyle-stop-offering-back; the user's 'corny music' note (round 15, left on the closed make_reel task) into generated-music-never-stumbles-a-beat-and-never."
+    },
+    {
+      "t": "2026-12-09T22:58:33.363Z",
+      "note": "Left rough, logged not filed: the handover-order measure scores a short film's two kinds as fully shared whenever a longer film contains them in order (the 15 s films drive most pairs over); lightSweep lands just before the reveal in 4 of 7 G films (a story habit, not a bug); claims a still cannot show (Wonky toggle never turns on, GeoGebra 'B = ?') come from the captures, as in every eval; calls 15-50 a reel (G7 50, a remake that redid its end card), most 17-26."
+    },
+    {
+      "t": "2026-12-09T22:58:33.443Z",
+      "note": "Pictures looked at: the five capture sheets (GeoGebra recaptured through its scripting API after the typed run plotted nothing, draw.io replaced by Haikei after three blank canvases), my 12-beat test sheet and both whip strips (black half-frames at 9.55 s and 18.4 s; the strip after the whip), the handover strips (no black, panels move in depth), E6 at 41.5-45.3 s (the headline collision, real) and E2's sheet (empty lower half, the same collision at 9 s), G6 and G3 sheets: taken-apart beats, words on alternate beats, readable; still flat panels on soft backdrops with settings panels as heroes, agreeing with the judges."
+    },
+    {
+      "t": "2026-12-09T22:58:33.530Z",
+      "note": "Reels: 'Sizzle eval 4: Photonz 60 s, beats every 4 s and a signature handover' (public, after; before is eval 3's plan-first Photonz reel already on the page) and 'Sizzle eval 4: BeepBox 30 s game jam reel' (private). Next pass: a fifth eval once the three make_reel tasks above land (motion inside a beat, handover draw order, whip backdrop); the skill alone has not moved the craft lines in four evals, they move with make_reel."
+    },
+    {
+      "t": "2026-12-09T22:58:47.250Z",
+      "note": "Claim 4: recipe paces a beat every 2.5-4 s, takes screenshots apart and moves on every turn with a signature handover; whip-across-a-cut fix; eval 4 (5 new products, 3 rounds) judged blind 2.84 (eval 3: 2.15-2.63) against 3.5, handover pairs over the bar 8 -> 4 but worst still 1.00. Open on those two numbers; waits on the three make_reel tasks filed (motion inside a beat, handover draw order, whip backdrop). Audit queue/audits/2026-12-09-sizzle-reel-skill.json."
     }
   ],
   "source": "user",
-  "started": "2026-12-08T00:20:44.826Z",
+  "started": "2026-12-09T21:43:12.490Z",
   "walks": []
 }

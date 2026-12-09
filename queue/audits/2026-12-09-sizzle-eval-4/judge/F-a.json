@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "7",
+  "B": "4",
+  "C": "6",
+  "D": "1",
+  "E": "5",
+  "F": "3",
+  "G": "2"
+ },
+ "scores": {
+  "1": {
+   "label": "D",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "GeoGebra's free browser graphing calculator: type sin(x) with its maths keyboard, add a slider, compare two curves and find exactly where they meet, so let's build a lesson.",
+   "best": [
+    "The two crossing curves at 74%, with A1 and A2 marked at ±π: a clean, sharp payoff that grows from the steps before it.",
+    "The algebra panel at 45%: large, crisp maths notation on a slightly turned card with a soft shadow, easy to read from the back of a room."
+   ],
+   "worst": [
+    "The film opens on a calculator keyboard with the generic card 'A maths keyboard', which is the weakest hook for teachers who already know what a keypad is.",
+    "The end card cuts to a purple grid where blue construction lines run straight through the serif wordmark, and the subtitle is too small to read on a big screen.",
+    "The construction grid behind the panels is faint and flat, and with one hard cut the build reads as a steady slide sequence with no peak or pull-back."
+   ],
+   "average": 2.92,
+   "min": 2
+  },
+  "2": {
+   "label": "G",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 2,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 3,
+    "Type": 2,
+    "Sound": "n/a",
+    "Not a slideshow": 1
+   },
+   "message": "Hoppscotch is a free, open-source API client in a browser tab that returns pretty JSON fast and has headers, auth, scripts and collections built in.",
+   "best": [
+    "'200 OK in 305 ms' over the formatted JSON response: a concrete, developer-native line that says speed without fluff.",
+    "The giant headline type is readable with the sound off and at feed size, which is right for a muted, looping vertical post."
+   ],
+   "worst": [
+    "Most of the UI shown is empty: blank query parameters, an empty header list and 'Collections are empty', so the product looks like nothing is happening.",
+    "Each beat is a three-line headline over a small, nearly flat panel, so the film is captions with screenshots and never takes the product apart.",
+    "Cards dissolve through smeared, ghosted frames, such as '200 OK' fading over a blurred, sliding panel, and the first card clips 'tab' as it sets."
+   ],
+   "average": 2.17,
+   "min": 1
+  },
+  "3": {
+   "label": "F",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "BeepBox lets you click notes into a grid, loop them, keep everything in an easy scale, chain patterns into a song and save it all in the URL, free at beepbox.co.",
+   "best": [
+    "Notes being clicked in at 15%: cyan cells light up under a glass pointer on a tilted grid, a clear cause-and-effect start that fits a jam.",
+    "'Scale: easy :)' at 45%: a witty, truthful line beside a crisp, readable settings panel that answers the non-musician's fear."
+   ],
+   "worst": [
+    "'The URL is the save' at 74% lays a paragraph of the app's own help text across the screen, a wall of words in a film meant to be watched.",
+    "Just after it, a PayPal donation blurb fills the frame before the end card, which is off-message and looks like a screenshot left in by mistake.",
+    "The 'Hit Play, hear the loop' card is clipped as it first appears, and the dissolve out of it smears the grid into an unreadable blur."
+   ],
+   "average": 2.85,
+   "min": 2
+  },
+  "4": {
+   "label": "B",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Haikei generates SVG waves, layered waves and corner blobs in your own colours; you reroll and tune them, then export clean SVG, free at haikei.app.",
+   "best": [
+    "The layered pink waves at 45%: a large, tilted product output with the glass pointer on it, and the result itself is the hero.",
+    "The bold yellow blob at 74%: a big, tilted canvas with a press ring on the pointer that shows the click, and it reads as a designer's asset."
+   ],
+   "worst": [
+    "'Tune every curve' sets on part of its first word, so for a moment it reads 'Tune every' with the next word clipped.",
+    "At 60 s the build is a long run of left-text, right-panel cards (Shape the edge, Your brand's colours, Blobs for the corners, Tune every curve), all the same layout with no peak or pull-back.",
+    "The tilted panels are flat cards with a soft shadow: no slab thickness, rim light or sheen, and the bokeh set reads as stock wallpaper rather than a lit space."
+   ],
+   "average": 3.08,
+   "min": 2
+  },
+  "5": {
+   "label": "E",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 2,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Google Fonts has 1,961 open-source families in every script; you can filter them by feeling and tune variable axes like Fraunces' Wonky, so let's talk type.",
+   "best": [
+    "The '1,961 families' card over Latin, Devanagari and Ethiopic specimens at 15%: a strong, true opening for a typography crowd.",
+    "Fraunces set large at 45%, slightly tilted: the typeface itself is the hero, which suits a type talk."
+   ],
+   "worst": [
+    "'Turn it up to Wonky' promises an action that never happens: the Wonky toggle stays off and the slider doesn't move, so the payoff is missing.",
+    "At about 40% the transition is a smeared, unreadable blur of the filter grid with the title ghosted on top.",
+    "Four features crammed into 15 s, each a panel with a caption, leave no time to see type actually change, which is the one thing this audience came for."
+   ],
+   "average": 2.62,
+   "min": 1
+  },
+  "6": {
+   "label": "C",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac app for marking up screenshots with arrows, rulers and redlines, then animating and scoring them on a timeline with camera and light.",
+   "best": [
+    "The 'Tools for marking up' toolbar at 15%: a crisp glass toolbar with a 3D pointer gliding along it, clear and legible.",
+    "At 45%, a glass pointer being edited inside the app as a layer, with handles and a motion path, shows the 'make it move' idea in action."
+   ],
+   "worst": [
+    "The opening settings card is mostly blank rows with toggles, so the first thing a viewer sees is an empty preferences panel instead of a capture.",
+    "The 'Then make it move' card overlaps and clips its last word, and in some frames a timeline shrinks to a thin, unreadable strip in an empty field.",
+    "It's a 60 s tour of inspector panels (Measurements, Pointer keys, Camera, Channel gain) with no person, no real screenshot being made better, and no single conceit, so it plays like a feature checklist."
+   ],
+   "average": 2.54,
+   "min": 2
+  },
+  "7": {
+   "label": "A",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "GeoGebra's graphing calculator, free in the browser, finds where sin(x) and a cos curve with a slider cross, exactly at ±π, and this afternoon we build a lesson with it.",
+   "best": [
+    "The 'Exactly ±π' card at 15%: a real, checkable maths result sits beside the panel that computed it, which is the hook a maths teacher would care about.",
+    "The tilted strip of sine waves with a glass pointer: the panel is turned in space and the curve reads cleanly on a big screen."
+   ],
+   "worst": [
+    "The transition around 74%: the slider card and the graph strip overlap, half-dissolved, with a white ring smeared across them, so the frame looks broken.",
+    "It opens on the answer ('Where do they meet?' with the intersection already plotted), then goes back to 'It began with sin(x)', so the story runs backwards and gives away its own payoff.",
+    "The end card switches to a large serif with a glow on a flat coral wash; it doesn't match the sans type used everywhere else, and the coral set has no props or depth."
+   ],
+   "average": 2.38,
+   "min": 2
+  }
+ }
+}

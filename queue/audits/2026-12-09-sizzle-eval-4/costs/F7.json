@@ -1,0 +1,36 @@
+{
+  "way": "asis",
+  "seconds": 475,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 31,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 29,
+  "calls": {
+    "set_layer": 6,
+    "video_frame": 5,
+    "Bash": 3,
+    "Read": 3,
+    "ToolSearch": 2,
+    "restyle_title": 2,
+    "watch_video": 2,
+    "Write": 1,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "read_document": 1,
+    "undo": 1,
+    "add_text": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1516130,
+    "output": 10754
+  },
+  "costUSD": 1.1385808000000002,
+  "turns": 35,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "ircle reveal (out of the slider knob) |\n| End | **GeoGebra Graphing Calculator** / Free in the browser. This afternoon, we build one. | | holds about 3.5 s |\n\n- **Look and sound:** a warm Light Leaks backdrop instead of the paper sketch, dark text, and the \"energetic\" music preset instead of \"fun\", to wake up a room after lunch. None of the scene changes from the first take are reused.\n- **End card fix:** the card first came out with a grey background and a pale, unreadable subtitle that I couldn't recolour. I removed the background so it sits on the same backdrop as the rest of the film, made the title and line dark, and replaced the subtitle with my own text layer.\n\n**Checks:** I watched the whole reel with Photonz's checker:\n- Every line of text passes the contrast check.\n- Every line stays on screen long enough to read.\n- No blank or flashing frames.\n- Loudness is about −14.7 LUFS (the target is −14).\n- The music hits as the end card arrives and rings out at the end.\n\n**Left as is:** three of the headlines appear about a tenth of a second after the beat, which isn't worth fixing. The pointer briefly covers part of the A₁ value in beat 2, but \"Exactly ±π\" is there in large type."
+}

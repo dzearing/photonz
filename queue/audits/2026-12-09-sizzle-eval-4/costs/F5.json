@@ -1,0 +1,36 @@
+{
+  "way": "asis",
+  "seconds": 271,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 33,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 31,
+  "calls": {
+    "video_frame": 7,
+    "Bash": 4,
+    "set_layer": 4,
+    "Read": 3,
+    "ToolSearch": 2,
+    "restyle_title": 2,
+    "read_document": 2,
+    "watch_video": 2,
+    "make_reel": 1,
+    "contact_sheet": 1,
+    "undo": 1,
+    "add_sound_effect": 1,
+    "trim": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1667211,
+    "output": 8139
+  },
+  "costUSD": 1.0447206,
+  "turns": 37,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "controls: Optical Size, Italic, Wonky, Weight, Softness | **Turn it up to Wonky** · Weight, Softness, Optical Size. |\n| 12–15 s | End card | **Google Fonts** · *Let's talk type.* |\n\n- **Look:** a paper-and-sketch-lines background with dark text, so it feels like a printed type sample rather than a tech launch.\n- **Transitions:** three different ones between the scenes (a slide, a zoom and a light sweep).\n- **Sound:** upbeat music, with a hit sound added where the end card appears.\n\n**What I fixed after watching it back:**\n- **End card:** the \"Let's talk type.\" line was too faint and small to read. I enlarged it, made it dark, and put the card on the same paper background as the rest of the reel.\n- **Running time:** the added hit sound had stretched the reel past 15 seconds, so I trimmed it back.\n\n**What I left:**\n- The three scene changes are about a tenth of a second off the beat, which I judged too small to notice.\n- The music doesn't get louder when the end card appears. The hit sound lands there and the music fades out cleanly, which suits handing the room to a speaker.\n\nScreenshots 1 and 2 were the exact same file, so the first two scenes show different parts of the same page."
+}

@@ -1,0 +1,35 @@
+{
+  "way": "asis",
+  "seconds": 370,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 22,
+  "refusedCalls": 0,
+  "hostCalls": 2,
+  "reelCalls": 20,
+  "calls": {
+    "Read": 4,
+    "Bash": 3,
+    "ToolSearch": 2,
+    "contact_sheet": 2,
+    "set_layer": 2,
+    "list_music_presets": 1,
+    "Write": 1,
+    "make_reel": 1,
+    "read_document": 1,
+    "add_sound_effect": 1,
+    "watch_video": 1,
+    "video_frame": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 1183534,
+    "output": 8419
+  },
+  "costUSD": 1.0005274,
+  "turns": 27,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "strument.\n6. Four channels of patterns.\n7. \"Playing at **150 BPM**\". This is the peak, with \"150 BPM\" set apart in BeepBox's cyan.\n8. \"Your song lives in the URL\". You copy the link to save and share it.\n9. End card: **BeepBox**, \"Free at beepbox.co. Music for your jam this weekend.\"\n\n**Choices:**\n- **Backdrop:** moving purple bubbles, which fit chiptune and a jam crowd.\n- **Music:** Photonz's upbeat \"Fun\" track at 118 BPM in C major, the same key as the song in the screenshots.\n- **Sound:** I added a hit on the end-card reveal, because the first check found the sound didn't lift there.\n\n**What I checked:**\n- I watched the full playback. Every line is on screen long enough and has enough contrast to read.\n- There are no blank or flashing frames and no clipping. The loudness is −14.5 LUFS, close to the −14 target, and the sound rings out at the end.\n- I enlarged the end card's subtitle so the URL is readable, then looked at the frame to confirm.\n\n**One known flaw I left:** the cuts land about 0.12 s before the beat. Photonz's guide says a gap that small isn't worth a fix.\n\nBeside the MP4 are the written plan (`reel.storyboard.json`) and the editable Photonz project (`reel.photonz`)."
+}

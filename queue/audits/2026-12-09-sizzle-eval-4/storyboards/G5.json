@@ -1,0 +1,15 @@
+{
+  "who": "Designers at a typography meetup, on a projector, sound on, the opener before the talk; plays once and ends.",
+  "oneThing": "Google Fonts is a deep, free, open library where type has feeling, scripts and live variable axes worth exploring.",
+  "idea": "From the whole library down to one living typeface: browse by feeling, see every script, then step into Fraunces and turn its axes. Turned down: a 'search and download' how-to (too product-tutorial for a talk opener), and a font-count stats montage (only one screen of numbers, reads as a slideshow).",
+  "beats": [
+    {"shows": "Feeling filter chips (Fancy, Playful, Vintage, Loud...) each set in its own face", "side": "left", "seconds": 2.6, "words": "Type has a feeling / Browse by mood, from Calm to Loud", "handover": "slide", "why": "Hooks designers instantly: the UI itself is a type specimen"},
+    {"shows": "Font list with Devanagari, Ge'ez and Telugu samples", "side": "center", "seconds": 2.6, "words": null, "handover": "pushInDepth", "why": "Breadth: 1,961 families across the world's scripts"},
+    {"shows": "Fraunces hero specimen, big old-style serif", "side": "close", "seconds": 2.4, "words": "Step into one face / Fraunces, by Undercase Type", "handover": "cut", "why": "The turn: from library to one typeface, the signature push in"},
+    {"shows": "Variable Axes panel: Optical Size, Wonky, Weight, Softness", "side": "left", "seconds": 2.6, "words": "Turn the axes / Weight, softness, wonk, live", "handover": "lightSweep", "why": "The typographer's payoff, variable fonts"},
+    {"shows": "Styles list, Thin 100 specimen line", "side": "center", "seconds": 2.3, "words": null, "handover": "pushInDepth", "why": "Result of the axes: the full range of styles"}
+  ],
+  "opening": "Straight onto the Feeling chips, no title card: the type speaks first.",
+  "ending": "End card: Google Fonts / Open type for everyone, held to the final hit.",
+  "look": {"backdrop": "Architectural Sketch (paper, fits a type talk)", "music": "electronic, driving but not epic for a meetup room", "textColor": "dark on the paper backdrop"}
+}

@@ -1,0 +1,19 @@
+{
+  "who": "Backend developers thumbing through a social feed on a phone. Vertical 9:16, plays muted, loops. Every point must read from words and screens alone.",
+  "oneThing": "Hoppscotch lets me fire a request and read the JSON in a browser tab, free and open source, no install.",
+  "idea": "One request carried through: URL typed, Send pressed, 200 OK and JSON back, the tabs you'd reach for next, collections, then the name. The last card hands straight back to the URL bar so the loop reads as the next request.",
+  "turnedDown": [
+    "Feature checklist (REST, GraphQL, realtime icons): the screenshots only show REST, and a list of icons says nothing muted.",
+    "Postman comparison: needs claims the screenshots can't back and reads as an ad, not a tool."
+  ],
+  "beats": [
+    {"shows": "shot 2, URL bar GET https://httpbin.org/json with Send", "side": "center", "seconds": 3, "words": "An API client in a tab / Hoppscotch runs in your browser", "handover": null, "why": "Hook: the familiar thing, a URL and Send, before the name."},
+    {"shows": "shot 3, status 200 OK 305 ms and the JSON response", "side": "center", "seconds": 3.2, "words": "200 OK in 305 ms / Pretty JSON, straight back", "handover": "zoomThrough", "why": "The payoff of pressing Send: the response is the hero for a backend dev."},
+    {"shows": "shot 4, request tabs with Headers selected", "side": "center", "seconds": 2.8, "words": "Headers, auth, scripts / Pre- and post-request, built in", "handover": "slide", "why": "Answers 'is it a toy?' — the tabs they need are there."},
+    {"shows": "shot 1, collections sidebar with Import", "side": "center", "seconds": 3, "words": "Import your collections / Keep requests organised", "handover": "whipPan", "why": "Sideways to another place on the screen: where work lives."},
+    {"shows": "shot 1, top bar with HOPPSCOTCH name and URL row", "side": "center", "seconds": 3, "words": "Hoppscotch / Free and open source · hoppscotch.io", "handover": "lightSweep", "why": "The name lands last; its URL row hands back into beat 1 on the loop."}
+  ],
+  "opening": "Straight onto the URL bar, no title card, so the first frame in the feed is already the product.",
+  "ending": "No end card: the film loops, so the brand beat is itself a screen and cuts back to the URL bar.",
+  "look": {"backdrop": "Aurora, calm and dark so the light Hoppscotch UI pops", "music": "none — muted autoplay, no music provided", "textColor": "white on the dark backdrop", "canvas": "1080x1920 vertical for feeds"}
+}

@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "1",
+  "B": "7",
+  "C": "3",
+  "D": "4",
+  "E": "2",
+  "F": "5",
+  "G": "6"
+ },
+ "scores": {
+  "1": {
+   "label": "A",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "You type sin(x) into GeoGebra and the graph appears, add a slider to get a family of curves, and find where two curves meet, all free in the browser.",
+   "best": [
+    "15%: a long tilted strip of sin(x) floats over a faint perspective grid with a motion-blurred glass pointer, so the graph feels like a physical object",
+    "45%: a tight push in on one algebra row, g(x) = a cos(x/a) = 2 cos(x/2), with a large pointer pressing it, clear enough for a big screen"
+   ],
+   "worst": [
+    "74%: the Intersect panel holds on 'B = Intersect(f, g, 0, 3) = ?', so a training film shows the tool failing to give an answer",
+    "95%: the end card switches to a dark serif slide with bokeh dots, a different visual world from the warm cream film before it",
+    "The opening shot 'Type sin(x)' is a small, soft screenshot of a nearly empty calculator, a weak hook for a room of teachers"
+   ],
+   "average": 2.92,
+   "min": 2
+  },
+  "2": {
+   "label": "E",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": "n/a",
+    "Not a slideshow": 2
+   },
+   "message": "Hoppscotch is a free, open-source API client in your browser: hit Send, get 200 OK in 305 ms with the JSON response, and headers, auth and scripts are one tab away.",
+   "best": [
+    "45%: '200 OK in 305 ms' in big type over the real status bar, a number a backend developer reads at a glance on a muted feed",
+    "74%: a tilted, crisp JSON response body fills the top of the frame, which is a moment of real product payoff"
+   ],
+   "worst": [
+    "In almost every frame the bottom 40% of the vertical canvas is empty dark gradient, wasted space in a feed format",
+    "95%: it closes on an empty Header List with a blank Key field, an anticlimax that shows nothing being configured",
+    "It is mostly big words above thin screenshot strips; the request is never built and the response never animates in"
+   ],
+   "average": 3.08,
+   "min": 2
+  },
+  "3": {
+   "label": "C",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 4,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 4,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 4
+   },
+   "message": "BeepBox lets you sketch a chiptune in a browser tab: place notes, set the scale and tempo, pick an instrument, arrange four channels, play it at 150 BPM, and share it as a URL, free in time for this weekend's jam.",
+   "best": [
+    "15%: a pointer with a ring places cyan notes on a floating, tilted piano roll against soft purple bokeh, the clearest picture of what making a song looks like",
+    "74%: the full editor plays with the playhead mid-sweep beside 'Playing at 150 BPM / Loop it under your title screen', speaking directly to game makers"
+   ],
+   "worst": [
+    "The song settings and instrument panels are upscaled screenshots, so the text looks soft and smeared when shown big",
+    "The generic purple bokeh set has nothing to do with chiptunes or games and would suit any product",
+    "'Your song lives in the URL' shows a block of small about-text that nobody can read, instead of a link being copied"
+   ],
+   "average": 3.38,
+   "min": 2
+  },
+  "4": {
+   "label": "D",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 4,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 4,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Haikei generates SVG waves, layered waves and corner blobs: you set your brand colours, tune complexity and contrast, roll for a fresh shape, and download an SVG or PNG for your site.",
+   "best": [
+    "45%: a layered coral-to-magenta wave fills a tilted canvas in close-up, with the dice button rising into frame, the product's actual output as a hero",
+    "15%: a crisp rebuilt Variants panel ('Wave, Peak or Step') turned in space, with the pointer on Peak, clean UI done well"
+   ],
+   "worst": [
+    "For 60 s the film spends most of its time on dark slider panels; there is never a pull-back showing a page of finished backgrounds or one used on a real site",
+    "45%: the dice button is cut off by the bottom edge of the canvas, so the 'roll a fresh one' moment is cropped",
+    "95%: the end card is a small, glowing, low-contrast wordmark on dark purple, a weak finish for a pre-roll that needs a URL to stick"
+   ],
+   "average": 3.31,
+   "min": 2
+  },
+  "5": {
+   "label": "F",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 4,
+    "Depth of field": 2,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 1,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Google Fonts has 1,961 free, open-source families in every script, you can browse by feeling, and Fraunces has a variable 'Wonky' axis, so let's talk type.",
+   "best": [
+    "15%: one tilted sheet sets Latin, Devanagari and Ethiopic side by side under '1,961 families, free', which proves 'every script' instantly",
+    "45%: a large Fraunces specimen, 'Whereas disregard and contem…', on a turned card gives one beautiful moment of real type"
+   ],
+   "worst": [
+    "74%: 'Wonky is an axis', yet the pointer hovers by the Wonky toggle and it stays off, so the type never actually changes in a talk about type",
+    "Around 85%: a near-empty frame of scattered dashes between the axes panel and the end card reads as a rendering gap",
+    "Four sections plus an end card in 15 s, each separated by blur-out transitions, leaves no time for a single glyph to move"
+   ],
+   "average": 2.62,
+   "min": 1
+  },
+  "6": {
+   "label": "G",
+   "scores": {
+    "Pointer": 3,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac app where captures open as layers and you can measure, animate a pointer with keyframes, light a scene, edit on a multi-track timeline, and copy straight to the clipboard.",
+   "best": [
+    "15%: a ruler dragged across a tilted settings window reads '121 pt' on a chip, one concrete edit a screenshot person immediately gets",
+    "45%: a clean keyframe timeline for the Pointer layer under 'Every key, in reach' is legible and sells real animation depth"
+   ],
+   "worst": [
+    "74%: two timelines and the 'Fifty tracks, no sweat' title collide mid-transition, with the caption printed over a clip bar, a visibly broken frame",
+    "Most shots are dense inspector panels (Camera, Light, Channel, Gain) with tiny text; the film shows settings, not the polished screenshots and recordings they produce",
+    "The capture → edit → share story is buried: 'A pointer that performs' and 'Light the scene' claim effects the film never shows as a finished result"
+   ],
+   "average": 2.62,
+   "min": 2
+  },
+  "7": {
+   "label": "B",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 4,
+    "Depth of field": 3,
+    "Light": 3,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 4,
+    "Pacing": 4,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "GeoGebra answers the question a class asks, 'where do these two curves meet?', with exact points, then shows that it all started from typing sin(x), free in the browser, which is what this afternoon will build.",
+   "best": [
+    "0 to 6%: it opens on the payoff, two curves crossing at marked points A1 and A2 under 'Where do they meet?', a real classroom question as the hook",
+    "95%: a clean cream end card, 'Free in the browser. This afternoon, we build it from sin(x).', ties the film directly to the training session"
+   ],
+   "worst": [
+    "The flat coral-red background is a single saturated colour with no props or depth, so it reads as a template backdrop rather than a set",
+    "74%: the tilted GeoGebra window is soft and blurry across most of the frame, and the sin(x) entry is almost empty",
+    "45%: the caption 'g(x) = a cos(x/a), with a = 2 put in' is small grey text that a back row will not read"
+   ],
+   "average": 3.15,
+   "min": 2
+  }
+ }
+}

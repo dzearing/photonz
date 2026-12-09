@@ -1,0 +1,223 @@
+{
+ "labels": {
+  "A": "5",
+  "B": "3",
+  "C": "4",
+  "D": "1",
+  "E": "7",
+  "F": "2",
+  "G": "6"
+ },
+ "scores": {
+  "1": {
+   "label": "D",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "GeoGebra lets you type sin(x) as you'd write it, use a maths keyboard, add a slider, and ask where two curves intersect.",
+   "best": [
+    "45%: big, sharp algebra rows (g(x) = a cos(x/a) = 2 cos(x/2)) that a room of teachers can read from the back",
+    "80–85%: the two curves crossing with A1 and A2 marked pays off the 'Ask where they meet' card"
+   ],
+   "worst": [
+    "74%: the intersect panel shows 'B = Intersect(f, g, 0, 3) = ?', an undefined result on screen in front of maths teachers",
+    "opening 0–3 s: the full calculator window is tiny with unreadable input text on a big screen, a weak hook",
+    "the A1/A2 values are cut off mid-digit, and the tool menu and keyboard panel go by too small to read"
+   ],
+   "average": 2.92,
+   "min": 2
+  },
+  "2": {
+   "label": "F",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": "n/a",
+    "Not a slideshow": 3
+   },
+   "message": "Hoppscotch is an open source API client in your browser: paste a URL, hit Send, get 200 OK with timing and JSON, and headers, auth and scripts are right there.",
+   "best": [
+    "15%: big 'Hoppscotch' plus one line plus the GET URL bar is readable with the sound off and states the product in two seconds",
+    "45%: '200 OK, 305 ms, 487 B' set large beside the response is the payoff a backend developer instantly recognises"
+   ],
+   "worst": [
+    "about 8.8 s: the cut lands on a smeared, motion-blurred JSON panel that's unreadable for a beat",
+    "74%: a full screen of sample httpbin JSON ('WonderWidgets') shows no Hoppscotch feature, just the response body held too long",
+    "95%: the headers tab sits empty (Key/Value blank), so 'every request tab you need' shows nothing in use, and the loop ends without a wordmark or URL lockup"
+   ],
+   "average": 2.92,
+   "min": 2
+  },
+  "3": {
+   "label": "B",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 4,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "BeepBox is a free browser tool where you click notes onto a grid, set an easy scale, pick instruments across four channels, and hit play to loop a theme for your game.",
+   "best": [
+    "15%, notes dropping onto the tilted grid under a glass pointer with a click ring: the core action, clear in one shot",
+    "end card: 'Your game's theme by Sunday · beepbox.co' speaks straight to the jam audience"
+   ],
+   "worst": [
+    "74–80%: the help-text panel is a wall of tiny paragraphs nobody on a stream can read, standing in for 'Saved in the URL'",
+    "throughout: the generic purple bokeh set has nothing to do with chiptune or games, and the panels are upscaled crops that turn soft at the edges",
+    "the playback section shows a playhead on four notes but never builds a fuller song, so there's no peak and no payoff for 'hear it loop'"
+   ],
+   "average": 2.92,
+   "min": 2
+  },
+  "4": {
+   "label": "C",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 1,
+    "Clean UI": 3,
+    "Pacing": 2,
+    "Type": 2,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Haikei generates SVG waves and blobs whose style, colours and shape you can tweak before downloading the SVG.",
+   "best": [
+    "45%, the colour panel with hex fields and direction swatches, sharp and tilted under the pointer",
+    "the Layered Waves reveal: a pink-to-magenta wave stack is the one shot that shows the output looking beautiful"
+   ],
+   "worst": [
+    "never shows a background on an actual web page, which is the whole reason a web designer would care; for 60 s it's panels and raw shapes",
+    "headlines get caught mid-reveal and clipped ('Your brand', 'Download the'), and the 95% end card is a faint grey 'Haikei' half-lost in bokeh",
+    "the purple bokeh set clashes with a product that makes backgrounds; the film's own output should have been the set"
+   ],
+   "average": 2.54,
+   "min": 1
+  },
+  "5": {
+   "label": "A",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 2,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 2,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "Google Fonts lets you browse free typefaces by mood, open one like Fraunces, and adjust its variable axes live.",
+   "best": [
+    "0–3 s, the Feeling panel: each mood chip is set in its own face, so the type does the selling with no explanation needed",
+    "74%, the Styles strip: a thin serif specimen across a tilted slab with a glass pointer is the closest this film gets to a rendered look"
+   ],
+   "worst": [
+    "about 6 s: the Devanagari and Ethiopic strip smears into an unreadable motion-blur smudge, and it is the only moment showing the library's breadth",
+    "about 13 s: an empty grid with nothing on it holds for most of a second right before the end card",
+    "end card: an off-centre Baskerville wordmark with a heavy grey drop shadow looks like a slide template, and the in-film captures are soft at 45%"
+   ],
+   "average": 2.62,
+   "min": 2
+  },
+  "6": {
+   "label": "G",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 2,
+    "Clean UI": 2,
+    "Pacing": 2,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 2
+   },
+   "message": "Photonz is a Mac app that opens captures as editable layers and adds redlines, a keyframe timeline with a 3D camera and lighting, and audio tracks for long edits.",
+   "best": [
+    "45%, 'Every key on one timeline': a readable keyframe track for Pointer with position, scale and rotation rows sells the motion side clearly",
+    "15%, the redline measuring '121 pt' on a real settings sheet is a concrete, specific capability"
+   ],
+   "worst": [
+    "most of the film is a feature-by-feature tour of inspector panels (measurement, properties, camera, audio), small and dense, which reads as screenshots with captions rather than a story",
+    "it never shows a finished, good-looking result made in Photonz (a polished screenshot or recording), so the payoff of 'from capture to cut' is missing",
+    "'Ready for the long edit' and 'A camera and a real light' sit over tiny, unreadable timelines and panels, and the camera claim is shown as a list of numbers instead of a lit, turned shot"
+   ],
+   "average": 2.62,
+   "min": 2
+  },
+  "7": {
+   "label": "E",
+   "scores": {
+    "Pointer": 4,
+    "Tilt and camera": 3,
+    "Depth of field": 3,
+    "Light": 2,
+    "Materials": 2,
+    "Button press": 3,
+    "Spring timing": 3,
+    "Set": 3,
+    "Clean UI": 3,
+    "Pacing": 3,
+    "Type": 3,
+    "Sound": 3,
+    "Not a slideshow": 3
+   },
+   "message": "It poses a classroom question, where sin(x) and 2cos(x/2) meet, answers it in GeoGebra, then shows how you'd build that lesson from sin(x), a maths keyboard and a slider, free in the browser.",
+   "best": [
+    "0–2 s, 'Where do these meet?' over the two curves: a real lesson question as the hook is the right conceit for teachers",
+    "15%: a close, tilted crop of the crossing points A1 and A2 with depth and shadow is the most physical shot in the film"
+   ],
+   "worst": [
+    "about 6 s: the 'Ask GeoGebra' transition is a smeared, unreadable blur of the algebra panel",
+    "end card: it switches to a grey slide with an off-centre drop-shadowed serif, breaking from the film's look, and 'This afternoon, we build this lesson' is set small",
+    "about 17 s: the 'One letter, a…' card catches the type mid-fade over a soft, blurry capture"
+   ],
+   "average": 2.92,
+   "min": 2
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+  "way": "asis",
+  "seconds": 693,
+  "exit": 0,
+  "timedOut": false,
+  "toolCalls": 52,
+  "refusedCalls": 2,
+  "hostCalls": 2,
+  "reelCalls": 50,
+  "calls": {
+    "restyle_title": 6,
+    "set_transition": 6,
+    "contact_sheet": 5,
+    "Bash": 4,
+    "read_document": 4,
+    "run_command set_fade": 4,
+    "Read": 3,
+    "ToolSearch": 3,
+    "make_reel": 3,
+    "set_layer": 3,
+    "watch_video": 3,
+    "undo": 2,
+    "video_frame": 2,
+    "list_music_presets": 1,
+    "Write": 1,
+    "export": 1,
+    "run_command save_as": 1
+  },
+  "tokens": {
+    "input": 3332910,
+    "output": 19515
+  },
+  "costUSD": 1.9542251999999996,
+  "turns": 56,
+  "followUpPrompts": 0,
+  "reel": true,
+  "finalWords": "s of the story, instead of the first take's zoom.\n\n**Fixes made after watching it:**\n- **Transitions:** at the two big turns I first used push-in and doorway transitions. Both turned the incoming screenshot dark grey for a moment before it snapped white. The sideways pan plays cleanly, so it became the main transition.\n- **Crop:** the Intersect crop showed GeoGebra's unanswered `B = Intersect(f, g, 0, 3) = ?` row. Teachers could read that as broken, so I tightened the crop.\n- **sin(x) beat:** my first crop showed mostly empty grid with no curve, so I widened it to include the curve.\n- **End card:** its line was small and pale grey, failing the contrast check (2.6:1 against the 4.5:1 target). It's now larger and darker (8.5:1). I also removed the fade at the end, so the card stays up until the presenter takes over.\n\n**Left as is:**\n- The words come in about 0.1–0.2 s after the beat, which is too small to notice.\n- The music's last big hit lands 1.6 s before the end card. The music still swells when the card appears.\n\nThe storyboard is saved as `reel.storyboard.json`, including the two ideas I turned down and why. The editable project is `reel.photonz`, in the same folder as the MP4."
+}

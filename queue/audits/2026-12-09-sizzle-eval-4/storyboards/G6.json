@@ -1,0 +1,23 @@
+{
+  "who": "Mac people who take screenshots and screen recordings every day, scrolling the Photonz App Store page. Sound on. Plays once and ends on the name.",
+  "oneThing": "One app takes a screenshot from a quick capture to a measured, animated, scored video, so I can stop juggling three tools.",
+  "idea": "One capture carried all the way: the same kind of screen goes from a still screenshot, to a measured spec, to a moving pointer, to a camera and light, to music, to a fifty-track edit. Each turn goes a level deeper (pushInDepth is the signature). Turned down: a feature checklist (a slideshow with no thread) and a before/after of messy vs. clean screenshots (only covers the picture half of the app).",
+  "beats": [
+    {"shows": "s1 General settings card with toggles", "side": "left", "seconds": 4.2, "words": "Every capture, open and editable / Screenshots land as real layers you can work on.", "why": "Start where the viewer starts: a fresh screenshot."},
+    {"shows": "s1 Layers panel: Background locked, Canvas 1440x960", "side": "right", "seconds": 3.6, "why": "Proof it is layers, not a flat image."},
+    {"shows": "s2 settings card with the 121 pt redline", "side": "right", "seconds": 4.2, "handover": "slide", "words": "Redlines, measured for you / Drag a distance and read it in points.", "why": "Designers and devs measure screenshots daily."},
+    {"shows": "s2 Appearance: chip styles and colours", "side": "close", "seconds": 3.6, "why": "The detail of the measurement's look."},
+    {"shows": "s3 Copying card with the glass pointer and its path", "side": "left", "seconds": 4.2, "handover": "pushInDepth", "words": "Screenshots that move / A glass pointer flies in and presses what matters.", "why": "The turn from still to motion."},
+    {"shows": "s3 Pointer properties: Glass, size, clicks, animating", "side": "right", "seconds": 3.6, "why": "The pointer is a real, tunable thing."},
+    {"shows": "s3 keyframe timeline", "side": "center", "seconds": 4.0, "words": "Every key on one timeline / Position, scale and turn, eased.", "why": "Shows the depth behind the motion."},
+    {"shows": "s4 Camera and Light panel", "side": "right", "seconds": 4.2, "handover": "lightSweep", "words": "A camera and a real light / Perspective, depth and shadows on every frame.", "why": "The light turns: literal handover."},
+    {"shows": "s4 canvas: card on a lit set", "side": "left", "seconds": 3.6, "why": "Result of the camera/light."},
+    {"shows": "s5 timeline with Music, take 1 on Audio", "side": "center", "seconds": 4.2, "handover": "pushInDepth", "words": "Music made to fit / Original takes land on their own track.", "why": "Sound-on audience: the score is in the app."},
+    {"shows": "s5 Audio properties: volume, fades, gain, Normalize", "side": "right", "seconds": 3.6, "why": "Mixing without leaving."},
+    {"shows": "s6 50-track timeline", "side": "center", "seconds": 4.2, "handover": "pushInDepth", "words": "Ready for the long edit / Fifty tracks, titles and B-roll in one window.", "why": "Biggest turn: it scales from a capture to a real edit."},
+    {"shows": "s6 canvas preview of a framed recording", "side": "left", "seconds": 3.6, "handover": "whipPan", "why": "The finished picture."}
+  ],
+  "opening": "Straight in on a real screenshot with words; no logo card first.",
+  "ending": "End card 'Photonz' with 'From capture to cut, on your Mac.' as the music's final hit.",
+  "look": {"backdrop": "Light Leaks: warm, behind dark UI screens it reads cinematic and not cold-tech", "music": "electronic: modern, steady pulse for people at their desk", "textColor": "white over the dark warm backdrop", "endStyle": "Launch"}
+}

@@ -1,0 +1,24 @@
+{
+  "who": "Web designers skipping or watching a YouTube pre-roll, sound on, plays once and ends.",
+  "oneThing": "Haikei makes the SVG background or shape my site needs in seconds: pick a generator, tune it, download the SVG.",
+  "idea": "One background carried from pick to download: choose a generator, shape it, colour it to the brand, roll variations, export SVG. Shown three times over (Wave, Layered Waves, Blob Scene) so the variety reads. Turned down: a generator-by-generator catalogue (a slideshow of thumbnails, no task); a before/after of a finished website (no site screenshots exist, it would be faked).",
+  "beats": [
+    {"shows":"generator sidebar, Wave picked","side":"left","words":"Backgrounds, generated / SVG waves, blobs and shapes for your site","why":"names the product category in the first 4 s"},
+    {"shows":"Wave canvas, dice pressed","side":"center","why":"the result, big"},
+    {"shows":"Variants: Solid/Outline, Wave/Peak/Step","side":"right","handover":"zoomThrough","words":"Wave, Peak or Step","why":"the controls a designer cares about"},
+    {"shows":"Balance and complexity sliders","side":"right","why":"detail of the same panel"},
+    {"shows":"Color: background and fill hex","side":"right","words":"Your brand's colors","why":"designers need on-brand"},
+    {"shows":"sidebar, Layered Waves picked","side":"left","handover":"whipPan","words":"Layers of depth","why":"turn to a second generator"},
+    {"shows":"Layered Waves canvas","side":"close","why":"the payoff of layers"},
+    {"shows":"Wave color pair","side":"right","words":"Blend two colors","why":"how the layers are coloured"},
+    {"shows":"Wave count, complexity, contrast","side":"right","why":"detail"},
+    {"shows":"Blob Scene canvas","side":"center","handover":"circleReveal","words":"Blobs for the corners","why":"third shape family, out of a round thing"},
+    {"shows":"Blob colors panel","side":"right","why":"same task, new shape"},
+    {"shows":"Complexity, contrast, gap sliders","side":"right","words":"Shape it to the layout","why":"fit to their page"},
+    {"shows":"canvas bottom with the dice","side":"close","handover":"flash","words":"Roll a fresh one","why":"the randomize hit"},
+    {"shows":"Download SVG / PNG","side":"right","handover":"lightSweep","words":"Download the SVG","why":"the action that ends the task"}
+  ],
+  "opening": "Straight into the sidebar of generators with the headline: a pre-roll has 5 s before the skip button.",
+  "ending": "End card: Haikei, 'Free SVG backgrounds, waves and blobs at haikei.app' on the music's final hit.",
+  "look": {"backdrop":"Color Bubbles: playful soft blobs echo the product's own shapes","music":"electronic, a clean tech pulse for designers, builds to the end card","textColor":"white, over the dark-leaning backdrop; checked in renders"}
+}

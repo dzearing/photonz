@@ -134,23 +134,33 @@ extension PhotonzDocument {
             // of the canvas covers more of the screen, so half the canvas
             // threw everything clean out of the frame and left a frame of
             // bare wall at the cut (The room follows the screen, pass 12).
-            let seen = Projection3D(camera: camera?.shown(atMS: start, cycleMS: max(1, end)), canvas: canvasSize)
-            let away = seen.eyeDistance - seen.offset.z
-            let magnified = (seen.hasPerspective && away > Projection3D.nearest ? seen.eyeDistance / away : 1) * seen.zoom
-            let scale = magnified.isFinite && magnified > 0 ? 1 / magnified : 1
-            let (property, reach): (MotionProperty, Double) = switch move {
-            case .whipLeft: (.cameraX, width / 2 * scale)
-            case .whipRight: (.cameraX, -width / 2 * scale)
-            case .whipUp: (.cameraY, height / 2 * scale)
-            default: (.cameraY, -height / 2 * scale)
+            //
+            // Laid across a cut where the camera changes (a make_reel dive
+            // ends slid and pushed in, the next beat starts at rest), each
+            // half keeps its own shot's camera: it leaves from the camera
+            // before and lands on the camera after, each half a frame as
+            // that camera sees it. Coming back to the camera before left the
+            // next shot slid off the frame (sizzle eval 4, 2026-12-09).
+            func scale(atMS ms: Int) -> Double {
+                let seen = Projection3D(camera: camera?.shown(atMS: ms, cycleMS: max(1, end)), canvas: canvasSize)
+                let away = seen.eyeDistance - seen.offset.z
+                let magnified = (seen.hasPerspective && away > Projection3D.nearest ? seen.eyeDistance / away : 1) * seen.zoom
+                return magnified.isFinite && magnified > 0 ? 1 / magnified : 1
+            }
+            let (property, half): (MotionProperty, Double) = switch move {
+            case .whipLeft: (.cameraX, width / 2)
+            case .whipRight: (.cameraX, -width / 2)
+            case .whipUp: (.cameraY, height / 2)
+            default: (.cameraY, -height / 2)
             }
             let base = now(property)
+            let landing = cameraValue(property, atDocumentTimeMS: finish) ?? base
             let middle = at(0.5)
             writeCameraKeys(property, [
                 (start, base, .easeOut),
-                (middle - 1, base + reach, .hold),
-                (middle, base - reach, .linear),
-                (finish, base, .easeIn),
+                (middle - 1, base + half * scale(atMS: start), .hold),
+                (middle, landing - half * scale(atMS: finish), .linear),
+                (finish, landing, .easeIn),
             ])
         case .orbit:
             let swing = now(.cameraSwing)

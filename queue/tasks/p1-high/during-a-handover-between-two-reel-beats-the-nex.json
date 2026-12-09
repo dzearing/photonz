@@ -1,0 +1,27 @@
+{
+  "id": "during-a-handover-between-two-reel-beats-the-nex",
+  "title": "During a handover between two reel beats, the next beat's headline is never covered by the screen leaving",
+  "goal": "In a reel made from screenshots, when one beat hands over to the next with a moving transition, the outgoing screen is drawn on top of the incoming headline for a few frames, so the words appear under a sliding panel. The words of the beat arriving should sit above everything from the first frame they show.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 248.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T22:18:07.096Z",
+  "updated": "2026-12-09T22:18:07.099Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-09 by the sizzle skill task (claim 4), eval 4: film 6 (Photonz, 60 s, Aurora) at 44.2 to 44.4 s, the slide or pushInDepth into Fifty tracks, no sweat: the outgoing timeline strip lies over the incoming headline for about 3 frames (queue/audits/2026-12-09-sizzle-eval-4-handover-covers-headline.jpg, top row, third frame). Film 2 (Hoppscotch, 9:16) at about 9 s: the outgoing JSON screen covers Headers, auth (queue/reels/private/2026-12-09-sizzle-eval-4-vertical-feed-reel.jpg (this Mac only: a real product), seventh frame). Both blind judges named film 6s moment as a worst moment (titles collide mid-transition). Likely cause: make_reel lays each beat on its own tracks and draw order is track order, so during a transition the outgoing beats screen track sits above the incoming words. Saved calls: /tmp/sizzle-eval-4/roundE/{2,6}/transcript.jsonl.",
+  "acceptance": [
+    "On a make_reel film with every handover kind (whipPan, pushInDepth, doorway, zoomThrough, slide, circleReveal, lightSweep, flash, dissolve), no frame inside a handover shows any part of the outgoing screen over the incoming headline or line (checked frame by frame over each handover).",
+    "Sizzle eval 4 films 2 and 6 remade from their saved make_reel calls no longer show it at 9 s and 44.3 s.",
+    "A before and after contact sheet of one handover in the audit."
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T22:18:07.098Z",
+      "note": "created (manual)"
+    }
+  ]
+}

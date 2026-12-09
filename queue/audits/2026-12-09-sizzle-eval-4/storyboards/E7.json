@@ -1,0 +1,21 @@
+{
+  "who": "Secondary school maths teachers at the start of a training afternoon; big screen in a hall, sound on, plays once then the trainer speaks.",
+  "oneThing": "GeoGebra lets a class ask a real question of a graph and get the exact answer, and every step that built it is an equation you type, free in the browser.",
+  "idea": "Told backwards, the way a pupil's question works: open on two curves crossing and ask where they meet, give the exact answer (it is pi), then rewind how the picture was built (the slider, then a single typed sin(x)) so the film ends where the trainer's session begins.",
+  "turnedDown": [
+    "Take one's board-order build (sin, slider, second curve, intersections): that film exists; this one starts at its payoff.",
+    "A speed-run of the keyboard and menus: shows buttons, not a question being answered."
+  ],
+  "beats": [
+    {"shows": "A1 and A2 sitting where f and g cross the x-axis", "side": "close", "seconds": 3.4, "words": "Where do they meet? / the question a class actually asks", "why": "open on curiosity, not on a feature"},
+    {"shows": "Intersect(f, g, -6, 6) rows with A1 and A2 coordinates", "side": "left", "seconds": 3.6, "words": "Intersect(f, g) / exact points: x = -3.14159... and 3.14159...", "handover": "zoomThrough", "why": "the precise answer, and it is pi - a lesson in itself"},
+    {"shows": "both curves across the axes with the slider above", "side": "center", "seconds": 3.2, "handover": "whipPan", "why": "step back to the whole picture before rewinding"},
+    {"shows": "algebra rows a = 2 and g(x) = a cos(x/a) = 2 cos(x/2)", "side": "right", "seconds": 3.6, "words": "One slider, a whole family / g(x) = a cos(x/a), with a = 2 substituted", "handover": "pushInDepth", "why": "how g came to be: the parameter, shown not hidden"},
+    {"shows": "slider a = 2 and the curves it drives", "side": "center", "seconds": 3.0, "why": "drag it and the family moves"},
+    {"shows": "f(x) = sin(x) in the algebra panel", "side": "left", "seconds": 3.6, "words": "And it began with sin(x) / typed once, graphed at once", "handover": "dissolve", "why": "rewind to the first line, where every lesson starts"},
+    {"shows": "the single sine wave across the axes", "side": "center", "seconds": 3.0, "why": "the blank-ish board the session will start from"}
+  ],
+  "opening": "cold open on the crossing points with a question, no logo, no equation yet",
+  "ending": "end card: GeoGebra Graphing Calculator / Free in the browser. This afternoon, we build it from sin(x). Hands the hall to the trainer.",
+  "look": {"backdrop": "Light Leaks - warm, quiet behind a white app, different from take one's paper sketch", "music": "electronic - driving and modern, wakes a hall after lunch", "textColor": "dark on the warm light backdrop"}
+}
