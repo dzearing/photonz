@@ -22766,3 +22766,18 @@
 {"t":"2026-12-09T08:12:30.827Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
 {"t":"2026-12-09T08:19:27.758Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T08:19:27.841Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 of 3-5 shot and judged: The room follows the screen (Photonz), the actual app on a laptop under a grazing real spot, 3 overall in both passes against films at 8 (audit queue/audits/2026-12-09-room-follows-the-screen-reel.json). Ship bar not met. Filed a-device-s-screen-under-a-real-light-glows-like (p1). Next: real recordings on the laptop and beat-cut shots, then Lamplighter once the key/rim/floor task lands."}
+{"t":"2026-12-09T08:30:46.244Z","ev":"slice_pass","walks":28,"passed":28,"failed":0,"seconds":512,"of":1276,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1226,"to":1248,"moved":22}
+{"t":"2026-12-09T08:30:46.454Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-09T09:02:52.959Z","ev":"task_created","id":"a-device-s-screen-stays-sharp-when-the-camera-pu","priority":"p1-high","title":"A device's screen stays sharp when the camera pushes in on it, lit or unlit"}
+{"t":"2026-12-09T09:03:09.201Z","ev":"task_resequenced","id":"a-device-s-screen-stays-sharp-when-the-camera-pu","from":258.75,"to":28}
+{"t":"2026-12-09T09:03:09.288Z","ev":"task_resequenced","id":"a-device-s-screen-under-a-real-light-glows-like","from":257.5,"to":28.5}
+{"t":"2026-12-09T09:03:09.369Z","ev":"task_resequenced","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig","from":255,"to":29}
+{"t":"2026-12-09T09:17:12.559Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T09:17:12.643Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T09:17:12.727Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T09:17:12.812Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T09:17:12.899Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T09:17:12.983Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T09:17:13.068Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T09:17:13.157Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T09:17:19.666Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 climbed to 4 overall against films at 8 (passes 3 and 4: nine beat-cut shots, the editor playing on the laptop); ship bar not met. Close-up device screens measured soft (0.32 contrast, 0.031 lit): filed a-device-s-screen-stays-sharp-when-the-camera-pu. Waits on that, the lit-screen blacks and the key/rim/floor tasks (deps, sequenced ahead). Audit queue/audits/2026-12-09-room-follows-the-screen-pass4.json."}
