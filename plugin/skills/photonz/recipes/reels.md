@@ -341,8 +341,8 @@ Each technique below works on any footage:
    `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light or dark. Photonz draws the device; the
    clip keeps playing on its screen, fitted without stretching (`fit` auto,
-   fill or fit), under a faint glass sheen. It lands three quarter. Under a real light, light it at a
-   graze (`altitude` 10 to 18). A camera push in on it reads the screen sharper, lit or unlit. Key a slow turn with `set_keys` on
+   fill or fit), under a faint glass sheen. It lands three quarter. Under a real light its screen
+   keeps its own colours; a light only gleams on its glass. A camera push in on it reads the screen sharper, lit or unlit. Key a slow turn with `set_keys` on
    `rotationY` (and `rotationX`, negative looks down on it) over three or four
    seconds, curve Ease out back for a turn that settles like a spring.
    `remove` true takes it out again.

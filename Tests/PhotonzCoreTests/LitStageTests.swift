@@ -51,6 +51,19 @@ struct LitStageTests {
         }
     }
 
+    /// A piece that shines with its own light in places (a device's screen)
+    /// hands the picture that marks where to its card; one that does not
+    /// hands none.
+    @Test func aPieceThatShinesCarriesWhereToItsCard() throws {
+        let frame = CGRect(x: 200, y: 120, width: 480, height: 300)
+        let lit = scene(pieces: [LitStagePiece(name: "laptop", frame: frame, lift: 0, shines: "laptop.screen"),
+                                 LitStagePiece(name: "card", frame: frame, lift: 0)])
+        let laptop = try #require(lit.solids.first { $0.pictureName == "laptop" })
+        let card = try #require(lit.solids.first { $0.pictureName == "card" })
+        #expect(laptop.shinePictureName == "laptop.screen")
+        #expect(card.shinePictureName == nil)
+    }
+
     @Test func aBiggerLiftStandsFurtherFromTheWall() throws {
         let frame = CGRect(x: 200, y: 120, width: 480, height: 300)
         let near = try #require(scene(pieces: [LitStagePiece(name: "a", frame: frame, lift: 0)])

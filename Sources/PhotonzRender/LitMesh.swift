@@ -25,9 +25,14 @@ public struct LitMesh: @unchecked Sendable {
         public var picture: CGImage?
         /// How much light passes through it, bending, as through glass.
         public var transmission: Float
+        /// A display: it shines with its picture and a light in the room
+        /// only gleams on its glass (its clear coat), never lighting the
+        /// picture as paint, so a dark window on it stays dark under a spot.
+        public var isDisplay: Bool
 
         public init(color: SIMD3<Float>, roughness: Float = 0.5, metalness: Float = 0, clearcoat: Float = 0,
-                    emission: Float = 0, picture: CGImage? = nil, transmission: Float = 0) {
+                    emission: Float = 0, picture: CGImage? = nil, transmission: Float = 0,
+                    isDisplay: Bool = false) {
             self.color = color
             self.roughness = roughness
             self.metalness = metalness
@@ -35,7 +40,13 @@ public struct LitMesh: @unchecked Sendable {
             self.emission = emission
             self.picture = picture
             self.transmission = transmission
+            self.isDisplay = isDisplay
         }
+
+        /// A display's glass: smooth, with a clear coat that mirrors a light
+        /// as a gleam.
+        static let displayRoughness: Float = 0.2
+        static let displayCoat: Float = 0.5
     }
 
     /// Three corners per triangle.
@@ -62,8 +73,9 @@ public struct LitMesh: @unchecked Sendable {
         var copy = self
         for (i, name) in surfaceNames.enumerated() {
             guard let name, let picture = screens[name] else { continue }
-            copy.surfaces[i] = Surface(color: SIMD3(1, 1, 1), roughness: 0.2, metalness: 0, clearcoat: 0.6,
-                                       emission: 1, picture: picture)
+            copy.surfaces[i] = Surface(color: SIMD3(1, 1, 1), roughness: Surface.displayRoughness, metalness: 0,
+                                       clearcoat: Surface.displayCoat, emission: 1, picture: picture,
+                                       isDisplay: true)
         }
         return copy
     }
@@ -309,6 +321,7 @@ public struct LitMesh: @unchecked Sendable {
         let roughness = scalar(material.roughness.contents) ?? (pbr ? 0.5 : 0.45)
         let metalness = pbr ? (scalar(material.metalness.contents) ?? 0) : 0
         var emission: Float = 0
+        var display = false
         if case let .color(e) = contents(material.emission.contents), simd_reduce_max(e) > 0.02 {
             // A glowing colour glows as that colour over the base.
             emission = simd_reduce_max(e) * Float(material.emission.intensity)
@@ -317,11 +330,19 @@ public struct LitMesh: @unchecked Sendable {
             emission = Float(material.emission.intensity)
             picture = p
             color = SIMD3(1, 1, 1)
+            // A surface glowing with a picture is a screen: it shines, and
+            // its glass gleams.
+            display = true
         }
-        let coat = pbr ? (scalar(material.clearCoat.contents) ?? 0) : 0
-        return Surface(color: color, roughness: min(max(roughness, LitMaterialBounds.smoothest), 1),
-                       metalness: min(max(metalness, 0), 1), clearcoat: min(max(coat, 0), 1),
-                       emission: emission, picture: picture)
+        var coat = pbr ? (scalar(material.clearCoat.contents) ?? 0) : 0
+        var smoothness = roughness
+        if display {
+            coat = max(coat, Surface.displayCoat)
+            smoothness = min(smoothness, Surface.displayRoughness)
+        }
+        return Surface(color: color, roughness: min(max(smoothness, LitMaterialBounds.smoothest), 1),
+                       metalness: display ? 0 : min(max(metalness, 0), 1), clearcoat: min(max(coat, 0), 1),
+                       emission: emission, picture: picture, isDisplay: display)
     }
 
     enum Contents { case color(SIMD3<Float>), picture(CGImage), none }

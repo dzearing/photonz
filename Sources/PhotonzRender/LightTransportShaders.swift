@@ -32,11 +32,13 @@ using namespace metal;
 using namespace raytracing;
 #endif
 
-struct Solid { float4 r0, r1, r2, pos, half_, color, mat, extra, uv; };
+struct Solid { float4 r0, r1, r2, pos, half_, color, mat, extra, uv, shine; };
 // pos.w kind (0 box, 1 extruded field, 2 cutout card) · half_.w bevel ·
 // color.w roughness
 // mat: metalness, clearcoat, transmission, picture index (-1 none)
-// extra.x field index · uv: a cutout's rectangle in the picture atlas
+// extra.x field index · uv: a cutout's rectangle in the picture atlas ·
+// shine: the rectangle of the picture marking where the card shines (a
+// device's screen), zero size for none
 // The fields: four words' distance fields, then the atlas of cutout pictures
 // (premultiplied sRGB) in the fifth.
 typedef array<texture2d<float>, 5> Fields;
@@ -62,7 +64,8 @@ struct Uniforms {
 // One triangle of the scene's meshes (`LitMesh`), in the world. Corner
 // normals with the face's own in their w's; texture places; the picture's
 // rectangle in the mesh atlas (zero size: none); base colour and roughness;
-// metal, clear coat, glow.
+// metal, clear coat, glow (negative: a display, which shines and is not lit
+// as paint).
 struct MeshTri { float4 n0, n1, n2, uv01, uv2, rect, color, mat; };
 #if HAS_MESH && SOFT_MESH
 // A graphics chip with no ray tracing of its own (a Mac in a virtual
@@ -426,8 +429,30 @@ inline float G_Smith(float nv, float nl, float a) {
 }
 inline float3 F_Schlick(float3 f0, float vh) { return f0 + (1 - f0) * pow(1 - vh, 5.0); }
 constant float COAT_ROUGH = 0.075;
+/// How much a display's glass mirrors, as a clear coat over black: about
+/// what anti-glare-treated glass does, a gleam rather than a mirror.
+/// A display is put to the trace as black metal under that coat: black
+/// metal scatters nothing and mirrors only at a graze, so all it shows of a
+/// light is the coat's one sharp gleam and the edge-on sheen glass has
+/// (`DISPLAY_COAT`).
+constant float DISPLAY_COAT = 0.5;
 
-struct Surface { float3 base; float rough; float metal; float coat; float trans; };
+/// `glow`: the light it gives off itself, added whatever lights it;
+/// `display`: that glow is a picture (a screen) and is seen at its own
+/// colours (`ownColours`).
+struct Surface { float3 base; float rough; float metal; float coat; float trans; float3 glow; bool display; };
+
+/// What a display's glow is put in as where the eye meets it straight, so
+/// that once the frame is finished (exposure, then the film curve `aces`) it
+/// reads at the picture's own colours, as a screen filmed does. The curve
+/// undone: x for which aces(x) = y.
+inline float3 ownColours(float3 y, float exposure) {
+    const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+    float3 t = clamp(y, 0.0, 0.995);
+    float3 A = a - t * c, B = b - t * d, C = -t * e;
+    float3 x = (-B + sqrt(max(B * B - 4 * A * C, 0.0))) / (2 * A);
+    return x / max(exposure, 1e-4);
+}
 
 inline float3 brdf(float3 n, float3 v, float3 l, Surface m) {
     float nl = dot(n, l), nv = dot(n, v);
@@ -515,6 +540,8 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
                          Fields fields) {
     Surface m;
     m.base = s.color.rgb; m.rough = s.color.w; m.metal = s.mat.x; m.coat = s.mat.y; m.trans = s.mat.z;
+    m.glow = float3(0);
+    m.display = false;
     if (int(s.pos.w) == 2) {
         constexpr sampler ts(filter::linear, address::clamp_to_edge);
         float2 uv = clamp(float2(pL.x / (2 * s.half_.x) + 0.5, 0.5 - pL.y / (2 * s.half_.y)), 0.0, 1.0);
@@ -522,6 +549,17 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
         float3 srgb = c.a > 1e-3 ? clamp(c.rgb / c.a, 0.0, 1.0) : float3(0);
         float3 lin = select(pow((srgb + 0.055) / 1.055, float3(2.4)), srgb / 12.92, srgb <= 0.04045);
         m.base = lin * s.color.rgb;
+        if (s.shine.z > 0) {
+            // Where the card is a screen it shines with its own colours, as
+            // it was drawn, and a light only gleams on its glass.
+            float g = clamp(fields[4].sample(ts, s.shine.xy + uv * s.shine.zw, level(0)).r, 0.0, 1.0);
+            m.glow = lin * g;
+            m.display = g > 0;
+            m.base *= 1 - g;
+            // Its glass: one smooth coat over black (`DISPLAY_COAT`).
+            m.metal = mix(m.metal, 1.0, g);
+            m.coat = mix(m.coat, DISPLAY_COAT, g);
+        }
         return m;
     }
     if (m.trans <= 0) {
@@ -673,7 +711,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   texture2d<float> meshAtlas [[texture(11)]],
                   texture2d<float, access::write> outBounced [[texture(12)]],
                   texture2d<float, access::write> outAlbedo [[texture(13)]],
-                  texture2d<float, access::write> outNormal [[texture(14)]]
+                  texture2d<float, access::write> outNormal [[texture(14)]],
+                  texture2d<float, access::write> outShone [[texture(15)]]
                   MESH_KERNEL,
                   uint2 gid [[thread_position_in_grid]]) {
     uint W = u.counts.z, H = u.counts.w;
@@ -685,6 +724,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     // smoothed (`atrous`) without blurring a single edge or picture; and
     // that colour and the surface's facing, which guide the smoothing.
     float3 bounced = float3(0), albedoSum = float3(0);
+    // What displays the eye meets straight give off, plain: put in at the
+    // picture's own colours once the pixel's samples are all in
+    // (`compose`), since undoing the film curve sample by sample would
+    // turn a pixel half black, half white nearly white.
+    float3 shone = float3(0);
     float3 firstNormal = float3(0);
     float firstDepth = far;
     uint spp = max(u.quality.x, 1u);
@@ -735,7 +779,6 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float3 v = -d;
             float3 n, nOut;
             Surface m;
-            float glow = 0;
             if (h.id >= 0) {
                 constant Solid &s = solids[h.id];
                 float3 pL = toLocal(s, p);
@@ -758,6 +801,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // A shading normal facing away from the eye is bent back.
                 if (dot(n, v) < 0.02) n = normalize(n + v * (0.02 - dot(n, v)));
                 m.base = tri.color.rgb; m.rough = tri.color.w; m.metal = tri.mat.x; m.coat = tri.mat.y; m.trans = tri.mat.w;
+                m.glow = float3(0);
+                m.display = false;
                 if (tri.rect.z > 0) {
                     float2 uv = tri.uv01.xy * w0 + tri.uv01.zw * h.bary.x + tri.uv2.xy * h.bary.y;
                     uv = fract(uv);
@@ -767,7 +812,10 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     float3 lin = select(pow((srgb + 0.055) / 1.055, float3(2.4)), srgb / 12.92, srgb <= 0.04045);
                     m.base *= lin;
                 }
-                glow = tri.mat.z;
+                m.glow = m.base * abs(tri.mat.z);
+                // A display shines with its picture and is not lit as paint:
+                // a light only gleams on its glass (its coat).
+                if (tri.mat.z < 0) { m.base = float3(0); m.metal = 1; m.display = true; }
                 // Offsets off the surface go along its true face.
                 p += face * 1e-3;
 #else
@@ -797,10 +845,16 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 alb = max(m.base, float3(0.03));
                 if (sIdx == 0) firstNormal = n;
             }
-            if (glow > 0) { if (soft) Lb += T * m.base * glow; else L += T * m.base * glow; }
-            // How the next bounce picks its way: diffuse, glossy or the coat.
+            if (max(m.glow.r, max(m.glow.g, m.glow.b)) > 0) {
+                if (m.display && bounce == 0 && !soft) shone += T * m.glow;
+                else if (soft) Lb += T * m.glow;
+                else L += T * m.glow;
+            }
+            // How the next bounce picks its way: diffuse, glossy or the coat
+            // (never diffuse off a surface with no colour to scatter: a
+            // screen's glass).
             float a = m.rough * m.rough;
-            float wDiff = (1 - m.metal) * 0.7 * (1 - m.coat * 0.3);
+            float wDiff = max(m.base.r, max(m.base.g, m.base.b)) > 0 ? (1 - m.metal) * 0.7 * (1 - m.coat * 0.3) : 0.0;
             float wSpec = mix(0.3, 1.0, m.metal) * (1.0 - 0.5 * m.rough * (1 - m.metal));
             float wCoat = m.coat * 0.5;
             float wSum = wDiff + wSpec + wCoat;
@@ -877,6 +931,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         albedoSum += alb;
     }
     outColor.write(float4(total / float(spp), 1), gid);
+    outShone.write(float4(shone / float(spp), 1), gid);
     outDepth.write(float4(firstDepth), gid);
     outBounced.write(float4(bounced / float(spp), 1), gid);
     outAlbedo.write(float4(albedoSum / float(spp), 1), gid);
@@ -1212,6 +1267,7 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
                     texture2d<float> bloomA [[texture(2)]],
                     texture2d<float> bloomB [[texture(3)]],
                     texture2d<float, access::write> out [[texture(4)]],
+                    texture2d<float, access::read> shone [[texture(5)]],
                     constant Uniforms &u [[buffer(0)]],
                     constant MoteOut *motes [[buffer(1)]],
                     constant uint *moteCount [[buffer(2)]],
@@ -1237,6 +1293,11 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
         c += motes[i].color.rgb * w;
     }
     c *= u.lens.z;
+    // The displays the eye meets, at their pictures' own colours, once per
+    // pixel; after the bloom was gathered, so a white window does not
+    // smear its undone curve across the dark beside it.
+    float3 sh = shone.read(gid).rgb;
+    if (max(sh.r, max(sh.g, sh.b)) > 0) c += ownColours(sh * u.lens.z, 1.0);
     constexpr sampler bs(filter::linear, address::clamp_to_edge);
     float2 uv = px / float2(W, H);
     float3 bloom = bloomA.sample(bs, uv).rgb * 0.55 + bloomB.sample(bs, uv).rgb * 0.75;

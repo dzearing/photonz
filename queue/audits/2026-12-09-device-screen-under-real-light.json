@@ -1,0 +1,28 @@
+{
+  "feature": "A device's screen under a real light glows like a display",
+  "epic": "video-sizzle",
+  "summary": "A laptop, display, phone or tablet that Photonz draws now keeps its screen at the recording's own colours under a real spot, bulb, sun or window light: a dark app window stays dark, the black glass round it stays black, and the light only leaves a gleam on the glass. Imported models with a recording on their screen do the same.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured in the probe with node Scripts/device-screen-under-real-light.mjs (and --sweep for the moving light); the pictures below are the app's own rendered frames.",
+  "switched": {},
+  "try": [
+    { "do": "File > New > Video, then drag a screenshot or recording of a dark app window onto it.", "shot": "2026-12-09-device-screen-under-light-before-after.png" },
+    { "do": "Select the clip and choose Layer > Show in Device > MacBook Pro." },
+    { "do": "Click empty canvas and, in the Light section of the panel, set Kind to Spot." },
+    { "do": "Drag the light's Angle and Altitude round: the screen keeps its blacks while the room around it changes." },
+    { "do": "Raise Altitude to about 70 with the light behind you: a small gleam of the lamp sits on the glass instead of a milky wash.", "shot": "2026-12-09-device-screen-light-sweep-sheet.png" },
+    { "do": "Key the light's Angle from 120 at 0s to 0 at 4s and play: the gleam travels across the screen." }
+  ],
+  "evaluate": [
+    "Does the dark app window on the laptop read as dark as it does with the light off?",
+    "Does the gleam that crosses the glass look like a real screen catching a lamp, or is its glow too big?",
+    "Does the black glass round the screen now look like glass rather than a grey frame?",
+    "Is anything about the laptop's body under the spot (lit like the room) now at odds with its screen?"
+  ],
+  "rough": [
+    "Measured (darkest twentieth / brightest twentieth of the screen, 0 to 255): unlit 22 / 149; spot at 40 degrees 22 / 149 (was 115 / 228); spot behind 23 / 155 (was 210 / 250); with haze 32 / 147, the haze in front of the screen.",
+    "The gleam of a strong lamp mirrored in the glass blooms into a soft halo a little bigger than the lamp, as a camera lens does; it is the scene's own bloom, not the screen.",
+    "A camera pushed in close on the screen under a real light is softer than unlit (fine stripes 0.58 against 0.7): the lit device is drawn at about 2.2 times where the camera needs 3. The paint lighting used to hide this by crushing the in-between greys. Task a-laptop-screen-under-a-real-light-is-as-sharp-a covers it.",
+    "A lit frame with a device costs about 22 ms more at stills quality (149 ms against 127 ms at 1920 by 1080): the screen's mask is drawn once more beside the device.",
+    "The pictures are the app's rendered frames (video_frame), not window captures: no walk reaches the real light on a device. No mock covers this surface."
+  ]
+}

@@ -94,19 +94,22 @@ extension DocumentRenderer {
             return max(1, min(seen, Self.realLightPieceDetailCap, side / box.width, side / box.height,
                               (Self.realLightPiecePixels / (box.width * box.height)).squareRoot()))
         }
-        func picture(of layers: [Layer], detail: CGFloat = 1) -> (CGImage, CGRect)? {
+        func picture(of layers: [Layer], detail: CGFloat = 1, screenMask: Bool = false) -> (CGImage, CGRect)? {
             let fine = CGSize(width: (size.width * detail).rounded(), height: (size.height * detail).rounded())
-            let key = RealLightMemo.PieceKey(layers: layers, canvas: canvas, scale: contentScale, size: fine)
+            let key = RealLightMemo.PieceKey(layers: layers, canvas: canvas, scale: contentScale, size: fine,
+                                             screenMask: screenMask)
             if keeps, let hit = RealLightMemo.shared.piece(for: key) { return hit }
             let k = fine.width / size.width
             let drawnIn = k > 1 ? document.magnified(by: k) : document
             let shown = k > 1 ? layers.map { $0.magnified(by: k) } : layers
             let whole = CGRect(origin: .zero, size: drawnIn.canvasSize)
             let smallFine = CGRect(origin: .zero, size: fine)
-            let image = compositeLayers(shown, origin: .zero, onto: CIImage(color: .clear).cropped(to: whole),
-                                        underlay: nil, in: drawnIn, store: store, clip: whole,
-                                        onDesignedSurface: false, contentScale: contentScale * k,
-                                        magnifyNearest: magnifyNearest, projection: nil, playing: playing)
+            let image = Self.$drawsDeviceScreenMasks.withValue(screenMask) {
+                compositeLayers(shown, origin: .zero, onto: CIImage(color: .clear).cropped(to: whole),
+                                underlay: nil, in: drawnIn, store: store, clip: whole,
+                                onDesignedSurface: false, contentScale: contentScale * k,
+                                magnifyNearest: magnifyNearest, projection: nil, playing: playing)
+            }
                 .transformed(by: shrink)
             let box = image.extent.intersection(smallFine).integral.intersection(smallFine)
             guard !box.isNull, box.width >= 1, box.height >= 1,
@@ -164,7 +167,16 @@ extension DocumentRenderer {
             guard let (drawn, frame) = picture(of: [bare], detail: detail(of: layer, size: size)) else { continue }
             let name = "piece\(index)"
             pictures[name] = drawn
-            pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0))
+            // A device's screen shines with its own picture: where it shows
+            // is drawn too, at the trace's own size (it only has to say
+            // where), over the same frame.
+            var shines: String?
+            if layer.drawnDevice != nil, let (mask, maskFrame) = picture(of: [bare], screenMask: true),
+               Self.sameFrame(maskFrame, frame, within: max(1, canvas.width / size.width)) {
+                shines = name + ".screen"
+                pictures[name + ".screen"] = mask
+            }
+            pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0, shines: shines))
         }
 
         // Seen through the document's own camera: a pan, push, zoom, roll,
@@ -203,6 +215,14 @@ extension DocumentRenderer {
 }
 
 extension DocumentRenderer {
+    /// Whether two pictures of one piece cover the same part of the canvas,
+    /// to within `slack` points (drawn at different sizes, their edges round
+    /// to different pixels).
+    static func sameFrame(_ a: CGRect, _ b: CGRect, within slack: CGFloat) -> Bool {
+        abs(a.minX - b.minX) <= slack && abs(a.minY - b.minY) <= slack && abs(a.maxX - b.maxX) <= slack
+            && abs(a.maxY - b.maxY) <= slack
+    }
+
     /// A model layer's meshes, its screens wearing what their layers show,
     /// or an extruded layer's block: nil for any other layer.
     /// `layer` comes magnified by `contentScale`, as the render draws it; an
@@ -350,6 +370,8 @@ final class RealLightMemo: @unchecked Sendable {
         let canvas: CGSize
         let scale: CGFloat
         let size: CGSize
+        /// Drawn as where its devices' screens show, not as itself.
+        var screenMask = false
     }
     /// Pieces' pictures, kept while only the light changes, so dragging the
     /// light's angle traces again without drawing every piece again.

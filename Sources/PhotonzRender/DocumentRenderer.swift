@@ -699,9 +699,17 @@ public final class DocumentRenderer: @unchecked Sendable {
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: [:])
         shot.border = seen.border
-        return ModelRenderer.shared.drawDevice(layer: layer.id, frame: device, shot: shot, picture: picture)
-            .map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail) }
+        let drawn = Self.drawsDeviceScreenMasks
+            ? ModelRenderer.shared.drawDeviceScreenMask(layer: layer.id, frame: device, shot: shot)
+            : ModelRenderer.shared.drawDevice(layer: layer.id, frame: device, shot: shot, picture: picture)
+        return drawn.map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail) }
     }
+
+    /// Set while the real light draws a device's screen mask: every device
+    /// is drawn as where its screen shows (white) over its body (black), in
+    /// exactly the place and pose its picture is drawn
+    /// (`ModelRenderer.drawDeviceScreenMask`, `LitStagePiece.shines`).
+    @TaskLocal static var drawsDeviceScreenMasks = false
 
     /// The part of a model's plane picture the camera will show, and the
     /// pixels to draw it with: drawn at the size the camera sees it rather

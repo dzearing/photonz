@@ -27,12 +27,19 @@ public struct LitStagePiece: Hashable, Sendable {
     /// Set for a piece that is a solid of its own (a 3D model, an extruded
     /// layer): it stands in the room as its mesh rather than as a card.
     public var solid: LitStageSolid?
+    /// For a card that shines with its own light in places (a device's
+    /// screen): the name of a picture laid over the same frame whose
+    /// coverage marks where. There the card glows with its own colours, as a
+    /// display does, and a light only gleams on it as on glass, instead of
+    /// lighting it as paint.
+    public var shines: String?
 
-    public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil) {
+    public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil) {
         self.name = name
         self.frame = frame
         self.lift = lift
         self.solid = solid
+        self.shines = shines
     }
 }
 
@@ -189,7 +196,7 @@ public enum LitStage {
                                                   height: Double(frame.height) * unit * shrink),
                                    position: centre,
                                    material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5, clearcoat: 0.2),
-                                   pictureName: piece.name))
+                                   pictureName: piece.name, shinePictureName: piece.shines))
         }
 
         let room = LitBounds(min: Vec3(-width * 0.75, -height * 0.75, -0.02),

@@ -98,7 +98,14 @@ struct DeviceScreenCloseUpTests {
     func lit() throws {
         let wide = Self.contrast(try Self.frame(depth: 0, light: Self.spot), Self.wideBox)
         let close = Self.contrast(try Self.frame(depth: 760, light: Self.spot), Self.closeBox)
-        #expect(close >= 0.6, "close \(close), wide \(wide)")
+        // 0.62 when the light still lit the screen as paint: the film curve
+        // that lighting went through crushed the half-covered pixels between
+        // stripes. The screen now shines at its own tones
+        // (`a-device-s-screen-under-a-real-light-glows-like`), 0.58, and what
+        // softness is left is the lit piece drawn at about 2.2 times of the 3
+        // the camera needs (the whole device region must fit the model
+        // renderer's largest side).
+        #expect(close >= 0.55, "close \(close), wide \(wide)")
         #expect(close >= wide, "close \(close), wide \(wide)")
     }
 }

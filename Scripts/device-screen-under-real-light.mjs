@@ -8,6 +8,14 @@
 // screen's darkest twentieth reads 22, under a spot 115, a spot behind 210.
 //
 //   node Scripts/device-screen-under-real-light.mjs [out-folder]
+//   node Scripts/device-screen-under-real-light.mjs [out-folder] --sweep
+//
+// --sweep keys the spot from above and behind the camera, left to right over
+// four seconds (angle 120 to 0, altitude 68), and writes 17 frames,
+// <out>/sweep-NN.png, printing for each the screen's darkest and brightest
+// twentieths and where the gleam on its glass is (the most a frame has over
+// the median of the sweep): the gleam travels while the picture keeps its
+// blacks.
 //
 // The probe must be running (Scripts/probe-app.sh).
 import { execFileSync } from "node:child_process";
@@ -17,7 +25,13 @@ import { fileURLToPath } from "node:url";
 import { connect, idOf } from "./reel-mcp.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const out = path.resolve(process.argv[2] ?? "/tmp/device-screen-under-real-light");
+const args = process.argv.slice(2);
+const sweep = args.includes("--sweep");
+// --frames N: that many frames over the sweep (17 by default), for a reel.
+const framesAt = args.indexOf("--frames");
+const frameCount = framesAt >= 0 ? Math.max(2, Number(args[framesAt + 1]) || 17) : 17;
+const out = path.resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--frames")
+  ?? "/tmp/device-screen-under-real-light");
 mkdirSync(out, { recursive: true });
 const p = await connect("device-screen-under-real-light");
 try {
@@ -28,6 +42,40 @@ try {
   const clip = idOf(await p.must("add_clip", on({ path: path.join(repo, "queue/audits/2026-12-07-lift-out-3-exploded-sc.png"), seconds: 0, lengthSeconds: 4 })));
   await p.must("set_device", on({ layer: clip, device: "macbook-pro", finish: "dark" }));
   await p.must("set_layer", on({ layer: clip, depth: 140, swing: -18, tip: -8 }));
+  if (sweep) {
+    // From above and behind the camera, where the lid's glass mirrors the
+    // lamp to the eye.
+    await p.must("set_light", on({ kind: "spot", seconds: 0, angle: 120, altitude: 68, softness: 0.2, strength: 0.9, haze: 0, dust: 0 }));
+    await p.must("set_light", on({ kind: "spot", seconds: 4, angle: 0, altitude: 68 }));
+    const files = [];
+    const step = 4 / (frameCount - 1);
+    for (let i = 0; i < frameCount; i++) {
+      const t = Math.min(i * step, 3.96);
+      const { image } = await p.call("video_frame", on({ seconds: t, maxSize: 960 }));
+      const file = path.join(out, `sweep-${String(i).padStart(2, "0")}.png`);
+      writeFileSync(file, Buffer.from(image.data, "base64"));
+      files.push(file);
+    }
+    // The gleam is what a frame has over the screen that most frames do not:
+    // each pixel's median over the sweep is the screen without it.
+    console.log(execFileSync("python3", ["-c", `
+import sys
+from PIL import Image
+box = (0.40, 0.25, 0.72, 0.65)
+ims = [Image.open(f).convert("L") for f in sys.argv[1:]]
+W, H = ims[0].size
+cw, ch = int(box[2]*W) - int(box[0]*W), int(box[3]*H) - int(box[1]*H)
+crops = [list(im.crop((int(box[0]*W), int(box[1]*H), int(box[2]*W), int(box[3]*H))).getdata()) for im in ims]
+median = [sorted(c[k] for c in crops)[len(crops) // 2] for k in range(cw * ch)]
+for i, c in enumerate(crops):
+    v = sorted(c); n = len(v)
+    over = [c[k] - median[k] for k in range(n)]
+    k = max(range(n), key=lambda j: over[j])
+    print(f"{min(i*${4 / (frameCount - 1)}, 3.96):.2f}s  screen darkest 5% {v[n//20]}  brightest 5% {v[n*95//100]}  gleam +{over[k]} at {(k % cw) / cw:.2f} across, {(k // cw) / ch:.2f} down")
+`, ...files]).toString().trimEnd());
+    p.close();
+    process.exit(0);
+  }
   // The screen's box in each frame, as fractions (the lit room frames the set
   // a little differently from the painted light).
   const shots = [

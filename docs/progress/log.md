@@ -24341,3 +24341,9 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 ## 2026-12-08 — release v0.29.0
 
 Released v0.29.0: real modelled light (Next), looks and modern transitions, device frames, Lift Out, keycaps, 10-bit HEVC export, make_reel and the self-updating Photonz skill. Preflight in a clean worktree: the DMG built and every test passed except three stopwatch checks (RenderPerfTests interactive group edit, SceneLightPerfTests lit frame with shafts), read while the loop held the load average at 33 to 46 and the rulers themselves read up to six times slow; rerun alone at load 9 they passed, 13 of 13. Release workflow green on the first run, Deploy site announcing 0.29.0, the latest DMG answers 200.
+
+## 2026-12-09 — a device's screen under a real light glows like a display
+
+- A device piece in the lit stage now carries a screen mask (`ModelRenderer.drawDeviceScreenMask`, drawn through `DocumentRenderer.drawsDeviceScreenMasks`, `LitStagePiece.shines` / `LitSolid.shinePictureName`). The tracer makes the masked part (the screen and its black glass) shine with the card's own colours and treats it as black under a clear coat (`DISPLAY_COAT`), so a light only gleams on it. Model screens (`LitMesh.Surface.isDisplay`, a negative glow in the packed surface) do the same.
+- A display seen straight is summed apart (`outShone`) and added in `compose` with the film curve undone once per pixel (`ownColours`), after bloom: per sample it turned half-covered pixels white, before bloom it smeared white windows over the dark.
+- In the app: screen darkest twentieth under a spot 22 (unlit 22, was 115), spot behind 23 (was 210). Lit device frame +22 ms at stills quality. Lit close-up stripes 0.58 (bar lowered from 0.6 to 0.55, reason in the test); follow-up `a-laptop-screen-under-a-real-light-is-as-sharp-a`.

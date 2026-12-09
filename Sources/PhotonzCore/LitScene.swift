@@ -397,15 +397,21 @@ public struct LitSolid: Hashable, Codable, Sendable {
     /// A picture laid on its front face (+z), by name in the render's set of
     /// pictures: a screenshot on a card.
     public var pictureName: String?
+    /// A cutout card's second picture, by name, laid over the same face:
+    /// where it covers, the card shines with its own picture's colours (a
+    /// device's screen) and is not lit as paint, only gleaming as glass.
+    public var shinePictureName: String?
 
     public init(name: String = "", shape: Shape, position: Vec3, rotation: Vec3 = .zero,
-                material: LitMaterial = LitMaterial(colorHex: "#BBBBBB"), pictureName: String? = nil) {
+                material: LitMaterial = LitMaterial(colorHex: "#BBBBBB"), pictureName: String? = nil,
+                shinePictureName: String? = nil) {
         self.name = name
         self.shape = shape
         self.position = position
         self.rotation = rotation
         self.material = material
         self.pictureName = pictureName
+        self.shinePictureName = shinePictureName
     }
 
     public static func box(size: Vec3, at position: Vec3, bevel: Double = 0, rotation: Vec3 = .zero,

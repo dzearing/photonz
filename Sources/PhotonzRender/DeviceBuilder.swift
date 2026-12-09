@@ -15,6 +15,8 @@ enum DeviceBuilder {
 
     /// The surface the picture is shown on.
     static let screenMaterial = "Screen"
+    /// The black glass round the screen.
+    static let glassMaterialName = "Glass"
 
     struct Built {
         let root: SCNNode
@@ -179,6 +181,7 @@ enum DeviceBuilder {
     /// The black glass round the screen.
     private static func glassMaterial() -> SCNMaterial {
         let m = SCNMaterial()
+        m.name = glassMaterialName
         m.lightingModel = .physicallyBased
         m.diffuse.contents = CGColor(gray: 0.01, alpha: 1)
         m.metalness.contents = 0

@@ -132,6 +132,8 @@ public final class LightTransport {
     struct GPUSolid {
         var r0, r1, r2, pos, half, color, mat, extra: SIMD4<Float>
         var uv: SIMD4<Float> = .zero
+        /// Where in the atlas the picture marking where a card shines is.
+        var shine: SIMD4<Float> = .zero
     }
     struct GPULight {
         var pos, dir, color, extra, u, v: SIMD4<Float>
@@ -369,7 +371,10 @@ public final class LightTransport {
             for (j, surface) in mesh.surfaces.enumerated() {
                 surfaces.append(atlas?.rects["\(i)#\(j)"] ?? .zero)
                 surfaces.append(SIMD4(surface.color.x, surface.color.y, surface.color.z, surface.roughness))
-                surfaces.append(SIMD4(surface.metalness, surface.clearcoat, surface.emission,
+                // A display's glow goes over as a negative: the trace lets it
+                // shine and does not light its picture as paint.
+                let glow = max(surface.emission, 0)
+                surfaces.append(SIMD4(surface.metalness, surface.clearcoat, surface.isDisplay ? -glow : glow,
                                       min(max(surface.transmission, 0), 1)))
             }
             places.append((local, GPUPlace(r0: Self.v4(r0), r1: Self.v4(r1), r2: Self.v4(r2),
@@ -741,9 +746,9 @@ public final class LightTransport {
         var pictureSlots: [String: Int] = [:]
         var solids: [GPUSolid] = []
         // Cutout cards' pictures share one atlas.
-        let cutNames = scene.solids.compactMap { solid -> String? in
-            if case .cutout = solid.shape { return solid.pictureName }
-            return nil
+        let cutNames = scene.solids.flatMap { solid -> [String] in
+            if case .cutout = solid.shape { return [solid.pictureName, solid.shinePictureName].compactMap { $0 } }
+            return []
         }
         let atlas = self.atlas(for: cutNames, from: pictures, cache: &lastAtlas)
         // Mesh solids are not in the shader's list of solids: they are met
@@ -782,7 +787,7 @@ public final class LightTransport {
             let m = solid.material.bounded
             let (r0, r1, r2) = solid.rotationRows
             var kind = 0.0, half = Self.halfSize(of: solid), bevel = 0.0, fieldIndex = 0.0
-            var uv = SIMD4<Float>.zero
+            var uv = SIMD4<Float>.zero, shine = SIMD4<Float>.zero
             switch solid.shape {
             case let .box(_, b):
                 bevel = min(max(b, 0), min(half.x, min(half.y, half.z)))
@@ -791,6 +796,7 @@ public final class LightTransport {
                 guard let name = solid.pictureName, let rect = atlas?.rects[name] else { continue }
                 kind = 2
                 uv = rect
+                if let name = solid.shinePictureName, let rect = atlas?.rects[name] { shine = rect }
             case .mesh:
                 continue
             case let .extrudedText(_, _, _, _, b):
@@ -820,7 +826,7 @@ public final class LightTransport {
                 pos: Self.v4(solid.position, kind), half: Self.v4(half, bevel),
                 color: SIMD4(base.x, base.y, base.z, Float(m.roughness)),
                 mat: SIMD4(Float(m.metalness), Float(m.clearcoat), Float(m.transmission), Float(pictureIndex)),
-                extra: SIMD4(Float(fieldIndex), 0, 0, 0), uv: uv))
+                extra: SIMD4(Float(fieldIndex), 0, 0, 0), uv: uv, shine: shine))
         }
 
         // What glass there is for the photons to be thrown at: a sphere
@@ -930,6 +936,8 @@ public final class LightTransport {
               let albedo = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let albedoPass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let normals = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let shone = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let shonePass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let depth = texture(.r32Float, W, H, [.shaderRead, .shaderWrite]),
               let brightTex = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
               let bloomA = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
@@ -965,6 +973,7 @@ public final class LightTransport {
             enc.setTexture(p == 0 ? bounced : bouncedPass, index: 12)
             enc.setTexture(p == 0 ? albedo : albedoPass, index: 13)
             enc.setTexture(normals, index: 14)
+            enc.setTexture(p == 0 ? shone : shonePass, index: 15)
             bindMeshes(enc)
             enc.setTexture(depth, index: 1)
             enc.setTextures(picArray, range: 2..<6)
@@ -979,6 +988,7 @@ public final class LightTransport {
                 addInto(accum, from: pass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(bounced, from: bouncedPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(albedo, from: albedoPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                addInto(shone, from: shonePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
             }
             beforeEachPass?()
             cb.commit()
@@ -1118,6 +1128,7 @@ public final class LightTransport {
         enc2.setTexture(bloomA, index: 2)
         enc2.setTexture(bloomB, index: 3)
         enc2.setTexture(outTex, index: 4)
+        enc2.setTexture(shone, index: 5)
         enc2.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
         enc2.setBuffer(moteOut, offset: 0, index: 1)
         enc2.setBuffer(moteCount, offset: 0, index: 2)

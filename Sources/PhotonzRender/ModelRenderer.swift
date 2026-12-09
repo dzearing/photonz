@@ -40,6 +40,10 @@ public final class ModelRenderer: @unchecked Sendable {
     /// Layers extruded into solids, by layer id, with what they were built
     /// from (`SolidShape.stamp`): rebuilt only when that changes.
     private var solids: [UUID: (stamp: Int, model: Loaded)] = [:]
+    /// Devices drawn as their screens' masks (`drawDeviceScreenMask`), by
+    /// layer id, apart from the devices themselves so neither is rebuilt
+    /// for the other.
+    private var screenMasks: [UUID: (stamp: Int, model: Loaded)] = [:]
     private var drawCount = 0
 
     private final class Loaded {
@@ -272,6 +276,7 @@ public final class ModelRenderer: @unchecked Sendable {
         lock.lock()
         loaded.removeAll()
         solids.removeAll()
+        screenMasks.removeAll()
         lock.unlock()
     }
 
@@ -279,7 +284,7 @@ public final class ModelRenderer: @unchecked Sendable {
     public var loadedCount: Int {
         lock.lock()
         defer { lock.unlock() }
-        return loaded.count + solids.count
+        return loaded.count + solids.count + screenMasks.count
     }
 
     private func letGoOfIdleModels() {
@@ -292,6 +297,11 @@ public final class ModelRenderer: @unchecked Sendable {
             let oldest = solids.sorted { $0.value.model.lastDrawn < $1.value.model.lastDrawn }
                 .prefix(solids.count - Self.keptModels).map(\.key)
             for id in oldest { solids[id] = nil }
+        }
+        if screenMasks.count > Self.keptModels {
+            let oldest = screenMasks.sorted { $0.value.model.lastDrawn < $1.value.model.lastDrawn }
+                .prefix(screenMasks.count - Self.keptModels).map(\.key)
+            for id in oldest { screenMasks[id] = nil }
         }
     }
 
@@ -615,6 +625,58 @@ extension ModelRenderer {
             SCNTransaction.flush()
         }
         return render(entry, shot: shot, linearRead: true)
+    }
+
+    /// Where a device's screen shows in `drawDevice`'s picture of it, drawn
+    /// through the same camera and pose: white over the screen and the black
+    /// glass round it, black over the rest of the device, clear around it. The real light shines the
+    /// screen with its own colours there rather than lighting it as paint
+    /// (`LitStagePiece.shines`).
+    public func drawDeviceScreenMask(layer id: UUID, frame: DeviceFrame, shot: Shot) -> CIImage? {
+        guard let device, Self.drawable(shot) else { return nil }
+        var hasher = Hasher()
+        hasher.combine("device screen")
+        hasher.combine(frame.kind)
+        let stamp = hasher.finalize()
+        lock.lock()
+        defer { lock.unlock() }
+        if screenMasks[id]?.stamp != stamp {
+            let built = DeviceBuilder.build(frame, shadow: false)
+            Self.paintAsScreenMask(built.root)
+            let shape = frame.kind.shape
+            let e = shape.extent, m = shape.middle
+            guard let entry = assemble(built.root, extent: SIMD3(Float(e.x), Float(e.y), Float(e.z)),
+                                       middle: SIMD3(Float(m.x), Float(m.y), Float(m.z)), device: device,
+                                       room: nil)
+            else { return nil }
+            screenMasks[id] = (stamp, entry)
+        }
+        guard let entry = screenMasks[id]?.model else { return nil }
+        var flat = shot
+        flat.screens = [:]
+        return render(entry, shot: flat, linearRead: true)
+    }
+
+    /// Every surface under `root` unlit: the screen and its glass white, the
+    /// rest black.
+    /// Each geometry is copied first, so nothing another drawing holds is
+    /// touched.
+    static func paintAsScreenMask(_ root: SCNNode) {
+        func flat(_ white: Bool, named name: String?) -> SCNMaterial {
+            let m = SCNMaterial()
+            m.name = name
+            m.lightingModel = .constant
+            m.diffuse.contents = CGColor(gray: white ? 1 : 0, alpha: 1)
+            return m
+        }
+        root.enumerateHierarchy { node, _ in
+            guard let geometry = node.geometry?.copy() as? SCNGeometry else { return }
+            geometry.materials = geometry.materials.map { material in
+                flat(material.name == DeviceBuilder.screenMaterial || material.name == DeviceBuilder.glassMaterialName,
+                     named: material.name)
+            }
+            node.geometry = geometry
+        }
     }
 
     /// A screen's picture is usually far bigger than the screen is drawn
