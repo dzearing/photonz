@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 28,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T09:02:52.955Z",
-  "updated": "2026-12-09T09:03:09.200Z",
+  "updated": "2026-12-09T10:14:09.340Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by sizzle-reels-that-compete-with-commercial-vfx-or claim 4 (reel 2 pass 4, 2026-12-09): both blind judges' first note on passes 3 and 4 was the app on the laptop reading soft and smeary. Reproduced with no focus blur and no camera motion: Scripts/device-screen-close-up.mjs /tmp/x prints\n  wide-unlit   {lo 96, hi 242, contrast 0.432}\n  close-unlit  {lo 120, hi 233, contrast 0.32}\n  close-lit    {lo 158, hi 168, contrast 0.031}\nThe card is 3456x2234 with 16 px stripe pairs, so at depth 760 a pair is about 7.5 px on the 1920 frame and a sharp screen would resolve it near full contrast. The close-unlit crop shows a beat pattern (moire), which reads as the screen rasterised at about its wide-shot size (about 770 px across) and then enlarged; the lit path is lower resolution still. Picture: queue/audits/2026-12-09-device-screen-close-up-stripes.png (wide, close unlit, close lit). Sibling: a-device-s-screen-under-a-real-light-glows-like (the lit screen's blacks lift; same lit device path, the close-lit grey of 158-168 is partly that). The screen texture likely needs rendering at the size the camera sees it (depth magnification), for set_device and for the real-light set.",
@@ -27,6 +27,27 @@
     {
       "t": "2026-12-09T09:03:09.199Z",
       "note": "seq 258.75 -> 28"
+    },
+    {
+      "t": "2026-12-09T09:18:02.546Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T10:13:22.708Z",
+      "note": "owns these walks: device-frame-walk"
+    },
+    {
+      "t": "2026-12-09T10:05:00.000Z",
+      "note": "Cause, reproduced: (1) the device was drawn by SceneKit at its flat box size, then the camera's perspective warp enlarged it 3.2x; (2) Core Image materialises a warp's input at its own scale and pre-shrinks a picture under any composite, clamp or high quality downsample, so even a finer drawing lost its detail; (3) the screen texture had no mipmaps (beat pattern); (4) under real light each flat piece was drawn at frame size and the lit camera enlarged it. Fixed: DocumentRenderer.seenPart draws only the visible part of the device region at the scale the camera sees it (grid over the plane, capped 4x / 4096 side / 16 MP), placedInRegion uses only moves and an edge clamp on a one pixel clear border (ModelRenderer.Shot.border), shrink with highQualityDownsample false, and placedInSpace magnifies by that detail before padding; screen emission reads through mipmaps + 16x anisotropy; LitStage.magnification (new, core-tested) sets how much finer each lit piece is drawn. Probe numbers (Scripts/device-screen-close-up.mjs): wide-unlit 0.374, close-unlit 1.0, close-lit 0.616 (before 0.432 / 0.32 / 0.031). Unit: DeviceScreenCloseUpTests close unlit 0.88, close lit 0.65. Pictures looked at: unlit before/after crop (tool bar icons, Title Page, 0:04, tick labels crisp after, smeared before), lit before/after (icons crisp, clip names readable but softer than unlit), stripes 2x2. Lit remainder folded into a-device-s-screen-under-a-real-light-glows-like. Chose mipmapped screen over raw sampling because the raw read's higher wide-shot contrast (0.43) was aliasing; the capture reads the same."
+    },
+    {
+      "t": "2026-12-09T10:14:09.338Z",
+      "note": "Device and model drawn at the size the camera sees them (only the visible part), kept through the warp; screen texture mipmapped; lit pieces drawn as fine as the lit camera shows them. Probe: close unlit 0.32 -> 1.0, close lit 0.031 -> 0.62, close never below wide (0.37). Before/after app captures in queue/audits/2026-12-09-device-screen-close-up.json; full suite green; device-frame-walk ok. Lit small-text remainder folded into a-device-s-screen-under-a-real-light-glows-like. Commit a0ce23278."
     }
-  ]
+  ],
+  "started": "2026-12-09T09:18:02.545Z",
+  "walks": [
+    "device-frame-walk"
+  ],
+  "completed": "2026-12-09T10:14:09.339Z"
 }
