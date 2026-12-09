@@ -24362,3 +24362,11 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - Two app bugs behind it, fixed test first (0703190fa): under a real light `frameSmear` fitted the canvas corners, so a pushed-in swinging camera smeared 1.4 to 2.3 times too far (`FrameSmearTravelTests`, new `Projection3D.unproject`); a whip reached half the canvas, so on a pushed-in camera it threw the subject out of frame and left a black flash (`CameraMovesTests`).
 - Reel 2 passes 13 and 14: crisp 0.73 (bar 0.75), soft frames 37 per cent to none, blind judge 5 and 4 against films at 8. Ship bar not met; the task is pending.
 - Next: real 3D hero shots over flat screen close-ups, a readable opening frame, a less mechanical cut grid. An agent recording of the app at Retina size would give the in-use shot back (an-agent-can-record-the-most-credible-moments-of).
+
+## 2026-12-09 — Sizzle reel skill claim 4: pace, movement and a whip that lands on the next shot
+
+- The user's note of 2026-12-08 ("slideshowish ... sizzle reels move in space") measured with a new `Scripts/reel-motion.mjs`: eval 3's make_reel films move 0.16 of their length (median), the cached launch films 0.45.
+- Recipe (`recipes/reel-from-screenshots.md`): a beat every 2.5 to 4 s, each screenshot taken apart (panel, detail, result), words every other beat, a make_reel handover at every turn of the story with one signature kind per film. Skill at 79,915 of 80,000 bytes.
+- Fixed test first: a `set_camera` whip across a cut where the camera changes came back to the camera before the cut (`CameraMoves.swift`).
+- Eval 4 (five new products, three rounds of seven fresh agents, two blind judges): 2.84 against eval 3's 2.15 to 2.63, bar 3.5 not met; handover pairs over the bar 8 to 4, worst still 1.00. Agents followed the pace but films still move only 0.26: the stillness is inside make_reel's beats.
+- Filed: make_reel motion inside a beat, the outgoing screen over the incoming headline during a handover, the backdrop's black edge mid-whip. The skill task waits on them before a fifth eval.
