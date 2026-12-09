@@ -33,13 +33,19 @@ public struct LitStagePiece: Hashable, Sendable {
     /// display does, and a light only gleams on it as on glass, instead of
     /// lighting it as paint.
     public var shines: String?
+    /// Where the piece's own bottom edge is on the canvas (points, y down),
+    /// for a card whose picture's frame reaches further than what it draws:
+    /// what a floor stands it on. Nil is the frame's bottom.
+    public var foot: CGFloat?
 
-    public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil) {
+    public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil,
+                foot: CGFloat? = nil) {
         self.name = name
         self.frame = frame
         self.lift = lift
         self.solid = solid
         self.shines = shines
+        self.foot = foot
     }
 }
 
@@ -173,6 +179,8 @@ public enum LitStage {
                            name: "Set", pictureName: setPicture))
 
         let standing = standardLift * height
+        // How low the lowest piece reaches in the room: where a floor goes.
+        var lowestFoot = Double.infinity
         for piece in pieces {
             let frame = piece.frame.standardized
             guard frame.width > 0, frame.height > 0 else { continue }
@@ -180,6 +188,7 @@ public enum LitStage {
                 if let made = standSolid(solid, piece: piece, frame: frame, canvas: canvas, unit: unit,
                                        standing: standing, eye: eye) {
                     solids.append(made)
+                    lowestFoot = min(lowestFoot, lowest(of: made))
                 }
                 continue
             }
@@ -197,11 +206,19 @@ public enum LitStage {
                                    position: centre,
                                    material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5, clearcoat: 0.2),
                                    pictureName: piece.name, shinePictureName: piece.shines))
+            let foot = piece.foot.map { Double(min(max($0, frame.minY), frame.maxY)) } ?? Double(frame.maxY)
+            if foot.isFinite { lowestFoot = min(lowestFoot, (Double(canvas.height) / 2 - foot) * unit * shrink) }
+        }
+
+        if let floor = light.floor {
+            solids.append(self.floor(floor, top: lowestFoot, width: width, height: height, eye: eye))
         }
 
         let room = LitBounds(min: Vec3(-width * 0.75, -height * 0.75, -0.02),
                              max: Vec3(width * 0.75, height * 0.75, eye * 0.92))
-        return LitScene(camera: camera(seenAs: view, canvas: canvas), lights: [self.light(light, width: width, height: height)],
+        var lights = [self.light(light, width: width, height: height)]
+        if let rim = light.rim { lights.append(self.rim(rim, softness: light.softness, height: height)) }
+        return LitScene(camera: camera(seenAs: view, canvas: canvas), lights: lights,
                         solids: solids,
                         air: LitAir(density: light.haze * LitStage.hazeDensity, forwardScatter: 0.45, colorHex: "#FFFFFF",
                                     dust: light.dust, wisps: 0.35, room: room),
@@ -267,8 +284,68 @@ public enum LitStage {
     /// picture (counter-clockwise from the right), Altitude up off it toward
     /// the eye.
     public static func direction(of light: SceneLight) -> Vec3 {
-        let a = light.angle * .pi / 180, e = light.altitude * .pi / 180
+        direction(angle: light.angle, altitude: light.altitude)
+    }
+
+    public static func direction(angle: Double, altitude: Double) -> Vec3 {
+        let a = angle * .pi / 180, e = altitude * .pi / 180
         return Vec3(cos(a) * cos(e), sin(a) * cos(e), sin(e))
+    }
+
+    /// The floor solid's name in a lit scene.
+    public static let floorName = "Floor"
+    /// How far up the wall a floor with nothing on it stands, as a share of
+    /// the wall's height below the middle.
+    static let bareFloorDrop = 0.3
+
+    /// The floor: a slab from inside the wall out past the eye, wider than
+    /// the set, its top at the foot of the lowest piece so every piece rests
+    /// on it or stands above it. Glossy is smooth and coated, matte rough.
+    static func floor(_ floor: SceneFloor, top lowestFoot: Double, width: Double, height: Double,
+                      eye: Double) -> LitSolid {
+        var top = lowestFoot
+        if !top.isFinite { top = -height * bareFloorDrop }
+        top = min(max(top, -height / 2), height / 2)
+        let thickness = 0.05
+        let back = -0.1, front = eye * 1.2
+        let gloss = floor.bounded.gloss
+        let material = LitMaterial(colorHex: floor.colorHex, roughness: 0.9 - (0.9 - LitMaterial.smoothest) * gloss,
+                                   clearcoat: gloss)
+        return .box(size: Vec3(width * 2, thickness, front - back),
+                    at: Vec3(0, top - thickness / 2, (front + back) / 2), material: material, name: floorName)
+    }
+
+    /// The lowest point of a piece stood up in the room, in metres.
+    static func lowest(of solid: LitSolid) -> Double {
+        let half: Vec3
+        switch solid.shape {
+        case let .cutout(w, h): half = Vec3(w / 2, h / 2, 0)
+        case let .mesh(_, size): half = size * 0.5
+        case let .box(size, _): half = size * 0.5
+        case let .extrudedText(_, _, h, d, _): half = Vec3(0, h / 2, d / 2)
+        }
+        var low = Double.infinity
+        for sx in [-1.0, 1] { for sy in [-1.0, 1] { for sz in [-1.0, 1] {
+            low = min(low, solid.toWorld(Vec3(half.x * sx, half.y * sy, half.z * sz)).y)
+        } } }
+        return low
+    }
+
+    /// The rim light's cone: wide enough to rake across the whole set from
+    /// a low angle.
+    public static let rimCone = 60.0
+
+    /// The rim light as a real spot from its own side, aimed at the middle
+    /// of the set, as far off as the key spot and as big as the key.
+    static func rim(_ rim: SceneRimLight, softness: Double, height: Double) -> LitLight {
+        let rim = rim.bounded
+        let toward = direction(angle: rim.angle, altitude: rim.altitude)
+        let power = 0.35 + 1.65 * rim.strength
+        // Three quarters of the key at the same Strength: it rakes the
+        // pieces' edges and throws its shadow without washing the wall.
+        return .spot(at: toward * (height * 1.5), aimedAt: .zero, coneAngle: rimCone,
+                     softEdge: 0.3 + 0.4 * softness, colorHex: rim.colorHex, intensity: 180 * power,
+                     size: 0.03 + 0.45 * softness)
     }
 
     /// The scene light as a real light of its kind, placed in the room.
@@ -281,7 +358,7 @@ public enum LitStage {
         switch light.real ?? .spot {
         case .spot:
             let reach = height * 1.5
-            return .spot(at: toward * reach, aimedAt: Vec3(0, 0, 0), coneAngle: 34,
+            return .spot(at: toward * reach, aimedAt: Vec3(0, 0, 0), coneAngle: light.cone,
                          softEdge: 0.15 + 0.6 * soft, colorHex: color, intensity: 240 * power,
                          size: 0.03 + 0.45 * soft)
         case .omni:

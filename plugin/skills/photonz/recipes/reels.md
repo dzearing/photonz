@@ -288,17 +288,20 @@ Each technique below works on any footage:
    `softness`, `strength` and a deep `shadowColor` of the set's own tone) gives
    every piece a shadow cast onto whatever is behind it, further off and softer
    the further forward it stands, so leave the pieces' own drop shadows off.
-   For a set that looks shot rather than drawn, give the light a `kind`: `spot`
-   (a pool with a soft edge), `bulb` (a lamp in the scene), `sun` (hard, parallel)
-   or `window` (a big soft source). Each renders the set by a real light through
-   dusty air: the set becomes a wall, every piece stands in front of it by its
-   depth and casts a real shadow shaped like it, the beam shows in the haze and
-   each piece leaves a gap in it; `dust` 0.2 to 0.4 sets the motes, `shaftLength`
-   how far the beam reaches; the camera's moves, focus (the wall is depth 0)
-   and smear all work under it. `global` is the painted light again.
+   For a set that looks shot, give it a real light: `kind` `spot`, `bulb`, `sun`
+   (hard) or `window` (soft). The set becomes a wall, each piece stands in front
+   by its depth with a real shadow, the beam shows in the haze with a gap per
+   piece; `dust` 0.2 to 0.4 sets the motes; camera moves, focus (the wall is
+   depth 0) and smear work under it. `global` is the painted light again.
+   A product shot: `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
+   light from the other side: a second shadow, a cool edge
+   (`rimAngle`, `rimAltitude` 90 is a top light, `rimStrength`, `rimColor`);
+   `floor` `glossy` or `mirror` is black glass under the lowest piece,
+   mirroring every piece (`matte`, `satin`, `off`, `floorColor`, `floorGloss`).
+   Keep the set dark.
    The light keys like the camera: `set_light` `seconds` 0 `angle` 150, then
    `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps
-   (`ease` as the camera's). Depth 0 stands off the wall: lay words on it at
+   (`ease` as the camera's). Depth 0 stands off the wall: words lie on it at
    depth -68 (1080p), solids -44 to -52. Solids ignore opacity keys here.
    `set_camera` `focus` (a depth) and `blur` soften what is far from it; a
    window swung away melts toward its far edge. Focus on a piece with `focusOn` (its
@@ -307,14 +310,12 @@ Each technique below works on any footage:
    two `seconds` on a near piece and a far one. A flat backdrop goes soft once
    it has a depth (`set_layer` `depth` -40). The same
    light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
-   across the set and bends them over every piece standing forward, `shimmer`
-   0.25 to 0.4 a drifting caustic of light off glass or water, `bounce` 0.3 to 0.5
-   the colours of what is near, `haze` 0.2 to 0.4 lit air at the edges, and
-   `shafts` 0.5 to 0.7 god rays from the light's side that every piece cuts, so
-   each leaves a darker gap in the rays behind it (best on a dark set; a lower
-   `altitude` puts the light further off and the rays longer, `shaftColor` tints
-   them). They key with `seconds` like the angle (key `angle` to sweep the rays
-   and their gaps across the pieces), and keep the words over them legible. The
+   across it, bent over pieces standing forward, `shimmer` 0.25 to 0.4 a caustic
+   off glass or water, `bounce` 0.3 to 0.5 the colours of what is near, `haze`
+   0.2 to 0.4 lit air at the edges, and `shafts` 0.5 to 0.7 god rays every piece
+   cuts a gap in (best on a dark set; `shaftLength` their reach, `shaftColor`
+   their tint). They key with `seconds` like the angle (key `angle`
+   to sweep the rays); keep the words over them legible. The
    finish is a Look, the one home of Bloom a person also tunes:
    `run_command` `add_look` with `look` (`cinematicDark`, `neonNight`,
    `warmFilm`, `cleanBright`, `editorialPaper`, `monoAccent`) lays a grade, a

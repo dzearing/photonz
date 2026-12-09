@@ -310,7 +310,10 @@ struct AgentReachTests {
         LightInspector.swift › Shadow | set_light.shadowColor
         LightInspector.swift › Rays | set_light.shaftColor
         LightInspector.swift › Light Colour | set_light.shaftColor
-        LightInspector.swift › Light Dust Value | set_light.dust
+        LightInspector.swift › \\(name) Value | set_light.dust
+        LightInspector.swift › Rim Light | set_light.rim
+        LightInspector.swift › Rim Colour | set_light.rimColor
+        LightInspector.swift › Floor Colour | set_light.floorColor
         ModelInspector.swift › Model Surface | set_model.surface
         ModelInspector.swift › Model Shows | set_model.show
         ModelInspector.swift › Model Edge | extrude.edge

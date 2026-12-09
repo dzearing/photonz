@@ -176,7 +176,9 @@ extension DocumentRenderer {
                 shines = name + ".screen"
                 pictures[name + ".screen"] = mask
             }
-            pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0, shines: shines))
+            // Its picture covers the canvas; it stands on its own bottom edge.
+            pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0, shines: shines,
+                                        foot: layer.frame.maxY))
         }
 
         // Seen through the document's own camera: a pan, push, zoom, roll,

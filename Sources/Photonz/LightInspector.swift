@@ -13,7 +13,9 @@ struct LightInspector: View {
         + "the set with light from the same side, drifting slowly. Shafts stream rays from the light that "
         + "every piece in front of it cuts; layers that fill the whole frame are the set and do not. "
         + "Kind Spot, Bulb, Sun or Window renders the scene by a real light: the set becomes a wall, every "
-        + "other layer stands in front of it, and the light shines through dusty air onto them."
+        + "other layer stands in front of it, and the light shines through dusty air onto them. "
+        + "Cone narrows a spot. Rim Light adds a second light from the other side, and Floor stands "
+        + "the layers on a floor that can mirror them."
 
     /// The kinds the Kind dropdown offers: the painted Global Light, then
     /// the real ones.
@@ -83,9 +85,18 @@ struct LightInspector: View {
     /// floats in it, and the light's colour. Its shadows are its own, so
     /// none of the painted light's dressing applies.
     @ViewBuilder private func realRows(_ light: SceneLight) -> some View {
+        if light.real == .spot {
+            LightPlainRow(title: "Cone", name: "Light Cone", value: light.cone, suffix: "°",
+                          floor: SceneLight.narrowestCone, ceiling: SceneLight.widestCone, step: 2) {
+                editorState.setSceneLightCone($0)
+            }
+        }
         LightValueRow(title: "Haze", property: .lightHaze, suffix: "%",
                       floor: 0, ceiling: 100, step: 5, percent: true, offWhenNought: true)
-        LightDustRow(dust: light.dust)
+        LightPlainRow(title: "Dust", name: "Light Dust", value: light.dust * 100, suffix: "%",
+                      floor: 0, ceiling: 100, step: 5, offWhenNought: true) {
+            editorState.setSceneLightDust($0 / 100)
+        }
         HStack(spacing: 4) {
             Color.clear.frame(width: 18, height: 18)
             PanelRowLabel(text: "Colour")
@@ -96,6 +107,83 @@ struct LightInspector: View {
         }
         .frame(minHeight: 24)
         .playtestField("Light Colour")
+        rimRows(light.rim)
+        floorRows(light.floor)
+    }
+
+    /// The rim light: a switch, and its own angle, height, brightness and
+    /// colour once it is on.
+    @ViewBuilder private func rimRows(_ rim: SceneRimLight?) -> some View {
+        HStack(spacing: 4) {
+            Color.clear.frame(width: 18, height: 18)
+            PanelRowLabel(text: "Rim Light")
+            Spacer(minLength: 0)
+            Toggle("", isOn: Binding(get: { rim != nil }, set: { editorState.turnRimLight(on: $0) }))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .playtestControl("Rim Light", detail: rim != nil ? "on" : "off")
+        }
+        .frame(minHeight: 24)
+        .playtestField("Light Rim")
+        if let rim {
+            LightPlainRow(title: "Rim Angle", name: "Light Rim Angle", value: rim.angle, suffix: "°", step: 5) { v in
+                editorState.setRimLight { $0.angle = v }
+            }
+            LightPlainRow(title: "Rim Altitude", name: "Light Rim Altitude", value: rim.altitude, suffix: "°",
+                          floor: SceneLight.lowestAltitude, ceiling: 90, step: 5) { v in
+                editorState.setRimLight { $0.altitude = v }
+            }
+            LightPlainRow(title: "Rim Strength", name: "Light Rim Strength", value: rim.strength * 100, suffix: "%",
+                          floor: 0, ceiling: 100, step: 5) { v in
+                editorState.setRimLight { $0.strength = v / 100 }
+            }
+            HStack(spacing: 4) {
+                Color.clear.frame(width: 18, height: 18)
+                PanelRowLabel(text: "Rim Colour")
+                Spacer(minLength: 0)
+                ColorWellButton(hex: rim.colorHex, name: "Rim Colour", wellKey: "light-rim") { hex in
+                    editorState.setRimLight { $0.colorHex = hex.uppercased() }
+                    editorState.recordRecentColor(hex: hex)
+                }
+            }
+            .frame(minHeight: 24)
+            .playtestField("Light Rim Colour")
+        }
+    }
+
+    /// The floor: Off or a finish, and its colour once it is down.
+    @ViewBuilder private func floorRows(_ floor: SceneFloor?) -> some View {
+        let shown = floor?.finish ?? "Off"
+        HStack(spacing: 4) {
+            Color.clear.frame(width: 18, height: 18)
+            PanelRowLabel(text: "Floor")
+            Spacer(minLength: 0)
+            VideoKit.Dropdown(
+                label: "Light Floor", value: shown,
+                choices: [.item("Off", isOn: floor == nil) { editorState.setSceneFloor(gloss: nil) }]
+                    + SceneFloor.finishes.map { row in
+                        .item(row.title, isOn: floor != nil && shown == row.title) {
+                            editorState.setSceneFloor(gloss: row.gloss)
+                        }
+                    })
+                .frame(width: 112)
+        }
+        .frame(minHeight: 24)
+        .panelReadout(shown)
+        .playtestField("Light Floor")
+        if let floor {
+            HStack(spacing: 4) {
+                Color.clear.frame(width: 18, height: 18)
+                PanelRowLabel(text: "Floor Colour")
+                Spacer(minLength: 0)
+                ColorWellButton(hex: floor.colorHex, name: "Floor Colour", wellKey: "light-floor") { hex in
+                    editorState.setSceneFloorColor(hex)
+                }
+            }
+            .frame(minHeight: 24)
+            .playtestField("Light Floor Colour")
+        }
     }
 
     @ViewBuilder private func paintedRows(_ light: SceneLight) -> some View {
@@ -136,39 +224,50 @@ struct LightInspector: View {
     }
 }
 
-/// How much dust floats in a real light's air, as a percentage: the motes
-/// its beam picks out.
-private struct LightDustRow: View {
-    @Environment(EditorState.self) private var editorState
-    let dust: Double
+/// One of a real light's unkeyed numbers (its dust, the spot's cone, the
+/// rim light's values): name, value, arrows to step it.
+private struct LightPlainRow: View {
+    let title: String
+    /// The row's name for walks: "<name>" and "<name> Value".
+    let name: String
+    /// As the box shows it: degrees, or a percentage.
+    let value: Double
+    let suffix: String
+    var floor: Double?
+    var ceiling: Double?
+    let step: Double
+    /// Reads Off at nought.
+    var offWhenNought = false
+    let set: (Double) -> Void
 
     var body: some View {
-        let shown = (dust * 100).rounded()
+        let shown = value.isFinite ? value.rounded() : 0
+        let off = offWhenNought && shown <= 0
         HStack(spacing: 4) {
             Color.clear.frame(width: 18, height: 18)
             PanelNumberField(
-                showing: shown <= 0 ? .standIn("Off") : .number(SpaceRowText.text(shown)),
-                label: "Dust",
-                suffix: shown <= 0 ? nil : "%",
+                showing: off ? .standIn("Off") : .number(SpaceRowText.text(shown)),
+                label: title,
+                suffix: off ? nil : suffix,
                 width: .flexible(least: 60),
-                floor: 0,
-                ceiling: 100,
-                playtest: ("Dust", "Light"),
+                floor: floor.map { CGFloat($0) },
+                ceiling: ceiling.map { CGFloat($0) },
+                playtest: (title, "Light"),
                 stepEach: { direction, coarse in
-                    editorState.setSceneLightDust((shown + Double(direction) * (coarse ? 15 : 5)) / 100)
+                    set(shown + Double(direction) * (coarse ? step * 3 : step))
                 },
                 spell: { SpaceRowText.text(Double($0)) },
                 look: .well,
                 land: { typed in
-                    editorState.setSceneLightDust(Double(typed) / 100)
+                    set(Double(typed))
                     return nil
                 })
                 .frame(maxWidth: .infinity)
-                .panelReadout(shown <= 0 ? "Off" : SpaceRowText.text(shown))
-                .playtestField("Light Dust Value")
+                .panelReadout(off ? "Off" : SpaceRowText.text(shown))
+                .playtestField("\(name) Value")
         }
         .frame(minHeight: 24)
-        .playtestField("Light Dust")
+        .playtestField(name)
     }
 }
 
@@ -277,6 +376,40 @@ extension EditorState {
     func setSceneLightDust(_ dust: Double) {
         guard dust.isFinite else { return }
         perform { $0.setLightValue(\.dust, dust) }
+    }
+
+    /// A real spot's cone, in degrees. One undo step.
+    func setSceneLightCone(_ degrees: Double) {
+        guard degrees.isFinite, document?.light?.cone != degrees else { return }
+        perform { $0.setLightCone(degrees) }
+    }
+
+    /// The rim light switched on (mirrored from the key) or taken away. One
+    /// undo step.
+    func turnRimLight(on: Bool) {
+        guard (document?.light?.rim != nil) != on else { return }
+        perform { $0.setRimLight(on: on) }
+    }
+
+    /// One of the rim light's values changed. One undo step.
+    func setRimLight(_ change: @escaping (inout SceneRimLight) -> Void) {
+        perform { $0.setRimLight(change) }
+    }
+
+    /// The floor put down at a finish's gloss, or taken up for nil. One undo
+    /// step.
+    func setSceneFloor(gloss: Double?) {
+        guard let gloss else {
+            guard document?.light?.floor != nil else { return }
+            perform { $0.setFloor(on: false) }
+            return
+        }
+        perform { $0.setFloor { $0.gloss = gloss } }
+    }
+
+    func setSceneFloorColor(_ hex: String) {
+        perform { $0.setFloor { $0.colorHex = hex.uppercased() } }
+        recordRecentColor(hex: hex)
     }
 
     /// The scene light switched on as standard, or taken away. One undo step.

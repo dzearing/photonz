@@ -57,6 +57,20 @@ public struct AgentLightCall: Hashable, Sendable {
     public var atMS: Int?
     /// How the keys at `atMS` ease.
     public var ease: KeyEase?
+    /// A real spot's cone, degrees (`SceneLight.cone`).
+    public var cone: Double?
+    /// The rim light: true puts the standard one on, false takes it away;
+    /// any of its values given puts it on too (`SceneLight.rim`).
+    public var rim: Bool?
+    public var rimAngle: Double?
+    public var rimAltitude: Double?
+    public var rimStrength: Double?
+    public var rimColorHex: String?
+    /// The floor: true puts it down, false takes it up; a gloss or colour
+    /// given puts it down too (`SceneLight.floor`).
+    public var floor: Bool?
+    public var floorGloss: Double?
+    public var floorColorHex: String?
 
     public init(on: Bool? = nil, atMS: Int? = nil, angle: Double? = nil, altitude: Double? = nil,
                 softness: Double? = nil, strength: Double? = nil, shadowColorHex: String? = nil,
@@ -86,6 +100,14 @@ public struct AgentLightCall: Hashable, Sendable {
         angle != nil || altitude != nil || softness != nil || strength != nil || shadowColorHex != nil
             || window != nil || shimmer != nil || bounce != nil || haze != nil
             || shafts != nil || shaftLength != nil || shaftColorHex != nil || kind != nil || dust != nil
+            || dressesTheSet || rim == false || floor == false
+    }
+
+    /// Whether the call lights the set beyond the key: a cone, a rim or a
+    /// floor put on or changed. Each needs a real light.
+    var dressesTheSet: Bool {
+        cone != nil || rim == true || rimAngle != nil || rimAltitude != nil || rimStrength != nil
+            || rimColorHex != nil || floor == true || floorGloss != nil || floorColorHex != nil
     }
 
     /// set_light's words for the four numbers, in the panel's order.
@@ -118,6 +140,34 @@ extension PhotonzDocument {
         if let dust = call.dust {
             guard dust.isFinite else { return .failure(AgentToolError("set_light: every value is a number.")) }
             doc.setLightValue(\.dust, dust)
+        }
+        if call.rim == false { doc.setRimLight(on: false) }
+        if call.floor == false { doc.setFloor(on: false) }
+        if call.dressesTheSet {
+            guard doc.light?.real != nil else {
+                return .failure(AgentToolError("set_light: cone, rim and floor light a real light's set; give kind spot, bulb, sun or window as well."))
+            }
+            let numbers = [call.cone, call.rimAngle, call.rimAltitude, call.rimStrength, call.floorGloss]
+            guard numbers.allSatisfy({ $0?.isFinite ?? true }) else {
+                return .failure(AgentToolError("set_light: every value is a number."))
+            }
+            if let cone = call.cone { doc.setLightCone(cone) }
+            if call.rim == true { doc.setRimLight(on: true) }
+            if call.rimAngle != nil || call.rimAltitude != nil || call.rimStrength != nil || call.rimColorHex != nil {
+                doc.setRimLight { rim in
+                    if let v = call.rimAngle { rim.angle = v }
+                    if let v = call.rimAltitude { rim.altitude = v }
+                    if let v = call.rimStrength { rim.strength = v }
+                    if let v = call.rimColorHex { rim.colorHex = v.uppercased() }
+                }
+            }
+            if call.floor == true { doc.setFloor(on: true) }
+            if call.floorGloss != nil || call.floorColorHex != nil {
+                doc.setFloor { floor in
+                    if let v = call.floorGloss { floor.gloss = v }
+                    if let v = call.floorColorHex { floor.colorHex = v.uppercased() }
+                }
+            }
         }
         if let at = call.atMS {
             guard doc.hasKeyClock else {
@@ -184,6 +234,15 @@ extension AgentTools {
                 "shafts": ["type": "number", "minimum": 0, "maximum": 1, "description": "Light shafts (god rays), 0 to 1: rays streaming from where the light stands (its angle; further off the lower its altitude) across the frame, cut by every piece in front of it, so each piece leaves a darker gap in the rays behind it. Layers that fill the whole frame are the set and do not block. 0.6 reads; key angle to sweep the rays across the pieces."],
                 "shaftLength": ["type": "number", "minimum": 0, "maximum": 1, "description": "How far the shafts reach from the light, 0 to 1. 0.7 as standard."],
                 "shaftColor": ["type": "string", "description": "The colour of the light in the shafts, #RRGGBB. A warm white (#FFF1D6) as standard; a pale blue reads as cold morning light."],
+                "cone": ["type": "number", "minimum": 3, "maximum": 120, "description": "A real spot's cone, in degrees edge to edge: 5 to 10 is a blade of light, 34 as standard, 60 and up washes the set. Needs kind spot."],
+                "rim": ["type": "boolean", "description": "A second light (a rim light) for a real light's set: true puts one on, raking in from the side opposite the key so every layer throws a second shadow and catches a second edge of light; false takes it away. Any rim value given puts it on too."],
+                "rimAngle": ["type": "number", "description": "Where the rim light comes from around the picture, in degrees, as angle: mirrored from the key as standard."],
+                "rimAltitude": ["type": "number", "minimum": 10, "maximum": 90, "description": "How high the rim light stands, in degrees: low rakes across the layers' edges (25 as standard), 90 is a top light."],
+                "rimStrength": ["type": "number", "minimum": 0, "maximum": 1, "description": "How bright the rim light is, 0 to 1. 0.6 as standard."],
+                "rimColor": ["type": "string", "description": "The rim light's colour, #RRGGBB: a cool blue (#D6E4FF, standard) against a warm key reads as two real lights."],
+                "floor": ["type": "string", "enum": .array((["off"] + SceneFloor.finishes.map { $0.title.lowercased() }).map { .string($0) }), "description": "A floor for a real light's set, at the foot of the lowest layer so the layers stand on it: matte, satin, glossy or mirror; off takes it away. Glossy and mirror reflect every layer standing on it, like black glass under a product shot."],
+                "floorGloss": ["type": "number", "minimum": 0, "maximum": 1, "description": "How glossy the floor is, 0 matte to 1 a mirror. Puts a floor down."],
+                "floorColor": ["type": "string", "description": "The floor's colour, #RRGGBB. Near black (#121214) as standard: the darker it is, the more its reflections read."],
             ])),
     ]
 
@@ -219,12 +278,36 @@ extension AgentTools {
             guard case .hex(let hex)? = AgentInk(said) else { return fail("shadowColor is \(said); give a colour as #RRGGBB.") }
             call.shadowColorHex = hex.uppercased()
         }
+        call.cone = args["cone"]?.doubleValue
+        call.rim = args["rim"]?.boolValue
+        call.rimAngle = args["rimAngle"]?.doubleValue
+        call.rimAltitude = args["rimAltitude"]?.doubleValue
+        call.rimStrength = args["rimStrength"]?.doubleValue
+        call.floorGloss = args["floorGloss"]?.doubleValue
+        if let said = args["floor"] {
+            if let on = said.boolValue {
+                call.floor = on
+            } else if said.stringValue?.lowercased() == "off" {
+                call.floor = false
+            } else if let word = said.stringValue,
+                      let finish = SceneFloor.finishes.first(where: { $0.title.lowercased() == word.lowercased() }) {
+                call.floor = true
+                call.floorGloss = call.floorGloss ?? finish.gloss
+            } else {
+                return fail("floor is matte, satin, glossy or mirror, or off.")
+            }
+        }
+        for (name, key) in [("rimColor", \AgentLightCall.rimColorHex), ("floorColor", \AgentLightCall.floorColorHex)] {
+            guard let said = args[name]?.stringValue else { continue }
+            guard case .hex(let hex)? = AgentInk(said) else { return fail("\(name) is \(said); give a colour as #RRGGBB.") }
+            call[keyPath: key] = hex.uppercased()
+        }
         if let said = args["shaftColor"]?.stringValue {
             guard case .hex(let hex)? = AgentInk(said) else { return fail("shaftColor is \(said); give a colour as #RRGGBB.") }
             call.shaftColorHex = hex.uppercased()
         }
         guard call.on != nil || call.changesAValue || call.ease != nil else {
-            return fail("say on, kind, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, dust, shafts, shaftLength or shaftColor.")
+            return fail("say on, kind, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, dust, shafts, shaftLength, shaftColor, cone, rim or floor.")
         }
         return .success(.setLight(document: document, call: call))
     }
@@ -257,6 +340,25 @@ extension AgentDocumentRead {
         /// painted Global Light.
         public var kind: String?
         public var dust: Double?
+        /// A real spot's cone, degrees; nil for any other light.
+        public var cone: Double?
+        /// The rim light, in set_light's words; nil where there is none.
+        public var rim: RimRead?
+        /// The floor, its finish by name and its gloss; nil where there is none.
+        public var floor: FloorRead?
+    }
+
+    public struct RimRead: Codable, Hashable, Sendable {
+        public var angle: Double
+        public var altitude: Double
+        public var strength: Double
+        public var color: String
+    }
+
+    public struct FloorRead: Codable, Hashable, Sendable {
+        public var finish: String
+        public var gloss: Double
+        public var color: String
     }
 
     public static func light(of document: PhotonzDocument, atMS ms: Int = 0) -> LightRead? {
@@ -288,6 +390,11 @@ extension AgentDocumentRead {
                          shaftColor: throwsShafts ? light.shaftColorHex.uppercased() : nil,
                          keyed: keyed.isEmpty ? nil : keyed,
                          kind: light.real.map { AgentLightKind($0).rawValue },
-                         dust: light.real != nil ? tidy(light.dust) : nil)
+                         dust: light.real != nil ? tidy(light.dust) : nil,
+                         cone: light.real == .spot ? tidy(light.cone) : nil,
+                         rim: light.rim.map { RimRead(angle: tidy($0.angle), altitude: tidy($0.altitude),
+                                                      strength: ($0.strength * 100).rounded() / 100, color: $0.colorHex.uppercased()) },
+                         floor: light.floor.map { FloorRead(finish: $0.finish.lowercased(), gloss: ($0.gloss * 100).rounded() / 100,
+                                                            color: $0.colorHex.uppercased()) })
     }
 }

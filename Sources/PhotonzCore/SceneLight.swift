@@ -84,6 +84,22 @@ public struct SceneLight: Hashable, Codable, Sendable {
     public var dust: Double = SceneLight.standardDust
     public static let standardDust: Double = 0.25
 
+    // MARK: The set lit like a product film
+
+    /// A real spot's cone, in degrees from one edge to the other: narrow it
+    /// for a blade of light, widen it to wash the set.
+    public var cone: Double = SceneLight.standardCone
+    public static let standardCone: Double = 34
+    public static let narrowestCone: Double = 3
+    public static let widestCone: Double = 120
+    /// A second real light beside the key: a rim light raking in from its
+    /// own side, so every piece throws a second shadow and catches a second
+    /// edge of light. Nil is the key alone.
+    public var rim: SceneRimLight?
+    /// A floor the pieces of a real light's set stand on, glossy enough to
+    /// mirror them or matte. Nil is the wall alone.
+    public var floor: SceneFloor?
+
     /// The moment, on the document's clock, this light is drawn at: what
     /// makes the shimmer and haze drift. Set by `shown(atMS:cycleMS:)` only
     /// while some ambience is on, so a light without any never learns the
@@ -238,6 +254,9 @@ public struct SceneLight: Hashable, Codable, Sendable {
         light.shafts = share(shafts)
         light.shaftLength = shaftLength.isFinite ? min(max(shaftLength, 0), 1) : Self.standardShaftLength
         light.dust = dust.isFinite ? min(max(dust, 0), 1) : Self.standardDust
+        light.cone = cone.isFinite ? min(max(cone, Self.narrowestCone), Self.widestCone) : Self.standardCone
+        light.rim = rim?.bounded
+        light.floor = floor?.bounded
         return light
     }
 
@@ -288,7 +307,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case angle, altitude, softness, strength, shadowColorHex, motions, window, shimmer, bounce, haze
-        case shafts, shaftLength, shaftColorHex, real, dust
+        case shafts, shaftLength, shaftColorHex, real, dust, cone, rim, floor
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -310,6 +329,9 @@ public struct SceneLight: Hashable, Codable, Sendable {
         if shaftColorHex != Self.standardShaftColor { try c.encode(shaftColorHex, forKey: .shaftColorHex) }
         if let real { try c.encode(real, forKey: .real) }
         if dust != Self.standardDust { try c.encode(dust, forKey: .dust) }
+        if cone != Self.standardCone { try c.encode(cone, forKey: .cone) }
+        if let rim { try c.encode(rim, forKey: .rim) }
+        if let floor { try c.encode(floor, forKey: .floor) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -332,6 +354,131 @@ public struct SceneLight: Hashable, Codable, Sendable {
         // file that will not open.
         real = (try? c.decodeIfPresent(LitLight.Kind.self, forKey: .real)) ?? nil
         dust = try c.decodeIfPresent(Double.self, forKey: .dust) ?? Self.standardDust
+        cone = try c.decodeIfPresent(Double.self, forKey: .cone) ?? Self.standardCone
+        rim = try c.decodeIfPresent(SceneRimLight.self, forKey: .rim)
+        floor = try c.decodeIfPresent(SceneFloor.self, forKey: .floor)
+    }
+}
+
+// MARK: - The rim light and the floor
+
+/// The second light of a real light's set: a light from its own side, as
+/// bright as Strength says and tinted its own colour, raking across the
+/// pieces so each throws a second shadow and catches a second edge.
+public struct SceneRimLight: Hashable, Codable, Sendable {
+    /// Where it comes from around the picture, degrees counter-clockwise
+    /// from the right, as the key's Angle.
+    public var angle: Double
+    /// How high it stands over the picture, degrees: low rakes.
+    public var altitude: Double
+    /// How bright, 0 to 1.
+    public var strength: Double
+    /// Its colour, #RRGGBB: a cool rim against a warm key reads as two lights.
+    public var colorHex: String
+
+    public static let standard = SceneRimLight()
+
+    public init(angle: Double = 60, altitude: Double = 25, strength: Double = 0.6, colorHex: String = "#D6E4FF") {
+        self.angle = angle
+        self.altitude = altitude
+        self.strength = strength
+        self.colorHex = colorHex
+    }
+
+    public var bounded: SceneRimLight {
+        var rim = self
+        let turned = angle.isFinite ? angle.truncatingRemainder(dividingBy: 360) : Self.standard.angle
+        rim.angle = turned < 0 ? turned + 360 : turned
+        rim.altitude = altitude.isFinite ? min(max(altitude, SceneLight.lowestAltitude), 90) : Self.standard.altitude
+        rim.strength = strength.isFinite ? min(max(strength, 0), 1) : Self.standard.strength
+        return rim
+    }
+}
+
+/// The floor a real light's set stands on: from the wall out toward the
+/// eye, at the foot of the lowest piece. Gloss 1 is black glass that
+/// mirrors the pieces, 0 a matte floor that only takes their shadows.
+public struct SceneFloor: Hashable, Codable, Sendable {
+    /// How glossy, 0 (matte) to 1 (a mirror).
+    public var gloss: Double
+    /// Its colour, #RRGGBB.
+    public var colorHex: String
+
+    public static let standard = SceneFloor()
+
+    public init(gloss: Double = 0.85, colorHex: String = "#121214") {
+        self.gloss = gloss
+        self.colorHex = colorHex
+    }
+
+    public var bounded: SceneFloor {
+        var floor = self
+        floor.gloss = gloss.isFinite ? min(max(gloss, 0), 1) : Self.standard.gloss
+        return floor
+    }
+
+    /// The finishes the Light section's Floor menu offers, by name.
+    public static let finishes: [(title: String, gloss: Double)] = [
+        ("Matte", 0), ("Satin", 0.5), ("Glossy", 0.85), ("Mirror", 1),
+    ]
+
+    /// The finish nearest this floor's gloss, by name.
+    public var finish: String {
+        Self.finishes.min { abs($0.gloss - gloss) < abs($1.gloss - gloss) }?.title ?? "Glossy"
+    }
+}
+
+extension PhotonzDocument {
+    /// A real spot's cone, in degrees, held to its range.
+    public mutating func setLightCone(_ degrees: Double) {
+        guard degrees.isFinite else { return }
+        var light = self.light ?? .standard
+        light.cone = degrees
+        self.light = light.bounded
+    }
+
+    /// The rim light switched on, mirrored across the picture from the key
+    /// so it rakes in from the other side, or taken away.
+    public mutating func setRimLight(on: Bool) {
+        var light = self.light ?? .standard
+        if on {
+            guard light.rim == nil else { return }
+            var rim = SceneRimLight.standard
+            rim.angle = 180 - light.bounded.angle
+            light.rim = rim.bounded
+        } else {
+            light.rim = nil
+        }
+        self.light = light
+    }
+
+    /// One of the rim light's values changed, switching it on first.
+    public mutating func setRimLight(_ change: (inout SceneRimLight) -> Void) {
+        if light?.rim == nil { setRimLight(on: true) }
+        guard var light, var rim = light.rim else { return }
+        change(&rim)
+        light.rim = rim.bounded
+        self.light = light
+    }
+
+    /// The floor put down (at the standard gloss) or taken up.
+    public mutating func setFloor(on: Bool) {
+        var light = self.light ?? .standard
+        if on {
+            if light.floor == nil { light.floor = .standard }
+        } else {
+            light.floor = nil
+        }
+        self.light = light
+    }
+
+    /// One of the floor's values changed, putting it down first.
+    public mutating func setFloor(_ change: (inout SceneFloor) -> Void) {
+        if light?.floor == nil { setFloor(on: true) }
+        guard var light, var floor = light.floor else { return }
+        change(&floor)
+        light.floor = floor.bounded
+        self.light = light
     }
 }
 
