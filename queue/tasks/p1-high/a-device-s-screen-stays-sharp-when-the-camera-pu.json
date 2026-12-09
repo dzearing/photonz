@@ -1,0 +1,32 @@
+{
+  "id": "a-device-s-screen-stays-sharp-when-the-camera-pu",
+  "title": "A device's screen stays sharp when the camera pushes in on it, lit or unlit",
+  "goal": "When a video's camera moves close to a laptop or phone that Photonz draws around a recording or screenshot, the screen should get sharper and more detailed, the way a real close-up does. Today it turns soft and smeary, and under a real light it turns to mush, so every close shot of the app in a product reel looks out of focus.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 28,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T09:02:52.955Z",
+  "updated": "2026-12-09T09:03:09.200Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by sizzle-reels-that-compete-with-commercial-vfx-or claim 4 (reel 2 pass 4, 2026-12-09): both blind judges' first note on passes 3 and 4 was the app on the laptop reading soft and smeary. Reproduced with no focus blur and no camera motion: Scripts/device-screen-close-up.mjs /tmp/x prints\n  wide-unlit   {lo 96, hi 242, contrast 0.432}\n  close-unlit  {lo 120, hi 233, contrast 0.32}\n  close-lit    {lo 158, hi 168, contrast 0.031}\nThe card is 3456x2234 with 16 px stripe pairs, so at depth 760 a pair is about 7.5 px on the 1920 frame and a sharp screen would resolve it near full contrast. The close-unlit crop shows a beat pattern (moire), which reads as the screen rasterised at about its wide-shot size (about 770 px across) and then enlarged; the lit path is lower resolution still. Picture: queue/audits/2026-12-09-device-screen-close-up-stripes.png (wide, close unlit, close lit). Sibling: a-device-s-screen-under-a-real-light-glows-like (the lit screen's blacks lift; same lit device path, the close-lit grey of 158-168 is partly that). The screen texture likely needs rendering at the size the camera sees it (depth magnification), for set_device and for the real-light set.",
+  "acceptance": [
+    "node Scripts/device-screen-close-up.mjs reads stripe contrast at least 0.7 at the close framing (depth 760) unlit; today 0.32, below the wide framing's 0.43, with moire.",
+    "The same measure reads at least 0.6 at the close framing under a real spot at a graze; today 0.031.",
+    "The close framing never reads lower than the wide one, lit or unlit.",
+    "A frame of a Photonz capture on the laptop at depth 760 shows the tool bar's icons and the timeline's clip names crisp, before and after pictures in the audit, and the 12 MP 10-layer re-render budget still holds (perf note in the commit)."
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T09:02:52.957Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-09T09:03:09.199Z",
+      "note": "seq 258.75 -> 28"
+    }
+  ]
+}

@@ -5,14 +5,17 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T08:19:27.840Z",
+  "updated": "2026-12-09T09:17:13.156Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
-    "depth-of-field-and-motion-blur-on-a-scene-lit-by"
+    "depth-of-field-and-motion-blur-on-a-scene-lit-by",
+    "a-device-s-screen-stays-sharp-when-the-camera-pu",
+    "a-device-s-screen-under-a-real-light-glows-like",
+    "a-lit-set-in-a-document-gets-a-key-and-a-rim-lig"
   ],
   "blockedBy": [],
   "notes": "User, 2026-12-07: 'ok with all of the 3d controls and lighting, i'd like it encorporated into sizzle real examples that aren't just based on prior video art, but actually COMPETE with the vfx of commercial grade productions'.\n\nHow this fits with other tasks. It depends on real-light-a-scene-rendered-by-modelled-light-wi (the physically lit renderer: volumes, spot and omni lights, reflections), which is still pending. Until that lands, work on the treatments, the floor scoring and the judge only, and do not render final reels on the 2.5D screen-space look the user has already called fake (USER NOTE 2026-12-06 on light-shafts-and-lens-effects-drawn-per-pixel-go). Reuses what is shipped: 3D models and extrusion (3d-models-as-layers-a-real-object-in-the-scene-l, done), camera moves (a-camera-for-the-whole-edit-drift-push-in-whip-p, done), Compose Shot and Rebuild as Pieces (re-mocking-the-app-for-an-ad-hero-compositions-t, done), and music stems and mastering. Separate from the-photonz-reel-the-app-builds-itself-out-of-fl, which follows the user's own storyboard. Do not merge them. One of these reels may be for Photonz, but it must be a different idea from that one. The reel skill (a-sizzle-reel-skill-how-an-agent-plans-paces-and) should learn from what these reels needed.\n\n'Not based on prior video art': earlier reels and the reel-lab ads leaned on reference spots for their structure. Here the reference films are only for the judge, never a template. Brand material stays in queue/reels/private/ or ~/Movies/Photonz Sizzle Masters, never committed. No em dashes in any on-screen copy.",
@@ -174,8 +177,44 @@
     {
       "t": "2026-12-09T08:19:27.839Z",
       "note": "Reel 2 of 3-5 shot and judged: The room follows the screen (Photonz), the actual app on a laptop under a grazing real spot, 3 overall in both passes against films at 8 (audit queue/audits/2026-12-09-room-follows-the-screen-reel.json). Ship bar not met. Filed a-device-s-screen-under-a-real-light-glows-like (p1). Next: real recordings on the laptop and beat-cut shots, then Lamplighter once the key/rim/floor task lands."
+    },
+    {
+      "t": "2026-12-09T08:30:46.449Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T09:17:12.557Z",
+      "note": "Claim 4: reel 2 passes 3 and 4 (The room follows the screen) on the judge's pass 2 notes: nine shots cut on bar lines of a 120 bpm take (BAR(n) = 1.95 + 2(n-1)), a push until the screen fills the frame, a timeline close-up, the editor really playing a lit scene on the laptop (queue/audits/2026-12-09-real-light-plays-after.mp4, the only app-in-use footage on this Mac). Chose another climb of reel 2 over a third reel because both judges asked for app-in-use shots cut on a beat, which needs no new tool, so it tests whether craft or tooling holds the score down."
+    },
+    {
+      "t": "2026-12-09T09:17:12.641Z",
+      "note": "Adversarial review before shooting: a product-film editor expects many short framings that each look different and a screen that reads crisp in close-up. Photonz can cut on the beat and push in, but has no way to record the app in use (an-agent-can-record-the-most-credible-moments-of, open) and, it turned out, draws a device's screen soft when the camera pushes in."
+    },
+    {
+      "t": "2026-12-09T09:17:12.725Z",
+      "note": "Blind judge (Scripts/sizzle-judge.sh, private queue/reels/private/sizzle-vfx-reel-2/judge-3..6): pass 3 5/4/5/4/5/4/4 and 6/4/5/4/4/4/4; pass 4 6/4/5/4/5/4/4 and 5/4/5/4/4/4/4 (lighting/materials/camera/pacing/type/polish/overall). Pixel 11 8/9/8/8/7/8/8, Copilot+ PCs 8/8/8/7-8/8/7-8/8. Up from 3 to 4 overall; ship bar (within 1 on every axis) not met. Pass 4 judge: 'make the on-screen UI sharp and readable ... every UI shot is soft and murky gray'."
+    },
+    {
+      "t": "2026-12-09T09:17:12.810Z",
+      "note": "Measured: originality 0.644 max against every other reel and film (bar 0.70) PASS, 0.79 against its own pass 2 as a re-shoot should; craft pass 3 hold 0.5 s jump 4 LU, pass 4 hold 0.5 s jump 5.6 LU, both PASS (pass 2 failed both). VFX not re-measured on pass 4 (same effects as pass 2's measured set, shorter shots); gleam travel and a floor reflection still missing."
+    },
+    {
+      "t": "2026-12-09T09:17:12.897Z",
+      "note": "Gap found, reproduced and filed: a device's screen softens as the camera pushes in and turns to mush under a real light. Scripts/device-screen-close-up.mjs (stripe card on the laptop): contrast 0.43 wide, 0.32 at depth 760, 0.031 at depth 760 under a grazing spot; moire shows it is drawn small then enlarged. Filed a-device-s-screen-stays-sharp-when-the-camera-pu (p1)."
+    },
+    {
+      "t": "2026-12-09T09:17:12.981Z",
+      "note": "Sequencing: this task cannot climb past 4 on the current device and light tools, so its deps now include a-device-s-screen-stays-sharp-when-the-camera-pu, a-device-s-screen-under-a-real-light-glows-like and a-lit-set-in-a-document-gets-a-key-and-a-rim-lig, sequenced 28, 28.5 and 29 (ahead of this task's 30, since the user asked for it). The next claim shoots with a crisp screen, a key, a rim and a floor, or goes full frame on the app."
+    },
+    {
+      "t": "2026-12-09T09:17:13.066Z",
+      "note": "Learned and taught to the skill (recipes/reels.md, net -5 bytes to keep under the 80 KB budget): a device close-up goes soft, so show the app full frame where it must be read; key camera blur on each cut too, or it blends across. left rough, not filed: a close pan at depth 700+ smears with the shutter over about 100 px/s (a person would choose a slower pan; not a defect); ffmpeg's cut finder sees 3 of 8 cuts because the laptop framings look alike."
+    },
+    {
+      "t": "2026-12-09T09:17:13.155Z",
+      "note": "Tests: first full Scripts/test.sh failed the skill budget (80413 > 80000, my addition, trimmed) and crispTileWhileZoomedInMeetsBudget (known flake folded into the-crisp-tile-speed-budgets-hold-on-a-full-test; no renderer change here). Both green alone; full Scripts/test.sh green on the rerun (exit 0). Audit queue/audits/2026-12-09-room-follows-the-screen-pass4.json; reel on the Reels page (pass 4)."
     }
   ],
-  "started": "2026-12-09T07:26:11.313Z",
+  "started": "2026-12-09T08:30:46.448Z",
   "walks": []
 }

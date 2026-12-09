@@ -281,7 +281,7 @@ Each technique below works on any footage:
    `depth` 0, then `seconds` 4 `depth` 300 with `curve` `Ease out`, and `roll`,
    `tip`, `swing` and `perspective` for the angle; `reset` puts the camera back.
    A key's `curve` is the move into it: a cut is the next shot's first key
-   with `curve` `Hold`, to a framing that looks different.
+   with `curve` `Hold` (key `blur` there too), to a framing that looks different.
    It pushes in on everything at once, and layers turned in 3D (`set_layer`
    `swing`, `tip`, `depth`) part around it. Pieces pulled apart in depth read as a real
    set once they are lit: `set_light` `on` true (or an `angle`, `altitude`,
@@ -341,9 +341,8 @@ Each technique below works on any footage:
    `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light or dark. Photonz draws the device; the
    clip keeps playing on its screen, fitted without stretching (`fit` auto,
-   fill or fit), under a faint glass sheen with a soft floor shadow. It lands
-   three quarter, looking a little down. Under a real light, light it at a
-   graze (`altitude` 10 to 18): a light facing its screen greys its blacks. Key a slow turn with `set_keys` on
+   fill or fit), under a faint glass sheen. It lands three quarter. Under a real light, light it at a
+   graze (`altitude` 10 to 18). Close up its screen goes soft: show the app full frame to be read. Key a slow turn with `set_keys` on
    `rotationY` (and `rotationX`, negative looks down on it) over three or four
    seconds, curve Ease out back for a turn that settles like a spring.
    `remove` true takes it out again.

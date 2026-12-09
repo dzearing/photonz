@@ -1,0 +1,46 @@
+{
+  "feature": "Commercial-VFX reels: The room follows the screen, passes 3 and 4 (beat-cut shots, the editor playing on the laptop)",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "The second reel rebuilt on the blind judge's notes: nine shots cut on the music's bar lines instead of five long drifts, a push until the screen fills the frame, a close-up across the timeline, and the editor really playing a lit scene on the laptop. It climbed from 3 to 4 out of 10 against films at 8, and the judges' first note now points at something the app does: a device's screen turns soft when the camera pushes in. That is filed as its own task with a measure.",
+  "setup": "Watch the reel on the Reels page (The room follows the screen, pass 4). Built through the agent tools on the probe by Scripts/room-follows-the-screen-reel.mjs, release Next, no switch changed, exported at 720p (about 10 minutes). Blind judge: Scripts/sizzle-judge.sh, two passes per climb, beside Pixel 11 and Copilot+ PCs (private, this Mac only, queue/reels/private/sizzle-vfx-reel-2/judge-3 to judge-6).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play The room follows the screen, pass 4.", "shot": "2026-12-09-room-follows-the-screen-pass4-sheet.png" },
+    { "do": "Watch 0 to 7 s: the lid's corner in the beam, then a cut on the bar to the screen filling the frame." },
+    { "do": "Watch 7 to 10 s: the laptop wide, the editor on it playing a scene lit by real light." },
+    { "do": "Watch 15 to 18 s: the slow pan across the timeline close-up, and notice how soft the screen is." },
+    { "do": "Look at the striped test card on the laptop: wide, pushed in 2x, and pushed in under a real light. The stripes should get bolder as the camera comes in; they fade instead.", "shot": "2026-12-09-device-screen-close-up-stripes.png" }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass3": { "judge-3": "5/4/5/4/5/4/4", "judge-4": "6/4/5/4/4/4/4", "pass 2 beside it": "5/4/4/3/5/3/3 and 6/4/4/3/4/3/3", "Pixel 11": "8/9/8/8/7/8/8 and 8/9/8/8/7/9/8", "Copilot+ PCs": "8/8/8/7/8/7/8 and 8/8/8/7/8/8/8" },
+    "pass4": { "judge-5": "6/4/5/4/5/4/4", "judge-6": "5/4/5/4/4/4/4", "pass 3 beside it": "6/4/5/3/4/3/3 and 5/4/5/4/4/3/4", "Pixel 11": "8/9/8/8/7/8/8 twice", "Copilot+ PCs": "8/8/8/7/8/8/8 and 8/8/8/8/8/8/8" },
+    "pass4Changes": "Haze 0.1 to 0.05 and dust halved, bloom and halation 8 to 4, depth of field 2.0 to 1.2 on wide shots and 0.25 to 0.4 on close ones (held to each shot's last frame), the timeline pan slowed so the shutter stops smearing it, In every frame. moved clear of the top edge and the laptop, and the wordmark's light no longer comes up from a graze (its doubled shadow at the reveal).",
+    "judgeSaid": [
+      "Pass 3: 'Lift the exposure and pull focus onto the app UI so the product is actually readable.'",
+      "Pass 4: 'Make the on-screen UI sharp and readable, and cut the repeated laptop shots. Every UI shot is soft and murky gray, and the same hero framing loops.'"
+    ],
+    "gap": "4 overall against 8. Under on every axis by 2 to 5: materials (4 against 8 to 9) is the widest, then polish and pacing. The ship bar is within 1 point on every axis."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs, bar 0.70: pass 4 against Measured in light 0.644, photonz-reel-3/4/7 0.56 to 0.57, the four commercial films 0.43 or less. Passes. Against its own pass 2 it reads 0.79, as a re-shoot of one treatment should (queue/reels/private/sizzle-vfx-reel-2/likeness-pass4.json).",
+    "craft": "Scripts/reel-craft.mjs. Pass 3: longest still hold 0.5 s, largest loudness rise 4 LU. Pass 4: hold 0.5 s, rise 5.6 LU at 16.4 s. Both pass (bars 1.5 s and 6 LU); pass 2 had failed both.",
+    "vfx": "Not re-measured on pass 4: it carries the same effects pass 2 measured (beam 4.9x, whip smear 3.2x, focus pull, moving wordmark shadow; queue/reels/private/sizzle-vfx-reel-2/vfx-pass2.json), on shorter shots. Travelling gleam and a reflection on a floor are still missing.",
+    "screenSharpness": "Scripts/device-screen-close-up.mjs: stripe contrast 0.43 wide, 0.32 pushed in 2x, 0.031 pushed in under a real spot. A sharp screen would read higher close than wide."
+  },
+  "evaluate": [
+    "Do nine shorter shots on the bar read better to you than pass 2's five long drifts?",
+    "Is the laptop still the right hero, or should the close shots show the app full frame with the laptop only for the wide ones?",
+    "Would you rather the next pass wait for the sharp device screen, or go full frame on the app now and keep climbing?"
+  ],
+  "rough": [
+    "Not shipped: 4 overall against 8 after two more passes. The task stays open.",
+    "A device's screen softens as the camera pushes in and turns to mush under a real light, measured above. Filed as a-device-s-screen-stays-sharp-when-the-camera-pu (p1, sequenced ahead of this task).",
+    "Screens grey under a real light that faces them: a-device-s-screen-under-a-real-light-glows-like (p1), unchanged; the reel still grazes the light.",
+    "One light, no floor, no rim: a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (p1), unchanged.",
+    "ffmpeg's cut finder sees only 3 of the 8 cuts, because the laptop framings still look alike to it; the judges read it as one framing looping. Two of the nine shots show the same screen.",
+    "The one recording of the editor in use is 850 px wide and 6 s long; real takes of the app need an-agent-can-record-the-most-credible-moments-of (p1, open).",
+    "No mock covers this surface."
+  ]
+}

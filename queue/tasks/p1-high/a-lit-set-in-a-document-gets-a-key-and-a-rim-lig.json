@@ -4,12 +4,12 @@
   "goal": "Commercial product films light a hero with two or three lights and stand it on a floor that mirrors it; a document in Photonz can hold one real light, has only a wall, and its spot has one fixed cone, so reels made in it look like one lamp on one wall. Let a person and an agent add a second light, stand the set on a reflective floor, and set how narrow a spot is.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 255,
+  "seq": 29,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T03:06:26.610Z",
-  "updated": "2026-12-09T03:06:26.613Z",
+  "updated": "2026-12-09T09:03:09.368Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From the first commercial-VFX reel, Measured in light (task sizzle-reels-that-compete-with-commercial-vfx-or, Scripts/measured-in-light-reel.mjs). Blind judge pass 1: lighting 6, materials 4 against films at 8-9 lighting and 8-9 materials. The treatment queue/reels/treatments/photonz-measured-in-light.md wanted a 5 degree blade, a black glass floor that reflects the marks, and a soft top light fading up for the reveal; none is reachable: SceneLight is one light (LitStage.scene builds lights from document.light alone), LitStage has a wall box and no floor solid, and set_light has no cone argument. The renderer itself already traces a glossy floor (real-light bar (f), 25-300x a matte one) and several lights in LightTransport test scenes (LitScene.lights is an array), so this is mostly the document model, the panel and the tool. Lamplighter (Ghoztty) needs the same: a moving lantern plus a cold moon light and a wet floor.",
@@ -23,6 +23,10 @@
     {
       "t": "2026-12-09T03:06:26.612Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-09T09:03:09.367Z",
+      "note": "seq 255 -> 29"
     }
   ],
   "walks": []
