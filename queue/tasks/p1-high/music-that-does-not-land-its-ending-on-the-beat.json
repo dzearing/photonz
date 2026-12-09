@@ -1,0 +1,36 @@
+{
+  "id": "music-that-does-not-land-its-ending-on-the-beat",
+  "title": "Music that does not land its ending on the beat fades down instead of stopping and ringing out",
+  "goal": "When a piece of music's own final hit does not fall right on the end of the edit, the default ending is a smooth fade down of the music as it plays, the way an editor fades a cue under picture. The stop-and-ring-out ending stays only for music whose final hit really lands on the end.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T02:04:11.150Z",
+  "updated": "2026-12-09T02:04:11.302Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-08: \"I think a better default for music that doesn't quite end on the beat is to just fade down the music rather than stop it and reverb out\". Follows the shipped task music-endings-hold-their-chord-in-tune-instead-o (23f0e1a08, in v0.29.0), which picks STOP, PLAY or HOLD with a 2 s convolution room for every planned ending. THIS task wins wherever the music's hit does not land on the end; that task's endings stay for cues that land.\n\nWhere endings are made (read, not traced end to end):\n- Scripts/music-model/compose.py around 755 to 780: up to two retries told by how far the ending missed (endsWithinBeat), then compose.stretched (up to 2 percent slower). A take that still misses keeps its ring today; that is path (a).\n- Scripts/music-model/shape.py ring_out and _finish (around 700 to 760 before 23f0e1a08; moved since): the arranged ending section rings out from the final downbeat.\n- Sources/PhotonzCore/MusicTakeFit.swift and MusicPresetFit.swift: re-cuts a take or preset to another length on its bars and 'ends on its own final hit ringing out at the edit's end', with fadeOut only 'over the last seconds of the ring, at most a beat, only when the ring is longer than the room left for it' (MusicPresetFit.swift:44). Path (b).\n- Path (c), a clip trimmed or cut short by the edit's end on the timeline: not checked; find whether any fade is applied today.\n\nNOT confirmed which path the user heard. Do not guess: reproduce each and fix the ones that stop and ring. Presets bake their endings into m4a files (see music-presets-that-build-a-library-of-scored-tra); a preset fitted to a length that misses must fade too.\n\nTrap: do not fade a cue that lands; the user likes the reverb there (\"the reverb is usually nice\", same day).",
+  "acceptance": [
+    "Reproduce first, and say in the audit which paths end a cue today with a stop and a ring out when the music's hit does not land on the edit's end: (a) a Make Music take whose final hit misses the edit's end by more than a beat after its retries and stretch, (b) a take or a preset re-cut to another length on its bars, (c) a music clip a person trims or that the edit's end cuts short on the timeline. Measure each with real takes.",
+    "Rule, measured on the audio: when the last struck downbeat of the music sits within a quarter beat of the clip's end minus its ring room (it lands), the current endings (stop, play, hold, with the room) are kept. Otherwise the music plays on as written and fades down to silence over a fade sized to the tempo (about two bars, between 2 and 5 s), ending exactly at the clip's end, with no freeze, no impact and no added reverb tail.",
+    "The fade is an equal-loudness curve (linear in dB or a raised cosine in level), measured in the audit: level at fade start, halfway and end, and no step over 1 dB in any 100 ms window.",
+    "Ten fresh cues across at least five genres at edit lengths chosen to miss (for example 17, 23 and 37 s): the audit tables for each whether it landed or faded, and none of the faded ones contains a hit, freeze or ring in its last 5 s (no 100 ms window rising more than 1 dB in the last 5 s).",
+    "Cues that land keep today's ending: the tests of the shipped in-tune ending (task music-endings-hold-their-chord-in-tune-instead-o, commit 23f0e1a08) still pass.",
+    "A reel for the user under queue/audits/: the last 10 seconds of five missed-ending cues before and after, as one audio file or an MP4 with a waveform, named in the audit.",
+    "Unit tests hold the rule (lands keeps the ending, misses fades) in Scripts/music-model and, for the bar fit, in PhotonzCore.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T02:04:11.153Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-09T02:04:11.301Z",
+      "note": "seq 4100 -> 3"
+    }
+  ]
+}

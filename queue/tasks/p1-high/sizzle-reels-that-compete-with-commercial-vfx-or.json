@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-08T14:40:55.081Z",
+  "updated": "2026-12-09T02:03:17.517Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by"
@@ -82,8 +82,20 @@
     {
       "t": "2026-12-08T14:40:55.080Z",
       "note": "seq 11 -> 30"
+    },
+    {
+      "t": "2026-12-09T01:45:15.467Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T02:03:17.430Z",
+      "note": "Claim 2: both deps done (real light closed good enough 2026-12-08; focus and motion blur under real light shipped 259e9213a), so this run shoots the first reel: Measured in light (Photonz), as Scripts/measured-in-light-reel.mjs through the MCP bridge on the probe. Chose it over Lamplighter first because it fits the one-light wall-and-pieces stage a document has (Lamplighter needs two lights, a floor and a top-down crane, which a document cannot light)."
+    },
+    {
+      "t": "2026-12-09T02:03:17.516Z",
+      "note": "Adversarial review before shooting: a C4D/Octane product-film artist expects a floor plane with reflections, several lights (key, rim, fill) and a camera that orbits a solid; a Photonz document has one light, one wall, pieces standing in front of it and a camera that sees the wall from its own side. So the reel is staged frontally on the slab (the wall), the reveal is the one light opening up rather than a second light, and the floor reflection shot is out."
     }
   ],
-  "started": "2026-12-07T22:34:29.984Z",
+  "started": "2026-12-09T01:45:15.466Z",
   "walks": []
 }
