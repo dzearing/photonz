@@ -24355,3 +24355,10 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - `LitStage.focusDepth`: a laptop as big as a shot frames it stands further out than its depth (it cannot sink into the wall), so the camera's focus is mapped to where pieces really stand, a fitted solid read at its outline's middle (a device at its screen).
 - Reel "The room follows the screen" pass 11 and 12: focus held to each shot's last frame (it slid toward the next headline), laptop shots blur 0.5, key on the laptop, near-white key and rim, less bloom, timeline close off the black canvas. Deck blue minus red 6 (was 34).
 - Judges: pass 10 materials 4 and 3 (out of focus), pass 11 5 and 4, pass 12 5 and 5 (pass 8 reads 4 beside them). Bar is 6, not met: the judges stop naming the laptop and ask for reel edits (flash frame at 9.9 s, end card, glow on type), handed to the sizzle reel task. Gotcha: the skill sits at its 80,000-byte budget; anything added to a recipe has to be paid for in the same edit.
+
+## 2026-12-09 — Sizzle reels claim 6: "every frame is blurry" measured and mostly fixed
+
+- The user's note on The room follows the screen pass 4 ("every frame is blurry and fake") measured with a new `Scripts/reel-sharpness.py`: films hold a crisp edge in 0.82 to 0.92 of their busy tiles, our passes 0.36 to 0.53.
+- Two app bugs behind it, fixed test first (0703190fa): under a real light `frameSmear` fitted the canvas corners, so a pushed-in swinging camera smeared 1.4 to 2.3 times too far (`FrameSmearTravelTests`, new `Projection3D.unproject`); a whip reached half the canvas, so on a pushed-in camera it threw the subject out of frame and left a black flash (`CameraMovesTests`).
+- Reel 2 passes 13 and 14: crisp 0.73 (bar 0.75), soft frames 37 per cent to none, blind judge 5 and 4 against films at 8. Ship bar not met; the task is pending.
+- Next: real 3D hero shots over flat screen close-ups, a readable opening frame, a less mechanical cut grid. An agent recording of the app at Retina size would give the in-use shot back (an-agent-can-record-the-most-credible-moments-of).
