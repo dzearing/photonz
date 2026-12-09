@@ -4,12 +4,12 @@
   "goal": "When the camera pushes in on a laptop or phone that stands under a real spot, small text on its screen should read as crisp as it does with the painted light. Today the lit close-up is softer: fine stripes read 0.58 contrast lit against 0.7 or more unlit.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 448.75,
+  "seq": 470,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T11:11:44.372Z",
-  "updated": "2026-12-09T11:11:44.375Z",
+  "updated": "2026-12-09T13:36:14.466Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From a-device-s-screen-under-a-real-light-glows-like (2026-12-09). The lit stage draws a device as one flat piece covering its whole region (room included), which must fit ModelRenderer.largestSide (4096), so DocumentRenderer+RealLight detail(of:) caps it near 2.2x of the 3x the camera needs at depth 760. Drawing only the part of the piece the lit camera sees (as the unlit path does with DocumentRenderer.seenPart) would lift the cap. Until that task the screen was lit as paint and the film curve crushed the half-covered pixels, which read as 0.62; with the screen shining at its own tones the softness shows. Measure: Scripts/test.sh --filter DeviceScreenCloseUpTests (and Scripts/device-screen-close-up.mjs in the app).",
@@ -21,6 +21,10 @@
     {
       "t": "2026-12-09T11:11:44.374Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-09T13:36:14.465Z",
+      "note": "seq 448.75 -> 470"
     }
   ]
 }

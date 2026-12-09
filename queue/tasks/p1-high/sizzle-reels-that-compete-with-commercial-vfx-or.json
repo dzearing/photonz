@@ -4,12 +4,12 @@
   "goal": "Make a set of sizzle reels that use everything Photonz now has in 3D (real light, spot and omni lights, dusty beams, shadows that move, gleaming bevels, reflections, 3D models, extruded type, the camera and its moves) and that stand next to high-end commercial product films and hold up. Each reel starts from its own original idea for its product, not from the layout, beats or look of an earlier Photonz reel or a reference ad.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 30,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T13:02:09.114Z",
+  "updated": "2026-12-09T13:36:09.254Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -221,8 +221,13 @@
     {
       "t": "2026-12-09T13:02:09.113Z",
       "note": "Measured in light pass 3 (task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig): rim light + mirror floor. Blind judge (judge-3, judge-4 under queue/reels/private/sizzle-vfx-reel-1/) 6/5/4/3/4/4/3 and 6/5/4/3/4/4/4 against pass 2 in the same runs 6/4/4/3/4/4/3 and 5/4/4/3/4/4/3. Both judges still ask for the real app on screen and call out the wordmark's doubled shadow (the key's shadow at a low angle reading as a ghost copy) plus its mirrored reflection."
+    },
+    {
+      "t": "2026-12-09T13:36:09.253Z",
+      "note": "seq 30 -> 10"
     }
   ],
   "started": "2026-12-09T08:30:46.448Z",
-  "walks": []
+  "walks": [],
+  "source": "user"
 }

@@ -4,12 +4,12 @@
   "goal": "Most screen recordings show the whole desktop, so a framed card reads as a screen inside a screen; launch films and Screen Studio cut in on the one window that matters. Let a person or an agent pick a rectangle of a recording and have just that part become the card on the backdrop, at the right size, with push-ins that stay centred on what is shown.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 110,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T10:47:17.098Z",
-  "updated": "2026-12-08T14:40:57.980Z",
+  "updated": "2026-12-09T13:36:12.558Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From screen-recordings-sit-on-a-designed-backdrop-no slice 3 (2026-12-02): beside Screen Studio's homepage demo (private reel 2026-12-02-framed-recording-beside-screen-studio-s-own-demo.mp4) backdrop, corners, shadow and rim hold up; the difference is the shot. Reel labs 1 and 2 (2026-11-28/29): framing one panel cost about 9 calls a card (four crop keys, scale, position, worked out by hand), scale pivots about the uncropped clip so push-ins drift (Ghoztty reel 22.5 to 29 s), set_keys refuses a pivot for scale. Code: Layer.frame(as:) fits Layer.pictureAspect, which already honours crop, so a region is a crop plus a re-frame; the pivot is in the renderer's scale about the uncropped content.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-08T14:40:57.979Z",
       "note": "seq 100 -> 110"
+    },
+    {
+      "t": "2026-12-09T13:36:12.557Z",
+      "note": "seq 110 -> 130"
     }
   ]
 }

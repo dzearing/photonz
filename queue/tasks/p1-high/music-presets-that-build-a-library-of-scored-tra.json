@@ -4,12 +4,12 @@
   "goal": "Beside generating music on request, Photonz ships a library of ready made tracks that are already excellent: each one generated with the built in music model, then judged, refined and generated again, round after round, until it sounds like the music under a real product ad, with builds, drops, swells and endings that fit any edit length. People and agents pick one and it just works.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 200,
+  "seq": 190,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-08T15:59:24.857Z",
+  "updated": "2026-12-09T13:36:10.869Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -366,6 +366,10 @@
     {
       "t": "2026-12-08T15:59:24.856Z",
       "note": "From music-endings-hold-their-chord-in-tune-instead-o (2026-12-08): every shipped preset (Resources/MusicPresets/*.m4a, exported 2026-12-01/02) still carries the OLD ending, the random-phase ring that wobbles up to 60 cents and sags, baked into its audio. The new in-tune ending lives in Scripts/music-model/shape.py ring_out and reaches a preset only when its take is ARRANGED again (compose.compose through shape._finish): climb.py export alone re-encodes the old cached take wavs under ~/Library/Caches/photonz-music-quality/presets and changes nothing. So the next round that re-makes or re-exports the presets must re-arrange each kept take with today's shape.py and measure its ending with Scripts/music-model/ending_study.py (or shape.ring_pitch on the last chord: every note within 15 cents until 40 dB down). The user's own example of the wobble was preset-fun-30.000-cue22.03.wav."
+    },
+    {
+      "t": "2026-12-09T13:36:10.868Z",
+      "note": "seq 200 -> 190"
     }
   ],
   "started": "2026-12-02T10:11:14.594Z",

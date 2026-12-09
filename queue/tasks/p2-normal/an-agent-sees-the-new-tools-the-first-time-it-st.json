@@ -4,12 +4,12 @@
   "goal": "When Photonz is updated and an agent session starts before the app is running, the agent is handed the old app's tool list, so tools the update added are missing for that whole session. The list should match the app that will answer the calls.",
   "epic": "agent-api",
   "priority": "p2-normal",
-  "seq": 1000,
+  "seq": 1060,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-02T00:50:35.217Z",
-  "updated": "2026-12-08T14:41:05.575Z",
+  "updated": "2026-12-09T13:36:19.621Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-02 by the every-reel-feature runner: after Scripts/build-app.sh --probe added set_clip and set_camera, node Scripts/agent-reel-reach-drill.mjs (probe not yet running) printed FAIL tools/list has set_clip / set_camera while every set_clip and set_camera call in the same run worked; the second run, probe running, listed both. Cause: Sources/PhotonzMCP/main.swift answeredHere answers tools/list from savedHandshake() (written by the last app that ran), and AgentChannelAddress.whileClosed picks answerFromHandshake for tools/list. Possible fixes: the helper ships inside the bundle, so it can carry its own tool list (AgentTools.all is in PhotonzCore) instead of the saved one, or the saved handshake can be stamped with the app version and ignored when the bundle is newer.",
@@ -53,6 +53,10 @@
     {
       "t": "2026-12-08T14:41:05.574Z",
       "note": "seq 910 -> 1000"
+    },
+    {
+      "t": "2026-12-09T13:36:19.620Z",
+      "note": "seq 1000 -> 1060"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "Two exports of the long sample talk with music placed under its first 30 seconds seemed to carry almost none of the talk's voice, only the music. Find out whether the export really loses a recording's own sound when music is added, or whether the measurement was wrong.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 140,
+  "seq": 160,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T20:52:10.193Z",
-  "updated": "2026-12-08T14:40:58.246Z",
+  "updated": "2026-12-09T13:36:12.815Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-03 in music-comes-in-stems-walk (4-scored-with-stems.mp4) and a throwaway walk placing the energetic preset under the same talk (writeVideo mp4, quality small, p720, 30 s). Method: ffmpeg decoded the export and ~/Library/Caches/Photonz/Tutorials/Long Talk.mov (mono) to 44.1 kHz WAV, aligned the export by the 2112 sample AAC priming, then a least squares fit of the export onto [music stems or preset file, talk] over 8.5 to 15 s and 15 to 25 s: music coefficient 0.62 to 0.67, talk coefficient -0.016 to 0.028. Not confirmed: the walk may open a different copy of the talk, or the talk may be offset in the edit, which would read as missing. Not stems: the preset run (no stems) read the same.",
@@ -33,6 +33,10 @@
     {
       "t": "2026-12-08T14:40:58.245Z",
       "note": "seq 130 -> 140"
+    },
+    {
+      "t": "2026-12-09T13:36:12.814Z",
+      "note": "seq 140 -> 160"
     }
   ]
 }

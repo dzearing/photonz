@@ -1,15 +1,15 @@
 {
   "id": "the-app-crashed-in-specialized-collection-map-a",
-  "title": "The app crashed in specialized Collection.map<A, B>",
-  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-08 16:00:34.00 -0800: EXC_BAD_ACCESS (SIGBUS) in specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inh… < Layer.smearedChildren(reads:origins:clock:inherited:project…. Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
-  "epic": "unmanned-loop",
+  "title": "Drawing a title preset's preview with motion blur never crashes the app",
+  "goal": "Last night the app crashed eleven times while drawing the small preview pictures of title presets, because motion blur on a title's pieces nested so deep it ran out of room on a background thread. A person browsing title presets in the Library could hit the same crash and lose their unsaved work. The previews should draw, blurred or not, without crashing.",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 4100,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T03:53:38.133Z",
-  "updated": "2026-12-09T03:53:39.062Z",
+  "updated": "2026-12-09T13:36:09.433Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-160034.ips\nException: EXC_BAD_ACCESS SIGBUS\nMessages: \nStack (app frames):\nspecialized Collection.map<A, B>(_:) (<stdin>)\nclosure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:310)\nLayer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:307)\nLayer.smeared(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:277)\nclosure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:315)\nLayer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:307)",
@@ -62,6 +62,14 @@
     {
       "t": "2026-12-09T03:53:39.061Z",
       "note": "crash watch: it happened again in the probe app at 2026-12-08 17:26:30.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-172630.ips"
+    },
+    {
+      "t": "2026-12-09T13:35:55.303Z",
+      "note": "Digest 2026-12-09 evidence check: reproduced from the reports. 11 reports in ~/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-16*.ips and -17*.ips, all EXC_BAD_ACCESS SIGBUS 'Thread stack size exceeded' with only 33 frames: Layer.smeared -> smearedChildren -> Collection.map nested three deep (MotionSmear.swift:277/307/310/315), under TitlePreset.pictures <- TitlePreset.preview <- EditorState.titlePresetPicture in an async task (a small background stack, so large frames, not deep recursion). The full sweep of 2026-12-08 lost 10 walks to it (saved-name-card-on-another-frame, segmented-thumb-film, segmented-thumb-glass and 7 more; queue/bin/sweep.sh status). MotionSmear last changed in 259e9213a (2026-12-07, depth of field and motion blur under real light), the first crash 2026-12-08 16:00 PST. Retagged video-sizzle (the smear is the reels' motion blur) and moved up to just after your two asks: a person browsing title presets can hit it."
+    },
+    {
+      "t": "2026-12-09T13:36:09.432Z",
+      "note": "seq 4100 -> 30"
     }
   ]
 }

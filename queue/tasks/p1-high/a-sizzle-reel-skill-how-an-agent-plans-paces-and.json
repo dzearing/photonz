@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 40,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-08T14:40:55.164Z",
+  "updated": "2026-12-09T13:36:09.346Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -300,6 +300,10 @@
     {
       "t": "2026-12-08T14:40:55.163Z",
       "note": "seq 20 -> 40"
+    },
+    {
+      "t": "2026-12-09T13:36:09.345Z",
+      "note": "seq 40 -> 20"
     }
   ],
   "source": "user",

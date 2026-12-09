@@ -4,12 +4,12 @@
   "goal": "A room lit by the app's real light should be hard to tell from a photograph of sunlight through dusty air. Today blind judges score it 6 out of 10 against 9 to 10 for real photographs, and every judge names the set (spotless props, plain walls, no clutter) before the light.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 445,
+  "seq": 450,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T22:09:52.139Z",
-  "updated": "2026-12-08T22:09:52.142Z",
+  "updated": "2026-12-09T13:36:14.293Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of real-light-a-scene-rendered-by-modelled-light-wi when it closed on 2026-12-08 under the good-enough rule (9 claims; every other item met and measured). Measure: PHOTONZ_LIGHT_DUMP=<dir> PHOTONZ_LIGHT_Q=export PHOTONZ_LIGHT_PICTURE=<app png> Scripts/test.sh --filter LightTransportFurnishedRoomTests (PHOTONZ_LIGHT_REEL=1 for the reel; knobs PHOTONZ_SUN_*, SUN_SIZE, BAR, AIR, SKY, DUST, EXPOSURE, BLOOM, G, WISPS, FLOOR_COAT, CAM_*). References: queue/reels/private/ (REFERENCES.md, never commit). Judge prompt: score 1-10 how convincingly each shows real light through dusty or hazy air in a real place; one line each with the strongest reason it is not higher and what sells it; rank; up to five Fix first lines. History: bare rooms 3-5, furnished room 6 (2026-12-08), about 14 tuning variants of staging, lens, sun size and haze in look climb 4 all scored 4-6. Judges name: set detail and wear, shafts reading as brushed streaks, panes not blown out (a brighter sky fogs the haze), darker air in shade. Most likely lever is the set, which a person can build only once real-light-lights-a-finished-edit-turned-windows lands; do this after it.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-08T22:09:52.141Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-09T13:36:14.292Z",
+      "note": "seq 445 -> 450"
     }
   ],
   "walks": []

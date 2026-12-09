@@ -4,12 +4,12 @@
   "goal": "The Measured in light treatment wanted a soft top light fading up for the reveal; a set's rim light and floor hold one value for the whole video, so a reel cannot bring a second light up or dim the floor's gloss on a beat.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 449.6875,
+  "seq": 490,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T13:02:08.841Z",
-  "updated": "2026-12-09T13:02:08.844Z",
+  "updated": "2026-12-09T13:37:28.855Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (Measured in light pass 3, 2026-12-09): the reveal at 22.6-25 s wanted a top light fading up (queue/reels/treatments/photonz-measured-in-light.md). SceneRimLight and SceneFloor live on SceneLight (PhotonzCore/SceneLight.swift) and are unkeyed on purpose for the first slice: adding MotionProperty cases changes the Animating count walks read (grep their counts).",
@@ -23,6 +23,14 @@
     {
       "t": "2026-12-09T13:02:08.843Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-09T13:36:14.637Z",
+      "note": "seq 449.6875 -> 490"
+    },
+    {
+      "t": "2026-12-09T13:37:28.854Z",
+      "note": "Digest 2026-12-09 design review, left rough: the Light section now holds Kind, Angle, Altitude, Haze, Dust, Colour, Cone, Rim Light (strength, angle, altitude) and Floor, and the scene controls mock (Design mocks > Video > Scene controls) draws only Haze, Dust and Colour. Going past the mock is allowed, but whoever adds key diamonds to the rim and floor rows should also draw those rows and their order on that mock page in the same pass."
     }
   ]
 }

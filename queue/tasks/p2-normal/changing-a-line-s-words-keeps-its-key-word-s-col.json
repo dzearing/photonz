@@ -4,12 +4,12 @@
   "goal": "When the words of a text with a key word set apart (its own colour or weight) are changed, the key word loses its colour and weight even though it is still in the new words, so every edit of a headline means setting its key word again by hand.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 70,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T04:03:23.772Z",
-  "updated": "2026-12-08T14:40:57.635Z",
+  "updated": "2026-12-09T13:36:12.213Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-30 by reel-lab-batch-4 on the probe 0.26.0 (83a154a0f), scratch video d7: add_text {text 'Ask your tabs.', fontName Selawik, weight 600, fontSize 110, color #FFFFFF, emphasis [{text 'tabs.', color #00A3FF, weight 700}]}, then set_layer {layer, text 'Compare tabs.'}; video_frame shows 'tabs.' white and at 600, and read_document's text has no emphasis left. Picture /tmp/reellab4/lag/both2.png (second line). Three of five batch 4 builders hit it and re-set the key word after every text change. The line also breaks onto two lines; that part is folded into making-text-bigger-widens-its-box-instead-of-bre.",
@@ -34,6 +34,10 @@
     {
       "t": "2026-12-08T14:40:57.634Z",
       "note": "seq 60 -> 70"
+    },
+    {
+      "t": "2026-12-09T13:36:12.212Z",
+      "note": "seq 70 -> 90"
     }
   ]
 }

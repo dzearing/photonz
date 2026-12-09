@@ -3,13 +3,13 @@
   "title": "The crisp tile speed budgets hold on a full test run, not only alone",
   "goal": "A full test run sometimes fails one of the zoomed-in crisp tile speed checks on a stall nobody would see, which makes the whole suite red and blocks commits for code that never touched it.",
   "epic": "video-sizzle",
-  "priority": "p2-normal",
-  "seq": 320,
+  "priority": "p1-high",
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T20:48:30.316Z",
-  "updated": "2026-12-09T08:12:30.826Z",
+  "updated": "2026-12-09T13:36:09.517Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Three sightings, all on full runs, none reproducible alone: real-light task log (400% at 58.5 ms, budget 36); 2026-12-06 depth-of-field runner, run 1: crispTileWhileZoomedInMeetsBudget 400% at 78.4 ms (budget 36), min fine, reruns alone 7.0 to 8.1 ms x3; run 2: crispTileOnARedlinedCaptureMeetsBudget 54.9 ms median, min 2.4, max 127.3 (budget 28); run 3 passed at 5.3 ms. The documents have no camera or turn in space. Median of 10 with a max 50x the min reads like a stall inside the sample window; RenderPerfTests.swift ~270-350. Measure with: Scripts/test.sh (full) and grep \"crisp tile.*budget\".",
@@ -61,6 +61,18 @@
     {
       "t": "2026-12-09T08:12:30.825Z",
       "note": "Seen twice more 2026-12-09 by the commercial-VFX reels runner (no Swift changed, scripts and skill text only): full Scripts/test.sh run 1 failed compositesAFrameOfVideoWithinBudget and interactiveEditInsideAGroupMeetsBudget, run 2 failed crispTileWhileZoomedInMeetsBudget (400% zoom: median 72.3 ms, min 2.5, max 146.2 over 10 runs, against 36 ms; machine 0.76x). Both stopwatch phases ran beside Real light speed. Scripts/test.sh --filter RenderPerfTests straight after: 9 of 9 green."
+    },
+    {
+      "t": "2026-12-09T13:35:55.560Z",
+      "note": "Digest 2026-12-09: moved to p1. Six sightings in four days (12-06 twice, 12-08, 12-09 twice by the VFX reels runner, which also lost compositesAFrameOfVideoWithinBudget and interactiveEditInsideAGroupMeetsBudget on one run), every one costing a runner a second full Scripts/test.sh before it could commit. With main's graphics memory reds gone this is the commonest false red the loop sees. The BusyVideoSizeTests miss (find-out-why-a-busy-mp4-export-test-misses-its-w) and the text flipping budget (the-text-flipping-frame-budget-passes-alone-and) also fail only in a full run; separate causes, kept apart, but read both."
+    },
+    {
+      "t": "2026-12-09T13:35:55.647Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-09T13:36:09.516Z",
+      "note": "seq 320 -> 40"
     }
   ]
 }

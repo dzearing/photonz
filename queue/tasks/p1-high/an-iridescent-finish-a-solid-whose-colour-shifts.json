@@ -4,12 +4,12 @@
   "goal": "The hero objects in launch films (an app's logo, a ribbon, a glossy sphere) are iridescent: their colour runs from blue through pink to gold across the surface and slides as they turn, which is what makes them look made by a rendering studio. Every Photonz material keeps one colour all over, so a logo on the set looks like plastic. Add an iridescent finish to the materials a shape, word or logo can wear.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 240,
+  "seq": 230,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:32:01.186Z",
-  "updated": "2026-12-08T14:40:56.863Z",
+  "updated": "2026-12-09T13:36:11.214Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Seen in 3 of 8 commercial films: Copilot+ PCs 0:07 a ribbon with a red and blue neon rim, 0:10 and 0:58-1:00 the iridescent logo turning; Microsoft Designer 0:01-0:02 the logo and the swoosh in pink to violet iridescence; OneDrive 0:34-0:37 an iridescent sphere on water. Private samples (never commit): queue/reels/private/studio-effects/sample-iridescent-copilot-logo.mp4, sample-iridescent-designer-logo.mp4, sample-ripple-onedrive-sphere.mp4; sheet queue/reels/private/studio-effects/moments-m3.png. Measured 2026-12-07 with a throwaway test beside MaterialRenderTests (7A5CFF disc, default roundness, painted light): hue spread p5 to p95 matte 0.8, glossy 2.2, frosted 4.3, glass 1.8 degrees (MaterialShading.Look scales one colour, no hue term). Soft plastic was checked too and not filed: frosted already gives a broad soft highlight (90%-of-peak share 0.11, peak 251) and matte a soft falloff (dark/lit 0.73).",
@@ -28,6 +28,10 @@
     {
       "t": "2026-12-08T14:40:56.862Z",
       "note": "seq 238.75 -> 240"
+    },
+    {
+      "t": "2026-12-09T13:36:11.213Z",
+      "note": "seq 240 -> 230"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "Sun through a window falls across a light set clearly, but on a dark set (the Photonz reel's navy) it is almost invisible, because it brightens what is there by a share and a near-black surface has nothing to brighten. A person who turns Window on over a dark set should see soft panes of light on it, without the dark words on a light card losing contrast.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 220,
+  "seq": 230,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T19:24:52.561Z",
-  "updated": "2026-12-08T14:40:58.923Z",
+  "updated": "2026-12-09T13:36:13.420Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found in the-set-is-dressed-with-light-not-clip-art-shape, 2026-12-04. Reel: queue/reels/2026-12-04-the-photonz-reel-take-2-first-12-s-props-left-against-light-.mp4 (right half: window 0.6 on the navy set, panes not visible). Cause: ambient_apply in Sources/PhotonzRender/SceneAmbience.swift multiplies colour by lit = dim + sun*(0.34*window); on c~0.01 linear the change is under a level. A small additive sun term scaled by (1 - c) on surfaces that are not ink, or one tied to the set tier only, are the likely routes.",
@@ -34,6 +34,10 @@
     {
       "t": "2026-12-08T14:40:58.922Z",
       "note": "seq 210 -> 220"
+    },
+    {
+      "t": "2026-12-09T13:36:13.419Z",
+      "note": "seq 220 -> 230"
     }
   ]
 }

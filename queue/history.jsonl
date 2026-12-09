@@ -21811,7 +21811,7 @@
 {"t":"2026-12-06T00:24:13.233Z","ev":"task_note","id":"typing-an-arrow-s-caption-the-caret-and-the-word"}
 {"t":"2026-12-06T00:24:13.323Z","ev":"task_done","id":"typing-an-arrow-s-caption-the-caret-and-the-word","from":"in_progress","note":"Empty caption field's hint and caret now start after the chip's marker (CaptionMetrics.draftInset/hintPillSize/markerBox), and the caption field no longer rounds its text origin, so typed words sit exactly where they commit. Measured by the new caption-caret-clears-the-marker-walk (39 caret checkpoints, every marker, 4 chip styles, 2 zooms; failed before the fix), CaptionMarkerDraftTests, 17 caption walks and Scripts/test.sh green. Audit queue/audits/2026-12-05-typing-an-arrow-s-caption-the-caret-and-the-word.json. Commit 49f090f13."}
 {"t":"2026-12-06T01:41:18.962Z","ev":"sweep_pass","walks":267,"seconds":4598,"resumed":true,"answered":1249,"parts":5,"passed":1219,"failed":30,"complete":true,"total":1249}
-{"t":"2026-12-06T01:41:19.188Z","ev":"task_started","id":"3d-words-and-end-cards-that-look-designed-not-li","title":"3D words and end cards that look designed, not like WordArt: true letter shapes, crisp chamfers, real materials, restrained looks","priority":"p1-high"}
+{"t":"2026-12-06T01:41:19.188Z","ev":"task_started","id":"3d-words-and-end-cards-that-look-designed-not-li","title":"3D words and end cards that look designed, not like WordArt: true letter shapes, crisp chamfers, real materials, restrained looks","priority":"p1-high","repeats":1,"until":"2026-12-06T01:41:19.188Z","rolledUp":true}
 {"t":"2026-12-06T02:23:05.375Z","ev":"task_walks","id":"3d-words-and-end-cards-that-look-designed-not-li","walks":["extrude-words-walk"]}
 {"t":"2026-12-06T02:42:07.056Z","ev":"task_created","id":"the-text-flipping-frame-budget-passes-alone-and","priority":"p2-normal","title":"The text-flipping frame budget passes alone and fails beside the rest of the suite"}
 {"t":"2026-12-06T02:42:35.820Z","ev":"task_note","id":"3d-words-and-end-cards-that-look-designed-not-li"}
@@ -21824,18 +21824,18 @@
 {"t":"2026-12-06T02:42:57.988Z","ev":"task_done","id":"3d-words-and-end-cards-that-look-designed-not-li","from":"in_progress","note":"Commit 97ebdd4c5. Words extrude from their font's own outlines (worst error 1.03 px -> 0.0005 px, spikes 1-2 -> 0, EndCardTypeTests); chamfer edge standard; four restrained finishes (Satin standard, Brushed Metal, Glass, Graphite) lit by a dark softbox studio so chamfers catch one line of light and keyed scene light sweeps it; looks sized by cap height (depth 16%, chamfer 3% vs take 1's 48% / round 5.3%); Model section Edge row + Finish looks; extrude gains look and edge for agents. Study of 96 launch film end cards (0 use 3D type) in queue/audits/2026-12-05-3d-words-study.md; skill section 'The end card, and 3D type, rarely'; the reel task logged to use it. Verified: Scripts/test.sh green (one unrelated parallel-load perf flake, passes alone, filed), extrude-words-walk ok at Next defaults with 3 real captures, reel + private blind comparison on the Reels page, audit 2026-12-05-3d-words-that-look-designed.json."}
 {"t":"2026-12-06T02:53:21.995Z","ev":"task_note","id":"clicking-shorten-the-cut-trims-the-clips-and-pla"}
 {"t":"2026-12-06T02:55:38.001Z","ev":"slice_pass","walks":34,"passed":33,"failed":1,"seconds":596,"of":1249,"couldNotRun":0,"timedOut":false,"rotating":true,"from":929,"to":956,"moved":27}
-{"t":"2026-12-06T02:55:38.193Z","ev":"task_started","id":"the-music-s-big-moment-arrives-through-a-build-n","title":"The music's big moment arrives through a build, never as a sudden jump in volume","priority":"p1-high"}
+{"t":"2026-12-06T02:55:38.193Z","ev":"task_started","id":"the-music-s-big-moment-arrives-through-a-build-n","title":"The music's big moment arrives through a build, never as a sudden jump in volume","priority":"p1-high","repeats":1,"until":"2026-12-06T02:55:38.193Z","rolledUp":true}
 {"t":"2026-12-06T03:31:19.337Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-06T03:44:28.931Z","ev":"task_walks","id":"the-music-s-big-moment-arrives-through-a-build-n","walks":[]}
 {"t":"2026-12-06T03:50:25.471Z","ev":"task_note","id":"the-music-s-big-moment-arrives-through-a-build-n"}
 {"t":"2026-12-06T03:50:25.558Z","ev":"task_done","id":"the-music-s-big-moment-arrives-through-a-build-n","from":"in_progress","note":"The jump at take 1's reveal was the edit's level line (down 7 dB, back up 9.5 dB in 30 ms), not the music (which rises 3 LU there). watch_video now names a level-line slam (VideoWatch.levelJumps, 6 tests on take 1's own lines; verified in the probe on the take 1 edit), and the skill says never to make a hit that way. arrival.py measures any track's arrival at its hit: real drops jump 4 to 40 LU (26 library cues, median 10; brand ads median 13), generated cues 1 to 6 and more gradually, so the generator is unchanged. Blind Listen round of 4 pairs posted (take 1 under picture, dance, energetic, trance). Audit queue/audits/2026-12-06-hit-through-a-build.json; Scripts/test.sh green; commit 604953c3a."}
-{"t":"2026-12-06T03:59:50.743Z","ev":"task_started","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","title":"Music and sound in depth: dozens of sub-genres and soundscapes (abstract piano, low drones, wind, a quiet beach), each one heard and checked","priority":"p1-high"}
+{"t":"2026-12-06T03:59:50.743Z","ev":"task_started","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","title":"Music and sound in depth: dozens of sub-genres and soundscapes (abstract piano, low drones, wind, a quiet beach), each one heard and checked","priority":"p1-high","repeats":1,"until":"2026-12-06T03:59:50.743Z","rolledUp":true}
 {"t":"2026-12-06T04:43:45.395Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
 {"t":"2026-12-06T05:30:06.334Z","ev":"task_walks","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","walks":["make-music-genre-menu-walk","music-layers-walk"]}
 {"t":"2026-12-06T05:30:49.110Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
 {"t":"2026-12-06T05:30:49.189Z","ev":"task_note","id":"music-and-sound-in-depth-dozens-of-sub-genres-an"}
 {"t":"2026-12-06T05:30:49.278Z","ev":"task_done","id":"music-and-sound-in-depth-dozens-of-sub-genres-an","from":"in_progress","note":"Pass 2 (ad759ed18, 613e68236): the user's two Listen notes answered with a new register measure (abstract piano 393 -> 205 Hz on fresh requests, low drones matched to real drones 65-118 Hz after the 490 Hz reference was left out), round of 3 pairs up; Genre picker preview button that makes and plays a 10 s take; Make Music Place row and layer:true for a piano over a beach on separate tracks with own levels. Walks make-music-genre-menu-walk and music-layers-walk green at Next defaults; Scripts/test.sh green. Audit queue/audits/2026-12-05-music-in-depth-preview-and-layers.json."}
-{"t":"2026-12-06T05:31:15.862Z","ev":"task_started","id":"mastering-matched-to-the-genre-s-references-one","title":"Mastering matched to the genre's references: one short chain of EQ, compression, stereo width and limiter","priority":"p1-high"}
+{"t":"2026-12-06T05:31:15.862Z","ev":"task_started","id":"mastering-matched-to-the-genre-s-references-one","title":"Mastering matched to the genre's references: one short chain of EQ, compression, stereo width and limiter","priority":"p1-high","repeats":1,"until":"2026-12-06T05:31:15.862Z","rolledUp":true}
 {"t":"2026-12-06T06:17:33.089Z","ev":"task_created","id":"a-listen-round-whose-every-pair-is-refused-leave","priority":"p2-normal","title":"A Listen round whose every pair is refused leaves the Listen page as it was"}
 {"t":"2026-12-06T06:18:02.130Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
 {"t":"2026-12-06T06:18:02.210Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
@@ -21845,7 +21845,7 @@
 {"t":"2026-12-06T06:18:02.524Z","ev":"task_note","id":"mastering-matched-to-the-genre-s-references-one"}
 {"t":"2026-12-06T06:18:02.603Z","ev":"task_walks","id":"mastering-matched-to-the-genre-s-references-one","walks":[]}
 {"t":"2026-12-06T06:18:02.692Z","ev":"task_done","id":"mastering-matched-to-the-genre-s-references-one","from":"in_progress","note":"All 13 sizzle genres now match their references' tone, dynamics, width and loudness (13/13, was 10/13; was 0/13 before this task): a clipper in front of the limiter (master.clip_peaks, one ladder with the stem shaping) brought energetic, epic and fun to their loudness inside their punch, hit and lurch bars. a79d13eb2; measured with production.py match/bars/compare on sets/clip-1; test_master 30 checks, Scripts/test.sh green. Audit queue/audits/2026-12-06-mastering-loud-genres-clipper.json."}
-{"t":"2026-12-06T06:18:31.437Z","ev":"task_started","id":"pieces-lifted-from-an-app-move-like-real-things","title":"Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them","priority":"p1-high"}
+{"t":"2026-12-06T06:18:31.437Z","ev":"task_started","id":"pieces-lifted-from-an-app-move-like-real-things","title":"Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them","priority":"p1-high","repeats":2,"until":"2026-12-06T07:55:51.581Z","rolledUp":true}
 {"t":"2026-12-06T07:20:57.290Z","ev":"task_walks","id":"pieces-lifted-from-an-app-move-like-real-things","walks":["a-piece-swings-open-on-the-beat-walk"]}
 {"t":"2026-12-06T07:33:28.533Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
 {"t":"2026-12-06T07:33:28.609Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
@@ -21855,13 +21855,12 @@
 {"t":"2026-12-06T07:33:28.919Z","ev":"task_pending","id":"pieces-lifted-from-an-app-move-like-real-things","from":"in_progress","note":"Pass 1: nine named moves (Move row + move_piece), landing rule 0 of 1840 frames behind, beat timing, agent click, reels and audit. Left: a person's click starting a move from the panel, and the reel beside the reference film (missing from this Mac)."}
 {"t":"2026-12-06T07:53:36.170Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-06T07:55:51.388Z","ev":"slice_pass","walks":33,"passed":32,"failed":1,"seconds":614,"of":1251,"couldNotRun":0,"timedOut":false,"rotating":true,"from":956,"to":981,"moved":25}
-{"t":"2026-12-06T07:55:51.581Z","ev":"task_started","id":"pieces-lifted-from-an-app-move-like-real-things","title":"Pieces lifted from an app move like real things, on the music's beat, when the pointer clicks them","priority":"p1-high"}
 {"t":"2026-12-06T08:16:33.805Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
 {"t":"2026-12-06T08:28:06.195Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
 {"t":"2026-12-06T08:28:06.275Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
 {"t":"2026-12-06T08:28:06.351Z","ev":"task_note","id":"pieces-lifted-from-an-app-move-like-real-things"}
 {"t":"2026-12-06T08:28:24.042Z","ev":"task_done","id":"pieces-lifted-from-an-app-move-like-real-things","from":"in_progress","note":"Nine named moves for a piece (Deal, Drawer, Hinge, Flip, Press, Extrude, Fly To, Spring Open, Lift) from the Move row under Add Key and the move_piece agent tool, on the music's beats. Landing rule: 0 of 1840 frames behind the surface. A pointer's click starts a move: move_piece click for an agent, and now the Move row's Click switch for a person. Reference scenes rebuilt in 10 calls and 0 keys, against 18 calls and 58 keys before. Reel beside the reference page's own motion code on the Reels page. Verified: PieceMove tests, full suite green, walk a-piece-swings-open-on-the-beat-walk ok at Next defaults with 4 real captures. Audit queue/audits/2026-12-06-pieces-move-like-real-things.json."}
-{"t":"2026-12-06T08:28:46.841Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
+{"t":"2026-12-06T08:28:46.841Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high","repeats":3,"until":"2026-12-06T19:31:34.970Z","rolledUp":true}
 {"t":"2026-12-06T08:56:24.563Z","ev":"task_created","id":"resizing-a-video-to-4k-keeps-cropped-pictures-cr","priority":"p1-high","title":"Resizing a video to 4K keeps cropped pictures cropped the same, instead of cropping them away"}
 {"t":"2026-12-06T08:56:37.705Z","ev":"task_created","id":"a-4k-export-never-shows-the-same-frame-twice-in","priority":"p2-normal","title":"A 4K export never shows the same frame twice in the middle of a move"}
 {"t":"2026-12-06T08:56:37.829Z","ev":"task_created","id":"the-blade-cuts-a-picture-or-a-title-on-the-timel","priority":"p2-normal","title":"The blade cuts a picture or a title on the timeline in two, as it does a recording"}
@@ -21869,7 +21868,6 @@
 {"t":"2026-12-06T08:56:56.421Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-06T08:57:47.257Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-06T08:57:47.330Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 4 (glass window and strip, two timeline shots, no level slam, no blanks, 4K) scored 3.4 of the 3.5 bar, so not posted; depth, set by light and clean UI still at 3 (see log)"}
-{"t":"2026-12-06T08:58:30.964Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
 {"t":"2026-12-06T09:11:06.382Z","ev":"task_note","id":"a-4k-export-never-shows-the-same-frame-twice-in"}
 {"t":"2026-12-06T09:11:06.456Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-06T09:11:06.530Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
@@ -21878,7 +21876,7 @@
 {"t":"2026-12-06T09:11:06.747Z","ev":"task_resequenced","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":110,"to":9.6}
 {"t":"2026-12-06T09:11:21.390Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-06T09:11:21.464Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 5 (depth of field, light through the glass, a focus pool on each hero) reached about 3.6 of the 3.5 bar, not past it by a margin, so not posted; waits on keyable focus and light shafts (see log)"}
-{"t":"2026-12-06T09:12:00.420Z","ev":"task_started","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","title":"A camera for the whole edit: drift, push in, whip pan and orbit, with springs and motion blur","priority":"p1-high"}
+{"t":"2026-12-06T09:12:00.420Z","ev":"task_started","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","title":"A camera for the whole edit: drift, push in, whip pan and orbit, with springs and motion blur","priority":"p1-high","repeats":1,"until":"2026-12-06T09:12:00.420Z","rolledUp":true}
 {"t":"2026-12-06T10:23:24.073Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
 {"t":"2026-12-06T10:23:24.158Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
 {"t":"2026-12-06T10:23:24.241Z","ev":"task_walks","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","walks":["camera-moves-reel-walk","camera-move-menu-walk","camera-keys-row-walk","camera-keys-ease-walk","camera-settings-on-the-frame-walk"]}
@@ -21886,7 +21884,7 @@
 {"t":"2026-12-06T10:40:28.676Z","ev":"task_note","id":"device-frames-show-a-recording-inside-a-macbook"}
 {"t":"2026-12-06T10:40:28.756Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
 {"t":"2026-12-06T10:42:43.818Z","ev":"task_done","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p","from":"in_progress","note":"Shipped in 09dd39d53: camera keys zoom, roll, tip, swing, focus, blur; one-step Drift, Push In, Pull Out, Whip L/R/U/D, Orbit, Shake (View > Add Camera Move, Camera row and diamond menus, canvas menu, set_camera move/duration/shutter); camera shutter smear in playback and export; Auto Bezier ease; diamonds within 20 ms move and delete whole. Measured: drift 10.3 px/s, no still or stepping frame; 0.25 s whip changes every frame, one smear; Auto Bezier path never under 62% of mean speed (eased stalls to 1-2%). Walks: camera-moves-reel-walk, camera-move-menu-walk. Four reels added. Springs wait on motion-that-feels-like-apple-springs-speed-ramps (logged there). Correction to the commit's perf line: the smear is skipped where the camera barely moves (a drift or push reads unsmeared, tested), the tenth-of-a-frame figure is the whip jump clamp, not that threshold."}
-{"t":"2026-12-06T10:43:11.430Z","ev":"task_started","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","title":"Light shafts and lens effects drawn per pixel: god rays that pieces block, bloom, halation, colour fringing and light through glass","priority":"p1-high"}
+{"t":"2026-12-06T10:43:11.430Z","ev":"task_started","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","title":"Light shafts and lens effects drawn per pixel: god rays that pieces block, bloom, halation, colour fringing and light through glass","priority":"p1-high","repeats":3,"until":"2026-12-06T19:30:44.285Z","rolledUp":true}
 {"t":"2026-12-06T11:22:25.068Z","ev":"task_walks","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","walks":["light-shafts-walk"]}
 {"t":"2026-12-06T11:40:46.468Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T11:40:46.541Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
@@ -21896,7 +21894,6 @@
 {"t":"2026-12-06T11:40:46.828Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T11:40:46.900Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T11:40:46.972Z","ev":"task_pending","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":"in_progress","note":"Light shafts shipped and audited (238ec64e8); bloom, halation, glass refraction/caustics and the final reel are still to build, so the task stays open."}
-{"t":"2026-12-06T11:41:18.414Z","ev":"task_started","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","title":"Light shafts and lens effects drawn per pixel: god rays that pieces block, bloom, halation, colour fringing and light through glass","priority":"p1-high"}
 {"t":"2026-12-06T12:15:50.655Z","ev":"task_walks","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","walks":["light-shafts-walk","lens-glow-walk"]}
 {"t":"2026-12-06T12:15:50.739Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T12:15:50.821Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
@@ -22006,12 +22003,12 @@
 {"t":"2026-12-06T13:08:40.866Z","ev":"task_note","id":"the-3d-scene-controls-live-where-a-video-editor"}
 {"t":"2026-12-06T13:09:00.718Z","ev":"triage","summary":"reproduced 2 new bugs (crop keys doubled by a 4K resize, 4K export holds a frame) and raised the 4K stutter to p1; both now lead p1 ahead of light shafts and the Photonz reel; merged 0, dropped 0; tagged 1 epic (arrow caption caret); groomed 1 acceptance item (light shafts: the cut gap must read in the reel); folded 3 findings (30 sweep failures grouped on the walk task, loop-day run count, new unmocked rows onto the scene controls page); guard reset 0; no leftovers; renumbered every open task to steps of 10; runner prompt scrubbed for walks that read a list whole. Open p1 27->28, p2 90->89, p3 6->6"}
 {"t":"2026-12-06T13:10:11.767Z","ev":"digest","file":"2026-12-06.md"}
-{"t":"2026-12-06T13:10:28.320Z","ev":"task_started","id":"resizing-a-video-to-4k-keeps-cropped-pictures-cr","title":"Resizing a video to 4K keeps cropped pictures cropped the same, instead of cropping them away","priority":"p1-high"}
+{"t":"2026-12-06T13:10:28.320Z","ev":"task_started","id":"resizing-a-video-to-4k-keeps-cropped-pictures-cr","title":"Resizing a video to 4K keeps cropped pictures cropped the same, instead of cropping them away","priority":"p1-high","repeats":1,"until":"2026-12-06T13:10:28.320Z","rolledUp":true}
 {"t":"2026-12-06T13:37:59.425Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T13:38:09.755Z","ev":"task_walks","id":"resizing-a-video-to-4k-keeps-cropped-pictures-cr","walks":["a-1080p-edit-goes-out-at-4k-walk","crop-resize-command-walk"]}
 {"t":"2026-12-06T13:38:09.834Z","ev":"task_note","id":"resizing-a-video-to-4k-keeps-cropped-pictures-cr"}
 {"t":"2026-12-06T13:38:27.311Z","ev":"task_done","id":"resizing-a-video-to-4k-keeps-cropped-pictures-cr","from":"in_progress","note":"Resize Image (and the shared-component unit rescale) now leave a picture's pixel crop and its crop keys alone, so a cropped picture shows the same part of itself at any size (CanvasResize.swift, LayerRescaling.swift; commit 96ed38389). Verified: ResizeKeepsCropsTests (keyed + stored, up, down, uneven, in a group) and a render test 1080 vs 4K under 1 level; the reel opening (86 crop keys) in the probe renders the same editor at 1080 and 4K (mean diff <=0.05 levels at four moments); full Scripts/test.sh green; resize walks ok. Main's red CI is a light-shafts perf budget, logged on light-shafts-and-lens-effects-drawn-per-pixel-go."}
-{"t":"2026-12-06T13:38:50.659Z","ev":"task_started","id":"a-4k-export-never-shows-the-same-frame-twice-in","title":"A 4K export never shows the same frame twice in the middle of a move","priority":"p1-high"}
+{"t":"2026-12-06T13:38:50.659Z","ev":"task_started","id":"a-4k-export-never-shows-the-same-frame-twice-in","title":"A 4K export never shows the same frame twice in the middle of a move","priority":"p1-high","repeats":1,"until":"2026-12-06T13:38:50.659Z","rolledUp":true}
 {"t":"2026-12-06T13:39:11.597Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T14:19:38.200Z","ev":"task_note","id":"a-camera-for-the-whole-edit-drift-push-in-whip-p"}
 {"t":"2026-12-06T14:19:59.666Z","ev":"task_created","id":"real-light-a-scene-rendered-by-modelled-light-wi","priority":"p1-high","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam"}
@@ -22024,10 +22021,10 @@
 {"t":"2026-12-06T14:53:42.382Z","ev":"task_walks","id":"a-4k-export-never-shows-the-same-frame-twice-in","walks":[]}
 {"t":"2026-12-06T14:53:42.469Z","ev":"task_note","id":"a-4k-export-never-shows-the-same-frame-twice-in"}
 {"t":"2026-12-06T14:53:56.218Z","ev":"task_done","id":"a-4k-export-never-shows-the-same-frame-twice-in","from":"in_progress","note":"Cause: turned pieces right up against the camera land their corners far off the picture and Core Image refused the whole 4K frame, so the writer repeated the one before. Fix in DocumentRenderer (cards wholly far off the picture are left out; a failed GPU draw reports false). Verified: new OffPictureCardRenderTests fails without the fix and passes with it; probe 4K export of the opening reads 72:0.27 73:0.27 74:0.27 with no held frame; watch_video on the take 5 reel with the new clip reports no hitch (old clip: held frame at 2.43 s); full test.sh green; 8 turn/camera walks ok. Audit queue/audits/2026-12-06-a-4k-export-never-shows-the-same-frame-twice-in.json."}
-{"t":"2026-12-06T14:54:35.480Z","ev":"task_started","id":"the-checks-on-main-pass-again-the-light-shafts-a","title":"The checks on main pass again: the light shafts and lens glow speed tests are judged against the machine, not a flat 33 ms","priority":"p1-high"}
+{"t":"2026-12-06T14:54:35.480Z","ev":"task_started","id":"the-checks-on-main-pass-again-the-light-shafts-a","title":"The checks on main pass again: the light shafts and lens glow speed tests are judged against the machine, not a flat 33 ms","priority":"p1-high","repeats":1,"until":"2026-12-06T14:54:35.480Z","rolledUp":true}
 {"t":"2026-12-06T15:01:15.776Z","ev":"task_note","id":"the-checks-on-main-pass-again-the-light-shafts-a"}
 {"t":"2026-12-06T15:25:53.138Z","ev":"task_done","id":"the-checks-on-main-pass-again-the-light-shafts-a","from":"in_progress","note":"Removed the two flat #expect(median < 33) lines in SceneLightPerfTests (shafts, lens glow) in 2b682779e; both stay judged by MachineSpeed.checkFrames against the ruler (baselines 22/24 ms, unchanged, no budget raised). Reproduced from CI run 47661507314 (97.8 and 89.3 ms against flat 33). Scripts/test.sh exit 0 locally; CI on main green on all three slices: https://github.com/dzearing/photonz/actions/runs/47664303802 (runner read 77.1/129.0 ms raw = 13.1/14.9 ms on the calibration clock vs 63/68 ms budgets). Main is clear for the v0.28.0 release."}
-{"t":"2026-12-06T15:26:08.397Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
+{"t":"2026-12-06T15:26:08.397Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high","repeats":3,"until":"2026-12-06T18:12:31.478Z","rolledUp":true}
 {"t":"2026-12-06T16:27:01.217Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T16:27:01.296Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T16:27:01.376Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
@@ -22035,7 +22032,6 @@
 {"t":"2026-12-06T16:27:01.536Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T16:27:01.616Z","ev":"task_walks","id":"real-light-a-scene-rendered-by-modelled-light-wi","walks":[]}
 {"t":"2026-12-06T16:27:35.191Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 1 shipped in a0f405727: Metal light-transport renderer (LitScene in Core, LightTransport in Render), bars (a)-(f) measured and passing, preview 1080p 35-38 ms, export 1080p 0.73 s, three reels on the Reels page, audit written. Still open: wiring it into Next documents, editor preview and export; imported meshes as geometry; the blind look bar against private references; a preview denoiser. See the log for the next steps."}
-{"t":"2026-12-06T16:38:46.028Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
 {"t":"2026-12-06T17:48:29.371Z","ev":"task_walks","id":"real-light-a-scene-rendered-by-modelled-light-wi","walks":["real-light-walk"]}
 {"t":"2026-12-06T17:55:49.470Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T17:55:49.550Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
@@ -22044,7 +22040,6 @@
 {"t":"2026-12-06T17:55:54.753Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 2 shipped in 0fe6922a6: real light reachable in Next at defaults (Light > Kind: Spot, Bulb, Sun, Window), cutout cards with real shadows, set_light kind/dust, export quality on export, canvas look 58 ms at 1080p; walk real-light-walk green, audit 2026-12-06-real-light-in-documents.json, reel on the Reels page. Still open: meshes as geometry, the blind look bar (needs private references), a denoiser, word distance field speed."}
 {"t":"2026-12-06T18:10:14.083Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
 {"t":"2026-12-06T18:12:31.274Z","ev":"slice_pass","walks":42,"passed":41,"failed":1,"seconds":569,"of":1256,"couldNotRun":0,"timedOut":false,"rotating":true,"from":998,"to":1034,"moved":36}
-{"t":"2026-12-06T18:12:31.478Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
 {"t":"2026-12-06T19:29:01.178Z","ev":"task_walks","id":"real-light-a-scene-rendered-by-modelled-light-wi","walks":["real-light-walk","real-light-solids-walk"]}
 {"t":"2026-12-06T19:29:44.616Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T19:29:44.697Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
@@ -22053,24 +22048,22 @@
 {"t":"2026-12-06T19:29:44.951Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T19:29:45.031Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T19:29:45.110Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 3: models and extruded layers are real meshes in the lit room, bounced light smoothed, zoomed-canvas bug fixed, blind look ranking run (new 3-4, old 2, photos 9-10). Look bar not met, so still open."}
-{"t":"2026-12-06T19:30:44.285Z","ev":"task_started","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","title":"Light shafts and lens effects drawn per pixel: god rays that pieces block, bloom, halation, colour fringing and light through glass","priority":"p1-high"}
 {"t":"2026-12-06T19:31:11.370Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T19:31:17.590Z","ev":"task_note","id":"light-shafts-and-lens-effects-drawn-per-pixel-go"}
 {"t":"2026-12-06T19:31:17.685Z","ev":"task_done","id":"light-shafts-and-lens-effects-drawn-per-pixel-go","from":"in_progress","note":"Shipped: light shafts from the scene light cut by the pieces (238ec64e8, audit 2026-12-06-light-shafts.json) and bloom plus halation on the camera (e9e3cf1b1, audit 2026-12-06-lens-glow.json), both at Next defaults with green walks, tests and reels. Per the user's note of 2026-12-06 the screen-space approach stops here: glass refraction, caustics and the final reel move to real-light-a-scene-rendered-by-modelled-light-wi, whose checklist now carries them."}
-{"t":"2026-12-06T19:31:34.970Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
 {"t":"2026-12-06T19:52:58.646Z","ev":"task_created","id":"depth-of-field-softens-a-turned-window-toward-it","priority":"p1-high","title":"Depth of field softens a turned window toward its far edge, and focus lands on the depth a layer shows"}
 {"t":"2026-12-06T19:53:06.207Z","ev":"task_created","id":"light-shafts-do-not-flash-off-a-piece-the-moment","priority":"p2-normal","title":"Light shafts do not flash off a piece the moment it stops filling the frame"}
 {"t":"2026-12-06T19:53:44.047Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-06T19:53:44.120Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-06T19:53:44.195Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 6 (light shafts, lens glow, focus pulls, clean 4K) scored 2.77 blind against the reference's 3.45, so not posted; waits on depth of field across a turned window (see log)"}
-{"t":"2026-12-06T19:54:22.816Z","ev":"task_started","id":"depth-of-field-softens-a-turned-window-toward-it","title":"Depth of field softens a turned window toward its far edge, and focus lands on the depth a layer shows","priority":"p1-high"}
+{"t":"2026-12-06T19:54:22.816Z","ev":"task_started","id":"depth-of-field-softens-a-turned-window-toward-it","title":"Depth of field softens a turned window toward its far edge, and focus lands on the depth a layer shows","priority":"p1-high","repeats":1,"until":"2026-12-06T19:54:22.816Z","rolledUp":true}
 {"t":"2026-12-06T20:13:35.814Z","ev":"task_note","id":"depth-of-field-softens-a-turned-window-toward-it"}
 {"t":"2026-12-06T20:48:30.214Z","ev":"task_note","id":"the-text-flipping-frame-budget-passes-alone-and"}
 {"t":"2026-12-06T20:48:30.320Z","ev":"task_created","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test","priority":"p2-normal","title":"The crisp tile speed budgets hold on a full test run, not only alone"}
 {"t":"2026-12-06T21:00:34.244Z","ev":"task_walks","id":"depth-of-field-softens-a-turned-window-toward-it","walks":["depth-of-field-across-a-turned-window-walk"]}
 {"t":"2026-12-06T21:02:37.811Z","ev":"task_note","id":"depth-of-field-softens-a-turned-window-toward-it"}
 {"t":"2026-12-06T21:13:25.187Z","ev":"task_done","id":"depth-of-field-softens-a-turned-window-toward-it","from":"in_progress","note":"Shipped in 86d6dbb00. A turned layer is now soft by the depth of each point (FocusField + DepthOfFieldBlur, masked variable blur); square-on layers keep the old gaussian; pieces on a card carried into space blur once. read_document lists focusDepth (the drawn depth: the reel's Box 28 keys 43.1, is drawn at 138.6, matching the measured sharpest focus of 140) and set_camera takes focusOn. Verified: DepthOfFieldRenderTests (30-degree window, focus line sharpness > 0.8, far quarter under half of it at 1x and 2x; a rack moves the sharp line one way with no jump), DepthOfFieldTests, AgentSceneLightTests; walk depth-of-field-across-a-turned-window-walk at Next defaults, real capture in the audit. Before/after reels on the Reels page. Perf: 1080p lit reel scene median 37.6 ms before, 39.2 ms after."}
-{"t":"2026-12-06T21:14:22.333Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high"}
+{"t":"2026-12-06T21:14:22.333Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high","repeats":1,"until":"2026-12-06T21:14:22.333Z","rolledUp":true}
 {"t":"2026-12-06T21:15:08.670Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-06T22:15:38.579Z","ev":"task_created","id":"two-agents-making-a-video-at-the-same-moment-eac","priority":"p1-high","title":"Two agents making a video at the same moment each get their own document"}
 {"t":"2026-12-06T22:15:45.120Z","ev":"task_note","id":"find-out-why-open-videos-vanished-from-the-probe"}
@@ -22085,7 +22078,7 @@
 {"t":"2026-12-06T22:22:58.517Z","ev":"task_pending","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":"in_progress","note":"Second held-out eval run: variety bar met (0.50, was 0.80), craft bar not (blind judge 1.85 to 2.88 against 3.5, no better than the first eval). Skill reworded where it taught the shared end card and coloured word; waits on the new_video id race and the trim fix before a third eval."}
 {"t":"2026-12-06T22:33:17.369Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-06T22:35:34.922Z","ev":"slice_pass","walks":29,"passed":27,"failed":2,"seconds":554,"of":1258,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1034,"to":1056,"moved":22}
-{"t":"2026-12-06T22:35:35.116Z","ev":"task_started","id":"transitions-that-feel-expensive-a-modern-set-wit","title":"Transitions that feel expensive: a modern set with motion blur, light and sound, not slideshow effects","priority":"p1-high"}
+{"t":"2026-12-06T22:35:35.116Z","ev":"task_started","id":"transitions-that-feel-expensive-a-modern-set-wit","title":"Transitions that feel expensive: a modern set with motion blur, light and sound, not slideshow effects","priority":"p1-high","repeats":1,"until":"2026-12-06T22:35:35.116Z","rolledUp":true}
 {"t":"2026-12-07T00:00:44.475Z","ev":"task_walks","id":"transitions-that-feel-expensive-a-modern-set-wit","walks":["modern-transitions-at-a-cut-walk"]}
 {"t":"2026-12-07T00:01:02.398Z","ev":"task_note","id":"sound-effects-made-from-the-video-s-own-music-a"}
 {"t":"2026-12-07T00:01:02.511Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
@@ -22095,14 +22088,13 @@
 {"t":"2026-12-07T00:01:02.846Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
 {"t":"2026-12-07T00:01:02.930Z","ev":"task_note","id":"transitions-that-feel-expensive-a-modern-set-wit"}
 {"t":"2026-12-07T00:04:58.211Z","ev":"task_pending","id":"transitions-that-feel-expensive-a-modern-set-wit","from":"in_progress","note":"Eight modern transitions built, measured (ModernTransitionRenderTests), walked at Next defaults (modern-transitions-at-a-cut-walk) and reeled; audit queue/audits/2026-12-06-modern-transitions.json. Still open: a sound with each and in set_transition (waits on sound-effects-made-from-the-video-s-own-music-a, now a dep) and the re-cut agent reel."}
-{"t":"2026-12-07T00:05:50.290Z","ev":"task_started","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light","priority":"p1-high"}
+{"t":"2026-12-07T00:05:50.290Z","ev":"task_started","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light","priority":"p1-high","repeats":4,"until":"2026-12-07T12:27:07.293Z","rolledUp":true}
 {"t":"2026-12-07T00:09:10.096Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T01:04:12.025Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-07T01:09:37.863Z","ev":"task_walks","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","walks":["a-look-over-the-whole-edit-walk","a-look-from-the-sequence-menu-walk"]}
 {"t":"2026-12-07T01:10:27.692Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T01:10:27.775Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T01:10:27.859Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Slice 1 shipped in 1c65b8828 (six looks, grade wheels/accent/vignette, Bloom effect, agent reach, banding measured, reels, audit); 10-bit export, keyable fringe for transitions, reference-edit playback and reference side-by-side still open"}
-{"t":"2026-12-07T01:10:54.217Z","ev":"task_started","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light","priority":"p1-high"}
 {"t":"2026-12-07T01:11:20.218Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T02:47:27.576Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T02:47:27.661Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
@@ -22111,7 +22103,6 @@
 {"t":"2026-12-07T02:52:06.456Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Slice 2 shipped in 5287b52d7: Bloom Amount/Halation/Fringe keyable (diamond, right-click, lane, set_keys), glow 14 ms -> 1 ms at reference size, looks measured beside frames of their reference films (private sheet and reel), Cinematic Dark retuned toward Linear, walks green. Still open: (1) playback on the 6 min reference edit drops 15-21 frames/min under a look vs 0 plain (draw 8-9 ms median, 16-18 worst); (2) no 10-bit document export to measure banding on. Not at the bar, so pending."}
 {"t":"2026-12-07T03:02:14.248Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-07T03:04:30.593Z","ev":"slice_pass","walks":23,"passed":22,"failed":1,"seconds":578,"of":1261,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1056,"to":1071,"moved":15}
-{"t":"2026-12-07T03:04:30.794Z","ev":"task_started","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light","priority":"p1-high"}
 {"t":"2026-12-07T03:04:59.789Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T03:58:30.975Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
 {"t":"2026-12-07T03:58:47.089Z","ev":"task_created","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","priority":"p1-high","title":"Export a video in 10-bit HEVC, so a dark gradient under a look comes out without bands"}
@@ -22119,7 +22110,7 @@
 {"t":"2026-12-07T03:59:22.630Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T03:59:22.712Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T03:59:22.795Z","ev":"task_pending","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Playback fixed (b8a576267): a picked look now drops 0 frames/min on the 6 min edit (was 3-21). Waits on export-a-video-in-10-bit-hevc-so-a-dark-gradient for the last item, the 10-bit banding measurement."}
-{"t":"2026-12-07T04:00:00.450Z","ev":"task_started","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","title":"Export a video in 10-bit HEVC, so a dark gradient under a look comes out without bands","priority":"p1-high"}
+{"t":"2026-12-07T04:00:00.450Z","ev":"task_started","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","title":"Export a video in 10-bit HEVC, so a dark gradient under a look comes out without bands","priority":"p1-high","repeats":1,"until":"2026-12-07T04:00:00.450Z","rolledUp":true}
 {"t":"2026-12-07T04:28:46.174Z","ev":"task_note","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient"}
 {"t":"2026-12-07T04:28:46.260Z","ev":"task_note","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient"}
 {"t":"2026-12-07T04:28:46.345Z","ev":"task_note","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient"}
@@ -22127,7 +22118,7 @@
 {"t":"2026-12-07T04:29:26.308Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T05:02:26.726Z","ev":"task_walks","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","walks":["export-in-10-bit-hevc-walk"]}
 {"t":"2026-12-07T05:02:58.122Z","ev":"task_done","id":"export-a-video-in-10-bit-hevc-so-a-dark-gradient","from":"in_progress","note":"Export sheet Codec row (H.264 / HEVC 10-bit, MP4 only, remembered on Export like Quality); HEVC Main10 from 10-bit packed RGB buffers; copies stay H.264; weigh and size line keyed by codec; agent export takes codec; gradient fills bake at 16 bits so 10 bits start in the renderer. Verified: HEVCTenBitExportTests (buffer 130 vs 33 levels, file 106 vs 28, bands under all six looks 36-50% of H.264's), GradientDepthTests, VideoCodecTests, export-in-10-bit-hevc-walk green at Next defaults (file read back as HEVC 10-bit, sheet estimate 1.00x), neighbouring export walks green, full Scripts/test.sh green. Audit 2026-12-07-hevc-10-bit-export.json, reel added. Commit bcb7b2c8c."}
-{"t":"2026-12-07T05:03:33.230Z","ev":"task_started","id":"device-frames-show-a-recording-inside-a-macbook","title":"Device frames: show a recording inside a MacBook, iPhone, iPad or display, turnable in 3D","priority":"p1-high"}
+{"t":"2026-12-07T05:03:33.230Z","ev":"task_started","id":"device-frames-show-a-recording-inside-a-macbook","title":"Device frames: show a recording inside a MacBook, iPhone, iPad or display, turnable in 3D","priority":"p1-high","repeats":1,"until":"2026-12-07T05:03:33.230Z","rolledUp":true}
 {"t":"2026-12-07T05:04:02.157Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T05:58:35.656Z","ev":"task_note","id":"device-frames-show-a-recording-inside-a-macbook"}
 {"t":"2026-12-07T05:58:35.743Z","ev":"task_note","id":"device-frames-show-a-recording-inside-a-macbook"}
@@ -22136,7 +22127,7 @@
 {"t":"2026-12-07T06:26:45.486Z","ev":"task_note","id":"device-frames-show-a-recording-inside-a-macbook"}
 {"t":"2026-12-07T06:26:45.568Z","ev":"task_note","id":"device-frames-show-a-recording-inside-a-macbook"}
 {"t":"2026-12-07T06:40:03.420Z","ev":"task_done","id":"device-frames-show-a-recording-inside-a-macbook","from":"in_progress","note":"Layer > Show in Device (MacBook Pro, Studio Display, iPhone, iPad, silver or black), the layer's right-click, Remove from Device, Device/Finish/Screen rows in the Model section, set_device for agents and the skill. Drawn by Photonz from published measurements, the clip playing on the screen fitted (fill or fit, never stretched) under a sheen fixed in the room, with a floor shadow; turns and keys like any 3D turn. Measured: marks within 0.20 px of the screen over a 91-frame turn, shadow area changes 94 and 40 percent with a 30 degree tip, sheen travels 0.49 of the screen width over a 30 degree swing. Walk device-frame-walk green at Next defaults; full suite green; reels before/after on the Reels page; audit 2026-12-07-device-frames.json. Commit e88950eec."}
-{"t":"2026-12-07T06:41:09.754Z","ev":"task_started","id":"lift-a-part-of-the-app-out-of-the-recording-floa","title":"Lift a part of the app out of the recording: float it forward, dim the rest, or explode the layers","priority":"p1-high"}
+{"t":"2026-12-07T06:41:09.754Z","ev":"task_started","id":"lift-a-part-of-the-app-out-of-the-recording-floa","title":"Lift a part of the app out of the recording: float it forward, dim the rest, or explode the layers","priority":"p1-high","repeats":1,"until":"2026-12-07T06:41:09.754Z","rolledUp":true}
 {"t":"2026-12-07T07:08:29.562Z","ev":"task_note","id":"lift-a-part-of-the-app-out-of-the-recording-floa"}
 {"t":"2026-12-07T07:08:29.656Z","ev":"task_note","id":"lift-a-part-of-the-app-out-of-the-recording-floa"}
 {"t":"2026-12-07T08:28:39.751Z","ev":"task_created","id":"lift-out-works-on-a-recording-framed-as-a-card-z","priority":"p2-normal","title":"Lift Out works on a recording framed as a card, zoomed in, or moving on keys"}
@@ -22148,14 +22139,13 @@
 {"t":"2026-12-07T08:30:56.731Z","ev":"task_done","id":"lift-a-part-of-the-app-out-of-the-recording-floa","from":"in_progress","note":"Lift Out (Layer menu, Layers/timeline right click, run_command lift_out): one to five spotlights over a recording become their own tracked clip layers cut to the spotlight's rounded box, keeping its corner radius, that spring up to 108% and one depth step with a shadow and white glow edge while the rest dims under the spotlight veil, then land back with no dip; the spot left behind is filled with the surface colour. Two to five pick an exploded view: staggered depths, shared dimming, a 5 degree camera sway that returns. Core in Sources/PhotonzCore/RegionLift.swift (10 tests in RegionLiftTests), app in EditorState+Pieces.swift, add_lens gained radius, skill documents it. Verified: Scripts/test.sh green, walk lift-out-on-a-video-walk green, before/after/exploded reels, landed box 38.30 dB vs 38.29 dB unlifted (no seam), 2x crop looked at. Follow-up for framed/zoomed recordings: lift-out-works-on-a-recording-framed-as-a-card-z."}
 {"t":"2026-12-07T08:50:20.291Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-07T08:52:37.318Z","ev":"slice_pass","walks":26,"passed":25,"failed":1,"seconds":578,"of":1264,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1071,"to":1089,"moved":18}
-{"t":"2026-12-07T08:52:37.529Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
+{"t":"2026-12-07T08:52:37.529Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high","repeats":3,"until":"2026-12-07T11:05:52.641Z","rolledUp":true}
 {"t":"2026-12-07T09:14:59.680Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T10:04:27.360Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T10:04:27.440Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T10:04:27.521Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T10:04:27.605Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T10:04:27.685Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 4: main's red CI fixed (meshes on a chip with no ray tracing, 1e65fd649, CI green); dust, haze, soft shadows and floor improved (9bba17ca5). Blind look score up a point (window 4-5, spot 3-4) but far from the photographs (9-10); glass not built. Stays open."}
-{"t":"2026-12-07T10:05:01.934Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
 {"t":"2026-12-07T10:57:58.465Z","ev":"task_walks","id":"real-light-a-scene-rendered-by-modelled-light-wi","walks":["real-light-walk","real-light-solids-walk","real-light-glass-walk"]}
 {"t":"2026-12-07T11:05:23.896Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:05:23.977Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
@@ -22163,23 +22153,21 @@
 {"t":"2026-12-07T11:05:24.141Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:05:24.239Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:05:28.019Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 5: glass built and measured (ddb07e7f8): refraction, reflection and caustics in the tracer, the Glass extrusion look is real glass under a real light, walk real-light-glass-walk green, reel on the Reels page, audit 2026-12-07-real-light-glass.json. Glass item met. Still open: the blind look bar (3-5 against the photographs' 9-10), the Window kind's grainy square, the word distance field's first-draw time, turned flat layers."}
-{"t":"2026-12-07T11:05:52.641Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
 {"t":"2026-12-07T11:50:47.483Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:50:47.567Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:50:47.654Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:50:47.739Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-07T11:50:56.437Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Look climb 3 shipped (df7797744): surfaces vary like plaster and paint, specks on dark glossy floors gone, window room blows out with bloom; blind score window 5 (was 4-5), spot 3, photos 9-10, so the look bar is still not met. Audit 2026-12-07-real-light-look-climb-3.json asks whether to judge the bar on a furnished scene."}
-{"t":"2026-12-07T11:51:40.449Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high"}
+{"t":"2026-12-07T11:51:40.449Z","ev":"task_started","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","title":"The Photonz reel: the app builds itself out of flying pieces, then reveals its best features in polished, taken-apart shots","priority":"p1-high","repeats":1,"until":"2026-12-07T11:51:40.449Z","rolledUp":true}
 {"t":"2026-12-07T12:25:59.617Z","ev":"task_created","id":"a-glass-pane-turning-toward-square-on-keeps-its","priority":"p2-normal","title":"A glass pane turning toward square-on keeps its brightness instead of dropping in one frame"}
 {"t":"2026-12-07T12:26:09.633Z","ev":"task_note","id":"light-shafts-do-not-flash-off-a-piece-the-moment"}
 {"t":"2026-12-07T12:26:09.705Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-07T12:26:23.628Z","ev":"task_note","id":"the-photonz-reel-the-app-builds-itself-out-of-fl"}
 {"t":"2026-12-07T12:26:23.700Z","ev":"task_walks","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","walks":[]}
 {"t":"2026-12-07T12:26:26.316Z","ev":"task_pending","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":"in_progress","note":"Take 7 (depth of field across every turned shot, a focus rack, the timeline beat as three shots) scored 2.91 blind against the reference's 4.00, so not posted; waits on real modelled light for the light, materials and set rows (see log)"}
-{"t":"2026-12-07T12:27:07.293Z","ev":"task_started","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","title":"A finish pass for the whole edit: one look with grade, grain, bloom, vignette and light","priority":"p1-high"}
 {"t":"2026-12-07T12:36:55.703Z","ev":"task_note","id":"a-finish-pass-for-the-whole-edit-one-look-with-g"}
 {"t":"2026-12-07T12:37:18.173Z","ev":"task_done","id":"a-finish-pass-for-the-whole-edit-one-look-with-g","from":"in_progress","note":"Every item met. Six looks (Sequence > Add Look) on a top Look track built from Color Grade (lift/gamma/gain/accent/vignette, keyable), Bloom (amount/halation/fringe, keyable, reuses LensGlow) and Grain; agent reach via add_look/set_effect/set_keys/read_document. Banding: 8-bit H.264 High grain breaks bands under every look (FinishLookBandingExportTests); 10-bit HEVC under every look as it comes 5-27 rows vs H.264 19-47, no visible stripe (HEVCTenBitExportTests, b8b80cee4). Playback on the 6 min reference edit 0 dropped/min with a look picked (b8a576267). Reels before/after/sample and beside-reference (private) added; audit queue/audits/2026-12-07-finish-looks.json. Walks a-look-over-the-whole-edit-walk, a-look-from-the-sequence-menu-walk green at Next defaults. Full Scripts/test.sh green."}
-{"t":"2026-12-07T12:37:38.971Z","ev":"task_started","id":"callouts-and-keycaps-that-follow-the-app-shortcu","title":"Callouts and keycaps that follow the app: shortcut keycaps from the recording, pills with leader lines that track","priority":"p1-high"}
+{"t":"2026-12-07T12:37:38.971Z","ev":"task_started","id":"callouts-and-keycaps-that-follow-the-app-shortcu","title":"Callouts and keycaps that follow the app: shortcut keycaps from the recording, pills with leader lines that track","priority":"p1-high","repeats":1,"until":"2026-12-07T12:37:38.971Z","rolledUp":true}
 {"t":"2026-12-07T13:56:39.491Z","ev":"task_walks","id":"callouts-and-keycaps-that-follow-the-app-shortcu","walks":["callouts-and-keycaps-follow-the-app-walk","add-callout-from-the-right-click-walk"]}
 {"t":"2026-12-07T13:56:52.004Z","ev":"task_created","id":"dragging-a-pinned-callout-moves-its-label-around","priority":"p2-normal","title":"Dragging a pinned callout moves its label around its spot"}
 {"t":"2026-12-07T13:57:10.400Z","ev":"task_note","id":"callouts-and-keycaps-that-follow-the-app-shortcu"}
@@ -22807,3 +22795,137 @@
 {"t":"2026-12-09T13:20:10.792Z","ev":"task_note","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig"}
 {"t":"2026-12-09T13:20:10.874Z","ev":"task_note","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig"}
 {"t":"2026-12-09T13:20:10.998Z","ev":"task_done","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig","from":"in_progress","note":"A real light's set gets Cone (Spot), Rim Light (second light, two shadows per piece) and Floor (Off/Matte/Satin/Glossy/Mirror, mirrors the pieces, holds still through a video) in the Light section, set_light and read_document, and the skill's reels recipe. Measured on rendered frames: each shadow takes >60% of its own lamp's light; glossy floor 11.2x matte under the card (bar 3x); pool 0.24 as wide at 10 deg as 40 (bar 1/3). Walk lit-set-rim-floor-cone-walk green at Next defaults with 6 real pictures. Measured in light pass 3 re-shot with rim + mirror floor: blind judge lighting/materials 6/5 twice vs pass 2's 6/4 and 5/4. Commits 9478b7c22, f24cd18ee; audit queue/audits/2026-12-09-a-lit-set-in-a-document-gets-a-key-and-a-rim-lig.json."}
+{"t":"2026-12-09T13:30:07.028Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-09T13:32:24.611Z","ev":"slice_pass","walks":28,"passed":25,"failed":3,"seconds":568,"of":1277,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1248,"to":1270,"moved":22}
+{"t":"2026-12-09T13:35:55.305Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T13:35:55.391Z","ev":"task_note","id":"main-goes-green-again-ci-slice-2-stops-running-o"}
+{"t":"2026-12-09T13:35:55.477Z","ev":"task_reprioritized","id":"main-goes-green-again-ci-slice-2-stops-running-o","from":"p1-high","to":"p2-normal"}
+{"t":"2026-12-09T13:35:55.562Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
+{"t":"2026-12-09T13:35:55.649Z","ev":"task_reprioritized","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-09T13:35:55.744Z","ev":"task_note","id":"the-caption-preview-s-word-is-found-by-the-legib"}
+{"t":"2026-12-09T13:35:55.831Z","ev":"task_note","id":"where-the-loop-s-day-went-counts-a-resumed-walk"}
+{"t":"2026-12-09T13:36:09.255Z","ev":"task_resequenced","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":30,"to":10}
+{"t":"2026-12-09T13:36:09.347Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":40,"to":20}
+{"t":"2026-12-09T13:36:09.434Z","ev":"task_resequenced","id":"the-app-crashed-in-specialized-collection-map-a","from":4100,"to":30}
+{"t":"2026-12-09T13:36:09.518Z","ev":"task_resequenced","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test","from":320,"to":40}
+{"t":"2026-12-09T13:36:09.604Z","ev":"task_resequenced","id":"real-light-lights-a-finished-edit-turned-windows","from":60,"to":50}
+{"t":"2026-12-09T13:36:09.690Z","ev":"task_resequenced","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":70,"to":60}
+{"t":"2026-12-09T13:36:09.775Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":80,"to":70}
+{"t":"2026-12-09T13:36:09.863Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":90,"to":80}
+{"t":"2026-12-09T13:36:09.996Z","ev":"task_resequenced","id":"one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi","from":100,"to":90}
+{"t":"2026-12-09T13:36:10.082Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":110,"to":100}
+{"t":"2026-12-09T13:36:10.169Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":120,"to":110}
+{"t":"2026-12-09T13:36:10.255Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":130,"to":120}
+{"t":"2026-12-09T13:36:10.341Z","ev":"task_resequenced","id":"trying-another-music-take-keeps-the-volume-and-f","from":140,"to":130}
+{"t":"2026-12-09T13:36:10.426Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":150,"to":140}
+{"t":"2026-12-09T13:36:10.512Z","ev":"task_resequenced","id":"a-person-sets-black-weight-width-hollow-letters","from":160,"to":150}
+{"t":"2026-12-09T13:36:10.598Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":170,"to":160}
+{"t":"2026-12-09T13:36:10.698Z","ev":"task_resequenced","id":"reel-lab-batch-7-three-more-ads-out-of-our-own-c","from":180,"to":170}
+{"t":"2026-12-09T13:36:10.783Z","ev":"task_resequenced","id":"a-turned-window-stays-on-screen-when-the-camera","from":190,"to":180}
+{"t":"2026-12-09T13:36:10.870Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":200,"to":190}
+{"t":"2026-12-09T13:36:10.959Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":210,"to":200}
+{"t":"2026-12-09T13:36:11.045Z","ev":"task_resequenced","id":"particles-that-belong-to-a-shot-a-burst-of-confe","from":220,"to":210}
+{"t":"2026-12-09T13:36:11.130Z","ev":"task_resequenced","id":"energy-ribbons-a-swoosh-or-paint-stroke-that-tra","from":230,"to":220}
+{"t":"2026-12-09T13:36:11.215Z","ev":"task_resequenced","id":"an-iridescent-finish-a-solid-whose-colour-shifts","from":240,"to":230}
+{"t":"2026-12-09T13:36:11.328Z","ev":"task_resequenced","id":"a-press-that-ripples-the-surface-under-a-click-o","from":250,"to":240}
+{"t":"2026-12-09T13:36:11.414Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":260,"to":250}
+{"t":"2026-12-09T13:36:11.524Z","ev":"task_resequenced","id":"the-caption-preview-s-word-is-found-by-the-legib","from":210,"to":10}
+{"t":"2026-12-09T13:36:11.611Z","ev":"task_resequenced","id":"an-agent-call-with-no-document-named-lands-in-th","from":10,"to":20}
+{"t":"2026-12-09T13:36:11.695Z","ev":"task_resequenced","id":"the-library-and-title-restyle-stop-offering-back","from":20,"to":30}
+{"t":"2026-12-09T13:36:11.783Z","ev":"task_resequenced","id":"find-out-why-the-title-reveal-walk-photographs-a","from":30,"to":40}
+{"t":"2026-12-09T13:36:11.870Z","ev":"task_resequenced","id":"a-task-waiting-only-on-the-user-s-listen-grades","from":40,"to":50}
+{"t":"2026-12-09T13:36:11.956Z","ev":"task_resequenced","id":"find-out-why-open-videos-vanished-from-the-probe","from":50,"to":60}
+{"t":"2026-12-09T13:36:12.041Z","ev":"task_resequenced","id":"main-goes-green-again-ci-slice-2-stops-running-o","from":50,"to":70}
+{"t":"2026-12-09T13:36:12.127Z","ev":"task_resequenced","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":60,"to":80}
+{"t":"2026-12-09T13:36:12.214Z","ev":"task_resequenced","id":"changing-a-line-s-words-keeps-its-key-word-s-col","from":70,"to":90}
+{"t":"2026-12-09T13:36:12.301Z","ev":"task_resequenced","id":"find-out-why-moving-a-clip-onto-another-track-so","from":80,"to":100}
+{"t":"2026-12-09T13:36:12.387Z","ev":"task_resequenced","id":"syncopated-hip-hop-and-played-drums-are-heard-on","from":90,"to":110}
+{"t":"2026-12-09T13:36:12.473Z","ev":"task_resequenced","id":"heroic-epic-dark-epic-and-emotional-epic-join-th","from":100,"to":120}
+{"t":"2026-12-09T13:36:12.559Z","ev":"task_resequenced","id":"one-window-out-of-a-whole-screen-recording-becom","from":110,"to":130}
+{"t":"2026-12-09T13:36:12.646Z","ev":"task_resequenced","id":"rebuilt-words-come-back-in-the-weight-the-window","from":120,"to":140}
+{"t":"2026-12-09T13:36:12.730Z","ev":"task_resequenced","id":"rebuild-lifts-every-word-of-a-line-so-no-part-of","from":130,"to":150}
+{"t":"2026-12-09T13:36:12.816Z","ev":"task_resequenced","id":"find-out-whether-a-video-export-with-music-under","from":140,"to":160}
+{"t":"2026-12-09T13:36:12.901Z","ev":"task_resequenced","id":"gltf-and-glb-models-open-in-photonz-without-conv","from":150,"to":170}
+{"t":"2026-12-09T13:36:12.986Z","ev":"task_resequenced","id":"a-3d-model-made-from-a-description-on-this-mac-w","from":160,"to":180}
+{"t":"2026-12-09T13:36:13.072Z","ev":"task_resequenced","id":"pull-apart-works-on-a-set-you-have-already-turne","from":170,"to":190}
+{"t":"2026-12-09T13:36:13.158Z","ev":"task_resequenced","id":"group-works-on-a-single-layer-including-one-insi","from":180,"to":200}
+{"t":"2026-12-09T13:36:13.243Z","ev":"task_resequenced","id":"grouping-clips-from-several-tracks-keeps-the-gro","from":190,"to":210}
+{"t":"2026-12-09T13:36:13.333Z","ev":"task_resequenced","id":"pieces-flown-into-a-turned-window-land-in-their","from":200,"to":220}
+{"t":"2026-12-09T13:36:13.421Z","ev":"task_resequenced","id":"window-light-shows-on-a-dark-set-not-only-a-ligh","from":220,"to":230}
+{"t":"2026-12-09T13:36:13.513Z","ev":"task_resequenced","id":"a-layer-masked-by-the-shape-under-it-follows-the","from":230,"to":240}
+{"t":"2026-12-09T13:36:13.599Z","ev":"task_resequenced","id":"the-sizzle-plan-judge-checks-that-captured-scree","from":240,"to":250}
+{"t":"2026-12-09T13:36:13.685Z","ev":"task_resequenced","id":"a-recording-whose-picture-starts-a-moment-late-n","from":250,"to":260}
+{"t":"2026-12-09T13:36:13.771Z","ev":"task_resequenced","id":"a-shape-grows-from-one-end-when-its-width-or-hei","from":260,"to":270}
+{"t":"2026-12-09T13:36:13.860Z","ev":"task_resequenced","id":"the-text-flipping-frame-budget-passes-alone-and","from":270,"to":280}
+{"t":"2026-12-09T13:36:13.943Z","ev":"task_resequenced","id":"a-listen-round-whose-every-pair-is-refused-leave","from":280,"to":290}
+{"t":"2026-12-09T13:36:14.031Z","ev":"task_resequenced","id":"the-blade-cuts-a-picture-or-a-title-on-the-timel","from":290,"to":300}
+{"t":"2026-12-09T13:36:14.120Z","ev":"task_resequenced","id":"one-frame-of-the-reel-opening-at-4k-draws-withou","from":300,"to":310}
+{"t":"2026-12-09T13:36:14.207Z","ev":"task_resequenced","id":"light-shafts-do-not-flash-off-a-piece-the-moment","from":310,"to":320}
+{"t":"2026-12-09T13:36:14.294Z","ev":"task_resequenced","id":"real-light-in-a-furnished-room-scores-closer-to","from":445,"to":450}
+{"t":"2026-12-09T13:36:14.381Z","ev":"task_resequenced","id":"a-song-the-edit-s-end-cuts-short-fades-down-inst","from":447.5,"to":460}
+{"t":"2026-12-09T13:36:14.467Z","ev":"task_resequenced","id":"a-laptop-screen-under-a-real-light-is-as-sharp-a","from":448.75,"to":470}
+{"t":"2026-12-09T13:36:14.553Z","ev":"task_resequenced","id":"find-out-why-a-busy-mp4-export-test-misses-its-w","from":449.375,"to":480}
+{"t":"2026-12-09T13:36:14.639Z","ev":"task_resequenced","id":"a-rim-light-and-a-floor-can-be-keyed-so-a-top-li","from":449.6875,"to":490}
+{"t":"2026-12-09T13:36:14.725Z","ev":"task_resequenced","id":"a-glossy-floor-s-reflection-fades-with-distance","from":449.84375,"to":500}
+{"t":"2026-12-09T13:36:14.811Z","ev":"task_resequenced","id":"a-crash-in-a-runner-s-own-half-built-probe-is-lo","from":450,"to":510}
+{"t":"2026-12-09T13:36:14.897Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":460,"to":520}
+{"t":"2026-12-09T13:36:14.995Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":470,"to":530}
+{"t":"2026-12-09T13:36:15.081Z","ev":"task_resequenced","id":"labels-on-arrows-and-measurements-move-as-one-sm","from":480,"to":540}
+{"t":"2026-12-09T13:36:15.168Z","ev":"task_resequenced","id":"find-out-why-the-title-rows-walk-starts-a-part-h","from":490,"to":550}
+{"t":"2026-12-09T13:36:15.259Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":500,"to":560}
+{"t":"2026-12-09T13:36:15.350Z","ev":"task_resequenced","id":"ask-on-qwen3-8-27b-keeps-a-drawing-its-look-name","from":510,"to":570}
+{"t":"2026-12-09T13:36:15.436Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":520,"to":580}
+{"t":"2026-12-09T13:36:15.521Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":530,"to":590}
+{"t":"2026-12-09T13:36:15.607Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":540,"to":600}
+{"t":"2026-12-09T13:36:15.708Z","ev":"task_resequenced","id":"find-out-why-the-ruler-right-click-in-the-transi","from":550,"to":610}
+{"t":"2026-12-09T13:36:15.795Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":560,"to":620}
+{"t":"2026-12-09T13:36:15.883Z","ev":"task_resequenced","id":"a-title-s-name-is-drawn-once-never-twice-or-not","from":570,"to":630}
+{"t":"2026-12-09T13:36:15.970Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":580,"to":640}
+{"t":"2026-12-09T13:36:16.055Z","ev":"task_resequenced","id":"a-picked-transition-shows-its-own-settings-in-th","from":590,"to":650}
+{"t":"2026-12-09T13:36:16.140Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":600,"to":660}
+{"t":"2026-12-09T13:36:16.227Z","ev":"task_resequenced","id":"animate-a-property-fits-on-screen-on-a-title-wit","from":610,"to":670}
+{"t":"2026-12-09T13:36:16.338Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":620,"to":680}
+{"t":"2026-12-09T13:36:16.424Z","ev":"task_resequenced","id":"option-delete-ripple-deletes-on-the-timeline-as","from":630,"to":690}
+{"t":"2026-12-09T13:36:16.512Z","ev":"task_resequenced","id":"wherever-you-ease-a-key-a-segment-a-row-or-the-b","from":640,"to":700}
+{"t":"2026-12-09T13:36:16.598Z","ev":"task_resequenced","id":"a-clip-or-title-held-as-an-insert-shows-what-mov","from":650,"to":710}
+{"t":"2026-12-09T13:36:16.683Z","ev":"task_resequenced","id":"the-panel-s-hold-takes-any-typed-length","from":660,"to":720}
+{"t":"2026-12-09T13:36:16.769Z","ev":"task_resequenced","id":"a-ramped-clip-s-bar-is-tinted-by-its-speed-bands","from":670,"to":730}
+{"t":"2026-12-09T13:36:16.855Z","ev":"task_resequenced","id":"a-picked-cut-opens-from-a-chevron-on-its-track-h","from":680,"to":740}
+{"t":"2026-12-09T13:36:16.940Z","ev":"task_resequenced","id":"words-on-a-curve-are-typed-on-the-curve-and-come","from":690,"to":750}
+{"t":"2026-12-09T13:36:17.025Z","ev":"task_resequenced","id":"a-title-part-row-shows-where-its-hand-dragged-mo","from":700,"to":760}
+{"t":"2026-12-09T13:36:17.109Z","ev":"task_resequenced","id":"a-picked-measurement-s-numbers-stay-readable-cle","from":710,"to":770}
+{"t":"2026-12-09T13:36:17.197Z","ev":"task_resequenced","id":"the-measuring-legend-says-something-useful-now-t","from":720,"to":780}
+{"t":"2026-12-09T13:36:17.284Z","ev":"task_resequenced","id":"words-can-be-underlined-and-the-underline-follow","from":730,"to":790}
+{"t":"2026-12-09T13:36:17.377Z","ev":"task_resequenced","id":"the-daily-renumbering-never-undoes-an-order-the","from":740,"to":800}
+{"t":"2026-12-09T13:36:17.464Z","ev":"task_resequenced","id":"where-the-loop-s-day-went-counts-a-resumed-walk","from":750,"to":810}
+{"t":"2026-12-09T13:36:17.550Z","ev":"task_resequenced","id":"folding-a-section-that-lets-the-panel-fit-again","from":760,"to":820}
+{"t":"2026-12-09T13:36:17.634Z","ev":"task_resequenced","id":"the-library-shelf-picker-keeps-its-segments-when","from":770,"to":830}
+{"t":"2026-12-09T13:36:17.722Z","ev":"task_resequenced","id":"clicking-shorten-the-cut-trims-the-clips-and-pla","from":780,"to":840}
+{"t":"2026-12-09T13:36:17.807Z","ev":"task_resequenced","id":"a-path-s-line-picks-its-brush-by-its-stroke-with","from":790,"to":850}
+{"t":"2026-12-09T13:36:17.894Z","ev":"task_resequenced","id":"brush-sizes-use-the-same-unit-word-as-every-othe","from":800,"to":860}
+{"t":"2026-12-09T13:36:17.979Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":810,"to":870}
+{"t":"2026-12-09T13:36:18.067Z","ev":"task_resequenced","id":"picking-a-perspective-preset-or-sliding-it-keeps","from":820,"to":880}
+{"t":"2026-12-09T13:36:18.153Z","ev":"task_resequenced","id":"a-task-waits-on-the-user-only-when-nothing-is-le","from":830,"to":890}
+{"t":"2026-12-09T13:36:18.240Z","ev":"task_resequenced","id":"a-copy-s-own-words-stay-centred-in-their-control","from":840,"to":900}
+{"t":"2026-12-09T13:36:18.325Z","ev":"task_resequenced","id":"leaving-preview-slides-back-without-a-hitch","from":850,"to":910}
+{"t":"2026-12-09T13:36:18.412Z","ev":"task_resequenced","id":"the-agent-panel-shows-what-ask-will-work-on-as-i","from":860,"to":920}
+{"t":"2026-12-09T13:36:18.496Z","ev":"task_resequenced","id":"building-the-app-stops-running-a-second-build-an","from":870,"to":930}
+{"t":"2026-12-09T13:36:18.583Z","ev":"task_resequenced","id":"an-agent-can-change-what-it-made-fonts-captions","from":880,"to":940}
+{"t":"2026-12-09T13:36:18.672Z","ev":"task_resequenced","id":"the-title-presets-walk-pulls-film-super-off-the","from":890,"to":950}
+{"t":"2026-12-09T13:36:18.758Z","ev":"task_resequenced","id":"a-colour-swatch-at-the-very-top-of-the-panel-ope","from":900,"to":960}
+{"t":"2026-12-09T13:36:18.848Z","ev":"task_resequenced","id":"a-title-tile-you-pick-on-the-video-library-stays","from":910,"to":970}
+{"t":"2026-12-09T13:36:18.934Z","ev":"task_resequenced","id":"a-picked-sound-clip-draws-no-size-badge-or-handl","from":920,"to":980}
+{"t":"2026-12-09T13:36:19.022Z","ev":"task_resequenced","id":"a-landed-component-sheet-draws-without-a-hold","from":930,"to":990}
+{"t":"2026-12-09T13:36:19.107Z","ev":"task_resequenced","id":"a-spotlight-draws-the-border-shadow-and-blur-it","from":940,"to":1000}
+{"t":"2026-12-09T13:36:19.193Z","ev":"task_resequenced","id":"line-spacing-set-on-a-font-with-built-in-leading","from":950,"to":1010}
+{"t":"2026-12-09T13:36:19.279Z","ev":"task_resequenced","id":"a-typed-title-caret-follows-the-letters-as-they","from":960,"to":1020}
+{"t":"2026-12-09T13:36:19.366Z","ev":"task_resequenced","id":"a-colour-grade-look-can-be-saved-to-the-library","from":970,"to":1030}
+{"t":"2026-12-09T13:36:19.451Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":980,"to":1040}
+{"t":"2026-12-09T13:36:19.536Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":990,"to":1050}
+{"t":"2026-12-09T13:36:19.622Z","ev":"task_resequenced","id":"an-agent-sees-the-new-tools-the-first-time-it-st","from":1000,"to":1060}
+{"t":"2026-12-09T13:36:19.708Z","ev":"task_resequenced","id":"a-look-fix-is-also-measured-for-what-it-could-co","from":1010,"to":1070}
+{"t":"2026-12-09T13:36:19.794Z","ev":"task_resequenced","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu","from":1020,"to":1080}
+{"t":"2026-12-09T13:36:19.882Z","ev":"task_resequenced","id":"the-agent-helper-exits-quietly-when-its-agent-ha","from":1030,"to":1090}
+{"t":"2026-12-09T13:36:35.445Z","ev":"triage","summary":"merged 0, dropped 0, moved 2 (CI graphics memory p1->p2 not reproduced in 11 green runs; crisp tile full-suite flake p2->p1, six sightings), crash task retagged video-sizzle and moved to seq 30 after the two user asks, caption-preview CI check to head of p2, renumbered 25 p1 + 97 p2, groomed 3 titles/goals, VFX reel task marked source user, guard reset 0, leftovers 0"}
+{"t":"2026-12-09T13:37:28.856Z","ev":"task_note","id":"a-rim-light-and-a-floor-can-be-keyed-so-a-top-li"}
+{"t":"2026-12-09T13:37:28.896Z","ev":"digest","file":"2026-12-09.md"}

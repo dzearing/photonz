@@ -77,7 +77,20 @@
     "PhotonzMCP-2026-12-03-212748.ips": "not-photonz",
     "PhotonzMCP-2026-12-04-051524.ips": "not-photonz",
     "PhotonzMCP-2026-12-04-103311.ips": "not-photonz",
-    "PhotonzMCP-2026-12-04-111218.ips": "not-photonz"
+    "PhotonzMCP-2026-12-04-111218.ips": "not-photonz",
+    "Photonz Probe-2026-12-05-093124.ips": "probe|macos-ax-notify",
+    "Photonz Probe-2026-12-08-160034.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-160540.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-160556.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-162642.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-171431.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-171806.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-171812.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-171846.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-171933.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-172040.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "Photonz Probe-2026-12-08-172630.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
+    "PhotonzMCP-2026-12-08-182450.ips": "not-photonz"
   },
   "signatures": {
     "probe|closure #1 in MainThreadMeter.install() < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-closure-1-in-mainthreadmeter",
@@ -91,7 +104,8 @@
     "probe|PassSampler.othersNow() < PassSampler.run()": "the-app-crashed-in-passsampler-othersnow",
     "probe|static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-static-photonzapp-main-2",
     "probe|specialized static ScreenStructureReader.words(of:role:) < specialized walk #1 (_:depth:clip:) in static ScreenStructureReader.ownWindow(_:) < static ScreenStructureReader.ownWindow(_:)": "the-app-crashed-in-specialized-static-screenstru",
-    "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)": "the-app-crashed-in-closure-3-in-static-screenstr"
+    "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)": "the-app-crashed-in-closure-3-in-static-screenstr",
+    "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)": "the-app-crashed-in-specialized-collection-map-a"
   },
   "faults": {
     "probe|macos-ax-notify": {
