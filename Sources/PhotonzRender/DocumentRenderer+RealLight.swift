@@ -156,10 +156,21 @@ extension DocumentRenderer {
                 meshes[name] = mesh
                 let pose = layer.modelPose
                 let e = mesh.extent
+                // A device stands where it stood unlit: over the part of the
+                // canvas its drawn picture covers, which its lift toward the
+                // eye grows past its box.
+                let device = layer.drawnDevice
+                let outline = device.flatMap { Self.deviceOutline(layer, device: $0, in: document) }
+                // Its screen's corners, about its middle: what is stood over
+                // that outline.
+                let screen = outline == nil ? nil : device.map { device -> [Vec3] in
+                    let shape = device.kind.shape, m = shape.middle
+                    return shape.screenCorners.map { Vec3($0.x - m.x, $0.y - m.y, $0.z - m.z) }
+                }
                 pieces.append(LitStagePiece(
-                    name: name, frame: layer.frame, lift: layer.turn3D?.depth ?? 0,
+                    name: name, frame: outline ?? layer.frame, lift: layer.turn3D?.depth ?? 0,
                     solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
-                                         tip: pose.rotationX, swing: pose.rotationY)))
+                                         tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen)))
                 continue
             }
             var bare = layer
@@ -215,7 +226,11 @@ extension DocumentRenderer {
         var traced = CIImage(cgImage: frame.image)
         // The camera's depth of field, by how far each pixel's point stands
         // from the focus (`RealLightFocus`).
-        if let focus, let depth = frame.depth {
+        if var focus, let depth = frame.depth {
+            // A focus on a piece's depth reads where that piece stands in
+            // the room, which for a solid deeper than its depth off the wall
+            // is further out than the document draws it.
+            focus.depth = LitStage.focusDepth(focus.depth, pieces: pieces, scene: scene, canvas: canvas)
             let w = frame.image.width, h = frame.image.height
             let slices = RealLightFocus.slices(depth: depth, width: w, height: h, camera: scene.camera,
                                                canvas: canvas, focus: focus,
@@ -238,6 +253,25 @@ extension DocumentRenderer {
             && abs(a.maxY - b.maxY) <= slack
     }
 
+    /// The box on the canvas a device's screen covers as the unlit render
+    /// draws it: fitted to its layer's box, turned by its pose, lifted by its
+    /// depth toward the eye and seen through the document's perspective, the
+    /// camera's own move left to the lit room's camera. Nil where a corner
+    /// passes the eye.
+    static func deviceOutline(_ layer: Layer, device: DeviceFrame, in document: PhotonzDocument) -> CGRect? {
+        let shape = device.kind.shape
+        let projection = document.projection.unmoved
+        let depth = layer.turn3D?.depth ?? 0
+        let pose = layer.modelPose
+        var outline = CGRect.null
+        for corner in shape.screenCorners {
+            let placed = shape.place(corner, in: layer.frame, pose: pose)
+            guard let p = projection.project(Point3D(x: placed.x, y: placed.y, z: placed.z + depth)) else { return nil }
+            outline = outline.union(CGRect(origin: p, size: .zero))
+        }
+        return outline.width > 0 && outline.height > 0 ? outline : nil
+    }
+
     /// A model layer's meshes, its screens wearing what their layers show,
     /// or an extruded layer's block: nil for any other layer.
     /// `layer` comes magnified by `contentScale`, as the render draws it; an
@@ -258,6 +292,27 @@ extension DocumentRenderer {
                 screens[screen.material] = picture
             }
             return mesh?.dressed(screens: screens)
+        }
+        // A picture or clip shown in a device: the device's own parts (its
+        // machined deck, key caps, chamfers and glass), so a real light
+        // gleams along its edges and mirrors off its metal as it does off a
+        // real laptop, its screen shining with the layer's picture.
+        if let device = layer.drawnDevice, case .image(let ref) = layer.content {
+            let mesh = RealLightMemo.shared.mesh(for: .device(device.kind, device.finish)) {
+                // About the middle of its published bounds, as the unlit
+                // device is drawn, so a point of it is the same point lit.
+                let shape = device.kind.shape
+                let centred = SCNNode()
+                let built = DeviceBuilder.build(device, shadow: false).root
+                built.simdPosition = -SIMD3(Float(shape.middle.x), Float(shape.middle.y), Float(shape.middle.z))
+                centred.addChildNode(built)
+                return LitMesh.make(from: centred, box: SIMD3(Float(shape.extent.x), Float(shape.extent.y),
+                                                              Float(shape.extent.z)))
+            }
+            guard let mesh else { return nil }
+            guard let picture = store.image(for: ref),
+                  let shown = DeviceBuilder.screenPicture(picture, in: device) else { return mesh }
+            return mesh.dressed(screens: [DeviceBuilder.screenMaterial: shown])
         }
         guard let extrusion = layer.drawnExtrusion, layer.frame.width > 0, layer.frame.height > 0 else { return nil }
         let scale = contentScale > 0 && contentScale.isFinite ? contentScale : 1
@@ -441,11 +496,12 @@ final class RealLightMemo: @unchecked Sendable {
         body()
     }
 
-    /// Which solid a mesh was read for: a model file, or a layer extruded
-    /// with everything it was built from.
+    /// Which solid a mesh was read for: a model file, a layer extruded
+    /// with everything it was built from, or a device.
     enum MeshKey: Hashable {
         case model(UUID)
         case solid(UUID, Int)
+        case device(DeviceKind, DeviceFinish)
     }
     /// Meshes read, kept while their pieces are drawn. A model is read once,
     /// not every frame; the oldest goes when there are too many. Kept for

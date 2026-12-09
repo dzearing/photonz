@@ -58,12 +58,18 @@ public struct LitStageSolid: Hashable, Sendable {
     public var extent: Vec3
     public var tip: Double
     public var swing: Double
+    /// The points of it whose outline on screen is stood over the piece's
+    /// frame, in the mesh's own units about its middle (a device's screen
+    /// corners, so its screen lands on the pixels it covers unlit); nil
+    /// stands its box's corners over it.
+    public var outlinePoints: [Vec3]?
 
-    public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0) {
+    public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0, outlinePoints: [Vec3]? = nil) {
         self.mesh = mesh
         self.extent = extent
         self.tip = tip
         self.swing = swing
+        self.outlinePoints = outlinePoints
     }
 }
 
@@ -247,43 +253,75 @@ public enum LitStage {
         let across = Double(frame.width) * unit, down = Double(frame.height) * unit
         let fit = min(e.x > 0 ? across / e.x : .infinity, e.y > 0 ? down / e.y : .infinity)
         guard fit.isFinite, fit > 0 else { return nil }
-        var size = Vec3(e.x * fit, e.y * fit, max(e.z, 0) * fit)
+        let size = Vec3(e.x * fit, e.y * fit, max(e.z, 0) * fit)
         let tip = solid.tip.isFinite ? solid.tip : 0, swing = solid.swing.isFinite ? solid.swing : 0
-        var placed = LitSolid(name: piece.name, shape: .mesh(solid.mesh, size: size), position: .zero,
+        let placed = LitSolid(name: piece.name, shape: .mesh(solid.mesh, size: size), position: .zero,
                               rotation: Vec3(-tip, swing, 0),
                               material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5))
         let lifted = max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift)
         let (_, _, r2) = placed.rotationRows
         let cam = camera()
         let target = CGPoint(x: frame.midX, y: frame.midY)
-        var lift = lifted
         // Where it would land if it stood flat on the wall, as a start.
         var aim = Vec3((Double(frame.midX) - Double(canvas.width) / 2) * unit,
                        (Double(canvas.height) / 2 - Double(frame.midY)) * unit, 0)
-        for _ in 0..<6 {
+        let base = size
+        let outline = (solid.outlinePoints ?? []).filter { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite }
+        // Stood at `scale` times its flat size, aimed at `aim`: placed, with
+        // its outline on screen (the box's corners, projected), or nil where
+        // a corner passes the eye.
+        func stand(_ scale: Double, _ aim: Vec3) -> (LitSolid, CGPoint, CGPoint)? {
+            let size = base * scale
             // How far its turned box reaches toward the wall from its middle.
             let back = abs(r2.x) * size.x / 2 + abs(r2.y) * size.y / 2 + abs(r2.z) * size.z / 2
-            lift = min(lifted + back, eye * 0.8)
+            let lift = min(lifted + back, eye * 0.8)
             let shrink = (eye - lift) / eye
+            var placed = placed
             placed.position = Vec3(aim.x * shrink, aim.y * shrink, lift)
             placed.shape = .mesh(solid.mesh, size: size)
-            // Its outline on screen: the box's corners, projected.
             var lo = CGPoint(x: CGFloat.infinity, y: .infinity), hi = CGPoint(x: -CGFloat.infinity, y: -.infinity)
+            // Its box's corners, past the eye or not: a solid whose near
+            // corner passes the eye is too big whatever its outline reads.
             for sx in [-1.0, 1] { for sy in [-1.0, 1] { for sz in [-1.0, 1] {
                 guard let p = cam.project(placed.toWorld(Vec3(size.x / 2 * sx, size.y / 2 * sy, size.z / 2 * sz)),
-                                          in: canvas) else { continue }
+                                          in: canvas) else { return nil }
+                guard outline.isEmpty else { continue }
                 lo = CGPoint(x: min(lo.x, p.x), y: min(lo.y, p.y))
                 hi = CGPoint(x: max(hi.x, p.x), y: max(hi.y, p.y))
             } } }
-            guard hi.x > lo.x, hi.y > lo.y else { break }
-            let k = min(Double(frame.width / (hi.x - lo.x)), Double(frame.height / (hi.y - lo.y)))
+            for point in outline {
+                guard let p = cam.project(placed.toWorld(point * (fit * scale)), in: canvas) else { return nil }
+                lo = CGPoint(x: min(lo.x, p.x), y: min(lo.y, p.y))
+                hi = CGPoint(x: max(hi.x, p.x), y: max(hi.y, p.y))
+            }
+            return hi.x > lo.x && hi.y > lo.y ? (placed, lo, hi) : nil
+        }
+        // As big as fits: what stands forward of the wall is bigger to the
+        // eye, and the more so the bigger it is (its middle comes forward
+        // with its depth), so the size is found by halving the range it lies
+        // in rather than stepped toward, which overshot a laptop lifted near
+        // the eye until its near corners passed it. Then aimed again at its
+        // miss, a few times over.
+        var scale = 1.0
+        for _ in 0..<12 {
+            var small = 0.0, big = 4.0
+            for _ in 0..<40 {
+                let mid = (small + big) / 2
+                if let (_, lo, hi) = stand(mid, aim), hi.x - lo.x <= frame.width, hi.y - lo.y <= frame.height {
+                    small = mid
+                } else {
+                    big = mid
+                }
+            }
+            scale = small
+            guard scale > 0, let (_, lo, hi) = stand(scale, aim) else { break }
             let off = CGPoint(x: (lo.x + hi.x) / 2 - target.x, y: (lo.y + hi.y) / 2 - target.y)
-            if abs(k - 1) < 1e-4, abs(off.x) < 0.05, abs(off.y) < 0.05 { break }
-            size = size * min(k, 1.5)
+            if abs(off.x) < 0.05, abs(off.y) < 0.05 { break }
             // Moved back by its miss, in the wall's points.
             aim = aim - Vec3(Double(off.x) * unit, -Double(off.y) * unit, 0)
         }
-        return placed
+        guard scale > 0, let (stood, _, _) = stand(scale, aim) else { return nil }
+        return stood
     }
 
     /// Which way the light is from the middle of the set: Angle round the
@@ -402,5 +440,52 @@ public enum LitStage {
             return .area(at: toward * reach, aimedAt: .zero, size: 0.5 + 1.5 * soft, colorHex: color,
                          intensity: 150 * power)
         }
+    }
+}
+
+extension LitStage {
+    /// The depth, in the document's points off its standing place, that a
+    /// camera focus at `depth` reads in the lit room. A piece stands where
+    /// the room can hold it: a solid deeper than its depth off the wall
+    /// stands further out than the document draws it (the document draws
+    /// it through the wall). So each piece standing in `scene` says where
+    /// its own depth really is, a focus at a piece's depth lands on that
+    /// piece, between two pieces it blends, and past the nearest or the
+    /// furthest it moves with that one.
+    public static func focusDepth(_ depth: Double, pieces: [LitStagePiece], scene: LitScene, canvas: CGSize) -> Double {
+        let unit = metresPerPoint(canvas)
+        guard unit > 0, depth.isFinite else { return depth }
+        let standing = standardLift * wallHeight
+        var stood: [String: LitSolid] = [:]
+        for solid in scene.solids { stood[solid.name] = solid }
+        // How far out of its depth each depth stands, pieces at one depth
+        // taken together. A solid is read where the eye is drawn: the
+        // middle of the outline it was fitted by (a device's screen, which
+        // stands at the back of a laptop as deep as it is wide), or else
+        // its middle.
+        var offsets: [Double: [Double]] = [:]
+        for piece in pieces where piece.lift.isFinite && !piece.name.isEmpty {
+            guard let solid = stood[piece.name] else { continue }
+            var z = solid.position.z
+            if let outline = piece.solid?.outlinePoints, !outline.isEmpty, let extent = piece.solid?.extent,
+               case let .mesh(_, size) = solid.shape {
+                let k = extent.x > 0 ? size.x / extent.x : extent.y > 0 ? size.y / extent.y : 0
+                let middle = outline.reduce(Vec3(0, 0, 0), +) * (1 / Double(outline.count))
+                z = solid.toWorld(middle * k).z
+            }
+            let at = (z - standing) / unit
+            guard at.isFinite else { continue }
+            offsets[piece.lift, default: []].append(at - piece.lift)
+        }
+        let anchors = offsets.map { (lift: $0.key, offset: $0.value.reduce(0, +) / Double($0.value.count)) }
+            .sorted { $0.lift < $1.lift }
+        guard let first = anchors.first, let last = anchors.last else { return depth }
+        if depth <= first.lift { return depth + first.offset }
+        if depth >= last.lift { return depth + last.offset }
+        for (low, high) in zip(anchors, anchors.dropFirst()) where depth <= high.lift {
+            let t = (depth - low.lift) / (high.lift - low.lift)
+            return depth + low.offset + (high.offset - low.offset) * t
+        }
+        return depth + last.offset
     }
 }

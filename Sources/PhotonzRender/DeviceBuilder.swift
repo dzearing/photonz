@@ -15,6 +15,10 @@ enum DeviceBuilder {
 
     /// The surface the picture is shown on.
     static let screenMaterial = "Screen"
+    /// A MacBook's key caps.
+    static let keyCapMaterial = "Key cap"
+    /// The polished chamfer round a MacBook's deck and lid.
+    static let chamferMaterial = "Chamfer"
     /// The black glass round the screen.
     static let glassMaterialName = "Glass"
 
@@ -28,6 +32,7 @@ enum DeviceBuilder {
         let shape = device.kind.shape
         let root = SCNNode()
         let body = bodyMaterial(device.finish)
+        let chamfer = chamferMaterial(device.finish)
         let glass = glassMaterial()
         let screen = screenSurface()
 
@@ -42,22 +47,16 @@ enum DeviceBuilder {
         switch device.kind {
         case .macBookPro:
             let w = shape.bodySize.x, t = shape.bodySize.y, d = shape.bodySize.z
-            // The base, lying flat: its outline drawn across x and z.
+            // The base, lying flat: its outline drawn across x and z, its top
+            // edge a polished chamfer.
             let base = SCNNode(geometry: slab(width: w, height: d, depth: t, corner: shape.bodyCorner,
-                                              chamfer: 1.6, material: body))
+                                              chamfer: 0.7, material: body, edge: chamfer))
             base.eulerAngles.x = -.pi / 2
             base.position = SCNVector3(0, t / 2, 0)
             root.addChildNode(base)
-            // The keyboard and trackpad, printed on the deck.
-            if let deck = keyboardDeck(width: w, depth: d, finish: device.finish) {
-                let plane = SCNPlane(width: CGFloat(w - 2), height: CGFloat(d - 2))
-                plane.cornerRadius = CGFloat(shape.bodyCorner - 1)
-                plane.materials = [deck]
-                let node = SCNNode(geometry: plane)
-                node.eulerAngles.x = -.pi / 2
-                node.position = SCNVector3(0, t + 0.05, 0)
-                root.addChildNode(node)
-            }
+            // The keyboard, its caps standing in a dark well, and the trackpad.
+            root.addChildNode(keyboard(width: w, depth: d, top: t, finish: device.finish))
+            root.addChildNode(trackpad(width: w, depth: d, top: t, finish: device.finish))
             // The lid, leaning back from the hinge. In its own frame y runs up
             // the lid and z out of its face.
             let lid = SCNNode()
@@ -66,7 +65,7 @@ enum DeviceBuilder {
             root.addChildNode(lid)
             let lt = shape.lidThickness
             let shell = SCNNode(geometry: slab(width: w, height: d, depth: lt, corner: shape.bodyCorner,
-                                               chamfer: 1.2, material: body))
+                                               chamfer: 0.5, material: body, edge: chamfer))
             shell.position = SCNVector3(0, d / 2, -lt / 2)
             lid.addChildNode(shell)
             let face = SCNPlane(width: CGFloat(w - 1.6), height: CGFloat(d - 1.6))
@@ -145,36 +144,132 @@ enum DeviceBuilder {
         return Built(root: root, screen: screen, shadow: floor)
     }
 
+    /// `picture` as the device's screen shows it, at the screen's own shape:
+    /// filled or fitted by the device's fit (black bars where it is short),
+    /// for a surface that cannot move its picture as the drawn screen does
+    /// (the real light's mesh of the device). No longer side than
+    /// `largestScreenSide`.
+    static func screenPicture(_ picture: CGImage, in device: DeviceFrame) -> CGImage? {
+        let key = BakedScreens.Key(picture: ObjectIdentifier(picture), kind: device.kind, fit: device.fit)
+        if let hit = BakedScreens.shared.picture(for: key) { return hit }
+        let made = bakeScreen(picture, in: device)
+        if let made { BakedScreens.shared.keep(made, source: picture, for: key) }
+        return made
+    }
+
+    private static func bakeScreen(_ picture: CGImage, in device: DeviceFrame) -> CGImage? {
+        let shape = device.kind.shape
+        guard picture.width > 0, picture.height > 0, shape.screenAspect > 0 else { return nil }
+        let aspect = Double(picture.width) / Double(picture.height)
+        let window = device.fit(pictureAspect: aspect).window(pictureAspect: aspect, screenAspect: shape.screenAspect)
+        guard window.scale.x > 0, window.scale.y > 0 else { return nil }
+        // As many pixels across the screen as the picture had across what shows.
+        var w = max(1, Double(picture.width) * Double(window.scale.x))
+        var h = w / shape.screenAspect
+        let longest = max(w, h)
+        if longest > largestScreenSide {
+            w *= largestScreenSide / longest
+            h *= largestScreenSide / longest
+        }
+        let pw = max(1, Int(w.rounded())), ph = max(1, Int(h.rounded()))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: pw, height: ph, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        context.setFillColor(CGColor(gray: 0, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: pw, height: ph))
+        context.interpolationQuality = .high
+        // The picture spans the screen from -offset / scale to (1 - offset) /
+        // scale each way; the fits are centred, so the flip of Core
+        // Graphics' y changes nothing.
+        let across = Double(pw) / Double(window.scale.x), down = Double(ph) / Double(window.scale.y)
+        let left = -Double(window.offset.x) / Double(window.scale.x) * Double(pw)
+        let top = -Double(window.offset.y) / Double(window.scale.y) * Double(ph)
+        context.draw(picture, in: CGRect(x: left, y: Double(ph) - top - down, width: across, height: down))
+        return context.makeImage()
+    }
+
+    /// The longest side a screen's picture is baked at for the real light.
+    static let largestScreenSide = 4096.0
+
+    /// The last few screens baked, so a still picture on a device is baked
+    /// once rather than on every frame of an edit that plays past it. Each
+    /// keeps the picture it was baked from, so its identity is never handed
+    /// to another picture while it is kept.
+    final class BakedScreens: @unchecked Sendable {
+        static let shared = BakedScreens()
+        struct Key: Hashable {
+            let picture: ObjectIdentifier
+            let kind: DeviceKind
+            let fit: ScreenFit?
+        }
+        private let lock = NSLock()
+        private var kept: [(key: Key, source: CGImage, baked: CGImage)] = []
+        static let most = 8
+
+        func picture(for key: Key) -> CGImage? {
+            lock.lock()
+            defer { lock.unlock() }
+            return kept.first { $0.key == key }?.baked
+        }
+
+        func keep(_ baked: CGImage, source: CGImage, for key: Key) {
+            lock.lock()
+            defer { lock.unlock() }
+            kept.removeAll { $0.key == key }
+            kept.append((key, source, baked))
+            if kept.count > Self.most { kept.removeFirst(kept.count - Self.most) }
+        }
+    }
+
     // MARK: Parts
 
     /// A slab `width` by `height`, `depth` thick along z, centred on the
     /// origin, its corners rounded by `corner` and its edges eased by `chamfer`.
     private static func slab(width: Double, height: Double, depth: Double, corner: Double, chamfer: Double,
-                             material: SCNMaterial) -> SCNGeometry {
+                             material: SCNMaterial, edge: SCNMaterial? = nil) -> SCNGeometry {
         let rect = CGRect(x: -width / 2, y: -height / 2, width: width, height: height)
         let path = NSBezierPath(roundedRect: rect, xRadius: CGFloat(corner), yRadius: CGFloat(corner))
         path.flatness = 0.05
         let shape = SCNShape(path: path, extrusionDepth: CGFloat(depth))
         shape.chamferRadius = CGFloat(min(chamfer, depth / 2 - 0.01))
         shape.chamferMode = .both
-        shape.materials = [material]
+        // Front, back, sides, then the two chamfers.
+        shape.materials = edge.map { [material, material, material, $0, $0] } ?? [material]
         return shape
     }
 
-    /// Anodised aluminium: silver, or a near black that still shows its edges.
+    /// Anodised aluminium, bead blasted: a neutral silver, or a near black
+    /// that still shows its edges. Metal takes its colour from what it
+    /// mirrors, so the silver is grey with no tint of its own.
     private static func bodyMaterial(_ finish: DeviceFinish) -> SCNMaterial {
         let m = SCNMaterial()
+        m.name = "Aluminium"
         m.lightingModel = .physicallyBased
         switch finish {
         case .light:
-            m.diffuse.contents = CGColor(srgbRed: 0.80, green: 0.81, blue: 0.82, alpha: 1)
-            m.metalness.contents = 0.9
-            m.roughness.contents = 0.34
+            m.diffuse.contents = CGColor(srgbRed: 0.84, green: 0.84, blue: 0.84, alpha: 1)
+            m.metalness.contents = 1.0
+            m.roughness.contents = 0.52
         case .dark:
-            m.diffuse.contents = CGColor(srgbRed: 0.16, green: 0.16, blue: 0.17, alpha: 1)
-            m.metalness.contents = 0.75
+            m.diffuse.contents = CGColor(srgbRed: 0.2, green: 0.2, blue: 0.2, alpha: 1)
+            m.metalness.contents = 0.85
             m.roughness.contents = 0.4
         }
+        return m
+    }
+
+    /// The diamond-cut edge: the same metal polished, so it mirrors a light
+    /// as a thin bright line where the bead-blasted faces either side of it
+    /// only glow.
+    private static func chamferMaterial(_ finish: DeviceFinish) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.name = chamferMaterial
+        m.lightingModel = .physicallyBased
+        let shade: CGFloat = finish == .light ? 0.95 : 0.55
+        m.diffuse.contents = CGColor(srgbRed: shade, green: shade, blue: shade, alpha: 1)
+        m.metalness.contents = 1.0
+        m.roughness.contents = 0.2
         return m
     }
 
@@ -298,67 +393,119 @@ enum DeviceBuilder {
         return context.makeImage()
     }()
 
-    /// A MacBook's deck: a keyboard well near the hinge and a trackpad in
-    /// front, drawn on a clear picture laid over the base.
-    private static func keyboardDeck(width: Double, depth: Double, finish: DeviceFinish) -> SCNMaterial? {
-        let scale = 4.0
-        let pw = Int(width * scale), ph = Int(depth * scale)
-        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
-              let context = CGContext(data: nil, width: pw, height: ph, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return nil }
-        // Core Graphics counts up from the bottom; the top of the picture is
-        // the back of the deck, by the hinge.
-        func rect(_ x: Double, _ yFromBack: Double, _ w: Double, _ h: Double) -> CGRect {
-            CGRect(x: x * scale, y: (depth - yFromBack - h) * scale, width: w * scale, height: h * scale)
+    /// A MacBook Pro's keyboard: a dark well near the hinge with the key
+    /// caps standing up in it, laid out as the real one is (a function row,
+    /// then five rows of keys at 18.2 mm a step, the wide keys at their own
+    /// widths, the arrows as an inverted T). Each cap is its own solid with
+    /// rounded corners and an eased top edge, so a light catches every cap's
+    /// edge and shades the gaps between them.
+    private static func keyboard(width: Double, depth: Double, top: Double, finish: DeviceFinish) -> SCNNode {
+        let node = SCNNode()
+        let pitch = 18.2, gap = 2.3, stepsAcross = 14.5
+        let across = stepsAcross * pitch
+        let left = -across / 2
+        let back = -depth / 2 + keyboardFromHinge
+        let functionHeight = pitch * 0.72
+        // The four rows under the function row, each key's width in steps
+        // from the left: numbers, then tab, caps lock and shift rows.
+        let rows: [[Double]] = [
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
+            [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            [1.8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.7],
+            [2.3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.2],
+        ]
+        let well = SCNMaterial()
+        well.name = "Keyboard well"
+        well.lightingModel = .physicallyBased
+        well.diffuse.contents = CGColor(srgbRed: 0.035, green: 0.035, blue: 0.035, alpha: 1)
+        well.metalness.contents = 0.5
+        well.roughness.contents = 0.5
+        let cap = SCNMaterial()
+        cap.name = keyCapMaterial
+        cap.lightingModel = .physicallyBased
+        cap.diffuse.contents = CGColor(srgbRed: 0.045, green: 0.045, blue: 0.045, alpha: 1)
+        cap.metalness.contents = 0
+        cap.roughness.contents = 0.42
+        cap.clearCoat.contents = 0.15
+
+        // The well: a thin dark plate round the keys, a little proud of the deck.
+        let margin = 3.0
+        let wellDepth = functionHeight + 5 * pitch + 2 * margin
+        let plate = SCNNode(geometry: slab(width: across + 2 * margin, height: wellDepth, depth: 0.3,
+                                           corner: 3, chamfer: 0.1, material: well))
+        plate.eulerAngles.x = -.pi / 2
+        plate.position = SCNVector3(0, top + 0.15, back - margin + wellDepth / 2)
+        node.addChildNode(plate)
+
+        // One cap shape per size, shared by every cap of that size.
+        var shapes: [String: SCNGeometry] = [:]
+        let capThickness = 1.0
+        func addCap(x: Double, z: Double, w: Double, h: Double) {
+            let size = "\(Int((w * 10).rounded()))x\(Int((h * 10).rounded()))"
+            let geometry = shapes[size] ?? slab(width: w, height: h, depth: capThickness,
+                                                corner: min(2.2, min(w, h) / 3), chamfer: 0.35, material: cap)
+            shapes[size] = geometry
+            let n = SCNNode(geometry: geometry)
+            n.eulerAngles.x = -.pi / 2
+            n.position = SCNVector3(x + w / 2, top + 0.3 + capThickness / 2, z + h / 2)
+            node.addChildNode(n)
         }
-        let keyColour = CGColor(gray: 0.06, alpha: 1)
-        let wellColour = finish == .light ? CGColor(gray: 0.12, alpha: 0.9) : CGColor(gray: 0.03, alpha: 0.9)
-        // The well, then six rows of keys in it.
-        let wellX = 25.0, wellW = width - 50, wellTop = 12.0, wellH = 104.0
-        context.setFillColor(wellColour)
-        context.addPath(CGPath(roundedRect: rect(wellX, wellTop, wellW, wellH), cornerWidth: 3 * scale,
-                               cornerHeight: 3 * scale, transform: nil))
-        context.fillPath()
-        context.setFillColor(keyColour)
-        let rows = 6, gap = 1.6
-        let rowH = (wellH - gap * Double(rows + 1)) / Double(rows)
-        for row in 0..<rows {
-            let keys = row == 0 ? 16 : row == 5 ? 9 : 14
-            let y = wellTop + gap + Double(row) * (rowH + gap)
-            let h = row == 0 ? rowH * 0.7 : rowH
-            let keyW = (wellW - gap * Double(keys + 1)) / Double(keys)
-            for key in 0..<keys {
-                let x = wellX + gap + Double(key) * (keyW + gap)
-                var w = keyW
-                // The space bar takes the middle of the bottom row.
-                if row == 5 {
-                    let barStart = 3, barKeys = 3
-                    if key == barStart { w = keyW * Double(barKeys) + gap * Double(barKeys - 1) }
-                    if key > barStart && key < barStart + barKeys { continue }
-                }
-                context.addPath(CGPath(roundedRect: rect(x, y, w, h), cornerWidth: 1.2 * scale,
-                                       cornerHeight: 1.2 * scale, transform: nil))
+        // The function row: escape, twelve keys and Touch ID, a little shorter.
+        let functionWidths = [1.5] + Array(repeating: 1.0, count: 13)
+        let functionStep = stepsAcross / functionWidths.reduce(0, +) * pitch
+        var x = left
+        for steps in functionWidths {
+            let w = steps * functionStep
+            addCap(x: x + gap / 2, z: back + gap / 2, w: w - gap, h: functionHeight - gap)
+            x += w
+        }
+        // Four rows of letters and numbers.
+        for (r, row) in rows.enumerated() {
+            let z = back + functionHeight + Double(r) * pitch
+            x = left
+            for steps in row {
+                addCap(x: x + gap / 2, z: z + gap / 2, w: steps * pitch - gap, h: pitch - gap)
+                x += steps * pitch
             }
         }
-        context.fillPath()
-        // The trackpad: a faint line round a wide glass rectangle.
-        let padW = 150.0, padH = 88.0
-        let pad = rect((width - padW) / 2, wellTop + wellH + 10, padW, padH)
-        context.setStrokeColor(finish == .light ? CGColor(gray: 0.55, alpha: 0.5) : CGColor(gray: 0.0, alpha: 0.6))
-        context.setLineWidth(0.6 * scale)
-        context.addPath(CGPath(roundedRect: pad, cornerWidth: 4 * scale, cornerHeight: 4 * scale, transform: nil))
-        context.strokePath()
-        guard let picture = context.makeImage() else { return nil }
+        // The bottom row: fn, control, option, command, the space bar,
+        // command, option, then the arrows (up and down share a step).
+        let z = back + functionHeight + 4 * pitch
+        x = left
+        for steps in [1, 1, 1, 1.25, 5, 1.25, 1] as [Double] {
+            addCap(x: x + gap / 2, z: z + gap / 2, w: steps * pitch - gap, h: pitch - gap)
+            x += steps * pitch
+        }
+        let half = (pitch - gap - 1) / 2
+        addCap(x: x + gap / 2, z: z + gap / 2 + half + 1, w: pitch - gap, h: half)
+        x += pitch
+        addCap(x: x + gap / 2, z: z + gap / 2, w: pitch - gap, h: half)
+        addCap(x: x + gap / 2, z: z + gap / 2 + half + 1, w: pitch - gap, h: half)
+        x += pitch
+        addCap(x: x + gap / 2, z: z + gap / 2 + half + 1, w: pitch - gap, h: half)
+        return node
+    }
+
+    /// How far back from the deck's hinge edge the keys begin.
+    static let keyboardFromHinge = 11.0
+
+    /// The trackpad: a wide sheet of etched glass the colour of the metal,
+    /// flush with the deck and a little smoother than it, its rim a hairline
+    /// that catches a light.
+    private static func trackpad(width: Double, depth: Double, top: Double, finish: DeviceFinish) -> SCNNode {
         let m = SCNMaterial()
+        m.name = "Trackpad"
         m.lightingModel = .physicallyBased
-        m.diffuse.contents = picture
-        m.metalness.contents = 0
-        m.roughness.contents = 0.55
-        m.transparencyMode = .aOne
-        m.blendMode = .alpha
-        m.writesToDepthBuffer = false
-        return m
+        let shade: CGFloat = finish == .light ? 0.8 : 0.17
+        m.diffuse.contents = CGColor(srgbRed: shade, green: shade, blue: shade, alpha: 1)
+        m.metalness.contents = 0.6
+        m.roughness.contents = 0.4
+        let padWidth = 150.0, padDepth = 90.0
+        let node = SCNNode(geometry: slab(width: padWidth, height: padDepth, depth: 0.2, corner: 6, chamfer: 0.08,
+                                          material: m))
+        node.eulerAngles.x = -.pi / 2
+        node.position = SCNVector3(0, top + 0.1, depth / 2 - 7 - padDepth / 2)
+        return node
     }
 
     /// The room a device's reflections come from: a dim studio with three

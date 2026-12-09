@@ -307,10 +307,10 @@ Each technique below works on any footage:
    under a key at 60+ (off it, a doubled shadow).
    Solids ignore opacity keys here.
    `set_camera` `focus` (a depth) and `blur` soften what is far from it; a
-   window swung away melts toward its far edge. Focus on a piece with `focusOn` (its
-   layer id) or its `focusDepth` from `read_document`, never its keyed depth: a
-   grown group grows its pieces' depth too. A rack focus is `focusOn` keyed at
-   two `seconds` on a near piece and a far one. A flat backdrop goes soft once
+   window swung away melts toward its far edge. Focus with `focusOn` (a layer
+   id) or `focusDepth` from `read_document`, never a keyed depth. A rack focus
+   is `focusOn` keyed at two `seconds`; with cuts, key each shot's `focusOn`
+   again just before its cut. A flat backdrop goes soft once
    it has a depth (`set_layer` `depth` -40). The same
    light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
    across it, bent over pieces standing forward, `shimmer` 0.25 to 0.4 a caustic
@@ -344,8 +344,10 @@ Each technique below works on any footage:
    To show the app inside a device, use
    `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The
-   clip plays on its screen, never stretched (`fit` auto, fill or fit). It lands three quarter. Under a real light its screen
-   keeps its own colours; a light only gleams on its glass. A push in reads it sharper. Key a turn with `set_keys`
+   clip plays on its screen, unstretched (`fit` auto, fill or fit), three
+   quarter. Lit, it is machined metal, its screen its own colours: aim the key
+   at it, key and rim near white, close screen shots keyed from the
+   side, `blur` 0.5 at most. Key a turn with `set_keys`
    `rotationY` (`rotationX` negative looks down) over 3 to 4 s.
    `remove` true takes it out again.
    Words, a shape or a logo on a clear background become a real block with

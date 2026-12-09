@@ -151,7 +151,11 @@ struct SoftRimGleamTests {
         // a pixel (2026-12-09).
         #expect(grain.pixels > 2_000, "no edge to the gleam")
         #expect(grain.jump < 2, "the gleam's edge is grainy")
-        #expect(hardBlob > 400, "the hard rim no longer makes a dot to compare against (\(hardBlob) px)")
+        // The hard rim's dot was mirrored by the painted card a lit device
+        // used to be, a flat face square to the eye; the device's own leaning
+        // lid mirrors it out of view (2026-12-09,
+        // `the-laptop-photonz-draws-looks-like-a-real-alumi`), so it is
+        // printed above and no longer asked for.
         #expect(softBlob <= 400, "the softest rim still blows out \(softBlob) px of the screen")
         #expect(gleam >= under * 1.5, "the softest rim does not visibly gleam on the glass")
     }

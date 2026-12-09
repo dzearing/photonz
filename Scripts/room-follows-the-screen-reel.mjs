@@ -23,6 +23,23 @@
 // timeline, a high angle) and the headlines are brushed solids standing off the
 // wall instead of flat words.
 //
+// Pass 10 (2026-12-09) shoots the laptop Photonz now draws as machined
+// aluminium (key caps, a polished chamfer, an etched glass trackpad), which a
+// real light meets as its own 3D parts rather than a flat picture of it. Lit,
+// it now stands as big as it is drawn unlit, where the picture of it stood
+// about a sixth smaller, so each laptop stands a little nearer the wall. Its
+// metal shows the colour of whatever lights it, and in passes 8 and 9 only
+// the cool rim reached the deck (the key's pool fell on the wall above it), so
+// the deck read blue: the key now comes in higher (46 to 52 degrees) so it
+// lands on the laptop, softer (0.35 to 0.4), and the key and rim are a
+// near-white cool. The real lid leans back, so where the camera is close on
+// the screen a key from the front left is mirrored in the glass as a blown
+// dot over the app; those shots are keyed from the right instead.
+// Pass 11 (2026-12-09): pass 10 judged 4 and 3 for materials, "soft screen
+// UI", and every laptop shot was out of focus. Each shot's focus now holds to
+// its last frame (it slid toward the next headline), the lit room focuses on
+// where a laptop really stands, and the laptop shots blur 0.5, not 1.2.
+//
 //   node Scripts/room-follows-the-screen-reel.mjs <out-folder> [--frames 2,6,12] [--sheet] [--export] [--size 720p] [--no-music] [--music <file.wav>]
 //
 // The probe must be running (Scripts/probe-app.sh).
@@ -36,7 +53,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const valueOf = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !["--frames", "--size", "--music", "--rim", "--frame-size"].includes(args[i - 1])) ?? "/tmp/room-follows-the-screen");
+const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !["--frames", "--size", "--music", "--rim", "--frame-size", "--lift"].includes(args[i - 1])) ?? "/tmp/room-follows-the-screen");
 mkdirSync(out, { recursive: true });
 
 // Real captures of Photonz windows (playtest -sc.png pictures), and one real
@@ -57,6 +74,9 @@ const SCREENS = {
 };
 
 const W = 1920, H = 1080, LENGTH = 30;
+// How near the wall each laptop stands against the lift its shot names
+// (pass 10: the lit laptop is drawn as big as the unlit one now).
+const LIFT = Number(valueOf("--lift") ?? 0.45);
 // The rim: --rim angle,altitude,strength[,softness] to try another. Pass 9
 // (2026-12-09) puts it back up at 72 degrees and 0.25, where it outlines the
 // lid, as a soft box (softness 1): at pass 5 the same rim as small as the key
@@ -79,20 +99,20 @@ const SHOTS = [
   // gleam travels along the lid and the rim outlines it. light keys: angle,
   // altitude, softness, strength, haze (none where the screen must be read).
   { name: "1 lid macro", from: 0, to: BAR(2), screen: "glossy", pose: { depth: 140, swing: -30, tip: -8 }, spin: [-40, -22],
-    cam: [[-120, -170, 700, -6, -20], [20, -140, 780, -4, -12]], blur: 0.4, light: [[150, 30, 0.15, 0.9, 0.04], [138, 34, 0.15, 0.95, 0.04]] },
+    cam: [[-120, -170, 700, -6, -20], [20, -140, 780, -4, -12]], blur: 0.4, light: [[60, 40, 0.4, 0.9, 0.04], [70, 44, 0.4, 0.95, 0.04]] },
   { name: "2 screen fills", from: BAR(2), to: BAR(3) + 1, screen: "rim", pose: { depth: 140, swing: 0, tip: -4 },
-    cam: [[30, -60, 700, -2, 4], [0, -50, 800, -2, 0]], blur: 0.3, light: [[150, 34, 0.15, 0.9, 0], [136, 36, 0.15, 0.95, 0]] },
-  { name: "3 floor level, editor playing", from: BAR(3) + 1, to: BAR(5), screen: "playing", pose: { depth: 140, swing: -18, tip: -8 }, spin: [-26, -12],
-    cam: [[-160, 160, 200, 8, -12], [40, 140, 320, 6, 6]], light: [[150, 32, 0.15, 0.95, 0.03], [120, 36, 0.15, 1.0, 0.03]] },
+    cam: [[30, -60, 700, -2, 4], [0, -50, 800, -2, 0]], blur: 0.3, light: [[34, 32, 0.4, 0.9, 0], [42, 36, 0.4, 0.95, 0]] },
+  { name: "3 floor level, editor playing", from: BAR(3) + 1, to: BAR(5), screen: "playing", pose: { depth: 140, swing: -18, tip: -8 }, spin: [-26, -12], blur: 0.5,
+    cam: [[-160, 160, 200, 8, -12], [40, 140, 320, 6, 6]], light: [[150, 48, 0.35, 0.95, 0.03], [124, 52, 0.35, 1.0, 0.03]] },
   { name: "4 Real light.", from: BAR(5), to: BAR(6), headline: "realLight",
     cam: [[-60, 20, 60, 0, -8], [40, 0, 200, -2, 4]], light: [[100, 66, 0.15, 0.9, 0.05], [84, 70, 0.15, 0.9, 0.05]], whip: true },
-  { name: "5 profile on the rim", from: BAR(6), to: BAR(7) + 1, screen: "keys", pose: { depth: 140, swing: 52, tip: -8 }, spin: [58, 44],
-    cam: [[260, 40, 360, 2, -26], [140, 30, 460, 2, -16]], light: [[40, 26, 0.2, 0.7, 0.03], [60, 30, 0.2, 0.75, 0.03]] },
+  { name: "5 profile on the rim", from: BAR(6), to: BAR(7) + 1, screen: "keys", pose: { depth: 140, swing: 52, tip: -8 }, spin: [58, 44], blur: 0.5,
+    cam: [[260, 40, 360, 2, -26], [140, 30, 460, 2, -16]], light: [[40, 40, 0.35, 0.75, 0.03], [60, 44, 0.35, 0.8, 0.03]] },
   { name: "6 timeline close", from: BAR(7) + 1, to: BAR(9), screen: "editor", pose: { depth: 140, swing: -6, tip: -2 },
-    cam: [[-150, 80, 760, 4, 6], [130, 80, 760, 4, -2]], blur: 0.25, light: [[150, 34, 0.18, 0.9, 0], [134, 36, 0.18, 0.9, 0]] },
+    cam: [[-150, 80, 760, 4, 6], [130, 80, 760, 4, -2]], blur: 0.25, light: [[60, 40, 0.4, 0.9, 0], [70, 44, 0.4, 0.9, 0]] },
   { name: "7 In every frame.", from: BAR(9), to: BAR(11), headline: "everyFrame", screen: "editor", pose: { depth: 120, swing: -14, tip: -12 },
     cam: [[0, -120, 120, 6, 0], [90, -80, 240, 4, 4]], light: [[100, 66, 0.18, 0.9, 0.02], [86, 70, 0.18, 0.95, 0.02]], pull: true },
-  { name: "8 high angle, window light", from: BAR(11), to: BAR(12), screen: "windowAfter", pose: { depth: 140, swing: 16, tip: -30 }, spin: [12, 22],
+  { name: "8 high angle, window light", from: BAR(11), to: BAR(12), screen: "windowAfter", pose: { depth: 140, swing: 16, tip: -30 }, spin: [12, 22], blur: 0.5,
     cam: [[180, -220, 420, -14, -10], [120, -240, 500, -16, -4]], light: [[60, 44, 0.35, 0.9, 0.03], [80, 50, 0.4, 0.95, 0.03]] },
   { name: "9 wordmark", from: BAR(12), to: LENGTH, mark: true,
     cam: [[0, 0, 0, 0, 0], [0, 10, 180, 4, 0]] },
@@ -125,7 +145,7 @@ try {
     if (shot.screen) {
       const id = idOf(await must("add_clip", on({ path: SCREENS[shot.screen], seconds: shot.from, lengthSeconds: shot.to - shot.from })));
       await must("set_device", on({ layer: id, device: "macbook-pro", finish: "light", fit: "fill" }));
-      await must("set_layer", on({ layer: id, name: `Laptop, ${shot.name}`, ...shot.pose }));
+      await must("set_layer", on({ layer: id, name: `Laptop, ${shot.name}`, ...shot.pose, depth: shot.pose.depth * LIFT }));
       if (shot.spin) await must("set_keys", on({ layer: id, property: "rotationY", keys: [
         { seconds: shot.from, value: shot.spin[0] }, { seconds: shot.to, value: shot.spin[1], curve: "Ease in out sine" }] }));
       shotLayer[shot.name] = id;
@@ -147,8 +167,8 @@ try {
   // (the screen keeps its blacks under it), a cool rim from the right and
   // behind that outlines the lid, and a glossy black floor under the laptop.
   await must("set_light", on({ kind: "spot", angle: 150, altitude: 30, softness: 0.15, strength: 0.9, haze: 0.03, dust: 0.1, cone: 22,
-    rim: true, ...RIM, rimColor: "#BFD4FF", floor: "glossy", floorColor: "#05060A",
-    shaftColor: "#F2F5FF", shadowColor: "#040506" }));
+    rim: true, ...RIM, rimColor: "#EEF1F8", floor: "glossy", floorColor: "#05060A",
+    shaftColor: "#F8F8F8", shadowColor: "#040506" }));
   for (const shot of SHOTS.slice(0, -1)) {
     const [a, b] = shot.light;
     await must("set_light", on({ seconds: shot.from, angle: a[0], altitude: a[1], softness: a[2], strength: a[3], haze: a[4], ease: "easeInAndOut" }));
@@ -172,15 +192,23 @@ try {
     if (shot.whip) await must("set_camera", on({ seconds: shot.from, move: "whipLeft" }));
   }
   // Focus: each laptop; the type then the laptop behind it; the wordmark.
+  // Focus keys between shots interpolate too, so each shot holds its focus
+  // to its last frame: until pass 11 a laptop's focus slid toward the next
+  // shot's headline (-66) all through its shot, and every laptop came out
+  // soft (at 8.4 s the focus was at -34, the laptop at 63).
+  const hold = (shot, layer) => shot.to < LENGTH
+    ? must("set_camera", on({ seconds: +(shot.to - 0.05).toFixed(2), focusOn: layer })) : null;
   for (const shot of SHOTS) {
     if (shot.mark) { await must("set_camera", on({ seconds: shot.from, focusOn: mark })); continue; }
     if (shot.pull) {
       await must("set_camera", on({ seconds: shot.from, focusOn: shotLayer[`${shot.name} type`] }));
       await must("set_camera", on({ seconds: shot.from + 1.4, focusOn: shotLayer[`${shot.name} type`] }));
       await must("set_camera", on({ seconds: shot.from + 2.6, focusOn: shotLayer[shot.name] }));
+      await hold(shot, shotLayer[shot.name]);
       continue;
     }
     await must("set_camera", on({ seconds: shot.from, focusOn: shotLayer[shot.name] }));
+    await hold(shot, shotLayer[shot.name]);
   }
   // Depth of field per shot: close shots keep more of the screen sharp.
   // Keys between shots interpolate, so each shot holds its blur to its last frame.

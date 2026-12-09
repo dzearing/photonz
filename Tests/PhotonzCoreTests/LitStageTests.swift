@@ -310,6 +310,81 @@ struct LitStageSolidTests {
         }
     }
 
+    /// A laptop as big as a product shot frames it is deeper than its depth
+    /// off the wall, so the room stands it further out than the document
+    /// says (the document draws it through the wall). The camera's focus on
+    /// its depth then reads where it really stands, a card's depth reads
+    /// where the card stands, and a pull between the two passes smoothly
+    /// (pass 10 of "The room follows the screen": every laptop shot was soft
+    /// under a focus on the laptop, 2026-12-09).
+    @Test func focusOnASolidsDepthFindsWhereItStands() throws {
+        let unit = LitStage.metresPerPoint(canvas)
+        let standing = LitStage.standardLift * LitStage.wallHeight
+        let laptop = LitStagePiece(name: "laptop", frame: CGRect(x: 300, y: 100, width: 1000, height: 700), lift: 60,
+                                   solid: LitStageSolid(mesh: "m", extent: Vec3(312.6, 230, 215), tip: -8, swing: -18))
+        let type = LitStagePiece(name: "type", frame: CGRect(x: 100, y: 100, width: 600, height: 120), lift: -66)
+        var light = SceneLight(haze: 0.5)
+        light.real = .spot
+        let scene = LitStage.scene(canvas: canvas, light: light, setPicture: "set", pieces: [laptop, type], seconds: 0)
+        let stood = try #require(scene.solids.first { $0.name == "laptop" })
+        let card = try #require(scene.solids.first { $0.name == "type" })
+        let laptopAt = (stood.position.z - standing) / unit
+        let cardAt = (card.position.z - standing) / unit
+        #expect(laptopAt > 200, "the laptop stands out past its depth: \(laptopAt)")
+        func focus(_ depth: Double) -> Double {
+            LitStage.focusDepth(depth, pieces: [laptop, type], scene: scene, canvas: canvas)
+        }
+        #expect(abs(focus(60) - laptopAt) < 1e-6)
+        #expect(abs(focus(-66) - cardAt) < 1e-6)
+        // Past either, it moves with the nearest; between, it blends.
+        #expect(abs(focus(100) - (laptopAt + 40)) < 1e-6)
+        #expect(abs(focus(-100) - (cardAt - 34)) < 1e-6)
+        let half = focus(-3)
+        #expect(abs(half - (laptopAt + cardAt) / 2) < 1e-6)
+        // A solid fitted by an outline (a device by its screen) is read at
+        // the outline's middle: the lid stands at the back of the laptop.
+        let lid = [Vec3(-140, 100, -90), Vec3(140, 100, -90), Vec3(140, -10, -100), Vec3(-140, -10, -100)]
+        let screened = LitStagePiece(name: "laptop", frame: laptop.frame, lift: 60,
+                                     solid: LitStageSolid(mesh: "m", extent: Vec3(312.6, 230, 215), tip: -8, swing: -18,
+                                                          outlinePoints: lid))
+        let withScreen = LitStage.scene(canvas: canvas, light: light, setPicture: "set", pieces: [screened], seconds: 0)
+        let s = try #require(withScreen.solids.first { $0.name == "laptop" })
+        guard case let .mesh(_, size) = s.shape else { Issue.record("not a mesh"); return }
+        let k = size.x / 312.6
+        let screenAt = (s.toWorld(Vec3(0, 45, -95) * k).z - standing) / unit
+        let read = LitStage.focusDepth(60, pieces: [screened], scene: withScreen, canvas: canvas)
+        #expect(abs(read - screenAt) < 1e-6, "\(read) against the screen's \(screenAt)")
+        #expect(read < (s.position.z - standing) / unit, "the screen stands behind the laptop's middle")
+        // With nothing standing out, a focus reads as it was asked.
+        let flat = LitStage.scene(canvas: canvas, light: light, setPicture: "set", pieces: [type], seconds: 0)
+        #expect(abs(LitStage.focusDepth(-66, pieces: [type], scene: flat, canvas: canvas) - cardAt) < 1e-6)
+        #expect(abs(LitStage.focusDepth(25, pieces: [], scene: flat, canvas: canvas) - 25) < 1e-9)
+    }
+
+    /// A laptop lifted toward the eye and turned, as a product film frames
+    /// one: its outline on the canvas is bigger than the canvas, and the lit
+    /// room still stands it over exactly that outline, so turning a real
+    /// light on leaves it where it stood (task
+    /// `the-laptop-photonz-draws-looks-like-a-real-alumi`).
+    @Test func aSolidLiftedNearTheEyeStillFillsItsOutline() throws {
+        let laptop = Vec3(312.6, 230, 215)
+        for (box, lift, tip, swing) in [
+            (CGRect(x: 40, y: -90, width: 1520, height: 1100), 140.0, -10.0, -20.0),
+            (CGRect(x: 300, y: 120, width: 1100, height: 760), 140, 0, 0),
+            (CGRect(x: -200, y: -300, width: 2200, height: 1500), 300, -30, 35),
+        ] {
+            let piece = LitStagePiece(name: "m", frame: box, lift: lift,
+                                      solid: LitStageSolid(mesh: "m", extent: laptop, tip: tip, swing: swing))
+            let s = try solid(piece)
+            guard case let .mesh(_, size) = s.shape else { Issue.record("not a mesh"); return }
+            let (lo, hi) = try outline(s, size)
+            let what = "outline \(box), lift \(lift): stood over \(lo) to \(hi)"
+            #expect(abs((lo.x + hi.x) / 2 - box.midX) < 1 && abs((lo.y + hi.y) / 2 - box.midY) < 1, "\(what)")
+            #expect(abs((hi.x - lo.x) - box.width) < 2 || abs((hi.y - lo.y) - box.height) < 2, "\(what)")
+            #expect(hi.x - lo.x <= box.width + 2 && hi.y - lo.y <= box.height + 2, "\(what)")
+        }
+    }
+
     @Test func aDeeperLiftStandsItFurtherOut() throws {
         let near = try solid(LitStagePiece(name: "m", frame: frame, lift: 0,
                                            solid: LitStageSolid(mesh: "m", extent: Vec3(1, 1, 1))))
