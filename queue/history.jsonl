@@ -22726,3 +22726,17 @@
 {"t":"2026-12-09T03:53:38.878Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
 {"t":"2026-12-09T03:53:38.976Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
 {"t":"2026-12-09T03:53:39.063Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T04:01:04.471Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-09T04:03:22.878Z","ev":"slice_pass","walks":31,"passed":30,"failed":1,"seconds":407,"of":1275,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1200,"to":1226,"moved":26}
+{"t":"2026-12-09T04:03:23.084Z","ev":"task_started","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr","title":"A scene lit by real light plays in the editor: pressing play shows moving frames, not a picture frozen until pause","priority":"p1-high"}
+{"t":"2026-12-09T04:04:05.194Z","ev":"task_note","id":"the-caption-preview-s-word-is-found-by-the-legib"}
+{"t":"2026-12-09T04:46:46.198Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
+{"t":"2026-12-09T04:46:46.288Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
+{"t":"2026-12-09T04:46:46.376Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
+{"t":"2026-12-09T04:46:46.464Z","ev":"task_walks","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr","walks":["a-real-light-video-plays-moving-walk"]}
+{"t":"2026-12-09T05:37:29.908Z","ev":"task_note","id":"main-goes-green-again-ci-slice-2-stops-running-o"}
+{"t":"2026-12-09T06:11:57.019Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
+{"t":"2026-12-09T06:11:57.103Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
+{"t":"2026-12-09T06:11:57.194Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
+{"t":"2026-12-09T06:11:57.282Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
+{"t":"2026-12-09T06:12:34.937Z","ev":"task_done","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr","from":"in_progress","note":"A real-light video plays moving in the editor. Reproduced on the Measured in light reel: 28 of 150 frames in 5 s (5.6/s, gap 239 ms), and 1.0-1.5 s a frame whenever anything else in the app traced a finished frame (one shared tracer; the user's probe was the loop's, busy building reels). Fixed: mesh cache holds every solid (83 ms -> 0.5 ms), a cheaper trace while the playhead moves with the canvas look back on stop, separate canvas/finished tracers with finished passes giving way. After: 136 of 150 (27/s), worst gap 104 ms; under continuous full-quality stills 12/s, gap 198 ms. Paused frames identical (unit test). Walk a-real-light-video-plays-moving-walk fails under 12/s or a 250 ms hold. Before/after reels and audit queue/audits/2026-12-09-a-scene-lit-by-real-light-plays-in-the-editor-pr.json. Scripts/test.sh green; commit b45a42d7a."}

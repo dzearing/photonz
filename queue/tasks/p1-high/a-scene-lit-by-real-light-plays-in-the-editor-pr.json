@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 2,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T02:05:49.466Z",
-  "updated": "2026-12-09T06:11:57.281Z",
+  "updated": "2026-12-09T06:12:34.936Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-08 18:04, with a screenshot (queue/audits/2026-12-08-real-light-plays-blank-user.png) of Photonz (Probe), 'Untitled 11', 1920x1080, 0:32, a real-light reel the loop's runner built (Camera keyed throughout, Title 4 'Measure anything.', Card, Glass rib, Block B): \"holy crap, i can not preview your vfx reels, i press play and nothing renders until i pause\" and \"I press spacebar and can't see preview\".\n\nNOT reproduced by the intake window: the probe was in use by a running task, so it was not driven from here. The dashboard Reels page was checked and plays its MP4s fine (75 frames drawn in 3 s); this is the editor's canvas.\n\nSuspect, unconfirmed: the real-light quick look (Sources/PhotonzRender/DocumentRenderer+RealLight.swift, previewLongestSide 1280; passes a `playing` value at line 45) costs about 97 ms for a model-and-extruded-word document and 84 to 213 ms for a lit 1080p frame with shafts (SceneLightPerfTests, measured 2026-12-08), several frame intervals, and the playback clock may supersede each moment before its light finishes, so no moment is ever shown until the clock stops. EditorState.rerender (Sources/Photonz/EditorState.swift ~6616) defers to the clock while playing (clockDrawsTheNextMoment); follow the clock's submit path from there. Another possible cause: the probe was holding about 20 GB at the time (measured 18:00), so memory pressure may be adding to it; measure with a fresh probe as well.\n\nTraps: do not fix by lowering the paused or exported quality; export must stay identical. Do not stall the clock to wait for light. Real light runs on the GPU (LightTransport.swift); a GPU kept busy by a superseded trace may also starve the next one, so check cancellation.",
@@ -66,10 +66,15 @@
     {
       "t": "2026-12-09T06:11:57.280Z",
       "note": "Gaps from this reel (review of the app): the reel only showed playback, nothing new it wanted that Photonz could not do. Left rough, below the bar: a playing canvas under heavy agent traces holds 12/s, not 27; an export pauses play. Not filed."
+    },
+    {
+      "t": "2026-12-09T06:12:34.934Z",
+      "note": "A real-light video plays moving in the editor. Reproduced on the Measured in light reel: 28 of 150 frames in 5 s (5.6/s, gap 239 ms), and 1.0-1.5 s a frame whenever anything else in the app traced a finished frame (one shared tracer; the user's probe was the loop's, busy building reels). Fixed: mesh cache holds every solid (83 ms -> 0.5 ms), a cheaper trace while the playhead moves with the canvas look back on stop, separate canvas/finished tracers with finished passes giving way. After: 136 of 150 (27/s), worst gap 104 ms; under continuous full-quality stills 12/s, gap 198 ms. Paused frames identical (unit test). Walk a-real-light-video-plays-moving-walk fails under 12/s or a 250 ms hold. Before/after reels and audit queue/audits/2026-12-09-a-scene-lit-by-real-light-plays-in-the-editor-pr.json. Scripts/test.sh green; commit b45a42d7a."
     }
   ],
   "started": "2026-12-09T04:03:23.078Z",
   "walks": [
     "a-real-light-video-plays-moving-walk"
-  ]
+  ],
+  "completed": "2026-12-09T06:12:34.935Z"
 }
