@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 29,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T03:06:26.610Z",
-  "updated": "2026-12-09T09:03:09.368Z",
+  "updated": "2026-12-09T13:20:10.997Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From the first commercial-VFX reel, Measured in light (task sizzle-reels-that-compete-with-commercial-vfx-or, Scripts/measured-in-light-reel.mjs). Blind judge pass 1: lighting 6, materials 4 against films at 8-9 lighting and 8-9 materials. The treatment queue/reels/treatments/photonz-measured-in-light.md wanted a 5 degree blade, a black glass floor that reflects the marks, and a soft top light fading up for the reveal; none is reachable: SceneLight is one light (LitStage.scene builds lights from document.light alone), LitStage has a wall box and no floor solid, and set_light has no cone argument. The renderer itself already traces a glossy floor (real-light bar (f), 25-300x a matte one) and several lights in LightTransport test scenes (LitScene.lights is an array), so this is mostly the document model, the panel and the tool. Lamplighter (Ghoztty) needs the same: a moving lantern plus a cold moon light and a wet floor.",
@@ -27,7 +27,43 @@
     {
       "t": "2026-12-09T09:03:09.367Z",
       "note": "seq 255 -> 29"
+    },
+    {
+      "t": "2026-12-09T11:14:02.318Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T11:16:09.831Z",
+      "note": "Adversarial review before building: a Premiere/C4D user expects a key, a rim and a floor as separate controls of the set's light, not separate layers, so they live in the Light section (scene setting, like Camera). Rim and floor only mean something under real light (the painted Global Light draws its own shadow), so their rows show only with Kind Spot/Bulb/Sun/Window; Cone only with Kind Spot. A floor on a wall-facing stage cannot sit at the frame's bottom (the camera looks square on, so a floor there is out of view): it stands where the lowest piece stands, so pieces rest on it and its line on the wall is just above them. Chose one Rim light over a list of extra lights because the panel stays one switch and acceptance names exactly key+rim; an agent wanting a top light sets the rim to altitude 90. Chose rim/floor/cone unkeyed (no new MotionProperty) so the keyable-property count walks read stays put; keying a rim fade-up goes in the log as left rough."
+    },
+    {
+      "t": "2026-12-09T11:57:19.340Z",
+      "note": "Built: SceneLight.cone/rim/floor (PhotonzCore/SceneLight.swift), LitStage stands the floor at the lowest piece's foot and adds the rim spot (LitStage.swift; renderer passes each card's own foot since its picture frame is the whole canvas), set_light cone/rim*/floor*, read_document light.cone/rim/floor, Light section rows Cone (Spot only), Rim Light + Rim Angle/Altitude/Strength/Colour, Floor (Off/Matte/Satin/Glossy/Mirror) + Floor Colour. Measured: RealLightSetTests: key and rim shadows each take >60% of their own lamp's light on the wall (key alone leaves the rim's spot at 1.00); glossy floor 0.881 vs matte 0.079 under the card (11.2x, bar 3x); pool 138 px at 10 deg vs 568 at 40 (0.24, bar under 1/3)."
+    },
+    {
+      "t": "2026-12-09T11:57:27.844Z",
+      "note": "walks none -> lit-set-rim-floor-cone-walk"
+    },
+    {
+      "t": "2026-12-09T13:20:10.706Z",
+      "note": "Measured in light pass 3 shot (Scripts/measured-in-light-reel.mjs, rim 30/64/0.4 #BFD4FF, floor mirror #06070A, cone 30), exported 720p in 1529 s, on the Reels page. Blind judge (Scripts/sizzle-judge.sh beside pass 2, Pixel 11, Copilot+ PCs, reel 7): pass 3 6/5/4/3/4/4/3 and 6/5/4/3/4/4/4; pass 2 in the same runs 6/4/4/3/4/4/3 and 5/4/4/3/4/4/3 (pass 2's own 2026-12-08 runs: 6/4 lighting/materials). Materials +1 both runs, lighting level or +1."
+    },
+    {
+      "t": "2026-12-09T13:20:10.790Z",
+      "note": "Reel review gaps: (1) the floor dropped when a lower piece came on screen: fixed in this task (floor stands under the lowest piece in the whole edit, f24cd18ee). (2) rim and floor cannot be keyed, so no top light fading up for the reveal: filed a-rim-light-and-a-floor-can-be-keyed-so-a-top-li. (3) a glossy floor's reflection never fades, judged dated on the wordmark: filed a-glossy-floor-s-reflection-fades-with-distance. (4) the wordmark's doubled shadow is the key at a low angle: folded into sizzle-reels-that-compete-with-commercial-vfx-or. Left rough (not filed): standard rim lifts a dark set toward grey (a strength choice, in the audit); quick-look reflections are grainy, exports clean; the floor sits at the lowest layer's frame bottom, which for a text layer is a little under its glyphs."
+    },
+    {
+      "t": "2026-12-09T13:20:10.872Z",
+      "note": "Pictures looked at: walk 1-key, 2-cone (tight pool), 3-rim (second shadows down-left), 4-glossy (hero and dot mirrored), 5-matte (no reflection, shadows on floor); reel sheet and frames 2, 10, 30 s (blocks on glass at 10 s, mirrored line and wordmark at 30 s); test frames two-shadows and glossy floor. Each shows what the goal asks. Also filed find-out-why-a-busy-mp4-export-test-misses-its-w (p2): BusyVideoSizeTests failed once inside a full run, passed alone."
+    },
+    {
+      "t": "2026-12-09T13:20:10.995Z",
+      "note": "A real light's set gets Cone (Spot), Rim Light (second light, two shadows per piece) and Floor (Off/Matte/Satin/Glossy/Mirror, mirrors the pieces, holds still through a video) in the Light section, set_light and read_document, and the skill's reels recipe. Measured on rendered frames: each shadow takes >60% of its own lamp's light; glossy floor 11.2x matte under the card (bar 3x); pool 0.24 as wide at 10 deg as 40 (bar 1/3). Walk lit-set-rim-floor-cone-walk green at Next defaults with 6 real pictures. Measured in light pass 3 re-shot with rim + mirror floor: blind judge lighting/materials 6/5 twice vs pass 2's 6/4 and 5/4. Commits 9478b7c22, f24cd18ee; audit queue/audits/2026-12-09-a-lit-set-in-a-document-gets-a-key-and-a-rim-lig.json."
     }
   ],
-  "walks": []
+  "walks": [
+    "lit-set-rim-floor-cone-walk"
+  ],
+  "started": "2026-12-09T11:14:02.317Z",
+  "completed": "2026-12-09T13:20:10.996Z"
 }

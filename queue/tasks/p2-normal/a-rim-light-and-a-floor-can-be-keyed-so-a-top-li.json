@@ -1,0 +1,28 @@
+{
+  "id": "a-rim-light-and-a-floor-can-be-keyed-so-a-top-li",
+  "title": "A rim light and a floor can be keyed, so a top light fades up for a reveal",
+  "goal": "The Measured in light treatment wanted a soft top light fading up for the reveal; a set's rim light and floor hold one value for the whole video, so a reel cannot bring a second light up or dim the floor's gloss on a beat.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 449.6875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T13:02:08.841Z",
+  "updated": "2026-12-09T13:02:08.844Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (Measured in light pass 3, 2026-12-09): the reveal at 22.6-25 s wanted a top light fading up (queue/reels/treatments/photonz-measured-in-light.md). SceneRimLight and SceneFloor live on SceneLight (PhotonzCore/SceneLight.swift) and are unkeyed on purpose for the first slice: adding MotionProperty cases changes the Animating count walks read (grep their counts).",
+  "acceptance": [
+    "set_light with seconds keys rimStrength (and rimAngle, rimAltitude, floorGloss) the way it keys angle, and read_document lists those keys",
+    "A rim keyed from strength 0 at 24 s to 0.8 at 25 s makes the wall measurably brighter at 25 s than at 24 s on a rendered frame (today the two frames are the same)",
+    "The Light section's rim rows wear key diamonds in a video, and the keys sit on the Camera row",
+    "Walks that count keyable properties are updated in the same commit"
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T13:02:08.843Z",
+      "note": "created (manual)"
+    }
+  ]
+}

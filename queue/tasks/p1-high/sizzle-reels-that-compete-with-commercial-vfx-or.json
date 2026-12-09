@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T09:17:19.665Z",
+  "updated": "2026-12-09T13:02:09.114Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -217,6 +217,10 @@
     {
       "t": "2026-12-09T09:17:19.664Z",
       "note": "Reel 2 climbed to 4 overall against films at 8 (passes 3 and 4: nine beat-cut shots, the editor playing on the laptop); ship bar not met. Close-up device screens measured soft (0.32 contrast, 0.031 lit): filed a-device-s-screen-stays-sharp-when-the-camera-pu. Waits on that, the lit-screen blacks and the key/rim/floor tasks (deps, sequenced ahead). Audit queue/audits/2026-12-09-room-follows-the-screen-pass4.json."
+    },
+    {
+      "t": "2026-12-09T13:02:09.113Z",
+      "note": "Measured in light pass 3 (task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig): rim light + mirror floor. Blind judge (judge-3, judge-4 under queue/reels/private/sizzle-vfx-reel-1/) 6/5/4/3/4/4/3 and 6/5/4/3/4/4/4 against pass 2 in the same runs 6/4/4/3/4/4/3 and 5/4/4/3/4/4/3. Both judges still ask for the real app on screen and call out the wordmark's doubled shadow (the key's shadow at a low angle reading as a ghost copy) plus its mirrored reflection."
     }
   ],
   "started": "2026-12-09T08:30:46.448Z",
