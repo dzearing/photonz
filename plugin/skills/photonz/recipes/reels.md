@@ -283,11 +283,11 @@ Each technique below works on any footage:
    A key's `curve` is the move into it: a cut is the next shot's first key
    with `curve` `Hold` (key `blur` there too), to a framing that looks different.
    It pushes in on everything at once, and layers turned in 3D (`set_layer`
-   `swing`, `tip`, `depth`) part around it. Pieces pulled apart in depth read as a real
-   set once they are lit: `set_light` `on` true (or an `angle`, `altitude`,
+   `swing`, `tip`, `depth`) part around it. Pieces apart in depth read as a set once
+   lit: `set_light` `on` true (or an `angle`, `altitude`,
    `softness`, `strength` and a deep `shadowColor` of the set's own tone) gives
-   every piece a shadow cast onto whatever is behind it, further off and softer
-   the further forward it stands, so leave the pieces' own drop shadows off.
+   every piece a shadow on what is behind it, softer the further forward it
+   stands, so leave the pieces' own drop shadows off.
    For a set that looks shot, give it a real light: `kind` `spot`, `bulb`, `sun`
    (hard) or `window` (soft). The set becomes a wall, each piece stands in front
    by its depth with a real shadow, the beam shows in the haze with a gap per
@@ -296,7 +296,8 @@ Each technique below works on any footage:
    A product shot: `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
    light from the other side: a second shadow, a cool edge
    (`rimAngle`, `rimAltitude` 90 is a top light, `rimStrength`, `rimColor`).
-   `rimSoftness` 1, a soft box, gleams broad on glass: graze a screen's edge;
+   `rimSoftness` 1, a soft box, gleams broad on glass (by a screen keep
+   `rimAltitude` 40 or lower, or it lies on the glass as a big disc);
    `floor` `glossy` or `mirror` is black glass under the lowest piece,
    mirroring every piece (`matte`, `satin`, `off`, `floorColor`, `floorGloss`).
    Keep the set dark.
@@ -344,10 +345,10 @@ Each technique below works on any footage:
    To show the app inside a device, use
    `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The
-   clip plays on its screen, unstretched (`fit` auto, fill or fit), three
-   quarter. Lit, it is machined metal, its screen its own colours: aim the key
-   at it, key and rim near white, close screen shots keyed from the
-   side, `blur` 0.5 at most. Key a turn with `set_keys`
+   clip plays on its screen (`fit` auto, fill or fit); feed it 1920 px wide
+   or more (smaller is mush up close). Lit: aim the key at
+   it, key and rim near white, close screen shots keyed from the side,
+   `blur` 0.5 at most. Key a turn with `set_keys`
    `rotationY` (`rotationX` negative looks down) over 3 to 4 s.
    `remove` true takes it out again.
    Words, a shape or a logo on a clear background become a real block with

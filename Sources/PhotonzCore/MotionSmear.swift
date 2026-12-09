@@ -194,10 +194,17 @@ extension PhotonzDocument {
     }
 
     /// Under a real light, where the camera's move carried the whole frame
-    /// while the shutter was open at `moment`: the canvas's corners seen
-    /// through the camera at each whole millisecond, as a piece flat on the
-    /// set would be. Nil where nothing is lit by a real light, the shutter is
-    /// shut, or the camera holds still.
+    /// while the shutter was open at `moment`: the part of the set the frame
+    /// shows at `moment` (its four corners traced back onto the plane the
+    /// camera holds in focus, or the canvas's own where it has no focus),
+    /// seen through the camera at each whole millisecond. Nil where nothing
+    /// is lit by a real light, the shutter is shut, or the camera holds still.
+    ///
+    /// Until 2026-12-09 this followed the canvas's own corners. Pushed in
+    /// with a swing, those sit far outside the frame on a steep trapezoid,
+    /// and the straight-line fit through them carried what is on screen 1.4
+    /// to 2.3 times as far as it went (`FrameSmearTravelTests`): every close
+    /// pan of The room follows the screen came out smeared.
     func frameSmear(atMS moment: Int, cycleMS cycle: Int) -> MotionSmear? {
         guard light?.real != nil, let camera = cameraSmear(atMS: moment, cycleMS: cycle) else { return nil }
         let from = camera.fromMS
@@ -205,9 +212,13 @@ extension PhotonzDocument {
         guard to >= from else { return nil }
         let box = [CGPoint.zero, CGPoint(x: canvasSize.width, y: 0),
                    CGPoint(x: canvasSize.width, y: canvasSize.height), CGPoint(x: 0, y: canvasSize.height)]
+        let plane = self.camera?.shown(atMS: moment, cycleMS: cycle).focus?.depth ?? 0
+        let now = camera.projection(atMS: moment)
+        let seenNow = box.compactMap { now.unproject($0, atDepth: plane) }
+        let shown = seenNow.count == 4 ? seenNow : box.map { Point3D($0) }
         let quads = (from...to).map { ms -> [CGPoint] in
             let seen = camera.projection(atMS: ms)
-            let landed = box.compactMap { seen.project(Point3D($0)) }
+            let landed = shown.compactMap { seen.project($0) }
             return landed.count == 4 ? landed : box
         }
         return MotionSmear.across(quads: quads, clock: SmearClock(fromMS: from, moment: moment),

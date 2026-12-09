@@ -601,6 +601,38 @@ public struct Projection3D: Hashable, Sendable {
         return CGPoint(x: Double(centre.x) + dx * factor, y: Double(centre.y) + dy * factor)
     }
 
+    /// The point at depth `z` that this camera draws at `screen`: `project`
+    /// undone on one plane of the set. Nil where that plane is seen edge on
+    /// or lies behind the eye along that line of sight.
+    public func unproject(_ screen: CGPoint, atDepth z: Double) -> Point3D? {
+        let r = turn ?? .identity
+        let ux = Double(screen.x - centre.x), uy = Double(screen.y - centre.y)
+        // The turned point q' = R q lies on the line of sight through the
+        // screen point; R is a rotation, so q = Rᵀ q' and its depth is the
+        // third column of R dotted with q'.
+        let q: Point3D
+        if hasPerspective {
+            let k = eyeDistance * zoom
+            guard k > 0 else { return nil }
+            let a = ux / k, b = uy / k
+            let eye = eyeDistance - offset.z
+            // q' = (a t, b t, eye - t) for t, its distance in front of the eye.
+            let slope = r.e[2] * a + r.e[5] * b - r.e[8]
+            guard abs(slope) > 1e-12 else { return nil }
+            let t = (z - r.e[8] * eye) / slope
+            guard t >= Self.nearest, t.isFinite else { return nil }
+            q = Point3D(x: a * t, y: b * t, z: eye - t)
+        } else {
+            guard zoom > 0, abs(r.e[8]) > 1e-12 else { return nil }
+            let a = ux / zoom, b = uy / zoom
+            q = Point3D(x: a, y: b, z: (z - r.e[2] * a - r.e[5] * b) / r.e[8])
+        }
+        let back = Point3D(x: r.e[0] * q.x + r.e[3] * q.y + r.e[6] * q.z,
+                           y: r.e[1] * q.x + r.e[4] * q.y + r.e[7] * q.z,
+                           z: z)
+        return Point3D(x: back.x + Double(centre.x) + offset.x, y: back.y + Double(centre.y) + offset.y, z: z)
+    }
+
     /// How far from the eye a point in space is, along the way the camera
     /// looks; nil without perspective. What a 3D model's own camera is
     /// placed by (`ModelLayer`).

@@ -130,11 +130,19 @@ extension PhotonzDocument {
             // half a frame off the other side, and in again, so the shot
             // before the middle leaves and the one after arrives the same way.
             // A whip left sends the picture left: the camera goes right.
+            // Half a frame as the camera SEES it: pushed in or zoomed, a point
+            // of the canvas covers more of the screen, so half the canvas
+            // threw everything clean out of the frame and left a frame of
+            // bare wall at the cut (The room follows the screen, pass 12).
+            let seen = Projection3D(camera: camera?.shown(atMS: start, cycleMS: max(1, end)), canvas: canvasSize)
+            let away = seen.eyeDistance - seen.offset.z
+            let magnified = (seen.hasPerspective && away > Projection3D.nearest ? seen.eyeDistance / away : 1) * seen.zoom
+            let scale = magnified.isFinite && magnified > 0 ? 1 / magnified : 1
             let (property, reach): (MotionProperty, Double) = switch move {
-            case .whipLeft: (.cameraX, width / 2)
-            case .whipRight: (.cameraX, -width / 2)
-            case .whipUp: (.cameraY, height / 2)
-            default: (.cameraY, -height / 2)
+            case .whipLeft: (.cameraX, width / 2 * scale)
+            case .whipRight: (.cameraX, -width / 2 * scale)
+            case .whipUp: (.cameraY, height / 2 * scale)
+            default: (.cameraY, -height / 2 * scale)
             }
             let base = now(property)
             let middle = at(0.5)

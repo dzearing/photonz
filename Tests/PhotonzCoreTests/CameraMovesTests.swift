@@ -268,6 +268,35 @@ let made2 = doc.addCameraMove(.pullOut, atMS: 5000)
         }
     }
 
+    /// Where the middle of the canvas is on screen at `ms`.
+    static func middleOnScreen(_ doc: PhotonzDocument, _ ms: Int) throws -> CGPoint {
+        let seen = Projection3D(camera: doc.drawn(atTimeMS: ms).camera, canvas: doc.canvasSize)
+        return try #require(seen.project(Point3D(x: 960, y: 540, z: 0)))
+    }
+
+    @Test("A whip on a pushed-in or zoomed camera sends the picture half a frame off, never clean out of it")
+    func whipReachesHalfTheFrameItSees() throws {
+        // The room follows the screen, pass 12 (2026-12-09): a whip with the
+        // camera pushed in to 320 threw the laptop out of the frame and left
+        // a frame of bare black wall at the cut, which every judge called a
+        // flash. Half a frame of the canvas is more than half a frame on
+        // screen once the camera is nearer.
+        for (depth, zoom) in [(0.0, 100.0), (320.0, 100.0), (600.0, 100.0), (0.0, 180.0)] {
+            var doc = Self.video()
+            var camera = doc.camera ?? .default
+            camera.perspective = 50
+            doc.camera = camera
+            doc.writeCameraKeys(.cameraDepth, [(0, depth, .linear), (10_000, depth, .linear)])
+            doc.writeCameraKeys(.cameraZoom, [(0, zoom, .linear), (10_000, zoom, .linear)])
+            doc.addCameraMove(.whipLeft, atMS: 5000)
+            let rest = try Self.middleOnScreen(doc, 4875)
+            let out = try Self.middleOnScreen(doc, 4999)
+            let back = try Self.middleOnScreen(doc, 5000)
+            #expect(abs(abs(out.x - rest.x) - 960) < 20, "depth \(depth) zoom \(zoom): went \(out.x - rest.x) px")
+            #expect(abs(abs(back.x - rest.x) - 960) < 20, "depth \(depth) zoom \(zoom): came in from \(back.x - rest.x) px")
+        }
+    }
+
     @Test("Orbit swings 20 degrees round the middle; shake jolts and comes home")
     func orbitAndShake() throws {
         var doc = Self.video()
