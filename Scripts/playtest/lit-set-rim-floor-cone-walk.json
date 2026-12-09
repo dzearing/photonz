@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/lit-set-rim-floor-cone-walk",
-  "seed": "A lit set like a product film's, at Next defaults with no flag changed (task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig). A dark set filling the frame, a pale card standing forward near the bottom and a smaller card beside it. With the canvas picked, the Light switched on and Kind Spot, the Light section shows Cone 34. Typing 12 into Cone narrows the spot to a tight pool. Switching Rim Light on adds a cool second light from the top right (Rim Angle 60, mirrored from the key at 120): every card throws a second shadow down and to the left as well as the key's down and to the right. Picking Glossy from Floor stands the cards on black glass at the foot of the lower card, and each card shows its reflection under it; Matte takes the reflection away and leaves the shadows on the floor. Floor Off and Rim Light off put the set back.",
+  "seed": "A lit set like a product film's, at Next defaults with no flag changed (task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig). A dark set filling the frame, a pale card standing forward near the bottom and a smaller card beside it. With the canvas picked, the Light switched on and Kind Spot, the Light section shows Cone 34. Typing 12 into Cone narrows the spot to a tight pool. Switching Rim Light on adds a cool second light from the top right (Rim Angle 60, mirrored from the key at 120): every card throws a second shadow down and to the left as well as the key's down and to the right. Its Rim Softness reads 19, the key's softness carried over; typing 100 makes it a soft box whose shadows fade at their edges. Picking Glossy from Floor stands the cards on black glass at the foot of the lower card, and each card shows its reflection under it; Matte takes the reflection away and leaves the shadows on the floor. Floor Off and Rim Light off put the set back.",
   "setup": {
     "forget": [
       "all"
@@ -51,6 +51,17 @@
     { "do": "describe", "stage": "3-rim", "note": "Rim Light on: a cool second light from the top right. Each card now throws two shadows, the key's down and to the right and the rim's down and to the left, and its right edge catches the cool light" },
     { "do": "panel", "stage": "3-rim" },
     { "do": "snapshot", "name": "3-rim" },
+    { "do": "expect", "field": "Light Rim Softness Value", "reads": "19" },
+    { "do": "reveal", "control": "Rim Softness" },
+    { "do": "focus", "field": "Rim Softness" },
+    { "do": "key", "key": "a", "modifiers": ["command"] },
+    { "do": "type", "text": "100" },
+    { "do": "key", "key": "return" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "expect", "field": "Light Rim Softness Value", "reads": "100" },
+    { "do": "describe", "stage": "3b-soft-rim", "note": "Rim Softness 100: the rim is a studio soft box. The rim's shadow of each card, down and to the left, now fades over a wide soft edge instead of a crisp one; the key's shadow is as crisp as before" },
+    { "do": "panel", "stage": "3b-soft-rim" },
+    { "do": "snapshot", "name": "3b-soft-rim" },
     { "do": "reveal", "control": "Color", "in": "Light Rim Colour" },
     { "do": "scrollPanel", "by": -60, "row": "Light section" },
     { "do": "panelMenu", "menu": "Light Floor", "at": ["centre"], "choose": "Glossy" },

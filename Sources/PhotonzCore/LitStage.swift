@@ -354,16 +354,25 @@ public enum LitStage {
     public static let rimCone = 60.0
 
     /// The rim light as a real spot from its own side, aimed at the middle
-    /// of the set, as far off as the key spot and as big as the key.
-    static func rim(_ rim: SceneRimLight, softness: Double, height: Double) -> LitLight {
+    /// of the set, as far off as the key spot. Its size is its Softness, or
+    /// the key's while it has none of its own, as big as the key then is; at
+    /// its softest it is a soft box well over two metres across, so its
+    /// gleam on a screen's glass is a broad dim streak rather than a hot
+    /// dot (a light's power holds whatever its size, so what the glass
+    /// mirrors dims as the light grows).
+    static func rim(_ rim: SceneRimLight, softness key: Double, height: Double) -> LitLight {
         let rim = rim.bounded
         let toward = direction(angle: rim.angle, altitude: rim.altitude)
         let power = 0.35 + 1.65 * rim.strength
+        let soft = rim.softness(withKey: key)
+        // The cone's edge softens as the key's did, reaching its softest
+        // where a rim following the key's softest stood.
+        let share = SceneRimLight.followedSize / (SceneRimLight.largestSize - SceneRimLight.smallestSize)
         // Three quarters of the key at the same Strength: it rakes the
         // pieces' edges and throws its shadow without washing the wall.
         return .spot(at: toward * (height * 1.5), aimedAt: .zero, coneAngle: rimCone,
-                     softEdge: 0.3 + 0.4 * softness, colorHex: rim.colorHex, intensity: 180 * power,
-                     size: 0.03 + 0.45 * softness)
+                     softEdge: 0.3 + 0.4 * min(soft / share, 1), colorHex: rim.colorHex, intensity: 180 * power,
+                     size: SceneRimLight.smallestSize + (SceneRimLight.largestSize - SceneRimLight.smallestSize) * soft)
     }
 
     /// The scene light as a real light of its kind, placed in the room.

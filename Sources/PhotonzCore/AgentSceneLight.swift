@@ -65,6 +65,8 @@ public struct AgentLightCall: Hashable, Sendable {
     public var rimAngle: Double?
     public var rimAltitude: Double?
     public var rimStrength: Double?
+    /// The rim's own Softness, 0 (a bare spot) to 1 (a studio soft box).
+    public var rimSoftness: Double?
     public var rimColorHex: String?
     /// The floor: true puts it down, false takes it up; a gloss or colour
     /// given puts it down too (`SceneLight.floor`).
@@ -107,7 +109,7 @@ public struct AgentLightCall: Hashable, Sendable {
     /// floor put on or changed. Each needs a real light.
     var dressesTheSet: Bool {
         cone != nil || rim == true || rimAngle != nil || rimAltitude != nil || rimStrength != nil
-            || rimColorHex != nil || floor == true || floorGloss != nil || floorColorHex != nil
+            || rimSoftness != nil || rimColorHex != nil || floor == true || floorGloss != nil || floorColorHex != nil
     }
 
     /// set_light's words for the four numbers, in the panel's order.
@@ -147,17 +149,19 @@ extension PhotonzDocument {
             guard doc.light?.real != nil else {
                 return .failure(AgentToolError("set_light: cone, rim and floor light a real light's set; give kind spot, bulb, sun or window as well."))
             }
-            let numbers = [call.cone, call.rimAngle, call.rimAltitude, call.rimStrength, call.floorGloss]
+            let numbers = [call.cone, call.rimAngle, call.rimAltitude, call.rimStrength, call.rimSoftness, call.floorGloss]
             guard numbers.allSatisfy({ $0?.isFinite ?? true }) else {
                 return .failure(AgentToolError("set_light: every value is a number."))
             }
             if let cone = call.cone { doc.setLightCone(cone) }
             if call.rim == true { doc.setRimLight(on: true) }
-            if call.rimAngle != nil || call.rimAltitude != nil || call.rimStrength != nil || call.rimColorHex != nil {
+            if call.rimAngle != nil || call.rimAltitude != nil || call.rimStrength != nil || call.rimSoftness != nil
+                || call.rimColorHex != nil {
                 doc.setRimLight { rim in
                     if let v = call.rimAngle { rim.angle = v }
                     if let v = call.rimAltitude { rim.altitude = v }
                     if let v = call.rimStrength { rim.strength = v }
+                    if let v = call.rimSoftness { rim.softness = v }
                     if let v = call.rimColorHex { rim.colorHex = v.uppercased() }
                 }
             }
@@ -239,6 +243,7 @@ extension AgentTools {
                 "rimAngle": ["type": "number", "description": "Where the rim light comes from around the picture, in degrees, as angle: mirrored from the key as standard."],
                 "rimAltitude": ["type": "number", "minimum": 10, "maximum": 90, "description": "How high the rim light stands, in degrees: low rakes across the layers' edges (25 as standard), 90 is a top light."],
                 "rimStrength": ["type": "number", "minimum": 0, "maximum": 1, "description": "How bright the rim light is, 0 to 1. 0.6 as standard."],
+                "rimSoftness": ["type": "number", "minimum": 0, "maximum": 1, "description": "How big and soft the rim light is, 0 to 1: low is a bare spot (a hot dot on a screen's glass, crisp shadows), 1 a studio soft box (a broad dim streak on glass, shadows that fade at their edges). Follows the key's softness until given."],
                 "rimColor": ["type": "string", "description": "The rim light's colour, #RRGGBB: a cool blue (#D6E4FF, standard) against a warm key reads as two real lights."],
                 "floor": ["type": "string", "enum": .array((["off"] + SceneFloor.finishes.map { $0.title.lowercased() }).map { .string($0) }), "description": "A floor for a real light's set, at the foot of the lowest layer so the layers stand on it: matte, satin, glossy or mirror; off takes it away. Glossy and mirror reflect every layer standing on it, like black glass under a product shot."],
                 "floorGloss": ["type": "number", "minimum": 0, "maximum": 1, "description": "How glossy the floor is, 0 matte to 1 a mirror. Puts a floor down."],
@@ -283,6 +288,7 @@ extension AgentTools {
         call.rimAngle = args["rimAngle"]?.doubleValue
         call.rimAltitude = args["rimAltitude"]?.doubleValue
         call.rimStrength = args["rimStrength"]?.doubleValue
+        call.rimSoftness = args["rimSoftness"]?.doubleValue
         call.floorGloss = args["floorGloss"]?.doubleValue
         if let said = args["floor"] {
             if let on = said.boolValue {
@@ -353,6 +359,8 @@ extension AgentDocumentRead {
         public var altitude: Double
         public var strength: Double
         public var color: String
+        /// Its Softness: its own, or what following the key makes it.
+        public var softness: Double
     }
 
     public struct FloorRead: Codable, Hashable, Sendable {
@@ -393,7 +401,8 @@ extension AgentDocumentRead {
                          dust: light.real != nil ? tidy(light.dust) : nil,
                          cone: light.real == .spot ? tidy(light.cone) : nil,
                          rim: light.rim.map { RimRead(angle: tidy($0.angle), altitude: tidy($0.altitude),
-                                                      strength: ($0.strength * 100).rounded() / 100, color: $0.colorHex.uppercased()) },
+                                                      strength: ($0.strength * 100).rounded() / 100, color: $0.colorHex.uppercased(),
+                                                      softness: ($0.softness(withKey: light.softness) * 100).rounded() / 100) },
                          floor: light.floor.map { FloorRead(finish: $0.finish.lowercased(), gloss: ($0.gloss * 100).rounded() / 100,
                                                             color: $0.colorHex.uppercased()) })
     }

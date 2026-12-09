@@ -743,6 +743,9 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         float3 L = float3(0), T = float3(1), Lb = float3(0);
         float3 alb = float3(1);
         bool sharp = true, soft = false;
+        // The ray has just come off a screen's glass where the eye met it:
+        // the lights it finds are the glass's gleam, smoothed as below.
+        bool offScreen = false;
         // Glass turns a ray without using up a bounce, a few times over;
         // inside it there is no haze.
         uint glassLeft = 12;
@@ -772,7 +775,10 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 Lb += T * haze;
                 add -= haze;
             }
-            if (soft) Lb += T * add; else L += T * add;
+            // A light mirrored in a screen's glass goes with the smoothed
+            // light, as the light sampled on it does below.
+            if (soft || offScreen) Lb += T * add; else L += T * add;
+            offScreen = false;
             T *= airT;
             if (h.id == -1) { if (soft) Lb += T * u.background.rgb; else L += T * u.background.rgb; break; }
             float3 p = o + d * h.t;
@@ -856,6 +862,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float a = m.rough * m.rough;
             float wDiff = max(m.base.r, max(m.base.g, m.base.b)) > 0 ? (1 - m.metal) * 0.7 * (1 - m.coat * 0.3) : 0.0;
             float wSpec = mix(0.3, 1.0, m.metal) * (1.0 - 0.5 * m.rough * (1 - m.metal));
+            // A display's metal is black: it mirrors only at a graze, and all
+            // a light leaves on it is its glass's gleam, so the bounce goes
+            // mostly to the coat. Sent to the black metal four times in five,
+            // a big soft light mirrored in a screen was a speckled patch.
+            if (m.display) wSpec *= 0.15;
             float wCoat = m.coat * 0.5;
             float wSum = wDiff + wSpec + wCoat;
             wDiff /= wSum; wSpec /= wSum; wCoat /= wSum;
@@ -894,12 +905,31 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             }
             direct += u.airColor.w * m.base * (1 - m.metal);
             if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
-            if (soft) Lb += T * direct; else L += T * direct;
+            // A screen's glass gleams with the lights, and that gleam is
+            // smoothed along the glass: a big soft light's
+            // reflection on so smooth a coat is found by few of a pixel's
+            // samples near its edge, and drew a wide ring of speckle. The
+            // screen's own picture is kept apart (`shone`) and stays sharp.
+            bool gleam = m.display && bounce == 0;
+            if (soft || gleam) Lb += T * direct; else L += T * direct;
             if (bounce == u.quality.z) break;
             // The next direction: a diffuse bounce, a glossy one, or the coat.
-            float pick = rnd(rng);
+            // Where the eye first lands, the choice is shared evenly between a
+            // pixel's samples (as the glass's is), so a lobe's share of them
+            // is the same in every pixel and a broad gleam reads smooth.
+            float pick = bounce == 0
+                ? fract(float(pcg(gid.x * 7919u + gid.y * 104729u + 53u)) * (1.0 / 4294967296.0)
+                        + float(sIdx + u.extra.y) * 0.61803398875)
+                : rnd(rng);
             float3 l;
-            float2 r2 = rnd2(rng);
+            // And so is the direction within the lobe: on smooth glass the
+            // edge of a big light's reflection was speckled where a pixel's
+            // few samples hit or missed the light by chance.
+            float2 r2 = bounce == 0
+                ? fract(float2(float(pcg(gid.x * 104729u + gid.y * 7919u + 71u)),
+                               float(pcg(gid.y * 104729u + gid.x * 7919u + 89u))) * (1.0 / 4294967296.0)
+                        + float(sIdx + u.extra.y) * float2(0.7548776662, 0.5698402910))
+                : rnd2(rng);
             if (pick < wDiff) {
                 float rr = sqrt(r2.x), phi = 2 * PI * r2.y;
                 l = toWorldFrame(n, float3(rr * cos(phi), rr * sin(phi), sqrt(max(0.0, 1 - r2.x))));
@@ -920,6 +950,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // share: a mirror bounce, then a diffuse one into a bright pool,
             // was a rare and far too bright speck on a dark glossy floor.
             soft = soft || !sharp;
+            offScreen = gleam;
             o = p + n * 2e-3;
             d = l;
             inGlass = false;

@@ -295,8 +295,8 @@ Each technique below works on any footage:
    depth 0) and smear work under it. `global` is the painted light again.
    A product shot: `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
    light from the other side: a second shadow, a cool edge
-   (`rimAngle`, `rimAltitude` 90 is a top light, `rimStrength`, `rimColor`;
-   by a device keep it 40 or lower at 0.15, or it is a hot dot on the glass);
+   (`rimAngle`, `rimAltitude` 90 is a top light, `rimStrength`, `rimColor`).
+   `rimSoftness` 1, a soft box, gleams broad on glass: graze a screen's edge;
    `floor` `glossy` or `mirror` is black glass under the lowest piece,
    mirroring every piece (`matte`, `satin`, `off`, `floorColor`, `floorGloss`).
    Keep the set dark.

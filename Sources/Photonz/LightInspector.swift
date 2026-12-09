@@ -107,13 +107,14 @@ struct LightInspector: View {
         }
         .frame(minHeight: 24)
         .playtestField("Light Colour")
-        rimRows(light.rim)
+        rimRows(light.rim, keySoftness: light.softness)
         floorRows(light.floor)
     }
 
-    /// The rim light: a switch, and its own angle, height, brightness and
-    /// colour once it is on.
-    @ViewBuilder private func rimRows(_ rim: SceneRimLight?) -> some View {
+    /// The rim light: a switch, and its own angle, height, brightness,
+    /// softness and colour once it is on. Its softness reads the key's until
+    /// it is given its own.
+    @ViewBuilder private func rimRows(_ rim: SceneRimLight?, keySoftness: Double) -> some View {
         HStack(spacing: 4) {
             Color.clear.frame(width: 18, height: 18)
             PanelRowLabel(text: "Rim Light")
@@ -137,6 +138,11 @@ struct LightInspector: View {
             LightPlainRow(title: "Rim Strength", name: "Light Rim Strength", value: rim.strength * 100, suffix: "%",
                           floor: 0, ceiling: 100, step: 5) { v in
                 editorState.setRimLight { $0.strength = v / 100 }
+            }
+            LightPlainRow(title: "Rim Softness", name: "Light Rim Softness",
+                          value: (rim.softness(withKey: keySoftness) * 100).rounded(), suffix: "%",
+                          floor: 0, ceiling: 100, step: 5) { v in
+                editorState.setRimLight { $0.softness = v / 100 }
             }
             HStack(spacing: 4) {
                 Color.clear.frame(width: 18, height: 18)

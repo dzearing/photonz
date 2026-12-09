@@ -1,0 +1,49 @@
+{
+  "feature": "A soft rim light: a studio soft box instead of a bare spot",
+  "epic": "video-sizzle",
+  "summary": "The rim light has its own Softness. At 100 it is a soft box over two metres across: on a laptop's screen it leaves a broad, smooth gleam instead of a blown-out white dot, and its shadows fade at their edges.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured with the walk lit-set-rim-floor-cone-walk, the render tests SoftRimGleamTests and RealLightSetTests, and The room follows the screen re-shot as pass 9.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Make a new video, drop a screenshot on it, and choose Layer > Show in Device > MacBook Pro."
+    },
+    {
+      "do": "Pick the canvas, switch on Light in the Light section and set Kind to Spot."
+    },
+    {
+      "do": "Switch on Rim Light, then set Rim Altitude to 72 so the rim faces the screen: a hot white dot sits on the glass.",
+      "shot": "2026-12-09-soft-rim-laptop-before-after.png"
+    },
+    {
+      "do": "Type 100 into Rim Softness: the dot becomes a broad soft gleam and the screen reads through it.",
+      "shot": "2026-12-09-soft-rim-reel-13s-before-after.png"
+    },
+    {
+      "do": "Draw a rectangle on the set and give it Depth 40: its rim shadow, down and to the left, fades over a wide edge while the key's stays crisp.",
+      "shot": "2026-12-09-soft-rim-walk-3b-soft-rim-sc.png"
+    },
+    {
+      "do": "Set Rim Softness back to 19 to get the crisp rim you had before."
+    },
+    {
+      "do": "Open The room follows the screen, pass 9, on the Reels page and watch 11 to 16 s.",
+      "shot": "2026-12-09-soft-rim-reel-pass-9-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Does the soft gleam on the screen read as a studio light on glass rather than a smudge?",
+    "Is Rim Softness the word you would look for, and is it where you expect, under Rim Strength?",
+    "Should the key light reach the same soft box size at its own top end, or is the rim the only one that needs it?",
+    "Pass 9 (sheet below, reel on the Reels page) puts the rim back up as a soft box: does its gleam on the screens read as studio light, or as the smudge the blind judge saw?"
+  ],
+  "rough": [
+    "Blind judge on pass 9: 4 overall, the same as pass 8 (lighting 5 against 6, polish 3 against 4). Its one fix: the soft gleams over the screens 'hide the product UI and look like smudges'. The dot is gone, but a soft box the screen faces fills it, as a real one would; aiming it so the gleam grazes the screen's edge is the reel's next pass (sizzle-reels-that-compete-with-commercial-vfx-or).",
+    "No mock covers the Light section's rim rows; Rim Softness sits after Rim Strength as the key's Softness sits after its Altitude.",
+    "A soft box here is round: its gleam is a soft disc, not the long rectangular streak a strip box gives. Left in the task log, not filed.",
+    "The gleam on a screen's glass is now smoothed along the glass, so a small light's dot on a screen is a little softer than before too. The screen's own picture stays sharp.",
+    "A rim that follows the key reads its Softness as 19 for the key's 50 (the same light as before, on the soft box's longer scale), which can look odd beside the key's 50.",
+    "Rim Strength 0 still leaves the rim at about a fifth of full power (as before this change), so lowering it barely dims the gleam. Left in the task log.",
+    "The white strip along the laptop deck's back edge at 19 s is unchanged from pass 8 and not on the screen."
+  ]
+}

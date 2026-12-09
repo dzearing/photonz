@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T15:01:07.524Z",
+  "updated": "2026-12-09T16:08:29.408Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -263,6 +263,10 @@
     {
       "t": "2026-12-09T15:01:07.523Z",
       "note": "Reel 2 (The room follows the screen) passes 5-8 on key, rim, glossy floor and the sharp lit screen: 3-4 -> 5 overall against films at 8 (type 4 -> 6), ship bar not met. Bars pass (originality 0.579, hold 1.3 s, rise 5.4 LU, pool 66x, floor reflection 35x, whip 5x, moving shadow); focus pull soft half and glass gleam fail. Filed and sequenced ahead: a-real-light-can-be-soft-like-a-studio-soft-box, the-laptop-photonz-draws-looks-like-a-real-alumi. Commit 61757ca92, audit queue/audits/2026-12-09-room-follows-the-screen-pass8.json."
+    },
+    {
+      "t": "2026-12-09T16:08:29.407Z",
+      "note": "From a-real-light-can-be-soft-like-a-studio-soft-box (2026-12-09): the rim now has rimSoftness; pass 9 put it back at 72 deg / 0.25 / softness 1. The clipped dot on the screen is gone (13 s: 2,450 px -> 31), but blind judge-15 (queue/reels/private/sizzle-vfx-reel-2/judge-15) scored pass 9 4 overall like pass 8, lighting 5 vs 6, polish 3 vs 4, fix: 'remove the big out-of-focus blobs drifting over the screens; they hide the UI'. The soft box facing the screen fills it with its reflection; rimStrength barely dims it (0 is still 0.35 power). Next pass: aim the soft rim (rimAngle/rimAltitude) so its gleam grazes the screen edge, judged on video_frame at 11-16 s."
     }
   ],
   "started": "2026-12-09T13:37:47.914Z",

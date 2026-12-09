@@ -36,7 +36,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const valueOf = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !["--frames", "--size", "--music"].includes(args[i - 1])) ?? "/tmp/room-follows-the-screen");
+const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !["--frames", "--size", "--music", "--rim", "--frame-size"].includes(args[i - 1])) ?? "/tmp/room-follows-the-screen");
 mkdirSync(out, { recursive: true });
 
 // Real captures of Photonz windows (playtest -sc.png pictures), and one real
@@ -57,6 +57,15 @@ const SCREENS = {
 };
 
 const W = 1920, H = 1080, LENGTH = 30;
+// The rim: --rim angle,altitude,strength[,softness] to try another. Pass 9
+// (2026-12-09) puts it back up at 72 degrees and 0.25, where it outlines the
+// lid, as a soft box (softness 1): at pass 5 the same rim as small as the key
+// was a blown-out dot on the screen (57 by 56 px at 13 s), and passes 6 to 8
+// hid it low at 40 degrees and 0.12.
+const RIM = (() => {
+  const [rimAngle, rimAltitude, rimStrength, rimSoftness] = (valueOf("--rim") ?? "24,72,0.25,1").split(",").map(Number);
+  return { rimAngle, rimAltitude, rimStrength, ...(Number.isFinite(rimSoftness) ? { rimSoftness } : {}) };
+})();
 // Bar lines of the music (120 bpm; make_music answers beats at .45 and .95, and
 // counts bars back by fours from the peak at 24).
 const BAR = (n) => +(1.95 + 2 * (n - 1)).toFixed(2); // bar 1 line at 1.95 s
@@ -138,7 +147,7 @@ try {
   // (the screen keeps its blacks under it), a cool rim from the right and
   // behind that outlines the lid, and a glossy black floor under the laptop.
   await must("set_light", on({ kind: "spot", angle: 150, altitude: 30, softness: 0.15, strength: 0.9, haze: 0.03, dust: 0.1, cone: 22,
-    rim: true, rimAngle: 24, rimAltitude: 40, rimStrength: 0.12, rimColor: "#BFD4FF", floor: "glossy", floorColor: "#05060A",
+    rim: true, ...RIM, rimColor: "#BFD4FF", floor: "glossy", floorColor: "#05060A",
     shaftColor: "#F2F5FF", shadowColor: "#040506" }));
   for (const shot of SHOTS.slice(0, -1)) {
     const [a, b] = shot.light;
@@ -195,7 +204,7 @@ try {
   console.log("document:", doc);
   const frames = (valueOf("--frames") ?? "").split(",").filter(Boolean).map(Number);
   for (const seconds of frames) {
-    const { image } = await call("video_frame", on({ seconds, maxSize: 960 }), 300_000);
+    const { image } = await call("video_frame", on({ seconds, maxSize: Number(valueOf("--frame-size") ?? 960) }), 300_000);
     const file = path.join(out, `f-${seconds}.png`);
     writeFileSync(file, Buffer.from(image.data, "base64"));
     console.log("frame:", file);

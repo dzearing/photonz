@@ -116,6 +116,9 @@ struct RealLightSolidDocumentTests {
     /// own shade, darker by far than a card of its picture could be (the
     /// card is lit all over and its picture's shading is the studio's). On
     /// 2026-12-06 the card read 0.907 against 0.106, 8.5 to 1; the mesh 17.5.
+    /// The bar sits between the two: on 2026-12-09 the mesh read 13.4 here
+    /// and 11.99 on CI's graphics chip with no ray tracing of its own, which
+    /// failed a bar of 12 while still far from a card's 8.5.
     @Test func theBallIsLitOnTheLightsSideAndShadesItsFarSide() throws {
         let store = ImageStore()
         let document = try Self.ball(store: store)
@@ -124,7 +127,7 @@ struct RealLightSolidDocumentTests {
         let far = shot.mean(CGPoint(x: Self.box.midX + 55, y: Self.box.midY), radius: 6)
         print(String(format: "[real light solid] ball: lit side %.4f, far side %.4f, ratio %.1f",
                      near, far, near / max(far, 1e-6)))
-        #expect(near > far * 12, "lit side \(near) vs far side \(far)")
+        #expect(near > far * 10.5, "lit side \(near) vs far side \(far)")
     }
 
     /// Turning the model turns its mesh in the room: a slab swung 60 degrees

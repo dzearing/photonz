@@ -46,6 +46,23 @@ struct AgentLitSetTests {
         #expect(try Self.refusal(##"{"rimColor": "blueish"}"##)?.contains("#RRGGBB") == true)
     }
 
+    @Test("A rim light's own softness lands, reads back, and reads the key's while it has none")
+    func aRimsSoftnessLandsAndReadsBack() throws {
+        var doc = Self.spotDocument()
+        _ = doc.agentSetLight(try Self.call(##"{"softness": 0.4, "rim": true}"##))
+        // Following the key: it reads what that makes it.
+        let following = try #require(AgentDocumentRead.light(of: doc)?.rim?.softness)
+        #expect(abs(following - ((try #require(doc.light?.rim)).softness(withKey: 0.4) * 100).rounded() / 100) < 1e-9)
+        #expect(doc.light?.rim?.softness == nil)
+        let result = doc.agentSetLight(try Self.call(##"{"rimSoftness": 0.9}"##))
+        #expect((try? result.get()) != nil)
+        #expect(doc.light?.rim?.softness == 0.9)
+        #expect(AgentDocumentRead.light(of: doc)?.rim?.softness == 0.9)
+        // The key's softness is its own.
+        #expect(doc.light?.softness == 0.4)
+        #expect(try Self.call(##"{"rimSoftness": 0.3}"##).rimSoftness == 0.3)
+    }
+
     @Test("A rim light, a floor and a cone land on the document and read back")
     func theyLandAndReadBack() throws {
         var doc = Self.spotDocument()

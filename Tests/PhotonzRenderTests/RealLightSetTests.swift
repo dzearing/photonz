@@ -94,6 +94,63 @@ struct RealLightSetTests {
         #expect(none > 0.9)
     }
 
+    // MARK: A soft rim
+
+    /// How wide the outer edge of the rim's shadow of a card standing 20
+    /// points off the wall is: along the card's middle rows, left from the
+    /// card, the share of the rim's own light the card takes from the wall,
+    /// and the run over which that falls from nine tenths of its deepest to
+    /// a tenth.
+    static func rimShadowFade(rimSoftness: Double?, keySoftness: Double) throws -> (fade: Int, deepest: Double) {
+        func lit(card: Bool, rim: Bool) -> PhotonzDocument {
+            var piece = Doc.rect(Self.card, fill: "#8C8478", name: "Card")
+            piece.turn3D = LayerTurn3D(depth: 20)
+            var document = Doc.document(kind: .spot, angle: 150, altitude: 40, piece: card ? piece : nil, haze: 0)
+            document.layers[0] = Doc.rect(CGRect(origin: .zero, size: canvas), fill: "#3A3631", name: "Wall")
+            document.light?.softness = keySoftness
+            if rim {
+                document.setRimLight { $0.angle = 20; $0.altitude = 35; $0.strength = 0.8; $0.softness = rimSoftness }
+            }
+            return document
+        }
+        let withCard = try Doc.shot(lit(card: true, rim: true))
+        let bare = try Doc.shot(lit(card: false, rim: true))
+        let keyOnly = try Doc.shot(lit(card: false, rim: false))
+        // Where the card's left edge falls on the wall from the rim's middle.
+        let edge = try Self.shadow(of: CGPoint(x: Self.card.minX, y: Self.card.midY), in: lit(card: true, rim: true), lamp: 1)
+        let rows = Int(edge.y) - 20...Int(edge.y) + 20
+        func mean(_ shot: LightTransportMeasureTests.Shot, _ x: Int) -> Double {
+            rows.map { Double(shot.linear[$0 * shot.width + x]) }.reduce(0, +) / Double(rows.count)
+        }
+        func share(_ x: Int) -> Double {
+            let own = mean(bare, x) - mean(keyOnly, x)
+            return own > 0.004 ? (mean(bare, x) - mean(withCard, x)) / own : 0
+        }
+        let from = max(Int(edge.x) - 160, 0), to = Int(Self.card.minX) - 2
+        let profile = (from...to).map { share($0) }
+        let deepest = profile.max() ?? 0
+        guard let deep = profile.lastIndex(where: { $0 >= deepest * 0.98 }) else { return (0, deepest) }
+        // Out from the deepest, leftward: where it passes nine tenths, then a tenth.
+        let left = profile[...deep].reversed()
+        let ninety = left.firstIndex { $0 < deepest * 0.9 }.map { left.distance(from: left.startIndex, to: $0) } ?? 0
+        let tenth = left.firstIndex { $0 < deepest * 0.1 }.map { left.distance(from: left.startIndex, to: $0) } ?? left.count
+        return (tenth - ninety, deepest)
+    }
+
+    /// A rim with a softness of its own reaches a studio soft box at its
+    /// softest: the rim's shadow of a card standing 20 points off the wall
+    /// fades over three times the width it did when the rim could only be
+    /// as soft as the key (`a-real-light-can-be-soft-like-a-studio-soft-box`).
+    @Test func aSoftRimsShadowFadesOverThreeTimesTheWidth() throws {
+        let reel = try Self.rimShadowFade(rimSoftness: nil, keySoftness: 0.15)
+        let standard = try Self.rimShadowFade(rimSoftness: nil, keySoftness: 0.5)
+        let soft = try Self.rimShadowFade(rimSoftness: 1, keySoftness: 0.15)
+        print("[real light set] rim shadow fades over: following a key at 0.15 \(reel.fade) px (deepest \(String(format: "%.2f", reel.deepest))), at 0.5 \(standard.fade) px, its own softness 1 \(soft.fade) px (deepest \(String(format: "%.2f", soft.deepest)))")
+        #expect(reel.fade > 0 && reel.deepest > 0.6, "no hard rim shadow to compare against")
+        #expect(soft.deepest > 0.2, "the soft rim throws no shadow at all")
+        #expect(soft.fade >= standard.fade * 3, "the soft rim's shadow is not three times as soft as the standard rim's")
+    }
+
     // MARK: A glossy floor mirrors
 
     static func onAFloor(gloss: Double) -> PhotonzDocument {

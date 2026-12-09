@@ -375,14 +375,36 @@ public struct SceneRimLight: Hashable, Codable, Sendable {
     public var strength: Double
     /// Its colour, #RRGGBB: a cool rim against a warm key reads as two lights.
     public var colorHex: String
+    /// How soft, 0 to 1: how big a light it is, from a bare spot to a studio
+    /// soft box, so its gleam on glass is a broad streak and its shadows fade
+    /// at their edges. Nil follows the key's Softness, as a rim did before it
+    /// had its own (`softness(withKey:)` is what it then is).
+    public var softness: Double?
 
     public static let standard = SceneRimLight()
 
-    public init(angle: Double = 60, altitude: Double = 25, strength: Double = 0.6, colorHex: String = "#D6E4FF") {
+    public init(angle: Double = 60, altitude: Double = 25, strength: Double = 0.6, colorHex: String = "#D6E4FF",
+                softness: Double? = nil) {
         self.angle = angle
         self.altitude = altitude
         self.strength = strength
         self.colorHex = colorHex
+        self.softness = softness
+    }
+
+    /// The rim's size in the room, in metres (its radius), at Softness 0 and 1.
+    public static let smallestSize = 0.03
+    public static let largestSize = 1.2
+    /// How big a rim that follows the key gets at the key's softest: the
+    /// size it always had (`LitStage.rim`).
+    static let followedSize = 0.45
+
+    /// The Softness this rim is: its own, or the one that makes it exactly
+    /// the light it has always been under a key of Softness `key`.
+    public func softness(withKey key: Double) -> Double {
+        if let softness { return softness }
+        let k = key.isFinite ? min(max(key, 0), 1) : 0.5
+        return k * Self.followedSize / (Self.largestSize - Self.smallestSize)
     }
 
     public var bounded: SceneRimLight {
@@ -391,6 +413,7 @@ public struct SceneRimLight: Hashable, Codable, Sendable {
         rim.angle = turned < 0 ? turned + 360 : turned
         rim.altitude = altitude.isFinite ? min(max(altitude, SceneLight.lowestAltitude), 90) : Self.standard.altitude
         rim.strength = strength.isFinite ? min(max(strength, 0), 1) : Self.standard.strength
+        rim.softness = softness.flatMap { $0.isFinite ? min(max($0, 0), 1) : nil }
         return rim
     }
 }

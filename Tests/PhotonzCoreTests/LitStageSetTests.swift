@@ -61,6 +61,48 @@ struct LitStageSetTests {
         #expect(scene(narrow).lights[1].coneAngle == rim.coneAngle)
     }
 
+    /// A rim left to itself is exactly as big as it always was, the key's
+    /// Softness setting it; given its own Softness it is a studio soft box
+    /// at the top of its range, far bigger than the key can be
+    /// (`a-real-light-can-be-soft-like-a-studio-soft-box`).
+    @Test func aRimHasASoftnessOfItsOwnUpToASoftBox() throws {
+        var light = realSpot()
+        light.softness = 0.15
+        light.rim = SceneRimLight(angle: 24, altitude: 72, strength: 0.25, colorHex: "#BFD4FF")
+        let following = try #require(scene(light).lights.last)
+        // As it was before it had a Softness of its own.
+        #expect(abs(following.size - (0.03 + 0.45 * 0.15)) < 1e-9)
+        #expect(abs(following.softEdge - (0.3 + 0.4 * 0.15)) < 1e-9)
+        // What its own Softness reads while it follows the key is the light
+        // it is: set to that, nothing changes.
+        let reads = try #require(light.rim).softness(withKey: light.softness)
+        var same = light
+        same.rim?.softness = reads
+        let pinned = try #require(scene(same).lights.last)
+        #expect(abs(pinned.size - following.size) < 1e-9 && abs(pinned.softEdge - following.softEdge) < 1e-9)
+        // At its softest, a soft box: over eight times the bare spot the reel
+        // used, and well over twice the key at its own softest.
+        light.rim?.softness = 1
+        let soft = try #require(scene(light).lights.last)
+        var softestKey = realSpot()
+        softestKey.softness = 1
+        let key = try #require(scene(softestKey).lights.first)
+        print(String(format: "[lit stage] rim size: following the key at 0.15 %.3f m, softest %.3f m; key at its softest %.3f m",
+                     following.size, soft.size, key.size))
+        #expect(soft.size > following.size * 8)
+        #expect(soft.size > key.size * 2)
+        // Its own softness leaves the key alone, and the key's leaves it.
+        #expect(abs(scene(light).lights[0].size - (0.03 + 0.45 * 0.15)) < 1e-9)
+        var keyMoved = light
+        keyMoved.softness = 0.9
+        #expect(try #require(scene(keyMoved).lights.last).size == soft.size)
+        // Held to its range.
+        light.rim?.softness = 3
+        #expect(light.bounded.rim?.softness == 1)
+        light.rim?.softness = .nan
+        #expect(light.bounded.rim?.softness == nil)
+    }
+
     @Test func turningTheRimOnMirrorsTheKeyAcrossThePicture() throws {
         var doc = PhotonzDocument(canvasSize: canvas)
         doc.turnLight(on: true)
@@ -183,6 +225,14 @@ struct LitStageSetTests {
         dressed.floor = SceneFloor(gloss: 0.6, colorHex: "#202020")
         let back = try JSONDecoder().decode(SceneLight.self, from: try JSONEncoder().encode(dressed))
         #expect(back == dressed)
+        // A rim with no Softness of its own writes none; one with it keeps it.
+        let rimJSON = String(decoding: try JSONEncoder().encode(dressed.rim), as: UTF8.self)
+        #expect(!rimJSON.contains("softness"))
+        dressed.rim?.softness = 0.8
+        #expect(try JSONDecoder().decode(SceneLight.self, from: try JSONEncoder().encode(dressed)).rim?.softness == 0.8)
+        // A rim from before reads as following the key.
+        let oldRim = try JSONDecoder().decode(SceneRimLight.self, from: Data(##"{"angle":30,"altitude":20,"strength":0.5,"colorHex":"#FFFFFF"}"##.utf8))
+        #expect(oldRim.softness == nil)
         // A file from before reads as no rim, no floor, the standard cone.
         let old = try JSONDecoder().decode(SceneLight.self, from: Data(##"{"angle":120,"altitude":60,"softness":0.5,"strength":0.5,"shadowColorHex":"#000000","real":"spot"}"##.utf8))
         #expect(old.rim == nil && old.floor == nil && old.cone == SceneLight.standardCone)
