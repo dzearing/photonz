@@ -1,0 +1,56 @@
+{
+  "feature": "Commercial-VFX reels: the first one shot, Measured in light (Photonz)",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "The first reel of the set is shot entirely in Photonz under a real light: one spot sweeps a dark slab of raised aluminium measuring marks through dusty air, with a whip, hard cuts, a blackout and the wordmark lit by a last sweep. It is original and clean on the craft bars, but a blind judge scores it 3 out of 10 against commercial films at 7 to 8, so it does not ship yet. Shooting it also found and fixed a bug: music under an edit hid everything laid near the set under a real light.",
+  "setup": "Watch the reel on the Reels page (Measured in light, pass 2). It was built through the agent tools on the probe by Scripts/measured-in-light-reel.mjs, release Next, no switch changed, and exported at 720p (a 1080p export of this edit takes about 30 minutes). Blind judge: Scripts/sizzle-judge.sh, two passes, beside Pixel 11, Copilot+ PCs and photonz-reel-7 (private, this Mac only, queue/reels/private/sizzle-vfx-reel-1/).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play Measured in light, pass 2.", "shot": "2026-12-08-measured-in-light-pass2-sheet.png" },
+    { "do": "Watch 0 to 4 s: the beam slides in low from the left and rakes across the 240 and its bracket." },
+    { "do": "Watch 8.6 s for the whip, and 12.6 and 19.8 s for the two hard cuts." },
+    { "do": "Watch 24.7 s: the light goes out, the marks leave, and the beam comes back on the wordmark." },
+    { "do": "Compare pass 1, which drifts in one unbroken move and whose low light doubles the type.", "shot": "2026-12-08-measured-in-light-pass1-sheet.png" },
+    { "do": "Look at what music did to the same frame before the fix: left without music, right with it.", "shot": "2026-12-08-measured-in-light-music-hid-the-marks.png" }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass1": { "measured-in-light": "6/4/4/3/3/3/3", "photonz-reel-7 (floor)": "5/5/5/4/5/4/4", "Pixel 11": "8/9/8/8/7/8/8", "Copilot+ PCs": "7/8/7/7/8/7/7" },
+    "pass2": { "measured-in-light": "6/4/3/3/4/3/3", "photonz-reel-7 (floor)": "6/5/6/4/5/5/5", "Pixel 11": "7/8/7/8/7/8/8", "Copilot+ PCs": "7/8/7/7/8/7/7" },
+    "pass2Changes": "Hard cuts at 4.0, 12.6 and 19.8 s (camera keys eased Hold), light raised from 20-26 to 34-44 degrees so the type's shadows stop reading as ghost copies, wordmark laid nearer the slab, end line larger.",
+    "judgeSaid": [
+      "Pass 1: 'Remove the doubled ghost or shadow copies of the 240 and Photonz type, and break the single 32 s drifting spotlight shot into cuts that show what the app actually does.'",
+      "Pass 2: 'Show the actual app. It is 32 s of one desaturated, blurry, gray UI fragment under a spotlight with no context, and the logo has a doubled offset shadow that looks glitchy.'"
+    ],
+    "gap": "Lighting is our best axis (6, against 7 to 8). Materials, camera, pacing, type and polish are 3 to 4 points under the films, and overall 4 to 5 under. The ship bar is within 1 point on every axis."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs at 0.70: closest earlier film is photonz-reel-7 at 0.475 (opening 0.144); every commercial film 0.43 or less. Passes.",
+    "craft": "Scripts/reel-craft.mjs: longest still hold 0.3 s (bar 1.5 s), largest loudness rise 4.5 LU at 22.9 s (bar 6 LU), on the reveal; loudest moment 27.7 s on the end card. Passes.",
+    "vfx": [
+      "Beam: the slab inside the spot is 300 times the slab outside it at 0.5 s. The haze inside the beam against outside it cannot be separated from the pool on a wall seen head on; the renderer's own bar measures it at 3,094 times (real-light audit 2026-12-08).",
+      "Moving shadow: the wordmark's shadow moves 273 px (of 480) against the type between 27.2 and 29.6 s, from its right side to its left.",
+      "Depth of field: at 16 s the glass rib in focus measures 78 times the detail of the card's edge 120 pt nearer the slab.",
+      "Motion blur: the whip at 8.7 s keeps 3.8 times less detail across its direction than a still frame.",
+      "Travelling gleam: NOT met. The brightest point on the bracket bar stays at 0.16 to 0.20 of its length from 1 to 3 s.",
+      "Focus pull: the camera racks from the 8 to the rib between 12.6 and 14.6 s, but across a cut, so no clean before and after is measured.",
+      "Reflection on a glossy surface: NOT in the reel. A document has a wall and no floor (filed).",
+      "3D solids lit by the scene: every mark, the blocks, the glass rib and the wordmark are extruded solids under the spot."
+    ],
+    "boxes": "2026-12-08-measured-in-light-vfx-boxes.png shows where each was read; checks in queue/reels/private/sizzle-vfx-reel-1/checks.json, read by Scripts/reel-vfx.py."
+  },
+  "evaluate": [
+    "The judge's first note both times is 'show the actual app'. Should every reel in this set show Photonz itself, or is an abstract light film still worth one slot?",
+    "Does the blackout at 24.7 s read as a designed beat or as a glitch?",
+    "Is 720p acceptable for a pass the judge rejects, with 1080p kept for a reel that clears the bar?"
+  ],
+  "rough": [
+    "Not shipped: 3 overall against 7 to 8, two passes. The task stays open; the next pass rebuilds the treatment around the product (the judge's note), not this slab.",
+    "Fixed in this run: a sound layer at the bottom of the stack stopped the real light from finding its set, so with music under an edit the set became a card standing in front of the wall and hid every piece laid near it (RealLightSoundLayerTests). Every reel has music, so every earlier real-light reel test without music missed it.",
+    "Under a real light an extruded solid ignores its opacity keys, and a flat word at depth 0 throws a full copy of itself as a shadow: folded into real-light-lights-a-finished-edit-turned-windows (a new acceptance item for opacity).",
+    "One light, no floor, no spot cone: the treatment's black glass floor, its rim and its 5 degree blade cannot be built in a document. Filed as a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (p1).",
+    "A solid laid nearer the slab than its own thickness sinks into the wall and is not drawn, with no warning; the skill now names the safe depths. Left in this task's log.",
+    "An export of this 32 s edit takes about 15 minutes at 720p (about 0.9 s a frame), so one climb pass costs a quarter of an hour before judging.",
+    "No mock covers this surface."
+  ]
+}

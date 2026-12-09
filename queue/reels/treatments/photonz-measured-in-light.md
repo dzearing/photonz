@@ -68,3 +68,13 @@ headline beside a panel. It does not reuse the opening of
 * A focus pull and motion blur under real light: missing today (measured
   2026-12-07, filed as its own task).
 * A light that fades up at a moment (key the window light's strength).
+
+## Shot, 2026-12-08
+
+Built by `Scripts/measured-in-light-reel.mjs`; two passes, blind judge 3 out
+of 10 overall both times against films at 7 to 8 (audit
+`queue/audits/2026-12-08-measured-in-light-reel.json`). Lighting scored best
+(6). Both judges' first note was the idea, not the craft: "show the actual
+app", 32 s of grey fragments with no context. What could not be built: the
+black glass floor, a rim light and the 5 degree blade (one light and a wall
+only, filed as `a-lit-set-in-a-document-gets-a-key-and-a-rim-lig`).

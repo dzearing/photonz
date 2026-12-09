@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T02:03:17.517Z",
+  "updated": "2026-12-09T03:52:54.661Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by"
@@ -94,6 +94,38 @@
     {
       "t": "2026-12-09T02:03:17.516Z",
       "note": "Adversarial review before shooting: a C4D/Octane product-film artist expects a floor plane with reflections, several lights (key, rim, fill) and a camera that orbits a solid; a Photonz document has one light, one wall, pieces standing in front of it and a camera that sees the wall from its own side. So the reel is staged frontally on the slab (the wall), the reveal is the one light opening up rather than a second light, and the floor reflection shot is out."
+    },
+    {
+      "t": "2026-12-09T03:37:49.181Z",
+      "note": "Reel 1 shot: Measured in light (Photonz), 32 s, Scripts/measured-in-light-reel.mjs (MCP bridge on the probe), reel on the Reels page (queue/reels/2026-12-09-measured-in-light-photonz-pass-2-...mp4), audit queue/audits/2026-12-08-measured-in-light-reel.json."
+    },
+    {
+      "t": "2026-12-09T03:37:49.265Z",
+      "note": "Blind judge (Scripts/sizzle-judge.sh, private sheets queue/reels/private/sizzle-vfx-reel-1/): pass 1 6/4/4/3/3/3/3, pass 2 (hard cuts on Hold keys, light raised to 34-44 deg, wordmark nearer the slab) 6/4/3/3/4/3/3; Pixel 11 8/9/8/8/7/8/8 and 7/8/7/8/7/8/8, Copilot+ 7/8/7/7/8/7/7 twice, photonz-reel-7 4 then 5 overall. Item 6 not met: 4 to 5 under overall. Both judges' first note: 'show the actual app', 32 s of grey fragments with no context. Next pass rebuilds the treatment around the product rather than tuning this one."
+    },
+    {
+      "t": "2026-12-09T03:37:49.348Z",
+      "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
+    },
+    {
+      "t": "2026-12-09T03:37:49.431Z",
+      "note": "Bug found and fixed (Sources/PhotonzRender/DocumentRenderer+RealLight.swift, RealLightSoundLayerTests): a sound layer at the bottom of the stack ended the set before it started, so with music under an edit the real light turned the set into a card in front of the wall and hid every piece at negative depth. Reproduced on the probe by undo/redo of make_music on the reel document (queue/audits/2026-12-08-measured-in-light-music-hid-the-marks.png)."
+    },
+    {
+      "t": "2026-12-09T03:37:49.514Z",
+      "note": "Gaps (every reel is a review): opacity keys ignored on lit solids, and a flat word at depth 0 doubling, folded into real-light-lights-a-finished-edit-turned-windows (new acceptance item). One light, no floor, no spot cone filed as a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (p1). left rough, no task: a solid nearer the slab than its own thickness sinks into the wall with no warning (skill now names safe depths); an extrude look turns the solid swing -22 tip 12 (set_layer swing 0 tip 0 flattens); camera keys under a frame apart merge, so a Hold cut needs its last key 0.05 s early; a 32 s edit exports in about 15 min at 720p."
+    },
+    {
+      "t": "2026-12-09T03:37:49.595Z",
+      "note": "Chose Measured in light first over Lamplighter because it fits the one-light wall stage a document has. Chose 720p exports for climb passes over 1080p because a 1080p export of this edit runs about 30 minutes and the judge reads 480 px sheets; a reel that clears the bar gets its 1080p master."
+    },
+    {
+      "t": "2026-12-09T03:37:49.677Z",
+      "note": "Reel 1 of 3-5 shot and judged (3 overall vs films 7-8, two passes); ship bar not met. Next: a product-led treatment (judge: show the actual app), then Lamplighter once a document can hold two lights and a floor (a-lit-set-in-a-document-gets-a-key-and-a-rim-lig)."
+    },
+    {
+      "t": "2026-12-09T03:52:54.660Z",
+      "note": "Tests: full Scripts/test.sh green (exit 0). One earlier full run had ModelPerfTests' 1080p twelve-pieces-and-model budget fail under load; green on the rerun with nothing changed there, so not filed."
     }
   ],
   "started": "2026-12-09T01:45:15.466Z",

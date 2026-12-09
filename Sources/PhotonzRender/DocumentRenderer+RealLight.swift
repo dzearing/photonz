@@ -77,7 +77,13 @@ extension DocumentRenderer {
         }
 
         // The set: the run at the bottom of the stack that fills the frame.
-        let order = document.drawingOrder.filter(\.isVisible)
+        // A sound layer (the edit's music) draws nothing; at the bottom of the
+        // stack it would otherwise end the set before it starts and turn the
+        // wall into a card standing in front of everything laid near it.
+        let order = document.drawingOrder.filter { layer in
+            if case .sound = layer.content { return false }
+            return layer.isVisible
+        }
         let whole = CGRect(origin: .zero, size: canvas)
         var setCount = 0
         for layer in order {

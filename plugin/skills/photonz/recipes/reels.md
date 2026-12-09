@@ -296,7 +296,8 @@ Each technique below works on any footage:
    and smear all work under it. `global` is the painted light again.
    The light keys like the camera: `set_light` `seconds` 0 `angle` 150, then
    `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps
-   (`ease` as the camera's).
+   (`ease` as the camera's). Depth 0 stands off the wall: lay words on it at
+   depth -68 (1080p), solids -44 to -52. Solids ignore opacity keys here.
    `set_camera` `focus` (a depth) and `blur` soften what is far from it, each
    part of a turned window by its own depth, so a window swung away is sharp on
    one line and melts toward its far edge. Focus on a piece with `focusOn` (its
