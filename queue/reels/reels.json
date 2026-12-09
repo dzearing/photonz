@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-09-a-real-light-reel-playing-in-the-editor-before.mp4",
+    "title": "A real-light reel playing in the editor, before",
+    "added": "2026-12-09T05:51:36.778Z",
+    "task": "a-scene-lit-by-real-light-plays-in-the-editor-pr",
+    "madeOn": "main 38ca4d168 (before the fix), Photonz Probe (Next defaults)",
+    "kind": "before",
+    "notes": "Same Space at 0:04 as the after reel: about 6 new pictures a second, each held about 175 ms; with anything else tracing in the app it held 1 to 1.5 s"
+  },
+  {
+    "file": "2026-12-09-a-real-light-reel-playing-in-the-editor-after.mp4",
+    "title": "A real-light reel playing in the editor, after",
+    "added": "2026-12-09T05:37:10.921Z",
+    "task": "a-scene-lit-by-real-light-plays-in-the-editor-pr",
+    "madeOn": "main + this fix, Photonz Probe (Next defaults)",
+    "kind": "after",
+    "notes": "Space at 0:04 on the Measured in light reel: the light and the camera move on the canvas, about 27 new pictures a second"
+  },
+  {
     "file": "2026-12-09-measured-in-light-photonz-pass-2-one-spot-sweeps-a-slab-of-a.mp4",
     "title": "Measured in light (Photonz), pass 2: one spot sweeps a slab of aluminium redline marks",
     "added": "2026-12-09T03:37:09.069Z",

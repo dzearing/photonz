@@ -40,7 +40,12 @@ final class SpeedWalkProbe {
         }
         defer { write() }
         switch step.measure {
-        case .play: return try await play(editor, fromMS: step.fromMS ?? 0, seconds: step.seconds ?? 60)
+        case .play:
+            let said = try await play(editor, fromMS: step.fromMS ?? 0, seconds: step.seconds ?? 60)
+            if let whole = run.plays.first, let short = step.playShortfall(whole) {
+                throw Failure(description: short + ". Read: " + said)
+            }
+            return said
         case .starts: return try await starts(editor, step)
         case .scrub: return try await scrub(editor, speeds: step.speeds)
         case .edits: return try await edits(editor, step.edits, fromMS: step.fromMS)

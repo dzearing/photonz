@@ -52,6 +52,7 @@ public final class RenderScheduler: Sendable {
         let stamp: Int
         let tag: Int
         let inPassing: Bool
+        let moving: Bool
         let asked: ContinuousClock.Instant
     }
 
@@ -92,13 +93,15 @@ public final class RenderScheduler: Sendable {
     /// `contentScale` is how much `document` was magnified by on its way here
     /// (`DocumentRenderer.renderInteractive`), and `colorSpace` the colours
     /// the frame is written in: the window's own, so it goes up as it is.
-    /// `inPassing` is a hand moving the playhead
+    /// `inPassing` is a hand moving the playhead, and `moving` the playhead
+    /// moving at all, playing or under a hand
     /// (`DocumentRenderer.renderInteractiveFrame`).
     public func submit(_ document: PhotonzDocument, store: ImageStore? = nil, stamp: Int = 0,
                        contentScale: CGFloat = 1, colorSpace: CGColorSpace? = nil, tag: Int = 0,
-                       inPassing: Bool = false) {
+                       inPassing: Bool = false, moving: Bool = false) {
         let job = Job(document: document, store: store, contentScale: contentScale,
-                      colorSpace: colorSpace, stamp: stamp, tag: tag, inPassing: inPassing, asked: .now)
+                      colorSpace: colorSpace, stamp: stamp, tag: tag, inPassing: inPassing, moving: moving,
+                      asked: .now)
         queue.withLock { queue in
             queue.pending = job
             guard queue.drainTask == nil else { return }
@@ -152,7 +155,8 @@ public final class RenderScheduler: Sendable {
             let drawn = renderer.renderInteractiveFrame(job.document, store: job.store ?? store,
                                                         contentScale: job.contentScale,
                                                         colorSpace: job.colorSpace,
-                                                        inPassing: job.inPassing)
+                                                        inPassing: job.inPassing,
+                                                        moving: job.moving)
             let done = ContinuousClock.now
             await onFrame(Frame(image: drawn?.image, drawn: drawn, document: job.document,
                                 stamp: job.stamp, tag: job.tag,

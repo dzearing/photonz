@@ -2,14 +2,14 @@
   "id": "a-scene-lit-by-real-light-plays-in-the-editor-pr",
   "title": "A scene lit by real light plays in the editor: pressing play shows moving frames, not a picture frozen until pause",
   "goal": "When a video whose scene is lit by real light is played in the editor (Space or the play button), the canvas shows the reel moving. Today the user presses play and nothing new is drawn until they pause, so a real-light reel cannot be previewed at all.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 2,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T02:05:49.466Z",
-  "updated": "2026-12-09T02:05:49.603Z",
+  "updated": "2026-12-09T06:11:57.281Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-08 18:04, with a screenshot (queue/audits/2026-12-08-real-light-plays-blank-user.png) of Photonz (Probe), 'Untitled 11', 1920x1080, 0:32, a real-light reel the loop's runner built (Camera keyed throughout, Title 4 'Measure anything.', Card, Glass rib, Block B): \"holy crap, i can not preview your vfx reels, i press play and nothing renders until i pause\" and \"I press spacebar and can't see preview\".\n\nNOT reproduced by the intake window: the probe was in use by a running task, so it was not driven from here. The dashboard Reels page was checked and plays its MP4s fine (75 frames drawn in 3 s); this is the editor's canvas.\n\nSuspect, unconfirmed: the real-light quick look (Sources/PhotonzRender/DocumentRenderer+RealLight.swift, previewLongestSide 1280; passes a `playing` value at line 45) costs about 97 ms for a model-and-extruded-word document and 84 to 213 ms for a lit 1080p frame with shafts (SceneLightPerfTests, measured 2026-12-08), several frame intervals, and the playback clock may supersede each moment before its light finishes, so no moment is ever shown until the clock stops. EditorState.rerender (Sources/Photonz/EditorState.swift ~6616) defers to the clock while playing (clockDrawsTheNextMoment); follow the clock's submit path from there. Another possible cause: the probe was holding about 20 GB at the time (measured 18:00), so memory pressure may be adding to it; measure with a fresh probe as well.\n\nTraps: do not fix by lowering the paused or exported quality; export must stay identical. Do not stall the clock to wait for light. Real light runs on the GPU (LightTransport.swift); a GPU kept busy by a superseded trace may also starve the next one, so check cancellation.",
@@ -30,6 +30,46 @@
     {
       "t": "2026-12-09T02:05:49.602Z",
       "note": "seq 4100 -> 2"
+    },
+    {
+      "t": "2026-12-09T04:03:23.079Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T04:46:46.196Z",
+      "note": "Reproduced (2026-12-09, probe, Next defaults) on the Measured in light reel saved by Scripts/measured-in-light-reel.mjs --save (now Scripts/playtest/fixtures/Measured in light reel.photonz), walk a-real-light-video-plays-moving-walk: 5 s of play from 0:04 showed 28 of 150 frames (5.6/s), worst gap 237 ms; from 0:12 26 of 150, gap 217 ms. Per moment 172-192 ms: 83 ms rebuilding the ten solids (mesh cache held 6, so ten asked in turn missed every time), 80 ms tracing at the canvas look (68 ms GPU, 1280x720, 12 samples), 5 ms focus. No leak: probe steady about 700 MB over 25 s of play."
+    },
+    {
+      "t": "2026-12-09T04:46:46.286Z",
+      "note": "The 'frozen until pause' part reproduced too: with full-quality stills traced in the same app (12 video_frame calls over MCP, what a runner does while building a reel), canvas frames took 1.0 to 1.5 s each (draw=1249..1548 ms), worst gap 1564 ms: every real-light render in the app shared one tracer behind one lock, so the canvas waited behind each finished trace. The user's probe at 18:04 was the loop's, in use by the sizzle reel runner. Not the 20 GB: memory stays flat while playing."
+    },
+    {
+      "t": "2026-12-09T04:46:46.374Z",
+      "note": "Fix: mesh cache 6 -> 32 (83 ms -> 0.5 ms a moment, 57/150 frames); a cheaper trace while the playhead moves (LightTransport.Quality.moving, 4 samples one pass, 28 air steps) with the canvas look drawn again on stop (renderInteractiveFrame moving:, part of the frame-reuse key); separate tracers for canvas and finished frames. Chose fewer samples over a smaller trace because a smaller one blurs the type and the moving picture is the same size as the stopped one."
+    },
+    {
+      "t": "2026-12-09T04:46:46.462Z",
+      "note": "owns these walks: a-real-light-video-plays-moving-walk"
+    },
+    {
+      "t": "2026-12-09T06:11:57.017Z",
+      "note": "After (probe, Next defaults, same walk): 136 of 150 frames in 5 s from 0:04 (27/s), worst gap 104 ms, 35 ms a frame median; 0:12 to 0:24 301 of 362, gap 75 ms; zoomed to 62% (above 1:1) 133 of 150 with no play tiles drawn. Under a stream of full-quality stills over MCP: 12.0/s, worst gap 198 ms (was 2.3/s and 1.1 s). The rest of that wait was the canvas frame's own Core Image work queued behind finished passes on the GPU, so a finished trace now gives way before each pass while a lit canvas frame is being drawn (at most 100 ms a pass); stills run about 25% slower while the canvas plays."
+    },
+    {
+      "t": "2026-12-09T06:11:57.101Z",
+      "note": "Still picture unchanged: test 'A frame drawn moving, then stopped, is the stopped picture exactly as before' renders the canvas look twice from fresh renderers (identical) and after a moving frame on the same renderer (identical, max difference 0); the export quality and its passes are untouched (realLightQuality(finished:) is always .export). Stopped look returns one canvas-look frame after pause, 110 to 135 ms measured in the probe. Stopped vs moving at 0:05.5 side by side: queue/audits/2026-12-09-real-light-plays-stopped-vs-moving.png (moving a touch darker in the shading, no visible grain). Pictures looked at: before and after contact sheets, the mid-play capture, the stopped/moving pair."
+    },
+    {
+      "t": "2026-12-09T06:11:57.192Z",
+      "note": "Also: play tiles (sharp tiles over a zoomed-in playing canvas) are skipped for a real-light scene, which is traced no bigger than 1280 px anyway; the speed walk's play step takes atLeastPerSecond and worstGapMS and fails under them. Full suite green (Scripts/test.sh, 2026-12-09); two earlier runs each hit one unrelated stopwatch flake (crisp tile at 400% once at 149 ms, an MP4 exported twice drifting 0.277 against 0.25), both green alone and on the next full run."
+    },
+    {
+      "t": "2026-12-09T06:11:57.280Z",
+      "note": "Gaps from this reel (review of the app): the reel only showed playback, nothing new it wanted that Photonz could not do. Left rough, below the bar: a playing canvas under heavy agent traces holds 12/s, not 27; an export pauses play. Not filed."
     }
+  ],
+  "started": "2026-12-09T04:03:23.078Z",
+  "walks": [
+    "a-real-light-video-plays-moving-walk"
   ]
 }

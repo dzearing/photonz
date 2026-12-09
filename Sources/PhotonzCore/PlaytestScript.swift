@@ -7322,7 +7322,9 @@ public enum PlaytestStep: Sendable, Equatable {
                 parts: try f.optionalStrings("parts"),
                 places: (f.fields["places"] as? [Any])?.compactMap { ($0 as? NSNumber)?.intValue } ?? [],
                 when: try f.optionalStrings("when"),
-                runs: try f.optionalNumber("runs").map { Int($0) })
+                runs: try f.optionalNumber("runs").map { Int($0) },
+                atLeastPerSecond: try f.optionalNumber("atLeastPerSecond"),
+                worstGapMS: try f.optionalNumber("worstGapMS"))
             if let problem = measure.problem { throw f.invalid(problem.field, problem.reason) }
             self = .speed(measure)
         case "memory":

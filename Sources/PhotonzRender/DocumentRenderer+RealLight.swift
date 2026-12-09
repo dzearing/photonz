@@ -16,9 +16,12 @@ import SceneKit
 //
 // The canvas gets a quick look, a few samples at no more than
 // `previewLongestSide` pixels and stretched to fit; a still picture or an
-// export gets every sample at full size (`finishesRealLight`). The last frame
-// is kept while the same document is asked for again, so a canvas redrawn
-// for anything but a change does not trace it again.
+// export gets every sample at full size (`finishesRealLight`). While the
+// playhead moves (playing, or a hand on it) the canvas's frames are traced
+// with fewer samples still (`realLightQuality`), and stopped, the moment is
+// drawn again at the canvas's look. The last frame is kept while the same
+// document is asked for again, so a canvas redrawn for anything but a change
+// does not trace it again.
 
 extension DocumentRenderer {
     /// The longest side of the canvas's quick look, in pixels.
@@ -27,8 +30,19 @@ extension DocumentRenderer {
     /// to be part of the set rather than a piece in front of it.
     static let setShare: CGFloat = 0.95
 
+    /// How hard a frame is traced: every sample for a still picture or an
+    /// export, the canvas's look for a canvas at rest, and a third of its
+    /// samples, in one pass, while the playhead moves. Measured on the
+    /// "Measured in light" reel (2026-12-09), the canvas's look was 80 ms a
+    /// moment at 1280 by 720, about six new pictures a second.
+    static func realLightQuality(finished: Bool, moving: Bool) -> LightTransport.Quality {
+        if finished { return .export }
+        return moving ? .moving : .canvas
+    }
+
     func realLightImage(_ document: PhotonzDocument, light: SceneLight, store: ImageStore,
-                        contentScale: CGFloat, magnifyNearest: Bool, inPassing: Bool) -> CIImage? {
+                        contentScale: CGFloat, magnifyNearest: Bool, inPassing: Bool,
+                        moving: Bool = false) -> CIImage? {
         // The document comes magnified to the render's own units (its canvas
         // is the picture's size already, `contentScale` only says by how
         // much), as every composite does.
@@ -36,7 +50,8 @@ extension DocumentRenderer {
         let extent = CGRect(origin: .zero, size: canvas)
         guard extent.width >= 1, extent.height >= 1 else { return nil }
         let finished = finishesRealLight
-        let key = RealLightKey(document: document, scale: contentScale, finished: finished)
+        let quality = Self.realLightQuality(finished: finished, moving: moving)
+        let key = RealLightKey(document: document, scale: contentScale, quality: quality)
         // A document with time in it can change its pictures without
         // changing itself (a clip's next frame), so only a still one is kept.
         let keeps = !document.isDrawnOverTime
@@ -134,10 +149,10 @@ extension DocumentRenderer {
         var unfocused = document
         unfocused.camera?.focus = nil
         unfocused.camera?.frameSmear = nil
-        let traceKey = RealLightKey(document: unfocused, scale: contentScale, finished: finished)
+        let traceKey = RealLightKey(document: unfocused, scale: contentScale, quality: quality)
         let kept = keeps ? RealLightMemo.shared.traced(for: traceKey) : nil
         guard let frame = kept.flatMap({ focus == nil || $0.depth != nil ? $0 : nil })
-                ?? RealLightMemo.shared.trace(scene, size: size, finished: finished, pictures: pictures,
+                ?? RealLightMemo.shared.trace(scene, size: size, quality: quality, pictures: pictures,
                                               meshes: meshes, depths: focus != nil)
         else { return nil }
         if keeps { RealLightMemo.shared.keep(traced: frame, for: traceKey) }
@@ -206,18 +221,82 @@ extension DocumentRenderer {
 struct RealLightKey: Hashable {
     let document: PhotonzDocument
     let scale: CGFloat
-    let finished: Bool
+    let quality: LightTransport.Quality
 }
 
-/// The one tracer every renderer shares (its pipelines take a moment to
-/// make, and the graphics chip runs one frame at a time anyway), and the last
-/// frame it traced. Guarded by a lock: canvases, tiles and exports all draw
-/// from their own threads.
+/// The two tracers every renderer shares (their pipelines take a moment to
+/// make), one for the canvas and one for finished frames, and the last frame
+/// traced. Guarded by locks: canvases, tiles and exports all draw from their
+/// own threads.
+///
+/// Two, not one: a finished frame of a 1080p edit takes over a second to
+/// trace, and while an export, a contact sheet or an agent's still held the
+/// one tracer every frame of a playing canvas waited behind it, 1.0 to 1.5 s
+/// each (2026-12-09). Each tracer passes the graphics chip its work a few
+/// samples at a time, so the canvas's frames go between a finished frame's
+/// passes rather than after all of them.
 final class RealLightMemo: @unchecked Sendable {
     static let shared = RealLightMemo()
     private let lock = NSLock()
-    private var transport: LightTransport?
-    private var tried = false
+
+    /// One tracer, made the first time it is asked for, with its own lock.
+    final class Lane: @unchecked Sendable {
+        let lock = NSLock()
+        private var transport: LightTransport?
+        private var tried = false
+
+        /// Called before each pass of the tracer this lane makes.
+        var beforeEachPass: (() -> Void)?
+
+        /// Must hold `lock`.
+        func tracer() -> LightTransport? {
+            if !tried {
+                tried = true
+                transport = LightTransport()
+                transport?.beforeEachPass = beforeEachPass
+            }
+            return transport
+        }
+
+        func letGo() {
+            lock.lock()
+            defer { lock.unlock() }
+            transport = nil
+            tried = false
+        }
+    }
+    private let canvasLane = Lane()
+    private let finishedLane = Lane()
+    /// How many canvas frames are being traced right now.
+    private var canvasFramesTracing = 0
+    /// The longest a finished frame's pass waits for the canvas, in
+    /// milliseconds: an export keeps going under a canvas that never stops.
+    static let mostGivenWayMS = 100
+
+    init() {
+        // The graphics chip takes the two tracers' work as it comes, and a
+        // finished pass (1080p, every bounce) holds it about ten times as
+        // long as a whole canvas frame: with stills being traced the whole
+        // time, a playing canvas showed 2.5 new pictures a second
+        // (2026-12-09). So a finished frame waits for a canvas frame before
+        // each pass, a bounded while. Its picture is the same, only later.
+        finishedLane.beforeEachPass = { [weak self] in self?.giveWayToTheCanvas() }
+    }
+
+    /// Waits while a canvas frame is being traced, at most `atMostMS`.
+    func giveWayToTheCanvas(atMostMS: Int = mostGivenWayMS) {
+        let until = ContinuousClock.now + .milliseconds(atMostMS)
+        while ContinuousClock.now < until {
+            let busy = lock.withLock { canvasFramesTracing > 0 }
+            guard busy else { return }
+            Thread.sleep(forTimeInterval: 0.001)
+        }
+    }
+
+    /// A canvas frame starts (`true`) or finishes (`false`) being traced.
+    func canvasTracing(_ starts: Bool) {
+        lock.withLock { canvasFramesTracing = max(0, canvasFramesTracing + (starts ? 1 : -1)) }
+    }
     private var last: (key: RealLightKey, image: CIImage)?
     /// The last frame as traced, before the lens: what a focus pull on a
     /// still softens again.
@@ -274,16 +353,26 @@ final class RealLightMemo: @unchecked Sendable {
         last = (key, image)
     }
 
-    func trace(_ scene: LitScene, size: CGSize, finished: Bool, pictures: [String: CGImage],
+    func trace(_ scene: LitScene, size: CGSize, quality: LightTransport.Quality, pictures: [String: CGImage],
                meshes: [String: LitMesh] = [:], depths: Bool = false) -> LightTransport.Frame? {
-        lock.lock()
-        defer { lock.unlock() }
-        if !tried {
-            tried = true
-            transport = LightTransport()
+        let finished = quality == .export
+        let lane = finished ? finishedLane : canvasLane
+        if !finished { canvasTracing(true) }
+        lane.lock.lock()
+        defer {
+            lane.lock.unlock()
+            if !finished { canvasTracing(false) }
         }
-        return transport?.render(scene, size: size, quality: finished ? .export : .canvas,
-                                 pictures: pictures, meshes: meshes, depths: depths)
+        return lane.tracer()?.render(scene, size: size, quality: quality,
+                                     pictures: pictures, meshes: meshes, depths: depths)
+    }
+
+    /// Runs `body` while the finished frames' tracer is held, as a long
+    /// export frame holds it. For tests.
+    func holdingFinishedTracer(_ body: () -> Void) {
+        finishedLane.lock.lock()
+        defer { finishedLane.lock.unlock() }
+        body()
     }
 
     /// Which solid a mesh was read for: a model file, or a layer extruded
@@ -293,11 +382,14 @@ final class RealLightMemo: @unchecked Sendable {
         case solid(UUID, Int)
     }
     /// Meshes read, kept while their pieces are drawn. A model is read once,
-    /// not every frame; the oldest goes when there are too many.
+    /// not every frame; the oldest goes when there are too many. Kept for
+    /// every solid an edit has, not a few: the "Measured in light" reel has
+    /// ten, and kept six, a playing frame asking for all ten in turn found
+    /// none and built every one again, 83 ms of each moment (2026-12-09).
     private var meshes: [MeshKey: LitMesh] = [:]
     private var meshOrder: [MeshKey] = []
     /// The most meshes kept (a few megabytes each).
-    static let mostMeshes = 6
+    static let mostMeshes = 32
 
     func mesh(for key: MeshKey, make: () -> LitMesh?) -> LitMesh? {
         lock.lock()
@@ -329,7 +421,7 @@ final class RealLightMemo: @unchecked Sendable {
         pieces.removeAll()
         meshes.removeAll()
         meshOrder.removeAll()
-        transport = nil
-        tried = false
+        canvasLane.letGo()
+        finishedLane.letGo()
     }
 }

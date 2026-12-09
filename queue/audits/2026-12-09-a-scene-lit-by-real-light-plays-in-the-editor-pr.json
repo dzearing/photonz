@@ -1,0 +1,44 @@
+{
+  "feature": "A video lit by real light plays moving in the editor",
+  "epic": "video-sizzle",
+  "summary": "Press Space on a video lit by a real light and the canvas plays it: the light and the camera move at about 27 new pictures a second on this Mac, where it showed about 6 (and nothing at all while anything else in the app traced finished frames). Stop, and the full canvas look comes back on the same moment.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The document is the loop's own Measured in light reel (32 s, 1920 by 1080, a spot sweeping raised aluminium marks, a glass rib, a camera that pushes, whips and pulls focus), saved as Scripts/playtest/fixtures/Measured in light reel.photonz; open it with File > Open. Measured with the walk a-real-light-video-plays-moving-walk (5 s of play from 0:04, at least 12 new pictures a second and no picture held over 250 ms) and the same play under a stream of full-quality stills asked for over the agent tools.",
+  "switched": {},
+  "try": [
+    {
+      "do": "File > Open the Measured in light reel and put the playhead at 0:04.",
+      "shot": "2026-12-09-real-light-plays-paused-sc.png"
+    },
+    {
+      "do": "Press Space and watch the canvas for five seconds: the beam slides across the 240 bracket and the camera drifts with it.",
+      "shot": "2026-12-09-real-light-plays-after-mid-play-sc.png"
+    },
+    {
+      "do": "Press Space again to stop, and look at the picture for half a second as it settles to the canvas's full look."
+    },
+    {
+      "do": "Play on from 0:12, where the camera whips to the 8 and the glass rib, and watch for any picture that sticks."
+    },
+    {
+      "do": "Drag the playhead through the reel by hand and let go."
+    },
+    {
+      "do": "Compare the still and the moving look of the same moment, side by side.",
+      "shot": "2026-12-09-real-light-plays-stopped-vs-moving.png"
+    }
+  ],
+  "evaluate": [
+    "Does the reel read as moving footage while it plays, rather than a slide show?",
+    "Is the look while playing close enough to the stopped look that you do not notice it change when you stop?",
+    "When you stop, does the full look come back quickly enough that it does not feel like a second picture arriving?",
+    "Side by side, does the after reel (2026-12-09-real-light-plays-after.mp4) move the way the before reel (2026-12-09-real-light-plays-before.mp4) does not?"
+  ],
+  "rough": [
+    "While playing, the canvas traces each moment with a third of its samples (one pass of four, a shorter walk through the air): the shading is a touch darker and coarser than the stopped picture, and the stopped look returns one canvas-look frame after Space stops it, 110 to 135 ms measured.",
+    "Under a stream of full-quality stills in the same app (an agent asking for frames while you play) the canvas holds 12 new pictures a second with a longest hold of 198 ms, against 27 when nothing else traces. Those stills are about 25% slower while the canvas plays, by design: the person watching goes first.",
+    "An export still pauses playback, as it did before; playing and exporting at once in one window was not tried.",
+    "Before this fix the canvas held a picture for 1.0 to 1.5 s at a time whenever anything else in the app traced a finished frame, which is what the user saw on 2026-12-08: the probe they pressed Space in was the loop's, busy building reels.",
+    "No mock covers playback of a lit scene; this is a speed fix with no visible control.",
+    "Reels: before (main 38ca4d168) 28 of 150 frames in 5 s, longest hold 239 ms; after 136 of 150, longest hold 104 ms. Contact sheets 2026-12-09-real-light-plays-before-sheet.png and -after-sheet.png; the sheets look alike because a sheet cannot show the pace, the videos do."
+  ]
+}

@@ -6911,7 +6911,11 @@ final class EditorState {
             return
         }
         let scale = viewport.zoom * (hostWindow?.backingScaleFactor ?? 2)
-        guard scale > 1.01, let region = visibleDocumentRect(viewport) else {
+        // A scene lit by a real light is traced no bigger than the canvas's
+        // quick look whatever the zoom (`DocumentRenderer.previewLongestSide`),
+        // so a tile is no sharper than the picture under it, and each one was
+        // a second trace of every playing frame on the same tracer.
+        guard scale > 1.01, display.light?.real == nil, let region = visibleDocumentRect(viewport) else {
             letGoOfCrispTileForPlay()
             return
         }
@@ -7225,8 +7229,12 @@ final class EditorState {
         // included; holding still asks again without, and gets it sharp
         // (`DocumentRenderer.renderInteractiveFrame`).
         let inPassing = playheadInHand && !playheadSettled && !isDocumentPlaying
+        // Playing or under a hand, a scene lit by a real light is traced more
+        // cheaply, so the picture keeps moving; stopped, the same moment is
+        // drawn again at the canvas's look (`DocumentRenderer.realLightQuality`).
+        let moving = isDocumentPlaying || inPassing
         scheduler.submit(document, store: pictures, stamp: moment, contentScale: contentScale,
-                         colorSpace: colors, tag: askedTag, inPassing: inPassing)
+                         colorSpace: colors, tag: askedTag, inPassing: inPassing, moving: moving)
     }
 
     struct WordsDrawnAheadKey: Equatable {

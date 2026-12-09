@@ -633,6 +633,39 @@ struct SpeedWalkStepTests {
         }
     }
 
+    @Test("A play step can hold the canvas to a pace, and fails a canvas that sticks while the playhead moves")
+    func playBounds() throws {
+        let json = """
+        {"steps": [
+          {"do": "speed", "measure": "play", "fromMS": 4000, "seconds": 5, "atLeastPerSecond": 12, "worstGapMS": 250}
+        ]}
+        """
+        let script = try PlaytestScript.decode(Data(json.utf8))
+        guard case .speed(let play) = script.steps[0] else {
+            Issue.record("not a speed step")
+            return
+        }
+        #expect(play.atLeastPerSecond == 12 && play.worstGapMS == 250)
+        // Moving at 14 new pictures a second, never stuck past 200 ms: fine.
+        let moving = SpeedWalk.PlayTally(label: "whole", seconds: 5, framesDue: 150, framesShown: 70,
+                                         dropped: 80, worstGapMS: 200)
+        #expect(play.playShortfall(moving) == nil)
+        // The real-light canvas of 2026-12-08: six a second, stuck 237 ms.
+        let slow = SpeedWalk.PlayTally(label: "whole", seconds: 5, framesDue: 150, framesShown: 28,
+                                       dropped: 122, worstGapMS: 237)
+        #expect(play.playShortfall(slow)?.contains("5.6 new pictures a second") == true)
+        // Frozen until pause: one picture, held the whole time.
+        let frozen = SpeedWalk.PlayTally(label: "whole", seconds: 5, framesDue: 150, framesShown: 1,
+                                         dropped: 149, worstGapMS: 5000)
+        #expect(play.playShortfall(frozen)?.contains("held one picture for 5000 ms") == true)
+        // Without bounds a play step only measures.
+        #expect(PlaytestSpeedMeasure(measure: "play").playShortfall(frozen) == nil)
+        for bad in [#"{"do": "speed", "measure": "scrub", "atLeastPerSecond": 12}"#,
+                    #"{"do": "speed", "measure": "play", "worstGapMS": 0}"#] {
+            #expect(throws: PlaytestScriptError.self) { try PlaytestScript.decode(Data("{\"steps\": [\(bad)]}".utf8)) }
+        }
+    }
+
     @Test("An export step can time a stretch, keep its file, and draw the way exports did before they drew on the GPU")
     func exportOptions() throws {
         let json = """

@@ -40,6 +40,11 @@ public final class LightTransport {
         /// traced no bigger than 1280 pixels, so it can afford three times
         /// the preview's samples and its shadows' edges are not grain.
         public static let canvas = Quality(samples: 12, airSteps: 40, bounces: 1, samplesPerPass: 4)
+        /// The canvas's frames while the playhead moves: one pass of four
+        /// samples and a shorter walk through the air, a third of the
+        /// canvas's look, so a playing edit keeps moving. Stopped, the moment
+        /// is traced again at `canvas`.
+        public static let moving = Quality(samples: 4, airSteps: 28, bounces: 1, samplesPerPass: 4)
     }
 
     public struct Frame {
@@ -676,6 +681,10 @@ public final class LightTransport {
 
     /// Why the last render came back empty, or nil when it drew.
     public private(set) var lastFailure: String?
+    /// Called before each pass of samples is handed to the graphics chip: a
+    /// finished frame's tracer waits there for the canvas's
+    /// (`RealLightMemo.giveWayToTheCanvas`). Never changes what is drawn.
+    public var beforeEachPass: (() -> Void)?
     /// Set by a command buffer that ended in error during this attempt.
     private var droppedBuffer: String?
     /// Tests only: this many command buffers are treated as dropped by the
@@ -971,6 +980,7 @@ public final class LightTransport {
                 addInto(bounced, from: bouncedPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(albedo, from: albedoPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
             }
+            beforeEachPass?()
             cb.commit()
             cb.waitUntilCompleted()
             if dropped(cb) { return nil }

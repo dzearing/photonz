@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-08T01:24:00.742Z",
-  "updated": "2026-12-08T14:40:55.251Z",
+  "updated": "2026-12-09T05:37:29.907Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by the reel runner on 2026-12-08 at 01:30 UTC. Command: gh run view 47952766334 --log-failed | tail -60 (run on commit 259e9213a, Depth of field, camera moves and motion blur on a scene lit by real light). Slice 2 of 3 failed at Run tests; slices 1 and 3 passed. Output, trimmed:\n- From 00:43 the slice stalled: trivial tests took 650 to 720 s ('A number near nothing is not failed for a frame of noise' passed after 710.080 s; nearly every suite 'passed after 718 s').\n- Then at 00:55:28-33, failures together: RecordingFileWriterTests.swift:250 (off 255.0 <= 2, off 63.0 <= 2: 'Every swatch plays within two code values...'), RecordingSmoothingTests.swift:102/105 (BandingReading distinctLevels 1), HEVCTenBitExportTests.swift:219 (Caught error .noFrames), ComponentOnTheTimelineExportTests.swift:216/219 (isRed/isShot false).\n- Followed by dozens of 'Error: command buffer exited with error status ... Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory)' from com.apple.CoreImage on the Apple Paravirtual device, and the testing helper exited, exit code 1.\n- The [gpu] reading in slice 2 at 00:47:09 was 2054 MB of 4778 MB ('words that travel').\nNot reproduced locally (no local GPU limit at 4.8 GB). The earlier fix for the same symptom is ci-test-slices-stop-crashing-on-the-runner-s-gpu (done 2026-11-22, cause then: TextRevealUnclippedTests drawing huge reference pictures). The commit under it added RealLightLensExportTests (ran in slice 1, passed) and RealLightLensTests; something in slice 2 now holds more graphics memory, or the run was a one-off. First check: did the next main run (47962016019 on 362b8cfb5, same code) go green? gh run list --branch main --limit 5.\n",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-08T14:40:55.250Z",
       "note": "seq 239.6875 -> 50"
+    },
+    {
+      "t": "2026-12-09T05:37:29.906Z",
+      "note": "Also seen 2026-12-09, run 48210301277 (main 3e68c98d4), slice 1: first run of the render suites died on signal 11, 'EXC_BAD_ACCESS (SIGSEGV) in DocumentRenderer.render(_:store:scale:) < closure #4 in StillPictureStaysWhiteTests.lightMixingIsUnchanged', green on the second run on the same build. Crash report uploaded as artifact crash-reports-slice-1 (id 16240404375). The slice was then red for the caption-preview legibility check (logged on the-caption-preview-s-word-is-found-by-the-legib)."
     }
   ]
 }

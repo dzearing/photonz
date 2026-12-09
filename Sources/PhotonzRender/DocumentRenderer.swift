@@ -970,6 +970,8 @@ public final class DocumentRenderer: @unchecked Sendable {
     private var lastContentScale: CGFloat = 1
     /// Whether `lastFrame` was drawn for a moving hand.
     private var lastInPassing = false
+    /// Whether the last frame was drawn with the playhead moving.
+    private var lastMoving = false
     /// Where `lastFrame` was mixed. A frame mixed the other way cannot be
     /// patched, or a canvas open when the switch flips shows both at once.
     private var lastCompositing: CompositingSpace?
@@ -1078,9 +1080,9 @@ public final class DocumentRenderer: @unchecked Sendable {
     public func renderInteractive(_ document: PhotonzDocument, store: ImageStore,
                                   contentScale: CGFloat = 1,
                                   colorSpace: CGColorSpace? = nil,
-                                  inPassing: Bool = false) -> CGImage? {
+                                  inPassing: Bool = false, moving: Bool = false) -> CGImage? {
         renderInteractiveFrame(document, store: store, contentScale: contentScale,
-                               colorSpace: colorSpace, inPassing: inPassing)?.image
+                               colorSpace: colorSpace, inPassing: inPassing, moving: moving)?.image
     }
 
     /// One picture for the canvas, and the GPU surface it is on when it was
@@ -1116,10 +1118,16 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// refresh (`scrubbing-a-long-edit-never-trails-the-pointer-b`, pass 8).
     /// The same moment asked for again without it, once the hand holds
     /// still, is drawn again rather than handed back.
+    ///
+    /// `moving` is the playhead moving, playing or under a hand: a scene lit
+    /// by a real light is traced more cheaply then (`realLightQuality`), and
+    /// the same moment asked for again stopped is drawn again at the canvas's
+    /// look rather than handed back.
     public func renderInteractiveFrame(_ document: PhotonzDocument, store: ImageStore,
                                        contentScale: CGFloat = 1,
                                        colorSpace: CGColorSpace? = nil,
-                                       inPassing: Bool = false) -> InteractiveFrame? {
+                                       inPassing: Bool = false,
+                                       moving: Bool = false) -> InteractiveFrame? {
         let width = Int(document.canvasSize.width.rounded())
         let height = Int(document.canvasSize.height.rounded())
         guard width >= 1, height >= 1 else { return nil }
@@ -1127,6 +1135,13 @@ public final class DocumentRenderer: @unchecked Sendable {
 
         interactiveLock.lock()
         defer { interactiveLock.unlock() }
+        // A canvas frame lit by a real light holds the graphics chip's
+        // finished frames back for the whole of it, not only its trace: its
+        // lens, smear and drawing onto the surface waited behind a finished
+        // frame's passes too, about a second (`RealLightMemo.canvasTracing`).
+        let litCanvas = document.light?.real != nil && !finishesRealLight
+        if litCanvas { RealLightMemo.shared.canvasTracing(true) }
+        defer { if litCanvas { RealLightMemo.shared.canvasTracing(false) } }
 
         let pictures = Self.pictures(in: document, store: store)
         let space = compositing
@@ -1134,7 +1149,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         let colors = colorSpace.flatMap { $0.model == .rgb ? $0 : nil } ?? Self.srgb
         defer {
             lastPictures = pictures; lastContentScale = contentScale; lastCompositing = space
-            lastColorSpace = colors; lastInPassing = inPassing
+            lastColorSpace = colors; lastInPassing = inPassing; lastMoving = moving
         }
         // A picture that arrived, went, or was read again at another size
         // since the last frame changes pixels the document says nothing
@@ -1142,7 +1157,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         if let lastDocument, let lastFrame,
            frameSize == (width, height), pictures == lastPictures,
            contentScale == lastContentScale, space == lastCompositing, colors == lastColorSpace,
-           inPassing == lastInPassing {
+           inPassing == lastInPassing, moving == lastMoving || document.light?.real == nil {
             switch RenderDiff.dirtyRegion(from: lastDocument, to: document) {
             case .none:
                 return InteractiveFrame(image: lastFrame, surface: lastSurface)
@@ -1153,7 +1168,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                 // whole picture goes into it once, to patch from.
                 return renderLocked(document, store: store, region: bufferHoldsLastFrame ? dirty : nil,
                                     width: width, height: height, contentScale: contentScale,
-                                    colorSpace: colors, inPassing: inPassing)
+                                    colorSpace: colors, inPassing: inPassing, moving: moving)
                     .map { InteractiveFrame(image: $0, surface: nil) }
             default:
                 break
@@ -1161,12 +1176,14 @@ public final class DocumentRenderer: @unchecked Sendable {
         }
         if drawsMovingPicturesOnASurface, document.hasTime,
            let frame = renderOnASurface(document, store: store, width: width, height: height,
-                                        contentScale: contentScale, colorSpace: colors, inPassing: inPassing) {
+                                        contentScale: contentScale, colorSpace: colors, inPassing: inPassing,
+                                        moving: moving) {
             return frame
         }
         return renderLocked(document, store: store, region: nil,
                             width: width, height: height, contentScale: contentScale,
-                            colorSpace: colors, inPassing: inPassing).map { InteractiveFrame(image: $0, surface: nil) }
+                            colorSpace: colors, inPassing: inPassing, moving: moving)
+            .map { InteractiveFrame(image: $0, surface: nil) }
     }
 
     /// Sets out and keeps the words `document` shows, and draws nothing:
@@ -1262,10 +1279,11 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// Must hold `interactiveLock`.
     private func renderOnASurface(_ document: PhotonzDocument, store: ImageStore,
                                   width: Int, height: Int, contentScale: CGFloat,
-                                  colorSpace: CGColorSpace, inPassing: Bool = false) -> InteractiveFrame? {
+                                  colorSpace: CGColorSpace, inPassing: Bool = false,
+                                  moving: Bool = false) -> InteractiveFrame? {
         guard let buffer = nextSurface(width: width, height: height) else { return nil }
         guard let output = compositeImage(document, store: store, contentScale: contentScale,
-                                          inPassing: inPassing) else { return nil }
+                                          inPassing: inPassing, moving: moving) else { return nil }
         // The picture made of the surface, and the canvas showing it, both
         // read the colours it is in from here.
         CVBufferSetAttachment(buffer, kCVImageBufferCGColorSpaceKey, colorSpace, .shouldPropagate)
@@ -1334,9 +1352,9 @@ public final class DocumentRenderer: @unchecked Sendable {
     private func renderLocked(_ document: PhotonzDocument, store: ImageStore,
                               region: CGRect?, width: Int, height: Int,
                               contentScale: CGFloat, colorSpace: CGColorSpace,
-                              inPassing: Bool = false) -> CGImage? {
+                              inPassing: Bool = false, moving: Bool = false) -> CGImage? {
         guard let output = compositeImage(document, store: store, contentScale: contentScale,
-                                          inPassing: inPassing) else { return nil }
+                                          inPassing: inPassing, moving: moving) else { return nil }
         let rowBytes = width * 4
         if frameBufferCapacity < rowBytes * height {
             frameBuffer?.deallocate()
@@ -1559,7 +1577,8 @@ public final class DocumentRenderer: @unchecked Sendable {
     private func compositeImage(_ document: PhotonzDocument, store: ImageStore,
                                 contentScale: CGFloat = 1,
                                 magnifyNearest: Bool = false,
-                                inPassing: Bool = false) -> CIImage? {
+                                inPassing: Bool = false,
+                                moving: Bool = false) -> CIImage? {
         let canvas = document.canvasSize
         guard canvas.width >= 1, canvas.height >= 1 else { return nil }
         let extent = CGRect(origin: .zero, size: canvas)
@@ -1578,7 +1597,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         // up in a room and traced from the light (`DocumentRenderer+RealLight`).
         if let light = document.light, light.real != nil,
            var traced = realLightImage(document, light: light, store: store, contentScale: contentScale,
-                                       magnifyNearest: magnifyNearest, inPassing: inPassing) {
+                                       magnifyNearest: magnifyNearest, inPassing: inPassing, moving: moving) {
             if let camera = document.camera, camera.bloom > 0 || camera.halation > 0 {
                 traced = LensGlow.glow(over: traced.cropped(to: extent), extent: extent,
                                        bloom: camera.bloom, halation: camera.halation)

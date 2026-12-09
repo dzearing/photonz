@@ -6,7 +6,7 @@
 // queue/reels/treatments/photonz-measured-in-light.md. Task
 // `sizzle-reels-that-compete-with-commercial-vfx-or`.
 //
-//   node Scripts/measured-in-light-reel.mjs <out-folder> [--frames 2,6,12] [--sheet] [--export] [--no-music]
+//   node Scripts/measured-in-light-reel.mjs <out-folder> [--frames 2,6,12] [--sheet] [--export] [--no-music] [--save <file.photonz>]
 //
 // Builds the edit in a new video on the probe, then saves the frames asked for
 // (<out>/f-<t>.png), a contact sheet (<out>/sheet.png) and/or the MP4
@@ -21,7 +21,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const valueOf = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !["--frames", "--size"].includes(args[i - 1])) ?? "/tmp/measured-in-light");
+const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !["--frames", "--size", "--save"].includes(args[i - 1])) ?? "/tmp/measured-in-light");
 mkdirSync(out, { recursive: true });
 
 const bridge = spawn(path.join(repo, "Scripts/photonz-mcp.sh"), [], {
@@ -193,6 +193,12 @@ try {
   }
 
   console.log("document:", doc);
+  // Saved as a project, so a walk can open the same edit and play it
+  // (Scripts/playtest/a-real-light-video-plays-moving-walk.json).
+  if (valueOf("--save")) {
+    await must("run_command", on({ command: "save_as", arguments: { path: path.resolve(valueOf("--save")) } }));
+    console.log("saved:", path.resolve(valueOf("--save")));
+  }
   const frames = (valueOf("--frames") ?? "").split(",").filter(Boolean).map(Number);
   for (const seconds of frames) {
     const { image } = await call("video_frame", on({ seconds, maxSize: 960 }), 300_000);

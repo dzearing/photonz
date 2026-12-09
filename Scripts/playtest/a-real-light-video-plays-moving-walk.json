@@ -1,0 +1,22 @@
+{
+  "out": "/tmp/photonz-playtest/a-real-light-video-plays-moving-walk",
+  "clock": 240,
+  "seed": "A video lit by a real light plays moving in the editor, at Next defaults with no flag changed (task a-scene-lit-by-real-light-plays-in-the-editor-pr). The loop's own Measured in light reel (Scripts/measured-in-light-reel.mjs --save, without its music): a dark slab, raised aluminium marks and words, a glass rib, a spot that sweeps across them through dusty air, and a camera that pushes, slides, pulls focus and blurs its moves. Pressing play from 0:04 shows the light and the camera moving on the canvas: at least 12 new pictures a second, never one held for more than 250 ms while the playhead moves. Until 2026-12-09 the canvas held one picture from Space until play stopped.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "open", "file": "fixtures/Measured in light reel.photonz", "width": 1440, "height": 920 },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 4}" },
+    { "do": "wait", "seconds": 3.0 },
+    { "do": "describe", "stage": "1-paused", "note": "Paused at 0:04: the slab lit by a spot low on the left, the bracket's aluminium ticks gleaming and throwing short shadows" },
+    { "do": "snapshot", "name": "1-paused" },
+    { "do": "speed", "measure": "play", "fromMS": 4000, "seconds": 5, "atLeastPerSecond": 12, "worstGapMS": 250 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "describe", "stage": "2-after-play", "note": "Paused again after five seconds of play: the full look is back" },
+    { "do": "snapshot", "name": "2-after-play" }
+  ]
+}

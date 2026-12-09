@@ -1107,6 +1107,7 @@ public enum SpeedCompare {
 ///
 /// ```
 /// {"do": "speed", "measure": "play", "fromMS": 15000, "seconds": 60}
+/// {"do": "speed", "measure": "play", "seconds": 5, "atLeastPerSecond": 12, "worstGapMS": 250}
 /// {"do": "speed", "measure": "scrub", "speeds": ["slow", "medium", "fling"]}
 /// {"do": "speed", "measure": "edits", "edits": ["trim", "move", "blade", "undo", "transition", "title"]}
 /// {"do": "speed", "measure": "starts", "places": [10000, 58000], "when": ["rested", "jumped", "atOnce"], "runs": 3}
@@ -1219,12 +1220,20 @@ public struct PlaytestSpeedMeasure: Equatable, Sendable {
     /// A memory step's limit on growth from minute 2 to its last whole
     /// minute, in percent (`SpeedWalk.memoryProblems`).
     public var growthPercent: Double?
+    /// A play step's floor on new pictures a second, and its ceiling on how
+    /// long the canvas may hold one picture while the playhead moves: the
+    /// step fails a canvas under either (`playShortfall`). Without them a
+    /// play step only measures.
+    public var atLeastPerSecond: Double?
+    public var worstGapMS: Double?
 
     public init(measure: String, seconds: Double? = nil, fromMS: Int? = nil, speeds: [String] = [],
                 edits: [String] = [], form: String? = nil, baseline: String? = nil, marginPercent: Double? = nil,
                 keep: String? = nil, throughPictures: Bool = false, ceilingMB: Double? = nil,
                 growthPercent: Double? = nil, parts: [String] = [], places: [Int] = [], when: [String] = [],
-                runs: Int? = nil) {
+                runs: Int? = nil, atLeastPerSecond: Double? = nil, worstGapMS: Double? = nil) {
+        self.atLeastPerSecond = atLeastPerSecond
+        self.worstGapMS = worstGapMS
         self.places = places
         self.when = when
         self.runs = runs ?? 3
@@ -1284,6 +1293,29 @@ public struct PlaytestSpeedMeasure: Equatable, Sendable {
         if measure != .export, measure != .pictures, keep != nil {
             return ("keep", "is for an export or the pictures played")
         }
+        if measure != .play, atLeastPerSecond != nil || worstGapMS != nil {
+            return (atLeastPerSecond != nil ? "atLeastPerSecond" : "worstGapMS", "is for a play step")
+        }
+        if let atLeastPerSecond, atLeastPerSecond <= 0 { return ("atLeastPerSecond", "must be more than nothing") }
+        if let worstGapMS, worstGapMS <= 0 { return ("worstGapMS", "must be more than nothing") }
         return nil
+    }
+
+    /// What a play step's bounds say about how a stretch played, or nil when
+    /// it kept to them (or has none).
+    public func playShortfall(_ tally: SpeedWalk.PlayTally) -> String? {
+        var short: [String] = []
+        if let atLeastPerSecond, tally.seconds > 0 {
+            let pace = Double(tally.framesShown) / tally.seconds
+            if pace < atLeastPerSecond {
+                short.append(String(format: "the canvas showed %.1f new pictures a second (at least %.0f)",
+                                    pace, atLeastPerSecond))
+            }
+        }
+        if let worstGapMS, tally.worstGapMS > worstGapMS {
+            short.append(String(format: "it held one picture for %.0f ms while the playhead moved (at most %.0f)",
+                                tally.worstGapMS, worstGapMS))
+        }
+        return short.isEmpty ? nil : short.joined(separator: "; ")
     }
 }
