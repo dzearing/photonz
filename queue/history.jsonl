@@ -22696,3 +22696,33 @@
 {"t":"2026-12-08T22:10:17.772Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T22:10:17.857Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T22:10:17.999Z","ev":"task_done","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"All items measured on main 2026-12-08: beam bars (a)-(f), glass, dust, lens, speed (preview 48 ms, export 0.93 s at 1080p), reels; real light reachable in Next at defaults (Light > Kind), walks real-light/solids/glass. Blind look score 6 vs photos 9-10 after 9 claims: closed as good enough, the climb filed as p2 real-light-in-a-furnished-room-scores-closer-to. Audit 2026-12-08-real-light-closed.json."}
+{"t":"2026-12-09T01:45:15.243Z","ev":"sweep_pass","walks":782,"seconds":12842,"resumed":true,"answered":1275,"parts":4,"passed":1231,"failed":44,"complete":true,"total":1275}
+{"t":"2026-12-09T01:45:15.473Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-09T01:52:22.715Z","ev":"task_note","id":"real-light-lights-a-finished-edit-turned-windows"}
+{"t":"2026-12-09T01:52:22.799Z","ev":"task_note","id":"real-light-lights-a-finished-edit-turned-windows"}
+{"t":"2026-12-09T02:03:17.432Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T02:03:17.518Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T02:04:11.155Z","ev":"task_created","id":"music-that-does-not-land-its-ending-on-the-beat","priority":"p1-high","title":"Music that does not land its ending on the beat fades down instead of stopping and ringing out"}
+{"t":"2026-12-09T02:04:11.303Z","ev":"task_resequenced","id":"music-that-does-not-land-its-ending-on-the-beat","from":4100,"to":3}
+{"t":"2026-12-09T02:05:49.470Z","ev":"task_created","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr","priority":"p1-high","title":"A scene lit by real light plays in the editor: pressing play shows moving frames, not a picture frozen until pause"}
+{"t":"2026-12-09T02:05:49.604Z","ev":"task_resequenced","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr","from":4100,"to":2}
+{"t":"2026-12-09T03:06:26.614Z","ev":"task_created","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig","priority":"p1-high","title":"A lit set in a document gets a key and a rim light, a glossy floor that reflects the pieces, and a spot whose cone can be narrowed"}
+{"t":"2026-12-09T03:37:49.183Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T03:37:49.267Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T03:37:49.350Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T03:37:49.433Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T03:37:49.516Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T03:37:49.597Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T03:37:49.679Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 1 of 3-5 shot and judged (3 overall vs films 7-8, two passes); ship bar not met. Next: a product-led treatment (judge: show the actual app), then Lamplighter once a document can hold two lights and a floor (a-lit-set-in-a-document-gets-a-key-and-a-rim-lig)."}
+{"t":"2026-12-09T03:52:54.662Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T03:53:38.137Z","ev":"task_created","id":"the-app-crashed-in-specialized-collection-map-a","priority":"p1-high","title":"The app crashed in specialized Collection.map<A, B>"}
+{"t":"2026-12-09T03:53:38.274Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:38.360Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:38.452Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:38.538Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:38.623Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:38.707Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:38.792Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:38.878Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:38.976Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
+{"t":"2026-12-09T03:53:39.063Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}

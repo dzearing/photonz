@@ -1,0 +1,67 @@
+{
+  "id": "the-app-crashed-in-specialized-collection-map-a",
+  "title": "The app crashed in specialized Collection.map<A, B>",
+  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-08 16:00:34.00 -0800: EXC_BAD_ACCESS (SIGBUS) in specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inh… < Layer.smearedChildren(reads:origins:clock:inherited:project…. Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 4100,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T03:53:38.133Z",
+  "updated": "2026-12-09T03:53:39.062Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-160034.ips\nException: EXC_BAD_ACCESS SIGBUS\nMessages: \nStack (app frames):\nspecialized Collection.map<A, B>(_:) (<stdin>)\nclosure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:310)\nLayer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:307)\nLayer.smeared(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:277)\nclosure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:315)\nLayer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:307)",
+  "acceptance": [
+    "Reproduced (or the exact conditions shown from the report) before the fix",
+    "The cause fixed in Photonz code, with a test or walk that fails before and passes after",
+    "crash-watch shows no new report with this signature for a week of walks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T03:53:38.135Z",
+      "note": "created (crash-watch)"
+    },
+    {
+      "t": "2026-12-09T03:53:38.272Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 16:05:40.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-160540.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:38.358Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 16:05:56.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-160556.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:38.450Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 16:26:42.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-162642.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:38.536Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 17:14:31.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-171431.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:38.621Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 17:18:06.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-171806.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:38.705Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 17:18:12.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-171812.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:38.790Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 17:18:46.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-171846.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:38.876Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 17:19:33.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-171933.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:38.974Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 17:20:40.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-172040.ips"
+    },
+    {
+      "t": "2026-12-09T03:53:39.061Z",
+      "note": "crash watch: it happened again in the probe app at 2026-12-08 17:26:30.00 -0800: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-172630.ips"
+    }
+  ]
+}
