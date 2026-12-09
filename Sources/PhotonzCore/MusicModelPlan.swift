@@ -334,7 +334,14 @@ public struct MusicTake: Codable, Sendable, Equatable {
         public let cue: Bool?
         /// Every bar line of the take, on the first section only.
         public let bars: [Double]?
+        /// How the ending section ends: "stop", "play" or "hold" on a final
+        /// hit that lands, "fade" where the music plays on and fades down.
+        public let ring: String?
     }
+
+    /// The take ends fading down rather than on a final hit (its hit would
+    /// not have landed on the length it was made for).
+    public var endsInFade: Bool { plan?.last(where: { $0.kind == "end" })?.ring == "fade" }
 
     /// The stems as parts, in the order lanes show them.
     public var stemFiles: [(part: SoundStemPart, path: String)] {

@@ -10,10 +10,15 @@ import PhotonzCore
 /// incoming piece starts `joinFade` early, crossing the outgoing one at equal gain,
 /// so the new bar's downbeat lands at full level exactly on the bar line and
 /// nothing clicks. The ring is faded only over the last `fadeOut` seconds the
-/// fit asks for. Nothing is stretched, pitched or re-mastered.
+/// fit asks for; a fit that fades down (its final hit would not land) falls
+/// over its fade evenly in dB. Nothing is stretched, pitched or re-mastered.
 public enum MusicPresetRender {
 
     public enum Failure: Error { case unreadable, noFormat, noBuffer }
+
+    /// How far down a fade down falls before its last sample: the
+    /// generator's own (`shape.FADE_FLOOR_DB`).
+    static let fadeFloorDB: Float = -60
 
     /// The fit of the audio at `source`, written to `out` as 16 bit WAV.
     public static func write(_ fit: MusicPresetFit, from source: URL, to out: URL) throws {
@@ -115,7 +120,11 @@ public enum MusicPresetRender {
                     let o = total - tail + k
                     guard o >= 0 else { continue }
                     let x = Float(k) / Float(tail)
-                    out[c][o] *= cos(x * .pi / 2)
+                    // A fade down falls evenly to the ear: a straight line
+                    // in dB to fadeFloorDB, silent on its last sample. The
+                    // last of a ring is already quiet, so a quarter cosine.
+                    out[c][o] *= fit.fadesDown ? (o == total - 1 ? 0 : pow(10, Self.fadeFloorDB * x / 20))
+                        : cos(x * .pi / 2)
                 }
             }
         }

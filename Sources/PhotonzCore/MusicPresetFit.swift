@@ -42,8 +42,16 @@ public struct MusicPresetFit: Sendable, Equatable {
     /// The final hit.
     public let endAt: Double
     /// A fade over the last seconds of the ring, at most a beat, only when
-    /// the ring is longer than the room left for it.
+    /// the ring is longer than the room left for it. When the fit
+    /// `fadesDown`, the fade the music falls to silence over instead.
     public let fadeOut: Double
+    /// The final hit would not land on the edit's end (its ring would be cut
+    /// while still heard, or leave the end silent: `MusicPreset.ringLands`),
+    /// so there is no final hit: the music plays on to the edit's end and
+    /// fades down over `fadeOut`, evenly to the ear (linear in dB). The user,
+    /// 2026-12-08: "a better default for music that doesn't quite end on the
+    /// beat is to just fade down the music rather than stop it and reverb out".
+    public let fadesDown: Bool
     /// The first downbeat; may be before 0 when the first bar starts part way.
     public let firstDownbeat: Double
     public let barSeconds: Double
@@ -59,7 +67,9 @@ public struct MusicPresetFit: Sendable, Equatable {
     }
 
     public init(seconds: Double, pieces: [Piece], joins: [Double], joinFade: Double, cueAt: Double?, endAt: Double,
-                fadeOut: Double, firstDownbeat: Double, barSeconds: Double, beatsPerBar: Int, sections: [Moment]) {
+                fadeOut: Double, firstDownbeat: Double, barSeconds: Double, beatsPerBar: Int, sections: [Moment],
+                fadesDown: Bool = false) {
+        self.fadesDown = fadesDown
         self.seconds = seconds
         self.pieces = pieces
         self.joins = joins
@@ -71,6 +81,38 @@ public struct MusicPresetFit: Sendable, Equatable {
         self.barSeconds = barSeconds
         self.beatsPerBar = beatsPerBar
         self.sections = sections
+    }
+
+    /// How long music that does not land fades down: two bars, held
+    /// between two and five seconds (the generator's own, `shape.fade_seconds`).
+    public static func fadeSeconds(bar: Double) -> Double { min(5, max(2, 2 * bar)) }
+
+    /// The fade down of an edit `seconds` long whose big moment lands at
+    /// `cueAt`: two bars, but starting no sooner than a bar after the moment
+    /// (never under two seconds), so the moment is heard at full, and never
+    /// more than half the edit.
+    public static func fadeSeconds(bar: Double, seconds: Double, cueAt: Double?) -> Double {
+        var length = fadeSeconds(bar: bar)
+        if let cue = cueAt { length = min(length, max(2, seconds - (cue + bar))) }
+        return min(length, seconds / 2)
+    }
+
+    /// The fit ending at `end` s: the pieces cut there, and what lands after
+    /// it left out. For a fade down laid a little longer than the edit, so a
+    /// landing could move it either way without leaving the end empty.
+    public func cut(at end: Double) -> MusicPresetFit {
+        guard end < seconds - 1e-9 else { return self }
+        let kept = pieces.compactMap { p -> Piece? in
+            guard p.at < end - 1e-6 else { return nil }
+            return p.at + p.length > end ? Piece(from: p.from, to: p.from + (end - p.at), at: p.at) : p
+        }
+        let fade = fadesDown ? Self.fadeSeconds(bar: barSeconds, seconds: end, cueAt: cueAt) : fadeOut
+        var moments = sections.filter { $0.at < (fadesDown ? end - fade : end) - 1e-6 && $0.kind != "fade" }
+        if fadesDown { moments.append(Moment(kind: "fade", at: end - fade)) }
+        return MusicPresetFit(seconds: end, pieces: kept, joins: joins.filter { $0 < end - 1e-6 }, joinFade: joinFade,
+                              cueAt: cueAt.flatMap { $0 < end ? $0 : nil }, endAt: fadesDown ? end : min(endAt, end),
+                              fadeOut: fade, firstDownbeat: firstDownbeat, barSeconds: barSeconds,
+                              beatsPerBar: beatsPerBar, sections: moments, fadesDown: fadesDown)
     }
 
     /// Every bar line inside the edit.
@@ -91,12 +133,41 @@ public struct MusicPresetFit: Sendable, Equatable {
     }
 }
 
+/// How a fit ends: on its final hit where that lands and fading down where
+/// it would not (the default), always on the hit, or always fading down.
+public enum MusicEnding: Sendable, Equatable {
+    case whicheverLands, ring, fade
+}
+
 extension MusicPreset {
 
+    /// How long the final hit rings, from its downbeat to where the sound ends.
+    public var ringSeconds: Double {
+        bars.indices.contains(endBar) ? max(0, soundEnds - bars[endBar]) : 0
+    }
+
+    /// How long after its downbeat the ring has gone 30 dB down (`ringDb`),
+    /// or its whole length where that was not measured.
+    public var ringHeardSeconds: Double {
+        guard let levels = ringDb, let i = levels.firstIndex(where: { $0 <= -30 }) else { return ringSeconds }
+        return min(ringSeconds, Double(i) / 10)
+    }
+
+    /// Whether the final hit lands when `room` s are left after its downbeat:
+    /// its ring is heard to where it has gone quiet and ends with the edit,
+    /// give or take a quarter beat. Less room cuts a ring still heard (the
+    /// music stops and its reverb is cut); more leaves it ending early.
+    public func ringLands(room: Double) -> Bool {
+        let q = beatSeconds / 4
+        return room >= ringHeardSeconds - q - 1e-6 && room <= ringSeconds + q + 1e-6
+    }
+
     /// The preset arranged to an edit `seconds` long with its biggest moment
-    /// at `cueAt` (nil: where it falls in the preset, in proportion). Nil when
-    /// the edit is too short to hold an opening and an ending.
-    public func fit(seconds: Double, cueAt asked: Double?) -> MusicPresetFit? {
+    /// at `cueAt` (nil: where it falls in the preset, in proportion), ending
+    /// on its final hit where the hit's ring lands on the edit's end and
+    /// otherwise playing on and fading down (`ending`). Nil when the edit is
+    /// too short to hold an opening and an ending.
+    public func fit(seconds: Double, cueAt asked: Double?, ending: MusicEnding = .whicheverLands) -> MusicPresetFit? {
         let bar = barSeconds
         let beat = beatSeconds
         guard bar > 0, seconds > 0, bars.indices.contains(endBar), let first = bars.first else { return nil }
@@ -120,7 +191,9 @@ extension MusicPreset {
         }
 
         let fewest = hasCue ? 2 : 1
-        var best: (lead: Double, t0: Double, count: Int, ring: Double, cost: Double)?
+        typealias Placing = (lead: Double, t0: Double, count: Int, ring: Double, cost: Double)
+        var best: Placing?
+        var landing: Placing?
         for start in starts {
             let lead = first - start.t0
             var count = fewest
@@ -131,14 +204,27 @@ extension MusicPreset {
                     if cost < (best?.cost ?? .infinity) - 1e-9 {
                         best = (lead, start.t0, count, room, cost)
                     }
+                    if ringLands(room: room), cost < (landing?.cost ?? .infinity) - 1e-9 {
+                        landing = (lead, start.t0, count, room, cost)
+                    }
                 }
                 count += 1
             }
         }
-        guard let chosen = best else { return nil }
-        let lead = chosen.lead
-        let count = chosen.count
-        let endAt = lead + Double(count) * bar
+        guard let any = best else { return nil }
+        let rung: Placing?
+        switch ending {
+        case .ring: rung = any
+        case .whicheverLands: rung = landing
+        case .fade: rung = nil
+        }
+        // No final hit that lands: the music from its very start (its pickup
+        // too), bars to the edit's end, faded down.
+        let fades = rung == nil
+        let lead = fades ? first : (rung?.lead ?? first)
+        let count = fades ? max(fewest, Int(((seconds - lead) / bar).rounded(.up))) : (rung?.count ?? fewest)
+        let endAt = fades ? seconds : lead + Double(count) * bar
+        let t0 = fades ? 0 : (rung?.t0 ?? 0)
 
         // The bars, in order, before the final hit.
         var slots: [Int]
@@ -158,19 +244,24 @@ extension MusicPreset {
 
         // Pieces: the pickup, each bar, the ending; joined where they run on.
         var raw: [MusicPresetFit.Piece] = []
-        if lead > 1e-9 { raw.append(.init(from: chosen.t0, to: first, at: 0)) }
+        if lead > 1e-9 { raw.append(.init(from: t0, to: first, at: 0)) }
         for (k, source) in slots.enumerated() {
             let at = lead + Double(k) * bar
             let from = bars[source]
+            // A fade down's last bar is cut by the edit's end.
+            let to = min(from + bar, from + (seconds - at))
+            guard to - from > 1e-6 else { continue }
             if at < -1e-9 {
-                raw.append(.init(from: from - at, to: from + bar, at: 0))
+                raw.append(.init(from: from - at, to: to, at: 0))
             } else {
-                raw.append(.init(from: from, to: from + bar, at: at))
+                raw.append(.init(from: from, to: to, at: at))
             }
         }
         let roomToEnd = seconds - endAt
-        let endTo = min(self.seconds, bars[endBar] + roomToEnd)
-        raw.append(.init(from: bars[endBar], to: endTo, at: endAt))
+        if !fades {
+            let endTo = min(self.seconds, bars[endBar] + roomToEnd)
+            raw.append(.init(from: bars[endBar], to: endTo, at: endAt))
+        }
 
         var pieces: [MusicPresetFit.Piece] = []
         var joins: [Double] = []
@@ -186,18 +277,21 @@ extension MusicPreset {
         // A ring still sounding in the edit's last tenth (it fills its room to
         // the hundredth) never reaches quiet before the picture ends: its tail
         // is faded too, by then far down (Fun at 15 s, 2026-12-01: -37 dB).
-        let fadeOut = roomToEnd < ring + Self.quietAfterRing ? max(0, min(beat, roomToEnd - beat)) : 0
+        let fadeOut = fades ? MusicPresetFit.fadeSeconds(bar: bar, seconds: seconds, cueAt: cueAt)
+            : roomToEnd < ring + Self.quietAfterRing ? max(0, min(beat, roomToEnd - beat)) : 0
 
         var moments: [MusicPresetFit.Moment] = []
         for (k, source) in slots.enumerated() {
+            let at = max(0, lead + Double(k) * bar)
+            guard !fades || at < seconds - fadeOut - 1e-6 else { break }
             let kind = section(ofBar: source)?.kind ?? "groove"
-            if moments.last?.kind != kind { moments.append(.init(kind: kind, at: max(0, lead + Double(k) * bar))) }
+            if moments.last?.kind != kind { moments.append(.init(kind: kind, at: at)) }
         }
-        moments.append(.init(kind: "end", at: endAt))
+        moments.append(.init(kind: fades ? "fade" : "end", at: fades ? seconds - fadeOut : endAt))
 
         return MusicPresetFit(seconds: seconds, pieces: pieces, joins: joins, joinFade: joinFade, cueAt: cueAt,
                               endAt: endAt, fadeOut: fadeOut, firstDownbeat: lead, barSeconds: bar,
-                              beatsPerBar: beatsPerBar, sections: moments)
+                              beatsPerBar: beatsPerBar, sections: moments, fadesDown: fades)
     }
 
     /// What cutting the final hit's ring after `room` seconds costs: nothing

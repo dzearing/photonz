@@ -84,6 +84,31 @@ struct MusicPresetRenderTests {
         #expect(worst < 0.05, "a step of \(worst)")
     }
 
+    /// A fit that fades down (its final hit would not land) falls evenly to
+    /// the ear over its fade: linear in dB, half way 30 dB down, silent at
+    /// the end, and no 10 ms step of more than 1 dB on the way.
+    @Test func aFadeDownFallsEvenlyInDecibels() throws {
+        let fit = MusicPresetFit(seconds: 10, pieces: [.init(from: 0, to: 10, at: 0)], joins: [], joinFade: 0.012,
+                                 cueAt: nil, endAt: 10, fadeOut: 4, firstDownbeat: 0, barSeconds: 2, beatsPerBar: 4,
+                                 sections: [], fadesDown: true)
+        let n = Int(12 * Self.rate)
+        let one = [Float](repeating: 0.5, count: n)
+        let out = MusicPresetRender.render(fit, samples: [one, one], sampleRate: Self.rate)[0]
+        func db(_ t: Double) -> Double {
+            20 * log10(max(Double(out[min(out.count - 1, Int((t * Self.rate).rounded()))]) / 0.5, 1e-9))
+        }
+        #expect(abs(db(5.9)) < 0.01)
+        #expect(abs(db(8.0) + 30) < 0.5)
+        #expect(abs(db(9.0) + 45) < 0.5)
+        #expect(out.last == 0)
+        var last = db(6.0)
+        for k in stride(from: 6.01, to: 9.99, by: 0.01) {
+            let now = db(k)
+            #expect(last - now <= 1.0, "a step of \(last - now) dB at \(k)")
+            last = now
+        }
+    }
+
     @Test func writesAFileOfTheEditsLength() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("preset-render-\(UUID())")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

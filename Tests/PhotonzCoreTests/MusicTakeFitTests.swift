@@ -141,11 +141,81 @@ struct MusicTakeFitTests {
     @Test func landingMovesEveryMomentByTheSameAmount() throws {
         let take = try Self.take()
         let source = try #require(take.barSource())
-        let near = try #require(source.fit(seconds: 30, cueAt: 21))
+        let near = try #require(source.fit(seconds: 30, cueAt: 21, ending: .ring))
         let landed = near.landing(cueAt: 21, sourceSeconds: 30)
         let d = 21 - (near.cueAt ?? 0)
         #expect(abs((landed.cueAt ?? 0) - 21) < 1e-9)
         #expect(abs(landed.endAt - (near.endAt + d)) < 1e-9)
         #expect(landed.pieces.allSatisfy { $0.at >= 0 && $0.at + $0.length <= 30 + 1e-9 })
+    }
+
+    /// The user, 2026-12-08: music that does not quite end on the beat fades
+    /// down instead of stopping and ringing out. Re-cut to a length where
+    /// the take's final hit cannot land (its 4 s ring, from 26 s, would be
+    /// cut or leave silence), the music plays on to the edit's end and the
+    /// clip fades out over two bars; where it lands, the ring stays.
+    @Test(arguments: [(20.0, 15.0), (20.0, 12.4), (30.0, 12.0), (30.0, 23.3), (45.0, 33.0), (45.0, 20.7),
+                      (17.0, 11.0), (23.0, 15.0), (37.0, 24.0)])
+    func aReCutWhoseHitWouldNotLandPlaysOnAndFadesDown(seconds: Double, reveal: Double) throws {
+        let take = try Self.take()
+        let source = try #require(take.barSource())
+        let fit = try #require(MusicTakeFit.make(take, seconds: seconds, cueAt: reveal))
+        let total = fit.delayMS + fit.pieces.reduce(0) { $0 + $1.lengthMS }
+        #expect(abs((fit.cueAt ?? -1) - reveal) < 0.001)
+        if fit.fit.fadesDown {
+            #expect(total == Int((seconds * 1000).rounded()), "the music stops at \(total) ms of \(seconds) s")
+            // Two bars (4 s), starting no sooner than a bar after the moment.
+            let fade = MusicPresetFit.fadeSeconds(bar: 2, seconds: seconds, cueAt: reveal)
+            #expect(fit.fadeOutMS == Int((fade * 1000).rounded()))
+            #expect(seconds - fade >= min(reveal + 2, seconds - 2) - 0.001)
+            // The take's final hit (its downbeat at 26 s) is never played.
+            #expect(fit.pieces.allSatisfy { $0.sourceInMS + $0.lengthMS <= 26_000 })
+        } else {
+            #expect(source.ringLands(room: seconds - fit.fit.endAt), "rings \(seconds - fit.fit.endAt) s")
+        }
+    }
+
+    @Test func someReCutsFadeAndSomeRing() throws {
+        let take = try Self.take()
+        var kinds: Set<Bool> = []
+        for tenth in stride(from: 160, through: 450, by: 7) {
+            let seconds = Double(tenth) / 10
+            if let fit = MusicTakeFit.make(take, seconds: seconds, cueAt: 0.6 * seconds) { kinds.insert(fit.fit.fadesDown) }
+        }
+        #expect(kinds == [true, false])
+    }
+
+    /// A take the server already ended with a fade (its plan's end says
+    /// "ring": "fade") has no final hit to land: every re-cut fades.
+    @Test func aTakeThatFadedIsReCutAsAFade() throws {
+        let faded = Self.json.replacingOccurrences(of: #"{"kind": "end", "start": 26.0, "end": 30.0}"#,
+                                                   with: #"{"kind": "end", "start": 26.0, "end": 30.0, "ring": "fade", "fade": 4.0}"#)
+        let take = try JSONDecoder().decode(MusicTake.self, from: Data(faded.utf8))
+        #expect(take.plan?.last?.ring == "fade")
+        #expect(take.endsInFade)
+        for (seconds, reveal) in [(20.0, 15.0), (30.0, 23.3), (45.0, 33.0)] {
+            let fit = try #require(MusicTakeFit.make(take, seconds: seconds, cueAt: reveal))
+            #expect(fit.fit.fadesDown, "at \(seconds)")
+        }
+    }
+
+    /// The fade a re-cut ends on goes on the clip as its fade out, falling
+    /// evenly to the ear (linear in dB: -6 dB a tenth in, -30 half way).
+    @Test func theClipFadesOutEvenly() {
+        var level = AudioLevel()
+        level.setFadeOut(4000, lengthMS: 20_000, curve: MusicTakeFit.fadeCurve)
+        #expect(level.fadeOutMS(lengthMS: 20_000) == 4000)
+        func db(_ ms: Int) -> Double { 20 * log10(max(level.shape(atLayerMS: ms), 1e-9)) }
+        #expect(abs(db(16_000)) < 0.01)
+        #expect(abs(db(16_400) + 6) < 1.5)
+        #expect(abs(db(18_000) + 30) < 2)
+        #expect(level.shape(atLayerMS: 20_000) == 0)
+        // No 10 ms step of more than 1 dB above -60 dB.
+        var last = db(16_000)
+        for ms in stride(from: 16_010, through: 20_000, by: 10) {
+            let now = db(ms)
+            if now > -60 { #expect(last - now <= 1.0, "a step of \(last - now) dB at \(ms)") }
+            last = now
+        }
     }
 }

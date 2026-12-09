@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-09-missed-music-endings-before-then-after-cue-by-cue.mp4",
+    "title": "Missed music endings, before then after, cue by cue",
+    "added": "2026-12-09T06:59:15.481Z",
+    "task": "music-that-does-not-land-its-ending-on-the-beat",
+    "madeOn": "main 4c74af793 plus this task, generator scripts (Make Music)",
+    "kind": "sample",
+    "notes": "Each cue's last 10 s before (orange) then after (blue); listen for the hit and the ring at about 7 s in the orange ones."
+  },
+  {
+    "file": "2026-12-09-missed-music-endings-after-the-music-plays-on-and-fades-down.mp4",
+    "title": "Missed music endings after: the music plays on and fades down",
+    "added": "2026-12-09T06:59:15.417Z",
+    "task": "music-that-does-not-land-its-ending-on-the-beat",
+    "madeOn": "main 4c74af793 plus this task, generator scripts (Make Music)",
+    "kind": "after",
+    "notes": "Same five generations: no hit, no held chord, the beat carries on and falls evenly to silence over two bars (3.4 to 3.9 s)."
+  },
+  {
+    "file": "2026-12-09-missed-music-endings-before-a-held-chord-rings-out-after-the.mp4",
+    "title": "Missed music endings before: a held chord rings out after the hit",
+    "added": "2026-12-09T06:59:15.350Z",
+    "task": "music-that-does-not-land-its-ending-on-the-beat",
+    "madeOn": "main 4c74af793, generator scripts (Make Music)",
+    "kind": "before",
+    "notes": "Last 10 s of five cues (Energetic, Dance, Dubstep, Trance, Electronic) at lengths where the final hit cannot land: the music stops on a hit 2.8 to 2.9 s early and a chord rings to the end."
+  },
+  {
     "file": "2026-12-09-a-real-light-reel-playing-in-the-editor-before.mp4",
     "title": "A real-light reel playing in the editor, before",
     "added": "2026-12-09T05:51:36.778Z",

@@ -20,7 +20,9 @@ words describe it; what this adds is general to any request:
   an impact, a breakdown, and a lift to the end. Every section is full band
   and nothing rides the level (shape.clarity, the user on 2026-11-30: never
   muffled, never jumping).
-* The ending. A take told again by how far its ending missed, twice at
+* The ending. A final hit that lands on the edit's end rings out
+  (shape.lands); one that would not plays on and fades down to it. A take
+  of the model's own ending told again by how far it missed, twice at
   most; one that still rings out early by no more than 2 per cent of its
   length is played that much slower (a third of a semitone at most), so it
   lands on the edit's end.
@@ -318,7 +320,20 @@ def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | No
                                  split=split)
     else:
         y = finished(_decode(model, latents, seconds), seconds, bpm, seed, split=split)
-    return {**measure(y, seconds, bpm, at, seed, told), "plan": sections, "arranged": arrange}
+    return by_plan({**measure(y, seconds, bpm, at, seed, told), "plan": sections, "arranged": arrange}, sections)
+
+
+def by_plan(m: dict, plan: list[dict] | None) -> dict:
+    """`m` (a measured take) read with its plan: a take whose final hit
+    would not land fades down to the edit's end (shape.lands), which is a
+    real ending on the edit's end even though the fade's last second is
+    under GONE_DB, so it is never told again or slowed to land a hit it
+    does not have."""
+    end = next((p for p in plan or [] if p.get("kind") == "end"), None)
+    if end is not None and end.get("ring") == "fade":
+        m["realEnding"] = True
+        m["endsWithinBeat"] = True
+    return m
 
 
 def aligned(y: np.ndarray, seconds: float, bars: list[float], cue: float,
@@ -501,9 +516,10 @@ def finished(y: np.ndarray, seconds: float, bpm: float | None, seed: int = 1, sp
                 sections = [{"kind": "lift", "start": 0.0, "end": bars[e]},
                             {"kind": "end", "start": bars[e], "end": seconds}]
                 return shape.arrange(y, sections, tempo, seed, end_impact=False, stems=parts_of(y, split))
-    t = np.arange(len(y)) / SAMPLE_RATE
-    g = 10 ** (shape.end_curve(t, seconds - 3.0, seconds, 0.5) / 20)
-    return (y * (g[:, None] if y.ndim == 2 else g)).astype(np.float32)
+    # No beat to land a hit on: faded down, as a cue that does not land is.
+    x = y.T if y.ndim == 2 else y[None, :]
+    out = shape.fade_down(x.astype(np.float64), 0.5, length=3.0)[0].astype(np.float32)
+    return out.T if y.ndim == 2 else out[0]
 
 
 def stretched_plan(plan: list[dict], rate: float, seconds: float) -> list[dict]:
@@ -848,6 +864,7 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, w
     m = measure(y, seconds, bpm, t["peak"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
     m["plan"] = plan
+    by_plan(m, plan)
     if "askedLow" in t:
         m["askedLow"] = t["askedLow"]
     if "clear" in t:

@@ -64,7 +64,16 @@ Nothing in it knows about any kind of music; the request's words describe
 the music and these general steps fit it to the edit:
 
 * **The ending.** A take with a moment ends on its own final hit (the plan's
-  `end`, below): it is told 3 s more than it plays (`TAIL`), so the model's
+  `end`, below) only where that hit lands (`shape.lands`: its downbeat leaves
+  the edit's end a beat and 1.4 s to a beat and the room's 2 s ring, give or
+  take a quarter beat; the plan prefers such a bar). Where none lands the
+  music plays on and fades down over two bars, 2 to 5 s, linear in dB, never
+  starting inside the bar after the moment (`shape.fade_down`; the plan's end
+  says `"ring": "fade"`). A take or preset re-cut on its bars
+  (`MusicPresetFit`, `MusicTakeFit`) ends on its recorded hit only where that
+  ring fills the room (`MusicPreset.ringLands`) and otherwise fades the same
+  way. The user, 2026-12-08: fade down, rather than stop and reverb out, music
+  that does not quite end on the beat. It is told 3 s more than it plays (`TAIL`), so the model's
   own ending always falls after the edit's end. A take with none (Ambient,
   Peak None) is told 1.6 s more, since the model rings out a couple of
   seconds before the length it is told; one that still does not ring out is

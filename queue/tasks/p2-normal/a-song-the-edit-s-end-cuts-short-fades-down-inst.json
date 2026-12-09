@@ -1,0 +1,28 @@
+{
+  "id": "a-song-the-edit-s-end-cuts-short-fades-down-inst",
+  "title": "A song the edit's end cuts short fades down instead of stopping dead",
+  "goal": "When a song is longer than the edit and the last picture cuts it short (dropped under a shorter cut, or a music clip trimmed so it ends mid-song at the edit's end), it stops dead today. Give it the same default ending generated music now has when its hit does not land: the music fades down over about two bars to the edit's end, as a fade out on the clip a person can still change.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 447.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T07:24:18.201Z",
+  "updated": "2026-12-09T07:24:18.204Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found while reproducing path (c) for music-that-does-not-land-its-ending-on-the-beat (2026-12-09). Evidence: Sources/PhotonzCore/SoundClip.swift addSound(_:name:atMS:stoppingWithThePicture:) trims the clip with soundLengthUnderThePicture and sets no AudioLevel at all (grep setFadeOut in that path finds nothing), so the song ends at the last picture at full level. The music-bed-under-a-cut-walk (task music-longer-than-the-edit-stops-where-the-pictu) checks the length, not the ending. Use MusicTakeFit.fadeCurve (ease out expo, even in dB) and MusicPresetFit.fadeSeconds(bar:) for the length; how to tell music from speech is the open question (beats found by MusicBeats, or the file came from the music library).",
+  "acceptance": [
+    "A song dropped under a shorter cut (Add Sound, a drop on the timeline, Add Media at Playhead) and stopped by the last picture gets a fade out on its clip of two bars at its tempo when Photonz knows its beats, else about 3 s, drawn on the timeline and shown in Fades.",
+    "A sound that ends before the picture ends, or that is not music (a voice, a sound effect), gets no fade.",
+    "One undo takes the song and its fade away together; dragging the fade handle still changes it.",
+    "A walk at Next defaults drops a 3 minute song under a 90 s cut and reads the fade out on the clip."
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T07:24:18.203Z",
+      "note": "created (manual)"
+    }
+  ]
+}

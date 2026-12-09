@@ -1,0 +1,42 @@
+{
+  "feature": "Music that does not land its ending fades down",
+  "epic": "video-sizzle",
+  "summary": "When a piece of music's final hit cannot fall on the end of the edit, it no longer stops on a hit and rings out a held chord for 3 s: the music plays on and fades down over about two bars to silence at the end. Music whose hit does land keeps its ring.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Make Music needs the music model (Settings > Music); the ready made presets need nothing. Measured with Scripts/music-model/fade_study.py (ten real generations before and after, same seeds), the shipped presets rendered at 17, 23 and 37 s by MusicPresetFitStudyTests, and the walks one-take-cut-to-every-length-walk and music-presets-on-the-shelf-walk on the probe.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open a video, set the In and Out marks about 17 or 23 s apart, and choose Make Music with any genre that has a beat (Energetic, Dance, Trance)."
+    },
+    {
+      "do": "Play the last 6 seconds of the take it lays down: the beat carries on and falls away evenly to silence at the Out mark, with no final hit and no held chord."
+    },
+    {
+      "do": "Ask for a take at a length where the hit can land and listen: the final hit still rings out in its room, as before."
+    },
+    {
+      "do": "Move the Out mark so the edit is 20 s long, put a marker named Drop at 0:15, and pick the same take again in Make Music's take list: it is re-cut on its bars, and the clip fades out over its last 2.6 s (drawn on the timeline, Fades reads Out 2.6s).",
+      "shot": "2026-12-09-music-missed-endings-recut-20.png"
+    },
+    {
+      "do": "Watch the reel below: five cues, the last 10 s of each before (orange, a hit then a held chord) and after (blue, the music playing on into a fade).",
+      "shot": "2026-12-09-music-missed-endings-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Does a fade down sound like the right ending for a cue whose hit does not fall on the end, or would you still rather hear a hit there?",
+    "Is two bars (about 3.5 to 4 s at reel tempos) the right length for the fade, or does it start too early?",
+    "Cues that land still ring out. Do they still sound good, and do they now land often enough?",
+    "The 20 s cut with its moment at 0:15 fades over just 2.6 s so the moment plays at full for a bar first. Does that feel rushed?"
+  ],
+  "rough": [
+    "Reproduced, which paths stopped and rang before this change: (a) every planned Make Music take ended on a final hit on a bar line 1.9 to 4.5 s before the end and rang a held chord to it, whether or not that was a good fit. Your own takes of 2026-12-08 17:50 to 18:06 all hit about 3 s early then fell 30 dB. On ten fresh cues at lengths chosen to miss, nine held a chord and one stopped with the room ringing. (b) Re-cut takes and presets always ended on their recorded hit; a re-cut take's ring was cut by the edit's end with no fade on the clip at all (the fit's fade out was computed and never applied). Of 30 preset fits at 17, 23 and 37 s, 7 left 0.1 to 0.2 s more room than their ring. (c) A song the edit's end cuts short (dropped under a shorter cut, or trimmed by hand) stops dead with no fade and no ring: not a stop and ring out, so not changed here; filed as its own task (see the task log).",
+    "Rule: a final downbeat lands when it leaves the edit's end its beat plus 1.4 s up to its beat plus 2 s (the room's own ring), give or take a quarter beat. The plan now prefers a bar that lands over a phrase line that does not. Otherwise the music plays on as written and fades linearly in dB to -60 dB over two bars (2 to 5 s), never starting inside the bar after the big moment, with no hit, no freeze and no room.",
+    "Measured, ten cues across ten genres (fade_study.py, after): all ten fade. Fade length 2.8 to 4.1 s. Level against the music before it: at the start -1.8 to +4.3 dB (Electronic's own music swells 4 dB right there, before and after alike), half way -18 to -37 dB, end -50 to -80 dB. Biggest 100 ms rise inside any fade 0.37 dB. The beat keeps hitting in the fade (pulse 3.0 to 9.7 dB against 3.2 to 10.4 before it), where the old held rings fell to 0.4 to 2.3 dB.",
+    "The acceptance's 'no 100 ms window rising more than 1 dB in the last 5 s' does not hold for three of the ten: Drum and bass 1.22, Dark epic 1.11, Electronic 2.19. Each rise is in the music before the fade starts and is the same in the before take (1.30, 1.06, 1.93), so it is the music's own, not a hit added at the end. Inside the fades no rise passes 0.37 dB. Levels were read a beat at a time every 100 ms so the music's own kick does not count as a rise.",
+    "Cues that land keep today's ending: Energetic at 16.97 s holds its chord exactly as before (the audio matches within -59 dB, the stem splitter's run to run noise); Dance at 22.96 s now ends on the bar that lands (2.2 s of ring) instead of a phrase line 4.1 s out. The in-tune ending's tests all pass.",
+    "Presets: with the fit now preferring a placement whose recorded ring lands, 29 of the 30 fits at 17, 23 and 37 s land on their ring and Electronic at 17 s fades over 3.9 s. The presets' baked rings are still the old long trail (2 to 4.4 s); they change when the presets are made again (music-presets-that-build-a-library-of-scored-tra).",
+    "The Fades section's Curve row reads Linear for a re-cut's fade down, while the fade itself falls on ease out expo (the curve is on the fade's own point, since the clip's Fades curve is mirrored on the way out and no named curve mirrors to an even fall). Left in the task log.",
+    "Reel: queue/audits/2026-12-09-music-missed-endings-before-after.mp4 (each cue before then after, waveform with a playhead), plus a before and an after on the Reels page. It is drawn outside the app with ffmpeg: Photonz draws a waveform on a sound lane but cannot export a sound alone as a picture with its waveform, which is all this reel needed (left in the log, not filed)."
+  ]
+}

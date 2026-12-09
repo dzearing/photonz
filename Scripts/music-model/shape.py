@@ -208,22 +208,82 @@ def ring_least(bar: float) -> float:
     return bar / 4 + RING_LEAST
 
 
+# Whether a final hit lands (the user, 2026-12-08: "a better default for
+# music that doesn't quite end on the beat is to just fade down the music
+# rather than stop it and reverb out"): its downbeat leaves the edit's end
+# the least ring (`ring_least`) to its beat and LAND_RING, give or take a
+# quarter beat. LAND_RING is the room's own ring (ROOM_RT60): a hit that
+# leaves more is held up over 3 to 4.5 s of falling chord, heard as the
+# music stopping early and trailing off.
+LAND_RING = ROOM_RT60
+# The fade a cue that does not land ends on: the music plays on as written
+# and falls linearly in dB (an even fall to the ear) to FADE_FLOOR_DB at the
+# edit's end, over FADE_BARS bars held between FADE_LEAST and FADE_MOST s.
+FADE_BARS = 2
+FADE_LEAST = 2.0
+FADE_MOST = 5.0
+FADE_FLOOR_DB = -60.0
+
+
+def lands(seconds: float, at: float, beat: float) -> bool:
+    """Whether a final downbeat at `at` lands on an edit `seconds` long at
+    a beat of `beat` s: its ring fills the room to the end and no more."""
+    gap = seconds - at
+    q = beat / 4
+    return bool(ring_least(4 * beat) - q - 1e-6 <= gap <= beat + LAND_RING + q + 1e-6)
+
+
+def fade_seconds(beat: float, seconds: float | None = None, cue: float | None = None) -> float:
+    """How long a cue that does not land fades down: FADE_BARS bars,
+    between FADE_LEAST and FADE_MOST s, and starting no sooner than a bar
+    after the big moment at `cue` (on an edit `seconds` long), so the
+    moment is heard at full before the music falls away."""
+    length = min(FADE_MOST, max(FADE_LEAST, FADE_BARS * 4 * beat))
+    if seconds is not None and cue is not None:
+        length = min(length, max(FADE_LEAST, seconds - (cue + 4 * beat)))
+    return float(length)
+
+
+def fade_curve(t: np.ndarray, seconds: float, length: float) -> np.ndarray:
+    """The fade's level (dB) at times `t`: 0 until `length` s before the
+    edit's end, then falling in a straight line in dB to FADE_FLOOR_DB at
+    it."""
+    t0 = seconds - length
+    return np.where(t <= t0, 0.0, FADE_FLOOR_DB * np.clip((t - t0) / max(length, 1e-6), 0.0, 1.0))
+
+
+def fade_down(out: np.ndarray, beat: float, length: float | None = None) -> tuple[np.ndarray, float]:
+    """`out` (channels, samples) faded down to silence at its end over
+    `length` s (`fade_seconds` of `beat` when None): the music plays on as
+    written under the fade, its last sample silent. Answers the audio and
+    the fade's length."""
+    n = out.shape[1]
+    seconds = n / SR
+    length = min(fade_seconds(beat) if length is None else length, seconds / 2)
+    g = 10 ** (fade_curve(np.arange(n) / SR, seconds, length) / 20)
+    g[-1] = 0.0
+    return out * g[None, :], length
+
+
 def end_bar(bars: list[float], c: int, seconds: float, start: int | None = None) -> int | None:
     """The bar whose downbeat is the final hit: `ring_least` to RING_MOST
-    before the edit's end, on a phrase line counted from bar `c` (the cue)
-    when one falls there, else on a two bar line, else the latest bar;
-    never before bar `start` (by default the one after the cue). None when
-    no such bar leaves `ring_least`."""
+    before the edit's end, one that `lands` when one does, on a phrase line
+    counted from bar `c` (the cue) when one falls there, else on a two bar
+    line, else the latest bar; never before bar `start` (by default the one
+    after the cue). None when no such bar leaves `ring_least`."""
     first = c + 1 if start is None else max(0, start)
-    least = ring_least(bars[1] - bars[0]) if len(bars) > 1 else RING_LEAST
+    bar = bars[1] - bars[0] if len(bars) > 1 else 0.0
+    least = ring_least(bar) if bar else RING_LEAST
     fits = [e for e in range(first, len(bars)) if seconds - bars[e] >= least - 1e-6]
     if not fits:
         return None
     window = [e for e in fits if seconds - bars[e] <= RING_MOST + 1e-6]
-    for step in (PHRASE, 2, 1):
-        on = [e for e in window if (e - c) % step == 0]
-        if on:
-            return on[-1]
+    landing = [e for e in window if bar and lands(seconds, bars[e], bar / 4)]
+    for among in (landing, window):
+        for step in (PHRASE, 2, 1):
+            on = [e for e in among if (e - c) % step == 0]
+            if on:
+                return on[-1]
     return fits[-1]
 
 
@@ -753,7 +813,14 @@ def _finish(out: np.ndarray, sections: list[dict], beat: float, seed: int, end_i
         if s["kind"] in ("hit", "lift") and s["start"] > 0:
             _mix(out, impact(rng, beat) * level * 10 ** (IMPACT_DB / 20), int(round(s["start"] * SR)))
     end = next((s for s in sections if s["kind"] == "end"), None)
-    if end is not None and ring is not None:
+    if end is not None and not lands(out.shape[1] / SR, end["start"], beat):
+        # The hit would not land: no hit, no hold, no room; the music plays
+        # on and fades down to the edit's end.
+        cue = next((s["start"] for s in sections if s.get("cue")), None)
+        out, length = fade_down(out, beat, fade_seconds(beat, out.shape[1] / SR, cue))
+        end["ring"] = "fade"
+        end["fade"] = round(length, 3)
+    elif end is not None and ring is not None:
         specs, G, pm = ring
         end["ring"] = ending_kind(specs, G, pm, end["start"], beat, full=out)
         out = ring_out(out, specs, G, pm, end["start"], beat, level, rng, end_impact, kind=end["ring"])

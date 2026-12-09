@@ -89,20 +89,39 @@ public struct MusicTakeFit: Sendable, Equatable {
     public static func make(_ take: MusicTake, seconds: Double, cueAt: Double?,
                             fileSeconds: Double? = nil) -> MusicTakeFit? {
         guard let source = take.barSource(seconds: fileSeconds), seconds > 0 else { return nil }
+        // A take that already fades down has no final hit to land.
+        let ending: MusicEnding = take.endsInFade ? .fade : .whicheverLands
         let asked = source.cueBar == nil ? nil : cueAt
-        guard let asked else { return source.fit(seconds: seconds, cueAt: nil).map(MusicTakeFit.init) }
+        guard let asked else { return source.fit(seconds: seconds, cueAt: nil, ending: ending).map(MusicTakeFit.init) }
         // The fit lands the moment on the nearest bar line; asked a little
         // late, on time and a little early, it picks the bar line after, the
         // nearest and the one before. Each is moved to land exactly, and the
         // one that best fills the edit is kept: no silence first, the least
-        // silence last, the least of the final hit's ring cut.
+        // silence last, the least of the final hit's ring cut. Moving it moves
+        // the final hit too, so only the ones whose hit still lands
+        // (`MusicPreset.ringLands`) may end on it.
         let bar = source.barSeconds
-        let tries = [asked + 0.499 * bar, asked, asked - 0.499 * bar].compactMap { lean -> MusicTakeFit? in
-            source.fit(seconds: seconds, cueAt: lean).map {
+        let leans = [asked + 0.499 * bar, asked, asked - 0.499 * bar]
+        let byCost = { (a: MusicTakeFit, b: MusicTakeFit) in
+            a.cost(seconds: seconds, ringsTo: source.soundEnds) < b.cost(seconds: seconds, ringsTo: source.soundEnds)
+        }
+        let rung = ending == .fade ? [] : leans.compactMap { lean -> MusicTakeFit? in
+            source.fit(seconds: seconds, cueAt: lean, ending: .ring).map {
                 MusicTakeFit(fit: $0.landing(cueAt: asked, sourceSeconds: source.seconds))
             }
         }
-        return tries.min { $0.cost(seconds: seconds, ringsTo: source.soundEnds) < $1.cost(seconds: seconds, ringsTo: source.soundEnds) }
+        if let landed = rung.filter({ source.ringLands(room: seconds - $0.fit.endAt) }).min(by: byCost) {
+            return landed
+        }
+        // None lands: the music plays on to the edit's end and fades down.
+        // Laid a bar longer and cut at the end, so moving the moment either
+        // way never leaves the end empty or reaches the final hit.
+        let faded = leans.compactMap { lean -> MusicTakeFit? in
+            source.fit(seconds: seconds + bar, cueAt: lean, ending: .fade).map {
+                MusicTakeFit(fit: $0.landing(cueAt: asked, sourceSeconds: source.seconds).cut(at: seconds))
+            }
+        }
+        return faded.min(by: byCost) ?? rung.min(by: byCost)
     }
 
     /// How badly the fit fills an edit `seconds` long, in seconds: a silence
@@ -110,9 +129,18 @@ public struct MusicTakeFit: Sendable, Equatable {
     /// final hit's ring cut short half (a short fade covers it).
     func cost(seconds: Double, ringsTo: Double) -> Double {
         let heard = Double(delayMS + pieces.reduce(0) { $0 + $1.lengthMS }) / 1000
-        let ringCut = fit.pieces.last.map { max(0, ringsTo - $0.to) } ?? 0
+        let ringCut = fit.fadesDown ? 0 : fit.pieces.last.map { max(0, ringsTo - $0.to) } ?? 0
         return (delayMS > 0 ? 5 + Double(delayMS) / 1000 : 0) + max(0, seconds - heard) + 0.5 * ringCut
     }
+
+    /// How long the clip fades out at its end: the fade down of a fit whose
+    /// hit would not land, or the last of a ring cut short.
+    public var fadeOutMS: Int { Int((fit.fadeOut * 1000).rounded()) }
+
+    /// The curve a fade down falls on: ease out expo, within a dB or two of
+    /// a straight line in dB (-6 dB a tenth in, -31 half way), so it is heard
+    /// to fall evenly rather than hang and then drop.
+    public static let fadeCurve: EasingCurve = .easeOutExpo
 
     init(fit: MusicPresetFit) {
         self.fit = fit
@@ -186,7 +214,7 @@ extension MusicPresetFit {
                     at -= back
                 }
             }
-            if i == pieces.count - 1 {
+            if i == pieces.count - 1, !fadesDown {
                 // The ending fills the room to the edit's end, as far as the take rings.
                 to = min(sourceSeconds, from + (seconds - at))
             }
@@ -203,14 +231,15 @@ extension MusicPresetFit {
         let roomToEnd = seconds - (endAt + d)
         let beat = barSeconds / Double(max(1, beatsPerBar))
         let cutShort = moved.last.map { $0.at + $0.length < seconds - 1e-6 } ?? false
-        let fade = d > 0 && !cutShort ? max(fadeOut, max(0, min(beat, roomToEnd - beat))) : fadeOut
+        let fade = fadesDown ? fadeOut
+            : d > 0 && !cutShort ? max(fadeOut, max(0, min(beat, roomToEnd - beat))) : fadeOut
         return MusicPresetFit(
             seconds: seconds, pieces: moved,
             joins: zip(moved, moved.dropFirst()).compactMap { a, b in
                 abs(a.to - b.from) < 1e-3 ? nil : b.at
             },
-            joinFade: joinFade, cueAt: asked, endAt: endAt + d, fadeOut: fade,
+            joinFade: joinFade, cueAt: asked, endAt: fadesDown ? seconds : endAt + d, fadeOut: fade,
             firstDownbeat: firstDownbeat + d, barSeconds: barSeconds, beatsPerBar: beatsPerBar,
-            sections: sections.map { Moment(kind: $0.kind, at: max(0, $0.at + d)) })
+            sections: sections.map { Moment(kind: $0.kind, at: max(0, $0.at + d)) }, fadesDown: fadesDown)
     }
 }

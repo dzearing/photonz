@@ -509,7 +509,7 @@ def even_steps(y: np.ndarray, sections: list[dict] | None = None,
     # the asked drop of a take with no plan.
     hits = [s["start"] for s in full if s["start"] > 0] + ([peak] if peak else [])
     ends = [s for s in sections or [] if s["kind"] == "end"]
-    tail = min(seconds - 3.0, ends[0]["start"]) if ends else seconds - 3.0
+    tail = min(seconds - 3.0, ends[0]["start"], seconds - ends[0].get("fade", 0.0)) if ends else seconds - 3.0
     k = 20
     gain = np.zeros(int(math.ceil(n / (SR // 10))) + 1)
     # The gain moves over a second, slowly next to the weighting's response,

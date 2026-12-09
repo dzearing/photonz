@@ -863,7 +863,8 @@ def test_stems_ring_out_with_no_drums():
     far under what it was in the hit."""
     bpm = 120.0
     y, stems = made_up_parts(30.0, bpm)
-    sections = [{"kind": "lift", "start": 0.0, "end": 24.0}, {"kind": "end", "start": 24.0, "end": 30.0}]
+    # A final hit 2 s before the end, which lands (one 6 s before fades).
+    sections = [{"kind": "lift", "start": 0.0, "end": 28.0}, {"kind": "end", "start": 28.0, "end": 30.0}]
     out = shape.arrange(y, sections, bpm, seed=3, stems=stems, end_impact=False).astype(np.float64)
 
     def top_db(x, a, b):
@@ -872,11 +873,11 @@ def test_stems_ring_out_with_no_drums():
         f = np.fft.rfftfreq(len(seg), 1.0 / SR)
         return 10 * np.log10(P[f > 8000].sum() / len(seg) + 1e-20)
 
-    assert top_db(out, 20.0, 23.0) - top_db(out, 25.5, 27.0) > 30.0
+    assert top_db(out, 24.0, 27.0) - top_db(out, 28.7, 29.5) > 30.0
     # The chord rings on as loud as it does held from one stream (a held
     # spectrum spreads a tone, so both read well under the hit).
     masked = shape.arrange(y, sections, bpm, seed=3, end_impact=False).astype(np.float64)
-    assert _tone_db(out, 25.5, 27.0, 440) > _tone_db(masked, 25.5, 27.0, 440) - 1.0
+    assert _tone_db(out, 28.7, 29.5, 440) > _tone_db(masked, 28.7, 29.5, 440) - 1.0
 
 
 
@@ -1001,6 +1002,131 @@ def test_every_kind_of_ending_passes_the_ending_check():
             y, kind = _rung(out, specs, impact=impact)
             e = shape.ending(y)
             assert e["pass"], (kind, impact, e)
+
+# ---------------------------------------------------------------- landing or fading down
+
+def test_an_ending_lands_only_when_its_ring_fills_the_room():
+    # The final downbeat lands when it leaves the edit's end the least ring
+    # (its beat and RING_LEAST) to its beat and the room's ring (LAND_RING),
+    # give or take a quarter beat; 4 s of ring after it is a trail off.
+    beat = 0.5
+    for gap, want in ((1.9, True), (2.0, True), (2.6, True), (1.7, False), (2.7, False),
+                      (3.2, False), (4.5, False), (1.0, False)):
+        assert shape.lands(30.0, 30.0 - gap, beat) is want, (gap, want)
+
+
+def test_the_plan_ends_on_a_bar_that_lands_when_one_does():
+    # At 120 BPM with the cue at 20 s, the bars fall every 2 s: the edit's
+    # end at 30.2 s leaves the phrase line at 28 s 2.2 s to ring (it lands).
+    bars = [i * 2.0 for i in range(17)]
+    assert bars[shape.end_bar(bars, 10, 30.2)] == 28.0
+    # The edit's end at 31 s: the phrase line at 28 s leaves 3 s, the bar
+    # at 30 s only 1 s; none lands, so the phrase line is kept (and fades).
+    assert bars[shape.end_bar(bars, 10, 31.0)] == 28.0
+    # Off the 2 s grid by a second (bars at 1, 3, ...): 31.1 s leaves the
+    # bar at 29 s 2.1 s, which lands, over the phrase line at 27 s (4.1 s).
+    odd = [1.0 + i * 2.0 for i in range(17)]
+    e = shape.end_bar(odd, 9, 31.1)
+    assert odd[e] == 29.0 and shape.lands(31.1, odd[e], 0.5), odd[e]
+
+
+def _faded(seconds=20.0, bpm=120.0, end_at=None, stems=False):
+    """Steady made up music arranged to a lift and an ending whose final
+    downbeat is at `end_at`; answers the arranged take, its plan and the
+    music as written (no ending)."""
+    if stems:
+        y, parts = made_up_parts(seconds, bpm)
+    else:
+        y, parts = made_up(seconds, bpm), None
+    sections = [{"kind": "lift", "start": 0.0, "end": end_at}, {"kind": "end", "start": end_at, "end": seconds}]
+    out = shape.arrange(y, sections, bpm, seed=3, stems=parts)
+    return out, sections, y
+
+
+def _short_db(x, step=0.1, window=0.5):
+    """Loudness (dB, mono power) over `window` s (a beat, so every window
+    holds one kick and the music's own beat does not read as a rise) every
+    `step` s, at the end of each window."""
+    m = shape._mono(np.asarray(x, dtype=np.float64))
+    w, h = int(window * SR), int(step * SR)
+    ends = range(w, len(m) + 1, h)
+    return np.array([10 * np.log10(np.mean(m[e - w:e] ** 2) + 1e-20) for e in ends])
+
+
+def test_a_missed_ending_plays_on_and_fades_down():
+    # The final downbeat 3.5 s before the end at 120 BPM does not land: the
+    # music plays on as written and fades to silence over two bars (4 s),
+    # ending at the edit's end, with no impact, no freeze and no room.
+    for stems in (False, True):
+        out, sections, y = _faded(20.0, 120.0, 16.5, stems=stems)
+        end = sections[-1]
+        assert end["ring"] == "fade", end
+        assert abs(end["fade"] - 4.0) < 1e-6, end
+        t0 = 20.0 - 4.0
+        a = int(t0 * SR)
+        # Before the fade it is the arrangement's music, untouched by any
+        # ring (the stop's gate would have taken it out after 17.0 s).
+        held = shape.arrange(y if not stems else made_up_parts(20.0, 120.0)[0],
+                             [{"kind": "lift", "start": 0.0, "end": 20.0}], 120.0, seed=3,
+                             stems=None if not stems else made_up_parts(20.0, 120.0)[1])
+        assert np.allclose(out[:a], held[:a], atol=1e-4), stems
+        # Through the fade, the music's own sound times a curve linear in dB:
+        # the same music half way through, 30 dB down.
+        mid = slice(int(17.9 * SR), int(18.1 * SR))
+        drop = 10 * np.log10(np.mean(out[mid] ** 2) / np.mean(held[mid] ** 2))
+        assert abs(drop - shape.FADE_FLOOR_DB / 2) < 1.5, drop
+        assert np.max(np.abs(out[-1])) == 0.0
+        db = _short_db(out)
+        n0 = int((t0 - 0.5) / 0.1)
+        # No 100 ms step rises more than 1 dB anywhere in the fade.
+        rises = np.diff(db[n0 + 5:])
+        assert rises.max() <= 1.0, rises.max()
+
+
+def test_the_fade_is_equal_loudness_and_smooth():
+    # Linear in dB from 0 to FADE_FLOOR_DB, so it is heard to fall evenly:
+    # half way it is half way down in dB, and no 10 ms step is over 1 dB.
+    t = np.arange(0, 10.0, 0.001)
+    c = shape.fade_curve(t, 10.0, 4.0)
+    assert c[t < 6.0].max() == 0.0
+    half = c[np.argmin(np.abs(t - 8.0))]
+    assert abs(half - shape.FADE_FLOOR_DB / 2) < 0.5, half
+    assert c[-2] <= shape.FADE_FLOOR_DB + 0.5
+    steps = np.abs(np.diff(c[::10]))
+    assert steps.max() <= 1.0, steps.max()
+    # Sized to the tempo: two bars, between 2 and 5 s.
+    assert abs(shape.fade_seconds(0.5) - 4.0) < 1e-9
+    assert abs(shape.fade_seconds(60.0 / 172) - 8 * 60.0 / 172) < 1e-9
+    assert shape.fade_seconds(60.0 / 70) == 5.0
+    assert shape.fade_seconds(60.0 / 300) == 2.0
+    # Never starting inside the bar after the big moment: a moment 5 s from
+    # the end at 120 BPM leaves 3 s to fade, one 3 s from it the least, 2 s.
+    assert shape.fade_seconds(0.5, 20.0, 15.0) == 3.0
+    assert shape.fade_seconds(0.5, 20.0, 17.0) == 2.0
+    assert shape.fade_seconds(0.5, 30.0, 15.0) == 4.0
+
+
+def test_a_landed_ending_keeps_its_ring():
+    # The final downbeat 2.2 s before the end lands: the ring it had.
+    out, sections, _ = _faded(20.0, 120.0, 17.8)
+    assert sections[-1]["ring"] in ("stop", "play", "hold"), sections[-1]
+    assert "fade" not in sections[-1]
+    assert shape.ending(out)["pass"]
+
+
+def test_a_faded_take_reads_as_ending_on_the_edit_end():
+    # A fade is a real ending on the edit's end, so a planned take that
+    # fades is never told again or slowed to land its ending.
+    out, sections, _ = _faded(20.0, 120.0, 16.5)
+    assert shape.ending(out)["pass"], shape.ending(out)
+    m = compose.measure(out, 20.0, 120.0, None, 1, 23.0)
+    m = compose.by_plan(m, sections)
+    assert m["realEnding"] and m["endsWithinBeat"], m
+    master_out, _ = master.master(out, None, plan=sections)
+    db = _short_db(master_out)
+    # The master keeps the fall: the last second is far under the music.
+    assert db[-1] < np.median(db) - 30.0, (db[-1], np.median(db))
+
 
 if __name__ == "__main__":
     import time

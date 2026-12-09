@@ -24294,6 +24294,14 @@ Released v0.28.0 from main at f74118228 (59 app changes since v0.27.0: music ste
 - The craft score did not move (blind judge 2.15 to 2.63 against 3.5, inside the judges' spread): press, light, materials and depth are what `make_reel` lays from a still. Folded into the make_reel task; this task waits on it. Skill trimmed back under its 80 KB budget. Audit `queue/audits/2026-12-07-sizzle-reel-skill.json`, tables `queue/audits/2026-12-07-sizzle-eval-3/README.md`.
 - Three full test runs each failed one different render speed budget, each green alone (logged on the crisp-tile flake task).
 
+## 2026-12-09 — music that does not land its ending fades down
+
+- The user, 2026-12-08: fade down music that does not quite end on the beat rather than stop it and reverb out. Reproduced on their own takes (each hit about 3 s early then a 30 dB ring) and on ten fresh cues at lengths chosen to miss (nine held chords, one stop).
+- Generator (`Scripts/music-model/shape.py`): `lands` (the final downbeat leaves a beat plus 1.4 s to a beat plus the room's 2 s ring, give or take a quarter beat); `end_bar` prefers a bar that lands; otherwise `_finish` calls `fade_down` (linear in dB to -60 over two bars, 2 to 5 s, never inside the bar after the moment) and the plan's end says `"ring": "fade"`. `compose.by_plan` counts a fade as an ending on the edit's end; the master's step guard leaves the fade alone.
+- Re-cuts (`MusicPresetFit`, `MusicTakeFit`): `MusicPreset.ringLands`, `fit(..., ending:)` prefers a placement whose recorded ring lands, else bars to the end and `fadesDown`; `MusicPresetRender` fades evenly in dB; a re-cut take's fade now goes on its clip (ease out expo on the fade's point; before, the fit's fade was never applied). Agents get `fadeOutSeconds` in place of `finalHitSeconds`; skill updated.
+- Measured: `Scripts/music-model/fade_study.py` (10 cues, 10 genres: all fade, half way -18 to -37 dB, end -50 to -80, no rise over 0.37 dB inside a fade, the beat kept); presets 29 of 30 still land at 17/23/37 s; walk `one-take-cut-to-every-length-walk` re-cuts a real take to 20 and 45 s and both fade. Audit `queue/audits/2026-12-09-music-that-does-not-land-its-ending-on-the-beat.json`, reels before/after.
+- Filed: `a-song-the-edit-s-end-cuts-short-fades-down-inst` (a song cut short by the last picture still stops dead).
+
 ## 2026-12-08 — sound effects cut from the video's own music
 
 - Right-click the scrub bar or ruler (or Sequence menu) > Add Sound Effect > Tap, Whoosh, Riser or Hit: cut from the music under the moment, placed on a Sound Effects track as one undo step (Next, only once a video has music with beats heard). Tap and hit start on the moment, a whoosh peaks there, a riser ends there.

@@ -52,7 +52,8 @@ enum AgentMusicWork {
                 preset: preset.id, clip: clip.uuidString, track: track.flatMap { editor.document?.track(id: $0)?.name },
                 trackID: track?.uuidString, startSeconds: Double(editor.musicStartMS) / 1000,
                 seconds: fit.seconds, bpm: preset.bpm, peakSeconds: fit.cueAt.map(Self.round),
-                finalHitSeconds: Self.round(fit.endAt),
+                finalHitSeconds: fit.fadesDown ? nil : Self.round(fit.endAt),
+                fadeOutSeconds: fit.fadesDown ? Self.round(fit.fadeOut) : nil,
                 sections: fit.sections.map { PresetSection(kind: $0.kind, atSeconds: Self.round($0.at)) },
                 bars: fit.bars.map(Self.round), beats: fit.beats.map(Self.round),
                 joins: fit.joins.map(Self.round)))
@@ -128,7 +129,10 @@ enum AgentMusicWork {
     struct Recut: Encodable {
         let seconds: Double
         let peakSeconds: Double?
-        let finalHitSeconds: Double
+        /// Nil when the cut fades down instead (its hit would not land).
+        let finalHitSeconds: Double?
+        /// How long it fades down at the end, when it does.
+        let fadeOutSeconds: Double?
         let sections: [PresetSection]
         let joins: [Double]
         let pieces: Int
@@ -137,7 +141,8 @@ enum AgentMusicWork {
         init(_ fit: MusicTakeFit) {
             seconds = AgentMusicWork.round(fit.fit.seconds)
             peakSeconds = fit.cueAt.map(AgentMusicWork.round)
-            finalHitSeconds = AgentMusicWork.round(fit.fit.endAt)
+            finalHitSeconds = fit.fit.fadesDown ? nil : AgentMusicWork.round(fit.fit.endAt)
+            fadeOutSeconds = fit.fit.fadesDown ? AgentMusicWork.round(fit.fit.fadeOut) : nil
             sections = fit.fit.sections.map { PresetSection(kind: $0.kind, atSeconds: AgentMusicWork.round($0.at)) }
             joins = fit.joins.map(AgentMusicWork.round)
             pieces = fit.pieces.count
@@ -197,7 +202,10 @@ enum AgentMusicWork {
         let seconds: Double
         let bpm: Double?
         let peakSeconds: Double?
-        let finalHitSeconds: Double
+        /// Nil when the music fades down instead (its hit would not land).
+        let finalHitSeconds: Double?
+        /// How long it fades down at the end, when it does.
+        let fadeOutSeconds: Double?
         let sections: [PresetSection]
         let bars: [Double]
         let beats: [Double]

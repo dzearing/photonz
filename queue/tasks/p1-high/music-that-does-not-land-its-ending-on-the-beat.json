@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 3,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T02:04:11.150Z",
-  "updated": "2026-12-09T02:04:11.302Z",
+  "updated": "2026-12-09T07:24:46.898Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-08: \"I think a better default for music that doesn't quite end on the beat is to just fade down the music rather than stop it and reverb out\". Follows the shipped task music-endings-hold-their-chord-in-tune-instead-o (23f0e1a08, in v0.29.0), which picks STOP, PLAY or HOLD with a 2 s convolution room for every planned ending. THIS task wins wherever the music's hit does not land on the end; that task's endings stay for cues that land.\n\nWhere endings are made (read, not traced end to end):\n- Scripts/music-model/compose.py around 755 to 780: up to two retries told by how far the ending missed (endsWithinBeat), then compose.stretched (up to 2 percent slower). A take that still misses keeps its ring today; that is path (a).\n- Scripts/music-model/shape.py ring_out and _finish (around 700 to 760 before 23f0e1a08; moved since): the arranged ending section rings out from the final downbeat.\n- Sources/PhotonzCore/MusicTakeFit.swift and MusicPresetFit.swift: re-cuts a take or preset to another length on its bars and 'ends on its own final hit ringing out at the edit's end', with fadeOut only 'over the last seconds of the ring, at most a beat, only when the ring is longer than the room left for it' (MusicPresetFit.swift:44). Path (b).\n- Path (c), a clip trimmed or cut short by the edit's end on the timeline: not checked; find whether any fade is applied today.\n\nNOT confirmed which path the user heard. Do not guess: reproduce each and fix the ones that stop and ring. Presets bake their endings into m4a files (see music-presets-that-build-a-library-of-scored-tra); a preset fitted to a length that misses must fade too.\n\nTrap: do not fade a cue that lands; the user likes the reverb there (\"the reverb is usually nice\", same day).",
@@ -31,6 +31,43 @@
     {
       "t": "2026-12-09T02:04:11.301Z",
       "note": "seq 4100 -> 3"
+    },
+    {
+      "t": "2026-12-09T06:18:04.876Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T07:24:46.383Z",
+      "note": "Reproduced (a) on the user's own takes of 2026-12-08 17:50-18:06 (~/Library/Application Support/Photonz/Music/music-20261208-175*.wav, 32 s): each plays to ~3.2 s before the end then falls 30 dB linearly, a final hit and held ring. fade_study.py at lengths chosen to miss: 10/10 before = hold (9) or stop (1), gap 2.7 to 3.8 s. Retries/stretch never ran for planned takes (a ring to the end always read endsWithinBeat)."
+    },
+    {
+      "t": "2026-12-09T07:24:46.468Z",
+      "note": "Reproduced (b): presets rendered by MusicPresetFitStudyTests at 17/23/37 s all end on hit + recorded ring, 7/30 leave 0.1-0.2 s more room than the ring. Take re-cuts: MusicTakeFit computed fadeOut but laidOut never applied it to the clip (code read; the walk's clips had no fade before). (c): SoundClip.addSound trims at the last picture with no fade and no ring, a dead stop; not a stop and ring out, filed as a-song-the-edit-s-end-cuts-short-fades-down-inst (p2)."
+    },
+    {
+      "t": "2026-12-09T07:24:46.550Z",
+      "note": "Chose 'lands' = final downbeat leaves the edit's end between ring_least (beat + 1.4 s) and beat + ROOM_RT60 (2 s), plus or minus a quarter beat, over a single ring length because one exact value lands about 1 length in 8 and the room's own 2 s ring is what reads as a natural ending; more is the trail-off. Chose end_bar preferring a landing bar over a phrase line that misses, so a ring is kept wherever one can land."
+    },
+    {
+      "t": "2026-12-09T07:24:46.634Z",
+      "note": "Chose for re-cuts (Swift): lands when the room runs from where the source's recorded ring is 30 dB down (ringDb, else its whole length) to its end, plus or minus a quarter beat, and the fit prefers a landing placement; otherwise bars to the edit's end and a fade. Chose a fade that never starts inside the bar after the big moment (min 2 s) after the walk's 20 s cut faded 0.6 s after its moment at 0:15."
+    },
+    {
+      "t": "2026-12-09T07:24:46.729Z",
+      "note": "Measuring note: a 'movement' measure (frame to frame spectral change) could not tell a held ring from music (0.98 vs 1.0, the room's noise reads as motion); replaced by pulse (low end against its own beat median): held rings 0.4-2.3 dB after the hit, fades 3.0-9.7."
+    },
+    {
+      "t": "2026-12-09T07:24:46.812Z",
+      "note": "Left rough, not filed: the Fades Curve row reads Linear for a re-cut's fade down while the fade's own point carries ease out expo (the clip-wide Fades curve is mirrored on the way out; no named curve mirrors to an even fall). Left rough: reels of sound are drawn with ffmpeg outside the app (no export of a sound with its waveform); the in-tune ending task logged the same gap."
+    },
+    {
+      "t": "2026-12-09T07:24:46.897Z",
+      "note": "owns these walks: one-take-cut-to-every-length-walk, music-presets-on-the-shelf-walk"
     }
+  ],
+  "started": "2026-12-09T06:18:04.875Z",
+  "walks": [
+    "one-take-cut-to-every-length-walk",
+    "music-presets-on-the-shelf-walk"
   ]
 }

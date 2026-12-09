@@ -269,8 +269,8 @@ extension EditorState {
     }
 
     /// The take's cut and its stems' plan on the clip, inside the placing's
-    /// undo step: the fit's pieces where it was re-cut, and the drums out of
-    /// the open where the clip has stems.
+    /// undo step: the fit's pieces and fade out where it was re-cut, and the
+    /// drums out of the open where the clip has stems.
     private func laidOut(_ take: MusicTake, fit: MusicTakeFit?, on clip: UUID) {
         let drums = fit.map { $0.drums } ?? MusicTakeFit.drumsOut(of: take)
         guard fit != nil || drums != nil else { return }
@@ -280,6 +280,14 @@ extension EditorState {
                     layer.setClipPieces(ClipPieces(pieces: fit.pieces, sourceLengthMS: layer.time?.sourceLengthMS))
                 }
                 if let drums, layer.stem(.drums) != nil { layer.setStem(.drums, level: drums) }
+                // The fit's fade out on the clip: the fade down of a cut whose
+                // final hit would not land, or the last of a ring cut short.
+                if let fit, fit.fadeOutMS > 0, let length = layer.clipPieces?.totalLengthMS ?? layer.time?.lengthMS {
+                    var level = layer.soundLevel ?? AudioLevel()
+                    level.setFadeOut(fit.fadeOutMS, lengthMS: length,
+                                     curve: fit.fit.fadesDown ? MusicTakeFit.fadeCurve : nil)
+                    layer.soundLevel = level
+                }
             }
         }
     }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-29T19:55:03.459Z",
-  "updated": "2026-12-08T14:40:56.015Z",
+  "updated": "2026-12-09T07:24:46.983Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-29 on the probe (0.25.0, main 593757ad7) through Scripts/mcp-call.mjs: new_video 20 s (d12); make_music {prompt:'calm electronic pulse', seconds:20, takes:2}; set_sound {layer:<music clip>, volumeDB:-6, fadeInSeconds:2, fadeOutSeconds:3} -> read_document shows sound:{fadeInSeconds:2, fadeOutSeconds:3, level:[...], volumeDB:-6}; place_music {take:1} -> read_document shows the new clip 'Music, take 1' with NO sound key at all (layer id changes too). Reported independently by four of the five reel lab 2 builders (ads 2.1, 2.2, 2.4, 2.5), each of whom re-applied the level line after every swap. Found by reel-lab-batch-2-five-new-sample-reels-graded-ag.",
@@ -71,6 +71,10 @@
     {
       "t": "2026-12-08T14:40:56.014Z",
       "note": "seq 160 -> 140"
+    },
+    {
+      "t": "2026-12-09T07:24:46.982Z",
+      "note": "Note from music-that-does-not-land-its-ending-on-the-beat (2026-12-09): a take re-cut on its bars now gets a fade out on its clip (laidOut in EditorState+Music.swift: the fade down of a cut whose hit would not land, ease out expo on the fade's point). When this task carries the person's own fades onto the new take, the person's own fade should win."
     }
   ]
 }

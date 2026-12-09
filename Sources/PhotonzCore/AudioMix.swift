@@ -325,8 +325,9 @@ public struct AudioLevel: Hashable, Codable, Sendable {
     }
 
     /// Fade out over the last `ms` of a layer `lengthMS` long: the level the
-    /// shape had there, falling to silence at the end.
-    public mutating func setFadeOut(_ ms: Int, lengthMS: Int) {
+    /// shape had there, falling to silence at the end, on `curve` when given
+    /// (music fading down falls on ease out expo, evenly in dB).
+    public mutating func setFadeOut(_ ms: Int, lengthMS: Int, curve: EasingCurve? = nil) {
         let fadeIn = fadeInMS
         if fadeOutMS(lengthMS: lengthMS) > 0 { points.removeLast(2) }
         let length = min(max(0, ms), max(0, lengthMS - fadeIn))
@@ -334,7 +335,7 @@ public struct AudioLevel: Hashable, Codable, Sendable {
         let start = lengthMS - length
         let top = shape(atLayerMS: start)
         points = Self.tidied(points.filter { $0.atMS < start }
-            + [AudioLevelPoint(atMS: start, gain: top), AudioLevelPoint(atMS: lengthMS, gain: 0)])
+            + [AudioLevelPoint(atMS: start, gain: top, curve: curve), AudioLevelPoint(atMS: lengthMS, gain: 0)])
     }
 
     // MARK: - Saying it out loud

@@ -37,8 +37,11 @@ struct MusicPresetFitTests {
                            cueBar: nil, endBar: 13, joinFade: 1.5)
     }
 
-    /// Every promise a fit makes, checked on its own pieces.
-    static func holds(_ fit: MusicPresetFit, of preset: MusicPreset, seconds: Double,
+    /// Every promise a fit makes, checked on its own pieces. A fit ends on
+    /// its final hit only where the hit's ring lands on the edit's end
+    /// (`MusicPreset.ringLands`) unless it was asked for the ring
+    /// (`landed: false`); otherwise the music plays on and fades down.
+    static func holds(_ fit: MusicPresetFit, of preset: MusicPreset, seconds: Double, landed: Bool = true,
                       sourceLocation: SourceLocation = #_sourceLocation) {
         let bar = preset.barSeconds
         let beat = bar / Double(preset.beatsPerBar)
@@ -47,9 +50,39 @@ struct MusicPresetFitTests {
         for (a, b) in zip(fit.pieces, fit.pieces.dropFirst()) {
             #expect(abs(a.at + a.length - b.at) < 0.001, "gap at \(b.at)", sourceLocation: sourceLocation)
         }
-        // Nothing past the edit's end, and the sound ends within a beat of it.
+        // Nothing past the edit's end.
         let last = fit.pieces.last!
         #expect(last.at + last.length <= seconds + 0.001, sourceLocation: sourceLocation)
+        // Every join is on one of the output's bar lines.
+        for join in fit.joins {
+            let bars = (join - fit.firstDownbeat) / bar
+            #expect(abs(bars - bars.rounded()) < 0.001, "join at \(join) is off the bar", sourceLocation: sourceLocation)
+        }
+        // Each piece is whole bars of the source (the first may begin in its
+        // pickup, the last may be cut by the edit's end).
+        for piece in fit.pieces.dropFirst().dropLast() {
+            let bars = piece.length / bar
+            #expect(abs(bars - bars.rounded()) < 0.001, sourceLocation: sourceLocation)
+        }
+        if fit.fadesDown {
+            // The music plays to the edit's end and fades down over two bars
+            // (2 to 5 s), never reaching the source's final hit.
+            #expect(abs(last.at + last.length - seconds) < 0.001, sourceLocation: sourceLocation)
+            #expect(fit.pieces.allSatisfy { $0.to <= preset.bars[preset.endBar] + 0.001 },
+                    "a piece plays the final hit", sourceLocation: sourceLocation)
+            #expect(abs(fit.fadeOut - MusicPresetFit.fadeSeconds(bar: bar, seconds: seconds, cueAt: fit.cueAt)) < 0.001,
+                    sourceLocation: sourceLocation)
+            // The moment is heard at full for a bar before the fade begins
+            // (where there is room for the least fade at all).
+            if let cue = fit.cueAt, seconds - cue >= bar + 2 {
+                #expect(seconds - fit.fadeOut >= cue + bar - 0.001, sourceLocation: sourceLocation)
+            }
+            #expect(fit.endAt == seconds, sourceLocation: sourceLocation)
+            #expect(fit.sections.last?.kind == "fade", sourceLocation: sourceLocation)
+            #expect(abs((fit.sections.last?.at ?? 0) - (seconds - fit.fadeOut)) < 0.001, sourceLocation: sourceLocation)
+            return
+        }
+        // The sound ends within a beat of the edit's end.
         let soundEnds = last.at + min(last.length, preset.soundEnds - last.from)
         #expect(seconds - soundEnds <= beat + 0.001, "sound ends \(soundEnds) of \(seconds)",
                 sourceLocation: sourceLocation)
@@ -61,16 +94,62 @@ struct MusicPresetFitTests {
         #expect(fit.fadeOut <= beat + 0.001, sourceLocation: sourceLocation)
         #expect(fit.fadeOut <= max(0, seconds - fit.endAt - beat) + 0.001 || fit.fadeOut == 0,
                 sourceLocation: sourceLocation)
-        // Every join is on one of the output's bar lines.
-        for join in fit.joins {
-            let bars = (join - fit.firstDownbeat) / bar
-            #expect(abs(bars - bars.rounded()) < 0.001, "join at \(join) is off the bar", sourceLocation: sourceLocation)
+        // And it lands: its ring fills the room to the end.
+        if landed {
+            #expect(preset.ringLands(room: seconds - fit.endAt), "a ring of \(preset.ringSeconds) s in \(seconds - fit.endAt) s",
+                    sourceLocation: sourceLocation)
         }
-        // Each piece is whole bars of the source (the first may begin in its pickup).
-        for piece in fit.pieces.dropFirst().dropLast() {
-            let bars = piece.length / bar
-            #expect(abs(bars - bars.rounded()) < 0.001, sourceLocation: sourceLocation)
+    }
+
+    /// The user, 2026-12-08: "a better default for music that doesn't quite
+    /// end on the beat is to just fade down the music rather than stop it
+    /// and reverb out". Every length from 15 to 60 s: a ring where the final
+    /// hit's ring fills the room, a fade down everywhere else, and both happen.
+    @Test func aHitThatLandsRingsOutAndOneThatWouldNotFadesDown() throws {
+        let p = Self.epic()
+        var rung = 0, faded = 0
+        for tenth in stride(from: 150, through: 600, by: 7) {
+            let seconds = Double(tenth) / 10
+            let fit = try #require(p.fit(seconds: seconds, cueAt: nil), "at \(seconds)")
+            Self.holds(fit, of: p, seconds: seconds)
+            if fit.fadesDown { faded += 1 } else { rung += 1 }
         }
+        #expect(rung > 0 && faded > 0, "\(rung) rang, \(faded) faded")
+    }
+
+    @Test func theRingLandsFromWhereItIsQuietToItsEnd() {
+        // Epic's ring runs 2.5 s from its downbeat (57.45 to 59.95 s); a
+        // quarter beat at 110 is 0.136 s.
+        var p = Self.epic()
+        let ring = p.ringSeconds
+        #expect(abs(ring - (59.95 - p.bars[26])) < 1e-9)
+        #expect(p.ringLands(room: ring))
+        #expect(p.ringLands(room: ring + 0.13) && !p.ringLands(room: ring + 0.15))
+        #expect(p.ringLands(room: ring - 0.13) && !p.ringLands(room: ring - 0.15))
+        // Gone 30 dB down a second in: any room from there (less a quarter
+        // beat) holds what is heard of it.
+        p.ringDb = (0..<25).map { -3.0 * Double($0) }
+        #expect(p.ringLands(room: 1.0) && p.ringLands(room: 0.9) && !p.ringLands(room: 0.8))
+    }
+
+    @Test(arguments: [15.0, 20.0, 30.0, 45.0, 60.0])
+    func askedToFadeItFadesAtEveryLength(seconds: Double) throws {
+        let p = Self.epic()
+        let fit = try #require(p.fit(seconds: seconds, cueAt: nil, ending: .fade))
+        #expect(fit.fadesDown)
+        Self.holds(fit, of: p, seconds: seconds)
+        // Its moment still lands where it falls in the source, in proportion.
+        #expect(fit.cueAt != nil)
+    }
+
+    @Test func theFadeIsTwoBarsBetweenTwoAndFiveSeconds() {
+        #expect(abs(MusicPresetFit.fadeSeconds(bar: 2.0) - 4.0) < 1e-9)
+        #expect(MusicPresetFit.fadeSeconds(bar: 0.5) == 2.0)
+        #expect(MusicPresetFit.fadeSeconds(bar: 4.0) == 5.0)
+        // A moment 5 s from the end with 2 s bars leaves 3 s; 3 s from it, 2.
+        #expect(MusicPresetFit.fadeSeconds(bar: 2.0, seconds: 20, cueAt: 15) == 3.0)
+        #expect(MusicPresetFit.fadeSeconds(bar: 2.0, seconds: 20, cueAt: 17) == 2.0)
+        #expect(MusicPresetFit.fadeSeconds(bar: 2.0, seconds: 6, cueAt: nil) == 3.0)
     }
 
     @Test func atItsOwnLengthAndCueItPlaysStraightThrough() throws {
@@ -119,7 +198,7 @@ struct MusicPresetFitTests {
         let kinds = fit.sections.map(\.kind)
         #expect(kinds.first == "open")
         #expect(kinds.contains("rebuild") || kinds.contains("build"))
-        #expect(kinds.last == "end")
+        #expect(kinds.last == (fit.fadesDown ? "fade" : "end"))
         #expect(kinds.contains("lift"))
     }
 
@@ -157,8 +236,8 @@ struct MusicPresetFitTests {
         // a cut, when the fit must make one, falls where it is 20 dB down.
         var p = Self.epic()
         p.ringDb = (0..<25).map { $0 < 20 ? -0.5 * Double($0) : -60 }
-        let fit = try #require(p.fit(seconds: seconds, cueAt: nil))
-        Self.holds(fit, of: p, seconds: seconds)
+        let fit = try #require(p.fit(seconds: seconds, cueAt: nil, ending: .ring))
+        Self.holds(fit, of: p, seconds: seconds, landed: false)
         let room = seconds - fit.endAt
         let at = min(p.ringDb!.count - 1, Int((room * 10).rounded(.down)))
         if room < p.soundEnds - p.bars[p.endBar] - 0.01 {
@@ -198,8 +277,8 @@ struct MusicPresetFitTests {
                             sections: [.init(kind: "open", startBar: 0, endBar: 5), .init(kind: "build", startBar: 5, endBar: 9),
                                        .init(kind: "lift", startBar: 9, endBar: 12), .init(kind: "end", startBar: 12, endBar: 14)],
                             cueBar: 9, endBar: 12, joinFade: 0.012)
-        let fit = try #require(p.fit(seconds: seconds, cueAt: nil))
-        Self.holds(fit, of: p, seconds: seconds)
+        let fit = try #require(p.fit(seconds: seconds, cueAt: nil, ending: .ring))
+        Self.holds(fit, of: p, seconds: seconds, landed: false)
         let last = try #require(fit.pieces.last)
         let soundEnds = last.at + min(last.length, p.soundEnds - last.from)
         #expect(seconds - soundEnds >= MusicPreset.quietAfterRing - 0.001 || fit.fadeOut > 0,

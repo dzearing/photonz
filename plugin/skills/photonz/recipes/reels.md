@@ -482,10 +482,9 @@ a recording floats out with `lift_out`, the app sits in a device with
    counts back by fours). Four bars per feature (8 s at 120 bpm) reads well;
    three felt rushed.
    **The ending is the music's last word.** Once the person likes a take,
-   never swap it to fix the ending; ask first. End it on the take's own big
-   hit on the song's root chord, the bar before it leading in, cut at the hit's
-   exact note so nothing of the next bar plays, then let a full-range stereo
-   reverb of that hit alone ring out a few seconds under the last card.
+   never swap it to fix the ending; ask first. Its final hit rings out where
+   it lands on the end; where not, it fades down over two bars (answered as
+   `fadeOutSeconds`). Never hand-build a stop and reverb instead.
 5. **Choreograph in beats.** Every move starts and lands on a beat or half beat:
    the headline in on the first beat of its bar, the click on a beat, scene to
    scene swinging through depth across the last beat. Titles first (the name,
