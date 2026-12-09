@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 9.5,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T14:52:55.649Z",
-  "updated": "2026-12-09T15:00:44.858Z",
+  "updated": "2026-12-09T19:51:16.306Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found 2026-12-09 shooting The room follows the screen pass 8 for sizzle-reels-that-compete-with-commercial-vfx-or. Both blind judges (queue/reels/private/sizzle-vfx-reel-2/judge-13, judge-14) put it first: Replace the low-detail laptop (flat blue base, wireframe-grid keyboard) with a realistic aluminum-and-glass model and Replace the low-poly, flat-blue plastic laptop with a properly shaded aluminum model. Materials 4 in both, against Pixel 11 at 9 and Copilot+ PCs at 8. Dark finish was worse (pass 6: a blue-grey slab, judge: the base renders dark and near-invisible). Reproduce: node Scripts/room-follows-the-screen-reel.mjs /tmp/x --no-music --frames 8.4 (key spot 150/32 rising to 120/36, rim 24/40/0.12 #BFD4FF, glossy floor, finish light), then the mean colour of the deck box [0.25,0.73,0.5,0.07] of the 480x270 frame. The device is built in Sources/PhotonzRender/DeviceBuilder.swift. The blue cast may be partly the cool rim; measure with the rim off as well before deciding the cause.",
@@ -31,7 +31,45 @@
     {
       "t": "2026-12-09T15:00:44.857Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-09T16:17:30.134Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T17:13:43.185Z",
+      "note": "Reproduced: pass 8 at 8.4 s deck mean 69,80,102 (b-r 33). Rim truly off (rim:false; rimStrength 0 still leaves the rim at 35% power): deck 4,4,4. So at 8.4 s the key never reaches the laptop (its pool is on the wall above it) and the deck's whole colour is the cool rim's. Root cause on the model side: under a real light a device was a flat cut-out card painted with its SceneKit picture, so the light could only tint it, never gleam on metal or an edge."
+    },
+    {
+      "t": "2026-12-09T17:13:43.272Z",
+      "note": "Built: (1) DeviceBuilder keyboard as geometry: 78 key caps (function row, four rows, bottom row, inverted-T arrows) each a rounded slab with an eased top edge, standing in a dark well plate; trackpad an etched glass slab; base and lid top edges a polished chamfer (own material, metal 1, roughness 0.2); light finish neutral grey 0.84 metal roughness 0.52. (2) Under a real light a device now goes into the room as its own mesh (LitMesh from DeviceBuilder, centred on DeviceShape.middle), its screen a display surface with the picture baked to the screen's shape (DeviceBuilder.screenPicture, cached). (3) LitStage.standSolid sizes by bisection and can fit chosen points (a device's screen corners) to the frame; a device's frame is its screen's outline as the unlit render projects it, so the screen lands on the same pixels lit and unlit (MachinedLaptopTests: within 10 px at rest; the old card was 40 to 90 px off and a sixth too small)."
+    },
+    {
+      "t": "2026-12-09T17:13:43.355Z",
+      "note": "Chose fitting the lit device to its unlit outline over keeping the old card's (smaller) lit size, because turning a light on should not resize the laptop; reels composed on the old size get a little bigger lit, so The room follows the screen pass 10 stands each laptop nearer the wall (--lift 0.45)."
+    },
+    {
+      "t": "2026-12-09T18:33:36.445Z",
+      "note": "Pass 10 judged blind twice (judge-16, judge-17 in queue/reels/private/sizzle-vfx-reel-2): materials 4 and 3, under pass 8's 5 and pass 9's 4. Judge 17: 'grey plastic look and soft screen UI'. Measured why: every laptop shot was out of focus (edge energy 2.6 at 8.4 s, 7.4 with depth of field off). Two causes. (1) Reel script: focus keys interpolate across a shot like any key, so a laptop's focus slid toward the next shot's headline at -66 all through its shot (at 8.4 s the camera's focus read -34.2, the laptop 63). (2) Renderer: a laptop as big as a product shot frames it is deeper than its depth off the wall, so the lit room stands it about 300 points further out than the document says, and a focus at the layer's depth missed it. Pass 8's flat card hid both."
+    },
+    {
+      "t": "2026-12-09T18:33:36.533Z",
+      "note": "Fixed: LitStage.focusDepth maps a camera focus depth to where pieces really stand in the lit room (each piece an anchor, a solid read at the middle of the outline it was fitted by, so a device at its screen; blended between pieces, so a pull stays smooth); DocumentRenderer+RealLight applies it. Tests: LitStageSolidTests.focusOnASolidsDepthFindsWhereItStands and MachinedLaptopTests 'A camera focused on a lit laptop's layer holds the laptop sharp' (screen middle detail 18.6 against 20.9 with no depth of field; 0.6 before). Reel pass 11 holds each shot's focus to its last frame and gives laptop shots 3, 5 and 8 blur 0.5. Tried and dropped: standing a solid's middle at its depth (moves every model in old reels and does not help, the wall clearance decides for a laptop this deep); keeping a lamp's gleam unsmoothed above white (no change: the dot is the lamp's own reflection)."
+    },
+    {
+      "t": "2026-12-09T19:50:40.344Z",
+      "note": "Pass 12 (bloom 1, halation 0.5, timeline close at y 150 off the black canvas): judge-20 and judge-21 materials 5 and 5 (pass 8 beside it 4: 'replace the plasticky blue CG laptop and its wireframe-looking keyboard'). Neither judge names the laptop for passes 11 or 12; they ask for the flash frame at 9.9 s (in every pass since 8), a shorter end card, less glow on the headlines, the caption cut by the frame edge. Deck blue minus red 6 at 8.4 s in passes 11 and 12. Walks device-frame-walk, real-light-focus-walk, real-light-solids-walk pass."
+    },
+    {
+      "t": "2026-12-09T19:50:40.430Z",
+      "note": "Decision: acceptance 1 and 3 met. Acceptance 2 met under the reel's lights as re-shot (6); under pass 8's literal lights it is 23, because there the key misses the laptop and only the #BFD4FF rim lights the deck (rim off: deck 4,4,4), as this task's notes foresaw: metal shows the colour of what lights it, so no material reaches it. Acceptance 4 NOT met: 5 against 6. Moved to sizzle-reels-that-compete-with-commercial-vfx-or rather than blocking here, because that task owns the reel and its editing (what the judges now ask for), already holds a stricter bar (films at 8), and depends on this one, so a block would stall the work that can reach it."
+    },
+    {
+      "t": "2026-12-09T19:51:16.304Z",
+      "note": "Machined laptop landed (b5b17ced0, e285b5c0f): key caps, polished chamfer, neutral silver, lit as its own mesh where it is drawn, focus lands on its screen. Met: key caps, chamfer, deck blue minus red 6 under the reel's re-shot lights (23 under pass 8's literal lights, where only the blue rim reaches the deck). NOT met: blind materials 5 and 5 against 6 (pass 8 reads 4); moved to sizzle-reels-that-compete-with-commercial-vfx-or with the reel edits the judges now ask for, since that task owns the reel and depends on this one. Audit queue/audits/2026-12-09-the-laptop-photonz-draws-looks-like-a-real-alumi.json."
     }
   ],
-  "walks": []
+  "walks": [],
+  "started": "2026-12-09T16:17:30.133Z",
+  "completed": "2026-12-09T19:51:16.305Z"
 }

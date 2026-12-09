@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T16:08:29.408Z",
+  "updated": "2026-12-09T19:50:40.518Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -267,6 +267,14 @@
     {
       "t": "2026-12-09T16:08:29.407Z",
       "note": "From a-real-light-can-be-soft-like-a-studio-soft-box (2026-12-09): the rim now has rimSoftness; pass 9 put it back at 72 deg / 0.25 / softness 1. The clipped dot on the screen is gone (13 s: 2,450 px -> 31), but blind judge-15 (queue/reels/private/sizzle-vfx-reel-2/judge-15) scored pass 9 4 overall like pass 8, lighting 5 vs 6, polish 3 vs 4, fix: 'remove the big out-of-focus blobs drifting over the screens; they hide the UI'. The soft box facing the screen fills it with its reflection; rimStrength barely dims it (0 is still 0.35 power). Next pass: aim the soft rim (rimAngle/rimAltitude) so its gleam grazes the screen edge, judged on video_frame at 11-16 s."
+    },
+    {
+      "t": "2026-12-09T16:48:15.630Z",
+      "note": "USER NOTE on Reel \"The room follows the screen (Photonz), pass 4: nine shots cut on the bar, the editor playing on the laptop\": Feels like every frame is blurry and fake"
+    },
+    {
+      "t": "2026-12-09T19:50:40.517Z",
+      "note": "From the-laptop-photonz-draws-looks-like-a-real-alumi (2026-12-09): the laptop is machined aluminium under a real light (key caps, polished chamfer, neutral silver, lit as its own mesh, focus lands on its screen). Reel 2 passes 11 and 12 (queue/reels, commit b5b17ced0 and the one after): materials 5 and 5 (pass 8 4), overall 4 to 5; judges no longer name the laptop. Its bar of materials 6 moves here with what the judges ask for next: the one-frame flash at 9.9 s (shot 3 to 4, there since pass 8), the 6 s static wordmark end card, glow behind the headlines (pass 12 already halved bloom), the in-app 'Real light.' caption cut by the frame edge in shot 8. Judges in queue/reels/private/sizzle-vfx-reel-2/judge-16 to judge-21."
     }
   ],
   "started": "2026-12-09T13:37:47.914Z",

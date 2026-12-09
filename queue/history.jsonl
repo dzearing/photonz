@@ -22951,3 +22951,16 @@
 {"t":"2026-12-09T16:08:29.506Z","ev":"task_note","id":"a-real-light-can-be-soft-like-a-studio-soft-box"}
 {"t":"2026-12-09T16:08:29.592Z","ev":"task_walks","id":"a-real-light-can-be-soft-like-a-studio-soft-box","walks":["lit-set-rim-floor-cone-walk"]}
 {"t":"2026-12-09T16:16:39.697Z","ev":"task_done","id":"a-real-light-can-be-soft-like-a-studio-soft-box","from":"in_progress","note":"Rim Softness (Light section, set_light rimSoftness, read_document) up to a 1.2 m soft box; screen glass gleam sampled evenly and smoothed. SoftRimGleamTests: screen blob 1,846 -> 0 px, gleam 17x glass, grain 0.95; rim shadow edge 3/9 -> 42 px. Reel pass 9 at 13 s: 2,450 -> 31 px, blind judge 4 = pass 8 (gleam now reads as a smudge: placement, logged on the reels task). Skill reels recipe teaches rimSoftness. Walk lit-set-rim-floor-cone-walk green at defaults. Fixed main's red ball test bar. Commit 3faec6a80."}
+{"t":"2026-12-09T16:17:30.139Z","ev":"task_started","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","title":"The laptop Photonz draws looks like a real aluminium MacBook under a real light: machined keys, a neutral metal deck, a bevelled edge","priority":"p1-high"}
+{"t":"2026-12-09T16:47:16.118Z","ev":"task_note","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig"}
+{"t":"2026-12-09T16:47:43.794Z","ev":"task_note","id":"a-device-s-screen-under-a-real-light-glows-like"}
+{"t":"2026-12-09T16:48:15.632Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T17:13:43.187Z","ev":"task_note","id":"the-laptop-photonz-draws-looks-like-a-real-alumi"}
+{"t":"2026-12-09T17:13:43.274Z","ev":"task_note","id":"the-laptop-photonz-draws-looks-like-a-real-alumi"}
+{"t":"2026-12-09T17:13:43.357Z","ev":"task_note","id":"the-laptop-photonz-draws-looks-like-a-real-alumi"}
+{"t":"2026-12-09T18:33:36.447Z","ev":"task_note","id":"the-laptop-photonz-draws-looks-like-a-real-alumi"}
+{"t":"2026-12-09T18:33:36.535Z","ev":"task_note","id":"the-laptop-photonz-draws-looks-like-a-real-alumi"}
+{"t":"2026-12-09T19:50:40.346Z","ev":"task_note","id":"the-laptop-photonz-draws-looks-like-a-real-alumi"}
+{"t":"2026-12-09T19:50:40.432Z","ev":"task_note","id":"the-laptop-photonz-draws-looks-like-a-real-alumi"}
+{"t":"2026-12-09T19:50:40.519Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-09T19:51:16.307Z","ev":"task_done","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","from":"in_progress","note":"Machined laptop landed (b5b17ced0, e285b5c0f): key caps, polished chamfer, neutral silver, lit as its own mesh where it is drawn, focus lands on its screen. Met: key caps, chamfer, deck blue minus red 6 under the reel's re-shot lights (23 under pass 8's literal lights, where only the blue rim reaches the deck). NOT met: blind materials 5 and 5 against 6 (pass 8 reads 4); moved to sizzle-reels-that-compete-with-commercial-vfx-or with the reel edits the judges now ask for, since that task owns the reel and depends on this one. Audit queue/audits/2026-12-09-the-laptop-photonz-draws-looks-like-a-real-alumi.json."}

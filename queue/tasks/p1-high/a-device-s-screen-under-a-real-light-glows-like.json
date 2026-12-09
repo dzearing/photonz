@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-09T07:46:33.431Z",
-  "updated": "2026-12-09T11:13:07.755Z",
+  "updated": "2026-12-09T16:47:43.793Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the commercial-VFX reels, reel 2 (The room follows the screen, Scripts/room-follows-the-screen-reel.mjs, task sizzle-reels-that-compete-with-commercial-vfx-or). Blind judge pass 1: 'stop the one spotlight from washing out the UI'. Reproduction (probe running): node Scripts/device-screen-under-real-light.mjs /tmp/dsurl printed\n  global       screen darkest 5% / middle / brightest 5%: 22 56 149\n  spot         screen darkest 5% / middle / brightest 5%: 115 172 228\n  spot-haze    screen darkest 5% / middle / brightest 5%: 107 163 224\n  spot-behind  screen darkest 5% / middle / brightest 5%: 210 239 250\nA grazing spot (altitude 12) reads 12 38 114, which is the reel's workaround. Cause: LitMesh.surface(from:) turns an emission picture into color (1,1,1) + picture + emission 1 (and LitMesh.dressed does the same for model screens), and the path tracer (LightTransportShaders, the mesh hit: m.base *= picture; glow adds base*glow, then wDiff uses the same base) lights it diffusely as well as letting it glow. DeviceBuilder.screenSurface means diffuse black + emission picture + reflective sheen. Likely fix: a glowing triangle keeps its picture for the glow and has no diffuse lobe (base 0 for the bounce, coat/specular kept for the sheen). Renderer change on the composite path: needs a perf note. Tests first (PhotonzRender).",
@@ -67,6 +67,10 @@
     {
       "t": "2026-12-09T11:13:07.753Z",
       "note": "Under a real light a device's screen (and its black glass) now shines at its own colours and only gleams: screen mask drawn beside each device piece, tracer treats it as black under a clear coat and adds its glow at its own tones once per pixel; model screens via LitMesh display surfaces. In the app: spot darkest 22 (unlit 22, was 115), behind 23 (was 210), brightest 149-155 (unlit 149); a keyed sweep shows the gleam crossing the glass (reel + sheet in queue/audits). LitScreenTests + DeviceScreenUnderRealLightTests, full suite green, device-frame-walk ok. Commit 09db34b0e."
+    },
+    {
+      "t": "2026-12-09T16:47:43.792Z",
+      "note": "USER NOTE on Reel \"A laptop's screen under a moving spot keeps its blacks\": Spotlight is cute but useless without omni normal environmental light as well"
     }
   ],
   "started": "2026-12-09T10:24:10.122Z",

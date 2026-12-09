@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-09T03:06:26.610Z",
-  "updated": "2026-12-09T13:20:10.997Z",
+  "updated": "2026-12-09T16:47:16.117Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From the first commercial-VFX reel, Measured in light (task sizzle-reels-that-compete-with-commercial-vfx-or, Scripts/measured-in-light-reel.mjs). Blind judge pass 1: lighting 6, materials 4 against films at 8-9 lighting and 8-9 materials. The treatment queue/reels/treatments/photonz-measured-in-light.md wanted a 5 degree blade, a black glass floor that reflects the marks, and a soft top light fading up for the reveal; none is reachable: SceneLight is one light (LitStage.scene builds lights from document.light alone), LitStage has a wall box and no floor solid, and set_light has no cone argument. The renderer itself already traces a glossy floor (real-light bar (f), 25-300x a matte one) and several lights in LightTransport test scenes (LitScene.lights is an array), so this is mostly the document model, the panel and the tool. Lamplighter (Ghoztty) needs the same: a moving lantern plus a cold moon light and a wet floor.",
@@ -59,6 +59,10 @@
     {
       "t": "2026-12-09T13:20:10.995Z",
       "note": "A real light's set gets Cone (Spot), Rim Light (second light, two shadows per piece) and Floor (Off/Matte/Satin/Glossy/Mirror, mirrors the pieces, holds still through a video) in the Light section, set_light and read_document, and the skill's reels recipe. Measured on rendered frames: each shadow takes >60% of its own lamp's light; glossy floor 11.2x matte under the card (bar 3x); pool 0.24 as wide at 10 deg as 40 (bar 1/3). Walk lit-set-rim-floor-cone-walk green at Next defaults with 6 real pictures. Measured in light pass 3 re-shot with rim + mirror floor: blind judge lighting/materials 6/5 twice vs pass 2's 6/4 and 5/4. Commits 9478b7c22, f24cd18ee; audit queue/audits/2026-12-09-a-lit-set-in-a-document-gets-a-key-and-a-rim-lig.json."
+    },
+    {
+      "t": "2026-12-09T16:47:16.116Z",
+      "note": "USER NOTE on Reel \"Measured in light (Photonz), pass 3: a rim light and a mirror floor\": The reflections at the end JANK out,aren’t positioned correctly, look fake, don’t have any sort of realistic reflection side effects like skewing and blur /. Refraction of the surface texture, etc. looks fake"
     }
   ],
   "walks": [
