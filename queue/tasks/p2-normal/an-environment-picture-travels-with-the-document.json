@@ -2,14 +2,14 @@
   "id": "an-environment-picture-travels-with-the-document",
   "title": "An environment picture travels with the document",
   "goal": "When someone lights a set with their own HDR or EXR picture of a place, the picture stays with the document, so moving or deleting the original file, or opening the document on another Mac, keeps the same light instead of quietly falling back to a plain room.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 4110,
+  "seq": 550,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T07:16:08.189Z",
-  "updated": "2026-12-10T07:16:08.192Z",
+  "updated": "2026-12-10T13:32:02.231Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From ambient-light-that-feels-natural-a-studio-or-sky (2026-12-09). Today SceneLight.environment (LitEnvironment.kind .picture) stores picturePath, an absolute path; LightTransport.environment(_:) loads it with ImageIO (EnvironmentMap(picture:env:)) and returns nil when it will not open, so the scene renders with the plain ambient. ImageStore holds 8-bit pictures; a float store or a copy in the document package is needed. Reproduce: aPersonsOwnEXRLightsTheScene in LightEnvironmentRenderTests renders a missing path as the plain room (luma < 0.02 under no other light).",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-10T07:16:08.191Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-10T13:31:24.606Z",
+      "note": "Triage 2026-12-10: tagged epic video-sizzle. Clears the bar: a moved HDR silently drops the scene to a plain room."
+    },
+    {
+      "t": "2026-12-10T13:32:02.230Z",
+      "note": "seq 4110 -> 550"
     }
   ]
 }

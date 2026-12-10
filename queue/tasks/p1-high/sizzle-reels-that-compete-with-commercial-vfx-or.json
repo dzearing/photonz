@@ -4,12 +4,12 @@
   "goal": "Make a set of sizzle reels that use everything Photonz now has in 3D (real light, spot and omni lights, dusty beams, shadows that move, gleaming bevels, reflections, 3D models, extruded type, the camera and its moves) and that stand next to high-end commercial product films and hold up. Each reel starts from its own original idea for its product, not from the layout, beats or look of an earlier Photonz reel or a reference ad.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 10,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-10T11:27:43.940Z",
+  "updated": "2026-12-10T13:32:00.796Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -319,6 +319,10 @@
     {
       "t": "2026-12-10T11:27:43.939Z",
       "note": "2026-12-10, from things-to-light-beyond-a-laptop-pedestals-sphere: a reel's set can now hold real objects made from numbers. add_solid (agents) and Layer > New 3D Shape (people) make a sphere, rounded box, cylinder, cone, torus, pedestal, arch, a turned cup or vase from a profile, cloth draped over a block, drum or ball, and a pleated curtain, each a model layer in a natural material that rests on what is under it. set_light floorSweep curves the floor into the wall (a seamless cyc) and floorMaterial makes it wood or stone. Skill: recipes/product-shots.md. A product beat can stand the app on a glass plinth in front of velvet instead of a laptop."
+    },
+    {
+      "t": "2026-12-10T13:32:00.795Z",
+      "note": "seq 10 -> 20"
     }
   ],
   "started": "2026-12-09T20:03:43.211Z",

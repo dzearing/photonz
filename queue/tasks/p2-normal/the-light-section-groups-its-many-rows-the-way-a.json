@@ -1,0 +1,33 @@
+{
+  "id": "the-light-section-groups-its-many-rows-the-way-a",
+  "title": "The Light section groups its many rows the way a lighting panel does, drawn in the scene controls mock first",
+  "goal": "Real light has grown a rim light, a floor with its sweep and material, light from all round (the environment) and more, and each arrived as more rows on one long Light section that no mock covers. A person setting up a product shot should find the main light, the rim, the surroundings and the floor as four plain groups, with only the main light open at first.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 530,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T13:31:49.146Z",
+  "updated": "2026-12-10T13:32:02.140Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Filed by the 2026-12-10 digest design review. Two days running a design review found this: the 2026-12-09 digest logged it as rough on a-rim-light-and-a-floor-can-be-keyed-so-a-top-li, and on 2026-12-09 and 2026-12-10 the audits of the soft rim light, ambient environment, real camera lens and 3D shapes tasks each say 'No mock covers' their new rows. Sources/Photonz/LightInspector.swift now names about 25 rows (Kind, Angle, Altitude, Colour, Cone, Bulb, Shadow, Haze, Dust, Shafts, Rays, Bounce, Rim Light with Strength, Angle, Altitude, Colour and Softness, Floor with Colour, Material and Sweep, Environment with Strength and Turn); docs/design/mocks/pages/scene-controls.html draws Kind, Angle, Altitude, Haze, Dust, Colour and the shafts. The Floor Material truncation is from the audit of things-to-light-beyond-a-laptop-pedestals-sphere.",
+  "acceptance": [
+    "The scene controls mock (Design mocks > Video > Scene controls) draws the whole Light section as it should be, every row real light has today included (Rim Light and its four numbers, Floor with Colour, Material and Sweep, Environment with Strength and Turn, Cone, Bounce), in named groups. It adds to the mock and changes nothing it already draws",
+    "The app's Light section matches that mock at Next defaults: the same groups in the same order, the main light open and the others folded until used, each fold remembered",
+    "Floor Material's menu shows Varnished Wood and every other name in full at the panel's default width",
+    "With real light on and every group open, nothing in the section is cut off or overlaps at the default window size, shown in a walk's snapshot",
+    "A walk at Next defaults opens each group and photographs it, and the audit sets the snapshots beside the mock"
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T13:31:49.148Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-10T13:32:02.139Z",
+      "note": "seq 508.75 -> 530"
+    }
+  ]
+}

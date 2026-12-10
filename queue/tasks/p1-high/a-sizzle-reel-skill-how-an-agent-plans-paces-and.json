@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 20,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-10T12:36:32.515Z",
+  "updated": "2026-12-10T13:32:00.843Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -371,6 +371,10 @@
     {
       "t": "2026-12-10T12:36:32.514Z",
       "note": "USER NOTE on Reel \"Sizzle eval 2: Coolors, 15 s, take 2\": music ending should have faded out, not this shitty stop and cave sound"
+    },
+    {
+      "t": "2026-12-10T13:32:00.842Z",
+      "note": "seq 20 -> 30"
     }
   ],
   "source": "user",

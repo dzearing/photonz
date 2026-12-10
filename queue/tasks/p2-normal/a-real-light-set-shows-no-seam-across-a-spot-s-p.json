@@ -1,0 +1,40 @@
+{
+  "id": "a-real-light-set-shows-no-seam-across-a-spot-s-p",
+  "title": "A real-light set shows no seam across a spot's pool and no black slivers at its edges",
+  "goal": "Two flaws show in finished product shots of a lit set. Where a spot's pool of light crosses from the wall to the floor's curve there is a hard straight line across it, and when a long lens looks down at the set, thin black slivers show at its left and right edges because the wall stops at the picture's width. A set should read as one seamless studio from any camera a reel uses.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 520,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T13:31:38.438Z",
+  "updated": "2026-12-10T13:32:02.093Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Filed by the 2026-12-10 digest from the audit of things-to-light-beyond-a-laptop-pedestals-sphere, which logged both as rough and did not file them. Reproduce: open queue/audits/2026-12-10-product-shot-s5-velvet-export.png (seam across the pool at about a third of the height) and queue/audits/2026-12-10-product-shot-s4-tabletop-export.png (black strip down the right edge). The walks that made them are product-shot-velvet-walk and product-shot-tabletop-walk. The runner's own reading: the wall is the canvas's width, not wider, so a tipped camera sees past it.",
+  "acceptance": [
+    "On the product-shot velvet scene (spot on the wall, sweep on), the brightness across the pool changes by no more than 3 percent between the rows just above and just below where wall meets curve (today a visible step at about y 365 of 1080 in 2026-12-10-product-shot-s5-velvet-export.png)",
+    "On the product-shot tabletop scene (long lens tipped down), no column of pixels at the left or right edge of the export is darker than the set's darkest wall pixel (today a black strip down the right edge from about y 540 to the floor in 2026-12-10-product-shot-s4-tabletop-export.png)",
+    "The same holds while the camera pushes in, pulls out, orbits and whips at their standard sizes, checked on an exported clip",
+    "A before and after pair of both scenes in the audit"
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T13:31:38.440Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-10T13:31:49.045Z",
+      "note": "owns these walks: product-shot-velvet-walk, product-shot-tabletop-walk"
+    },
+    {
+      "t": "2026-12-10T13:32:02.092Z",
+      "note": "seq 507.5 -> 520"
+    }
+  ],
+  "walks": [
+    "product-shot-velvet-walk",
+    "product-shot-tabletop-walk"
+  ]
+}

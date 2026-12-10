@@ -4,12 +4,12 @@
   "goal": "When an agent or a person puts a camera whip on a reel made from screenshots, the moving backdrop slides off the frame with the camera and two or three frames show a black half-frame in the middle of the whip. A whip should sweep through a continuous world, so the backdrop has to cover everything the camera can see during any camera move.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 245,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T21:57:02.850Z",
-  "updated": "2026-12-09T21:57:02.853Z",
+  "updated": "2026-12-10T13:32:00.982Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-09 by the sizzle skill task (claim 4) on the probe at main 1f11f7a46: make_reel with 12 beats over the Light Rays backdrop (script /tmp/sz4/exp.mjs, screenshots from eval 3 round D Photonz), then set_camera {move: whipLeft, seconds: 9.531} and three more whips, export. Frames at 9.55 to 9.6 s and 18.4 to 18.5 s are half black (queue/audits/2026-12-09-whip-over-make-reel-backdrop-black.jpg, top row). Cause: the backdrop make_reel lays (add_clip background, behind) is exactly canvas-sized at depth 0, and a whip moves the camera half a frame as it sees it, so the backdrop leaves half the frame. Options: lay make_reel backdrops (and any full-frame background clip) with an overscan that covers the camera moves, or draw a background clip screen-fixed with the camera applied only to its parallax. The second black (a strip down the edge for about a second after the whip, because the whip came back to the camera before the cut) was fixed in CameraMoves.swift in the same task. make_reel handover kinds (whipPan, pushInDepth, slide, zoomThrough) do not show this: checked on the same reel.",
@@ -23,6 +23,14 @@
     {
       "t": "2026-12-09T21:57:02.852Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-10T13:31:30.493Z",
+      "note": "Triage 2026-12-10 spot check: frames at 9.55, 9.58 and 9.60 s of /tmp/sz4/pace-whip.mp4 show a black band down the right edge in the last two. Reproduced, stays p1, moved up behind the sizzle skill task that waits on it."
+    },
+    {
+      "t": "2026-12-10T13:32:00.981Z",
+      "note": "seq 245 -> 60"
     }
   ]
 }

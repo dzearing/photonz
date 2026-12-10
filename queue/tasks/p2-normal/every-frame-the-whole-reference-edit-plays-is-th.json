@@ -4,12 +4,12 @@
   "goal": "A person should never see a blank, a stale picture or a frame from somewhere else flash by while an edit plays, and what they watch should be what they export. Today that is checked only on short fixtures and in a few spots; nothing watches a whole long edit play through its dissolves, its 3D transition, its titles and its zooms and compares each shown frame against the export.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 620,
+  "seq": 700,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:24:29.780Z",
-  "updated": "2026-12-09T13:36:15.794Z",
+  "updated": "2026-12-10T13:32:02.914Z",
   "deps": [
     "jumping-back-while-a-video-plays-never-flickers"
   ],
@@ -116,6 +116,10 @@
     {
       "t": "2026-12-09T13:36:15.793Z",
       "note": "seq 560 -> 620"
+    },
+    {
+      "t": "2026-12-10T13:32:02.913Z",
+      "note": "seq 620 -> 700"
     }
   ]
 }

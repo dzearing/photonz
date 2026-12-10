@@ -4,12 +4,12 @@
   "goal": "When an agent (or a person through the same command) changes the colour or visibility of a part inside a title page, such as the End Card background or its words, the title page shows the change. Today the call answers as if it worked and nothing changes, so every reel lab builder threw the built-in end card away and hand-built one.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-29T00:59:26.038Z",
-  "updated": "2026-12-09T13:36:10.081Z",
+  "updated": "2026-12-10T13:32:01.300Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-28 on the probe (0.25.0, main d43a14c9c) through the MCP tools: new_video seconds 8 (d7); add_title text Photonz style \"End Card\" seconds 0 -> group 245BA676..., Background shape C1B99899... fill #FFFFFF, Title text FB9C11C4... color #1D1D1F. set_layer layer C1B99899 fill #0B1A3A -> {\"canUndo\":true,...,\"name\":\"Background\"}; set_layer layer FB9C11C4 fill #FFFFFF -> {\"canUndo\":true,...,\"name\":\"Title\"}. read_document afterwards: Background fill still #FFFFFF, Title color still #1D1D1F; video_frame at 2 s: dark Photonz on white. Seen in three reel lab reels (reel 1 at 11.5 s, reel 3 at 38.75 s, reel 5 at 40 s), each rebuilt the end card from add_text. Before picture: queue/audits/2026-11-28-reel-lab-1-reel-5-sheet.png (the hidden End Card replaced by hand-set type at 40 s).",
@@ -83,6 +83,10 @@
     {
       "t": "2026-12-09T13:36:10.080Z",
       "note": "seq 110 -> 100"
+    },
+    {
+      "t": "2026-12-10T13:32:01.299Z",
+      "note": "seq 100 -> 130"
     }
   ]
 }

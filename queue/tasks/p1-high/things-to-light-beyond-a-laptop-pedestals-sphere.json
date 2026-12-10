@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:38.306Z",
-  "updated": "2026-12-10T13:18:21.448Z",
+  "updated": "2026-12-10T13:31:30.578Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. The user called today's look 'cheezy lame laptop model': the device frames are the only rich object a scene has today.",
@@ -57,6 +57,10 @@
     {
       "t": "2026-12-10T13:18:21.446Z",
       "note": "Ten parametric solids (sphere, rounded box, cylinder, cone, torus, pedestal, arch, turned profile, cloth, curtain) as model layers in depth with natural materials per surface; resting on what is under them; a cyc sweep and a floor material. Layer > New 3D Shape, Light section Sweep and Floor Material; add_solid and set_light floorSweep/floorMaterial; skill recipe product-shots.md. Walks new-3d-shape-walk and five product-shot scenes at Next defaults; audit with contact sheet and fresh agent attempt. Commit db8f553f2."
+    },
+    {
+      "t": "2026-12-10T13:31:30.577Z",
+      "note": "Triage 2026-12-10: the hard seam across the spot's pool (scene 5) and the black slivers at the set's edges under a tipped long lens (scene 4, visible in 2026-12-10-product-shot-s4-tabletop-export.png at the right edge) were only logged here; both show in a finished export, so they are filed as their own task."
     }
   ],
   "started": "2026-12-10T10:20:40.415Z",

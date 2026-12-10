@@ -2,14 +2,14 @@
   "id": "a-model-file-dressed-in-fur-plush-or-felt-grows",
   "title": "A model file dressed in fur, plush or felt grows real strands like an extruded word does",
   "goal": "Fur, Plush and Felt are offered in a model file's Finish list, but a model (USDZ and the like) has no outline to build the strand shell from, so it shows a matte finish with no strands. A model surface in fur should grow strands, glow at its rim when lit from behind and break its outline, the way an extruded word does.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 4100,
+  "seq": 540,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T05:32:24.190Z",
-  "updated": "2026-12-10T05:32:24.193Z",
+  "updated": "2026-12-10T13:32:02.184Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From fur-plush-and-felt-soft-surfaces-with-real-fibre (2026-12-09). Extruded layers get a kind-1 shell-only solid from OutlineField (LightTransport.fibreShell); meshes need either a signed distance field baked from the mesh or strands marched against the mesh BVH.",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-10T05:32:24.192Z",
       "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-10T13:31:24.554Z",
+      "note": "Triage 2026-12-10: tagged epic video-sizzle (real-light sets for reels). It clears the bar: Fur is offered on a model file today and does nothing."
+    },
+    {
+      "t": "2026-12-10T13:32:02.183Z",
+      "note": "seq 4100 -> 540"
     }
   ]
 }

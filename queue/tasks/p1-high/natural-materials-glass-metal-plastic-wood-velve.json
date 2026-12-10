@@ -2,14 +2,14 @@
   "id": "natural-materials-glass-metal-plastic-wood-velve",
   "title": "Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light",
   "goal": "Any solid, extruded word or model surface can be given a real material by name, and it reads like the real thing under the scene's light: clear and frosted glass that refracts and reflects, polished, brushed and anodised metal, glossy and soft-touch plastic, varnished and raw wood with grain, velvet and fabric with their soft edge glow, ceramic, rubber and paper.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 4,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T11:27:44.027Z",
+  "updated": "2026-12-10T13:32:00.738Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -161,11 +161,20 @@
     {
       "t": "2026-12-10T11:27:44.026Z",
       "note": "2026-12-10: things-to-light-beyond-a-laptop-pedestals-sphere landed the solids these materials dress: add_solid / Layer > New 3D Shape pieces wear any NaturalMaterial on the whole or per surface (set_model surface Top), and the floor takes one with set_light floorMaterial."
+    },
+    {
+      "t": "2026-12-10T13:31:24.453Z",
+      "note": "Triage 2026-12-10: tagged epic video-sizzle (the user's ask is for reel sets that are not just a laptop model) and marked source user, since its notes quote the user's own words of 2026-12-09."
+    },
+    {
+      "t": "2026-12-10T13:32:00.737Z",
+      "note": "seq 4 -> 10"
     }
   ],
   "started": "2026-12-10T03:58:33.346Z",
   "walks": [
     "natural-materials-walk",
     "model-material-walk"
-  ]
+  ],
+  "source": "user"
 }

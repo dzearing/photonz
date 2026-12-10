@@ -4,12 +4,12 @@
   "goal": "Two things the music generator still cannot check for itself: a drum fill that lands late so the beat seems to trip (the user heard it in a trance take at 13 s), and a take that sounds cheesy or like a kids or dance compilation track rather than a product launch. Build a measure for the first that real production music passes, and have every genre judged by ear beside real brand music for the second.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 200,
+  "seq": 230,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-01T10:24:56.577Z",
-  "updated": "2026-12-09T21:56:18.207Z",
+  "updated": "2026-12-10T13:32:01.759Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Carried from generated-music-sounds-commercial-mixed-and-mast (closed 2026-12-01 after its 13 genre bar was met: 10 of 13 inside every score line, 13 of 13 one song, fixed seeds), its acceptance items 15 (1) and 16. Item 16 history: claim 5 (2026-11-30) reproduced the stumble and found the pulse does NOT slip off the grid after 14 s; the fault is a 1.5 beat fill inside the drop out, low hits at 13.25, 13.47, 13.69 s each ~0.18 beat late, so the drums return 0.83 beat after the last one. A detector (three or more strong low hits in a 2 beat window pushed the same way 0.12 to 0.22 beat off the eighth grid) fired on 19 of 26 real cues, so it cannot gate; the grid bar (four beats a sixteenth off, drums back on a downbeat) is met by this take and would not catch it. Item 15 (1): a runner cannot hear cheesiness; claim 7 put a trance under the Copilot ad (private reel) for the user; no verdict yet. Measure: Scripts/music-score/score.sh coherence|report <folder> --prompts Scripts/music-score/prompts.json; sets made by Scripts/music-score/make-set.py with the music tools python.",
@@ -182,6 +182,10 @@
     {
       "t": "2026-12-09T21:56:18.206Z",
       "note": "USER NOTE carried over from the closed make_reel task (2026-12-08, on queue/reels/private/2026-12-08-private-brief-sizzle-reel-round-15.mp4, a fresh agent's make_reel film): 'God I HATE this music. It is so corny and i would never ship it.' The preset that agent chose is not recorded in the reel's notes; the film is the evidence. Folded here by the sizzle skill task (claim 4) since the skill only chooses among presets."
+    },
+    {
+      "t": "2026-12-10T13:32:01.758Z",
+      "note": "seq 200 -> 230"
     }
   ],
   "walks": [],

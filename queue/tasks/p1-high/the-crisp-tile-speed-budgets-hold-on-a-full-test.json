@@ -4,12 +4,12 @@
   "goal": "A full test run sometimes fails one of the zoomed-in crisp tile speed checks on a stall nobody would see, which makes the whole suite red and blocks commits for code that never touched it.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 40,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T20:48:30.316Z",
-  "updated": "2026-12-09T13:36:09.517Z",
+  "updated": "2026-12-10T13:32:01.027Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Three sightings, all on full runs, none reproducible alone: real-light task log (400% at 58.5 ms, budget 36); 2026-12-06 depth-of-field runner, run 1: crispTileWhileZoomedInMeetsBudget 400% at 78.4 ms (budget 36), min fine, reruns alone 7.0 to 8.1 ms x3; run 2: crispTileOnARedlinedCaptureMeetsBudget 54.9 ms median, min 2.4, max 127.3 (budget 28); run 3 passed at 5.3 ms. The documents have no camera or turn in space. Median of 10 with a max 50x the min reads like a stall inside the sample window; RenderPerfTests.swift ~270-350. Measure with: Scripts/test.sh (full) and grep \"crisp tile.*budget\".",
@@ -73,6 +73,10 @@
     {
       "t": "2026-12-09T13:36:09.516Z",
       "note": "seq 320 -> 40"
+    },
+    {
+      "t": "2026-12-10T13:32:01.026Z",
+      "note": "seq 40 -> 70"
     }
   ]
 }
