@@ -182,7 +182,7 @@ public final class LightTransport {
             SIMD4(Float(s.ior), Float(s.coatRoughness), Float(s.absorptionDistance), kind),
             SIMD4(sheen.x, sheen.y, sheen.z, Float(s.sheenRoughness)),
             SIMD4(sss.x, sss.y, sss.z, Float(s.subsurface)),
-            SIMD4(Float(s.detailScale), Float(s.detailStrength), 0, 0),
+            SIMD4(Float(s.detailScale), Float(s.detailStrength), Float(s.wear ?? 0), 0),
             v4(rows.0, position.x), v4(rows.1, position.y), v4(rows.2, position.z),
         ]
     }

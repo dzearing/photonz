@@ -115,6 +115,10 @@ public struct LitSurface: Hashable, Codable, Sendable {
     public var detailScale: Double
     /// How strongly the detail shows, 0 to 1.
     public var detailStrength: Double
+    /// How worn it is, 0 to 1: smudges in its polish, fine scratches that
+    /// catch the light and the odd speck of dust, sized in metres like its
+    /// detail. Nil (a plain surface, an older one saved) is none.
+    public var wear: Double?
 
     public init(conductor: LitConductor? = nil, ior: Double = 1.5, absorptionDistance: Double = 0,
                 anisotropy: Double = 0, coatRoughness: Double = 0.075, sheen: Double = 0,
@@ -148,6 +152,7 @@ public struct LitSurface: Hashable, Codable, Sendable {
         s.subsurface = unit(subsurface)
         s.detailScale = detailScale.isFinite && detailScale > 0 ? min(detailScale, 1) : 0.001
         s.detailStrength = unit(detailStrength)
+        s.wear = wear.map(unit)
         return s
     }
 
@@ -281,6 +286,19 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         }
     }
 
+    /// How worn it is (`LitSurface.wear`): a polished thing shows every
+    /// smudge and scratch, cloth and paper hardly any.
+    public var wear: Double {
+        switch family {
+        case .metal: 0.7
+        case .glass: 0.55
+        case .plastic: 0.5
+        case .wood: 0.4
+        case .other: self == .paper ? 0.25 : 0.45
+        case .cloth: 0.2
+        }
+    }
+
     /// The material in full, wearing `tintHex` when it takes a colour.
     public func material(tintHex: String?) -> LitMaterial {
         let colour = takesColor ? (tintHex ?? defaultColorHex) : defaultColorHex
@@ -288,7 +306,9 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
                  _ surface: LitSurface) -> LitMaterial {
             var m = LitMaterial(colorHex: colour, roughness: roughness, metalness: metal, clearcoat: coat,
                                 transmission: transmission)
-            m.surface = surface
+            var worn = surface
+            worn.wear = worn.wear ?? wear
+            m.surface = worn
             return m
         }
         let lighter = LitColor.hex(LitColor.rgb(colour).mixed(with: Vec3(1, 1, 1), by: 0.45))
@@ -316,7 +336,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             return lit(0.14, metal: 1, LitSurface(conductor: .gold, detail: .grain, detailScale: 0.000_2,
                                                   detailStrength: 0.15))
         case .copper:
-            return lit(0.2, metal: 1, LitSurface(conductor: .copper, detail: .grain, detailScale: 0.000_2,
+            return lit(0.17, metal: 1, LitSurface(conductor: .copper, detail: .grain, detailScale: 0.000_2,
                                                  detailStrength: 0.2))
         case .glossyPlastic:
             return lit(0.1, LitSurface(ior: 1.49, subsurface: 0.3, subsurfaceHex: lighter))

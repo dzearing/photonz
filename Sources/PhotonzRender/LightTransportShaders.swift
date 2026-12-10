@@ -734,7 +734,9 @@ inline Detail detailAt(int kind, float3 q, float3 nq, float scale) {
         // late wood of each is dark and dense, fibres streak along the grain.
         float3 c = float3(q.x, q.y + 0.23 + 0.035 * q.x, q.z + 0.16 - 0.05 * q.x);
         float r = length(c.yz);
-        r += (vnoise(q * (inv / 28.0)) - 0.5) * scale * 3.0;
+        r += (vnoise(q * (inv / 28.0)) - 0.5) * scale * 4.5;
+        // A tree grows faster some years than others: rings of uneven width.
+        r += (vnoise(float3(r * inv * 0.23, 1.3, 2.9)) - 0.5) * scale * 2.4;
         r += (vnoise(float3(q.x * inv / 60.0, q.y * inv / 6.0, q.z * inv / 6.0) + 17.0) - 0.5) * scale * 0.8;
         float ring = fract(r * inv);
         float late = smoothstep(0.5, 0.88, ring) * (1 - smoothstep(0.93, 1.0, ring));
@@ -781,6 +783,68 @@ inline Detail detailAt(int kind, float3 q, float3 nq, float scale) {
     return d;
 }
 
+/// What wear does at one point: dulls the polish (`rough`, added) and
+/// greys it where dust sits (`dust`, 0 to 1).
+struct Wear { float rough; float dust; };
+
+/// A worn surface at `q` (metres, the solid's own frame, `nq` its facing
+/// there): smudges in its polish a centimetre or so across, fine scratches
+/// a few millimetres long that catch the light, and the odd speck of dust
+/// on what faces up (`up`, the world's up along the surface's normal). Each
+/// is faded to what a pixel `footprint` metres across can show, so it never
+/// sparkles. Noise and a few lines, no stored picture.
+inline Wear wearAt(float3 q, float3 nq, float footprint, float wear, float up) {
+    Wear w; w.rough = 0; w.dust = 0;
+    // Smudges: finger-sized blotches where the polish is dulled, and a
+    // broad unevenness under them. The fine part goes where a pixel is
+    // wider than it.
+    float fineFade = saturate((0.004 / max(footprint, 1e-7) - 1) * 0.5);
+    float smudge = vnoise(q * 70.0) * mix(1.0, 0.65, fineFade) + vnoise(q * 190.0 + 4.0) * 0.35 * fineFade;
+    float broad = vnoise(q * 18.0 + 9.0);
+    w.rough += wear * (0.2 * smoothstep(0.45, 0.8, smudge) + 0.08 * (broad - 0.5));
+    // Scratches: cells 4 mm across on the face the solid turns to most, a
+    // line through some of them each in its own direction, a part of its
+    // length, 60 microns wide: a pixel shows the share of it it covers.
+    float3 an = abs(nq);
+    float2 uv = an.x > an.y && an.x > an.z ? q.yz : (an.y > an.z ? q.xz : q.xy);
+    const float cellSize = 0.004, width = 0.00006;
+    float px = max(footprint, width);
+    float2 cell = floor(uv / cellSize);
+    float cover = 0;
+    for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+            float2 c = cell + float2(i, j);
+            float h1 = hash3(float3(c, 1.7)), h2 = hash3(float3(c, 5.3)), h3 = hash3(float3(c, 9.1));
+            if (hash3(float3(c, 13.9)) > 0.08 + 0.22 * wear) continue;
+            // Mostly one way, as wiping leaves them, some any way.
+            float ang = h1 < 0.6 ? 0.35 + h1 * 0.5 : h1 * PI * 1.7;
+            float2 dir = float2(cos(ang), sin(ang));
+            float2 d = uv - (c + float2(h2, h3)) * cellSize;
+            float len = cellSize * (0.5 + 1.5 * h2);
+            float along = abs(dot(d, dir)) / len;
+            if (along > 0.5) continue;
+            float across = abs(dot(d, float2(-dir.y, dir.x)));
+            float line = 1 - smoothstep(px * 0.5, px, across);
+            cover = max(cover, line * (width / px) * (0.35 + 0.65 * h3) * (1 - smoothstep(0.3, 0.5, along)));
+        }
+    }
+    w.rough += wear * 0.7 * cover;
+    // Dust: a speck a fifth of a millimetre across in a few 2 mm cells, on
+    // what faces up.
+    if (up > 0.2) {
+        float3 dc = floor(q / 0.002);
+        float hd = hash3(dc + 3.3);
+        if (hd < 0.06 * wear) {
+            float3 at = (dc + float3(hash3(dc + 1.1), hash3(dc + 2.2), hash3(dc + 4.4))) * 0.002;
+            float r = 0.00006 + 0.00012 * hd / max(0.06 * wear, 1e-4);
+            float dist = length(q - at);
+            float share = min(1.0, (r * r) / (px * px));
+            w.dust = (1 - smoothstep(max(r, px * 0.5), max(r, px * 0.5) * 1.6, dist)) * share * smoothstep(0.2, 0.7, up);
+        }
+    }
+    return w;
+}
+
 /// How far each kind of detail tilts the surface: a weave's threads are
 /// round, wood's rings and a metal's grain hardly stand up at all.
 inline float detailRelief(int kind) {
@@ -806,6 +870,25 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
     // A metal's colour is its reflectance square on; it guides the
     // smoothing of its bounced light.
     if (m.conductor) m.base = fresnelConductor(1.0, m.cn, m.ck);
+    // A mirror stays a mirror (its reflection is traced sharp below a
+    // polish of 0.2, clear glass's view through it below 0.1, and smoothed
+    // above, a jump no smudge or grain may cross): wear and detail blur it
+    // within that.
+    float edge = m.trans > 0 ? 0.1 : 0.2;
+    float sharpest = m.rough < edge ? edge - 0.01 : 1.0;
+    float wear = e[5].z;
+    if (wear > 0) {
+        float3 dw = p - float3(e[6].w, e[7].w, e[8].w);
+        Wear w = wearAt(r0 * dw.x + r1 * dw.y + r2 * dw.z, r0 * n.x + r1 * n.y + r2 * n.z, footprint, wear, n.y);
+        m.rough = clamp(m.rough + w.rough, 0.03, max(sharpest, m.rough));
+        m.coatRough = clamp(m.coatRough + w.rough, 0.03, 1.0);
+        // A bare metal's colour is its n and k, which a speck cannot grey.
+        if (w.dust > 0 && !m.conductor) {
+            m.rough = mix(m.rough, 1.0, w.dust);
+            m.coatRough = mix(m.coatRough, 1.0, w.dust);
+            m.base = mix(m.base, float3(0.5), w.dust);
+        }
+    }
     float scale = e[5].x, strength = e[5].y;
     if (kind == 0 || strength <= 0) return;
     // Whole from three pixels a ring or thread up, gone at one.
@@ -817,7 +900,7 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
     Detail d = detailAt(kind, q, nq, scale);
     float k = strength * fade;
     m.base *= mix(1.0, d.shade, k);
-    m.rough = clamp(m.rough + d.rough * k, 0.03, 1.0);
+    m.rough = clamp(m.rough + d.rough * k, 0.03, max(sharpest, m.rough));
     // The surface tilted down the slope of its height, found a quarter of a
     // ring or thread away each way in the solid's own frame.
     float eps = scale * 0.25;

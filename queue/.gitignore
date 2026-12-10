@@ -39,3 +39,6 @@ memory-guard.log
 # What each runner said and did, with times, for the dashboard (stream-format.mjs).
 runner-feed.jsonl
 runner-feed.jsonl.1
+
+# Audit pictures that carry licensed photographs (linked, never published).
+audits/private/

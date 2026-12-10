@@ -220,4 +220,25 @@ struct NaturalMaterialTests {
         e.wear(nil)
         #expect(e.material == nil)
     }
+
+    @Test func everyMaterialIsALittleWornAndPolishShowsItMost() throws {
+        // No real thing is flawless: smudges in its polish, fine scratches,
+        // a speck of dust. A mirror shows them most, cloth least.
+        for material in NaturalMaterial.allCases {
+            let wear = try #require(material.material(tintHex: nil).surface?.wear, "\(material) is worn")
+            #expect(wear > 0 && wear <= 1)
+        }
+        func wear(_ m: NaturalMaterial) -> Double { m.material(tintHex: nil).surface?.wear ?? 0 }
+        #expect(wear(.polishedSteel) > wear(.velvet))
+        #expect(wear(.clearGlass) > wear(.fabric))
+        var s = LitSurface()
+        #expect(s.wear == nil, "a plain surface carries none")
+        s.wear = 7
+        #expect(s.bounded.wear == 1)
+        s.wear = -1
+        #expect(s.bounded.wear == 0)
+        // An older surface, saved without it, reads back unworn.
+        let text = String(decoding: try JSONEncoder().encode(LitSurface()), as: UTF8.self)
+        #expect(!text.contains("wear"))
+    }
 }

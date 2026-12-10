@@ -257,4 +257,43 @@ struct NaturalMaterialRenderTests {
             #expect(mean.isFinite && mean > 0.004, "\(material) reads \(mean)")
         }
     }
+
+    // MARK: Nothing real is flawless
+
+    /// The haze a smudged mirror smears round its highlight: the mean
+    /// luminance in a band 2 to 10 pixels outside where a clean ball
+    /// (`clean`) mirrors the soft box. A clean mirror's highlight has a
+    /// hard edge; a fingered one glows out past it.
+    static func halo(_ shot: Shot, over clean: Shot) throws -> Double {
+        let (c, r) = try ball()
+        let px = clean.disc(c, r * 0.9)
+        let top = px.map { Shot.luma($0.c) }.max() ?? 0
+        let spot = px.filter { Shot.luma($0.c) > top * 0.6 }
+        let inSpot = Set(spot.map { Int($0.y) * 10_000 + Int($0.x) })
+        let xs = spot.map { Int($0.x) }, ys = spot.map { Int($0.y) }
+        guard let x0 = xs.min(), let x1 = xs.max(), let y0 = ys.min(), let y1 = ys.max() else { return 0 }
+        var total = 0.0, n = 0.0
+        for y in (y0 - 10)...(y1 + 10) {
+            for x in (x0 - 10)...(x1 + 10) where !inSpot.contains(y * 10_000 + x) {
+                var nearest = Int.max
+                for dy in -10...10 { for dx in -10...10 where inSpot.contains((y + dy) * 10_000 + x + dx) {
+                    nearest = min(nearest, dx * dx + dy * dy)
+                } }
+                guard nearest >= 4 && nearest <= 100 else { continue }
+                total += Shot.luma(shot.at(x, y))
+                n += 1
+            }
+        }
+        return total / max(n, 1)
+    }
+
+    @Test func aWornMirrorShowsSmudgesInItsHighlightAndAnUnwornOneDoesNot() throws {
+        var unworn = NaturalMaterial.polishedSteel.material(tintHex: nil)
+        unworn.surface?.wear = 0
+        let cleanShot = try Self.shot(unworn)
+        let worn = try Self.halo(try Self.shot(.polishedSteel), over: cleanShot)
+        let clean = try Self.halo(cleanShot, over: cleanShot)
+        print("[materials] polished steel halo round its highlight: worn \(worn), unworn \(clean)")
+        #expect(worn > clean * 1.15, "worn \(worn) against unworn \(clean)")
+    }
 }
