@@ -1,7 +1,7 @@
 {
   "feature": "Real materials for solids: glass, metal, plastic, wood, velvet, fabric, ceramic, rubber and paper",
   "epic": "video-sizzle",
-  "summary": "A solid word or shape, and now a model file, can be made of a real material by name, from its Finish list or by an agent, and under a real light it is drawn layer by layer: metals coloured by their measured optics, glass that bends and deepens with thickness, brushed grooves, wood rings, a weave, velvet's soft rim, light that goes under plastic, clay and paper, and the smudges and fine scratches every real thing carries. A finished still picture of a lit scene is now traced with four times the samples, and cloth and wood carry fingertip-size unevenness: crushed velvet pile, slubbed and unevenly dyed weave, wood rings strong and faint.",
+  "summary": "A solid word or shape, and now a model file, can be made of a real material by name, from its Finish list or by an agent, and under a real light it is drawn layer by layer: metals coloured by their measured optics, glass that bends and deepens with thickness, brushed grooves, wood rings, a weave, velvet's soft rim, light that goes under plastic, clay and paper, and the smudges and fine scratches every real thing carries. A finished still picture of a lit scene is now traced with four times the samples, and cloth and wood carry fingertip-size unevenness: crushed velvet pile, slubbed and unevenly dyed weave, wood rings strong and faint. Inside the new studio room every metal and glaze now mirrors a real room, and every solid's outline in a finished picture is as soft as the light makes it, where it used to come out in stair steps.",
   "setup": "Photonz Dev, release Next, no switch changed from its default. A real light has to be on (canvas picked, Light on, Kind Window or Spot) for the full material; without one the solid shows the nearest painted finish.",
   "switched": {},
   "try": [
@@ -30,15 +30,16 @@
       "shot": "2026-12-09-natural-materials-before-after-claim3.png"
     },
     {
-      "do": "Look at every material on the studio balls, now with smudges, fine scratches and uneven wood rings.",
-      "shot": "2026-12-09-natural-materials-balls-worn.png"
+      "do": "Look at all sixteen materials on the balls inside the Studio room (Light, Ambient: Studio), as a finished still.",
+      "shot": "2026-12-10-natural-materials-balls-studio.png"
     },
     {
-      "do": "Compare with the same balls before wear.",
-      "shot": "2026-12-09-natural-materials-balls.png"
+      "do": "Compare a ball's outline and a cube's bottom edge before and after (left of each pair before): stair steps gone.",
+      "shot": "2026-12-10-natural-materials-outlines-before-after.png"
     }
   ],
   "evaluate": [
+    "On the studio sheet, does any material still read as a computer picture to your eye, and which one first?",
     "On the before and after sheet, does the velvet now read as crushed velvet and the fabric as a real cloth, or do the patches look like stains?",
     "Is about 3.6 seconds to export a lit 1080p still a fair price for the grain going away?",
     "On the worn ball sheet, do the smudged highlights on steel, gold, ceramic and glossy plastic read as handled objects rather than flawless renders?",
@@ -47,6 +48,9 @@
     "Beside the photographs (the sheet on this Mac under queue/audits/private), which material is furthest from its photograph to your eye?"
   ],
   "rough": [
+    "Fourth pass blind judge, studio room, finished-still quality, same photographs and method: the judge still picked the photograph 96 of 96, 0 of 16 materials at or under 70 percent, mean confidence 0.91 to 0.90. Its reasons are now almost all the subject (a perfect ball on a sweep against carabiners, a kettle, gold bars, boots) and the photograph's real room and wear. Table: queue/audits/2026-12-10-natural-materials-judge-claim4.md. Acceptance item 4 is NOT met; whether to keep that bar as written is put to you on this task's card.",
+    "Fixed this pass: every outline in a finished real-light picture came out in stair steps, because the smoothing of the bounced light was guided by one sample's surface. Measured on the steel balls in the studio room against a slow unsmoothed picture: edge pixels strayed 2.03 times as far as an unsmoothed picture's before, 0.91 after (bar 1.1; NaturalMaterialRenderTests.outlinesKeepTheirSoftnessUnderTheSmoothing). Speed unchanged (material balls 1080p quick look: wood 36.4 ms, glass 51.0 ms, velvet 32.4 ms against 103 ms).",
+    "The gold cube's bottom edge, where it meets the floor, still shows a faint dark speckled line (right pair of the outline picture).",
     "Third pass blind judge, same photographs, same method, 6 trials a material: the judge still picked the photograph 96 of 96, 0 of 16 materials at or under 70 percent, mean confidence 0.92 before this pass and 0.91 after (clear glass 0.91 to 0.85, raw wood 0.90 to 0.86, fabric 0.96 to 0.93, the rest within 0.03). Table: queue/audits/2026-12-09-natural-materials-judge-claim3.md. Acceptance item 4 is NOT met; the task now waits on things-to-light-beyond-a-laptop-pedestals-sphere and ambient-light-that-feels-natural-a-studio-or-sky, whose scene and room are the judge's first reasons in every trial.",
     "Measured bars added this pass (NaturalMaterialRenderTests): a still's grain on the big ball under 0.7 of a video frame's (clear glass 0.048 to 0.027, gold 0.045 to 0.029, frosted glass 0.069 to 0.042); velvet's unevenness at fingertip size above 0.06 and fabric's above 0.03 (both read 0 before: their pile and threads are below a pixel there and faded out); wood rings' depth spread above 0.25 (0.195 before, 0.28 now).",
     "Speed: a finished 1080p still of a lit document went from about 0.9 s to 3.6 s (192 samples, not 48). Video export and video contact sheets keep 48 samples, and the canvas quick look is unchanged (material balls 1080p: wood 26.8 ms, glass 36.3 ms, velvet 24.9 ms against 103 ms).",

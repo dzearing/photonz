@@ -36,6 +36,7 @@ struct LightTransportDumpTests {
     static func quality() -> LightTransport.Quality {
         switch ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_Q"] {
         case "export": .export
+        case "still": .still
         case "mid": LightTransport.Quality(samples: 12, airSteps: 64, bounces: 2, samplesPerPass: 4)
         case let s? where Int(s) != nil: LightTransport.Quality(samples: Int(s) ?? 48, airSteps: 96, bounces: 2, samplesPerPass: 4)
         default: .preview
@@ -107,7 +108,11 @@ struct LightTransportDumpTests {
             // `PHOTONZ_LIGHT_PLAIN=1`: the same colour and polish with no
             // layers, to tell what the layers add.
             if ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_PLAIN"] == "1" { made.surface = nil }
-            let scene = LitStudio.materialBalls(made)
+            var scene = LitStudio.materialBalls(made)
+            // `PHOTONZ_LIGHT_ENV=studio` (or overcast, sunset, window): the
+            // balls inside that room, so a mirror has something to mirror.
+            if let env = ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_ENV"],
+               let kind = LitEnvironment.Kind(named: env) { scene.environment = LitEnvironment(kind) }
             let frame = try #require(lt.render(scene, size: size, quality: q))
             print("[light] \(material.rawValue): gpu \(Int(frame.gpuMS)) ms, wall \(Int(frame.wallMS)) ms")
             Self.write(frame.image, "materials/\(material.rawValue).png")

@@ -5,8 +5,11 @@
 //   node Scripts/material-judge.mjs <renders dir> <out dir> [--trials 5] [--only gold,copper] [--jobs 6]
 //
 // <renders dir> holds <material>.png, the material balls at export quality:
-//   PHOTONZ_LIGHT_DUMP=<dir> Scripts/test.sh --filter "LightTransportDumpTests/materials"
-// writes them to <dir>/materials/.
+//   PHOTONZ_LIGHT_DUMP=<dir> PHOTONZ_LIGHT_ENV=studio PHOTONZ_LIGHT_Q=still \
+//     Scripts/test.sh --filter "LightTransportDumpTests/materials"
+// writes them to <dir>/materials/ (PHOTONZ_LIGHT_ENV puts the balls inside a
+// room, studio, overcast, sunset or window; PHOTONZ_LIGHT_Q=still traces a
+// finished still's samples, export a video frame's).
 //
 // The photographs are found at task time and only LINKED here
 // (Scripts/material-judge/photos.json: the Commons page, its licence and

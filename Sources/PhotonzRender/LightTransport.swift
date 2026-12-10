@@ -1191,6 +1191,7 @@ public final class LightTransport {
               let albedo = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let albedoPass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let normals = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let normalsPass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let shone = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let shonePass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let depth = texture(.r32Float, W, H, [.shaderRead, .shaderWrite]),
@@ -1227,7 +1228,7 @@ public final class LightTransport {
             enc.setTexture(world?.atlas ?? blank, index: 11)
             enc.setTexture(p == 0 ? bounced : bouncedPass, index: 12)
             enc.setTexture(p == 0 ? albedo : albedoPass, index: 13)
-            enc.setTexture(normals, index: 14)
+            enc.setTexture(p == 0 ? normals : normalsPass, index: 14)
             enc.setTexture(p == 0 ? shone : shonePass, index: 15)
             bindMeshes(enc)
             enc.setTexture(depth, index: 1)
@@ -1247,6 +1248,7 @@ public final class LightTransport {
                 addInto(bounced, from: bouncedPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(albedo, from: albedoPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(shone, from: shonePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                addInto(normals, from: normalsPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
             }
             beforeEachPass?()
             cb.commit()

@@ -427,4 +427,53 @@ struct NaturalMaterialRenderTests {
         // Every ring one depth (2026-12-09) spread 0.195; each its own, 0.28.
         #expect(sd / max(m, 1e-6) > 0.25, "rings' depths spread \(sd / max(m, 1e-6))")
     }
+
+    // MARK: Outlines
+
+    /// Every solid's outline in a finished picture is as soft as the light
+    /// that makes it: the smoothing of the bounced light kept each edge
+    /// pixel's own share of each surface. Until 2026-12-10 it was guided by
+    /// ONE sample's surface, so an edge pixel took on its neighbours' light
+    /// wholesale and every ball's outline came out in stair steps (the blind
+    /// judge's "jagged edges"). Measured on the edges of the balls in the
+    /// studio room, against the same picture traced at four times the
+    /// samples with no smoothing at all: the smoothed edges may stray from
+    /// it by little more than the unsmoothed ones do.
+    @Test func outlinesKeepTheirSoftnessUnderTheSmoothing() throws {
+        let lt = try #require(Self.renderer)
+        defer { lt.smoothsBouncedLight = true }
+        var scene = LitStudio.materialBalls(NaturalMaterial.polishedSteel.material(tintHex: nil))
+        scene.environment = LitEnvironment(.studio)
+        let q = LightTransport.Quality(samples: 48, airSteps: 16, bounces: 2, samplesPerPass: 8)
+        let truthQ = LightTransport.Quality(samples: 192, airSteps: 16, bounces: 2, samplesPerPass: 8)
+        lt.smoothsBouncedLight = false
+        let truthFrame = try #require(lt.render(scene, size: Self.size, quality: truthQ, depths: true))
+        let truth = Shot(truthFrame.image)
+        let depth = try #require(truthFrame.depth)
+        let rough = Shot(try #require(lt.render(scene, size: Self.size, quality: q)).image)
+        lt.smoothsBouncedLight = true
+        let smooth = Shot(try #require(lt.render(scene, size: Self.size, quality: q)).image)
+        // The outlines: pixels beside a jump in depth of more than 5 percent
+        // (a ball against the floor or the wall behind it), and their
+        // neighbours; never a shadow's edge or a reflection's.
+        let w = truth.width
+        var onEdge = [Bool](repeating: false, count: w * truth.height)
+        for y in 1..<(truth.height - 1) {
+            for x in 1..<(w - 1) {
+                let z = depth[y * w + x]
+                let jump = [depth[y * w + x + 1], depth[(y + 1) * w + x]].contains { abs($0 - z) > 0.05 * min($0, z) }
+                if jump { for dy in -1...1 { for dx in -1...1 { onEdge[(y + dy) * w + x + dx] = true } } }
+            }
+        }
+        var band: [(Int, Int)] = []
+        for y in 2..<(truth.height - 2) { for x in 2..<(w - 2) where onEdge[y * w + x] { band.append((x, y)) } }
+        func strays(_ shot: Shot) -> Double {
+            band.map { abs(Shot.luma(shot.at($0.0, $0.1)) - Shot.luma(truth.at($0.0, $0.1))) }
+                .reduce(0, +) / Double(max(band.count, 1))
+        }
+        let r = strays(rough), s = strays(smooth)
+        print("[materials] outlines: \(band.count) edge pixels, unsmoothed strays \(r), smoothed \(s)")
+        #expect(band.count > 200)
+        #expect(s <= r * 1.1, "smoothed edges stray \(s) from the reference, unsmoothed \(r)")
+    }
 }

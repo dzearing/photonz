@@ -1568,8 +1568,13 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     // (`compose`), since undoing the film curve sample by sample would
     // turn a pixel half black, half white nearly white.
     float3 shone = float3(0);
-    float3 firstNormal = float3(0);
     float firstDepth = far;
+    // Every sample's first surface, its facing and depth, averaged: what
+    // guides the smoothing. An edge pixel's is between its surfaces', so it
+    // is smoothed only with pixels that share its mix and keeps its own
+    // share of each (one sample's guide put every edge in stair steps).
+    float3 normalSum = float3(0);
+    float depthSum = 0;
     uint spp = max(u.quality.x, 1u);
     float clampMax = u.lens.w;
     // How wide a pixel is a metre away: a material's detail finer than a
@@ -1600,7 +1605,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         for (uint bounce = 0; bounce <= u.quality.z; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
-            if (first && sIdx == 0) firstDepth = h.id != -1 ? dot(o + d * h.t - u.camPos.xyz, u.camF.xyz) : far;
+            if (first) {
+                float z = h.id != -1 ? dot(o + d * h.t - u.camPos.xyz, u.camF.xyz) : far;
+                if (sIdx == 0) firstDepth = z;
+                depthSum += z;
+            }
             first = false;
             uint steps = bounce == 0 ? u.quality.y : max(u.quality.y / 4u, 6u);
             float3 airT = float3(1);
@@ -1657,7 +1666,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 float3 col = fibreColour(s.color.rgb, fa.id, fa.h, variation);
                 if (bounce == 0) {
                     alb = max(col, float3(0.03));
-                    if (sIdx == 0) firstNormal = nW;
+                    normalSum += nW;
                 }
                 float off = 2 * fa.rad + 1e-4;
                 bool bouncesF = bounce < u.quality.z;
@@ -1787,7 +1796,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             }
             if (bounce == 0) {
                 alb = max(m.base, float3(0.03));
-                if (sIdx == 0) firstNormal = n;
+                normalSum += n;
             }
             if (max(m.glow.r, max(m.glow.g, m.glow.b)) > 0) {
                 if (m.display && bounce == 0 && !soft) shone += T * m.glow;
@@ -1943,7 +1952,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     outDepth.write(float4(firstDepth), gid);
     outBounced.write(float4(bounced / float(spp), 1), gid);
     outAlbedo.write(float4(albedoSum / float(spp), 1), gid);
-    outNormal.write(float4(firstNormal, 0), gid);
+    outNormal.write(float4(normalSum / float(spp), depthSum / float(spp)), gid);
 }
 
 // MARK: 2. Dust
@@ -2200,7 +2209,10 @@ kernel void resolveCaustics(device const uint *gathered [[buffer(0)]],
 /// One pass of an edge-aware a-trous filter over the bounced light: a 5 by
 /// 5 B3 spline, its taps `step` pixels apart, each weighed down where the
 /// surface under it faces another way or stands at another depth, so light
-/// is spread along a surface and never across an edge.
+/// is spread along a surface and never across an edge. The guide is every
+/// sample's first surface averaged (facing in rgb, depth in alpha): an edge
+/// pixel's lies between its surfaces', so it is smoothed only with pixels
+/// of much the same mix and its outline stays as soft as it was traced.
 kernel void atrous(texture2d<float, access::read> src [[texture(0)]],
                    texture2d<float, access::write> dst [[texture(1)]],
                    texture2d<float, access::read> normals [[texture(2)]],
@@ -2209,10 +2221,11 @@ kernel void atrous(texture2d<float, access::read> src [[texture(0)]],
                    uint2 gid [[thread_position_in_grid]]) {
     uint W = src.get_width(), H = src.get_height();
     if (gid.x >= W || gid.y >= H) return;
-    float3 n0 = normals.read(gid).xyz;
-    float z0 = depths.read(gid).r;
+    float4 g0 = normals.read(gid);
     float3 c0 = src.read(gid).rgb;
-    if (dot(n0, n0) < 0.5) { dst.write(float4(c0, 1), gid); return; }
+    if (dot(g0.xyz, g0.xyz) < 0.01) { dst.write(float4(c0, 1), gid); return; }
+    float3 n0 = normalize(g0.xyz);
+    float z0 = g0.w;
     const float k[3] = { 0.375, 0.25, 0.0625 };
     float3 sum = float3(0);
     float wsum = 0;
@@ -2222,9 +2235,9 @@ kernel void atrous(texture2d<float, access::read> src [[texture(0)]],
             int2 q = int2(gid) + int2(dx, dy) * step;
             if (q.x < 0 || q.y < 0 || q.x >= int(W) || q.y >= int(H)) continue;
             uint2 uq = uint2(q);
-            float3 n = normals.read(uq).xyz;
-            float wn = pow(max(dot(n, n0), 0.0), 64.0);
-            float wz = exp(-abs(depths.read(uq).r - z0) / zTol);
+            float4 g = normals.read(uq);
+            float wn = dot(g.xyz, g.xyz) < 0.01 ? 0.0 : pow(max(dot(normalize(g.xyz), n0), 0.0), 64.0);
+            float wz = exp(-abs(g.w - z0) / zTol);
             float w = k[abs(dx)] * k[abs(dy)] * wn * wz;
             sum += src.read(uq).rgb * w;
             wsum += w;
