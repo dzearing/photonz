@@ -1,0 +1,33 @@
+{
+  "id": "the-takes-one-request-returns-are-really-differe",
+  "title": "The takes one request returns are really different from each other",
+  "goal": "When someone asks for music and gets several takes, each take is a distinct option (a different groove, lead instrument, arrangement or energy), not near copies, so trying another take is worth it.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T13:59:40.903Z",
+  "updated": "2026-12-10T13:59:41.047Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Rule: no stored subjects or templates per request (objectives principle 2026-10-20); variety words come from the genre data already in Scripts/music-model/styles.json and the model, not a hand list per brief.",
+  "acceptance": [
+    "Measured today first: mean pairwise similarity of the takes in ten requests (chroma and an audio embedding), and how many pairs a listener would call the same track (the user's word: redundant).",
+    "Takes are steered apart on purpose (varied instrument and arrangement words drawn from the request's own genre, different seeds spread, different tempos within the genre's range where no tempo was asked) and near copies are dropped and made again: no pair above a measured similarity bar the audit sets from the user's judgment.",
+    "Quality does not drop: the clearest take of a request is not worse by Audiobox Aesthetics or the intake metrics than today's best take.",
+    "A Listen round where the user rates variety, votes in the audit.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T13:59:40.905Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-10T13:59:41.046Z",
+      "note": "seq 4100 -> 5"
+    }
+  ]
+}

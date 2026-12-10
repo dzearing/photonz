@@ -1,0 +1,36 @@
+{
+  "id": "a-study-music-photonz-composes-itself-played-by",
+  "title": "A study: music Photonz composes itself, played by real instruments, with AI only where it shines",
+  "goal": "Find out, with a working prototype for one genre, whether Photonz should compose a cue itself to the edit (its structure, hits and ending planned from the cuts, the notes written as MIDI, played by high quality instruments, mixed and mastered) and use the model only for parts it does well, instead of hoping one model writes the whole cue. The answer decides whether to build a full music engine.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 6,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T13:59:41.147Z",
+  "updated": "2026-12-10T13:59:41.292Z",
+  "deps": [
+    "a-music-model-bake-off-by-ear-today-s-model-agai"
+  ],
+  "blockedBy": [],
+  "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. User, same day: \"i'd considered building a whole separate audio generating software that could potentially compete with ableton or something like that so that rather than hopign the model can compose what we need, we actually build a highly tailored audio track for the purpose and use ai to generate the stems... Alternatively, we could fine tune a music generating model ourselves here.\" This is the study that answers the first idea; fine tuning is answered in the bake-off task. Photonz must not need another program installed (objectives principle 2026-10-22): instruments and any composing model ship in the app or download from Settings. Not before the crisp and bake-off tasks: a prototype judged against today's unfixed chain proves nothing.",
+  "acceptance": [
+    "A prototype for one genre (electronic product reel or corporate) at 30 s: the edit's cuts and hit planned as sections, chords, bass, drums and a lead written as MIDI (by a model at request time or general rules of harmony and rhythm, never stored songs), played by instruments the app may ship (open licensed sample sets such as VSCO 2 CE or Salamander piano, or synths it renders itself; licences recorded), and optional AI generated texture stems (a pad, a riser, a drum loop at the cue's tempo and key from the music model).",
+    "Mixed and mastered by the same chain the crisp task leaves behind; the cue lands its hit and ending to the frame.",
+    "Measured against today's best take on the same edit: intake metrics, Audiobox Aesthetics, hit and ending timing error.",
+    "A blind Listen round for the user: five prototype cues against five model cues, votes in the audit.",
+    "An honest estimate in the audit of what a full engine would take (genres, instruments, mixing, an editable part view in the timeline) and a recommendation: build, combine, or stop.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T13:59:41.149Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-10T13:59:41.291Z",
+      "note": "seq 4100 -> 6"
+    }
+  ]
+}

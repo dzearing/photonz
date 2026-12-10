@@ -1,0 +1,36 @@
+{
+  "id": "a-music-model-bake-off-by-ear-today-s-model-agai",
+  "title": "A music model bake-off by ear: today's model against its undistilled base and ACE-Step XL, with a clear winner",
+  "goal": "Settle whether a different open model, or the same model run differently, makes clearer and more musical cues than what ships today, by measurement and by the user's ear, so the app uses the best one it may legally ship.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T13:59:40.670Z",
+  "updated": "2026-12-10T13:59:40.812Z",
+  "deps": [
+    "music-sounds-crisp-and-open-our-processing-stops"
+  ],
+  "blockedBy": [],
+  "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Research 2026-12-10 (sources in the intake session): no newer Stable Audio than 3 (20 May 2026); ACE-Step 1.5 XL 2 Apr 2026, MIT, 48 kHz, brighter to 15 kHz but a cliff above 16 kHz and reported metallic shimmer; Magenta RealTime 3 (8 Dec 2026, CC-BY weights) is for live jamming at about 16 kbps codec, not cues; excluded on licence: LeVo 2, YuE2, MusicGen, JASCO (non commercial); MiniMax Music 3 is 32 kHz and its licence unverified. The SA3 paper says the distilled checkpoint's warm-up regresses to the conditional mean and lacks fine detail: a suspect for samey takes. Runs after or beside music-sounds-crisp (the processing fixes) so the comparison is not muddied by our own master; compare raw and through the fixed chain.",
+  "acceptance": [
+    "Candidates, all shippable in a free app (licence checked and recorded): Stable Audio 3 medium at 8 steps (today), Stable Audio 3 medium-base at about 50 steps with guidance, ACE-Step 1.5 XL sft (MIT), each with the tag prompt format, on the same 12 briefs across six genres at 30 s.",
+    "Each candidate measured with the intake metrics, Audiobox Aesthetics (Scripts/music-score), time per take on this Mac and peak memory, in one table in the audit.",
+    "A blind Listen round (the dashboard Listen page) of the candidates side by side for the user, with the votes in the audit; the winner is wired in behind the same server only if it wins by ear, and the Settings download changes with it.",
+    "Variety measured: the mean pairwise similarity of the takes one request returns (a CLAP or chroma embedding), per candidate.",
+    "A recommendation in the audit on fine tuning (Stable Audio 3 supports LoRA under the Stability Community License): what data could be used legally (only data the project has rights to, or audio Photonz renders itself), the compute, and the expected gain. No fine tuning starts without the user's go ahead.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T13:59:40.672Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-10T13:59:40.811Z",
+      "note": "seq 4100 -> 4"
+    }
+  ]
+}

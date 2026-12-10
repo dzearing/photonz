@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-10T13:32:00.843Z",
+  "updated": "2026-12-10T13:50:43.561Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -375,6 +375,10 @@
     {
       "t": "2026-12-10T13:32:00.842Z",
       "note": "seq 20 -> 30"
+    },
+    {
+      "t": "2026-12-10T13:50:43.559Z",
+      "note": "USER NOTE on Reel \"Sizzle eval 2: Desmos, 30 s\": something feels buzzy and muffled about the music. It’s not crisp - it’s distorted as if you slowed it down or rendered it in a low bitrate. This should never happen."
     }
   ],
   "source": "user",

@@ -1,0 +1,36 @@
+{
+  "id": "music-sounds-crisp-and-open-our-processing-stops",
+  "title": "Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it",
+  "goal": "The music Photonz makes and exports keeps the clarity the model gives it and gets brighter, not darker: no step after the model takes the top end away or squeezes the life out of it, the top end is restored where the model is dull, and a finished video carries the sound at a high bit rate.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T13:59:40.426Z",
+  "updated": "2026-12-10T13:59:40.568Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Master: Scripts/music-model/master.py master() (chain 'four', per genre references). Export: Sources/PhotonzMedia/VideoExporter.swift writeSound uses AVAssetExportPresetAppleM4A (default bit rate). Preset fits: Sources/PhotonzCore/MusicPresetFit.swift and the fit renderer; research flagged presets/listen-2026-12-02/fits ambient-15/-30/-45 vs source-ambient. Do not re-add a loudness war: the references are the bar, not louder.",
+  "acceptance": [
+    "Stage by stage on the same seeds (electronic, epic, piano, ambient, dance at 30 s and fitted to 15 and 45 s): the intake metrics script run after every stage (model, arrange and shape, stems split and remix, fit to length, each master stage, file write, video export). The audit tables what each stage changed; any stage taking more than 1 dB from the share above 8 kHz or more than 30 percent of the loudness range is fixed or justified.",
+    "The fit to length path no longer loses the top end: fitted ambient 15, 30 and 45 s cues within 1.5 dB of their source above 9 kHz (research found 10 to 25 dB lost).",
+    "The master is matched to each genre's references without crushing it: loudness range at least 70 percent of the raw take's, integrated loudness within 1 LU of the genre's reference median (never louder than its loudest reference), and the share above 8 kHz within 6 dB of the genre's reference median where the model gives anything up there.",
+    "A top end restorer is tried where the model is dark (a shelf and harmonic exciter matched to references, and SonicMaster or Apollo if their licences allow shipping; record the licences): kept only if a blind Listen round prefers it.",
+    "Prompts use Stability's tag format (TrackType: Music, VocalType: Instrumental, Genre, Instruments, BPM) and a measured comparison against today's wording is in the audit.",
+    "Video export writes music at AAC 256 kbps or more (or ALAC as an option) at 48 kHz; measured on an exported MP4.",
+    "A blind Listen round of before against after on ten cues, voted by the user, before closing; the votes are in the audit.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T13:59:40.428Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-10T13:59:40.567Z",
+      "note": "seq 4100 -> 3"
+    }
+  ]
+}

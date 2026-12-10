@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T13:32:00.738Z",
+  "updated": "2026-12-10T13:33:39.485Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -169,9 +169,13 @@
     {
       "t": "2026-12-10T13:32:00.737Z",
       "note": "seq 4 -> 10"
+    },
+    {
+      "t": "2026-12-10T13:33:39.480Z",
+      "note": "claimed by go loop"
     }
   ],
-  "started": "2026-12-10T03:58:33.346Z",
+  "started": "2026-12-10T13:33:39.479Z",
   "walks": [
     "natural-materials-walk",
     "model-material-walk"
