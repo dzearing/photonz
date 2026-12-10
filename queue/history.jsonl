@@ -23269,3 +23269,17 @@
 {"t":"2026-12-10T20:16:02.437Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-10T20:16:02.516Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-10T20:16:18.520Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 3 of 3-5 shot: Lamplighter (Ghoztty) on real glass under a moving lantern, judged 5 and 4 overall against films at 8-9 (level with reel 2's best; lighting 7, best yet). Ship bar not met. Fixed in the app: add_solid seconds/lengthSeconds on a video; words on the wall no longer drop onto solids in front. Filed: black frame when every piece sits high, 107 min glass export. Next: a cut-heavy pass 2 on the judges' notes. Audit queue/audits/2026-12-10-lamplighter-reel.json."}
+{"t":"2026-12-10T20:26:37.775Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-10T20:28:56.823Z","ev":"slice_pass","walks":23,"passed":22,"failed":1,"seconds":569,"of":1289,"couldNotRun":0,"timedOut":false,"rotating":true,"from":99,"to":117,"moved":18}
+{"t":"2026-12-10T20:28:57.035Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-10T20:29:43.819Z","ev":"task_created","id":"the-light-all-round-grain-test-judges-its-speed","priority":"p1-high","title":"The light-all-round grain test judges its speed where a speed can be judged"}
+{"t":"2026-12-10T20:38:36.812Z","ev":"task_note","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o"}
+{"t":"2026-12-10T20:38:36.939Z","ev":"task_created","id":"an-agent-can-frame-a-piece-with-the-camera-in-on","priority":"p2-normal","title":"An agent can frame a piece with the camera in one call, at any lens"}
+{"t":"2026-12-10T20:39:07.023Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-10T20:39:07.109Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-10T22:42:48.294Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-10T22:42:48.379Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-10T22:42:48.462Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-10T22:42:48.543Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-10T22:42:48.624Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-10T22:43:25.907Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter (Ghoztty) pass 2 shot and judged: 13 beat-cut shots, readable terminals, real lens per shot; 5 and 5 overall against films at 7-8 (pass 1 5 and 4). Floor reflection 3.5x and depth of field now pass; end-card focus pull and the music's 14.8 LU closing rise fail. Ship bar not met. Commit a6522f13e, audit queue/audits/2026-12-10-lamplighter-reel-pass2.json. Next: a product hero moment, fewer repeated pane dollies, music take 3, shorter end card with a pull that reads."}
