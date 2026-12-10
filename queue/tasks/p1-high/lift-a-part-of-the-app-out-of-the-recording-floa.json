@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-28T22:05:23.803Z",
-  "updated": "2026-12-07T08:30:56.730Z",
+  "updated": "2026-12-10T12:32:24.336Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-28: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\" Gap found by the intake window comparing queue/audits/2026-11-28-sizzle-research.md (research: reference films, technique catalogue, tools, ranked top 25) with what Photonz has on 2026-11-28. Research top 25 #17 and #18; Stripe, Linear, Perplexity, Liquid Glass. Spotlight exists (Lens.swift, LensFilter.swift).",
@@ -107,6 +107,10 @@
     {
       "t": "2026-12-07T08:30:56.728Z",
       "note": "Lift Out (Layer menu, Layers/timeline right click, run_command lift_out): one to five spotlights over a recording become their own tracked clip layers cut to the spotlight's rounded box, keeping its corner radius, that spring up to 108% and one depth step with a shadow and white glow edge while the rest dims under the spotlight veil, then land back with no dip; the spot left behind is filled with the surface colour. Two to five pick an exploded view: staggered depths, shared dimming, a 5 degree camera sway that returns. Core in Sources/PhotonzCore/RegionLift.swift (10 tests in RegionLiftTests), app in EditorState+Pieces.swift, add_lens gained radius, skill documents it. Verified: Scripts/test.sh green, walk lift-out-on-a-video-walk green, before/after/exploded reels, landed box 38.30 dB vs 38.29 dB unlifted (no seam), 2x crop looked at. Follow-up for framed/zoomed recordings: lift-out-works-on-a-recording-framed-as-a-card-z."
+    },
+    {
+      "t": "2026-12-10T12:32:24.335Z",
+      "note": "USER NOTE on Reel \"Lift Out, exploded: three parts of the app lift at their own depths\": video is weird to demo because the “lifted out” part is in the top right and gets clipped. why wouldn’t you center on the lifted out part?"
     }
   ],
   "started": "2026-12-07T06:41:09.748Z",

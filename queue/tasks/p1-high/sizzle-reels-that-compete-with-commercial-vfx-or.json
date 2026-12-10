@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-09T21:42:08.966Z",
+  "updated": "2026-12-10T11:27:43.940Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -315,6 +315,10 @@
     {
       "t": "2026-12-09T21:42:08.965Z",
       "note": "Reel 2 passes 13-14 answer the user's 'every frame is blurry' note: crisp share 0.36 (pass 4) / 0.53 (pass 12) -> 0.73 (films 0.82-0.92, bar 0.75), soft frames 37% -> 0%. Two app bugs behind it fixed (0703190fa): real-light motion blur smeared close pans 1.4-2.3x too far; a whip on a pushed-in camera left a black flash. Judged 5 and 4 against films at 8; ship bar not met. Next: real 3D hero shots over flat screen close-ups, a readable opening frame, a less mechanical cut grid. Audit queue/audits/2026-12-09-room-follows-the-screen-pass14.json."
+    },
+    {
+      "t": "2026-12-10T11:27:43.939Z",
+      "note": "2026-12-10, from things-to-light-beyond-a-laptop-pedestals-sphere: a reel's set can now hold real objects made from numbers. add_solid (agents) and Layer > New 3D Shape (people) make a sphere, rounded box, cylinder, cone, torus, pedestal, arch, a turned cup or vase from a profile, cloth draped over a block, drum or ball, and a pleated curtain, each a model layer in a natural material that rests on what is under it. set_light floorSweep curves the floor into the wall (a seamless cyc) and floorMaterial makes it wood or stone. Skill: recipes/product-shots.md. A product beat can stand the app on a glass plinth in front of velvet instead of a laptop."
     }
   ],
   "started": "2026-12-09T20:03:43.211Z",

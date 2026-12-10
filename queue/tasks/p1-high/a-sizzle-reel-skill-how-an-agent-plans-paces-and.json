@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-10T00:20:40.734Z",
+  "updated": "2026-12-10T12:36:32.515Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -363,6 +363,14 @@
     {
       "t": "2026-12-10T00:20:40.733Z",
       "note": "USER NOTE on Reel \"Sizzle eval 4: Photonz 60 s, beats every 4 s and a signature handover\": Major flicker and glitching in teh transtion at around 17s"
+    },
+    {
+      "t": "2026-12-10T12:35:26.466Z",
+      "note": "USER NOTE on Reel \"Sizzle eval 2: Windy, 60 s\": music sounded slowed down so the quality was so janky, and there was a weird buzz at the end."
+    },
+    {
+      "t": "2026-12-10T12:36:32.514Z",
+      "note": "USER NOTE on Reel \"Sizzle eval 2: Coolors, 15 s, take 2\": music ending should have faded out, not this shitty stop and cave sound"
     }
   ],
   "source": "user",

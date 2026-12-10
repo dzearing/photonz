@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T07:16:26.512Z",
+  "updated": "2026-12-10T11:27:44.027Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -157,6 +157,10 @@
     {
       "t": "2026-12-10T07:16:26.511Z",
       "note": "ambient-light-that-feels-natural-a-studio-or-sky landed (2026-12-09): LitScene.environment puts a studio, overcast, sunset or window room (or an HDR/EXR) round the material balls; set scene.environment = LitEnvironment(.studio) before re-running the blind judge."
+    },
+    {
+      "t": "2026-12-10T11:27:44.026Z",
+      "note": "2026-12-10: things-to-light-beyond-a-laptop-pedestals-sphere landed the solids these materials dress: add_solid / Layer > New 3D Shape pieces wear any NaturalMaterial on the whole or per surface (set_model surface Top), and the floor takes one with set_light floorMaterial."
     }
   ],
   "started": "2026-12-10T03:58:33.346Z",
