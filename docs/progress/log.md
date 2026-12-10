@@ -24393,3 +24393,11 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - Wear (`LitSurface.wear`, shader `wearAt`): smudges, 60 micron scratches, dust, uneven wood rings. Capped below the polish where a reflection switches from traced sharp to smoothed (0.2, glass 0.1): crossing it drew black blotches on steel and pale ones on copper. Copper 0.2 to 0.17. Commit 4007664f3.
 - Blind judge `Scripts/material-judge.mjs` (photographs linked in `Scripts/material-judge/photos.json`, fetched to ~/Library/Caches, never committed): the judge still picks the photograph 96 of 96, before and after. Its reasons are now mostly the scene and the featureless room in every mirror, folded into `things-to-light-beyond-a-laptop-pedestals-sphere` and `ambient-light-that-feels-natural-a-studio-or-sky`.
 - Next: re-run the judge when either of those lands; grain at export on glass and dark metal; the task stays open on its judge bar.
+
+## 2026-12-09 — Natural materials, claim 3: stills without grain, uneven cloth and wood
+
+- A finished still of a lit scene is traced at 192 samples (`LightTransport.Quality.still`, chosen in `DocumentRenderer.realLightQuality` by a renderer made for stills); video export and video contact sheets keep 48. A lit 1080p still went from about 0.9 s to 3.6 s; the canvas quick look is unchanged.
+- Shader `patchAt`: fingertip-size unevenness in metres, faded by its own size: crushed pile and creases on piled surfaces with a sheen (velvet most, rubber and soft-touch a little), slubs, per-thread dye and washed fading on a weave. Wood rings each their own depth, colour streaks along the grain. Why: velvet's pile and fabric's threads are below a pixel at the judge's size and faded to one even colour.
+- Measured in `NaturalMaterialRenderTests`: still grain, fingertip unevenness (velvet, fabric), wood ring depth spread. Commit 3527bc1a1. Before and after reels on the Reels page.
+- Blind judge, same photographs: still 96 of 96 (confidence 0.92 to 0.91). The task now depends on `things-to-light-beyond-a-laptop-pedestals-sphere` and `ambient-light-that-feels-natural-a-studio-or-sky`, whose scene and room are its first reason in every trial; it comes back to re-judge when they land.
+- Left rough: frosted glass edges stay grainy at 192 samples; the canvas quick look of glass is grainy.
