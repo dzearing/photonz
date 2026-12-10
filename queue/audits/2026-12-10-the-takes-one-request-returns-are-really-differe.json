@@ -1,0 +1,29 @@
+{
+  "feature": "Music takes that really differ",
+  "epic": "",
+  "summary": "Make Music's takes are now real options: after the first, each take swaps in sounds from a neighbouring genre and plays at its own tempo, so trying take 2 or 3 gives you something different instead of the same track again.",
+  "setup": "Photonz Dev once the loop has refreshed it on this change, release Next, no flag changed from its default, the music model downloaded in Settings > Music. Measured on the music model directly with Scripts/music-score/variety.sh; numbers in queue/audits/2026-12-10-music-take-variety.md.",
+  "switched": {},
+  "try": [
+    { "do": "Open any video in Photonz Dev and choose Sequence > Make Music." },
+    { "do": "Pick Electronic in the Genre menu and press Make." },
+    { "do": "When the takes appear, play take 1 from the takes list, then take 2 and take 3." },
+    { "do": "Read the tempo beside each take: they now differ by a few BPM." },
+    { "do": "Click the take you like best to put it under the edit." },
+    { "do": "Open the dashboard's Listen page and vote the round of two-take pairs: Same when they sound like one track." }
+  ],
+  "evaluate": [
+    "Do takes 2 and 3 sound like different options rather than the same track again?",
+    "Does any take wander too far from the genre you picked?",
+    "Is a few BPM of tempo difference between takes welcome, or should every take keep the menu's tempo?",
+    "On the Listen page, which pairs would you call the same track?"
+  ],
+  "rough": [
+    "Three pairs of takes are still just over the near-copy bar (dance, epic and lo-fi, all at 0.94 to 0.95 likeness): dance's neighbouring genres are all four on the floor, so borrowing from them changes it least.",
+    "The near-copy bar (0.94) is provisional until the Listen round is voted; the round's pairs span 0.87 to 0.98 so your Same votes place it.",
+    "The in-app check that remakes a near copy is a cheap fingerprint and catches only the plainest copies; changing the words is what makes the takes differ.",
+    "Best take quality held across the ten requests (production quality 8.04 to 8.01, enjoyment 7.52 to 7.58), but ambient and minimal piano's best take scored a little lower.",
+    "A borrowed phrase sometimes repeats the request's own idea in other words (one catchy synth hook, then one catchy synth hook repeated throughout).",
+    "No picture: nothing on screen changed except each take's tempo label."
+  ]
+}

@@ -63,6 +63,19 @@ lets one go before starting the other.
 Nothing in it knows about any kind of music; the request's words describe
 the music and these general steps fit it to the edit:
 
+* **Takes that differ** (`apart.py`, 2026-12-10). The first take is the
+  request as asked. Each later take swaps three of its sound phrases for
+  phrases of a neighbouring genre in the Genre menu's data (`styles.json`:
+  the same family and kind, within 20 per cent of the tempo, the same mode
+  when the words ask one), and when the tempo is the genre's own, plays up
+  to 6 per cent faster or slower. Mastering and ranking still read the
+  request's own words. A take whose fingerprint (tonal balance, swing and
+  groove) is within `NEAR_COPY` of one kept before it is made again, twice a
+  request at most. Soundscapes vary by seed only. Measured with
+  `Scripts/music-score/variety.sh` (LAION CLAP): mean likeness inside a
+  request 0.950 to 0.859, near copies 86 of 111 pairs to 7 of 60
+  (`queue/audits/2026-12-10-music-take-variety.md`).
+
 * **The ending.** A take with a moment ends on its own final hit (the plan's
   `end`, below) only where that hit lands (`shape.lands`: its downbeat leaves
   the edit's end a beat and 1.4 s to a beat and the room's 2 s ring, give or

@@ -1,0 +1,102 @@
+{
+ "round": "take-variety-2026-12-10",
+ "says": "Each pair is two takes from one Make Music request. Pick Same when they sound like the same track; grade how good each is.",
+ "pairs": [
+  {
+   "id": "variety-3",
+   "label": "Dance: two takes of one request",
+   "kind": "apart",
+   "made": "two ways",
+   "clap": 0.968,
+   "arm": "today",
+   "sides": {
+    "take1": "/tmp/variety/study/today/dance/take-1.wav",
+    "take2": "/tmp/variety/study/today/dance/take-2.wav"
+   }
+  },
+  {
+   "id": "variety-5",
+   "label": "Epic: two takes of one request",
+   "kind": "apart",
+   "made": "two ways",
+   "clap": 0.944,
+   "arm": "apart",
+   "sides": {
+    "take1": "/tmp/variety/study/apart/epic/take-1.wav",
+    "take3": "/tmp/variety/study/apart/epic/take-3.wav"
+   }
+  },
+  {
+   "id": "variety-1",
+   "label": "Corporate: two takes of one request",
+   "kind": "apart",
+   "made": "two ways",
+   "clap": 0.984,
+   "arm": "today",
+   "sides": {
+    "take4": "/tmp/variety/study/today/corporate/take-4.wav",
+    "take5": "/tmp/variety/study/today/corporate/take-5.wav"
+   }
+  },
+  {
+   "id": "variety-7",
+   "label": "Electronic: two takes of one request",
+   "kind": "apart",
+   "made": "two ways",
+   "clap": 0.878,
+   "arm": "apart",
+   "sides": {
+    "take1": "/tmp/variety/study/apart/electronic/take-1.wav",
+    "take2": "/tmp/variety/study/apart/electronic/take-2.wav"
+   }
+  },
+  {
+   "id": "variety-4",
+   "label": "Dance: two takes of one request",
+   "kind": "apart",
+   "made": "two ways",
+   "clap": 0.946,
+   "arm": "apart",
+   "sides": {
+    "take1": "/tmp/variety/study/apart/dance/take-1.wav",
+    "take3": "/tmp/variety/study/apart/dance/take-3.wav"
+   }
+  },
+  {
+   "id": "variety-8",
+   "label": "Minimal piano: two takes of one request",
+   "kind": "apart",
+   "made": "two ways",
+   "clap": 0.874,
+   "arm": "apart",
+   "sides": {
+    "take1": "/tmp/variety/study/apart/minimal-piano/take-1.wav",
+    "take2": "/tmp/variety/study/apart/minimal-piano/take-2.wav"
+   }
+  },
+  {
+   "id": "variety-2",
+   "label": "Electronic: two takes of one request",
+   "kind": "apart",
+   "made": "two ways",
+   "clap": 0.981,
+   "arm": "today",
+   "sides": {
+    "take3": "/tmp/variety/study/today/electronic/take-3.wav",
+    "take4": "/tmp/variety/study/today/electronic/take-4.wav"
+   }
+  },
+  {
+   "id": "variety-6",
+   "label": "Corporate: two takes of one request",
+   "kind": "apart",
+   "made": "two ways",
+   "clap": 0.918,
+   "arm": "apart",
+   "sides": {
+    "take3": "/tmp/variety/study/apart/corporate/take-3.wav",
+    "take4": "/tmp/variety/study/apart/corporate/take-4.wav"
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "genre": "electronic",
+ "peak": 20.0,
+ "seed": 101,
+ "seconds": 29.2,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 115,
+   "words": "modern electronic, uplifting modern dance pop with a house groove, happy and euphoric, four on the floor kick, crisp drums, sidechained pads, major key, instrumental",
+   "bpm": 129.0,
+   "likeness": 0.546,
+   "score": 40.0,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 101,
+   "words": "modern electronic, one catchy synth hook, warm punchy synth bass, crisp drums, sidechained pads, sleek and exciting, major key, instrumental",
+   "bpm": 122,
+   "likeness": 0.0,
+   "score": 39.87,
+   "clear": true
+  },
+  {
+   "take": 3,
+   "seed": 108,
+   "words": "modern electronic, fun modern upbeat electronic pop, one catchy synth hook repeated throughout, punchy beat, one catchy synth hook, warm punchy synth bass, major key, instrumental",
+   "bpm": 115.0,
+   "likeness": 0.513,
+   "score": 50.75,
+   "clear": false
+  }
+ ]
+}

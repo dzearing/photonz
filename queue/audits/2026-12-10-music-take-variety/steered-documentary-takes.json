@@ -1,0 +1,35 @@
+{
+ "genre": "documentary",
+ "peak": null,
+ "seed": 205,
+ "seconds": 49.0,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 212,
+   "words": "documentary underscore, soft cinematic underscore, warm low strings, gentle piano notes, light pulsing strings and soft marimba, instrumental",
+   "bpm": 94.0,
+   "likeness": 0.348,
+   "score": 29.9,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 219,
+   "words": "documentary underscore, magical wonder underscore, twinkling celesta and harp, soft strings, curious and thoughtful, instrumental",
+   "bpm": 106.0,
+   "likeness": 0.249,
+   "score": 8.67,
+   "clear": false
+  },
+  {
+   "take": 3,
+   "seed": 205,
+   "words": "documentary underscore, light pulsing strings and soft marimba, curious and thoughtful, steady and understated, instrumental",
+   "bpm": 100,
+   "likeness": 0.0,
+   "score": -12.78,
+   "clear": false
+  }
+ ]
+}

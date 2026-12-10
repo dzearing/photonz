@@ -1,0 +1,35 @@
+{
+ "genre": "chillhop",
+ "peak": null,
+ "seed": 166,
+ "seconds": 37.4,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 166,
+   "words": "chillhop, laid back boom bap drums, smooth jazz guitar and rhodes, warm bass, sunny and relaxed, major key, instrumental",
+   "bpm": 90,
+   "likeness": 0.0,
+   "score": 24.17,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 173,
+   "words": "chillhop, laid back boom bap drums, smooth jazz guitar and rhodes, warm bass, sunny and relaxed, major key, instrumental",
+   "bpm": 85.0,
+   "likeness": 0.537,
+   "score": -20.04,
+   "clear": false
+  },
+  {
+   "take": 3,
+   "seed": 180,
+   "words": "chillhop, laid back boom bap drums, smooth jazz guitar and rhodes, warm bass, sunny and relaxed, major key, instrumental",
+   "bpm": 95.0,
+   "likeness": 0.501,
+   "score": -32.82,
+   "clear": false
+  }
+ ]
+}

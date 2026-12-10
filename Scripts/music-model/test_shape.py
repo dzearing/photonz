@@ -325,7 +325,7 @@ def test_more_takes_only_while_none_is_in_the_asked_mode():
     modes = iter(["minor", "minor", "minor", "minor", "major", "minor", "minor"])
     made = []
 
-    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None, split=None):
+    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None, split=None, words=None):
         mode = next(modes)
         made.append(mode)
         return {"seed": seed, "told": seconds, "ends": seconds, "realEnding": True, "endsWithinBeat": True,
@@ -352,7 +352,7 @@ def test_more_takes_only_while_none_is_full_band_and_steady():
     clear = iter([False, False, False, False, True, False])
     made = []
 
-    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None, split=None):
+    def fake(model, prompt, seconds, bpm, peak, seed, steps, stop, arrange=True, told=None, split=None, words=None):
         ok = next(clear)
         made.append(ok)
         return {"seed": seed, "told": seconds, "ends": seconds, "realEnding": True, "endsWithinBeat": True,
@@ -385,7 +385,7 @@ def test_more_takes_only_while_none_asked_to_stay_even_is_soft():
         soft = iter(hard)
         made = []
 
-        def fake(model, prompt, seconds, bpm, pk, seed, steps, stop, arrange=True, told=None, split=None):
+        def fake(model, prompt, seconds, bpm, pk, seed, steps, stop, arrange=True, told=None, split=None, words=None):
             h = next(soft)
             made.append(h)
             return {"seed": seed, "told": seconds, "ends": seconds, "realEnding": True, "endsWithinBeat": True,
@@ -395,7 +395,8 @@ def test_more_takes_only_while_none_asked_to_stay_even_is_soft():
         try:
             compose.take = fake
             shape.struck = lambda y: 0.4 if y.max() > 0 else 0.05
-            out = compose.compose(None, "calm soothing ambient, major key, instrumental", 20.0, peak=peak, takes=3, master=False)
+            out = compose.compose(None, "calm soothing ambient, major key, instrumental", 20.0, peak=peak, takes=3, master=False,
+                                  steer=False)  # identical made-up takes: no near copy remade here
             assert made == want, (peak, made)
             if peak is None:
                 assert out[0]["struck"] == 0.05, out[0]

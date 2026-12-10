@@ -1,0 +1,35 @@
+{
+ "genre": "ambient",
+ "peak": null,
+ "seed": 218,
+ "seconds": 37.1,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 225,
+   "words": "calm soothing spa-like ambient background, warm evolving synth pads, slow soft swells, gentle and airy, slow and minimal, steady and even, hopeful, no drums, clean modern production, major key, instrumental",
+   "bpm": null,
+   "likeness": 0.331,
+   "score": 22.55,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 218,
+   "words": "calm soothing spa-like ambient background, soft warm sustained synth pads and airy textures, smooth long legato tones with gentle slow attacks, over a warm deep low pad, clean modern production, slow and minimal, steady and even, hopeful, major key, no drums, instrumental",
+   "bpm": null,
+   "likeness": 0.0,
+   "score": 21.21,
+   "clear": true
+  },
+  {
+   "take": 3,
+   "seed": 232,
+   "words": "calm soothing spa-like ambient background, calm and hopeful, warm evolving synth pads, slow soft swells, slow and minimal, steady and even, hopeful, no drums, clean modern production, major key, instrumental",
+   "bpm": null,
+   "likeness": 0.34,
+   "score": -6.11,
+   "clear": false
+  }
+ ]
+}

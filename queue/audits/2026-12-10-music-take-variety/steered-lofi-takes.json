@@ -1,0 +1,62 @@
+{
+ "genre": "lofi",
+ "peak": null,
+ "seed": 153,
+ "seconds": 72.9,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 167,
+   "words": "lo-fi hip hop beat, chillhop, laid back boom bap drums, smooth jazz guitar and rhodes, soft vinyl crackle, mellow bass, instrumental",
+   "bpm": 85.0,
+   "likeness": 0.457,
+   "score": 16.84,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 181,
+   "words": "lo-fi hip hop beat, warm bass, sunny and relaxed, chillhop, warm jazzy electric piano chords, soft vinyl crackle, instrumental",
+   "bpm": 82.0,
+   "likeness": 0.562,
+   "score": 6.05,
+   "clear": true
+  },
+  {
+   "take": 3,
+   "seed": 174,
+   "words": "lo-fi hip hop beat, smooth and relaxed, downtempo electronic, slow deep groove, dusty swung drums, relaxed and cozy, instrumental",
+   "bpm": 78.0,
+   "likeness": 0.412,
+   "score": 3.2,
+   "clear": true
+  },
+  {
+   "take": 4,
+   "seed": 188,
+   "words": "lo-fi hip hop beat, soft warm synths and gentle percussion, smooth and relaxed, downtempo electronic, mellow bass, relaxed and cozy, instrumental",
+   "bpm": 76.0,
+   "likeness": 0.4,
+   "score": -6.38,
+   "clear": false
+  },
+  {
+   "take": 5,
+   "seed": 160,
+   "words": "lo-fi hip hop beat, downtempo electronic, slow deep groove, soft warm synths and gentle percussion, dusty swung drums, warm jazzy electric piano chords, instrumental",
+   "bpm": 75.0,
+   "likeness": 0.362,
+   "score": -18.37,
+   "clear": true
+  },
+  {
+   "take": 6,
+   "seed": 153,
+   "words": "lo-fi hip hop beat, dusty swung drums, warm jazzy electric piano chords, soft vinyl crackle, mellow bass, relaxed and cozy, instrumental",
+   "bpm": 80,
+   "likeness": 0.0,
+   "score": -24.0,
+   "clear": false
+  }
+ ]
+}

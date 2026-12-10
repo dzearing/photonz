@@ -44,6 +44,7 @@ import wave
 
 import numpy as np
 
+import apart
 import coherence
 import master as mastering
 import produce
@@ -296,12 +297,14 @@ def _decode(model, latents, seconds: float) -> np.ndarray:
 
 
 def take(model, prompt: str, seconds: float, bpm: float | None, peak: float | None, seed: int,
-         steps: int = 8, stop=None, told: float | None = None, arrange: bool = True, split=None) -> dict:
-    """One generation of `prompt`; with a `peak`, arranged to the reel plan
+         steps: int = 8, stop=None, told: float | None = None, arrange: bool = True, split=None,
+         words: str | None = None) -> dict:
+    """One generation of `prompt` (told to the model as `words` when given:
+    apart.variant); with a `peak`, arranged to the reel plan
     whose big moment lands on the bar line nearest it, played on the take's
     own parts when `split` (the take, samples by channels, to its stems:
     split.Splitter) can split it."""
-    words = prompt.strip()
+    words = (words or prompt).strip()
     if bpm:
         words += f", {round(bpm)} BPM"
     planned = peak is not None and 0 < peak < seconds
@@ -623,6 +626,8 @@ def slower(y: np.ndarray, rate: float, want: int) -> np.ndarray:
 # At most this many takes past the asked number when none so far is one song
 # in the mode the words ask for with a clear key.
 MORE_FOR_MODE = 3
+# At most this many near copies made again in one request (apart.NEAR_COPY).
+REMAKES = 2
 
 
 def score(t: dict, seconds: float, asked: str | None = None) -> float:
@@ -766,10 +771,15 @@ STRUCK_ASKED = r"\b(piano|guitar|ukulele|bells?|celesta|harp|marimba|pluck\w*|gl
 
 def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: float | None = None,
             seed: int = 1, takes: int = 4, steps: int = 8, stop=None, progress=None,
-            master: bool = True, arrange: bool = True, split=None) -> list[dict]:
+            master: bool = True, arrange: bool = True, split=None, steer: bool = True) -> list[dict]:
     """`takes` tries, best first. A soundscape is made as a loop
     (`compose_loop`), whatever tempo or peak was asked: it has neither.
-    `split` (split.Splitter) plays each take's plan on its stems."""
+    `split` (split.Splitter) plays each take's plan on its stems. With
+    `steer`, each take after the first is told its own words and tempo
+    (apart.variant) so the takes are real options, and a take that still
+    comes out a near copy of one before it is made again (apart.NEAR_COPY,
+    at most REMAKES times a request); the request's own words still pick
+    the master and what the takes are ranked on."""
     kind = produce.kind_of(prompt)
     if kind == "soundscape":
         return compose_loop(model, prompt, seconds, seed, takes, steps, stop, progress, master)
@@ -779,15 +789,20 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
     struck_ok = bool(__import__("re").search(STRUCK_ASKED, prompt.lower()))
     low = register.asked_low(prompt)
     found = []
-    beat = 60.0 / bpm if bpm else 0.5
     asked = coherence.asked_mode(prompt)
     total = takes
+    remade = 0
+    prints: list[dict] = []
     i = -1
     while i + 1 < total:
         i += 1
         if progress:
             progress(i, total)
-        t = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange, split=split)
+        v = apart.variant(prompt, bpm, i, seed) if steer else apart.Variant(prompt, bpm)
+        tempo = v.bpm
+        beat = 60.0 / tempo if tempo else 0.5
+        t = take(model, prompt, seconds, tempo, peak, seed + 7 * i, steps, stop, arrange=arrange, split=split,
+                 words=v.words)
         # Up to two corrections: told again by how far its ending missed, the
         # way an editor nudges a cue; the model's ending moves with the length
         # it is told.
@@ -795,8 +810,8 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             if t["endsWithinBeat"]:
                 break
             miss = (seconds - t["ends"]) if t["realEnding"] else -1.0
-            again = take(model, prompt, seconds, bpm, peak, seed + 7 * i, steps, stop, arrange=arrange, split=split,
-                         told=t["told"] + (miss + beat / 4) if t["realEnding"] else t["told"] - 1.0)
+            again = take(model, prompt, seconds, tempo, peak, seed + 7 * i, steps, stop, arrange=arrange, split=split,
+                         words=v.words, told=t["told"] + (miss + beat / 4) if t["realEnding"] else t["told"] - 1.0)
             if score(again, seconds, asked) > score(t, seconds, asked):
                 t = again
         # Still ringing out a little early: played a touch slower, never
@@ -807,7 +822,7 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
             if rate != 1.0:
                 at = t["peak"] * rate if t["peak"] is not None else None
                 plan = stretched_plan(t["plan"], rate, seconds)
-                slower = {**measure(y, seconds, bpm, at, t["seed"], t["told"], rate), "plan": plan, "arranged": t["arranged"]}
+                slower = {**measure(y, seconds, tempo, at, t["seed"], t["told"], rate), "plan": plan, "arranged": t["arranged"]}
                 if score(slower, seconds, asked) > score(t, seconds, asked):
                     t = slower
         # Full band in every second and no lurch, as played (shape.clarity):
@@ -834,6 +849,20 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
                 heard_as = mastering.master(t["audio"], None, steady=True, words=prompt)[0] if master else t["audio"]
                 t["struck"] = round(shape.struck(heard_as), 3)
         t["askedLow"] = low
+        t["words"] = v.words
+        t["askedBpm"] = tempo
+        # A near copy of a take already kept is dropped and made again on
+        # the next variant, REMAKES times a request at most (the user,
+        # 2026-12-10: "numerous redundant tracks").
+        if steer and t.get("audio") is not None:
+            mine = apart.fingerprint(t["audio"], SAMPLE_RATE)
+            like = max((apart.likeness(mine, p) for p in prints), default=0.0)
+            t["likeness"] = round(like, 3)
+            if like > apart.NEAR_COPY and remade < REMAKES:
+                remade += 1
+                total += 1
+                continue
+            prints.append(mine)
         found.append(t)
         # None yet that holds together in the mode the words ask for (an
         # uplifting request that reads minor got 1 of 5 from the user every
@@ -860,7 +889,8 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear and soft and deep):
             total += 1
     if master:
-        found = [mastered(t, seconds, bpm, steady=peak is None, words=prompt, split=split) for t in found]
+        found = [mastered(t, seconds, t.get("askedBpm", bpm), steady=peak is None, words=prompt, split=split)
+                 for t in found]
     return sorted(found, key=lambda t: -score(t, seconds, asked))
 
 
@@ -883,8 +913,9 @@ def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, w
     m["master"] = done
     m["plan"] = plan
     by_plan(m, plan)
-    if "askedLow" in t:
-        m["askedLow"] = t["askedLow"]
+    for k in ("askedLow", "words", "askedBpm", "likeness"):
+        if k in t:
+            m[k] = t[k]
     if "clear" in t:
         m["clear"] = t["clear"]
     if "onPhrase" in t:

@@ -1,0 +1,44 @@
+{
+ "genre": "acoustic",
+ "peak": null,
+ "seed": 179,
+ "seconds": 51.8,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 200,
+   "words": "warm acoustic guitar, playful and sunny, happy ukulele, light whistled melody, positive and natural, major key, instrumental",
+   "bpm": 97.0,
+   "likeness": 0.395,
+   "score": 27.9,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 179,
+   "words": "warm acoustic guitar, bright fingerpicked chords, light percussion, positive and natural, major key, instrumental",
+   "bpm": 100,
+   "likeness": 0.0,
+   "score": 9.85,
+   "clear": true
+  },
+  {
+   "take": 3,
+   "seed": 193,
+   "words": "warm acoustic guitar, uplifting indie folk, strummed acoustic guitar, handclaps and stomps, light percussion, major key, instrumental",
+   "bpm": 106.0,
+   "likeness": 0.473,
+   "score": -3.42,
+   "clear": true
+  },
+  {
+   "take": 4,
+   "seed": 186,
+   "words": "warm acoustic guitar, happy ukulele, light whistled melody, claps and soft shaker, bright fingerpicked chords, major key, instrumental",
+   "bpm": 94.0,
+   "likeness": 0.491,
+   "score": -16.73,
+   "clear": false
+  }
+ ]
+}

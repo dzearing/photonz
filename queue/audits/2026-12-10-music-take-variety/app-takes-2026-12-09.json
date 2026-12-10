@@ -1,0 +1,860 @@
+{
+ "bar": 0.9,
+ "requests": [
+  {
+   "takes": [
+    "music-20261209-103109-1.wav",
+    "music-20261209-103109-2.wav",
+    "music-20261209-103109-3.wav",
+    "music-20261209-103109-4.wav",
+    "music-20261209-103109-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-103109-1.wav",
+     "b": "music-20261209-103109-2.wav",
+     "clap": 0.884,
+     "chroma": 0.82,
+     "tempoApart": 22.2
+    },
+    {
+     "a": "music-20261209-103109-1.wav",
+     "b": "music-20261209-103109-3.wav",
+     "clap": 0.866,
+     "chroma": 0.908,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-103109-1.wav",
+     "b": "music-20261209-103109-4.wav",
+     "clap": 0.848,
+     "chroma": 0.948,
+     "tempoApart": 40.7
+    },
+    {
+     "a": "music-20261209-103109-1.wav",
+     "b": "music-20261209-103109-5.wav",
+     "clap": 0.886,
+     "chroma": 0.885,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-103109-2.wav",
+     "b": "music-20261209-103109-3.wav",
+     "clap": 0.933,
+     "chroma": 0.865,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "music-20261209-103109-2.wav",
+     "b": "music-20261209-103109-4.wav",
+     "clap": 0.87,
+     "chroma": 0.92,
+     "tempoApart": 23.8
+    },
+    {
+     "a": "music-20261209-103109-2.wav",
+     "b": "music-20261209-103109-5.wav",
+     "clap": 0.927,
+     "chroma": 0.956,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "music-20261209-103109-3.wav",
+     "b": "music-20261209-103109-4.wav",
+     "clap": 0.804,
+     "chroma": 0.975,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-103109-3.wav",
+     "b": "music-20261209-103109-5.wav",
+     "clap": 0.904,
+     "chroma": 0.919,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-103109-4.wav",
+     "b": "music-20261209-103109-5.wav",
+     "clap": 0.885,
+     "chroma": 0.955,
+     "tempoApart": 27.3
+    }
+   ],
+   "meanClap": 0.881,
+   "meanChroma": 0.915,
+   "nearCopies": 3
+  },
+  {
+   "takes": [
+    "music-20261209-103256-1.wav",
+    "music-20261209-103256-2.wav",
+    "music-20261209-103256-3.wav",
+    "music-20261209-103256-4.wav",
+    "music-20261209-103256-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-103256-1.wav",
+     "b": "music-20261209-103256-2.wav",
+     "clap": 0.902,
+     "chroma": 0.876,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-103256-1.wav",
+     "b": "music-20261209-103256-3.wav",
+     "clap": 0.885,
+     "chroma": 0.759,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-103256-1.wav",
+     "b": "music-20261209-103256-4.wav",
+     "clap": 0.936,
+     "chroma": 0.969,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-103256-1.wav",
+     "b": "music-20261209-103256-5.wav",
+     "clap": 0.794,
+     "chroma": 0.846,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-103256-2.wav",
+     "b": "music-20261209-103256-3.wav",
+     "clap": 0.898,
+     "chroma": 0.869,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-103256-2.wav",
+     "b": "music-20261209-103256-4.wav",
+     "clap": 0.939,
+     "chroma": 0.949,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-103256-2.wav",
+     "b": "music-20261209-103256-5.wav",
+     "clap": 0.89,
+     "chroma": 0.989,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-103256-3.wav",
+     "b": "music-20261209-103256-4.wav",
+     "clap": 0.913,
+     "chroma": 0.84,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-103256-3.wav",
+     "b": "music-20261209-103256-5.wav",
+     "clap": 0.887,
+     "chroma": 0.829,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-103256-4.wav",
+     "b": "music-20261209-103256-5.wav",
+     "clap": 0.903,
+     "chroma": 0.933,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.895,
+   "meanChroma": 0.886,
+   "nearCopies": 5
+  },
+  {
+   "takes": [
+    "music-20261209-103443-1.wav",
+    "music-20261209-103443-2.wav",
+    "music-20261209-103443-3.wav",
+    "music-20261209-103443-4.wav",
+    "music-20261209-103443-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-103443-1.wav",
+     "b": "music-20261209-103443-2.wav",
+     "clap": 0.923,
+     "chroma": 0.881,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-103443-1.wav",
+     "b": "music-20261209-103443-3.wav",
+     "clap": 0.903,
+     "chroma": 0.952,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-103443-1.wav",
+     "b": "music-20261209-103443-4.wav",
+     "clap": 0.917,
+     "chroma": 0.907,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-103443-1.wav",
+     "b": "music-20261209-103443-5.wav",
+     "clap": 0.924,
+     "chroma": 0.946,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-103443-2.wav",
+     "b": "music-20261209-103443-3.wav",
+     "clap": 0.887,
+     "chroma": 0.927,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-103443-2.wav",
+     "b": "music-20261209-103443-4.wav",
+     "clap": 0.898,
+     "chroma": 0.887,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-103443-2.wav",
+     "b": "music-20261209-103443-5.wav",
+     "clap": 0.893,
+     "chroma": 0.915,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-103443-3.wav",
+     "b": "music-20261209-103443-4.wav",
+     "clap": 0.925,
+     "chroma": 0.956,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-103443-3.wav",
+     "b": "music-20261209-103443-5.wav",
+     "clap": 0.864,
+     "chroma": 0.995,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-103443-4.wav",
+     "b": "music-20261209-103443-5.wav",
+     "clap": 0.896,
+     "chroma": 0.952,
+     "tempoApart": 31.3
+    }
+   ],
+   "meanClap": 0.903,
+   "meanChroma": 0.932,
+   "nearCopies": 5
+  },
+  {
+   "takes": [
+    "music-20261209-112902-1.wav",
+    "music-20261209-112902-2.wav",
+    "music-20261209-112902-3.wav",
+    "music-20261209-112902-4.wav",
+    "music-20261209-112902-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-112902-1.wav",
+     "b": "music-20261209-112902-2.wav",
+     "clap": 0.903,
+     "chroma": 0.991,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-112902-1.wav",
+     "b": "music-20261209-112902-3.wav",
+     "clap": 0.882,
+     "chroma": 0.868,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-112902-1.wav",
+     "b": "music-20261209-112902-4.wav",
+     "clap": 0.89,
+     "chroma": 0.859,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-112902-1.wav",
+     "b": "music-20261209-112902-5.wav",
+     "clap": 0.863,
+     "chroma": 0.963,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-112902-2.wav",
+     "b": "music-20261209-112902-3.wav",
+     "clap": 0.852,
+     "chroma": 0.881,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-112902-2.wav",
+     "b": "music-20261209-112902-4.wav",
+     "clap": 0.904,
+     "chroma": 0.869,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-112902-2.wav",
+     "b": "music-20261209-112902-5.wav",
+     "clap": 0.822,
+     "chroma": 0.95,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-112902-3.wav",
+     "b": "music-20261209-112902-4.wav",
+     "clap": 0.939,
+     "chroma": 0.997,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-112902-3.wav",
+     "b": "music-20261209-112902-5.wav",
+     "clap": 0.909,
+     "chroma": 0.943,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-112902-4.wav",
+     "b": "music-20261209-112902-5.wav",
+     "clap": 0.889,
+     "chroma": 0.933,
+     "tempoApart": 27.3
+    }
+   ],
+   "meanClap": 0.885,
+   "meanChroma": 0.925,
+   "nearCopies": 4
+  },
+  {
+   "takes": [
+    "music-20261209-120712-1.wav",
+    "music-20261209-120712-2.wav",
+    "music-20261209-120712-3.wav",
+    "music-20261209-120712-4.wav",
+    "music-20261209-120712-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-120712-1.wav",
+     "b": "music-20261209-120712-2.wav",
+     "clap": 0.874,
+     "chroma": 0.812,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "music-20261209-120712-1.wav",
+     "b": "music-20261209-120712-3.wav",
+     "clap": 0.904,
+     "chroma": 0.855,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "music-20261209-120712-1.wav",
+     "b": "music-20261209-120712-4.wav",
+     "clap": 0.917,
+     "chroma": 0.98,
+     "tempoApart": 23.8
+    },
+    {
+     "a": "music-20261209-120712-1.wav",
+     "b": "music-20261209-120712-5.wav",
+     "clap": 0.814,
+     "chroma": 0.911,
+     "tempoApart": 23.8
+    },
+    {
+     "a": "music-20261209-120712-2.wav",
+     "b": "music-20261209-120712-3.wav",
+     "clap": 0.905,
+     "chroma": 0.917,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-120712-2.wav",
+     "b": "music-20261209-120712-4.wav",
+     "clap": 0.848,
+     "chroma": 0.874,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120712-2.wav",
+     "b": "music-20261209-120712-5.wav",
+     "clap": 0.725,
+     "chroma": 0.906,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120712-3.wav",
+     "b": "music-20261209-120712-4.wav",
+     "clap": 0.912,
+     "chroma": 0.89,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120712-3.wav",
+     "b": "music-20261209-120712-5.wav",
+     "clap": 0.855,
+     "chroma": 0.918,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120712-4.wav",
+     "b": "music-20261209-120712-5.wav",
+     "clap": 0.822,
+     "chroma": 0.941,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.858,
+   "meanChroma": 0.9,
+   "nearCopies": 4
+  },
+  {
+   "takes": [
+    "music-20261209-120845-1.wav",
+    "music-20261209-120845-2.wav",
+    "music-20261209-120845-3.wav",
+    "music-20261209-120845-4.wav",
+    "music-20261209-120845-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-120845-1.wav",
+     "b": "music-20261209-120845-2.wav",
+     "clap": 0.921,
+     "chroma": 0.881,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120845-1.wav",
+     "b": "music-20261209-120845-3.wav",
+     "clap": 0.895,
+     "chroma": 0.964,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-120845-1.wav",
+     "b": "music-20261209-120845-4.wav",
+     "clap": 0.89,
+     "chroma": 0.988,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-120845-1.wav",
+     "b": "music-20261209-120845-5.wav",
+     "clap": 0.924,
+     "chroma": 0.795,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120845-2.wav",
+     "b": "music-20261209-120845-3.wav",
+     "clap": 0.922,
+     "chroma": 0.892,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120845-2.wav",
+     "b": "music-20261209-120845-4.wav",
+     "clap": 0.93,
+     "chroma": 0.906,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120845-2.wav",
+     "b": "music-20261209-120845-5.wav",
+     "clap": 0.912,
+     "chroma": 0.785,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-120845-3.wav",
+     "b": "music-20261209-120845-4.wav",
+     "clap": 0.88,
+     "chroma": 0.95,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-120845-3.wav",
+     "b": "music-20261209-120845-5.wav",
+     "clap": 0.904,
+     "chroma": 0.771,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-120845-4.wav",
+     "b": "music-20261209-120845-5.wav",
+     "clap": 0.892,
+     "chroma": 0.861,
+     "tempoApart": 27.3
+    }
+   ],
+   "meanClap": 0.907,
+   "meanChroma": 0.879,
+   "nearCopies": 6
+  },
+  {
+   "takes": [
+    "music-20261209-121002-1.wav",
+    "music-20261209-121002-2.wav",
+    "music-20261209-121002-3.wav",
+    "music-20261209-121002-4.wav",
+    "music-20261209-121002-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-121002-1.wav",
+     "b": "music-20261209-121002-2.wav",
+     "clap": 0.852,
+     "chroma": 0.756,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-121002-1.wav",
+     "b": "music-20261209-121002-3.wav",
+     "clap": 0.888,
+     "chroma": 0.913,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-121002-1.wav",
+     "b": "music-20261209-121002-4.wav",
+     "clap": 0.845,
+     "chroma": 0.922,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-121002-1.wav",
+     "b": "music-20261209-121002-5.wav",
+     "clap": 0.84,
+     "chroma": 0.897,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-121002-2.wav",
+     "b": "music-20261209-121002-3.wav",
+     "clap": 0.908,
+     "chroma": 0.85,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-121002-2.wav",
+     "b": "music-20261209-121002-4.wav",
+     "clap": 0.921,
+     "chroma": 0.933,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-121002-2.wav",
+     "b": "music-20261209-121002-5.wav",
+     "clap": 0.807,
+     "chroma": 0.905,
+     "tempoApart": 65.6
+    },
+    {
+     "a": "music-20261209-121002-3.wav",
+     "b": "music-20261209-121002-4.wav",
+     "clap": 0.891,
+     "chroma": 0.936,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-121002-3.wav",
+     "b": "music-20261209-121002-5.wav",
+     "clap": 0.799,
+     "chroma": 0.986,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-121002-4.wav",
+     "b": "music-20261209-121002-5.wav",
+     "clap": 0.821,
+     "chroma": 0.964,
+     "tempoApart": 65.6
+    }
+   ],
+   "meanClap": 0.857,
+   "meanChroma": 0.906,
+   "nearCopies": 2
+  },
+  {
+   "takes": [
+    "music-20261209-121121-1.wav",
+    "music-20261209-121121-2.wav",
+    "music-20261209-121121-3.wav",
+    "music-20261209-121121-4.wav",
+    "music-20261209-121121-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-121121-1.wav",
+     "b": "music-20261209-121121-2.wav",
+     "clap": 0.867,
+     "chroma": 0.915,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-121121-1.wav",
+     "b": "music-20261209-121121-3.wav",
+     "clap": 0.846,
+     "chroma": 0.938,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-121121-1.wav",
+     "b": "music-20261209-121121-4.wav",
+     "clap": 0.925,
+     "chroma": 0.891,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-121121-1.wav",
+     "b": "music-20261209-121121-5.wav",
+     "clap": 0.931,
+     "chroma": 0.941,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-121121-2.wav",
+     "b": "music-20261209-121121-3.wav",
+     "clap": 0.931,
+     "chroma": 0.844,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-121121-2.wav",
+     "b": "music-20261209-121121-4.wav",
+     "clap": 0.91,
+     "chroma": 0.815,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-121121-2.wav",
+     "b": "music-20261209-121121-5.wav",
+     "clap": 0.907,
+     "chroma": 0.984,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-121121-3.wav",
+     "b": "music-20261209-121121-4.wav",
+     "clap": 0.898,
+     "chroma": 0.965,
+     "tempoApart": 27.3
+    },
+    {
+     "a": "music-20261209-121121-3.wav",
+     "b": "music-20261209-121121-5.wav",
+     "clap": 0.89,
+     "chroma": 0.87,
+     "tempoApart": 31.3
+    },
+    {
+     "a": "music-20261209-121121-4.wav",
+     "b": "music-20261209-121121-5.wav",
+     "clap": 0.925,
+     "chroma": 0.838,
+     "tempoApart": 50.0
+    }
+   ],
+   "meanClap": 0.903,
+   "meanChroma": 0.9,
+   "nearCopies": 6
+  },
+  {
+   "takes": [
+    "music-20261209-125010-1.wav",
+    "music-20261209-125010-2.wav",
+    "music-20261209-125010-3.wav",
+    "music-20261209-125010-4.wav",
+    "music-20261209-125010-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-125010-1.wav",
+     "b": "music-20261209-125010-2.wav",
+     "clap": 0.911,
+     "chroma": 0.939,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-125010-1.wav",
+     "b": "music-20261209-125010-3.wav",
+     "clap": 0.879,
+     "chroma": 0.93,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-125010-1.wav",
+     "b": "music-20261209-125010-4.wav",
+     "clap": 0.817,
+     "chroma": 0.916,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "music-20261209-125010-1.wav",
+     "b": "music-20261209-125010-5.wav",
+     "clap": 0.88,
+     "chroma": 0.969,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-125010-2.wav",
+     "b": "music-20261209-125010-3.wav",
+     "clap": 0.938,
+     "chroma": 0.988,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-125010-2.wav",
+     "b": "music-20261209-125010-4.wav",
+     "clap": 0.868,
+     "chroma": 0.975,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "music-20261209-125010-2.wav",
+     "b": "music-20261209-125010-5.wav",
+     "clap": 0.881,
+     "chroma": 0.988,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-125010-3.wav",
+     "b": "music-20261209-125010-4.wav",
+     "clap": 0.927,
+     "chroma": 0.946,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "music-20261209-125010-3.wav",
+     "b": "music-20261209-125010-5.wav",
+     "clap": 0.926,
+     "chroma": 0.984,
+     "tempoApart": 18.5
+    },
+    {
+     "a": "music-20261209-125010-4.wav",
+     "b": "music-20261209-125010-5.wav",
+     "clap": 0.886,
+     "chroma": 0.967,
+     "tempoApart": 22.2
+    }
+   ],
+   "meanClap": 0.891,
+   "meanChroma": 0.96,
+   "nearCopies": 4
+  },
+  {
+   "takes": [
+    "music-20261209-132443-1.wav",
+    "music-20261209-132443-2.wav",
+    "music-20261209-132443-3.wav",
+    "music-20261209-132443-4.wav",
+    "music-20261209-132443-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "music-20261209-132443-1.wav",
+     "b": "music-20261209-132443-2.wav",
+     "clap": 0.857,
+     "chroma": 0.857,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-132443-1.wav",
+     "b": "music-20261209-132443-3.wav",
+     "clap": 0.879,
+     "chroma": 0.979,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-132443-1.wav",
+     "b": "music-20261209-132443-4.wav",
+     "clap": 0.908,
+     "chroma": 0.984,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-132443-1.wav",
+     "b": "music-20261209-132443-5.wav",
+     "clap": 0.898,
+     "chroma": 0.97,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "music-20261209-132443-2.wav",
+     "b": "music-20261209-132443-3.wav",
+     "clap": 0.858,
+     "chroma": 0.888,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-132443-2.wav",
+     "b": "music-20261209-132443-4.wav",
+     "clap": 0.856,
+     "chroma": 0.886,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-132443-2.wav",
+     "b": "music-20261209-132443-5.wav",
+     "clap": 0.869,
+     "chroma": 0.92,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-132443-3.wav",
+     "b": "music-20261209-132443-4.wav",
+     "clap": 0.904,
+     "chroma": 0.997,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-132443-3.wav",
+     "b": "music-20261209-132443-5.wav",
+     "clap": 0.896,
+     "chroma": 0.989,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "music-20261209-132443-4.wav",
+     "b": "music-20261209-132443-5.wav",
+     "clap": 0.895,
+     "chroma": 0.993,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.882,
+   "meanChroma": 0.946,
+   "nearCopies": 2
+  }
+ ],
+ "summary": {
+  "requests": 10,
+  "pairs": 100,
+  "meanClap": 0.886,
+  "medianClap": 0.893,
+  "maxClap": 0.939,
+  "meanChroma": 0.915,
+  "meanTempoApart": 21.1,
+  "nearCopies": 41,
+  "requestsWithANearCopy": 10,
+  "selfMedian": 0.805,
+  "selfP10": 0.698,
+  "acrossMedian": 0.879,
+  "acrossP90": 0.907
+ }
+}

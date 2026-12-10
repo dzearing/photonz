@@ -1,0 +1,35 @@
+{
+ "genre": "minimal-piano",
+ "peak": null,
+ "seed": 192,
+ "seconds": 49.1,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 199,
+   "words": "minimal solo piano, warm felt piano, soft muted hammers, close and intimate, calm and hopeful, major key, intimate close recording, instrumental",
+   "bpm": 68.0,
+   "likeness": 0.342,
+   "score": 31.75,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 192,
+   "words": "minimal solo piano, one simple repeating broken chord pattern, soft and clear, calm and hopeful, major key, gentle and steady, intimate close recording, instrumental",
+   "bpm": 72,
+   "likeness": 0.0,
+   "score": -10.68,
+   "clear": false
+  },
+  {
+   "take": 3,
+   "seed": 206,
+   "words": "minimal solo piano, neo-classical piano with soft cello, flowing arpeggios, warm and emotional, soft and clear, major key, intimate close recording, instrumental",
+   "bpm": 76.0,
+   "likeness": 0.439,
+   "score": -16.07,
+   "clear": false
+  }
+ ]
+}

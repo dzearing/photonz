@@ -1,0 +1,244 @@
+{
+ "bar": 0.9,
+ "requests": [
+  {
+   "request": "corporate",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.875,
+     "chroma": 0.97,
+     "tempoApart": 4.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.93,
+     "chroma": 0.981,
+     "tempoApart": 8.3
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.937,
+     "chroma": 0.992,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.92,
+     "chroma": 0.983,
+     "tempoApart": 12.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.936,
+     "chroma": 0.982,
+     "tempoApart": 4.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.926,
+     "chroma": 0.987,
+     "tempoApart": 8.3
+    }
+   ],
+   "meanClap": 0.921,
+   "meanChroma": 0.983,
+   "nearCopies": 5
+  },
+  {
+   "request": "dance",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.974,
+     "chroma": 0.97,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.92,
+     "chroma": 0.98,
+     "tempoApart": 4.8
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.972,
+     "chroma": 0.995,
+     "tempoApart": 4.5
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.905,
+     "chroma": 0.984,
+     "tempoApart": 9.1
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.973,
+     "chroma": 0.974,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.901,
+     "chroma": 0.971,
+     "tempoApart": 9.1
+    }
+   ],
+   "meanClap": 0.941,
+   "meanChroma": 0.979,
+   "nearCopies": 6
+  },
+  {
+   "request": "epic",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.938,
+     "chroma": 0.971,
+     "tempoApart": 8.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.927,
+     "chroma": 0.989,
+     "tempoApart": 4.3
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.916,
+     "chroma": 0.988,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.87,
+     "chroma": 0.989,
+     "tempoApart": 12.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.949,
+     "chroma": 0.982,
+     "tempoApart": 4.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.857,
+     "chroma": 0.995,
+     "tempoApart": 8.3
+    }
+   ],
+   "meanClap": 0.91,
+   "meanChroma": 0.986,
+   "nearCopies": 4
+  },
+  {
+   "request": "lofi",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.918,
+     "chroma": 0.981,
+     "tempoApart": 5.9
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.889,
+     "chroma": 0.965,
+     "tempoApart": 6.2
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.929,
+     "chroma": 0.995,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.911,
+     "chroma": 0.976,
+     "tempoApart": 11.8
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.907,
+     "chroma": 0.973,
+     "tempoApart": 5.9
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.953,
+     "chroma": 0.941,
+     "tempoApart": 6.2
+    }
+   ],
+   "meanClap": 0.918,
+   "meanChroma": 0.972,
+   "nearCopies": 5
+  }
+ ],
+ "summary": {
+  "requests": 4,
+  "pairs": 24,
+  "meanClap": 0.922,
+  "medianClap": 0.923,
+  "maxClap": 0.974,
+  "meanChroma": 0.98,
+  "meanTempoApart": 6.1,
+  "nearCopies": 20,
+  "requestsWithANearCopy": 4,
+  "selfMedian": 0.946,
+  "selfP10": 0.903,
+  "acrossMedian": 0.562,
+  "acrossP90": 0.775
+ }
+}

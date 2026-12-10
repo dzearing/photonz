@@ -1,0 +1,948 @@
+{
+ "bar": 0.94,
+ "requests": [
+  {
+   "request": "acoustic",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav",
+    "take-5.wav",
+    "take-6.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.975,
+     "chroma": 0.982,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.945,
+     "chroma": 0.875,
+     "tempoApart": 26.9
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.967,
+     "chroma": 0.995,
+     "tempoApart": 26.9
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-5.wav",
+     "clap": 0.949,
+     "chroma": 0.995,
+     "tempoApart": 26.9
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-6.wav",
+     "clap": 0.919,
+     "chroma": 0.978,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.956,
+     "chroma": 0.845,
+     "tempoApart": 26.9
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.973,
+     "chroma": 0.991,
+     "tempoApart": 26.9
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-5.wav",
+     "clap": 0.964,
+     "chroma": 0.991,
+     "tempoApart": 26.9
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-6.wav",
+     "clap": 0.926,
+     "chroma": 0.968,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.953,
+     "chroma": 0.854,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-5.wav",
+     "clap": 0.959,
+     "chroma": 0.857,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-6.wav",
+     "clap": 0.895,
+     "chroma": 0.863,
+     "tempoApart": 26.9
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-5.wav",
+     "clap": 0.957,
+     "chroma": 0.997,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-6.wav",
+     "clap": 0.941,
+     "chroma": 0.982,
+     "tempoApart": 26.9
+    },
+    {
+     "a": "take-5.wav",
+     "b": "take-6.wav",
+     "clap": 0.911,
+     "chroma": 0.979,
+     "tempoApart": 26.9
+    }
+   ],
+   "meanClap": 0.946,
+   "meanChroma": 0.943,
+   "nearCopies": 11
+  },
+  {
+   "request": "ambient",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.73,
+     "chroma": 0.81,
+     "tempoApart": 15.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.818,
+     "chroma": 0.801,
+     "tempoApart": 10.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.847,
+     "chroma": 0.933,
+     "tempoApart": 5.6
+    }
+   ],
+   "meanClap": 0.798,
+   "meanChroma": 0.848,
+   "nearCopies": 0
+  },
+  {
+   "request": "chillhop",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav",
+    "take-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.972,
+     "chroma": 0.969,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.977,
+     "chroma": 0.965,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.897,
+     "chroma": 0.972,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-5.wav",
+     "clap": 0.969,
+     "chroma": 0.978,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.96,
+     "chroma": 0.986,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.884,
+     "chroma": 0.985,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-5.wav",
+     "clap": 0.952,
+     "chroma": 0.969,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.92,
+     "chroma": 0.986,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-5.wav",
+     "clap": 0.978,
+     "chroma": 0.971,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-5.wav",
+     "clap": 0.935,
+     "chroma": 0.984,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.944,
+   "meanChroma": 0.977,
+   "nearCopies": 6
+  },
+  {
+   "request": "corporate",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav",
+    "take-5.wav",
+    "take-6.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.973,
+     "chroma": 0.925,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.975,
+     "chroma": 0.998,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.953,
+     "chroma": 0.9,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-5.wav",
+     "clap": 0.937,
+     "chroma": 0.896,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-6.wav",
+     "clap": 0.956,
+     "chroma": 0.882,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.974,
+     "chroma": 0.937,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.983,
+     "chroma": 0.985,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-5.wav",
+     "clap": 0.975,
+     "chroma": 0.984,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-6.wav",
+     "clap": 0.966,
+     "chroma": 0.989,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.966,
+     "chroma": 0.911,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-5.wav",
+     "clap": 0.955,
+     "chroma": 0.908,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-6.wav",
+     "clap": 0.957,
+     "chroma": 0.899,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-5.wav",
+     "clap": 0.984,
+     "chroma": 0.994,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-6.wav",
+     "clap": 0.979,
+     "chroma": 0.979,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-5.wav",
+     "b": "take-6.wav",
+     "clap": 0.968,
+     "chroma": 0.971,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.967,
+   "meanChroma": 0.944,
+   "nearCopies": 14
+  },
+  {
+   "request": "dance",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.968,
+     "chroma": 0.978,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.967,
+     "chroma": 0.967,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.964,
+     "chroma": 0.984,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.966,
+   "meanChroma": 0.976,
+   "nearCopies": 3
+  },
+  {
+   "request": "documentary",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav",
+    "take-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.969,
+     "chroma": 0.988,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.953,
+     "chroma": 0.989,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.957,
+     "chroma": 0.981,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-5.wav",
+     "clap": 0.968,
+     "chroma": 0.973,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.972,
+     "chroma": 0.981,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.967,
+     "chroma": 0.984,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-5.wav",
+     "clap": 0.97,
+     "chroma": 0.951,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.97,
+     "chroma": 0.982,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-5.wav",
+     "clap": 0.965,
+     "chroma": 0.959,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-5.wav",
+     "clap": 0.964,
+     "chroma": 0.969,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.965,
+   "meanChroma": 0.976,
+   "nearCopies": 10
+  },
+  {
+   "request": "electronic",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav",
+    "take-5.wav",
+    "take-6.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.963,
+     "chroma": 0.991,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.937,
+     "chroma": 0.99,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.95,
+     "chroma": 0.989,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-5.wav",
+     "clap": 0.94,
+     "chroma": 0.99,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-6.wav",
+     "clap": 0.949,
+     "chroma": 0.99,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.976,
+     "chroma": 0.992,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.974,
+     "chroma": 0.991,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-5.wav",
+     "clap": 0.969,
+     "chroma": 0.987,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-6.wav",
+     "clap": 0.972,
+     "chroma": 0.996,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.981,
+     "chroma": 0.985,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-5.wav",
+     "clap": 0.966,
+     "chroma": 0.99,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-6.wav",
+     "clap": 0.955,
+     "chroma": 0.988,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-5.wav",
+     "clap": 0.961,
+     "chroma": 0.991,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-6.wav",
+     "clap": 0.967,
+     "chroma": 0.994,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-5.wav",
+     "b": "take-6.wav",
+     "clap": 0.973,
+     "chroma": 0.989,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.962,
+   "meanChroma": 0.99,
+   "nearCopies": 13
+  },
+  {
+   "request": "epic",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav",
+    "take-5.wav",
+    "take-6.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.956,
+     "chroma": 0.989,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.957,
+     "chroma": 0.986,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.948,
+     "chroma": 0.995,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-5.wav",
+     "clap": 0.925,
+     "chroma": 0.984,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-6.wav",
+     "clap": 0.967,
+     "chroma": 0.984,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.947,
+     "chroma": 0.979,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.964,
+     "chroma": 0.994,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-5.wav",
+     "clap": 0.949,
+     "chroma": 0.993,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-6.wav",
+     "clap": 0.977,
+     "chroma": 0.993,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.962,
+     "chroma": 0.987,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-5.wav",
+     "clap": 0.926,
+     "chroma": 0.974,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-6.wav",
+     "clap": 0.956,
+     "chroma": 0.964,
+     "tempoApart": 4.2
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-5.wav",
+     "clap": 0.932,
+     "chroma": 0.988,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-6.wav",
+     "clap": 0.946,
+     "chroma": 0.992,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-5.wav",
+     "b": "take-6.wav",
+     "clap": 0.943,
+     "chroma": 0.991,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.95,
+   "meanChroma": 0.986,
+   "nearCopies": 12
+  },
+  {
+   "request": "lofi",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav",
+    "take-5.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.957,
+     "chroma": 0.98,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.912,
+     "chroma": 0.993,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.962,
+     "chroma": 0.99,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-5.wav",
+     "clap": 0.95,
+     "chroma": 0.99,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.902,
+     "chroma": 0.964,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.957,
+     "chroma": 0.972,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-5.wav",
+     "clap": 0.958,
+     "chroma": 0.984,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.934,
+     "chroma": 0.988,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-5.wav",
+     "clap": 0.901,
+     "chroma": 0.978,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-5.wav",
+     "clap": 0.96,
+     "chroma": 0.982,
+     "tempoApart": 0.0
+    }
+   ],
+   "meanClap": 0.939,
+   "meanChroma": 0.982,
+   "nearCopies": 6
+  },
+  {
+   "request": "minimal-piano",
+   "takes": [
+    "take-1.wav",
+    "take-2.wav",
+    "take-3.wav",
+    "take-4.wav",
+    "take-5.wav",
+    "take-6.wav"
+   ],
+   "pairs": [
+    {
+     "a": "take-1.wav",
+     "b": "take-2.wav",
+     "clap": 0.965,
+     "chroma": 0.75,
+     "tempoApart": 5.3
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-3.wav",
+     "clap": 0.983,
+     "chroma": 0.797,
+     "tempoApart": 75.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-4.wav",
+     "clap": 0.964,
+     "chroma": 0.822,
+     "tempoApart": 75.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-5.wav",
+     "clap": 0.972,
+     "chroma": 0.86,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "take-1.wav",
+     "b": "take-6.wav",
+     "clap": 0.97,
+     "chroma": 0.92,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-3.wav",
+     "clap": 0.958,
+     "chroma": 0.916,
+     "tempoApart": 73.6
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-4.wav",
+     "clap": 0.908,
+     "chroma": 0.575,
+     "tempoApart": 73.6
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-5.wav",
+     "clap": 0.928,
+     "chroma": 0.85,
+     "tempoApart": 47.2
+    },
+    {
+     "a": "take-2.wav",
+     "b": "take-6.wav",
+     "clap": 0.938,
+     "chroma": 0.898,
+     "tempoApart": 5.3
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-4.wav",
+     "clap": 0.949,
+     "chroma": 0.592,
+     "tempoApart": 0.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-5.wav",
+     "clap": 0.962,
+     "chroma": 0.911,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "take-3.wav",
+     "b": "take-6.wav",
+     "clap": 0.97,
+     "chroma": 0.926,
+     "tempoApart": 75.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-5.wav",
+     "clap": 0.975,
+     "chroma": 0.805,
+     "tempoApart": 50.0
+    },
+    {
+     "a": "take-4.wav",
+     "b": "take-6.wav",
+     "clap": 0.929,
+     "chroma": 0.767,
+     "tempoApart": 75.0
+    },
+    {
+     "a": "take-5.wav",
+     "b": "take-6.wav",
+     "clap": 0.945,
+     "chroma": 0.97,
+     "tempoApart": 50.0
+    }
+   ],
+   "meanClap": 0.954,
+   "meanChroma": 0.824,
+   "nearCopies": 11
+  }
+ ],
+ "summary": {
+  "requests": 10,
+  "pairs": 111,
+  "meanClap": 0.95,
+  "medianClap": 0.958,
+  "maxClap": 0.984,
+  "meanChroma": 0.947,
+  "meanTempoApart": 9.4,
+  "nearCopies": 86,
+  "requestsWithANearCopy": 9,
+  "selfMedian": 0.919,
+  "selfP10": 0.842,
+  "acrossMedian": 0.474,
+  "acrossP90": 0.742
+ }
+}

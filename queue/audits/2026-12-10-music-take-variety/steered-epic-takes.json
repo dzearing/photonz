@@ -1,0 +1,35 @@
+{
+ "genre": "epic",
+ "peak": 20.0,
+ "seed": 127,
+ "seconds": 31.5,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 141,
+   "words": "epic modern hybrid trailer for a tech launch, emotional modern cinematic electronic, warm piano and wide synth pads, pulsing synth arpeggio, pulsing synth ostinato, big punchy hybrid drums, deep sub bass, wide modern synths, a few cinematic strings, crisp ticking hi-hats and a bright shimmering synth arpeggio from the first bar, major key, instrumental",
+   "bpm": 117.0,
+   "likeness": 0.491,
+   "score": 52.85,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 127,
+   "words": "epic modern hybrid trailer for a tech launch, pulsing synth ostinato, big punchy hybrid drums, deep sub bass, wide modern synths, a few cinematic strings, risers and impacts, builds layer by layer to a powerful climax, proud and uplifting, major key, crisp ticking hi-hats and a bright shimmering synth arpeggio from the first bar, instrumental",
+   "bpm": 110,
+   "likeness": 0.0,
+   "score": 51.35,
+   "clear": false
+  },
+  {
+   "take": 3,
+   "seed": 134,
+   "words": "epic modern hybrid trailer for a tech launch, heroic modern hybrid epic, driving pulsing synth bass, bold bright synth stabs, big punchy hybrid drums, deep sub bass, wide modern synths, a few cinematic strings, risers and impacts, builds layer by layer to a powerful climax, major key, instrumental",
+   "bpm": 103.0,
+   "likeness": 0.45,
+   "score": 33.4,
+   "clear": false
+  }
+ ]
+}

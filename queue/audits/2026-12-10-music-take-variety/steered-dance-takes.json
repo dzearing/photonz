@@ -1,0 +1,35 @@
+{
+ "genre": "dance",
+ "peak": 20.0,
+ "seed": 114,
+ "seconds": 26.9,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 114,
+   "words": "uplifting modern dance pop with a house groove, happy and euphoric, bright major key synth and piano chords, four on the floor kick, sidechained, bouncy bass, claps, catchy bright lead, polished production, instrumental",
+   "bpm": 124,
+   "likeness": 0.0,
+   "score": 53.7,
+   "clear": true
+  },
+  {
+   "take": 2,
+   "seed": 128,
+   "words": "uplifting modern dance pop with a house groove, happy and uplifting, driving four on the floor kick, punchy big drums, happy and euphoric, four on the floor kick, catchy bright lead, bright major key synth and piano chords, polished production, instrumental",
+   "bpm": 131.0,
+   "likeness": 0.494,
+   "score": 48.65,
+   "clear": true
+  },
+  {
+   "take": 3,
+   "seed": 121,
+   "words": "uplifting modern dance pop with a house groove, modern electronic, one catchy synth hook, warm punchy synth bass, happy and euphoric, claps, catchy bright lead, bright major key synth and piano chords, polished production, instrumental",
+   "bpm": 117.0,
+   "likeness": 0.511,
+   "score": 30.45,
+   "clear": false
+  }
+ ]
+}

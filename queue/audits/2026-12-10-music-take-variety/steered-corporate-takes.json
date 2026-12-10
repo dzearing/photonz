@@ -1,0 +1,62 @@
+{
+ "genre": "corporate",
+ "peak": 20.0,
+ "seed": 140,
+ "seconds": 60.7,
+ "takes": [
+  {
+   "take": 1,
+   "seed": 147,
+   "words": "uplifting corporate, inspiring cinematic pop, piano ostinato, warm strings and growing drums, bright piano and plucked guitar, major key, instrumental",
+   "bpm": 103.0,
+   "likeness": 0.43,
+   "score": 44.35,
+   "clear": false
+  },
+  {
+   "take": 2,
+   "seed": 140,
+   "words": "uplifting corporate, bright piano and plucked guitar, light claps and steady kick, positive and confident, major key, instrumental",
+   "bpm": 110,
+   "likeness": 0.0,
+   "score": 42.9,
+   "clear": false
+  },
+  {
+   "take": 3,
+   "seed": 154,
+   "words": "uplifting corporate, motivational upbeat pop rock, driving electric guitars and drums, confident and bright, light claps and steady kick, major key, instrumental",
+   "bpm": 117.0,
+   "likeness": 0.439,
+   "score": 42.55,
+   "clear": true
+  },
+  {
+   "take": 4,
+   "seed": 168,
+   "words": "uplifting corporate, motivational upbeat pop rock, driving electric guitars and drums, confident and bright, bright piano and plucked guitar, major key, instrumental",
+   "bpm": 113.0,
+   "likeness": 0.498,
+   "score": 39.95,
+   "clear": false
+  },
+  {
+   "take": 5,
+   "seed": 175,
+   "words": "uplifting corporate, warm strings and growing drums, hopeful and bright, inspiring cinematic pop, light claps and steady kick, major key, instrumental",
+   "bpm": 105.0,
+   "likeness": 0.592,
+   "score": 34.45,
+   "clear": false
+  },
+  {
+   "take": 6,
+   "seed": 161,
+   "words": "uplifting corporate, hopeful and bright, inspiring cinematic pop, piano ostinato, positive and confident, major key, instrumental",
+   "bpm": 107.0,
+   "likeness": 0.301,
+   "score": 31.3,
+   "clear": false
+  }
+ ]
+}

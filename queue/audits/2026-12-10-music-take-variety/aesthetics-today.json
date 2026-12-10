@@ -1,0 +1,359 @@
+[
+ {
+  "CE": 8.0,
+  "CU": 8.39,
+  "PC": 4.56,
+  "PQ": 8.37,
+  "file": "acoustic-take-1.wav"
+ },
+ {
+  "CE": 8.02,
+  "CU": 8.35,
+  "PC": 4.25,
+  "PQ": 8.41,
+  "file": "acoustic-take-2.wav"
+ },
+ {
+  "CE": 8.07,
+  "CU": 8.4,
+  "PC": 4.66,
+  "PQ": 8.48,
+  "file": "acoustic-take-3.wav"
+ },
+ {
+  "CE": 7.98,
+  "CU": 8.3,
+  "PC": 4.53,
+  "PQ": 8.32,
+  "file": "acoustic-take-4.wav"
+ },
+ {
+  "CE": 8.08,
+  "CU": 8.36,
+  "PC": 4.56,
+  "PQ": 8.46,
+  "file": "acoustic-take-5.wav"
+ },
+ {
+  "CE": 7.91,
+  "CU": 8.26,
+  "PC": 3.41,
+  "PQ": 8.3,
+  "file": "acoustic-take-6.wav"
+ },
+ {
+  "CE": 6.5,
+  "CU": 7.63,
+  "PC": 4.43,
+  "PQ": 7.25,
+  "file": "ambient-take-1.wav"
+ },
+ {
+  "CE": 4.67,
+  "CU": 6.85,
+  "PC": 3.46,
+  "PQ": 6.62,
+  "file": "ambient-take-2.wav"
+ },
+ {
+  "CE": 5.59,
+  "CU": 7.73,
+  "PC": 3.86,
+  "PQ": 7.74,
+  "file": "ambient-take-3.wav"
+ },
+ {
+  "CE": 7.76,
+  "CU": 8.13,
+  "PC": 5.68,
+  "PQ": 8.17,
+  "file": "chillhop-take-1.wav"
+ },
+ {
+  "CE": 7.78,
+  "CU": 7.95,
+  "PC": 5.67,
+  "PQ": 7.75,
+  "file": "chillhop-take-2.wav"
+ },
+ {
+  "CE": 7.66,
+  "CU": 8.15,
+  "PC": 5.62,
+  "PQ": 8.14,
+  "file": "chillhop-take-3.wav"
+ },
+ {
+  "CE": 7.55,
+  "CU": 8.1,
+  "PC": 5.7,
+  "PQ": 7.9,
+  "file": "chillhop-take-4.wav"
+ },
+ {
+  "CE": 7.88,
+  "CU": 8.25,
+  "PC": 5.48,
+  "PQ": 8.16,
+  "file": "chillhop-take-5.wav"
+ },
+ {
+  "CE": 7.79,
+  "CU": 8.22,
+  "PC": 5.56,
+  "PQ": 8.32,
+  "file": "corporate-take-1.wav"
+ },
+ {
+  "CE": 7.83,
+  "CU": 8.28,
+  "PC": 5.58,
+  "PQ": 8.34,
+  "file": "corporate-take-2.wav"
+ },
+ {
+  "CE": 7.85,
+  "CU": 8.29,
+  "PC": 5.64,
+  "PQ": 8.37,
+  "file": "corporate-take-3.wav"
+ },
+ {
+  "CE": 7.83,
+  "CU": 8.24,
+  "PC": 5.65,
+  "PQ": 8.32,
+  "file": "corporate-take-4.wav"
+ },
+ {
+  "CE": 7.81,
+  "CU": 8.24,
+  "PC": 5.62,
+  "PQ": 8.34,
+  "file": "corporate-take-5.wav"
+ },
+ {
+  "CE": 7.81,
+  "CU": 8.23,
+  "PC": 5.62,
+  "PQ": 8.33,
+  "file": "corporate-take-6.wav"
+ },
+ {
+  "CE": 7.68,
+  "CU": 8.16,
+  "PC": 6.11,
+  "PQ": 8.32,
+  "file": "dance-take-1.wav"
+ },
+ {
+  "CE": 7.7,
+  "CU": 8.24,
+  "PC": 6.31,
+  "PQ": 8.38,
+  "file": "dance-take-2.wav"
+ },
+ {
+  "CE": 7.51,
+  "CU": 8.14,
+  "PC": 6.25,
+  "PQ": 8.26,
+  "file": "dance-take-3.wav"
+ },
+ {
+  "CE": 7.78,
+  "CU": 8.3,
+  "PC": 5.34,
+  "PQ": 8.4,
+  "file": "documentary-take-1.wav"
+ },
+ {
+  "CE": 7.8,
+  "CU": 8.27,
+  "PC": 5.38,
+  "PQ": 8.36,
+  "file": "documentary-take-2.wav"
+ },
+ {
+  "CE": 7.77,
+  "CU": 8.27,
+  "PC": 5.58,
+  "PQ": 8.37,
+  "file": "documentary-take-3.wav"
+ },
+ {
+  "CE": 7.74,
+  "CU": 8.28,
+  "PC": 5.53,
+  "PQ": 8.37,
+  "file": "documentary-take-4.wav"
+ },
+ {
+  "CE": 7.9,
+  "CU": 8.35,
+  "PC": 5.46,
+  "PQ": 8.48,
+  "file": "documentary-take-5.wav"
+ },
+ {
+  "CE": 7.36,
+  "CU": 7.97,
+  "PC": 6.45,
+  "PQ": 8.02,
+  "file": "electronic-take-1.wav"
+ },
+ {
+  "CE": 7.42,
+  "CU": 7.93,
+  "PC": 6.4,
+  "PQ": 8.07,
+  "file": "electronic-take-2.wav"
+ },
+ {
+  "CE": 7.42,
+  "CU": 7.87,
+  "PC": 6.38,
+  "PQ": 7.98,
+  "file": "electronic-take-3.wav"
+ },
+ {
+  "CE": 7.43,
+  "CU": 7.94,
+  "PC": 6.54,
+  "PQ": 8.03,
+  "file": "electronic-take-4.wav"
+ },
+ {
+  "CE": 7.23,
+  "CU": 7.74,
+  "PC": 6.42,
+  "PQ": 7.91,
+  "file": "electronic-take-5.wav"
+ },
+ {
+  "CE": 7.29,
+  "CU": 7.8,
+  "PC": 6.4,
+  "PQ": 8.03,
+  "file": "electronic-take-6.wav"
+ },
+ {
+  "CE": 7.39,
+  "CU": 7.94,
+  "PC": 6.15,
+  "PQ": 7.97,
+  "file": "epic-take-1.wav"
+ },
+ {
+  "CE": 7.39,
+  "CU": 8.04,
+  "PC": 5.88,
+  "PQ": 8.13,
+  "file": "epic-take-2.wav"
+ },
+ {
+  "CE": 7.33,
+  "CU": 7.98,
+  "PC": 5.93,
+  "PQ": 8.02,
+  "file": "epic-take-3.wav"
+ },
+ {
+  "CE": 7.42,
+  "CU": 7.99,
+  "PC": 5.94,
+  "PQ": 8.13,
+  "file": "epic-take-4.wav"
+ },
+ {
+  "CE": 7.31,
+  "CU": 7.88,
+  "PC": 5.93,
+  "PQ": 7.93,
+  "file": "epic-take-5.wav"
+ },
+ {
+  "CE": 7.28,
+  "CU": 7.89,
+  "PC": 5.98,
+  "PQ": 7.93,
+  "file": "epic-take-6.wav"
+ },
+ {
+  "CE": 7.14,
+  "CU": 7.54,
+  "PC": 5.82,
+  "PQ": 6.75,
+  "file": "lofi-take-1.wav"
+ },
+ {
+  "CE": 7.24,
+  "CU": 7.59,
+  "PC": 5.65,
+  "PQ": 7.07,
+  "file": "lofi-take-2.wav"
+ },
+ {
+  "CE": 6.98,
+  "CU": 7.65,
+  "PC": 5.93,
+  "PQ": 6.97,
+  "file": "lofi-take-3.wav"
+ },
+ {
+  "CE": 7.19,
+  "CU": 7.51,
+  "PC": 5.83,
+  "PQ": 7.02,
+  "file": "lofi-take-4.wav"
+ },
+ {
+  "CE": 7.15,
+  "CU": 7.58,
+  "PC": 5.59,
+  "PQ": 7.05,
+  "file": "lofi-take-5.wav"
+ },
+ {
+  "CE": 6.84,
+  "CU": 7.59,
+  "PC": 2.8,
+  "PQ": 6.63,
+  "file": "minimal-piano-take-1.wav"
+ },
+ {
+  "CE": 7.16,
+  "CU": 7.91,
+  "PC": 2.45,
+  "PQ": 7.5,
+  "file": "minimal-piano-take-2.wav"
+ },
+ {
+  "CE": 6.52,
+  "CU": 7.41,
+  "PC": 2.7,
+  "PQ": 6.66,
+  "file": "minimal-piano-take-3.wav"
+ },
+ {
+  "CE": 7.16,
+  "CU": 7.74,
+  "PC": 3.14,
+  "PQ": 6.63,
+  "file": "minimal-piano-take-4.wav"
+ },
+ {
+  "CE": 6.76,
+  "CU": 7.55,
+  "PC": 2.8,
+  "PQ": 6.64,
+  "file": "minimal-piano-take-5.wav"
+ },
+ {
+  "CE": 7.05,
+  "CU": 7.6,
+  "PC": 2.98,
+  "PQ": 6.94,
+  "file": "minimal-piano-take-6.wav"
+ }
+]
