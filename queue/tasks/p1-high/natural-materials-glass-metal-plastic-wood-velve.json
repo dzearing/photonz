@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T00:24:37.224Z",
+  "updated": "2026-12-10T02:25:37.355Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Ordering: this is the core of the request and goes first; fur and plush is its own task. The iridescent finish task (an-iridescent-finish-a-solid-whose-colour-shifts) is a thin-film lobe that should land in the same layered model; say how they fit.",
@@ -30,6 +30,58 @@
     {
       "t": "2026-12-10T00:24:37.223Z",
       "note": "seq 4100 -> 4"
+    },
+    {
+      "t": "2026-12-10T00:55:58.686Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T02:24:21.663Z",
+      "note": "owns these walks: natural-materials-walk"
+    },
+    {
+      "t": "2026-12-10T02:25:36.559Z",
+      "note": "Adversarial review before building: a person picks a material where they already pick how a solid catches the light (the Model section's Finish), so the materials go in that list rather than a second row; no mock covers it. What the app could not deliver: a sphere or pedestal to show a material on (things-to-light-beyond-a-laptop-pedestals-sphere owns it), an environment for metals to mirror (ambient-light-that-feels-natural-a-studio-or-sky). Neither blocks this task."
+    },
+    {
+      "t": "2026-12-10T02:25:36.645Z",
+      "note": "Chose one Finish dropdown carrying the real materials under a heading per family, each with a swatch, over a separate Material row, because both answer how the surface catches the light (one purpose per area). Picking a finish takes a material off."
+    },
+    {
+      "t": "2026-12-10T02:25:36.733Z",
+      "note": "Chose American spellings in titles (Aluminum, Anodized) to match the app's other copy (Color); the agent and the core accept aluminium and anodised."
+    },
+    {
+      "t": "2026-12-10T02:25:36.837Z",
+      "note": "Chose that a picked glass colour is the colour seen through the block's own depth in the document (absorption distance = the block's depth in metres), over the material's fixed 8 cm, because a 300 pt headline is about 0.2 m thick in the lit room and went nearly black at 8 cm."
+    },
+    {
+      "t": "2026-12-10T02:25:36.925Z",
+      "note": "Landed in 4059be4e2: LitSurface layered model (measured n,k conductor Fresnel; IOR; Beer-Lambert glass; anisotropic GGX; coat roughness; Charlie sheen; wrapped subsurface; procedural wood, brushed, weave and grain in metres, faded below a pixel), NaturalMaterial (16), Extrusion.material, shader shade() and nature entries, Finish list with real-renderer swatches (switch next-natural-materials, on in Next), extrude material and read_document, skill. Also fixed every small rounded edge sitting in its own shadow under real light."
+    },
+    {
+      "t": "2026-12-10T02:25:37.012Z",
+      "note": "Verified: NaturalMaterialTests 15, NaturalMaterialRenderTests 8 (gold hue, copper redder, steel neutral to its floor, brushed highlight 1.3x taller, velvet rim 1.3x, plastic wrap 1.15x, wood steps 3x, bevel not in its own shadow, swatches) each failing with the layers off; LightTransportPerfTests material balls quick look 1080p wood 28.4 ms, glass 36.9 ms, velvet 25.7 ms against 103 ms; plain spotlight preview 47.8 ms new vs 46.9 ms old shader; full Scripts/test.sh green; walks natural-materials-walk and extrude-words-walk green at Next defaults. Pictures looked at: the ball sheet after and before, the swatch strip, the open Finish list and the four canvas pictures."
+    },
+    {
+      "t": "2026-12-10T02:25:37.098Z",
+      "note": "Acceptance status: (1) sheet at export quality is in queue/audits/2026-12-09-natural-materials-balls.png, but NOT yet beside real photographs; (2) layered model done; (3) procedural detail done; (4) blind judge NOT run; (5) Inspector by name with real-renderer swatch and agent extrude material, skill taught: done for extruded solids, model files cannot wear a material yet; (6) speed done; (7) rough items folded or logged."
+    },
+    {
+      "t": "2026-12-10T02:25:37.182Z",
+      "note": "Left for the next claim: find a real photograph of each material at task time (link, do not store licensed ones), sheet them beside the balls, run a blind judge (Scripts/sizzle-judge.sh method, several trials per material so a percentage means something) and table it; let a model layer wear a material (set_model or the Model section); the canvas quick look of glass is grainy at one sample (finished frames are smooth)."
+    },
+    {
+      "t": "2026-12-10T02:25:37.267Z",
+      "note": "Left rough, below the bar: fabric weave and fine brushing fade on headline-size type (sub-pixel by design); the Glass and Metal headings share words with two finishes in the same list; velvet on flat letter faces reads mostly matte (its glow needs grazing edges). Folded: iridescent thin film fit (an-iridescent-finish...), material balls and primitives (things-to-light...), metals mirroring a flat studio (ambient-light...)."
+    },
+    {
+      "t": "2026-12-10T02:25:37.354Z",
+      "note": "Layered materials, 16 named materials, Finish list with swatches, agent extrude material and the speed bar landed in 4059be4e2; still open: real photographs beside the sheet, the blind judge, model files wearing a material, grainy canvas glass"
     }
+  ],
+  "started": "2026-12-10T00:55:58.685Z",
+  "walks": [
+    "natural-materials-walk"
   ]
 }
