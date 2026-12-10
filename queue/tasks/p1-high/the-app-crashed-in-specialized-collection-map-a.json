@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T03:53:38.133Z",
-  "updated": "2026-12-09T13:36:09.433Z",
+  "updated": "2026-12-10T00:04:24.568Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-160034.ips\nException: EXC_BAD_ACCESS SIGBUS\nMessages: \nStack (app frames):\nspecialized Collection.map<A, B>(_:) (<stdin>)\nclosure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:310)\nLayer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:307)\nLayer.smeared(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:277)\nclosure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:315)\nLayer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:307)",
@@ -70,6 +70,19 @@
     {
       "t": "2026-12-09T13:36:09.432Z",
       "note": "seq 4100 -> 30"
+    },
+    {
+      "t": "2026-12-09T22:59:53.807Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-09T23:25:42.611Z",
+      "note": "Reproduced 2026-12-09 15:24 on today's probe (built 15:03): a saved name card made from Pill Card with Motion Blur on (titles carry it at Next defaults, next-motion-blur) written into the probe's experiments.next.titlePresets, then a scratch walk opens the sample recording, shows Library > Catalog, searches 'Wrap'. Probe died EXC_BAD_ACCESS SIGBUS 'Thread stack size exceeded' on com.apple.root.utility-qos.cooperative: Layer.smeared x3 < withMotionSmears < drawn(atTimeMS:) < TitlePreset.atRest < pictures < preview < EditorState.titlePresetPicture (report Photonz Probe-2026-12-09-152452.ips). Cause: under this macOS's Foundation, UUID/Date/URL are resilient, so Layer (3.4 KB, holds id: UUID) has a runtime-only size and every Layer temporary in a release function is a dynamic stack allocation that the optimiser cannot merge: Layer.smeared holds 45 of them (llvm-objdump of the probe binary), ~100+ KB per nesting level, so 3 to 4 levels of a group under a blur exceed the 512 KB a background task's thread has. Why 10 walks on 12-08: saved-name-card-on-another-frame-walk saved such a card and crashed with the Library open, leaving both in the probe's settings for the walks after it."
+    },
+    {
+      "t": "2026-12-10T00:04:24.567Z",
+      "note": "New walk saved-blurred-name-card-tile-walk (no menus: insert_title + save_title_preset through run_command, then Library > Catalog search) CRASHED the 15:03 probe at 16:04 with the same signature (Photonz Probe-2026-12-09-160409.ips: smeared x3 < withMotionSmears < drawn < TitlePreset.atRest < preview < titlePresetPicture, utility cooperative thread). Release numbers from a harness linking PhotonzCore -c release (/tmp/stackprobe): before, a blurred group 1/2/4/8 deep drew in 380/495/725/1186 KB, the saved Pill Card tile 600 KB; after slimming smeared (45 runtime allocations to 3) and movedTree (22 to 8), 235/272/380/596 KB, blur adds nothing, tile 377 KB. Debug builds do not show it (blur cost a flat 26 KB there before and after), so the proof is the walk."
     }
-  ]
+  ],
+  "started": "2026-12-09T22:59:53.806Z"
 }

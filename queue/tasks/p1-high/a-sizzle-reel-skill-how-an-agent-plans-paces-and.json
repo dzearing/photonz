@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-09T22:58:47.251Z",
+  "updated": "2026-12-10T00:20:40.734Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -355,6 +355,14 @@
     {
       "t": "2026-12-09T22:58:47.250Z",
       "note": "Claim 4: recipe paces a beat every 2.5-4 s, takes screenshots apart and moves on every turn with a signature handover; whip-across-a-cut fix; eval 4 (5 new products, 3 rounds) judged blind 2.84 (eval 3: 2.15-2.63) against 3.5, handover pairs over the bar 8 -> 4 but worst still 1.00. Open on those two numbers; waits on the three make_reel tasks filed (motion inside a beat, handover draw order, whip backdrop). Audit queue/audits/2026-12-09-sizzle-reel-skill.json."
+    },
+    {
+      "t": "2026-12-10T00:19:47.899Z",
+      "note": "USER NOTE on Reel \"Sizzle eval 4: BeepBox 30 s game jam reel\": I love transitions that flow into the next thing but i absolutely hate these abrupt flips where there aren’t transitions! Anhything is better - a fast cross fade, whatever, but NOT A to B instantly which i keep seeing. This video was better than others, many transitions were quite creative, but still saw the instant switches"
+    },
+    {
+      "t": "2026-12-10T00:20:40.733Z",
+      "note": "USER NOTE on Reel \"Sizzle eval 4: Photonz 60 s, beats every 4 s and a signature handover\": Major flicker and glitching in teh transtion at around 17s"
     }
   ],
   "source": "user",

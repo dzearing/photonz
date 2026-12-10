@@ -1,0 +1,37 @@
+{
+  "id": "a-real-camera-lens-focal-length-in-millimetres-a",
+  "title": "A real camera lens: focal length in millimetres, aperture and focus that behave like glass, and focus that points at what matters",
+  "goal": "The scene camera works like a real one: pick a 14 mm wide angle or a 135 mm telephoto and the perspective changes the way it does in a photograph, set the aperture and focus distance and the background softens with real bokeh, and the lens can be keyed for a dolly zoom or a focus pull. Focus is also a way to point: one step puts a chosen piece sharp and lets the rest fall soft, so the viewer's eye goes where the shot wants it.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 7,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T00:24:38.013Z",
+  "updated": "2026-12-10T00:24:38.186Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Check what the existing camera moves (drift, push in, whip, orbit) and depth of field task 259e9213a did, and build on them rather than beside them. User, same day, mid-request: \"as well as focal blur effects that can help assentuate something\".",
+  "acceptance": [
+    "Camera controls in millimetres on a full frame sensor (focal length 12 to 200 mm, aperture f/1.2 to f/22, focus distance in metres), replacing or mapping today's fov and bokeh scale, keyable over time.",
+    "Depth of field from the thin lens model in the light transport (not a post blur): measured as the blur disc diameter at a point light 3 m behind focus matching the thin lens formula within 10 percent at 35, 85 and 135 mm.",
+    "Bokeh shape follows an aperture of N blades with optional cat's eye toward the frame edge; a slight vignette and lens distortion as options.",
+    "A dolly zoom (focal length and distance keyed against each other so the subject stays the same size) works and is shown in a 5 s MP4 under queue/audits/.",
+    "Inspector and agent tools set it; the Photonz skill teaches lens choice (wide for space, long for product).",
+    "Focus as emphasis: 'Focus on this' on a selected layer (right-click and an agent tool) sets the focus distance to that piece's depth and opens the aperture until everything at least 0.5 m in front of or behind it blurs by at least 8 px at 1080p; a focus pull from one piece to another over a chosen time is one step and keyable; focus can follow a moving piece.",
+    "Measured emphasis bar the weak version fails: in a scene of five pieces at different depths, after Focus on this the chosen piece's edge sharpness (mean gradient magnitude over its outline) is at least 3 times every other piece's, with the result in the audit and a 5 s focus pull MP4.",
+    "Optional tilt-shift (a plane of focus tipped across the frame) for the miniature look, measured the same way.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T00:24:38.015Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-10T00:24:38.185Z",
+      "note": "seq 4100 -> 7"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "ambient-light-that-feels-natural-a-studio-or-sky",
+  "title": "Ambient light that feels natural: a studio or sky all round the scene, soft shadows where things meet, and light that bounces",
+  "goal": "A lit scene is lit from all around as a real room or studio is, not by one light and a flat fill: softboxes and a sky that reflect in shiny surfaces, soft contact shadows where an object meets the floor, and colour bleeding from one surface onto the next.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 6,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T00:24:37.694Z",
+  "updated": "2026-12-10T00:24:37.891Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Today's ambient is one uniform colour term (airColor.w) and the canvas carries one bounce, which is why shading reads flat.",
+  "acceptance": [
+    "Environment light: a light dome made procedurally (a studio with softboxes and a cyc, an overcast sky, a sunset sky, a dark room with a window) or from the person's own HDR or EXR file, importance sampled, visible in every reflection. Nothing stored: the domes are generated from parameters.",
+    "Contact shadows and ambient occlusion fall out of the light transport, not a painted effect: measured as the floor under a sphere at least 40 percent darker within 2 cm of the contact than 30 cm away, under the dome alone.",
+    "Bounced light at export carries at least 3 bounces and a denoiser keeps samples low (Apple's MPS denoiser or an equivalent), measured: noise (pixel standard deviation over a flat lit wall) at least halved at the same time cost.",
+    "Colour bleeding measured: a white wall beside a red cube picks up red (hue toward red, saturation at least 0.08 more than the far wall).",
+    "The light dome is picked in the Inspector's Light section and by agents through set_light; the Photonz skill teaches it.",
+    "Before and after contact sheet and a 5 s camera orbit MP4 of the material ball scene under each dome under queue/audits/.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T00:24:37.696Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-10T00:24:37.890Z",
+      "note": "seq 4100 -> 6"
+    }
+  ]
+}

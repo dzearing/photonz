@@ -1,0 +1,34 @@
+{
+  "id": "things-to-light-beyond-a-laptop-pedestals-sphere",
+  "title": "Things to light beyond a laptop: pedestals, spheres, cloth, rounded blocks and a studio set an agent can build and dress in materials",
+  "goal": "A real-light scene can be built from more than a device or a flat window: an agent or a person can add primitive solids (sphere, rounded box, cylinder, torus, pedestal, a curved studio backdrop), drape cloth, and scatter simple props, each with a natural material, so product shots and VFX reels have real objects for light to play on.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 8,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T00:24:38.306Z",
+  "updated": "2026-12-10T00:24:38.501Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. The user called today's look 'cheezy lame laptop model': the device frames are the only rich object a scene has today.",
+  "acceptance": [
+    "Parametric primitives (no stored models): sphere, rounded box, cylinder, cone, torus, pedestal with bevel, arch, a cyc backdrop, a floor with a material, and a cloth drape (a simulated or procedurally draped sheet over another solid). Each a layer, placed in depth, with a material from the natural materials task.",
+    "Models the person brings (USDZ, OBJ, and glTF once that lands) take materials per surface the same way.",
+    "An agent can build a still product shot from a picture of an app (the app's window on a glass pedestal under a studio dome with a velvet cloth behind) from the skill's guidance alone; a fresh agent's attempt is in the audit with its frames.",
+    "The VFX reel task (sizzle-reels-that-compete-with-commercial-vfx-or) gets a note that these are available and the Photonz skill teaches them in the same commit.",
+    "A contact sheet of five different scenes built only from these pieces under queue/audits/, judged against reference product photography found at task time.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T00:24:38.308Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-10T00:24:38.500Z",
+      "note": "seq 4100 -> 8"
+    }
+  ]
+}

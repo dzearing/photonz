@@ -1,0 +1,35 @@
+{
+  "id": "natural-materials-glass-metal-plastic-wood-velve",
+  "title": "Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light",
+  "goal": "Any solid, extruded word or model surface can be given a real material by name, and it reads like the real thing under the scene's light: clear and frosted glass that refracts and reflects, polished, brushed and anodised metal, glossy and soft-touch plastic, varnished and raw wood with grain, velvet and fabric with their soft edge glow, ceramic, rubber and paper.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T00:24:37.042Z",
+  "updated": "2026-12-10T00:24:37.224Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Ordering: this is the core of the request and goes first; fur and plush is its own task. The iridescent finish task (an-iridescent-finish-a-solid-whose-colour-shifts) is a thin-film lobe that should land in the same layered model; say how they fit.",
+  "acceptance": [
+    "A material ball scene (spheres and a rounded cube on a plain floor under one studio light and the ambient light) rendered for every material at export quality, in a contact sheet in queue/audits/, beside a real photograph of that material found at task time (not stored in the repo if licensed; link it).",
+    "Each material is built from a layered surface model rather than a look: at least diffuse, GGX specular with roughness and anisotropy (brushed metal), conductor colour from measured n and k (gold, copper, aluminium, steel), dielectric with index of refraction and absorption (glass, coloured glass), clear coat, a sheen lobe for cloth and velvet (a Charlie or Estevez Kulla sheen), and a subsurface approximation for plastic, wax, ceramic glaze and rubber.",
+    "Procedural surface detail, no stored textures: wood grain and rings, brushed streaks, fabric weave, fine micro-roughness variation and a normal from each, scaled in real units so a 2 cm and a 2 m object read right.",
+    "A blind judge (Scripts/sizzle-judge.sh or the same method) picks which of render and photograph is real at no better than 70 percent for at least half the materials; every score is tabled in the audit.",
+    "People pick a material from the Inspector by name with a small swatch rendered by the real renderer; agents pick it with set_layer (or a new set_material) and the Photonz skill teaches it in the same commit.",
+    "Speed: the canvas quick look of the material ball scene stays within the real-light budgets in SceneLightPerfTests (measured with the ruler, not a flat ms).",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T00:24:37.044Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-10T00:24:37.223Z",
+      "note": "seq 4100 -> 4"
+    }
+  ]
+}
