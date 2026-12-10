@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-10T13:32:00.796Z",
+  "updated": "2026-12-10T20:16:18.519Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -323,9 +323,53 @@
     {
       "t": "2026-12-10T13:32:00.795Z",
       "note": "seq 10 -> 20"
+    },
+    {
+      "t": "2026-12-10T17:26:55.169Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T19:20:28.598Z",
+      "note": "Claim 7: shooting reel 3, Lamplighter (Ghoztty), the first reel for a second public product, built of real 3D objects (add_solid glass panes) instead of a laptop with screen close-ups, which is what every judge of reel 2's passes 13-14 asked for. Chose it over another climb of reel 2 because reel 2 has stalled at 4-5 over 14 passes and the task needs 3-5 reels, two of them public products."
+    },
+    {
+      "t": "2026-12-10T19:20:28.682Z",
+      "note": "Adversarial review before shooting: a C4D product-film artist expects glass that gleams, a moving practical light, shadows that swing and a reveal with a hit. A Photonz document gives one row of solids standing on a floor in front of a wall: solids at different depths do not share a floor (the back ones drop to it, their words do not), the camera cannot look straight down (85 deg max), so the treatment's two rows and crane reveal became one row and the six panes gliding into a 3 by 2 window on the peak (treatment's 'As shot' section)."
+    },
+    {
+      "t": "2026-12-10T19:20:28.767Z",
+      "note": "Gaps found and FIXED in the app (TDD): (1) add_solid had no seconds/lengthSeconds, so on a video every solid lasted 5 s (an 8 s test's six panes vanished at 5 s, read_document outSeconds 5); add_solid now takes both (AgentSolidTests.aSolidOnAVideoSaysWhenAndHowLong). (2) A flat layer reached for something to rest on by its PICTURE, which covers the whole canvas, so its reach was 40% of the wall (1.2 m): words lying on the wall at depth -66 were pulled forward onto glass panes standing in front and the wordmark and its line landed on top of each other (reproduced on the probe: words in place with panes to the side, dropped with panes under them). Cards now reach by what they draw (LitStagePiece.top) and only over a solid's own depth (LitStageRestingTests.wordsOnTheWallStayThere..., aCardReachesByWhatItDraws...)."
+    },
+    {
+      "t": "2026-12-10T19:20:28.851Z",
+      "note": "Gap filed: a-lit-set-whose-pieces-all-sit-in-the-top-half-o (p2): a lit set with every piece in the top half renders a fully black frame (mean 0.0) because the floor goes above the eye; reproduced twice."
+    },
+    {
+      "t": "2026-12-10T20:16:02.196Z",
+      "note": "Reel 3 shot: Lamplighter (Ghoztty) pass 1, 30 s, Scripts/lamplighter-reel.mjs, on the Reels page (queue/reels/2026-12-10-lamplighter-ghoztty-pass-1-...mp4), audit queue/audits/2026-12-10-lamplighter-reel.json. Blind judge (queue/reels/private/sizzle-vfx-reel-3/judge-1, -2): 7/6/5/4/5/5/5 and 6/5/5/4/5/4/4; room pass 14 beside it 6/5/6/6/6/5/5 twice; Pixel 11 8-9 overall, Copilot+ PCs 8. Level with reel 2's best, lighting 7 the best of any reel. Ship bar (within 1 on every axis) not met."
+    },
+    {
+      "t": "2026-12-10T20:16:02.276Z",
+      "note": "Measured pass 1: originality 0.576 max (bar 0.70) PASS; craft hold 0.3 s, rise 5.8 LU PASS (loudest at 26.3 s on the end card, not the 19.95 s reveal); sharpness edge 244 / crisp 0.67 / soft 0% at 960 (crisp misses 0.75), crisp 0.78 at 640; VFX (Scripts/reel-vfx.py, checks-pass1.json): haze 11x, gleam travels 10% along the panes' feet, pane shadows swing 11%, whip 53x, real glass solids PASS; floor reflection 2.1x (bar 3x), depth of field, end-card focus pull FAIL (one depth for every pane; wall only 126 pt behind at blur 0.5)."
+    },
+    {
+      "t": "2026-12-10T20:16:02.353Z",
+      "note": "Next pass (judges' notes): 10 to 12 shots with framings that differ (macro on a glass edge, a terminal filling the frame and readable, floor level with the reflection), the headline framed with a margin (cropped at the left edge 13-16 s), less haze on the panes (murky), a real aperture focus pull on the end card (blur 3+ or focusDistance keys), a moving end card (it holds ~5 s). The export takes 107 min (filed), so plan one export per claim."
+    },
+    {
+      "t": "2026-12-10T20:16:02.435Z",
+      "note": "left rough, not filed: set_model show on a glass box's only surface (Box) drew it dark with no picture and left the clip standing as a card (tried once, not chased; the words-in-front route works); terminal text cannot be shown on a solid's face; the end card's cool light after a warm film was a choice (lantern below frame, angle 270 alt 60) so the orb does not burn the wordmark. Chose one row over two because solids further back drop to the floor and their words do not. Skill: product-shots.md says lengthSeconds for a solid on a video; reels.md says words on glass go 16 in front (79,995 of 80,000 bytes, trimmed a sentence to pay)."
+    },
+    {
+      "t": "2026-12-10T20:16:02.514Z",
+      "note": "Tests: full Scripts/test.sh green (exit 0)."
+    },
+    {
+      "t": "2026-12-10T20:16:18.518Z",
+      "note": "Reel 3 of 3-5 shot: Lamplighter (Ghoztty) on real glass under a moving lantern, judged 5 and 4 overall against films at 8-9 (level with reel 2's best; lighting 7, best yet). Ship bar not met. Fixed in the app: add_solid seconds/lengthSeconds on a video; words on the wall no longer drop onto solids in front. Filed: black frame when every piece sits high, 107 min glass export. Next: a cut-heavy pass 2 on the judges' notes. Audit queue/audits/2026-12-10-lamplighter-reel.json."
     }
   ],
-  "started": "2026-12-09T20:03:43.211Z",
+  "started": "2026-12-10T17:26:55.168Z",
   "walks": [],
   "source": "user"
 }

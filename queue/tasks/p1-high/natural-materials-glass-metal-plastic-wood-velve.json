@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T14:18:34.080Z",
+  "updated": "2026-12-10T20:08:55.539Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -201,6 +201,10 @@
     {
       "t": "2026-12-10T14:18:34.075Z",
       "note": "Soft outlines in finished real-light pictures landed (3456d0b6b, measured bar 2.03x to 0.91x, perf unchanged); the blind judge still picks the photograph 96 of 96 in the studio room, now on the subject (plain balls vs photographed objects). Card asks which bar closes the task."
+    },
+    {
+      "t": "2026-12-10T20:08:55.538Z",
+      "note": "From sizzle-reels-that-compete-with-commercial-vfx-or (Lamplighter reel, 2026-12-10): six clear-glass add_solid boxes (300x250, depth 0.05) under a warm bulb throw a speckled, unconverged patch onto a glossy floor and speckle their own lower halves, at preview AND at export quality (48 samples). It does not go with dust 0, haze 0 or a satin floor, so it is light through the glass (caustics), not the air. Frames: queue/audits/2026-12-10-lamplighter-pass1-lantern.png (floor under pane 2), -window.png (lower panes). Reel: queue/reels/2026-12-10-lamplighter-ghoztty-pass-1-a-lantern-wakes-six-glass-panes-w.mp4 at 3-9 s and 17-24 s. A judge called the panes 'murky'."
     }
   ],
   "started": "2026-12-10T13:33:39.479Z",
