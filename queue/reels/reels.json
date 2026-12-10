@@ -1,5 +1,50 @@
 [
   {
+    "file": "2026-12-10-steel-balls-orbit-windowroom.mp4",
+    "title": "Steel balls orbit: windowRoom",
+    "added": "2026-12-10T06:54:47.659Z",
+    "task": "ambient-light-that-feels-natural-a-studio-or-sky",
+    "madeOn": "main 2026-12-09 (pre-commit), renderer test harness",
+    "kind": "sample",
+    "notes": "5 s orbit of the material balls under the windowRoom environment and the scene's soft box"
+  },
+  {
+    "file": "2026-12-10-steel-balls-orbit-sunset.mp4",
+    "title": "Steel balls orbit: sunset",
+    "added": "2026-12-10T06:54:47.606Z",
+    "task": "ambient-light-that-feels-natural-a-studio-or-sky",
+    "madeOn": "main 2026-12-09 (pre-commit), renderer test harness",
+    "kind": "sample",
+    "notes": "5 s orbit of the material balls under the sunset environment and the scene's soft box"
+  },
+  {
+    "file": "2026-12-10-steel-balls-orbit-overcast.mp4",
+    "title": "Steel balls orbit: overcast",
+    "added": "2026-12-10T06:54:47.544Z",
+    "task": "ambient-light-that-feels-natural-a-studio-or-sky",
+    "madeOn": "main 2026-12-09 (pre-commit), renderer test harness",
+    "kind": "sample",
+    "notes": "5 s orbit of the material balls under the overcast environment and the scene's soft box"
+  },
+  {
+    "file": "2026-12-10-steel-balls-orbit-studio.mp4",
+    "title": "Steel balls orbit: studio",
+    "added": "2026-12-10T06:54:47.489Z",
+    "task": "ambient-light-that-feels-natural-a-studio-or-sky",
+    "madeOn": "main 2026-12-09 (pre-commit), renderer test harness",
+    "kind": "sample",
+    "notes": "5 s orbit of the material balls under the studio environment and the scene's soft box"
+  },
+  {
+    "file": "2026-12-10-material-balls-in-four-kinds-of-light-all-round.mp4",
+    "title": "Material balls in four kinds of light all round",
+    "added": "2026-12-10T06:54:47.434Z",
+    "task": "ambient-light-that-feels-natural-a-studio-or-sky",
+    "madeOn": "main 2026-12-09 (pre-commit), renderer test harness",
+    "kind": "after",
+    "notes": "Polished steel orbited 70 degrees under Studio, Overcast, Sunset and Room with a window: watch what the balls mirror change as the camera moves"
+  },
+  {
     "file": "2026-12-10-fur-plush-and-felt-turntable.mp4",
     "title": "Fur, plush and felt turntable",
     "added": "2026-12-10T05:32:06.020Z",

@@ -114,6 +114,67 @@ struct LightTransportDumpTests {
         }
     }
 
+    /// The light all round (`LitEnvironment`): the measuring scenes and the
+    /// material balls under each built-in dome, `environment/<name>.png`,
+    /// with the plain soft box beside them for before and after.
+    /// `PHOTONZ_LIGHT_ONLY` picks one picture by name.
+    @Test func environments() throws {
+        let lt = try #require(LightTransport())
+        let size = CGSize(width: 960, height: 640)
+        let q = ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_Q"] == nil ? LightTransport.Quality.still
+            : Self.quality()
+        var shots: [(String, LitScene)] = [
+            ("bleed", LightEnvironmentRenderTests.bleedScene()),
+            ("contact-overcast", LightEnvironmentRenderTests.contactScene(LitEnvironment(.overcast))),
+            ("contact-ambient", LightEnvironmentRenderTests.contactScene(nil)),
+        ]
+        let materials: [NaturalMaterial] = [.polishedSteel, .ceramic, .varnishedWood, .velvet]
+        for material in materials {
+            let made = material.material(tintHex: nil)
+            shots.append(("balls-\(material.rawValue)-before", LitStudio.materialBalls(made)))
+            for kind in LitEnvironment.Kind.procedural {
+                var scene = LitStudio.materialBalls(made)
+                scene.environment = LitEnvironment(kind)
+                shots.append(("balls-\(material.rawValue)-\(kind.rawValue)", scene))
+            }
+        }
+        if let only = Self.only { shots = shots.filter { $0.0 == only } }
+        for (name, scene) in shots {
+            let frame = try #require(lt.render(scene, size: size, quality: q))
+            print("[light] \(name): gpu \(Int(frame.gpuMS)) ms, wall \(Int(frame.wallMS)) ms")
+            Self.write(frame.image, "environment/\(name).png")
+        }
+    }
+
+    /// A five second orbit of the camera round the material balls under each
+    /// dome, `environment-orbit/<dome>/f0000.png`, 30 frames a second.
+    /// `PHOTONZ_LIGHT_ONLY` picks one dome, `PHOTONZ_LIGHT_MATERIAL` the
+    /// material (polished steel unless said).
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_REEL"] == "1"))
+    func environmentOrbits() throws {
+        let lt = try #require(LightTransport())
+        let size = CGSize(width: 960, height: 540)
+        let q = LightTransport.Quality(samples: 32, airSteps: 16, bounces: 3, samplesPerPass: 8)
+        let material = NaturalMaterial(rawValue: ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_MATERIAL"] ?? "")
+            ?? .polishedSteel
+        let frames = 150
+        for kind in LitEnvironment.Kind.procedural where Self.only == nil || Self.only == kind.rawValue {
+            for i in 0..<frames {
+                var scene = LitStudio.materialBalls(material.material(tintHex: nil))
+                scene.environment = LitEnvironment(kind)
+                // Half way round and back is too much: a 70 degree swing.
+                let a = (-35 + 70 * Self.ease(Double(i) / Double(frames - 1))) * .pi / 180
+                let target = scene.camera.target
+                let from = scene.camera.position - target
+                let r = (from.x * from.x + from.z * from.z).squareRoot()
+                scene.camera.position = target + Vec3(r * sin(a), from.y, r * cos(a))
+                let frame = try #require(lt.render(scene, size: size, quality: q))
+                Self.write(frame.image, "environment-orbit/\(kind.rawValue)/f\(String(format: "%04d", i)).png")
+            }
+            print("[light] orbit \(kind.rawValue) done")
+        }
+    }
+
     static func ease(_ t: Double) -> Double { t * t * (3 - 2 * t) }
 
     /// The three reels, frame by frame, into `<folder>/<reel>/f0000.png`.

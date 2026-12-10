@@ -62,6 +62,7 @@ struct Uniforms {
     uint4 extra;       // motes, step sample offset, 0, 0
     float4 airLo;      // the box the air fills
     float4 airHi;
+    float4 env;        // the light all round: map width, height, on (1), 0
 };
 // One triangle of the scene's meshes (`LitMesh`), in the world. Corner
 // normals with the face's own in their w's; texture places; the picture's
@@ -1397,6 +1398,72 @@ inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, c
     return sum;
 }
 
+// MARK: The light all round
+
+// The scene's environment (`EnvironmentMap`): a map of the whole sphere,
+// across round the vertical and down from straight up, and the tables that
+// aim samples at where its light is. `tables` holds each texel's
+// probability, then the rows' running totals, then each row's own.
+inline float2 envUV(float3 d) {
+    float u = atan2(d.x, -d.z) * (0.5 / PI) + 0.5;
+    float v = acos(clamp(d.y, -1.0, 1.0)) / PI;
+    // A direction gone bad reads the top of the map, never past its end.
+    return all(isfinite(float2(u, v))) ? float2(clamp(u - floor(u), 0.0, 1.0), clamp(v, 0.0, 1.0)) : float2(0);
+}
+inline float3 envDir(float u, float v) {
+    float th = v * PI, ph = (u - 0.5) * 2 * PI;
+    return float3(sin(th) * sin(ph), cos(th), -sin(th) * cos(ph));
+}
+/// The dome's light toward `d`, filtered between its four nearest texels.
+inline float3 envLook(texture2d<float> map, float3 d, constant Uniforms &u) {
+    uint W = uint(u.env.x), H = uint(u.env.y);
+    float2 uv = envUV(d) * float2(W, H) - 0.5;
+    float2 f = fract(uv);
+    int x0 = int(floor(uv.x)), y0 = int(floor(uv.y));
+    uint xa = uint((x0 % int(W) + int(W)) % int(W)), xb = (xa + 1) % W;
+    uint ya = uint(clamp(y0, 0, int(H) - 1)), yb = uint(clamp(y0 + 1, 0, int(H) - 1));
+    float3 a = mix(map.read(uint2(xa, ya)).rgb, map.read(uint2(xb, ya)).rgb, f.x);
+    float3 b = mix(map.read(uint2(xa, yb)).rgb, map.read(uint2(xb, yb)).rgb, f.x);
+    return mix(a, b, f.y);
+}
+/// How likely `sampleEnv` is to pick direction `d`, per unit of solid angle.
+inline float envPdf(float3 d, device const float *tables, constant Uniforms &u) {
+    uint W = uint(u.env.x), H = uint(u.env.y);
+    float2 uv = envUV(d);
+    uint i = min(uint(uv.x * float(W)), W - 1), j = min(uint(uv.y * float(H)), H - 1);
+    float st = max(sin(uv.y * PI), 1e-4);
+    return tables[j * W + i] * float(W * H) / (2 * PI * PI * st);
+}
+/// The first place in a running total at or past `x`.
+inline uint firstPast(device const float *cdf, uint n, float x) {
+    uint lo = 0, hi = n - 1;
+    while (lo < hi) {
+        uint mid = (lo + hi) >> 1;
+        if (cdf[mid] > x) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+}
+struct EnvSample { float3 wi; float pdf; };
+/// A direction toward the dome, picked as often as its light is bright.
+inline EnvSample sampleEnv(float2 r, device const float *tables, constant Uniforms &u) {
+    uint W = uint(u.env.x), H = uint(u.env.y);
+    device const float *rows = tables + W * H;
+    device const float *cols = rows + H;
+    uint j = firstPast(rows, H, r.y);
+    float lo = j > 0 ? rows[j - 1] : 0.0, hi = rows[j];
+    float fv = hi > lo ? clamp((r.y - lo) / (hi - lo), 0.0, 1.0) : 0.5;
+    device const float *row = cols + j * W;
+    uint i = firstPast(row, W, r.x);
+    float clo = i > 0 ? row[i - 1] : 0.0, chi = row[i];
+    float fu = chi > clo ? clamp((r.x - clo) / (chi - clo), 0.0, 1.0) : 0.5;
+    float uu = (float(i) + fu) / float(W), vv = (float(j) + fv) / float(H);
+    EnvSample s;
+    s.wi = envDir(uu, vv);
+    float st = max(sin(vv * PI), 1e-4);
+    s.pdf = tables[j * W + i] * float(W * H) / (2 * PI * PI * st);
+    return s;
+}
+
 // MARK: 1. Trace
 
 kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
@@ -1411,7 +1478,9 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   texture2d<float, access::write> outBounced [[texture(12)]],
                   texture2d<float, access::write> outAlbedo [[texture(13)]],
                   texture2d<float, access::write> outNormal [[texture(14)]],
-                  texture2d<float, access::write> outShone [[texture(15)]]
+                  texture2d<float, access::write> outShone [[texture(15)]],
+                  texture2d<float> envMap [[texture(16)]],
+                  device const float *envTables [[buffer(4)]]
                   MESH_KERNEL,
                   uint2 gid [[thread_position_in_grid]]) {
     uint W = u.counts.z, H = u.counts.w;
@@ -1486,7 +1555,19 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (soft || offScreen) Lb += T * add; else L += T * add;
             offScreen = false;
             T *= airT;
-            if (h.id == -1) { if (soft) Lb += T * u.background.rgb; else L += T * u.background.rgb; break; }
+            if (h.id == -1) {
+                // Nothing in the way: the light all round, weighed against
+                // the surface behind having sampled it already, or the
+                // plain background.
+                float3 sky = u.background.rgb;
+                if (u.env.z > 0) {
+                    sky = envLook(envMap, d, u);
+                    if (lastPdf > 0) sky *= misWeight(lastPdf, envPdf(d, envTables, u));
+                    if (soft) { float mx = max(sky.r, max(sky.g, sky.b)); if (mx > clampMax) sky *= clampMax / mx; }
+                }
+                if (soft) Lb += T * sky; else L += T * sky;
+                break;
+            }
             if (inGlass && glassDist > 0) T *= pow(max(glassColor, float3(1e-4)), float3(h.t / glassDist));
             float3 p = o + d * h.t;
             float3 v = -d;
@@ -1525,6 +1606,15 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
                     float wl = bouncesF && int(l.pos.w) != 2 ? misWeight(lightPdf(l, ls.wi, ls.dist), pdfF) : 1.0;
                     direct += ls.li * vis * fibreShade(Tw, v, ls.wi, col) * exp(-u.air.x * toLight) * wl;
+                }
+                // The light all round, from one sample aimed where it is.
+                if (u.env.z > 0) {
+                    EnvSample es = sampleEnv(rnd2(rng), envTables, u);
+                    float3 vis = passes(p + es.wi * off, es.wi, far, solids, u.counts.x, fields, true MESH_ARGS);
+                    if (max(vis.r, max(vis.g, vis.b)) > 0 && es.pdf > 0) {
+                        float wl = bouncesF ? misWeight(es.pdf, pdfF) : 1.0;
+                        direct += envLook(envMap, es.wi, u) * vis * fibreShade(Tw, v, es.wi, col) * (wl / es.pdf);
+                    }
                 }
                 // The room's even light, less of it deep among the strands.
                 direct += u.airColor.w * col * mix(0.35, 1.0, fa.h);
@@ -1685,6 +1775,38 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             }
             direct += u.airColor.w * m.base * (1 - m.metal);
             if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
+            // The light all round, from one sample aimed where it is bright
+            // (a soft box, the sun, a window), weighed against the next
+            // bounce finding it. It lands everywhere at once, so where the
+            // eye first lands it goes with the smoothed light: its shadows
+            // where things meet are soft by nature and grainy by sampling.
+            float3 envDirect = float3(0);
+            if (u.env.z > 0) {
+                float2 er = bounce == 0
+                    ? fract(float2(float(pcg(gid.x * 7919u + gid.y * 104729u + 977u)),
+                                   float(pcg(gid.y * 7919u + gid.x * 104729u + 991u))) * (1.0 / 4294967296.0)
+                            + float(sIdx + u.extra.y) * float2(0.7548776662, 0.5698402910))
+                    : rnd2(rng);
+                EnvSample es = sampleEnv(er, envTables, u);
+                float nl = dot(n, es.wi);
+                if (es.pdf > 0 && (nl > 0 || (m.subsurface > 0 && nl > -0.5 * m.subsurface))) {
+                    float3 vis = passes(p + n * 2e-3, es.wi, far, solids, u.counts.x, fields, true MESH_ARGS);
+                    if (max(vis.r, max(vis.g, vis.b)) > 0) {
+                        float wl = 1.0;
+                        if (bounces && nl > 0) {
+                            float pb = wDiff * nl / PI + wSpec * pdfSpec(n, v, es.wi, m)
+                                + wCoat * pdfGGX(n, v, es.wi, ac);
+                            wl = misWeight(es.pdf, pb);
+                        }
+                        envDirect = envLook(envMap, es.wi, u) * vis * shade(n, v, es.wi, m) * (wl / es.pdf);
+                        if (bounce > 0) {
+                            float mx = max(envDirect.r, max(envDirect.g, envDirect.b));
+                            if (mx > clampMax) envDirect *= clampMax / mx;
+                        }
+                    }
+                }
+            }
+            if (bounce == 0 || soft) Lb += T * envDirect; else L += T * envDirect;
             // A screen's glass gleams with the lights, and that gleam is
             // smoothed along the glass: a big soft light's
             // reflection on so smooth a coat is found by few of a pixel's

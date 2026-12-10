@@ -237,7 +237,7 @@ public enum LitStage {
                         lens: LitLens(bloom: 0.3, flare: 0.4, exposure: 0),
                         backgroundHex: "#000000", backgroundIntensity: 0,
                         ambient: 0.015 + 0.1 * (1 - light.strength),
-                        seconds: seconds)
+                        seconds: seconds, environment: light.environment)
     }
 
     /// A solid piece stood up as its mesh: turned as its layer is, held off

@@ -24409,3 +24409,11 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - Measured (`FibreRenderTests`): back-lit rim over front-lit centre fur 8.39, painted 0.93 (bar 1.5); silhouette fur 1.51 times a smooth ball's (bar 1.3). Speed (`LightTransportPerfTests`): trio playing 33.8 ms at 1280x720 against 98; 1080p canvas playback about 66 ms against velvet's 25.
 - Walk `fur-plush-felt-walk` at Next defaults; audit, contact sheet, turntable and reels under queue/audits and the Reels page.
 - Follow-up filed: fur on model files (no outline to grow a shell from). Rough, logged: strands take the side colour, felt reads flat.
+
+## 2026-12-09 — Light all round: studio, sky, sunset, a room with a window, or your own HDR
+
+- Core: `LitEnvironment` (`Sources/PhotonzCore/LitEnvironment.swift`, test first): four domes made from numbers (soft-box rectangles over a cyc, the CIE overcast sky, a low sun with glow, a dark room's window with bars), turn and strength, or a picture path. `LitScene.environment`, `SceneLight.environment` (file key only when on; an unknown kind reads as none), `LitStage` passes it through. Document edits `setEnvironment`.
+- Renderer: `EnvironmentMap` bakes a 1024x512 map (or reads an HDR/EXR at full range via ImageIO) with importance-sampling tables; the trace kernel samples it once per shading point (MIS against the BSDF), reads it on every miss, and drops the flat ambient when one is on. Its light at the first hit goes with the smoothed bounced light. Export and still quality carry 3 bounces. Fixed on the way: a NaN direction indexed past the tables and blacked out floors; a race in the bake.
+- People: Light section Environment (Off, Studio, Overcast sky, Sunset, Room with a window, Your Own Picture…), Environment Strength, Environment Turn. Agents: `set_light` `environment`, `environmentStrength`, `environmentTurn`; read_document `light.environment`; skill taught (trimmed to stay under its budget).
+- Measured in `LightEnvironmentRenderTests` (contact shadow, colour bleed, grain at equal cost, steel reflections, EXR). Walk `light-environment-walk` at Next defaults. Audit, before/after sheet and four orbit reels.
+- Next: environment pictures kept with the document (`an-environment-picture-travels-with-the-document`); re-run the material judge with an environment on.

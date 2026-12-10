@@ -99,6 +99,11 @@ public struct SceneLight: Hashable, Codable, Sendable {
     /// A floor the pieces of a real light's set stand on, glossy enough to
     /// mirror them or matte. Nil is the wall alone.
     public var floor: SceneFloor?
+    /// The light all round a real light's set: a studio's soft boxes, a sky,
+    /// a room's window or the person's own HDR picture of a place, lighting
+    /// every piece from every way and mirrored in every gloss. Nil is the
+    /// room's plain even light.
+    public var environment: LitEnvironment?
 
     /// The moment, on the document's clock, this light is drawn at: what
     /// makes the shimmer and haze drift. Set by `shown(atMS:cycleMS:)` only
@@ -257,6 +262,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
         light.cone = cone.isFinite ? min(max(cone, Self.narrowestCone), Self.widestCone) : Self.standardCone
         light.rim = rim?.bounded
         light.floor = floor?.bounded
+        light.environment = environment?.bounded
         return light
     }
 
@@ -307,7 +313,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case angle, altitude, softness, strength, shadowColorHex, motions, window, shimmer, bounce, haze
-        case shafts, shaftLength, shaftColorHex, real, dust, cone, rim, floor
+        case shafts, shaftLength, shaftColorHex, real, dust, cone, rim, floor, environment
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -332,6 +338,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
         if cone != Self.standardCone { try c.encode(cone, forKey: .cone) }
         if let rim { try c.encode(rim, forKey: .rim) }
         if let floor { try c.encode(floor, forKey: .floor) }
+        if let environment { try c.encode(environment, forKey: .environment) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -357,6 +364,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
         cone = try c.decodeIfPresent(Double.self, forKey: .cone) ?? Self.standardCone
         rim = try c.decodeIfPresent(SceneRimLight.self, forKey: .rim)
         floor = try c.decodeIfPresent(SceneFloor.self, forKey: .floor)
+        // A kind of environment a later version adds reads as none.
+        environment = (try? c.decodeIfPresent(LitEnvironment.self, forKey: .environment)) ?? nil
     }
 }
 
@@ -501,6 +510,41 @@ extension PhotonzDocument {
         guard var light, var floor = light.floor else { return }
         change(&floor)
         light.floor = floor.bounded
+        self.light = light
+    }
+
+    /// The light all round the set made one of the built-in kinds, keeping
+    /// the strength and turn it had, or taken away for nil.
+    public mutating func setEnvironment(_ kind: LitEnvironment.Kind?) {
+        var light = self.light ?? .standard
+        if let kind {
+            var env = light.environment ?? LitEnvironment(kind)
+            env.kind = kind
+            if kind != .picture { env.picturePath = nil }
+            light.environment = env.bounded
+        } else {
+            light.environment = nil
+        }
+        self.light = light
+    }
+
+    /// The person's own HDR or EXR picture of a place put round the set.
+    public mutating func setEnvironment(picture path: String) {
+        var light = self.light ?? .standard
+        var env = light.environment ?? LitEnvironment(.picture)
+        env.kind = .picture
+        env.picturePath = path
+        light.environment = env.bounded
+        self.light = light
+    }
+
+    /// One of the environment's values changed, putting a studio round the
+    /// set first where there was none.
+    public mutating func setEnvironment(_ change: (inout LitEnvironment) -> Void) {
+        if light?.environment == nil { setEnvironment(.studio) }
+        guard var light, var env = light.environment else { return }
+        change(&env)
+        light.environment = env.bounded
         self.light = light
     }
 }

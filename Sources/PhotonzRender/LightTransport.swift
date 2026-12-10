@@ -35,7 +35,7 @@ public final class LightTransport {
         }
 
         public static let preview = Quality(samples: 4, airSteps: 40, bounces: 1, samplesPerPass: 4)
-        public static let export = Quality(samples: 48, airSteps: 96, bounces: 2, samplesPerPass: 4)
+        public static let export = Quality(samples: 48, airSteps: 96, bounces: 3, samplesPerPass: 4)
         /// A finished still picture (an exported or copied picture, what an
         /// agent looks at): four times a video frame's samples. A frame of
         /// a video is seen for a thirtieth of a second and thousands are
@@ -43,7 +43,7 @@ public final class LightTransport {
         /// glass, gold and a shadow's edge were grainy enough to call it a
         /// render (natural-materials, 2026-12-09). About 0.3 s for a
         /// 960 by 640 picture of metal and 0.7 s of clear glass.
-        public static let still = Quality(samples: 192, airSteps: 96, bounces: 2, samplesPerPass: 4)
+        public static let still = Quality(samples: 192, airSteps: 96, bounces: 3, samplesPerPass: 4)
         /// A document's look on the canvas (`DocumentRenderer+RealLight`):
         /// traced no bigger than 1280 pixels, so it can afford three times
         /// the preview's samples and its shadows' edges are not grain.
@@ -150,6 +150,8 @@ public final class LightTransport {
         var camPos, camF, camR, camU, air, airColor, background, lens: SIMD4<Float>
         var counts, quality, extra: SIMD4<UInt32>
         var airLo, airHi: SIMD4<Float>
+        /// The light all round: its map's width and height, and 1 when on.
+        var env: SIMD4<Float> = .zero
     }
     struct GPUMote { var pos, info: SIMD4<Float> }
     struct GPUCausticJob { var sphere: SIMD4<Float>; var info: SIMD4<UInt32> }
@@ -846,6 +848,46 @@ public final class LightTransport {
         return tex
     }
 
+    // MARK: The light all round
+
+    /// The last environment's map on the graphics chip, kept while the
+    /// scene's environment stays the same: one only, about 12 MB (the map
+    /// and its tables), and nothing of it kept on the processor's side.
+    private var lastEnvironment: (key: String, size: CGSize, chip: EnvironmentMap.OnChip)?
+    private var lastEnvironmentFailure: String?
+
+    /// The scene's environment as the tracer reads it, or nil where it has
+    /// none (an off dome, a picture that will not open): then the scene is
+    /// lit as it was before there were any.
+    private func environment(_ env: LitEnvironment) -> (chip: EnvironmentMap.OnChip, size: CGSize)? {
+        let env = env.bounded
+        guard env.intensity > 0 else { return nil }
+        var key = "\(env.kind.rawValue)|\(env.intensity)|\(env.turn)"
+        if env.kind == .picture {
+            guard let path = env.picturePath else { return nil }
+            let stamp = (try? FileManager.default.attributesOfItem(atPath: path)[.modificationDate] as? Date)?
+                .timeIntervalSince1970 ?? 0
+            key += "|\(path)|\(stamp)"
+        }
+        if let last = lastEnvironment, last.key == key { return (last.chip, last.size) }
+        // A picture that would not open is not read again every frame.
+        if lastEnvironmentFailure == key { return nil }
+        let made: EnvironmentMap?
+        if env.kind == .picture {
+            made = env.picturePath.flatMap { EnvironmentMap(picture: URL(fileURLWithPath: $0), env: env) }
+        } else {
+            made = EnvironmentMap(procedural: env)
+        }
+        guard let map = made, let chip = map.onChip(device) else {
+            lastEnvironmentFailure = key
+            return nil
+        }
+        lastEnvironmentFailure = nil
+        let size = CGSize(width: map.width, height: map.height)
+        lastEnvironment = (key, size, chip)
+        return (chip, size)
+    }
+
     // MARK: Render
 
     /// Why the last render came back empty, or nil when it drew.
@@ -856,6 +898,9 @@ public final class LightTransport {
     public var beforeEachPass: (() -> Void)?
     /// Set by a command buffer that ended in error during this attempt.
     private var droppedBuffer: String?
+    /// Tests only: false leaves the bounced light and the light all round
+    /// as traced, grain and all, to measure what the smoothing takes away.
+    var smoothsBouncedLight = true
     /// Tests only: this many command buffers are treated as dropped by the
     /// graphics chip, the way a loaded machine's GPU times one out.
     var dropNextCommandBuffers = 0
@@ -1072,6 +1117,7 @@ public final class LightTransport {
         // window looks out on clear sky, not on more haze.
         let airBox = Self.dustBounds(of: scene)
         let motes = air.motes(in: airBox, atSeconds: scene.seconds)
+        let envMap = scene.environment.flatMap { environment($0) }
         var uniforms = GPUUniforms(
             camPos: Self.v4(cam.position, tanHalf),
             camF: Self.v4(f, Double(W) / Double(H)),
@@ -1079,7 +1125,9 @@ public final class LightTransport {
             camU: Self.v4(u, Double(H) * 0.012),
             air: SIMD4(Float(max(air.density, 0)), Float(min(max(air.forwardScatter, -0.95), 0.95)),
                        Float(min(max(air.wisps, 0), 1)), Float(scene.seconds)),
-            airColor: { let c = Self.linear(air.rgb); return SIMD4(c.x, c.y, c.z, Float(max(scene.ambient, 0))) }(),
+            // The light all round takes the place of the even ambient.
+            airColor: { let c = Self.linear(air.rgb)
+                        return SIMD4(c.x, c.y, c.z, envMap == nil ? Float(max(scene.ambient, 0)) : 0) }(),
             background: SIMD4(bg.x * bgI, bg.y * bgI, bg.z * bgI, Float(far)),
             lens: SIMD4(Float(min(max(lens.bloom, 0), 1)), Float(min(max(lens.flare, 0), 1)), Float(exposure),
                         quality.samples > 1 ? 12 : 6),
@@ -1089,7 +1137,8 @@ public final class LightTransport {
             // z, w: the lens's falloff and grain, as float bits.
             extra: SIMD4(UInt32(motes.count), 0, Float(lens.bounded.vignette).bitPattern,
                          Float(lens.bounded.grain).bitPattern),
-            airLo: Self.v4(airBox.min), airHi: Self.v4(airBox.max))
+            airLo: Self.v4(airBox.min), airHi: Self.v4(airBox.max),
+            env: envMap.map { SIMD4(Float($0.size.width), Float($0.size.height), 1, 0) } ?? .zero)
 
         // Buffers (Metal will not bind an empty one).
         func buffer<T>(_ items: [T], minimumCount: Int = 1) -> MTLBuffer? {
@@ -1172,6 +1221,8 @@ public final class LightTransport {
             enc.setBuffer(solidBuf, offset: 0, index: 1)
             enc.setBuffer(lightBuf, offset: 0, index: 2)
             enc.setBuffer(natureBuf, offset: 0, index: 3)
+            enc.setTexture(envMap?.chip.texture ?? blank, index: 16)
+            enc.setBuffer(envMap?.chip.tables ?? natureBuf, offset: 0, index: 4)
             let (g, per) = groups(trace, W, H)
             enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
             enc.endEncoding()
@@ -1193,7 +1244,7 @@ public final class LightTransport {
         // `bounced` and `bouncedPass`), then added back over its colours.
         if let smooth = cb.makeComputeCommandEncoder() {
             var src = bounced, dst = bouncedPass
-            for i in 0..<Self.smoothingPasses {
+            for i in 0..<(smoothsBouncedLight ? Self.smoothingPasses : 0) {
                 var step = Int32(1 << i)
                 smooth.setComputePipelineState(atrousPipe)
                 smooth.setTexture(src, index: 0)

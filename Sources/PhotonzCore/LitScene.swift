@@ -661,10 +661,17 @@ public struct LitScene: Hashable, Codable, Sendable {
     public var ambient: Double
     /// The moment drawn, in seconds: what moves the dust.
     public var seconds: Double
+    /// The light all round the scene (a studio, a sky, a room's window):
+    /// seen wherever nothing stands, mirrored in every surface and lighting
+    /// them all from every way. Where there is one it takes the place of
+    /// `ambient` and of the background. Nil is neither, every scene written
+    /// before there were any.
+    public var environment: LitEnvironment?
 
     public init(camera: LitCamera, lights: [LitLight], solids: [LitSolid], air: LitAir = LitAir(),
                 lens: LitLens = LitLens(), backgroundHex: String = "#000000", backgroundIntensity: Double = 0,
-                ambient: Double = 0.02, seconds: Double = 0) {
+                ambient: Double = 0.02, seconds: Double = 0, environment: LitEnvironment? = nil) {
+        self.environment = environment
         self.camera = camera
         self.lights = lights
         self.solids = solids

@@ -1,0 +1,33 @@
+{
+  "feature": "Light all round a real light's set: studio, sky, sunset, a room with a window, or your own HDR",
+  "epic": "",
+  "task": "ambient-light-that-feels-natural-a-studio-or-sky",
+  "summary": "A real light's set can now be lit from all round, not just by one light and a flat fill: pick Studio, Overcast sky, Sunset, Room with a window or your own HDR or EXR file, and metal, glass and gloss mirror it, shadows darken softly where things meet, and colour carries from one surface onto the next.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures were taken in the probe with the walk light-environment-walk (Screen Recording granted, screen unlocked). The material ball sheets and orbits come from the renderer's own test harness (LightTransportDumpTests, environments and environmentOrbits), not the app window.",
+  "switched": {},
+  "try": [
+    { "do": "Make a dark rectangle that fills the canvas, then an ellipse on it, and give the ellipse Polished Steel in the Model section's Finish (or Layer > Extrude).", "shot": "2026-12-09-light-environment-1-plain.png" },
+    { "do": "Click empty canvas, switch Light on and set Kind to Spot." },
+    { "do": "In the Light section pick Environment > Studio.", "shot": "2026-12-09-light-environment-2-studio.png" },
+    { "do": "Pick Environment > Sunset.", "shot": "2026-12-09-light-environment-3-sunset.png" },
+    { "do": "Type 90 into Environment Turn and press Return.", "shot": "2026-12-09-light-environment-4-turned.png" },
+    { "do": "Pick Environment > Overcast sky, then lower Environment Strength to 50.", "shot": "2026-12-09-light-environment-5-overcast.png" },
+    { "do": "Pick Environment > Your Own Picture… and choose any .hdr or .exr panorama you have." },
+    { "do": "Compare the before and after material balls and the four orbits on the Reels page.", "shot": "2026-12-09-light-environment-material-balls-sheet.png" }
+  ],
+  "evaluate": [
+    "Does polished steel under Studio or Overcast read as a photographed metal rather than a dark mirror of a flat room?",
+    "Is the shadow where a piece meets the set soft and dark in the right place, with no painted look?",
+    "Are Environment, Environment Strength and Environment Turn where you would look for them (KeyShot and Blender keep the environment beside the lights)?",
+    "Is Sunset too pink on the set, or about right?",
+    "Is Room with a window worth keeping, given how dim it is beside the key light?"
+  ],
+  "rough": [
+    "No mock covers the Light section's Environment rows; they follow the Floor row's pattern (a dropdown, then its numbers once on).",
+    "Room with a window barely changes the material balls, because the scene's own soft box outshines a dark room; lower the key's Strength to let it lead. Left as is: dim is what the room is.",
+    "Colour bleeding reaches the measured bar (wall saturation 0.10 beside a red cube against 0.015 far away) at export, with three bounces; the canvas preview traces one bounce and smooths the light along surfaces, so it shows less.",
+    "The grain smoothing is the renderer's own edge-aware filter, not Apple's MPS denoiser: at 4 samples it cuts the grain on a flat wall by more than half for the same time (LightEnvironmentRenderTests). It has no colour edge, so a contact shadow or a bleed softens over about 30 pixels at preview.",
+    "Your own picture is remembered by its path on this Mac: move or delete the file and the set goes back to the plain room without a word. Filed as an-environment-picture-travels-with-the-document.",
+    "Bounced light at export is three bounces now, for video export and finished stills alike: a lit still with an environment took about 0.8 s on the graphics chip against 0.5 s before at 960 by 640 (192 samples)."
+  ]
+}

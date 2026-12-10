@@ -290,22 +290,23 @@ Each technique below works on any footage:
    stands, so leave the pieces' own drop shadows off.
    For a set that looks shot, give it a real light: `kind` `spot`, `bulb`, `sun`
    (hard) or `window` (soft). The set becomes a wall, each piece stands in front
-   by its depth with a real shadow, the beam shows in the haze with a gap per
-   piece; `dust` 0.2 to 0.4 sets the motes; camera moves, focus (the wall is
-   depth 0) and smear work under it. `global` is the painted light again.
+   by its depth with a real shadow and a gap in the beam; `dust` 0.2 to 0.4 sets
+   the motes. `global` is the painted light.
    A product shot: `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
-   light from the other side: a second shadow, a cool edge
-   (`rimAngle`, `rimAltitude` 90 is a top light, `rimStrength`, `rimColor`).
-   `rimSoftness` 1, a soft box, gleams broad on glass (by a screen keep
-   `rimAltitude` 40 or lower, or it lies on the glass as a big disc);
-   `floor` `glossy` or `mirror` is black glass under the lowest piece,
-   mirroring every piece (`matte`, `satin`, `off`, `floorColor`, `floorGloss`).
+   cool light from the other side (`rimAngle`, `rimAltitude` 90 is a top light,
+   `rimStrength`, `rimColor`).
+   `rimSoftness` 1 gleams broad on glass (by a screen, `rimAltitude` 40 or
+   lower);
+   `floor` `glossy` or `mirror` is black glass under the lowest piece
+   (`matte`, `satin`, `off`, `floorColor`, `floorGloss`).
    Keep the set dark.
-   The light keys like the camera: `set_light` `seconds` 0 `angle` 150, then
-   `seconds` 4 `angle` 60 swings it round the set so every shadow sweeps
-   (`ease` as the camera's). Depth 0 stands off the wall: words lie on it at
-   depth -68 (1080p), solids -44 to -52; a headline reads clean flat on it
-   under a key at 60+ (off it, a doubled shadow).
+   Metal, glass or gloss that should read as photographed: `environment`
+   `studio`, `overcast`, `sunset`, `window room` or an `.hdr`/`.exr` path
+   lights all round and shows in every reflection; `environmentTurn` swings
+   it, `environmentStrength` 1 as made.
+   The light keys like the camera: `seconds` 0 `angle` 150, then `seconds` 4
+   `angle` 60 sweeps every shadow (`ease` too). Depth 0 stands off the wall: words lie on it at
+   depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
    Solids ignore opacity keys here.
    `set_camera` `focus` (a depth) and `blur` soften what is far from it; a
    window swung away melts toward its far edge. Focus with `focusOn` (a layer

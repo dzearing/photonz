@@ -1,5 +1,6 @@
 import PhotonzCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// **Light**: the one light the scene is lit by, a setting of the frame like
 /// the Camera above it (`SceneLight`). Click empty canvas and the panel shows
@@ -14,8 +15,9 @@ struct LightInspector: View {
         + "every piece in front of it cuts; layers that fill the whole frame are the set and do not. "
         + "Kind Spot, Bulb, Sun or Window renders the scene by a real light: the set becomes a wall, every "
         + "other layer stands in front of it, and the light shines through dusty air onto them. "
-        + "Cone narrows a spot. Rim Light adds a second light from the other side, and Floor stands "
-        + "the layers on a floor that can mirror them."
+        + "Cone narrows a spot. Rim Light adds a second light from the other side, Floor stands "
+        + "the layers on a floor that can mirror them, and Environment puts a studio, a sky or a room "
+        + "all round the set, lighting it from every way and showing in every reflection."
 
     /// The kinds the Kind dropdown offers: the painted Global Light, then
     /// the real ones.
@@ -109,6 +111,47 @@ struct LightInspector: View {
         .playtestField("Light Colour")
         rimRows(light.rim, keySoftness: light.softness)
         floorRows(light.floor)
+        environmentRows(light.environment)
+    }
+
+    /// The light all round the set: Off, a built-in studio, sky or room, or
+    /// the person's own HDR or EXR picture; its strength and turn once on.
+    @ViewBuilder private func environmentRows(_ env: LitEnvironment?) -> some View {
+        let shown = env.map { env in
+            env.kind == .picture
+                ? (env.picturePath.map { URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent }
+                    ?? env.kind.title)
+                : env.kind.title
+        } ?? "Off"
+        HStack(spacing: 4) {
+            Color.clear.frame(width: 18, height: 18)
+            PanelRowLabel(text: "Environment")
+            Spacer(minLength: 0)
+            VideoKit.Dropdown(
+                label: "Light Environment", value: shown,
+                choices: [.item("Off", isOn: env == nil) { editorState.setSceneEnvironment(nil) }]
+                    + LitEnvironment.Kind.procedural.map { kind in
+                        .item(kind.title, isOn: env?.kind == kind) { editorState.setSceneEnvironment(kind) }
+                    }
+                    + [.item("Your Own Picture…", isOn: env?.kind == .picture) {
+                        editorState.chooseSceneEnvironmentPicture()
+                    }])
+                .frame(width: 132)
+        }
+        .frame(minHeight: 24)
+        .panelReadout(shown)
+        .playtestField("Light Environment")
+        if let env {
+            LightPlainRow(title: "Environment Strength", name: "Light Environment Strength",
+                          value: env.intensity * 100, suffix: "%",
+                          floor: 0, ceiling: LitEnvironment.mostIntensity * 100, step: 10) { v in
+                editorState.setSceneEnvironment { $0.intensity = v / 100 }
+            }
+            LightPlainRow(title: "Environment Turn", name: "Light Environment Turn", value: env.turn, suffix: "°",
+                          step: 15) { v in
+                editorState.setSceneEnvironment { $0.turn = v }
+            }
+        }
     }
 
     /// The rim light: a switch, and its own angle, height, brightness,
@@ -411,6 +454,44 @@ extension EditorState {
             return
         }
         perform { $0.setFloor { $0.gloss = gloss } }
+    }
+
+    /// The light all round the set made a built-in kind, or taken away for
+    /// nil. One undo step.
+    func setSceneEnvironment(_ kind: LitEnvironment.Kind?) {
+        guard document?.light?.environment?.kind != kind || (kind == nil) != (document?.light?.environment == nil)
+        else { return }
+        perform { $0.setEnvironment(kind) }
+    }
+
+    /// One of the environment's numbers changed. One undo step.
+    func setSceneEnvironment(_ change: @escaping (inout LitEnvironment) -> Void) {
+        perform { $0.setEnvironment(change) }
+    }
+
+    /// The person's own HDR or EXR picture of a place, picked in an Open
+    /// panel and put round the set. One undo step; nothing where they cancel.
+    func chooseSceneEnvironmentPicture() {
+        #if PHOTONZ_PLAYTEST
+        // A walk cannot click inside an Open panel: it names the file instead.
+        if let picked = playtestImportPicks?.first {
+            playtestImportPicks = nil
+            perform { $0.setEnvironment(picture: picked.path) }
+            return
+        }
+        if PlaytestHarness.isDrivingAWalk {
+            NSLog("Environment > Your Own Picture… under a walk with no importPicks step: no Open panel shown")
+            return
+        }
+        #endif
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "hdr"), UTType(filenameExtension: "exr")]
+            .compactMap { $0 }
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.prompt = "Use"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        perform { $0.setEnvironment(picture: url.path) }
     }
 
     func setSceneFloorColor(_ hex: String) {

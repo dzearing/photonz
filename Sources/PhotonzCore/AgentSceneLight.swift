@@ -29,6 +29,14 @@ public enum AgentLightKind: String, CaseIterable, Hashable, Sendable {
     }
 }
 
+/// set_light's environment: taken away, one of the built-in kinds, or the
+/// person's own HDR or EXR file by its path.
+public enum AgentEnvironmentChoice: Hashable, Sendable {
+    case off
+    case kind(LitEnvironment.Kind)
+    case picture(String)
+}
+
 /// A set_light call: the Light section's values. Every value left out stays;
 /// `on` false takes the light away, true alone switches the standard one on.
 public struct AgentLightCall: Hashable, Sendable {
@@ -73,6 +81,12 @@ public struct AgentLightCall: Hashable, Sendable {
     public var floor: Bool?
     public var floorGloss: Double?
     public var floorColorHex: String?
+    /// The light all round the set (`SceneLight.environment`); its strength
+    /// (1 as made) and turn round the vertical, degrees. Either number given
+    /// puts a studio round the set where there is none.
+    public var environment: AgentEnvironmentChoice?
+    public var environmentStrength: Double?
+    public var environmentTurn: Double?
 
     public init(on: Bool? = nil, atMS: Int? = nil, angle: Double? = nil, altitude: Double? = nil,
                 softness: Double? = nil, strength: Double? = nil, shadowColorHex: String? = nil,
@@ -102,14 +116,15 @@ public struct AgentLightCall: Hashable, Sendable {
         angle != nil || altitude != nil || softness != nil || strength != nil || shadowColorHex != nil
             || window != nil || shimmer != nil || bounce != nil || haze != nil
             || shafts != nil || shaftLength != nil || shaftColorHex != nil || kind != nil || dust != nil
-            || dressesTheSet || rim == false || floor == false
+            || dressesTheSet || rim == false || floor == false || environment == .off
     }
 
-    /// Whether the call lights the set beyond the key: a cone, a rim or a
-    /// floor put on or changed. Each needs a real light.
+    /// Whether the call lights the set beyond the key: a cone, a rim, a
+    /// floor or an environment put on or changed. Each needs a real light.
     var dressesTheSet: Bool {
         cone != nil || rim == true || rimAngle != nil || rimAltitude != nil || rimStrength != nil
             || rimSoftness != nil || rimColorHex != nil || floor == true || floorGloss != nil || floorColorHex != nil
+            || (environment != nil && environment != .off) || environmentStrength != nil || environmentTurn != nil
     }
 
     /// set_light's words for the four numbers, in the panel's order.
@@ -145,11 +160,13 @@ extension PhotonzDocument {
         }
         if call.rim == false { doc.setRimLight(on: false) }
         if call.floor == false { doc.setFloor(on: false) }
+        if call.environment == .off { doc.setEnvironment(nil as LitEnvironment.Kind?) }
         if call.dressesTheSet {
             guard doc.light?.real != nil else {
-                return .failure(AgentToolError("set_light: cone, rim and floor light a real light's set; give kind spot, bulb, sun or window as well."))
+                return .failure(AgentToolError("set_light: cone, rim, floor and environment light a real light's set; give kind spot, bulb, sun or window as well."))
             }
-            let numbers = [call.cone, call.rimAngle, call.rimAltitude, call.rimStrength, call.rimSoftness, call.floorGloss]
+            let numbers = [call.cone, call.rimAngle, call.rimAltitude, call.rimStrength, call.rimSoftness, call.floorGloss,
+                           call.environmentStrength, call.environmentTurn]
             guard numbers.allSatisfy({ $0?.isFinite ?? true }) else {
                 return .failure(AgentToolError("set_light: every value is a number."))
             }
@@ -163,6 +180,17 @@ extension PhotonzDocument {
                     if let v = call.rimStrength { rim.strength = v }
                     if let v = call.rimSoftness { rim.softness = v }
                     if let v = call.rimColorHex { rim.colorHex = v.uppercased() }
+                }
+            }
+            switch call.environment {
+            case .kind(let kind)?: doc.setEnvironment(kind)
+            case .picture(let path)?: doc.setEnvironment(picture: path)
+            case .off?, nil: break
+            }
+            if call.environmentStrength != nil || call.environmentTurn != nil {
+                doc.setEnvironment { env in
+                    if let v = call.environmentStrength { env.intensity = v }
+                    if let v = call.environmentTurn { env.turn = v }
                 }
             }
             if call.floor == true { doc.setFloor(on: true) }
@@ -248,6 +276,9 @@ extension AgentTools {
                 "floor": ["type": "string", "enum": .array((["off"] + SceneFloor.finishes.map { $0.title.lowercased() }).map { .string($0) }), "description": "A floor for a real light's set, at the foot of the lowest layer so the layers stand on it: matte, satin, glossy or mirror; off takes it away. Glossy and mirror reflect every layer standing on it, like black glass under a product shot."],
                 "floorGloss": ["type": "number", "minimum": 0, "maximum": 1, "description": "How glossy the floor is, 0 matte to 1 a mirror. Puts a floor down."],
                 "floorColor": ["type": "string", "description": "The floor's colour, #RRGGBB. Near black (#121214) as standard: the darker it is, the more its reflections read."],
+                "environment": ["type": "string", "description": "The light all round a real light's set, traced like any light: it lights every layer from every way, leaves soft dark shadows wherever two things meet, carries colour from one surface onto the next, and shows in every reflection, which is what makes metal, glass and gloss read as photographed. studio (soft boxes over a dim cyc: product shots, metal), overcast (an even sky: soft and natural), sunset (a low warm sun behind on the left: golden rim light), window room (a dark room lit through one window: moody), the full path to the person's own .hdr or .exr picture of a place, or off. Off as standard: the room's plain even light."],
+                "environmentStrength": ["type": "number", "minimum": 0, "maximum": 8, "description": "How bright the environment is, 1 as made. Lower the key's strength to let it lead. Puts a studio round the set if none is there."],
+                "environmentTurn": ["type": "number", "description": "How far the environment is turned round the set, in degrees: turns which way its soft boxes, sun or window light from and what metal mirrors. Puts a studio round the set if none is there."],
             ])),
     ]
 
@@ -303,6 +334,23 @@ extension AgentTools {
                 return fail("floor is matte, satin, glossy or mirror, or off.")
             }
         }
+        call.environmentStrength = args["environmentStrength"]?.doubleValue
+        call.environmentTurn = args["environmentTurn"]?.doubleValue
+        if let word = args["environment"]?.stringValue {
+            let said = word.trimmingCharacters(in: .whitespaces)
+            let ext = (said as NSString).pathExtension.lowercased()
+            if said.lowercased() == "off" || said.lowercased() == "none" {
+                call.environment = .off
+            } else if ext == "hdr" || ext == "exr" {
+                call.environment = .picture((said as NSString).expandingTildeInPath)
+            } else if !ext.isEmpty || said.contains("/") {
+                return fail("environment \(said) is not a picture of a place; give an HDR or EXR file.")
+            } else if let kind = LitEnvironment.Kind(named: said), kind != .picture {
+                call.environment = .kind(kind)
+            } else {
+                return fail("environment is studio, overcast, sunset, window room, off, or the path to an HDR or EXR file.")
+            }
+        }
         for (name, key) in [("rimColor", \AgentLightCall.rimColorHex), ("floorColor", \AgentLightCall.floorColorHex)] {
             guard let said = args[name]?.stringValue else { continue }
             guard case .hex(let hex)? = AgentInk(said) else { return fail("\(name) is \(said); give a colour as #RRGGBB.") }
@@ -313,7 +361,7 @@ extension AgentTools {
             call.shaftColorHex = hex.uppercased()
         }
         guard call.on != nil || call.changesAValue || call.ease != nil else {
-            return fail("say on, kind, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, dust, shafts, shaftLength, shaftColor, cone, rim or floor.")
+            return fail("say on, kind, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, dust, shafts, shaftLength, shaftColor, cone, rim, floor or environment.")
         }
         return .success(.setLight(document: document, call: call))
     }
@@ -352,6 +400,17 @@ extension AgentDocumentRead {
         public var rim: RimRead?
         /// The floor, its finish by name and its gloss; nil where there is none.
         public var floor: FloorRead?
+        /// The light all round the set, in set_light's words; nil where off.
+        public var environment: EnvironmentRead?
+    }
+
+    public struct EnvironmentRead: Codable, Hashable, Sendable {
+        /// studio, overcast, sunset, window room or picture.
+        public var kind: String
+        public var strength: Double
+        public var turn: Double
+        /// A picture's file.
+        public var file: String?
     }
 
     public struct RimRead: Codable, Hashable, Sendable {
@@ -404,6 +463,10 @@ extension AgentDocumentRead {
                                                       strength: ($0.strength * 100).rounded() / 100, color: $0.colorHex.uppercased(),
                                                       softness: ($0.softness(withKey: light.softness) * 100).rounded() / 100) },
                          floor: light.floor.map { FloorRead(finish: $0.finish.lowercased(), gloss: ($0.gloss * 100).rounded() / 100,
-                                                            color: $0.colorHex.uppercased()) })
+                                                            color: $0.colorHex.uppercased()) },
+                         environment: light.environment.map {
+                             EnvironmentRead(kind: $0.kind.agentWord, strength: tidy($0.intensity), turn: tidy($0.turn),
+                                             file: $0.kind == .picture ? $0.picturePath : nil)
+                         })
     }
 }
