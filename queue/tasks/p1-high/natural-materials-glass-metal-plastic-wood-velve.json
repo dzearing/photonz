@@ -5,12 +5,15 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 4,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T03:57:45.293Z",
-  "deps": [],
+  "updated": "2026-12-10T04:25:59.988Z",
+  "deps": [
+    "things-to-light-beyond-a-laptop-pedestals-sphere",
+    "ambient-light-that-feels-natural-a-studio-or-sky"
+  ],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Ordering: this is the core of the request and goes first; fur and plush is its own task. The iridescent finish task (an-iridescent-finish-a-solid-whose-colour-shifts) is a thin-film lobe that should land in the same layered model; say how they fit.",
   "acceptance": [
@@ -114,9 +117,37 @@
     {
       "t": "2026-12-10T03:57:45.292Z",
       "note": "Model files wear materials (dd5489215), wear on every material and the blind judge script (4007664f3); judge still picks the photograph 96 of 96, 0 of 16 materials at the 70 percent bar, so acceptance item 4 is open. Its tells are now mostly the scene and the room in every mirror, folded into things-to-light... and ambient-light...; re-judge when they land."
+    },
+    {
+      "t": "2026-12-10T03:58:33.347Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T04:25:59.556Z",
+      "note": "Third claim, adversarial read before building: the judge's tells split into ones this task owns (render grain in glass and metal, velvet and weave reading as one even colour, every wood ring alike) and ones it does not (perfect primitives on a sweep, a featureless room in every mirror). Found why velvet and fabric read even: at the judge's size their pile (0.15 mm) and threads (0.8 mm) are below a pixel and fade to nothing, so nothing at fingertip size was left."
+    },
+    {
+      "t": "2026-12-10T04:25:59.643Z",
+      "note": "Chose four times the samples for a finished STILL (192, LightTransport.Quality.still, picked by a renderer made for stills) over four times for every finished frame, because a video export traces thousands of frames and its frames are seen for a thirtieth of a second; video export and video contact sheets keep 48. Cost: a lit 1080p still about 0.9 s to 3.6 s."
+    },
+    {
+      "t": "2026-12-10T04:25:59.729Z",
+      "note": "Chose unevenness in real units (patchAt in LightTransportShaders: crushed pile and creases 1 to 2 cm for piled surfaces with a sheen, slubs, per-thread dye and washed fading for a weave, faded by their own size) over larger threads, because a real cloth shows those from across a room and its threads do not. Wood: each ring its own depth, colour streaks along the grain."
+    },
+    {
+      "t": "2026-12-10T04:25:59.816Z",
+      "note": "Verified: NaturalMaterialRenderTests 16 (new: still grain under 0.7 of a video frame's, glass 0.048 to 0.027, gold 0.045 to 0.029, frosted 0.069 to 0.042; velvet unevenness 0 to 0.10, bar 0.06; fabric 0 to 0.044, bar 0.03; wood ring depth spread 0.195 to 0.28, bar 0.25); LightTransportPerfTests and SceneLightPerfTests green (balls 1080p wood 26.8, glass 36.3, velvet 24.9 ms of 103); full Scripts/test.sh green; natural-materials-walk and model-material-walk green at Next defaults. Pictures looked at: the before and after sheet (glass, gold clean; velvet crushed; fabric slubbed; wood rings uneven; frosted glass edges still grainy) and the velvet headline capture from the walk."
+    },
+    {
+      "t": "2026-12-10T04:25:59.901Z",
+      "note": "Blind judge after this pass, same photographs: 96 of 96 right, 0 of 16 materials at the bar, mean confidence 0.92 to 0.91 (table queue/audits/2026-12-09-natural-materials-judge-claim3.md). Acceptance item 4 still NOT met. Every trial's first reason is still the scene or the room in the mirror; the only other named tells left are frosted glass edge grain and handmade imperfections in the photographed objects. Made this task depend on things-to-light-beyond-a-laptop-pedestals-sphere and ambient-light-that-feels-natural-a-studio-or-sky so it is re-judged once they land rather than claimed again for the same answer."
+    },
+    {
+      "t": "2026-12-10T04:25:59.987Z",
+      "note": "Left rough, below the bar: frosted glass stays grainy at its silhouette and on the cube at 192 samples (more samples alone do not clear it; a denoise of the glass gather would); the canvas quick look of glass is still grainy (unchanged). Reels: before and after on the Reels page (queue/reels/2026-12-10-material-balls-*)."
     }
   ],
-  "started": "2026-12-10T02:27:16.096Z",
+  "started": "2026-12-10T03:58:33.346Z",
   "walks": [
     "natural-materials-walk",
     "model-material-walk"

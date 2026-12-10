@@ -36,6 +36,14 @@ public final class LightTransport {
 
         public static let preview = Quality(samples: 4, airSteps: 40, bounces: 1, samplesPerPass: 4)
         public static let export = Quality(samples: 48, airSteps: 96, bounces: 2, samplesPerPass: 4)
+        /// A finished still picture (an exported or copied picture, what an
+        /// agent looks at): four times a video frame's samples. A frame of
+        /// a video is seen for a thirtieth of a second and thousands are
+        /// traced; a still is looked at closely, once, and at 48 samples
+        /// glass, gold and a shadow's edge were grainy enough to call it a
+        /// render (natural-materials, 2026-12-09). About 0.3 s for a
+        /// 960 by 640 picture of metal and 0.7 s of clear glass.
+        public static let still = Quality(samples: 192, airSteps: 96, bounces: 2, samplesPerPass: 4)
         /// A document's look on the canvas (`DocumentRenderer+RealLight`):
         /// traced no bigger than 1280 pixels, so it can afford three times
         /// the preview's samples and its shadows' edges are not grain.

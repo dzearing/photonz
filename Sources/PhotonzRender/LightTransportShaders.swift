@@ -740,9 +740,17 @@ inline Detail detailAt(int kind, float3 q, float3 nq, float scale) {
         r += (vnoise(float3(q.x * inv / 60.0, q.y * inv / 6.0, q.z * inv / 6.0) + 17.0) - 0.5) * scale * 0.8;
         float ring = fract(r * inv);
         float late = smoothstep(0.5, 0.88, ring) * (1 - smoothstep(0.93, 1.0, ring));
+        // A dry summer lays down a dark ring, a wet one a faint one: each
+        // ring its own depth.
+        late *= 0.2 + 1.15 * hash3(float3(floor(r * inv), 3.7, 8.1));
         float fibre = vnoise(float3(q.x * inv / 9.0, q.y * inv * 7.0, q.z * inv * 7.0) + 5.0);
         float pore = vnoise(float3(q.x * inv / 2.5, q.y * inv * 18.0, q.z * inv * 18.0) + 9.0);
-        d.shade = mix(1.14, 0.58, late) * (0.9 + 0.2 * fibre) * (1 - 0.12 * smoothstep(0.65, 0.9, pore));
+        // Streaks of colour along the grain, a board's sap and heart, some
+        // centimetres long: no two boards (or two sides of one) the same.
+        float streak = vnoise(float3(q.x * 9.0, q.y * 85.0, q.z * 85.0) + 61.0) * 0.65
+                     + vnoise(float3(q.x * 3.0, q.y * 22.0, q.z * 22.0) + 67.0) * 0.35;
+        d.shade = mix(1.14, 0.58, late) * (0.9 + 0.2 * fibre) * (1 - 0.12 * smoothstep(0.65, 0.9, pore))
+                * (0.8 + 0.4 * streak);
         d.rough = -0.12 * late + 0.08 * (fibre - 0.5);
         d.h = 0.55 * late + 0.3 * fibre - 0.25 * smoothstep(0.6, 0.9, pore);
     } else if (kind == 2) {
@@ -845,6 +853,43 @@ inline Wear wearAt(float3 q, float3 nq, float footprint, float wear, float up) {
     return w;
 }
 
+/// What a surface does at the size of a fingertip rather than a thread,
+/// in metres whatever the thread's size: a pile crushed one way and the
+/// other, creases pressed into it, a weave's slubbed yarns and uneven dye.
+/// These are what a woven or piled surface still shows from across a room,
+/// where its threads are far below a pixel and fade out (`natureAt`).
+struct Patch { float shade; float sheen; float rough; };
+
+inline Patch patchAt(int kind, float3 q, float footprint, float sheenAmount) {
+    Patch pa; pa.shade = 1; pa.sheen = 1; pa.rough = 0;
+    if (kind == 4 && sheenAmount > 0) {
+        // Pile laid one way catches the light, laid the other swallows it:
+        // patches a centimetre or two across, and pressed creases.
+        float fade = saturate((0.006 / max(footprint, 1e-7) - 1) * 0.5);
+        float a = vnoise(q * 55.0 + 41.0) * 0.6 + vnoise(q * 150.0 + 43.0) * 0.4;
+        float crush = smoothstep(0.3, 0.72, a);
+        float crease = 1 - smoothstep(0.0, 0.05, abs(vnoise(q * 32.0 + 47.0) - 0.5));
+        float w = fade * saturate(sheenAmount * 1.4);
+        pa.sheen = mix(1.0, mix(0.3, 1.8, crush) + 0.9 * crease, w);
+        pa.shade = mix(1.0, mix(0.88, 1.07, crush) * (1 - 0.12 * crease), w);
+        pa.rough = w * 0.08 * (0.5 - crush);
+    } else if (kind == 3) {
+        // Yarns are spun thick and thin (slubs run along a thread a
+        // centimetre or so), threads differ a little in dye, and a cloth
+        // fades unevenly where it is worn and washed.
+        float fade = saturate((0.003 / max(footprint, 1e-7) - 1) * 0.5);
+        float slubX = vnoise(float3(q.x * 70.0, q.y * 900.0, q.z * 900.0) + 71.0);
+        float slubY = vnoise(float3(q.x * 900.0, q.y * 70.0, q.z * 900.0) + 73.0);
+        float slub = max(smoothstep(0.62, 0.85, slubX), smoothstep(0.62, 0.85, slubY));
+        float dye = vnoise(q * 420.0 + 79.0);
+        float washed = vnoise(q * 18.0 + 83.0) * 0.6 + vnoise(q * 55.0 + 89.0) * 0.4;
+        pa.shade = mix(1.0, (1 + 0.22 * slub) * (0.93 + 0.14 * dye) * (0.84 + 0.32 * washed), fade);
+        pa.sheen = mix(1.0, 1 + 0.6 * slub, fade);
+        pa.rough = fade * 0.05 * (washed - 0.5);
+    }
+    return pa;
+}
+
 /// How far each kind of detail tilts the surface: a weave's threads are
 /// round, wood's rings and a metal's grain hardly stand up at all.
 inline float detailRelief(int kind) {
@@ -891,11 +936,17 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
     }
     float scale = e[5].x, strength = e[5].y;
     if (kind == 0 || strength <= 0) return;
+    float3 dw = p - float3(e[6].w, e[7].w, e[8].w);
+    float3 q = r0 * dw.x + r1 * dw.y + r2 * dw.z;
+    {
+        Patch pa = patchAt(kind, q, footprint, max(m.sheen.r, max(m.sheen.g, m.sheen.b)));
+        m.base *= mix(1.0, pa.shade, strength > 0 ? 1.0 : 0.0);
+        m.sheen *= pa.sheen;
+        m.rough = clamp(m.rough + pa.rough, 0.03, max(sharpest, m.rough));
+    }
     // Whole from three pixels a ring or thread up, gone at one.
     float fade = saturate((scale / max(footprint, 1e-7) - 1) * 0.5);
     if (fade <= 0) return;
-    float3 dw = p - float3(e[6].w, e[7].w, e[8].w);
-    float3 q = r0 * dw.x + r1 * dw.y + r2 * dw.z;
     float3 nq = r0 * n.x + r1 * n.y + r2 * n.z;
     Detail d = detailAt(kind, q, nq, scale);
     float k = strength * fade;

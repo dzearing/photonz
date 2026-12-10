@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-10-material-balls-after-the-third-pass-glass-gold-frosted-glass.mp4",
+    "title": "Material balls, after the third pass (glass, gold, frosted glass, velvet, fabric, raw wood)",
+    "added": "2026-12-10T04:25:21.763Z",
+    "task": "natural-materials-glass-metal-plastic-wood-velve",
+    "madeOn": "0.29.0 main 2026-12-09, offscreen renderer test dump",
+    "kind": "after",
+    "notes": "Stills at 192 samples; crushed velvet pile, slubbed and unevenly dyed weave, wood rings strong and faint. Frosted glass edges still grainy."
+  },
+  {
+    "file": "2026-12-10-material-balls-before-the-third-pass-glass-gold-frosted-glas.mp4",
+    "title": "Material balls, before the third pass (glass, gold, frosted glass, velvet, fabric, raw wood)",
+    "added": "2026-12-10T04:25:21.708Z",
+    "task": "natural-materials-glass-metal-plastic-wood-velve",
+    "madeOn": "0.29.0 main 2026-12-09, offscreen renderer test dump",
+    "kind": "before",
+    "notes": "Still exports at 48 samples: grain in glass and gold, velvet and fabric one even colour, every wood ring alike."
+  },
+  {
     "file": "2026-12-10-material-balls-after-sixteen-real-materials-at-export-qualit.mp4",
     "title": "Material balls after: sixteen real materials at export quality",
     "added": "2026-12-10T02:23:43.201Z",

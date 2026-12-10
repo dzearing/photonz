@@ -296,4 +296,135 @@ struct NaturalMaterialRenderTests {
         print("[materials] polished steel halo round its highlight: worn \(worn), unworn \(clean)")
         #expect(worn > clean * 1.15, "worn \(worn) against unworn \(clean)")
     }
+
+    // MARK: A finished still is not grainy
+
+    /// How grainy the big ball is: each pixel's luma against the mean of its
+    /// eight neighbours, averaged over the ball, against its mean luma. The
+    /// light across a ball changes over many pixels; grain changes at one.
+    /// Fine wear and scratches change at one too, so even a clean picture
+    /// keeps some: four times the samples halves the noise, and the measure
+    /// comes down by about a third (2026-12-09: glass 0.048 to 0.027, gold
+    /// 0.045 to 0.029, frosted glass 0.069 to 0.042).
+    static func grain(_ shot: Shot) throws -> Double {
+        let (c, r) = try ball()
+        var total = 0.0, light = 0.0, n = 0.0
+        for p in shot.disc(c, r * 0.85) {
+            let x = Int(p.x), y = Int(p.y)
+            var around = 0.0
+            for dy in -1...1 { for dx in -1...1 where dx != 0 || dy != 0 { around += Shot.luma(shot.at(x + dx, y + dy)) } }
+            total += abs(Shot.luma(p.c) - around / 8)
+            light += Shot.luma(p.c)
+            n += 1
+        }
+        return total / max(light, 1e-6) * (n > 0 ? 1 : 0)
+    }
+
+    @Test func aStillPictureOfGlassAndGoldIsFarLessGrainyThanAVideoFrame() throws {
+        let lt = try #require(Self.renderer)
+        for material in [NaturalMaterial.clearGlass, .gold, .frostedGlass] {
+            let scene = LitStudio.materialBalls(material.material(tintHex: nil))
+            let video = try #require(lt.render(scene, size: Self.size, quality: .export))
+            let still = try #require(lt.render(scene, size: Self.size, quality: .still))
+            let v = try Self.grain(Shot(video.image)), s = try Self.grain(Shot(still.image))
+            print("[materials] \(material.rawValue) grain: video frame \(v), still \(s)")
+            #expect(s < v * 0.7, "\(material.rawValue): still \(s) against video \(v)")
+        }
+    }
+
+    @Test func aStillIsTracedHarderThanAVideoFrame() {
+        let still = DocumentRenderer.realLightQuality(finished: true, moving: false, still: true)
+        let video = DocumentRenderer.realLightQuality(finished: true, moving: false, still: false)
+        #expect(video == .export)
+        #expect(still == .still)
+        #expect(still.samples >= video.samples * 4)
+        #expect(still.bounces >= video.bounces)
+    }
+
+    // MARK: Nothing woven or grown is even
+
+    /// How uneven a surface is at the size of a fingertip rather than a
+    /// thread: the big ball cut into blocks of `block` pixels, each block's
+    /// mean luma against the same block on the same ball without its
+    /// detail (so the light across the ball cancels), the spread of those
+    /// ratios. A crushed pile, a slubbed weave and a board's streaks vary
+    /// block to block; one even texture averages away inside a block.
+    static func unevenness(_ shot: Shot, against plain: Shot, block: Int = 6) throws -> Double {
+        let (c, r) = try ball()
+        var ratios: [Double] = []
+        let lo = Int(c.x - r * 0.7), hi = Int(c.x + r * 0.7)
+        for by in stride(from: Int(c.y - r * 0.7), to: Int(c.y + r * 0.7), by: block) {
+            for bx in stride(from: lo, to: hi, by: block) {
+                let dx = Double(bx + block / 2) - c.x, dy = Double(by + block / 2) - c.y
+                guard dx * dx + dy * dy < r * r * 0.49 else { continue }
+                var a = 0.0, b = 0.0
+                for y in by..<(by + block) { for x in bx..<(bx + block) {
+                    a += Shot.luma(shot.at(x, y)); b += Shot.luma(plain.at(x, y))
+                } }
+                if b > 1e-4 { ratios.append(log(max(a, 1e-6) / b)) }
+            }
+        }
+        let m = ratios.reduce(0, +) / Double(max(ratios.count, 1))
+        return (ratios.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(max(ratios.count, 1))).squareRoot()
+    }
+
+    @Test func velvetAndFabricAreUnevenAtTheSizeOfAFingertip() throws {
+        // Before the patches (2026-12-09) both read 0: their pile and threads
+        // were far below a pixel here and faded out, leaving one even colour.
+        for (material, bar) in [(NaturalMaterial.velvet, 0.06), (.fabric, 0.03)] {
+            // The same material with its detail off: its sheen and wear stay.
+            var even = material.material(tintHex: nil)
+            even.surface?.detailStrength = 0
+            let shot = try Self.shot(material), plain = try Self.shot(even)
+            let u = try Self.unevenness(shot, against: plain)
+            print("[materials] \(material.rawValue) unevenness \(u)")
+            #expect(u > bar, "\(material.rawValue): \(u)")
+        }
+    }
+
+    /// How alike a board's rings are: down the cube's front face, the depth
+    /// of each dark ring below the light either side of it, and the spread
+    /// of those depths against their mean. Real growth rings come strong
+    /// and faint and wide and narrow; a regular pattern's are all one depth.
+    @Test func woodRingsAreNotAllAlike() throws {
+        let cube = LitSolid.box(size: Vec3(0.1, 0.1, 0.1), at: Vec3(0.11, 0.05, -0.06), rotation: Vec3(0, 32, 0))
+        let (r0, r1, r2) = cube.rotationRows
+        func world(_ l: Vec3) -> Vec3 { cube.position + Vec3(r0.dot(l), r1.dot(l), r2.dot(l)) }
+        let lt = try #require(Self.renderer)
+        let big = CGSize(width: 960, height: 640)
+        let frame = try #require(lt.render(LitStudio.materialBalls(NaturalMaterial.rawWood.material(tintHex: nil)),
+                                           size: big, quality: Self.quality))
+        let shot = Shot(frame.image)
+        let cam = Self.camera
+        var values: [Double] = []
+        for x in stride(from: -0.042, through: 0.042, by: 0.0003) {
+            for z in [-0.02, 0.0, 0.02] {
+                let p = try #require(cam.project(world(Vec3(z, x, 0.05)), in: big))
+                values.append(Shot.luma(shot.mean(p, radius: 0)))
+            }
+        }
+        // Three columns side by side, averaged.
+        var line: [Double] = []
+        for i in stride(from: 0, to: values.count - 2, by: 3) {
+            let sum: Double = values[i] + values[i + 1] + values[i + 2]
+            line.append(sum / 3)
+        }
+        var depths: [Double] = []
+        // A ring is the darkest point within half a ring (1.8 mm) either
+        // side, measured against the lightest in that span.
+        let span = 6
+        for i in span..<(line.count - span) {
+            let window = line[(i - span)...(i + span)]
+            guard line[i] == window.min() else { continue }
+            let around = window.max() ?? line[i]
+            let d = (around - line[i]) / max(around, 1e-6)
+            if d > 0.04 { depths.append(d) }
+        }
+        let m = depths.reduce(0, +) / Double(max(depths.count, 1))
+        let sd = (depths.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(max(depths.count, 1))).squareRoot()
+        print("[materials] raw wood: \(depths.count) rings, depth \(m), spread \(sd / max(m, 1e-6))")
+        #expect(depths.count >= 6)
+        // Every ring one depth (2026-12-09) spread 0.195; each its own, 0.28.
+        #expect(sd / max(m, 1e-6) > 0.25, "rings' depths spread \(sd / max(m, 1e-6))")
+    }
 }

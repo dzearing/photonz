@@ -37,6 +37,7 @@ struct LightTransportDumpTests {
         switch ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_Q"] {
         case "export": .export
         case "mid": LightTransport.Quality(samples: 12, airSteps: 64, bounces: 2, samplesPerPass: 4)
+        case let s? where Int(s) != nil: LightTransport.Quality(samples: Int(s) ?? 48, airSteps: 96, bounces: 2, samplesPerPass: 4)
         default: .preview
         }
     }

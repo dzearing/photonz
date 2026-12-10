@@ -41,8 +41,10 @@ extension DocumentRenderer {
     /// samples, in one pass, while the playhead moves. Measured on the
     /// "Measured in light" reel (2026-12-09), the canvas's look was 80 ms a
     /// moment at 1280 by 720, about six new pictures a second.
-    static func realLightQuality(finished: Bool, moving: Bool) -> LightTransport.Quality {
-        if finished { return .export }
+    /// A finished still (`still`, a renderer made for stills) gets
+    /// `.still`, four times a video frame's samples.
+    static func realLightQuality(finished: Bool, moving: Bool, still: Bool = false) -> LightTransport.Quality {
+        if finished { return still ? .still : .export }
         return moving ? .moving : .canvas
     }
 
@@ -56,7 +58,7 @@ extension DocumentRenderer {
         let extent = CGRect(origin: .zero, size: canvas)
         guard extent.width >= 1, extent.height >= 1 else { return nil }
         let finished = finishesRealLight
-        let quality = Self.realLightQuality(finished: finished, moving: moving)
+        let quality = Self.realLightQuality(finished: finished, moving: moving, still: forStills)
         let key = RealLightKey(document: document, scale: contentScale, quality: quality)
         // A document with time in it can change its pictures without
         // changing itself (a clip's next frame), so only a still one is kept.
@@ -488,7 +490,7 @@ final class RealLightMemo: @unchecked Sendable {
 
     func trace(_ scene: LitScene, size: CGSize, quality: LightTransport.Quality, pictures: [String: CGImage],
                meshes: [String: LitMesh] = [:], depths: Bool = false) -> LightTransport.Frame? {
-        let finished = quality == .export
+        let finished = quality == .export || quality == .still
         let lane = finished ? finishedLane : canvasLane
         if !finished { canvasTracing(true) }
         lane.lock.lock()

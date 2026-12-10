@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.694Z",
-  "updated": "2026-12-10T03:57:34.451Z",
+  "updated": "2026-12-10T04:26:10.911Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Today's ambient is one uniform colour term (airColor.w) and the canvas carries one bounce, which is why shading reads flat.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-10T03:57:34.450Z",
       "note": "From the material judge (natural-materials..., Scripts/material-judge.mjs, 2026-12-09): on polished steel, ceramic, varnished wood and every glaze the judge's first reason for calling the render a render is that the mirror shows a featureless room and one square soft box, where the photograph mirrors a real room with windows. An environment all round is what moves those materials next; re-run the judge with the material balls when it lands."
+    },
+    {
+      "t": "2026-12-10T04:26:10.910Z",
+      "note": "natural-materials-glass-metal-plastic-wood-velve now depends on this task (2026-12-09, third claim): its blind judge still names the scene and the room in every mirror first in all 96 trials after grain, crushed velvet, slubbed weave and uneven wood rings landed. When this lands, that task comes back to re-run Scripts/material-judge.mjs."
     }
   ]
 }
