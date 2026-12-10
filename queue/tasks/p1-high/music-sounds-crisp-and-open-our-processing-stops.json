@@ -4,12 +4,12 @@
   "goal": "The music Photonz makes and exports keeps the clarity the model gives it and gets brighter, not darker: no step after the model takes the top end away or squeezes the life out of it, the top end is restored where the model is dull, and a finished video carries the sound at a high bit rate.",
   "epic": "",
   "priority": "p1-high",
-  "seq": 3,
+  "seq": 235,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.426Z",
-  "updated": "2026-12-10T15:09:18.308Z",
+  "updated": "2026-12-10T16:01:43.056Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Master: Scripts/music-model/master.py master() (chain 'four', per genre references). Export: Sources/PhotonzMedia/VideoExporter.swift writeSound uses AVAssetExportPresetAppleM4A (default bit rate). Preset fits: Sources/PhotonzCore/MusicPresetFit.swift and the fit renderer; research flagged presets/listen-2026-12-02/fits ambient-15/-30/-45 vs source-ambient. Do not re-add a loudness war: the references are the bar, not louder.",
@@ -67,8 +67,44 @@
     {
       "t": "2026-12-10T15:09:18.307Z",
       "note": "Shipped the export, range keep and stretch fixes (c1a492875); waiting for your votes on the two Crisp and open Listen rounds before closing"
+    },
+    {
+      "t": "2026-12-10T15:59:23.475Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T16:00:08.241Z",
+      "note": "Claim 3 (2026-12-10 16:0x): read the votes first as planned. Crisp and open 0 of 5 heard, Crisp and open: dynamics 0 of 3 heard: no votes, so nothing to build (item 4 keeps the open top off until a round prefers it; item 7 needs your votes). Folded a pointer into a-sizzle-reel-skill-how-an-agent-plans-paces-and: its Windy and Desmos notes (slowed down, buzzy, low bit rate) describe the two causes c1a492875 fixed. Parked as held by your Listen votes so the loop stops re-claiming it every hour; release it (queue.mjs release) once the two rounds are voted."
+    },
+    {
+      "t": "2026-12-10T16:00:08.345Z",
+      "note": "No votes yet on the two Crisp and open rounds; waiting for your ear"
+    },
+    {
+      "t": "2026-12-10T16:00:08.448Z",
+      "note": "held by your Listen votes: Waiting for your votes on the Listen page rounds 'Crisp and open' (5 pairs) and 'Crisp and open: dynamics' (3 pairs); the loop picks it back up when released. The loop leaves it alone until it is handed back."
+    },
+    {
+      "t": "2026-12-10T16:00:26.854Z",
+      "note": "your Listen votes handed it back to the queue: Hold undone: a runner's exit with a held in_progress task counts as a failed run, so it goes back as pending, as the last claim's plan said. Next claim: read the votes first (listen.mjs report, rounds 'Crisp and open' and 'Crisp and open: dynamics'); with none, put it back again."
+    },
+    {
+      "t": "2026-12-10T16:00:40.185Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T16:01:42.880Z",
+      "note": "seq 3 -> 235"
+    },
+    {
+      "t": "2026-12-10T16:01:42.968Z",
+      "note": "Claim 4 (16:0x): listen.mjs report still reads Crisp and open 0 of 5 heard, Crisp and open: dynamics 0 of 3; both rounds still up on the Listen page. Nothing to build until they are voted (items 4 and 7). Moved seq 3 -> 235, behind the other tasks waiting only on grades, so the loop stops spending passes on it; the hold tried last claim is undone by the loop by design. Folded this case into a-task-waiting-only-on-the-user-s-listen-grades, which builds the real fix (a task that waits on a named round). When votes land: if the open sides win set master.TOP_CUT_MOST = -4.0, re-run stage_study.py and test_master.py, put the votes in the audit and close."
+    },
+    {
+      "t": "2026-12-10T16:01:43.055Z",
+      "note": "Still no votes on the Crisp and open rounds (0 of 8 pairs heard); moved behind the other grade-waiting tasks until you vote"
     }
   ],
-  "started": "2026-12-10T14:28:58.946Z",
+  "started": "2026-12-10T16:00:40.184Z",
   "walks": []
 }

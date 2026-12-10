@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-10T13:50:43.561Z",
+  "updated": "2026-12-10T16:00:08.140Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -379,6 +379,10 @@
     {
       "t": "2026-12-10T13:50:43.559Z",
       "note": "USER NOTE on Reel \"Sizzle eval 2: Desmos, 30 s\": something feels buzzy and muffled about the music. It’s not crisp - it’s distorted as if you slowed it down or rendered it in a low bitrate. This should never happen."
+    },
+    {
+      "t": "2026-12-10T16:00:08.139Z",
+      "note": "Pointer for the Windy and Desmos music notes (slowed down, buzzy, muffled, low bit rate): both reels were made on 2026-12-06, before c1a492875 (music-sounds-crisp-and-open-our-processing-stops), which measured and fixed exactly those two causes: the slow-down's linear interpolation took 2 to 3.5 dB above 8 kHz (now band limited, within 0.5 dB) and mixes were written as AAC at about 77 kbps (now 256 kbps 48 kHz, 18 kHz line within 3 dB). Answering those notes means remaking the two reels' music on today's main and checking it, not a new fix."
     }
   ],
   "source": "user",

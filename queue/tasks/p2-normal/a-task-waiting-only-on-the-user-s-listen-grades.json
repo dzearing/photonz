@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-30T13:37:04.450Z",
-  "updated": "2026-12-09T13:36:11.869Z",
+  "updated": "2026-12-10T16:01:42.788Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-11-30: music-for-a-product-reel-builds-a-quiet-open-a-r was claimed 3 times today (07:15Z, 11:47Z, 13:17Z); by the third every measured item was in and the close bar's last item is the user's 9 of 12 grades on Listen round 'Reel music that builds'. Evidence: python3 over queue/listening/votes.jsonl: 44 votes, 0 with a pair id starting reel-music-that-builds (last vote 2026-11-30T03:28Z, on reel-lab-2-ad-5). The quality task generated-music-sounds-commercial-mixed-and-mast has 7 claims and the digest of 2026-11-30 says the user's grades are its bar too. Model it on waitsForUnlockedScreen / waitingForScreen in queue/bin/queue-lib.mjs (readiness, dashboard reason, fail open), e.g. a task field waitsForListenRound: '<round title>' read against pairs.json round ids and votes.jsonl. MAX_PASSES_A_DAY (3) is the only thing that stops the spin today.",
@@ -47,6 +47,10 @@
     {
       "t": "2026-12-09T13:36:11.868Z",
       "note": "seq 40 -> 50"
+    },
+    {
+      "t": "2026-12-10T16:01:42.787Z",
+      "note": "Another case, 2026-12-10: music-sounds-crisp-and-open-our-processing-stops (p1 seq 3) waits only on rounds 'Crisp and open' (0 of 5 heard) and 'Crisp and open: dynamics' (0 of 3). Claimed 14:28, 15:59 and 16:00Z; the 16:00 runner tried 'hold --by \"your Listen votes\"' and it was released 18 s later (a held in_progress exit counts as a failed run), so it was claimed again 14 s after that. Hold is not a workaround; moved to seq 235 behind the other grade-waiting tasks instead."
     }
   ]
 }

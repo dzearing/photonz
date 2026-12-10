@@ -23240,3 +23240,14 @@
 {"t":"2026-12-10T15:58:55.288Z","ev":"task_note","id":"a-study-music-photonz-composes-itself-played-by"}
 {"t":"2026-12-10T15:58:55.375Z","ev":"task_note","id":"a-study-music-photonz-composes-itself-played-by"}
 {"t":"2026-12-10T15:58:59.531Z","ev":"task_blocked","id":"a-study-music-photonz-composes-itself-played-by","from":"in_progress","note":"Experiments done and on a listening page (queue/audits/2026-12-10-music-lab/index.html, verdict in queue/audits/2026-12-10-music-lab.md, 5 blind pairs on the Listen page). Waiting on the user's listen: decision card a-study-music-photonz-composes-itself-played-by-listen-to-the-music-lab-page-do."}
+{"t":"2026-12-10T15:59:23.480Z","ev":"task_started","id":"music-sounds-crisp-and-open-our-processing-stops","title":"Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it","priority":"p1-high"}
+{"t":"2026-12-10T16:00:08.142Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-10T16:00:08.243Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-10T16:00:08.347Z","ev":"task_pending","id":"music-sounds-crisp-and-open-our-processing-stops","from":"in_progress","note":"No votes yet on the two Crisp and open rounds; waiting for your ear"}
+{"t":"2026-12-10T16:00:08.450Z","ev":"task_held","id":"music-sounds-crisp-and-open-our-processing-stops","by":"your Listen votes","from":"pending"}
+{"t":"2026-12-10T16:00:26.856Z","ev":"task_released","id":"music-sounds-crisp-and-open-our-processing-stops","by":"your Listen votes"}
+{"t":"2026-12-10T16:00:40.190Z","ev":"task_started","id":"music-sounds-crisp-and-open-our-processing-stops","title":"Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it","priority":"p1-high"}
+{"t":"2026-12-10T16:01:42.789Z","ev":"task_note","id":"a-task-waiting-only-on-the-user-s-listen-grades"}
+{"t":"2026-12-10T16:01:42.882Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":3,"to":235}
+{"t":"2026-12-10T16:01:42.970Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-10T16:01:43.057Z","ev":"task_pending","id":"music-sounds-crisp-and-open-our-processing-stops","from":"in_progress","note":"Still no votes on the Crisp and open rounds (0 of 8 pairs heard); moved behind the other grade-waiting tasks until you vote"}
