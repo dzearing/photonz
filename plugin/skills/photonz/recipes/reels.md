@@ -69,8 +69,7 @@ understanding, and the plan says why for each:
   momentum and breathes where the viewer must take something in. A film meant
   to calm moves slowly and evenly; a brag can burst. Launch films cut about
   every 1.3 s in the build, or let one moving camera do the cutting, and hold
-  the reveal on two or three long shots; that is what their message needs,
-  not a rule for every film.
+  the reveal on two or three long shots; not a rule for every film.
 - **The opening and the ending.** Frame 1 is one full-frame subject already
   moving, never a small strip, a blank page or a wall of words. The ending is
   where the message lands, so it is shaped by what the viewer should do next:
@@ -159,9 +158,9 @@ moving backdrop to 130 to 150 percent.
   out from the middle by perspective, so place it by where it should land on
   screen; near the frame's edge it leaves the frame.
 - A camera drift keyed at a few moments on `Ease in out` stops at every key, and
-  a viewer sees the stair-step at once. Write it as one `set_camera` `move` `drift`
-  instead, or key your own path with `ease` `autoBezier`, which carries the move
-  through each key without stopping or turning a corner.
+  it stair-steps. Write it as one `set_camera` `move` `drift`
+  instead, or key your own path with `ease` `autoBezier`, which glides
+  through each key.
 - `click_it` wants about a second of the set on screen before it, and
   `compose_shot` straight before a `click_it` on another piece leaves the
   pressed one out of focus: one or the other per moment.
@@ -307,7 +306,8 @@ Each technique below works on any footage:
    Words on glass: depth 16 in front of it.
    Solids ignore opacity keys here.
    **The lens.** `set_camera` `focalLength` 14 to 24 for space, 35 to 50
-   natural, 85 to 135 for a product; it changes depth, not size. `focusOn` a
+   natural, 85 to 135 for a product; the camera stands back for it (1080p:
+   3,830 points at 85, 2,250 at 50), so an 85 close-up wants `depth` near 2,600. `focusOn` a
    layer points the eye: it stays sharp and the `aperture` opens till half a
    metre off is soft (`blades` 7, `catsEye` 0.3). Wide shots barely soften. A pull is one call: `seconds`,
    `duration`, `pullFrom` A, `focusOn` B; `follow` tracks; `aperture`

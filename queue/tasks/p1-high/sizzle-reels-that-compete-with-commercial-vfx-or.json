@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-10T20:16:18.519Z",
+  "updated": "2026-12-10T22:42:48.623Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -367,9 +367,41 @@
     {
       "t": "2026-12-10T20:16:18.518Z",
       "note": "Reel 3 of 3-5 shot: Lamplighter (Ghoztty) on real glass under a moving lantern, judged 5 and 4 overall against films at 8-9 (level with reel 2's best; lighting 7, best yet). Ship bar not met. Fixed in the app: add_solid seconds/lengthSeconds on a video; words on the wall no longer drop onto solids in front. Filed: black frame when every piece sits high, 107 min glass export. Next: a cut-heavy pass 2 on the judges' notes. Audit queue/audits/2026-12-10-lamplighter-reel.json."
+    },
+    {
+      "t": "2026-12-10T20:28:57.030Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T20:39:07.021Z",
+      "note": "Claim 8: main red checked first: slice 2 of run 48604226928 failed theDomesGrainIsAtLeastHalvedAtTheSameCost (one GPU timing compared with one, 37.6 ms vs a 36.4 ms budget, in a suite that runs beside the whole slice). No task owned it; filed the-light-all-round-grain-test-judges-its-speed (p1) with the output."
+    },
+    {
+      "t": "2026-12-10T20:39:07.107Z",
+      "note": "Claim 8: shooting Lamplighter pass 2 on pass 1's judges' notes. Chose another pass of Lamplighter over a fourth reel because its judges named craft I could fix with today's tools (cuts, readable terminals, headline margin, focus pull, moving end card) and its lighting already scored 7. Adversarial review: a C4D product-film editor expects 8 to 12 framings that look different, macro detail of the material, the copy readable on the hero, and an end card that is never still; pass 1 had two visible cuts, 18 pt terminals seen from far, a still end card, and vendor names in the terminals (claude, codex), which our copy rules forbid on screen. Pass 2: 13 shots, real lens per shot (85 mm close-ups at depth 2,500 to 2,760), headline at x 200 with the lantern dimmed to 0.5 under it, end card pushing in with a pullFrom window to wordmark, commands read 'agent'."
+    },
+    {
+      "t": "2026-12-10T22:42:48.292Z",
+      "note": "Lamplighter pass 2 shot (Scripts/lamplighter-reel.mjs, export 6916 s at 720p), on the Reels page (queue/reels/2026-12-10-lamplighter-ghoztty-pass-2-thirteen-shots-readable-terminals.mp4), audit queue/audits/2026-12-10-lamplighter-reel-pass2.json. Blind judge (queue/reels/private/sizzle-vfx-reel-3/judge-3, -4): 7/7/6/5/5/5/5 and 7/6/6/5/5/5/5 (pass 1 7/6/5/4/5/5/5 and 6/5/5/4/5/4/4); Pixel 11 8, Copilot+ PCs 7-8 overall. Ship bar (within 1 on every axis) not met: lighting within 1, materials within 1 of Copilot+ once, camera/pacing/type/polish/overall 2-3 under."
+    },
+    {
+      "t": "2026-12-10T22:42:48.377Z",
+      "note": "Measured pass 2: originality 0.614 max against any other reel (bar 0.70) PASS, 0.783 against its own pass 1; craft hold 0.2 s PASS, loudest rise 14.8 LU at 27.9 s FAIL (music take 1's closing hit after a dip; of the same request's takes, take 3 rises 6.3 LU at most, on the reveal at 20.4 s, so pass 3 uses take 3: music-20261210-123615-3.wav); sharpness crisp 0.75 at 960 (bar 0.75, FAIL by rounding), 0.80 at 640 PASS; VFX (checks-pass2.json): lantern 12.3x, gleam travels 16%, floor reflection 3.5x (was 2.1x FAIL), whip 91x, DoF 4.5x and 9.5x (was FAIL), pane shadows swing 9.1%, all PASS; end-card focus pull FAIL (window and wordmark too close in depth at that framing)."
+    },
+    {
+      "t": "2026-12-10T22:42:48.460Z",
+      "note": "Gaps (every reel is a review): filed an-agent-can-frame-a-piece-with-the-camera-in-on (p2): the push a close-up needs depends on the lens (85 mm stands 3,830 pt back at 1080p) and nothing tells the agent; it took three framing passes. Folded into a-lit-set-whose-pieces-all-sit-in-the-top-half-o: a floor-level camera also draws a black frame. Glass speckle (natural-materials) and the 115 min export (a-30-second-reel-lit-by-real-light-with-glass-in) unchanged. Skill: reels.md lens paragraph now gives the push per lens (net -14 bytes, 79,981 of 80,000)."
+    },
+    {
+      "t": "2026-12-10T22:42:48.541Z",
+      "note": "Next pass (judges' notes): a hero moment of the product before the logo (the real Ghoztty window or a terminal doing work, typing, a split happening), fewer repeated gold pane dollies in the middle (cut two, vary the colour of light: a cool rim shot), a shorter end card (4 s) whose focus pull actually reads (the window brought forward or an 85 mm pull), music take 3, and less glow on the headline. One export per claim (115 min)."
+    },
+    {
+      "t": "2026-12-10T22:42:48.622Z",
+      "note": "Tests: full Scripts/test.sh green (exit 0)."
     }
   ],
-  "started": "2026-12-10T17:26:55.168Z",
+  "started": "2026-12-10T20:28:57.029Z",
   "walks": [],
   "source": "user"
 }

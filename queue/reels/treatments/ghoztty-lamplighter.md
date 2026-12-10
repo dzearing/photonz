@@ -87,3 +87,26 @@ What changed from the plan above, and why:
   wake with an opacity flicker as the lantern reaches them.
 * **The wordmark is flat on the wall**, not frosted glass, with the lantern
   below the frame so it is lit without its orb burning the letters.
+
+## As shot (2026-12-10, pass 2)
+
+Pass 1's judges (5 and 4 overall) asked for cuts, framings that differ,
+terminals you can read, the headline away from the frame's edge, a real focus
+pull and an end card that moves. Pass 2 keeps the idea and re-shoots it:
+
+* **Thirteen shots, cut on bar lines and on the half bar between**, so the
+  grid is not a metronome: a macro on the first pane's foot as the lantern's
+  line runs along it, the first terminal filling the frame as it wakes, the
+  row at floor level with its reflection, the third pane from the right, the
+  fourth terminal close behind a whip, the row from above, the headline, the
+  last terminal waking, the panes lifting seen low and wide, the gather, the
+  window, a macro on the window's seam, the end card.
+* **A real lens per shot** (`focalLength` 24 to 85, `aperture` 2 to 4,
+  `focusOn` the terminal or pane the shot is about) instead of the older
+  blur, and a `pullFrom` the window to the wordmark on the end card.
+* **The headline moved left** (x 200) and the lantern dimmed to half while it
+  is on screen, so its glow no longer sits behind the words.
+* **The end card pushes in** from the window to the wordmark for its whole
+  six seconds.
+* **No vendor names on the terminals**: the agents' commands read `agent`.
+* Haze 0.06 to 0.035, dust 0.12 to 0.1, bloom 8 to 5.

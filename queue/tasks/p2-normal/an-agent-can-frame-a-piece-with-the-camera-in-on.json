@@ -1,0 +1,27 @@
+{
+  "id": "an-agent-can-frame-a-piece-with-the-camera-in-on",
+  "title": "An agent can frame a piece with the camera in one call, at any lens",
+  "goal": "When an agent wants a close-up of one piece (a terminal on a glass pane, a logo, a button), it should be able to say 'fill this much of the frame with that layer' and get it, instead of working out how far to push the camera for the lens it chose. Today the push needed depends on the lens in a way nothing tells the agent, so close-ups take several tries.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 588.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T20:38:36.935Z",
+  "updated": "2026-12-10T20:38:36.938Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found shooting Lamplighter pass 2 (sizzle-reels-that-compete-with-commercial-vfx-or, 2026-12-10). At focalLength 85 the camera stands H/2/tan(fov/2) = 3,830 pt back on a 1080p canvas (Projection3D.eyeDistance), 2,250 at 50 mm, 1,570 at 35 mm, 1,080 at 24 mm, so depth 1,150 at 85 mm only enlarges a piece at depth 60 by 1.46x (a 250 pt pane drew about 440 px of 1080) where the same depth at 35 mm would put the camera inside the set. The script needed depth about 2,650 at 85 mm to fill the frame with a terminal; it took three framing passes (Scripts/lamplighter-reel.mjs SHOTS). x/y centre a canvas point (x = px - W/2), which is easy; the depth is the hard part, and turning (swing) about the canvas plane moves a piece standing off it. The skill says focalLength 'changes depth, not size' but gives no numbers.",
+  "acceptance": [
+    "set_camera can aim at a layer and say how much of the frame it fills (say frame: <layer>, fill: 0.6), keyed at seconds like every other camera value, under real light and without",
+    "At 24, 35, 50 and 85 mm, one call frames a 300 by 250 point pane at 60 percent of the frame height within 10 percent, centred within 5 percent of the frame",
+    "The Photonz skill's reel recipe says to use it for close-ups, and the paragraph it replaces is cut"
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T20:38:36.937Z",
+      "note": "created (manual)"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "feature": "Commercial-VFX reels: Lamplighter (Ghoztty), pass 2, thirteen shots with readable terminals and a real lens",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "Pass 2 re-shoots the Ghoztty reel on its first judges' notes: thirteen shots that each look different (a macro on a glass foot, terminals filling the frame as they wake, the row at floor level with its reflection, a macro on the window's seam), a real lens on every shot, the headline clear of the frame's edge and an end card that pushes in. Judged 5 and 5 overall against films at 7 to 8 (pass 1: 5 and 4); every measured effect but the end card's focus pull now passes.",
+  "setup": "Watch it on the Reels page (Lamplighter, pass 2). Built through the agent tools on the probe by Scripts/lamplighter-reel.mjs, release Next, no switch changed, 720p export (115 minutes). Blind judge: Scripts/sizzle-judge.sh beside Pixel 11 and Copilot+ PCs (private, queue/reels/private/sizzle-vfx-reel-3/judge-3 and judge-4).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play Lamplighter (Ghoztty), pass 2.", "shot": "2026-12-10-lamplighter-pass2-sheet.png" },
+    { "do": "Watch 3 to 5 s: the first terminal wakes filling the frame.", "shot": "2026-12-10-lamplighter-pass2-terminal.png" },
+    { "do": "Watch 5 to 7 s: the row at floor level, its terminals mirrored in the floor.", "shot": "2026-12-10-lamplighter-pass2-floor.png" },
+    { "do": "Watch 12 to 14 s: the headline, with the lantern dimmed behind it.", "shot": "2026-12-10-lamplighter-pass2-headline.png" },
+    { "do": "Watch 22.5 to 24.5 s: the macro on the window's seam.", "shot": "2026-12-10-lamplighter-pass2-seam.png" },
+    { "do": "Watch 24.5 to 30 s: the end card pushing in on the wordmark, and listen for the hit at 27.6 s.", "shot": "2026-12-10-lamplighter-pass2-end-card.png" },
+    { "do": "Play pass 1 beside it on the same page." }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass2": { "judge-3": "7/7/6/5/5/5/5", "judge-4": "7/6/6/5/5/5/5" },
+    "pass1 (earlier runs)": { "judge-1": "7/6/5/4/5/5/5", "judge-2": "6/5/5/4/5/4/4" },
+    "beside it": "Pixel 11 8/9/8/8/7/9/8 and 7/9/8/8/7/9/8; Copilot+ PCs 8/8/8/6/8/7/7 and 8/8/8/7/8/8/8. Pass 1 was in this run too but its path broke in my command, so both judges scored it as a missing file (ignored).",
+    "said": "Judge 3: shorten the end card (it reads as a 6 s hold), show the app doing something, tighten the middle where the pane dollies repeat, sharpen the glowy headline, remove the grain on the glass. Judge 4: more variety and a clear build; every shot is the same gold glass with small monospace text; give the product a hero moment before the logo.",
+    "gap": "5 and 5 overall against 7 to 8. Lighting 7 is within 1 of both films; materials 7 is within 1 of Copilot+ PCs on one run. Ship bar (within 1 on every axis) not met."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs (bar 0.70): 0.614 at most against any other reel or film (The room follows the screen pass 14), 0.783 against its own pass 1 as a re-shoot should. Passes (queue/reels/private/sizzle-vfx-reel-3/likeness-pass2.json).",
+    "craft": "Scripts/reel-craft.mjs: longest still hold 0.2 s, end card 0.6 s still (it keeps pushing in): passes. Loudest rise 14.8 LU at 27.9 s: FAILS the 6 LU bar. The music's closing hit comes after a near-silent dip on the end card; the loudest moment is on the reveal (21.5 s). Take 3 of the same request rises 6.3 LU at most, on the reveal, and is the take for pass 3.",
+    "sharpness": "Scripts/reel-sharpness.py: edge 213, crisp 0.75 (bar 0.75, misses by rounding), soft frames 0% at 960 px; at 640 px crisp 0.80 PASS (pass 1 0.67 and 0.78).",
+    "vfx": "Scripts/reel-vfx.py (checks-pass2.json): lantern on the glass 12.3x the dark hall PASS; gleam travels 16% along the first pane's foot PASS (the camera also drifts in that shot); terminals in the glossy floor 3.5x PASS (pass 1 2.1x FAIL); whip smear 91x PASS; depth of field 4.5x at 50 mm f2 and 9.5x at 85 mm f2 PASS (pass 1 FAIL); pane shadows swing 9.1% PASS; six clear glass solids lit by the scene PASS; end card focus pull FAIL (window 266 -> 275, wordmark 45 -> 35: at that framing the wall is too near the window for f2 to part them)."
+  },
+  "evaluate": [
+    "Do the terminals filling the frame read as the product, or do you still want the real Ghoztty window in the reel?",
+    "Does the floor-level shot with the terminals mirrored under the row feel like a commercial product film?",
+    "Is the headline over a dimmed wall legible and calm enough, or does it still glow too much?",
+    "Should the end card be shorter (judge 3 read it as a 6 s hold, even though it keeps pushing in)?"
+  ],
+  "rough": [
+    "Not shipped: 5 and 5 overall against films at 7 to 8. The task stays open.",
+    "The music's closing hit at 27.6 s jumps 14.8 LU over a dip; pass 3 uses take 3 (6.3 LU, on the reveal). Left in the task log.",
+    "The end card's focus pull does not read: the wordmark and the window are too close in depth at a wide framing. Left in the task log for pass 3 (move the window forward or pull on a tighter lens).",
+    "Both judges call the middle repetitive (gold glass, monospace text) and ask for a hero moment of the product; left in the task log as the brief for pass 3.",
+    "Clear glass still speckles at export quality: already folded into natural-materials-glass-metal-plastic-wood-velve.",
+    "Framing a piece at a long lens took three tries because the push needed depends on the lens: filed as an-agent-can-frame-a-piece-with-the-camera-in-on.",
+    "A camera brought down to the floor line drew a black frame: folded into a-lit-set-whose-pieces-all-sit-in-the-top-half-o.",
+    "The export took 115 minutes for 30 s at 720p: already filed as a-30-second-reel-lit-by-real-light-with-glass-in.",
+    "No mock covers this surface."
+  ]
+}
