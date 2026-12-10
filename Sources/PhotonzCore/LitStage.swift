@@ -102,6 +102,21 @@ public enum LitStage {
         wallHeight / 2 / tan(fieldOfView * .pi / 360)
     }
 
+    /// The stage's angle of view seen through `view`: the document camera's
+    /// own where it wears a lens (`CameraLens`, its focal length), the
+    /// stage's standard one otherwise, which every lit scene drawn before
+    /// lenses was seen through.
+    public static func angleOfView(for view: SceneCamera?) -> Double {
+        guard let view, view.lens != nil, view.perspective.isFinite else { return fieldOfView }
+        return min(max(view.perspective, 1), SceneCamera.widestPerspective)
+    }
+
+    /// How far the camera stands from the wall so the wall fills the frame
+    /// at `view`'s angle of view.
+    public static func eyeDistance(for view: SceneCamera?) -> Double {
+        wallHeight / 2 / tan(angleOfView(for: view) * .pi / 360)
+    }
+
     public static func camera() -> LitCamera {
         LitCamera(position: Vec3(0, 0, eyeDistance()), target: .zero, fieldOfView: fieldOfView)
     }
@@ -116,11 +131,11 @@ public enum LitStage {
     /// looks at. The pieces stand where they stand in the room, so the ones
     /// lifted off the wall slide against it as the camera moves.
     public static func camera(seenAs view: SceneCamera?, canvas: CGSize) -> LitCamera {
-        guard let view, !view.leavesTheCanvasAlone else { return camera() }
+        guard let view, !view.leavesTheCanvasAlone || view.lens != nil else { return camera() }
         let unit = metresPerPoint(canvas)
         func finite(_ v: Double, _ fallback: Double) -> Double { v.isFinite ? v : fallback }
         let target = Vec3(finite(view.x, 0) * unit, -finite(view.y, 0) * unit, 0)
-        let eye = eyeDistance()
+        let eye = eyeDistance(for: view)
         // The document's eye, in its points: where the canvas fills its view.
         let perspective = min(max(view.perspective, 0), SceneCamera.widestPerspective) * .pi / 180
         let documentEye = perspective > 1e-6 ? Double(canvas.height) / 2 / tan(perspective / 2) : .infinity
@@ -129,7 +144,7 @@ public enum LitStage {
         let tip = finite(view.tip, 0) * .pi / 180, swing = finite(view.swing, 0) * .pi / 180
         let back = Vec3(distance * cos(tip) * sin(swing), distance * sin(tip), distance * cos(tip) * cos(swing))
         let zoom = finite(view.zoom, 100) > 0 ? max(view.zoom, SceneCamera.narrowestZoom) / 100 : 1
-        let fov = 2 * atan(tan(fieldOfView * .pi / 360) / zoom) * 180 / .pi
+        let fov = 2 * atan(tan(angleOfView(for: view) * .pi / 360) / zoom) * 180 / .pi
         let roll = finite(view.roll, 0)
         return LitCamera(position: target + back, target: target, fieldOfView: fov, roll: roll == 0 ? nil : roll)
     }
@@ -142,9 +157,9 @@ public enum LitStage {
     /// Read at the middle of the frame: a tip or a swing makes one side of a
     /// piece a little nearer than the other.
     public static func magnification(ofPieceLift lift: Double, view: SceneCamera?, canvas: CGSize) -> Double {
-        guard let view, !view.leavesTheCanvasAlone else { return 1 }
+        guard let view, !view.leavesTheCanvasAlone || view.lens != nil else { return 1 }
         let unit = metresPerPoint(canvas)
-        let eye = eyeDistance()
+        let eye = eyeDistance(for: view)
         let metres = min(max(standardLift * wallHeight + (lift.isFinite ? lift : 0) * unit, nearestLift), eye * 0.8)
         let camera = self.camera(seenAs: view, canvas: canvas)
         let forward = camera.basis.forward
@@ -152,7 +167,7 @@ public enum LitStage {
         let toPiece = Vec3(camera.target.x, camera.target.y, metres) - camera.position
         let ahead = toPiece.x * forward.x + toPiece.y * forward.y + toPiece.z * forward.z
         guard ahead > 1e-6, ahead.isFinite else { return 1 }
-        let zoom = tan(fieldOfView * .pi / 360) / tan(camera.fieldOfView * .pi / 360)
+        let zoom = tan(angleOfView(for: view) * .pi / 360) / tan(camera.fieldOfView * .pi / 360)
         let seen = (eye - metres) * zoom / ahead
         return seen.isFinite && seen > 0 ? seen : 1
     }
@@ -181,7 +196,7 @@ public enum LitStage {
         let unit = metresPerPoint(canvas)
         let width = Double(max(canvas.width, 1)) * unit
         let height = wallHeight
-        let eye = eyeDistance()
+        let eye = eyeDistance(for: view)
 
         var solids: [LitSolid] = []
         solids.append(.box(size: Vec3(width, height, 0.1), at: Vec3(0, 0, -0.05),

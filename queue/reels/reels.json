@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-10-dolly-zoom-the-subject-holds-while-the-set-looms.mp4",
+    "title": "Dolly zoom: the subject holds while the set looms",
+    "added": "2026-12-10T09:58:16.687Z",
+    "task": "a-real-camera-lens-focal-length-in-millimetres-a",
+    "madeOn": "0.29.0",
+    "kind": "sample",
+    "notes": "The orange card is the subject, nearest the lens; Camera Move > Dolly Zoom lengthens the lens from 40 to 100 mm while it backs out, so the subject holds 180 points wide (to the hundredth) and the cards a metre behind it grow 1.43 times and spread. Focus stays on the subject because the move keys focus distance too. Gaps: the soft dark patch low right in the first second is the subject's own shadow on the wall, leaving frame as the lens narrows; the move is one ease, no hold at either end."
+  },
+  {
+    "file": "2026-12-10-focus-pull-through-a-real-135-mm-lens.mp4",
+    "title": "Focus pull through a real 135 mm lens",
+    "added": "2026-12-10T09:58:16.633Z",
+    "task": "a-real-camera-lens-focal-length-in-millimetres-a",
+    "madeOn": "0.29.0",
+    "kind": "sample",
+    "notes": "Five cards half a metre apart in depth under a real spot, a 135 mm lens four metres from the wall. Focus on This keyed the far white card at 0.5 s and the near red one at 4.5 s, as one Pull Focus step; the aperture opened to f/4.1 so everything half a metre away falls soft. Traced at export quality. Gaps: the canvas preview traces 4 to 12 samples, so the out of focus cards are grainy while it plays; the dust motes in the beam are the spot's own."
+  },
+  {
     "file": "2026-12-10-steel-balls-orbit-windowroom.mp4",
     "title": "Steel balls orbit: windowRoom",
     "added": "2026-12-10T06:54:47.659Z",

@@ -271,6 +271,9 @@ extension AppCommandID {
         case .reset3DRotation: "rotate.3d.fill"
         case .bringNearer: "arrow.up.left.and.down.right.magnifyingglass"
         case .sendFurther: "arrow.down.forward.and.arrow.up.backward"
+        case .focusOnThis: "camera.aperture"
+        case .pullFocusToThis: "camera.metering.center.weighted"
+        case .followWithFocus: "figure.walk.motion"
         // Measure
         case .showAllMeasurements: "ruler"
         case .hideAllMeasurements: "ruler.fill"

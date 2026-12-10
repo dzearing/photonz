@@ -192,6 +192,38 @@ extension EditorState {
         perform { $0.toggleCameraKey(property, atDocumentTimeMS: time, ease: ease) }
     }
 
+    // MARK: Focus as a way to point (`FocusOnThis.swift`)
+
+    /// Whether a layer's right click offers the lens's focus rows.
+    var canFocusOnLayers: Bool { Experiments.shared.turnInDepthEnabled && document != nil }
+
+    /// Focus on This: the lens holds the layer sharp at the playhead and opens
+    /// until the rest falls soft. One undo step.
+    func focusOn(layer id: UUID) {
+        guard canFocusOnLayers else { return }
+        let time = documentTimeMS
+        perform { $0.focusLens(on: id, atMS: time) }
+    }
+
+    /// Pull Focus to This: from what is sharp at the playhead onto the layer
+    /// a second later, as two keys on the Camera row. One undo step.
+    func pullFocus(to id: UUID) {
+        guard canFocusOnLayers, documentHasTime else { return }
+        let time = documentTimeMS
+        perform { $0.pullFocus(to: id, atMS: time, durationMS: PhotonzDocument.focusPullMS) }
+    }
+
+    /// Whether the focus follows the layer.
+    func focusFollows(_ id: UUID) -> Bool { document?.camera?.lens?.follow == id }
+
+    /// Follow with Focus, or stop: the lens keeps the layer sharp as it moves.
+    func toggleFollowFocus(_ id: UUID) {
+        guard canFocusOnLayers else { return }
+        let time = documentTimeMS
+        let following = focusFollows(id)
+        perform { $0.followFocus(following ? nil : id, atMS: time) }
+    }
+
     /// Whether Layer ▸ Reset Camera has anything to put back.
     var canResetCamera: Bool { document?.hasCameraChanges ?? false }
 

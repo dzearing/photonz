@@ -152,6 +152,12 @@ public final class LightTransport {
         var airLo, airHi: SIMD4<Float>
         /// The light all round: its map's width and height, and 1 when on.
         var env: SIMD4<Float> = .zero
+        /// The camera's glass (`LitOptics`): the opening's radius and the
+        /// distance held sharp, in metres; blades; cat's eye. Radius nought
+        /// is a pinhole.
+        var aperture: SIMD4<Float> = .zero
+        /// Distortion, the focus plane's tilt and its direction, in radians.
+        var optics: SIMD4<Float> = .zero
     }
     struct GPUMote { var pos, info: SIMD4<Float> }
     struct GPUCausticJob { var sphere: SIMD4<Float>; var info: SIMD4<UInt32> }
@@ -1121,8 +1127,10 @@ public final class LightTransport {
         var uniforms = GPUUniforms(
             camPos: Self.v4(cam.position, tanHalf),
             camF: Self.v4(f, Double(W) / Double(H)),
-            camR: Self.v4(r, focus),
-            camU: Self.v4(u, Double(H) * 0.012),
+            camR: Self.v4(r, cam.optics.map { $0.focusDistance } ?? focus),
+            // A dust mote's blur: the lens's circle where there is one.
+            camU: Self.v4(u, cam.optics.map { $0.radius * Double(H) / (2 * max($0.focusDistance, 0.01) * tanHalf) }
+                             ?? Double(H) * 0.012),
             air: SIMD4(Float(max(air.density, 0)), Float(min(max(air.forwardScatter, -0.95), 0.95)),
                        Float(min(max(air.wisps, 0), 1)), Float(scene.seconds)),
             // The light all round takes the place of the even ambient.
@@ -1138,7 +1146,15 @@ public final class LightTransport {
             extra: SIMD4(UInt32(motes.count), 0, Float(lens.bounded.vignette).bitPattern,
                          Float(lens.bounded.grain).bitPattern),
             airLo: Self.v4(airBox.min), airHi: Self.v4(airBox.max),
-            env: envMap.map { SIMD4(Float($0.size.width), Float($0.size.height), 1, 0) } ?? .zero)
+            env: envMap.map { SIMD4(Float($0.size.width), Float($0.size.height), 1, 0) } ?? .zero,
+            aperture: cam.optics.map {
+                SIMD4(Float(max($0.radius, 0)), Float(max($0.focusDistance, 0.01)), Float(max($0.blades, 0)),
+                      Float(min(max($0.catsEye, 0), 1)))
+            } ?? .zero,
+            optics: cam.optics.map {
+                SIMD4(Float(min(max($0.distortion, -1), 1)), Float($0.tilt * .pi / 180),
+                      Float($0.tiltDirection * .pi / 180), 0)
+            } ?? .zero)
 
         // Buffers (Metal will not bind an empty one).
         func buffer<T>(_ items: [T], minimumCount: Int = 1) -> MTLBuffer? {

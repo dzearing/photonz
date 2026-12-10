@@ -1,0 +1,47 @@
+{
+  "feature": "A real camera lens: focal length in millimetres, an aperture and focus that behave like glass, and Focus on This",
+  "epic": "",
+  "task": "a-real-camera-lens-focal-length-in-millimetres-a",
+  "summary": "The scene camera is now a real lens on a full frame sensor: Focal length in millimetres (12 to 200), Aperture as an f-number (f/1.2 to f/22) and Focus distance in metres, all keyable. Under real light the depth of field is traced through the lens itself, with round or bladed bokeh, a cat's eye toward the edge, distortion, vignette and a tilted plane of focus for the miniature look. Focus on This (right click a piece, or an agent) puts a piece sharp and opens the aperture until everything half a metre away goes soft; Pull Focus to This and Follow with Focus do the same over time, and Camera Move > Dolly Zoom holds a subject while the set looms.",
+  "setup": "Photonz Next, no flag changed from its default. Window pictures were taken in the probe with the walk real-lens-walk (Screen Recording granted, screen unlocked, the loop holding the Mac awake). The two films, the emphasis pictures and the bokeh sheet come from the renderer's own test harness (LensReelTests, FocusEmphasisRenderTests, CameraLensRenderTests) at export quality, not the app window.",
+  "switched": {},
+  "try": [
+    { "do": "Make a dark rectangle that fills a 1920 by 1080 canvas, then five small pale squares on it, and lift them off the set to depths 0, 180, 360, 540 and 720 (Bring Nearer, or an agent's set_layer depth; the walk does it the second way). Click empty canvas, switch Light on and set Kind to Spot." },
+    { "do": "In the Camera section type 135 into Focal length and 4635 into Camera depth. Every card is sharp: Aperture is empty, a pinhole.", "shot": "2026-12-10-real-lens-1-all-sharp-sc.png" },
+    { "do": "Right click the middle card and choose Focus on This.", "shot": "2026-12-10-real-lens-2-the-cards-menu-sc.png" },
+    { "do": "Click empty canvas. The middle card stays sharp, the others go soft, and the Camera section reads Focus distance 3 m and Aperture 4.1.", "shot": "2026-12-10-real-lens-2-focused-sc.png" },
+    { "do": "Pick the Front card in Layers and Focus on This again (or have an agent call set_camera with focusOn and blades 7). Focus moves to it at 2.5 m.", "shot": "2026-12-10-real-lens-3-front-sc.png" },
+    { "do": "Give the document a length, then on a second card choose Pull Focus to This: focus racks over one second from where it is to that card, as one undo step. Follow with Focus keeps a moving card sharp." },
+    { "do": "Watch the focus pull film: far white card to near red one over four seconds through a 135 mm at f/4.1.", "shot": "2026-12-10-real-lens-focus-pull-sheet.png", "video": "2026-12-10-real-lens-focus-pull.mp4" },
+    { "do": "Watch the dolly zoom film (Camera Move > Dolly Zoom from 40 mm): the orange card holds 180 points wide while the cards a metre behind grow 1.43 times.", "shot": "2026-12-10-real-lens-dolly-zoom-sheet.png", "video": "2026-12-10-real-lens-dolly-zoom.mp4" },
+    { "do": "Compare the measured emphasis pictures: five cards through a pinhole, then after Focus on This on the middle one (its edges 3.51 times crisper than any other card's).", "shot": "2026-12-10-real-lens-emphasis-focused.png" },
+    { "do": "The bokeh sheet, left to right: a point 3 m behind focus at 35, 85 and 135 mm, six blades, a cat's eye near the frame edge, and tilt-shift at 60 degrees (sharp across the middle, soft top and bottom).", "shot": "2026-12-10-real-lens-bokeh-sheet.png" }
+  ],
+  "measured": {
+    "blurCircle": "a point 3 m behind focus, traced vs the thin lens formula: 35 mm f/1.2 9.20 vs 9.35 px, 85 mm f/2.8 23.96 vs 24.25 px, 135 mm f/5.6 31.11 vs 31.41 px (bar: within 10 percent; all within 2 percent)",
+    "emphasis": "five cards 0.5 m apart, 135 mm at 4 m, Focus on This on the middle one: edge crispness 0.2432 against 0.0405, 0.0692, 0.0475 and 0.0198, the nearest rival 3.51 times softer (bar: 3 times). Through a pinhole every card read 0.237 to 0.244.",
+    "tiltShift": "tilt 60 degrees: a point in the middle 1.6 px across, at the top and bottom 15.7 px",
+    "bokehShape": "six blades: 32 by 35 px hexagon; cat's eye at the frame edge 19 by 31 px against 36 by 36 round",
+    "dollyZoom": "subject 180.0 points wide at the start and the end, the far card 90 to 128.6 points (1.43 times)"
+  },
+  "evaluate": [
+    "Do Focal length, Focus distance and Aperture read like a camera you know, and is Aperture as a bare f-number (4.1) clear enough, or should it say f/4.1?",
+    "Is Focus on This in the right place in the right click menu (after Bring Nearer and Send Further), and does it soften enough at a whole-canvas framing?",
+    "Does the focus pull in the film feel like a real rack, or too slow at four seconds?",
+    "Does the dolly zoom read as the classic look, or does it need a hold at the start and end?",
+    "Perspective, Focus and Blur level now hide in the Camera section unless a document already uses them: is anything you relied on missing?"
+  ],
+  "rough": [
+    "No mock covers the Camera section's lens rows or the Focus on This menu items; they follow the existing Camera rows and the Bring Nearer / Send Further group.",
+    "The lit set is a wall 3 m tall, so at a framing of the whole canvas even f/1.2 softens a piece half a metre away by only about 1.3 px at 35 mm. Focus on This stays real and opens to f/1.2 at most; the skill says to push in or use a longer lens. Logged on the task.",
+    "A lit scene with no lens reads Focal length 29 mm (the 45 degree default) while it is drawn at 34 degrees (about 39 mm), so the first focal length typed can jump the framing. Filed as a-lit-scene-reads-the-focal-length-it-is-drawn-w.",
+    "Iris blades, cat's eye, distortion, vignette and tilt are reachable only by an agent, and only change a scene under real light; without real light the lens is a smooth blur from the thin lens near focus. Filed as lens-shape-options-a-person-can-reach-iris-blade.",
+    "While a lit scene plays the canvas traces 4 to 12 samples a frame, so soft cards are grainy until it stops; export traces 48. The renderer's existing budget, logged.",
+    "A lit piece stands 0.21 m off the wall where the canvas without light draws it on the wall, so the same Focus distance lands 0.21 m apart in the two; Focus on This and Follow with Focus go through the piece, so they agree. Logged.",
+    "A finished 1080p lit frame of the five cards took about 2 s in a debug build (6.4 s with 45 separate small marks as pieces, the atlas packing the cost); the films took about 11 minutes each."
+  ],
+  "gaps": [
+    "Focus pull film: the dust motes drifting through the beam are the spot's own, not lens artefacts.",
+    "Dolly zoom film: the soft dark patch low right in the first second is the subject's own shadow on the wall, leaving the frame as the lens narrows. The move is one ease with no hold at either end."
+  ]
+}

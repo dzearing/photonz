@@ -1,0 +1,186 @@
+{
+  "out": "/tmp/photonz-playtest/real-lens-walk",
+  "seed": "A real camera lens at Next defaults with no flag changed (task a-real-camera-lens-focal-length-in-millimetres-a). Five pale cards stand half a metre apart in depth on a dark set under a real spot, seen through a 135 mm pushed four metres from the wall. The Camera section reads Focal length in millimetres, Focus distance in metres and an empty Aperture. A right click on the middle card where it is drawn, Focus on This, holds it sharp and opens the lens until the cards half a metre either side are soft. An agent's focusOn moves the focus to the front card.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1920,
+      "canvasHeight": 1080,
+      "width": 1440,
+      "height": 920
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#1C1A18\", \"name\": \"Set\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 799.8, \"y\": 522.0, \"width\": 36, \"height\": 36}, \"fill\": \"#E8E2D8\", \"name\": \"Far\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"depth\": 0}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 879.8, \"y\": 522.0, \"width\": 36, \"height\": 36}, \"fill\": \"#E8E2D8\", \"name\": \"Back\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"depth\": 180}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 942.0, \"y\": 522.0, \"width\": 36, \"height\": 36}, \"fill\": \"#E8E2D8\", \"name\": \"Middle\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"depth\": 360}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 1013.1, \"y\": 522.0, \"width\": 36, \"height\": 36}, \"fill\": \"#E8E2D8\", \"name\": \"Near\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"depth\": 720}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "add_shape",
+      "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 986.4, \"y\": 522.0, \"width\": 36, \"height\": 36}, \"fill\": \"#E8E2D8\", \"name\": \"Front\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"depth\": 540}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"on\": true, \"kind\": \"spot\", \"angle\": 150, \"altitude\": 40}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_camera",
+      "arguments": "{\"focalLength\": 135, \"depth\": 4635.0}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "action",
+      "action": "selectCanvas"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "1-lens",
+      "note": "Five cards half a metre apart in depth, seen through a 135 mm four metres from the wall: the Camera section reads Focal length 135 mm, Focus distance in metres, Aperture empty (a pinhole), and every card is sharp"
+    },
+    {
+      "do": "panel",
+      "stage": "1-lens"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-all-sharp"
+    },
+    {
+      "comment": "A right click on the middle card where it is drawn, and Focus on This.",
+      "do": "rightClick",
+      "at": [
+        960,
+        540
+      ],
+      "shot": "2-the-cards-menu",
+      "choose": "Focus on This"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "selectCanvas"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "2-focused",
+      "note": "THE TEST: Focus on This on the middle card: it stays sharp, the cards half a metre in front of and behind it go soft, and the Camera section's Aperture now reads about 4.1 with Focus distance on the middle card"
+    },
+    {
+      "do": "panel",
+      "stage": "2-focused"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-focused"
+    },
+    {
+      "comment": "Pick the front card in the layer list so the agent's focusOn names it.",
+      "do": "selectRow",
+      "row": "Front"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_camera",
+      "arguments": "{\"focusOn\": \"$picked\", \"blades\": 7}"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "selectCanvas"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "3-front",
+      "note": "Focus on the front card (an agent's focusOn) with a seven bladed aperture: the front card is sharp, the middle one soft"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-front"
+    },
+    {
+      "do": "panel",
+      "stage": "3-front"
+    }
+  ]
+}

@@ -220,7 +220,7 @@ enum MotionSVG {
              .gradeLift, .gradeGamma, .gradeGain, .gradeAccentHue, .gradeAccent, .gradeVignette,
              .bloomAmount, .bloomHalation, .bloomFringe,
              .depth, .pivotDepth,
-             .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation,
+             .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation, .cameraFocalLength, .cameraAperture, .cameraFocusDistance,
              .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
              .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
                 // An animated SVG has no way to say this yet: a blur in the
@@ -390,7 +390,7 @@ enum MotionSVG {
              .gradeLift, .gradeGamma, .gradeGain, .gradeAccentHue, .gradeAccent, .gradeVignette,
              .bloomAmount, .bloomHalation, .bloomFringe,
              .depth, .pivotDepth,
-             .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation,
+             .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation, .cameraFocalLength, .cameraAperture, .cameraFocusDistance,
              .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
              .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
             // Never reached: these are dropped before a track is asked for.
@@ -711,7 +711,7 @@ private extension MotionProperty {
              .gradeLift, .gradeGamma, .gradeGain, .gradeAccentHue, .gradeAccent, .gradeVignette,
              .bloomAmount, .bloomHalation, .bloomFringe,
              .rotationX, .rotationY, .depth, .pivotDepth,
-             .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation,
+             .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation, .cameraFocalLength, .cameraAperture, .cameraFocusDistance,
              .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
              .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength: false
         }

@@ -166,6 +166,14 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// warm red fringe round a bright edge, as percents. Nought is none.
     case cameraBloom
     case cameraHalation
+    /// The camera's lens (`CameraLens`): its focal length in millimetres on a
+    /// full frame sensor (the angle of view, read another way, keyed in
+    /// millimetres so a dolly zoom keyed straight keeps its subject's size),
+    /// its aperture as an f-number (nought: a pinhole, nothing blurs), and
+    /// the distance it holds sharp in metres (nought: the canvas).
+    case cameraFocalLength
+    case cameraAperture
+    case cameraFocusDistance
     /// The scene light's four numbers (`SceneLight`): where it comes from
     /// and how high, in degrees, and how soft and how dark, 0 to 1. Keyed on
     /// the light, never on a layer, and shown on the Camera row.
@@ -262,6 +270,9 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .cameraBlur: "Blur level"
         case .cameraBloom: "Bloom"
         case .cameraHalation: "Halation"
+        case .cameraFocalLength: "Focal length"
+        case .cameraAperture: "Aperture"
+        case .cameraFocusDistance: "Focus distance"
         case .lightAngle: "Light angle"
         case .lightAltitude: "Light altitude"
         case .lightSoftness: "Light softness"
@@ -333,8 +344,12 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// The four values the camera keys, in the order the frame's Camera
     /// section lists them.
     public static let cameraProperties: [MotionProperty] =
-        [.cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip, .cameraSwing,
+        [.cameraFocalLength, .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll,
+         .cameraTip, .cameraSwing, .cameraFocusDistance, .cameraAperture,
          .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation]
+
+    /// The lens's own values.
+    public static let lensProperties: [MotionProperty] = [.cameraFocalLength, .cameraAperture, .cameraFocusDistance]
 
     /// The camera's values that turn it, in degrees.
     public static let cameraTurns: [MotionProperty] = [.cameraRoll, .cameraTip, .cameraSwing]
@@ -572,7 +587,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
             guard !layer.isSoundOnly else { return nil }
             return .number((layer.turn3D ?? LayerTurn3D()).value(of: self) ?? 0)
         case .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip,
-             .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation:
+             .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation,
+             .cameraFocalLength, .cameraAperture, .cameraFocusDistance:
             // The camera's, never a layer's (`SceneCamera.current`).
             return nil
         case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
@@ -1795,7 +1811,8 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
                                timing: MotionTiming(startMS: 0, durationMS: 600),
                                curve: .easeInOut, repeats: plays)
         case .cameraPerspective, .cameraDepth, .cameraX, .cameraY, .cameraZoom, .cameraRoll, .cameraTip,
-             .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation:
+             .cameraSwing, .cameraFocus, .cameraBlur, .cameraBloom, .cameraHalation,
+             .cameraFocalLength, .cameraAperture, .cameraFocusDistance:
             // A slow push in, or a slight drift: the camera moves that make a
             // title feel shot rather than placed.
             let now = if case let .number(number) = current ?? .number(0) { number } else { 0.0 }
@@ -1805,6 +1822,9 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             case .cameraZoom: now + 10
             case .cameraRoll, .cameraTip, .cameraSwing: now + 8
             case .cameraBlur: now + 4
+            case .cameraFocalLength: min(now * 2, CameraLens.focalLengths.upperBound)
+            case .cameraAperture: now > 0 ? max(now / 2, CameraLens.apertures.lowerBound) : CameraLens.defaultAperture
+            case .cameraFocusDistance: now > 0 ? now / 2 : 2
             case .cameraBloom, .cameraHalation: min(now + 40, 100)
             default: now + 40
             }

@@ -277,6 +277,17 @@ enum LayerCommandList {
             rows.append(.command("Send Further", .commandOption("[")) {
                 editorState.pushDepth(nearer: false, ids: turnable)
             })
+            // The lens points the eye at this one (`FocusOnThis.swift`): it
+            // stays sharp and the rest falls soft, racks to it, or follows it.
+            if editorState.canFocusOnLayers {
+                rows.append(.command("Focus on This") { editorState.focusOn(layer: id) })
+                if editorState.documentHasTime {
+                    rows.append(.command("Pull Focus to This") { editorState.pullFocus(to: id) })
+                    rows.append(.toggle("Follow with Focus", isOn: editorState.focusFollows(id)) {
+                        editorState.toggleFollowFocus(id)
+                    })
+                }
+            }
             // Words, a shape or a logo pushed back into a solid, or flat again
             // (`LayerExtrusion.swift`), the Layer menu's pair.
             if Experiments.shared.droppingMedia, let layer = editorState.document?.layer(id: id), layer.canExtrude {

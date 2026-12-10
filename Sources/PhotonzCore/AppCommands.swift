@@ -274,6 +274,9 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case reset3DRotation = "reset_3d_rotation"
     case bringNearer = "bring_nearer"
     case sendFurther = "send_further"
+    case focusOnThis = "focus_on_this"
+    case pullFocusToThis = "pull_focus_to_this"
+    case followWithFocus = "follow_with_focus"
     // Measure
     case showAllMeasurements = "show_all_measurements"
     case hideAllMeasurements = "hide_all_measurements"
@@ -960,6 +963,12 @@ public enum AppCommandTable {
                  picks: .layers),
             make(.bringNearer, "Bring Nearer", layer, .layers, needs: layersPicked, picks: .layers),
             make(.sendFurther, "Send Further", layer, .layers, needs: layersPicked, picks: .layers),
+            // The lens points the eye (`FocusOnThis.swift`).
+            make(.focusOnThis, "Focus on This", layer, .layers, needs: "one layer picked", picks: .layers),
+            make(.pullFocusToThis, "Pull Focus to This", layer, .layers, needs: "one layer picked in a video",
+                 picks: [.playhead, .layers]),
+            make(.followWithFocus, "Follow with Focus", layer, .layers, needs: "one layer picked in a video",
+                 picks: .layers, toggle: true),
             make(.pullApart, RebuildAsPieces.pullApartTitle, layer, .layers, needs: "a group picked",
                  picks: [.playhead, .layers]),
             make(.pullOut, RebuildAsPieces.pullOutTitle, layer, .layers,

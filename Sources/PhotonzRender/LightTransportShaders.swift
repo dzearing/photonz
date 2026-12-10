@@ -63,6 +63,8 @@ struct Uniforms {
     float4 airLo;      // the box the air fills
     float4 airHi;
     float4 env;        // the light all round: map width, height, on (1), 0
+    float4 aperture;   // radius m (0: a pinhole), focus distance m, blades, cat's eye
+    float4 optics;     // distortion, focus plane tilt, its direction (radians), 0
 };
 // One triangle of the scene's meshes (`LitMesh`), in the world. Corner
 // normals with the face's own in their w's; texture places; the picture's
@@ -1464,6 +1466,75 @@ inline EnvSample sampleEnv(float2 r, device const float *tables, constant Unifor
     return s;
 }
 
+// MARK: The lens
+
+/// A point on the camera's opening, the unit circle or a polygon of `blades`
+/// sides inscribed in it, for sample `n` of a pixel: a low discrepancy
+/// sequence turned by the pixel's own offset, so a few samples already
+/// cover the opening evenly and the grain left is fine and even.
+inline float2 openingPoint(uint n, float2 shift, float blades) {
+    float a = fract(0.5 + float(n) * 0.7548776662 + shift.x);
+    float b = fract(0.5 + float(n) * 0.5698402910 + shift.y);
+    if (blades < 2.5) {
+        float r = sqrt(b), t = 2 * PI * a;
+        return float2(cos(t), sin(t)) * r;
+    }
+    // One of the polygon's triangles from its middle, picked by a, and a
+    // point evenly over it.
+    float k = floor(a * blades), along = fract(a * blades);
+    float t0 = 2 * PI * k / blades + PI * 0.5, t1 = 2 * PI * (k + 1) / blades + PI * 0.5;
+    float2 edge = mix(float2(cos(t0), sin(t0)), float2(cos(t1), sin(t1)), along);
+    return edge * sqrt(b);
+}
+
+/// The eye's ray through a pixel's place `ndc` (-1 to 1 each way, y up),
+/// seen through the camera's glass: bent by the lens's distortion, and with
+/// an opening started from a point across it, aimed through where the
+/// pinhole ray meets the plane held sharp, so what is off that plane spreads
+/// over the thin lens's circle in the opening's shape.
+inline void lensRay(constant Uniforms &u, float2 ndc, uint n, uint2 gid, thread float3 &o, thread float3 &d) {
+    float aspect = u.camF.w, th = u.camPos.w;
+    float k = u.optics.x;
+    if (k != 0) {
+        // Corners at a radius of one: barrel draws the edges in.
+        float2 q = ndc * float2(aspect, 1);
+        float r2 = dot(q, q) / (aspect * aspect + 1);
+        ndc *= 1 - k * 0.3 * r2;
+    }
+    o = u.camPos.xyz;
+    d = normalize(u.camF.xyz + u.camR.xyz * (ndc.x * th * aspect) + u.camU.xyz * (ndc.y * th));
+    float radius = u.aperture.x;
+    if (radius <= 0) return;
+    float2 shift = float2(ign(float2(gid)), ign(float2(gid) + float2(17, 59)));
+    float2 l = openingPoint(n, shift, u.aperture.z);
+    // A fast lens wide open is clipped by its own barrel toward the frame's
+    // edge: the opening seen from there is two circles' overlap, a cat's
+    // eye, squeezed along the line to the frame's middle. Drawn as the
+    // opening squeezed evenly to that overlap's size, so every sample still
+    // lands somewhere new.
+    float cat = u.aperture.w;
+    if (cat > 0) {
+        float2 q = ndc * float2(aspect, 1) / sqrt(aspect * aspect + 1);
+        float reach = min(length(q) * cat * 1.6, 1.6);
+        if (reach > 1e-4) {
+            float2 out = normalize(q), side = float2(-out.y, out.x);
+            float along = dot(l, out) * (1 - reach / 2), across = dot(l, side) * sqrt(1 - reach * reach / 4);
+            l = out * along + side * across;
+        }
+    }
+    // The plane held sharp: square on, or tipped about the frame's middle.
+    float3 normal = u.camF.xyz;
+    if (u.optics.y != 0) {
+        float3 axis = u.camR.xyz * cos(u.optics.z) + u.camU.xyz * sin(u.optics.z);
+        float3 across = cross(axis, u.camF.xyz);
+        normal = normalize(u.camF.xyz * cos(u.optics.y) + across * sin(u.optics.y));
+    }
+    float meet = u.aperture.y * dot(u.camF.xyz, normal) / max(dot(d, normal), 1e-4);
+    float3 sharp = o + d * meet;
+    o += (u.camR.xyz * l.x + u.camU.xyz * l.y) * radius;
+    d = normalize(sharp - o);
+}
+
 // MARK: 1. Trace
 
 kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
@@ -1509,8 +1580,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         float jit = fract(ign(float2(gid)) + float(sIdx + u.extra.y) * 0.61803398875);
         float2 sub = spp == 1 && u.extra.y == 0 ? float2(0.5) : rnd2(rng);
         float2 ndc = float2((float(gid.x) + sub.x) / float(W) * 2 - 1, 1 - (float(gid.y) + sub.y) / float(H) * 2);
-        float3 d = normalize(u.camF.xyz + u.camR.xyz * (ndc.x * u.camPos.w * u.camF.w) + u.camU.xyz * (ndc.y * u.camPos.w));
-        float3 o = u.camPos.xyz;
+        float3 d, o;
+        lensRay(u, ndc, sIdx + u.extra.y, gid, o, d);
         float3 L = float3(0), T = float3(1), Lb = float3(0);
         float3 alb = float3(1);
         bool sharp = true, soft = false;
@@ -1529,7 +1600,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         for (uint bounce = 0; bounce <= u.quality.z; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
-            if (first && sIdx == 0) firstDepth = h.id != -1 ? dot(d * h.t, u.camF.xyz) : far;
+            if (first && sIdx == 0) firstDepth = h.id != -1 ? dot(o + d * h.t - u.camPos.xyz, u.camF.xyz) : far;
             first = false;
             uint steps = bounce == 0 ? u.quality.y : max(u.quality.y / 4u, 6u);
             float3 airT = float3(1);

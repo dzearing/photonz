@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/camera-settings-on-the-frame-walk",
-  "seed": "The camera is a setting of the frame (decision card where-does-the-camera-live, option A), at Next defaults with no flag changed. On a recording with a title turned in 3D, Layer, Show Camera Settings picks the frame and the panel shows a Camera section: Perspective, Camera depth, Camera X and Camera Y, each with a key diamond. Typing 300 into Camera depth pushes the whole picture in; Layer, Reset Camera puts it back. The menu bar is only live with the app in front, so this walk takes the front.",
+  "seed": "The camera is a setting of the frame (decision card where-does-the-camera-live, option A), at Next defaults with no flag changed. On a recording with a title turned in 3D, Layer, Show Camera Settings picks the frame and the panel shows a Camera section: Focal length, Camera depth, Camera X and Camera Y, each with a key diamond, and the lens rows Focus distance and Aperture. Typing 300 into Camera depth pushes the whole picture in; Layer, Reset Camera puts it back. The menu bar is only live with the app in front, so this walk takes the front.",
   "setup": {
     "forget": [
       "all"
@@ -39,7 +39,7 @@
     { "do": "key", "key": "return" },
     { "do": "wait", "seconds": 0.8 },
     { "do": "expect", "field": "Camera depth Value", "reads": "300" },
-    { "do": "describe", "stage": "2-camera-pushed-in", "note": "the frame picked by Layer, Show Camera Settings: the panel shows its Camera section, Perspective, Camera depth, Camera X and Camera Y, each with a key diamond. Camera depth 300 pushes the whole picture in, so everything is bigger about the middle" },
+    { "do": "describe", "stage": "2-camera-pushed-in", "note": "the frame picked by Layer, Show Camera Settings: the panel shows its Camera section, Focal length, Camera depth, Camera X and Camera Y, each with a key diamond, then Focus distance and Aperture. Camera depth 300 pushes the whole picture in, so everything is bigger about the middle" },
     { "do": "panel", "stage": "2-camera-pushed-in" },
     { "do": "snapshot", "name": "2-camera-pushed-in" },
     { "do": "menus", "stage": "3-reset-camera", "menu": "Layer", "choose": "Layer > Reset Camera" },

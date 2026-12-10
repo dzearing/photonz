@@ -197,6 +197,11 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     /// the traced frame is smeared once rather than each piece's picture
     /// before it is stood up in the room (`withMotionSmears`). Never written.
     public var frameSmear: MotionSmear?
+    /// The glass: an aperture that blurs by distance the way a real lens
+    /// does, and the shape of its opening (`CameraLens`). Nil is every camera
+    /// until somebody opens one: the angle of view alone, everything sharp
+    /// but for `focus`.
+    public var lens: CameraLens?
 
     /// Motion's default angle of view.
     public static let defaultPerspective: Double = 45
@@ -214,7 +219,8 @@ public struct SceneCamera: Hashable, Codable, Sendable {
                 x: Double = 0, y: Double = 0, zoom: Double = 100, roll: Double = 0,
                 tip: Double = 0, swing: Double = 0, focus: CameraFocus? = nil,
                 shutterAngle: Double? = nil, bloom: Double = 0, halation: Double = 0,
-                motions: [LayerMotion]? = nil) {
+                motions: [LayerMotion]? = nil, lens: CameraLens? = nil) {
+        self.lens = lens
         self.perspective = perspective
         self.depth = depth
         self.x = x
@@ -251,7 +257,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case perspective, depth, x, y, zoom, roll, tip, swing, focus, shutterAngle, bloom, halation, motions
+        case perspective, depth, x, y, zoom, roll, tip, swing, focus, shutterAngle, bloom, halation, motions, lens
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -269,6 +275,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         if bloom != 0 { try c.encode(bloom, forKey: .bloom) }
         if halation != 0 { try c.encode(halation, forKey: .halation) }
         if let motions, !motions.isEmpty { try c.encode(motions, forKey: .motions) }
+        try c.encodeIfPresent(lens, forKey: .lens)
     }
 
     public init(from decoder: Decoder) throws {
@@ -290,6 +297,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         bloom = min(max(try number(.bloom, 0), 0), Self.mostGlow)
         halation = min(max(try number(.halation, 0), 0), Self.mostGlow)
         motions = try c.decodeIfPresent([LayerMotion].self, forKey: .motions)
+        lens = try c.decodeIfPresent(CameraLens.self, forKey: .lens)
     }
 
     /// The camera's value of one of its properties, or nil for a property
@@ -308,6 +316,11 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         case .cameraBlur: .number(focus?.amount ?? 0)
         case .cameraBloom: .number(bloom)
         case .cameraHalation: .number(halation)
+        case .cameraFocalLength: .number(focalLength)
+        // Nought is a lens with no aperture (a pinhole), and the canvas held
+        // sharp: the values a key reads where nothing was set.
+        case .cameraAperture: .number(lens?.aperture ?? 0)
+        case .cameraFocusDistance: .number(lens?.focusDistance ?? 0)
         default: nil
         }
     }
@@ -339,6 +352,13 @@ public struct SceneCamera: Hashable, Codable, Sendable {
             moved.focus = CameraFocus(depth: focus?.depth ?? 0, amount: max(number, 0))
         case .cameraBloom: moved.bloom = min(max(number, 0), Self.mostGlow)
         case .cameraHalation: moved.halation = min(max(number, 0), Self.mostGlow)
+        case .cameraFocalLength:
+            moved = moved.withLens { _ in }
+            moved.perspective = CameraLens.angleOfView(focalLength: number)
+        case .cameraAperture:
+            moved = moved.withLens { $0.aperture = number > 0 ? CameraLens.clampAperture(number) : nil }
+        case .cameraFocusDistance:
+            moved = moved.withLens { $0.focusDistance = number > 0 ? CameraLens.clampFocus(number) : nil }
         default: break
         }
         // Depth of field that blurs nothing and holds the canvas sharp is no

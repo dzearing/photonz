@@ -4480,8 +4480,12 @@ public final class DocumentRenderer: @unchecked Sendable {
         let box = (layer.isGroup ? layer.localBounds : layer.frame).offsetBy(dx: origin.x, dy: origin.y)
         // Inside a card that is carried into space itself, the card's plane
         // takes the blur for everything on it (`Projection3D.takesFocus`).
+        // A real lens's depth of field is the thin lens's near its focus
+        // (`SceneCamera.depthOfField`), on a piece it follows if it follows one.
         let focus = projection.takesFocus
-            ? document.camera?.focus.flatMap { $0.amount > 0 ? $0.field(through: turn) : nil }
+            ? document.camera?.depthOfField(canvas: document.canvasSize,
+                                            followDepth: document.camera?.lens?.follow.flatMap { document.focusDepth(of: $0) })
+                .map { $0.field(through: turn) }
             : nil
         return SpacePlacement(turn: turn, projection: projection, box: box,
                               drawsBackFace: layer.turn3D?.drawsBackFace ?? true,

@@ -254,6 +254,9 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         /// holds it sharp. Inside a grown group it is more than its keyed
         /// depth, because the growth grows depth too.
         public var focusDepth: Double?
+        /// Where the camera wears a lens: how far from it the layer stands, in
+        /// metres, the focusDistance that holds it sharp.
+        public var focusDistance: Double?
         /// Set on the edit's backdrop: the look it is painted for.
         public var backdrop: String?
         /// "picture" where the backdrop is a picture rather than the look's
@@ -662,7 +665,10 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         var layers = only.flatMap(document.layer(id:)).map { [summarize($0, in: document, looks: looks, budget: &budget)] }
             ?? summarize(document.layers, in: document, looks: looks, budget: &budget)
         let depths = document.focusDepths(atMS: context.playheadMS)
-        if !depths.isEmpty { layers = layers.map { withFocusDepths($0, depths) } }
+        if !depths.isEmpty {
+            let camera = document.camera?.lens == nil ? nil : document.drawn(atTimeMS: context.playheadMS).camera
+            layers = layers.map { withFocusDepths($0, depths, camera: camera, canvas: document.canvasSize) }
+        }
         let count = document.allLayers.count
         var read = AgentDocumentRead(
             id: context.id, title: context.title, file: context.file,
@@ -930,10 +936,14 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
 
     /// `node` and everything listed inside it with the depth each is drawn
     /// at, where depth of field reaches it.
-    private static func withFocusDepths(_ node: Layer, _ depths: [UUID: Double]) -> Layer {
+    private static func withFocusDepths(_ node: Layer, _ depths: [UUID: Double], camera: SceneCamera?,
+                                        canvas: CGSize) -> Layer {
         var out = node
-        if let id = UUID(uuidString: node.id), let depth = depths[id] { out.focusDepth = tidy(depth) }
-        out.children = node.children?.map { withFocusDepths($0, depths) }
+        if let id = UUID(uuidString: node.id), let depth = depths[id] {
+            out.focusDepth = tidy(depth)
+            out.focusDistance = camera.map { tidy($0.distance(ofDepth: depth, canvas: canvas)) }
+        }
+        out.children = node.children?.map { withFocusDepths($0, depths, camera: camera, canvas: canvas) }
         return out
     }
 

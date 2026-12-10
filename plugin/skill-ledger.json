@@ -86,6 +86,12 @@
     "set_brush": [
       "mode"
     ],
+    "set_camera": [
+      "distortion",
+      "vignette",
+      "tiltDirection",
+      "focusDistance"
+    ],
     "set_captions": [
       "animation",
       "coming",
@@ -124,6 +130,9 @@
       "soloed",
       "stem"
     ],
+    "set_transition": [
+      "motionBlur"
+    ],
     "trim": [
       "toSeconds"
     ],
@@ -132,9 +141,6 @@
     ],
     "watch_video": [
       "toSeconds"
-    ],
-    "set_transition": [
-      "motionBlur"
     ]
   },
   "everyValueTaught": [

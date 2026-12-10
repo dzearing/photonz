@@ -170,7 +170,7 @@ struct AgentClipReachTests {
         #expect(call.atMS == 2000)
         #expect(call.values == [.cameraDepth: 300, .cameraX: -40, .cameraPerspective: 60])
         #expect(call.ease == .easeInAndOut && call.curve == .easeOut && !call.reset)
-        #expect(try Self.refusal("set_camera", #"{}"#)?.contains("say perspective") == true)
+        #expect(try Self.refusal("set_camera", #"{}"#)?.contains("say focalLength") == true)
         #expect(try Self.refusal("set_camera", #"{"ease": "hold"}"#)?.contains("say seconds") == true)
         #expect(try Self.refusal("set_camera", #"{"seconds": 1, "ease": "wobble"}"#) != nil)
     }

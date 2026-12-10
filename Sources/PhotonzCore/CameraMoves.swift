@@ -25,6 +25,10 @@ public enum CameraMove: String, CaseIterable, Codable, Sendable {
     case whipDown
     case orbit
     case shake
+    /// The lens zooms in as the camera pulls back (or out as it pushes in)
+    /// so the subject in focus stays one size while everything behind it
+    /// looms or falls away: Vertigo's move.
+    case dollyZoom
 
     /// What the menu calls it.
     public var title: String {
@@ -38,6 +42,7 @@ public enum CameraMove: String, CaseIterable, Codable, Sendable {
         case .whipDown: "Whip Down"
         case .orbit: "Orbit"
         case .shake: "Shake"
+        case .dollyZoom: "Dolly Zoom"
         }
     }
 
@@ -49,6 +54,7 @@ public enum CameraMove: String, CaseIterable, Codable, Sendable {
         case .whipLeft, .whipRight, .whipUp, .whipDown: 250
         case .orbit: 4000
         case .shake: 400
+        case .dollyZoom: 3000
         }
     }
 
@@ -65,7 +71,7 @@ public enum CameraMove: String, CaseIterable, Codable, Sendable {
     public static let menuGroups: [[CameraMove]] = [
         [.drift, .pushIn, .pullOut],
         [.whipLeft, .whipRight, .whipUp, .whipDown],
-        [.orbit, .shake],
+        [.orbit, .dollyZoom, .shake],
     ]
 
     /// How much a drift creeps over its stretch: a share of the frame's
@@ -78,6 +84,9 @@ public enum CameraMove: String, CaseIterable, Codable, Sendable {
     public static let orbitDegrees: Double = 20
     /// A shake's largest jolt, as a share of the frame's width.
     public static let shakeShare: Double = 0.004
+    /// How far a dolly zoom's lens travels: two and a half times longer, or
+    /// shorter from a lens already long.
+    public static let dollyZoomFactor: Double = 2.5
 }
 
 extension PhotonzDocument {
@@ -166,6 +175,32 @@ extension PhotonzDocument {
             let swing = now(.cameraSwing)
             writeCameraKeys(.cameraSwing, [(start, swing, .easeInAndOut),
                                            (finish, swing + CameraMove.orbitDegrees, .easeInAndOut)])
+        case .dollyZoom:
+            // The subject is what the lens holds sharp (the canvas where it
+            // holds nothing else). Its size on screen is the canvas's eye
+            // over its distance, E / (E - push - z); the eye grows straight
+            // with the focal length, so holding that share keeps the push
+            // straight in the focal length too, and both keys travel together.
+            let f0 = now(.cameraFocalLength)
+            let f1 = f0 * CameraMove.dollyZoomFactor <= CameraLens.focalLengths.upperBound
+                ? f0 * CameraMove.dollyZoomFactor
+                : max(f0 / CameraMove.dollyZoomFactor, CameraLens.focalLengths.lowerBound)
+            let camera = (self.camera ?? .default).shown(atMS: start, cycleMS: max(1, end))
+            let followed = camera.lens?.follow.flatMap { drawn(atTimeMS: start).focusDepth(of: $0) }
+            let held = camera.lens?.focusDistance != nil || cameraKeyCount(.cameraFocusDistance) > 0
+            let z = followed ?? (held ? camera.depth(ofDistance: now(.cameraFocusDistance), canvas: canvasSize) : 0)
+            func eye(_ mm: Double) -> Double { height * CameraLens.clampFocalLength(mm) / CameraLens.sensorHeight }
+            let d0 = now(.cameraDepth)
+            let share = (eye(f0) - d0 - z) / eye(f0)
+            let d1 = eye(f1) * (1 - share) - z
+            writeCameraKeys(.cameraFocalLength, [(start, f0, .easeInAndOut), (finish, f1, .easeInAndOut)])
+            writeCameraKeys(.cameraDepth, [(start, d0, .easeInAndOut), (finish, d1, .easeInAndOut)])
+            // A focus set in metres goes with the subject as the camera moves.
+            if held, followed == nil {
+                let unit = LitStage.metresPerPoint(canvasSize)
+                writeCameraKeys(.cameraFocusDistance, [(start, share * eye(f0) * unit, .easeInAndOut),
+                                                       (finish, share * eye(f1) * unit, .easeInAndOut)])
+            }
         case .shake:
             // A jolt that dies away: each beat smaller and the other way,
             // through Auto Bezier keys so it shudders rather than ticks.

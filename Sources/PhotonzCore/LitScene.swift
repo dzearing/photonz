@@ -87,12 +87,19 @@ public struct LitCamera: Hashable, Codable, Sendable {
     /// the picture clockwise on the screen, as `SceneCamera.roll` does. Nil
     /// is level.
     public var roll: Double?
+    /// The glass it is seen through, traced: an opening the eye's rays start
+    /// across and a plane they all meet on, so what is off that plane blurs
+    /// by the thin lens's circle (`CameraLens`). Nil is a pinhole, every
+    /// scene before lenses.
+    public var optics: LitOptics?
 
-    public init(position: Vec3, target: Vec3, fieldOfView: Double = 40, roll: Double? = nil) {
+    public init(position: Vec3, target: Vec3, fieldOfView: Double = 40, roll: Double? = nil,
+                optics: LitOptics? = nil) {
         self.position = position
         self.target = target
         self.fieldOfView = fieldOfView
         self.roll = roll
+        self.optics = optics
     }
 
     /// The camera's own axes: forward into the scene, right, and up.
@@ -144,6 +151,44 @@ public struct LitCamera: Hashable, Codable, Sendable {
 
     /// How far along its forward axis the camera sees a point.
     public func depth(of point: Vec3) -> Double { (point - position).dot(basis.forward) }
+}
+
+/// A traced camera's glass (`LitCamera.optics`).
+public struct LitOptics: Hashable, Codable, Sendable {
+    /// The opening's radius, in metres (`CameraLens.tracedApertureRadius`).
+    public var radius: Double
+    /// How far ahead the plane held sharp stands, in metres along the way
+    /// the camera looks.
+    public var focusDistance: Double
+    /// Blades closing the opening: 0 round, else a polygon of that many sides.
+    public var blades: Int
+    /// How far the opening is clipped toward the frame's edge, 0 to 1.
+    public var catsEye: Double
+    /// Barrel (negative) or pincushion (positive) bending, -1 to 1.
+    public var distortion: Double
+    /// How far the plane held sharp is tipped, in degrees, and which way on
+    /// the screen (0 top to bottom).
+    public var tilt: Double
+    public var tiltDirection: Double
+
+    public init(radius: Double, focusDistance: Double, blades: Int = 0, catsEye: Double = 0,
+                distortion: Double = 0, tilt: Double = 0, tiltDirection: Double = 0) {
+        self.radius = radius
+        self.focusDistance = focusDistance
+        self.blades = blades
+        self.catsEye = catsEye
+        self.distortion = distortion
+        self.tilt = tilt
+        self.tiltDirection = tiltDirection
+    }
+
+    /// The circle of confusion's diameter, in pixels of a picture `height`
+    /// tall seen at `fieldOfView`, of a point `distance` metres ahead.
+    public func blurDiameter(atDistance distance: Double, fieldOfView: Double, height: Double) -> Double {
+        guard distance > 0, focusDistance > 0 else { return 0 }
+        let tanHalf = tan(min(max(fieldOfView, 1), 170) * .pi / 360)
+        return 2 * radius * abs(1 / focusDistance - 1 / distance) / (2 * tanHalf) * height
+    }
 }
 
 // MARK: Lights

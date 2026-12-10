@@ -114,9 +114,10 @@ enum SpaceRowText {
 struct CameraInspector: View {
     @Environment(EditorState.self) private var editorState
 
-    static let sectionHelp = "Perspective is how strong the depth looks. Camera depth pushes in, "
+    static let sectionHelp = "Focal length is the lens: 14 mm wide, 135 mm long. Camera depth pushes in, "
         + "Camera X and Y move across, zoom grows the frame, roll, tip and swing turn round its middle. "
-        + "Focus and Blur level set depth of field. Each can be keyed like any value, and Add Camera Move "
+        + "Aperture and Focus distance set depth of field: right-click a layer for Focus on This. "
+        + "Each can be keyed like any value, and Add Camera Move "
         + "on the right-click keys a whole move at the playhead. Bloom and Halation are a Look's, "
         + "under Sequence, Add Look, or the Bloom effect on any layer."
 
@@ -126,8 +127,22 @@ struct CameraInspector: View {
     /// taken out, and never on one that does not.
     static let retiredGlow: Set<MotionProperty> = [.cameraBloom, .cameraHalation]
 
+    /// The values the lens took over (`CameraLens`): the angle of view is
+    /// the focal length read another way, and the lens's aperture and focus
+    /// distance are depth of field. They show only on a document that keys
+    /// the angle, or already blurs the older way, so it can be read and
+    /// taken out.
+    static let retiredByTheLens: Set<MotionProperty> = [.cameraPerspective, .cameraFocus, .cameraBlur]
+
     private var rows: [MotionProperty] {
         MotionProperty.cameraProperties.filter { property in
+            if Self.retiredByTheLens.contains(property) {
+                let keyed = editorState.cameraKeyDiamond(property) != .dormant
+                if property == .cameraPerspective { return keyed }
+                let blurs = (editorState.document?.camera?.focus?.amount ?? 0) > 0
+                    || editorState.cameraKeyDiamond(.cameraBlur) != .dormant
+                return keyed || blurs
+            }
             guard Self.retiredGlow.contains(property) else { return true }
             return (editorState.cameraValue(property) ?? 0) > 0
                 || editorState.cameraKeyDiamond(property) != .dormant
@@ -172,7 +187,9 @@ private struct CameraValueRow: View {
 
     static func floor(_ property: MotionProperty) -> CGFloat? {
         switch property {
-        case .cameraPerspective, .cameraBlur, .cameraBloom, .cameraHalation: 0
+        case .cameraPerspective, .cameraBlur, .cameraBloom, .cameraHalation, .cameraAperture: 0
+        case .cameraFocalLength: CGFloat(CameraLens.focalLengths.lowerBound)
+        case .cameraFocusDistance: CGFloat(CameraLens.nearestFocus)
         case .cameraZoom: CGFloat(SceneCamera.narrowestZoom)
         case .cameraTip, .cameraSwing: CGFloat(-SceneCamera.widestTurn)
         default: nil
@@ -182,6 +199,8 @@ private struct CameraValueRow: View {
     static func ceiling(_ property: MotionProperty) -> CGFloat? {
         switch property {
         case .cameraPerspective: CGFloat(SceneCamera.widestPerspective)
+        case .cameraFocalLength: CGFloat(CameraLens.focalLengths.upperBound)
+        case .cameraAperture: CGFloat(CameraLens.apertures.upperBound)
         case .cameraBloom, .cameraHalation: CGFloat(SceneCamera.mostGlow)
         case .cameraTip, .cameraSwing: CGFloat(SceneCamera.widestTurn)
         default: nil
@@ -189,6 +208,14 @@ private struct CameraValueRow: View {
     }
 
     private var title: String { property.title(effect: 0, of: 1) }
+
+    /// The value the box shows: an aperture of nought is a lens with none,
+    /// which is an empty box rather than "0".
+    private var shown: Double? {
+        let value = editorState.cameraValue(property)
+        if property == .cameraAperture, (value ?? 0) <= 0 { return nil }
+        return value
+    }
 
     var body: some View {
         HStack(spacing: 4) {
@@ -210,7 +237,7 @@ private struct CameraValueRow: View {
                 Color.clear.frame(width: 18, height: 18)
             }
             PanelNumberField(
-                showing: editorState.cameraValue(property).map { .number(SpaceRowText.text($0)) } ?? .nothing,
+                showing: shown.map { .number(SpaceRowText.text($0)) } ?? .nothing,
                 label: title,
                 suffix: MotionEntry.suffix(property),
                 width: .flexible(least: 60),
@@ -224,7 +251,7 @@ private struct CameraValueRow: View {
                     return nil
                 })
                 .frame(maxWidth: .infinity)
-                .panelReadout(editorState.cameraValue(property).map(SpaceRowText.text) ?? "")
+                .panelReadout(shown.map(SpaceRowText.text) ?? "")
                 .playtestField("\(title) Value")
         }
         .frame(minHeight: 24)

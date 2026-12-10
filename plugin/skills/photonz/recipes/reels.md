@@ -166,9 +166,8 @@ moving backdrop to 130 to 150 percent.
 - `click_it` wants about a second of the set on screen before it, and
   `compose_shot` straight before a `click_it` on another piece leaves the
   pressed one out of focus: one or the other per moment.
-- Depth of field: key camera `blur` off for a close-up a group has scaled
-  rather than hunting its focus, and start `set_light` `shafts` only after any
-  piece that fills the frame has settled, or the rays jump.
+- Start `set_light` `shafts` only after any piece that fills the frame has
+  settled, or the rays jump.
 - A spotlight `add_lens` over the hero of a dense capture (ellipse, `dim` about
   30, soft and feathered) reads as a pool of light and quietens the rest; put it
   on a track under the words or it softens them too.
@@ -279,9 +278,9 @@ Each technique below works on any footage:
    the join), with `duration` to stretch or shorten it; fast moves smear by
    themselves (`shutter`). Your own path is keys: `set_camera` `seconds` 1
    `depth` 0, then `seconds` 4 `depth` 300 with `curve` `Ease out`, and `roll`,
-   `tip`, `swing` and `perspective` for the angle; `reset` puts the camera back.
+   `tip`, `swing` and `focalLength` for the angle; `reset` puts the camera back.
    A key's `curve` is the move into it: a cut is the next shot's first key
-   with `curve` `Hold` (key `blur` there too), to a framing that looks different.
+   with `curve` `Hold`, to a framing that looks different.
    It pushes in on everything at once, and layers turned in 3D (`set_layer`
    `swing`, `tip`, `depth`) part around it. Pieces apart in depth read as a set once
    lit: `set_light` `on` true (or an `angle`, `altitude`,
@@ -308,12 +307,13 @@ Each technique below works on any footage:
    `angle` 60 sweeps every shadow (`ease` too). Depth 0 stands off the wall: words lie on it at
    depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
    Solids ignore opacity keys here.
-   `set_camera` `focus` (a depth) and `blur` soften what is far from it; a
-   window swung away melts toward its far edge. Focus with `focusOn` (a layer
-   id) or `focusDepth` from `read_document`, never a keyed depth. A rack focus
-   is `focusOn` keyed at two `seconds`; with cuts, key each shot's `focusOn`
-   again just before its cut. A flat backdrop goes soft once
-   it has a depth (`set_layer` `depth` -40). The same
+   **The lens.** `set_camera` `focalLength` 14 to 24 for space, 35 to 50
+   natural, 85 to 135 for a product; it changes depth, not size. `focusOn` a
+   layer points the eye: it stays sharp and the `aperture` opens till half a
+   metre off is soft (`blades` 7, `catsEye` 0.3). Wide shots barely soften. A pull is one call: `seconds`,
+   `duration`, `pullFrom` A, `focusOn` B; `follow` tracks; `aperture`
+   0 is no lens. `move` `dollyZoom` once, at a reveal.
+   A flat backdrop goes soft once it has a depth (`set_layer` `depth` -40). The same
    light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
    across it, bent over pieces standing forward, `shimmer` 0.25 to 0.4 a caustic
    off glass or water, `bounce` 0.3 to 0.5 the colours of what is near, `haze`

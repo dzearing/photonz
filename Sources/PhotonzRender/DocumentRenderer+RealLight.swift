@@ -209,10 +209,16 @@ extension DocumentRenderer {
                 return LitStagePiece(name: "", frame: layer.frame, lift: layer.turn3D?.depth ?? 0)
             }
         }
-        let scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
+        var scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
                                    seconds: Double(light.clockMS) / 1000, view: document.camera,
                                    floorPieces: floorPieces)
-        let focus = document.camera?.focus.flatMap { $0.amount > 0 ? $0 : nil }
+        // A real lens is traced through its glass: depth of field, its
+        // blades and cat's eye, distortion and a tipped focus come out of the
+        // trace itself (`CameraLens`), and the softening after it is not used.
+        let lens = document.camera?.lens
+        scene.camera.optics = Self.optics(for: document, scene: scene, pieces: pieces, canvas: canvas)
+        if let vignette = lens?.vignette, vignette > 0 { scene.lens.vignette = max(scene.lens.vignette, vignette) }
+        let focus = lens?.aperture != nil ? nil : document.camera?.focus.flatMap { $0.amount > 0 ? $0 : nil }
         // The trace is kept while only the focus changes, so pulling focus
         // on a still softens the same frame again instead of tracing it.
         var unfocused = document
@@ -247,6 +253,33 @@ extension DocumentRenderer {
 }
 
 extension DocumentRenderer {
+    /// The document camera's lens as the traced camera's glass: the opening
+    /// the thin lens needs at its focal length and f-number, and the plane
+    /// held sharp where the lit room puts it. The focus distance is a depth
+    /// in the document first (the piece followed, or the lens's distance),
+    /// read where the pieces at that depth stand in the room
+    /// (`LitStage.focusDepth`), so what is sharp unlit is sharp lit. Nil for
+    /// a camera with no lens, or one with neither an aperture nor a bend.
+    static func optics(for document: PhotonzDocument, scene: LitScene, pieces: [LitStagePiece],
+                       canvas: CGSize) -> LitOptics? {
+        guard let camera = document.camera, let lens = camera.lens?.bounded else { return nil }
+        guard lens.aperture != nil || lens.distortion != 0 else { return nil }
+        let followed = lens.follow.flatMap { document.focusDepth(of: $0) }
+        let depth = followed ?? camera.depth(ofDistance: camera.focusDistance(canvas: canvas), canvas: canvas)
+        let roomDepth = LitStage.focusDepth(depth, pieces: pieces, scene: scene, canvas: canvas)
+        let z = LitStage.standardLift * LitStage.wallHeight + roomDepth * LitStage.metresPerPoint(canvas)
+        let eye = scene.camera
+        let forward = eye.basis.forward
+        guard abs(forward.z) > 1e-6 else { return nil }
+        let ahead = (z - eye.position.z) / forward.z
+        guard ahead.isFinite, ahead > CameraLens.nearestFocus / 2 else { return nil }
+        let radius = lens.aperture.map {
+            CameraLens.tracedApertureRadius(focalLength: camera.focalLength, aperture: $0, focus: ahead)
+        } ?? 0
+        return LitOptics(radius: radius, focusDistance: ahead, blades: lens.blades, catsEye: lens.catsEye,
+                         distortion: lens.distortion, tilt: lens.tilt, tiltDirection: lens.tiltDirection)
+    }
+
     /// Whether two pictures of one piece cover the same part of the canvas,
     /// to within `slack` points (drawn at different sizes, their edges round
     /// to different pixels).

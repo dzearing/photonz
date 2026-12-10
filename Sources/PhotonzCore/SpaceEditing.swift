@@ -421,6 +421,13 @@ extension PhotonzDocument {
     public func cameraValue(_ property: MotionProperty, atDocumentTimeMS ms: Int) -> Double? {
         guard property.isCamera else { return nil }
         let camera = shownCamera
+        // A lens holding the canvas sharp reads how far the canvas is, at
+        // that moment's angle of view and push.
+        if property == .cameraFocusDistance {
+            let now = camera.shown(atMS: ms, cycleMS: max(1, documentDurationMS))
+            if let held = now.lens?.focusDistance, held > 0 { return held }
+            return now.canvasDistance(canvas: canvasSize)
+        }
         if let keyed = camera.motions?.first(where: { $0.property == property }),
            case let .number(number) = keyed.value(atMS: ms, cycleMS: max(1, documentDurationMS)) {
             return number

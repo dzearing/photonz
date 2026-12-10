@@ -2619,6 +2619,15 @@ struct EditorCommands: Commands {
                 Button("Send Further") { editor?.run(.sendFurther) }
                     .keyboardShortcut("[", modifiers: [.command, .option])
                     .disabled(!(editor?.canPushDepth ?? false))
+                // The lens points the eye at the picked layer.
+                Button("Focus on This") { editor?.run(.focusOnThis) }
+                    .disabled(!(editor?.canRun(.focusOnThis) ?? false))
+                Button("Pull Focus to This") { editor?.run(.pullFocusToThis) }
+                    .disabled(!(editor?.canRun(.pullFocusToThis) ?? false))
+                Toggle("Follow with Focus", isOn: Binding(
+                    get: { editor?.isOn(.followWithFocus) ?? false },
+                    set: { _ in editor?.run(.followWithFocus) }))
+                    .disabled(!(editor?.canRun(.followWithFocus) ?? false))
                 // A set of pieces comes apart in depth and goes back together.
                 Button("Pull Apart") { editor?.run(.pullApart) }
                     .disabled(!(editor?.canRun(.pullApart) ?? false))

@@ -178,6 +178,24 @@ public struct AgentCameraCall: Hashable, Sendable {
     /// drawn at, at `atMS` (`PhotonzDocument.focusDepth`). In place of
     /// `focusDepth`, never with it.
     public var focusOn: UUID?
+    /// A focus pull: the lens holds this layer sharp at `atMS` and
+    /// `focusOn` sharp `durationMS` later.
+    public var pullFrom: UUID?
+    /// The focus follows this layer as it moves; `stopFollowing` lets go.
+    public var follow: UUID?
+    public var stopFollowing = false
+    /// The lens's opening and glass (`CameraLens`), never keyed.
+    public var blades: Int?
+    public var catsEye: Double?
+    public var distortion: Double?
+    public var vignette: Double?
+    public var tilt: Double?
+    public var tiltDirection: Double?
+
+    /// Whether the call shapes the lens's glass.
+    var shapesLens: Bool {
+        blades != nil || catsEye != nil || distortion != nil || vignette != nil || tilt != nil || tiltDirection != nil
+    }
 
     public init(atMS: Int? = nil, values: [MotionProperty: Double] = [:], ease: KeyEase? = nil,
                 curve: EasingCurve? = nil, reset: Bool = false, focusDepth: Double? = nil,
@@ -201,6 +219,7 @@ public struct AgentCameraCall: Hashable, Sendable {
         ("perspective", .cameraPerspective), ("depth", .cameraDepth), ("x", .cameraX), ("y", .cameraY),
         ("zoom", .cameraZoom), ("roll", .cameraRoll), ("tip", .cameraTip), ("swing", .cameraSwing),
         ("focus", .cameraFocus), ("blur", .cameraBlur), ("bloom", .cameraBloom), ("halation", .cameraHalation),
+        ("focalLength", .cameraFocalLength), ("aperture", .cameraAperture), ("focusDistance", .cameraFocusDistance),
     ]
 
     static func field(of property: MotionProperty) -> String {
@@ -214,8 +233,24 @@ extension PhotonzDocument {
     public mutating func agentSetCamera(_ call: AgentCameraCall) -> Result<Void, AgentToolError> {
         func fail(_ words: String) -> Result<Void, AgentToolError> { .failure(AgentToolError("set_camera: \(words)")) }
         var call = call
-        // Focus on a layer: the depth it is drawn at then, which inside a
-        // grown group is more than its keyed depth.
+        var lensFocus: (UUID, Int)?
+        // Focus on a layer through the lens (Focus on This): every camera
+        // but one already blurring the old way, which keeps its focus depth.
+        let oldFocus = call.focusBlur != nil || ((camera?.focus?.amount ?? 0) > 0 && camera?.lens?.aperture == nil)
+        if let id = call.focusOn, !oldFocus {
+            guard call.focusDepth == nil else { return fail("give focus or focusOn, not both.") }
+            guard layer(id: id) != nil else { return fail("there is no layer \(id.uuidString) in this document.") }
+            guard call.values[.cameraFocusDistance] == nil else { return fail("give focusDistance or focusOn, not both.") }
+            lensFocus = (id, call.atMS ?? 0)
+            call.focusOn = nil
+        }
+        if let from = call.pullFrom {
+            guard lensFocus != nil else { return fail("pullFrom goes with focusOn: the layer the focus is pulled to.") }
+            guard layer(id: from) != nil else { return fail("there is no layer \(from.uuidString) in this document.") }
+            guard call.atMS != nil, let length = call.durationMS, length > 0 else {
+                return fail("a focus pull needs seconds (where it starts) and duration (how long it takes).")
+            }
+        }
         if let id = call.focusOn {
             guard call.focusDepth == nil else { return fail("give focus or focusOn, not both.") }
             guard layer(id: id) != nil else { return fail("there is no layer \(id.uuidString) in this document.") }
@@ -238,6 +273,19 @@ extension PhotonzDocument {
         if call.atMS != nil {
             if let depth = call.focusDepth { values[.cameraFocus] = depth }
             if let blur = call.focusBlur { values[.cameraBlur] = blur }
+        }
+        if call.shapesLens || call.follow != nil || call.stopFollowing {
+            if let id = call.follow, doc.layer(id: id) == nil { return fail("there is no layer \(id.uuidString) in this document.") }
+            doc.camera = (doc.camera ?? .default).withLens { lens in
+                if let v = call.blades { lens.blades = v }
+                if let v = call.catsEye { lens.catsEye = v }
+                if let v = call.distortion { lens.distortion = v }
+                if let v = call.vignette { lens.vignette = v }
+                if let v = call.tilt { lens.tilt = v }
+                if let v = call.tiltDirection { lens.tiltDirection = v }
+            }
+            if call.stopFollowing { doc.followFocus(nil, atMS: call.atMS ?? 0) }
+            if let id = call.follow { doc.followFocus(id, atMS: call.atMS ?? 0) }
         }
         if let move = call.move {
             guard let at = call.atMS else { return fail("say seconds: where the \(move.title.lowercased()) starts (a whip is centred on it).") }
@@ -286,6 +334,18 @@ extension PhotonzDocument {
             }
             guard (call.focusBlur ?? 0) >= 0 else { return fail("blur is 0 or more: 0 takes depth of field away.") }
             doc.setCameraFocus(depth: call.focusDepth, blur: call.focusBlur)
+        }
+        if let (id, at) = lensFocus {
+            if let from = call.pullFrom, let length = call.durationMS {
+                guard doc.pullFocus(from: from, to: id, atMS: at, durationMS: length) != nil else {
+                    return fail("could not pull focus between those layers.")
+                }
+            } else {
+                doc.focusLens(on: id, atMS: at, keyed: call.atMS != nil)
+            }
+            // An aperture given in the same call is the person's word over
+            // the one Focus on This opened to.
+            if let n = call.values[.cameraAperture] { doc.setCameraValue(.cameraAperture, n, atDocumentTimeMS: at) }
         }
         if let curve = call.curve {
             guard let at = call.atMS else { return fail("say seconds: the curve shapes the camera's move at that moment.") }
@@ -336,11 +396,22 @@ extension AgentTools {
             ], required: ["layer"])),
         AgentTool(
             name: "set_camera",
-            description: "The one camera every frame is seen through, as the Camera section has it: depth pushes in, x and y slide, zoom, roll, tip and swing (an orbit), perspective, focus, blur, bloom and halation. Its own setting, or keys at seconds so it travels. move keys a whole move in one step: drift, push in, whip, orbit, shake. Fast moves smear. read_document gives it back under camera. One undo step.",
+            description: "The one camera every frame is seen through: a real lens (focalLength mm, aperture f-number, focusDistance m, focusOn a layer), depth pushes in, x and y slide, zoom, roll, tip, swing. Its own setting, or keys at seconds so it travels. move keys a whole move in one step: drift, push, whip, orbit, dolly zoom, shake. Fast moves smear. read_document gives it back under camera. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "seconds": ["type": "number", "minimum": 0, "description": "Key each value given at this moment, on the video's clock. Left out, they are the camera's own, unkeyed."],
-                "perspective": ["type": "number", "minimum": 0, "maximum": 150, "description": "The angle of view in degrees: 45 as standard, wider is stronger, 0 none."],
+                "focalLength": ["type": "number", "minimum": 12, "maximum": 200, "description": "The lens in millimetres on a full frame camera: 14 to 24 wide (space, drama, near things loom), 35 to 50 natural, 85 to 135 long (a product or a face, flat and calm, the background melts). The canvas stays framed, the camera stepping back for a long lens, so changing it changes the depth, not the size. With seconds, a key: keyed against depth it is a dolly zoom."],
+                "aperture": ["type": "number", "minimum": 0, "maximum": 22, "description": "The lens's f-number: 1.4 to 2.8 wide open, what is off the focus melts; 8 to 16 nearly everything sharp. 0 closes the lens to a pinhole (nothing blurs). Traced through the glass under a real light. With seconds, a key."],
+                "focusDistance": ["type": "number", "minimum": 0, "description": "How far from the camera the lens holds sharp, in metres (read_document gives each layer's focusDistance). 0 is the canvas. With seconds, a key, so focus can rack."],
+                "pullFrom": ["type": "string", "description": "A focus pull in one step: with focusOn, seconds and duration, the focus starts on this layer at seconds and lands on focusOn's layer duration later."],
+                "follow": ["type": "string", "description": "A layer id the focus follows wherever it moves, read every frame; none lets go."],
+                "blades": ["type": "number", "minimum": 0, "maximum": 12, "description": "How many blades close the aperture: 0 round bokeh, 5 to 9 the polygon a real lens draws round out of focus lights."],
+                "catsEye": ["type": "number", "minimum": 0, "maximum": 1, "description": "How far out of focus lights are squeezed toward the frame's edge, as a fast lens wide open does: 0 none, 1 strong."],
+                "distortion": ["type": "number", "minimum": -1, "maximum": 1, "description": "Straight lines bending toward the edges under a real light: negative barrel (a wide lens), positive pincushion, 0 none."],
+                "vignette": ["type": "number", "minimum": 0, "maximum": 1, "description": "The lens darkening toward the corners under a real light, 0 to 1."],
+                "tilt": ["type": "number", "minimum": -80, "maximum": 80, "description": "Tilt-shift under a real light: the plane held sharp tipped by this many degrees about the frame's middle, so a band stays sharp and the rest falls soft (the miniature look, 50 to 70). 0 square on."],
+                "tiltDirection": ["type": "number", "description": "Which way the tilt tips, in degrees on the screen: 0 top to bottom, 90 side to side."],
+                "perspective": ["type": "number", "minimum": 0, "maximum": 150, "description": "The angle of view in degrees: 45 as standard, wider is stronger, 0 none. focalLength says the same in millimetres."],
                 "depth": ["type": "number", "description": "How far the camera is pushed in, in points: positive is closer, so everything is bigger."],
                 "x": ["type": "number", "description": "Where the camera has moved across, in points: right moves the picture left."],
                 "y": ["type": "number", "description": "Where the camera has moved down, in points: down moves the picture up."],
@@ -353,7 +424,7 @@ extension AgentTools {
                 "tip": ["type": "number", "minimum": -85, "maximum": 85, "description": "How far the camera tips over the middle of the frame, in degrees: positive looks down from above."],
                 "swing": ["type": "number", "minimum": -85, "maximum": 85, "description": "How far the camera swings round the middle of the frame, in degrees: positive goes round to the right. Keyed, an orbit."],
                 "focus": ["type": "number", "description": "Depth of field: the depth that stays sharp, in points: a layer's focusDepth in read_document (inside a grown group more than its set_layer depth). Things further from it blur, a turned layer more toward its far edge. With seconds, a key, so focus can rack."],
-                "focusOn": ["type": "string", "description": "Depth of field: a layer id to hold sharp, in place of focus: the depth it is drawn at, at seconds. Key it at two moments on two layers for a focus pull."],
+                "focusOn": ["type": "string", "description": "Focus on this: a layer id the lens holds sharp at seconds, opening the aperture until what stands half a metre in front of it or behind it is plainly soft, so the eye goes there. With pullFrom and duration, a focus pull onto it. (A camera already blurring with blur keeps that, focusing on the layer's depth.)"],
                 "blur": ["type": "number", "minimum": 0, "description": "Depth of field: how much things blur per 100 points away from the focus, in points. 0 takes depth of field away. With seconds, a key."],
                 "bloom": ["type": "number", "minimum": 0, "maximum": 100, "description": "A soft glow the lens spreads round the brightest parts of the frame (white words, light, highlights on a dark set), as a percent: 0 none, 40 a launch-film glow, 100 dreamy. With seconds, a key, so a glow can swell on a beat."],
                 "halation": ["type": "number", "minimum": 0, "maximum": 100, "description": "Film's warm red fringe round bright edges, as a percent: 0 none, 30 a filmic touch. With seconds, a key."],
@@ -444,6 +515,27 @@ extension AgentTools {
                 guard call.focusDepth == nil else { return fail("give focus or focusOn, not both.") }
                 call.focusOn = id
             }
+            if let said = args["pullFrom"]?.stringValue {
+                guard let id = UUID(uuidString: said) else { return fail("pullFrom is a layer id from read_document.") }
+                call.pullFrom = id
+            }
+            if let said = args["follow"]?.stringValue {
+                if said.isEmpty || said == "none" {
+                    call.stopFollowing = true
+                } else {
+                    guard let id = UUID(uuidString: said) else { return fail("follow is a layer id from read_document, or none.") }
+                    call.follow = id
+                }
+            }
+            if let v = args["blades"]?.doubleValue {
+                guard v.isFinite, v == 0 || (3...12).contains(v) else { return fail("blades is 0 (round) or 3 to 12.") }
+                call.blades = Int(v.rounded())
+            }
+            call.catsEye = args["catsEye"]?.doubleValue
+            call.distortion = args["distortion"]?.doubleValue
+            call.vignette = args["vignette"]?.doubleValue
+            call.tilt = args["tilt"]?.doubleValue
+            call.tiltDirection = args["tiltDirection"]?.doubleValue
             for (field, property) in AgentCameraCall.fields where property != .cameraFocus && property != .cameraBlur {
                 if let value = args[field]?.doubleValue { call.values[property] = value }
             }
@@ -453,7 +545,7 @@ extension AgentTools {
                 }
                 call.move = move
             }
-            if call.durationMS != nil, call.move == nil { return fail("duration goes with move.") }
+            if call.durationMS != nil, call.move == nil, call.pullFrom == nil { return fail("duration goes with move or pullFrom.") }
             if let word = args["ease"]?.stringValue {
                 guard let ease = KeyEase(rawValue: word), ease != .bezier else {
                     return fail("ease is linear, easeIn, easeOut, easeInAndOut, autoBezier or hold.")
@@ -466,8 +558,8 @@ extension AgentTools {
             }
             guard !call.values.isEmpty || call.ease != nil || call.curve != nil || call.reset
                     || call.focusDepth != nil || call.focusBlur != nil || call.focusOn != nil || call.move != nil
-                    || call.shutterAngle != nil else {
-                return fail("say perspective, depth, x, y, zoom, roll, tip, swing, focus, blur, bloom, halation, move, shutter, ease, curve or reset.")
+                    || call.shutterAngle != nil || call.shapesLens || call.follow != nil || call.stopFollowing else {
+                return fail("say focalLength, aperture, focusDistance, focusOn, perspective, depth, x, y, zoom, roll, tip, swing, focus, blur, bloom, halation, move, shutter, ease, curve or reset.")
             }
             if call.ease != nil, call.atMS == nil { return fail("say seconds: ease shapes the keys at that moment.") }
             return .success(.setCamera(document: document, call: call))
@@ -533,6 +625,17 @@ extension AgentDocumentRead {
         public var halation: Double?
         /// Each keyed value, in set_camera's words, its keys on the video's clock.
         public var keyed: [CameraKeyed]?
+        /// The lens, where one is on: millimetres, f-number (nil: a
+        /// pinhole), metres held sharp, the layer followed, and its glass.
+        public var focalLength: Double?
+        public var aperture: Double?
+        public var focusDistance: Double?
+        public var follow: String?
+        public var blades: Int?
+        public var catsEye: Double?
+        public var distortion: Double?
+        public var vignette: Double?
+        public var tilt: Double?
     }
 
     public struct CameraKeyed: Codable, Hashable, Sendable {
@@ -568,14 +671,26 @@ extension AgentDocumentRead {
         let blur = value(.cameraBlur)
         let glows = document.camera?.glows ?? false
         let focused = document.camera?.focus != nil || blur != 0 || document.cameraKeyCount(.cameraFocus) > 0
-        return CameraRead(perspective: value(.cameraPerspective), depth: value(.cameraDepth),
-                          x: value(.cameraX), y: value(.cameraY),
-                          zoom: unless(.cameraZoom, 100), roll: unless(.cameraRoll, 0),
-                          tip: unless(.cameraTip, 0), swing: unless(.cameraSwing, 0),
-                          shutter: document.camera?.shutterAngle.map(tidy),
-                          focus: focused ? value(.cameraFocus) : nil, blur: focused ? blur : nil,
-                          bloom: glows ? value(.cameraBloom) : nil, halation: glows ? value(.cameraHalation) : nil,
-                          keyed: keyed.isEmpty ? nil : keyed)
+        var read = CameraRead(perspective: value(.cameraPerspective), depth: value(.cameraDepth),
+                              x: value(.cameraX), y: value(.cameraY),
+                              zoom: unless(.cameraZoom, 100), roll: unless(.cameraRoll, 0),
+                              tip: unless(.cameraTip, 0), swing: unless(.cameraSwing, 0),
+                              shutter: document.camera?.shutterAngle.map(tidy),
+                              focus: focused ? value(.cameraFocus) : nil, blur: focused ? blur : nil,
+                              bloom: glows ? value(.cameraBloom) : nil, halation: glows ? value(.cameraHalation) : nil,
+                              keyed: keyed.isEmpty ? nil : keyed)
+        if let lens = document.camera?.lens {
+            read.focalLength = tidy(value(.cameraFocalLength))
+            read.aperture = value(.cameraAperture) > 0 ? value(.cameraAperture) : nil
+            read.focusDistance = value(.cameraFocusDistance)
+            read.follow = lens.follow?.uuidString
+            read.blades = lens.blades == 0 ? nil : lens.blades
+            read.catsEye = lens.catsEye == 0 ? nil : tidy(lens.catsEye)
+            read.distortion = lens.distortion == 0 ? nil : tidy(lens.distortion)
+            read.vignette = lens.vignette == 0 ? nil : tidy(lens.vignette)
+            read.tilt = lens.tilt == 0 ? nil : tidy(lens.tilt)
+        }
+        return read
     }
 }
 

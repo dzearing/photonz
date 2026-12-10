@@ -48,6 +48,7 @@ extension EditorState {
         case .surfaceBehind: surfaceCommand.isOn
         case .inFrontOfTheRest: surfaceCommand.isFloating
         case .lockLayer: selectedLayerID.flatMap { document?.layer(id: $0)?.isLocked } ?? false
+        case .followWithFocus: selectedLayerID.map(focusFollows) ?? false
         case .showColumns: isShowingFrameColumns
         default: nil
         }
@@ -453,6 +454,9 @@ extension EditorState {
         case .reset3DRotation: resetSpaceRotation()
         case .bringNearer: pushDepth(nearer: true)
         case .sendFurther: pushDepth(nearer: false)
+        case .focusOnThis: if let id = selectedLayerID { focusOn(layer: id) }
+        case .pullFocusToThis: if let id = selectedLayerID { pullFocus(to: id) }
+        case .followWithFocus: if let id = selectedLayerID { toggleFollowFocus(id) }
         // Measure
         case .showAllMeasurements: setAllMeasurementsVisible(true)
         case .hideAllMeasurements: setAllMeasurementsVisible(false)
@@ -717,6 +721,8 @@ extension EditorState {
         case .doneEditingOriginal: return isEditingOriginal
         case .reset3DRotation: return canResetSpaceRotation
         case .bringNearer, .sendFurther: return canPushDepth
+        case .focusOnThis: return canFocusOnLayers && selectedLayerID != nil
+        case .pullFocusToThis, .followWithFocus: return canFocusOnLayers && documentHasTime && selectedLayerID != nil
         case .showAllMeasurements: return visibleMeasurementCount != measurementCount
         case .hideAllMeasurements: return visibleMeasurementCount > 0
         case .clearMeasurements: return measurementCount > 0
