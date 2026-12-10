@@ -24447,3 +24447,9 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - Materials dump: `PHOTONZ_LIGHT_ENV=studio`, `PHOTONZ_LIGHT_Q=still`.
 - Blind judge in the studio room: still 96 of 96; the reasons are the subject (plain balls vs photographed objects). Task blocked on a card asking which bar closes it.
 - Next: whatever the card says; the gold cube's floor edge still shows a faint speckled line.
+
+## 2026-12-10 — Music crisp and open (go loop)
+
+- Changed: document mixes and video sound now AAC 256 kbps 48 kHz (MusicQualitySound); master keeps 70% of a take's loudness range (master.RANGE_KEEP); the ending slow-down is band limited (compose.slower); an open-top EQ trial (master.TOP_CUT_MOST) is off pending a Listen vote. Stage-by-stage measurements in queue/audits/2026-12-10-music-sounds-crisp-and-open.md.
+- Found: the model is brighter than each genre's library references before the master; the "muffled" sound is the EQ matching dark references (epic, ambient) plus the old 128k export. Stability's tag-format prompts measured no brighter. The preset fit "top loss" was a measuring artifact.
+- Next: read the votes on the two "Crisp and open" Listen rounds; flip TOP_CUT_MOST if the open sides win.
