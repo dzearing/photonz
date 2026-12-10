@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 3,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.426Z",
-  "updated": "2026-12-10T13:59:40.568Z",
+  "updated": "2026-12-10T14:47:30.146Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Master: Scripts/music-model/master.py master() (chain 'four', per genre references). Export: Sources/PhotonzMedia/VideoExporter.swift writeSound uses AVAssetExportPresetAppleM4A (default bit rate). Preset fits: Sources/PhotonzCore/MusicPresetFit.swift and the fit renderer; research flagged presets/listen-2026-12-02/fits ambient-15/-30/-45 vs source-ambient. Do not re-add a loudness war: the references are the bar, not louder.",
@@ -31,6 +31,15 @@
     {
       "t": "2026-12-10T13:59:40.567Z",
       "note": "seq 4100 -> 3"
+    },
+    {
+      "t": "2026-12-10T14:28:58.947Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T14:47:30.143Z",
+      "note": "User listened 2026-12-10 (intake listening page): 'epic, after our master is utter shit. electronic master is better.' Same take, seed 11, 30 s: the epic master took the loudness range from 9.0 to 3.6 dB and raised RMS from -14.9 to -10.7 dBFS (louder than every reference); the electronic master changed range little (1.4 to 1.2) and raised RMS -17.2 to -13.0. Start from the epic chain: its range lift, glue and limiter. Files: the intake's raw and mastered pairs can be regenerated with Scripts/music-model compose._sample seed 11 and master.master(y, None, words=prompt)."
     }
-  ]
+  ],
+  "started": "2026-12-10T14:28:58.946Z"
 }
