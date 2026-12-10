@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 5,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.335Z",
-  "updated": "2026-12-10T05:32:32.075Z",
+  "updated": "2026-12-10T05:46:56.126Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview.",
@@ -53,10 +53,15 @@
     {
       "t": "2026-12-10T05:32:32.074Z",
       "note": "Rough, logged not filed: strands take the side colour, not a face picture; felt reads flat with faint streaks on block sides; plush and felt do not break the outline at ball size (pile too short, by design). Fur on model files filed as a-model-file-dressed-in-fur-plush-or-felt-grows."
+    },
+    {
+      "t": "2026-12-10T05:46:56.124Z",
+      "note": "Fur, Plush and Felt in the Finish list and agent extrude fibres; strands with Marschner lighting, rim 8.39 vs painted 0.93, outline 1.51x smooth; playing 33.8 ms at 720p; walk fur-plush-felt-walk; audit 2026-12-09-fur-plush-and-felt-soft-surfaces-with-real-fibre.json; follow-up a-model-file-dressed-in-fur-plush-or-felt-grows. Commit c64b6d78e."
     }
   ],
   "started": "2026-12-10T04:27:25.047Z",
   "walks": [
     "fur-plush-felt-walk"
-  ]
+  ],
+  "completed": "2026-12-10T05:46:56.125Z"
 }
