@@ -1,0 +1,436 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Music lab: MIDI riffs re-performed by AI</title>
+<style>
+:root { color-scheme: light dark; font: 14px -apple-system, system-ui, sans-serif; }
+body { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 32px; } small { font-weight: 400; opacity: .7; }
+.intro { max-width: 760px; line-height: 1.45; }
+.bar { position: sticky; top: 0; padding: 8px 0; background: Canvas; z-index: 2; display: flex; gap: 8px; align-items: center; }
+.takes { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.take { border: 1px solid color-mix(in srgb, CanvasText 18%, transparent); border-radius: 10px; padding: 10px; }
+.head { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+.kind { font-weight: 400; opacity: .6; font-size: 12px; }
+audio { width: 100%; } img { width: 100%; border-radius: 4px; margin-top: 6px; }
+.metrics { font-size: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.note { font-size: 12px; opacity: .75; margin-top: 4px; }
+body.blind .kind, body.blind .metrics, body.blind .note { visibility: hidden; }
+</style></head><body>
+<h1>Music lab: MIDI riffs re-performed by AI</h1>
+<div class="intro">Six short riffs written as MIDI, each played plainly by a basic synth, then re-performed by every model that runs on this Mac, with a real recording of a similar instrument for reference. Press <b>Blind</b> to hide names and numbers and shuffle the order; <b>Reveal</b> shows them again. Numbers under each take: <b>&gt;8k</b> is the share of energy above 8 kHz (higher is brighter), <b>cut-40</b> the highest frequency within 40 dB of the mids, <b>on time</b> how many note starts land within 10 ms of the MIDI once a constant delay is taken off, <b>in tune</b> how many notes are within 10 cents, <b>repeat variation</b> how different two plays of the same note sound (0 means identical). Audio here is AAC 256 kbps; every number was measured on the full quality WAV. Verdict: <code>queue/audits/2026-12-10-music-lab.md</code>.</div>
+<div class="bar"><button id="blind">Blind</button><button id="reveal" disabled>Reveal</button>
+<span id="state" style="opacity:.7"></span></div>
+
+<section class="riff" id="piano">
+  <h2>Piano: repeated notes over chords <small>92 bpm, 4 bars · <a href="midi/piano.mid">MIDI</a></small></h2>
+  <p class="riffnote"></p>
+  <div class="takes">
+<div class="take" data-kind="plain">
+  <div class="head"><span class="label" data-label="Plain synth (the MIDI as written)">Plain synth (the MIDI as written)</span>
+  <span class="kind">plain</span></div>
+  <audio controls preload="none" src="audio/piano-plain.m4a"></audio>
+  <img src="spec/piano-plain.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -42.5 dB · cut-40 12.3 kHz · delay 0 ms · on time (10 ms) 25/25 (25 before the delay is taken off) · in tune (10 c) 57/57, worst 1.3 c · repeat variation 0.89 dB</div>
+  <div class="note">Every repeat of a note is the same waveform. This is what the models were given.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.4">Stable Audio 3, noise 0.4</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/piano-sa3-40.m4a"></audio>
+  <img src="spec/piano-sa3-40.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -58.0 dB · cut-40 6.0 kHz · delay 0 ms · on time (10 ms) 21/25 (21 before the delay is taken off) · in tune (10 c) 57/57, worst 6.4 c · repeat variation 2.5 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.6">Stable Audio 3, noise 0.6</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/piano-sa3-60.m4a"></audio>
+  <img src="spec/piano-sa3-60.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -59.4 dB · cut-40 5.5 kHz · delay 14 ms · on time (10 ms) 10/25 (7 before the delay is taken off) · in tune (10 c) 40/57, worst -103.0 c · repeat variation 10.01 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="LiveSynth (cloned from the real recording)">LiveSynth (cloned from the real recording)</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/piano-livesynth.m4a"></audio>
+  <img src="spec/piano-livesynth.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -68.8 dB · cut-40 5.2 kHz · delay 10 ms · on time (10 ms) 14/25 (9 before the delay is taken off) · in tune (10 c) 51/57, worst 43.9 c · repeat variation 4.63 dB</div>
+  <div class="note">Plays the MIDI notes; no pitch bends, no drums.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Magenta RealTime 2">Magenta RealTime 2</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/piano-mrt2.m4a"></audio>
+  <img src="spec/piano-mrt2.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -64.0 dB · cut-40 6.3 kHz · delay 72 ms · on time (10 ms) 13/25 (1 before the delay is taken off) · in tune (10 c) 56/57, worst 11.2 c · repeat variation 3.08 dB</div>
+  <div class="note">Fed the notes 25 frames a second with a style prompt; no pitch bends.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, with a real recording as context">SpanSynth-Edit, with a real recording as context</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/piano-spansynth-ctx.m4a"></audio>
+  <img src="spec/piano-spansynth-ctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -74.6 dB · cut-40 6.5 kHz · delay 0 ms · on time (10 ms) 25/25 (25 before the delay is taken off) · in tune (10 c) 57/57, worst 8.5 c · repeat variation 0.73 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, MIDI instrument only">SpanSynth-Edit, MIDI instrument only</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/piano-spansynth-noctx.m4a"></audio>
+  <img src="spec/piano-spansynth-noctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -52.0 dB · cut-40 6.7 kHz · delay 0 ms · on time (10 ms) 25/25 (25 before the delay is taken off) · in tune (10 c) 56/57, worst 11.4 c · repeat variation 1.21 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="real">
+  <div class="head"><span class="label" data-label="Real recording (reference)">Real recording (reference)</span>
+  <span class="kind">real</span></div>
+  <audio controls preload="none" src="audio/piano-real.m4a"></audio>
+  <img src="spec/piano-real.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -58.3 dB · cut-40 4.1 kHz</div>
+  <div class="note">Real grand piano, single notes C3, C4, E5 at mf (University of Iowa samples, free for any use)</div>
+</div></div>
+</section>
+<section class="riff" id="lead">
+  <h2>Synth lead with slides <small>110 bpm, 4 bars · <a href="midi/lead.mid">MIDI</a></small></h2>
+  <p class="riffnote"></p>
+  <div class="takes">
+<div class="take" data-kind="plain">
+  <div class="head"><span class="label" data-label="Plain synth (the MIDI as written)">Plain synth (the MIDI as written)</span>
+  <span class="kind">plain</span></div>
+  <audio controls preload="none" src="audio/lead-plain.m4a"></audio>
+  <img src="spec/lead-plain.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -38.1 dB · cut-40 12.5 kHz · delay 0 ms · on time (10 ms) 15/16 (15 before the delay is taken off) · in tune (10 c) 14/14, worst -0.0 c · repeat variation 0.73 dB</div>
+  <div class="note">Every repeat of a note is the same waveform. This is what the models were given.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.4">Stable Audio 3, noise 0.4</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/lead-sa3-40.m4a"></audio>
+  <img src="spec/lead-sa3-40.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -40.3 dB · cut-40 10.0 kHz · delay 0 ms · on time (10 ms) 15/16 (15 before the delay is taken off) · in tune (10 c) 14/14, worst -1.2 c · repeat variation 1.68 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.6">Stable Audio 3, noise 0.6</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/lead-sa3-60.m4a"></audio>
+  <img src="spec/lead-sa3-60.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -35.3 dB · cut-40 17.1 kHz · delay 0 ms · on time (10 ms) 4/16 (4 before the delay is taken off) · in tune (10 c) 13/14, worst 2.2 c · repeat variation 3.83 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="LiveSynth">LiveSynth</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/lead-livesynth.m4a"></audio>
+  <img src="spec/lead-livesynth.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -47.2 dB · cut-40 8.6 kHz · delay 10 ms · on time (10 ms) 8/16 (5 before the delay is taken off) · in tune (10 c) 11/14, worst -16.9 c · repeat variation 6.9 dB</div>
+  <div class="note">Plays the MIDI notes; no pitch bends, no drums.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Magenta RealTime 2">Magenta RealTime 2</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/lead-mrt2.m4a"></audio>
+  <img src="spec/lead-mrt2.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -31.0 dB · cut-40 17.0 kHz · delay 88 ms · on time (10 ms) 10/16 (0 before the delay is taken off) · in tune (10 c) 4/14, worst -60.5 c · repeat variation 5.2 dB</div>
+  <div class="note">Fed the notes 25 frames a second with a style prompt; no pitch bends.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, the plain synth as context">SpanSynth-Edit, the plain synth as context</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/lead-spansynth-ctx.m4a"></audio>
+  <img src="spec/lead-spansynth-ctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -42.2 dB · cut-40 12.3 kHz · delay 14 ms · on time (10 ms) 16/16 (0 before the delay is taken off) · in tune (10 c) 14/14, worst 1.5 c · repeat variation 0.87 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, MIDI instrument only">SpanSynth-Edit, MIDI instrument only</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/lead-spansynth-noctx.m4a"></audio>
+  <img src="spec/lead-spansynth-noctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -59.5 dB · cut-40 4.1 kHz · delay -18 ms · on time (10 ms) 7/16 (2 before the delay is taken off) · in tune (10 c) 9/14, worst -22.1 c · repeat variation 2.89 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div></div>
+</section>
+<section class="riff" id="bass">
+  <h2>Bass line in eighths <small>100 bpm, 4 bars · <a href="midi/bass.mid">MIDI</a></small></h2>
+  <p class="riffnote"></p>
+  <div class="takes">
+<div class="take" data-kind="plain">
+  <div class="head"><span class="label" data-label="Plain synth (the MIDI as written)">Plain synth (the MIDI as written)</span>
+  <span class="kind">plain</span></div>
+  <audio controls preload="none" src="audio/bass-plain.m4a"></audio>
+  <img src="spec/bass-plain.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -70.9 dB · cut-40 4.8 kHz · delay 2 ms · on time (10 ms) 28/32 (29 before the delay is taken off) · in tune (10 c) 32/32, worst 0.3 c · repeat variation 0.03 dB</div>
+  <div class="note">Every repeat of a note is the same waveform. This is what the models were given.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.4">Stable Audio 3, noise 0.4</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/bass-sa3-40.m4a"></audio>
+  <img src="spec/bass-sa3-40.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -63.9 dB · cut-40 4.6 kHz · delay 4 ms · on time (10 ms) 31/32 (29 before the delay is taken off) · in tune (10 c) 32/32, worst 4.8 c · repeat variation 2.45 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.6">Stable Audio 3, noise 0.6</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/bass-sa3-60.m4a"></audio>
+  <img src="spec/bass-sa3-60.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -65.6 dB · cut-40 5.1 kHz · delay 16 ms · on time (10 ms) 15/32 (19 before the delay is taken off) · in tune (10 c) 19/32, worst 97.5 c · repeat variation 8.21 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="LiveSynth (cloned from the real recording)">LiveSynth (cloned from the real recording)</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/bass-livesynth.m4a"></audio>
+  <img src="spec/bass-livesynth.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -55.4 dB · cut-40 4.5 kHz · delay 26 ms · on time (10 ms) 24/32 (0 before the delay is taken off) · in tune (10 c) 18/32, worst -88.0 c · repeat variation 2.89 dB</div>
+  <div class="note">Plays the MIDI notes; no pitch bends, no drums.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Magenta RealTime 2">Magenta RealTime 2</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/bass-mrt2.m4a"></audio>
+  <img src="spec/bass-mrt2.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -70.4 dB · cut-40 4.3 kHz · delay 80 ms · on time (10 ms) 15/32 (4 before the delay is taken off) · in tune (10 c) 22/32, worst -95.2 c · repeat variation 7.6 dB</div>
+  <div class="note">Fed the notes 25 frames a second with a style prompt; no pitch bends.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, with a real recording as context">SpanSynth-Edit, with a real recording as context</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/bass-spansynth-ctx.m4a"></audio>
+  <img src="spec/bass-spansynth-ctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -65.7 dB · cut-40 2.9 kHz · delay 0 ms · on time (10 ms) 26/32 (26 before the delay is taken off) · in tune (10 c) 12/32, worst -37.4 c · repeat variation 4.84 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, MIDI instrument only">SpanSynth-Edit, MIDI instrument only</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/bass-spansynth-noctx.m4a"></audio>
+  <img src="spec/bass-spansynth-noctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -42.2 dB · cut-40 10.9 kHz · delay 12 ms · on time (10 ms) 28/32 (11 before the delay is taken off) · in tune (10 c) 27/32, worst -16.9 c · repeat variation 3.28 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="real">
+  <div class="head"><span class="label" data-label="Real recording (reference)">Real recording (reference)</span>
+  <span class="kind">real</span></div>
+  <audio controls preload="none" src="audio/bass-real.m4a"></audio>
+  <img src="spec/bass-real.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -46.1 dB · cut-40 22.1 kHz</div>
+  <div class="note">Real double bass, plucked (no free electric bass recording found; University of Iowa samples)</div>
+</div></div>
+</section>
+<section class="riff" id="strings">
+  <h2>Cello line, legato <small>72 bpm, 4 bars · <a href="midi/strings.mid">MIDI</a></small></h2>
+  <p class="riffnote"></p>
+  <div class="takes">
+<div class="take" data-kind="plain">
+  <div class="head"><span class="label" data-label="Plain synth (the MIDI as written)">Plain synth (the MIDI as written)</span>
+  <span class="kind">plain</span></div>
+  <audio controls preload="none" src="audio/strings-plain.m4a"></audio>
+  <img src="spec/strings-plain.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -48.2 dB · cut-40 7.3 kHz · delay 0 ms · on time (10 ms) 8/9 (8 before the delay is taken off) · in tune (10 c) 9/9, worst 4.3 c · repeat variation 6.9 dB</div>
+  <div class="note">Every repeat of a note is the same waveform. This is what the models were given.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.4">Stable Audio 3, noise 0.4</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/strings-sa3-40.m4a"></audio>
+  <img src="spec/strings-sa3-40.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -45.6 dB · cut-40 10.0 kHz · delay 28 ms · on time (10 ms) 1/9 (2 before the delay is taken off) · in tune (10 c) 4/9, worst -12.3 c · repeat variation 3.45 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.6">Stable Audio 3, noise 0.6</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/strings-sa3-60.m4a"></audio>
+  <img src="spec/strings-sa3-60.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -40.6 dB · cut-40 16.7 kHz · delay -98 ms · on time (10 ms) 0/9 (0 before the delay is taken off) · in tune (10 c) 2/9, worst -106.3 c · repeat variation 10.67 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="LiveSynth (cloned from the real recording)">LiveSynth (cloned from the real recording)</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/strings-livesynth.m4a"></audio>
+  <img src="spec/strings-livesynth.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -44.3 dB · cut-40 5.0 kHz · delay 206 ms · on time (10 ms) 2/9 (0 before the delay is taken off) · in tune (10 c) 8/9, worst -26.5 c · repeat variation 4.14 dB</div>
+  <div class="note">Plays the MIDI notes; no pitch bends, no drums.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Magenta RealTime 2">Magenta RealTime 2</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/strings-mrt2.m4a"></audio>
+  <img src="spec/strings-mrt2.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -39.8 dB · cut-40 10.2 kHz · delay 98 ms · on time (10 ms) 6/9 (1 before the delay is taken off) · in tune (10 c) 3/9, worst 36.0 c · repeat variation 6.73 dB</div>
+  <div class="note">Fed the notes 25 frames a second with a style prompt; no pitch bends.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, with a real recording as context">SpanSynth-Edit, with a real recording as context</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/strings-spansynth-ctx.m4a"></audio>
+  <img src="spec/strings-spansynth-ctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -52.8 dB · cut-40 7.3 kHz · delay 84 ms · on time (10 ms) 6/9 (2 before the delay is taken off) · in tune (10 c) 6/9, worst -18.5 c · repeat variation 1.65 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, MIDI instrument only">SpanSynth-Edit, MIDI instrument only</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/strings-spansynth-noctx.m4a"></audio>
+  <img src="spec/strings-spansynth-noctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -42.4 dB · cut-40 10.3 kHz · delay 52 ms · on time (10 ms) 3/9 (0 before the delay is taken off) · in tune (10 c) 5/9, worst 73.3 c · repeat variation 3.19 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="real">
+  <div class="head"><span class="label" data-label="Real recording (reference)">Real recording (reference)</span>
+  <span class="kind">real</span></div>
+  <audio controls preload="none" src="audio/strings-real.m4a"></audio>
+  <img src="spec/strings-real.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -46.3 dB · cut-40 8.1 kHz</div>
+  <div class="note">Real cello, bowed scale at mf (University of Iowa samples)</div>
+</div></div>
+</section>
+<section class="riff" id="guitar">
+  <h2>Fingerpicked acoustic guitar <small>96 bpm, 4 bars · <a href="midi/guitar.mid">MIDI</a></small></h2>
+  <p class="riffnote"></p>
+  <div class="takes">
+<div class="take" data-kind="plain">
+  <div class="head"><span class="label" data-label="Plain synth (the MIDI as written)">Plain synth (the MIDI as written)</span>
+  <span class="kind">plain</span></div>
+  <audio controls preload="none" src="audio/guitar-plain.m4a"></audio>
+  <img src="spec/guitar-plain.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -29.1 dB · cut-40 13.1 kHz · delay 0 ms · on time (10 ms) 32/32 (32 before the delay is taken off) · in tune (10 c) 29/32, worst -17.9 c · repeat variation 2.55 dB</div>
+  <div class="note">Every repeat of a note is the same waveform. This is what the models were given.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.4">Stable Audio 3, noise 0.4</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/guitar-sa3-40.m4a"></audio>
+  <img src="spec/guitar-sa3-40.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -26.6 dB · cut-40 16.7 kHz · delay 0 ms · on time (10 ms) 32/32 (32 before the delay is taken off) · in tune (10 c) 32/32, worst -4.7 c · repeat variation 2.16 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.6">Stable Audio 3, noise 0.6</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/guitar-sa3-60.m4a"></audio>
+  <img src="spec/guitar-sa3-60.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -19.7 dB · cut-40 20.8 kHz · delay -8 ms · on time (10 ms) 22/32 (18 before the delay is taken off) · in tune (10 c) 21/32, worst 119.5 c · repeat variation 10.95 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="LiveSynth (cloned from the real recording)">LiveSynth (cloned from the real recording)</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/guitar-livesynth.m4a"></audio>
+  <img src="spec/guitar-livesynth.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -39.3 dB · cut-40 11.8 kHz · delay 16 ms · on time (10 ms) 31/32 (5 before the delay is taken off) · in tune (10 c) 29/32, worst 29.6 c · repeat variation 6.15 dB</div>
+  <div class="note">Plays the MIDI notes; no pitch bends, no drums.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Magenta RealTime 2">Magenta RealTime 2</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/guitar-mrt2.m4a"></audio>
+  <img src="spec/guitar-mrt2.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -32.9 dB · cut-40 17.2 kHz · delay 70 ms · on time (10 ms) 15/32 (5 before the delay is taken off) · in tune (10 c) 25/32, worst 19.8 c · repeat variation 4.79 dB</div>
+  <div class="note">Fed the notes 25 frames a second with a style prompt; no pitch bends.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, with a real recording as context">SpanSynth-Edit, with a real recording as context</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/guitar-spansynth-ctx.m4a"></audio>
+  <img src="spec/guitar-spansynth-ctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -58.6 dB · cut-40 7.6 kHz · delay 14 ms · on time (10 ms) 32/32 (1 before the delay is taken off) · in tune (10 c) 31/32, worst -12.9 c · repeat variation 2.62 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, MIDI instrument only">SpanSynth-Edit, MIDI instrument only</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/guitar-spansynth-noctx.m4a"></audio>
+  <img src="spec/guitar-spansynth-noctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -52.2 dB · cut-40 7.6 kHz · delay 4 ms · on time (10 ms) 32/32 (31 before the delay is taken off) · in tune (10 c) 32/32, worst -7.5 c · repeat variation 2.32 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="real">
+  <div class="head"><span class="label" data-label="Real recording (reference)">Real recording (reference)</span>
+  <span class="kind">real</span></div>
+  <audio controls preload="none" src="audio/guitar-real.m4a"></audio>
+  <img src="spec/guitar-real.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -61.0 dB · cut-40 4.2 kHz</div>
+  <div class="note">Real classical guitar, plucked scale at mf (University of Iowa samples)</div>
+</div></div>
+</section>
+<section class="riff" id="drums">
+  <h2>Drum groove with a fill <small>100 bpm, 4 bars · <a href="midi/drums.mid">MIDI</a></small></h2>
+  <p class="riffnote"></p>
+  <div class="takes">
+<div class="take" data-kind="plain">
+  <div class="head"><span class="label" data-label="Plain synth (the MIDI as written)">Plain synth (the MIDI as written)</span>
+  <span class="kind">plain</span></div>
+  <audio controls preload="none" src="audio/drums-plain.m4a"></audio>
+  <img src="spec/drums-plain.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -11.1 dB · cut-40 22.1 kHz · delay 0 ms · on time (10 ms) 36/36 (36 before the delay is taken off) · repeat variation 6.38 dB</div>
+  <div class="note">Every repeat of a note is the same waveform. This is what the models were given.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.4">Stable Audio 3, noise 0.4</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/drums-sa3-40.m4a"></audio>
+  <img src="spec/drums-sa3-40.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -10.5 dB · cut-40 22.1 kHz · delay 0 ms · on time (10 ms) 36/36 (36 before the delay is taken off) · repeat variation 4.9 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Stable Audio 3, noise 0.6">Stable Audio 3, noise 0.6</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/drums-sa3-60.m4a"></audio>
+  <img src="spec/drums-sa3-60.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -11.8 dB · cut-40 22.1 kHz · delay 2 ms · on time (10 ms) 16/36 (18 before the delay is taken off) · repeat variation 8.4 dB</div>
+  <div class="note">Re-performs the plain render&#x27;s audio under a prompt naming the instrument.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="Magenta RealTime 2">Magenta RealTime 2</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/drums-mrt2.m4a"></audio>
+  <img src="spec/drums-mrt2.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -8.5 dB · cut-40 20.2 kHz · delay 62 ms · on time (10 ms) 9/36 (2 before the delay is taken off) · repeat variation 8.98 dB</div>
+  <div class="note">Fed the notes 25 frames a second with a style prompt; no pitch bends.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, with a real recording as context">SpanSynth-Edit, with a real recording as context</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/drums-spansynth-ctx.m4a"></audio>
+  <img src="spec/drums-spansynth-ctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -18.2 dB · cut-40 19.0 kHz · delay 0 ms · on time (10 ms) 36/36 (36 before the delay is taken off) · repeat variation 3.42 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="model">
+  <div class="head"><span class="label" data-label="SpanSynth-Edit, MIDI instrument only">SpanSynth-Edit, MIDI instrument only</span>
+  <span class="kind">model</span></div>
+  <audio controls preload="none" src="audio/drums-spansynth-noctx.m4a"></audio>
+  <img src="spec/drums-spansynth-noctx.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -25.7 dB · cut-40 16.5 kHz · delay 2 ms · on time (10 ms) 35/36 (35 before the delay is taken off) · repeat variation 8.33 dB</div>
+  <div class="note">Renders the MIDI; timbre from the audio around it or from the MIDI program.</div>
+</div>
+<div class="take" data-kind="real">
+  <div class="head"><span class="label" data-label="Real recording (reference)">Real recording (reference)</span>
+  <span class="kind">real</span></div>
+  <audio controls preload="none" src="audio/drums-real.m4a"></audio>
+  <img src="spec/drums-real.png" alt="spectrogram">
+  <div class="metrics">&gt;8k -16.7 dB · cut-40 18.9 kHz</div>
+  <div class="note">Real drum kit, rock beat (Krol111, Wikimedia Commons, CC BY-SA 3.0)</div>
+</div></div>
+</section>
+<script>
+const b = document.getElementById('blind'), rv = document.getElementById('reveal'), st = document.getElementById('state');
+b.onclick = () => {
+  document.body.classList.add('blind');
+  document.querySelectorAll('.takes').forEach(box => {
+    const kids = [...box.children];
+    for (let i = kids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [kids[i], kids[j]] = [kids[j], kids[i]]; }
+    kids.forEach((k, i) => { box.appendChild(k); k.querySelector('.label').textContent = 'Take ' + 'ABCDEFGH'[i]; });
+  });
+  rv.disabled = false; b.disabled = true; st.textContent = 'Blind: names and numbers hidden, order shuffled';
+};
+rv.onclick = () => {
+  document.body.classList.remove('blind');
+  document.querySelectorAll('.label').forEach(l => l.textContent = l.dataset.label);
+  rv.disabled = true; b.disabled = false; st.textContent = '';
+};
+</script></body></html>

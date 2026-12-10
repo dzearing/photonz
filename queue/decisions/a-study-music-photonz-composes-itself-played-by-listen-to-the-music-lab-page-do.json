@@ -1,0 +1,53 @@
+{
+  "id": "a-study-music-photonz-composes-itself-played-by-listen-to-the-music-lab-page-do",
+  "taskId": "a-study-music-photonz-composes-itself-played-by",
+  "question": "Listen to the music lab page: do the AI re-performances sound like a person playing, or like a sequencer?",
+  "context": "Six riffs written as MIDI, each played plainly, re-performed by four models that run on this Mac, beside a real recording. Page: queue/audits/2026-12-10-music-lab/index.html (open in Finder). Blind pairs: Listen page, round Music lab: played or sequenced. Verdict: queue/audits/2026-12-10-music-lab.md.",
+  "options": [
+    {
+      "id": "a",
+      "label": "Sounds played: build MIDI parts rendered by AI",
+      "summary": "Photonz writes each part of a cue as MIDI and an AI model plays it as a real instrument (SpanSynth-Edit, or Stable Audio 3 at low noise), then Photonz mixes the parts. A build task is filed for it.",
+      "pros": [
+        "Notes, timing and key stay exactly as written",
+        "Piano, guitar, bass and drums already land in tune and on time",
+        "6 to 9 s per part on this Mac"
+      ],
+      "cons": [
+        "Bowed strings and slides are not solved",
+        "SpanSynth trained partly on non-commercial data, top end stops near 16 kHz, 20 s per run"
+      ],
+      "mitigation": "The build task starts by settling the licence and stitching longer parts; strings stay with the current generator until something plays them well."
+    },
+    {
+      "id": "b",
+      "label": "Close: one more lab round first",
+      "summary": "Nothing is built yet. Another round of the same page tries more settings and longer phrases (Stable Audio 3 base model, more noise levels, SpanSynth on 30 s parts) before deciding.",
+      "pros": [
+        "Cheap: a few hours of the loop",
+        "Answers what you heard as not quite there"
+      ],
+      "cons": [
+        "Delays any improvement to the music people hear"
+      ],
+      "mitigation": "Say on the Listen page what sounded off and the round targets exactly that."
+    },
+    {
+      "id": "c",
+      "label": "Sounds sequenced: stop here",
+      "summary": "The idea is dropped. No build task; the music keeps coming from the current generator and its fixes.",
+      "pros": [
+        "No new model to ship"
+      ],
+      "cons": [
+        "The music keeps depending on the model knowing key and rhythm"
+      ],
+      "mitigation": "The lab stays in Scripts/music-lab if a better model appears.",
+      "declines": true
+    }
+  ],
+  "recommended": "a",
+  "status": "pending",
+  "created": "2026-12-10T15:44:14.360Z",
+  "shot": "2026-12-10-music-lab-card.png"
+}
