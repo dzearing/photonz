@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:38.306Z",
-  "updated": "2026-12-10T02:23:58.169Z",
+  "updated": "2026-12-10T03:57:34.537Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. The user called today's look 'cheezy lame laptop model': the device frames are the only rich object a scene has today.",
@@ -33,6 +33,10 @@
     {
       "t": "2026-12-10T02:23:58.168Z",
       "note": "natural-materials (2026-12-09) landed the material side: LitMaterial.surface carries a layered real material and NaturalMaterial names sixteen of them; a primitive solid only has to take a NaturalMaterial (material(tintHex:)) to be drawn in glass, metal, wood, velvet and so on. The material ball scene in Tests/PhotonzRenderTests/LightTransportScenes.swift (materialBalls) is a box rounded all the way into a ball; a real sphere and pedestal layer would let a person build it."
+    },
+    {
+      "t": "2026-12-10T03:57:34.536Z",
+      "note": "From the material judge (natural-materials..., 2026-12-09): in all 96 trials the judge named the scene, perfect spheres and a rounded cube on a seamless sweep, as a render tell. Objects people photograph (a cup, a bottle, a pen, cloth draped over something) lit the same way are what lets a material be judged on its own; Scripts/material-judge.mjs takes any render named <material>.png."
     }
   ]
 }

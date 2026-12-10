@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T02:25:37.355Z",
+  "updated": "2026-12-10T03:57:45.293Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Ordering: this is the core of the request and goes first; fur and plush is its own task. The iridescent finish task (an-iridescent-finish-a-solid-whose-colour-shifts) is a thin-film lobe that should land in the same layered model; say how they fit.",
@@ -78,10 +78,47 @@
     {
       "t": "2026-12-10T02:25:37.354Z",
       "note": "Layered materials, 16 named materials, Finish list with swatches, agent extrude material and the speed bar landed in 4059be4e2; still open: real photographs beside the sheet, the blind judge, model files wearing a material, grainy canvas glass"
+    },
+    {
+      "t": "2026-12-10T02:27:16.097Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T03:25:18.292Z",
+      "note": "walks natural-materials-walk -> natural-materials-walk, model-material-walk"
+    },
+    {
+      "t": "2026-12-10T03:25:18.377Z",
+      "note": "Model files wear a material (dd5489215): Surface gains All Surfaces, a Finish row lists As Made and the sixteen materials with swatches; set_model material (no surface = whole model, none takes off); unlit SceneKit picture takes colour, polish, metal and coat. Chose that picking for the whole model replaces every surface's own (one clear outcome) over layering, and named the row Finish to match the solid's."
+    },
+    {
+      "t": "2026-12-10T03:25:18.461Z",
+      "note": "Blind judge baseline (Scripts/material-judge.mjs, 6 trials a material, fresh agent session per pair, both pictures cut and saved alike): judge right 96 of 96, 0 of 16 materials pass. Reasons it gives: perfect primitives on a studio sweep, render grain and fireflies at export quality, surfaces too clean (no scratches, smudges, dust, wear), wood rings and weave too regular, a featureless room in every mirror."
+    },
+    {
+      "t": "2026-12-10T03:57:34.623Z",
+      "note": "Wear landed (4007664f3): smudges, 60 micron scratches, dust, uneven wood rings; measured bar a smudged mirror's highlight halo 1.26x unworn (bar 1.15). Pictures looked at: worn ball sheet, steel/gold/glass/copper crops before and after, the gold headline before and after (face slightly handled, its edge speckle was there before), the model walk's gold laptop and rubber bezel, and the sheet beside the photographs."
+    },
+    {
+      "t": "2026-12-10T03:57:34.709Z",
+      "note": "Blind judge after wear: still 96 of 96 right, 0 of 16 materials at 70 percent or under (mean confidence 0.93 to 0.92). Acceptance item 4 NOT met, so the task stays open. Its reasons now: the scene (folded into things-to-light-beyond-a-laptop-pedestals-sphere), the featureless room in every mirror (folded into ambient-light-that-feels-natural-a-studio-or-sky), render grain in glass and dark metal, square soft box highlights. Next climb: re-judge once either lands; grain at export (48 samples) on glass and the shadowed half of metals; wood with knots and colour variation across boards; a weave with slubs and fading."
+    },
+    {
+      "t": "2026-12-10T03:57:34.796Z",
+      "note": "Left rough, below the bar: the renderer traces a reflection sharp below a polish of 0.2 (glass 0.1) and through its smoothed path above, and on a metal the two come out very differently (black blotches on steel, pale on copper when smudges crossed it). Wear and detail now stay on one side and no material straddles it, so nobody sees it today; it shows again if a material or a finish is set near 0.2. The canvas quick look of glass is still grainy (unchanged this claim)."
+    },
+    {
+      "t": "2026-12-10T03:57:34.881Z",
+      "note": "Acceptance now: (1) sheet at export quality in queue/audits (2026-12-09-natural-materials-balls-worn.png), beside linked Commons photographs on this Mac (queue/audits/private, git-ignored): done; (2) layered model: done; (3) procedural detail plus wear: done; (4) blind judge run and tabled, bar NOT reached; (5) Inspector and agents for solids AND model files, skill taught: done; (6) speed: done; (7) rough folded or logged: done."
+    },
+    {
+      "t": "2026-12-10T03:57:45.292Z",
+      "note": "Model files wear materials (dd5489215), wear on every material and the blind judge script (4007664f3); judge still picks the photograph 96 of 96, 0 of 16 materials at the 70 percent bar, so acceptance item 4 is open. Its tells are now mostly the scene and the room in every mirror, folded into things-to-light... and ambient-light...; re-judge when they land."
     }
   ],
-  "started": "2026-12-10T00:55:58.685Z",
+  "started": "2026-12-10T02:27:16.096Z",
   "walks": [
-    "natural-materials-walk"
+    "natural-materials-walk",
+    "model-material-walk"
   ]
 }
