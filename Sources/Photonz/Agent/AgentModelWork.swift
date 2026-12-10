@@ -68,8 +68,18 @@ enum AgentModelWork {
         } else {
             guard let solid = call.solid(over: nil) else { throw Failure("add_solid: say kind.") }
             let centre = call.frame.map { CGPoint(x: $0.midX, y: $0.midY) }
+            var time: LayerTime?
+            if !call.placement.isEmpty {
+                guard document.hasTime else {
+                    throw Failure("add_solid: seconds and lengthSeconds are for a video; \(AgentWork.title(of: editor)) is a picture.")
+                }
+                switch document.agentDrawnSpan(call.placement, playheadMS: editor.documentTimeMS) {
+                case .failure(let error): throw Failure("add_solid: \(error.message)")
+                case .success(let span): time = span
+                }
+            }
             guard let made = editor.addSolid(solid, centredAt: centre, frame: call.frame, material: call.material,
-                                             name: call.name) else {
+                                             name: call.name, time: time) else {
                 throw Failure("add_solid: the Mac could not make a \(solid.kind.title).")
             }
             id = made

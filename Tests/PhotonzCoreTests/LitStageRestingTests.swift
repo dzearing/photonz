@@ -188,6 +188,43 @@ struct LitStageRestingTests {
         #expect(abs(a.position.y - b.position.y) < 1e-9)
     }
 
+    /// Words lying on the wall (a document depth of -66) stay on the wall
+    /// above a glass pane standing well in front of it: only what stands
+    /// over a solid's own depth is held by it. Until 2026-12-10 a card was
+    /// pulled forward onto any solid whose top lay just under its foot, so
+    /// the Lamplighter reel's wordmark and its line both dropped off the wall
+    /// onto the panes in front and sat on top of each other.
+    @Test func wordsOnTheWallStayThereAboveASolidStandingInFront() throws {
+        let pane = SolidPrimitive(kind: .box, depth: 0.05, height: 0.83)
+        let panePiece = piece("pane", pane, CGRect(x: 440, y: 400, width: 400, height: 330), lift: 60)
+        // As the renderer hands a flat layer over: its picture covers the
+        // whole canvas, and its own top and bottom edges say what it draws.
+        let words = LitStagePiece(name: "words", frame: CGRect(origin: .zero, size: canvas), lift: -66,
+                                  foot: 390, top: 250)
+        let side = piece("side", plinth, CGRect(x: 40, y: 560, width: 160, height: 120), lift: 60)
+        let alone = try #require(scene([side, words]).solids.first { $0.name == "words" })
+        let withPane = try #require(scene([side, panePiece, words]).solids.first { $0.name == "words" })
+        #expect(abs(withPane.position.y - alone.position.y) < 1e-9, "the words stay where they were laid")
+        #expect(abs(withPane.position.z - alone.position.z) < 1e-9, "the words stay on the wall")
+    }
+
+    /// A card reaches for what holds it by what it draws, not by its
+    /// picture, which covers the whole canvas: a caption laid well over a
+    /// plinth (its foot a whole caption's height above the top) stays put.
+    @Test func aCardReachesByWhatItDrawsNotItsPicture() throws {
+        let plinthPiece = piece("plinth", plinth, CGRect(x: 440, y: 430, width: 400, height: 220))
+        let caption = LitStagePiece(name: "caption", frame: CGRect(origin: .zero, size: canvas), lift: 0,
+                                    foot: 330, top: 290)
+        let free = try #require(scene([caption], floor: false).solids.first { $0.name == "caption" })
+        let held = try #require(scene([plinthPiece, caption]).solids.first { $0.name == "caption" })
+        #expect(abs(held.position.y - free.position.y) < 1e-9, "a caption well over the plinth stays where it was put")
+        // Laid just over it, it still lands on it: brought over its middle.
+        let near = LitStagePiece(name: "near", frame: CGRect(origin: .zero, size: canvas), lift: 0, foot: 426, top: 386)
+        let p = try #require(scene([plinthPiece, near]).solids.first { $0.name == "plinth" })
+        let landed = try #require(scene([plinthPiece, near]).solids.first { $0.name == "near" })
+        #expect(abs(landed.position.z - p.position.z) < 0.01, "a caption laid just over the plinth lands on it")
+    }
+
     @Test func aSweptFloorCurvesUpIntoTheWall() throws {
         var light = SceneLight(haze: 0)
         light.real = .area

@@ -11,7 +11,8 @@
    `cloth` (`over` `cylinder`, `box` or `sphere`; `seed` a new fall), `curtain`
    (a backdrop: `set_layer` `depth` -60, no sweep), `turned` (a cup or vase:
    `profile` [radius, height] from the bottom middle, up the outside, back
-   in). `material`, `color`; one part: `set_model` `surface` `Top`.
+   in). `material`, `color`; one part: `set_model` `surface` `Top`. On a
+   video: `lengthSeconds` (5 s unsaid).
 3. **Placing.** A bottom near the top of what holds it (its answered
    `frame`), or the floor, rests there, centred; so does the product (a
    picture, a `set_device` clip, a model). Turn with `swing` only;

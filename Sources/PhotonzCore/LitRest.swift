@@ -30,7 +30,8 @@ enum LitRest {
     enum Mover: Hashable, Sendable {
         case primitive(SolidPrimitive)
         case box
-        case card(footInset: Double)
+        /// `drawn` is how tall what it draws is, in metres: its picture covers the canvas.
+        case card(footInset: Double, drawn: Double)
 
         var primitive: SolidPrimitive? {
             if case let .primitive(p) = self { return p }
@@ -99,7 +100,7 @@ enum LitRest {
                 out.append(solid.toWorld(Vec3(h.x * (Double(i) - 1), h.y * sy, h.z * (Double(j) - 1))))
             } } }
             return out
-        case let .card(inset):
+        case let .card(inset, _):
             guard case let .cutout(w, h) = solid.shape else { return [] }
             return (0...4).map { solid.toWorld(Vec3(w * (Double($0) / 4 - 0.5), -h / 2 + min(max(inset, 0), h), 0)) }
         }
@@ -107,7 +108,8 @@ enum LitRest {
 
     /// How tall a piece is: how far it may sink into what holds it is a
     /// share of this.
-    static func height(of solid: LitSolid, points: [Vec3]) -> Double {
+    static func height(of solid: LitSolid, _ mover: Mover, points: [Vec3]) -> Double {
+        if case let .card(_, drawn) = mover, drawn > 0 { return drawn }
         switch solid.shape {
         case let .cutout(_, h): return h
         default:
@@ -119,8 +121,8 @@ enum LitRest {
     /// How big a piece is, what its reach down is a share of: its height,
     /// or its width where that is more, so a ring lying flat reaches as far
     /// as a ball of its size would. A card goes by its height alone.
-    static func size(of solid: LitSolid, points: [Vec3]) -> Double {
-        let tall = height(of: solid, points: points)
+    static func size(of solid: LitSolid, _ mover: Mover, points: [Vec3]) -> Double {
+        let tall = height(of: solid, mover, points: points)
         if case .cutout = solid.shape { return tall }
         guard let left = points.map(\.x).min(), let right = points.map(\.x).max() else { return tall }
         return max(tall, right - left)
@@ -214,12 +216,12 @@ extension LitStage {
         for entry in order {
             var mover = solids[entry.index]
             var points = LitRest.points(of: mover, entry.mover)
-            let height = LitRest.height(of: mover, points: points)
+            let height = LitRest.height(of: mover, entry.mover, points: points)
             guard let low = points.map(\.y).min(), height > 0 else { continue }
             // How far it reaches down to what holds it, and how far it may
             // sink into it (by its height alone, so a wide piece never takes
             // what stands over it for its holder).
-            let reach = LitRest.reach * LitRest.size(of: mover, points: points)
+            let reach = LitRest.reach * LitRest.size(of: mover, entry.mover, points: points)
             let sink = LitRest.reach * height
             // What can hold it: the other solids made from numbers. Only a
             // solid made from numbers stands on the floor.
@@ -233,6 +235,7 @@ extension LitStage {
             // under its foot (or a little over it) and that it is over.
             var holder: (entry: LitRest.Resting, lo: Vec3, hi: Vec3)?
             let centreX = ((points.map(\.x).min() ?? 0) + (points.map(\.x).max() ?? 0)) / 2
+            let ownBack = points.map(\.z).min() ?? 0, ownFront = points.map(\.z).max() ?? 0
             for other in others {
                 let p = LitRest.points(of: solids[other.index], other.mover)
                 let lo = Vec3(p.map(\.x).min() ?? 0, p.map(\.y).min() ?? 0, p.map(\.z).min() ?? 0)
@@ -240,6 +243,10 @@ extension LitStage {
                 // Judged where it was laid out, before it settled.
                 let laidTop = hi.y + (settled[other.index] ?? 0)
                 guard centreX >= lo.x, centreX <= hi.x, laidTop <= low + sink, laidTop >= low - reach else { continue }
+                // Only over its depth too, give or take its reach: words
+                // lying on the wall are not held by a pane standing well in
+                // front of them, however near its top is on screen.
+                guard ownFront >= lo.z - reach, ownBack <= hi.z + reach else { continue }
                 if holder.map({ laidTop > $0.hi.y + (settled[$0.entry.index] ?? 0) }) ?? true { holder = (other, lo, hi) }
             }
             // Stood over the middle of what holds it, as deep again as the

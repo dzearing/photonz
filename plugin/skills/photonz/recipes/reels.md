@@ -12,8 +12,7 @@ device, a camera move across the set, and a brief that is more than a tour.
 "Make a sizzle reel of X", "a launch video", "a reel out of these": the person
 wants a film that carries one message to one audience. It is not screenshots
 with words, music and transitions; that is a slideshow, and a slideshow fails
-however polished each slide is. It is also not one shape refilled with new
-footage. Every reel is designed for what it has to say, to whom, and where, so
+however polished each slide is. Every reel is designed for what it has to say, to whom, and where, so
 two reels never come out the same. Plan in writing before any tool call; the
 tools are in the sections below.
 
@@ -305,6 +304,7 @@ Each technique below works on any footage:
    The light keys like the camera: `seconds` 0 `angle` 150, then `seconds` 4
    `angle` 60 sweeps every shadow (`ease` too). Depth 0 stands off the wall: words lie on it at
    depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
+   Words on glass: depth 16 in front of it.
    Solids ignore opacity keys here.
    **The lens.** `set_camera` `focalLength` 14 to 24 for space, 35 to 50
    natural, 85 to 135 for a product; it changes depth, not size. `focusOn` a

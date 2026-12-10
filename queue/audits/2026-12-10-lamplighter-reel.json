@@ -1,0 +1,48 @@
+{
+  "feature": "Commercial-VFX reels: Lamplighter (Ghoztty), pass 1, a reel built from real 3D glass instead of a laptop",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "The third reel of the set and the first for Ghoztty: a warm lantern drifts along a row of six standing glass panes in a dark hall, each terminal wakes as the light reaches it, and on the music's peak the panes glide together into one split window. It is built of real 3D glass, lit by a moving bulb, with a glossy floor, and judged 5 and 4 overall against films at 8 to 9, level with the best laptop reel and with the best lighting score of any reel so far (7).",
+  "setup": "Watch it on the Reels page (Lamplighter, pass 1). Built through the agent tools on the probe by Scripts/lamplighter-reel.mjs, release Next, no switch changed, 720p export, new 30 s music take. Blind judge: Scripts/sizzle-judge.sh beside Pixel 11 and Copilot+ PCs, with The room follows the screen pass 14 in the same run (private, queue/reels/private/sizzle-vfx-reel-3/judge-1 and judge-2).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play Lamplighter (Ghoztty), pass 1.", "shot": "2026-12-10-lamplighter-pass1-sheet.png" },
+    { "do": "Watch 0 to 9 s: the lantern passes the glass, a line of light runs along each pane's foot and the shadows swing.", "shot": "2026-12-10-lamplighter-pass1-lantern.png" },
+    { "do": "Watch 16 to 22 s: the six panes gather into a 3 by 2 window and lock on the music's hit.", "shot": "2026-12-10-lamplighter-pass1-window.png" },
+    { "do": "Watch 24.5 to 30 s: the wordmark and its line on the wall above the window.", "shot": "2026-12-10-lamplighter-pass1-end-card.png" },
+    { "do": "Compare it with The room follows the screen, pass 14, on the same page." }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass1": { "judge-1": "7/6/5/4/5/5/5", "judge-2": "6/5/5/4/5/4/4" },
+    "beside it": "The room follows the screen pass 14: 6/5/6/6/6/5/5 in both runs. Pixel 11 8/9/8/7-8/7/8-9/8-9, Copilot+ PCs 7-8/8/8/7-8/8/8/8.",
+    "said": "Too few cuts (the cut finder saw 2 in 30 s: the framings look alike), terminal text too small to read, the headline enters cropped at the left edge, the panes murky in the haze. Ask: 3 or 4 rhythmic cuts, hero close-ups of terminal text and glass edges, the headline fully on screen.",
+    "gap": "5 and 4 overall against 8 to 9. Lighting 7 is within 1 of Copilot+ PCs (7-8) on one run; no other axis is within 1. Ship bar not met."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs (bar 0.70): 0.576 at most (against The room follows the screen pass 14), 0.515 against the earlier Ghoztty reel-lab build, 0.30 or less against the films. Passes (queue/reels/private/sizzle-vfx-reel-3/likeness-pass1.json).",
+    "craft": "Scripts/reel-craft.mjs: longest still hold 0.3 s, end card 4.0 s, loudest rise 5.8 LU at 21.6 s. Passes. The loudest moment is at 26.3 s on the end card, not the reveal at 19.95 s.",
+    "sharpness": "Scripts/reel-sharpness.py: edge 244, crisp 0.67, soft frames 0% at 960 px (bar 180 / 0.75 / 10%: crisp misses); at 640 px crisp 0.78, beside pass 14's 0.74.",
+    "vfx": "Scripts/reel-vfx.py (checks-pass1.json): lantern haze 11x the dark hall PASS; gleam travels along the panes' feet (0.35 -> 0.45 of the edge) PASS; pane shadows swing 11% of the frame PASS; whip smear 53x PASS; real 3D solids lit by the scene (six clear glass boxes) PASS; terminals reflected in the glossy floor 2.1x (bar 3x) FAIL; depth of field FAIL and the end card's focus pull FAIL (all panes stand at one depth, and the wall is only 126 points behind them at blur 0.5)."
+  },
+  "fixed": [
+    "add_solid takes seconds and lengthSeconds on a video. Before, every solid lasted 5 s whatever the reel's length, so a 30 s set lost its props at 5 s.",
+    "Words lying on the wall stay on the wall. A flat layer reached for something to rest on by the size of its picture (the whole canvas), so a title on the wall above a plinth or a pane was pulled forward onto it and two lines of type landed on each other. It now reaches by what it draws, and only over a solid's own depth."
+  ],
+  "evaluate": [
+    "Does a moving lantern on real glass read as more real than the laptop reels, or just darker?",
+    "Is the panes gathering into one window a clear enough way to say 'a pane per agent'?",
+    "Would you rather the next pass cut closer (readable terminals, glass edges in macro) at the cost of the long glides?",
+    "Is the cool end card after a warm film right, or should the lantern's warmth carry through to the wordmark?"
+  ],
+  "rough": [
+    "Not shipped: 5 and 4 overall against films at 8 to 9. The task stays open.",
+    "The headline 'A pane per agent.' crowds the left edge as it comes in (13 to 16 s); the next pass frames it wider. Left in the task log.",
+    "The end card holds still for about 5 s. Left in the task log for the next pass.",
+    "Clear glass speckles itself and the floor even at export quality: folded into natural-materials-glass-metal-plastic-wood-velve.",
+    "The export took 107 minutes for 30 s at 720p: filed as a-30-second-reel-lit-by-real-light-with-glass-in.",
+    "A lit set whose pieces all sit in the top half of the frame comes out black: filed as a-lit-set-whose-pieces-all-sit-in-the-top-half-o.",
+    "The treatment's two rows of panes and its straight-down crane reveal could not be built: a solid further back drops to the floor while the words in front of it do not, and the camera tips 85 degrees at most. Written into the treatment's 'As shot' section; left in the task log.",
+    "No mock covers this surface."
+  ]
+}

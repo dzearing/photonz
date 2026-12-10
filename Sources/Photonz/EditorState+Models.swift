@@ -79,7 +79,7 @@ extension EditorState {
     /// Mac cannot write the solid out.
     @discardableResult
     func addSolid(_ solid: SolidPrimitive, centredAt point: CGPoint? = nil, frame: CGRect? = nil,
-                  material: NaturalMaterial?? = nil, name: String? = nil) -> UUID? {
+                  material: NaturalMaterial?? = nil, name: String? = nil, time: LayerTime? = nil) -> UUID? {
         guard let document else { return nil }
         guard let made = PrimitiveModel.make(solid) else {
             NSLog("Photonz could not make a %@", solid.kind.title)
@@ -98,8 +98,11 @@ extension EditorState {
         var content = ModelContent(asset: asset, materials: made.materials, primitive: solid)
         let worn: NaturalMaterial? = material ?? ([.cloth, .curtain].contains(solid.kind) ? .velvet : nil)
         if let worn { content.wear(worn, on: nil) }
-        let layer = placedInTimeIfDrawnOnVideo(Layer.model(content, poster: poster, name: name ?? solid.kind.layerName,
-                                                           frame: box))
+        var drawn = Layer.model(content, poster: poster, name: name ?? solid.kind.layerName, frame: box)
+        // A span an agent said (add_solid seconds and lengthSeconds) wins
+        // over the drawn layer's own.
+        if document.hasTime, let time { drawn.time = time }
+        let layer = placedInTimeIfDrawnOnVideo(drawn)
         perform {
             if $0.light == nil { $0.light = SceneLight() }
             $0.addLayer(layer)

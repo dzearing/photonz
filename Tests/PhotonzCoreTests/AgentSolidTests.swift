@@ -50,6 +50,24 @@ struct AgentSolidTests {
         #expect(try Self.refusal("add_solid", #"{"kind": "sphere", "material": "jelly"}"#)?.contains("velvet") == true)
     }
 
+    /// On a video a solid says when it comes on and how long it stays, like
+    /// a shape: a reel's set stands for the whole reel, not the 5 s a drawn
+    /// layer gets when nothing is said (the Lamplighter reel's panes all went
+    /// at 5 s of an 8 s test, 2026-12-10).
+    @Test func aSolidOnAVideoSaysWhenAndHowLong() throws {
+        #expect(AgentTools.tool(named: "add_solid")?.inputSchema["properties"]?["lengthSeconds"] != nil)
+        #expect(AgentTools.tool(named: "add_solid")?.inputSchema["properties"]?["seconds"] != nil)
+        guard case .addSolid(_, let call) = try Self.request("add_solid", #"""
+            {"kind": "box", "seconds": 2, "lengthSeconds": 26.5}
+            """#).get() else { Issue.record("not add_solid"); return }
+        #expect(call.placement == AgentTimePlacement(startMS: 2000, lengthMS: 26_500))
+        guard case .addSolid(_, let plain) = try Self.request("add_solid", #"{"kind": "box"}"#).get() else {
+            Issue.record("not add_solid"); return
+        }
+        #expect(plain.placement.isEmpty)
+        #expect(try Self.refusal("add_solid", #"{"layer": "x", "seconds": 1}"#)?.contains("new solid") == true)
+    }
+
     @Test func makingOneAgainKeepsWhatItDoesNotSay() throws {
         let start = SolidPrimitive(kind: .pedestal, colorHex: "#EEEEEE", height: 0.4, square: true)
         let again = try #require(AgentSolidCall(layer: "x", roundness: 0.5).solid(over: start))

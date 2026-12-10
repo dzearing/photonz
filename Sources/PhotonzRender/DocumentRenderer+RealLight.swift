@@ -192,7 +192,7 @@ extension DocumentRenderer {
             }
             // Its picture covers the canvas; it stands on its own bottom edge.
             pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0, shines: shines,
-                                        foot: layer.frame.maxY))
+                                        foot: layer.frame.maxY, top: layer.frame.minY))
         }
 
         // Seen through the document's own camera: a pan, push, zoom, roll,

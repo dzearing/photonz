@@ -37,15 +37,22 @@ public struct LitStagePiece: Hashable, Sendable {
     /// for a card whose picture's frame reaches further than what it draws:
     /// what a floor stands it on. Nil is the frame's bottom.
     public var foot: CGFloat?
+    /// Where the piece's own top edge is on the canvas (points, y down), for
+    /// the same card: how tall what it draws is, which is how far it reaches
+    /// down for something to rest on. Nil is the frame's top. Until
+    /// 2026-12-10 a card reached by its picture, the whole canvas, so words
+    /// lying on the wall were pulled forward onto any solid under them.
+    public var top: CGFloat?
 
     public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil,
-                foot: CGFloat? = nil) {
+                foot: CGFloat? = nil, top: CGFloat? = nil) {
         self.name = name
         self.frame = frame
         self.lift = lift
         self.solid = solid
         self.shines = shines
         self.foot = foot
+        self.top = top
     }
 }
 
@@ -245,8 +252,10 @@ public enum LitStage {
             // Where it stands: its own foot, above its frame's bottom when
             // its picture reaches past what it draws.
             let foot = piece.foot.map { Double(min(max($0, frame.minY), frame.maxY)) } ?? Double(frame.maxY)
+            let top = piece.top.map { Double(min(max($0, frame.minY), CGFloat(foot))) } ?? Double(frame.minY)
             resting.append(LitRest.Resting(index: solids.count - 1, piece: piece,
-                                           mover: .card(footInset: (Double(frame.maxY) - foot) * unit * shrink)))
+                                           mover: .card(footInset: (Double(frame.maxY) - foot) * unit * shrink,
+                                                        drawn: max(foot - top, 0) * unit * shrink)))
             lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
         }
         for piece in floorPieces ?? [] {

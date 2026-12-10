@@ -25,6 +25,10 @@ public struct AgentSolidCall: Hashable, Sendable {
     /// A real material for the whole solid: nil leaves it (cloth and
     /// curtains come in velvet), `.some(nil)` takes it off.
     public var material: NaturalMaterial??
+    /// On a video, when a new solid comes on and how long it stays (a
+    /// shape's `seconds` and `lengthSeconds`); empty runs it as a drawn
+    /// layer does. Its track is its own, as a model's is.
+    public var placement = AgentTimePlacement()
 
     public init(layer: String? = nil, kind: SolidKind? = nil, colorHex: String? = nil, depth: Double? = nil,
                 roundness: Double? = nil, height: Double? = nil, thickness: Double? = nil, square: Bool? = nil,
@@ -90,6 +94,10 @@ extension AgentTools {
             "seed": ["type": "integer", "description": "Another number is another fall of the same cloth or curtain."],
             "profile": ["type": "array", "description": "A turned shape's outline, bottom to top, as [radius, height] pairs in any units (it is fitted to the frame): [[0,0],[0.4,0],[0.5,1],[0.45,1],[0.36,0.1],[0,0.1]] is a cup.", "items": ["type": "array", "items": ["type": "number"], "minItems": 2, "maxItems": 2]],
             "name": ["type": "string", "description": "The layer's name in the Layers list."],
+            "seconds": ["type": "number", "minimum": 0,
+                        "description": "On a video: when a new solid comes on, on the video's clock. The playhead when left out."],
+            "lengthSeconds": ["type": "number", "minimum": .number(0.05),
+                              "description": "On a video: how long a new solid stays: a set that stands through the whole reel says the reel's length. To the end of the clip under it (or 5 s) when left out."],
         ], required: []))
 
     static func solidRequest(_ args: [String: AgentJSON], document: String?) -> Result<AgentRequest, AgentToolError> {
@@ -152,6 +160,11 @@ extension AgentTools {
             call.frame = frame
         }
         call.name = args["name"]?.stringValue
+        let placement = timePlacement(args)
+        call.placement = AgentTimePlacement(startMS: placement.startMS, lengthMS: placement.lengthMS)
+        if call.layer != nil, !call.placement.isEmpty {
+            return fail("seconds and lengthSeconds are for a new solid; trim or move_clip retimes one already there.")
+        }
         return .success(.addSolid(document: document, call: call))
     }
 

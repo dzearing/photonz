@@ -67,3 +67,23 @@ backdrop.
 * Text that glows and lights the fog: emission exists for a model's screen; an
   emissive extruded or flat piece under real light is to check at build time.
 * A focus pull and motion blur under real light: missing today (filed).
+
+## As shot (2026-12-10, pass 1)
+
+Built by `Scripts/lamplighter-reel.mjs` through the agent tools on the probe.
+What changed from the plan above, and why:
+
+* **One row, not two.** Panes standing at different depths do not share a
+  floor in a document: a solid further back drops to the floor while the
+  words in front of it stay where they were laid. All six stand at one depth
+  and the camera gives the hall its depth (low tracking shots, a whip).
+* **The reveal is the panes gathering, not a crane.** A document's camera
+  tips no further than 85 degrees and its set is a wall, so a straight-down
+  look at a grid on the floor is out. Instead the six panes glide together
+  into a 3 by 2 window on the music's peak (19.95 s), the top row coming to
+  rest on the bottom row.
+* **Terminals are words on the glass**: text layers 16 points in front of
+  each pane (inside the pane, a card is pushed up onto its top edge). They
+  wake with an opacity flicker as the lantern reaches them.
+* **The wordmark is flat on the wall**, not frosted glass, with the lantern
+  below the frame so it is lit without its orb burning the letters.
