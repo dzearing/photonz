@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T03:53:38.133Z",
-  "updated": "2026-12-10T00:04:24.568Z",
+  "updated": "2026-12-10T00:35:00.097Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-08-160034.ips\nException: EXC_BAD_ACCESS SIGBUS\nMessages: \nStack (app frames):\nspecialized Collection.map<A, B>(_:) (<stdin>)\nclosure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:310)\nLayer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:307)\nLayer.smeared(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:277)\nclosure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:315)\nLayer.smearedChildren(reads:origins:clock:inherited:projection:projections:) (MotionSmear.swift:307)",
@@ -82,7 +82,24 @@
     {
       "t": "2026-12-10T00:04:24.567Z",
       "note": "New walk saved-blurred-name-card-tile-walk (no menus: insert_title + save_title_preset through run_command, then Library > Catalog search) CRASHED the 15:03 probe at 16:04 with the same signature (Photonz Probe-2026-12-09-160409.ips: smeared x3 < withMotionSmears < drawn < TitlePreset.atRest < preview < titlePresetPicture, utility cooperative thread). Release numbers from a harness linking PhotonzCore -c release (/tmp/stackprobe): before, a blurred group 1/2/4/8 deep drew in 380/495/725/1186 KB, the saved Pill Card tile 600 KB; after slimming smeared (45 runtime allocations to 3) and movedTree (22 to 8), 235/272/380/596 KB, blur adds nothing, tile 377 KB. Debug builds do not show it (blur cost a flat 26 KB there before and after), so the proof is the walk."
+    },
+    {
+      "t": "2026-12-10T00:34:06.683Z",
+      "note": "owns these walks: saved-blurred-name-card-tile-walk, saved-name-card-on-another-frame-walk"
+    },
+    {
+      "t": "2026-12-10T00:35:00.002Z",
+      "note": "Marked my two deliberate reproduction reports (Photonz Probe-2026-12-09-152452.ips, -160409.ips) as seen in queue/crash-watch.json so crash-watch does not file them as a new crash: on today's build the reader finds no source lines in their frames and would have filed a generic 'EXC_BAD_ACCESS' p1. Left rough (no task): that reader gap; a release crash whose own frames carry no file shows as 'no frame in the app's own code' though the symbols are Photonz's. First full Scripts/test.sh run had 1 issue in the stopwatch batch (not printed by my tail); rerun green, all 5 batches, MotionSmearStackTests included. Main's red (run 48412259781) is RecordingFileWriterTests on CI's GPU, folded into main-goes-green-again-ci-slice-2-stops-running-o. Follow-up filed: find-out-whether-exporting-a-picture-with-groups (p2), the general ~54 KB a level of plain drawing."
+    },
+    {
+      "t": "2026-12-10T00:35:00.095Z",
+      "note": "Fixed in 1c0df67f6. Cause reproduced in the probe: a saved name card keeps the Motion Blur titles get at Next defaults, and its Library tile, drawn on a 512 KB background thread, ran out of stack in Layer.smeared (45 runtime-sized Layer allocations a level, since Layer holds a resilient UUID; 600 KB for the tile in release). smeared and movedTree now keep Layer temporaries out of the recursing frame (45 to 3, 22 to 8), and Library tiles draw on an 8 MB thread (RoomyStack). Verified: new walk saved-blurred-name-card-tile-walk CRASHED the old probe (16:04 report) and passes on the fixed one; saved-name-card-on-another-frame-walk ok; Scripts/perf/stack-depth.sh (release) shows blur adds 0 KB at any depth (was 590 at 8 deep) and the tile at 377 KB (was 600); MotionSmearStackTests; Scripts/test.sh green. The week-of-walks item is watched by crash-watch itself, which files a fresh p1 naming this task if the crash returns after it closed."
     }
   ],
-  "started": "2026-12-09T22:59:53.806Z"
+  "started": "2026-12-09T22:59:53.806Z",
+  "walks": [
+    "saved-blurred-name-card-tile-walk",
+    "saved-name-card-on-another-frame-walk"
+  ],
+  "completed": "2026-12-10T00:35:00.096Z"
 }
