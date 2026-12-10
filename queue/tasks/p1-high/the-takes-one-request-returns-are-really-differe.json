@@ -4,12 +4,12 @@
   "goal": "When someone asks for music and gets several takes, each take is a distinct option (a different groove, lead instrument, arrangement or energy), not near copies, so trying another take is worth it.",
   "epic": "",
   "priority": "p1-high",
-  "seq": 5,
+  "seq": 236,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.903Z",
-  "updated": "2026-12-10T13:59:41.047Z",
+  "updated": "2026-12-10T17:26:26.003Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Rule: no stored subjects or templates per request (objectives principle 2026-10-20); variety words come from the genre data already in Scripts/music-model/styles.json and the model, not a hand list per brief.",
@@ -28,6 +28,47 @@
     {
       "t": "2026-12-10T13:59:41.046Z",
       "note": "seq 4100 -> 5"
+    },
+    {
+      "t": "2026-12-10T16:01:58.920Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T17:19:20.680Z",
+      "note": "Adversarial pass before building: the takes differed only by seed (same words, same tempo), so the fix is upstream of the model, not a dedupe after it. Risks: borrowed words drifting the genre or mood (a major request borrowing dubstep's growl, hopeful ambient borrowing dark drones) and the mastering reading the variant's words as another style. Answered: donors must share family, kind, mode and tempo window; mastering and ranking read the request's own words; soundscapes are left to seeds."
+    },
+    {
+      "t": "2026-12-10T17:19:20.680Z",
+      "note": "Measured today: app's own ten latest requests mean CLAP 0.886 (one reel prompt each); ten Genre menu requests through compose mean 0.950, 86/111 pairs over 0.94, 9/10 requests with a near copy. Calibration: same preset cut twice 0.955 to 0.99; neighbouring genre presets 0.90 to 0.935."
+    },
+    {
+      "t": "2026-12-10T17:19:20.680Z",
+      "note": "Chose swapping three phrases in after the head over adding two at the end because on raw takes of four genres it moved mean likeness 0.935 to 0.856 (adding two: 0.922)."
+    },
+    {
+      "t": "2026-12-10T17:19:20.680Z",
+      "note": "Chose a numpy fingerprint at 0.75 for the remake check over the model's latents because the latents tracked CLAP no better (corr 0.63 vs 0.58) and the fingerprint is precise at 0.75 (4 false of 144). It catches the plainest copies only."
+    },
+    {
+      "t": "2026-12-10T17:19:20.680Z",
+      "note": "After: mean 0.853, 3/57 pairs over 0.94 (dance 0.946, epic 0.944, lofi 0.941). Audiobox best PQ 8.04 -> 8.01, CE 7.52 -> 7.58; intake >8k -35.6 -> -35.3 dB. End to end through the bundle's own file list with stems: four takes at 115/118/122/129 BPM, 34.7 s. Listen round take-variety-2026-12-10 up (8 pairs)."
+    },
+    {
+      "t": "2026-12-10T17:19:20.680Z",
+      "note": "Left open: acceptance 2 (no pair over the bar) is 3 pairs short at the provisional 0.94 bar, and acceptance 4 waits on the user's votes on take-variety-2026-12-10, which also place the bar. Nothing to build until those votes land."
+    },
+    {
+      "t": "2026-12-10T17:19:20.680Z",
+      "note": "left rough: a borrowed phrase can repeat the request's own idea in other words (electronic: 'one catchy synth hook' then 'one catchy synth hook repeated throughout'). Does not clear the bar on its own: a wording overlap, not a heard defect."
+    },
+    {
+      "t": "2026-12-10T17:26:25.826Z",
+      "note": "seq 5 -> 236"
+    },
+    {
+      "t": "2026-12-10T17:26:26.002Z",
+      "note": "Built and pushed (a965d28c1): later takes swap in a neighbouring genre's sounds and tempo. Takes' likeness 0.950 -> 0.853, near copies 86/111 -> 3/57 pairs; quality held (Audiobox, intake metrics). Waiting on your Same votes in Listen round take-variety-2026-12-10, which set the near-copy bar; three pairs (dance, epic, lofi) sit just over the provisional 0.94."
     }
-  ]
+  ],
+  "started": "2026-12-10T16:01:58.919Z"
 }

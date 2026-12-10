@@ -23251,3 +23251,7 @@
 {"t":"2026-12-10T16:01:42.882Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":3,"to":235}
 {"t":"2026-12-10T16:01:42.970Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
 {"t":"2026-12-10T16:01:43.057Z","ev":"task_pending","id":"music-sounds-crisp-and-open-our-processing-stops","from":"in_progress","note":"Still no votes on the Crisp and open rounds (0 of 8 pairs heard); moved behind the other grade-waiting tasks until you vote"}
+{"t":"2026-12-10T16:01:58.925Z","ev":"task_started","id":"the-takes-one-request-returns-are-really-differe","title":"The takes one request returns are really different from each other","priority":"p1-high"}
+{"t":"2026-12-10T17:26:25.828Z","ev":"task_resequenced","id":"the-takes-one-request-returns-are-really-differe","from":5,"to":236}
+{"t":"2026-12-10T17:26:25.918Z","ev":"task_note","id":"a-task-waiting-only-on-the-user-s-listen-grades"}
+{"t":"2026-12-10T17:26:26.004Z","ev":"task_pending","id":"the-takes-one-request-returns-are-really-differe","from":"in_progress","note":"Built and pushed (a965d28c1): later takes swap in a neighbouring genre's sounds and tempo. Takes' likeness 0.950 -> 0.853, near copies 86/111 -> 3/57 pairs; quality held (Audiobox, intake metrics). Waiting on your Same votes in Listen round take-variety-2026-12-10, which set the near-copy bar; three pairs (dance, epic, lofi) sit just over the provisional 0.94."}
