@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 6,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.694Z",
-  "updated": "2026-12-10T04:26:10.911Z",
+  "updated": "2026-12-10T07:16:42.597Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Today's ambient is one uniform colour term (airColor.w) and the canvas carries one bounce, which is why shading reads flat.",
@@ -42,6 +42,43 @@
     {
       "t": "2026-12-10T04:26:10.910Z",
       "note": "natural-materials-glass-metal-plastic-wood-velve now depends on this task (2026-12-09, third claim): its blind judge still names the scene and the room in every mirror first in all 96 trials after grain, crushed velvet, slubbed weave and uneven wood rings landed. When this lands, that task comes back to re-run Scripts/material-judge.mjs."
+    },
+    {
+      "t": "2026-12-10T06:03:55.232Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T06:47:53.638Z",
+      "note": "Adversarial pass before building: a Blender/KeyShot user expects an Environment (HDRI) picker in the light/world settings with strength and rotation, visible in reflections; the app had only one key light plus a flat ambient term (airColor.w), so metals mirrored a featureless room. A dome only shows in a document's real-light set through reflections and lighting (the set wall fills the view), which is fine: that is where the user saw the problem. Chose a procedural dome baked to an importance-sampled 1024x512 map over evaluating the formulas in the shader because the same map path serves the person's own HDR/EXR file and the core keeps the one definition of each dome (testable without a GPU)."
+    },
+    {
+      "t": "2026-12-10T06:47:53.729Z",
+      "note": "Built: LitEnvironment (PhotonzCore, studio/overcast/sunset/window room from numbers, plus picture path), EnvironmentMap (PhotonzRender: bake, EXR/HDR load via ImageIO float, CDF tables), tracer samples the dome at every shading point with MIS against the BSDF and reads it on every miss, ambient term dropped when a dome is on, export and still carry 3 bounces. Bug found and fixed on the way: a NaN bounce direction indexed past the end of the dome's tables and blacked out whole floors after the a-trous pass spread it; envUV now clamps. A data race in the bake (concurrent writes through a var array) crashed with a malloc abort; now writes through one buffer pointer."
+    },
+    {
+      "t": "2026-12-10T07:16:11.253Z",
+      "note": "owns these walks: light-environment-walk"
+    },
+    {
+      "t": "2026-12-10T07:16:26.264Z",
+      "note": "Measured (LightEnvironmentRenderTests, all pass): contact shadow under the dome alone, floor 2 cm under a ball at least 40% darker than 30 cm away under Overcast and Studio (the old even ambient left none there); colour bleed, wall beside a red cube saturation 0.10 against 0.015 far along the wall at export's 3 bounces (canvas preview at 1 bounce reads about 0.08); grain over a flat wall halved by the edge-aware smoothing at 4 samples for the same graphics-chip time (renderer's own a-trous, chosen over MPS SVGF because it already runs on every frame and the bar is met); steel balls under Studio hold a bright box in more than twice as many pixels; an EXR written by ImageIO lights the scene at full range and a missing file draws as before."
+    },
+    {
+      "t": "2026-12-10T07:16:26.347Z",
+      "note": "Pictures looked at: the walk's six captures (steel puck plain, Studio, Sunset, turned 90, Overcast by an agent, Off: each visibly different on the steel and the set), the 5x4 before/after material-ball sheet (steel mirrors soft boxes and sky, ceramic and wood lit all round, soft contact shadows; Room with a window nearly matches before because the key soft box dominates) and the orbit sheet (12 frames, reflections move with the camera). Reels on the Reels page."
+    },
+    {
+      "t": "2026-12-10T07:16:26.428Z",
+      "note": "Left rough (logged, not filed): the a-trous smoothing has no colour edge-stop, so contact shadows and bleed soften over ~30 px at preview; Room with a window is dim beside the key; the bake of a built-in dome takes ~0.7 s in a debug build (cached, one per tracer, ~12 MB on the chip). Filed: an-environment-picture-travels-with-the-document (p2). natural-materials-glass-metal-plastic-wood-velve can now re-run Scripts/material-judge.mjs with an environment on the material balls (LitStudio.materialBalls + scene.environment)."
+    },
+    {
+      "t": "2026-12-10T07:16:42.595Z",
+      "note": "Light all round a real light's set: Environment in the Light section (Studio, Overcast sky, Sunset, Room with a window, Your Own Picture… HDR/EXR) with Strength and Turn; set_light environment/environmentStrength/environmentTurn; skill taught. Path tracer samples an importance-sampled dome with MIS, 3 bounces at export. Measured in LightEnvironmentRenderTests (contact shadow, colour bleed 0.10 vs 0.015, grain halved at equal cost, steel reflections, EXR); walk light-environment-walk at Next defaults; audit 2026-12-09-ambient-light-environment.json with before/after sheet and four orbit reels. Commit 9e657b530."
     }
-  ]
+  ],
+  "started": "2026-12-10T06:03:55.231Z",
+  "walks": [
+    "light-environment-walk"
+  ],
+  "completed": "2026-12-10T07:16:42.596Z"
 }

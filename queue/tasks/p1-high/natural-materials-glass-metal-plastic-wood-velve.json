@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T04:26:59.195Z",
+  "updated": "2026-12-10T07:16:26.512Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -153,6 +153,10 @@
     {
       "t": "2026-12-10T04:26:59.194Z",
       "note": "Found .git/rebase-merge left by claim 2's pull at 19:57 (only an autostash, the queue files already in the tree) blocking every pull; kept it as stash@{0} ('stale autostash left in .git/rebase-merge ...') and cleared the directory. Pushed 3527bc1a1 and the progress log."
+    },
+    {
+      "t": "2026-12-10T07:16:26.511Z",
+      "note": "ambient-light-that-feels-natural-a-studio-or-sky landed (2026-12-09): LitScene.environment puts a studio, overcast, sunset or window room (or an HDR/EXR) round the material balls; set scene.environment = LitEnvironment(.studio) before re-running the blind judge."
     }
   ],
   "started": "2026-12-10T03:58:33.346Z",
