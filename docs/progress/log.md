@@ -24440,3 +24440,10 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - What is laid on a piece goes down with it as it settles (`LitStage.rest` keeps how far each went): a ball lower on the set put the floor under the linen's foot, the linen settled onto it and left the cup in the air. Found in the audit's tabletop and velvet scenes; `aCupGoesDownWithTheLinenItWasLaidOn`.
 - Fresh agent (`Scripts/product-shot-eval.sh`, skill only, probe): an app's screenshot on a glass riser before velvet curtains in 12 minutes and 116 turns; it lost time to a locked Background and canvas_size padding with white, both now in the recipe.
 - Rough, logged: dark slivers at the set's edges through a long tipped lens, a hard seam in a spot's pool at the wall's top, speckle on brushed metal and varnished wood at canvas samples, a dim glass riser under a screenshot card, Floor Material's menu truncates Varnished Wood.
+
+## 2026-12-10 — Natural materials, fourth pass: soft outlines, studio-room judge
+
+- Every solid's outline in a finished real-light picture came out in stair steps: the bounced-light smoothing was guided by one sample's surface per pixel. The guide is now every sample's first surface averaged (LightTransportShaders `atrous`, trace kernel's `normalSum`/`depthSum`). Bar: NaturalMaterialRenderTests.outlinesKeepTheirSoftnessUnderTheSmoothing (2.03x to 0.91x). Speed unchanged.
+- Materials dump: `PHOTONZ_LIGHT_ENV=studio`, `PHOTONZ_LIGHT_Q=still`.
+- Blind judge in the studio room: still 96 of 96; the reasons are the subject (plain balls vs photographed objects). Task blocked on a card asking which bar closes it.
+- Next: whatever the card says; the gold cube's floor edge still shows a faint speckled line.

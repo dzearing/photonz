@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "in_progress",
+  "status": "blocked",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T13:33:39.485Z",
+  "updated": "2026-12-10T14:18:34.080Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -173,6 +173,34 @@
     {
       "t": "2026-12-10T13:33:39.480Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T14:18:30.390Z",
+      "note": "Fourth claim, adversarial read: both deps landed (studio room, solids), so re-judged the balls inside LitEnvironment(.studio) at still quality. First run (pre-fix) 48 of 48 right; the judge also named jagged edges and render noise. Zoomed: every solid's outline was stair-stepped and the gold cube's bottom edge speckled."
+    },
+    {
+      "t": "2026-12-10T14:18:30.477Z",
+      "note": "Found why: the a-trous smoothing of bounced light was guided by sample 0's normal and depth only, so an edge pixel took its neighbours' light wholesale. Fixed (3456d0b6b): the guide is every sample's first surface averaged (facing rgb, depth alpha), accumulated across passes; a-trous reads it. Measured bar NaturalMaterialRenderTests.outlinesKeepTheirSoftnessUnderTheSmoothing: edge stray 2.03x unsmoothed before, 0.91x after (bar 1.1x). Perf unchanged (balls 1080p wood 36.4, glass 51.0, velvet 32.4 ms of 103). Full Scripts/test.sh green; natural-materials-walk and model-material-walk ran at Next defaults (model walk deferred once for the person, then ran with 4 real pictures)."
+    },
+    {
+      "t": "2026-12-10T14:18:30.565Z",
+      "note": "Blind judge after the fix, studio room, still quality: 96 of 96 right, 0 of 16 at the bar, mean sure 0.90 (queue/audits/2026-12-10-natural-materials-judge-claim4.md). Jagged edges named 2 times in the first eight before the fix, 0 on the same eight after. Reasons now almost all the subject (plain balls vs carabiners, kettle, boots) and the photograph's room and wear. Tried to calibrate against Commons photographs of plain material balls and blocks: none exist there (museum exhibit, SEM picture, frozen bubble)."
+    },
+    {
+      "t": "2026-12-10T14:18:30.651Z",
+      "note": "Pictures looked at: the studio sheet of all sixteen (reads as a clean material library; metals and glazes mirror a room now), the outline before/after crops (ball outline smooth after; gold cube bottom edge still a faint speckled line), the steel ball zoom against the slow reference, the card picture."
+    },
+    {
+      "t": "2026-12-10T14:18:30.737Z",
+      "note": "Left rough, below the bar: a faint dark speckled line where the gold cube meets the floor; one velvet trial still named an aliased contact edge. Wood rings forming a bullseye on the balls is correct for a ball turned from a board, left as is."
+    },
+    {
+      "t": "2026-12-10T14:18:30.824Z",
+      "note": "Acceptance item 4 cannot be met by material work against photographs of real objects; opened a card asking which bar closes the task (recommended: close on what is built, keep the judge as a p2 check)."
+    },
+    {
+      "t": "2026-12-10T14:18:34.075Z",
+      "note": "Soft outlines in finished real-light pictures landed (3456d0b6b, measured bar 2.03x to 0.91x, perf unchanged); the blind judge still picks the photograph 96 of 96 in the studio room, now on the subject (plain balls vs photographed objects). Card asks which bar closes the task."
     }
   ],
   "started": "2026-12-10T13:33:39.479Z",

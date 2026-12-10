@@ -1,0 +1,50 @@
+{
+  "id": "natural-materials-glass-metal-plastic-wood-velve-the-blind-judge-still-spots-ever",
+  "taskId": "natural-materials-glass-metal-plastic-wood-velve",
+  "question": "The blind judge still spots every material render (96 of 96), but it judges our plain balls against photographs of real objects. Which bar should close this task?",
+  "context": "Four passes built sixteen layered materials, wear, finished-still quality, a studio room and soft outlines. The judge's reasons are now almost all about the subject and the photograph's own room.",
+  "options": [
+    {
+      "id": "a",
+      "label": "Close it: materials done, judge kept as a check",
+      "summary": "The task closes on the sixteen materials, their swatches, wear, the studio room and the speed bar. The judge stays as one lower-priority check, re-run when reel sets hold real-looking objects.",
+      "pros": [
+        "The materials you can see on the studio sheet ship as done",
+        "Runner time goes back to reels instead of a fifth pass on the same answer"
+      ],
+      "cons": [
+        "The 70 percent bar is not reached"
+      ],
+      "mitigation": "The judge command and its table stay, so any later pass can show the number moving."
+    },
+    {
+      "id": "b",
+      "label": "Judge against matching photographs",
+      "summary": "Keep the 70 percent bar, but against real photographs of plain balls and blocks in each material, so the judge compares material with material. The task stays open until those photographs are found and the bar is met.",
+      "pros": [
+        "Measures the material, not the subject",
+        "Keeps a hard number"
+      ],
+      "cons": [
+        "The free photo archive has no such photographs; they need buying or taking"
+      ],
+      "mitigation": "Licensed photographs stay on this Mac only, never in the public repo."
+    },
+    {
+      "id": "c",
+      "label": "Keep the bar as written",
+      "summary": "The task stays open, judged against the same photographs of real objects (carabiners, a kettle, boots), until a rendered scene passes for one of them.",
+      "pros": [
+        "No change to what you asked for"
+      ],
+      "cons": [
+        "Plain balls will not pass for carabiners however good the metal is; the task may never close"
+      ],
+      "mitigation": "It waits on reel set work rather than being claimed again for the same answer."
+    }
+  ],
+  "recommended": "a",
+  "status": "pending",
+  "created": "2026-12-10T14:17:47.850Z",
+  "shot": "2026-12-10-natural-materials-judge-card.png"
+}
