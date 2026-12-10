@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 7,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:38.013Z",
-  "updated": "2026-12-10T00:24:38.186Z",
+  "updated": "2026-12-10T10:08:03.838Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview. Check what the existing camera moves (drift, push in, whip, orbit) and depth of field task 259e9213a did, and build on them rather than beside them. User, same day, mid-request: \"as well as focal blur effects that can help assentuate something\".",
@@ -32,6 +32,51 @@
     {
       "t": "2026-12-10T00:24:38.185Z",
       "note": "seq 4100 -> 7"
+    },
+    {
+      "t": "2026-12-10T07:22:01.388Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T07:34:18.702Z",
+      "note": "Claim 1: core lens model (CameraLens.swift): focal length is a view of the camera's angle of view on a 24 mm tall sensor, keyed in mm; aperture f/1.2-22 and focus distance in metres on the camera's lens, keyable; unlit depth of field derived from the thin lens near focus. CameraLensTests 10/10."
+    },
+    {
+      "t": "2026-12-10T08:46:09.510Z",
+      "note": "Adversarial review before building: a Premiere/AE person expects Focal Length, F-Stop/Aperture, Focus Distance and Iris shape on the camera (AE's camera options) and a right-click to focus on a layer; Photonz had Perspective (degrees) and a Blur level per 100 points, neither of which a photographer can reason with. The lit stage is a 3 m wall, so at a framing of the whole canvas no real f-stop softens 0.5 m by 8 px (35 mm f/1.2 at 4.4 m gives 1.3 px): Focus on This keeps the glass real and opens to f/1.2 at most, and the skill says to push in or go longer. Chose real optics over a cheat because the task says 'behave like glass'."
+    },
+    {
+      "t": "2026-12-10T08:46:09.605Z",
+      "note": "Chose focal length as a view of the existing angle of view (canvas stays framed, Motion's model) over a separate zoom-in lens because then one number drives both renderers and a dolly zoom is linear keys in mm and push; Zoom (%) stays the crop. Chose Focus on This at 10 px at 0.5 m (not 8) because 8 px left the neighbour 2.8x less crisp, under the 3x bar; 10 gives 3.51x. Chose tilt up to 80 degrees of the focus plane because a real tilt-shift tips the plane far more than the lens (Scheimpflug); 30 degrees did almost nothing at a product framing."
+    },
+    {
+      "t": "2026-12-10T08:46:09.700Z",
+      "note": "Measured: traced blur circle of a point 3 m behind focus vs the thin lens: 35 mm f/1.2 9.20 vs 9.35 px, 85 mm f/2.8 23.96 vs 24.25, 135 mm f/5.6 31.11 vs 31.41 (all within 2%, CameraLensRenderTests). Six blades draw a hexagon (32x35), cat's eye squeezes an edge circle to 19x31 from 36x36. Focus on This, five cards 0.5 m apart, 135 mm at 4 m: chosen card crispness 0.243 vs best other 0.069 = 3.51x (before, a pinhole: all 0.237-0.244). Tilt 60: middle dot 1.6 px, top/bottom 15.7 px."
+    },
+    {
+      "t": "2026-12-10T09:59:41.736Z",
+      "note": "owns these walks: real-lens-walk"
+    },
+    {
+      "t": "2026-12-10T10:00:52.658Z",
+      "note": "Walk real-lens-walk on the probe at Next defaults: right click the middle card, Focus on This, and it stays sharp while the rest fall soft, the Camera section reading Focus distance 3 m, Aperture 4.1; an agent's focusOn on the Front card moves focus to 2.5 m. Camera move and camera settings walks pass with the new rows (their wording updated)."
+    },
+    {
+      "t": "2026-12-10T10:00:52.795Z",
+      "note": "Films: 5 s focus pull (135 mm f/4.1, far card to near) and 5 s dolly zoom (40 to 100 mm, subject 180 points wide throughout, far cards 1.43x) at export quality, queue/audits/2026-12-10-real-lens-*.mp4 and the Reels page. The first dolly layout put the near cards beside the lens where they crossed in front of the subject; the subject is now the nearest card."
+    },
+    {
+      "t": "2026-12-10T10:00:52.931Z",
+      "note": "Rough, logged: the 3 m wall limits blur at a whole-canvas framing (physics, the skill says push in or go long); canvas playback grain at 4 to 12 samples; lit pieces stand 0.21 m off the wall (Focus on This goes through the piece so both agree); a 1080p lit frame about 2 s in debug. Filed: a-lit-scene-reads-the-focal-length-it-is-drawn-w, lens-shape-options-a-person-can-reach-iris-blade."
+    },
+    {
+      "t": "2026-12-10T10:08:03.836Z",
+      "note": "Commit d6c623e6a. Focal length in mm, f-stop and focus distance in metres on the Camera section, keyable; traced thin lens depth of field within 2% at 35/85/135 mm; blades, cat's eye, distortion, vignette and tilt-shift (60 deg: 1.6 vs 15.7 px) through the tracer; Focus on This (right click, Layer menu, agent) 3.51x crisper than any other piece; Pull Focus to This, Follow with Focus, Dolly Zoom. 5 s focus pull and dolly zoom films in queue/audits. Limit: at a whole-canvas framing of the 3 m set even f/1.2 cannot blur 0.5 m by 8 px, so Focus on This opens to f/1.2 and the skill says push in or go long. Follow-ups: a-lit-scene-reads-the-focal-length-it-is-drawn-w, lens-shape-options-a-person-can-reach-iris-blade."
     }
-  ]
+  ],
+  "started": "2026-12-10T07:22:01.387Z",
+  "walks": [
+    "real-lens-walk"
+  ],
+  "completed": "2026-12-10T10:08:03.837Z"
 }

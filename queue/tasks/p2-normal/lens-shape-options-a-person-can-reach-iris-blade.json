@@ -1,0 +1,28 @@
+{
+  "id": "lens-shape-options-a-person-can-reach-iris-blade",
+  "title": "Lens shape options a person can reach: iris blades, cat's eye, distortion, vignette and tilt-shift",
+  "goal": "The lens's character (how many iris blades, cat's eye toward the edge, barrel or pincushion distortion, a vignette, a tilted plane of focus for the miniature look) can be set from the Camera section, not only by an agent, and shows on scenes without real light as well as under it.",
+  "epic": "",
+  "priority": "p2-normal",
+  "seq": 4130,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T09:59:08.046Z",
+  "updated": "2026-12-10T09:59:08.049Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From a-real-camera-lens-focal-length-in-millimetres-a (2026-12-10). CameraLens (Sources/PhotonzCore/CameraLens.swift) carries blades, catsEye, distortion, vignette, tilt and tiltDirection; the real-light tracer draws all of them (lensRay in LightTransportShaders.swift, measured in CameraLensRenderTests: a 6 blade hexagon 32x35 px, a cat's eye 19x31 from 36x36, tilt 60 middle 1.6 px vs ends 15.7 px). But only set_camera reaches them; the Camera section shows focal length, focus distance and aperture only. And the canvas without real light draws the lens as a linear gaussian (SceneCamera.depthOfField, CameraFocus), so blades, cat's eye, distortion, vignette and tilt do nothing there. Reproduce: a new document without Light, set_camera {focalLength:85, aperture:2, blades:6, tilt:60}: the picture is the same as without blades and tilt.",
+  "acceptance": [
+    "The Camera section has rows for iris blades, cat's eye, distortion, vignette and tilt that change the picture, under the existing lens rows and the same pattern",
+    "Tilt-shift softens the top and bottom of a scene without real light too, measured as in CameraLensRenderTests",
+    "Distortion and vignette show on a scene without real light",
+    "A walk sets each from the inspector and photographs it"
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T09:59:08.048Z",
+      "note": "created (manual)"
+    }
+  ]
+}

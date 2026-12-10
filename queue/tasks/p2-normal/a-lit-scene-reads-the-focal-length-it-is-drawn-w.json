@@ -1,0 +1,27 @@
+{
+  "id": "a-lit-scene-reads-the-focal-length-it-is-drawn-w",
+  "title": "A lit scene reads the focal length it is drawn with",
+  "goal": "On a scene under real light, the Camera section's Focal length says the lens the picture is actually drawn through, and typing a focal length changes the framing by exactly that much, never a jump.",
+  "epic": "",
+  "priority": "p2-normal",
+  "seq": 4120,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T09:59:00.174Z",
+  "updated": "2026-12-10T09:59:00.177Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From a-real-camera-lens-focal-length-in-millimetres-a (2026-12-10). A camera with no lens yet (CameraLens nil) reads its focal length from SceneCamera.perspective, 45 degrees by default, so the inspector says 29 mm; but LitStage.angleOfView(for:) draws a lit scene without a lens at the fixed LitStage.fieldOfView of 34 degrees (about 39 mm), and the canvas without real light draws at the 45. Typing 29 mm into a lit scene therefore widens it from 34 to 45 degrees at once. Reproduce: a new document, Light on, read Focal length (29 mm), then set focalLength 29 through set_camera and compare the two renders: the framing changes though the number did not. Fix candidates: give a lens-less lit camera its 34 degree reading, or make the lit stage honour perspective for every camera (moves every lit walk and test picture, so needs a sweep).",
+  "acceptance": [
+    "A lit scene with no lens set reads the focal length it is drawn at",
+    "Typing the focal length the Camera section already shows changes nothing in the picture, lit or not",
+    "Existing lit documents keep their framing when opened"
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T09:59:00.176Z",
+      "note": "created (manual)"
+    }
+  ]
+}
