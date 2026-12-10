@@ -708,7 +708,8 @@ def lra_of(steps: np.ndarray) -> float:
 
 
 def compressor_for(x: np.ndarray, lufs: float, ceiling: float = FOUR_CEILING,
-                   steady_lra: float | None = None, plan: list[dict] | None = None) -> dict:
+                   steady_lra: float | None = None, plan: list[dict] | None = None,
+                   range_floor: float | None = None) -> dict:
     """The one compressor's settings, worked out from the measured gap and
     solved on the compressor's own gain curve (attack and release included),
     so they are exact, not a rule of thumb, and nothing is listened to or
@@ -726,7 +727,12 @@ def compressor_for(x: np.ndarray, lufs: float, ceiling: float = FOUR_CEILING,
     A take asked to stay even (`steady_lra`, the references' range at its
     length): a slow leveller instead (0.3 s attack, 1.5 s release, reading
     every 100 ms, threshold at its median level), at the gentlest ratio that
-    brings its 3 s range to theirs, under the same TONE_MOST."""
+    brings its 3 s range to theirs, under the same TONE_MOST.
+
+    Either way it never takes the 3 s loudness range under `range_floor`
+    (LU, RANGE_KEEP of what the take brought to the master): a leveller
+    stops there, and a compressor whose ratio would go under it is held to
+    the most it can take without."""
     steady = steady_lra is not None
     block = STEADY_BLOCK if steady else COMP_BLOCK
     attack, release = (STEADY_ATTACK, STEADY_RELEASE) if steady else (COMP_ATTACK, COMP_RELEASE)
@@ -789,6 +795,8 @@ def compressor_for(x: np.ndarray, lufs: float, ceiling: float = FOUR_CEILING,
         rises (both grow with the ratio)."""
         if moved(ratio) > TONE_MOST:
             return True
+        if range_floor is not None and lra_of(steps_of(gain_of(ratio))) < range_floor:
+            return True
         got = plan_rises(steps_of(gain_of(ratio)), plan) if rises0 else {}
         return any(got[k] < rises0[k] - RISE_KEEP / 2 for k in rises0)
 
@@ -811,6 +819,8 @@ def compressor_for(x: np.ndarray, lufs: float, ceiling: float = FOUR_CEILING,
             return lra_of(st[10:-40]) if len(st) > 80 else lra_of(st)
 
         have = body_lra(1.0)
+        if range_floor is not None:
+            steady_lra = max(steady_lra, range_floor)
         if have <= steady_lra + 0.5:
             return {**flat, "lra": round(have, 1)}
         ratio = tone_cap(solve(lambda r: body_lra(r) > steady_lra + 0.5))
@@ -895,14 +905,15 @@ def target_of(style: str | None) -> dict:
 
 
 def _four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, steady: bool = False,
-          plan: list[dict] | None = None) -> tuple[np.ndarray, dict]:
+          plan: list[dict] | None = None, range_floor: float | None = None) -> tuple[np.ndarray, dict]:
     """EQ, compressor, width, then the caller's limiter: each stage one job,
     each set from the take's measured gap to its genre's references."""
     t = target_of(style)
     # 1. EQ: all the way to the references' balance, within the EQ's limits.
-    mag, gains = eq_curve(x, f, produce.CURVES.get(style, produce.CURVES["general"]), 1.0,
-                          limits=SCAPE_EQ_MOST if produce.STYLES.get(style, {}).get("kind") == "soundscape"
-                          else FOUR_EQ_MOST)
+    limits = SCAPE_EQ_MOST if produce.STYLES.get(style, {}).get("kind") == "soundscape" else FOUR_EQ_MOST
+    if TOP_CUT_MOST is not None:
+        limits = {**limits, **{b: (max(limits[b][0], TOP_CUT_MOST), limits[b][1]) for b in ("presence", "air")}}
+    mag, gains = eq_curve(x, f, produce.CURVES.get(style, produce.CURVES["general"]), 1.0, limits=limits)
     x = _filter(x, mag, nfft)
     eq_bands = band_levels(x)
     # 2. Compressor: what the genre's loudness asks of the peaks beyond the
@@ -910,7 +921,7 @@ def _four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, steady: bool = Fa
     seconds = x.shape[1] / SR
     eq_rises = plan_rises(_steps(x), plan) if plan else {}
     c = compressor_for(x, t["lufs"], steady_lra=float(np.interp(seconds, [30.0, 60.0], [t["lra30"], t["lra60"]]))
-                       if steady else None, plan=plan)
+                       if steady else None, plan=plan, range_floor=range_floor)
     cgain = compress_gain(x, c)
     if cgain is not None:
         x = _apply_block_gain(x, cgain, c["block"])
@@ -945,6 +956,17 @@ FOUR_EQ_MOST = {"sub": (-12.0, 6.0), "bass": (-12.0, 8.0), "lowMid": (-12.0, 8.0
                 "presence": (-18.0, 8.0), "air": (-20.0, 8.0)}
 
 
+# The open top (2026-12-10, on trial): the most the EQ may cut the presence
+# and air bands (dB), or None for FOUR_EQ_MOST's. Before the master the model
+# is brighter than each genre's references on all five genres measured
+# (stage_study.py), and the EQ cuts 8 to 18 dB of top to match them; epic's
+# and ambient's references are dark, and the user heard the result as
+# muffled. With -4 the top the model made is kept, near enough. A blind
+# Listen round decides it (music-sounds-crisp-and-open-our-processing-stops);
+# until then the references' balance stands.
+TOP_CUT_MOST: float | None = None
+
+
 # A soundscape may be cut much deeper: field recordings are high passed and
 # their tops tamed as a matter of course, and the model's wind, forest and
 # night carried rumble and hiss 20 to 30 dB over real ones (2026-12-03). It
@@ -954,6 +976,12 @@ SCAPE_EQ_MOST = {b: (-30.0, hi) for b, (lo, hi) in FOUR_EQ_MOST.items()}
 
 # How much of a hit's rise (or a breakdown's fall) the limiter may take.
 RISE_KEEP = 1.0
+
+# How much of the loudness range a take brings to the master it leaves with
+# (EBU 3 s range, LU): the limiter stops short of the genre's loudness and the
+# compressor eases off rather than take more (2026-12-10, the user: "over
+# compressed"; a minimal piano take went from 7.8 to 5.1 LU, seed 11).
+RANGE_KEEP = 0.7
 
 
 def plan_rises(steps: np.ndarray, plan: list[dict]) -> dict:
@@ -983,7 +1011,8 @@ def plan_rises(steps: np.ndarray, plan: list[dict]) -> dict:
 def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float | None = None,
                 plan: list[dict] | None = None, steady: bool = False,
                 release: float = LIMIT_RELEASE, staged: tuple | None = None,
-                rises_from: dict | None = None, clip: float = 0.0) -> tuple[np.ndarray, dict]:
+                rises_from: dict | None = None, clip: float = 0.0,
+                range_floor: float | None = None, range_from: float | None = None) -> tuple[np.ndarray, dict]:
     """The four stage master of `x` (2, samples) float64: EQ, compressor and
     width (`_four`), then a true peak limiter to the genre's loudness.
 
@@ -1004,10 +1033,20 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
     the limiter before its stems were shaped: shaping takes a little off a
     hit too, and the limiter may take only the rest of RISE_KEEP). `clip`
     (dB) is how far the limiter's clipper takes the loudest peak down
-    before the limiter itself runs (`clip_peaks`); none unless asked."""
+    before the limiter itself runs (`clip_peaks`); none unless asked.
+
+    `range_floor` (LU): the 3 s loudness range the master may not take the
+    take under (RANGE_KEEP of what it came in with, `master`). Where the
+    genre's loudness would, the limiter stops short of it at the loudest
+    level that keeps it, and says how far short (`short`), as it does for a
+    planned hit: the references are the most it is made, never a level it
+    is squeezed to (2026-12-10). `range_from` is a level already known to
+    keep it (the take's own master's, for a rung), where the search starts."""
     n = x.shape[1]
     if staged is None:
-        x, done = _four(x, f, nfft, style, steady and not plan and peak is None, plan)
+        if range_floor is None:
+            range_floor = RANGE_KEEP * lra_of(_steps(x))
+        x, done = _four(x, f, nfft, style, steady and not plan and peak is None, plan, range_floor)
     else:
         x, done = staged[0], dict(staged[1])
     stages = dict(done)
@@ -1025,12 +1064,21 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
     arranged = (rises_from or plan_rises(_steps(pre), plan)) if plan else {}
     at = peak if peak is not None and 1.0 < peak < n / SR - 2.0 and not plan else None
 
+    read: dict = {}
+
+    def limiter_input() -> tuple[np.ndarray, np.ndarray]:
+        """`pre` K-weighted and its 4x oversampled peaks, read once for
+        each `pre` (the build cut below makes a new one)."""
+        if read.get("of") is not pre:
+            read.update({"of": pre, "k": _k(pre), "peaks": _oversampled_block_peaks(pre, 64)})
+        return read["k"], read["peaks"]
+
     def land(level: float) -> np.ndarray:
         # The limiter aims a little under the ceiling; where the measured
         # true peak still lands over it (the gain is joined between blocks),
         # it runs again aiming lower by the excess, so the level lands where
         # it is asked and is never scaled down afterwards.
-        kpre, peaks = _k(pre), _oversampled_block_peaks(pre, 64)
+        kpre, peaks = limiter_input()
         aim = FOUR_CEILING - 0.3
         for _ in range(3):
             o = pre * _loudness_gain(kpre, peaks, n, level, aim, release=release)[None, :]
@@ -1044,7 +1092,7 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
     if arranged:
         # The loudest level up to the genre's that keeps them, read from the
         # limiter's gain alone (the true peak is settled once, after).
-        kpre, peaks = _k(pre), _oversampled_block_peaks(pre, 64)
+        kpre, peaks = limiter_input()
 
         def keeps(lv: float) -> bool:
             got = plan_rises(_steps(kpre * _loudness_gain(kpre, peaks, n, lv, FOUR_CEILING - 0.3,
@@ -1059,6 +1107,37 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
             for _ in range(6 if lo < hi else 0):
                 mid = (lo + hi) / 2
                 lo, hi, level = (mid, hi, mid) if keeps(mid) else (lo, mid, level)
+    def range_level(top: float) -> float:
+        """The loudest level up to `top` at which the limiter leaves the
+        range at `range_floor` or more, read from its gain alone, as the
+        rises are."""
+        if not range_floor:
+            return top
+        kp, pk = limiter_input()
+
+        def ranged(lv: float) -> bool:
+            return lra_of(_steps(kp * _loudness_gain(kp, pk, n, lv, FOUR_CEILING - 0.3,
+                                                     release=release)[None, :], weighted=True)) >= range_floor
+
+        if ranged(top):
+            return top
+        # Where the limiter takes nothing (its own 4x peaks are the true peak).
+        lo = integrated(None, _steps(kp, weighted=True)) + (FOUR_CEILING - 0.3) \
+            - 20 * math.log10(max(float(pk.max()), 1e-9))
+        if range_from is not None and lo < range_from < top:
+            # A rung's clipper only lowers the peaks, so it keeps the range
+            # at least as loud as the take's own master did.
+            lo = range_from
+        hi, got = top, min(lo, top)
+        # Halved to within a quarter LU.
+        while hi - lo > 0.25:
+            mid = (lo + hi) / 2
+            lo, hi, got = (mid, hi, mid) if ranged(mid) else (lo, mid, got)
+        return got
+
+    asked_level = level
+    level = range_level(level)
+    range_bound = level < asked_level - 0.05
     out = land(level)
     cut = 0.0
     for _ in range(3 if at is not None else 0):
@@ -1068,6 +1147,10 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
         more = min(6.0 - cut, DROP_RISE + 0.3 - r)
         pre = pre * np.where(np.arange(n) < int(at * SR), 10 ** (-more / 20), 1.0)[None, :]
         cut += more
+        # The build went down, so the range is wider: the level it keeps is
+        # read again.
+        level = range_level(asked_level)
+        range_bound = level < asked_level - 0.05
         out = land(level)
     tp = true_peak(out)
     if tp > FOUR_CEILING - 0.05:
@@ -1082,7 +1165,9 @@ def master_four(x: np.ndarray, f: np.ndarray, nfft: int, style: str, peak: float
                 # What the compressor (done["compressor"]["eqMoved"]) and
                 # everything after the EQ moved the balance it set (dB).
                 eqMoved=round(max(abs(after[b] - eq_bands[b]) for b in eq_bands if eq_bands[b] > -45.0), 1),
-                punch=round(punch(out), 1), targetPunch=t["micro"], clip=clip, stages=(staged_x, stages))
+                punch=round(punch(out), 1), targetPunch=t["micro"], clip=clip, stages=(staged_x, stages),
+                rangeFloor=round(range_floor, 2) if range_floor else None, lra=round(lra_of(steps), 1),
+                rangeBound=range_bound)
     if at is not None:
         r, gap = rise(out, at, steps)
         done.update(rise=round(r, 1), loudestGap=round(gap, 1))
@@ -1271,14 +1356,16 @@ def _shaped_masters(x: np.ndarray, stems_of, f: np.ndarray, nfft: int, style: st
         caps, release, clip = r
         if not caps:
             return master_four(staged[0], f, nfft, style, peak, plan, steady, release=release,
-                               staged=staged, rises_from=keep, clip=clip)
+                               staged=staged, rises_from=keep, clip=clip, range_floor=base.get("rangeFloor"),
+                               range_from=base["lufs"] if base.get("rangeBound") else None)
         # Shaped before the EQ: measured 2026-12-04, shaping the stems after
         # the compressor (only the limiter run again) cost more punch and
         # left energetic 4.0 LU short, where this way it is 1.6.
         mix = np.zeros_like(x)
         for name, part in asked[0].items():
             mix += shape_peaks(part, caps[name]) if name in caps else part
-        return master_four(mix, f, nfft, style, peak, plan, steady, release=release, rises_from=keep, clip=clip)
+        return master_four(mix, f, nfft, style, peak, plan, steady, release=release, rises_from=keep, clip=clip,
+                           range_floor=base.get("rangeFloor"))
 
     # Two at a time (numpy's FFTs and reductions let go of the interpreter):
     # measured 2026-12-04 on a 60 s take, the four stem rungs took 17.7 s
@@ -1355,6 +1442,8 @@ def master(y: np.ndarray, peak: float | None = None, shaped: bool = False,
     if chain == "four":
         style = produce.style_of(words)
         out, done = master_four(x, f, nfft, style, peak, plan, steady)
+        # Short of it (the range keep included): the rungs shape the peaks
+        # and clip, each of them held to the same keep.
         if done["short"] > SHAPE_SHORT:
             def stems_of() -> dict | None:
                 if parts is None or mono_in:

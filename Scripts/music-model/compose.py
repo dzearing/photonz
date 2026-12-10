@@ -592,14 +592,32 @@ def stretched(y: np.ndarray, seconds: float, beat: float) -> tuple[np.ndarray, f
     rate = (seconds - beat / 4) / ends
     if rate - 1.0 > MOST_STRETCH:
         return y, 1.0
-    want = int(round(seconds * SAMPLE_RATE))
-    at = np.arange(want, dtype=np.float64) / rate
-    have = np.arange(len(y), dtype=np.float64)
-    if y.ndim == 2:
-        out = np.stack([np.interp(at, have, y[:, c], right=0.0) for c in range(y.shape[1])], axis=1)
-    else:
-        out = np.interp(at, have, y, right=0.0)
-    return out.astype(np.float32), float(rate)
+    return slower(y, rate, int(round(seconds * SAMPLE_RATE))), float(rate)
+
+
+def slower(y: np.ndarray, rate: float, want: int) -> np.ndarray:
+    """`y` (samples, or samples by channels) played `rate` times slower,
+    `want` samples long (silence past its end), band limited: resampled in
+    frequency, so nothing under the old top is lost. Straight lines between
+    samples (np.interp, until 2026-12-10) are a low pass, and took 2 to 3.5
+    dB off everything over 8 kHz (stage_study.py). Padded with a second of
+    silence so the end does not wrap into the start."""
+    x = y if y.ndim == 2 else y[:, None]
+    need = min(len(x), int(np.ceil(want / rate)) + 1)
+    pad = SAMPLE_RATE
+    n_in = need + pad
+    n_out = int(round(n_in * rate))
+    seg = np.zeros((n_in, x.shape[1]), dtype=np.float64)
+    seg[:need] = x[:need]
+    X = np.fft.rfft(seg, axis=0)
+    bins = n_out // 2 + 1
+    Y = np.zeros((bins, x.shape[1]), dtype=complex)
+    keep = min(bins, X.shape[0])
+    Y[:keep] = X[:keep]
+    out = np.fft.irfft(Y, n=n_out, axis=0) * (n_out / n_in)
+    out = out[:want] if len(out) >= want else np.pad(out, ((0, want - len(out)), (0, 0)))
+    out = out.astype(np.float32)
+    return out if y.ndim == 2 else out[:, 0]
 
 
 # At most this many takes past the asked number when none so far is one song

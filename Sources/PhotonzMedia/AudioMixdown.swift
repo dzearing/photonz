@@ -178,12 +178,15 @@ public enum AudioMixdown {
                              to destination: URL,
                              peaks: [UUID: Waveform]? = nil) async throws -> AudioHeadroom {
         let mixed = try await composition(for: mix, urls: urls, peaks: peaks)
-        guard let session = AVAssetExportSession(asset: mixed.composition,
-                                                 presetName: AVAssetExportPresetAppleM4A)
-        else { throw MixError.exportFailed }
-        session.audioMix = mixed.audioMix
-        try? FileManager.default.removeItem(at: destination)
-        try await session.export(to: destination, as: .m4a)
+        // AAC at 256 kbps, 48 kHz stereo (`MusicQualitySound`): the export
+        // preset's own rate was 77 to 165 kbps and dulled the top octave.
+        do {
+            try await MusicQualitySound.write(mixed.composition, audioMix: mixed.audioMix, to: destination)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw MixError.exportFailed
+        }
         return mixed.headroom
     }
 

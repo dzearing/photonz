@@ -1,0 +1,28 @@
+{
+  "feature": "Music sounds crisp and open",
+  "epic": "",
+  "summary": "Videos now carry their music at AAC 256 kbps, 48 kHz, so the top octave and the peaks survive the export. The master no longer flattens a quiet, dynamic take to reach its genre's loudness, and the slow-down that lands an ending no longer dulls the top. Two blind Listen rounds ask whether you want more top than the genre's references give.",
+  "setup": "Photonz Dev, release Next, no switch changed. The master and the slow-down reach Photonz Dev with the loop's next refresh of it. Measured with Scripts/music-model/stage_study.py, prompt_study.py and listen_set.py; the tables are in queue/audits/2026-12-10-music-sounds-crisp-and-open.md.",
+  "switched": {},
+  "try": [
+    { "do": "Open the dashboard's Listen page and play the round Crisp and open: five pairs, each one take with more or less of its top end kept." },
+    { "do": "Vote each pair for the one you would put under a video. If the open sides win, the master will keep the model's top instead of matching the darker references." },
+    { "do": "Play the round Crisp and open: dynamics (heroic epic, electronic, ambient) and vote for punch and swell." },
+    { "do": "In Photonz Dev, make music for a 30 s video (Sequence > Make Music, Genre Epic) and export it with File > Export." },
+    { "do": "Play the exported MP4 on good headphones and listen to the hi-hats and cymbals against a reel you exported before today." }
+  ],
+  "evaluate": [
+    "Do the open-top sides sound crisp to you, or fizzy and harsh?",
+    "In the dynamics round, does the newer side keep more swell between quiet and loud without sounding too quiet?",
+    "Does an exported video's music sound less muffled than reels exported before today?",
+    "Is minimal piano still too dark? The model writes almost nothing above 3 kHz for it, whatever the words say."
+  ],
+  "rough": [
+    "No picture: nothing on screen changed. This change is only in how the music sounds.",
+    "The ten before-and-after pairs the task asked for were refused by the Listen page's closeness check. On seven cues the only change is the export's top octave (5 to 13 dB above 16 kHz), which its measures do not read. The three with a measured change in dynamics are up as their own round.",
+    "Epic lands 2.1 LU under its references' loudness, as it did before: the limiter stops there to keep the planned hit's rise. That is short, never louder.",
+    "Stability's tag format for the prompt measured no brighter on any genre (epic 4 dB darker above 8 kHz, ambient 9), so today's wording stays.",
+    "No top end restorer was tried. Before the master, the model is brighter than its genre's references on every genre measured, so a restorer has nothing to restore. The open top on the Listen page is the trial instead. SonicMaster is Apache-2.0 but needs Torch. Apollo is CC BY-SA 4.0 and repairs codec damage the takes do not have.",
+    "Recording exports (screen recordings without a document) still write their sound through the old preset. They carry voice, not music, and their size budgets assume it."
+  ]
+}

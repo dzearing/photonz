@@ -94,8 +94,21 @@ def main():
     bands_out = M.band_levels(x)
     print("done:", done)
     results.append(check("four stages by default", done.get("chain") == "four" and done["style"] == "general", ""))
-    results.append(check("loudness lands on the genre's", abs(lufs - general["lufs"]) <= 0.2,
-                         f"{lufs:.2f} LUFS, wanted {general['lufs']}"))
+    # On the genre's loudness, or short of it only where going further
+    # would take the range under its keep (RANGE_KEEP): this made-up take's
+    # build sits 16 dB under its drop.
+    # Without the keep it lands, and squeezes the range under it.
+    keep_was = M.RANGE_KEEP
+    M.RANGE_KEEP = 0.0
+    loose, ld = M.master(y, peak=40.0)
+    M.RANGE_KEEP = keep_was
+    lra_loose = M.lra_of(M._steps(loose.T.astype(np.float64)))
+    kept_range = (done["rangeBound"] and done["lra"] >= done["rangeFloor"] - 0.1
+                  and abs(ld["lufs"] - general["lufs"]) <= 0.2 and lra_loose < done["rangeFloor"])
+    results.append(check("loudness lands on the genre's, or stops short only to keep the range",
+                         abs(lufs - general["lufs"]) <= 0.2 or (lufs < general["lufs"] and kept_range),
+                         f"{lufs:.2f} LUFS, wanted {general['lufs']}, range {done.get('lra')} (keep {done.get('rangeFloor')}); "
+                         f"without the keep {ld['lufs']} LUFS at {lra_loose:.1f} LU"))
     results.append(check("true peak at or under -1 dBTP", tp <= M.CEILING_DBTP, f"{tp:.2f} dBTP"))
     results.append(check("the drop still rises 3 dB or more", r >= 3.0, f"{r:.1f} dB"))
     results.append(check("a dull track gets air back", bands_out["air"] - bands_in["air"] >= 3.0,
@@ -118,9 +131,12 @@ def main():
     flat = made_up(30.0, 20.0, later_louder=False, seed=7)
     for words, style in (("energetic upbeat", "energetic"), ("dance house", "dance")):
         o, d = M.master(flat, peak=None, words=words)
-        results.append(check(f"{style} lands on its references' loudness",
-                             abs(M.integrated(o.T.astype(np.float64)) - M.target_of(style)["lufs"]) <= 0.2,
-                             f"{d['lufs']} wanted {M.target_of(style)['lufs']}"))
+        got = M.integrated(o.T.astype(np.float64))
+        want = M.target_of(style)["lufs"]
+        kept_range = d["rangeBound"] and d["lra"] >= d["rangeFloor"] - 0.1
+        results.append(check(f"{style} lands on its references' loudness, or short only to keep the range",
+                             abs(got - want) <= 0.2 or (got < want and kept_range),
+                             f"{d['lufs']} wanted {want}, range {d.get('lra')} (keep {d.get('rangeFloor')})"))
     # EQ: all the way to the genre's balance on the bands it plays.
     # A take a few dB off the genre's balance in every band, either way.
     rng = np.random.default_rng(11)
@@ -281,6 +297,26 @@ def main():
     results.append(check("a steady request is levelled (and only it)",
                          spread(held) < spread(plain) and hd["compressor"]["block"] == M.STEADY_BLOCK,
                          f"{spread(plain):.1f} -> {spread(held):.1f} dB, {hd['compressor']}"))
+    # The range keep (2026-12-10, music-sounds-crisp-and-open-our-processing-
+    # stops): a quiet, dynamic take asked for a loud genre keeps at least
+    # RANGE_KEEP of the loudness range it came in with, the limiter stopping
+    # short of the genre's loudness rather than flattening it (a minimal
+    # piano take went from 7.8 to 5.1 LU on seed 11), and it is never made
+    # louder than its genre's references.
+    dyn = made_up(30.0, 30.0, later_louder=False, dull=False, seed=9).astype(np.float64)
+    tt = np.arange(dyn.shape[0]) / SR
+    # Phrases that swell and fall 12 dB every 6 s, with sharp attacks.
+    dyn *= (10 ** ((-12 * (0.5 + 0.5 * np.cos(2 * np.pi * tt / 6.0))) / 20))[:, None]
+    dyn = (dyn / np.abs(dyn).max() * 0.3).astype(np.float32)
+    lra_in = M.lra_of(M._steps(dyn.T.astype(np.float64)))
+    for words, kw in (("minimal solo piano, calm", {"steady": True}), ("epic modern hybrid trailer", {})):
+        got, gd = M.master(dyn, peak=None, words=words, **kw)
+        lra_out = M.lra_of(M._steps(got.T.astype(np.float64)))
+        results.append(check(f"{words.split(',')[0]}: the master keeps {M.RANGE_KEEP:.0%} of the take's loudness range",
+                             lra_out >= M.RANGE_KEEP * lra_in - 0.1,
+                             f"{lra_in:.1f} -> {lra_out:.1f} LU, {gd['lufs']} LUFS against {gd['target']}"))
+        results.append(check(f"{words.split(',')[0]}: and is never louder than its genre's references",
+                             gd["lufs"] <= gd["target"] + 0.2, f"{gd['lufs']} against {gd['target']}"))
     # The masters before it stay reachable, for the Listen page's pairs.
     _, od = M.master(y, peak=40.0, chain=False)
     results.append(check("the master before the chain still lands on -14 LUFS", abs(od["lufs"] - M.TARGET_LUFS) <= 0.2,
