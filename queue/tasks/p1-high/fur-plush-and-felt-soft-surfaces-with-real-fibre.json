@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.335Z",
-  "updated": "2026-12-10T00:24:37.568Z",
+  "updated": "2026-12-10T05:32:32.075Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-09: \"i'd love to see more focal length, reflections, different types of surfaces (glass, metal, plastic, wood, velvet, furry, plush, etc.) rendered and not just cheezy lame laptop model. How do we get to natural material rendering, with shadowing and ambient lighting with natural rendering\". What exists today (read 2026-12-09): the real-light path tracer (Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift) shades surfaces with GGX specular, a clear coat, metalness and transmission, carries one bounce on canvas and two at export, has a uniform ambient term (airColor.w), a per-mote sheen only for dust, and a camera with fov and a bokeh scale. Finishes exposed to people are a handful: MaterialFinish (matte, glossy, frosted, glass, Sources/PhotonzCore/MaterialEffect.swift) and ExtrusionFinish (satin, brushed, glass, graphite, matte, gloss, metal, LayerExtrusion.swift). Principle that binds all of this: no stored or hand-coded subjects (objectives principle, 2026-10-20); materials, lenses, light rigs and primitive shapes are TOOLS and are fine, a stored teapot or a stored room is not. Depends on real-light playback working (a-scene-lit-by-real-light-plays-in-the-editor-pr) so the user can preview.",
@@ -29,6 +29,34 @@
     {
       "t": "2026-12-10T00:24:37.567Z",
       "note": "seq 4100 -> 5"
+    },
+    {
+      "t": "2026-12-10T04:27:25.048Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T05:02:25.243Z",
+      "note": "Adversarial read before building: everything a person extrudes is a triangle mesh in the real-light renderer, so fur on spheres and boxes alone would never reach the editor. Chose a shell of procedural strands over the solid's distance field (strands found where they stand: a point is walked back down its strand, undoing lie, curl and tuft pull, to a jittered root grid), with extruded layers given a shell from their own outline, over real strand geometry (hundreds of thousands of curves per object would not fit the memory or the per-frame build). Model files (arbitrary meshes) have no outline; left for a follow-up."
+    },
+    {
+      "t": "2026-12-10T05:23:40.297Z",
+      "note": "owns these walks: fur-plush-felt-walk"
+    },
+    {
+      "t": "2026-12-10T05:32:31.906Z",
+      "note": "Chose shells grown from a procedural strand field over real strand geometry because it needs no per-strand memory, works on every distance-field solid and keeps playback inside the bar (trio 33.8 ms at 1280x720 moving, budget 98)."
+    },
+    {
+      "t": "2026-12-10T05:32:31.990Z",
+      "note": "Chose Marschner R/TT/TRT lobes plus a small diffuse over Kajiya-Kay alone because the back-lit glow comes from the TT lobe. Rim fur 8.39 vs painted 0.93 (bar 1.5); outline 1.51x smooth at 24 samples (bar 1.3)."
+    },
+    {
+      "t": "2026-12-10T05:32:32.074Z",
+      "note": "Rough, logged not filed: strands take the side colour, not a face picture; felt reads flat with faint streaks on block sides; plush and felt do not break the outline at ball size (pile too short, by design). Fur on model files filed as a-model-file-dressed-in-fur-plush-or-felt-grows."
     }
+  ],
+  "started": "2026-12-10T04:27:25.047Z",
+  "walks": [
+    "fur-plush-felt-walk"
   ]
 }

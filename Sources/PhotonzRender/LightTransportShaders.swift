@@ -95,6 +95,8 @@ struct MoteOut { float4 screen; float4 color; };  // x, y, radius px, depth · r
 struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · rgb
 
 constant float PI = 3.14159265358979;
+/// `float4`s a real material's entry takes (`LightTransport.natureStride`).
+constant int NATURE_STRIDE = 11;
 constant float EPS = 1e-3;
 
 // MARK: Random
@@ -279,6 +281,243 @@ inline float softMeshHit(float3 o, float3 dW, float tMax, bool any, thread uint 
 }
 #endif
 
+// MARK: Fibres
+//
+// Fur, plush and felt (`LitFibre`): a shell `L` deep over a solid's surface
+// holding strands rooted in it. A strand is found where it stands, not
+// stored: the point is taken back down its strand to its root (undoing how
+// far it lies over, curls and is drawn into its tuft at that height), and
+// the root is near one of a grid of jittered roots or it is not. The eye
+// and the light cross the shell in steps and meet a strand as often as the
+// strands there cover the way (`fibreMarch`, `fibreShadow`).
+// Solid fields for a solid with fibres (kinds 0 and 1): uv = length,
+// spacing, root radius, lie · shine = curl, clumping, shell only (the
+// solid's own surface is a mesh drawn through the acceleration structure),
+// steps across the shell.
+
+struct Fibre { float L; float spacing; float radius; float lie; float curl; float clump; float steps; bool shellOnly; };
+
+inline bool furry(constant Solid &s) { return int(s.pos.w) != 2 && s.uv.x > 0; }
+inline Fibre fibreOf(constant Solid &s) {
+    Fibre f;
+    f.L = s.uv.x; f.spacing = max(s.uv.y, 1e-5); f.radius = max(s.uv.z, 1e-6); f.lie = s.uv.w;
+    f.curl = s.shine.x; f.clump = s.shine.y; f.shellOnly = s.shine.z > 0.5; f.steps = max(s.shine.w, 4.0);
+    return f;
+}
+inline uint cellHash(int3 c, uint salt) {
+    return pcg(as_type<uint>(c.x) * 73856093u ^ pcg(as_type<uint>(c.y) * 19349663u ^ pcg(as_type<uint>(c.z) * 83492791u + salt)));
+}
+inline float u01(uint h) { return float(h) * (1.0 / 4294967296.0); }
+inline float3 cellPoint(int3 cell, uint h, float size) {
+    return (float3(cell) + float3(u01(h), u01(pcg(h ^ 0x9e3779b9u)), u01(pcg(h + 0x7f4a7c15u)))) * size;
+}
+inline float3 sideOf(float3 n) {
+    return abs(n.y) < 0.99 ? normalize(cross(n, float3(0,1,0))) : normalize(cross(n, float3(1,0,0)));
+}
+
+/// The strands at one point: how much of the way they cover (`cover`), the
+/// strand's direction (`t`), a number of its own (`id`, for its colour) and
+/// how far up it the point is (`h`, 0 at the root, 1 at the longest tip).
+struct FibreAt { float cover; float3 t; float id; float h; float rad; };
+
+/// The strands at `p`, in the solid's own frame, `d` metres off its surface
+/// whose outward normal there is `n`; `footprint` is how wide a pixel is
+/// there, so strands finer than it are drawn as the haze they average to.
+inline FibreAt fibreAt(float3 p, float d, float3 n, Fibre f, float footprint) {
+    FibreAt r; r.cover = 0; r.t = n; r.id = 0; r.rad = f.radius;
+    float h = clamp(d / f.L, 0.0, 1.0);
+    r.h = h;
+    // Combed down the solid's own -y, along its surface.
+    float3 down = float3(0, -1, 0);
+    float3 c = down - n * dot(down, n);
+    float cl = length(c);
+    c = cl > 0.08 ? c / cl : sideOf(n);
+    float3 b = cross(n, c);
+    float3 q = p - n * d;
+    float S = f.spacing;
+    // The tuft the point is in: strands' tips gather to its middle.
+    float SC = max(S * 4.0, f.L * 0.35);
+    float3 cc = q; float cid = 0; float best = 1e20;
+    {
+        int3 base = int3(floor(q / SC - 0.5));
+        for (int k = 0; k < 8; k++) {
+            int3 cell = base + int3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+            uint hh = cellHash(cell, 11u);
+            float3 fp = cellPoint(cell, hh, SC);
+            float3 dv = fp - q;
+            float dn = dot(dv, n);
+            dv -= n * dn;
+            float dd = dot(dv, dv) + dn * dn * 0.25;
+            if (dd < best) { best = dd; cc = q + dv; cid = u01(pcg(hh + 5u)); }
+        }
+    }
+    // How a strand stands at height h: lying over (each tuft a little its
+    // own way, some lifted off the rest), curling round, drawn into its tuft.
+    float lift = fract(cid * 13.7);
+    float swing = (fract(cid * 31.3) - 0.5) * (0.9 + 1.6 * f.curl);
+    c = normalize(c * cos(swing) + b * sin(swing));
+    b = cross(n, c);
+    float lieTo = f.lie * f.L * 1.1 * mix(0.1, 1.3, lift);
+    float curlR = f.curl * min(f.L * 0.3, SC * 0.6);
+    float turns = 1.0 + 2.5 * f.curl;
+    float ang = cid * 6.2831853 + h * turns * 6.2831853;
+    float3 swirl = c * cos(ang) + b * sin(ang);
+    float3 off = c * (lieTo * h * h) + swirl * (curlR * h);
+    float k = f.clump * 0.85 * pow(h, 0.8);
+    float3 x = q - off;
+    float3 root = (x - cc * k) / max(1.0 - k, 0.05);
+    // Its direction: the change in where it stands per unit of height.
+    float dk = f.clump * 0.85 * 0.8 * pow(max(h, 0.02), -0.2);
+    float3 dOff = c * (lieTo * 2.0 * h) + swirl * curlR + (-c * sin(ang) + b * cos(ang)) * (curlR * h * turns * 6.2831853);
+    r.t = normalize(n * f.L + dOff + (cc - root) * dk);
+    // The root nearest where this strand would grow from.
+    float best2 = 1e20; uint fid = 0;
+    {
+        int3 base = int3(floor(root / S - 0.5));
+        for (int k2 = 0; k2 < 8; k2++) {
+            int3 cell = base + int3(k2 & 1, (k2 >> 1) & 1, (k2 >> 2) & 1);
+            uint hh = cellHash(cell, 29u);
+            float3 fp = cellPoint(cell, hh, S);
+            float3 dv = fp - root;
+            float dn = dot(dv, n);
+            if (abs(dn) > S) continue;
+            dv -= n * dn;
+            float dd = dot(dv, dv);
+            if (dd < best2) { best2 = dd; fid = hh; }
+        }
+    }
+    if (best2 > 1e19) return r;
+    // Most strands are a dense undercoat about half to two thirds the
+    // length; one in six is a guard hair reaching the full length, standing
+    // out past the rest, which is what breaks a furry outline.
+    float ul = u01(pcg(fid + 7u));
+    bool guard = ul > 0.84;
+    float own = guard ? mix(0.85, 1.0, (ul - 0.84) / 0.16) : mix(0.4, 0.68, ul / 0.84);
+    if (h > own) return r;
+    float rad = f.radius * (guard ? 1.0 - 0.6 * h / own : 1.0 - 0.75 * h / own);
+    float dist = sqrt(best2) * max(1.0 - k, 0.05);
+    float soft = max(footprint * 0.5, rad * 0.3);
+    r.cover = smoothstep(rad + soft, max(rad - soft, 0.0), dist);
+    r.id = u01(pcg(fid + 3u));
+    r.rad = rad;
+    return r;
+}
+
+/// Which way a solid's surface faces at `p` near it: its distance's slope,
+/// four samples `e` apart.
+inline float3 shellNormal(constant Solid &s, float3 p, Fields fields, float e) {
+    const float2 k = float2(1, -1);
+    float3 g = k.xyy * solidDistance(s, p + k.xyy * e, fields) + k.yyx * solidDistance(s, p + k.yyx * e, fields)
+             + k.yxy * solidDistance(s, p + k.yxy * e, fields) + k.xxx * solidDistance(s, p + k.xxx * e, fields);
+    float l = length(g);
+    return l > 1e-12 ? g / l : float3(0, 0, 1);
+}
+inline float shellEps(Fibre f) { return max(f.L * 0.05, 2e-5); }
+
+/// Where a ray in a solid's own frame first meets one of its strands
+/// between `t0` and `t1` (`fibre` set), or its own surface (`fibre`
+/// clear), or -1. A strand stops the ray as often as the strands it
+/// crosses cover its way (`xi` picks how far it gets), so a pixel's samples
+/// see strands as often as they are there and the gaps between them.
+inline float fibreMarch(constant Solid &s, float3 o, float3 d, float t0, float t1, Fields fields,
+                        float xi, float jit, thread bool &fibre) {
+    Fibre f = fibreOf(s);
+    fibre = false;
+    float t = max(t0, 0.0);
+    float tau = -log(max(xi, 1e-7));
+    float acc = 0;
+    float dt = max(f.L / f.steps, f.radius * 0.5);
+    int budget = int(f.steps * 3.0);
+    bool entered = false;
+    for (int i = 0; i < 256 && budget > 0; i++) {
+        float3 p = o + d * t;
+        float dist = solidDistance(s, p, fields);
+        if (dist > f.L) {
+            // Outside the shell: straight on toward it.
+            t += max((dist - f.L) * 0.95, dt * 0.25);
+            entered = false;
+            if (t > t1) return -1;
+            continue;
+        }
+        if (dist < 0) {
+            if (f.shellOnly) return -1;
+            return marchSolid(s, o, d, max(t - dt * 1.5, 0.0), t1, fields, 32);
+        }
+        if (!entered) {
+            entered = true;
+            // A ray grazing the shell crosses far more of it than one going
+            // straight in: its steps lengthen to match, so it reaches the
+            // strands standing out past the edge instead of giving up.
+            float3 n0 = shellNormal(s, p, fields, shellEps(f));
+            float across = f.L / max(abs(dot(d, n0)), 0.05);
+            dt = max(max(f.L / f.steps, f.radius * 0.5), across / (f.steps * 2.5));
+            t += dt * jit;
+            if (t > t1) return -1;
+            continue;
+        }
+        budget--;
+        float3 n = shellNormal(s, p, fields, shellEps(f));
+        FibreAt fa = fibreAt(p, dist, n, f, 0.0);
+        float sigma = fa.cover / max(fa.rad, 1e-6);
+        if (acc + sigma * dt >= tau) {
+            fibre = true;
+            return t + (tau - acc) / max(sigma, 1e-6);
+        }
+        acc += sigma * dt;
+        t += dt;
+        if (t > t1) return -1;
+    }
+    if (f.shellOnly) return -1;
+    return marchSolid(s, o, d, t, t1, fields, 48);
+}
+
+/// How deep in strands a ray in a solid's own frame goes between `t0` and
+/// `t1` (`passes` turns it into the light that gets through).
+inline float fibreShadow(constant Solid &s, float3 o, float3 d, float t0, float t1, Fields fields, float jit) {
+    Fibre f = fibreOf(s);
+    float dt = max(f.L / max(f.steps * 0.25, 3.0), f.radius * 1.5);
+    float t = max(t0, 0.0);
+    float od = 0;
+    bool entered = false;
+    int budget = int(f.steps * 0.6);
+    for (int i = 0; i < 160 && budget > 0; i++) {
+        float3 p = o + d * t;
+        float dist = solidDistance(s, p, fields);
+        if (dist > f.L) {
+            t += max((dist - f.L) * 0.95, dt * 0.25);
+            entered = false;
+            if (t > t1) break;
+            continue;
+        }
+        if (!entered) {
+            entered = true;
+            float3 n0 = shellNormal(s, p, fields, shellEps(f));
+            float across = f.L / max(abs(dot(d, n0)), 0.05);
+            dt = max(max(f.L / max(f.steps * 0.25, 3.0), f.radius * 1.5), across / (f.steps * 0.5));
+            t += dt * jit;
+            if (t > t1) break;
+            continue;
+        }
+        budget--;
+        if (dist >= 0) {
+            float3 n = shellNormal(s, p, fields, shellEps(f));
+            FibreAt fa = fibreAt(p, dist, n, f, 0.0);
+            od += fa.cover / max(fa.rad, 1e-6) * dt;
+            if (od > 12) return od;
+        }
+        t += dt;
+        if (t > t1) break;
+    }
+    return od;
+}
+
+/// A number from a ray, for the choices made along it where no sequence of
+/// samples reaches (`intersectScene`, `passes`).
+inline float rayNumber(float3 o, float3 d, uint salt) {
+    return u01(pcg(as_type<uint>(o.x) ^ pcg(as_type<uint>(o.y) * 3u ^ pcg(as_type<uint>(o.z) ^ pcg(as_type<uint>(d.x)
+               ^ pcg(as_type<uint>(d.y) * 7u ^ pcg(as_type<uint>(d.z) + salt)))))));
+}
+
 inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
                           Fields fields MESH_PARAMS) {
     Hit h; h.t = tMax; h.id = -1; h.prim = 0; h.bary = float2(0);
@@ -304,6 +543,15 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
         constant Solid &s = solids[i];
         float3 oL = toLocal(s, o), dL = dirToLocal(s, d);
         float t0, t1;
+        if (furry(s)) {
+            // A solid with fibres: its strands, or its own surface under them.
+            if (!slab(oL, dL, s.half_.xyz + s.uv.x + 1e-4, t0, t1)) continue;
+            if (t0 >= h.t) continue;
+            bool fib;
+            float t = fibreMarch(s, oL, dL, t0, min(t1, h.t), fields, rayNumber(o, d, i), rayNumber(d, o, i + 77u), fib);
+            if (t > EPS && t < h.t) { h.t = t; h.id = int(i); h.prim = fib ? 1u : 0u; h.bary = float2(0); }
+            continue;
+        }
         if (!slab(oL, dL, s.half_.xyz + 1e-4, t0, t1)) continue;
         if (t0 >= h.t) continue;
         float t;
@@ -353,6 +601,22 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
         constant Solid &s = solids[i];
         float3 oL = toLocal(s, o), dL = dirToLocal(s, d);
         float t0, t1;
+        if (furry(s)) {
+            // A furry thing's own body stops light; its strands thin it.
+            float f0, f1;
+            if (!slab(oL, dL, s.half_.xyz + s.uv.x, f0, f1)) continue;
+            if (f0 > tMax || f1 < EPS) continue;
+            if (s.shine.z < 0.5 && slab(oL, dL, s.half_.xyz, t0, t1) && !(t0 > tMax || t1 < EPS)) {
+                if (marchSolid(s, oL, dL, t0, min(t1, tMax), fields, 40) >= 0) return float3(0);
+            }
+            // A strand is translucent: much of the light it meets goes on
+            // through it, taking its colour (why fur lit from behind glows
+            // and its shadow is soft and warm).
+            float od = fibreShadow(s, oL, dL, max(f0, 0.0), min(f1, tMax), fields, rayNumber(o, d, i + 131u));
+            vis *= exp(-od * (1 - 0.6 * sqrt(clamp(s.color.rgb, 0.0, 1.0))));
+            if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
+            continue;
+        }
         if (!slab(oL, dL, s.half_.xyz, t0, t1)) continue;
         if (t0 > tMax || t1 < EPS) continue;
         if (int(s.pos.w) == 2) {
@@ -581,6 +845,56 @@ inline float3 shade(float3 n, float3 v, float3 l, Surface m) {
         f = f * (1 - m.coat * Fc) + m.coat * coat;
     }
     return f;
+}
+
+
+// MARK: A strand under the light
+
+inline float gaussian(float b, float x) { return exp(-x * x / (2 * b * b)) / (2.5066283 * b); }
+
+/// What a strand going along `T` sends toward `v` of light arriving from
+/// `l`, times the cosine it arrives at: Marschner's three lobes (light off
+/// its skin, a white highlight tilted toward the root; light through it,
+/// which a strand lit from behind sends on toward the eye and is why fur
+/// glows at a back-lit edge; and light through it and back from its far
+/// side, a second highlight in its own colour), with a share scattered
+/// inside it every way (Kajiya and Kay's diffuse), as fur's core does.
+inline float3 fibreShade(float3 T, float3 v, float3 l, float3 colour) {
+    float si = clamp(dot(l, T), -1.0, 1.0), so = clamp(dot(v, T), -1.0, 1.0);
+    float ti = asin(si), to = asin(so);
+    float th = 0.5 * (ti + to), td = 0.5 * (to - ti);
+    float cd = max(cos(td), 0.4);
+    float ci = sqrt(max(1 - si * si, 0.0));
+    float3 lp = l - T * si, vp = v - T * so;
+    float cphi = dot(lp, vp) * rsqrt(max(dot(lp, lp) * dot(vp, vp), 1e-10));
+    cphi = clamp(cphi, -1.0, 1.0);
+    float phi = acos(cphi);
+    const float tilt = -0.07;            // a strand's scales, about 4 degrees
+    const float bR = 0.2;                // how far each lobe spreads along the strand
+    float MR = gaussian(bR, th - tilt), MTT = gaussian(bR * 0.9, th + tilt * 0.5);
+    float MTRT = gaussian(bR * 2, th + tilt * 1.5);
+    float halfCos = sqrt(0.5 + 0.5 * cphi);
+    const float gTT = 0.55;              // fur passes light on through a wide cone
+    float NTT = gaussian(gTT, PI - phi);
+    float NR = 0.25 * halfCos, NTRT = 0.25 * halfCos;
+    const float F = 0.05;
+    // Light through a strand takes its colour once each way through.
+    float3 through = sqrt(max(colour, float3(0)));
+    float3 ATT = (1 - F) * (1 - F) * through * through;
+    float3 ATRT = (1 - F) * (1 - F) * F * colour * through * 2.0;
+    float3 spec = (MR * NR * F + MTT * NTT * ATT + MTRT * NTRT * ATRT) / (cd * cd);
+    // Spread over every way out it sums to about the strand's colour: no
+    // more light leaves a strand than reaches it.
+    float3 diff = colour * (0.3 + 0.7 * ci) * 0.11;
+    return spec * ci + diff;
+}
+
+/// One strand's colour: a little darker or paler, warmer or cooler than
+/// the next (`variation`), and paler toward its tip, as real fur is.
+inline float3 fibreColour(float3 c, float id, float h, float variation) {
+    float e = mix(1.0, mix(1.25, 0.8, id), variation);
+    float3 col = pow(max(c, float3(1e-4)), float3(e * (1 - 0.25 * variation * h)));
+    return col * (1 + (fract(id * 7.31) - 0.5) * 0.4 * variation);
 }
 
 inline float3 toWorldFrame(float3 n, float3 v) { float3 a = orthoA(n), b = cross(n, a); return a * v.x + b * v.y + n * v.z; }
@@ -896,20 +1210,27 @@ inline float detailRelief(int kind) {
     return kind == 1 ? 0.12 : (kind == 2 ? 0.06 : (kind == 3 ? 0.55 : 0.1));
 }
 
-/// Dresses `m` in the real material entry `idx` of `natures` (nine `float4`s
-/// an entry, `LightTransport.nature`): its layers, and its detail at `p` (a
+/// Dresses `m` in the real material entry `idx` of `natures`
+/// (`NATURE_STRIDE` `float4`s an entry, `LightTransport.nature`): its layers, and its detail at `p` (a
 /// point in the world) shading its colour, varying its polish and tilting
 /// `n`, all faded out where a ring or a thread is smaller than the pixel
 /// (`footprint`, metres a pixel covers there) so it never sparkles.
 inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float3 p, thread float3 &n,
                      float footprint) {
-    constant float4 *e = natures + idx * 9;
+    constant float4 *e = natures + idx * NATURE_STRIDE;
     m.conductor = e[0].w > 0.5; m.cn = e[0].xyz; m.ck = e[1].xyz;
     m.aniso = e[1].w;
     m.ior = e[2].x; m.coatRough = e[2].y; m.absorbDist = e[2].z;
     int kind = int(e[2].w + 0.5);
     m.sheen = e[3].xyz; m.sheenRough = max(e[3].w, 0.07);
     m.sss = e[4].xyz; m.subsurface = e[4].w;
+    if (e[9].x > 0) {
+        // The skin or backing under fur: deep in its strands' shade, matte.
+        m.base *= 0.55;
+        m.rough = 1;
+        m.sheen = float3(0);
+        m.coat = 0;
+    }
     float3 r0 = e[6].xyz, r1 = e[7].xyz, r2 = e[8].xyz;
     m.tangent = float3(r0.x, r1.x, r2.x);
     // A metal's colour is its reflectance square on; it guides the
@@ -1169,6 +1490,62 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (inGlass && glassDist > 0) T *= pow(max(glassColor, float3(1e-4)), float3(h.t / glassDist));
             float3 p = o + d * h.t;
             float3 v = -d;
+            if (h.id >= 0 && h.prim == 1u) {
+                // A strand of fur, plush or felt.
+                constant Solid &s = solids[h.id];
+                Fibre f = fibreOf(s);
+                float3 pL = toLocal(s, p);
+                float dist = max(solidDistance(s, pL, fields), 0.0);
+                float3 nL = shellNormal(s, pL, fields, shellEps(f));
+                FibreAt fa = fibreAt(pL, dist, nL, f, 0.0);
+                float3 Tw = normalize(dirToWorld(s, fa.t));
+                float3 nW = normalize(dirToWorld(s, nL));
+                int ni = int(s.extra.y + 0.5) - 1;
+                float variation = ni >= 0 ? natures[ni * NATURE_STRIDE + 10].z : 0.0;
+                float3 col = fibreColour(s.color.rgb, fa.id, fa.h, variation);
+                if (bounce == 0) {
+                    alb = max(col, float3(0.03));
+                    if (sIdx == 0) firstNormal = nW;
+                }
+                float off = 2 * fa.rad + 1e-4;
+                bool bouncesF = bounce < u.quality.z;
+                const float pdfF = 1.0 / (4 * PI);
+                float3 direct = float3(0);
+                for (uint li = 0; li < u.counts.y; li++) {
+                    constant Light &l = lights[li];
+                    float2 lr = bounce == 0
+                        ? fract(float2(float(pcg(gid.x * 7919u + gid.y * 104729u + li * 31u)),
+                                       float(pcg(gid.y * 7919u + gid.x * 104729u + li * 31u + 17u))) * (1.0 / 4294967296.0)
+                                + float(sIdx + u.extra.y + li * 7u) * float2(0.7548776662, 0.5698402910))
+                        : rnd2(rng);
+                    LightSample ls = sampleLight(l, p, lr, far);
+                    if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
+                    float3 vis = passes(p + ls.wi * off, ls.wi, ls.dist - off - 2e-3, solids, u.counts.x, fields, true MESH_ARGS);
+                    if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
+                    float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
+                    float wl = bouncesF && int(l.pos.w) != 2 ? misWeight(lightPdf(l, ls.wi, ls.dist), pdfF) : 1.0;
+                    direct += ls.li * vis * fibreShade(Tw, v, ls.wi, col) * exp(-u.air.x * toLight) * wl;
+                }
+                // The room's even light, less of it deep among the strands.
+                direct += u.airColor.w * col * mix(0.35, 1.0, fa.h);
+                if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
+                if (soft) Lb += T * direct; else L += T * direct;
+                if (bounce == u.quality.z) break;
+                // On every way at once: a strand scatters light all round.
+                float2 r2 = rnd2(rng);
+                float z = 1 - 2 * r2.x, rr = sqrt(max(0.0, 1 - z * z)), phi = 2 * PI * r2.y;
+                float3 l = float3(rr * cos(phi), rr * sin(phi), z);
+                T *= fibreShade(Tw, v, l, col) / pdfF;
+                lastPdf = pdfF;
+                sharp = false;
+                soft = true;
+                o = p + l * off;
+                d = l;
+                inGlass = false;
+                if (max(T.r, max(T.g, T.b)) < 1e-3) break;
+                bounce++;
+                continue;
+            }
             float3 n, nOut;
             Surface m;
             if (h.id >= 0) {

@@ -48,6 +48,26 @@ struct LightTransportPerfTests {
         print(String(format: "[light] material balls %@ 1080p: median %.1f ms", material.rawValue, median))
     }
 
+    /// Fur, plush and felt filling the frame (`LitStudio.fibreTrio`) as a
+    /// playing canvas traces them: the moving quality at the canvas's own
+    /// size (no longer side than 1280), with fewer, longer steps across the
+    /// strands. 36 ms median on the baseline machine (2026-12-09), inside
+    /// the 83 ms that twelve new pictures a second leaves each one
+    /// (`fur-plush-and-felt-soft-surfaces-with-real-fibre`).
+    @Test func furPlushAndFeltPlayInsideThePlaybackBudget() throws {
+        let lt = try #require(LightTransport())
+        let scene = LitStudio.fibreTrio(ball: NaturalMaterial.fur.material(tintHex: nil),
+                                        cushion: NaturalMaterial.plush.material(tintHex: nil),
+                                        word: NaturalMaterial.felt.material(tintHex: nil))
+        var failed = false
+        let median = MachineSpeed.checkInterleaved("Real light fur, plush and felt while playing, 1280 by 720",
+                                                   baselineMS: 36, yardstick: .pixelPush, rounds: 7) {
+            if lt.render(scene, size: CGSize(width: 1280, height: 720), quality: .moving) == nil { failed = true }
+        }
+        #expect(!failed)
+        print(String(format: "[light] fur, plush and felt while playing, 1280 by 720: median %.1f ms", median))
+    }
+
     @Test func anExportFrameIsTimed() throws {
         let lt = try #require(LightTransport())
         let frame = try #require(lt.render(LitStudio.spotScene(), size: Self.hd, quality: .export))

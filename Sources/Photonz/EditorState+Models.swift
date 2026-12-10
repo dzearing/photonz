@@ -172,8 +172,9 @@ extension EditorState {
     func changeExtrusion(of id: UUID, _ change: (inout Extrusion) -> Void) {
         guard let layer = document?.layer(id: id), var extrusion = layer.extrusion else { return }
         change(&extrusion)
-        let settled = Extrusion(depth: extrusion.depth, bevel: extrusion.bevel, finish: extrusion.finish,
+        var settled = Extrusion(depth: extrusion.depth, bevel: extrusion.bevel, finish: extrusion.finish,
                                 edge: extrusion.edge, material: extrusion.material)
+        settled.fibres = extrusion.material?.fibreLook == nil ? nil : extrusion.fibres
         guard settled != layer.extrusion else { return }
         perform { doc in doc.updateLayer(id: id) { $0.extrusion = settled } }
     }

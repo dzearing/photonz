@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-10-fur-plush-and-felt-turntable.mp4",
+    "title": "Fur, plush and felt turntable",
+    "added": "2026-12-10T05:32:06.020Z",
+    "task": "fur-plush-and-felt-soft-surfaces-with-real-fibre",
+    "madeOn": "0.29.0 Dev",
+    "kind": "sample",
+    "notes": "5 s turntable at export quality, 960x540, 24 samples a pixel."
+  },
+  {
+    "file": "2026-12-10-fur-plush-and-felt-velvet-before-real-strands-after.mp4",
+    "title": "Fur, plush and felt: velvet before, real strands after",
+    "added": "2026-12-10T05:32:05.964Z",
+    "task": "fur-plush-and-felt-soft-surfaces-with-real-fibre",
+    "madeOn": "0.29.0 Dev",
+    "kind": "after",
+    "notes": "Top: the trio in velvet, the nearest finish before. Bottom: fur ball, plush cushion, felt word grown from real strands, key light and back light, export quality, 5 s turntable."
+  },
+  {
     "file": "2026-12-10-material-balls-after-the-third-pass-glass-gold-frosted-glass.mp4",
     "title": "Material balls, after the third pass (glass, gold, frosted glass, velvet, fabric, raw wood)",
     "added": "2026-12-10T04:25:21.763Z",

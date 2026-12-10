@@ -350,16 +350,17 @@ Each technique below works on any footage:
    it, key and rim near white, close screen shots keyed from the side,
    `blur` 0.5 at most. Key a turn with `set_keys`
    `rotationY` (`rotationX` negative looks down) over 3 to 4 s.
-   `remove` true takes it out again.
    Words, a shape or a logo on a clear background become a real block with
    `extrude`: `look` satin (the standard), brushed, glass or graphite sizes the
    depth and a thin chamfer to the letters in one call; `depth`, `bevel`, `edge`
-   (chamfer or round) and `finish` adjust it; `look` flat or `depth` 0 makes it
-   flat again. Words keep their font's exact letter shapes, stay editable and
-   turn with `set_layer` like a model. See "3D type, rarely" below before you
+   and `finish` adjust it; `look` flat or `depth` 0 makes it
+   flat again. Words stay editable and turn with
+   `set_layer`. See "3D type, rarely" below before you
    reach for it.
    For a thing that should read as real, `extrude` `material` (its schema
    lists them) is drawn in full under a real light: one or two a film.
+   Fur, plush or felt grow real strands that glow lit from behind (add a
+   rim light); `fibres` tunes them.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,

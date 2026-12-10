@@ -138,6 +138,9 @@ public struct Extrusion: Hashable, Codable, Sendable {
     /// painted look draws `finish`, which `wear` sets to the nearest one.
     /// Nil for a solid in one of the finishes alone.
     public var material: NaturalMaterial?
+    /// How a material with fibres (fur, plush, felt) is tuned: nil wears
+    /// the material's own look (`fibreLook`).
+    public var fibres: FibreLook?
 
     public static let deepest: Double = 4000
 
@@ -151,7 +154,7 @@ public struct Extrusion: Hashable, Codable, Sendable {
         self.material = material
     }
 
-    private enum CodingKeys: String, CodingKey { case depth, bevel, finish, edge, material }
+    private enum CodingKeys: String, CodingKey { case depth, bevel, finish, edge, material, fibres }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -160,6 +163,7 @@ public struct Extrusion: Hashable, Codable, Sendable {
                   finish: try c.decode(ExtrusionFinish.self, forKey: .finish),
                   edge: try c.decodeIfPresent(ExtrusionEdge.self, forKey: .edge) ?? .round,
                   material: try? c.decodeIfPresent(NaturalMaterial.self, forKey: .material))
+        fibres = try? c.decodeIfPresent(FibreLook.self, forKey: .fibres)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -169,6 +173,7 @@ public struct Extrusion: Hashable, Codable, Sendable {
         try c.encode(finish, forKey: .finish)
         try c.encode(edge, forKey: .edge)
         try c.encodeIfPresent(material, forKey: .material)
+        try c.encodeIfPresent(fibres, forKey: .fibres)
     }
 
     /// The tip and swing a square-on layer is given when it is extruded, so

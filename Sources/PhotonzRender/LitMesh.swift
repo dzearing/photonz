@@ -64,6 +64,29 @@ public struct LitMesh: @unchecked Sendable {
     public var surfaceNames: [String?]
     /// Width, height and depth of its bounds.
     public var extent: SIMD3<Float>
+    /// For an extruded layer, the outline it was pushed back from: where a
+    /// material with fibres (fur, plush, felt) roots its strands.
+    public var fibreOutline: FibreOutline?
+
+    /// An extruded block's outline, in the mesh's own units with the origin
+    /// top left over a box `size` big (the block is centred on that box's
+    /// middle, front face toward +z), `depth` deep with edges rounded by
+    /// `bevel`. `key` names it, so its strands' roots are worked out once.
+    public struct FibreOutline: @unchecked Sendable {
+        public var path: CGPath
+        public var size: CGSize
+        public var depth: Double
+        public var bevel: Double
+        public var key: Int
+
+        public init(path: CGPath, size: CGSize, depth: Double, bevel: Double, key: Int) {
+            self.path = path
+            self.size = size
+            self.depth = depth
+            self.bevel = bevel
+            self.key = key
+        }
+    }
 
     public var triangleCount: Int { surfaceOfTriangle.count }
 
@@ -90,18 +113,19 @@ public struct LitMesh: @unchecked Sendable {
     /// its face); one with its own (a bare metal, wood) wears that instead.
     /// `colorDepth`, for glass: how far through it light goes before it has
     /// taken the colour once, in metres (the material's own when nil).
-    public func wearing(_ material: NaturalMaterial, colorDepth: Double? = nil) -> LitMesh {
-        wearing(colorDepth: colorDepth) { _ in material }
+    public func wearing(_ material: NaturalMaterial, colorDepth: Double? = nil, fibres: FibreLook? = nil) -> LitMesh {
+        wearing(colorDepth: colorDepth, fibres: fibres) { _ in material }
     }
 
     /// The mesh with each surface made of the material `material(for:)`
     /// gives its name (nil for a surface with none, which stays as the
     /// file made it). A screen showing a picture is never dressed.
-    public func wearing(colorDepth: Double? = nil, _ material: (String?) -> NaturalMaterial?) -> LitMesh {
+    public func wearing(colorDepth: Double? = nil, fibres: FibreLook? = nil,
+                        _ material: (String?) -> NaturalMaterial?) -> LitMesh {
         var copy = self
         for i in copy.surfaces.indices where !copy.surfaces[i].isDisplay {
             guard let worn = material(i < surfaceNames.count ? surfaceNames[i] : nil) else { continue }
-            let made = worn.material(tintHex: nil).bounded
+            let made = worn.material(tintHex: nil, fibres: fibres).bounded
             var s = copy.surfaces[i]
             if !worn.takesColor {
                 s.color = LightTransport.linear(made.rgb)

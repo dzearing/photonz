@@ -219,6 +219,16 @@ private struct ExtrusionRows: View {
                     + materialChoices)
             .playtestField("Model Finish")
             .panelHelp("How the surface catches the light. A real material is drawn in full under a real light.")
+            // Fur, plush and felt: how their strands grow.
+            if let look = extrusion.fibreLook {
+                fibre("Length", look.length, help: "How long the strands are.") { $0.length = $1 }
+                fibre("Density", look.density, help: "How close together the strands grow.") { $0.density = $1 }
+                fibre("Curl", look.curl, help: "How much each strand curls.") { $0.curl = $1 }
+                fibre("Clumping", look.clumping, help: "How much the strands gather into tufts.") { $0.clumping = $1 }
+                fibre("Variation", look.variation, help: "How much one strand's colour differs from the next.") {
+                    $0.variation = $1
+                }
+            }
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
@@ -245,6 +255,43 @@ private struct ExtrusionRows: View {
                 }
             }
         }
+    }
+
+    /// One of a material's fibre controls, as a percentage.
+    private func fibre(_ title: String, _ amount: Double, help: String,
+                       set: @escaping (inout FibreLook, Double) -> Void) -> some View {
+        let shown = (amount * 100).rounded()
+        func apply(_ percent: Double) {
+            editorState.changeExtrusion(of: layer) { e in
+                guard var look = e.fibreLook else { return }
+                set(&look, min(max(percent / 100, 0), 1))
+                e.fibres = look
+            }
+        }
+        return HStack(spacing: 4) {
+            Color.clear.frame(width: 18, height: 18)
+            PanelNumberField(
+                showing: .number(SpaceRowText.text(shown)),
+                label: title,
+                suffix: "%",
+                width: .flexible(least: 60),
+                floor: 0,
+                ceiling: 100,
+                playtest: (title, "Model"),
+                stepEach: { direction, coarse in apply(shown + Double(direction) * (coarse ? 25 : 5)) },
+                spell: { SpaceRowText.text(Double($0)) },
+                look: .well,
+                land: { typed in
+                    apply(Double(typed))
+                    return nil
+                })
+                .frame(maxWidth: .infinity)
+                .panelReadout(SpaceRowText.text(shown))
+                .playtestField("Model \(title) Value")
+        }
+        .frame(minHeight: 24)
+        .playtestField("Model \(title)")
+        .panelHelp(help)
     }
 
     private func length(_ title: String, _ value: Double, floor: CGFloat, ceiling: CGFloat, step: Double,

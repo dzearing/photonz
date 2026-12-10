@@ -59,9 +59,13 @@ public struct AgentExtrudeCall: Hashable, Sendable {
     /// A real material by name (`NaturalMaterial`): nil leaves it as it is,
     /// `.some(nil)` takes it off. A finish said alone takes it off too.
     public var material: NaturalMaterial??
+    /// How fur, plush or felt's strands grow, each 0 to 1; what it leaves
+    /// out stays as it was.
+    public var fibres: FibreLook.Change?
 
     public init(layer: String, depth: Double? = nil, bevel: Double? = nil, finish: ExtrusionFinish? = nil,
-                edge: ExtrusionEdge? = nil, look: ExtrusionFinish? = nil, material: NaturalMaterial?? = nil) {
+                edge: ExtrusionEdge? = nil, look: ExtrusionFinish? = nil, material: NaturalMaterial?? = nil,
+                fibres: FibreLook.Change? = nil) {
         self.layer = layer
         self.depth = depth
         self.bevel = bevel
@@ -69,6 +73,7 @@ public struct AgentExtrudeCall: Hashable, Sendable {
         self.edge = edge
         self.look = look
         self.material = material
+        self.fibres = fibres
     }
 }
 
@@ -134,7 +139,14 @@ extension PhotonzDocument {
         let bevel = call.bevel ?? min(start.bevel, depth / 2)
         var made = Extrusion(depth: depth, bevel: bevel, finish: call.finish ?? start.finish,
                              edge: call.edge ?? start.edge, material: call.finish == nil ? start.material : nil)
+        if made.material == start.material { made.fibres = start.fibres }
         if let material = call.material { made.wear(material) }
+        if let change = call.fibres {
+            guard let look = made.fibreLook else {
+                return .failure(AgentToolError("extrude: fibres grow only on fur, plush or felt; say material too."))
+            }
+            made.fibres = change.applied(to: look)
+        }
         extrude(id, made)
         return .success(())
     }
@@ -207,7 +219,12 @@ extension AgentTools {
             "bevel": ["type": "number", "description": "How far the edge reaches into the front and back, in points, at most half the depth. A look sets about 3 percent of the letters' height: a line, not a pillow."],
             "edge": ["type": "string", "enum": .array(ExtrusionEdge.allCases.map { .string($0.rawValue) }), "description": "chamfer (a flat 45 degree cut, the standard) or round."],
             "finish": ["type": "string", "enum": .array(ExtrusionFinish.allCases.map { .string($0.rawValue) }), "description": "The surface alone: satin, brushed, glass, graphite, matte, gloss (a clear coat, rarely right for type) or metal (polished). Takes a material off."],
-            "material": ["type": "string", "enum": .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) }), "description": "A real material, drawn in full under a real light (set_light): clear or frosted glass, polished steel, brushed or anodized aluminum, gold, copper, glossy or soft-touch plastic, varnished or raw wood, velvet, fabric, ceramic, rubber or paper. Plastic, cloth, ceramic, rubber, paper, anodized metal and glass wear the layer's colour; bare metals and wood keep their own. none takes it off."],
+            "material": ["type": "string", "enum": .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) }), "description": "A real material, drawn in full under a real light (set_light): clear or frosted glass, polished steel, brushed or anodized aluminum, gold, copper, glossy or soft-touch plastic, varnished or raw wood, velvet, fabric, ceramic, rubber, paper, or fur, plush or felt (real strands standing off it, glowing where a light comes from behind). Plastic, cloth, ceramic, rubber, paper, fur, plush, felt, anodized metal and glass wear the layer's colour; bare metals and wood keep their own. none takes it off."],
+            "fibres": ["type": "object", "description": "For fur, plush or felt: how its strands grow, each 0 to 1; what you leave out stays. length (half a millimetre to five centimetres), density (sparse tufts to a dense pile), curl, clumping (strands gathered into tufts) and variation (one strand's colour against the next).", "properties": .object([
+                "length": .object(["type": "number"]), "density": .object(["type": "number"]),
+                "curl": .object(["type": "number"]), "clumping": .object(["type": "number"]),
+                "variation": .object(["type": "number"]),
+            ])],
         ], required: ["layer"]))
 
     static let deviceTool = AgentTool(
@@ -304,9 +321,32 @@ extension AgentTools {
                 }
                 look = known
             }
+            var fibres: FibreLook.Change?
+            if let said = args["fibres"] {
+                guard case .object(let fields) = said else {
+                    return fail("fibres is an object of \(FibreLook.Change.names.joined(separator: ", ")), each 0 to 1.")
+                }
+                var change = FibreLook.Change()
+                for (key, value) in fields {
+                    guard FibreLook.Change.names.contains(key) else {
+                        return fail("fibres takes \(FibreLook.Change.names.joined(separator: ", ")), not \(key).")
+                    }
+                    guard let v = value.doubleValue, v.isFinite, v >= 0, v <= 1 else {
+                        return fail("fibres \(key) is a number from 0 to 1.")
+                    }
+                    switch key {
+                    case "length": change.length = v
+                    case "density": change.density = v
+                    case "curl": change.curl = v
+                    case "clumping": change.clumping = v
+                    default: change.variation = v
+                    }
+                }
+                fibres = change
+            }
             return .success(.extrude(document: document, call: AgentExtrudeCall(
                 layer: layer, depth: depth, bevel: bevel, finish: finish, edge: edge, look: look,
-                material: material)))
+                material: material, fibres: fibres)))
         case "add_model":
             let path = (args["path"]?.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !path.isEmpty else { return fail("say path: the model file's full path on this Mac.") }
@@ -386,6 +426,8 @@ extension AgentDocumentRead {
         public var edge: String?
         /// Its real material by name, when it has one.
         public var material: String?
+        /// Fur, plush or felt's strands, as extrude's fibres says them.
+        public var fibres: FibreLook?
         public var tip: Double?
         public var swing: Double?
     }
@@ -425,7 +467,12 @@ extension AgentDocumentRead {
             return tidy(value)
         }
         return SolidRead(depth: tidy(extrusion.depth), bevel: tidy(extrusion.bevel), finish: extrusion.finish.rawValue,
-                         edge: extrusion.edge.rawValue, material: extrusion.material?.rawValue, tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY))
+                         edge: extrusion.edge.rawValue, material: extrusion.material?.rawValue,
+                         fibres: extrusion.fibreLook.map { look in
+                             FibreLook(length: tidy(look.length), density: tidy(look.density), curl: tidy(look.curl),
+                                       clumping: tidy(look.clumping), variation: tidy(look.variation))
+                         },
+                         tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY))
     }
 
     public static func model(of layer: PhotonzCore.Layer) -> ModelRead? {

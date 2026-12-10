@@ -167,7 +167,7 @@ public final class LightTransport {
     // MARK: Real materials
 
     /// `float4`s an entry of a real material takes (`natureAt` in the shader).
-    static let natureStride = 9
+    static let natureStride = 11
 
     /// A real material's layers as the shader reads them, with the frame of
     /// the solid wearing it (`rows`, `position`), so its detail is fixed to
@@ -192,7 +192,28 @@ public final class LightTransport {
             SIMD4(sss.x, sss.y, sss.z, Float(s.subsurface)),
             SIMD4(Float(s.detailScale), Float(s.detailStrength), Float(s.wear ?? 0), 0),
             v4(rows.0, position.x), v4(rows.1, position.y), v4(rows.2, position.z),
+            Self.fibreShape(s.fibre), Self.fibreLook(s.fibre, steps: 0, shellOnly: false),
         ]
+    }
+
+    /// Fibres' length, spacing, root radius and lie, as a solid with fibres
+    /// carries them (zero length: none).
+    static func fibreShape(_ fibre: LitFibre?) -> SIMD4<Float> {
+        guard let f = fibre?.bounded else { return .zero }
+        return SIMD4(Float(f.length), Float(f.spacing), Float(f.radius), Float(f.lie))
+    }
+    /// Fibres' curl, clumping, and whether the solid is their shell alone
+    /// (its body a mesh) with the steps taken across it; or, in a material's
+    /// entry, their colour variation in place of the shell's flag.
+    static func fibreLook(_ fibre: LitFibre?, steps: Int, shellOnly: Bool) -> SIMD4<Float> {
+        guard let f = fibre?.bounded else { return .zero }
+        return SIMD4(Float(f.curl), Float(f.clumping), steps == 0 ? Float(f.variation) : (shellOnly ? 1 : 0),
+                     Float(steps))
+    }
+    /// Steps across a fibre shell: fewer while the playhead moves, more for
+    /// a finished frame.
+    static func fibreSteps(_ quality: Quality) -> Int {
+        quality.airSteps <= 28 ? 14 : (quality.airSteps <= 40 ? 24 : 40)
     }
 
     /// The meshes' real materials: their entries, and for each solid and
@@ -703,6 +724,88 @@ public final class LightTransport {
         }
     }
 
+    // MARK: An extruded block's fibres
+
+    /// An extruded block's outline as a distance field on its own plane, in
+    /// metres, with room round it for strands `reach` metres long: the shell
+    /// its fur grows in (`fibreShell`).
+    final class OutlineField {
+        let texture: MTLTexture
+        let half: Vec3
+
+        init?(_ outline: LitMesh.FibreOutline, scale: Double, reach: Double, device: MTLDevice) {
+            guard scale > 0, outline.size.width > 0, outline.size.height > 0 else { return nil }
+            // In the mesh's units: the outline's box with room for the strands.
+            let pad = reach / scale + outline.bevel + 1
+            let widthU = Double(outline.size.width) + 2 * pad, heightU = Double(outline.size.height) + 2 * pad
+            let pxPerU = min(1024 / max(widthU, heightU), 8)
+            let w = max(8, Int((widthU * pxPerU).rounded())), h = max(8, Int((heightU * pxPerU).rounded()))
+            var mask = [UInt8](repeating: 0, count: w * h)
+            let drew: Bool = mask.withUnsafeMutableBytes { raw in
+                guard let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                          bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+                // The outline's top (its y of 0) at the top row, as the field
+                // runs.
+                ctx.translateBy(x: 0, y: CGFloat(h))
+                ctx.scaleBy(x: CGFloat(pxPerU), y: CGFloat(-pxPerU))
+                ctx.translateBy(x: CGFloat(pad), y: CGFloat(pad))
+                ctx.setFillColor(gray: 1, alpha: 1)
+                ctx.addPath(outline.path)
+                ctx.fillPath(using: .evenOdd)
+                return true
+            }
+            guard drew else { return nil }
+            let mPerPx = Float(scale / pxPerU)
+            let field = TextField.signedDistance(mask: mask, width: w, height: h).map { $0 * mPerPx }
+            let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: w, height: h,
+                                                                mipmapped: false)
+            desc.usage = .shaderRead
+            guard let tex = device.makeTexture(descriptor: desc) else { return nil }
+            field.withUnsafeBytes {
+                if let base = $0.baseAddress {
+                    tex.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: base, bytesPerRow: w * 4)
+                }
+            }
+            texture = tex
+            half = Vec3(Double(w) / pxPerU / 2 * scale, Double(h) / pxPerU / 2 * scale, outline.depth * scale / 2)
+        }
+    }
+    private var outlineCache: [String: OutlineField] = [:]
+
+    /// The shell a mesh solid's fur grows in, as a solid of words does
+    /// (kind 1) but drawing only its strands: the block itself is the mesh.
+    /// Nil where the mesh wears no fibres or has no outline.
+    private func fibreShell(_ solid: LitSolid, _ mesh: LitMesh, slots: [Float], quality: Quality,
+                            fieldIndex: Int) -> (GPUSolid, MTLTexture)? {
+        guard let outline = mesh.fibreOutline, case let .mesh(_, size) = solid.shape,
+              let i = mesh.surfaces.indices.first(where: { i in
+                  mesh.surfaces[i].layers?.fibre != nil && i < slots.count && slots[i] > 0
+                      && (mesh.surfaces[i].picture == nil
+                          || !mesh.surfaces.contains { $0.layers?.fibre != nil && $0.picture == nil })
+              }),
+              let fibre = mesh.surfaces[i].layers?.fibre?.bounded else { return nil }
+        let scale = Self.meshScale(extent: mesh.extent, size: size)
+        let key = "\(outline.key)|\((scale * 1e7).rounded())|\((fibre.length * 1e6).rounded())"
+        let field: OutlineField
+        if let hit = outlineCache[key] {
+            field = hit
+        } else {
+            guard let made = OutlineField(outline, scale: scale, reach: fibre.length, device: device) else { return nil }
+            if outlineCache.count > 8 { outlineCache.removeAll() }
+            outlineCache[key] = made
+            field = made
+        }
+        let (r0, r1, r2) = solid.rotationRows
+        let c = mesh.surfaces[i].color
+        let bevel = min(max(outline.bevel * scale, 0), field.half.z * 0.95)
+        return (GPUSolid(r0: Self.v4(r0), r1: Self.v4(r1), r2: Self.v4(r2), pos: Self.v4(solid.position, 1),
+                         half: Self.v4(field.half, bevel), color: SIMD4(c.x, c.y, c.z, 1), mat: SIMD4(0, 0, 0, -1),
+                         extra: SIMD4(Float(fieldIndex), slots[i], 0, 0), uv: Self.fibreShape(fibre),
+                         shine: Self.fibreLook(fibre, steps: Self.fibreSteps(quality), shellOnly: true)),
+                field.texture)
+    }
+
     private func field(for solid: LitSolid) -> TextField? {
         guard case let .extrudedText(text, font, height, depth, bevel) = solid.shape else { return nil }
         let key = "\(text)|\(font)|\(height)|\(depth)|\(bevel)"
@@ -887,6 +990,11 @@ public final class LightTransport {
             if let layers = m.surface {
                 natureSlot = Float(natures.count / Self.natureStride + 1)
                 natures += Self.nature(layers, rows: (r0, r1, r2), at: solid.position)
+                // Fibres stand off a box or words (a card is paper thin).
+                if kind != 2, let fibre = layers.fibre {
+                    uv = Self.fibreShape(fibre)
+                    shine = Self.fibreLook(fibre, steps: Self.fibreSteps(quality), shellOnly: false)
+                }
             }
             // R's rows: the shader's world-to-local sums row_i * d_i, which
             // is the transpose (the undoing turn), and local-to-world dots
@@ -897,6 +1005,17 @@ public final class LightTransport {
                 color: SIMD4(base.x, base.y, base.z, Float(m.roughness)),
                 mat: SIMD4(Float(m.metalness), Float(m.clearcoat), Float(m.transmission), Float(pictureIndex)),
                 extra: SIMD4(Float(fieldIndex), natureSlot, 0, 0), uv: uv, shine: shine))
+        }
+
+        // Fur, plush and felt on an extruded block: a shell of strands over
+        // the mesh, from the block's outline.
+        if world != nil {
+            for (index, (solid, mesh)) in meshSolids.enumerated() where fields.count < 4 {
+                guard let (shell, texture) = fibreShell(solid, mesh, slots: meshNatures.slots[index],
+                                                        quality: quality, fieldIndex: fields.count) else { continue }
+                fields.append(texture)
+                solids.append(shell)
+            }
         }
 
         // What glass there is for the photons to be thrown at: a sphere

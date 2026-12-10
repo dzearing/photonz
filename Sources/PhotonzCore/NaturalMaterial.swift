@@ -82,6 +82,130 @@ public enum LitDetail: String, Hashable, Codable, Sendable, CaseIterable {
     case grain
 }
 
+/// What a person or an agent tunes about fibres, each 0 to 1: how long they
+/// are, how close together, how much they curl, how much they gather into
+/// tufts, and how much one fibre's colour differs from the next.
+public struct FibreLook: Hashable, Codable, Sendable {
+    public var length: Double
+    public var density: Double
+    public var curl: Double
+    public var clumping: Double
+    public var variation: Double
+
+    public init(length: Double, density: Double, curl: Double, clumping: Double, variation: Double) {
+        self.length = length
+        self.density = density
+        self.curl = curl
+        self.clumping = clumping
+        self.variation = variation
+    }
+
+    /// Some of a look's controls, the rest left as they are (what an agent
+    /// says).
+    public struct Change: Hashable, Sendable {
+        public var length: Double?
+        public var density: Double?
+        public var curl: Double?
+        public var clumping: Double?
+        public var variation: Double?
+
+        public init(length: Double? = nil, density: Double? = nil, curl: Double? = nil, clumping: Double? = nil,
+                    variation: Double? = nil) {
+            self.length = length
+            self.density = density
+            self.curl = curl
+            self.clumping = clumping
+            self.variation = variation
+        }
+
+        /// The controls by name, as they are said.
+        public static let names = ["length", "density", "curl", "clumping", "variation"]
+
+        public func applied(to look: FibreLook) -> FibreLook {
+            FibreLook(length: length ?? look.length, density: density ?? look.density, curl: curl ?? look.curl,
+                      clumping: clumping ?? look.clumping, variation: variation ?? look.variation).bounded
+        }
+    }
+
+    public var bounded: FibreLook {
+        func unit(_ v: Double) -> Double { v.isFinite ? min(max(v, 0), 1) : (v == .infinity ? 1 : 0) }
+        return FibreLook(length: unit(length), density: unit(density), curl: unit(curl), clumping: unit(clumping),
+                         variation: unit(variation))
+    }
+}
+
+/// Fibres standing up off a surface, in real units: fur, plush, felt. The
+/// real-light renderer draws each one as a strand rooted in the surface,
+/// lit as hair is (light off its skin, through it and back out), so a back
+/// light makes a furry edge glow and its outline is broken by fibres.
+public struct LitFibre: Hashable, Codable, Sendable {
+    /// Root to tip, in metres.
+    public var length: Double
+    /// The gap between neighbouring fibres, in metres.
+    public var spacing: Double
+    /// Half a fibre's width at its root, in metres.
+    public var radius: Double
+    /// How far the fibres lie down along the surface, combed downward: 0
+    /// stands them straight up (plush), 1 lays them nearly flat.
+    public var lie: Double
+    public var curl: Double
+    public var clumping: Double
+    public var variation: Double
+
+    public init(length: Double, spacing: Double, radius: Double, lie: Double, curl: Double, clumping: Double,
+                variation: Double) {
+        self.length = length
+        self.spacing = spacing
+        self.radius = radius
+        self.lie = lie
+        self.curl = curl
+        self.clumping = clumping
+        self.variation = variation
+    }
+
+    /// Half a millimetre at a length of 0 to five centimetres at 1, evenly
+    /// by ratio, so each step of the control looks like the same change.
+    static let shortest = 0.000_5
+    static let lengthRange = 100.0
+    /// Four fibres to the square centimetre at 0 to a thousand at 1.
+    static let sparsest = 4.0
+    static let densityRange = 250.0
+    /// A fibre's width as a share of the gap between fibres.
+    static let widthShare = 0.3
+
+    /// The fibres a look makes, lying down by `lie`.
+    public init(look: FibreLook, lie: Double) {
+        let l = look.bounded
+        let perSquareCentimetre = Self.sparsest * pow(Self.densityRange, l.density)
+        let spacing = 0.01 / perSquareCentimetre.squareRoot()
+        self.init(length: Self.shortest * pow(Self.lengthRange, l.length), spacing: spacing,
+                  radius: spacing * Self.widthShare, lie: lie, curl: l.curl, clumping: l.clumping,
+                  variation: l.variation)
+    }
+
+    /// The look that makes these fibres.
+    public var look: FibreLook {
+        let b = bounded
+        let perSquareCentimetre = pow(0.01 / b.spacing, 2)
+        return FibreLook(length: log(b.length / Self.shortest) / log(Self.lengthRange),
+                         density: log(perSquareCentimetre / Self.sparsest) / log(Self.densityRange),
+                         curl: b.curl, clumping: b.clumping, variation: b.variation).bounded
+    }
+
+    public var bounded: LitFibre {
+        func unit(_ v: Double) -> Double { v.isFinite ? min(max(v, 0), 1) : 0 }
+        var f = self
+        f.length = length.isFinite ? min(max(length, 0.000_2), 0.08) : 0.01
+        f.spacing = spacing.isFinite ? min(max(spacing, 0.000_1), 0.02) : 0.001
+        f.radius = radius.isFinite && radius > 0 ? min(radius, f.spacing * 0.45) : f.spacing * Self.widthShare
+        f.lie = unit(lie)
+        f.curl = unit(curl)
+        f.clumping = unit(clumping)
+        f.variation = unit(variation)
+        return f
+    }
+}
+
 /// The layers of a real surface beyond the base colour, roughness, metal,
 /// coat and transmission of its `LitMaterial`.
 public struct LitSurface: Hashable, Codable, Sendable {
@@ -119,6 +243,8 @@ public struct LitSurface: Hashable, Codable, Sendable {
     /// catch the light and the odd speck of dust, sized in metres like its
     /// detail. Nil (a plain surface, an older one saved) is none.
     public var wear: Double?
+    /// Fibres standing up off it (fur, plush, felt). Nil for a bare surface.
+    public var fibre: LitFibre?
 
     public init(conductor: LitConductor? = nil, ior: Double = 1.5, absorptionDistance: Double = 0,
                 anisotropy: Double = 0, coatRoughness: Double = 0.075, sheen: Double = 0,
@@ -153,6 +279,7 @@ public struct LitSurface: Hashable, Codable, Sendable {
         s.detailScale = detailScale.isFinite && detailScale > 0 ? min(detailScale, 1) : 0.001
         s.detailStrength = unit(detailStrength)
         s.wear = wear.map(unit)
+        s.fibre = fibre?.bounded
         return s
     }
 
@@ -195,9 +322,12 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
     case ceramic
     case rubber
     case paper
+    case fur
+    case plush
+    case felt
 
     public enum Family: String, CaseIterable, Hashable, Sendable {
-        case glass, metal, plastic, wood, cloth, other
+        case glass, metal, plastic, wood, cloth, soft, other
 
         public var title: String {
             switch self {
@@ -206,6 +336,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             case .plastic: "Plastic"
             case .wood: "Wood"
             case .cloth: "Cloth"
+            case .soft: "Fur, Plush and Felt"
             case .other: "Ceramic, Rubber and Paper"
             }
         }
@@ -229,6 +360,9 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .ceramic: "Ceramic"
         case .rubber: "Rubber"
         case .paper: "Paper"
+        case .fur: "Fur"
+        case .plush: "Plush"
+        case .felt: "Felt"
         }
     }
 
@@ -240,6 +374,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .varnishedWood, .rawWood: .wood
         case .velvet, .fabric: .cloth
         case .ceramic, .rubber, .paper: .other
+        case .fur, .plush, .felt: .soft
         }
     }
 
@@ -270,6 +405,9 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .ceramic: "#EFEBE3"
         case .rubber: "#262729"
         case .paper: "#F0EDE6"
+        case .fur: "#B39478"
+        case .plush: "#C98DA0"
+        case .felt: "#4F8A6F"
         }
     }
 
@@ -282,7 +420,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .brushedAluminum, .anodizedAluminum: .brushed
         case .glossyPlastic, .ceramic: .gloss
         case .varnishedWood: .satin
-        case .softTouchPlastic, .rawWood, .velvet, .fabric, .rubber, .paper: .matte
+        case .softTouchPlastic, .rawWood, .velvet, .fabric, .rubber, .paper, .fur, .plush, .felt: .matte
         }
     }
 
@@ -296,11 +434,37 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .wood: 0.4
         case .other: self == .paper ? 0.25 : 0.45
         case .cloth: 0.2
+        case .soft: 0.1
+        }
+    }
+
+    /// Its fibres as a person tunes them, nil for a material without any.
+    public var fibreLook: FibreLook? {
+        switch self {
+        case .fur: FibreLook(length: 0.8, density: 0.55, curl: 0.15, clumping: 0.6, variation: 0.45)
+        case .plush: FibreLook(length: 0.5, density: 0.8, curl: 0.08, clumping: 0.15, variation: 0.15)
+        case .felt: FibreLook(length: 0.12, density: 0.9, curl: 0.85, clumping: 0, variation: 0.3)
+        default: nil
+        }
+    }
+
+    /// How far its fibres lie down: fur is combed flat-ish, plush stands up,
+    /// felt's fuzz is matted every way.
+    public var fibreLie: Double {
+        switch self {
+        case .fur: 0.25
+        case .plush: 0.12
+        case .felt: 0.45
+        default: 0
         }
     }
 
     /// The material in full, wearing `tintHex` when it takes a colour.
-    public func material(tintHex: String?) -> LitMaterial {
+    public func material(tintHex: String?) -> LitMaterial { material(tintHex: tintHex, fibres: nil) }
+
+    /// The material in full, wearing `tintHex` when it takes a colour and,
+    /// for one with fibres, the look `fibres` (its own when nil).
+    public func material(tintHex: String?, fibres: FibreLook?) -> LitMaterial {
         let colour = takesColor ? (tintHex ?? defaultColorHex) : defaultColorHex
         func lit(_ roughness: Double, metal: Double = 0, coat: Double = 0, transmission: Double = 0,
                  _ surface: LitSurface) -> LitMaterial {
@@ -369,6 +533,12 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .paper:
             return lit(0.93, LitSurface(ior: 1.5, subsurface: 0.35, subsurfaceHex: "#FFFFFF", detail: .grain,
                                         detailScale: 0.000_25, detailStrength: 0.5))
+        case .fur, .plush, .felt:
+            // The skin or backing under the fibres is matte; the fibres
+            // themselves catch the light (`LitFibre`).
+            var surface = LitSurface(ior: 1.55)
+            surface.fibre = (fibres ?? fibreLook).map { LitFibre(look: $0, lie: fibreLie) }
+            return lit(1, surface)
         }
     }
 
@@ -392,6 +562,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             "brushed-metal": .brushedAluminum, "anodized": .anodizedAluminum, "plastic": .glossyPlastic,
             "soft-touch": .softTouchPlastic, "matte-plastic": .softTouchPlastic, "wood": .varnishedWood,
             "cloth": .fabric, "linen": .fabric, "cotton": .fabric, "porcelain": .ceramic, "glaze": .ceramic,
+            "furry": .fur, "faux-fur": .fur, "pelt": .fur, "fuzzy": .plush, "fleece": .plush, "plushy": .plush,
+            "wool-felt": .felt, "felted": .felt,
         ]
         guard let hit = loose[key] else { return nil }
         self = hit
@@ -403,6 +575,14 @@ extension Extrusion {
     /// look follows with the nearest finish, and real light draws it in full.
     public mutating func wear(_ material: NaturalMaterial?) {
         self.material = material
+        fibres = nil
         if let material { finish = material.paintedFinish }
+    }
+
+    /// The fibres it shows: a person's own look where they tuned one, else
+    /// its material's. Nil for a material without fibres.
+    public var fibreLook: FibreLook? {
+        guard let own = material?.fibreLook else { return nil }
+        return fibres ?? own
     }
 }

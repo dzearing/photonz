@@ -24401,3 +24401,11 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - Measured in `NaturalMaterialRenderTests`: still grain, fingertip unevenness (velvet, fabric), wood ring depth spread. Commit 3527bc1a1. Before and after reels on the Reels page.
 - Blind judge, same photographs: still 96 of 96 (confidence 0.92 to 0.91). The task now depends on `things-to-light-beyond-a-laptop-pedestals-sphere` and `ambient-light-that-feels-natural-a-studio-or-sky`, whose scene and room are its first reason in every trial; it comes back to re-judge when they land.
 - Left rough: frosted glass edges stay grainy at 192 samples; the canvas quick look of glass is grainy.
+
+## 2026-12-09 — Fur, plush and felt: soft surfaces with real fibres
+
+- `NaturalMaterial` gains Fur, Plush and Felt (family "Fur, Plush and Felt"); `FibreLook` (Length, Density, Curl, Clumping, Variation, 0 to 1) and its physical form `LitFibre` on `LitSurface.fibre`. `Extrusion.fibres` overrides the material's own look; agents set it with `extrude` `fibres`, read_document says it, the skill teaches it.
+- Renderer: strands are found where they stand (a point walked back down its strand undoing lie, curl and tuft pull, nearest jittered root in a cell grid), undercoat plus guard hairs, hit by delta tracking, shadowed through translucent strands, lit with Marschner R/TT/TRT plus a small diffuse. Extruded layers grow a shell-only distance field from their outline (`OutlineField`, `LightTransport.fibreShell`). March steps a strand: moving 14, canvas 24, export 40.
+- Measured (`FibreRenderTests`): back-lit rim over front-lit centre fur 8.39, painted 0.93 (bar 1.5); silhouette fur 1.51 times a smooth ball's (bar 1.3). Speed (`LightTransportPerfTests`): trio playing 33.8 ms at 1280x720 against 98; 1080p canvas playback about 66 ms against velvet's 25.
+- Walk `fur-plush-felt-walk` at Next defaults; audit, contact sheet, turntable and reels under queue/audits and the Reels page.
+- Follow-up filed: fur on model files (no outline to grow a shell from). Rough, logged: strands take the side colour, felt reads flat.

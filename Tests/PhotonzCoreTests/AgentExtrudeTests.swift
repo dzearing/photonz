@@ -113,6 +113,44 @@ struct AgentExtrudeTests {
             .layers.first { $0.id == words.id.uuidString }?.solid?.material == nil)
     }
 
+    @Test("extrude tunes fur, plush and felt by their fibres, keeps them through other changes, and read_document says them")
+    func fibres() throws {
+        guard case .extrude(_, let call) = try AgentModelTests.request("extrude", #"""
+            {"layer": "A", "material": "fur", "fibres": {"length": 0.9, "curl": 0.4}}
+            """#).get() else { Issue.record("not extrude"); return }
+        #expect(call.material == .some(.fur))
+        #expect(call.fibres?.length == 0.9 && call.fibres?.curl == 0.4 && call.fibres?.density == nil)
+        #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "fibres": {"length": 3}}"#)?
+            .contains("0 to 1") == true)
+        #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "fibres": {"fluff": 0.5}}"#)?
+            .contains("clumping") == true)
+
+        var (doc, words, _) = Self.document()
+        let id = words.id.uuidString
+        var tuned = call
+        tuned.layer = id
+        _ = try doc.agentExtrude(tuned).get()
+        let made = try #require(doc.layer(id: words.id)?.extrusion)
+        #expect(made.material == .fur)
+        let own = try #require(NaturalMaterial.fur.fibreLook)
+        #expect(made.fibreLook == FibreLook(length: 0.9, density: own.density, curl: 0.4, clumping: own.clumping,
+                                            variation: own.variation))
+        // A deeper block keeps the strands as they were tuned.
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: id, depth: 70)).get()
+        #expect(doc.layer(id: words.id)?.extrusion?.fibreLook?.length == 0.9)
+        let read = AgentDocumentRead.make(doc, context: AgentModelTests.context)
+        let solid = try #require(read.layers.first { $0.id == id }?.solid)
+        #expect(solid.material == "fur" && solid.fibres?.length == 0.9 && solid.fibres?.curl == 0.4)
+        // Strands on a material without any are refused, in words.
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: id, material: .gold)).get()
+        guard case .failure(let error) = doc.agentExtrude(AgentExtrudeCall(layer: id, fibres: .init(length: 0.5))) else {
+            Issue.record("gold took fibres"); return
+        }
+        #expect(error.message.contains("fur, plush or felt"))
+        #expect(AgentDocumentRead.make(doc, context: AgentModelTests.context)
+            .layers.first { $0.id == id }?.solid?.fibres == nil)
+    }
+
     @Test("extrude refuses a clip and a layer that is not there, in words")
     func refuses() {
         var (doc, _, clip) = Self.document()

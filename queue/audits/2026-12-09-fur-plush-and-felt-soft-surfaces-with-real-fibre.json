@@ -1,0 +1,55 @@
+{
+  "feature": "Fur, plush and felt: soft surfaces grown from real strands",
+  "epic": "video-sizzle",
+  "summary": "A solid word or shape can now be covered in fur, plush or felt from its Finish list or by an agent. Under a real light the surface grows real strands, found where they stand rather than painted on: tufts that clump, a dense undercoat with longer guard hairs that break the outline, strands that lie down, curl and vary in colour, lit with a hair light model so they glow where light comes from behind and their shadow is soft. Five rows under Finish set Length, Density, Curl, Clumping and Variation.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. A real light has to be on (canvas picked, Light on, Kind Window or Spot) for the strands; a rim light behind the solid shows the glow. Without a real light the solid shows a matte finish.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Add a headline, right-click it and choose New 3D Extrusion; pick the canvas, turn Light on, choose Window from Kind and switch the rim light on. Pick the headline and open Finish in the Model section: Fur, Plush and Felt sit under their own heading.",
+      "shot": "2026-12-09-fur-plush-felt-1-finish-list-sc.png"
+    },
+    {
+      "do": "Choose Fur: the letters grow tan fur, strands standing off every edge, and five rows appear under Finish.",
+      "shot": "2026-12-09-fur-plush-felt-2-fur-sc.png"
+    },
+    {
+      "do": "Type 100 into Length: the strands get longer and the outline shaggier.",
+      "shot": "2026-12-09-fur-plush-felt-3-longer-fur-sc.png"
+    },
+    {
+      "do": "Ask an agent to extrude a second word in felt with short curly fibres (extrude with material felt and fibres length 0.2, curl 0.9).",
+      "shot": "2026-12-09-fur-plush-felt-4-agent-felt-sc.png"
+    },
+    {
+      "do": "Look at the test scene at export quality: a fur ball, a plush cushion and a felt word under a key light and a back light.",
+      "shot": "2026-12-09-fur-plush-felt-trio-export.png"
+    },
+    {
+      "do": "Look over the contact sheet: the trio, a close look at the fur, a back-lit fur ball beside a plain matte one and a velvet one, a plush ball, then the furry, plush and felt word in the editor's own spot light.",
+      "shot": "2026-12-09-fur-plush-felt-contact-sheet.png"
+    },
+    {
+      "do": "Play the five second turntable of the trio (queue/audits/2026-12-09-fur-plush-felt-turntable.mp4, also on the reels page next to the same scene in velvet).",
+      "shot": "2026-12-09-fur-plush-felt-trio-export.png"
+    }
+  ],
+  "evaluate": [
+    "Does the furry word read as fur, or as a fuzzy blur round a block?",
+    "Beside the photographs (queue/audits/private/2026-12-09-fur-plush-felt-beside-photographs.png, on this Mac only), which of fur, plush and felt is furthest from its photograph?",
+    "Are Length, Density, Curl, Clumping and Variation the right five knobs, and does 0 to 100 feel right for each?",
+    "Is the glow where the rim light comes from behind strong enough to notice without being told?",
+    "While the canvas plays, are the strands' coarser look and noise acceptable?"
+  ],
+  "rough": [
+    "Measured bars (Tests/PhotonzRenderTests/FibreRenderTests.swift): back-lit rim over front-lit centre, fur 8.39 against a painted matte ball's 0.93 (bar 1.5; velvet reads 1.98, plush 16.6, felt 7.6 at 64 samples); silhouette edge length against a smooth ball, fur 1.51 at the test's samples (bar 1.3), 1.32 at 64 samples, where more samples average thin strands into partial cover; plush 1.07 and felt 1.00: their pile is too short to break the outline at that size, by design.",
+    "Speed at 1080p: canvas playback velvet 25 ms against fibres about 66 ms (playback bar 83 ms, 12 moments a second); canvas still 50 against about 226 ms; export 210 against about 1560 ms a frame. The new perf test (LightTransportPerfTests furPlushAndFeltPlayInsideThePlaybackBudget) reads 33.8 ms for the trio at 1280x720 while moving, against a 98 ms budget. Moving frames use 14 march steps a strand, the canvas 24, export 40.",
+    "Chose shells grown from a procedural strand field (each point walked back down its strand to its root) over real strand geometry because it needs no per-strand memory, works on every solid the renderer draws as a distance field, and keeps playback inside the bar; the cost is that strands are found by marching, so export is about 7 times slower than velvet.",
+    "Chose Marschner R, TT and TRT lobes plus a small normalised diffuse over Kajiya-Kay alone because the back-lit glow comes from the TT lobe, which Kajiya-Kay does not have.",
+    "Extruded words grow fur over a matching shell built from their outline; a model file (USDZ and the like) has no outline and does not grow fur yet: filed as a follow-up.",
+    "Strands take the solid's side colour, not a picture on its face, so a photo or gradient face reads as one colour under fur.",
+    "Felt on the trio's word looks evenly fuzzy but flat; real felt shows faint matted streaks. The sides of a felt block show streaks running down the depth at close range.",
+    "Photographs found at task time on Wikimedia Commons: File:Yellow Fake Fur Closeup.jpg, File:Three cuddly toys - a doggie, a larger fantasy dog by A.C. Muller-van der Klift and a dromedary, 2020.jpg, File:Felt cloth.jpg; kept on this Mac only.",
+    "Gaps: the reels show the test scene, not the editor; the editor walk (Scripts/playtest/fur-plush-felt-walk.json) holds the editor pictures."
+  ]
+}
