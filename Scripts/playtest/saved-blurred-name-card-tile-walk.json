@@ -1,0 +1,108 @@
+{
+  "out": "/tmp/photonz-playtest/saved-blurred-name-card-tile",
+  "seed": "Task the-app-crashed-in-specialized-collection-map-a (2026-12-09): a name card saved as a preset keeps the Motion Blur every title gets at Next defaults, and drawing its Library tile ran a background thread out of stack in the motion blur (Layer.smeared, three groups deep) and killed the app. Ten walks of the 2026-12-08 sweep died of it after saved-name-card-on-another-frame-walk saved such a card and crashed with the Library open. At Next defaults with no flag set, this walk inserts a Pill Card name card on the sample recording, saves it as a preset through the app's own command, shows the Library, searches for it and photographs its tile. Before the fix the app died at the search; it has to live through it with the tile drawn.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "titlePresets"
+    ]
+  },
+  "steps": [
+    {
+      "do": "action",
+      "action": "openSampleRecording"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "tool",
+      "tool": "select"
+    },
+    {
+      "do": "key",
+      "key": "home"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"insert_title\", \"arguments\": {\"kind\": \"nameCard\", \"preset\": \"Pill Card\"}}",
+      "comment": "A Pill Card name card, with the Motion Blur a title gets at Next defaults"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "selectRow",
+      "row": "Name Card",
+      "comment": "The card in hand, as a click on its clip would leave it"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"save_title_preset\", \"arguments\": {\"name\": \"Blurred card\"}}",
+      "comment": "Kept as the person's own preset, blur and all"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "action",
+      "action": "showLibrary"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "press",
+      "control": "Catalog"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "press",
+      "control": "Search library"
+    },
+    {
+      "do": "type",
+      "text": "Blurred"
+    },
+    {
+      "do": "wait",
+      "seconds": 3.0,
+      "comment": "THE TEST: the tile is drawn off the main thread here; before the fix the app died"
+    },
+    {
+      "do": "expect",
+      "control": "Blurred card",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "1-tile",
+      "note": "The Library's Catalog searched for Blurred: the saved Pill Card name card's tile, drawn, and the app still running"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-tile"
+    }
+  ]
+}

@@ -269,10 +269,12 @@ extension EditorState {
         let renderer = previewRenderer
         let store = store
         Task { @MainActor [weak self] in
-            let image = await Task.detached(priority: .utility) {
+            // On a roomy stack: a saved card with groups inside groups under a
+            // Motion Blur ran a background task's 512 KB out (`RoomyStack`).
+            let image = await RoomyStack.run {
                 preset.preview(frame: frame, width: width, recording: recording)
                     .flatMap { renderer.render($0, store: store) }
-            }.value
+            }
             guard let self else { return }
             self.titlePresetPicturesInFlight.remove(key)
             if let image { self.titlePresetPictures[key] = image }

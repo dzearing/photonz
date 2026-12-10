@@ -358,13 +358,14 @@ extension EditorState {
         let renderer = previewRenderer
         let store = store
         Task { @MainActor [weak self] in
-            let reel = await Task.detached(priority: .utility) { () -> VideoKit.PlayedReel? in
+            // On a roomy stack, as the still tile is (`RoomyStack`).
+            let reel = await RoomyStack.run { () -> VideoKit.PlayedReel? in
                 guard let drawn = preset.reel(frame: frame, width: width, recording: recording) else { return nil }
                 let frames = drawn.pictures.compactMap { renderer.render($0, store: store) }
                 guard frames.count == drawn.pictures.count else { return nil }
                 return VideoKit.PlayedReel(frames: frames, keyTimes: drawn.keyTimes,
                                            lapSeconds: Double(drawn.lapMS) / 1000)
-            }.value
+            }
             guard let self else { return }
             self.titlePresetReelsInFlight.remove(key)
             guard let reel else { return }

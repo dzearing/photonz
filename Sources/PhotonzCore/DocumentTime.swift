@@ -574,20 +574,31 @@ extension Layer {
         let cycle = time == nil
             ? (inheritedCycleMS ?? documentCycleMS)
             : motionCycleMS(documentCycleMS: documentCycleMS)
-        var moved = moved(toMotionTimeMS: clock, cycleMS: cycle, magnification: magnification,
-                          home: drawn?.frame.origin)
-        if var group = moved.group {
-            let inside = magnification * motionMagnification(atMS: clock, cycleMS: cycle)
-            // Each child's position keys are measured from where it was drawn,
-            // not from where this group's growth has already put it.
-            let asDrawn = (drawn ?? self).group?.children ?? []
-            group.children = group.children.enumerated().map { index, child in
-                child.movedTree(atDocumentTimeMS: ms, documentCycleMS: documentCycleMS,
-                                inheritedClockMS: clock, inheritedCycleMS: cycle,
-                                magnification: inside, drawn: Layer.drawnChild(index, child, in: asDrawn))
-            }
-            moved.content = .group(group)
+        // This calls itself once a level, so it holds the layer it hands back
+        // and the child lists and no other Layer: the rest is done in
+        // functions that have returned before the next level starts
+        // (`Layer.childList(of:)`, `MotionSmearStackTests`).
+        var moved = movedOwn(toMotionTimeMS: clock, cycleMS: cycle, magnification: magnification, drawn: drawn)
+        guard moved.isGroup else { return moved }
+        let inside = magnification * motionMagnification(atMS: clock, cycleMS: cycle)
+        // Each child's position keys are measured from where it was drawn,
+        // not from where this group's growth has already put it.
+        let asDrawn = Self.childList(of: drawn ?? self)
+        var kids = Self.childList(of: moved)
+        for index in kids.indices {
+            kids[index] = kids[index].movedTree(atDocumentTimeMS: ms, documentCycleMS: documentCycleMS,
+                                                inheritedClockMS: clock, inheritedCycleMS: cycle,
+                                                magnification: inside,
+                                                drawn: Layer.drawnChild(index, kids[index], in: asDrawn))
         }
+        Self.setChildList(kids, of: &moved)
         return moved
+    }
+
+    /// This layer on its own moved, its contents as they were.
+    @inline(never)
+    private func movedOwn(toMotionTimeMS clock: Int, cycleMS cycle: Int, magnification: CGFloat,
+                          drawn: Layer?) -> Layer {
+        moved(toMotionTimeMS: clock, cycleMS: cycle, magnification: magnification, home: drawn?.frame.origin)
     }
 }

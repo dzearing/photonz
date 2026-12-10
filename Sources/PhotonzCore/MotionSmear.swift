@@ -271,13 +271,73 @@ extension Layer {
     /// smears along the way its corners actually went on the screen.
     func smeared(reads: [Layer], origins: [CGPoint], clock: SmearClock, inherited: Double?,
                  projection: Projection3D? = nil, projections: [Projection3D]? = nil) -> Layer {
+        // This calls itself once for every level of nesting, on whatever
+        // thread is drawing, and a background task's thread has 512 KB of
+        // stack. A Layer's size is only known when the app runs (it holds a
+        // UUID, which Foundation keeps free to change), so every Layer held
+        // in a function is a stack allocation of its own, about 3.4 KB, that
+        // the optimiser cannot share: written as one function this held 45 of
+        // them, about 65 KB a level, and a saved name card's Library tile ran
+        // a background thread out of stack (`MotionSmearStackTests`). So this
+        // part, the part that recurses, holds the layer it hands back and the
+        // child list and nothing more; everything that needs a Layer of its
+        // own is done in the helpers below, which have returned before the
+        // next level starts.
         guard isVisible else { return self }
-        var out = self
         let shutter = shutterMS(inheriting: inherited)
+        var out = ownSmeared(reads: reads, origins: origins, clock: clock, shutter: shutter,
+                             projection: projection, projections: projections)
+        guard let inside = insideSmear(reads: reads, origins: origins, clock: clock, shutter: shutter,
+                                       projection: projection, projections: projections)
+        else { return out }
+        var kids = Self.childList(of: out)
+        for index in kids.indices {
+            let childReads = Self.reads(ofChild: index, in: kids, from: reads)
+            kids[index] = kids[index].smeared(reads: childReads, origins: inside.origins, clock: clock,
+                                              inherited: inside.inherited, projection: inside.projection,
+                                              projections: inside.projections)
+        }
+        Self.setChildList(kids, of: &out)
+        return out
+    }
+
+    /// How a layer's contents are smeared: where their space starts in each
+    /// read, the shutter they inherit and the camera they are seen through.
+    private struct InsideSmear {
+        let origins: [CGPoint]
+        let inherited: Double?
+        let projection: Projection3D?
+        let projections: [Projection3D]?
+    }
+
+    /// This layer with its own part of the smear: a revealing text told how
+    /// long the shutter is open, and a part drawn as one picture told where it
+    /// went while the shutter was open.
+    @inline(never)
+    private func ownSmeared(reads: [Layer], origins: [CGPoint], clock: SmearClock, shutter: Double?,
+                            projection: Projection3D?, projections: [Projection3D]?) -> Layer {
+        var out = self
         if case .text(var text) = content, text.reveal != nil, let shutter {
             text.revealShutterMS = shutter
             out.content = .text(text)
         }
+        // A group drawn straight through has no picture of its own to smear:
+        // each of its contents is smeared by its own move instead.
+        if !drawsThrough, let shutter, clock.nowIndex < reads.count {
+            let quads = zip(reads, origins).enumerated().map { index, pair in
+                let seen = projections.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? projection
+                return pair.0.drawnQuad(origin: pair.1, sizedLike: reads[clock.nowIndex], projection: seen)
+            }
+            out.motionSmear = MotionSmear.across(quads: quads, clock: clock, shutterMS: shutter)
+        }
+        return out
+    }
+
+    /// How this layer's contents are smeared, or nil where it has none to
+    /// smear.
+    @inline(never)
+    private func insideSmear(reads: [Layer], origins: [CGPoint], clock: SmearClock, shutter: Double?,
+                             projection: Projection3D?, projections: [Projection3D]?) -> InsideSmear? {
         if drawsThrough {
             // Its contents draw straight onto the canvas, each its own picture,
             // so each is smeared by its own move, measured from wherever the
@@ -285,46 +345,29 @@ extension Layer {
             let inner = zip(reads, origins).map { read, origin in
                 CGPoint(x: origin.x + read.frame.origin.x, y: origin.y + read.frame.origin.y)
             }
-            out.children = smearedChildren(reads: reads, origins: inner, clock: clock, inherited: shutter,
-                                           projection: projection, projections: projections)
-            return out
+            return InsideSmear(origins: inner, inherited: shutter, projection: projection, projections: projections)
         }
-        if let shutter, clock.nowIndex < reads.count {
-            let quads = zip(reads, origins).enumerated().map { index, pair in
-                let seen = projections.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? projection
-                return pair.0.drawnQuad(origin: pair.1, sizedLike: reads[clock.nowIndex], projection: seen)
-            }
-            out.motionSmear = MotionSmear.across(quads: quads, clock: clock, shutterMS: shutter)
-        }
-        if isGroup, clock.nowIndex < reads.count {
-            // A group drawn as one picture: what moves inside it is smeared
-            // inside that picture, measured from where the group is NOW. The
-            // group's own move is its own smear, just above.
-            let now = reads[clock.nowIndex]
-            let anchor = CGPoint(x: origins[clock.nowIndex].x + now.frame.origin.x,
-                                 y: origins[clock.nowIndex].y + now.frame.origin.y)
-            // The camera's move is the group's card's, taken once.
-            out.children = smearedChildren(reads: reads, origins: reads.map { _ in anchor },
-                                           clock: clock,
-                                           inherited: projections == nil ? shutter : shutterMS(inheriting: nil),
-                                           projection: projection?.unmoved)
-        }
-        return out
+        guard isGroup, clock.nowIndex < reads.count else { return nil }
+        // A group drawn as one picture: what moves inside it is smeared
+        // inside that picture, measured from where the group is NOW. The
+        // group's own move is its own smear (`ownSmeared`).
+        let now = reads[clock.nowIndex].frame.origin
+        let anchor = CGPoint(x: origins[clock.nowIndex].x + now.x, y: origins[clock.nowIndex].y + now.y)
+        // The camera's move is the group's card's, taken once.
+        return InsideSmear(origins: reads.map { _ in anchor },
+                           inherited: projections == nil ? shutter : shutterMS(inheriting: nil),
+                           projection: projection?.unmoved, projections: nil)
     }
 
-    private func smearedChildren(reads: [Layer], origins: [CGPoint], clock: SmearClock,
-                                 inherited: Double?, projection: Projection3D?,
-                                 projections: [Projection3D]? = nil) -> [Layer] {
-        children.enumerated().map { index, child in
-            // The same child in every read: in the same place in the list
-            // where nothing has rearranged it, and found by name where it has.
-            let childReads = reads.map { read -> Layer in
-                let kids = read.children
-                if index < kids.count, kids[index].id == child.id { return kids[index] }
-                return kids.first { $0.id == child.id } ?? child
-            }
-            return child.smeared(reads: childReads, origins: origins, clock: clock, inherited: inherited,
-                                 projection: projection, projections: projections)
+    /// The same child in every read: in the same place in the list where
+    /// nothing has rearranged it, and found by name where it has.
+    @inline(never)
+    private static func reads(ofChild index: Int, in kids: [Layer], from reads: [Layer]) -> [Layer] {
+        let id = kids[index].id
+        return reads.map { read -> Layer in
+            let theirs = read.children
+            if index < theirs.count, theirs[index].id == id { return theirs[index] }
+            return theirs.first { $0.id == id } ?? kids[index]
         }
     }
 

@@ -2483,6 +2483,21 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         }
     }
 
+    /// `children`, read and written in a function of their own, for the
+    /// walks over the tree that call themselves once a level
+    /// (`movedTree(atDocumentTimeMS:)`, `smeared(reads:)`). A Layer's size is
+    /// only known when the app runs (it holds a UUID, which Foundation keeps
+    /// free to change), so every Layer or group a function holds, the copies
+    /// `children` makes on the way in and out included, is a stack allocation
+    /// of its own that lasts as long as the call. Kept out here they are gone
+    /// before the next level starts, and a background task's 512 KB thread
+    /// does not run out of stack a few groups deep (`MotionSmearStackTests`).
+    @inline(never)
+    static func childList(of layer: Layer) -> [Layer] { layer.children }
+
+    @inline(never)
+    static func setChildList(_ kids: [Layer], of layer: inout Layer) { layer.children = kids }
+
     /// This layer and every layer inside it, outermost first.
     public var selfAndDescendants: [Layer] {
         [self] + children.flatMap(\.selfAndDescendants)
