@@ -1,0 +1,106 @@
+{
+ "out": "/tmp/photonz-playtest/product-shot-app-on-glass-walk",
+ "seed": "An app's window stood on a clear glass pedestal in front of a velvet curtain, on a pale floor under a soft window light, built only from add_solid pieces, the set light and the camera at Next defaults with no flag changed (task things-to-light-beyond-a-laptop-pedestals-sphere, audit scene 1). The opened picture's Background layer is unlocked and stood on the pedestal, where it rests.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "open",
+   "file": "fixtures/Busy screenshot 800x500.png",
+   "width": 1440,
+   "height": 920
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "selectRow",
+   "row": "Background"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"lock_layer\", \"arguments\": {\"layers\": [\"$picked\"], \"on\": false}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"canvas_size\", \"arguments\": {\"width\": 1920, \"height\": 1080}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"zoom_to_fit\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$picked\", \"x\": 680, \"y\": 410, \"width\": 560, \"height\": 350, \"name\": \"App\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_shape",
+   "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#D9D2C8\", \"name\": \"Wall\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"send_to_back\", \"arguments\": {\"layers\": [\"$picked\"]}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"window\", \"angle\": 140, \"altitude\": 35, \"softness\": 0.6, \"haze\": 0, \"dust\": 0, \"floor\": \"matte\", \"floorColor\": \"#D9D2C8\", \"environment\": \"studio\", \"environmentStrength\": 0.6}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"curtain\", \"frame\": {\"x\": 180, \"y\": 120, \"width\": 1560, \"height\": 760}, \"material\": \"velvet\", \"color\": \"#5B1E2C\", \"name\": \"Velvet\", \"depth\": 0.05}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Velvet)\", \"depth\": -60}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"pedestal\", \"frame\": {\"x\": 640, \"y\": 760, \"width\": 640, \"height\": 180}, \"height\": 0.4, \"material\": \"clear-glass\", \"name\": \"Glass Pedestal\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"focalLength\": 85, \"tip\": 6}"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "expectLayers",
+   "count": 4
+  },
+  {
+   "do": "describe",
+   "stage": "s1-app-on-glass",
+   "note": "The app's window standing on a clear glass pedestal in front of a deep red velvet curtain, on a pale floor, lit by a soft window light from the upper left; the app is above the wall in the layers list"
+  },
+  {
+   "do": "snapshot",
+   "name": "s1-app-on-glass"
+  },
+  {
+   "do": "agentTool",
+   "tool": "export",
+   "arguments": "{\"format\": \"png\", \"path\": \"/tmp/photonz-playtest/product-shot-app-on-glass-walk/s1-app-on-glass-export.png\"}"
+  }
+ ]
+}

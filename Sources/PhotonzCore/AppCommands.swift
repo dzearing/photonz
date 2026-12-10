@@ -205,6 +205,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case newLayer = "new_layer"
     case newProp = "new_prop"
     case new3DLayerFromFile = "new_3d_layer_from_file"
+    case new3DShape = "new_3d_shape"
     case new3DExtrusion = "new_3d_extrusion"
     case remove3DExtrusion = "remove_3d_extrusion"
     case showInDevice = "show_in_device"
@@ -846,6 +847,11 @@ public enum AppCommandTable {
             make(.new3DLayerFromFile, "New 3D Layer from File…", layer, .layers, needs: "a document",
                  options: [.init("path", .text,
                                  "The model file's full path (USDZ, USD, OBJ, PLY, STL). Left out, an Open panel asks.")]),
+            make(.new3DShape, "New 3D Shape", "Layer > New 3D Shape", .layers, needs: "a document",
+                 options: [.init("kind", .choice(SolidKind.menuKinds.map(\.rawValue)),
+                                 "The solid, made from numbers and lit by a real light: sphere, box (rounded), cylinder, cone, torus, pedestal, arch, cloth (draped over a plinth) or curtain.",
+                                 required: true)],
+                 also: ["New Mesh Preset", "Sphere", "Pedestal", "Cloth", "Primitive"]),
             make(.new3DExtrusion, "New 3D Extrusion from Selected Layer", layer, .layers,
                  needs: "words, a shape or a still picture picked", picks: .layers),
             make(.showInDevice, "Show in Device", "Layer > Show in Device", .layers,

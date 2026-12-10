@@ -1,0 +1,205 @@
+import CoreGraphics
+import Foundation
+
+// MARK: - Solids made from numbers, for an agent
+
+/// An add_solid call: a sphere, a block, a plinth, cloth over a plinth and
+/// the rest (`SolidPrimitive`), new, or an existing one made again with
+/// `layer`. What it leaves out is the kind's own (new) or stays (again).
+public struct AgentSolidCall: Hashable, Sendable {
+    /// The solid made again; nil adds a new one.
+    public var layer: String?
+    public var kind: SolidKind?
+    public var colorHex: String?
+    public var depth: Double?
+    public var roundness: Double?
+    public var height: Double?
+    public var thickness: Double?
+    public var square: Bool?
+    public var drapeOver: DrapeSupport?
+    public var seed: Int?
+    public var profile: [ProfilePoint]?
+    /// Its box, in canvas points; nil centres a new one.
+    public var frame: CGRect?
+    public var name: String?
+    /// A real material for the whole solid: nil leaves it (cloth and
+    /// curtains come in velvet), `.some(nil)` takes it off.
+    public var material: NaturalMaterial??
+
+    public init(layer: String? = nil, kind: SolidKind? = nil, colorHex: String? = nil, depth: Double? = nil,
+                roundness: Double? = nil, height: Double? = nil, thickness: Double? = nil, square: Bool? = nil,
+                drapeOver: DrapeSupport? = nil, seed: Int? = nil, profile: [ProfilePoint]? = nil,
+                frame: CGRect? = nil, name: String? = nil, material: NaturalMaterial?? = nil) {
+        self.layer = layer
+        self.kind = kind
+        self.colorHex = colorHex
+        self.depth = depth
+        self.roundness = roundness
+        self.height = height
+        self.thickness = thickness
+        self.square = square
+        self.drapeOver = drapeOver
+        self.seed = seed
+        self.profile = profile
+        self.frame = frame
+        self.name = name
+        self.material = material
+    }
+
+    /// The solid it asks for, over `start` (a solid made again) or new.
+    public func solid(over start: SolidPrimitive?) -> SolidPrimitive? {
+        guard var made = start ?? kind.map({ SolidPrimitive(kind: $0) }) else { return nil }
+        if let kind, kind != made.kind {
+            // Another kind keeps only the colour: its proportions are its own.
+            made = SolidPrimitive(kind: kind, colorHex: made.colorHex)
+        }
+        if let colorHex { made.colorHex = colorHex }
+        if let depth { made.depth = depth }
+        if let roundness { made.roundness = roundness }
+        if let height { made.height = height }
+        if let thickness { made.thickness = thickness }
+        if let square { made.square = square }
+        if let drapeOver { made.drapeOver = drapeOver }
+        if let seed { made.seed = seed }
+        if let profile { made.profile = profile }
+        return made
+    }
+}
+
+extension AgentTools {
+
+    /// Every real material by name, and none: what a material argument takes.
+    static let materialWords: AgentJSON = .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) })
+
+    static let solidTool = AgentTool(
+        name: "add_solid",
+        description: "Add a solid made from numbers for a real light's set: sphere, box, cylinder, cone, torus, pedestal, arch, a turned cup or vase from your profile, cloth draped over a plinth, block or ball, or a pleated curtain. Laid just over another solid or the floor, it rests on it. Dress it in a material here or per surface with set_model; give layer to remake one. One undo step.",
+        inputSchema: schema([
+            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+            "kind": ["type": "string", "enum": .array(SolidKind.allCases.map { .string($0.rawValue) }), "description": "The solid. Needed for a new one."],
+            "layer": ["type": "string", "description": "An existing solid's id from read_document, to make it again: what you leave out stays."],
+            "frame": boxProperty("Its box in canvas points: its size, and where it stands. Its shape is kept inside it. Lay a piece's bottom on the top edge of what it stands on, or near the floor, and it rests there. Centred, half the canvas's shorter side, when left out."),
+            "material": ["type": "string", "enum": materialWords, "description": "A real material for the whole solid, drawn under a real light: the same list as extrude's. Cloth and curtain come in velvet."],
+            "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, cloth, ceramic and anodized metal wear."],
+            "depth": ["type": "number", "description": "Front to back as a share of its width: a box, a square pedestal, an arch (0.14 a panel) or a curtain's pleats."],
+            "height": ["type": "number", "description": "Its height as a share of its width: a box, cylinder, cone, pedestal (0.55 a low plinth, 1.5 a column), arch, the block a cloth lies over, or a curtain."],
+            "roundness": ["type": "number", "minimum": 0, "maximum": 1, "description": "How round its edges are, 0 sharp to 1 as round as it can be."],
+            "thickness": ["type": "number", "description": "A torus's tube as a share of its width."],
+            "square": ["type": "boolean", "description": "A pedestal with square corners, not round."],
+            "over": ["type": "string", "enum": .array(DrapeSupport.allCases.map { .string($0.rawValue) }), "description": "What a cloth lies over: cylinder (a round plinth, the standard), box or sphere. Its surfaces are Cloth and Under."],
+            "seed": ["type": "integer", "description": "Another number is another fall of the same cloth or curtain."],
+            "profile": ["type": "array", "description": "A turned shape's outline, bottom to top, as [radius, height] pairs in any units (it is fitted to the frame): [[0,0],[0.4,0],[0.5,1],[0.45,1],[0.36,0.1],[0,0.1]] is a cup.", "items": ["type": "array", "items": ["type": "number"], "minItems": 2, "maxItems": 2]],
+            "name": ["type": "string", "description": "The layer's name in the Layers list."],
+        ], required: []))
+
+    static func solidRequest(_ args: [String: AgentJSON], document: String?) -> Result<AgentRequest, AgentToolError> {
+        func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("add_solid: \(words)")) }
+        var call = AgentSolidCall()
+        call.layer = args["layer"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+        if let said = args["kind"]?.stringValue {
+            guard let kind = SolidKind(rawValue: said.lowercased()) else {
+                return fail("kind is one of \(SolidKind.allCases.map(\.rawValue).joined(separator: ", ")), not \(said).")
+            }
+            call.kind = kind
+        }
+        guard call.kind != nil || call.layer != nil else {
+            return fail("say kind (sphere, box, pedestal, cloth and so on) for a new solid, or layer to make one again.")
+        }
+        if let said = args["color"]?.stringValue {
+            guard let hex = Self.hexColour(said) else { return fail("color is #RRGGBB, not \(said).") }
+            call.colorHex = hex
+        }
+        for (key, path) in [("depth", \AgentSolidCall.depth), ("height", \.height), ("roundness", \.roundness),
+                            ("thickness", \.thickness)] {
+            if let v = args[key]?.doubleValue {
+                guard v.isFinite, v >= 0 else { return fail("\(key) is a number of 0 or more.") }
+                call[keyPath: path] = v
+            }
+        }
+        call.square = args["square"]?.boolValue
+        if let said = args["over"]?.stringValue {
+            guard let over = DrapeSupport(rawValue: said.lowercased()) else {
+                return fail("over is cylinder, box or sphere, not \(said).")
+            }
+            call.drapeOver = over
+        }
+        if let seed = args["seed"]?.doubleValue, seed.isFinite { call.seed = Int(seed) }
+        if let said = args["profile"] {
+            guard case .array(let rows) = said else { return fail("profile is a list of [radius, height] pairs.") }
+            var points: [ProfilePoint] = []
+            for row in rows {
+                guard case .array(let pair) = row, pair.count == 2, let r = pair[0].doubleValue,
+                      let h = pair[1].doubleValue, r.isFinite, h.isFinite, r >= 0 else {
+                    return fail("each profile point is [radius, height], the radius 0 or more.")
+                }
+                points.append(ProfilePoint(r, h))
+            }
+            guard points.count >= 2 else { return fail("a profile needs at least two points.") }
+            call.profile = points
+        }
+        if let said = args["material"]?.stringValue {
+            if said.lowercased() == "none" {
+                call.material = .some(nil)
+            } else if let known = NaturalMaterial(named: said) {
+                call.material = .some(known)
+            } else {
+                let names = NaturalMaterial.allCases.map(\.rawValue).joined(separator: ", ")
+                return fail("material is one of \(names) or none, not \(said).")
+            }
+        }
+        if let frame = region(args["frame"]) {
+            guard frame.width >= 1, frame.height >= 1 else { return fail("the frame needs a width and height of at least 1.") }
+            call.frame = frame
+        }
+        call.name = args["name"]?.stringValue
+        return .success(.addSolid(document: document, call: call))
+    }
+
+    /// #RRGGBB, upper case, from what an agent wrote (with or without #).
+    static func hexColour(_ said: String) -> String? {
+        var s = said.trimmingCharacters(in: .whitespaces)
+        if s.hasPrefix("#") { s.removeFirst() }
+        guard s.count == 6, UInt32(s, radix: 16) != nil else { return nil }
+        return "#" + s.uppercased()
+    }
+}
+
+extension AgentDocumentRead {
+    /// A solid made from numbers, in add_solid's words.
+    public struct ShapeRead: Codable, Hashable, Sendable {
+        public var kind: String
+        public var color: String
+        public var depth: Double?
+        public var height: Double?
+        public var roundness: Double?
+        public var thickness: Double?
+        public var square: Bool?
+        public var over: String?
+        public var seed: Int?
+    }
+
+    /// A shape's number to the hundredth, so 0.35 reads back as set.
+    static func hundredth(_ value: Double) -> Double { (value * 100).rounded() / 100 }
+
+    public static func shape(of model: ModelContent) -> ShapeRead? {
+        guard let solid = model.primitive else { return nil }
+        let b = solid.bounded
+        let kind = solid.kind
+        let has: (depth: Bool, height: Bool, round: Bool) = switch kind {
+        case .sphere: (false, false, false)
+        case .torus: (false, false, false)
+        case .turned: (false, false, false)
+        case .cloth: (false, true, true)
+        case .curtain: (true, true, false)
+        case .box, .pedestal, .arch: (true, true, true)
+        case .cylinder, .cone: (false, true, true)
+        }
+        return ShapeRead(kind: kind.rawValue, color: solid.colorHex,
+                         depth: has.depth ? hundredth(b.depth) : nil, height: has.height ? hundredth(b.height) : nil,
+                         roundness: has.round ? hundredth(b.roundness) : nil,
+                         thickness: kind == .torus ? hundredth(b.thickness) : nil,
+                         square: kind == .pedestal && b.square ? true : nil,
+                         over: kind == .cloth ? b.drapeOver.rawValue : nil,
+                         seed: [.cloth, .curtain].contains(kind) ? b.seed : nil)
+    }
+}

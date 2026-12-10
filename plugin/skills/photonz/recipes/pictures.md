@@ -3,22 +3,19 @@
 ## A photo
 
 "A photo of a dog on a beach", "a photorealistic kitten in the snow": `add_photo` with
-`subject` in the person's words (what it shows, what it is doing, where, the light). It is
-painted by Photonz's picture model on this Mac at the canvas's shape, about a minute, and
-lands as one ordinary picture layer: effects, crop and masks work on it. It is not traced,
-so it is pixels, not paths: when the person wants editable shapes, an icon or vector art,
-use `add_drawing` instead. With no picture model set up it answers that it cannot, and
-Settings, Ask is where it is set up.
+`subject` in the person's words (what it shows, what it is doing, where, the light).
+Photonz's picture model paints it on this Mac at the canvas's shape in about a minute, as
+one ordinary picture layer. It is pixels, not paths: for editable shapes, an icon or vector
+art, use `add_drawing`. With no picture model it says it cannot (set up in Settings, Ask).
 
 ## A painting
 
 "Paint a landscape in oil", "a watercolour of a harbour": paint it with the Brush, one
 `paint_stroke` a stroke, never `add_drawing`. Give each stroke its `medium`, `color` and
 `settings.size`; the first makes a Paint layer and the rest land on it. Work as a painter
-does: block in the big areas edge to edge with a wide brush (strokes close enough that no
-canvas shows, running the way each surface runs, starting and ending past the edges), then
-the middle shapes with a brush half that size, then a few small strokes of detail and
-light. Each area in three or four close shades. `path: "40,60 300,52 620,66"` is the
+does: block in the big areas edge to edge with a wide brush (no canvas showing, strokes
+running the way each surface runs, past the edges), then the middle shapes at half that
+size, then a few small strokes of detail and light, each area in three or four shades. `path: "40,60 300,52 620,66"` is the
 short way to write a stroke's points. `render_picture` after the block-in and at the end.
 
 ## An icon or a drawing as SVG
@@ -26,10 +23,9 @@ short way to write a stroke's points. `render_picture` after the block-in and at
 0. Try `add_drawing` first, for anything: pass what to draw in the person's words as
    `subject` (what it is, what it is doing, where), the look they named as `style`, `scene:
    true` for a place with its own sky or ground. When Photonz's picture model is running
-   it paints that and traces it into editable layers. When it answers that it cannot
-   paint, call it again with `svg`, your own drawing as one whole SVG. Photonz has no
-   stored drawings and no scenes of its own. Build it by hand, below, when you want your
-   own drawing.
+   it paints that and traces it into editable layers. If it cannot
+   paint, call it again with your own whole SVG as `svg`. Or build it by
+   hand, below.
 
    **An icon is never painted.** Call `add_drawing` with `icon: true` and `svg`: a 24 x 24
    viewBox, one subject in 2 to 8 clean shapes, one line weight (2) or solid fills, no

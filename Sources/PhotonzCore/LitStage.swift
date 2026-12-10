@@ -63,13 +63,18 @@ public struct LitStageSolid: Hashable, Sendable {
     /// corners, so its screen lands on the pixels it covers unlit); nil
     /// stands its box's corners over it.
     public var outlinePoints: [Vec3]?
+    /// What a solid made from numbers was made from: such a solid rests on
+    /// what is under it (`LitStage.rest`). Nil for a model file or a block.
+    public var primitive: SolidPrimitive?
 
-    public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0, outlinePoints: [Vec3]? = nil) {
+    public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0, outlinePoints: [Vec3]? = nil,
+                primitive: SolidPrimitive? = nil) {
         self.mesh = mesh
         self.extent = extent
         self.tip = tip
         self.swing = swing
         self.outlinePoints = outlinePoints
+        self.primitive = primitive
     }
 }
 
@@ -203,17 +208,23 @@ public enum LitStage {
                            material: LitMaterial(colorHex: setColorHex, roughness: 0.82, clearcoat: 0.05),
                            name: "Set", pictureName: setPicture))
 
-        let standing = standardLift * height
+        // On a swept floor every piece stands in front of its curve, as a
+        // product on a cyc stands out on its flat.
+        let standing = standardLift * height + ((light.floor?.bounded.sweep).flatMap { $0 } ?? 0) * wallHeight
         // How low the lowest piece reaches in the room: where a floor goes.
         var lowestFoot = Double.infinity
+        // Pieces as stood, to rest on what is under them (`LitRest`).
+        var resting: [LitRest.Resting] = []
         for piece in pieces {
             let frame = piece.frame.standardized
             guard frame.width > 0, frame.height > 0 else { continue }
             if let solid = piece.solid {
                 if let made = standSolid(solid, piece: piece, frame: frame, canvas: canvas, unit: unit,
                                        standing: standing, eye: eye) {
+                    resting.append(LitRest.Resting(index: solids.count, piece: piece,
+                                                   mover: solid.primitive.map { .primitive($0) } ?? .box))
                     solids.append(made)
-                    lowestFoot = min(lowestFoot, lowest(of: made))
+                    lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
                 }
                 continue
             }
@@ -231,15 +242,32 @@ public enum LitStage {
                                    position: centre,
                                    material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5, clearcoat: 0.2),
                                    pictureName: piece.name, shinePictureName: piece.shines))
+            // Where it stands: its own foot, above its frame's bottom when
+            // its picture reaches past what it draws.
+            let foot = piece.foot.map { Double(min(max($0, frame.minY), frame.maxY)) } ?? Double(frame.maxY)
+            resting.append(LitRest.Resting(index: solids.count - 1, piece: piece,
+                                           mover: .card(footInset: (Double(frame.maxY) - foot) * unit * shrink)))
             lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
         }
         for piece in floorPieces ?? [] {
+            // A solid stands on its own real foot, which is higher on the
+            // wall than the foot of a flat card covering the same frame: a
+            // card's foot put the floor under every solid, not at it.
+            if let solid = piece.solid, let made = standSolid(solid, piece: piece, frame: piece.frame.standardized,
+                                                              canvas: canvas, unit: unit, standing: standing, eye: eye) {
+                lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
+                continue
+            }
             lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
         }
 
+        var floorTop: Double?
         if let floor = light.floor {
-            solids.append(self.floor(floor, top: lowestFoot, width: width, height: height, eye: eye))
+            let made = self.floor(floor, top: lowestFoot, width: width, height: height, eye: eye)
+            floorTop = Self.floorTop(made)
+            solids.append(made)
         }
+        rest(resting, in: &solids, floorTop: floorTop, unit: unit)
 
         let room = LitBounds(min: Vec3(-width * 0.75, -height * 0.75, -0.02),
                              max: Vec3(width * 0.75, height * 0.75, eye * 0.92))
@@ -374,16 +402,61 @@ public enum LitStage {
     /// on it or stands above it. Glossy is smooth and coated, matte rough.
     static func floor(_ floor: SceneFloor, top lowestFoot: Double, width: Double, height: Double,
                       eye: Double) -> LitSolid {
+        let floor = floor.bounded
         var top = lowestFoot
         if !top.isFinite { top = -height * bareFloorDrop }
         top = min(max(top, -height / 2), height / 2)
         let thickness = 0.05
         let back = -0.1, front = eye * 1.2
-        let gloss = floor.bounded.gloss
-        let material = LitMaterial(colorHex: floor.colorHex, roughness: 0.9 - (0.9 - LitMaterial.smoothest) * gloss,
+        let gloss = floor.gloss
+        var material = LitMaterial(colorHex: floor.colorHex, roughness: 0.9 - (0.9 - LitMaterial.smoothest) * gloss,
                                    clearcoat: gloss)
+        if let natural = floor.material { material = natural.material(tintHex: floor.colorHex) }
+        // A sweep: the floor curving up into the wall by its radius, its
+        // back at the wall's face, as a mesh built to the room's size
+        // (`sweepMesh(for:)`): nothing of a corner for the eye to find.
+        if let sweep = floor.sweep, top < height / 2 - 0.05 {
+            let radius = min(sweep * wallHeight, height / 2 - top)
+            let depth = front
+            let size = Vec3(width * 2, radius + sweepThickness, depth + sweepThickness)
+            // The mesh's middle: its floor's top at `top`, its curve's back at z 0.
+            let middle = Vec3(0, top - sweepThickness + size.y / 2, -sweepThickness + size.z / 2)
+            return LitSolid(name: floorName, shape: .mesh(sweepMeshName, size: size), position: middle,
+                            material: material)
+        }
         return .box(size: Vec3(width * 2, thickness, front - back),
                     at: Vec3(0, top - thickness / 2, (front + back) / 2), material: material, name: floorName)
+    }
+
+    /// The mesh name a swept floor stands as: the renderer builds it to the
+    /// size the scene asks for (`sweepMesh(for:)`).
+    public static let sweepMeshName = "floor.sweep"
+    /// How thick a swept floor is behind its curve and under its floor.
+    public static let sweepThickness = 0.04
+
+    /// A swept floor's triangles, exactly the size the scene stands it at,
+    /// or nil for any other solid.
+    public static func sweepMesh(for floor: LitSolid) -> PrimitiveMesh? {
+        guard case let .mesh(name, size) = floor.shape, name == sweepMeshName else { return nil }
+        let radius = size.y - sweepThickness
+        return PrimitiveMesh.sweep(width: Float(size.x), height: Float(radius), depth: Float(size.z - sweepThickness),
+                                   radius: Float(radius), thickness: Float(sweepThickness))
+    }
+
+    /// The height of a floor's top, plain or swept.
+    static func floorTop(_ floor: LitSolid) -> Double {
+        switch floor.shape {
+        case let .box(size, _): return floor.position.y + size.y / 2
+        case let .mesh(_, size): return floor.position.y - size.y / 2 + sweepThickness
+        default: return floor.position.y
+        }
+    }
+
+    /// The lowest point of a piece stood up in the room, in metres: a solid
+    /// made from numbers by its real shape, anything else by its box.
+    static func lowest(of solid: LitSolid, primitive: SolidPrimitive?) -> Double {
+        if let primitive, let low = LitRest.points(of: solid, .primitive(primitive)).map(\.y).min() { return low }
+        return lowest(of: solid)
     }
 
     /// The lowest point of a piece stood up in the room, in metres.

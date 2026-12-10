@@ -70,6 +70,82 @@ extension EditorState {
         return layer.id
     }
 
+    /// Layer > New 3D Shape (and add_solid): a solid made from numbers
+    /// (`SolidPrimitive`) as a model layer, as one undo step, picked. Its
+    /// file is made here and kept in the store like a model brought in.
+    /// `frame` is its box, else it is centred on `point` (the middle) at
+    /// half the canvas's shorter side. Cloth and curtains come in velvet; a
+    /// `material` given dresses the whole solid. Nil, with a beep, where the
+    /// Mac cannot write the solid out.
+    @discardableResult
+    func addSolid(_ solid: SolidPrimitive, centredAt point: CGPoint? = nil, frame: CGRect? = nil,
+                  material: NaturalMaterial?? = nil, name: String? = nil) -> UUID? {
+        guard let document else { return nil }
+        guard let made = PrimitiveModel.make(solid) else {
+            NSLog("Photonz could not make a %@", solid.kind.title)
+            NSSound.beep()
+            return nil
+        }
+        let asset = ModelRef(fileExtension: made.fileExtension)
+        store.register(model: made.data, as: asset)
+        // A box asked for takes the solid's own shape, so it says where the
+        // solid's top really is (`SolidPrimitive.box`).
+        let box = frame.map { SolidPrimitive.box($0, aspect: Double(made.aspect)) }
+            ?? Self.modelBox(aspect: made.aspect, canvas: document.canvasSize, centre: point)
+        let light = document.light ?? SceneLight()
+        let poster = Self.modelPoster(asset, data: made.data, box: box, canvas: document.canvasSize,
+                                      light: light, store: store)
+        var content = ModelContent(asset: asset, materials: made.materials, primitive: solid)
+        let worn: NaturalMaterial? = material ?? ([.cloth, .curtain].contains(solid.kind) ? .velvet : nil)
+        if let worn { content.wear(worn, on: nil) }
+        let layer = placedInTimeIfDrawnOnVideo(Layer.model(content, poster: poster, name: name ?? solid.kind.layerName,
+                                                           frame: box))
+        perform {
+            if $0.light == nil { $0.light = SceneLight() }
+            $0.addLayer(layer)
+        }
+        selectedLayerID = layer.id
+        return layer.id
+    }
+
+    /// A solid made from numbers made again from `solid` (its colour, its
+    /// proportions, what a cloth lies over), keeping its width and bottom
+    /// edge, its turn and what it wears, as one undo step. False where `id` is not such a solid.
+    @discardableResult
+    func reshapeSolid(_ id: UUID, to solid: SolidPrimitive) -> Bool {
+        guard let document, let layer = document.layer(id: id), var model = layer.model, model.primitive != nil
+        else { return false }
+        guard model.primitive != solid else { return true }
+        guard let made = PrimitiveModel.make(solid) else { return false }
+        let asset = ModelRef(fileExtension: made.fileExtension)
+        store.register(model: made.data, as: asset)
+        // As wide as it was on the same bottom edge, as tall as its new
+        // proportions make it: a taller plinth grows up, not thinner.
+        var box = layer.frame
+        if made.aspect.isFinite, made.aspect > 0, box.width > 0 {
+            let height = (box.width / made.aspect).rounded()
+            box = CGRect(x: box.minX, y: box.maxY - height, width: box.width, height: height)
+        }
+        let poster = Self.modelPoster(asset, data: made.data, box: box, canvas: document.canvasSize,
+                                      light: document.light ?? SceneLight(), store: store)
+        model.asset = asset
+        model.primitive = solid
+        // What it wore stays on the surfaces it still has.
+        let surfaces = made.materials
+        model.worn = model.worn?.filter { $0.surface.map(surfaces.contains) ?? true }
+        model.screens = model.screens?.filter { surfaces.contains($0.material) }
+        model.materials = surfaces
+        let settled = model
+        perform { doc in
+            doc.updateLayer(id: id) {
+                $0.model = settled
+                $0.content = .image(poster)
+                $0.frame = box
+            }
+        }
+        return true
+    }
+
     /// The box a model lands in: half the canvas's shorter side across its
     /// longer one, its own shape, centred where it was let go.
     static func modelBox(aspect: CGFloat, canvas: CGSize, centre: CGPoint?) -> CGRect {

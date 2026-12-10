@@ -77,13 +77,17 @@ public struct ModelContent: Hashable, Codable, Sendable {
     /// The real materials it wears: the whole model's first, then each
     /// surface's own over it. Nil is the file's own look.
     public var worn: [ModelWorn]?
+    /// What a solid made from numbers was made from (`SolidPrimitive`), so
+    /// it can be read back and made again; nil for a file a person brought.
+    public var primitive: SolidPrimitive?
 
     public init(asset: ModelRef, materials: [String] = [], screens: [ModelScreen]? = nil,
-                worn: [ModelWorn]? = nil) {
+                worn: [ModelWorn]? = nil, primitive: SolidPrimitive? = nil) {
         self.asset = asset
         self.materials = materials
         self.screens = screens
         self.worn = worn
+        self.primitive = primitive
     }
 
     /// The material `surface` wears: its own, else the whole model's. With

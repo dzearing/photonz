@@ -1,0 +1,19 @@
+# A product shot on a real set
+
+1. **Wall and light.** `new_picture` (an app's shot: `open_document` it,
+   `lock_layer` `on` false, `canvas_size` 1920x1080), a full-canvas
+   `rectangle` in the wall's colour, `send_to_back`. `set_light` `kind`
+   `window`, `angle` 140, `altitude` 35, `softness` 0.6, `haze` 0, `dust` 0;
+   `floor` `matte`, `floorColor` the wall's, `floorSweep` 0.3 a cyc
+   (`floorMaterial` `varnished-wood`: a table); `environment` `studio` 0.6.
+2. **Pieces.** `add_solid` `kind`, `frame`: `pedestal` (`height` 0.4 low, 1.5
+   a column, `square`), `box`, `cylinder`, `cone`, `sphere`, `torus`, `arch`,
+   `cloth` (`over` `cylinder`, `box` or `sphere`; `seed` a new fall), `curtain`
+   (a backdrop: `set_layer` `depth` -60, no sweep), `turned` (a cup or vase:
+   `profile` [radius, height] from the bottom middle, up the outside, back
+   in). `material`, `color`; one part: `set_model` `surface` `Top`.
+3. **Placing.** A bottom near the top of what holds it (its answered
+   `frame`), or the floor, rests there, centred; so does the product (a
+   picture, a `set_device` clip, a model). Turn with `swing` only;
+   `set_camera` `tip` 10, `focalLength` 85.
+4. `render_picture`: one plinth, few props.

@@ -435,17 +435,32 @@ public struct SceneFloor: Hashable, Codable, Sendable {
     public var gloss: Double
     /// Its colour, #RRGGBB.
     public var colorHex: String
+    /// How far the floor curves up into the wall behind it, as a share of
+    /// the wall's height: a photographer's seamless sweep (a cyc), so no
+    /// corner shows where floor meets wall. Nil or 0 is a plain corner.
+    public var sweep: Double?
+    /// A real material the floor is made of (`NaturalMaterial`), in its
+    /// colour where the material takes one: varnished wood, ceramic tile,
+    /// velvet. Nil is the plain finish its gloss says.
+    public var material: NaturalMaterial?
 
     public static let standard = SceneFloor()
+    /// The most a sweep rises, as a share of the wall: past this it is a
+    /// wall of its own.
+    public static let mostSweep = 0.6
 
-    public init(gloss: Double = 0.85, colorHex: String = "#121214") {
+    public init(gloss: Double = 0.85, colorHex: String = "#121214", sweep: Double? = nil,
+                material: NaturalMaterial? = nil) {
         self.gloss = gloss
         self.colorHex = colorHex
+        self.sweep = sweep
+        self.material = material
     }
 
     public var bounded: SceneFloor {
         var floor = self
         floor.gloss = gloss.isFinite ? min(max(gloss, 0), 1) : Self.standard.gloss
+        floor.sweep = sweep.flatMap { $0.isFinite && $0 > 0.001 ? min($0, Self.mostSweep) : nil }
         return floor
     }
 

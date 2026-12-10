@@ -362,6 +362,8 @@ extension EditorState {
         // Layer
         case .newLayer: newEmptyLayer()
         case .newProp: if let kind = call.word("kind").flatMap(PropKind.init(rawValue:)) { newProp(kind) }
+        case .new3DShape:
+            if let kind = call.word("kind").flatMap(SolidKind.init(rawValue:)) { addSolid(SolidPrimitive(kind: kind)) }
         case .new3DLayerFromFile:
             if let path = call.word("path") { addModel(from: URL(fileURLWithPath: path)) } else { addModelFromPanel() }
         case .new3DExtrusion: extrudeSelectedLayer()
@@ -639,6 +641,7 @@ extension EditorState {
         case .copyVideo, .copyAsGIF: return canCopyVideo
         case .selectAll, .newLayer, .newCollageLayer, .newProp: return hasDocument
         case .new3DLayerFromFile: return hasDocument && Experiments.shared.droppingMedia
+        case .new3DShape: return hasDocument
         case .new3DExtrusion: return Experiments.shared.droppingMedia && canExtrudeSelectedLayer
         case .remove3DExtrusion: return Experiments.shared.droppingMedia && selectedLayerIsExtruded
         case .showInDevice: return Experiments.shared.droppingMedia && canShowSelectedLayerInDevice

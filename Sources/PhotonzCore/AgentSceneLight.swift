@@ -81,6 +81,11 @@ public struct AgentLightCall: Hashable, Sendable {
     public var floor: Bool?
     public var floorGloss: Double?
     public var floorColorHex: String?
+    /// How far the floor curves up into the wall, a share of its height
+    /// (0 a corner); puts a floor down.
+    public var floorSweep: Double?
+    /// A real material for the floor: nil leaves it, `.some(nil)` takes it off.
+    public var floorMaterial: NaturalMaterial??
     /// The light all round the set (`SceneLight.environment`); its strength
     /// (1 as made) and turn round the vertical, degrees. Either number given
     /// puts a studio round the set where there is none.
@@ -124,6 +129,7 @@ public struct AgentLightCall: Hashable, Sendable {
     var dressesTheSet: Bool {
         cone != nil || rim == true || rimAngle != nil || rimAltitude != nil || rimStrength != nil
             || rimSoftness != nil || rimColorHex != nil || floor == true || floorGloss != nil || floorColorHex != nil
+            || floorSweep != nil || floorMaterial != nil
             || (environment != nil && environment != .off) || environmentStrength != nil || environmentTurn != nil
     }
 
@@ -166,7 +172,7 @@ extension PhotonzDocument {
                 return .failure(AgentToolError("set_light: cone, rim, floor and environment light a real light's set; give kind spot, bulb, sun or window as well."))
             }
             let numbers = [call.cone, call.rimAngle, call.rimAltitude, call.rimStrength, call.rimSoftness, call.floorGloss,
-                           call.environmentStrength, call.environmentTurn]
+                           call.floorSweep, call.environmentStrength, call.environmentTurn]
             guard numbers.allSatisfy({ $0?.isFinite ?? true }) else {
                 return .failure(AgentToolError("set_light: every value is a number."))
             }
@@ -194,10 +200,12 @@ extension PhotonzDocument {
                 }
             }
             if call.floor == true { doc.setFloor(on: true) }
-            if call.floorGloss != nil || call.floorColorHex != nil {
+            if call.floorGloss != nil || call.floorColorHex != nil || call.floorSweep != nil || call.floorMaterial != nil {
                 doc.setFloor { floor in
                     if let v = call.floorGloss { floor.gloss = v }
                     if let v = call.floorColorHex { floor.colorHex = v.uppercased() }
+                    if let v = call.floorSweep { floor.sweep = v }
+                    if let v = call.floorMaterial { floor.material = v }
                 }
             }
         }
@@ -276,6 +284,8 @@ extension AgentTools {
                 "floor": ["type": "string", "enum": .array((["off"] + SceneFloor.finishes.map { $0.title.lowercased() }).map { .string($0) }), "description": "A floor for a real light's set, at the foot of the lowest layer so the layers stand on it: matte, satin, glossy or mirror; off takes it away. Glossy and mirror reflect every layer standing on it, like black glass under a product shot."],
                 "floorGloss": ["type": "number", "minimum": 0, "maximum": 1, "description": "How glossy the floor is, 0 matte to 1 a mirror. Puts a floor down."],
                 "floorColor": ["type": "string", "description": "The floor's colour, #RRGGBB. Near black (#121214) as standard: the darker it is, the more its reflections read."],
+                "floorSweep": ["type": "number", "description": "How far the floor curves up into the wall behind, a share of the wall's height: a photographer's seamless sweep (a cyc), so no corner shows; give the set layer the floor's colour for one seamless backdrop. 0 is a corner; 0.2 to 0.35 reads as a studio cyc. The layers stand out on its flat."],
+                "floorMaterial": ["type": "string", "enum": materialWords, "description": "A real material for the floor, in its colour where the material takes one: varnished-wood or raw-wood boards, ceramic, velvet, polished-steel. none goes back to the plain finish floorGloss says."],
                 "environment": ["type": "string", "description": "The light all round a real light's set, traced like any light: it lights every layer from every way, leaves soft dark shadows wherever two things meet, carries colour from one surface onto the next, and shows in every reflection, which is what makes metal, glass and gloss read as photographed. studio (soft boxes over a dim cyc: product shots, metal), overcast (an even sky: soft and natural), sunset (a low warm sun behind on the left: golden rim light), window room (a dark room lit through one window: moody), the full path to the person's own .hdr or .exr picture of a place, or off. Off as standard: the room's plain even light."],
                 "environmentStrength": ["type": "number", "minimum": 0, "maximum": 8, "description": "How bright the environment is, 1 as made. Lower the key's strength to let it lead. Puts a studio round the set if none is there."],
                 "environmentTurn": ["type": "number", "description": "How far the environment is turned round the set, in degrees: turns which way its soft boxes, sun or window light from and what metal mirrors. Puts a studio round the set if none is there."],
@@ -321,6 +331,17 @@ extension AgentTools {
         call.rimStrength = args["rimStrength"]?.doubleValue
         call.rimSoftness = args["rimSoftness"]?.doubleValue
         call.floorGloss = args["floorGloss"]?.doubleValue
+        call.floorSweep = args["floorSweep"]?.doubleValue
+        if let said = args["floorMaterial"]?.stringValue {
+            if said.lowercased() == "none" {
+                call.floorMaterial = .some(nil)
+            } else if let known = NaturalMaterial(named: said) {
+                call.floorMaterial = .some(known)
+            } else {
+                let names = NaturalMaterial.allCases.map(\.rawValue).joined(separator: ", ")
+                return fail("floorMaterial is one of \(names) or none, not \(said).")
+            }
+        }
         if let said = args["floor"] {
             if let on = said.boolValue {
                 call.floor = on
@@ -426,6 +447,8 @@ extension AgentDocumentRead {
         public var finish: String
         public var gloss: Double
         public var color: String
+        public var sweep: Double?
+        public var material: String?
     }
 
     public static func light(of document: PhotonzDocument, atMS ms: Int = 0) -> LightRead? {
@@ -463,7 +486,8 @@ extension AgentDocumentRead {
                                                       strength: ($0.strength * 100).rounded() / 100, color: $0.colorHex.uppercased(),
                                                       softness: ($0.softness(withKey: light.softness) * 100).rounded() / 100) },
                          floor: light.floor.map { FloorRead(finish: $0.finish.lowercased(), gloss: ($0.gloss * 100).rounded() / 100,
-                                                            color: $0.colorHex.uppercased()) },
+                                                            color: $0.colorHex.uppercased(),
+                                                            sweep: $0.sweep.map { ($0 * 100).rounded() / 100 }, material: $0.material?.rawValue) },
                          environment: light.environment.map {
                              EnvironmentRead(kind: $0.kind.agentWord, strength: tidy($0.intensity), turn: tidy($0.turn),
                                              file: $0.kind == .picture ? $0.picturePath : nil)

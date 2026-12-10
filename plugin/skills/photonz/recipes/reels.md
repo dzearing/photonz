@@ -283,21 +283,20 @@ Each technique below works on any footage:
    with `curve` `Hold`, to a framing that looks different.
    It pushes in on everything at once, and layers turned in 3D (`set_layer`
    `swing`, `tip`, `depth`) part around it. Pieces apart in depth read as a set once
-   lit: `set_light` `on` true (or an `angle`, `altitude`,
-   `softness`, `strength` and a deep `shadowColor` of the set's own tone) gives
+   lit: `set_light` `on` true (a deep `shadowColor` of the set's tone) gives
    every piece a shadow on what is behind it, softer the further forward it
    stands, so leave the pieces' own drop shadows off.
-   For a set that looks shot, give it a real light: `kind` `spot`, `bulb`, `sun`
-   (hard) or `window` (soft). The set becomes a wall, each piece stands in front
-   by its depth with a real shadow and a gap in the beam; `dust` 0.2 to 0.4 sets
-   the motes. `global` is the painted light.
-   A product shot: `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
+   For a set that looks shot, a real light: `kind` `spot`, `bulb`, `sun` (hard)
+   or `window` (soft); each piece stands off the wall by its depth with a real
+   shadow; `dust` 0.2 to 0.4 sets motes. `global` is the painted light.
+   `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
    cool light from the other side (`rimAngle`, `rimAltitude` 90 is a top light,
    `rimStrength`, `rimColor`).
    `rimSoftness` 1 gleams broad on glass (by a screen, `rimAltitude` 40 or
    lower);
    `floor` `glossy` or `mirror` is black glass under the lowest piece
-   (`matte`, `satin`, `off`, `floorColor`, `floorGloss`).
+   (`matte`, `satin`, `off`, `floorColor`, `floorGloss`; a cyc and plinths:
+   `recipes/product-shots.md`).
    Keep the set dark.
    Metal, glass or gloss that should read as photographed: `environment`
    `studio`, `overcast`, `sunset`, `window room` or an `.hdr`/`.exr` path
@@ -328,40 +327,29 @@ Each technique below works on any footage:
    `amount` 25 to 40 (a soft glow round whatever is brightest), `halation` 20
    to 30 (film's thin warm red fringe) and `fringe`, and `set_keys` swells it on
    a beat. On a light set keep the bloom low, since white on white has nothing
-   to glow against. `set_camera` `bloom` and `halation` still render in older
-   edits; a new one uses the Look. That is
-   the set's atmosphere; never add props to it. Any
-   shape, word or picture becomes a lit solid with `run_command` `add_effect` `kind`
-   `material`, then `set_effect` `finish` (matte, glossy, frosted) and `roundness`
-   in points (-1 curves the whole shorter half: a circle becomes a sphere), and
-   `thickness` for the sides that show once it turns in space. `set_effect` takes
+   to glow against. That is the set's atmosphere; never add props to it. A painted solid is
+   `add_effect` `kind` `material` (`set_effect` `finish`, `roundness` -1 a
+   sphere, `thickness`); a real one is `add_solid`. `set_effect` takes
    the `effect` by its place in `read_document`'s list; `set_keys` and `remove_keys`
    with the same `effect` key one of its values (a bloom's `fringe`, a glow's size).
-   A real object on the set (a laptop, a phone, a product) is a 3D model:
-   `add_model` with the `path` of a USDZ, USD, OBJ, PLY or STL file on this Mac
-   brings it in, lit by the scene light, its shadow on what is behind it; turn
-   it with `set_layer` `swing`, `tip` and `depth` like any layer; `set_model`
-   `surface` (from read_document's `model.surfaces`) and `show` (a clip's id)
-   plays a recording on its screen, `material` dresses it. Only use models the person has the right to.
-   To show the app inside a device, use
-   `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
+   A real object (a laptop, a product) is `add_model` (the `path` of a USDZ,
+   USD, OBJ, PLY or STL), lit and shadowed, turned with `set_layer` `swing`,
+   `tip`, `depth`; `set_model` `surface` (read_document's `model.surfaces`)
+   with `show` (a clip's id) plays a recording on it, `material` dresses it.
+   Only models the person has the right to.
+   A device: `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The
    clip plays on its screen (`fit` auto, fill or fit); feed it 1920 px wide
    or more (smaller is mush up close). Lit: aim the key at
    it, key and rim near white, close screen shots keyed from the side,
    `blur` 0.5 at most. Key a turn with `set_keys`
    `rotationY` (`rotationX` negative looks down) over 3 to 4 s.
-   Words, a shape or a logo on a clear background become a real block with
-   `extrude`: `look` satin (the standard), brushed, glass or graphite sizes the
-   depth and a thin chamfer to the letters in one call; `depth`, `bevel`, `edge`
-   and `finish` adjust it; `look` flat or `depth` 0 makes it
-   flat again. Words stay editable and turn with
-   `set_layer`. See "3D type, rarely" below before you
-   reach for it.
-   For a thing that should read as real, `extrude` `material` (its schema
-   lists them) is drawn in full under a real light: one or two a film.
-   Fur, plush or felt grow real strands that glow lit from behind (add a
-   rim light); `fibres` tunes them.
+   Words, a shape or a logo become a real block with `extrude`: `look` satin,
+   brushed, glass or graphite sizes the depth and a thin chamfer in one call
+   (`depth`, `bevel`, `edge`, `finish` adjust it; `look` flat or `depth` 0
+   undoes it; words stay editable). Read "3D type, rarely" first. `material`
+   makes it real under a real light, one or two a film; fur, plush or felt
+   grow strands that glow lit from behind (a rim light; `fibres` tunes them).
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,

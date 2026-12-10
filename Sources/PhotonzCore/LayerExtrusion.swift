@@ -288,6 +288,11 @@ extension Layer {
 
 extension PhotonzDocument {
 
+    /// Whether any layer, inside a group or not, is a solid (a model, a
+    /// shape made from numbers, an extruded block, a drawn device): a scene
+    /// for a camera and a light to act on, turned or not.
+    public var holdsSolid: Bool { allLayers.contains(where: \.isSolid) }
+
     /// Extrudes the layer `id` into a solid, or makes it flat again with nil,
     /// as one change. A layer square on to the camera is given the standard
     /// tip and swing so the block reads as one, and a document with no light

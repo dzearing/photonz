@@ -1,0 +1,70 @@
+{
+ "out": "/tmp/photonz-playtest/product-shot-dark-hero-walk",
+ "seed": "A dark hero shot: a brushed aluminium drum on black glass under a narrow spot with a soft rim, a mirror steel ball resting on it and a gold ring on the floor, built only from add_solid pieces at Next defaults with no flag changed (task things-to-light-beyond-a-laptop-pedestals-sphere, audit scene 3).",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1440,
+   "height": 920
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_shape",
+   "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#17181B\", \"name\": \"Wall\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"spot\", \"haze\": 0, \"dust\": 0, \"angle\": 150, \"altitude\": 55, \"cone\": 26, \"softness\": 0.4, \"rim\": true, \"rimAltitude\": 40, \"rimSoftness\": 1, \"floor\": \"glossy\", \"floorColor\": \"#101113\", \"environment\": \"studio\", \"environmentStrength\": 0.35}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"cylinder\", \"frame\": {\"x\": 760, \"y\": 640, \"width\": 400, \"height\": 240}, \"height\": 0.6, \"material\": \"brushed-aluminum\", \"name\": \"Drum\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"sphere\", \"frame\": {\"x\": 870, \"y\": 460, \"width\": 180, \"height\": 180}, \"material\": \"polished-steel\", \"name\": \"Steel Ball\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"torus\", \"frame\": {\"x\": 1240, \"y\": 800, \"width\": 200, \"height\": 60}, \"material\": \"gold\", \"name\": \"Ring\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"focalLength\": 85, \"tip\": 4}"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "describe",
+   "stage": "s3-dark-hero",
+   "note": "A brushed aluminium drum on black glass under a narrow spot, a mirror steel ball on it and a gold ring on the floor beside it, each reflected in the floor"
+  },
+  {
+   "do": "snapshot",
+   "name": "s3-dark-hero"
+  },
+  {
+   "do": "agentTool",
+   "tool": "export",
+   "arguments": "{\"format\": \"png\", \"path\": \"/tmp/photonz-playtest/product-shot-dark-hero-walk/s3-dark-hero-export.png\"}"
+  }
+ ]
+}

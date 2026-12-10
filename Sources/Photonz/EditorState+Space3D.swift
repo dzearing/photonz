@@ -153,12 +153,13 @@ extension EditorState {
     }
 
     /// Whether the document has a scene for a camera and a light to act on:
-    /// it runs over time, or something in it is turned in space, or its
-    /// camera has been moved. What Layer ▸ Show Camera Settings and Show
-    /// Light Settings are offered by.
+    /// it runs over time, or something in it is turned in space or is a
+    /// solid (a 3D shape added to a flat picture still wants its real light
+    /// and floor), or its camera has been moved. What Layer ▸ Show Camera
+    /// Settings and Show Light Settings are offered by.
     var canShowSceneSettings: Bool {
         guard Experiments.shared.turnInDepthEnabled, let document else { return false }
-        return documentHasTime || document.isSeenInSpace || document.hasCameraChanges
+        return documentHasTime || document.isSeenInSpace || document.hasCameraChanges || document.holdsSolid
     }
 
     /// Layer ▸ Show Camera Settings and Show Light Settings

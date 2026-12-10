@@ -1,0 +1,75 @@
+{
+ "out": "/tmp/photonz-playtest/product-shot-tabletop-walk",
+ "seed": "A tabletop on a varnished wood floor: linen draped over a block with a ceramic cup on it, a tall blue glazed vase and a raw wood ball, under window light with a window room all round, built only from add_solid pieces at Next defaults with no flag changed (task things-to-light-beyond-a-laptop-pedestals-sphere, audit scene 4).",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1440,
+   "height": 920
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_shape",
+   "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#D6CEC2\", \"name\": \"Wall\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"window\", \"haze\": 0, \"dust\": 0, \"angle\": 120, \"altitude\": 30, \"softness\": 0.5, \"window\": 0.5, \"floor\": \"satin\", \"floorMaterial\": \"varnished-wood\", \"environment\": \"window room\", \"environmentStrength\": 0.6}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"cloth\", \"over\": \"box\", \"frame\": {\"x\": 320, \"y\": 700, \"width\": 600, \"height\": 200}, \"material\": \"fabric\", \"color\": \"#C9BBA4\", \"name\": \"Linen\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"turned\", \"profile\": [[0, 0], [0.3, 0], [0.34, 0.04], [0.4, 0.9], [0.4, 1], [0.36, 1], [0.3, 0.12], [0, 0.1]], \"frame\": {\"x\": 520, \"y\": 552, \"width\": 200, \"height\": 180}, \"material\": \"ceramic\", \"color\": \"#EFE9DF\", \"name\": \"Cup\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"turned\", \"profile\": [[0, 0], [0.24, 0], [0.4, 0.3], [0.34, 0.6], [0.14, 0.82], [0.16, 1], [0.12, 1], [0, 0.88]], \"frame\": {\"x\": 1080, \"y\": 420, \"width\": 280, \"height\": 460}, \"material\": \"ceramic\", \"color\": \"#4E6A72\", \"name\": \"Vase\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"sphere\", \"frame\": {\"x\": 1420, \"y\": 780, \"width\": 110, \"height\": 110}, \"material\": \"raw-wood\", \"name\": \"Wood Ball\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"focalLength\": 60, \"tip\": 8}"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "describe",
+   "stage": "s4-tabletop",
+   "note": "A wooden tabletop: a linen cloth draped over a block with a ceramic cup on it, a tall blue glazed vase and a raw wood ball, window light from the left"
+  },
+  {
+   "do": "snapshot",
+   "name": "s4-tabletop"
+  },
+  {
+   "do": "agentTool",
+   "tool": "export",
+   "arguments": "{\"format\": \"png\", \"path\": \"/tmp/photonz-playtest/product-shot-tabletop-walk/s4-tabletop-export.png\"}"
+  }
+ ]
+}

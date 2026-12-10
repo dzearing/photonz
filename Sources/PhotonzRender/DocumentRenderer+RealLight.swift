@@ -172,7 +172,8 @@ extension DocumentRenderer {
                 pieces.append(LitStagePiece(
                     name: name, frame: outline ?? layer.frame, lift: layer.turn3D?.depth ?? 0,
                     solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
-                                         tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen)))
+                                         tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen,
+                                         primitive: layer.model?.primitive)))
                 continue
             }
             var bare = layer
@@ -206,12 +207,29 @@ extension DocumentRenderer {
                 if case .sound = layer.content { return nil }
                 let box = layer.frame.intersection(whole)
                 guard !box.isNull, box.width * box.height < whole.width * whole.height * Self.setShare else { return nil }
-                return LitStagePiece(name: "", frame: layer.frame, lift: layer.turn3D?.depth ?? 0)
+                // A model stands on its own real foot, not its frame's: its
+                // mesh's shape (read once and kept) says where that is.
+                var solid: LitStageSolid?
+                if let model = layer.model, let data = store.modelData(for: model.asset),
+                   let mesh = RealLightMemo.shared.mesh(for: .model(model.asset.id), make: {
+                       LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension)
+                   }) {
+                    let e = mesh.extent, pose = layer.modelPose
+                    solid = LitStageSolid(mesh: "", extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
+                                          tip: pose.rotationX, swing: pose.rotationY, primitive: model.primitive)
+                }
+                return LitStagePiece(name: "", frame: layer.frame, lift: layer.turn3D?.depth ?? 0, solid: solid)
             }
         }
         var scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
                                    seconds: Double(light.clockMS) / 1000, view: document.camera,
                                    floorPieces: floorPieces)
+        // A swept floor is built to the room's size, in its colour and
+        // finish or its real material.
+        if let swept = scene.solids.first(where: { $0.name == LitStage.floorName }),
+           let floor = light.floor?.bounded, let made = Self.sweptFloor(swept, floor: floor) {
+            meshes[LitStage.sweepMeshName] = made
+        }
         // A real lens is traced through its glass: depth of field, its
         // blades and cat's eye, distortion and a tipped focus come out of the
         // trace itself (`CameraLens`), and the softening after it is not used.
@@ -305,6 +323,26 @@ extension DocumentRenderer {
             outline = outline.union(CGRect(origin: p, size: .zero))
         }
         return outline.width > 0 && outline.height > 0 ? outline : nil
+    }
+
+    /// A swept floor's mesh, the size the scene stands it at, in the floor's
+    /// colour and gloss or its real material. Nil for a plain floor.
+    static func sweptFloor(_ solid: LitSolid, floor: SceneFloor) -> LitMesh? {
+        guard case let .mesh(_, size) = solid.shape else { return nil }
+        var key = Hasher()
+        key.combine(size.x); key.combine(size.y); key.combine(size.z)
+        key.combine(floor)
+        return RealLightMemo.shared.mesh(for: .sweep(key.finalize())) {
+            guard let triangles = LitStage.sweepMesh(for: solid),
+                  var mesh = PrimitiveModel.litMesh(triangles, colorHex: floor.colorHex) else { return nil }
+            if let material = floor.material { return mesh.wearing(material) }
+            let made = solid.material.bounded
+            for i in mesh.surfaces.indices {
+                mesh.surfaces[i].roughness = Float(made.roughness)
+                mesh.surfaces[i].clearcoat = Float(made.clearcoat)
+            }
+            return mesh
+        }
     }
 
     /// A model layer's meshes, its screens wearing what their layers show,
@@ -553,6 +591,8 @@ final class RealLightMemo: @unchecked Sendable {
     /// with everything it was built from, or a device.
     enum MeshKey: Hashable {
         case model(UUID)
+        /// A swept floor, by its size and finish.
+        case sweep(Int)
         case solid(UUID, Int)
         case device(DeviceKind, DeviceFinish)
     }

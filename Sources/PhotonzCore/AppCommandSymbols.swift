@@ -202,6 +202,7 @@ extension AppCommandID {
         case .newLayer: "plus.square"
         case .newProp: "capsule.fill"
         case .new3DLayerFromFile: "cube"
+        case .new3DShape: "cylinder"
         case .new3DExtrusion: "cube.fill"
         case .remove3DExtrusion: "rectangle.portrait.slash"
         case .showInDevice: "laptopcomputer"

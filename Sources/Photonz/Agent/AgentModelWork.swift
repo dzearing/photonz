@@ -14,6 +14,8 @@ enum AgentModelWork {
         switch request {
         case .addModel(let id, let call):
             return try addModel(AgentDocuments.editor(id).get(), call)
+        case .addSolid(let id, let call):
+            return try addSolid(AgentDocuments.editor(id).get(), call)
         case .setModel(let id, let call):
             return try setModel(AgentDocuments.editor(id).get(), call)
         case .extrude(let id, let call):
@@ -40,6 +42,53 @@ enum AgentModelWork {
                            frame: AgentDocumentRead.Rect(x: Double(layer.frame.minX), y: Double(layer.frame.minY),
                                                          width: Double(layer.frame.width), height: Double(layer.frame.height)),
                            surfaces: layer.model?.materials ?? []))
+    }
+
+    private static func addSolid(_ editor: EditorState, _ call: AgentSolidCall) throws -> Answer {
+        guard let document = editor.document else { throw Failure("add_solid: no document is open.") }
+        var id: UUID
+        if let said = call.layer {
+            guard let found = UUID(uuidString: said), let layer = document.layer(id: found) else {
+                throw Failure("add_solid: no layer \(said); read_document lists them.")
+            }
+            guard let start = layer.model?.primitive, let solid = call.solid(over: start) else {
+                throw Failure("add_solid: \(layer.name) is not a solid made from numbers; give kind to add one.")
+            }
+            guard editor.reshapeSolid(found, to: solid) else {
+                throw Failure("add_solid: the Mac could not make \(layer.name) again.")
+            }
+            id = found
+            if let frame = call.frame, let solidAspect = editor.document?.layer(id: found)?.frame,
+               solidAspect.height > 0 {
+                let box = SolidPrimitive.box(frame, aspect: Double(solidAspect.width / solidAspect.height))
+                editor.perform { $0.updateLayer(id: found) { $0.frame = box } }
+            }
+            if let material = call.material { editor.perform { doc in doc.updateLayer(id: found) { $0.model?.wear(material, on: nil) } } }
+            if let name = call.name, !name.isEmpty { editor.perform { $0.updateLayer(id: found) { $0.name = name } } }
+        } else {
+            guard let solid = call.solid(over: nil) else { throw Failure("add_solid: say kind.") }
+            let centre = call.frame.map { CGPoint(x: $0.midX, y: $0.midY) }
+            guard let made = editor.addSolid(solid, centredAt: centre, frame: call.frame, material: call.material,
+                                             name: call.name) else {
+                throw Failure("add_solid: the Mac could not make a \(solid.kind.title).")
+            }
+            id = made
+        }
+        guard let layer = editor.document?.layer(id: id), let model = AgentDocumentRead.model(of: layer) else {
+            throw Failure("add_solid: the layer went away.")
+        }
+        return .json(Solid(layer: id.uuidString, name: layer.name,
+                           frame: AgentDocumentRead.Rect(x: Double(layer.frame.minX), y: Double(layer.frame.minY),
+                                                         width: Double(layer.frame.width),
+                                                         height: Double(layer.frame.height)),
+                           model: model))
+    }
+
+    private struct Solid: Encodable {
+        var layer: String
+        var name: String
+        var frame: AgentDocumentRead.Rect
+        var model: AgentDocumentRead.ModelRead
     }
 
     private static func setModel(_ editor: EditorState, _ call: AgentModelScreenCall) throws -> Answer {

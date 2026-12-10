@@ -232,6 +232,27 @@ struct LightInspector: View {
             }
             .frame(minHeight: 24)
             .playtestField("Light Floor Colour")
+            // A photographer's sweep: the floor curving up into the wall.
+            LightPlainRow(title: "Sweep", name: "Light Floor Sweep", value: (floor.sweep ?? 0) * 100, suffix: "%",
+                          floor: 0, ceiling: SceneFloor.mostSweep * 100, step: 5, offWhenNought: true) {
+                editorState.setSceneFloorSweep($0 / 100)
+            }
+            let material = floor.material?.title ?? "None"
+            HStack(spacing: 4) {
+                Color.clear.frame(width: 18, height: 18)
+                PanelRowLabel(text: "Floor Material")
+                Spacer(minLength: 0)
+                VideoKit.Dropdown(
+                    label: "Light Floor Material", value: material,
+                    choices: [.item("None", isOn: floor.material == nil) { editorState.setSceneFloorMaterial(nil) }]
+                        + NaturalMaterial.allCases.filter { $0.fibreLook == nil }.map { m in
+                            .item(m.title, isOn: floor.material == m) { editorState.setSceneFloorMaterial(m) }
+                        })
+                    .frame(width: 112)
+            }
+            .frame(minHeight: 24)
+            .panelReadout(material)
+            .playtestField("Light Floor Material")
         }
     }
 
@@ -454,6 +475,19 @@ extension EditorState {
             return
         }
         perform { $0.setFloor { $0.gloss = gloss } }
+    }
+
+    /// How far the floor curves up into the wall (0 a corner). One undo step.
+    func setSceneFloorSweep(_ share: Double) {
+        guard share.isFinite else { return }
+        perform { $0.setFloor { $0.sweep = share } }
+    }
+
+    /// The floor made of a real material, or its plain finish again for
+    /// nil. One undo step.
+    func setSceneFloorMaterial(_ material: NaturalMaterial?) {
+        guard document?.light?.floor?.material != material else { return }
+        perform { $0.setFloor { $0.material = material } }
     }
 
     /// The light all round the set made a built-in kind, or taken away for

@@ -1,0 +1,75 @@
+{
+ "out": "/tmp/photonz-playtest/product-shot-velvet-walk",
+ "seed": "A gold ring resting on plum velvet draped over a drum, a frosted glass cone and a steel cube beside it, on a dark sweep under a soft spot, built only from add_solid pieces at Next defaults with no flag changed (task things-to-light-beyond-a-laptop-pedestals-sphere, audit scene 5).",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1440,
+   "height": 920
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_shape",
+   "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#2A2330\", \"name\": \"Wall\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"spot\", \"haze\": 0, \"dust\": 0, \"angle\": 140, \"altitude\": 50, \"cone\": 40, \"softness\": 0.5, \"floor\": \"matte\", \"floorColor\": \"#2A2330\", \"floorSweep\": 0.4, \"environment\": \"studio\", \"environmentStrength\": 0.4}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"cloth\", \"over\": \"cylinder\", \"seed\": 3, \"frame\": {\"x\": 560, \"y\": 680, \"width\": 800, \"height\": 240}, \"material\": \"velvet\", \"color\": \"#4A2648\", \"name\": \"Velvet\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"torus\", \"frame\": {\"x\": 880, \"y\": 665, \"width\": 160, \"height\": 48}, \"material\": \"gold\", \"name\": \"Ring\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"cone\", \"frame\": {\"x\": 1380, \"y\": 680, \"width\": 160, \"height\": 200}, \"material\": \"frosted-glass\", \"name\": \"Cone\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"box\", \"frame\": {\"x\": 420, \"y\": 740, \"width\": 160, \"height\": 160}, \"roundness\": 0.1, \"material\": \"brushed-aluminum\", \"name\": \"Cube\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"focalLength\": 85, \"tip\": 8}"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "describe",
+   "stage": "s5-velvet",
+   "note": "A plum velvet cloth draped over a drum in folds with a gold ring resting on its top, a frosted glass cone and a steel cube on the floor, on a dark cyc under a soft spot"
+  },
+  {
+   "do": "snapshot",
+   "name": "s5-velvet"
+  },
+  {
+   "do": "agentTool",
+   "tool": "export",
+   "arguments": "{\"format\": \"png\", \"path\": \"/tmp/photonz-playtest/product-shot-velvet-walk/s5-velvet-export.png\"}"
+  }
+ ]
+}

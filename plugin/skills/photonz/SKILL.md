@@ -55,8 +55,8 @@ checked.
 | A reel's beat | `add_shot` (one feature from a screenshot in one call: the `focus` box of it on a lit set, turned and moving through the beat, `headline` and `line` beside it, the pointer pressing its `clicks`; `units: "fraction"` takes them as fractions of the screenshot) |
 | Moving pieces | `move_piece` (one named move for a piece on a video: `deal`, `drawer`, `hinge`, `flip`, `press`, `extrude`, `fly-to`, `spring-open`, `lift`; `seconds` and `untilSeconds` may be bars, `beats` counts its length on the music; `edge` for a hinge, flip, drawer or spring-open; `click: true` has the pointer press it on its first moment. Landings slow into place and never dip behind the surface) |
 | Camera | `set_camera` (one camera for every frame, a real lens: `focalLength` mm, `aperture` f-number, `focusOn` a layer, `pullFrom`, `follow`, `blades`, `catsEye`, `tilt` tilt-shift; `depth` pushes in, `x`, `y`, `zoom` (percent), `roll`, `tip`, `swing`; `perspective`, `focus`, `blur`, `bloom` and `halation` only for older edits, a new glow is a Look (`run_command add_look`); keyed at `seconds`; `move` in one call: `drift`, `pushIn`, `pullOut`, `whipLeft`/`whipRight`/`whipUp`/`whipDown`, `orbit`, `dollyZoom`, `shake`, `duration` seconds; lit or not) |
-| Light | `set_light` (`on`, `angle`, `altitude`, `softness`, `strength`, `shadowColor`; `kind` `spot`, `bulb`, `sun` or `window` lights the set with a real light through dusty air, with real shadows and a beam each piece cuts, plus `cone`, a `rim` light, a mirroring `floor` and an `environment` all round; atmosphere `window`, `shimmer`, `bounce`, `haze`, `shafts`, `dust`; keyed at `seconds` like the camera) |
-| 3D | `set_device` (a clip shown inside a drawn Mac, display, iPhone or iPad), `extrude` (words, a shape or a logo as a solid block; `material` makes it real glass, metal, wood, cloth or fur), `add_model` / `set_model` (a USDZ, OBJ or STL on the set: a screen playing a clip, a real `material`), `run_command rebuild_as_pieces` and `lift_out` (a screen's parts in depth) |
+| Light | `set_light` (`on`, `angle`, `altitude`, `softness`, `strength`, `shadowColor`; `kind` `spot`, `bulb`, `sun` or `window` lights the set with a real light through dusty air, with real shadows and a beam each piece cuts, plus `cone`, a `rim` light, a mirroring `floor` (`floorSweep` a cyc, `floorMaterial`) and an `environment` all round; atmosphere `window`, `shimmer`, `bounce`, `haze`, `shafts`, `dust`; keyed at `seconds` like the camera) |
+| 3D | `set_device` (a clip shown inside a drawn Mac, display, iPhone or iPad), `extrude` (words, a shape or a logo as a solid block; `material` makes it real glass, metal, wood, cloth or fur), `add_solid` (a plinth, a sphere, cloth: `recipes/product-shots.md`), `add_model` / `set_model` (a USDZ, OBJ or STL on the set: a screen playing a clip, a real `material`), `run_command rebuild_as_pieces` and `lift_out` (a screen's parts in depth) |
 | Clips and titles | `set_clip` (clicks, keycaps, a pinned `callout`, a fade's curve, a speed ramp's blend), `restyle_title` (a title's theme, fonts, energy, moving background, each part's entrance), `set_captions` (captions dressed for a reel), `set_mask` (footage inside a shape or words; a green screen keyed out), `set_transition` (cross dissolve and dips; turns in depth such as `flip`, `cube`, `doorway`; the launch-film set: `whipPan`, `zoomThrough`, `spin`, `flash`, `lightLeak`, `lightSweep`, `circleReveal`, `slide`; `matchCut` (one thing carried over: `from`/`to` or `fromLayer`/`toLayer`); `sound`) |
 | Looks | `add_lens` (a box that changes what is under it: `spotlight` dims and softens everything outside it, or blur, pixelate, greyscale, brightness, colorGrade inside it; `layer` changes one already there), `set_effect` (an added effect's settings: grain `amount`, motion blur `shutter`, a glow's `color`, `size`, `radius`, `opacity`, a blur's `radius` and `behind`) |
 | Everything else | `list_commands` (every menu bar and right-click command, by name, with whether it can run now) and `run_command` |
@@ -111,8 +111,7 @@ Photonz work should look designed, not assembled.
   identical (same style, same words layout, same length).
 - **Legible always.** Never light words on a light ground or dark on dark. Check every
   text layer against what is actually behind it in a render.
-- **Names.** Name layers for what they are (`Title`, `Case 3`, `Primary Button`), so
-  the Layers list reads like a table of contents.
+- **Names.** Name layers for what they are (`Title`, `Case 3`, `Primary Button`).
 
 ## Recipes
 
@@ -125,27 +124,25 @@ the file before the first call of that kind of work**; this page is only the map
 | Any other reel or launch film; recordings in a reel; anything with a camera, light, 3D pieces or music cut to the beat | `recipes/reels.md` |
 | Base components, a UI kit, controls in their states, a website's design system | `recipes/design-systems.md` |
 | A photo, a painting, an icon or drawing as SVG, an animated SVG | `recipes/pictures.md` |
+| A product shot on a studio set | `recipes/product-shots.md` |
 | Measurements or misalignments on a screenshot | `recipes/screenshots.md` |
 
 A plain montage of recordings needs nothing more than this:
 
 ### A video montage from History recordings
 
-1. `list_history` and take the recordings (kind `video`) asked for; "the last 5" is
-   the five newest, numbered oldest first unless the person says otherwise.
-2. `new_video` with those `clips` in order: they land end to end on V1 and the frame
-   takes the first clip's size.
-3. `recommended_zooms` to see what the app suggests from each recording's clicks, then
-   `apply_zooms` (one step for all of them).
-4. `list_titles`, pick ONE title page style, and `add_title` with `clip` for each
-   recording (a page in front of it, everything after moving along), plus the opening
-   page in front of the first page or clip. Word every line you keep; a sample line
-   you leave out is taken away.
-5. `read_document` for the `cuts`, then `set_transition` the SAME kind and length on
-   every cut (a dissolve of 0.5 s reads calm). Insert Title Page only puts one on the
-   join into its clip.
-6. `contact_sheet` across the whole video and `video_frame` on each page: same layout,
-   right words, nothing flashing, zooms where the clicks are. Fix, then `export` mp4.
+1. `list_history`: the recordings (kind `video`) asked for, "the last 5" being
+   the five newest, oldest first unless the person says otherwise.
+2. `new_video` with those `clips` in order: end to end on V1, the frame the
+   first clip's size.
+3. `recommended_zooms`, then `apply_zooms` (one step for all).
+4. `list_titles`, ONE title page style: `add_title` with `clip` for each
+   recording, plus an opening page. Word every line you keep; a sample line
+   left out is taken away.
+5. `read_document` for the `cuts`; the SAME `set_transition` kind and length
+   on every cut (a 0.5 s dissolve reads calm).
+6. `contact_sheet` the whole video and `video_frame` each page: same layout,
+   right words, nothing flashing, zooms on the clicks. Fix, then `export` mp4.
 
 
 If a step needs something no tool does, say exactly what was missing rather than

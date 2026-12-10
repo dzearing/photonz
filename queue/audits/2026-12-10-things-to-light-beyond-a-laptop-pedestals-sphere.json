@@ -1,0 +1,46 @@
+{
+  "feature": "Things to light beyond a laptop: pedestals, spheres, cloth, rounded blocks and a studio set an agent can build and dress in materials",
+  "epic": "",
+  "task": "things-to-light-beyond-a-laptop-pedestals-sphere",
+  "summary": "Real-light scenes can now hold solids made from numbers: sphere, rounded block, cylinder, cone, torus, pedestal, arch, a turned cup or vase from a profile, cloth draped over a block, drum or ball, and a pleated curtain. Each is a model layer placed in depth, wearing any natural material per surface. A solid laid near the top of another one, or near the floor, comes to rest on it; what is laid on a piece goes down with it as it settles. The floor can sweep up into the wall as a cyc and can be any natural material. People reach it through Layer > New 3D Shape and the Light section's Sweep and Floor Material; agents through add_solid, set_light floorSweep and floorMaterial, and the skill's new recipe, recipes/product-shots.md.",
+  "setup": "Photonz Next, no flag changed from its default, in the probe (Screen Recording granted, screen unlocked, the loop holding the Mac awake). Window pictures and exports come from the walks new-3d-shape-walk and product-shot-app-on-glass, -pastel-podiums, -dark-hero, -tabletop and -velvet-walk, each building its scene with add_solid only. The fresh agent's attempt came from Scripts/product-shot-eval.sh: a new agent with the Photonz skill as installed and the probe's MCP tools, told only to make a still product shot of an app screenshot.",
+  "switched": {},
+  "try": [
+    {"do": "In a new 1920 by 1080 picture choose Layer > New 3D Shape > Pedestal, then Layer > New 3D Shape > Sphere. The ball lands on the plinth's top, centred in its depth.", "shot": "2026-12-10-new-3d-shape-2-pieces-sc.png"},
+    {"do": "In the Light section set Kind to Window and Floor to Matte. The pieces stand on the floor in the room's corner.", "shot": "2026-12-10-new-3d-shape-3-corner-sc.png"},
+    {"do": "Type 30 into Sweep. The floor curves up into the wall like a studio cyc, with no seam.", "shot": "2026-12-10-new-3d-shape-4-sweep-sc.png"},
+    {"do": "Choose Varnished Wood from Floor Material. The floor becomes a varnished table top reflecting the pieces.", "shot": "2026-12-10-new-3d-shape-5-wood-sc.png"},
+    {"do": "Scene 1 (agent tools only): open a screenshot, unlock its Background, make the canvas 1920 by 1080, a wall, a velvet curtain set back on the wall, the app on a glass pedestal.", "shot": "2026-12-10-product-shot-s1-app-on-glass-sc.png"},
+    {"do": "Scene 2: pastel podiums on a blush sweep, a terracotta arch behind, a frosted bottle turned from a profile on the tall plinth and a glossy ball on the low one.", "shot": "2026-12-10-product-shot-s2-pastel-podiums-sc.png"},
+    {"do": "Scene 3: a dark hero shot, a mirror steel ball resting on a brushed aluminium drum, a gold ring on black glass under a narrow spot with a soft rim.", "shot": "2026-12-10-product-shot-s3-dark-hero-sc.png"},
+    {"do": "Scene 4: a tabletop, linen draped over a block with a ceramic cup on it, a glazed vase and a wood ball on a varnished wood floor under window light.", "shot": "2026-12-10-product-shot-s4-tabletop-sc.png"},
+    {"do": "Scene 5: plum velvet draped over a drum with a gold ring resting on it, a frosted glass cone and a steel cube beside it, on a dark sweep under a soft spot.", "shot": "2026-12-10-product-shot-s5-velvet-sc.png"}
+  ],
+  "measured": {
+    "contactSheet": "2026-12-10-product-shot-contact-sheet.png: the five scenes' exports, built only from add_solid pieces, set_light and set_camera.",
+    "freshAgent": "2026-12-10-product-shot-fresh-agent.png (its shot) and 2026-12-10-product-shot-fresh-agent-frames.png (29 frames of its work): an app screenshot on a glass riser before velvet curtains on a velvet floor, made in 12 minutes, 116 turns. It lost time to the opened picture's locked Background and to canvas_size padding the screenshot with white; the recipe now says to unlock first.",
+    "reference": "Judged against product photography guides found at task time (rewarx.com clean pedestal scenes, format.com product photography setup, shoppopdisplays.com riser displays, adobe.com product photography): one light direction across product, riser and backdrop; a soft contact shadow where things meet; a seamless sweep; matte backdrops; acrylic or glass risers for highlights; few props. Scenes 2 and 4 meet all six. Scene 3 meets them but its brushed aluminium speckles. Scene 1 meets the light and contact shadow but its glass riser reads dark and murky. Scene 5's pieces are small and low in a frame mostly filled by the spot's pool, which shows a hard seam.",
+    "resting": "LitStageRestingTests: a ball laid over a plinth lands within 4 mm, a flat ring on a plinth and on draped cloth lands, a cup on linen through a 60 mm lens tipped 8 degrees lands within 2 cm, and a cup on linen that settles onto a lower floor goes down with it (was 16 cm in the air)."
+  },
+  "evaluate": [
+    "Do the five scenes read like product photographs, and which kind of set should the skill steer agents toward first?",
+    "Is Layer > New 3D Shape the right home, next to New Prop, or should one of them move?",
+    "Is Sweep as a number from 0 to 100 clear, or should it read as Off, Small, Large?",
+    "Does a ball landing on the plinth when both are added from the menu feel right, or surprising?",
+    "Should a cloth's drape be chosen by a person (a seed or Another Fall button), not only by an agent?"
+  ],
+  "rough": [
+    "No mock covers Layer > New 3D Shape or the Light section's Sweep and Floor Material rows; they follow the existing New Prop menu and the Floor rows. Settled by a mock of the Light section's floor group, or the follow-up a-person-can-shape-a-3d-shape-a-plinth-taller-a.",
+    "Floor Material's menu truncates Varnished Wood at the Light section's width. Settled by a wider popup or a shorter label; logged.",
+    "Through a long lens tipped down (scenes 1 and 4) thin dark slivers show at the set's left and right edges: the wall is the canvas's width, not wider. Settled by building the wall wider than the view under a tipped camera; logged.",
+    "A spot's pool on the wall shows a hard horizontal seam where the wall meets the floor's curve or top (scene 5). Settled by a renderer test of a spot pool across the wall's top; logged.",
+    "Brushed aluminium and varnished wood speckle at the canvas's sample counts (scene 3, Varnished Wood in the walk); exports are cleaner. Settled by more samples for glossy anisotropic surfaces on the canvas; logged.",
+    "A glass riser under a bright screenshot card reads dark (scene 1): little behind it to refract. Settled by an environment or a lit wall behind the riser in the recipe; logged.",
+    "The walk harness's agentTool always works on the front document, so each audit scene needed its own walk. Logged.",
+    "send_to_back under a locked Background answers changed:false without saying why. Logged."
+  ],
+  "gaps": [
+    "Scene 1's curtain is pushed onto the wall at depth -60 with no sweep: pushed further back it shows a dark band, and on a sweep it is buried in the curve.",
+    "The cloth's smoothing pass slightly overshoots at hems, so a hem can lift a hair off the floor."
+  ]
+}

@@ -1,0 +1,111 @@
+import CoreGraphics
+import Foundation
+import PhotonzCore
+import SceneKit
+
+// MARK: - A solid made from numbers, as a model file
+//
+// `SolidPrimitive` builds its triangles in PhotonzCore; here they become a
+// SceneKit node with one named material per surface in the solid's colour,
+// and that node is written out as USDZ: the model file a layer keeps in the
+// store, so a sphere or a draped cloth is drawn, lit, dressed, saved and
+// copied exactly as a model a person brought in.
+
+public enum PrimitiveModel {
+
+    /// A solid's file, ready to keep: its bytes, its kind, the surfaces it
+    /// names and how wide it is for its height.
+    public struct Made: Sendable {
+        public var data: Data
+        public var fileExtension: String
+        public var materials: [String]
+        public var aspect: CGFloat
+    }
+
+    /// The node for `mesh`: one geometry, one element and one named
+    /// material per surface, every surface in `colorHex`.
+    public static func node(_ mesh: PrimitiveMesh, colorHex: String) -> SCNNode {
+        let vertices = SCNGeometrySource(vertices: mesh.positions.map { SCNVector3($0.x, $0.y, $0.z) })
+        let normals = SCNGeometrySource(normals: mesh.normals.map { SCNVector3($0.x, $0.y, $0.z) })
+        let uvs = SCNGeometrySource(textureCoordinates: mesh.uvs.map { CGPoint(x: CGFloat($0.x), y: CGFloat(1 - $0.y)) })
+        let elements = mesh.surfaces.map { SCNGeometryElement(indices: $0.indices, primitiveType: .triangles) }
+        let geometry = SCNGeometry(sources: [vertices, normals, uvs], elements: elements)
+        let colour = Self.color(colorHex)
+        geometry.materials = mesh.surfaces.map { surface in
+            let material = SCNMaterial()
+            material.name = surface.name
+            material.lightingModel = .physicallyBased
+            material.diffuse.contents = colour
+            material.roughness.contents = 0.55
+            material.metalness.contents = 0.0
+            material.isDoubleSided = false
+            return material
+        }
+        let node = SCNNode(geometry: geometry)
+        node.name = "Solid"
+        return node
+    }
+
+    /// The solid as a USDZ file. Nil where the Mac cannot write one.
+    public static func make(_ solid: SolidPrimitive) -> Made? {
+        let mesh = solid.mesh(detail: .fine)
+        guard mesh.triangleCount > 0 else { return nil }
+        let scene = SCNScene()
+        scene.rootNode.addChildNode(node(mesh, colorHex: solid.colorHex))
+        let staging = FileManager.default.temporaryDirectory
+            .appendingPathComponent("photonz-solid-\(UUID().uuidString).usdz")
+        defer { try? FileManager.default.removeItem(at: staging) }
+        guard scene.write(to: staging, options: nil, delegate: nil, progressHandler: nil),
+              let data = try? Data(contentsOf: staging) else { return nil }
+        let e = mesh.extent
+        return Made(data: data, fileExtension: "usdz", materials: mesh.surfaceNames,
+                    aspect: e.y > 1e-6 ? CGFloat(e.x / e.y) : 1)
+    }
+
+    /// The solid's triangles straight into the tracer's form, without a
+    /// file between: a seamless backdrop built to a room's own size.
+    public static func litMesh(_ mesh: PrimitiveMesh, colorHex: String) -> LitMesh? {
+        let root = SCNNode()
+        root.addChildNode(node(mesh, colorHex: colorHex))
+        guard var lit = LitMesh.make(from: root) else { return nil }
+        // Straight from the node, nothing reads the colour back as a file
+        // does, so the numbers `color(_:)` gives for the file would be made
+        // linear a second time and read far too dark: the hex's own light.
+        if case let .color(own) = LitMesh.color(srgb(colorHex)) {
+            for i in lit.surfaces.indices { lit.surfaces[i].color = own }
+        }
+        return lit
+    }
+
+    /// The colour as written, in sRGB.
+    static func srgb(_ hex: String) -> CGColor {
+        var s = hex.trimmingCharacters(in: .whitespaces)
+        if s.hasPrefix("#") { s.removeFirst() }
+        let v = UInt32(s, radix: 16) ?? 0xD9D6D0
+        let parts = [v >> 16, v >> 8, v].map { CGFloat($0 & 0xFF) / 255 }
+        let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        return CGColor(colorSpace: space, components: parts + [1]) ?? CGColor(gray: 0.7, alpha: 1)
+    }
+
+    /// The colour as a USDZ file has to be given it. SceneKit writes a
+    /// colour's numbers as they were given and reads them back as linear
+    /// Display P3, so a colour given as it is comes back far paler and
+    /// redder (#C23A2B read as a salmon pink, 0.76 red where it is 0.54).
+    /// Given its linear light in Display P3's numbers, it reads back as
+    /// itself.
+    static func color(_ hex: String) -> CGColor {
+        var s = hex.trimmingCharacters(in: .whitespaces)
+        if s.hasPrefix("#") { s.removeFirst() }
+        let v = UInt32(s, radix: 16) ?? 0xD9D6D0
+        func linear(_ c: UInt32) -> CGFloat {
+            let x = CGFloat(c & 0xFF) / 255
+            return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4)
+        }
+        let (r, g, b) = (linear(v >> 16), linear(v >> 8), linear(v))
+        // Linear sRGB to linear Display P3.
+        let p3 = [0.822462 * r + 0.177538 * g, 0.033194 * r + 0.966806 * g, 0.017083 * r + 0.072397 * g + 0.910520 * b]
+        let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        return CGColor(colorSpace: space, components: p3.map { min(max($0, 0), 1) } + [1])
+            ?? CGColor(gray: 0.7, alpha: 1)
+    }
+}

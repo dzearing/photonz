@@ -2140,6 +2140,15 @@ struct EditorCommands: Commands {
             // the scene light and seen through the one camera.
             Button("New 3D Layer from File…") { editor?.run(.new3DLayerFromFile) }
                 .disabled(!(editor?.canRun(.new3DLayerFromFile) ?? false))
+            // Photoshop's 3D > New Mesh from Layer > Mesh Preset: a real
+            // solid made from numbers (`SolidPrimitive`), standing on what is
+            // under it in a real light's set, dressed in a real material.
+            Menu("New 3D Shape") {
+                ForEach(SolidKind.menuKinds, id: \.self) { kind in
+                    Button(kind.title) { editor?.run(.new3DShape, ["kind": .string(kind.rawValue)]) }
+                        .disabled(!(editor?.canRun(.new3DShape) ?? false))
+                }
+            }
             // Photoshop's 3D > New 3D Extrusion from Selected Layer: words, a
             // shape or a logo pushed back into a lit, bevelled block.
             // Both rows, always, the one that cannot act dimmed: a row that
